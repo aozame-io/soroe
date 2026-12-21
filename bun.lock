@@ -33,7 +33,6 @@
         "preact": "11.3.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "satteri": "0.11.7",
         "stylelint": "18.2.0",
         "stylelint-config-recess-order": "7.10.2",
         "stylelint-config-standard": "41.1.0",
@@ -41,6 +40,9 @@
         "syncpack": "15.6.0",
         "tailwindcss": "4.3.5",
         "vue": "3.5.48",
+      },
+      "optionalDependencies": {
+        "satteri": "0.11.7",
       },
       "peerDependencies": {
         "@astrojs/compiler": ">=4",
@@ -68,7 +70,6 @@
         "preact": ">=10",
         "react": ">=18",
         "react-dom": ">=18",
-        "satteri": "^0.11.7",
         "svelte": ">=5",
         "vue": ">=3.4",
       },
@@ -98,7 +99,6 @@
         "preact",
         "react",
         "react-dom",
-        "satteri",
         "svelte",
         "vue",
       ],
