@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { includeConditionalArg, mapArgs } from '../src/argTypes';
 import type { ToManager } from '../src/client/channel';
-import { createRecorder } from '../src/client/preview/recorder';
+import { createRecorder, EMPTY_STORY } from '../src/client/preview/recorder';
 import { createContext, prepareStory, runBeforeEach } from '../src/compose';
 import { combineTags, DEFAULT_TAGS } from '../src/csf';
 import { analyzeCsf } from '../src/indexer';
@@ -169,6 +169,13 @@ export const Two = {};`;
 
     r.reset('b');
     expect(r.result('b')).toMatchObject({ status: 'passed', a11y: [] });
+
+    r.renderedNothing('c');
+    expect(r.result('c')).toMatchObject({ status: 'failed', error: EMPTY_STORY });
+    // a render error says more than "nothing on the page"
+    send({ type: 'storyError', id: 'd', message: 'boom' });
+    r.renderedNothing('d');
+    expect(r.result('d').error).toBe('boom');
   });
 });
 
