@@ -215,6 +215,12 @@ describe('manager', () => {
     expect($('select[aria-label="locale"]')).toBeDefined();
   });
 
+  test('storiesUpdated (hot-updated stories) selects the story again', () => {
+    const before = postsOf('selectStory').length;
+    fromPreview({ type: 'storiesUpdated' });
+    expect(postsOf('selectStory')).toHaveLength(before + 1);
+  });
+
   test('messages from other windows are ignored', () => {
     const before = preview.posted.length;
     deliver({ type: 'navigate', id: 'intro--welcome' }, null);

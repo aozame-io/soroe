@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { ToManager } from '../src/client/channel';
 import type { StoryResult } from '../src/client/preview/recorder';
+import type { Preview } from '../src/client/preview/runtime';
 import type { CsfModule } from '../src/compose';
 import type { IndexEntry, StoryContext } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom } from './dom';
@@ -118,20 +119,27 @@ const buttonStories: CsfModule = {
   },
 };
 
+/** The index the server returns, with some entries replaced. */
+const indexWith = (changed: IndexEntry[]) => ({
+  v: 1,
+  entries: Object.fromEntries([...entries, ...changed].map((e) => [e.id, e])),
+});
+
 let posts: ToManager[] = [];
 const posted = (type: ToManager['type']): ToManager[] => posts.filter((m) => m.type === type);
 
 type Runtime = {
   test: (id: string) => Promise<StoryResult>;
-  controller: { current: { entry: IndexEntry; args: Record<string, unknown> } | undefined };
+  controller: {
+    current: { entry: IndexEntry; args: Record<string, unknown> } | undefined;
+    refresh: () => Promise<void>;
+  };
 };
 let runtime: Runtime;
+let hot: Preview;
 
 beforeAll(async () => {
-  globalThis.fetch = jsonFetch({
-    v: 1,
-    entries: Object.fromEntries(entries.map((e) => [e.id, e])),
-  });
+  globalThis.fetch = jsonFetch(indexWith([]));
   // The preview posts to its parent; make the parent another (fake) window that records the posts.
   Object.defineProperty(globalThis, 'parent', {
     configurable: true,
@@ -144,7 +152,7 @@ beforeAll(async () => {
   history.replaceState(null, '', '/iframe.html?id=button--primary&args={"label":"From URL"}');
   const vanilla = await import('../src/renderers/vanilla');
   const { start } = await import('../src/client/preview/runtime');
-  await start({
+  hot = await start({
     renderer: vanilla,
     preview: {
       globalTypes: {
@@ -362,6 +370,28 @@ describe('preview runtime', () => {
     const play = await runtime.test('button--failing-play');
     expect(play).toMatchObject({ status: 'failed', play: 'failed', error: 'play failed' });
   }, 15_000);
+
+  test('hot updates swap the module and ask the manager to select again', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    const updated = { ...buttonStories, Primary: { args: { label: 'Hot' } } };
+    globalThis.fetch = jsonFetch(indexWith([story('primary', 'Primary', { name: 'Renamed' })]));
+    await hot.hotUpdate({ './Button.stories.ts': updated });
+    // Embedded in the manager: it re-sends the selection (once for the code, once for the new index).
+    expect(posted('storiesUpdated')).toHaveLength(2);
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    expect(root().textContent).toBe('Hot');
+    // Standalone, the preview shows the current story or docs page again by itself.
+    await runtime.controller.refresh();
+    expect(root().textContent).toBe('Hot');
+    deliver({ type: 'selectStory', id: 'guide--docs', viewMode: 'docs' });
+    await flush();
+    await runtime.controller.refresh();
+    expect(document.querySelector('#docs-root .wc-markdown')).not.toBeNull();
+    globalThis.fetch = jsonFetch(indexWith([]));
+  });
 
   test('messages for other windows or with an unknown type are ignored', async () => {
     posts = [];

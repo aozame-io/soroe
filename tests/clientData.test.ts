@@ -130,9 +130,9 @@ describe('preview loader', () => {
     expect(await fetchIndex('index.json')).toEqual({ v: 1, entries: {} });
   });
 
-  test('createLoader caches modules and explains unknown paths', async () => {
+  test('createLoader caches modules, explains unknown paths and takes hot updates', async () => {
     let n = 0;
-    const load = createLoader({
+    const { load, replace } = createLoader({
       './a.ts': async () => {
         n += 1;
         return { n };
@@ -141,6 +141,8 @@ describe('preview loader', () => {
     expect(await load('./a.ts')).toEqual({ n: 1 });
     expect(await load('./a.ts')).toEqual({ n: 1 });
     await expect(load('./b.ts')).rejects.toThrow('No importer for ./b.ts');
+    replace('./a.ts', { n: 99 });
+    expect(await load('./a.ts')).toEqual({ n: 99 });
   });
 
   test('mustFind explains a broken iframe.html', () => {
