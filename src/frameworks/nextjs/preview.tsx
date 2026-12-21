@@ -14,6 +14,7 @@ import { Component, type ReactNode } from 'react';
 
 import { isRecord } from '../../guards';
 import type { Decorator, HookContext } from '../../types';
+import { clearAsyncComponents } from './asyncComponents';
 import { resetHeaders } from './mocks/headers';
 import {
   createNavigation,
@@ -52,6 +53,7 @@ export const loaders = [
     filterNextErrors();
     const { appDirectory, router, navigation } = nextjsParameters(parameters);
     resetHeaders();
+    clearAsyncComponents();
     if (appDirectory === true) {
       unmountRouter();
       createNavigation(record(router), record(navigation));

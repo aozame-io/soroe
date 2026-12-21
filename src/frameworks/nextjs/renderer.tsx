@@ -1,11 +1,9 @@
 /**
  * The React renderer plus what Next.js components expect from the page:
  * - the mocked `next/*` modules read `parameters.nextjs` of the story being rendered;
- * - async (server) components can be the story's `component`: the renderer awaits them
- *   and renders their result (async components nested deeper still need Next.js).
+ * - async (server) components can be the story's `component` (or nested anywhere in the
+ *   project's JSX, see ./asyncComponents.ts).
  */
-import { createElement } from 'react';
-
 import {
   defaultRender as reactDefaultRender,
   render as reactRender,
@@ -14,11 +12,7 @@ import {
 } from '../../renderers/react';
 import type { Args, RenderResult } from '../../types';
 import { withFramework } from '../shared';
-import { ServerComponent, type AsyncComponent } from './ServerComponent';
-
-function isAsyncComponent(v: unknown): v is AsyncComponent {
-  return typeof v === 'function' && v.constructor.name === 'AsyncFunction';
-}
+import { asyncElement, isAsyncComponent } from './asyncComponents';
 
 export { fastRefresh } from '../../renderers/react';
 
@@ -29,7 +23,6 @@ export const { render, unmount, sourceSnippet } = withFramework({
 });
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
-  if (isAsyncComponent(component))
-    return createElement(ServerComponent, { component, props: args });
+  if (isAsyncComponent(component)) return asyncElement(component, args);
   return reactDefaultRender(component, args);
 }
