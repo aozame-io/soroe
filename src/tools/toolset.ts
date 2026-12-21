@@ -1,0 +1,57 @@
+/**
+ * Toolsets for AI agents: named tools with typed arguments that print Markdown (or JSON data).
+ * The `soroe tools` command runs them; their names follow Storybook 11's `storybook tools`.
+ */
+import type { Catalog } from './load';
+
+type ArgSpec = {
+  type: 'string' | 'boolean' | 'integer' | 'array' | 'object';
+  description: string;
+  required?: boolean;
+};
+
+type ToolResult = { ok: boolean; markdown: string; data: unknown };
+
+export type ToolContext = {
+  /** The catalog's components and docs pages, read from its manifests. */
+  catalog: () => Promise<Catalog>;
+  /** How the output names a tool: `bunx soroe tools docs show` on the command line. */
+  ref: (toolset: string, tool: string) => string;
+  /** How the output shows a call of a tool with arguments. */
+  call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
+};
+
+export type Tool = {
+  /** The name on the command line, kebab-case (`show-story`). */
+  name: string;
+  title: string;
+  description: (ref: ToolContext['ref']) => string;
+  args: Record<string, ArgSpec>;
+  run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
+};
+
+export type Toolset = { id: string; description: string; tools: Tool[] };
+
+/** Problems with the arguments of a call, one line each; empty when they are fine. */
+export function argProblems(tool: Tool, input: Record<string, unknown>): string[] {
+  const problems: string[] = [];
+  for (const [key, value] of Object.entries(input)) {
+    const spec = tool.args[key];
+    if (spec === undefined) problems.push(`- Unknown flag \`--${key}\`.`);
+    else if (!fits(spec, value))
+      problems.push(`- \`${key}\`: expected ${spec.type}, got ${JSON.stringify(value)}`);
+  }
+  for (const [key, spec] of Object.entries(tool.args))
+    if (spec.required === true && input[key] === undefined) problems.push(`- \`${key}\`: required`);
+  return problems;
+}
+
+const FITS: Record<ArgSpec['type'], (value: unknown) => boolean> = {
+  string: (v) => typeof v === 'string',
+  boolean: (v) => typeof v === 'boolean',
+  integer: (v) => Number.isInteger(v),
+  array: (v) => Array.isArray(v),
+  object: (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
+};
+
+const fits = (spec: ArgSpec, value: unknown): boolean => FITS[spec.type](value);

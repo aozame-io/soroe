@@ -64,6 +64,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 ## AI
 
 - [Manifests](./ai/manifests.md)
+- [Agent tools](./ai/tools.md)
 
 ## Essentials
 

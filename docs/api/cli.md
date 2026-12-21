@@ -6,15 +6,16 @@ soroe <command> [options]
 
 Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
-| Command             | What it does                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `dev`               | Starts the dev server with live updates (the default command)                                                                        |
-| `build`             | Builds a static catalog into `--out` (default `catalog-static`)                                                                      |
-| `preview`           | Serves a built catalog, with the cache headers a host should use                                                                     |
-| `test [text]`       | Renders every story in headless Chrome, runs play functions and a11y checks; exits 1 on failure. `text` filters by story id or title |
-| `index`             | Prints the story index (`index.json`) to stdout                                                                                      |
-| `init`              | Writes a config, a preview file and an example story                                                                                 |
-| `init addon [name]` | Writes a local addon into `addons/<name>/`                                                                                           |
+| Command                  | What it does                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev`                    | Starts the dev server with live updates (the default command)                                                                        |
+| `build`                  | Builds a static catalog into `--out` (default `catalog-static`)                                                                      |
+| `preview`                | Serves a built catalog, with the cache headers a host should use                                                                     |
+| `test [text]`            | Renders every story in headless Chrome, runs play functions and a11y checks; exits 1 on failure. `text` filters by story id or title |
+| `index`                  | Prints the story index (`index.json`) to stdout                                                                                      |
+| `tools [toolset] [tool]` | Tools for AI agents: component docs from the stories ([Agent tools](../ai/tools.md))                                                 |
+| `init`                   | Writes a config, a preview file and an example story                                                                                 |
+| `init addon [name]`      | Writes a local addon into `addons/<name>/`                                                                                           |
 
 | Option                       | Applies to       | Meaning                                                                                           |
 | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |

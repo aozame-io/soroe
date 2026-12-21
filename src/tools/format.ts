@@ -1,0 +1,205 @@
+/**
+ * The Markdown the docs tools print. Same layout as Storybook 11's docs tools (its CLI and
+ * `@storybook/mcp`), so agents and skills written for those read soroe's output the same way.
+ */
+import { isRecord } from '../guards';
+import { docsSummary } from '../manifest/text';
+import type { Catalog, Component, DocEntry, Story } from './load';
+
+/** Stories with code shown in full by `docs show`; the others are listed by name and id. */
+const SHOWN_STORIES = 3;
+const SUMMARY_LENGTH = 90;
+/** Tags printed before the description; tags the listing or snippets already carry are skipped. */
+const TOP_TAGS = new Set(['deprecated']);
+const SKIPPED_TAGS = new Set(['ignore', 'desc', 'description', 'describe', 'summary', 'import']);
+
+type Prop = {
+  description?: string | undefined;
+  type?: string | undefined;
+  defaultValue?: string | undefined;
+  required?: boolean | undefined;
+};
+type Props = { props: [string, Prop][]; typeParams?: string | undefined };
+
+const cut = (s: string, n = SUMMARY_LENGTH): string => (s.length > n ? `${s.slice(0, n)}...` : s);
+const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+function shortText(item: {
+  summary?: string | undefined;
+  description?: string | undefined;
+}): string | undefined {
+  if (item.summary !== undefined && item.summary !== '') return item.summary;
+  if (item.description !== undefined && item.description !== '') return cut(item.description);
+  return undefined;
+}
+
+/** A react-docgen-typescript / component-meta type: the enum members, else its raw text or name. */
+function typeOf(type: unknown): string | undefined {
+  if (!isRecord(type)) return undefined;
+  const members = Array.isArray(type['value'])
+    ? type['value'].map((m) => (isRecord(m) ? text(m['value']) : undefined))
+    : [];
+  if (members.length > 0 && members.every((m) => m !== undefined)) return members.join(' | ');
+  return text(type['raw']) ?? text(type['name']);
+}
+
+function docgenProps(c: Component): Props | undefined {
+  const doc = c['reactDocgenTypescript'] ?? c['reactComponentMeta'];
+  if (!isRecord(doc)) return undefined;
+  const props = isRecord(doc['props']) ? doc['props'] : {};
+  const typeParams = text(doc['typeParams']);
+  return {
+    typeParams: typeParams === '' ? undefined : typeParams,
+    props: Object.entries(props).map(([name, p]): [string, Prop] => {
+      if (!isRecord(p)) return [name, {}];
+      const declared = isRecord(p['type']) ? text(p['type']['declared']) : undefined;
+      const description = text(p['description']);
+      return [
+        name,
+        {
+          description: description === '' ? undefined : description,
+          type:
+            typeParams !== undefined && declared !== undefined && declared !== ''
+              ? declared
+              : typeOf(p['type']),
+          defaultValue: isRecord(p['defaultValue']) ? text(p['defaultValue']['value']) : undefined,
+          required: typeof p['required'] === 'boolean' ? p['required'] : undefined,
+        },
+      ];
+    }),
+  };
+}
+
+function tagLines(
+  tags: Record<string, string[]> | undefined,
+  keep: (tag: string) => boolean,
+): string[] {
+  const out: string[] = [];
+  for (const [tag, values] of Object.entries(tags ?? {})) {
+    if (!keep(tag)) continue;
+    const label = tag.charAt(0).toUpperCase() + tag.slice(1);
+    const described = values.filter((v) => v.trim() !== '');
+    for (const value of described.length > 0 ? described : ['']) {
+      const [first = '', ...rest] = value.trim().split('\n');
+      out.push(
+        first === '' ? `> **${label}**` : `> **${label}:** ${first}`,
+        ...rest.map((line) => (line === '' ? '>' : `> ${line}`)),
+      );
+    }
+  }
+  if (out.length > 0) out.push('');
+  return out;
+}
+
+const isTop = (tag: string): boolean => TOP_TAGS.has(tag);
+const isOther = (tag: string): boolean =>
+  !TOP_TAGS.has(tag) && tag !== 'example' && !SKIPPED_TAGS.has(tag);
+
+function exampleLines(tags: Record<string, string[]> | undefined): string[] {
+  return (tags?.['example'] ?? []).flatMap((e) => ['**Example:**', '```', e, '```', '']);
+}
+
+function propsLines(doc: Props | undefined): string[] {
+  if (doc === undefined || doc.props.length === 0) return [];
+  const params = doc.typeParams === undefined ? '' : `<${doc.typeParams}>`;
+  const out = ['## Props', '', '```', `export interface Props${params} {`];
+  for (const [name, p] of doc.props) {
+    if (p.description !== undefined) {
+      if (p.description.includes('\n')) out.push('  /**', `    ${p.description}`, '  */');
+      else out.push(`  /** ${p.description} */`);
+    }
+    const optional = p.required === false ? '?' : '';
+    const fallback = p.defaultValue === undefined ? '' : ` = ${p.defaultValue}`;
+    out.push(`  ${name}${optional}: ${p.type ?? 'any'}${fallback};`);
+  }
+  out.push('}', '```', '');
+  return out;
+}
+
+function storyCode(story: Story, importText: string | undefined): string[] {
+  const out: string[] = [];
+  if (story.description !== undefined && story.description !== '') out.push(story.description, '');
+  out.push('```');
+  if (importText !== undefined && importText !== '') out.push(importText, '');
+  out.push(story.snippet ?? '', '```');
+  return out;
+}
+
+function storyLines(c: Component, documented: boolean, showStory: string): string[] {
+  if (c.stories.length === 0) return [];
+  const out = ['## Stories', ''];
+  const withCode = c.stories.filter((s) => s.snippet !== undefined && s.snippet !== '');
+  const shown = documented ? withCode.slice(0, SHOWN_STORIES) : withCode;
+  for (const s of shown) {
+    out.push(`### ${s.name}`, '');
+    if (s.id !== undefined) out.push(`Story ID: ${s.id}`, '');
+    out.push(...storyCode(s, c.import), '');
+  }
+  const rest = c.stories.filter((s) => !shown.includes(s));
+  if (rest.length === 0) return out;
+  if (shown.length > 0) out.push('### Other Stories', '');
+  out.push(`Get the code of one of these stories with the ${showStory} tool and its story ID.`, '');
+  for (const s of rest) {
+    const label = s.id === undefined ? s.name : `${s.name} (${s.id})`;
+    const short = shortText(s);
+    out.push(`- ${label}${short === undefined ? '' : `: ${short}`}`);
+  }
+  out.push('');
+  return out;
+}
+
+/** `docs show` for a component: description, props (or the API text), stories, attached docs. */
+export function formatComponent(c: Component, showStory: string): string {
+  const props = docgenProps(c);
+  const tags =
+    c.jsDocTags !== undefined && Object.keys(c.jsDocTags).length > 0 ? c.jsDocTags : undefined;
+  const out = [`# ${c.name}`, '', `ID: ${c.id}`, '', ...tagLines(tags, isTop)];
+  if (c.description !== undefined && c.description !== '') out.push(c.description, '');
+  out.push(...tagLines(tags, isOther), ...exampleLines(tags));
+  const api = c.apiDescription ?? '';
+  if (api === '') out.push(...propsLines(props));
+  else out.push(api, '');
+  const documented = api !== '' || (props !== undefined && props.props.length > 0);
+  out.push(...storyLines(c, documented, showStory));
+  const pages = Object.values(c.docs ?? {}).filter((d) => (d.content ?? '').trim() !== '');
+  if (pages.length > 0) {
+    out.push('## Docs', '');
+    for (const d of pages) out.push(`### ${d.name}`, '', d.content ?? '', '');
+  }
+  return out.join('\n').trim();
+}
+
+/** `docs show` for a docs page: its title and source. */
+export function formatDoc(d: DocEntry): string {
+  return `# ${d.title ?? d.name}\n\n${d.content ?? ''}`;
+}
+
+/** `docs show-story`: one story's code, with the component's import. */
+export function formatStory(c: Component, s: Story): string {
+  const out = [`# ${c.name} - ${s.name}`, ''];
+  if (s.snippet !== undefined && s.snippet !== '')
+    return [...out, ...storyCode(s, c.import)].join('\n').trim();
+  if (s.id !== undefined) out.push(`Story ID: ${s.id}`, '');
+  if (s.description !== undefined && s.description !== '') out.push(s.description, '');
+  out.push('No code snippet was extracted for this story.');
+  return out.join('\n').trim();
+}
+
+/** `docs list`: every component (and its stories, when asked) and docs page, with its id. */
+export function formatList(catalog: Catalog, withStoryIds: boolean): string {
+  if (catalog.components.length === 0 && catalog.docs.length === 0)
+    return 'No components or docs entries found. A component is listed here once it has a story.';
+  const out = ['# Components', ''];
+  for (const c of catalog.components) {
+    const short = shortText(c);
+    out.push(`- ${c.name} (${c.id})${short === undefined ? '' : `: ${short}`}`);
+    if (withStoryIds)
+      for (const s of c.stories) out.push(`  - ${s.name}${s.id === undefined ? '' : ` (${s.id})`}`);
+  }
+  out.push('', '# Docs', '');
+  for (const d of catalog.docs) {
+    const short = d.summary ?? docsSummary(d.content ?? '');
+    out.push(`- ${d.title ?? d.name} (${d.id})${short === undefined ? '' : `: ${short}`}`);
+  }
+  return out.join('\n').trim();
+}

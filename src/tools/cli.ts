@@ -1,0 +1,226 @@
+/**
+ * `soroe tools [toolset] [tool] [--key value …]`: runs the tools for AI agents from the command
+ * line, like Storybook 11's `storybook tools`. Prints Markdown, or the result's data with `--json`.
+ * Reads the project's stories itself, so no dev server needs to run.
+ */
+import { resolve } from 'node:path';
+
+import { loadConfig } from '../config';
+import { buildIndex } from '../indexer';
+import { setLogLevel } from '../log';
+import { buildManifests } from '../manifest/files';
+import { docsToolset } from './docs';
+import { type Catalog, loadCatalog } from './load';
+import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
+
+const TOOLSETS: Toolset[] = [docsToolset];
+
+const COMMAND = 'bunx soroe tools';
+
+const OPTIONS: [string, string][] = [
+  ['--cwd <path>', 'Project directory of the catalog (default: current directory)'],
+  ['--input <object>', "Raw JSON object with the tool's arguments (for complex values)"],
+  ['--json', "Print the tool's result data as JSON instead of Markdown"],
+  ['-o, --output <path>', 'Write the result to a file instead of stdout'],
+  ['-h, --help', 'List the tools, or show one tool with its arguments'],
+];
+
+type Parsed = {
+  positionals: string[];
+  /** `--key value` flags: the text as typed, or true for a flag without a value. */
+  args: Record<string, string | true>;
+  cwd: string;
+  json: boolean;
+  output: string | undefined;
+  help: boolean;
+  input: string | undefined;
+};
+
+/** A flag's value: JSON when it parses (`true`, `3`, `["a"]`), else the text itself. */
+function flagValue(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function parse(tokens: string[]): Parsed {
+  const out: Parsed = {
+    positionals: [],
+    args: {},
+    cwd: process.cwd(),
+    json: false,
+    output: undefined,
+    help: false,
+    input: undefined,
+  };
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i] ?? '';
+    if (token === '-h' || token === '--help') out.help = true;
+    else if (token === '--json') out.json = true;
+    else if (token.startsWith('-')) {
+      const [flag = '', inline] = token.replace(/^-+/u, '').split(/[=](.*)/su);
+      const next = tokens[i + 1];
+      const hasValue = inline !== undefined || (next !== undefined && !next.startsWith('--'));
+      if (inline === undefined && hasValue) i += 1;
+      const raw = inline ?? (hasValue ? (tokens[i] ?? '') : undefined);
+      if (flag === 'cwd' && raw !== undefined) out.cwd = resolve(raw);
+      else if ((flag === 'o' || flag === 'output') && raw !== undefined) out.output = raw;
+      else if (flag === 'input' && raw !== undefined) out.input = raw;
+      else out.args[flag] = raw ?? true;
+    } else {
+      out.positionals.push(token);
+    }
+  }
+  return out;
+}
+
+const pad = (rows: [string, string][]): string[] => {
+  const width = Math.max(...rows.map(([a]) => a.length)) + 2;
+  return rows.map(([a, b]) => `  ${a.padEnd(width)}${b}`);
+};
+
+function argLines(tool: Tool): string[] {
+  const entries = Object.entries(tool.args);
+  if (entries.length === 0) return ['Arguments: none.'];
+  return [
+    'Arguments:',
+    ...entries.map(
+      ([key, spec]) =>
+        `- \`--${key}\` (${spec.type}${spec.required === true ? ', required' : ''}): ${spec.description}`,
+    ),
+  ];
+}
+
+const ref: ToolContext['ref'] = (toolset, tool) => `${COMMAND} ${toolset} ${tool}`;
+
+function overview(): string {
+  const commands = pad(
+    TOOLSETS.flatMap((set) =>
+      set.tools.map((t): [string, string] => [`${set.id} ${t.name}`, t.title]),
+    ),
+  );
+  return [
+    `Usage: ${COMMAND} [options] [toolset] [tool] [args...]`,
+    '',
+    'Tools for AI agents: they read the components, stories and docs of the catalog.',
+    '',
+    'Options:',
+    ...pad(OPTIONS),
+    '',
+    'Commands:',
+    ...commands,
+    '',
+    'Individual `--key value` flags override entries of `--input`.',
+    `Run \`${COMMAND} <toolset> <tool> --help\` for the description and arguments of one tool.`,
+  ].join('\n');
+}
+
+function toolHelp(set: Toolset, tool: Tool): string {
+  return [
+    `Usage: ${ref(set.id, tool.name)} [--key value ...]`,
+    '',
+    tool.description(ref),
+    '',
+    ...argLines(tool),
+  ].join('\n');
+}
+
+function toolsetHelp(set: Toolset): string {
+  return [
+    `Usage: ${COMMAND} ${set.id} <tool> [--key value ...]`,
+    '',
+    `${set.id} — ${set.description}`,
+    ...set.tools.flatMap((t) => [
+      '',
+      `  ${set.id} ${t.name}`,
+      '',
+      ...[t.description(ref), '', ...argLines(t)].map((l) => (l === '' ? l : `    ${l}`)),
+    ]),
+  ].join('\n');
+}
+
+/** The catalog's components and docs pages, made from its stories as a build would. */
+async function projectCatalog(cwd: string): Promise<Catalog> {
+  const config = await loadConfig(cwd);
+  const { index } = await buildIndex(config);
+  const files = await buildManifests(config, index);
+  return loadCatalog((path) => Promise.resolve(files.get(path)));
+}
+
+type Outcome = { code: number; text: string };
+
+async function dispatch(p: Parsed): Promise<Outcome> {
+  const [setId, toolName, ...rest] = p.positionals;
+  if (setId === undefined) return { code: 0, text: overview() };
+  const set = TOOLSETS.find((s) => s.id === setId);
+  if (set === undefined) {
+    const known = TOOLSETS.map((s) => `- \`${s.id}\``).join('\n');
+    return {
+      code: 1,
+      text: `Unknown toolset \`${setId}\`. soroe provides:\n\n${known}\n\nRun \`${COMMAND} --help\` for every tool.`,
+    };
+  }
+  if (toolName === undefined) return { code: 0, text: toolsetHelp(set) };
+  const tool = set.tools.find((t) => t.name === toolName);
+  if (tool === undefined) {
+    const known = set.tools.map((t) => `- \`${t.name}\``).join('\n');
+    return {
+      code: 1,
+      text: `Unknown tool \`${toolName}\`. The \`${set.id}\` toolset provides:\n\n${known}\n\nRun \`${COMMAND} ${set.id}\` for their descriptions.`,
+    };
+  }
+  if (p.help) return { code: 0, text: toolHelp(set, tool) };
+  const path = ref(set.id, tool.name);
+  if (rest.length > 0)
+    return {
+      code: 1,
+      text: `Unexpected argument \`${rest[0] ?? ''}\`. \`${path}\` takes no bare arguments: pass tool arguments as \`--key value\` flags (or via \`--input '<object>'\`).`,
+    };
+  const base = p.input === undefined ? {} : flagValue(p.input);
+  if (typeof base !== 'object' || base === null || Array.isArray(base))
+    return { code: 1, text: '`--input` must be a JSON object.' };
+  // A string argument keeps the text as typed (`--id 123` is the id "123"); others are JSON.
+  const typed = Object.fromEntries(
+    Object.entries(p.args).map(([k, v]) => [
+      k,
+      typeof v === 'string' && tool.args[k]?.type !== 'string' ? flagValue(v) : v,
+    ]),
+  );
+  const input: Record<string, unknown> = { ...base, ...typed };
+  const problems = argProblems(tool, input);
+  if (problems.length > 0) {
+    const valid = Object.keys(tool.args)
+      .map((k) => `\`--${k}\``)
+      .join(', ');
+    return {
+      code: 1,
+      text: `Invalid arguments for \`${path}\`:\n\n${problems.join('\n')}\n\nValid flags: ${valid || 'none'}.`,
+    };
+  }
+  let catalog: Promise<Catalog> | undefined;
+  const result = await tool.run(input, {
+    catalog: () => (catalog ??= projectCatalog(p.cwd)),
+    ref,
+    call: (s, t, a) =>
+      `${ref(s, t)}${Object.entries(a)
+        .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
+        .join('')}`,
+  });
+  return {
+    code: result.ok ? 0 : 1,
+    text: p.json ? JSON.stringify(result.data, null, 2) : result.markdown,
+  };
+}
+
+/** Runs `soroe tools …` (the words after `tools`); returns the exit code. */
+export async function runTools(tokens: string[]): Promise<number> {
+  const parsed = parse(tokens);
+  // Info lines would mix with the output on stdout; warnings and errors go to stderr.
+  setLogLevel('warn');
+  const { code, text } = await dispatch(parsed);
+  if (parsed.output === undefined) process.stdout.write(`${text}\n`);
+  else await Bun.write(resolve(parsed.cwd, parsed.output), `${text}\n`);
+  return code;
+}
