@@ -98,6 +98,8 @@ jobs:
         env:
           # パッケージごとの最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
+          REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
           if [[ -n $NPM_TOKEN ]]; then
             npmrc="$RUNNER_TEMP/.npmrc"

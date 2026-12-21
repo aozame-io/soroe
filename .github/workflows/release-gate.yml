@@ -8,6 +8,9 @@
 #      それ以外の PR ではスキップ（スキップは必須チェックとして通る扱い）
 #
 # 「リリースの承認」を main のルールセットで必須チェックにすると、承認されるまでマージボタンが押せない。
+# ただし環境の Required reviewers とルールセットは、非公開リポジトリでは有料プランが要る。なので今は任意で、
+# リポジトリの変数 RELEASE_APPROVAL が true のときだけ動く。それまでは CLAUDE.md の決まり（正式版の PR は
+# Claude がマージしない）だけで止めている。
 # Claude はこの承認をせず、正式版の PR もマージしない（CLAUDE.md）。承認の後に push すると、もう一度承認が要る。
 # 設定の手順は docs/RELEASE.md の「リリースの PR のマージ」。
 #
@@ -79,7 +82,10 @@ jobs:
   approval:
     name: リリースの承認
     needs: version
-    if: needs.version.outputs.release == 'true'
+    # 承認待ちにできるのは、環境に Required reviewers を設定できるとき（公開リポジトリか有料プラン）だけ。
+    # 設定したら、リポジトリの変数 RELEASE_APPROVAL を true にして有効にする。それまでは動かさない
+    # （保護の無い環境だと承認なしで通ってしまい、「承認された」と見えて紛らわしいため）
+    if: needs.version.outputs.release == 'true' && vars.RELEASE_APPROVAL == 'true'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 1
     # 環境の Required reviewers が承認するまで、このジョブは始まらない（待っている間は「リリースの承認」が保留のまま）

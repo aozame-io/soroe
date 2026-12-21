@@ -139,6 +139,13 @@ publish() {
     done < <(jq -r '.files[]' "$dir/package.json")
   done < <(packages)
   ((missing == 0)) || return 1
+  # --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
+  # npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
+  # （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
+  local -a provenance=()
+  if [[ ${REPO_PRIVATE:-true} == false ]]; then
+    provenance=(--provenance)
+  fi
   # 本体が先（ほかのパッケージが peer で本体を指すため）
   for dir in "${dirs[@]}"; do
     if [[ $(registry_status "$dir") == 200 ]]; then
@@ -150,10 +157,9 @@ publish() {
       jq 'del(.workspaces, ."//workspaces")' package.json >"${RUNNER_TEMP:-/tmp}/package.json"
       mv "${RUNNER_TEMP:-/tmp}/package.json" package.json
     fi
-    # --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
     # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     # --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
-    (cd "$dir" && npm publish --access public --provenance --ignore-scripts --tag "$(dist_tag "$(field "$dir" version)")")
+    (cd "$dir" && npm publish --access public --ignore-scripts --tag "$(dist_tag "$(field "$dir" version)")" "${provenance[@]}")
   done
 }
 

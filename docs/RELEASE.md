@@ -5,7 +5,7 @@
 
 1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
 2. CI（`ci.yml`）を丸ごと回し
-3. GitHub の環境 `npm` で、全パッケージを npm に公開し（provenance つき。本体が先）
+3. GitHub の環境 `npm` で、全パッケージを npm に公開し（本体が先。リポジトリが公開なら provenance つき）
 4. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作る
 
 公開は必ず環境 `npm` で動き、環境の URL は公開した版の本体の npm のページ（`https://www.npmjs.com/package/soroe/v/<版>`）になる。
@@ -53,12 +53,15 @@ mise run release:version -- 0.0.5   # 版を指定するとき
 
 Claude もあおきの GitHub アカウントで動いているので、GitHub からは区別できない。止めているのは「Actions の画面で承認ボタンを押す」という手の操作で、Claude はそれをしない決まりにしている。
 
-最初に 1 回だけ、リポジトリの設定が要る（Claude のセッションからは設定を書き換えられない）:
+**いまは決まりだけで止めている。** 承認待ちの仕組みには環境の Required reviewers とルールセットが要り、非公開リポジトリでは有料プランでしか設定できない。なので「リリースの承認」ジョブは、リポジトリの変数 `RELEASE_APPROVAL` が `true` のときだけ動く（それまでは動かず、正式版の PR は CLAUDE.md の決まりで Claude がマージしない）。
+
+リポジトリを公開したとき（か有料プランにしたとき）に有効にする:
 
 1. Settings → Environments → **New environment** → `release-approval`
    - **Required reviewers** にチェックして `aozame-dev` を入れる。Prevent self-review は **入れない**（PR を作るのも同じアカウントなので、入れると誰も承認できなくなる）
    - Deployment branches and tags は「No restriction」のまま（PR のブランチから動くため）
-2. Settings → Rules → Rulesets → **New branch ruleset**
+2. Settings → Secrets and variables → Actions → Variables → **New repository variable** → `RELEASE_APPROVAL` = `true`
+3. Settings → Rules → Rulesets → **New branch ruleset**
    - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
    - **Require a pull request before merging** と **Require status checks to pass** を入れ、チェックに `リリースの承認` を足す（一度 PR で動いたあとに候補に出る）
    - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
@@ -101,7 +104,7 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 - 公開するジョブは GitHub ホストのランナー（`ubuntu-24.04`）で動かす。npm の Trusted Publishing はそれ以外のランナーに対応していない
 - npm CLI 11.5.1 以上・Node 22.14 以上が要る（mise の node で満たす）
-- provenance（どのコミット・どのワークフローから作ったかの署名）は自動で付く。`package.json` の `repository` がこのリポジトリと一致している必要がある
+- provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.sh` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
 
 ### 最初の 1 回（パッケージがまだ npm に無いとき）
 
@@ -112,13 +115,13 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 1. npmjs.com で 2FA を有効にしたアカウントで、Granular Access Token を作る
    - Packages and scopes: Read and write、All packages（まだ無いパッケージなので個別には選べない）
    - 有効期限は最短（7 日）にする。**Bypass two-factor authentication** を有効にする（CI から打つため）
-2. GitHub のリポジトリの Settings → Environments → `npm`（無ければ作る）の Environment secrets に `NPM_TOKEN` として入れる
+2. GitHub のリポジトリの Settings → Secrets and variables → Actions → **New repository secret** に `NPM_TOKEN` として入れる（環境 `npm` の Environment secrets に入れてもよい。非公開リポジトリの無料プランでは環境の設定画面が使えないので、リポジトリのシークレットにする）
 3. Actions の画面から Release を手で起動する（Run workflow。すでに main にこのワークフローがあれば、それで 0.0.1 が出る）
 4. 出たら、npmjs.com の各パッケージの Settings → Trusted Publisher → GitHub Actions に次を入れる
    - Organization or user: `aozame-io`
    - Repository: `soroe`
    - Workflow filename: `release.yml`
-   - Environment name: `npm`
+   - Environment name: `npm`（公開ジョブは環境 `npm` で動くので、その名前が OIDC のトークンに入る。もし ENEEDAUTH で落ちたら、空にして作り直す）
    - Allowed actions: `npm publish` と **Allow npm dist-tag** を入れる（既定は `npm stage publish` だけ。dist-tag は正式版を出したときに alpha・beta・rc を寄せるのに使う。npm 11.21.0 以上が要り、mise の node に付く npm で足りる）
 5. 同じ Settings の Publishing access を **Require two-factor authentication and disallow tokens** にする
 6. `NPM_TOKEN` を GitHub から消し、npmjs.com でトークンを取り消す
@@ -132,6 +135,6 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 ## うまくいかないとき
 
 - **dist-tag を寄せるところで落ちる（trusted publisher cannot manage dist-tags）**: そのパッケージの信頼の設定で Allow npm dist-tag が入っているか。直したら Release を手で起動し直す（公開済みは飛ばして、dist-tag だけ寄せる）
-- **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` が環境 `npm` に入っているか
+- **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` がリポジトリ（か環境 `npm`）のシークレットに入っているか
 - **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る
 - **同じ版を出し直したい**: できない（npm は一度使った版番号を再利用させない）。版を上げて出す
