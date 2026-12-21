@@ -4,7 +4,7 @@
 
 - 作業はすべて `mise run <タスク>` で行う（一覧は `mise tasks`）。package.json に scripts は無い。
 - クローン直後は `mise install` の 1 回で、ツール（bun 1.5.0 ほか）と依存関係（bun install）まで揃う。
-- コミット・push の前に `mise run check`（CI と同じ検査）を通す。husky のフック（pre-commit / pre-push）も mise で動くので、`HUSKY=0` で飛ばさない。
+- コミット・push の前に `mise run check`（CI と同じ検査）を通す。git フック（pre-commit / pre-push。husky でも lefthook でも）も mise で動くので、`HUSKY=0` や `LEFTHOOK=0` で飛ばさない。
 
 ## Claude Code のクラウドセッション
 
