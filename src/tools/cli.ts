@@ -10,12 +10,13 @@ import { buildIndex } from '../indexer';
 import { setLogLevel } from '../log';
 import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';
+import { inspectToolset } from './inspect';
 import { toolSources } from './sources';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
-const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset];
+const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset, inspectToolset];
 
 const COMMAND = 'bunx soroe tools';
 

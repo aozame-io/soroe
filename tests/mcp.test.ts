@@ -57,6 +57,9 @@ describe('the /mcp endpoint', () => {
       'docs-list',
       'docs-show',
       'docs-show-story',
+      'inspect-dom',
+      'inspect-a11y-tree',
+      'inspect-screenshot',
     ]);
     expect(pick(item(tools, 4), 'inputSchema', 'required')).toEqual(['id']);
     expect(String(pick(item(tools, 4), 'description'))).toContain('docs-show-story');

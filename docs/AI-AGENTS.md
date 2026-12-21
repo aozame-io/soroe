@@ -195,8 +195,8 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
 - Chromatic の公開 MCP（Chromatic とは連携しない、決定済み）。代わりに 1 の「`@storybook/mcp` で自前で立てられる」をドキュメントに書く。
 - Openstory の `generate`（部品から雛形を作る）: Storybook 11 では `/storybook-setup` スキルがエージェントに書かせる形で、
   静的な生成コマンドは無い。
-- Histoire の DOM・a11y ツリー・スクリーンショットの MCP ツール: 便利だが Storybook に無い。soroe には `test --visual` があるので、
-  必要になったら CLI で足りる。
+- ~~Histoire の DOM・a11y ツリー・スクリーンショットの MCP ツール~~: ユーザーが「SB に無い良いものは作ってよい」と決めたので、
+  SB 互換の後に `soroe tools inspect dom / a11y-tree / screenshot`（MCP は `inspect-*`）として**実装済み**（[docs/ai/tools.md](ai/tools.md)）。
 
 ### 正直なところ
 

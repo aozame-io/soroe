@@ -7,6 +7,7 @@
 import { VERSION } from '../builder';
 import { isRecord } from '../guards';
 import { docsToolset } from './docs';
+import { inspectToolset } from './inspect';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
@@ -14,7 +15,7 @@ import { argProblems, type Tool, type ToolContext, type Toolset } from './toolse
 /** What the tools read (see ./sources.ts). */
 type Sources = Pick<ToolContext, 'catalog' | 'project'>;
 
-const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset];
+const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset, inspectToolset];
 /** Protocol versions this endpoint speaks; the newest is offered when the client's is unknown. */
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -58,8 +59,14 @@ type Rpc = { id?: unknown; method?: unknown; params?: unknown };
 type Reply = { result: unknown } | { error: { code: number; message: string } };
 
 /** A tool's result: its Markdown, flagged when the tool failed. */
-const text = (t: string, isError: boolean): Reply => ({
-  result: { content: [{ type: 'text', text: t }], ...(isError ? { isError } : {}) },
+const text = (t: string, isError: boolean, image?: { data: string; mimeType: string }): Reply => ({
+  result: {
+    content: [
+      { type: 'text', text: t },
+      ...(image === undefined ? [] : [{ type: 'image', ...image }]),
+    ],
+    ...(isError ? { isError } : {}),
+  },
 });
 
 async function call(
@@ -106,7 +113,7 @@ async function call(
       call: (set, tool, args) => `${name(set, tool)} ${JSON.stringify(args)}`,
       transport: 'mcp',
     });
-    return text(out.markdown, !out.ok);
+    return text(out.markdown, !out.ok, out.image);
   } catch (error) {
     return text(
       `Unexpected error: ${error instanceof Error ? error.message : String(error)}`,
