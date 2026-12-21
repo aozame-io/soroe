@@ -66,7 +66,8 @@ function row(p: ControlsProps, key: string, at: ArgType): HTMLElement {
     h(
       'td',
       { class: 'wc-col-reset' },
-      changed ? resetButton(`Reset ${key}`, () => p.onReset([key])) : null,
+      // Always rendered and shown by CSS: while typing, only the row's is-changed class is updated.
+      resetButton(`Reset ${key}`, () => p.onReset([key])),
     ),
   );
 }

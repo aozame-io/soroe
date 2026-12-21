@@ -144,7 +144,10 @@ search.addEventListener(
 );
 search.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
-    const first = sidebarBody.querySelector<HTMLElement>('.wc-leaf.is-story, .wc-leaf');
+    // Prefer a story over a docs page. A selector list matches in document order, so query twice.
+    const first =
+      sidebarBody.querySelector<HTMLElement>('.wc-leaf.is-story') ??
+      sidebarBody.querySelector<HTMLElement>('.wc-leaf');
     const id = first?.dataset['id'];
     if (id !== undefined) app.select(id);
   } else if (e.key === 'Escape') {
