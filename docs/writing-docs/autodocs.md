@@ -85,14 +85,25 @@ TypeScript reads it) and their default value (from destructuring, else a `@defau
 table and the Controls panel, and the component's own JSDoc is the page description when the meta has
 none. `argTypes` written in stories, metas or the preview take precedence.
 
+When the meta has no `component`, Storybook's rule picks one: the JSX component the story file
+imports whose name the title contains (`title: 'Button'` and `<Button>`, also `<Radio.Group>` for
+`title: 'Radio'`), the outermost one if several match. Components a package exports (a design system
+in `node_modules`) get docgen too, read from the package's type declarations (`.d.ts`): plain
+functions, `FC` / `forwardRef` / `memo` types, polymorphic and factory component types, and statics
+such as `Radio.Group`. As in Storybook, props that come in bulk from a package type with more than
+30 of them (DOM attributes, style props) are left out unless that type is the component's own props
+type, and `ref` is not listed.
+
 | Renderer                | Read from                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | React, Preact, hono/jsx | The component's source at build time: function, arrow, `FC<P>`, `memo` and `forwardRef` components; `type` / `interface` props (also `&`, `Omit`, `Pick`, `Partial`, imported types); destructuring defaults |
 | Vue                     | `<script setup>`: `defineProps<T>()`, `withDefaults`, destructured defaults and `defineEmits` (shown in an "events" category); otherwise the runtime `props` option                                          |
 | Svelte, Lit, HTML       | Nothing (as in Storybook's default setup)                                                                                                                                                                    |
 
-Types are read from the source text, without running the TypeScript checker, so generics and types
-from packages (for example `React.ButtonHTMLAttributes`) are shown by name rather than expanded. The
+Types are read from the source text, without running the TypeScript checker, so generics and
+conditional types are shown by name rather than expanded (`ClassNames<ButtonFactory>` where Storybook
+shows `Partial<Record<…>>`), and a project component's props from packages (for example
+`React.ButtonHTMLAttributes`) are left out. The
 dev server reads docgen when it starts; restart it to see changed prop types in the table. Turn
 docgen off with `typescript: { reactDocgen: false }` in `web-catalog.config.ts`, as in Storybook's
 `main.ts`.

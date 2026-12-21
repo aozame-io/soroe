@@ -78,27 +78,44 @@ function commentLines(src: string, at: number): string[] {
     .map((line) => line.replace(/^\s*\*?\s?/u, ''));
 }
 
+/** Where tags start in a JSDoc text: `@name` after whitespace, outside `code` and `{@link …}`. */
+function tagStarts(text: string): number[] {
+  const out: number[] = [];
+  let code = false;
+  let braces = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '`') code = !code;
+    else if (!code && c === '{') braces += 1;
+    else if (!code && c === '}') braces = Math.max(0, braces - 1);
+    else if (
+      c === '@' &&
+      !code &&
+      braces === 0 &&
+      /^\s?$/u.test(text[i - 1] ?? '') &&
+      /[A-Za-z]/u.test(text[i + 1] ?? '')
+    )
+      out.push(i);
+  }
+  return out;
+}
+
 /**
  * The JSDoc comment right before `at`: its description (up to the first `@tag`, as TypeScript
- * reads it) and its tags (`@default 'md'` → `{ default: ["'md'"] }`).
+ * reads it, also mid-line: `Size @default 'md'`) and its tags (`{ default: ["'md'"] }`).
  */
 export function jsDoc(
   src: string,
   at: number,
 ): { description: string; tags: Record<string, string[]> } {
-  const lines = commentLines(src, at);
-  const first = lines.findIndex((line) => line.startsWith('@'));
-  const description = (first === -1 ? lines : lines.slice(0, first)).join('\n').trim();
+  const text = commentLines(src, at).join('\n');
+  const starts = tagStarts(text);
+  const description = text.slice(0, starts[0] ?? text.length).trim();
   const tags: Record<string, string[]> = {};
-  if (first !== -1) {
-    for (const block of lines
-      .slice(first)
-      .join('\n')
-      .split(/^(?=@)/mu)) {
-      const m = /^@(?<name>[\w-]+)(?<text>[\s\S]*)$/u.exec(block);
-      if (m?.groups !== undefined)
-        (tags[m.groups['name'] ?? ''] ??= []).push((m.groups['text'] ?? '').trim());
-    }
+  for (const [i, start] of starts.entries()) {
+    const m = /^@(?<name>[\w-]+)(?<text>[\s\S]*)$/u.exec(text.slice(start, starts[i + 1]));
+    if (m?.groups !== undefined)
+      (tags[m.groups['name'] ?? ''] ??= []).push((m.groups['text'] ?? '').trim());
   }
   return { description, tags };
 }
@@ -214,7 +231,10 @@ const LITERAL = /^(?:'[^']*'|"[^"]*"|-?\d[\d_.]*)$/u;
 
 /** A type in react-docgen-typescript's terms (`name`, `raw`, enum `value`s). */
 export function describeType(text: string): DocgenType {
-  const all = squash(text).replaceAll(/'(?<inner>[^'"]*)'/gu, '"$<inner>"');
+  // TypeScript prints `React.ReactNode` as `ReactNode`
+  const all = squash(text)
+    .replaceAll(/\bReact\.(?=[A-Z])/gu, '')
+    .replaceAll(/'(?<inner>[^'"]*)'/gu, '"$<inner>"');
   // `x?: T | undefined` is shown as T, as TypeScript reports an optional prop
   const parts = splitTop(all, '|').filter((p) => p !== 'undefined');
   const raw = parts.join(' | ');

@@ -19,8 +19,14 @@ function nameOf(component: object): string | undefined {
 const isObject = (v: unknown): v is object =>
   typeof v === 'function' || (typeof v === 'object' && v !== null);
 
-/** `[module namespace or null, export name, docgen]` for each component a story file imports. */
-export type DocgenRow = readonly [unknown, string, DocgenInfo];
+/**
+ * `[module namespace or null, export name, docgen, main?]` for each component a story file
+ * imports; `main` marks the component the file documents (its meta's, else matched by title).
+ */
+export type DocgenRow = readonly [unknown, string, DocgenInfo, true?];
+
+/** A meta without `component` → a stand-in carrying the docgen of the component matched by title. */
+const byMeta = new WeakMap<object, object>();
 
 /** Called with a story module and the docgen of the components its file imports. */
 export function registerDocgen(mod: unknown, rows: readonly DocgenRow[]): void {
@@ -42,6 +48,19 @@ export function registerDocgen(mod: unknown, rows: readonly DocgenRow[]): void {
     const info = name === undefined ? undefined : named.get(name);
     if (isObject(c) && info !== undefined) byComponent.set(c, info);
   }
+  const main = rows.find((row) => row[3] === true)?.[2];
+  if (main === undefined) return;
+  // a package component's name (`@scope/pkg/Button`) differs from its export's
+  if (isObject(components[0])) byComponent.set(components[0], main);
+  else byMeta.set(meta, { displayName: main.displayName, __docgenInfo: main });
+}
+
+/**
+ * The component Storybook documents for a meta without `component`: the JSX component its title
+ * names (a stand-in that only has the docgen), or undefined.
+ */
+export function inferredComponent(meta: unknown): unknown {
+  return isObject(meta) ? byMeta.get(meta) : undefined;
 }
 
 /** `component.__docgenInfo`, else the docgen registered for it (or for its name). */

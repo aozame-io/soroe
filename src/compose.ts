@@ -8,6 +8,7 @@ import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argType
 import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { componentArgTypes } from './docgen/argTypes';
+import { inferredComponent } from './docgen/registry';
 import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
@@ -159,7 +160,11 @@ export function prepareStory(
     Object.entries(
       deepMerge(
         inferArgTypes(initialArgs),
-        componentArgTypes(meta.component, parameters, options.extractArgTypes),
+        componentArgTypes(
+          meta.component ?? inferredComponent(rawMeta),
+          parameters,
+          options.extractArgTypes,
+        ),
         ...layers.map((l) => l.argTypes),
       ),
     ).filter((entry): entry is [string, Record<string, unknown>] => isRecord(entry[1])),
