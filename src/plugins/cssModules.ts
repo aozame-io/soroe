@@ -5,8 +5,8 @@
  * Why: Bun 1.5.0's dev server drops the default import of a CSS Module when HMR is on
  * (`styles` is undefined in the browser; `Bun.build` and HMR-less serving are fine), so this
  * only applies to the dev server.
- * The framework plugins (Next.js...) include this so components that use CSS Modules
- * render in `soroe dev`. Remove it once Bun fixes the dev server.
+ * `soroe dev` adds it to every project (devBunfig.ts), and the Next.js plugin includes it, so
+ * components that use CSS Modules render in the dev server. Remove it once Bun fixes the dev server.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
