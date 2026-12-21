@@ -11,11 +11,19 @@
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
  * become CSS modules of their own, so Bun bundles and hot-reloads them like any CSS.
+ *
+ * As in Storybook's Vue builders, `vue` resolves to Vue's full build (runtime + template compiler),
+ * so stories and decorators can return `{ components, setup, template: '...' }`.
  */
-import { basename } from 'node:path';
+// oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
+import { existsSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 import type { BindingMetadata } from '@vue/compiler-sfc';
 import type { BunPlugin, PluginBuilder } from 'bun';
+
+import { pluginRoot } from '../frameworks/pluginRoot';
+import { packageDir } from '../frameworks/singleCopy';
 
 const STYLE_NAMESPACE = 'web-catalog-vue-style';
 const STYLE_PREFIX = 'vue-style:';
@@ -103,11 +111,25 @@ async function compileSfcStyle(path: string, index: number): Promise<string> {
   return result.code;
 }
 
+/**
+ * `vue` → the project's `vue/dist/vue.esm-bundler.js` (the full build), for every importer, so
+ * web-catalog's renderer and the stories share it. Register it before other `vue` resolvers.
+ */
+export function setupVueFullBuild(build: PluginBuilder): void {
+  const root = pluginRoot(build);
+  build.onResolve({ filter: /^vue$/u }, ({ importer }) => {
+    const dir = packageDir('vue', root) ?? packageDir('vue', dirname(importer));
+    const full = dir === undefined ? undefined : join(dir, 'dist', 'vue.esm-bundler.js');
+    return full !== undefined && existsSync(full) ? { path: full } : undefined;
+  });
+}
+
 /** Registers the `.vue` loader; `transform` may rewrite each file's source before compiling. */
 export function setupVue(
   build: PluginBuilder,
   transform?: (source: string, path: string) => string | Promise<string>,
 ): void {
+  setupVueFullBuild(build);
   build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
     const raw = await Bun.file(path).text();
     const { code, ts } = await compileSfc(

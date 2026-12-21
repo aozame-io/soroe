@@ -108,6 +108,8 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:stories
+      # 実アプリ風のカタログ（7 フレームワーク）を初回ビルドから全ストーリー描画・play・a11y
+      - run: mise run test:apps
       # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。
       # 意図した見た目の変更でも差分は出るので、ジョブは落とさずに知らせるだけ。
       # 中身はジョブのサマリー（表）と成果物 visual-report（HTML。基準・今回・差分の画像つき）で見る

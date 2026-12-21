@@ -110,23 +110,45 @@ export const graphql = {
     graphqlOperation('all')(/.*/u, resolver, options),
 };
 
-/** Response helpers, like MSW's `HttpResponse`. */
-export const HttpResponse = {
-  json: (body: unknown, init: ResponseInit = {}): Response =>
-    withType(JSON.stringify(body), init, 'application/json'),
-  text: (body: string, init: ResponseInit = {}): Response => withType(body, init, 'text/plain'),
-  html: (body: string, init: ResponseInit = {}): Response => withType(body, init, 'text/html'),
-  xml: (body: string, init: ResponseInit = {}): Response => withType(body, init, 'text/xml'),
-  arrayBuffer: (body: ArrayBuffer, init: ResponseInit = {}): Response =>
-    withType(body, init, 'application/octet-stream'),
-  /** A network error: `fetch` rejects with a `TypeError`. */
-  error: (): Response => Response.error(),
-};
+/**
+ * MSW's `HttpResponse`: a `Response` (so `new HttpResponse(null, { status: 500 })` works, as in
+ * MSW's docs) with shortcuts that set the content type.
+ */
+export class HttpResponse extends Response {
+  static override json(body: unknown, init: ResponseInit = {}): HttpResponse {
+    return withType(JSON.stringify(body), init, 'application/json');
+  }
 
-function withType(body: BodyInit, init: ResponseInit, type: string): Response {
+  static text(body: string, init: ResponseInit = {}): HttpResponse {
+    return withType(body, init, 'text/plain');
+  }
+
+  static html(body: string, init: ResponseInit = {}): HttpResponse {
+    return withType(body, init, 'text/html');
+  }
+
+  static xml(body: string, init: ResponseInit = {}): HttpResponse {
+    return withType(body, init, 'text/xml');
+  }
+
+  static arrayBuffer(body: ArrayBuffer, init: ResponseInit = {}): HttpResponse {
+    return withType(body, init, 'application/octet-stream');
+  }
+
+  static formData(body: FormData, init: ResponseInit = {}): HttpResponse {
+    return new HttpResponse(body, init);
+  }
+
+  /** A network error: `fetch` rejects with a `TypeError`. */
+  static override error(): Response {
+    return Response.error();
+  }
+}
+
+function withType(body: BodyInit, init: ResponseInit, type: string): HttpResponse {
   const headers = new Headers(init.headers);
   if (!headers.has('content-type')) headers.set('content-type', type);
-  return new Response(body, { ...init, headers });
+  return new HttpResponse(body, { ...init, headers });
 }
 
 /** Let the request through to the real network (from inside a resolver). */

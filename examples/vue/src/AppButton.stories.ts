@@ -41,3 +41,14 @@ export const Toolbar: Story = {
       h(AppButton, { ...args, variant: 'secondary', size: 'small' }, () => 'Cancel'),
     ]),
 };
+
+/** The usual Vue story shape: a component with a `template` string (`vue` is Vue's full build here). */
+export const WithTemplate: Story = {
+  render: (args) => ({
+    components: { AppButton },
+    setup: () => ({ args }),
+    template:
+      '<p class="note">Template: <AppButton v-bind="args">{{ args.default }}</AppButton></p>',
+  }),
+  decorators: [() => ({ template: '<div class="framed" style="padding: 8px"><story /></div>' })],
+};

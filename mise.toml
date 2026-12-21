@@ -211,6 +211,8 @@ run = [
   "bun check --no-script -p examples/astro",
   "bun check --no-script -p examples/nuxt",
   "bun check --no-script -p examples/sveltekit",
+  "bun check --no-script -p examples/apps/hono",
+  "bun check --no-script -p examples/apps/preact",
 ]
 
 # --- テスト --------------------------------------------------------------------
@@ -251,6 +253,22 @@ run = [
   "bun src/cli.ts test --cwd examples/nuxt",
   "bun src/cli.ts test --cwd examples/sveltekit",
   "bun src/cli.ts test --cwd examples/tailwind",
+]
+
+[tasks."test:apps"]
+description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
+depends = ["setup"]
+# CI と同じ「初回ビルド」を毎回通すため、先に各カタログのキャッシュ（node_modules/.cache）を消す。
+# 部品と play は examples/apps/shared を全フレームワークで共有するので、同じ操作がどの描画でも通ることも確かめられる
+run = [
+  "rm -rf examples/apps/*/node_modules/.cache",
+  "bun src/cli.ts test --cwd examples/apps/react",
+  "bun src/cli.ts test --cwd examples/apps/preact",
+  "bun src/cli.ts test --cwd examples/apps/vue",
+  "bun src/cli.ts test --cwd examples/apps/svelte",
+  "bun src/cli.ts test --cwd examples/apps/lit",
+  "bun src/cli.ts test --cwd examples/apps/html",
+  "bun src/cli.ts test --cwd examples/apps/hono",
 ]
 
 [tasks."test:examples"]

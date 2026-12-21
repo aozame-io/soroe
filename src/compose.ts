@@ -5,6 +5,7 @@
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
@@ -18,6 +19,7 @@ import type {
   BeforeEach,
   Decorator,
   Globals,
+  RendererModule,
   LoaderFunction,
   Parameters,
   PlayFunction,
@@ -74,11 +76,12 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
 export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
+  decorated?: RendererModule['decorated'],
 ): (context: StoryContext) => RenderResult {
   const base = (context: StoryContext): RenderResult =>
     withHooks('render', context, () => storyFn(context.args, context));
   return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
-    const ref: { current?: StoryContext } = {};
+    const ref: { current?: StoryContext; last?: RenderResult } = {};
     const Story = (update?: { args?: Args }) => {
       const ctx = ref.current;
       if (ctx === undefined) throw new Error('Story() was called outside of a decorator render');
@@ -86,17 +89,24 @@ export function decorateStory(
         update !== undefined && Object.keys(update).length > 0
           ? { ...ctx, ...update, args: { ...ctx.args, ...update.args } }
           : ctx;
-      return inner(merged);
+      ref.last = inner(merged);
+      return ref.last;
     };
     return (context) => {
       ref.current = context;
-      return withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      ref.last = undefined;
+      const result = withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      // A decorator that returns `Story()` as is needs no wrapping.
+      return decorated === undefined || result === ref.last
+        ? result
+        : decorated(result, () => Story());
     };
   }, base);
 }
 
 export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
+  decorated?: RendererModule['decorated'];
 };
 
 function toRegex(v: unknown): RegExp | undefined {
@@ -116,7 +126,7 @@ function fallbackRender(exportName: string, component: unknown, options: Prepare
         `Story "${exportName}" has no render function and meta has no \`component\`.`,
       );
     }
-    return options.defaultRender(component, args);
+    return options.defaultRender(latestComponent(component), args);
   };
 }
 
@@ -162,8 +172,8 @@ export function prepareStory(
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
-    unboundStoryFn: decorateStory(render, decorators),
-    decorate: (other) => decorateStory(other, decorators),
+    unboundStoryFn: decorateStory(render, decorators, options.decorated),
+    decorate: (other) => decorateStory(other, decorators, options.decorated),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
     afterEach: layers.flatMap((l) => l.afterEach),

@@ -224,7 +224,18 @@ export default { component: AppButton, args: { variant: 'primary', default: 'Sav
 export const Toolbar = { render: (args) => h('div', [h(AppButton, args, () => 'OK')]) };
 ```
 
-`template: '...'` の文字列を実行時にコンパイルする書き方は、Vue の実行時コンパイラを入れていないので使えない。
+Storybook の Vue と同じく `vue` は完全ビルド（実行時のテンプレートコンパイラ入り）に解決するので、`{ components, setup, template: '...' }` を返すストーリーや、`template: '<div class="wrap"><story /></div>'` のデコレーターもそのまま書ける。
+
+```ts
+export const WithTemplate = {
+  render: (args) => ({
+    components: { AppButton },
+    setup: () => ({ args }),
+    template: '<AppButton v-bind="args" />',
+  }),
+  decorators: [() => ({ template: '<div style="padding: 8px"><story /></div>' })],
+};
+```
 
 ### Svelte 5
 
@@ -235,7 +246,7 @@ export const Toolbar = { render: (args) => h('div', [h(AppButton, args, () => 'O
 plugins = ["web-catalog/plugins/svelte"]
 ```
 
-ストーリーは `component` に args を渡すか、`render` で `{ Component, props }`（Storybook の Svelte と同じ形）を返す。args は反応する props として渡すので、Controls で変えても部品の状態は残る。
+ストーリーは `component` に args を渡すか、`render` で `{ Component, props }`（Storybook の Svelte と同じ形）を返す。args は反応する props として渡すので、Controls で変えても部品の状態は残る。デコレーターも `{ Component, props }` を返せて、その部品にはストーリーが `children` として渡る（`{@render children()}` で置く）。
 
 ### Lit
 
@@ -492,7 +503,7 @@ export const Loading: Story = {
 };
 ```
 
-- `http.get/post/put/patch/delete/head/options/all`（`:param`・`*`・正規表現・絶対 URL）、`graphql.query/mutation/operation`、`HttpResponse.json/text/html/xml/error`、`delay`、`passthrough`、`{ once: true }`
+- `http.get/post/put/patch/delete/head/options/all`（`:param`・`*`・正規表現・絶対 URL）、`graphql.query/mutation/operation`、`HttpResponse.json/text/html/xml/arrayBuffer/formData/error` と `new HttpResponse(body, { status })`（MSW と同じく Response のクラス）、`delay`、`passthrough`、`{ once: true }`
 - handler はストーリーの loaders より前に効くので、loaders の中の fetch もモックされる
 - 設定の `addons` に `'web-catalog/addons/msw'` を書くと有効になる（Storybook の msw-storybook-addon と同じく opt-in）。受けたリクエストは **Network** パネルに出る
 

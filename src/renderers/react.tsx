@@ -56,6 +56,9 @@ class ErrorBoundary extends Component<BoundaryProps, { error: Error | null }> {
   }
 }
 
+/** React re-renders on Bun's Fast Refresh updates by itself. */
+export const fastRefresh = true;
+
 export const render: RendererModule['render'] = async (storyFn, el) => {
   const state = roots.get(el) ?? { root: createRoot(el), generation: 0, failed: false };
   roots.set(el, state);

@@ -137,6 +137,25 @@ describe('vue renderer', () => {
     vue.unmount(canvas());
   });
 
+  test('decorators: `<story />` in a decorator component renders the inner story', async () => {
+    const vue = await import('../src/renderers/vue');
+    const { h, resolveComponent } = await import('vue');
+    const el = canvas();
+    const inner = () => ({ render: () => h('b', null, 'inner') });
+    // What `template: '<div class="wrap"><story /></div>'` compiles to
+    const wrapper = { render: () => h('div', { class: 'wrap' }, [h(resolveComponent('story'))]) };
+    await vue.render(() => vue.decorated(wrapper, inner), el, ctx(el));
+    expect(el.querySelector('.wrap > b')?.textContent).toBe('inner');
+    const own = { components: { Other: inner() }, render: () => h(resolveComponent('story')) };
+    await vue.render(() => vue.decorated(own, inner), el, ctx(el));
+    expect(el.querySelector('b')?.textContent).toBe('inner');
+    // VNodes and non-objects pass through untouched
+    const node = h('i');
+    expect(vue.decorated(node, inner)).toBe(node);
+    expect(vue.decorated('<p>', inner)).toBe('<p>');
+    vue.unmount(el);
+  });
+
   test('default render (slot args) and source snippets', async () => {
     const vue = await import('../src/renderers/vue');
     const { h, isVNode } = await import('vue');

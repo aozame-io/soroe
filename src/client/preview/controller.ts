@@ -197,6 +197,7 @@ export function createController(o: ControllerOptions) {
       entry.title,
       {
         defaultRender: renderer.defaultRender,
+        decorated: renderer.decorated,
       },
     );
     const c: Current = {
