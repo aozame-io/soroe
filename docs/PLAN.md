@@ -103,7 +103,7 @@ web-catalog dev / build
 - ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach・afterEach・beforeAll・play の `mount`、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
-- アドオン API（[ADDONS.md](./ADDONS.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・msw・i18n（`addons` に書いて入れる）
+- アドオン API（[addons/](./addons/index.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・msw・i18n（`addons` に書いて入れる）
 - モジュールのモック（`sb.mock` / `mocks`・`__mocks__`・automock・`mocked()`）、`fn()` の mockReturnValue / mockResolvedValue など
 - ソースの表示: 色付け・行番号、`docs.source` の type / transform / language / format
 - URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
@@ -133,9 +133,9 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | 静的ビルド・HMR                                                                       | ある                                                                                                                                                                            |
 | Vitest アドオン（ストーリーを Vitest で回す）                                         | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）                                                                                                              |
 | Composition（別の Storybook を束ねる）                                                | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                                                                                                                |
-| アドオン API、measure・pseudo-states・themes・links・design                           | ある（[ADDONS.md](./ADDONS.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                    |
+| アドオン API、measure・pseudo-states・themes・links・design                           | ある（[addons/](./addons/index.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                |
 | MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え       | ある（MSW 本体は入れない。書き方は同じ）                                                                                                                                        |
-| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）             | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）                                                                                                      |
+| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）             | ある（[get-started/frameworks/](./get-started/frameworks/index.md)）。Astro もある（Storybook には無い）                                                                        |
 | Preact・Vue・Svelte・Lit のレンダラー                                                 | ある（.vue / .svelte は Bun のプラグイン）                                                                                                                                      |
 | Solid・Angular などのレンダラー                                                       | 無い（`RendererModule` を書けば足せる）                                                                                                                                         |
 | ビジュアルテスト（Chromatic の比較の部分）                                            | ある（`web-catalog test --visual`）                                                                                                                                             |

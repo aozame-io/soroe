@@ -1,0 +1,79 @@
+# Browse stories
+
+The catalog has four areas: the **sidebar** on the left, the **canvas** in the middle, the
+**toolbar** above the canvas and the **addon panel** below it (or to its right).
+
+## Sidebar
+
+The sidebar lists every component and its stories, grouped by the slashes in their titles
+(`Components/Forms/TextField`). Top-level groups can be shown as section headings ("roots") or as
+folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
+
+- **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names.
+- **Filter by tag** with the button next to the search field. Include or exclude tags, or use the
+  built-in filters for docs pages, stories with a play function and tests. The selection is kept in
+  the URL (`tags=`), so you can share a filtered view.
+- **Docs pages** appear as the first entry of a component when it has one (see
+  [Autodocs](../writing-docs/autodocs.md)), and standalone Markdown or MDX pages appear where their
+  title puts them.
+- **Tests** written with `.test()` appear under their story (see
+  [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)).
+- The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page and the
+  layout toggles.
+
+## Canvas
+
+The canvas is an iframe that renders the selected story. It is the same page you can open on its own
+or embed elsewhere (see [Embed](../sharing/embed.md)), so the story runs exactly as it would in
+isolation.
+
+## Toolbar
+
+From left to right, the toolbar holds the tools that change how the canvas is shown:
+
+- reload the story (remount), zoom in, zoom out and reset;
+- the [background](../essentials/backgrounds.md) and grid;
+- the [measure and outline](../essentials/measure-and-outline.md) tools;
+- the [viewport](../essentials/viewport.md) size and rotation;
+- toolbar menus from your [globals](../essentials/toolbars-and-globals.md), such as a theme or locale;
+- the accessibility vision simulator;
+- on the right: full screen, open the canvas in a new tab, copy the story link and, on the dev
+  server, open the story file in your editor.
+
+## Addon panel
+
+| Panel         | Shows                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Controls      | A form for the story's args ([Controls](../essentials/controls.md))                                                 |
+| Actions       | Calls of callback args such as `onClick` ([Actions](../essentials/actions.md))                                      |
+| Interactions  | Each step of the play function, with a step debugger ([Interaction tests](../writing-tests/interaction-testing.md)) |
+| Accessibility | axe-core results for the story ([Accessibility tests](../writing-tests/accessibility-testing.md))                   |
+| Code          | The story's source, highlighted ([Code panel](../writing-docs/code-panel.md))                                       |
+
+Addons you install can add panels of their own, such as Network for mocked requests or Design for a
+design file.
+
+## Keyboard shortcuts
+
+The defaults follow Storybook's. On macOS they use ⌥ and ⌘, elsewhere Alt and Ctrl.
+
+| Keys            | Action                                     | Keys              | Action                           |
+| --------------- | ------------------------------------------ | ----------------- | -------------------------------- |
+| `⌥ S`           | Show or hide the sidebar                   | `⌥ ↑` / `⌥ ↓`     | Previous / next component        |
+| `⌥ A`           | Show or hide the addon panel               | `⌥ ←` / `⌥ →`     | Previous / next story            |
+| `⌥ D`           | Move the panel to the bottom or right      | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | Collapse / expand the whole tree |
+| `⌥ T`           | Show or hide the toolbar                   | `⌥ R`             | Remount the story                |
+| `⌥ F`           | Full screen (`Esc` leaves it)              | `⌥ ⇧ I`           | Open the canvas in a new tab     |
+| `⌘ K`           | Search                                     | `⌥ ⇧ L`           | Copy the story link              |
+| `1` / `2` / `3` | Focus the sidebar / canvas / panel         | `⌥ ⇧ E`           | Open in editor (dev server only) |
+| `⌘ ,`           | About page                                 | `⌘ ⇧ ,`           | Keyboard shortcuts page          |
+| `F6` / `⇧ F6`   | Move between the sidebar, canvas and panel |                   |                                  |
+
+Change them on the Keyboard shortcuts page (`?path=/settings/shortcuts`): click a field and press the
+new keys, or press `Backspace` to go back to the default. Your choices are saved in the browser.
+`F6` cannot be changed.
+
+## Light and dark
+
+The catalog follows your operating system's light or dark setting. To brand it or force one scheme,
+see [Theming](../configure/theming.md).

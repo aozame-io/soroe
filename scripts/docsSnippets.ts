@@ -1,0 +1,191 @@
+/**
+ * Checks the code samples in docs/ (`mise run docs:check`, and `mise run test:docs` with Chrome).
+ *
+ * A fenced block whose info string has `file=<path>` is written to `<path>` in a small project made
+ * for its page: a copy of docs/_fixture (a React project with a few components) with the page's
+ * files on top. `project=<name>` puts a block in another project of the same page (for samples
+ * that would overwrite each other); `project=main,<name>` puts it in both. Then:
+ *
+ * 1. every project is type checked together (`bun check`, the repository's strict tsconfig)
+ * 2. every project is built (`web-catalog build`): stories are indexed and bundled
+ * 3. with `--test`, every story is rendered in Chrome with its play function and a11y checks
+ *    (`web-catalog test`), and `*.test.ts(x)` samples run with `bun test` (happy-dom, from the fixture)
+ *
+ * Code blocks in ts / tsx / js / jsx / mdx must say `file=…`, or `nocheck` when they cannot run
+ * on their own (a framework that is not installed here, a fragment of a larger file). The projects
+ * live in docs/.snippets (git-ignored) so that `web-catalog` and `react` resolve like they do in a
+ * user's project: through node_modules (a link to this repository) and the repository's packages.
+ */
+/* oxlint-disable no-await-in-loop -- ページのプロジェクトを順に書き、順に検査する（並べるとビルドの出力が混ざり、どこで落ちたか読めない） */
+import { cp, mkdir, rm, symlink } from 'node:fs/promises';
+import { dirname, join, relative, resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dir, '..');
+const DOCS = join(ROOT, 'docs');
+const FIXTURE = join(DOCS, '_fixture');
+const OUT = join(DOCS, '.snippets');
+const CLI = join(ROOT, 'src/cli.ts');
+/** Languages whose blocks must be checked or say why not. */
+const CODE = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'mdx']);
+
+type Block = { page: string; line: number; lang: string; attrs: Map<string, string> };
+type Snippet = Block & { body: string };
+
+const runTests = process.argv.includes('--test');
+
+/** Fenced blocks of one Markdown file, with the `key=value` / `flag` words after the language. */
+function parseBlocks(page: string, text: string): Snippet[] {
+  const blocks: Snippet[] = [];
+  const lines = text.split('\n');
+  let open: { fence: string; block: Block; body: string[] } | undefined;
+  for (const [i, line] of lines.entries()) {
+    if (open === undefined) {
+      const start = /^(\s*)(`{3,}|~{3,})\s*(\S*)\s*(.*)$/u.exec(line);
+      if (start === null) continue;
+      const attrs = new Map<string, string>();
+      for (const word of (start[4] ?? '').split(/\s+/u).filter(Boolean)) {
+        const eq = word.indexOf('=');
+        if (eq === -1) attrs.set(word, '');
+        else attrs.set(word.slice(0, eq), word.slice(eq + 1));
+      }
+      open = {
+        fence: start[2] ?? '```',
+        block: { page, line: i + 1, lang: start[3] ?? '', attrs },
+        body: [],
+      };
+      continue;
+    }
+    if (
+      line.trim().startsWith(open.fence) &&
+      line.trim().replaceAll(open.fence[0] ?? '`', '') === ''
+    ) {
+      blocks.push({ ...open.block, body: `${open.body.join('\n')}\n` });
+      open = undefined;
+      continue;
+    }
+    open.body.push(line);
+  }
+  return blocks;
+}
+
+function where(b: Block): string {
+  return `${relative(ROOT, b.page)}:${String(b.line)}`;
+}
+
+async function run(cmd: string[], cwd = ROOT): Promise<boolean> {
+  const proc = Bun.spawn(cmd, { cwd, stdout: 'inherit', stderr: 'inherit' });
+  return (await proc.exited) === 0;
+}
+
+async function main(): Promise<number> {
+  const pages: string[] = [];
+  for await (const file of new Bun.Glob('**/*.md').scan({ cwd: DOCS })) {
+    if (file.startsWith('_fixture/') || file.startsWith('.snippets/')) continue;
+    pages.push(join(DOCS, file));
+  }
+  pages.sort();
+
+  const problems: string[] = [];
+  const projects = new Map<string, Snippet[]>();
+  let unchecked = 0;
+  for (const page of pages) {
+    for (const block of parseBlocks(page, await Bun.file(page).text())) {
+      const file = block.attrs.get('file');
+      if (file === undefined) {
+        if (CODE.has(block.lang)) {
+          if (block.attrs.has('nocheck')) unchecked += 1;
+          else problems.push(`${where(block)}: ${block.lang} block without file=… or nocheck`);
+        }
+        continue;
+      }
+      if (file === '' || file.startsWith('/') || file.split('/').includes('..')) {
+        problems.push(`${where(block)}: file= must be a relative path inside the project`);
+        continue;
+      }
+      const slug = relative(DOCS, page).replace(/\.md$/u, '').replaceAll('/', '__');
+      // project=a,b writes the block to several projects; `main` is the page's default one
+      for (const project of (block.attrs.get('project') ?? 'main').split(',')) {
+        const key = project === 'main' ? slug : `${slug}--${project}`;
+        const list = projects.get(key) ?? [];
+        if (list.some((s) => s.attrs.get('file') === file)) {
+          problems.push(`${where(block)}: ${file} is written twice in one project (use project=…)`);
+        }
+        list.push(block);
+        projects.set(key, list);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    for (const p of problems) console.error(p);
+    return 1;
+  }
+
+  await rm(OUT, { recursive: true, force: true });
+  await mkdir(join(OUT, 'node_modules'), { recursive: true });
+  // `web-catalog` resolves to this repository, as an installed package would
+  await symlink(ROOT, join(OUT, 'node_modules/web-catalog'), 'dir');
+  for (const [key, snippets] of projects) {
+    const dir = join(OUT, key);
+    await cp(FIXTURE, dir, { recursive: true });
+    await rm(join(dir, 'README.md'));
+    await Bun.write(join(dir, 'package.json'), Bun.file(join(FIXTURE, 'package.fixture.json')));
+    await rm(join(dir, 'package.fixture.json'));
+    for (const s of snippets) {
+      const target = join(dir, s.attrs.get('file') ?? '');
+      await mkdir(dirname(target), { recursive: true });
+      await Bun.write(target, s.body);
+    }
+  }
+  await Bun.write(
+    join(OUT, 'tsconfig.json'),
+    JSON.stringify(
+      {
+        extends: '../../tsconfig.json',
+        compilerOptions: {
+          noUnusedLocals: false,
+          // next is not installed here: its modules are typed by the mocks the Next.js plugin swaps in
+          paths: Object.fromEntries(
+            ['link', 'navigation', 'image', 'headers'].map((m) => [
+              `next/${m}`,
+              [
+                `../../src/frameworks/nextjs/mocks/${m}${m === 'link' || m === 'image' ? '.tsx' : '.ts'}`,
+              ],
+            ]),
+          ),
+        },
+        include: ['**/*', '*/.web-catalog/*'],
+        exclude: ['node_modules', '**/catalog-static'],
+      },
+      null,
+      2,
+    ),
+  );
+
+  const count = [...projects.values()].reduce((n, s) => n + s.length, 0);
+  process.stdout.write(
+    `docs: ${String(count)} samples in ${String(projects.size)} projects (${String(unchecked)} marked nocheck)\n`,
+  );
+  if (!(await run(['bun', 'check', '--no-script', '-p', OUT]))) return 1;
+
+  let failed = 0;
+  for (const key of projects.keys()) {
+    const dir = join(OUT, key);
+    const cmd = runTests
+      ? ['bun', CLI, 'test', '--cwd', dir]
+      : ['bun', CLI, 'build', '--cwd', dir, '-o', join(dir, 'catalog-static')];
+    let ok = await run(cmd, dir);
+    // Samples of unit tests (portable stories, bun test) run too
+    const tests = await Array.fromAsync(new Bun.Glob('**/*.test.{ts,tsx}').scan({ cwd: dir }));
+    if (ok && runTests && tests.length > 0) ok = await run(['bun', 'test'], dir);
+    if (!ok) {
+      console.error(`docs: ${runTests ? 'test' : 'build'} failed in ${relative(ROOT, dir)}`);
+      failed += 1;
+    }
+  }
+  process.stdout.write(
+    `docs: ${String(projects.size - failed)} of ${String(projects.size)} projects passed ${runTests ? 'test' : 'build'}\n`,
+  );
+  return failed === 0 ? 0 : 1;
+}
+
+if (import.meta.main) process.exitCode = await main();

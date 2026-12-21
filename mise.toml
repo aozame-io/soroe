@@ -283,6 +283,16 @@ run = [
   "cd tailwind && bun test",
 ]
 
+[tasks."docs:check"]
+description = "docs/ のコードサンプルを型チェックし、ページごとのプロジェクトとしてビルドする（scripts/docsSnippets.ts）"
+depends = ["setup"]
+run = "bun scripts/docsSnippets.ts"
+
+[tasks."test:docs"]
+description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
+depends = ["setup"]
+run = "bun scripts/docsSnippets.ts --test"
+
 [tasks."test:visual"]
 description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
 depends = ["setup"]
@@ -387,6 +397,7 @@ depends = [
   "typecheck",
   "test:coverage",
   "test:examples",
+  "docs:check",
 ]
 
 [tasks."check:push"]

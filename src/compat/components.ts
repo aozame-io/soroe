@@ -1,7 +1,7 @@
 /**
  * `storybook/internal/components` for React addons (compat mode): the common building blocks,
  * drawn with the catalog UI's own classes so they look like the built-in tools. Only the props
- * listed in docs/ADDONS.md are supported; the rest are ignored.
+ * listed in docs/addons/storybook-addons.md are supported; the rest are ignored.
  */
 import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 
