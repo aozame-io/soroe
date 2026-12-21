@@ -9,17 +9,18 @@ import { afterAll, beforeAll } from 'bun:test';
  * must be imported with `await import()` inside a test or `beforeAll`, after `setupDom()` has run.
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
+import type { IOptionalBrowserSettings } from 'happy-dom';
 
 export const ORIGIN = 'http://localhost:6006';
 
-export function setupDom(body = ''): void {
+export function setupDom(body = '', settings: IOptionalBrowserSettings = {}): void {
   beforeAll(() => {
     GlobalRegistrator.register({
       url: `${ORIGIN}/`,
       width: 1024,
       height: 768,
       // iframes never load a page here; the tests stand in for the other window themselves.
-      settings: { navigator: { userAgent: 'happy-dom' } },
+      settings: { navigator: { userAgent: 'happy-dom' }, ...settings },
     });
     document.body.innerHTML = body;
   });
