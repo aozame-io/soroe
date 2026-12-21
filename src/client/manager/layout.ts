@@ -2,6 +2,7 @@
 import { themeToCssVars, toTheme } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
+import type { LayoutState } from './managerConfig';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
 import { app as root, canvas, frameWrap, iframe, renderBrand } from './ui';
@@ -63,13 +64,54 @@ export function setZoom(z: number): void {
   applyViewport();
 }
 
+function layoutState(): LayoutState {
+  return {
+    path:
+      state.page ??
+      (state.selectedId === undefined ? '/' : `/${state.viewMode}/${state.selectedId}`),
+    storyId: state.selectedId,
+    viewMode: state.viewMode,
+    singleStory: false,
+    index: state.index.entries,
+    layout: {
+      isFullscreen: state.fullscreen,
+      panelPosition: state.panelPosition,
+      showNav: state.sidebarOpen,
+      showPanel: state.panelOpen,
+      showToolbar: state.toolbarOpen,
+    },
+  };
+}
+
+/** `layoutCustomisations.<key>(state, defaultValue)`, or the default. */
+function customised(key: 'showSidebar' | 'showToolbar' | 'showPanel', shown: boolean): boolean {
+  const fn = getConfig().layoutCustomisations?.[key];
+  if (fn === undefined) return shown;
+  try {
+    return fn(layoutState(), shown) ?? shown;
+  } catch (error) {
+    console.error(`[web-catalog] layoutCustomisations.${key} failed`, error);
+    return shown;
+  }
+}
+
+/** What is actually shown: the user's toggles, then `layoutCustomisations`. */
+export function shownParts(): { sidebar: boolean; panel: boolean; toolbar: boolean } {
+  return {
+    sidebar: customised('showSidebar', state.sidebarOpen && !state.fullscreen),
+    panel: customised(
+      'showPanel',
+      state.panelOpen && !state.fullscreen && state.viewMode !== 'docs',
+    ),
+    toolbar: customised('showToolbar', state.toolbarOpen),
+  };
+}
+
 export function applyLayout(app: App): void {
-  root.classList.toggle('no-sidebar', !state.sidebarOpen || state.fullscreen);
-  root.classList.toggle(
-    'no-panel',
-    !state.panelOpen || state.fullscreen || state.viewMode === 'docs',
-  );
-  root.classList.toggle('no-toolbar', !state.toolbarOpen);
+  const shown = shownParts();
+  root.classList.toggle('no-sidebar', !shown.sidebar);
+  root.classList.toggle('no-panel', !shown.panel);
+  root.classList.toggle('no-toolbar', !shown.toolbar);
   root.classList.toggle('panel-right', state.panelPosition === 'right');
   app.renderToolbar();
   syncA11y(app);
@@ -82,11 +124,7 @@ let sentA11y: boolean | undefined;
  * ~680 KB axe-core chunk is not downloaded for a plain visit. `force` re-sends to a new preview.
  */
 export function syncA11y(app: App, force = false): void {
-  const enabled =
-    state.panelOpen &&
-    !state.fullscreen &&
-    state.viewMode === 'story' &&
-    state.activePanel === 'a11y';
+  const enabled = shownParts().panel && state.viewMode === 'story' && state.activePanel === 'a11y';
   if (!force && enabled === sentA11y) return;
   sentA11y = enabled;
   app.post({ type: 'setA11y', enabled });

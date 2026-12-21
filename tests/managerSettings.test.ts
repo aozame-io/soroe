@@ -1,48 +1,17 @@
 /** Settings pages, sidebar menu, F6 landmarks and "Open in editor" against a booted manager. */
-import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
+import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { API } from '../src/client/manager/storybookApi';
-import type { IndexEntry } from '../src/types';
-import { fakeWindow, flush, setupDom, urlOf } from './dom';
+import { flush, setupDom } from './dom';
+import { $, $$, bootManager, entry, key, managerConfigScript, path } from './managerBoot';
 
-setupDom(
-  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.9' })}</script>`,
-);
-
-const entry = (title: string, name: string): IndexEntry => ({
-  id: `${title.toLowerCase()}--${name.toLowerCase()}`,
-  title,
-  name,
-  exportName: name,
-  importPath: `./src/${title}.stories.ts`,
-  type: 'story',
-  tags: [],
-});
-const ENTRIES = [entry('Button', 'Primary'), entry('Button', 'Secondary'), entry('Card', 'Basic')];
-const INDEX = { v: 5, entries: Object.fromEntries(ENTRIES.map((e) => [e.id, e])) };
+setupDom(managerConfigScript());
 
 /** Requests to the open-in-editor endpoint, and what it answers next. */
 const editorCalls: unknown[] = [];
 let editorAnswer: () => Response = () => Response.json({ error: null });
 
-const preview = fakeWindow();
 let api: API | undefined;
-const $ = (sel: string): HTMLElement => {
-  const el = document.querySelector<HTMLElement>(sel);
-  if (el === null) throw new Error(`not found: ${sel}`);
-  return el;
-};
-const $$ = (sel: string): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(sel)];
-const key = (
-  k: string,
-  init: KeyboardEventInit = {},
-  target: EventTarget = document.body,
-): void => {
-  target.dispatchEvent(
-    new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
-  );
-};
-const path = (): string | null => new URLSearchParams(location.search).get('path');
 const input = (label: string): HTMLInputElement => {
   const el = document.querySelector<HTMLInputElement>(`.wc-shortcut-input[aria-label="${label}"]`);
   if (el === null) throw new Error(`no input ${label}`);
@@ -51,51 +20,26 @@ const input = (label: string): HTMLInputElement => {
 const app = (): HTMLElement => $('#app');
 
 beforeAll(async () => {
-  globalThis.fetch = Object.assign(
-    async (req: string | URL | Request, init?: RequestInit): Promise<Response> => {
-      if (urlOf(req).endsWith('/__web-catalog/open-in-editor')) {
-        editorCalls.push(JSON.parse(typeof init?.body === 'string' ? init.body : ''));
-        return editorAnswer();
-      }
-      return Response.json(INDEX);
+  ({ api } = await bootManager({
+    url: '/?path=/settings/shortcuts',
+    entries: [entry('Button', 'Primary'), entry('Button', 'Secondary'), entry('Card', 'Basic')],
+    fetchOther: (url, init) => {
+      if (!url.endsWith('/__web-catalog/open-in-editor')) return undefined;
+      editorCalls.push(JSON.parse(typeof init?.body === 'string' ? init.body : ''));
+      return editorAnswer();
     },
-    { preconnect: () => undefined },
-  );
-  const logError = console.error.bind(console);
-  spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
-    if (args[0] instanceof Error && args[0].message.includes('Iframe page loading is disabled'))
-      return;
-    logError(...args);
-  });
-  Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', {
-    configurable: true,
-    get: () => preview.win,
-  });
-  Element.prototype.scrollIntoView = () => undefined;
-  Object.assign(globalThis, {
-    WebSocket: class {
-      addEventListener(): void {
-        // the dev socket is not under test here
-      }
+    register: (registered) => {
+      void registered.setAddonShortcut('acme/menu', {
+        label: 'Say hi',
+        defaultShortcut: ['alt', 'H'],
+        actionName: 'hi',
+        showInMenu: true,
+        action: () => {
+          document.body.dataset['hi'] = String(Number(document.body.dataset['hi'] ?? 0) + 1);
+        },
+      });
     },
-  });
-  const { addons } = await import('../src/client/manager/storybookApi');
-  addons.register('acme/menu', (registered) => {
-    api = registered;
-    void registered.setAddonShortcut('acme/menu', {
-      label: 'Say hi',
-      defaultShortcut: ['alt', 'H'],
-      actionName: 'hi',
-      showInMenu: true,
-      action: () => {
-        document.body.dataset['hi'] = String(Number(document.body.dataset['hi'] ?? 0) + 1);
-      },
-    });
-  });
-  history.replaceState(null, '', '/?path=/settings/shortcuts');
-  const { boot } = await import('../src/client/manager/main');
-  await boot();
-  await flush();
+  }));
 });
 
 describe('settings pages', () => {

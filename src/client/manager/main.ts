@@ -11,7 +11,7 @@ import { managerContext } from './context';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
-import { applyManagerConfig, listenToResizer } from './managerLayout';
+import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
@@ -32,6 +32,7 @@ import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
+import { layoutParams } from './urlParams';
 
 function resetStoryState(): void {
   urlArgsApplied();
@@ -73,6 +74,7 @@ const app: App = {
     // A composed (ref) entry is shown by the other catalog's own iframe
     if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
     syncUrl(!push);
+    applyLayout(app);
     if (changed) dispatchEvent(STORY_CHANGED, [id]);
     app.renderSidebar();
     app.renderPanel();
@@ -228,6 +230,7 @@ export async function boot(): Promise<void> {
     app.renderPanel();
   });
   readUrl();
+  applyUrlLayout(layoutParams(location.search));
   renderPage();
   await loadRefs();
   await loadIndex();

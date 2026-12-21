@@ -14,7 +14,7 @@ import type { App } from './app';
 import { managerContext } from './context';
 import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
-import { applyLayout, togglePanelPosition, toggleToolbar } from './layout';
+import { applyLayout, shownParts, togglePanelPosition, toggleToolbar } from './layout';
 import { openInEditor } from './openInEditor';
 import { isPage, showPage } from './pages';
 import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from './registry';
@@ -222,6 +222,9 @@ function createApi(app: App, ops: Ops = app): API {
       return Promise.resolve(value);
     },
     togglePanel: layoutToggle('panelOpen', app),
+    getIsFullscreen: () => state.fullscreen,
+    getIsPanelShown: () => shownParts().panel,
+    getIsNavShown: () => shownParts().sidebar,
     togglePanelPosition: (position) => {
       if (position === undefined || position !== state.panelPosition) togglePanelPosition(app);
     },

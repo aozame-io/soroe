@@ -62,8 +62,8 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | サイドバー（検索・開閉・選んだものを含むコンポーネントも閉じる）・ルート・`storySort`                                         | ✅   |                                                                                                       |
 | サイドバーのタグの絞り込み（含める / 除く、既定の選択）                                                                       | ❌   |                                                                                                       |
 | `addons.setConfig`（`navSize`・`panelPosition`・`showToolbar`・`enableShortcuts`・`selectedPanel`・`sidebar.showRoots` など） | ✅   |                                                                                                       |
-| `layoutCustomisations`（`showSidebar` / `showToolbar` を関数で決める）・`toolbar.<id>.hidden`                                 | ❌   |                                                                                                       |
-| URL の `full=1`・`nav=0`・`panel=0\|right\|bottom`・`toolbar=0`・`shortcuts=0`・`addonPanel=`                                 | ❌   | 埋め込みでよく使う                                                                                    |
+| `layoutCustomisations`（`showSidebar` / `showToolbar` / `showPanel` を関数で決める）・`toolbar.<id>.hidden`                   | ✅   |                                                                                                       |
+| URL の `full=1`・`nav=0`・`panel=0\|right\|bottom`・`shortcuts=0`・`addonPanel=`、独自のパラメーターを preview に渡す         | ✅   | 開いたときだけ効き、保存はしない（Storybook と同じ）。`addonPanel` は Storybook のパネル id も読む    |
 | 既定のキーボードショートカット                                                                                                | ✅   |                                                                                                       |
 | Keyboard shortcuts のページ（一覧と変更）・About のページ・サイドバーのメニュー                                               | ✅   | What's new・オンボーディングは無し。About は版とドキュメントへのリンクだけ                            |
 | F6 / Shift+F6 のランドマーク移動                                                                                              | ✅   |                                                                                                       |
@@ -125,7 +125,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 1. ~~**play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ~~（済み）
 2. ~~**CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）~~（済み。`run()` は残り）
-3. **画面**: タグの絞り込みと `tags` の設定、URL の `full` / `nav` / `panel` / `toolbar`、`layoutCustomisations`、
+3. **画面**: タグの絞り込みと `tags` の設定、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
    ~~ショートカットと About のページ、F6、エディタで開く~~（済み）
 4. **Highlight** と a11y の見え方のシミュレーション
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、`subcomponents`、
