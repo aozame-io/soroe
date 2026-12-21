@@ -31,13 +31,14 @@ describe('bunDist.json', () => {
     }
   });
 
-  test('package.json lists every bun package as an optional peer at the same version', () => {
+  test('package.json lists every bun package as an optional peer with the engines range', () => {
     const dist = readDist();
     const pkg: unknown = JSON.parse(
       readFileSync(join(import.meta.dir, '..', 'package.json'), 'utf8'),
     );
     for (const name of Object.keys(dist.packages)) {
-      expect(pkg).toHaveProperty(['peerDependencies', name], dist.version);
+      expect(pkg).toHaveProperty(['peerDependencies', name], `>=${dist.version}`);
+      expect(pkg).toHaveProperty(['engines', 'bun'], `>=${dist.version}`);
       expect(pkg).toHaveProperty(['peerDependenciesMeta', name, 'optional'], true);
     }
     expect(pkg).not.toHaveProperty('optionalDependencies');

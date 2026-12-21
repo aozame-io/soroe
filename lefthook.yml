@@ -1,4 +1,4 @@
-# Git フック（lefthook）。bun install の prepare で `lefthook install` が .git/hooks に張る。
+# Git フック（lefthook）。`mise install`（mise.toml の [hooks] postinstall）で `lefthook install` が .git/hooks に張る。
 # 中身は mise のタスクを呼ぶだけにして、何を検査するかは mise.toml に寄せる。
 # 承知で飛ばすときだけ: LEFTHOOK=0 git commit … / LEFTHOOK=0 git push …
 # 手元だけの上書きは lefthook-local.yml（.gitignore 済み）に書く。

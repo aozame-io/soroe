@@ -57,7 +57,7 @@ export WEB_CATALOG_CACHE_DIR="$work/bun-cache"
 first_fetch=1
 
 # --- tarball -----------------------------------------------------------------------
-# --ignore-scripts: prepare（husky）は開発用なので走らせない
+# --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
 tarball="$work/$tarball"
 # MDX の docs ページは任意の peerDependency。使う側と同じく一緒に入れる（版は devDependencies と揃える）
@@ -86,7 +86,12 @@ check() {
     case $name in
     npm)
       pm=(npm)
-      npm install --no-audit --no-fund "$tarball" "$mdx"
+      npm install --no-audit --no-fund "$tarball" "$mdx" 2>&1 | tee "$project/npm.log"
+      # インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
+      if grep -q 'install-scripts' "$project/npm.log"; then
+        echo "web-catalog にインストールスクリプトがあります" >&2
+        exit 1
+      fi
       ;;
     pnpm)
       "${pm[@]}" add "$tarball" "$mdx"
