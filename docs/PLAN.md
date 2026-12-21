@@ -45,6 +45,7 @@ web-catalog dev / build
 | play の道具             | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                                                                                                              | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                                               |
 | 型と lint               | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                                                                                                                       | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                                          |
 | ビルドキャッシュ        | いまは入れない。大規模リポで計測して遅くなったら検討する                                                                                                                                       | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                                               |
+| ビジュアルテスト        | PNG の読み書きと比較を自前で持つ。基準画像は OS ごと。CI は PR の base と撮り比べて知らせる                                                                                                    | pngjs・pixelmatch が要らない。OS とフォントで画素が変わる。意図した変更でも差分は出るので、落とさず人が見る                                                                            |
 | レンダラーの置き場所    | 組み込みレンダラーはプロジェクトの cache にコピーして束ねる                                                                                                                                    | web-catalog をリンクで入れる（workspaces・npm link）と、react / hono が web-catalog 側から解決されて 2 つになり、hooks が壊れる。コピーならプロジェクトの 1 つに揃う                   |
 | Storybook との合わせ方  | 独自の機能や書き方は作らず、Storybook 9+ の仕様と挙動に合わせる（背景・ビューポートの parameters / globals の形、既定のショートカット、OS に従うライト / ダーク、Interactions のステップ実行） | 移行する人が覚え直さずに済む。独自の機能は保守の重さに見合わない。ロゴ・ピンクの配色・名前は商標なので使わない                                                                         |
 | バージョン              | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                                                                                                         | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                                                                           |
@@ -82,6 +83,7 @@ web-catalog dev / build
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
+- ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
 - URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
@@ -94,7 +96,7 @@ web-catalog dev / build
 
 ## Storybook との対応
 
-Chromatic との連携は入れない（決定済み）。
+Chromatic との連携は入れない（決定済み）。見た目の比較は自前で手元と CI で回す。
 
 | Storybook の機能                                                                     | ここでは                                                                         |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -113,7 +115,8 @@ Chromatic との連携は入れない（決定済み）。
 | Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）       |
 | Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                       |
 | Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                          |
-| Chromatic・ビジュアルテスト                                                          | 入れない                                                                         |
+| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                                              |
+| Chromatic との連携                                                                   | 入れない                                                                         |
 | Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）                                 |
 
 ## 次にやること（優先順）

@@ -19,6 +19,8 @@ coveragePathIgnorePatterns = [
   "src/renderers/**",
   "src/testing.ts",
   "src/runner.ts",
+  "src/visualRunner.ts",
+  "src/timeout.ts",
   "tests/**",
   "examples/**",
   # メタフレームワークの差し替え（モック）と、ブラウザでだけ動く部分。test:stories で本物のブラウザから確かめる

@@ -94,13 +94,38 @@ jobs:
       - run: mise run test:install
 
   stories:
-    name: ストーリーの描画・play・a11y（web-catalog test）
+    name: ストーリーの描画・play・a11y・見た目の差分（web-catalog test）
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # 見た目の差分で PR の base を別の作業ツリーに出すので、base のブランチまで取る
+          # （`cond && 0 || 1` は 0 が偽なので常に 1 になる。小さいリポジトリなので素直に全部取る）
+          fetch-depth: 0
       - *bun-cache
       - *mise
       - run: mise run test:stories
+      # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。
+      # 意図した見た目の変更でも差分は出るので、ジョブは落とさずに知らせるだけ。
+      # 中身はジョブのサマリー（表）と成果物 visual-report（HTML。基準・今回・差分の画像つき）で見る
+      - name: 見た目の差分（PR の base と比べる）
+        id: visual
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          mise run test:visual:base "$RUNNER_TEMP/base"
+      - name: 見た目の差分のレポートを残す
+        if: github.event_name == 'pull_request' && steps.visual.outcome == 'failure'
+        # 保存枠の上限などで残せなくても CI は落とさない（サマリーに表は出ている）
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-report
+          path: visual-report/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -18,6 +18,7 @@ bunx web-catalog dev      # http://localhost:6006
 bunx web-catalog build    # catalog-static/ に静的なカタログを出す
 bunx web-catalog preview  # ビルドしたものを配信して確かめる
 bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる
+bunx web-catalog test --visual  # さらに全ストーリーを撮って基準画像と比べる（ビジュアルリグレッション）
 ```
 
 | コマンド      | 内容                                                                                                   |
@@ -30,6 +31,8 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 | `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
 
 オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
+
+`test` の見た目のオプション: `--visual`（撮って比べる）、`-u, --update`（基準画像を撮り直す）、`--snapshots <dir>`（基準画像の置き場をそのまま指定）、`--report <dir>`（レポートの置き場）、`--missing <write|fail|skip>`（基準画像が無いとき。既定は CI で fail、それ以外は write）
 
 ### npm / pnpm / yarn で入れる
 
@@ -207,6 +210,38 @@ parameters: {
 
 違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
 
+## ビジュアルリグレッションテスト
+
+`web-catalog test --visual` は、play と a11y のあとに各ストーリーを撮り、基準画像と画素で比べる。外部サービスは使わず、手元でも CI でも同じコマンドで回る。画像の読み書きと比較も自前（PNG の読み書きと YIQ の色差）なので、依存は増えない。
+
+```sh
+bunx web-catalog test --visual    # 比べる。基準画像が無いストーリーは、手元では基準を作り、CI では落とす
+bunx web-catalog test -u          # 意図して見た目を変えたら、撮り直してコミットする
+```
+
+- 基準画像は `__visual__/<プラットフォーム>/<ストーリー id>.png`。OS ごとにフォントやアンチエイリアスが違うので、プラットフォームでフォルダを分ける（CI と同じ OS で撮ったものをコミットする）
+- 差分があると、`catalog-visual-report/index.html` に基準・今回・差分（変わった画素を赤）を並べたレポートと `report.json` を出す。GitHub Actions の中ではジョブのサマリーにも表を足す
+- 撮る範囲はストーリーの中身とその周り 16px（`fullscreen` のレイアウトは画面全体）。中央寄せの小さなボタンが大きな余白に埋もれない
+- 撮る前に、アニメーションとトランジションを終わらせ、カーソルを隠し、フォントと画像の読み込みを待つ
+
+```ts
+// ストーリーごと（meta・preview にも書ける）。web-catalog.config の visual が既定値になる
+parameters: {
+  visual: {
+    viewports: [375, { width: 1280, height: 800 }], // ビューポートごとに撮る（既定 1024×768）
+    mask: ['.timestamp'],    // 毎回変わる所を塗りつぶす
+    delay: 200,              // 準備ができたあとに待つ ms
+    threshold: 0.1,          // 画素ごとの色の許容（0〜1）
+    maxDiffPixels: 10,       // これだけの画素の違いは通す（maxDiffPixelRatio は割合で）
+    disable: true,           // 撮らない（タグ '!visual' でも同じ）
+  },
+},
+```
+
+この中で動く JavaScript が測ったレイアウトは、ビューポートを切り替えても測り直されない（CSS のメディアクエリは効く）。
+
+基準画像をコミットせずに PR ごとに比べるやり方もある。PR の base を別の作業ツリーに出し、そこで `test -u --snapshots <一時フォルダ>` で撮ってから、PR 側で `test --visual --snapshots <同じフォルダ> --missing skip` で比べる。同じマシンで両方を撮るので、OS やフォントの揺れが入らない。このリポジトリの CI はこのやり方（`scripts/visual-against-base.sh`）で、差分はジョブのサマリーと成果物 `visual-report` で見る。
+
 ## Tailwind CSS などのバンドラープラグイン
 
 Tailwind CSS v4 は、Bun で使うときと同じ設定のまま動く。プロジェクトの `bunfig.toml` に公式の Bun プラグインを書き、preview で CSS を読むだけ。
@@ -381,6 +416,7 @@ Interactions タブは Storybook と同じくステップ実行できる。⏮�
 ```sh
 mise run dev          # 例（React）のカタログ。dev:preact / dev:vue / dev:svelte / dev:lit / dev:hono / dev:vanilla / dev:tailwind もある
 mise run check        # CI と同じ検査をまとめて回す
+mise run test:visual  # 例の見た目を手元の基準画像と比べる（変える前に test:visual:update）
 mise run fmt          # 整形と自動修正
 ```
 
