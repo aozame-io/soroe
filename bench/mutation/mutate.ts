@@ -10,12 +10,29 @@
  * change that makes no difference (a cache size, a fast path). Read the survivors, not the score.
  *
  * The file is changed **in place** and put back after each mutant (also on Ctrl+C), so don't edit
- * the checkout while it runs. See run.sh for the arguments; results go to results/<file>.json.
+ * the checkout while it runs. Results go to results/<file>.json.
+ *
+ *   bun bench/mutation/mutate.ts src/csf.ts src/storySort.ts   # given files
+ *   MAX=40 bun bench/mutation/mutate.ts src/png.ts              # more mutants per file (default 25)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
-import ts from 'typescript';
+/** TypeScript (for its parser): the checkout's copy, else one installed once under $WORK. */
+async function loadTypeScript(): Promise<typeof import('typescript')> {
+  try {
+    return (await import('typescript')).default;
+  } catch {
+    const work = process.env['WORK'] ?? '/tmp/soroe-mutation';
+    mkdirSync(work, { recursive: true });
+    if (!existsSync(join(work, 'node_modules/typescript/package.json'))) {
+      writeFileSync(join(work, 'package.json'), '{"private":true}');
+      Bun.spawnSync(['bun', 'add', '--exact', 'typescript@5.9.3'], { cwd: work });
+    }
+    return (await import(join(work, 'node_modules/typescript/lib/typescript.js'))).default;
+  }
+}
+const ts = await loadTypeScript();
 
 const ROOT = resolve(import.meta.dir, '../..');
 const OUT = join(import.meta.dir, 'results');

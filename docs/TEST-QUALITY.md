@@ -24,13 +24,13 @@
 
 - 静的な洗い出し: `skip` / `only` / `todo` / 固定の `sleep`、`toBeDefined()` などゆるい判定の数、expect を呼ばない試験
   （`bun test --reporter=junit` の `assertions="0"`）。
-- ミューテーション: [bench/mutation/](../bench/mutation/run.sh)。ファイルごとに演算子や真偽値・条件・戻り値などを 1 か所だけ変え
+- ミューテーション: [bench/mutation/](../bench/mutation/mutate.ts)。ファイルごとに演算子や真偽値・条件・戻り値などを 1 か所だけ変え
   （乱数は種固定で 25 体まで）、そのファイルを（src 経由も含め）読む試験だけを `--bail` で回す。
   Stryker は bun test 用のランナーが無く、全試験（約 90 秒）を変異ごとに回すことになるので使わなかった。
   `tests/runner.test.ts`（約 1 分）は runner 以外では外した。
 
 ```sh
-bash bench/mutation/run.sh src/storySort.ts src/png.ts   # 結果は bench/mutation/results/
+bun bench/mutation/mutate.ts src/storySort.ts src/png.ts   # 結果は bench/mutation/results/
 ```
 
 「生き残った」変異は、試験の穴か、結果が変わらない変更（キャッシュの上限、速い道と遅い道が同じ答えになるなど）のどちらか。
