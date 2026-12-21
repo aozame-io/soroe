@@ -23,6 +23,10 @@ turns stories into tests in a few ways, all built on the same stories, so you wr
 
 Stories tagged `!test` are left out everywhere.
 
+**Differs from Storybook:** `web-catalog test` also fails a story that renders nothing (no element or
+text in the story root and nothing added to `<body>`, such as a portal), even without an error. This
+catches a renderer that silently draws nothing. Tag a story that is empty on purpose with `!test`.
+
 ## Not yet supported
 
 - Code coverage for stories (Storybook's coverage addon and the test widget's coverage).
