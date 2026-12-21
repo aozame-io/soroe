@@ -31,24 +31,25 @@ web-catalog dev / build
 
 ## 決めたこと
 
-| 項目                 | 決めたこと                                                                                            | 理由                                                                                                                                                                 |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 実装の言語           | Bun（TypeScript）。Rust は使わない                                                                    | 重い所（束ね・変換・Markdown・ファイル監視）は Bun 自身が Zig/C++ でやっている。Rust にしても速くなる所が残らず、配布と開発が重くなる                                |
-| Rust を入れる所      | 計測でボトルネックが出たら、インデクサだけを napi のモジュールにする                                  | インデクサは純粋な関数（文字列 → エントリ）なので、差し替えが閉じる。いまは 15 ストーリーで数 ms                                                                     |
-| ストーリーの形式     | CSF3 互換。ID の規則も Storybook と同じ                                                               | 移行の手間を最小にし、URL もそのまま使える                                                                                                                           |
-| 一覧の作り方         | 実行せずに静的に読む                                                                                  | 起動を速くし、壊れたファイルがあっても他は動く。動的な title などは実行時の値を使う                                                                                  |
-| dev の再読み込み     | Bun の HMR に任せる                                                                                   | 自前で束ね直さないので、変更から反映までが速い                                                                                                                       |
-| manager の画面       | フレームワークなし                                                                                    | 利用者のレンダラーと独立させ、配る JS を小さく保つ                                                                                                                   |
-| レンダラー           | React・hono/jsx・vanilla の 3 つと、自作の差し込み口（`RendererModule`）                              | 利用者の多い React と、軽さを求める人向けの hono/jsx、Web Components 向けの vanilla                                                                                  |
-| play の道具          | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                     | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                             |
-| 型と lint            | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                              | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                        |
-| ビルドキャッシュ     | いまは入れない。大規模リポで計測して遅くなったら検討する                                              | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                             |
-| レンダラーの置き場所 | 組み込みレンダラーはプロジェクトの cache にコピーして束ねる                                           | web-catalog をリンクで入れる（workspaces・npm link）と、react / hono が web-catalog 側から解決されて 2 つになり、hooks が壊れる。コピーならプロジェクトの 1 つに揃う |
-| バージョン           | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                                                         |
-| テストランナー       | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                                                          |
-| a11y                 | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`        | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                                                    |
-| MDX の変換           | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ       | 下の「MDX の計測」を参照                                                                                                                                             |
-| MDX の描画           | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる   | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                           |
+| 項目                   | 決めたこと                                                                                                                                                                                     | 理由                                                                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 実装の言語             | Bun（TypeScript）。Rust は使わない                                                                                                                                                             | 重い所（束ね・変換・Markdown・ファイル監視）は Bun 自身が Zig/C++ でやっている。Rust にしても速くなる所が残らず、配布と開発が重くなる                                |
+| Rust を入れる所        | 計測でボトルネックが出たら、インデクサだけを napi のモジュールにする                                                                                                                           | インデクサは純粋な関数（文字列 → エントリ）なので、差し替えが閉じる。いまは 15 ストーリーで数 ms                                                                     |
+| ストーリーの形式       | CSF3 互換。ID の規則も Storybook と同じ                                                                                                                                                        | 移行の手間を最小にし、URL もそのまま使える                                                                                                                           |
+| 一覧の作り方           | 実行せずに静的に読む                                                                                                                                                                           | 起動を速くし、壊れたファイルがあっても他は動く。動的な title などは実行時の値を使う                                                                                  |
+| dev の再読み込み       | Bun の HMR に任せる                                                                                                                                                                            | 自前で束ね直さないので、変更から反映までが速い                                                                                                                       |
+| manager の画面         | フレームワークなし                                                                                                                                                                             | 利用者のレンダラーと独立させ、配る JS を小さく保つ                                                                                                                   |
+| レンダラー             | React・hono/jsx・vanilla の 3 つと、自作の差し込み口（`RendererModule`）                                                                                                                       | 利用者の多い React と、軽さを求める人向けの hono/jsx、Web Components 向けの vanilla                                                                                  |
+| play の道具            | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                                                                                                              | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                             |
+| 型と lint              | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                                                                                                                       | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                        |
+| ビルドキャッシュ       | いまは入れない。大規模リポで計測して遅くなったら検討する                                                                                                                                       | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                             |
+| レンダラーの置き場所   | 組み込みレンダラーはプロジェクトの cache にコピーして束ねる                                                                                                                                    | web-catalog をリンクで入れる（workspaces・npm link）と、react / hono が web-catalog 側から解決されて 2 つになり、hooks が壊れる。コピーならプロジェクトの 1 つに揃う |
+| Storybook との合わせ方 | 独自の機能や書き方は作らず、Storybook 9+ の仕様と挙動に合わせる（背景・ビューポートの parameters / globals の形、既定のショートカット、OS に従うライト / ダーク、Interactions のステップ実行） | 移行する人が覚え直さずに済む。独自の機能は保守の重さに見合わない。ロゴ・ピンクの配色・名前は商標なので使わない                                                       |
+| バージョン             | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                                                                                                         | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                                                         |
+| テストランナー         | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ                                                                                          | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                                                          |
+| a11y                   | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`                                                                                                 | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                                                    |
+| MDX の変換             | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                                                                                | 下の「MDX の計測」を参照                                                                                                                                             |
+| MDX の描画             | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                                                                            | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                           |
 
 ## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0、@mdx-js/mdx 3.1.1）
 
@@ -67,13 +68,13 @@ web-catalog dev / build
 ## できていること
 
 - CSF3: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
-- Controls（型からの推測、`table.category`、リセット）、Actions、Interactions（段ごとの結果）、Code（ソースの断片）
+- Controls（型からの推測、`table.category`、リセット）、Actions、Interactions（段ごとの結果とステップ実行）、Code（ソースの断片）
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
-- ツールバー: 背景・グリッド・アウトライン・ビューポート・ズーム・globalTypes・テーマ
-- URL に args と globals を残す、キーボード操作
+- ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
+- URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
 - 静的ビルド、`preview` コマンド、`init` コマンド
 - ポータブルストーリー（`composeStories`）で単体テストに使う
@@ -82,19 +83,21 @@ web-catalog dev / build
 
 Chromatic との連携は入れない（決定済み）。
 
-| Storybook の機能                                                                     | ここでは                                                      |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                          |
-| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                          |
-| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                          |
-| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える） |
-| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                |
-| ポータブルストーリー（composeStories）                                               | ある                                                          |
-| 静的ビルド・HMR                                                                      | ある                                                          |
-| Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                 |
-| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                          |
-| Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                       |
-| Chromatic・ビジュアルテスト                                                          | 入れない                                                      |
+| Storybook の機能                                                                     | ここでは                                                                         |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                                             |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                                             |
+| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある（背景・ビューポートは Storybook 9 の形、Interactions はステップ実行つき）   |
+| 既定のキーボードショートカット                                                       | ある（about / shortcuts のページ、F6 のランドマーク移動、エディタで開く は無い） |
+| URL の args / globals の書き方                                                       | 違う（いまは JSON。Storybook の `key:value;` 形式に合わせるのが次の候補）        |
+| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える）                    |
+| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                                   |
+| ポータブルストーリー（composeStories）                                               | ある                                                                             |
+| 静的ビルド・HMR                                                                      | ある                                                                             |
+| Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                                    |
+| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                                             |
+| Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                                          |
+| Chromatic・ビジュアルテスト                                                          | 入れない                                                                         |
 
 ## 次にやること（優先順）
 

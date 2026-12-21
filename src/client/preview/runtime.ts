@@ -44,7 +44,7 @@ export async function start(options: PreviewOptions): Promise<void> {
   const globals = {
     backgrounds: undefined,
     outline: undefined,
-    grid: undefined,
+    viewport: undefined,
     ...initialGlobalsOf(preview),
   };
   const controller = createController({
@@ -78,6 +78,10 @@ export async function start(options: PreviewOptions): Promise<void> {
         void run(() => controller.rerun());
         break;
       }
+      case 'playControl': {
+        void run(() => controller.playControl(msg.action, msg.index));
+        break;
+      }
       case 'setA11y': {
         void run(() => controller.setA11y(msg.enabled));
         break;
@@ -94,6 +98,7 @@ export async function start(options: PreviewOptions): Promise<void> {
     post({
       type: 'shortcut',
       key: e.key,
+      code: e.code,
       shift: e.shiftKey,
       alt: e.altKey,
       meta: e.metaKey || e.ctrlKey,

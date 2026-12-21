@@ -12,14 +12,19 @@ export type ToPreview =
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
   | { type: 'rerun' }
+  /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */
+  | { type: 'playControl'; action: 'start' | 'back' | 'next' | 'end' | 'goto'; index?: number }
   /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
   | { type: 'setA11y'; enabled: boolean };
 
-export type PlayStatus = 'running' | 'passed' | 'failed';
+export type PlayStatus = 'running' | 'paused' | 'passed' | 'failed';
 
 export type PlayStep = {
   label: string;
-  status: PlayStatus;
+  /** `pending`: not reached yet while the debugger is paused. */
+  status: Exclude<PlayStatus, 'paused'> | 'pending';
+  /** Nesting level (an interaction inside a `step`). */
+  depth?: number;
   ms?: number;
   error?: string;
 };
@@ -55,7 +60,14 @@ export type ToManager =
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
   | { type: 'argsUpdated'; id: string; args: Args; source?: string }
   | { type: 'navigate'; id: string }
-  | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean }
+  | {
+      type: 'shortcut';
+      key: string;
+      code?: string;
+      shift: boolean;
+      alt: boolean;
+      meta: boolean;
+    }
   | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] };
 
 const TO_PREVIEW = new Set([
@@ -64,6 +76,7 @@ const TO_PREVIEW = new Set([
   'resetArgs',
   'setGlobals',
   'rerun',
+  'playControl',
   'setA11y',
 ]);
 const TO_MANAGER = new Set([

@@ -79,5 +79,5 @@ export const AllVariants: Story = {
 /** `globals` fix the toolbar for this story: it always renders on the dark theme. */
 export const OnDark: Story = {
   name: 'On dark',
-  globals: { theme: 'dark', backgrounds: 'dark' },
+  globals: { theme: 'dark', backgrounds: { value: 'dark' } },
 };

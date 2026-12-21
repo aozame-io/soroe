@@ -5,15 +5,8 @@ import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
 import type { App } from './app';
 import { debounce, h } from './dom';
-import {
-  applyLayout,
-  applyTheme,
-  applyViewport,
-  toggleFullscreen,
-  togglePanel,
-  toggleSidebar,
-  watchSystemTheme,
-} from './layout';
+import { handleShortcut, installKeyboard } from './keyboard';
+import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPanel } from './panel';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
@@ -58,6 +51,7 @@ const app: App = {
     state.globals = { ...state.globals, ...patch };
     app.post({ type: 'setGlobals', globals: patch });
     syncUrl();
+    applyViewport();
     app.renderToolbar();
   },
   renderSidebar: () => {
@@ -85,49 +79,7 @@ function firstStoryId(): string | undefined {
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
-function step(delta: number): void {
-  const matches = filterEntries(state.index, state.query);
-  const leaves = leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
-  const i = leaves.findIndex((e) => e.id === state.selectedId);
-  const next = leaves.at((i + delta) % leaves.length);
-  if (next !== undefined) app.select(next.id);
-}
-
-// ---------- keyboard ----------
-const KEYS: Record<string, () => void> = {
-  f: () => toggleFullscreen(app),
-  a: () => togglePanel(app),
-  s: () => toggleSidebar(app),
-  j: () => step(1),
-  k: () => step(-1),
-};
-
-function handleShortcut(key: string, alt: boolean, meta: boolean): boolean {
-  if ((meta && key.toLowerCase() === 'k') || key === '/') {
-    search.focus();
-    search.select();
-    return true;
-  }
-  if (meta) return false;
-  const nav = alt ? { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[key] : undefined;
-  if (nav !== undefined) {
-    step(nav);
-    return true;
-  }
-  const action = KEYS[key.toLowerCase()];
-  action?.();
-  return action !== undefined;
-}
-
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
-document.addEventListener('keydown', (e) => {
-  if (isTyping(e.target)) return;
-  if (handleShortcut(e.key, e.altKey, e.metaKey || e.ctrlKey)) e.preventDefault();
-});
+installKeyboard(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
@@ -158,8 +110,13 @@ search.addEventListener('keydown', (e) => {
 // ---------- panel resizer ----------
 function move(ev: PointerEvent): void {
   const rect = mainEl.getBoundingClientRect();
-  const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));
-  mainEl.style.setProperty('--panel-h', `${height}px`);
+  if (state.panelPosition === 'right') {
+    const width = Math.min(rect.width - 160, Math.max(200, rect.right - ev.clientX));
+    mainEl.style.setProperty('--panel-w', `${width}px`);
+  } else {
+    const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));
+    mainEl.style.setProperty('--panel-h', `${height}px`);
+  }
 }
 
 resizer.addEventListener('pointerdown', (e) => {
@@ -172,6 +129,7 @@ resizer.addEventListener('pointerdown', (e) => {
     () => {
       resizer.removeEventListener('pointermove', move);
       store.set('panelH', mainEl.style.getPropertyValue('--panel-h'));
+      store.set('panelW', mainEl.style.getPropertyValue('--panel-w'));
       iframe.style.pointerEvents = '';
     },
     { once: true },
@@ -182,7 +140,7 @@ resizer.addEventListener('pointerdown', (e) => {
 listenToPreview((msg, ev) => {
   if (ev.source !== iframe.contentWindow) return;
   handlePreviewMessage(app, msg, (s) => {
-    handleShortcut(s.key, s.alt, s.meta);
+    handleShortcut(app, s);
   });
 });
 
@@ -236,6 +194,8 @@ async function start(): Promise<void> {
   watchSystemTheme();
   const panelH = store.get('panelH');
   if (typeof panelH === 'string' && panelH !== '') mainEl.style.setProperty('--panel-h', panelH);
+  const panelW = store.get('panelW');
+  if (typeof panelW === 'string' && panelW !== '') mainEl.style.setProperty('--panel-w', panelW);
   readUrl();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
