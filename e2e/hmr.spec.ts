@@ -1,37 +1,56 @@
 /**
- * HMR（dev だけ）: ストーリーのファイルを書き換えると、再読み込みなしで画面が追いつく。
+ * HMR（dev だけ）: ストーリーのファイルや、ストーリーが読む部品のファイルを書き換えると、再読み込みなしで画面が追いつく。
  * 書き換えるのは e2e/fixtures/hmr の写し（e2e/.hmr/）なので、リポジトリのファイルは汚れない。
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './fixtures';
 
 const file = resolve(import.meta.dirname, '.hmr/src/Greeting.stories.ts');
+const component = resolve(import.meta.dirname, '.hmr/src/Greeting.ts');
+
+/** 再読み込みされていないことを、ページに置いた印が残っているかで見る */
+const mark = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.dataset['e2eMarker'] = 'kept';
+  });
 
 // 同じファイルを書き換えるので、この spec の中は順番に回す
 test.describe.configure({ mode: 'serial' });
 
 test.describe('hmr', () => {
   let original = '';
+  let originalComponent = '';
 
   test.beforeAll(async () => {
     original = await readFile(file, 'utf8');
+    originalComponent = await readFile(component, 'utf8');
   });
 
   test.afterEach(async () => {
     await writeFile(file, original);
+    await writeFile(component, originalComponent);
   });
 
   test('should update the story when its file changes', async ({ catalog }) => {
     await catalog.open('hmr', 'path=/story/hmr-greeting--default');
     await expect(catalog.previewRoot()).toHaveText('Hello, world!');
-    // 再読み込みされていないことを、ページに置いた印が残っているかで見る
-    await catalog.page.evaluate(() => {
-      document.documentElement.dataset['e2eMarker'] = 'kept';
-    });
+    await mark(catalog.page);
 
-    await writeFile(file, original.replace('Hello,', 'Hi,'));
+    await writeFile(file, original.replace("name: 'world'", "name: 'there'"));
+    await expect(catalog.previewRoot()).toHaveText('Hello, there!', { timeout: 10_000 });
+    await expect(catalog.page.locator('html')).toHaveAttribute('data-e2e-marker', 'kept');
+  });
+
+  test('should update the story when a component it imports changes', async ({ catalog }) => {
+    await catalog.open('hmr', 'path=/story/hmr-greeting--default');
+    await expect(catalog.previewRoot()).toHaveText('Hello, world!');
+    await mark(catalog.page);
+
+    await writeFile(component, originalComponent.replace('Hello,', 'Hi,'));
     await expect(catalog.previewRoot()).toHaveText('Hi, world!', { timeout: 10_000 });
     await expect(catalog.page.locator('html')).toHaveAttribute('data-e2e-marker', 'kept');
   });

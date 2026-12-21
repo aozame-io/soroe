@@ -264,7 +264,7 @@ plugins = ["web-catalog/plugins/svelte"]
 
 `renderer: 'lit'`。`render` は `html` のテンプレートを返す。`component` にタグ名（`'tag-input'`）を書くと、args をプロパティとして渡し、`onChange` のような関数は `change` イベントで受ける。変わった args だけを書き込むので、要素が自分で持っている状態は残る。
 
-> **bunfig.toml のプラグインについて**: Bun の dev サーバーは「起動したディレクトリ」の `bunfig.toml` を読む。`--cwd` で別のディレクトリを指すとプラグインが効かない（そのときは警告を出す）。プロジェクトのディレクトリで `web-catalog dev` を起動すること。
+> **bunfig.toml のプラグインについて**: Bun の dev サーバーはプラグインを起動時の bunfig からしか読まない。`web-catalog dev` はプロジェクトの `bunfig.toml` に自前の dev 用プラグインを足した bunfig を生成し、プロジェクトのフォルダで自分を起動し直す（`--cwd` で別のフォルダを指しても効く）。`startDevServer()` を直接呼ぶときは、プロジェクトのフォルダで起動すること（違えば警告を出す）。
 
 ### Next.js・Astro・Nuxt・SvelteKit
 
@@ -407,7 +407,7 @@ import '../src/app.css';
 ```
 
 - dev（HMR つき）も `build` も同じ `[serve.static] plugins` を読む。ストーリーや MDX に書いたクラスはその場で CSS になる
-- Bun の dev サーバーはプラグインを**起動したフォルダの** bunfig.toml からしか読まない。`--cwd` で別のフォルダを指したときは、web-catalog がそのフォルダで dev を起動し直す
+- Bun の dev サーバーはプラグインを起動時の bunfig からしか読まないので、`web-catalog dev` はプロジェクトの bunfig.toml を引き継いだ bunfig を生成して、プロジェクトのフォルダで自分を起動し直す
 - `dark:` を `data-theme` などで切り替えるなら `@custom-variant` を書く（例: [examples/tailwind](examples/tailwind)）
 - 注意: `bun-plugin-tailwind` 0.1.2 は Tailwind の変換器を中に持っていて（4.1 系）、入れた `tailwindcss` の版ではなくそちらで変換する。新しい版で足されたユーティリティが出ないときはこれを疑う
 - Tailwind v3（PostCSS）は扱わない
@@ -558,7 +558,7 @@ mocks: ['./src/lib/analytics.ts', { path: 'uuid', spy: true }],
 - 同じ階層に `__mocks__/<名前>.ts`（パッケージなら `<root>/__mocks__/<パッケージ名>.ts`）があれば、そのファイルに差し替える
 - ストーリーでは `mocked(getUser).mockReturnValue(...)` / `mockResolvedValue` などで振る舞いを決める（`beforeEach` で書くのがおすすめ）。描画のたびに初期状態へ戻る
 - docs ページはストーリーを 1 つずつ順に描いて、それぞれのモックを効かせる。モックはページ全体で 1 つなので、あとから再描画で読み直す値は最後のストーリーのものになる
-- dev サーバーは Bun の仕様で bunfig からしかバンドラーのプラグインを読まないので、モックがあると `web-catalog dev` は生成した bunfig で自分を起動し直す（手元の bunfig.toml の内容は引き継ぐ）
+- dev サーバーは Bun の仕様で bunfig からしかバンドラーのプラグインを読まないので、`web-catalog dev` は生成した bunfig で自分を起動し直す（手元の bunfig.toml の内容は引き継ぐ）。モックのプラグインもそこに入る
 
 ## ロケールの切り替え（i18n）
 

@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from 'web-catalog';
 
+import { Greeting } from './Greeting';
+
 type Args = { name: string };
 
 const meta: Meta<Args> = {
   title: 'HMR/Greeting',
+  component: Greeting,
   args: { name: 'world' },
-  render: ({ name }) => `<p class="greeting">Hello, ${name}!</p>`,
 };
 export default meta;
 

@@ -14,6 +14,7 @@ import type { BunPlugin } from 'bun';
 
 import { ownPath } from '../../ownPaths';
 import { setupVue } from '../../plugins/vue';
+import { hotStory } from '../../storyHot';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
 import {
@@ -50,7 +51,8 @@ const nuxtPlugin: BunPlugin = {
       if (!isAppModule(root, path)) return undefined;
       const code = await Bun.file(path).text();
       return {
-        contents: injectIntoModule(code, await table(root), path),
+        // Story files are loaded here, not by the dev server's story plugin (it comes after this one).
+        contents: hotStory(injectIntoModule(code, await table(root), path), path),
         loader: path.endsWith('js') ? 'js' : 'ts',
       };
     });

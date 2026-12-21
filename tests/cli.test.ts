@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { BuildError, bundlePreview, writePreviewHtml } from '../src/builder';
 import { cli } from '../src/cli';
 import { loadConfig } from '../src/config';
+import { encodeStories, STORIES_ENV } from '../src/devBunfig';
 import { init } from '../src/init';
 import { log } from '../src/log';
 import { buildStatic } from '../src/static';
@@ -59,6 +60,14 @@ describe('cli', () => {
     capture();
     await cli(['index', '--cwd', dir, '--renderer', 'vanilla']);
     expect(entryIds(JSON.parse(out.join('\n')))).toEqual(['hello--world']);
+  });
+
+  test('test --visual refuses an unknown --missing mode', async () => {
+    capture();
+    await cli(['test', '--cwd', dir, '--visual', '--missing', 'sometimes']);
+    expect(process.exitCode).toBe(1);
+    process.exitCode = 0;
+    expect(out.join('\n')).toContain('--missing must be one of');
   });
 
   test('build, then preview the build; preview without a build fails', async () => {
@@ -132,6 +141,8 @@ describe('cli', () => {
 
   test('dev starts the dev server and opens the browser', async () => {
     capture();
+    // As in the process `web-catalog dev` restarts (with the generated bunfig): no restart here.
+    process.env[STORIES_ENV] = encodeStories(dir, []);
     const spawn = spyOn(Bun, 'spawn').mockImplementation(() => {
       throw new Error('no browser here');
     });
@@ -160,6 +171,7 @@ describe('cli', () => {
     for (const l of listeners) (l as () => void)();
     await Bun.sleep(50);
     expect(exit).toHaveBeenCalledWith(0);
+    Reflect.deleteProperty(process.env, STORIES_ENV);
     for (const l of [...listeners, ...process.listeners('SIGTERM').slice(-1)]) {
       process.off('SIGINT', l);
       process.off('SIGTERM', l);
@@ -168,17 +180,20 @@ describe('cli', () => {
 });
 
 describe('cli: dev with bundler plugins and preview', () => {
-  test('dev re-runs itself from the project directory when its bunfig.toml lists plugins', async () => {
+  test('dev re-runs itself from the project directory with a bunfig that keeps its plugins', async () => {
     const project = await mkdtemp(join(tmpdir(), 'wc-plugins-'));
     try {
       await Bun.write(join(project, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n');
       const killed: string[] = [];
+      let config: string | undefined;
       const spawn = spyOn(Bun, 'spawn').mockImplementation(((
         cmd: string[],
-        opts: { cwd: string },
+        opts: { cwd: string; env: Record<string, string | undefined> },
       ) => {
         expect(cmd).toContain(project);
         expect(opts.cwd).toBe(project);
+        expect(opts.env[STORIES_ENV]).toContain(project);
+        config = cmd.find((a) => a.startsWith('--config='))?.slice('--config='.length);
         return {
           kill: (signal: string) => {
             killed.push(signal);
@@ -191,6 +206,10 @@ describe('cli: dev with bundler plugins and preview', () => {
       const before = { int: process.listeners('SIGINT'), term: process.listeners('SIGTERM') };
       await cli(['dev', '--cwd', project]);
       expect(exit).toHaveBeenCalledWith(3);
+      // The generated bunfig lives in the cache folder: the project's plugin is named by its full path.
+      const bunfig = await Bun.file(String(config)).text();
+      expect(bunfig).toContain(JSON.stringify(join(project, 'plugin.ts')));
+      expect(bunfig).toContain('storyHotPlugin');
       const added = [
         ...process.listeners('SIGINT').filter((l) => !before.int.includes(l)),
         ...process.listeners('SIGTERM').filter((l) => !before.term.includes(l)),

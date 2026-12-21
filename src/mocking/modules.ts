@@ -252,19 +252,3 @@ export function decodeMocks(json: string | undefined): { entries: MockEntry[]; c
     : [];
   return { entries, cacheDir: typeof data['cacheDir'] === 'string' ? data['cacheDir'] : '' };
 }
-
-const SERVE_PLUGIN = ownPath('#internal/mocking/servePlugin');
-
-/**
- * bunfig for the restarted dev server: the user's own bunfig (if any) plus our plugin under
- * `[serve.static] plugins`, so existing plugins (Tailwind etc.) keep working.
- */
-export function serveBunfig(userBunfig: string): string {
-  const ours = JSON.stringify(SERVE_PLUGIN);
-  const section = /^\[serve\.static\][^\S\n]*$/mu;
-  if (!section.test(userBunfig))
-    return `${userBunfig.trimEnd()}\n\n[serve.static]\nplugins = [${ours}]\n`;
-  const plugins = /^(?<head>plugins\s*=\s*\[)/mu;
-  if (plugins.test(userBunfig)) return userBunfig.replace(plugins, `$<head>${ours}, `);
-  return userBunfig.replace(section, `[serve.static]\nplugins = [${ours}]`);
-}
