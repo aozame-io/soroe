@@ -9,6 +9,7 @@ import {
   isExportStory,
   sanitize,
   storyNameFromExport,
+  testEntry,
   toId,
 } from './csf';
 import {
@@ -17,6 +18,7 @@ import {
   extractStorySource,
   findStoryName,
   findStoryTags,
+  findStoryTests,
   jsDocBefore,
   matchString,
   matchStringArray,
@@ -65,6 +67,8 @@ export type CsfFileInfo = {
     description?: string | undefined;
     /** Story-level `tags`, merged with the meta's in the index. */
     tags: string[];
+    /** Names of the story's `.test()` calls (CSF Factories). */
+    tests: string[];
   }[];
   tags: string[];
 };
@@ -87,6 +91,7 @@ export function analyzeCsf(
     includeStories: nonEmpty(matchStringArray(metaSrc, 'includeStories')),
     excludeStories: nonEmpty(matchStringArray(metaSrc, 'excludeStories')),
   };
+  const tests = findStoryTests(code);
   const stories = exports
     .filter((key) => isExportStory(key, metaFilter))
     .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
@@ -102,6 +107,7 @@ export function analyzeCsf(
           ...findStoryTags(code, exportName),
           ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
         ],
+        tests: tests.get(exportName) ?? [],
       };
     });
   const title = matchString(metaSrc, 'title');
@@ -127,17 +133,20 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
   const kind = info.metaId ?? info.title;
   const importPath = `./${rel}`;
   const base = { title: info.title, importPath };
-  const stories = info.stories.map((s): IndexEntry => ({
-    ...base,
-    id: toId(kind, storyNameFromExport(s.exportName)),
-    name: s.name,
-    exportName: s.exportName,
-    type: 'story',
-    subtype: 'story',
-    tags: combineTags(...projectTags, ...info.tags, ...s.tags),
-    source: s.source,
-    description: markdown(s.description),
-  }));
+  const stories = info.stories.flatMap((s): IndexEntry[] => {
+    const story: IndexEntry = {
+      ...base,
+      id: toId(kind, storyNameFromExport(s.exportName)),
+      name: s.name,
+      exportName: s.exportName,
+      type: 'story',
+      subtype: 'story',
+      tags: combineTags(...projectTags, ...info.tags, ...s.tags),
+      source: s.source,
+      description: markdown(s.description),
+    };
+    return [story, ...s.tests.map((name) => testEntry(story, name))];
+  });
   // As in Storybook, a docs page only when a story ends up tagged `autodocs` (preview, meta or story).
   const docs: IndexEntry[] = stories.some((e) => e.tags.includes('autodocs'))
     ? [

@@ -95,7 +95,7 @@ web-catalog dev / build
 
 ## できていること
 
-- CSF3: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
+- CSF3 と CSF Factories（`definePreview` → `meta.story`、`.extend`・`.test`）: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
 - Controls（型からの推測、`table.category`、リセット）、Actions、Interactions（段ごとの結果とステップ実行）、Code（ソースの断片）
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え

@@ -3,6 +3,7 @@
  * guards instead of being trusted with `as`, so a malformed story degrades to
  * "missing field" rather than a crash deep inside rendering.
  */
+import { unwrapFactory } from './factoryTags';
 import { isRecord, stringArray, stringOr } from './guards';
 import type {
   ArgTypes,
@@ -73,8 +74,9 @@ function toFilter(v: unknown): StoryFilter {
   return v instanceof RegExp ? v : stringArray(v);
 }
 
-/** Read annotations from a meta / preview / story object (or a CSF2 story function). */
-export function readAnnotations(raw: unknown): NormalizedAnnotations {
+/** Read annotations from a meta / preview / story object (or a CSF2 story function, or a CSF Factory object). */
+export function readAnnotations(value: unknown): NormalizedAnnotations {
+  const raw = unwrapFactory(value);
   const fnStory = typeof raw === 'function';
   const src: Record<string, unknown> =
     typeof raw === 'function' || isRecord(raw) ? Object.fromEntries(Object.entries(raw)) : {};

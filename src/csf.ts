@@ -1,4 +1,5 @@
 /** CSF helpers shared by the server (indexer) and the browser (preview). */
+import type { IndexEntry } from './types';
 
 // `sanitize`, `toId` and `storyNameFromExport` are ports of Storybook's `storybook/internal/csf`
 // (MIT, see THIRD_PARTY_NOTICES.md), kept behaviour-for-behaviour identical so story ids and
@@ -93,4 +94,20 @@ export function combineTags(...tags: string[]): string[] {
     else out.add(tag);
   }
   return [...out];
+}
+
+/** A `<Story>.test()` entry under its story, as Storybook indexes it (`<story id>:<test>`, tag `test-fn`). */
+export function testEntry(story: IndexEntry, name: string): IndexEntry {
+  return {
+    title: story.title,
+    importPath: story.importPath,
+    id: `${story.id}:${sanitize(name)}`,
+    name,
+    exportName: story.exportName,
+    type: 'story',
+    subtype: 'test',
+    parent: story.id,
+    parentName: story.name,
+    tags: combineTags(...story.tags, '!autodocs', 'test-fn'),
+  };
 }

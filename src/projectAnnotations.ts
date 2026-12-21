@@ -13,6 +13,7 @@
 import { readAnnotations } from './annotations';
 import { globalTypesOf } from './client/preview/previewAnnotations';
 import { deepMerge, runBeforeAll } from './compose';
+import { previewLayers, unwrapFactory } from './factoryTags';
 import { isRecord } from './guards';
 import type { Preview } from './types';
 
@@ -25,7 +26,11 @@ function initialGlobals(raw: unknown): Record<string, unknown> {
 }
 
 export function composeProjectAnnotations(list: readonly unknown[]): Preview {
-  const layers = list.map((raw) => ({ raw, a: readAnnotations(raw) }));
+  // A `definePreview` object brings its `addons` along; they come before it, as in Storybook.
+  const layers = list
+    .flatMap((value) => previewLayers(value))
+    .map((value) => unwrapFactory(value))
+    .map((raw) => ({ raw, a: readAnnotations(raw) }));
   const render = layers.findLast((l) => l.a.render !== undefined)?.a.render;
   const beforeAll = layers.flatMap((l) => l.a.beforeAll);
   return {

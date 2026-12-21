@@ -9,6 +9,7 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { docsStories } from '../../docsStories';
+import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
@@ -56,7 +57,7 @@ function header(o: DocsOptions): HTMLElement {
   const parts = o.entry.title.split('/');
   const params = {
     ...docsParams(readAnnotations(o.preview).parameters),
-    ...docsParams(readAnnotations(o.mod['default']).parameters),
+    ...docsParams(readAnnotations(csfMeta(o.mod)).parameters),
   };
   return h(
     'header',
@@ -78,7 +79,7 @@ export function section(
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
-    o.mod['default'],
+    csfMeta(o.mod),
     o.preview,
     o.entry.title,
     {

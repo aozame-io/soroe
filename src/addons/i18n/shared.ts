@@ -8,6 +8,7 @@
  *
  * DOM-free except `applyLocale`, which only touches `document.documentElement`.
  */
+import { unwrapFactory } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
 
 /** The global the toolbar menu sets and stories read. */
@@ -51,7 +52,8 @@ function toLocales(value: unknown): Locales | undefined {
 type PreviewLike = { parameters: Record<string, unknown>; initialGlobals: Record<string, unknown> };
 
 function read(preview: unknown): PreviewLike {
-  const p = isRecord(preview) ? preview : {};
+  const raw = unwrapFactory(preview);
+  const p = isRecord(raw) ? raw : {};
   return {
     parameters: isRecord(p['parameters']) ? p['parameters'] : {},
     initialGlobals: isRecord(p['initialGlobals']) ? p['initialGlobals'] : {},

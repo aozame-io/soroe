@@ -20,10 +20,12 @@ import {
   type CsfModule,
   type PreparedStory,
 } from './compose';
+import { csfMeta, isTagged, storyTests } from './factoryTags';
 import { fn, isMock } from './fn';
 import { isRecord } from './guards';
 import { playExtras } from './instrument';
 import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
+import { composeProjectAnnotations } from './projectAnnotations';
 import type { Args, Globals, RendererModule } from './types';
 
 /** Which stories become tests, by tag. A story is tested unless it has `!test`. */
@@ -71,7 +73,9 @@ export function toRenderer(value: unknown): RendererModule {
 
 /** The preview file may be imported as a namespace (`import * as`) or its default export. */
 export function toPreview(value: unknown): unknown {
-  return isRecord(value) && 'default' in value ? value['default'] : value;
+  const preview = isRecord(value) && 'default' in value ? value['default'] : value;
+  // A `definePreview` object: its addons' annotations and its own, composed.
+  return isTagged(preview) ? composeProjectAnnotations([preview]) : preview;
 }
 
 const hasAny = (tags: string[], wanted: string[] | undefined): boolean =>
@@ -192,11 +196,17 @@ export async function runStory(
 export function prepareStories(mod: CsfModule, options: StoryTestOptions): PreparedStory[] {
   const renderer = toRenderer(options.renderer);
   const preview = toPreview(options.preview) ?? {};
-  return storiesOf(mod).map((exportName) =>
-    prepareStory(exportName, mod[exportName], mod['default'], preview, options.title, {
+  const prepare = (exportName: string, story: unknown): PreparedStory =>
+    prepareStory(exportName, story, csfMeta(mod), preview, options.title, {
       defaultRender: renderer.defaultRender,
-    }),
-  );
+    });
+  // A story's `.test()`s (CSF Factories) follow it, as in the index.
+  const out: PreparedStory[] = [];
+  for (const exportName of storiesOf(mod)) {
+    out.push(prepare(exportName, mod[exportName]));
+    for (const t of storyTests(mod[exportName])) out.push(prepare(exportName, t));
+  }
+  return out;
 }
 
 /**
@@ -217,8 +227,12 @@ export function registerStoryTests(
       const run = async () => {
         await runStory(prepared, rest);
       };
-      if (mode === 'skip') test.skip(prepared.name, run);
-      else test(prepared.name, run);
+      // A `.test()` is named after its story too: `Primary › renders the label`.
+      const parent = stories.find((p) => p.id === prepared.id);
+      const name =
+        parent === prepared ? prepared.name : `${String(parent?.name)} › ${prepared.name}`;
+      if (mode === 'skip') test.skip(name, run);
+      else test(name, run);
     }
   });
   return stories;

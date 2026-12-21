@@ -44,6 +44,21 @@ test.describe('framework-vanilla', () => {
     await expect(catalog.previewRoot()).toContainText('DOM node: Saved successfully.');
   });
 
+  test('should show CSF Factory tests under their story and run them', async ({ catalog }) => {
+    await catalog.open('vanilla', 'path=/story/web-components-counterbutton--big-steps');
+    // `.extend()` が StartsAtTen の args を引き継ぐ
+    await expect(catalog.previewRoot().locator('counter-button')).toContainText('10');
+    const testId = 'web-components-counterbutton--big-steps:adds-ten-per-click';
+    await expect(catalog.sidebarItem(testId)).toHaveCount(0);
+    const row = catalog.sidebarItem('web-components-counterbutton--big-steps').locator('xpath=..');
+    await row.getByRole('button', { name: 'Expand tests' }).click();
+    await catalog.sidebarItem(testId).click();
+    await expect(catalog.sidebarItem(testId)).toHaveClass(/is-selected/u);
+    await catalog.viewAddonPanel('Interactions');
+    await expect(catalog.panelContent().locator('.wc-play-status')).toHaveText('Pass');
+    await expect(catalog.previewRoot().locator('counter-button')).toContainText('20');
+  });
+
   test('should render a web component and log its events', async ({ catalog }) => {
     await catalog.open('vanilla', 'path=/story/web-components-counterbutton--starts-at-ten');
     await catalog.viewAddonPanel('Actions');

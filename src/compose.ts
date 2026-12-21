@@ -6,6 +6,7 @@
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { isExportStory, storyNameFromExport, toId } from './csf';
+import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
 import { withHooks } from './previewHooks';
@@ -173,7 +174,7 @@ export function prepareStory(
 
 /** All stories of a CSF module in export order. */
 export function storiesOf(mod: CsfModule): string[] {
-  const meta = readAnnotations(mod['default']);
+  const meta = readAnnotations(csfMeta(mod));
   return Object.keys(mod).filter((k) => isExportStory(k, meta));
 }
 
