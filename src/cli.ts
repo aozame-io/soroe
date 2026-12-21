@@ -31,7 +31,7 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
-  --renderer <name>  react | vanilla | hono | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
   --visual           test: screenshot every story and compare with its baseline

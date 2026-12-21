@@ -21,6 +21,13 @@ coveragePathIgnorePatterns = [
   "src/timeout.ts",
   "tests/**",
   "examples/**",
+  # メタフレームワークの差し替え（モック）と、ブラウザでだけ動く部分。test:stories で本物のブラウザから確かめる
+  "src/frameworks/*/mocks/**",
+  "src/frameworks/*/renderer.{ts,tsx}",
+  "src/frameworks/*/renderers/**",
+  "src/frameworks/*/ServerComponent.tsx",
+  "src/frameworks/astro/element.ts",
+  "src/frameworks/shared.ts",
 ]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"

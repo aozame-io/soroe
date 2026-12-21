@@ -6,7 +6,7 @@ Storybook の軽い代わりを Bun だけで作る。ここには「何を作�
 
 - 既存の Storybook のストーリー（CSF3）が、ほぼ書き換えずに動く
 - 起動とビルドが速い（dev の起動は数十 ms、例の静的ビルドは 4 コア環境で約 60 ms）
-- 依存が少ない。実行時に要るのは Bun と、使うレンダラー（React か hono）だけ
+- 依存が少ない。実行時に要るのは Bun と、使うフレームワーク（React・Preact・Vue・Svelte・Lit・hono のどれか）だけ
 - Bun の新しい機能を、使える所では使う
 
 ## 全体の形
@@ -31,26 +31,33 @@ web-catalog dev / build
 
 ## 決めたこと
 
-| 項目                 | 決めたこと                                                                                                                                 | 理由                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 実装の言語           | Bun（TypeScript）。Rust は使わない                                                                                                         | 重い所（束ね・変換・Markdown・ファイル監視）は Bun 自身が Zig/C++ でやっている。Rust にしても速くなる所が残らず、配布と開発が重くなる                                         |
-| Rust を入れる所      | 計測でボトルネックが出たら、インデクサだけを napi のモジュールにする                                                                       | インデクサは純粋な関数（文字列 → エントリ）なので、差し替えが閉じる。いまは 15 ストーリーで数 ms                                                                              |
-| ストーリーの形式     | CSF3 互換。ID の規則も Storybook と同じ                                                                                                    | 移行の手間を最小にし、URL もそのまま使える                                                                                                                                    |
-| 一覧の作り方         | 実行せずに静的に読む                                                                                                                       | 起動を速くし、壊れたファイルがあっても他は動く。動的な title などは実行時の値を使う。dev では中身が変わったファイルだけ読み直す（191 ファイルで約 100 ms → 約 5 ms）          |
-| dev の再読み込み     | Bun の HMR に任せる。生成する preview の入口が `import.meta.hot.accept` で全ストーリーを受け、保存されたモジュールだけを差し替えて描き直す | 自前で束ね直さないので速い。受けないと Bun はページごと読み直し、重い依存（Mantine の 1,263 ストーリーで JS 11 MB）を毎回落として実行し直す（保存→反映 約 890 ms → 約 40 ms） |
-| manager の画面       | フレームワークなし                                                                                                                         | 利用者のレンダラーと独立させ、配る JS を小さく保つ                                                                                                                            |
-| レンダラー           | React・hono/jsx・vanilla の 3 つと、自作の差し込み口（`RendererModule`）                                                                   | 利用者の多い React と、軽さを求める人向けの hono/jsx、Web Components 向けの vanilla                                                                                           |
-| play の道具          | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                                                          | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                                      |
-| 型と lint            | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                                                                   | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                                 |
-| ビルドキャッシュ     | いまは入れない。大規模リポで計測して遅くなったら検討する                                                                                   | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                                      |
-| レンダラーの置き場所 | 組み込みレンダラーはプロジェクトの cache にコピーして束ねる                                                                                | web-catalog をリンクで入れる（workspaces・npm link）と、react / hono が web-catalog 側から解決されて 2 つになり、hooks が壊れる。コピーならプロジェクトの 1 つに揃う          |
-| ビジュアルテスト     | PNG の読み書きと比較を自前で持つ。基準画像は OS ごと。CI は PR の base と撮り比べて知らせる                                                | pngjs・pixelmatch が要らない。OS とフォントで画素が変わる。意図した変更でも差分は出るので、落とさず人が見る                                                                   |
-| バージョン           | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                                                     | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                                                                  |
-| テストランナー       | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ                                      | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                                                                   |
-| a11y                 | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`                                             | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                                                             |
-| MDX の変換           | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                            | 下の「MDX の計測」を参照                                                                                                                                                      |
-| CSS の前処理         | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`        | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動したフォルダの bunfig からしか読まないので、`--cwd` が別なら dev をそのフォルダで起動し直す |
-| MDX の描画           | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                        | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                    |
+| 項目                    | 決めたこと                                                                                                                                        | 理由                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 実装の言語              | Bun（TypeScript）。Rust は使わない                                                                                                                | 重い所（束ね・変換・Markdown・ファイル監視）は Bun 自身が Zig/C++ でやっている。Rust にしても速くなる所が残らず、配布と開発が重くなる                                                  |
+| Rust を入れる所         | 計測でボトルネックが出たら、インデクサだけを napi のモジュールにする                                                                              | インデクサは純粋な関数（文字列 → エントリ）なので、差し替えが閉じる。いまは 15 ストーリーで数 ms                                                                                       |
+| ストーリーの形式        | CSF3 互換。ID の規則も Storybook と同じ                                                                                                           | 移行の手間を最小にし、URL もそのまま使える                                                                                                                                             |
+| 一覧の作り方            | 実行せずに静的に読む                                                                                                                              | 起動を速くし、壊れたファイルがあっても他は動く。動的な title などは実行時の値を使う。dev では中身が変わったファイルだけ読み直す（191 ファイルで約 100 ms → 約 5 ms）                   |
+| dev の再読み込み        | Bun の HMR に任せる。生成する preview の入口が `import.meta.hot.accept` で全ストーリーを受け、保存されたモジュールだけを差し替えて描き直す        | 自前で束ね直さないので速い。受けないと Bun はページごと読み直し、重い依存（Mantine の 1,263 ストーリーで JS 11 MB）を毎回落として実行し直す（保存→反映 約 890 ms → 約 40 ms）          |
+| manager の画面          | フレームワークなし                                                                                                                                | 利用者のレンダラーと独立させ、配る JS を小さく保つ                                                                                                                                     |
+| レンダラー              | React・Preact・Vue・Svelte・Lit・hono/jsx・vanilla と、自作の差し込み口（`RendererModule`）                                                       | 主なフレームワークを一通り。どれも args を変えても部品の状態が残るように描き直す                                                                                                       |
+| .vue / .svelte          | Bun のバンドラープラグインで変換し、`bunfig.toml` の `[serve.static] plugins` に書く                                                              | dev サーバー（`Bun.serve`）はプラグインを bunfig からしか受け取らない。`build` も同じ所を読めば設定が 1 か所で済む                                                                     |
+| Solid                   | 今は入れない                                                                                                                                      | Solid 2 の JSX 変換（babel-preset-solid）がまだ rc。安定したら Bun のプラグインとして足す                                                                                              |
+| play の道具             | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                                                                 | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                                               |
+| 型と lint               | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                                                                          | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                                          |
+| ビルドキャッシュ        | いまは入れない。大規模リポで計測して遅くなったら検討する                                                                                          | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                                               |
+| レンダラーの置き場所    | 組み込みレンダラーはプロジェクトの cache にコピーして束ねる                                                                                       | web-catalog をリンクで入れる（workspaces・npm link）と、react / hono が web-catalog 側から解決されて 2 つになり、hooks が壊れる。コピーならプロジェクトの 1 つに揃う                   |
+| ビジュアルテスト        | PNG の読み書きと比較を自前で持つ。基準画像は OS ごと。CI は PR の base と撮り比べて知らせる                                                       | pngjs・pixelmatch が要らない。OS とフォントで画素が変わる。意図した変更でも差分は出るので、落とさず人が見る                                                                            |
+| バージョン              | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                                                            | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                                                                           |
+| テストランナー          | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ                                             | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                                                                            |
+| a11y                    | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`                                                    | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                                                                      |
+| メタフレームワーク      | Next.js・Astro・Nuxt・SvelteKit は「設定のプリセット + bunfig のプラグイン + レンダラーを包むもの」の同じ形で足す。フレームワーク本体は起動しない | 部品をフレームワークの外で素早く描くのが目的。ルーターやデータ取得はモックにして、parameters で値を決め、呼び出しは Actions で見る                                                     |
+| フレームワークのモック  | デコレーターではなくレンダラーを包んで `parameters.<名前>` を渡す                                                                                 | アドオン API と独立させ、利用者のデコレーターの順番に左右されない                                                                                                                      |
+| .astro の描画           | サーバー（Astro の Container API）で HTML にし、`<wc-astro>` が受け取る。静的ビルドは最初の args だけ前もって描く                                 | `.astro` はブラウザーでは動かない。hydration と `<script>` は再現しない（アイランドは部品のストーリーで確かめる）                                                                      |
+| CSS Modules             | dev だけプラグインで自前に変換する（`plugins/css-modules`）                                                                                       | Bun 1.5.0 の dev サーバーは HMR のときに CSS Modules の default import を落とす。Bun が直ったら外す                                                                                    |
+| フレームワークを 1 つに | Next.js などのプラグインは、web-catalog 自身のファイル（レンダラー・モック）が名前で読む react・vue・svelte などをプロジェクトから解決する        | リンクで入れたとき、組み込みレンダラーのコピーだけでは next/link などのモックが web-catalog 側の React を読んで 2 つになる。プラグインで解決し直せば、レンダラーもモックもまとめて揃う |
+| MDX の変換              | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                                   | 下の「MDX の計測」を参照                                                                                                                                                               |
+| CSS の前処理            | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`               | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動したフォルダの bunfig からしか読まないので、`--cwd` が別なら dev をそのフォルダで起動し直す          |
+| MDX の描画              | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                               | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                             |
 
 ## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0、@mdx-js/mdx 3.1.1）
 
@@ -80,31 +87,34 @@ web-catalog dev / build
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
 - 静的ビルド、`preview` コマンド、`init` コマンド
 - ポータブルストーリー（`composeStories`）で単体テストに使う
+- Next.js・Astro・Nuxt・SvelteKit（モック・エイリアス・環境変数・CSS Modules・Tailwind v4）
 
 ## Storybook との対応
 
 Chromatic との連携は入れない（決定済み）。見た目の比較は自前で手元と CI で回す。
 
-| Storybook の機能                                                                     | ここでは                                                      |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                          |
-| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                          |
-| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                          |
-| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える） |
-| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                |
-| ポータブルストーリー（composeStories）                                               | ある                                                          |
-| 静的ビルド・HMR                                                                      | ある                                                          |
-| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）              |
-| Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                 |
-| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                          |
-| Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                       |
-| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                           |
-| Chromatic との連携                                                                   | 入れない                                                      |
+| Storybook の機能                                                                     | ここでは                                                                   |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                                       |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                                       |
+| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                                       |
+| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える）              |
+| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                             |
+| ポータブルストーリー（composeStories）                                               | ある                                                                       |
+| 静的ビルド・HMR                                                                      | ある                                                                       |
+| Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                              |
+| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                                       |
+| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い） |
+| Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                 |
+| Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                    |
+| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）                           |
+| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                                        |
+| Chromatic との連携                                                                   | 入れない                                                                   |
 
 ## 次にやること（優先順）
 
-1. **E2E を CI に入れる**: いまは手元の Playwright で確かめている（Controls・Actions・play・Docs・MDX・HMR・状態の保持・3 つのレンダラー）。`web-catalog test` は CI で回している
-2. **Vue / Svelte / Lit のレンダラー**: `RendererModule` を実装するだけで足せる
+1. **E2E を CI に入れる**: いまは手元の Playwright で確かめている（Controls・Actions・play・Docs・MDX・HMR・状態の保持・7 つのレンダラー）。`web-catalog test` は CI で回している
+2. **Solid のレンダラー**: Solid 2 の JSX 変換が安定したら、Vue・Svelte と同じくプラグインつきで足す
 3. **大きなリポジトリでの計測**: ストーリーが数千のとき、インデクサが重ければ Rust（napi）に差し替える。MDX は上の計測の目安で mdxjs-rs に替える
 4. **Composition**: 別のカタログの index.json を読んでサイドバーに並べる
 5. **npm への公開**: いまは TypeScript のまま Bun で動かす前提。Node でも使うなら束ねたものを出す

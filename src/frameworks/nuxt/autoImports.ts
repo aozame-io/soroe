@@ -1,0 +1,164 @@
+/**
+ * Nuxt's auto-imports, done the simple way: find the names a file uses that Nuxt would import
+ * for it (Vue and Nuxt APIs, the project's `composables/` and `utils/`, components in
+ * `components/`) and add the import lines. Word matching, not a full scope analysis: a
+ * local variable that shadows an auto-import name is left alone only when it is declared
+ * with `const` / `let` / `var` / `function` / `import` in the same file.
+ */
+import { existsSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+
+const MOCKS = resolve(import.meta.dir, 'mocks');
+const transpiler = new Bun.Transpiler({ loader: 'tsx' });
+
+export type ImportTable = Map<string, { from: string; name: string }>;
+
+/** Nuxt 4 puts the app in `app/`; Nuxt 3 projects use the root. */
+export function srcDirOf(root: string): string {
+  // oxlint-disable-next-line node/no-sync -- Bun の dev サーバーに渡すプラグインの setup / onResolve は同期で答える
+  return existsSync(join(root, 'app')) ? join(root, 'app') : root;
+}
+
+function exportsOf(file: string, code: string): string[] {
+  try {
+    return transpiler.scan(code).exports.filter((n) => n !== 'default');
+  } catch {
+    throw new Error(`nuxt: cannot read the exports of ${file}`);
+  }
+}
+
+/** `components/base/BaseButton.vue` → `BaseButton`; `components/form/Input.vue` → `FormInput`. */
+export function componentName(componentsDir: string, file: string): string {
+  const parts = relative(componentsDir, file)
+    .slice(0, -extname(file).length)
+    .split(sep)
+    .flatMap((p) => p.split(/[-_]/u))
+    .filter((p) => p !== '' && p !== 'index')
+    .map((p) => p[0]?.toUpperCase() + p.slice(1));
+  // Nuxt drops a directory prefix that the file name repeats
+  const out: string[] = [];
+  for (const part of parts) {
+    const joined = out.join('');
+    if (part.startsWith(joined) && joined !== '') out.length = 0;
+    out.push(part);
+  }
+  return out.join('');
+}
+
+export async function buildTable(root: string): Promise<ImportTable> {
+  const table: ImportTable = new Map();
+  const add = (names: string[], from: string) => {
+    for (const name of names) if (!table.has(name)) table.set(name, { from, name });
+  };
+  const app = join(MOCKS, 'app.ts');
+  const components = join(MOCKS, 'components.ts');
+  add(exportsOf(app, await Bun.file(app).text()), app);
+  add(exportsOf(components, await Bun.file(components).text()), components);
+
+  const src = srcDirOf(root);
+  const patterns = ['{composables,utils}/*.{ts,js}', '{composables,utils}/*/index.{ts,js}'];
+  const found = await Promise.all(
+    patterns.map((p) => Array.fromAsync(new Bun.Glob(p).scan({ cwd: src }))),
+  );
+  const files = found.flat().map((rel) => join(src, rel));
+  const sources = await Promise.all(files.map((file) => Bun.file(file).text()));
+  files.forEach((file, i) => {
+    add(exportsOf(file, sources[i] ?? ''), file);
+  });
+  const componentsDir = join(src, 'components');
+  for await (const rel of new Bun.Glob('**/*.vue').scan({ cwd: componentsDir })) {
+    const file = join(componentsDir, rel);
+    const name = componentName(componentsDir, file);
+    table.set(name, { from: file, name: 'default' });
+    table.set(`Lazy${name}`, { from: file, name: 'default' });
+  }
+  return table;
+}
+
+const IDENT = /[$A-Z_a-z][\w$]*/gu;
+
+/** Names declared or imported in `code`, which must not be auto-imported again. */
+function declared(code: string): Set<string> {
+  const names = new Set<string>();
+  for (const m of code.matchAll(/\b(?:const|let|var|function|class)\s+([$A-Z_a-z][\w$]*)/gu))
+    if (m[1] !== undefined) names.add(m[1]);
+  for (const m of code.matchAll(/import\s+([^'"]*?)\s+from\s/gu))
+    for (const id of (m[1] ?? '').matchAll(IDENT)) names.add(id[0]);
+  for (const m of code.matchAll(/(?:const|let|var)\s*[{[]([^}\]]*)[}\]]/gu))
+    for (const id of (m[1] ?? '').matchAll(IDENT)) names.add(id[0]);
+  return names;
+}
+
+function importLines(used: Iterable<string>, table: ImportTable, self: string): string {
+  const lines: string[] = [];
+  for (const name of used) {
+    const entry = table.get(name);
+    if (entry === undefined || entry.from === self) continue;
+    const spec = JSON.stringify(entry.from);
+    lines.push(
+      entry.name === 'default'
+        ? `import ${name} from ${spec};`
+        : `import { ${entry.name === name ? name : `${entry.name} as ${name}`} } from ${spec};`,
+    );
+  }
+  return lines.join('\n');
+}
+
+/** Adds the auto-imports a TS/JS module (composable, util, plugin) uses. */
+export function injectIntoModule(code: string, table: ImportTable, path: string): string {
+  const skip = declared(code);
+  const used = new Set([...code.matchAll(IDENT)].map((m) => m[0]).filter((n) => !skip.has(n)));
+  const lines = importLines(
+    [...used].filter((n) => !/^(?:Lazy)?[A-Z]/u.test(n) || table.get(n)?.name !== 'default'),
+    table,
+    path,
+  );
+  return lines === '' ? code : `${lines}\n${code}`;
+}
+
+/** Tag names used in a template, as PascalCase (`<product-card>` → `ProductCard`). */
+function templateTags(template: string): Set<string> {
+  const tags = new Set<string>();
+  for (const m of template.matchAll(/<([A-Za-z][\w-]*)/gu)) {
+    const tag = m[1] ?? '';
+    tags.add(
+      tag.includes('-')
+        ? tag
+            .split('-')
+            .map((p) => p[0]?.toUpperCase() + p.slice(1))
+            .join('')
+        : tag,
+    );
+  }
+  return tags;
+}
+
+/** Adds the auto-imports of an SFC to its `<script setup>` (adding one when there is none). */
+export function injectIntoSfc(source: string, table: ImportTable, path: string): string {
+  const setup = /<script\b([^>]*\bsetup\b[^>]*)>([\s\S]*?)<\/script>/u.exec(source);
+  const template = /<template\b[^>]*>([\s\S]*)<\/template>/u.exec(source)?.[1] ?? '';
+  const script = setup?.[2] ?? '';
+  const skip = declared(source);
+  const used = new Set<string>();
+  for (const m of `${script}\n${template}`.matchAll(IDENT)) if (!skip.has(m[0])) used.add(m[0]);
+  for (const tag of templateTags(template)) if (!skip.has(tag)) used.add(tag);
+  const lines = importLines(used, table, path);
+  if (lines === '') return source;
+  if (setup === null) {
+    const lang = /<script\b[^>]*\blang=["']ts["']/u.test(source) ? ' lang="ts"' : '';
+    return `<script setup${lang}>\n${lines}\n</script>\n${source}`;
+  }
+  const at = setup.index + setup[0].indexOf('>') + 1;
+  return `${source.slice(0, at)}\n${lines}${source.slice(at)}`;
+}
+
+/** True for project files Nuxt would auto-import into (not node_modules, not stories). */
+export function isAppModule(root: string, path: string): boolean {
+  const src = srcDirOf(root);
+  return (
+    path.startsWith(src + sep) &&
+    !path.includes(`${sep}node_modules${sep}`) &&
+    !/\.(?:stories|test|spec)\.[jt]sx?$/u.test(path) &&
+    basename(dirname(path)) !== '.web-catalog'
+  );
+}

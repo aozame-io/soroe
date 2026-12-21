@@ -2,7 +2,7 @@
 import type { StorySort } from './storySort';
 import type { VisualSettings } from './visualSettings';
 
-export type RendererName = 'react' | 'vanilla' | 'hono';
+export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
