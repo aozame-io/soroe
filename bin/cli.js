@@ -20,7 +20,7 @@ import { findBun, minBunVersion, systemProbe } from './findBun.js';
 if ('pnp' in process.versions) {
   console.error(
     [
-      'web-catalog: Yarn の Plug\'n\'Play（PnP）では動きません。bun が zip の中のファイルを読めないためです。',
+      "web-catalog: Yarn の Plug'n'Play（PnP）では動きません。bun が zip の中のファイルを読めないためです。",
       '',
       '  .yarnrc.yml に次の 1 行を書いて、yarn install し直してください。',
       '    nodeLinker: node-modules',

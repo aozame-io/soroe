@@ -17,6 +17,8 @@ experimental = true
 # 中身が変わり、手元と CI で違うものが動いていても気づけない。
 # bun は package.json の `packageManager` と必ず同じ版にする。
 bun = "1.5.0"
+# npm / pnpm / yarn で入れた人の手元では bin/cli.js（起動シム）が Node で動く。それを確かめるため（test:install）
+node = "26.15.1"
 # コミットに鍵が混ざるのを止める（secrets* タスク）
 gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
@@ -168,6 +170,12 @@ run = [
   "bun src/cli.ts test --cwd examples/hono",
   "bun src/cli.ts test --cwd examples/vanilla",
 ]
+
+[tasks."test:install"]
+description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
+depends = ["setup"]
+# 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
+run = "tests/install.sh"
 
 # --- 依存・シークレット --------------------------------------------------------
 
