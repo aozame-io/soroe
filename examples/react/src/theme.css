@@ -11,7 +11,7 @@
   color: var(--acme-fg);
 }
 
-[data-theme="dark"] .acme-root {
+.acme-root[data-theme="dark"] {
   --acme-fg: #ececf1;
   --acme-primary: #9d9df5;
   --acme-on-primary: #16161d;

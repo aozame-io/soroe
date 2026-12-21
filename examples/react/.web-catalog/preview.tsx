@@ -1,5 +1,4 @@
 import type { Preview } from 'web-catalog';
-import { withThemeByDataAttribute } from 'web-catalog/addons/themes';
 
 import '../src/theme.css';
 
@@ -17,14 +16,28 @@ const preview: Preview = {
       },
     },
   },
+  globalTypes: {
+    theme: {
+      description: 'Color theme',
+      defaultValue: 'light',
+      toolbar: {
+        title: 'Theme',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+      },
+    },
+  },
   decorators: [
-    (Story) => (
-      <div className="acme-root">
-        <Story />
-      </div>
-    ),
-    // Theme picker in the toolbar (themes addon). Sets <html data-theme="…">.
-    withThemeByDataAttribute({ themes: { light: 'light', dark: 'dark' }, defaultTheme: 'light' }),
+    (Story, { globals }) => {
+      const { theme }: { theme?: unknown } = globals;
+      return (
+        <div data-theme={theme === 'dark' ? 'dark' : 'light'} className="acme-root">
+          <Story />
+        </div>
+      );
+    },
   ],
 };
 

@@ -6,7 +6,6 @@ export default defineConfig({
   stories: ['src/**/*.stories.{ts,tsx}'],
   // Optional addons, like Storybook's addon packages
   addons: [
-    'web-catalog/addons/themes',
     'web-catalog/addons/pseudo-states',
     'web-catalog/addons/links',
     'web-catalog/addons/design',
