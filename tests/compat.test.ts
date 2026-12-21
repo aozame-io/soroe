@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createElement, type ReactNode } from 'react';
+import { act, createElement, type ReactNode } from 'react';
 
 import { visiblePanels, visibleTools } from '../src/client/manager/registry';
 import { lightModeGuard, storybookCompat } from '../src/compat/plugin';
@@ -96,7 +96,15 @@ describe('React addons in the manager (happy-dom)', () => {
   });
   setupDom('<div id="app"></div>');
 
-  const flush = () => Bun.sleep(20);
+  // React finishes the renders and effects started inside `step` before it resolves
+  // (setTimeout-based waits flake when the machine is busy).
+  Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
+  const step = async (fn: () => unknown): Promise<void> => {
+    await act(async () => {
+      fn();
+      await Promise.resolve();
+    });
+  };
 
   test('render is a component; hooks follow the state; components and styled work', async () => {
     const { addons, types, useAddonState, useChannel, useGlobals, useParameter } =
@@ -153,30 +161,36 @@ describe('React addons in the manager (happy-dom)', () => {
     });
 
     const tool = visibleTools(ctx(), 'start').find((t) => t.id === 'acme/react/tool');
-    const host = tool?.render(ctx());
+    let host: ReturnType<NonNullable<typeof tool>['render']> | undefined;
+    await step(() => {
+      host = tool?.render(ctx());
+    });
     expect(host).toBeInstanceOf(HTMLElement);
-    await flush();
     const el = host instanceof HTMLElement ? host : document.createElement('div');
     expect(el.querySelector('button')?.getAttribute('aria-pressed')).toBe('false');
     expect(el.textContent).toBe('light');
     expect(el.querySelector('span')?.className).toMatch(/^wcs-/u);
     expect(document.querySelector('style[data-wc-styled]')?.textContent).toContain('&:hover');
 
-    el.querySelector('button')?.click();
     // the UI redraws after a state change: the same host comes back, re-rendered
-    expect(tool?.render(ctx())).toBe(el);
-    await flush();
+    await step(() => {
+      el.querySelector('button')?.click();
+      expect(tool?.render(ctx())).toBe(el);
+    });
     expect(el.textContent).toBe('dark');
     expect(fake.globals['theme']).toBe('dark');
 
     const panel = visiblePanels(ctx()).find((p) => p.id === 'acme/react/panel');
-    const panelHost = panel?.render(ctx(), document.createElement('div'));
-    await flush();
+    let panelHost: ReturnType<NonNullable<typeof panel>['render']> | undefined;
+    await step(() => {
+      panelHost = panel?.render(ctx(), document.createElement('div'));
+    });
     const pEl = panelHost instanceof HTMLElement ? panelHost : document.createElement('div');
     expect(pEl.querySelector('p')?.textContent).toBe('hello 0');
-    fake.api.emit('acme/react/ping', 7);
-    panel?.render(ctx(), document.createElement('div'));
-    await flush();
+    await step(() => {
+      fake.api.emit('acme/react/ping', 7);
+      panel?.render(ctx(), document.createElement('div'));
+    });
     expect(pings).toEqual([7]);
     expect(pEl.querySelector('p')?.textContent).toBe('hello 1');
     expect(pEl.querySelector('select')?.value).toBe('a');
@@ -213,13 +227,13 @@ describe('React addons in the manager (happy-dom)', () => {
     expect(isPage('/acme-page')).toBe(true);
     const { state } = await import('../src/client/manager/state');
     state.page = '/acme-page';
-    renderPage();
-    await flush();
+    await step(renderPage);
     const button = document.querySelector<HTMLButtonElement>('.wc-page button');
     expect(button?.textContent).toBe('1');
-    button?.click();
-    renderPage();
-    await flush();
+    await step(() => {
+      button?.click();
+      renderPage();
+    });
     expect(document.querySelector('.wc-page button')?.textContent).toBe('2');
     expect(seen[0]).toEqual([undefined, 'Hi', 'function', {}, {}, 1]);
     // the preview side of shared state answers through the channel
@@ -232,11 +246,14 @@ describe('React addons in the manager (happy-dom)', () => {
     }
     const host = document.createElement('div');
     const own = createRoot(host);
-    own.render(createElement(Globals));
-    await flush();
+    await step(() => {
+      own.render(createElement(Globals));
+    });
     expect(host.textContent).toBe('light');
-    own.unmount();
-    state.page = undefined;
-    renderPage();
+    await step(() => {
+      own.unmount();
+      state.page = undefined;
+      renderPage();
+    });
   });
 });

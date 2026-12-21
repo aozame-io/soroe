@@ -1,0 +1,56 @@
+/** Docs: 自動の Docs ページ・MDX・Markdown のページ、Code パネル。 */
+import { expect, test } from './fixtures';
+
+test.describe('addon-docs', () => {
+  test('should render an autodocs page with every story', async ({ catalog }) => {
+    await catalog.open('vanilla', 'path=/docs/html-alert--docs');
+    const docs = catalog.docsRoot();
+    await expect(docs.getByRole('heading', { level: 1 })).toHaveText('Alert');
+    await expect(docs.getByRole('heading', { name: 'Error' })).toBeVisible();
+    await expect(docs.getByRole('heading', { name: 'As Dom Node' })).toBeVisible();
+    await expect(docs).toContainText('Something went wrong.');
+  });
+
+  test('should add autodocs only to components tagged "autodocs"', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-badge--info');
+    await expect(catalog.sidebarItem('components-badge--info')).toBeVisible();
+    await expect(catalog.sidebarItem('components-badge--docs')).toHaveCount(0);
+  });
+
+  test('should render an MDX page attached to a component', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/components-button--docs');
+    const docs = catalog.docsRoot();
+    await expect(docs).toContainText('この MDX ページは自動の Docs ページの代わりに表示されます。');
+    await expect(docs.getByRole('button', { name: 'Delete' }).first()).toBeVisible();
+    await expect(docs.locator('table').first()).toContainText('variant');
+  });
+
+  test('should render an unattached MDX page', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/guides-status-badges--docs');
+    await expect(catalog.docsRoot().getByRole('heading', { level: 1 })).toHaveText(
+      'ステータスの見せ方',
+    );
+    await expect(catalog.docsRoot()).toContainText('Beta');
+  });
+
+  test('should render a Markdown page', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/introduction--welcome');
+    await expect(catalog.docsRoot().getByRole('heading', { level: 1 })).toHaveText(
+      'Welcome to Acme UI',
+    );
+  });
+
+  test('should hide story-only tools and the addons panel on docs pages', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/guides-status-badges--docs');
+    await expect(catalog.tool('Zoom in')).toHaveCount(0);
+    await expect(catalog.toolSelect('Viewport')).toHaveCount(0);
+    await expect(catalog.toolSelect('Background')).toBeVisible();
+    await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
+  });
+
+  test('should provide a source snippet in the Code panel', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--danger');
+    await catalog.viewAddonPanel('Code');
+    await expect(catalog.panelContent().locator('pre code')).toContainText('Delete');
+  });
+});

@@ -633,6 +633,11 @@ kbd {
   background: var(--surface-2);
 }
 
+/* Per-arg reset: only for changed rows (hidden also removes it from the tab order) */
+tbody tr:not(.is-changed) .wc-col-reset .wc-icon-btn {
+  visibility: hidden;
+}
+
 .wc-input {
   width: 100%;
   max-width: 420px;
