@@ -1,0 +1,9 @@
+{
+  "story": "components-button--primary",
+  "hmr": {
+    "file": "src/components/Button.svelte",
+    "find": "<button {type}",
+    "insert": "<button data-hmr=\"TAG\" {type}"
+  },
+  "ready": "#storybook-root .btn"
+}

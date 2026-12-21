@@ -1,0 +1,12 @@
+const WC = `${process.env.WC_DIR ?? '/tmp/wc-bench-work/soroe'}/src`;
+process.chdir(process.argv[2]);
+const t0 = performance.now();
+const { startDevServer } = await import(`${WC}/server.ts`);
+const s = await startDevServer({ cwd: process.argv[2], port: 6399 });
+const t1 = performance.now();
+console.log('startDevServer ready', (t1 - t0).toFixed(0), 'ms');
+const r = await fetch(`${s.url}iframe.html`);
+await r.text();
+console.log('first iframe.html (Bun dev bundle)', (performance.now() - t1).toFixed(0), 'ms');
+await s.close();
+process.exit(0);

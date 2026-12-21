@@ -1,0 +1,17 @@
+{
+  "name": "fx-apps-hono",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "msw": "2.15.0",
+    "typescript": "7.1.2"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

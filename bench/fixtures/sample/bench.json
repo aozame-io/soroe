@@ -1,0 +1,8 @@
+{
+  "story": "components-button--primary",
+  "hmr": {
+    "file": "src/components/Button.tsx",
+    "find": "className={",
+    "insert": "data-hmr=\"TAG\" className={"
+  }
+}

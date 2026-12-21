@@ -58,6 +58,8 @@
     ".syncpackrc.ts"
   ],
   "exclude": [
+    // 計測スクリプト（依存は計測時に $WORK へ入れる。.oxlintrc.json を参照）
+    "bench",
     "examples/hono",
     "examples/preact",
     "examples/nextjs",

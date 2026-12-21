@@ -1,0 +1,2 @@
+[serve.static]
+plugins = ["@@WORK@@/wcdeps/node_modules/bun-plugin-tailwind"]
