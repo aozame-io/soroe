@@ -62,6 +62,8 @@
     "examples/astro",
     "examples/nuxt",
     "examples/sveltekit",
+    "examples/apps/hono",
+    "examples/apps/preact",
     // E2E が作る写し（HMR）とビルドの出力
     "e2e/.hmr",
     "e2e/.out"

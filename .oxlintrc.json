@@ -950,6 +950,11 @@
       }
     },
     {
+      // Lit の部品は import した時点で customElements.define で自分を登録する（タグ名で使うので名前は受け取らない）
+      "files": ["examples/apps/lit/src/components/*.ts"],
+      "rules": { "import/no-unassigned-import": "off" }
+    },
+    {
       // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。
       "files": ["src/client/mdx/jsx-runtime.ts"],
       "rules": {

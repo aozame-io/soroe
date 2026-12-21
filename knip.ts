@@ -21,6 +21,10 @@ export default {
     'examples/*/.web-catalog/preview.tsx',
     'examples/*/.web-catalog/manager.ts',
     'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+    // 実アプリ風のカタログ（mise の test:apps）。フレームワークごとの置き場が 1 段深いだけで、読まれ方は上と同じ
+    'examples/apps/*/web-catalog.config.ts',
+    'examples/apps/*/.web-catalog/preview.{ts,tsx}',
+    'examples/apps/*/src/**/*.stories.{ts,tsx}',
     // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
     'src/addons/*/{manager,preview}.ts',
     'examples/*/addons/*/{manager,preview}.ts',
