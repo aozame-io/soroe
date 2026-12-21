@@ -574,6 +574,8 @@ Primary.args; // 合成した args
 - 画面のライト / ダークは OS に従う。`.web-catalog/manager.ts` の `addons.setConfig({ theme: create({ … }) })` で配色やロゴを変えられる（Storybook と同じ）
 - アドオン: Storybook と同じ `addons.register` / `addons.add` / `useGlobals` などで書ける（[docs/ADDONS.md](docs/ADDONS.md)）。計測（`M`）は組み込み。疑似状態・テーマ切り替え・ストーリー間のリンク・デザインの埋め込みは `addons` に書いて入れる
 - 変えた args と globals は URL に残る（そのまま共有できる）
+- 埋め込み向けに、Storybook と同じ URL のパラメーターで開いたときの見た目を決められる: `full=1`（全画面）・`nav=0`（サイドバーを隠す）・`panel=0` / `right` / `bottom`・`addonPanel=<パネルの id>`・`shortcuts=false`。保存はされず、アドレスからも消える。それ以外のパラメーター（`?theme=dark` など）は URL に残り、preview の `iframe.html` にも付く
+- `addons.setConfig({ layoutCustomisations: { showSidebar(state, defaultValue) { … } } })` でストーリーごとにサイドバー・ツールバー（`showToolbar`）・パネル（`showPanel`）を出し分けられる（Storybook と同じ。`undefined` を返すと利用者の選んだまま）
 - ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
 
 背景とビューポートは Storybook 9 と同じ形で書く（`.web-catalog/preview.ts` やストーリーの `parameters` / `globals`）:

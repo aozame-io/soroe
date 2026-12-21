@@ -1,5 +1,6 @@
 import { h, icon, mustFind } from './dom';
 import { shortcutLabel } from './shortcuts';
+import { previewSrc } from './urlParams';
 
 export const app = mustFind('#app');
 const brand = h('header', { class: 'wc-brand' });
@@ -31,7 +32,7 @@ export const iframe = h('iframe', {
   id: 'storybook-preview-iframe',
   class: 'wc-iframe',
   title: 'Story preview',
-  src: 'iframe.html',
+  src: previewSrc(location.search),
 });
 export const frameWrap = h('div', { class: 'wc-frame-wrap' }, iframe);
 export const canvas = h('div', { class: 'wc-canvas' }, frameWrap);

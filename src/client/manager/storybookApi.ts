@@ -141,13 +141,15 @@ export type API = {
   getShortcutKeys: () => Record<string, KeyCollection>;
   /** Opens a file of the project in the editor (dev server only). */
   openInEditor: (payload: OpenInEditorPayload) => Promise<OpenInEditorResult>;
-  /** Shows `/settings/<tab>` (`about`, `shortcuts`). */
-  changeSettingsTab: (tab: string) => void;
+  changeSettingsTab: (tab: string) => void; // `about` or `shortcuts`
   closeSettings: () => void;
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Storybook と同じ型。値の形は呼び出し側（アドオン）が知っている
   getAddonState: <S = unknown>(addonId: string) => S | undefined;
   setAddonState: <S = unknown>(addonId: string, state: StateUpdate<S>) => Promise<S>;
   togglePanel: (toggle?: boolean) => void;
+  getIsFullscreen: () => boolean;
+  getIsPanelShown: () => boolean;
+  getIsNavShown: () => boolean;
   togglePanelPosition: (position?: 'bottom' | 'right') => void;
   toggleNav: (toggle?: boolean) => void;
   toggleToolbar: (toggle?: boolean) => void;
