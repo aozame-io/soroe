@@ -61,6 +61,27 @@ Accessibility: 1 story checked, no violations. Stories with a failing component 
 
 An id that does not exist prints the closest ids and exits with code 1.
 
+## Inspecting a story
+
+The `inspect` tools are soroe's own (Storybook has no such tools). Each renders one story in
+headless Chrome, as `soroe test` does (loaders and `play` included), and shows what came out, so an
+agent can check its work without a person looking at the screen:
+
+| Tool                 | Prints                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `inspect dom`        | The HTML the story put on the page, indented (form fields show what they hold now)                             |
+| `inspect a11y-tree`  | The accessibility tree: roles, names and states (`- textbox "Email" [invalid]`), as `getByRole` queries see it |
+| `inspect screenshot` | A PNG of the story's box, saved to `--path` (or a temporary folder); over MCP the image itself                 |
+
+All three take `--storyId` (required), and optionally `--args '{"disabled":true}'` and
+`--globals '{"theme":"dark"}'` to try another state without writing a story, and `--viewport 375x667`.
+Each call builds the catalog first (about a second for a small catalog).
+
+```sh
+bunx soroe tools inspect a11y-tree --storyId patterns-loginform--invalid-submit
+bunx soroe tools inspect screenshot --storyId components-button--primary --viewport 375x667
+```
+
 ## Options
 
 | Option                | What it does                                                             |

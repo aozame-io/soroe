@@ -23,7 +23,13 @@ type ArgSpec = {
   required?: boolean;
 };
 
-type ToolResult = { ok: boolean; markdown: string; data: unknown };
+type ToolResult = {
+  ok: boolean;
+  markdown: string;
+  data: unknown;
+  /** An image to send with the text over MCP (base64), such as a screenshot. */
+  image?: { data: string; mimeType: string } | undefined;
+};
 
 export type ToolContext = {
   /** The catalog's components and docs pages, read from its manifests. */

@@ -23,6 +23,11 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                                            |
 | `docs-show`                 | `soroe tools docs show`                 | `id` (string, required)                                                             |
 | `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`                                         |
+| `inspect-dom`               | `soroe tools inspect dom` (soroe only)  | `storyId` (string, required), `args`, `globals` (objects), `viewport` (string)      |
+| `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | the same                                                                            |
+| `inspect-screenshot`        | `soroe tools inspect screenshot`        | the same, and `path` (string) to also save the PNG                                  |
+
+`inspect-screenshot` answers with the image as MCP image content, next to the text.
 
 The answers are the same text as the [agent tools](./tools.md) print, with tools named the MCP way
 (`docs-show` instead of `bunx soroe tools docs show`); the docs tools answer the same as

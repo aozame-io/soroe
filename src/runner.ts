@@ -177,7 +177,7 @@ function defaultWorkers(): number {
   return Math.max(1, availableParallelism() - 1);
 }
 
-async function openView(
+export async function openView(
   url: string,
   browser: string | undefined,
   timeout: number,

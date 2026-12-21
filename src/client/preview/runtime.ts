@@ -216,15 +216,16 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       /**
        * Render one story (loaders, beforeEach, play, a11y) and report what happened. Every story
        * starts from the preview's initial globals; `modeGlobals` (a visual test mode) go on top.
+       * `args` override the story's args (`soroe tools inspect`).
        */
-      test: async (storyId: string, modeGlobals: Record<string, unknown> = {}) => {
+      test: async (storyId: string, modeGlobals: Record<string, unknown> = {}, args: Args = {}) => {
         controller.a11yOn();
         recorder.reset(storyId);
         // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
         for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
-        await controller.select(storyId, 'story', {}, testGlobals);
+        await controller.select(storyId, 'story', args, testGlobals);
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return recorder.result(storyId);
       },
