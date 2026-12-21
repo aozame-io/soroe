@@ -7,7 +7,7 @@ import { serveDir, serverUrl } from '../src/serveStatic';
 import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
-const outDir = join(tmpdir(), `wc-build-${process.pid}`);
+const outDir = join(tmpdir(), `soroe-build-${process.pid}`);
 afterAll(() => rm(outDir, { recursive: true, force: true }));
 
 test('static build produces a self-contained catalog', async () => {
@@ -58,7 +58,7 @@ test('a rebuild of unchanged sources gives the same file names', async () => {
 });
 
 test('previewHead is added to iframe.html as written, not bundled', async () => {
-  const root = join(tmpdir(), `wc-head-${process.pid}`);
+  const root = join(tmpdir(), `soroe-head-${process.pid}`);
   try {
     await Bun.write(
       join(root, 'src/Hello.stories.ts'),
@@ -84,7 +84,7 @@ test('previewHead is added to iframe.html as written, not bundled', async () => 
 });
 
 test('serveDir serves files and refuses paths outside the root', async () => {
-  const root = join(tmpdir(), `wc-serve-${process.pid}`);
+  const root = join(tmpdir(), `soroe-serve-${process.pid}`);
   await Bun.write(join(root, 'index.html'), '<h1>ok</h1>');
   await Bun.write(join(root, 'assets/app-0123abcd.js'), 'export {};');
   const server = serveDir(root, { port: 0, hostname: '127.0.0.1' });
@@ -180,7 +180,7 @@ test('staticImports ignores malformed metafiles', async () => {
 
 test('bundler errors and bad plugins surface as a BuildError with the location', async () => {
   const { BuildError } = await import('../src/builder');
-  const root = join(tmpdir(), `wc-broken-${process.pid}`);
+  const root = join(tmpdir(), `soroe-broken-${process.pid}`);
   try {
     await Bun.write(
       join(root, 'src/Broken.stories.ts'),

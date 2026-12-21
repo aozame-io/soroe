@@ -60,7 +60,7 @@ function describe(target: Element, m: Sides, p: Sides, b: Sides): string {
 
 function createOverlay(): { el: HTMLElement; draw: (target: Element | null) => void } {
   const el = document.createElement('div');
-  el.dataset['wcMeasure'] = '';
+  el.dataset['soroeMeasure'] = '';
   Object.assign(el.style, {
     position: 'fixed',
     inset: '0',

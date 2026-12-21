@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { BUILTIN_ADDONS, resolveAddons } from '../src/addonResolve';
 import { loadConfig } from '../src/config';
 
-const tmp = join(tmpdir(), `wc-addon-resolve-${process.pid}`);
+const tmp = join(tmpdir(), `soroe-addon-resolve-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
 
 describe('addon resolution', () => {

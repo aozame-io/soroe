@@ -4,7 +4,7 @@
  *   import { linkTo } from 'soroe/addons/links';
  *   export const First = { args: { onClick: linkTo('Inputs/Button', 'Second') } };
  *
- * Plain HTML works too: `<a data-wc-title="Inputs/Button" data-wc-story="Second">` (Storybook's
+ * Plain HTML works too: `<a data-soroe-title="Inputs/Button" data-soroe-story="Second">` (Storybook's
  * `data-sb-kind` / `data-sb-story` are understood as well).
  */
 import { toId } from '../../csf';

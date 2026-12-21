@@ -18,7 +18,7 @@ ${head}
 <body class="sb-show-main sb-main-padded" data-layout="padded">
 ${body}<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
-<div id="error-display" hidden><h1>Failed to render story</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>
+<div id="error-display" hidden><h1>Failed to render story</h1><pre class="soroe-error-message"></pre><pre class="soroe-error-stack"></pre></div>
 <script type="module" src="./${script}"></script>
 </body>
 </html>`;

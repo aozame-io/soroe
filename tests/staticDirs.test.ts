@@ -14,7 +14,7 @@ import {
 let root = '';
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), 'wc-static-'));
+  root = await mkdtemp(join(tmpdir(), 'soroe-static-'));
   await Bun.write(join(root, 'public/mockServiceWorker.js'), 'sw');
   await Bun.write(join(root, 'public/logo.svg'), 'public logo');
   await Bun.write(join(root, 'assets/logo.svg'), 'assets logo');

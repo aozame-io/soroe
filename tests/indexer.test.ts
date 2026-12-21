@@ -181,7 +181,7 @@ describe('buildIndex', () => {
 });
 
 test('CSF files sharing a title share one docs page', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'wc-shared-title-'));
+  const root = await mkdtemp(join(tmpdir(), 'soroe-shared-title-'));
   try {
     await Bun.write(
       join(root, 'src/a.stories.ts'),
@@ -208,7 +208,7 @@ test('CSF files sharing a title share one docs page', async () => {
 });
 
 test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path and heading', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'wc-md-title-'));
+  const root = await mkdtemp(join(tmpdir(), 'soroe-md-title-'));
   try {
     await Bun.write(join(root, 'src/components/Card.docs.md'), '# Usage\n\nText');
     await Bun.write(join(root, 'docs/intro.md'), '# Welcome\n');
@@ -224,7 +224,7 @@ test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path
 });
 
 test('same title but different meta ids get separate docs pages', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'wc-meta-id-'));
+  const root = await mkdtemp(join(tmpdir(), 'soroe-meta-id-'));
   try {
     await Bun.write(
       join(root, 'src/a.stories.ts'),
@@ -249,7 +249,7 @@ test('same title but different meta ids get separate docs pages', async () => {
 });
 
 test('docs pages come from the autodocs tag, as in Storybook (preview, meta or story)', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'wc-autodocs-'));
+  const root = await mkdtemp(join(tmpdir(), 'soroe-autodocs-'));
   const docsIds = async (): Promise<string[]> => {
     const { index } = await buildIndex(await loadConfig(root));
     return Object.values(index.entries)

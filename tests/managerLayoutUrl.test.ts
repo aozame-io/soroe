@@ -56,7 +56,7 @@ describe('URL parameters', () => {
   test('set the starting layout, are not stored, and leave the URL', () => {
     expect(cls('no-sidebar')).toBe(true); // full=1
     expect(cls('panel-right')).toBe(true);
-    expect(localStorage.getItem('wc:panelPosition')).toBeNull();
+    expect(localStorage.getItem('soroe:panelPosition')).toBeNull();
     expect(booted.api.getIsFullscreen()).toBe(true);
     expect(booted.api.getSelectedPanel()).toBe('actions');
     expect(location.search).toBe('?path=/story/button--primary&theme=dark');

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { bunfigPlugins } from '../src/config';
 
-const root = join(tmpdir(), `wc-plugins-${process.pid}`);
+const root = join(tmpdir(), `soroe-plugins-${process.pid}`);
 afterAll(() => rm(root, { recursive: true, force: true }));
 
 test('reads [serve.static] plugins and resolves them against the project', async () => {

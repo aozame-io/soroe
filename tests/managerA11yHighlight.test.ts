@@ -30,11 +30,11 @@ const violation = (id: string, targets: string[]): A11yViolation => ({
   helpUrl: `https://example.com/${id}`,
   nodes: targets.map((target) => ({ target, html: `<i class="${target}">` })),
 });
-const toggle = (): HTMLElement => $('.wc-a11y [aria-pressed]');
+const toggle = (): HTMLElement => $('.soroe-a11y [aria-pressed]');
 
 beforeAll(async () => {
   boot = await bootManager({ url: '/?path=/story/button--primary', entries: [STORY] });
-  const tab = $$('.wc-tab').find((t) => t.textContent.startsWith('Accessibility'));
+  const tab = $$('.soroe-tab').find((t) => t.textContent.startsWith('Accessibility'));
   tab?.click();
 });
 
@@ -80,23 +80,25 @@ describe('a11y highlights', () => {
       event: HIGHLIGHT_MENU_CLICK,
       args: ['other/addon', 'violations.label', {}],
     });
-    expect($$('.wc-a11y-list > li.is-selected')).toHaveLength(0);
+    expect($$('.soroe-a11y-list > li.is-selected')).toHaveLength(0);
     fromPreview({
       type: 'addonEvent',
       event: HIGHLIGHT_MENU_CLICK,
       args: ['storybook/a11y/others', 'violations.label', {}],
     });
-    expect($('.wc-a11y-list > li.is-selected').dataset['rule']).toBe('label');
+    expect($('.soroe-a11y-list > li.is-selected').dataset['rule']).toBe('label');
     fromPreview({
       type: 'addonEvent',
       event: HIGHLIGHT_MENU_CLICK,
       args: ['storybook/a11y/others', 'other.label', {}],
     });
-    expect($('.wc-a11y-list > li.is-selected').dataset['rule']).toBe('label');
+    expect($('.soroe-a11y-list > li.is-selected').dataset['rule']).toBe('label');
   });
 
   test('Jump to element scrolls the story to it', () => {
-    const jump = $$('.wc-a11y-nodes .wc-btn').find((b) => b.textContent === 'Jump to element');
+    const jump = $$('.soroe-a11y-nodes .soroe-btn').find(
+      (b) => b.textContent === 'Jump to element',
+    );
     jump?.click();
     expect(events(SCROLL_INTO_VIEW).at(-1)).toEqual(['.a']);
   });

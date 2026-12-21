@@ -23,19 +23,19 @@ test.describe('manager', () => {
     });
 
     test('orders entries by storySort', async ({ catalog }) => {
-      const top = catalog.page.locator('.wc-tree > li > .wc-node > span:last-child');
+      const top = catalog.page.locator('.soroe-tree > li > .soroe-node > span:last-child');
       await expect(top).toHaveText(['Introduction', 'Components', 'Guides', 'Patterns']);
       const components = catalog.page.locator(
-        '.wc-tree > li:nth-child(2) > ul > li > .wc-node > span:last-child',
+        '.soroe-tree > li:nth-child(2) > ul > li > .soroe-node > span:last-child',
       );
       await expect(components.first()).toHaveText('Button');
     });
 
     test('collapses and expands a component', async ({ catalog }) => {
       const badge = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .wc-node', { hasText: /^Badge$/u }),
+        has: catalog.page.locator(':scope > .soroe-node', { hasText: /^Badge$/u }),
       });
-      const toggle = badge.locator(':scope > .wc-node');
+      const toggle = badge.locator(':scope > .soroe-node');
       await expect(badge).toHaveAttribute('aria-expanded', 'false');
       await toggle.click();
       await expect(badge).toHaveAttribute('aria-expanded', 'true');
@@ -46,9 +46,9 @@ test.describe('manager', () => {
 
     test('collapses the component that holds the selected story', async ({ catalog }) => {
       const button = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .wc-node', { hasText: /^Button$/u }),
+        has: catalog.page.locator(':scope > .soroe-node', { hasText: /^Button$/u }),
       });
-      await button.locator(':scope > .wc-node').click();
+      await button.locator(':scope > .soroe-node').click();
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
@@ -64,7 +64,7 @@ test.describe('manager', () => {
 
     test('shows an empty state when nothing matches', async ({ catalog }) => {
       await catalog.search().fill('no-such-story-xyz');
-      await expect(catalog.page.locator('.wc-sidebar a[data-id]')).toHaveCount(0);
+      await expect(catalog.page.locator('.soroe-sidebar a[data-id]')).toHaveCount(0);
     });
 
     test('opens the first match with Enter and clears with Escape', async ({ catalog }) => {
@@ -106,7 +106,7 @@ test.describe('manager', () => {
 
   test.describe('layout', () => {
     test('toggles the sidebar from the toolbar and with Alt+S', async ({ catalog }) => {
-      const sidebar = catalog.page.locator('.wc-sidebar');
+      const sidebar = catalog.page.locator('.soroe-sidebar');
       await catalog.tool('Toggle sidebar').click();
       await expect(sidebar).toBeHidden();
       await catalog.page.locator('body').press('Alt+s');
@@ -123,10 +123,10 @@ test.describe('manager', () => {
 
     test('toggles fullscreen with Alt+F', async ({ catalog }) => {
       await catalog.page.locator('body').press('Alt+f');
-      await expect(catalog.page.locator('.wc-sidebar')).toBeHidden();
+      await expect(catalog.page.locator('.soroe-sidebar')).toBeHidden();
       await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
       await catalog.page.locator('body').press('Alt+f');
-      await expect(catalog.page.locator('.wc-sidebar')).toBeVisible();
+      await expect(catalog.page.locator('.soroe-sidebar')).toBeVisible();
     });
 
     test('follows the system color scheme', async ({ catalog }) => {

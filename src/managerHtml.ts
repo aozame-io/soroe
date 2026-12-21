@@ -21,7 +21,7 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
 <title>${escapeHtml(config.title)}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./${bundle.css}">
-<script type="application/json" id="wc-config">${cfg}</script>
+<script type="application/json" id="soroe-config">${cfg}</script>
 <script type="module" src="./${bundle.js}"></script>
 ${config.managerHead}
 </head>

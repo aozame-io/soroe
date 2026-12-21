@@ -34,7 +34,11 @@ export function Button(p: ButtonProps): ReactNode {
     'button',
     {
       type: 'button',
-      className: cls(ghost ? 'wc-tool' : 'wc-btn', p.active === true && 'is-active', p.className),
+      className: cls(
+        ghost ? 'soroe-tool' : 'soroe-btn',
+        p.active === true && 'is-active',
+        p.className,
+      ),
       title: p.tooltip ?? p.title,
       'aria-label': label(p),
       'aria-pressed': p.active,
@@ -71,7 +75,7 @@ export function Select(
   const [value, setValue] = useState(initial ?? '');
   return createElement(
     'label',
-    { className: 'wc-select', title: p.ariaLabel },
+    { className: 'soroe-select', title: p.ariaLabel },
     p.icon ?? null,
     createElement(
       'select',
@@ -95,39 +99,41 @@ export function AddonPanel({
   active,
   children,
 }: Children & { active?: boolean | undefined }): ReactNode {
-  return active === false ? null : createElement('div', { className: 'wc-addon-panel' }, children);
+  return active === false
+    ? null
+    : createElement('div', { className: 'soroe-addon-panel' }, children);
 }
 
 export function Badge({ children, status }: Children & { status?: string | undefined }): ReactNode {
   return createElement(
     'span',
-    { className: cls('wc-badge', status !== undefined && status !== '' && `is-${status}`) },
+    { className: cls('soroe-badge', status !== undefined && status !== '' && `is-${status}`) },
     children,
   );
 }
 
 export function Placeholder({ children }: Children): ReactNode {
-  return createElement('div', { className: 'wc-empty' }, children);
+  return createElement('div', { className: 'soroe-empty' }, children);
 }
 
 export function Separator(): ReactNode {
-  return createElement('span', { className: 'wc-sep' });
+  return createElement('span', { className: 'soroe-sep' });
 }
 
 export function Spaced({
   children,
 }: Children & { row?: boolean | undefined; col?: number | undefined }): ReactNode {
-  return createElement('div', { className: 'wc-spaced' }, children);
+  return createElement('div', { className: 'soroe-spaced' }, children);
 }
 
 export function Bar({ children }: Children & { border?: boolean | undefined }): ReactNode {
-  return createElement('div', { className: 'wc-addon-bar' }, children);
+  return createElement('div', { className: 'soroe-addon-bar' }, children);
 }
 
 export function ScrollArea({
   children,
 }: Children & { vertical?: boolean | undefined; horizontal?: boolean | undefined }) {
-  return createElement('div', { className: 'wc-scroll' }, children);
+  return createElement('div', { className: 'soroe-scroll' }, children);
 }
 
 export function Link(
@@ -140,7 +146,7 @@ export function Link(
 ): ReactNode {
   return createElement(
     'a',
-    { className: 'wc-a', href: p.href, target: p.target, onClick: p.onClick },
+    { className: 'soroe-a', href: p.href, target: p.target, onClick: p.onClick },
     p.children,
   );
 }
@@ -159,7 +165,7 @@ export type TooltipLink = {
 export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[][] }): ReactNode {
   return createElement(
     'div',
-    { className: 'wc-menu-body', role: 'menu' },
+    { className: 'soroe-menu-body', role: 'menu' },
     links.flat().map((l) =>
       createElement(
         l.href === undefined ? 'button' : 'a',
@@ -168,7 +174,7 @@ export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[
           type: l.href === undefined ? 'button' : undefined,
           href: l.href,
           role: 'menuitem',
-          className: cls('wc-menu-item', l.active === true && 'is-active'),
+          className: cls('soroe-menu-item', l.active === true && 'is-active'),
           onClick: l.onClick,
         },
         l.icon ?? null,
@@ -197,13 +203,13 @@ export function WithTooltip(
   return createElement(
     'details',
     {
-      className: 'wc-menu',
+      className: 'soroe-menu',
       open,
       onToggle: (e: { currentTarget: { open: boolean } }) => {
         setOpen(e.currentTarget.open);
       },
     },
-    createElement('summary', { className: 'wc-addon-summary' }, p.children),
+    createElement('summary', { className: 'soroe-addon-summary' }, p.children),
     open ? content : null,
   );
 }
@@ -213,7 +219,7 @@ export function TabButton(p: ButtonProps): ReactNode {
     'button',
     {
       type: 'button',
-      className: cls('wc-tab', p.active === true && 'is-active'),
+      className: cls('soroe-tab', p.active === true && 'is-active'),
       onClick: p.onClick,
     },
     p.children,
@@ -234,5 +240,5 @@ export function P({ children }: Children): ReactNode {
   return createElement('p', null, children);
 }
 export function Code({ children }: Children): ReactNode {
-  return createElement('code', { className: 'wc-code' }, children);
+  return createElement('code', { className: 'soroe-code' }, children);
 }

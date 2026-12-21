@@ -1,6 +1,6 @@
 /**
  * Turns a renderer for the project's islands (React, Preact, Vue or none) into one that also
- * renders `.astro` components: they become a `<wc-astro>` element whose HTML comes from the
+ * renders `.astro` components: they become a `<soroe-astro>` element whose HTML comes from the
  * server (Astro's Container API). Framework components keep using the island renderer.
  */
 import type { Args, RenderResult, RendererModule } from '../../types';

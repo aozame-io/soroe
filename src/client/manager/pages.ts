@@ -9,7 +9,7 @@ import { setPageHandler, type Addon_PageType, types } from './storybookApi';
 import { app as root } from './ui';
 
 const pages = new Map<string, Addon_PageType & { id: string }>();
-const view = h('section', { class: 'wc-page', 'aria-label': 'Page', tabindex: -1 });
+const view = h('section', { class: 'soroe-page', 'aria-label': 'Page', tabindex: -1 });
 root.append(view);
 
 setPageHandler((id, page) => {
@@ -37,7 +37,7 @@ export function renderPage(): void {
     view.replaceChildren(page.render() ?? '');
   } catch (error) {
     console.error(`[soroe] page "${page.id}" failed to render`, error);
-    view.replaceChildren(h('pre', { class: 'wc-error' }, String(error)));
+    view.replaceChildren(h('pre', { class: 'soroe-error' }, String(error)));
   }
 }
 

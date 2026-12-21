@@ -15,7 +15,7 @@ import {
 } from '../src/visual';
 import { solid } from './helpers';
 
-const work = await mkdtemp(join(tmpdir(), 'wc-visual-'));
+const work = await mkdtemp(join(tmpdir(), 'soroe-visual-'));
 const white = await encodePng(solid(4, 4, [255, 255, 255, 255]));
 const dotted = await encodePng(solid(4, 4, [255, 255, 255, 255], { '0,0': [0, 0, 0, 255] }));
 afterAll(() => rm(work, { recursive: true, force: true }));

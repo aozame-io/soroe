@@ -44,17 +44,17 @@ function table(argTypes: ArgTypes, args: Args, settings: Record<string, unknown>
   const ordered: Record<string, ArgType> = Object.fromEntries(sorted);
   const out = argsTable(ordered, args);
   return out.childElementCount === 0
-    ? h('p', { class: 'wc-docs-empty' }, 'No inputs found for this component.')
+    ? h('p', { class: 'soroe-docs-empty' }, 'No inputs found for this component.')
     : out;
 }
 
 function tabs(panels: [string, HTMLElement][]): HTMLElement {
-  const list = h('div', { class: 'wc-args-tabs', role: 'tablist' });
-  const wrap = h('div', { class: 'wc-args-tabbed' }, list);
+  const list = h('div', { class: 'soroe-args-tabs', role: 'tablist' });
+  const wrap = h('div', { class: 'soroe-args-tabbed' }, list);
   panels.forEach(([name, panel], i) => {
     const tab = h(
       'button',
-      { type: 'button', role: 'tab', 'aria-selected': String(i === 0), class: 'wc-args-tab' },
+      { type: 'button', role: 'tab', 'aria-selected': String(i === 0), class: 'soroe-args-tab' },
       name,
     );
     panel.setAttribute('role', 'tabpanel');

@@ -13,7 +13,9 @@ let editorAnswer: () => Response = () => Response.json({ error: null });
 
 let api: API | undefined;
 const input = (label: string): HTMLInputElement => {
-  const el = document.querySelector<HTMLInputElement>(`.wc-shortcut-input[aria-label="${label}"]`);
+  const el = document.querySelector<HTMLInputElement>(
+    `.soroe-shortcut-input[aria-label="${label}"]`,
+  );
   if (el === null) throw new Error(`no input ${label}`);
   return el;
 };
@@ -45,14 +47,14 @@ beforeAll(async () => {
 describe('settings pages', () => {
   test('a /settings/ path opens the page instead of the canvas', () => {
     expect(app().classList.contains('is-page')).toBe(true);
-    expect($('.wc-settings h1').textContent).toBe('Keyboard shortcuts');
-    expect($$('.wc-settings .wc-tab').map((t) => t.textContent)).toEqual([
+    expect($('.soroe-settings h1').textContent).toBe('Keyboard shortcuts');
+    expect($$('.soroe-settings .soroe-tab').map((t) => t.textContent)).toEqual([
       'About',
       'Keyboard shortcuts',
     ]);
-    expect($('.wc-tab[aria-selected="true"]').textContent).toBe('Keyboard shortcuts');
+    expect($('.soroe-tab[aria-selected="true"]').textContent).toBe('Keyboard shortcuts');
     // every Storybook command, then the addon's
-    expect($$('.wc-shortcut-row span:first-child').map((s) => s.textContent)).toContain(
+    expect($$('.soroe-shortcut-row span:first-child').map((s) => s.textContent)).toContain(
       'Open story in editor',
     );
     expect(input('Say hi').value).toBe('Alt H');
@@ -68,8 +70,8 @@ describe('settings pages', () => {
     key('b', { code: 'KeyB', altKey: true }, field);
     expect(field.value).toBe('Alt B');
     field.dispatchEvent(new Event('blur'));
-    expect($$('.wc-shortcut-mark').some((m) => m.textContent === '✓')).toBe(true);
-    expect(JSON.parse(localStorage.getItem('wc:shortcuts') ?? '{}')).toEqual({
+    expect($$('.soroe-shortcut-mark').some((m) => m.textContent === '✓')).toBe(true);
+    expect(JSON.parse(localStorage.getItem('soroe:shortcuts') ?? '{}')).toEqual({
       toggleNav: ['alt', 'B'],
     });
     expect(api?.getShortcutKeys()['toggleNav']).toEqual(['alt', 'B']);
@@ -101,14 +103,14 @@ describe('settings pages', () => {
     key('j', { code: 'KeyJ', altKey: true, shiftKey: true });
     expect(document.body.dataset['hi']).toBe('1');
     $('#restoreDefaultsHotkeys').click();
-    expect(localStorage.getItem('wc:shortcuts')).toBe('{}');
+    expect(localStorage.getItem('soroe:shortcuts')).toBe('{}');
     expect(input('Say hi').value).toBe('Alt H');
   });
 
   test('tabs, Escape and the close button', () => {
-    $$('.wc-settings .wc-tab')[0]?.click();
+    $$('.soroe-settings .soroe-tab')[0]?.click();
     expect(path()).toBe('/settings/about');
-    expect($('.wc-about').textContent).toContain('You are on soroe 0.0.9.');
+    expect($('.soroe-about').textContent).toContain('You are on soroe 0.0.9.');
     key('Escape');
     expect(app().classList.contains('is-page')).toBe(false);
     expect(path()).toBe('/story/button--primary');
@@ -135,20 +137,20 @@ describe('settings pages', () => {
     api?.changeSettingsTab('shortcuts');
     expect(path()).toBe('/story/button--primary');
     api?.changeSettingsTab('about');
-    expect($$('.wc-settings .wc-tab').map((t) => t.textContent)).toEqual(['About']);
+    expect($$('.soroe-settings .soroe-tab').map((t) => t.textContent)).toEqual(['About']);
     api?.closeSettings();
     setConfig({ enableShortcuts: true });
   });
 });
 
 describe('sidebar menu', () => {
-  const toggle = (): HTMLElement => $('.wc-sidebar-head [aria-label="Settings"]');
+  const toggle = (): HTMLElement => $('.soroe-sidebar-head [aria-label="Settings"]');
   const open = (): void => {
     toggle().click();
   };
   const isOpen = (): boolean => toggle().getAttribute('aria-expanded') === 'true';
   const item = (title: string): HTMLElement => {
-    const found = $$('.wc-sidebar-menu .wc-menu-action').find((b) =>
+    const found = $$('.soroe-sidebar-menu .soroe-menu-action').find((b) =>
       b.textContent.startsWith(title),
     );
     if (found === undefined) throw new Error(`no item ${title}`);
@@ -157,7 +159,7 @@ describe('sidebar menu', () => {
 
   test('settings pages, layout toggles, navigation and addon shortcuts', () => {
     open();
-    const titles = $$('.wc-sidebar-menu .wc-menu-title').map((t) => t.textContent);
+    const titles = $$('.soroe-sidebar-menu .soroe-menu-title').map((t) => t.textContent);
     expect(titles.join(' | ')).toBe(
       'About soroe | Keyboard shortcuts | Show sidebar | Show toolbar | Show addons panel | ' +
         'Previous component or page | Next component or page | Previous story | Next story | ' +
@@ -195,29 +197,29 @@ describe('F6 landmarks', () => {
   test('moves the focus between sidebar, preview and panel, skipping hidden ones', () => {
     (document.activeElement as HTMLElement | null)?.blur();
     key('F6');
-    expect(document.activeElement?.classList.contains('wc-leaf')).toBe(true);
+    expect(document.activeElement?.classList.contains('soroe-leaf')).toBe(true);
     key('F6');
-    expect(document.activeElement).toBe($('.wc-iframe'));
+    expect(document.activeElement).toBe($('.soroe-iframe'));
     key('F6');
-    expect(document.activeElement).toBe($('.wc-panel'));
+    expect(document.activeElement).toBe($('.soroe-panel'));
     key('F6');
-    expect(document.activeElement?.classList.contains('wc-leaf')).toBe(true);
+    expect(document.activeElement?.classList.contains('soroe-leaf')).toBe(true);
     key('F6', { shiftKey: true });
-    expect(document.activeElement).toBe($('.wc-panel'));
+    expect(document.activeElement).toBe($('.soroe-panel'));
     (document.activeElement as HTMLElement | null)?.blur();
     key('F6', { shiftKey: true });
-    expect(document.activeElement).toBe($('.wc-panel'));
+    expect(document.activeElement).toBe($('.soroe-panel'));
     // on a page, the page is the main landmark
     key(',', { code: 'Comma', ctrlKey: true });
     key('F6', { shiftKey: true });
-    expect(document.activeElement).toBe($('.wc-page'));
+    expect(document.activeElement).toBe($('.soroe-page'));
     key('Escape');
   });
 });
 
 describe('open in editor', () => {
   test('toolbar button and Alt+Shift+E post the story file to the dev server', async () => {
-    $('.wc-toolbar [aria-label^="Open in editor"]').click();
+    $('.soroe-toolbar [aria-label^="Open in editor"]').click();
     await flush();
     expect(editorCalls.at(-1)).toEqual({ file: './src/Button.stories.ts' });
     key('E', { code: 'KeyE', altKey: true, shiftKey: true });
@@ -229,7 +231,7 @@ describe('open in editor', () => {
     editorAnswer = () => Response.json({ error: 'No editor found' }, { status: 500 });
     const res = await api?.openInEditor({ file: './x.ts', line: 3 });
     expect(res).toEqual({ file: './x.ts', line: 3, error: 'No editor found' });
-    expect($('.wc-toast').textContent).toBe('Failed to open in editor — No editor found');
+    expect($('.soroe-toast').textContent).toBe('Failed to open in editor — No editor found');
     const errorOf = async (answer: () => Response): Promise<string | null | undefined> => {
       editorAnswer = answer;
       const result = await api?.openInEditor({ file: './x.ts' });

@@ -52,7 +52,7 @@ function menuItem(it: Item, close: () => void): HTMLElement {
   return h(
     'button',
     {
-      class: 'wc-menu-item wc-menu-action',
+      class: 'soroe-menu-item soroe-menu-action',
       role: it.checked === undefined ? 'menuitem' : 'menuitemcheckbox',
       'aria-checked': it.checked === undefined ? null : String(it.checked),
       onClick: () => {
@@ -60,18 +60,22 @@ function menuItem(it: Item, close: () => void): HTMLElement {
         it.run();
       },
     },
-    h('span', { class: 'wc-menu-check' }, it.checked === true ? icon('check', 14) : null),
-    h('span', { class: 'wc-menu-title' }, it.title),
+    h('span', { class: 'soroe-menu-check' }, it.checked === true ? icon('check', 14) : null),
+    h('span', { class: 'soroe-menu-title' }, it.title),
     it.keys === undefined ? null : h('kbd', null, it.keys),
   );
 }
 
 export function installSidebarMenu(app: App): void {
-  const body = h('div', { class: 'wc-menu-body wc-sidebar-menu', role: 'menu', hidden: true });
+  const body = h('div', {
+    class: 'soroe-menu-body soroe-sidebar-menu',
+    role: 'menu',
+    hidden: true,
+  });
   const toggle = h(
     'button',
     {
-      class: 'wc-tool',
+      class: 'soroe-tool',
       title: 'Settings',
       'aria-label': 'Settings',
       'aria-haspopup': 'menu',
@@ -86,14 +90,14 @@ export function installSidebarMenu(app: App): void {
   const open = (): void => {
     const nodes: HTMLElement[] = [];
     for (const group of items(app).filter((g) => g.length > 0)) {
-      if (nodes.length > 0) nodes.push(h('hr', { class: 'wc-menu-sep' }));
+      if (nodes.length > 0) nodes.push(h('hr', { class: 'soroe-menu-sep' }));
       for (const it of group) nodes.push(menuItem(it, close));
     }
     body.replaceChildren(...nodes);
     body.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
   };
-  const wrap = h('div', { class: 'wc-menu' }, toggle, body);
+  const wrap = h('div', { class: 'soroe-menu' }, toggle, body);
   toggle.addEventListener('click', () => {
     if (toggle.getAttribute('aria-expanded') === 'true') close();
     else open();

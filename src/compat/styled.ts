@@ -114,7 +114,7 @@ function insert(rule: string): void {
   inserted.add(rule);
   if (sheet === undefined) {
     sheet = document.createElement('style');
-    sheet.dataset['wcStyled'] = '';
+    sheet.dataset['soroeStyled'] = '';
     document.head.append(sheet);
   }
   sheet.append(rule);

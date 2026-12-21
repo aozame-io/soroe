@@ -45,12 +45,12 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
         createElement(c.Badge, null, 'plain'),
       ),
     );
-    expect(html).toContain('class="wc-btn"');
+    expect(html).toContain('class="soroe-btn"');
     expect(html).toContain('aria-pressed="true"');
     expect(html).not.toContain('hidden');
-    expect(html).toContain('<a href="#a" role="menuitem" class="wc-menu-item">A</a>');
-    expect(html).toContain('class="wc-menu-item is-active"');
-    expect(html).toContain('class="wc-tab is-active"');
+    expect(html).toContain('<a href="#a" role="menuitem" class="soroe-menu-item">A</a>');
+    expect(html).toContain('class="soroe-menu-item is-active"');
+    expect(html).toContain('class="soroe-tab is-active"');
 
     const { createRoot } = await import('react-dom/client');
     const host = document.createElement('div');
@@ -171,7 +171,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
     expect([...document.querySelectorAll('style')].map((s) => s.textContent).join('')).toContain(
       'body { margin: 0 }',
     );
-    const rules = document.querySelector('style[data-wc-styled]')?.textContent ?? '';
+    const rules = document.querySelector('style[data-soroe-styled]')?.textContent ?? '';
     expect(rules).toContain('color: teal');
     expect(rules).toContain(`animation: ${spin} 1s`);
     reactRoot.unmount();

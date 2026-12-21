@@ -12,7 +12,7 @@ import { composeProjectAnnotations } from '../src/projectAnnotations';
 import { resolveStoryId } from '../src/storyLinks';
 import type { Decorator, IndexEntry, StoryContext } from '../src/types';
 
-const tmp = join(tmpdir(), `wc-addons-${process.pid}`);
+const tmp = join(tmpdir(), `soroe-addons-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
 
 const ctx = (globals: Record<string, unknown>, parameters: Record<string, unknown> = {}) =>

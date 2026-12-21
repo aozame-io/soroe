@@ -42,11 +42,11 @@ function eventItem(event: LoggedEvent): HTMLElement {
     { 'data-event': event.type },
     h(
       'details',
-      { class: 'wc-action-args' },
+      { class: 'soroe-action-args' },
       h(
         'summary',
         null,
-        h('span', { class: 'wc-action-name' }, LABELS[event.type] ?? event.type),
+        h('span', { class: 'soroe-action-name' }, LABELS[event.type] ?? event.type),
         ' ',
         h('code', null, preview),
       ),
@@ -65,24 +65,24 @@ function RouterPanel(api: API): HTMLElement {
     events.length > 0
       ? h(
           'ol',
-          { class: 'wc-action-list' },
+          { class: 'soroe-action-list' },
           events.map((e) => eventItem(e)),
         )
       : h(
           'div',
-          { class: 'wc-empty' },
+          { class: 'soroe-empty' },
           'No router events yet. Wrap the story with ',
           h('code', null, 'withRouter'),
           ' to log its navigations, route matches, actions and loaders here.',
         );
   return h(
     'div',
-    { class: 'wc-actions' },
+    { class: 'soroe-actions' },
     h(
       'div',
-      { class: 'wc-actions-head' },
-      h('span', { class: 'wc-muted' }, `${events.length} events`),
-      h('button', { class: 'wc-btn', onClick: clear }, icon('clear', 14), 'Clear'),
+      { class: 'soroe-actions-head' },
+      h('span', { class: 'soroe-muted' }, `${events.length} events`),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), 'Clear'),
     ),
     list,
   );

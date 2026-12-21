@@ -50,7 +50,7 @@ afterEach(() => {
 });
 const readdir = (d: string) => (existsSync(d) ? readdirSync(d) : []);
 const tmp = () => {
-  const d = mkdtempSync(join(tmpdir(), 'wc-fetchbun-'));
+  const d = mkdtempSync(join(tmpdir(), 'soroe-fetchbun-'));
   dirs.push(d);
   return d;
 };

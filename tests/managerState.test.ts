@@ -6,7 +6,7 @@ import type * as StateModule from '../src/client/manager/state';
 import { setupDom } from './dom';
 
 // A broken config script: the manager falls back to its defaults.
-setupDom('<script type="application/json" id="wc-config">{ not json</script>');
+setupDom('<script type="application/json" id="soroe-config">{ not json</script>');
 
 describe('manager state', () => {
   test('a broken config falls back to the defaults', async () => {

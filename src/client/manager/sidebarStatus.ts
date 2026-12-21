@@ -47,7 +47,7 @@ export function statusIcon(value: StatusValue | undefined): HTMLElement | null {
   return h(
     'span',
     {
-      class: `wc-status is-${statusValueShortName(value)}`,
+      class: `soroe-status is-${statusValueShortName(value)}`,
       title: STATUS_DESCRIPTIONS[value],
       'data-status': statusValueShortName(value),
     },

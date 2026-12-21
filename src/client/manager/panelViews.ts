@@ -29,10 +29,10 @@ function actionItem(a: ActionLog): HTMLElement {
   return h(
     'li',
     null,
-    h('span', { class: 'wc-action-name' }, a.name),
-    h('code', { class: 'wc-action-args' }, a.args.map((x) => formatValue(x)).join(', ')),
-    a.count > 1 ? h('span', { class: 'wc-count' }, `×${a.count}`) : null,
-    h('time', { class: 'wc-muted' }, new Date(a.time).toLocaleTimeString()),
+    h('span', { class: 'soroe-action-name' }, a.name),
+    h('code', { class: 'soroe-action-args' }, a.args.map((x) => formatValue(x)).join(', ')),
+    a.count > 1 ? h('span', { class: 'soroe-count' }, `×${a.count}`) : null,
+    h('time', { class: 'soroe-muted' }, new Date(a.time).toLocaleTimeString()),
   );
 }
 
@@ -46,24 +46,24 @@ export function actionsView(app: App): HTMLElement {
     state.actions.length > 0
       ? h(
           'ol',
-          { class: 'wc-action-list' },
+          { class: 'soroe-action-list' },
           state.actions.toReversed().map((a) => actionItem(a)),
         )
       : h(
           'div',
-          { class: 'wc-empty' },
+          { class: 'soroe-empty' },
           'No actions yet. Interact with the story; calls to function args (e.g. ',
           h('code', null, 'onClick'),
           ') are logged here.',
         );
   return h(
     'div',
-    { class: 'wc-actions' },
+    { class: 'soroe-actions' },
     h(
       'div',
-      { class: 'wc-actions-head' },
-      h('span', { class: 'wc-muted' }, `${total} calls`),
-      h('button', { class: 'wc-btn', onClick: clear }, icon('clear', 14), 'Clear'),
+      { class: 'soroe-actions-head' },
+      h('span', { class: 'soroe-muted' }, `${total} calls`),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), 'Clear'),
     ),
     list,
   );
@@ -87,7 +87,7 @@ function debuggerControls(app: App, status: PlayStatus, position: number): HTMLE
     h(
       'button',
       {
-        class: 'wc-btn wc-play-ctl',
+        class: 'soroe-btn soroe-play-ctl',
         title: label,
         'aria-label': label,
         disabled: !enabled,
@@ -97,7 +97,7 @@ function debuggerControls(app: App, status: PlayStatus, position: number): HTMLE
     );
   return h(
     'div',
-    { class: 'wc-play-controls', role: 'group', 'aria-label': 'Debugger' },
+    { class: 'soroe-play-controls', role: 'group', 'aria-label': 'Debugger' },
     button('start', 'Go to start', '⏮', canRewind),
     button('back', 'Go back', '◀', canRewind),
     button('next', 'Go forward', '▶', canForward),
@@ -110,7 +110,7 @@ export function interactionsView(app: App): HTMLElement {
   if (play === undefined) {
     return h(
       'div',
-      { class: 'wc-empty' },
+      { class: 'soroe-empty' },
       'This story has no ',
       h('code', null, 'play'),
       ' function.',
@@ -129,30 +129,30 @@ export function interactionsView(app: App): HTMLElement {
           ? () => app.post({ type: 'playControl', action: 'goto', index })
           : undefined,
       },
-      h('span', { class: `wc-dot is-${s.status}` }),
+      h('span', { class: `soroe-dot is-${s.status}` }),
       h('code', null, s.label),
-      s.ms === undefined ? null : h('span', { class: 'wc-muted' }, ` ${s.ms} ms`),
-      s.error === undefined ? null : h('pre', { class: 'wc-error' }, s.error),
+      s.ms === undefined ? null : h('span', { class: 'soroe-muted' }, ` ${s.ms} ms`),
+      s.error === undefined ? null : h('pre', { class: 'soroe-error' }, s.error),
     ),
   );
   const unattributed = play.error !== undefined && !play.steps.some((s) => s.error !== undefined);
   return h(
     'div',
-    { class: 'wc-play' },
+    { class: 'soroe-play' },
     h(
       'div',
-      { class: 'wc-play-head' },
-      h('div', { class: `wc-play-status is-${play.status}` }, STATUS_LABEL[play.status]),
+      { class: 'soroe-play-head' },
+      h('div', { class: `soroe-play-status is-${play.status}` }, STATUS_LABEL[play.status]),
       debuggerControls(app, play.status, position),
       h(
         'button',
-        { class: 'wc-btn', onClick: () => app.post({ type: 'rerun' }) },
+        { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
         icon('reload', 14),
         'Rerun',
       ),
     ),
     h('ol', null, steps),
-    unattributed ? h('pre', { class: 'wc-error' }, play.error) : null,
+    unattributed ? h('pre', { class: 'soroe-error' }, play.error) : null,
   );
 }
 
@@ -160,7 +160,7 @@ function lineNumbers(code: string): HTMLElement {
   const count = [...code.matchAll(/\n/gu)].length + 1;
   return h(
     'span',
-    { class: 'wc-code-lines', 'aria-hidden': 'true' },
+    { class: 'soroe-code-lines', 'aria-hidden': 'true' },
     Array.from({ length: count }, (_, i) => `${String(i + 1)}\n`).join(''),
   );
 }
@@ -168,18 +168,18 @@ function lineNumbers(code: string): HTMLElement {
 export function codeView(): HTMLElement {
   const { source } = state;
   if (source === undefined || source.code === '')
-    return h('div', { class: 'wc-empty' }, 'No source available.');
+    return h('div', { class: 'soroe-empty' }, 'No source available.');
   const { code, language } = source;
   return h(
     'div',
-    { class: 'wc-code' },
+    { class: 'soroe-code' },
     h(
       'div',
-      { class: 'wc-code-head' },
-      h('span', { class: 'wc-code-lang' }, language),
+      { class: 'soroe-code-head' },
+      h('span', { class: 'soroe-code-lang' }, language),
       h(
         'button',
-        { class: 'wc-btn wc-copy', onClick: () => void copy(code, 'Copied') },
+        { class: 'soroe-btn soroe-copy', onClick: () => void copy(code, 'Copied') },
         icon('copy', 14),
         'Copy',
       ),

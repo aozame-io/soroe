@@ -76,7 +76,7 @@ export function jsx(type: unknown, props: Props): Node {
       return out;
     }
     const mount = document.createElement('span');
-    mount.className = 'wc-mdx-component';
+    mount.className = 'soroe-mdx-component';
     activeScope().mountComponent(mount, () => Reflect.apply(type, undefined, [props]));
     return mount;
   }

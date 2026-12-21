@@ -72,11 +72,11 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
   const kind = it.type;
   return h(
     'div',
-    { class: `wc-filter-item ${isExcluded ? 'is-excluded' : ''}` },
+    { class: `soroe-filter-item ${isExcluded ? 'is-excluded' : ''}` },
     h(
       'label',
       {
-        class: 'wc-filter-label',
+        class: 'soroe-filter-label',
         title: `${isIncluded || isExcluded ? 'Remove' : 'Add'} ${kind} filter: ${it.title}`,
       },
       h('input', {
@@ -96,14 +96,14 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
         'span',
         null,
         it.title,
-        isExcluded ? h('span', { class: 'wc-muted' }, ' (excluded)') : null,
+        isExcluded ? h('span', { class: 'soroe-muted' }, ' (excluded)') : null,
       ),
     ),
-    h(isExcluded ? 's' : 'span', { class: 'wc-filter-count' }, String(it.count)),
+    h(isExcluded ? 's' : 'span', { class: 'soroe-filter-count' }, String(it.count)),
     h(
       'button',
       {
-        class: 'wc-filter-invert',
+        class: 'soroe-filter-invert',
         'aria-label': `${isExcluded ? 'Include' : 'Exclude'} ${kind}: ${it.title}`,
         onClick: () => {
           change(
@@ -129,7 +129,7 @@ function panelContent(
     return [
       h(
         'p',
-        { class: 'wc-filter-empty' },
+        { class: 'soroe-filter-empty' },
         'No tags yet. Add ',
         h('code', null, 'tags'),
         ' to stories to filter them here.',
@@ -140,12 +140,12 @@ function panelContent(
   const hasDefaults = defaults.included.length + defaults.excluded.length > 0;
   const head = h(
     'div',
-    { class: 'wc-filter-head' },
+    { class: 'soroe-filter-head' },
     active() === 0
       ? h(
           'button',
           {
-            class: 'wc-btn',
+            class: 'soroe-btn',
             id: 'select-all',
             onClick: () => change({ included: tagItems.map((i) => i.id), excluded: [] }),
           },
@@ -154,7 +154,7 @@ function panelContent(
       : h(
           'button',
           {
-            class: 'wc-btn',
+            class: 'soroe-btn',
             id: 'deselect-all',
             onClick: () => {
               changeStatuses({ included: [], excluded: [] });
@@ -167,7 +167,7 @@ function panelContent(
       ? h(
           'button',
           {
-            class: 'wc-icon-btn',
+            class: 'soroe-icon-btn',
             id: 'reset-filters',
             'aria-label': 'Reset filters',
             title: 'Reset to default selection',
@@ -184,7 +184,7 @@ function panelContent(
       ? null
       : h(
           'div',
-          { class: 'wc-filter-group' },
+          { class: 'soroe-filter-group' },
           list.map((i) =>
             i.type === 'status'
               ? itemRow(i, state.statusFilters, (next) => {
@@ -200,17 +200,17 @@ function panelContent(
 /** Adds the button; returns a function that redraws it after the selection or index changed. */
 export function installTagFilter(app: App): () => void {
   const body = h('div', {
-    class: 'wc-menu-body wc-filter-panel',
+    class: 'soroe-menu-body soroe-filter-panel',
     role: 'dialog',
     'aria-label': 'Tag filters',
     hidden: true,
   });
   const button = h(
     'button',
-    { class: 'wc-tool wc-filter-button', 'aria-expanded': 'false' },
+    { class: 'soroe-tool soroe-filter-button', 'aria-expanded': 'false' },
     icon('filter'),
   );
-  const wrap = h('div', { class: 'wc-menu wc-filter' }, button, body);
+  const wrap = h('div', { class: 'soroe-menu soroe-filter' }, button, body);
   const render = (): void => {
     const n = active();
     const label = n === 0 ? 'Tag filters' : `${n} active tag ${n === 1 ? 'filter' : 'filters'}`;

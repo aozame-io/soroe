@@ -157,8 +157,8 @@ search.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Prefer a story over a docs page. A selector list matches in document order, so query twice.
     const first =
-      sidebarBody.querySelector<HTMLElement>('.wc-leaf.is-story') ??
-      sidebarBody.querySelector<HTMLElement>('.wc-leaf');
+      sidebarBody.querySelector<HTMLElement>('.soroe-leaf.is-story') ??
+      sidebarBody.querySelector<HTMLElement>('.soroe-leaf');
     const id = first?.dataset['id'];
     if (id !== undefined) app.select(id);
   } else if (e.key === 'Escape') {

@@ -12,7 +12,7 @@ import {
 
 describe('one copy of each framework', () => {
   test('リンクで入れたとき、soroe の中から読む vue はプロジェクトのものになる', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'wc-single-'));
+    const root = await mkdtemp(join(tmpdir(), 'soroe-single-'));
     try {
       await Bun.write(
         join(root, 'node_modules/vue/package.json'),

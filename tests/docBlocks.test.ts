@@ -31,20 +31,20 @@ describe('style-guide blocks', () => {
     );
     const palette = out.querySelector('.docblock-colorpalette');
     expect(palette?.classList.contains('sb-unstyled')).toBe(true);
-    expect(palette?.querySelector('.wc-color-heading')?.textContent).toBe('NameSwatches');
-    const items = [...out.querySelectorAll('.wc-color-item')];
-    expect(items.map((i) => i.querySelector('.wc-color-title')?.textContent)).toEqual([
+    expect(palette?.querySelector('.soroe-color-heading')?.textContent).toBe('NameSwatches');
+    const items = [...out.querySelectorAll('.soroe-color-item')];
+    expect(items.map((i) => i.querySelector('.soroe-color-title')?.textContent)).toEqual([
       'Brand',
       'Gray',
     ]);
-    expect(items[0]?.querySelector('.wc-color-subtitle')?.textContent).toBe('Main');
-    const swatches = [...out.querySelectorAll<HTMLElement>('.wc-swatch')];
+    expect(items[0]?.querySelector('.soroe-color-subtitle')?.textContent).toBe('Main');
+    const swatches = [...out.querySelectorAll<HTMLElement>('.soroe-swatch')];
     expect(swatches.map((s) => s.title)).toEqual(['#f00', 'blue', '#eee', '#333']);
-    expect(swatches[1]?.style.getPropertyValue('--wc-swatch')).toBe('blue');
+    expect(swatches[1]?.style.getPropertyValue('--soroe-swatch')).toBe('blue');
     // An object labels each color with its key, and shows the value under it
-    const labels = [...(items[1]?.querySelectorAll('.wc-swatch-label') ?? [])];
+    const labels = [...(items[1]?.querySelectorAll('.soroe-swatch-label') ?? [])];
     expect(labels.map((l) => l.textContent)).toEqual(['light#eee', 'dark#333']);
-    expect(items[0]?.querySelector('.wc-swatch-label span')).toBeNull();
+    expect(items[0]?.querySelector('.soroe-swatch-label span')).toBeNull();
   });
 
   test('IconGallery, Typeset, Unstyled and Wrapper', async () => {
@@ -67,16 +67,16 @@ describe('style-guide blocks', () => {
         ],
       }),
     );
-    expect(out.querySelector('.docblock-icongallery .wc-icon-specimen')?.firstChild).toBe(icon);
-    expect(out.querySelector('.wc-icon-label')?.textContent).toBe('Close');
+    expect(out.querySelector('.docblock-icongallery .soroe-icon-specimen')?.firstChild).toBe(icon);
+    expect(out.querySelector('.soroe-icon-label')?.textContent).toBe('Close');
     const [first, second] = [...out.querySelectorAll('.docblock-typeset')];
-    const samples = [...(first?.querySelectorAll<HTMLElement>('.wc-type-sample') ?? [])];
+    const samples = [...(first?.querySelectorAll<HTMLElement>('.soroe-type-sample') ?? [])];
     expect(samples.map((s) => s.style.fontSize)).toEqual(['12px', '2em']);
     expect(samples[0]?.style.fontFamily).toBe('serif');
     expect(samples[0]?.style.fontWeight).toBe('700');
-    expect(first?.querySelector('.wc-type-label')?.textContent).toBe('12');
+    expect(first?.querySelector('.soroe-type-label')?.textContent).toBe('12');
     expect(samples[0]?.textContent).toBe('Hi');
-    expect(second?.querySelector('.wc-type-sample')?.textContent).toBe(
+    expect(second?.querySelector('.soroe-type-sample')?.textContent).toBe(
       'Was he a beast if music could move him so?',
     );
     expect(out.querySelector('.sb-unstyled > h2')?.id).toBe('raw');
@@ -146,10 +146,10 @@ describe('text blocks', () => {
         ],
       }),
     );
-    const [md, empty] = [...out.querySelectorAll('.wc-markdown-block')];
+    const [md, empty] = [...out.querySelectorAll('.soroe-markdown-block')];
     expect(md?.querySelector('h2')?.id).toBe('read-me');
     expect(md?.querySelector('td')?.textContent).toBe('1');
-    expect(md?.querySelector('pre code .wc-tk-keyword')?.textContent).toBe('const');
+    expect(md?.querySelector('pre code .soroe-tk-keyword')?.textContent).toBe('const');
     expect(empty?.innerHTML).toBe('');
   });
 

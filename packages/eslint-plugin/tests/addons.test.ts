@@ -8,7 +8,7 @@ import { Linter, type Rule } from 'eslint';
 import noUninstalledAddons, { packageOf } from '../src/rules/no-uninstalled-addons';
 import { run } from './ruleTester';
 
-const dir = mkdtempSync(join(tmpdir(), 'wc-eslint-addons-'));
+const dir = mkdtempSync(join(tmpdir(), 'soroe-eslint-addons-'));
 const pkg = join(dir, 'package.json');
 writeFileSync(
   pkg,

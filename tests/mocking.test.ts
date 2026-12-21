@@ -23,7 +23,7 @@ afterAll(async () => {
 });
 
 async function fixture(files: Record<string, string>): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'wc-mocks-'));
+  const root = await mkdtemp(join(tmpdir(), 'soroe-mocks-'));
   dirs.push(root);
   await Promise.all(Object.entries(files).map(([p, text]) => Bun.write(join(root, p), text)));
   await mkdir(join(root, 'node_modules'), { recursive: true });

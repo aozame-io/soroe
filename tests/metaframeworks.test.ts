@@ -30,7 +30,7 @@ import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
 const examples = join(import.meta.dir, '../examples');
-const outRoot = await mkdtemp(join(tmpdir(), 'wc-meta-'));
+const outRoot = await mkdtemp(join(tmpdir(), 'soroe-meta-'));
 afterAll(() => rm(outRoot, { recursive: true, force: true }));
 
 describe('presets', () => {

@@ -16,7 +16,7 @@ const out: string[] = [];
 const spies: { mockRestore: () => void }[] = [];
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-flags-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-flags-'));
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,

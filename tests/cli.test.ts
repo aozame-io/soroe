@@ -18,7 +18,7 @@ const out: string[] = [];
 const spies: { mockRestore: () => void }[] = [];
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-cli-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-cli-'));
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
@@ -83,7 +83,7 @@ describe('cli', () => {
   });
 
   test('errors in the stories fail the command with the bundler messages', async () => {
-    const broken = await mkdtemp(join(tmpdir(), 'wc-broken-'));
+    const broken = await mkdtemp(join(tmpdir(), 'soroe-broken-'));
     try {
       await Bun.write(
         join(broken, 'src/Bad.stories.ts'),
@@ -107,7 +107,7 @@ describe('cli', () => {
   });
 
   test('builds without a cache dir (first build, as in CI)', async () => {
-    const fresh = await mkdtemp(join(tmpdir(), 'wc-fresh-'));
+    const fresh = await mkdtemp(join(tmpdir(), 'soroe-fresh-'));
     try {
       // node_modules exists (only the cache dir in it is missing), as after `bun install` in CI
       await Bun.write(join(fresh, 'node_modules/dep/package.json'), '{ "name": "dep" }');
@@ -123,7 +123,7 @@ describe('cli', () => {
   });
 
   test('a story file that cannot be indexed fails the build', async () => {
-    const broken = await mkdtemp(join(tmpdir(), 'wc-noindex-'));
+    const broken = await mkdtemp(join(tmpdir(), 'soroe-noindex-'));
     try {
       // Two files with the same title and export give the same story id.
       const same = "export default { title: 'Same' };\nexport const A = {};\n";
@@ -181,7 +181,7 @@ describe('cli', () => {
 
 describe('cli: dev with bundler plugins and preview', () => {
   test('dev re-runs itself from the project directory with a bunfig that keeps its plugins', async () => {
-    const project = await mkdtemp(join(tmpdir(), 'wc-plugins-'));
+    const project = await mkdtemp(join(tmpdir(), 'soroe-plugins-'));
     try {
       await Bun.write(join(project, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n');
       const killed: string[] = [];
@@ -238,7 +238,7 @@ describe('cli: dev with bundler plugins and preview', () => {
 
 describe('init', () => {
   test('creates config, preview and an example story; skips files that exist', async () => {
-    const react = await mkdtemp(join(tmpdir(), 'wc-init-'));
+    const react = await mkdtemp(join(tmpdir(), 'soroe-init-'));
     try {
       await Bun.write(
         join(react, 'package.json'),
@@ -270,7 +270,7 @@ describe('init', () => {
   });
 
   test('vanilla projects get a string-rendering example', async () => {
-    const plain = await mkdtemp(join(tmpdir(), 'wc-init-'));
+    const plain = await mkdtemp(join(tmpdir(), 'soroe-init-'));
     try {
       capture();
       await init(plain);

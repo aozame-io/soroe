@@ -239,7 +239,7 @@ describe('componentArgTypes and prepareStory', () => {
 describe('sidecar modules', () => {
   let root = '';
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), 'wc-sidecar-'));
+    root = await mkdtemp(join(tmpdir(), 'soroe-sidecar-'));
     await mkdir(join(root, 'src'));
     await writeFile(
       join(root, 'src/Button.tsx'),

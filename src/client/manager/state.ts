@@ -24,9 +24,9 @@ type ManagerConfig = {
   docsMode: boolean;
 };
 
-/** Written by the server into `<script type="application/json" id="wc-config">`. */
+/** Written by the server into `<script type="application/json" id="soroe-config">`. */
 function readConfig(): ManagerConfig {
-  const raw = document.querySelector('#wc-config')?.textContent ?? '';
+  const raw = document.querySelector('#soroe-config')?.textContent ?? '';
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);

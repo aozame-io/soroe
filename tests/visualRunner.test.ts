@@ -49,7 +49,7 @@ const statuses = (results: VisualResult[] | undefined): Record<string, string> =
   Object.fromEntries((results ?? []).map((r) => [r.file, r.status]));
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-visual-run-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-visual-run-'));
   await Bun.write(join(dir, 'src/Shots.stories.js'), story('#1f5fd6'));
   for (const method of ['log', 'warn', 'error'] as const) {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {

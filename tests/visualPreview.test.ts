@@ -149,7 +149,7 @@ test('freezes motion, paints masks, skips bad selectors, waits for images, clean
     }),
   ];
   await prepareCapture({ mask: ['.clock', '::bad('] });
-  const style = styles.get('wc-visual-test');
+  const style = styles.get('soroe-visual-test');
   expect(style?.textContent).toContain('animation-duration:0s!important');
   expect(style?.textContent).toContain('.clock{background:#ff00ff!important');
   expect(style?.textContent).toContain('.clock *{visibility:hidden!important}');
@@ -160,7 +160,7 @@ test('freezes motion, paints masks, skips bad selectors, waits for images, clean
   // the same <style> is reused, and only invalid selectors leave no mask
   await prepareCapture({ mask: ['::bad('] });
   expect(styles.size).toBe(1);
-  expect(styles.get('wc-visual-test')?.textContent).not.toContain('#ff00ff');
+  expect(styles.get('soroe-visual-test')?.textContent).not.toContain('#ff00ff');
 
   endCapture();
   expect(styles.size).toBe(0);

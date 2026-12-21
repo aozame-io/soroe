@@ -74,7 +74,7 @@ describe('Controls panel', () => {
     });
   };
   const names = (table: HTMLElement): string[] =>
-    [...table.querySelectorAll('.wc-col-name > span:first-child')].map((s) => s.textContent);
+    [...table.querySelectorAll('.soroe-col-name > span:first-child')].map((s) => s.textContent);
   const heads = (table: HTMLElement): string[] =>
     [...table.querySelectorAll('th')].map((th) => th.textContent).filter((t) => t !== '');
 
@@ -82,7 +82,7 @@ describe('Controls panel', () => {
     expect(heads(await render(undefined))).toEqual(['Name', 'Control']);
     const full = await render({ expanded: true });
     expect(heads(full)).toEqual(['Name', 'Description', 'Default', 'Control']);
-    expect(full.querySelector('.wc-col-default code')?.textContent).toBe('#fff');
+    expect(full.querySelector('.soroe-col-default code')?.textContent).toBe('#fff');
     // Nothing to control: the table documents the args instead.
     const docs = await render(undefined, { a: { name: 'a', control: false } });
     expect(heads(docs)).toEqual(['Name', 'Description', 'Default', 'Control']);
@@ -96,13 +96,15 @@ describe('Controls panel', () => {
 
   test('presetColors add swatches unless the control has its own', async () => {
     const table = await render({ presetColors: ['#000', { color: '#f00', title: 'Red' }] });
-    const swatches = [...table.querySelectorAll('.wc-swatch')].map((b) => b.getAttribute('title'));
+    const swatches = [...table.querySelectorAll('.soroe-swatch')].map((b) =>
+      b.getAttribute('title'),
+    );
     expect(swatches).toEqual(['#000', 'Red']);
     const own = await render(
       { presetColors: ['#000'] },
       { c: { name: 'c', control: { type: 'color', presetColors: ['#abc'] } } },
     );
-    expect([...own.querySelectorAll('.wc-swatch')].map((b) => b.getAttribute('title'))).toEqual([
+    expect([...own.querySelectorAll('.soroe-swatch')].map((b) => b.getAttribute('title'))).toEqual([
       '#abc',
     ]);
   });

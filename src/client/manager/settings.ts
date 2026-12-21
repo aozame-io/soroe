@@ -42,8 +42,8 @@ export function closeSettings(app: App): void {
 function about(): Node {
   return h(
     'div',
-    { class: 'wc-about' },
-    h('h1', { class: 'wc-about-title' }, h('span', { class: 'wc-logo-mark' }, '◆'), 'soroe'),
+    { class: 'soroe-about' },
+    h('h1', { class: 'soroe-about-title' }, h('span', { class: 'soroe-logo-mark' }, '◆'), 'soroe'),
     h('p', null, `You are on soroe ${config.version}.`),
     h(
       'p',
@@ -51,7 +51,7 @@ function about(): Node {
       h(
         'a',
         {
-          class: 'wc-btn',
+          class: 'soroe-btn',
           href: 'https://www.npmjs.com/package/soroe',
           target: '_blank',
           rel: 'noreferrer',
@@ -67,18 +67,18 @@ function view(app: App, tab: SettingsTab): Node {
   const tabs = TABS.filter((t) => t.id !== 'shortcuts' || shortcutsOn());
   return h(
     'div',
-    { class: 'wc-settings' },
+    { class: 'soroe-settings' },
     h(
       'div',
-      { class: 'wc-settings-bar' },
+      { class: 'soroe-settings-bar' },
       h(
         'div',
-        { class: 'wc-tabs', role: 'tablist' },
+        { class: 'soroe-tabs', role: 'tablist' },
         tabs.map((t) =>
           h(
             'button',
             {
-              class: `wc-tab ${t.id === tab ? 'is-active' : ''}`,
+              class: `soroe-tab ${t.id === tab ? 'is-active' : ''}`,
               role: 'tab',
               'aria-selected': String(t.id === tab),
               onClick: () => openSettings(app, t.id),
@@ -90,7 +90,7 @@ function view(app: App, tab: SettingsTab): Node {
       h(
         'button',
         {
-          class: 'wc-tool',
+          class: 'soroe-tool',
           title: 'Close settings page',
           'aria-label': 'Close settings page',
           onClick: () => closeSettings(app),
@@ -100,7 +100,7 @@ function view(app: App, tab: SettingsTab): Node {
     ),
     h(
       'div',
-      { class: 'wc-settings-body', role: 'tabpanel' },
+      { class: 'soroe-settings-body', role: 'tabpanel' },
       tab === 'about' ? about() : renderShortcutsPage(),
     ),
   );

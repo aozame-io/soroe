@@ -223,18 +223,18 @@ describe('the addon in the manager', () => {
       onToggle: () => undefined,
     });
     const badge = (sel: string): string | null | undefined =>
-      tree.querySelector(`${sel} .wc-tag-badge`)?.textContent;
+      tree.querySelector(`${sel} .soroe-tag-badge`)?.textContent;
     const button = [...tree.querySelectorAll('button.is-component')].find((b) =>
       b.textContent.includes('Button'),
     );
-    expect(button?.querySelector('.wc-tag-badge')?.textContent).toBe('New');
+    expect(button?.querySelector('.soroe-tag-badge')?.textContent).toBe('New');
     expect(button?.getAttribute('aria-label')).toBe('Button. New');
     // The component shows New and 1.0.0 (it has both), so its stories skip both.
     expect(badge('[data-id="forms-button--primary"]')).toBeUndefined();
     expect(badge('[data-id="forms-button--ghost"]')).toBe('Deprecated');
     expect(badge('[data-id="forms-input--basic"]')).toBeUndefined();
     expect(badge('[data-id="forms-input--basic-test"]')).toBe('Danger');
-    expect(tree.querySelector('button.is-group .wc-tag-badge')).toBeNull();
+    expect(tree.querySelector('button.is-group .soroe-tag-badge')).toBeNull();
   });
 
   test('compact sidebar shows the short text with the full text as title', async () => {
@@ -248,8 +248,8 @@ describe('the addon in the manager', () => {
       parent: undefined,
     };
     const el = renderLabel(item);
-    expect(el?.querySelector('.wc-tag-badge')?.textContent).toBe('depr');
-    expect(el?.querySelector('.wc-tag-badge')?.getAttribute('title')).toBe('Deprecated');
+    expect(el?.querySelector('.soroe-tag-badge')?.textContent).toBe('depr');
+    expect(el?.querySelector('.soroe-tag-badge')?.getAttribute('title')).toBe('Deprecated');
     expect(renderLabel({ ...item, tags: [] })).toBeUndefined();
     setConfig({ tagBadgesOptions: {} });
   });
@@ -258,7 +258,7 @@ describe('the addon in the manager', () => {
     const el = tool();
     expect(
       el instanceof HTMLElement
-        ? [...el.querySelectorAll('.wc-tag-badge')].map((b) => b.textContent)
+        ? [...el.querySelectorAll('.soroe-tag-badge')].map((b) => b.textContent)
         : [],
     ).toEqual(['New', 'Deprecated', '1.0.0']);
     current = 'forms-input--basic-test';
@@ -281,7 +281,7 @@ describe('the addon in the manager', () => {
       ],
     });
     const el = tool();
-    const b = el instanceof HTMLElement ? el.querySelector('.wc-tag-badge') : null;
+    const b = el instanceof HTMLElement ? el.querySelector('.soroe-tag-badge') : null;
     expect(b?.getAttribute('title')).toBe('T\nD');
     expect(b?.getAttribute('style')).toContain('color:red');
   });

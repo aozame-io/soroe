@@ -15,7 +15,7 @@ afterEach(async () => {
 
 /** Starts watching a fresh project; `seen` collects the reported paths. */
 async function project(): Promise<Set<string>> {
-  root = await mkdtemp(join(tmpdir(), 'wc-watch-'));
+  root = await mkdtemp(join(tmpdir(), 'soroe-watch-'));
   await mkdir(join(root, 'src/deep'), { recursive: true });
   await mkdir(join(root, 'node_modules/pkg'), { recursive: true });
   const seen = new Set<string>();

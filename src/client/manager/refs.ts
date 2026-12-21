@@ -21,7 +21,7 @@ import { iframe, panelBody } from './ui';
 import { previewSrc } from './urlParams';
 
 function readRefs(): Ref[] {
-  const raw = document.querySelector('#wc-config')?.textContent ?? '';
+  const raw = document.querySelector('#soroe-config')?.textContent ?? '';
   try {
     const parsed: unknown = JSON.parse(raw);
     return isRecord(parsed) ? toRefs(Object.fromEntries(toRefList(parsed['refs']))) : [];
@@ -118,7 +118,7 @@ export function renderRefPanel(entry: RefEntry): void {
   panelBody.replaceChildren(
     h(
       'div',
-      { class: 'wc-empty' },
+      { class: 'soroe-empty' },
       h(
         'p',
         null,

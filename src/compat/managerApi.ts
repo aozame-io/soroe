@@ -76,7 +76,7 @@ function mount(
   let m = mounts.get(id);
   if (m === undefined) {
     const el = document.createElement('div');
-    el.className = 'wc-react-addon';
+    el.className = 'soroe-react-addon';
     el.dataset['addon'] = id;
     m = { el, root: createRoot(el) };
     mounts.set(id, m);

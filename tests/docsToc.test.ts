@@ -41,10 +41,10 @@ describe('table of contents', () => {
         }),
       { mod },
     );
-    const aside = out.querySelector('.wc-docs-with-toc > aside.wc-toc');
+    const aside = out.querySelector('.soroe-docs-with-toc > aside.soroe-toc');
     expect(aside?.previousElementSibling?.tagName).toBe('ARTICLE');
     const title = aside?.querySelector('h2');
-    expect(title?.className).toBe('wc-sr-only');
+    expect(title?.className).toBe('soroe-sr-only');
     expect(title?.textContent).toBe('Table of contents');
     expect(aside?.querySelector('nav')?.getAttribute('aria-labelledby')).toBe('table-of-contents');
     const links = [...(aside?.querySelectorAll('a') ?? [])];
@@ -68,7 +68,7 @@ describe('table of contents', () => {
   test('nests by level, takes a title and other selectors; disable keeps the empty column', () => {
     const article = document.createElement('article');
     article.innerHTML =
-      '<h2 id="a">A</h2><h3 id="a1">A1</h3><h4 id="deep">D</h4><h2 id="b">B</h2><div class="wc-docs-mount"><h2 id="s">S</h2></div><h2>no id</h2>';
+      '<h2 id="a">A</h2><h3 id="a1">A1</h3><h4 id="deep">D</h4><h2 id="b">B</h2><div class="soroe-docs-mount"><h2 id="s">S</h2></div><h2>no id</h2>';
     const other = document.createElement('section');
     other.id = 'elsewhere';
     other.innerHTML = '<h2 id="x">X</h2><h2 id="y" class="no">Y</h2>';
@@ -76,8 +76,8 @@ describe('table of contents', () => {
     cleanups.push(
       addTableOfContents(article, { title: 'On this page', headingSelector: 'h2, h3, h4' }),
     );
-    const nav = document.querySelector('.wc-toc nav');
-    expect(nav?.querySelector('h2')?.className).toBe('wc-toc-title');
+    const nav = document.querySelector('.soroe-toc nav');
+    expect(nav?.querySelector('h2')?.className).toBe('soroe-toc-title');
     expect(nav?.querySelector('h2')?.textContent).toBe('On this page');
     expect(nav?.querySelector(':scope > ul')?.outerHTML.replaceAll(/<a[^>]*>|<\/a>/gu, '')).toBe(
       '<ul><li>A<ul><li>A1<ul><li>D</li></ul></li></ul></li><li>B</li></ul>',
@@ -90,14 +90,14 @@ describe('table of contents', () => {
       headingSelector: 'h2',
       ignoreSelector: '.no',
     });
-    expect([...document.querySelectorAll('.wc-toc')].at(-1)?.textContent).toBe(
+    expect([...document.querySelectorAll('.soroe-toc')].at(-1)?.textContent).toBe(
       'Table of contentsX',
     );
 
     const third = document.createElement('article');
     document.body.append(third);
     addTableOfContents(third, { disable: true })();
-    expect([...document.querySelectorAll('.wc-toc')].at(-1)?.innerHTML).toBe('');
+    expect([...document.querySelectorAll('.soroe-toc')].at(-1)?.innerHTML).toBe('');
   });
 
   test('autodocs page: story names are listed (h3) when the preview turns it on', async () => {
@@ -122,10 +122,10 @@ describe('table of contents', () => {
         onNavigate: () => undefined,
       }),
     );
-    expect([...container.querySelectorAll('.wc-toc a')].map((a) => a.textContent)).toEqual([
+    expect([...container.querySelectorAll('.soroe-toc a')].map((a) => a.textContent)).toEqual([
       'Primary',
       'Small',
     ]);
-    expect(container.querySelector('.wc-docs h2')?.id).toBe('primary');
+    expect(container.querySelector('.soroe-docs h2')?.id).toBe('primary');
   });
 });

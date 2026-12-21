@@ -34,4 +34,4 @@ export const Payment: Story = {
   arguments.
 - `hrefTo(title, name)` resolves to the catalog URL of a story, for `<a href>`.
 - In plain HTML, `<a data-sb-kind="Flows/Checkout" data-sb-story="Payment">` links the same way
-  (`data-wc-title` and `data-wc-story` work too).
+  (`data-soroe-title` and `data-soroe-story` work too).

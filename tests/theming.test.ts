@@ -7,7 +7,7 @@ import { loadConfig } from '../src/config';
 import { buildStatic } from '../src/static';
 import { create, themes, themeToCssVars, toTheme } from '../src/theming';
 
-const tmp = join(tmpdir(), `wc-theming-${process.pid}`);
+const tmp = join(tmpdir(), `soroe-theming-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
 
 describe('theming', () => {

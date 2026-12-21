@@ -84,7 +84,7 @@ export function mapElements(
   highlights: Iterable<Highlight>,
   doc: Document = document,
 ): Map<Element, Highlight> {
-  const own = '[id^="storybook-"], [id^="storybook-"] *, [class^="wc-"], [class^="wc-"] *';
+  const own = '[id^="storybook-"], [id^="storybook-"] *, [class^="soroe-"], [class^="soroe-"] *';
   const root = doc.querySelector('#storybook-root');
   const map = new Map<Element, Highlight>();
   for (const highlight of highlights) {

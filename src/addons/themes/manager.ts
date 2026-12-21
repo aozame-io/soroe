@@ -34,7 +34,7 @@ function ThemesTool(): HTMLElement | null {
   const selected = override ?? stringOr(globals[THEME_GLOBAL]) ?? config.defaultTheme;
   return toolSelect({
     label: override === undefined ? 'Theme' : `Theme (fixed by the story: ${override})`,
-    prefix: h('span', { class: 'wc-select-icon' }, icon('palette', 14)),
+    prefix: h('span', { class: 'soroe-select-icon' }, icon('palette', 14)),
     items: config.themes.map((t) => ({ value: t, title: t })),
     value: selected,
     disabled: override !== undefined,

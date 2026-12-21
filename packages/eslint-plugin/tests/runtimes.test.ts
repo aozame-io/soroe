@@ -18,7 +18,7 @@ const OXLINT = (() => {
   return resolve(manifest, '..', 'bin', 'oxlint');
 })();
 
-const dir = mkdtempSync(join(tmpdir(), 'wc-eslint-runtimes-'));
+const dir = mkdtempSync(join(tmpdir(), 'soroe-eslint-runtimes-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const FILES: Record<string, string> = {
