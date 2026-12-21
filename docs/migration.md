@@ -54,6 +54,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 | `storybook-dark-mode`                                                        | `web-catalog/addons/dark-mode`                                 |
 | `storybook-addon-remix-react-router`                                         | `web-catalog/addons/react-router`                              |
 | `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock`                           |
+| `storybook-react-i18next`                                                    | `web-catalog/addons/react-i18next`                             |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
@@ -66,17 +67,18 @@ Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that a
 The `addons` list can stay as it is: the names below are understood without installing the packages
 ([Storybook addon names](./addons/index.md#storybook-addon-names)).
 
-| Storybook addon                                                                              | web-catalog                                                                                                      |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport) | Built in ([Essentials](./essentials/index.md))                                                                   |
-| `@storybook/addon-a11y`                                                                      | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
-| Interactions                                                                                 | Built in                                                                                                         |
-| `@storybook/addon-docs`                                                                      | Built in; MDX pages need `web-catalog-addon-mdx` ([MDX](./writing-docs/mdx.md))                                  |
-| `@storybook/addon-vitest`                                                                    | `web-catalog/vitest`, or `web-catalog test`                                                                      |
-| themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router             | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
-| `msw-storybook-addon`                                                                        | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
-| Other React addons                                                                           | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
-| `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md), which read `parameters.chromatic` too      |
+| Storybook addon                                                                                 | web-catalog                                                                                                      |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)    | Built in ([Essentials](./essentials/index.md))                                                                   |
+| `@storybook/addon-a11y`                                                                         | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
+| Interactions                                                                                    | Built in                                                                                                         |
+| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `web-catalog-addon-mdx` ([MDX](./writing-docs/mdx.md))                                  |
+| `@storybook/addon-vitest`                                                                       | `web-catalog/vitest`, or `web-catalog test`                                                                      |
+| `@storybook/addon-coverage`                                                                     | Built in: `web-catalog test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                      |
+| themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
+| `msw-storybook-addon`                                                                           | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
+| Other React addons                                                                              | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
+| `@chromatic-com/storybook`                                                                      | No equivalent. Use [visual tests](./writing-tests/visual-testing.md), which read `parameters.chromatic` too      |
 
 ## 5. Check the differences
 

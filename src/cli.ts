@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
@@ -28,6 +28,7 @@ type Options = {
   browser: string | undefined;
   maxWorkers: number | undefined;
   screenshots: ScreenshotOptions | undefined;
+  coverageDir: string | undefined;
   host: string | undefined;
   open: boolean;
   overrides: {
@@ -146,14 +147,19 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   init: (o) => (o.positionals[1] === 'addon' ? initAddon(o.cwd, o.positionals[2]) : init(o.cwd)),
   test: async (o) => {
     const { runTests } = await import('./runner');
-    const { passed, failed, skipped } = await runTests({
+    const { passed, failed, skipped, coverage } = await runTests({
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
       maxWorkers: o.maxWorkers,
       screenshots: o.screenshots,
+      coverageDir: o.coverageDir,
       ...o.overrides,
     });
+    if (coverage !== undefined && o.coverageDir !== undefined) {
+      console.log(coverage);
+      log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
+    }
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
     if (skipped > 0) parts.push(`${String(skipped)} skipped`);
     log.info(parts.join(', '));
@@ -197,6 +203,8 @@ async function main(args: string[]): Promise<void> {
       snapshots: { type: 'string' },
       report: { type: 'string' },
       missing: { type: 'string' },
+      coverage: { type: 'boolean', default: false },
+      'coverage-directory': { type: 'string' },
       open: { type: 'boolean', default: false },
       'no-open': { type: 'boolean', default: false },
       'initial-path': { type: 'string' },
@@ -240,6 +248,12 @@ async function main(args: string[]): Promise<void> {
     browser: values.browser,
     maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
     screenshots: screenshotOptions(values),
+    coverageDir: values.coverage
+      ? resolve(
+          values['coverage-directory'] ??
+            join(values.cwd ?? process.cwd(), 'coverage', 'storybook'),
+        )
+      : undefined,
     host: values.host,
     open: values.open && !values.ci && !values['smoke-test'],
     exactPort: values['exact-port'],

@@ -8,6 +8,8 @@ import type { IndexEntry } from '../../types';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state } from './state';
+import { statusFilterItems } from './statusApi';
+import { toStatusSelection, type StatusSelection } from './statuses';
 import {
   BUILT_IN_FILTERS,
   BUILT_IN_TAGS,
@@ -20,7 +22,8 @@ import {
 import { searchRow } from './ui';
 import { syncUrl } from './url';
 
-type Item = { id: string; type: 'built-in' | 'tag'; title: string; count: number };
+type Item = { id: string; type: 'built-in' | 'tag' | 'status'; title: string; count: number };
+type Selection = { included: string[]; excluded: string[] };
 
 const BUILT_IN_TITLES: Record<string, string> = {
   _docs: 'Documentation',
@@ -50,19 +53,23 @@ function items(): Item[] {
   return [...builtIn.filter((i) => i.count > 0), ...tags];
 }
 
-const active = (): number => state.tagFilters.included.length + state.tagFilters.excluded.length;
+const active = (): number =>
+  state.tagFilters.included.length +
+  state.tagFilters.excluded.length +
+  state.statusFilters.included.length +
+  state.statusFilters.excluded.length;
 const same = (a: TagSelection, b: TagSelection): boolean =>
   serializeTagsParam(a) === serializeTagsParam(b);
 
-function itemRow(it: Item, change: (next: TagSelection) => void): HTMLElement {
-  const { included, excluded } = state.tagFilters;
+function itemRow(it: Item, selection: Selection, change: (next: Selection) => void): HTMLElement {
+  const { included, excluded } = selection;
   const isIncluded = included.includes(it.id);
   const isExcluded = excluded.includes(it.id);
   const without = {
     included: included.filter((t) => t !== it.id),
     excluded: excluded.filter((t) => t !== it.id),
   };
-  const kind = it.type === 'tag' ? 'tag' : 'built-in';
+  const kind = it.type;
   return h(
     'div',
     { class: `wc-filter-item ${isExcluded ? 'is-excluded' : ''}` },
@@ -111,8 +118,13 @@ function itemRow(it: Item, change: (next: TagSelection) => void): HTMLElement {
   );
 }
 
-function panelContent(change: (next: TagSelection) => void): Node[] {
-  const all = items();
+function panelContent(
+  change: (next: TagSelection) => void,
+  changeStatuses: (next: StatusSelection) => void,
+): Node[] {
+  const tagItems = items();
+  const statusItems = statusFilterItems();
+  const all = [...tagItems, ...statusItems];
   if (all.length === 0) {
     return [
       h(
@@ -135,7 +147,7 @@ function panelContent(change: (next: TagSelection) => void): Node[] {
           {
             class: 'wc-btn',
             id: 'select-all',
-            onClick: () => change({ included: all.map((i) => i.id), excluded: [] }),
+            onClick: () => change({ included: tagItems.map((i) => i.id), excluded: [] }),
           },
           'Select all',
         )
@@ -144,7 +156,10 @@ function panelContent(change: (next: TagSelection) => void): Node[] {
           {
             class: 'wc-btn',
             id: 'deselect-all',
-            onClick: () => change({ included: [], excluded: [] }),
+            onClick: () => {
+              changeStatuses({ included: [], excluded: [] });
+              change({ included: [], excluded: [] });
+            },
           },
           'Clear filters',
         ),
@@ -170,10 +185,16 @@ function panelContent(change: (next: TagSelection) => void): Node[] {
       : h(
           'div',
           { class: 'wc-filter-group' },
-          list.map((i) => itemRow(i, change)),
+          list.map((i) =>
+            i.type === 'status'
+              ? itemRow(i, state.statusFilters, (next) => {
+                  changeStatuses(toStatusSelection(next));
+                })
+              : itemRow(i, state.tagFilters, change),
+          ),
         );
   };
-  return [head, group('built-in'), group('tag')].filter((n) => n !== null);
+  return [head, group('built-in'), group('status'), group('tag')].filter((n) => n !== null);
 }
 
 /** Adds the button; returns a function that redraws it after the selection or index changed. */
@@ -196,10 +217,16 @@ export function installTagFilter(app: App): () => void {
     button.setAttribute('aria-label', label);
     button.title = label;
     button.classList.toggle('is-active', n > 0);
-    if (body.hidden === false) body.replaceChildren(...panelContent(change));
+    if (body.hidden === false) body.replaceChildren(...panelContent(change, changeStatuses));
   };
   const change = (next: TagSelection): void => {
     state.tagFilters = next;
+    syncUrl();
+    app.renderSidebar();
+    render();
+  };
+  const changeStatuses = (next: StatusSelection): void => {
+    state.statusFilters = next;
     syncUrl();
     app.renderSidebar();
     render();

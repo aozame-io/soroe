@@ -5,6 +5,7 @@ import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
 import { addonManagers } from './addonEntries';
 import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
 import { loadConfig, type ConfigOverrides } from './config';
+import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
@@ -91,6 +92,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         [RENDER_ENDPOINT]: astroHandler(() => config),
         // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
         [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(() => config.root),
+        // Docgen of package components, read when a story needs it (src/docgen/packageEndpoint.ts)
+        [PACKAGE_DOCGEN_ENDPOINT]: packageDocgenHandler(() => config.root),
         // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;

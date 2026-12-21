@@ -9,6 +9,7 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { docgenDescription } from '../../docgen/argTypes';
+import { inferredComponent } from '../../docgen/registry';
 import { docsStories } from '../../docsStories';
 import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
@@ -69,7 +70,9 @@ function header(o: DocsOptions): HTMLElement {
     ...docsParams(readAnnotations(meta).parameters),
   };
   // As Storybook: the meta's JSDoc, else the component's own (docgen)
-  const fromDocgen = docgenDescription(isRecord(meta) ? meta['component'] : undefined);
+  const fromDocgen = docgenDescription(
+    (isRecord(meta) ? meta['component'] : undefined) ?? inferredComponent(meta),
+  );
   return h(
     'header',
     {},

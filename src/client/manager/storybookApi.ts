@@ -25,6 +25,7 @@ import {
   type ManagerContext,
 } from './registry';
 import type { KeyCollection } from './shortcut';
+import type { StatusFilterApi } from './statuses';
 
 /** Same values as Storybook's `types` (`Addon_TypesEnum`). */
 export const types = {
@@ -111,9 +112,8 @@ export type Notification = {
 };
 
 type StateUpdate<S> = S | ((previous: S | undefined) => S);
-
 /** The subset of Storybook's manager `API` that this UI implements. */
-export type API = {
+export type API = StatusFilterApi & {
   getCurrentStoryData: () => StoryData | undefined;
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Storybook と同じ型。値の形は呼び出し側（アドオン）が知っている
   getCurrentParameter: <S = unknown>(key: string) => S | undefined;

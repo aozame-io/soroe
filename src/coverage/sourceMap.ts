@@ -1,0 +1,75 @@
+/**
+ * Just enough of Source Map v3 for coverage: the inline map Bun appends to each chunk of a
+ * `test --coverage` build, decoded into points (generated offset → original file and line).
+ */
+import { isRecord } from '../guards';
+
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const DIGIT = new Map([...BASE64].map((c, i) => [c, i]));
+const INLINE_MAP = /\/\/# sourceMappingURL=data:application\/json;base64,([A-Za-z0-9+/=]+)\s*$/u;
+
+/** A mapped position: `offset` in the generated script, `line` (1-based) in `sources[source]`. */
+export type MappedPoint = { offset: number; source: number; line: number };
+
+export type DecodedMap = { sources: string[]; points: MappedPoint[] };
+
+/** Decodes one segment's base64 VLQ fields. */
+export function decodeVlq(segment: string): number[] {
+  const values: number[] = [];
+  let value = 0;
+  let shift = 0;
+  for (const char of segment) {
+    const digit = DIGIT.get(char);
+    if (digit === undefined) throw new Error(`invalid source map character ${char}`);
+    value += (digit & 31) * 2 ** shift;
+    if ((digit & 32) === 0) {
+      values.push(value % 2 === 1 ? -Math.floor(value / 2) : value / 2);
+      value = 0;
+      shift = 0;
+    } else {
+      shift += 5;
+    }
+  }
+  return values;
+}
+
+/** Offsets at which each line of `code` starts. */
+function lineStarts(code: string): number[] {
+  const starts = [0];
+  for (let i = code.indexOf('\n'); i !== -1; i = code.indexOf('\n', i + 1)) starts.push(i + 1);
+  return starts;
+}
+
+/** The points of a `mappings` string, in generated order. */
+export function decodeMappings(mappings: string, code: string): MappedPoint[] {
+  const starts = lineStarts(code);
+  const points: MappedPoint[] = [];
+  let source = 0;
+  let line = 0;
+  for (const [genLine, text] of mappings.split(';').entries()) {
+    const start = starts[genLine];
+    if (start === undefined) break;
+    let column = 0;
+    for (const segment of text.split(',')) {
+      if (segment === '') continue;
+      const [dc = 0, ds, dl] = decodeVlq(segment);
+      column += dc;
+      if (ds === undefined || dl === undefined) continue;
+      source += ds;
+      line += dl;
+      points.push({ offset: start + column, source, line: line + 1 });
+    }
+  }
+  return points;
+}
+
+/** The inline source map of a built chunk, or undefined when it has none. */
+export function inlineSourceMap(code: string): DecodedMap | undefined {
+  const match = INLINE_MAP.exec(code);
+  if (match?.[1] === undefined) return undefined;
+  const map: unknown = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+  if (!isRecord(map) || typeof map['mappings'] !== 'string' || !Array.isArray(map['sources']))
+    return undefined;
+  const sources = map['sources'].map((s: unknown) => (typeof s === 'string' ? s : ''));
+  return { sources, points: decodeMappings(map['mappings'], code) };
+}

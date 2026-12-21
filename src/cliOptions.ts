@@ -48,6 +48,9 @@ ${log.bold('Options')}
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
   --report <dir>     test: visual report folder (default: catalog-visual-report)
   --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
+  --coverage         test: code coverage of your files (lcov.info, coverage-storybook.json)
+  --coverage-directory <dir>
+                     test: where --coverage writes (default: coverage/storybook)
   -h, --help         Show help
   -v, --version      Show version
 `;

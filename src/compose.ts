@@ -3,10 +3,11 @@
  * browser (preview iframe) and in Bun (portable stories), so it must stay DOM-free.
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
-import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { filterArgTypes, inferArgTypes, inferControls } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { componentArgTypes } from './docgen/argTypes';
+import { inferredComponent } from './docgen/registry';
 import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
@@ -158,7 +159,11 @@ export function prepareStory(
     Object.entries(
       deepMerge(
         inferArgTypes(initialArgs),
-        componentArgTypes(meta.component, parameters, options.extractArgTypes),
+        componentArgTypes(
+          meta.component ?? inferredComponent(rawMeta),
+          parameters,
+          options.extractArgTypes,
+        ),
         ...layers.map((l) => l.argTypes),
       ),
     ).filter((entry): entry is [string, Record<string, unknown>] => isRecord(entry[1])),
@@ -200,52 +205,12 @@ export function prepareStory(
   };
 }
 
+export { createContext, withLoaders } from './storyContext';
+
 /** All stories of a CSF module in export order. */
 export function storiesOf(mod: CsfModule): string[] {
   const meta = readAnnotations(csfMeta(mod));
   return Object.keys(mod).filter((k) => isExportStory(k, meta));
-}
-
-export function createContext(
-  prepared: PreparedStory,
-  args: Args,
-  globals: Globals,
-  canvasElement: HTMLElement,
-  viewMode: 'story' | 'docs' = 'story',
-): StoryContext {
-  return {
-    id: prepared.id,
-    name: prepared.name,
-    title: prepared.title,
-    args: mapArgs(args, prepared.argTypes),
-    argTypes: prepared.argTypes,
-    globals: { ...globals, ...prepared.storyGlobals },
-    parameters: prepared.parameters,
-    viewMode,
-    canvasElement,
-    component: prepared.component,
-    componentId: prepared.id.split('--')[0] ?? prepared.id,
-    kind: prepared.title,
-    story: prepared.name,
-    tags: prepared.tags,
-    initialArgs: prepared.initialArgs,
-  };
-}
-
-/** Runs every loader in parallel and returns the context with `loaded` filled in. */
-export async function withLoaders(
-  prepared: PreparedStory,
-  context: StoryContext,
-): Promise<StoryContext> {
-  if (prepared.loaders.length === 0) return context;
-  const results: Record<string, unknown>[] = await Promise.all(
-    prepared.loaders.map(async (loader) => {
-      // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
-      const loaded: unknown = await loader(context);
-      return isRecord(loaded) ? loaded : {};
-    }),
-  );
-  return { ...context, loaded: results.reduce((acc, r) => Object.assign(acc, r), {}) };
 }
 
 /**

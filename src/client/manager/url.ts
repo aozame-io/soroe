@@ -4,6 +4,7 @@ import { buildArgsParam, parseArgsParam } from '../../urlArgs';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
 import { state } from './state';
+import { parseStatusesParam, statusesParam } from './statuses';
 import { readTagsParam, tagsParam } from './tagFilter';
 import { customParams } from './urlParams';
 
@@ -41,6 +42,7 @@ export function syncUrl(replace = true): void {
   const path =
     state.page ?? (state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`);
   const tags = tagsParam();
+  const statuses = statusesParam();
   // Custom parameters stay (Storybook keeps them); the layout ones only set the start.
   const url = `?${[
     query([
@@ -52,6 +54,7 @@ export function syncUrl(replace = true): void {
     ...(tags === undefined
       ? []
       : [`tags=${encodeURIComponent(tags).replaceAll('%3B', ';').replaceAll('%24', '$')}`]),
+    ...(statuses === undefined ? [] : [`statuses=${statuses}`]),
     ...customParams(location.search),
   ].join('&')}`;
   if (url === location.search) return;
@@ -74,6 +77,7 @@ export function readUrl(): void {
   pendingUrlArgs = state.urlArgs !== undefined;
   state.globals = { ...state.globals, ...parseArgsParam(params.get('globals')) };
   readTagsParam(location.search);
+  state.statusFilters = parseStatusesParam(params.get('statuses'));
 }
 
 /** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */

@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { writeManagerEntry } from './addonEntries';
 import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
 import { loadConfig, type ConfigOverrides } from './config';
+import type { CoverageFilter } from './coverage/report';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
@@ -13,6 +14,9 @@ import type { StoryIndex } from './types';
 
 export type BuildResult = {
   outDir: string;
+  /** The project folder, and `test --coverage`'s file filter. */
+  root: string;
+  coverage: CoverageFilter;
   index: StoryIndex;
   files: string[];
   ms: number;
@@ -24,10 +28,12 @@ export type BuildOptions = ConfigOverrides & {
   quiet?: boolean | undefined;
   /** `--stats-json [dir]`: writes Bun's metafile of the preview as `preview-stats.json` (`true`: into the output). */
   statsJson?: string | boolean | undefined;
+  /** Build for `test --coverage` (see `bundlePreview`). */
+  coverage?: boolean | undefined;
 };
 
 export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
-  const { cwd, quiet, statsJson, ...overrides } = opts;
+  const { cwd, quiet, statsJson, coverage, ...overrides } = opts;
   const t0 = performance.now();
   const config = await loadConfig(cwd, overrides);
   const { index, files, errors } = await buildIndex(config);
@@ -39,7 +45,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const page = await writePreviewHtml(config, files);
   await writeManagerEntry(config);
   const [preview, manager, astro] = await Promise.all([
-    bundlePreview(config, page, 'production'),
+    bundlePreview(config, page, 'production', coverage === true),
     buildManager(config),
     prerenderAstro(config, files),
   ]);
@@ -83,5 +89,12 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
       `built ${log.bold(String(stories))} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
   }
-  return { outDir: config.outDir, index, files: written.toSorted(), ms };
+  return {
+    outDir: config.outDir,
+    root: config.root,
+    coverage: config.coverage,
+    index,
+    files: written.toSorted(),
+    ms,
+  };
 }

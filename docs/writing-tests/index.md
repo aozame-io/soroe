@@ -10,6 +10,8 @@ turns stories into tests in a few ways, all built on the same stories, so you wr
 | [Accessibility tests](./accessibility-testing.md) | axe-core rules on the rendered story                        |
 | [Visual tests](./visual-testing.md)               | Screenshots compared pixel by pixel with approved baselines |
 
+[Test coverage](./test-coverage.md) shows which of your code the stories ran.
+
 ## Where tests run
 
 - **In the catalog**, while you work: the Interactions and Accessibility panels show the results of the
@@ -29,7 +31,6 @@ catches a renderer that silently draws nothing. Tag a story that is empty on pur
 
 ## Not yet supported
 
-- Code coverage for stories (Storybook's coverage addon and the test widget's coverage).
 - A test widget in the sidebar that runs Vitest from the catalog. Run `web-catalog test` or Vitest from
   the terminal instead.
 - Running Vitest once per `initialGlobals` combination (themes, viewports, locales).

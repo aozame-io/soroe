@@ -1,6 +1,7 @@
 /** i18n addon (preview): keeps `<html lang dir>` in step with `globals.locale` before each render. */
 import { definePreviewAddon } from '../../addon';
 import { isRecord, stringOr } from '../../guards';
+import { useEffect, useGlobals } from '../../previewHooks';
 import { directionOf, LOCALE_GLOBAL } from './shared';
 
 /** Mirrors `globals.locale` onto `<html lang dir>` so CSS logical properties and `:dir()` follow it. */
@@ -20,6 +21,18 @@ function applyLocale(globals: Record<string, unknown>, parameters: Record<string
 export default definePreviewAddon({
   decorators: [
     (Story, context) => {
+      // `parameters.locale` switches the catalog to that locale when the story is shown, as with
+      // `storybook-i18n`.
+      const [, updateGlobals] = useGlobals();
+      const wanted = stringOr(context.parameters['locale']);
+      // Once per story, as in storybook-i18n: the user may pick another locale afterwards.
+      useEffect(
+        () => {
+          if (wanted !== undefined && wanted !== '') updateGlobals({ [LOCALE_GLOBAL]: wanted });
+        },
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+        [],
+      );
       applyLocale(context.globals, context.parameters);
       const story: unknown = Story();
       return story;

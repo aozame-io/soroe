@@ -1,12 +1,20 @@
+import { finish } from './bulkProps';
 /**
  * Reads TypeScript props types from source text for docgen: object types, `interface … extends`,
  * `&`, `Omit` / `Pick` / `Partial` / `Required` / `Readonly`, `PropsWithChildren`, aliases and
  * local imports (`./types`). Types from packages (`HTMLAttributes<…>`) are left out, as Storybook's
  * default prop filter does. The result has react-docgen-typescript's shape.
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-
+import {
+  aliasText,
+  deeper,
+  escapeRe,
+  locate,
+  readModule,
+  substitute,
+  typeEnd,
+  type FileCtx,
+} from './declarations';
 import {
   describeType,
   jsDoc,
@@ -28,6 +36,9 @@ export type DocgenProp = {
   description: string;
   type: DocgenType;
   defaultValue?: { value: string } | undefined;
+  /** The file and type that declare it (read by the bulk filter, then dropped). */
+  source?: string | undefined;
+  parent?: string | undefined;
 };
 
 export type DocgenInfo = {
@@ -40,110 +51,69 @@ export type DocgenInfo = {
 
 type Props = Map<string, DocgenProp>;
 
-type FileCtx = { path: string; src: string; depth: number };
-
-const MAX_DEPTH = 6;
-const EXTENSIONS = ['.ts', '.tsx', '.d.ts', '/index.ts', '/index.tsx', ''];
-
-function readModule(fromPath: string, spec: string): FileCtx | undefined {
-  if (!spec.startsWith('.')) return undefined;
-  const base = join(dirname(fromPath), spec.replace(/\.[jt]sx?$/u, ''));
-  for (const ext of EXTENSIONS) {
-    try {
-      const path = base + ext;
-      // oxlint-disable-next-line node/no-sync -- 型をたどる処理は同期（数 KB のファイルを数個読むだけ）
-      return { path, src: readFileSync(path, 'utf8'), depth: 0 };
-    } catch {
-      // try the next extension
-    }
+/** The `{` of an interface body, after its `extends` list (whose type arguments may hold `{`). */
+function bodyStart(src: string, from: number): number {
+  for (let i = from; i < src.length; i += 1) {
+    const skipped = skipTrivia(src, i);
+    if (skipped !== i) i = skipped - 1;
+    else if (src[i] === '<' || src[i] === '(') i = matching(src, i);
+    else if (src[i] === '{') return i;
   }
-  return undefined;
+  return -1;
 }
 
-/** Index after the type expression starting at `i` (ends at a top-level `;` or a final line break). */
-function typeEnd(src: string, i: number): number {
-  let j = i;
-  while (j < src.length) {
-    const skipped = skipTrivia(src, j);
-    if (skipped !== j) {
-      j = skipped;
-      continue;
-    }
-    const c = src[j] ?? '';
-    if (c === '(' || c === '[' || c === '{' || (c === '<' && /[\w$]\s*$/u.test(src.slice(i, j)))) {
-      j = matching(src, j) + 1;
-      continue;
-    }
-    if (c === ';') return j;
-    if (c === '\n') {
-      const before = stripComments(src.slice(i, j)).trimEnd();
-      const after = src.slice(j + 1).trimStart();
-      const goesOn = /(?:[|&=,(<:]|=>)$/u.test(before) || /^(?:[|&]|=>)/u.test(after);
-      if (before !== '' && !goesOn) return j;
-    }
-    j += 1;
-  }
-  return j;
-}
-
-const escapeRe = (s: string): string => s.replaceAll(/[$.]/gu, String.raw`\$&`);
-
-/** `type Name = …` or `interface Name extends … { … }` in `ctx`, followed into imports. */
-function declaredProps(name: string, ctx: FileCtx): Props | undefined {
-  if (ctx.depth > MAX_DEPTH) return undefined;
+/** `type Name<…> = …` or `interface Name<…> extends … { … }` in `ctx` (with `args` filled in). */
+function declaredHere(name: string, here: FileCtx, args: readonly string[]): Props | undefined {
   const id = escapeRe(name);
+  // what the declaration refers to counts one level deeper (recursive types end)
+  const ctx = { ...here, depth: here.depth + 1, parent: name };
   const alias = new RegExp(
-    String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<[^=]*>)?\s*=`,
+    String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
     'u',
   ).exec(ctx.src);
   if (alias !== null) {
     const start = alias.index + alias[0].length;
-    return typeProps(ctx.src.slice(start, typeEnd(ctx.src, start)), ctx);
+    const text = ctx.src.slice(start, typeEnd(ctx.src, start));
+    return typeProps(substitute(text, alias.groups?.['tp'] ?? '', args), ctx);
   }
   const iface = new RegExp(
     String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?interface\s+${id}\b`,
     'u',
   ).exec(ctx.src);
-  if (iface !== null) {
-    const open = ctx.src.indexOf('{', iface.index + iface[0].length);
-    if (open === -1) return undefined;
-    const head = ctx.src.slice(iface.index + iface[0].length, open);
-    const props: Props = new Map();
-    const ext = /\bextends\b([\s\S]*)$/u.exec(head)?.[1];
-    if (ext !== undefined) {
-      for (const base of splitAtCommas(ext)) merge(props, typeProps(base, ctx));
-    }
-    merge(props, members(ctx.src.slice(open + 1, matching(ctx.src, open)), ctx));
-    return props;
+  if (iface === null) return undefined;
+  const after = iface.index + iface[0].length;
+  const lt = /^\s*</u.exec(ctx.src.slice(after));
+  const tpEnd = lt === null ? after : matching(ctx.src, after + lt[0].length - 1) + 1;
+  const params = lt === null ? '' : ctx.src.slice(after + lt[0].length, tpEnd - 1);
+  const open = bodyStart(ctx.src, tpEnd);
+  if (open === -1) return undefined;
+  const head = substitute(ctx.src.slice(tpEnd, open), params, args);
+  const props: Props = new Map();
+  const ext = /\bextends\b([\s\S]*)$/u.exec(head)?.[1];
+  if (ext !== undefined) {
+    for (const base of splitAtCommas(ext)) merge(props, typeProps(base, ctx));
   }
-  return importedProps(name, ctx);
+  const body = substitute(ctx.src.slice(open + 1, matching(ctx.src, open)), params, args);
+  merge(props, members(body, ctx));
+  return props;
 }
 
-function importedProps(name: string, ctx: FileCtx): Props | undefined {
-  const id = escapeRe(name);
-  // import { A, B as Name } from './x'   /   export { Name } from './x'
-  const named = /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/gu;
-  for (const m of ctx.src.matchAll(named)) {
-    for (const item of (m[1] ?? '').split(',')) {
-      const [imported = '', local = imported] = item
-        .replace(/^\s*type\s+/u, '')
-        .split(/\s+as\s+/u)
-        .map((s) => s.trim());
-      if (local !== name) continue;
-      const target = readModule(ctx.path, m[2] ?? '');
-      return target === undefined
-        ? undefined
-        : declaredProps(imported, { ...target, depth: ctx.depth + 1 });
-    }
-  }
-  if (!new RegExp(String.raw`\b${id}\b`, 'u').test(ctx.src)) return undefined;
-  for (const m of ctx.src.matchAll(/export\s+\*\s+from\s*['"]([^'"]+)['"]/gu)) {
-    const target = readModule(ctx.path, m[1] ?? '');
-    const found =
-      target === undefined ? undefined : declaredProps(name, { ...target, depth: ctx.depth + 1 });
-    if (found !== undefined) return found;
-  }
-  return undefined;
+/** Package declarations read so far (they don't change): a copy is handed out. */
+const packageProps = new Map<string, Props | undefined>();
+
+/** The props of the type `name<args>`, declared here or in a module it comes from. */
+function declaredProps(
+  name: string,
+  ctx: FileCtx,
+  args: readonly string[] = [],
+): Props | undefined {
+  return locate(name, ctx, (n, c) => {
+    if (!c.path.includes('/node_modules/')) return declaredHere(n, c, args);
+    const key = `${c.path}\0${n}\0${args.join('\0')}`;
+    if (!packageProps.has(key)) packageProps.set(key, declaredHere(n, c, args));
+    const props = packageProps.get(key);
+    return props === undefined ? undefined : new Map(props);
+  });
 }
 
 export function splitAtCommas(text: string): string[] {
@@ -162,20 +132,43 @@ const keyNames = (text: string): string[] =>
   splitTop(text, '|').map((k) => k.replaceAll(/^['"]|['"]$/gu, ''));
 
 /** The props a type expression stands for. */
-function typeProps(type: string, ctx: FileCtx): Props | undefined {
+/** `declCtx`: where the type's name is declared (`import("x").Name<…>`); its arguments are read in `ctx`. */
+function typeProps(type: string, ctx: FileCtx, declCtx: FileCtx = ctx): Props | undefined {
   const t = stripComments(type)
     .trim()
     .replace(/^\((?<inner>[\s\S]*)\)$/u, '$<inner>');
+  // a conditional type (`C extends X ? A : B`) depends on its arguments: not followed
+  if (/^[\w$.]+(?:<[^>]*>)?\s+extends\s/u.test(t)) return undefined;
+  const branches = splitTop(t, '|');
+  if (branches.length > 1) return unionProps(branches.map((b) => typeProps(b, ctx)));
   const parts = splitTop(t, '&');
   if (parts.length > 1) {
     const props: Props = new Map();
     for (const p of parts) merge(props, typeProps(p, ctx));
     return props;
   }
+  const indexed = /^\{(?<body>[\s\S]*)\}\s*\[\s*['"](?<key>[\w$]+)['"]\s*\]$/u.exec(t)?.groups;
+  if (indexed !== undefined) {
+    // `{ props: P; … }['props']` (a generic filled in with an object type) is P
+    for (const { part } of splitMembers(indexed['body'] ?? '')) {
+      const m = new RegExp(String.raw`^\s*${escapeRe(indexed['key'] ?? '')}\??\s*:`, 'u').exec(
+        part,
+      );
+      if (m !== null) return typeProps(part.slice(m[0].length), ctx);
+    }
+    return undefined;
+  }
   if (t.startsWith('{')) {
     // the members keep their doc comments
     const body = type.slice(type.indexOf('{'));
     return members(body.slice(1, matching(body, 0)), ctx);
+  }
+  const inline = /^import\(\s*['"](?<spec>[^'"]+)['"]\s*\)\.(?<rest>[\s\S]+)$/u.exec(t);
+  if (inline?.groups !== undefined) {
+    const target = readModule(ctx.path, inline.groups['spec'] ?? '');
+    return target === undefined
+      ? undefined
+      : typeProps(inline.groups['rest'] ?? '', ctx, deeper(target, ctx));
   }
   const generic = /^(?:React\.)?(?<name>[\w$.]+)\s*(?:<(?<args>[\s\S]*)>)?$/u.exec(t);
   if (generic?.groups === undefined) return undefined;
@@ -204,9 +197,34 @@ function typeProps(type: string, ctx: FileCtx): Props | undefined {
       return props;
     }
     default: {
-      return name.includes('.') ? undefined : declaredProps(name, ctx);
+      if (name.includes('.')) return undefined;
+      const declared = declaredProps(name, declCtx, args);
+      if (declared !== undefined || args.length === 0) return declared;
+      // `Wrapper<C, ButtonProps>` that can't be followed: the props among its arguments
+      const fromArgs = args
+        .filter((a) => /^[\w$]+$/u.test(a))
+        .map((a) => typeProps(a, ctx))
+        .filter((p) => p !== undefined);
+      if (fromArgs.length === 0) return undefined;
+      const props: Props = new Map();
+      for (const p of fromArgs) merge(props, p);
+      return props;
     }
   }
+}
+
+/** `A | B`: the props every branch has (required if every branch requires it), as TypeScript. */
+function unionProps(branches: readonly (Props | undefined)[]): Props | undefined {
+  const known = branches.filter((b) => b !== undefined);
+  const [first, ...rest] = known;
+  if (first === undefined) return undefined;
+  const props: Props = new Map();
+  for (const [k, v] of first) {
+    const others = rest.map((r) => r.get(k));
+    if (others.some((o) => o === undefined)) continue;
+    props.set(k, { ...v, required: v.required && others.every((o) => o?.required === true) });
+  }
+  return props;
 }
 
 /** A member typed with a local alias of a union (`status: OrderStatus`) shows the union, as Storybook does. */
@@ -215,42 +233,7 @@ function resolveAlias(type: DocgenType, ctx: FileCtx): DocgenType {
   const text = aliasText(type.name, ctx);
   if (text === undefined) return type;
   const resolved = describeType(text);
-  return resolved.name === 'enum' || resolved.name === 'union' ? resolved : type;
-}
-
-/** The right-hand side of `type Name = …`, here or in a local import. */
-function aliasText(name: string, ctx: FileCtx): string | undefined {
-  if (ctx.depth > MAX_DEPTH) return undefined;
-  const alias = new RegExp(
-    String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${escapeRe(name)}\b\s*=`,
-    'u',
-  ).exec(ctx.src);
-  if (alias !== null) {
-    const start = alias.index + alias[0].length;
-    return ctx.src.slice(start, typeEnd(ctx.src, start));
-  }
-  for (const m of ctx.src.matchAll(
-    /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/gu,
-  )) {
-    for (const item of (m[1] ?? '').split(',')) {
-      const [imported = '', local = imported] = item
-        .replace(/^\s*type\s+/u, '')
-        .split(/\s+as\s+/u)
-        .map((x) => x.trim());
-      if (local !== name) continue;
-      const target = readModule(ctx.path, m[2] ?? '');
-      return target === undefined
-        ? undefined
-        : aliasText(imported, { ...target, depth: ctx.depth + 1 });
-    }
-  }
-  for (const m of ctx.src.matchAll(/export\s+\*\s+from\s*['"]([^'"]+)['"]/gu)) {
-    const target = readModule(ctx.path, m[1] ?? '');
-    const found =
-      target === undefined ? undefined : aliasText(name, { ...target, depth: ctx.depth + 1 });
-    if (found !== undefined) return found;
-  }
-  return undefined;
+  return resolved.name === 'enum' ? resolved : type;
 }
 
 /** The members of an object type's body: `name?: type`, `method(): type`, with doc comments. */
@@ -271,6 +254,7 @@ function members(body: string, ctx: FileCtx): Props {
     // `@default x` is the default when destructuring gives none (TypeScript reads it the same way)
     const fallback = doc.tags['default']?.[0];
     props.set(name, {
+      ...(ctx.parent === undefined ? {} : { source: ctx.path, parent: ctx.parent }),
       required: m.groups['opt'] === undefined,
       description: doc.description,
       type: resolveAlias(describeType(typeText), ctx),
@@ -282,7 +266,10 @@ function members(body: string, ctx: FileCtx): Props {
 
 /** The props of a type written in `src` (a file at `path`): `{ … }`, a name, `A & B`, … */
 export function propsOfTypeMap(type: string, src: string, path: string): Map<string, DocgenProp> {
-  return typeProps(type, { path, src, depth: 0 }) ?? new Map<string, DocgenProp>();
+  const direct = /^(?:import\([^)]*\)\.)?(?<name>[\w$]+)\s*(?:<[\s\S]*>)?$/u.exec(
+    stripComments(type).trim(),
+  )?.groups?.['name'];
+  return finish(typeProps(type, { path, src, depth: 0 }) ?? new Map<string, DocgenProp>(), direct);
 }
 
 export function propsOfType(type: string, src: string, path: string): Record<string, DocgenProp> {

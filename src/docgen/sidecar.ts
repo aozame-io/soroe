@@ -9,7 +9,10 @@ import { dirname, extname, join, relative } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { ownPath } from '../ownPaths';
+import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
+import { packageComponentDoc } from './packages';
 import { componentDocs, type ComponentDoc } from './react';
+import { mainComponent, storyComponents } from './storyComponents';
 
 const COMPONENT_FILE = /\.[cm]?[jt]sx?$/u;
 const transpiler = new Bun.Transpiler({ loader: 'tsx' });
@@ -25,31 +28,94 @@ function resolveFrom(spec: string, dir: string): string | undefined {
   }
 }
 
-type FileDocs = { file: string; docs: ComponentDoc[] };
+/** A module's components with docgen; `main`: the export the story file documents. */
+type FileDocs = {
+  file: string;
+  docs: ComponentDoc[];
+  main?: string;
+  pkg?: boolean;
+  /** Dev: a package component whose docgen the page asks the dev server for (`packageEndpoint`). */
+  lazy?: PackageQuery;
+};
 
-/** Docgen of the components a story file imports from the project, by file. */
+async function readDocs(file: string): Promise<FileDocs> {
+  return { file, docs: componentDocs(await Bun.file(file).text(), file) };
+}
+
+function localDocs(file: string, cache: Map<string, Promise<FileDocs>>): Promise<FileDocs> {
+  let found = cache.get(file);
+  if (found === undefined) {
+    found = readDocs(file);
+    cache.set(file, found);
+  }
+  return found;
+}
+
+const packageDocs = new Map<string, ComponentDoc | undefined>();
+
+/**
+ * Docgen of the components a story file imports from the project, by file, and of the component
+ * it documents (and its subcomponents) when a package exports them.
+ */
 async function storyDocgen(
+  root: string,
   story: string,
   cache: Map<string, Promise<FileDocs>>,
+  lazy: boolean,
 ): Promise<FileDocs[]> {
   const src = await Bun.file(story).text();
+  const dir = dirname(story);
   const imports = transpiler.scanImports(src);
-  const files = [...new Set(imports.map((i) => resolveFrom(i.path, dirname(story))))].filter(
+  const files = [...new Set(imports.map((i) => resolveFrom(i.path, dir)))].filter(
     (p): p is string => p !== undefined,
   );
-  const docs = await Promise.all(
-    files.map((file) => {
-      let found = cache.get(file);
-      if (found === undefined) {
-        found = Bun.file(file)
-          .text()
-          .then((text) => ({ file, docs: componentDocs(text, file) }));
-        cache.set(file, found);
-      }
-      return found;
-    }),
+  const docs = await Promise.all(files.map((file) => localDocs(file, cache)));
+  const found = storyComponents(src);
+  const rel = relative(root, story).replace(/(?:\.(?:story|stories))?\.[^.]+$/u, '');
+  const main = mainComponent(found, rel);
+  const out: FileDocs[] = [];
+  let mainLocal: { file: string; exported: string } | undefined;
+  for (const name of [main, ...found.subcomponents]) {
+    const [local = '', member] = name?.split('.') ?? [];
+    const binding = found.bindings.get(local);
+    if (binding === undefined || binding.spec.startsWith('/')) continue;
+    const file = resolveFrom(binding.spec, dir);
+    if (file !== undefined && name === main && member === undefined)
+      mainLocal = { file, exported: binding.imported };
+    if (binding.spec.startsWith('.')) continue;
+    if (lazy) {
+      const query = {
+        spec: binding.spec,
+        name: binding.imported,
+        member,
+        from: relative(root, dir),
+      };
+      prewarm(root, query);
+      out.push({
+        file: binding.spec,
+        docs: [],
+        ...(name === main ? { main: binding.imported } : {}),
+        lazy: query,
+      });
+      continue;
+    }
+    const key = `${binding.spec}\0${binding.imported}\0${member ?? ''}`;
+    if (!packageDocs.has(key))
+      packageDocs.set(key, packageComponentDoc(binding.spec, binding.imported, dir, member));
+    const doc = packageDocs.get(key);
+    if (doc !== undefined)
+      out.push({
+        file: binding.spec,
+        docs: [doc],
+        pkg: true,
+        ...(name === main ? { main: binding.imported } : {}),
+      });
+  }
+  const own = docs.map((d): FileDocs =>
+    d.file === mainLocal?.file ? { file: d.file, docs: d.docs, main: mainLocal.exported } : d,
   );
-  return docs.filter((d) => d.docs.length > 0);
+  out.unshift(...own);
+  return out.filter((d) => d.docs.length > 0 || d.lazy !== undefined);
 }
 
 /**
@@ -60,19 +126,48 @@ async function storyDocgen(
  * every edit into a page reload instead of a hot update.
  */
 function moduleCode(story: string, files: FileDocs[], linked: boolean): string {
+  // a package is imported by name only (a namespace would keep all of it in the bundle)
   const imports = linked
     ? [
         `export * as story from ${JSON.stringify(story)};`,
-        ...files.map((f, i) => `import * as c${i} from ${JSON.stringify(f.file)};`),
+        ...files.map((f, i) =>
+          f.pkg === true
+            ? `import { ${f.docs[0]?.exported ?? 'default'} as c${i}_ } from ${JSON.stringify(f.file)};`
+            : `import * as c${i} from ${JSON.stringify(f.file)};`,
+        ),
       ]
     : [];
+  const ns = (f: FileDocs, i: number): string => {
+    if (!linked) return 'null';
+    return f.pkg === true ? `{ ${JSON.stringify(f.docs[0]?.exported)}: c${i}_ }` : `c${i}`;
+  };
   const rows = files.flatMap((f, i) =>
     f.docs.map(
       (d) =>
-        `[${linked ? `c${i}` : 'null'}, ${JSON.stringify(d.exported)}, ${JSON.stringify(d.info)}]`,
+        `[${ns(f, i)}, ${JSON.stringify(d.exported)}, ${JSON.stringify(d.info)}${d.exported === f.main ? ', true' : ''}]`,
     ),
   );
-  return [...imports, `export default [\n${rows.join(',\n')}\n];`, ''].join('\n');
+  // dev: package docgen is read when a story needs it, not when the server starts
+  const lazy = files.flatMap((f, i) =>
+    f.lazy === undefined
+      ? []
+      : [
+          `const p${i} = await fetch(${JSON.stringify(packageQueryUrl(f.lazy))}).then((r) => r.json()).catch(() => null);`,
+        ],
+  );
+  const lazyRows = files.flatMap((f, i) =>
+    f.lazy === undefined
+      ? []
+      : [
+          `...(p${i} === null ? [] : [[null, ${JSON.stringify(f.lazy.name)}, p${i}${f.main === undefined ? '' : ', true'}]])`,
+        ],
+  );
+  return [
+    ...imports,
+    ...lazy,
+    `export default [\n${[...rows, ...lazyRows].join(',\n')}\n];`,
+    '',
+  ].join('\n');
 }
 
 /**
@@ -91,7 +186,7 @@ export async function writeDocgenModules(
     storyFiles
       .filter((f) => COMPONENT_FILE.test(f))
       .map(async (story) => {
-        const files = await storyDocgen(story, cache);
+        const files = await storyDocgen(root, story, cache, !linked);
         if (files.length === 0) return;
         const rel = relative(root, story).replaceAll('\\', '/');
         const dir = linked ? 'docgen-static' : 'docgen';

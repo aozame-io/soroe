@@ -66,6 +66,38 @@ import { defineConfig } from 'web-catalog';
 export default defineConfig({ addons: ['./addons/shortcut'] });
 ```
 
+### Statuses
+
+As in Storybook, an addon can give stories a status. The sidebar shows an icon on each story with a
+status, and its component and group rows show the most critical status below them. Errors and warnings
+also colour the row. `experimental_getStatusStore(typeId)` returns a store for one type id (use your
+addon's id): `set`, `unset(storyIds?)`, `getAll`, `onAllStatusChange` and `onSelect`. Setting a status
+with another type id throws. `experimental_useStatusStore(selector?)` reads them in a `render`
+function, and `internal_fullStatusStore` holds every type. The preview has the same store:
+`experimental_getStatusStore` from `web-catalog/preview-api`. Changes in either one reach the other.
+
+The values are `status-value:` + `pending`, `success`, `new`, `modified`, `affected`, `reviewing`,
+`warning`, `error` or `unknown`. The filter panel lists `new`, `modified` and `related` (`affected`)
+while statuses of the `storybook/change-detection` type exist, and `reviewing` while a story has one.
+`api.addStatusFilters(values, excluded)`, `removeStatusFilters`, `setAllStatusFilters` and
+`resetStatusFilters` change the filters. The URL keeps them as `statuses=new;!related`.
+
+```ts file=addons/lint-status/manager.ts
+import { addons, experimental_getStatusStore } from 'web-catalog/manager';
+
+addons.register('acme/lint', () => {
+  experimental_getStatusStore('acme/lint').set([
+    {
+      storyId: 'button--primary',
+      typeId: 'acme/lint',
+      value: 'status-value:warning',
+      title: 'Lint',
+      description: 'Two lint warnings',
+    },
+  ]);
+});
+```
+
 ### Building UI
 
 `render` functions return DOM. `h(tag, attributes, ...children)` creates elements; `toolButton`,

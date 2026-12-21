@@ -114,6 +114,12 @@ const ICONS = {
   moon: '<path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z"/>',
   editor: '<path d="m10.5 2.5 3 3-8 8h-3v-3z"/><path d="m9 4 3 3"/>',
   check: '<path d="m3 8.5 3 3 7-7"/>',
+  pass: '<circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.8 1.8 3.2-3.5"/>',
+  fail: '<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>',
+  warn: '<path d="M8 2.2 14.2 13H1.8Z"/><path d="M8 6.5v3M8 11.3v.1"/>',
+  added: '<path d="M8 4.5v7M4.5 8h7"/>',
+  modified: '<circle cx="8" cy="8" r="2.5" fill="currentColor"/>',
+  affected: '<circle cx="8" cy="8" r="2.5"/>',
   design: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',
 } as const;
 
