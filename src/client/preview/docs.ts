@@ -8,6 +8,7 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
+import { docsStories } from '../../docsStories';
 import { isRecord, stringOr } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { argsTable, h, markdownish, rendered } from './docsParts';
@@ -146,8 +147,8 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   o.container.append(page);
 
   const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);
-  const sections = Object.values(o.index.entries)
-    .filter((e) => e.type === 'story' && e.title === o.entry.title && modules.has(e.importPath))
+  const sections = docsStories(o.index, o.entry)
+    .filter((e) => modules.has(e.importPath))
     .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
     .filter((s) => s !== undefined);
 

@@ -221,7 +221,7 @@ export async function buildIndex(
     if (prev === undefined) {
       entries.set(e.id, e);
     } else if (isAutodocs(prev) && isAutodocs(e)) {
-      // Several CSF files with one title share one docs page (as in Storybook); it shows all their stories.
+      // CSF files with the same title (and meta id) share one docs page, as in Storybook; it shows all their stories.
       prev.description ??= e.description;
     } else if (isAutodocs(prev) && isMdx(e.importPath)) {
       // An attached MDX page takes the place of the component's generated docs page.
