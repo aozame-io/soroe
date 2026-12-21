@@ -30,7 +30,15 @@
     "browser": true,
     "es2026": true
   },
-  "ignorePatterns": ["**/node_modules", "**/catalog-static", "**/coverage"],
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/catalog-static",
+    "**/coverage",
+    "e2e/.hmr",
+    "e2e/.out",
+    "test-results",
+    "playwright-report"
+  ],
   "rules": {
     // CSS の副作用 import は代入できない。
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],

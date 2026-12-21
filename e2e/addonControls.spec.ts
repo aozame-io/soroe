@@ -1,0 +1,93 @@
+/** Controls パネル: 引数を変えるとストーリーが変わり、URL・リセット・if・mapping が効く。 */
+import { expect, test } from './fixtures';
+
+test.describe('addon-controls', () => {
+  test.beforeEach(async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--primary');
+    await catalog.viewAddonPanel('Controls');
+  });
+
+  test('should change component when changing controls', async ({ catalog }) => {
+    const button = catalog.previewRoot().getByRole('button');
+    await expect(button).toHaveText('Button');
+
+    await catalog.controlRow('label').getByRole('textbox').fill('Changed');
+    await expect(button).toHaveText('Changed');
+    await expect(catalog.controlRow('label')).toHaveClass(/is-changed/u);
+
+    await catalog.controlRow('variant').getByRole('combobox').selectOption('danger');
+    await expect(button).toHaveClass(/acme-btn--danger/u);
+
+    await catalog.controlRow('disabled').locator('.wc-switch').click();
+    await expect(button).toBeDisabled();
+  });
+
+  test('should keep changed args in the URL and restore them on reload', async ({ catalog }) => {
+    await catalog.controlRow('label').getByRole('textbox').fill('From URL');
+    await expect(catalog.page).toHaveURL(/args=/u);
+    await catalog.page.reload();
+    await catalog.waitUntilLoaded();
+    await expect(catalog.previewRoot().getByRole('button')).toHaveText('From URL');
+  });
+
+  test('should apply controls automatically when passed via url', async ({ catalog }) => {
+    const args = encodeURIComponent(JSON.stringify({ label: 'Linked', variant: 'secondary' }));
+    await catalog.open('react', `path=/story/components-button--primary&args=${args}`);
+    const button = catalog.previewRoot().getByRole('button');
+    await expect(button).toHaveText('Linked');
+    await expect(button).toHaveClass(/acme-btn--secondary/u);
+    await catalog.viewAddonPanel('Controls');
+    await expect(catalog.controlRow('label').getByRole('textbox')).toHaveValue('Linked');
+  });
+
+  test('should reset one arg and all args', async ({ catalog }) => {
+    const button = catalog.previewRoot().getByRole('button');
+    await catalog.controlRow('label').getByRole('textbox').fill('One');
+    await catalog.controlRow('variant').getByRole('combobox').selectOption('danger');
+
+    await catalog.panelContent().getByTitle('Reset label').click();
+    await expect(button).toHaveText('Button');
+    await expect(button).toHaveClass(/acme-btn--danger/u);
+
+    await catalog.panelContent().getByTitle('Reset all controls').click();
+    await expect(button).toHaveClass(/acme-btn--primary/u);
+    await expect(catalog.page).not.toHaveURL(/args=/u);
+  });
+
+  test('should hide a control whose "if" condition is not met', async ({ catalog }) => {
+    await expect(catalog.controlRow('size')).toBeVisible();
+    await catalog.controlRow('variant').getByRole('combobox').selectOption('ghost');
+    await expect(catalog.controlRow('size')).toHaveCount(0);
+    await catalog.controlRow('variant').getByRole('combobox').selectOption('primary');
+    await expect(catalog.controlRow('size')).toBeVisible();
+  });
+
+  test('should map option keys to values', async ({ catalog }) => {
+    await catalog.controlRow('icon').getByRole('combobox').selectOption('heart');
+    await expect(catalog.previewRoot().getByRole('button')).toContainText('♥');
+  });
+
+  test('should show the args of the selected story', async ({ catalog }) => {
+    await catalog.navigateToStory('components-button--danger');
+    await expect(catalog.controlRow('label').getByRole('textbox')).toHaveValue('Delete');
+    await expect(catalog.page.getByRole('tab', { name: /^Controls/u })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  test('should render range, radio and color controls', async ({ catalog }) => {
+    await catalog.navigateToStory('components-forms-textfield--with-counter');
+    await catalog.controlRow('type').getByRole('radio', { name: 'password' }).check();
+    await expect(catalog.previewRoot().locator('input')).toHaveAttribute('type', 'password');
+    await catalog.controlRow('maxLength').getByRole('slider').fill('30');
+    await expect(catalog.previewRoot().locator('small')).toContainText('/30');
+
+    await catalog.navigateToStory('components-badge--info');
+    await catalog.controlRow('color').locator('input[type="color"]').fill('#ff0000');
+    await expect(catalog.previewRoot().locator('span').first()).toHaveCSS(
+      'background-color',
+      'rgb(255, 0, 0)',
+    );
+  });
+});

@@ -1,0 +1,145 @@
+/**
+ * E2E の共通部品。spec は `test` と `expect` をここから読む。
+ *
+ * `catalog` は 1 つの例のカタログを開いて操作する薄い窓口（Storybook 本体の E2E の `SbPage` に当たる）。
+ * **判定は spec に書き、ここにはロケーターと「待つ」だけを置く。** ここにロジックを溜めると、
+ * E2E の部品そのものを別に試験しないといけなくなるため。
+ */
+import { test as base, expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
+
+import { isRecord } from '../src/guards';
+import { urlOf, type Catalog, type Mode } from './servers';
+
+export { expect } from '@playwright/test';
+
+export type CatalogOptions = { mode: Mode };
+
+export class CatalogPage {
+  readonly page: Page;
+  readonly mode: Mode;
+
+  constructor(page: Page, mode: Mode) {
+    this.page = page;
+    this.mode = mode;
+  }
+
+  /** 例のカタログを開く。`query` は `?` より後ろ（`path=/story/...&args=...` など）。 */
+  async open(catalog: Catalog, query = ''): Promise<void> {
+    await this.page.goto(`${urlOf(catalog, this.mode)}/${query === '' ? '' : `?${query}`}`);
+    await this.waitUntilLoaded();
+  }
+
+  /** サイドバーが出て、選んだストーリー（か docs）が描画し終わるまで待つ。 */
+  async waitUntilLoaded(): Promise<void> {
+    await expect(this.page.getByRole('tree')).toBeVisible();
+    await expect(this.rendered()).toBeVisible();
+  }
+
+  /** 描画が済んだ preview の中身（ストーリーなら #storybook-root、docs なら #docs-root）。 */
+  rendered(): Locator {
+    return this.preview().locator('#storybook-root:not(:empty), #docs-root:not([hidden])').first();
+  }
+
+  /** サイドバーのストーリー・docs の行。 */
+  sidebarItem(id: string): Locator {
+    return this.page.locator(`.wc-sidebar [data-id="${id}"]`);
+  }
+
+  /** サイドバーからストーリーを開き、描画を待つ。閉じているグループ・コンポーネントは開いてからたどる。 */
+  async navigateToStory(id: string): Promise<void> {
+    const item = this.sidebarItem(id);
+    if (!(await item.isVisible())) await this.expandTo(id);
+    await item.click();
+    await expect(item).toHaveClass(/is-selected/u);
+    await this.waitUntilLoaded();
+  }
+
+  /** index.json の title をたどって、サイドバーの枝を上から順に開く（人がクリックするのと同じ）。 */
+  private async expandTo(id: string): Promise<void> {
+    const res = await this.page.request.get(new URL('index.json', this.page.url()).href);
+    const index: unknown = await res.json();
+    const entry = isRecord(index) && isRecord(index['entries']) ? index['entries'][id] : undefined;
+    const title = isRecord(entry) ? entry['title'] : undefined;
+    if (typeof title !== 'string') throw new Error(`no index entry "${id}"`);
+    await this.expandPath(this.page.getByRole('tree'), title.split('/'));
+  }
+
+  /** 枝を 1 段ずつ開く。上の段が開くまで下の段は DOM に無いので、順番に待つ。 */
+  private async expandPath(level: Locator, [part, ...rest]: string[]): Promise<void> {
+    if (part === undefined) return;
+    const branch = level.locator(':scope > li[role="treeitem"]').filter({
+      has: this.page.locator(':scope > .wc-node', { hasText: new RegExp(`^${part}$`, 'u') }),
+    });
+    if ((await branch.getAttribute('aria-expanded')) === 'false') {
+      await branch.locator(':scope > .wc-node').click();
+    }
+    await this.expandPath(branch.locator(':scope > ul'), rest);
+  }
+
+  search(): Locator {
+    return this.page.getByRole('searchbox', { name: 'Search stories' });
+  }
+
+  preview(): FrameLocator {
+    return this.page.frameLocator('iframe.wc-iframe');
+  }
+
+  /** preview の中のストーリーの根。 */
+  previewRoot(): Locator {
+    return this.preview().locator('#storybook-root');
+  }
+
+  docsRoot(): Locator {
+    return this.preview().locator('#docs-root');
+  }
+
+  previewBody(): Locator {
+    return this.preview().locator('body');
+  }
+
+  iframe(): Locator {
+    return this.page.locator('iframe.wc-iframe');
+  }
+
+  toolbar(): Locator {
+    return this.page.getByRole('toolbar');
+  }
+
+  /** ツールバーのボタン（aria-label で探す）。 */
+  tool(name: string): Locator {
+    return this.toolbar().getByRole('button', { name, exact: true });
+  }
+
+  /** ツールバーの選択肢（背景・ビューポート・globals）。 */
+  toolSelect(name: string): Locator {
+    return this.toolbar().getByRole('combobox', { name, exact: true });
+  }
+
+  /** アドオンパネルのタブを開く。 */
+  async viewAddonPanel(name: string): Promise<void> {
+    const tab = this.page.getByRole('tab', { name: new RegExp(`^${name}`, 'u') });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+
+  panelContent(): Locator {
+    return this.page.locator('.wc-panel-body');
+  }
+
+  /** Controls の 1 行（引数の名前で探す）。 */
+  controlRow(arg: string): Locator {
+    return this.panelContent()
+      .locator('tbody tr')
+      .filter({
+        has: this.page.locator('.wc-col-name > span', { hasText: new RegExp(`^${arg}$`, 'u') }),
+      });
+  }
+}
+
+export const test = base.extend<{ catalog: CatalogPage }, CatalogOptions>({
+  mode: ['dev', { option: true, scope: 'worker' }],
+  // 第 2 引数は Playwright の慣習では `use` だが、React のフックと誤認されるので名前を変える
+  catalog: async ({ page, mode }, provide) => {
+    await provide(new CatalogPage(page, mode));
+  },
+});

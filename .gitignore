@@ -3,3 +3,7 @@ catalog-static
 coverage
 *.log
 .DS_Store
+e2e/.hmr
+e2e/.out
+test-results
+playwright-report

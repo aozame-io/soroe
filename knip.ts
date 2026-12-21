@@ -23,6 +23,11 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
+    'e2e/*.spec.ts',
+    // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
+    'e2e/fixtures/*/web-catalog.config.ts',
+    'e2e/fixtures/*/src/**/*.stories.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'e2e/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
 } satisfies KnipConfig;

@@ -5,6 +5,8 @@
 exact = true
 
 [test]
+# e2e/*.spec.ts は Playwright の試験（`mise run test:e2e`）。bun test には拾わせない
+pathIgnorePatterns = ["e2e/**"]
 # カバレッジは `mise run test:coverage` で出す。下回ったら落とす下限（**ファイルごと**に見る）。
 # ブラウザの中でしか動かないところ（manager の画面・preview の実行時・レンダラー・play の道具）は
 # bun test では数えず、本物のブラウザで確かめる。テストランナー（src/runner.ts）も Chrome を動かすので、

@@ -39,6 +39,7 @@
       "web-catalog": ["./src/index.ts"]
     }
   },
-  "include": ["src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
-  "exclude": ["examples/hono"]
+  "include": ["src", "tests", "examples", "e2e", "types", "*.ts", ".syncpackrc.ts"],
+  // e2e/.hmr と e2e/.out は E2E が作る写しとビルドの出力
+  "exclude": ["examples/hono", "e2e/.hmr", "e2e/.out"]
 }
