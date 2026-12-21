@@ -14,7 +14,7 @@ import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
-import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, runStoryHooks, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
@@ -80,6 +80,7 @@ export function createController(o: ControllerOptions) {
     root.hidden = true;
     docsRoot.hidden = false;
     setLayout('docs');
+    applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs({
@@ -99,6 +100,7 @@ export function createController(o: ControllerOptions) {
       const mod = modules.get(entry.importPath) ?? {};
       const meta = isRecord(mod['default']) ? mod['default'] : {};
       applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
+      applyDocsTheme(docsRoot, preview, meta);
       docsCleanup = await renderDocs({
         mod,
         modules,

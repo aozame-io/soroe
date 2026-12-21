@@ -3,7 +3,13 @@ import { join, relative, resolve, sep } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
 
-import { buildManager, managerHtml, writeDevIframeHtml, writePreviewEntry } from './builder';
+import {
+  buildManager,
+  invalidateManager,
+  managerHtml,
+  writeDevIframeHtml,
+  writePreviewEntry,
+} from './builder';
 import { loadConfig, type UserConfig } from './config';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
@@ -24,7 +30,8 @@ export type DevServer = {
 
 type ReloadMessage =
   | { type: 'index'; indexChanged: boolean; files: string[] }
-  | { type: 'error'; errors: string[] };
+  | { type: 'error'; errors: string[] }
+  | { type: 'reload' };
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -115,13 +122,20 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const flush = async (): Promise<void> => {
     const batch = [...changed];
     changed = new Set();
-    if (config.configFile !== undefined && batch.includes(config.configFile)) {
+    const managerFiles = new Set([config.manager, ...config.addons.map((a) => a.manager)]);
+    const configChanged = config.configFile !== undefined && batch.includes(config.configFile);
+    if (configChanged) {
       config = await loadConfig(cwd, overrides);
       managerDoc = await managerHtml(config, true);
-      managerJs = await buildManager(config);
       // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
       await writePreviewEntry(config, files);
       log.info('config reloaded');
+    }
+    // The manager is not hot-reloaded: rebuild it and have the open pages reload.
+    if (configChanged || batch.some((f) => managerFiles.has(f))) {
+      invalidateManager();
+      managerJs = await buildManager(config);
+      broadcast({ type: 'reload' });
     }
     const startedAt = performance.now();
     const res = await buildIndex(config);

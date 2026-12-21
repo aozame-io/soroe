@@ -2,7 +2,7 @@ import type { GlobalType } from '../../types';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { App } from './app';
 import { h, valueOf } from './dom';
-import { toggleFullscreen, togglePanel, toggleSidebar, toggleTheme } from './layout';
+import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { visibleTools, type ManagerContext } from './registry';
 import { state } from './state';
 import { copy, toolbar } from './ui';
@@ -71,7 +71,6 @@ export function renderToolbar(app: App): void {
       globalThis.open(iframeUrl(), '_blank');
     }),
     toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
-    toolButton(state.theme === 'dark' ? 'sun' : 'moon', 'Toggle theme', () => toggleTheme(app)),
     story
       ? toolButton('panel', 'Toggle addons panel [A]', () => togglePanel(app), state.panelOpen)
       : null,

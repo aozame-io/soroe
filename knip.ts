@@ -19,6 +19,7 @@ export default {
     // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
     'examples/*/web-catalog.config.ts',
     'examples/*/.web-catalog/preview.tsx',
+    'examples/*/.web-catalog/manager.ts',
     'examples/*/src/**/*.stories.{ts,tsx}',
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',

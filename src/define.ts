@@ -13,6 +13,11 @@ export type UserConfig = {
   renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
   preview?: string | undefined;
+  /**
+   * Manager UI file, run in the catalog UI before it starts. Like `.storybook/manager.ts`:
+   * call `addons.setConfig({ theme })` from `web-catalog/manager` there. Default `.web-catalog/manager.ts`.
+   */
+  manager?: string | undefined;
   /** Directory copied/served as-is (images, fonts...). */
   staticDir?: string | undefined;
   /** Output directory for `web-catalog build`. */

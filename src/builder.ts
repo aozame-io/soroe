@@ -100,8 +100,10 @@ function addonPreviews(config: ResolvedConfig): string[] {
   return config.addons.flatMap((a) => (a.preview === undefined ? [] : [a.preview]));
 }
 
+/** Addon manager halves in order, then the project's manager file (`addons.setConfig`). */
 function addonManagers(config: ResolvedConfig): string[] {
-  return config.addons.flatMap((a) => (a.manager === undefined ? [] : [a.manager]));
+  const addons = config.addons.flatMap((a) => (a.manager === undefined ? [] : [a.manager]));
+  return config.manager === undefined ? addons : [...addons, config.manager];
 }
 
 /** Manager entry: the core UI, then each addon's manager half (they `register()` on import), then boot. */
@@ -123,6 +125,11 @@ async function writeManagerEntry(config: ResolvedConfig): Promise<string> {
 }
 
 const managerCache = new Map<string, Promise<string>>();
+/** Forgets built managers, so the next build picks up edits to the manager file or addons. */
+export function invalidateManager(): void {
+  managerCache.clear();
+}
+
 /** The manager only depends on the addon list, so it is built once per process for each list. */
 export function buildManager(config: ResolvedConfig): Promise<string> {
   const key = `${config.cacheDir}\0${addonManagers(config).join('\0')}`;

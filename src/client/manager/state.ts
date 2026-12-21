@@ -44,8 +44,6 @@ const DEFAULT_BACKGROUNDS: Background[] = [
 
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
 
-type Theme = 'light' | 'dark' | 'auto';
-
 /** localStorage wrapper. Values are read back as `unknown` and narrowed by the caller. */
 export const store = {
   get: (k: string): unknown => {
@@ -68,10 +66,6 @@ export const store = {
 function storedBoolean(k: string, fallback: boolean): boolean {
   const v = store.get(k);
   return typeof v === 'boolean' ? v : fallback;
-}
-
-function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
-  return options.find((o) => o === value) ?? fallback;
 }
 
 export type State = {
@@ -99,7 +93,6 @@ export type State = {
   panelOpen: boolean;
   sidebarOpen: boolean;
   fullscreen: boolean;
-  theme: Theme;
   viewport: string;
   rotated: boolean;
   zoom: number;
@@ -130,7 +123,6 @@ export const state: State = {
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
   fullscreen: false,
-  theme: oneOf(store.get('theme'), ['light', 'dark', 'auto'], 'auto'),
   viewport: stringOr(store.get('viewport'), 'responsive'),
   rotated: storedBoolean('rotated', false),
   zoom: 1,

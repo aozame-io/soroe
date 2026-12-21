@@ -16,6 +16,7 @@ beforeAll(async () => {
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
   );
+  await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'first';\n");
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
 });
 afterAll(async () => {
@@ -51,5 +52,24 @@ test('picks up new stories and notifies clients over websocket', async () => {
   expect(isRecord(m) && m['type']).toBe('index');
   expect(isRecord(m) && m['indexChanged']).toBe(true);
   expect(entryIds(await fetchJson(`${srv.url}index.json`))).toContain('hello--moon');
+  ws.close();
+});
+
+test('rebuilds the manager and asks open pages to reload when the manager file changes', async () => {
+  const before = await fetch(`${srv.url}manager.js`);
+  expect(await before.text()).toContain('first');
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  const reload = Promise.withResolvers<undefined>();
+  ws.addEventListener('message', (e) => {
+    const m: unknown = JSON.parse(String(e.data));
+    if (isRecord(m) && m['type'] === 'reload') reload.resolve(undefined);
+  });
+  await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'second';\n");
+  await reload.promise;
+  const after = await fetch(`${srv.url}manager.js`);
+  expect(await after.text()).toContain('second');
   ws.close();
 });

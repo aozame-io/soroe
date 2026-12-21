@@ -175,7 +175,8 @@ Primary.args; // 合成した args
 ## manager の画面
 
 - サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
-- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
+- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー
+- 画面のライト / ダークは OS に従う。`.web-catalog/manager.ts` の `addons.setConfig({ theme: create({ … }) })` で配色やロゴを変えられる（Storybook と同じ変数名。[docs/ADDONS.md](docs/ADDONS.md)）
 - パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code・Design
 - 組み込みのアドオン: 計測（`M`）・疑似状態（:hover などを固定）・テーマ切り替え・ストーリー間のリンク・デザインの埋め込み。自作のアドオンも足せる（[docs/ADDONS.md](docs/ADDONS.md)）
 - 変えた args と globals は URL に残る（そのまま共有できる）

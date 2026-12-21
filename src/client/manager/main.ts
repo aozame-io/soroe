@@ -6,7 +6,6 @@ import { fetchIndex } from '../preview/loader';
 import type { App } from './app';
 import { managerContext } from './context';
 import { debounce, h } from './dom';
-import { registerEssentials } from './essentials';
 import {
   applyLayout,
   applyTheme,
@@ -18,11 +17,12 @@ import {
 } from './layout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPanel } from './panel';
-import { findShortcut, notifyStoryChange, startRegistry } from './registry';
+import { findShortcut, getConfig, notifyStoryChange, onConfig } from './registry';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
+import { startAddons } from './startAddons';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
-import { banner, iframe, main as mainEl, notify, resizer, search, sidebarBody } from './ui';
+import { app as root, banner, iframe, main as mainEl, resizer, search, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 
 function resetStoryState(): void {
@@ -113,7 +113,7 @@ function handleShortcut(key: string, alt: boolean, meta: boolean): boolean {
     search.select();
     return true;
   }
-  if (meta) return false;
+  if (meta || getConfig().enableShortcuts === false) return false;
   const nav = alt ? { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[key] : undefined;
   if (nav !== undefined) {
     step(nav);
@@ -199,6 +199,10 @@ async function loadIndex(): Promise<void> {
 async function onDevMessage(raw: unknown): Promise<void> {
   const msg: unknown = JSON.parse(String(raw));
   if (!isRecord(msg)) return;
+  if (msg['type'] === 'reload') {
+    location.reload();
+    return;
+  }
   if (msg['type'] === 'error') {
     banner.hidden = false;
     banner.replaceChildren(
@@ -236,46 +240,30 @@ function connectDevServer(): void {
   );
 }
 
-function startAddons(): void {
-  registerEssentials(app);
-  startRegistry({
-    getContext: managerContext,
-    setGlobals: (patch) => {
-      app.setGlobals(patch);
-    },
-    updateArgs: (patch) => {
-      Object.assign(state.args, patch);
-      app.post({ type: 'updateArgs', args: patch });
-    },
-    resetArgs: (keys) => {
-      app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys });
-    },
-    selectStory: (id) => {
-      app.select(id);
-    },
-    rerun: () => {
-      app.post({ type: 'rerun' });
-    },
-    emit: (event, payload) => {
-      app.post({ type: 'addonEvent', event, payload });
-    },
-    refresh: () => {
-      app.renderToolbar();
-      app.renderPanel();
-    },
-    storeGet: store.get,
-    storeSet: store.set,
-    notify,
-  });
-}
-
-/** Starts the UI. Called by the generated manager entry after every addon module registered. */
-export async function boot(): Promise<void> {
-  startAddons();
-  applyTheme();
-  watchSystemTheme();
+/** `addons.setConfig()` options that shape the layout (the theme is applied by applyTheme). */
+function applyManagerConfig(): void {
+  const c = getConfig();
+  root.classList.toggle('no-toolbar', c.showToolbar === false);
+  if (c.navSize !== undefined) root.style.setProperty('--sidebar-w', `${c.navSize}px`);
   const panelH = store.get('panelH');
   if (typeof panelH === 'string' && panelH !== '') mainEl.style.setProperty('--panel-h', panelH);
+  else if (c.bottomPanelHeight !== undefined)
+    mainEl.style.setProperty('--panel-h', `${c.bottomPanelHeight}px`);
+  if (store.get('panelTab') === undefined && c.selectedPanel !== undefined)
+    state.panelTab = c.selectedPanel;
+}
+
+export async function boot(): Promise<void> {
+  startAddons(app);
+  applyTheme();
+  watchSystemTheme();
+  applyManagerConfig();
+  onConfig(() => {
+    applyTheme();
+    applyManagerConfig();
+    app.renderToolbar();
+    app.renderPanel();
+  });
   readUrl();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))

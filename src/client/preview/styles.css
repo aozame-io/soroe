@@ -66,12 +66,26 @@ body.wc-grid {
 }
 
 /* docs */
+
+/* Docs colors. `parameters.docs.theme` overrides them inline on #docs-root (light by default, as in Storybook). */
+#docs-root {
+  --docs-text: #1d2330;
+  --docs-muted: #6b7380;
+  --docs-border: #e3e6ea;
+  --docs-accent: #5b5bd6;
+  --docs-content-bg: #fff;
+  --docs-hover-bg: #f6f7f9;
+
+  min-height: 100vh;
+  background: var(--docs-bg, transparent);
+}
+
 .wc-docs {
   max-width: 960px;
   padding: 32px 32px 80px;
   margin: 0 auto;
   line-height: 1.6;
-  color: #1d2330;
+  color: var(--docs-text);
 }
 
 .wc-docs h1 {
@@ -83,10 +97,10 @@ body.wc-grid {
   padding-bottom: 6px;
   margin: 40px 0 12px;
   font-size: 13px;
-  color: #6b7380;
+  color: var(--docs-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  border-bottom: 1px solid #e3e6ea;
+  border-bottom: 1px solid var(--docs-border);
 }
 
 .wc-docs h3 {
@@ -97,7 +111,7 @@ body.wc-grid {
 .wc-docs-kicker {
   margin: 0;
   font-size: 12px;
-  color: #6b7380;
+  color: var(--docs-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -116,15 +130,15 @@ body.wc-grid {
 
 .wc-docs-open {
   font-size: 12px;
-  color: #5b5bd6;
+  color: var(--docs-accent);
   text-decoration: none;
 }
 
 .wc-docs-canvas {
   padding: 32px;
   overflow: auto;
-  background: #fff;
-  border: 1px solid #e3e6ea;
+  background: var(--docs-content-bg);
+  border: 1px solid var(--docs-border);
   border-radius: 8px 8px 0 0;
 }
 
@@ -138,8 +152,8 @@ body.wc-grid {
 }
 
 .wc-docs-source {
-  background: #f8f9fb;
-  border: 1px solid #e3e6ea;
+  background: var(--docs-hover-bg);
+  border: 1px solid var(--docs-border);
   border-top: 0;
   border-radius: 0 0 8px 8px;
 }
@@ -147,7 +161,7 @@ body.wc-grid {
 .wc-docs-source summary {
   padding: 6px 12px;
   font-size: 12px;
-  color: #6b7380;
+  color: var(--docs-muted);
   text-align: right;
   cursor: pointer;
 }
@@ -157,7 +171,7 @@ body.wc-grid {
   margin: 0;
   overflow: auto;
   font-size: 12px;
-  border-top: 1px solid #e3e6ea;
+  border-top: 1px solid var(--docs-border);
 }
 
 .wc-docs-error {
@@ -179,17 +193,17 @@ body.wc-grid {
 .wc-args-table th {
   padding: 8px 12px;
   font-size: 11px;
-  color: #6b7380;
+  color: var(--docs-muted);
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  border-bottom: 1px solid #e3e6ea;
+  border-bottom: 1px solid var(--docs-border);
 }
 
 .wc-args-table td {
   padding: 10px 12px;
   vertical-align: top;
-  border-bottom: 1px solid #e3e6ea;
+  border-bottom: 1px solid var(--docs-border);
 }
 
 .wc-args-table .wc-type {
@@ -202,7 +216,7 @@ body.wc-grid {
 
 /* markdown pages */
 .wc-markdown a {
-  color: #5b5bd6;
+  color: var(--docs-accent);
 }
 
 .wc-markdown h1 a,
@@ -214,7 +228,7 @@ body.wc-grid {
 
 .wc-markdown h2 {
   font-size: 22px;
-  color: #1d2330;
+  color: var(--docs-text);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -222,15 +236,15 @@ body.wc-grid {
 .wc-markdown pre {
   padding: 12px 16px;
   overflow: auto;
-  background: #f6f7f9;
-  border: 1px solid #e3e6ea;
+  background: var(--docs-hover-bg);
+  border: 1px solid var(--docs-border);
   border-radius: 8px;
 }
 
 .wc-markdown code {
   padding: 1px 5px;
   font-size: 12px;
-  background: #f0f2f5;
+  background: var(--docs-hover-bg);
   border-radius: 3px;
 }
 
@@ -247,22 +261,22 @@ body.wc-grid {
 .wc-markdown td {
   padding: 6px 12px;
   text-align: left;
-  border: 1px solid #e3e6ea;
+  border: 1px solid var(--docs-border);
 }
 
 .wc-markdown blockquote {
   padding: 4px 16px;
   margin: 0;
-  color: #4b5260;
-  background: #f6f7ff;
-  border-left: 4px solid #5b5bd6;
+  color: var(--docs-muted);
+  background: var(--docs-hover-bg);
+  border-left: 4px solid var(--docs-accent);
 }
 
 /* more specific overrides: last, so the order matches their specificity */
 .wc-docs td code {
   padding: 1px 5px;
   font-size: 12px;
-  background: #f0f2f5;
+  background: var(--docs-hover-bg);
   border-radius: 3px;
 }
 
@@ -281,5 +295,5 @@ body.wc-grid {
 .wc-docs-subtitle {
   margin: -8px 0 16px;
   font-size: 18px;
-  color: #6b7280;
+  color: var(--docs-muted);
 }
