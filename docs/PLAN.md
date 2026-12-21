@@ -39,6 +39,7 @@ web-catalog dev / build
 | レンダラー       | React・hono/jsx・vanilla の 3 つと、自作の差し込み口（`RendererModule`） | 利用者の多い React と、軽さを求める人向けの hono/jsx、Web Components 向けの vanilla                                                   |
 | play の道具      | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ        | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                              |
 | 型と lint        | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                         |
+| ビルドキャッシュ | いまは入れない。大規模リポで計測して遅くなったら検討する                 | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                              |
 
 ## できていること
 
