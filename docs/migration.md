@@ -65,7 +65,7 @@ A search and replace over `from '@storybook/react'` and `from 'storybook/test'` 
 | themes, links, pseudo states, designs, i18n                                                  | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
 | `msw-storybook-addon`                                                                        | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
 | Other React addons                                                                           | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
-| `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md)                                             |
+| `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md), which read `parameters.chromatic` too      |
 
 ## 5. Check the differences
 
