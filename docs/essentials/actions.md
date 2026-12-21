@@ -66,19 +66,14 @@ export const Default: StoryObj<typeof meta> = {};
 
 A handler that is not an arg can log to the panel too, as with Storybook's `storybook/actions`:
 
-```ts file=src/components/DropZone.stories.ts
+```tsx file=src/components/DropZone.stories.tsx
 import type { StoryObj } from 'web-catalog';
 import { action } from 'web-catalog/actions';
 
 export default { title: 'DropZone' };
 
 export const Default: StoryObj = {
-  render: () => {
-    const zone = document.createElement('div');
-    zone.textContent = 'Drop here';
-    zone.addEventListener('dragover', action('dragover'));
-    return zone;
-  },
+  render: () => <div onDragOver={action('dragover')}>Drop here</div>,
 };
 ```
 
