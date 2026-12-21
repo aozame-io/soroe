@@ -14,6 +14,12 @@ export type UserConfig = {
   stories?: string[] | undefined;
   /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `satteri` or `@mdx-js/mdx`). */
   docs?: string[] | undefined;
+  /**
+   * Like the `mdxPluginOptions` option of Storybook's docs addon: `mdxCompileOptions` is passed to
+   * `@mdx-js/mdx` (e.g. `{ remarkPlugins: [remarkGfm] }`). When set, MDX is compiled with
+   * `@mdx-js/mdx` (install it), not satteri, which can't run remark / rehype plugins.
+   */
+  mdxPluginOptions?: { mdxCompileOptions?: Record<string, unknown> | undefined } | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */

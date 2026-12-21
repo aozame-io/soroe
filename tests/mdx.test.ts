@@ -56,7 +56,9 @@ const only =
 test('uses satteri when installed, and falls back to @mdx-js/mdx', async () => {
   const source = await Bun.file(page).text();
   const outputs = await Promise.all(
-    ['satteri', '@mdx-js/mdx'].map(async (name) => (await loadCompiler(only(name)))(source, page)),
+    ['satteri', '@mdx-js/mdx'].map(async (name) =>
+      (await loadCompiler({}, only(name)))(source, page),
+    ),
   );
   for (const code of outputs) {
     expect(code).toContain(join(root, 'src/components/Badge.stories'));
@@ -67,14 +69,14 @@ test('uses satteri when installed, and falls back to @mdx-js/mdx', async () => {
 });
 
 test('says how to install a compiler when none can be loaded', async () => {
-  const none = loadCompiler(async () => ({}));
+  const none = loadCompiler({}, async () => ({}));
   await expect(none).rejects.toThrow('bun add -d satteri');
   await expect(none).rejects.toThrow('satteri: no mdxToJs export; @mdx-js/mdx: no compile export');
-  await expect(loadCompiler(only('none'))).rejects.toThrow('satteri: Error: no satteri');
+  await expect(loadCompiler({}, only('none'))).rejects.toThrow('satteri: Error: no satteri');
 });
 
 test('satteri: relative imports resolved in the module head only, no GFM (like Storybook)', async () => {
-  const compile = await loadCompiler(only('satteri'));
+  const compile = await loadCompiler({}, only('satteri'));
   const source = [
     "import { a } from './a';",
     "export { b } from '../b';",
@@ -94,4 +96,66 @@ test('satteri: relative imports resolved in the module head only, no GFM (like S
   expect(code).toContain('import "pkg/side.css"');
   expect(code).toContain("import z from './z'");
   expect(code).not.toContain('_components.table');
+});
+
+/** A remark plugin (unified attacher) that upper-cases every text node. */
+function shout() {
+  const visit = (node: { type: string; value?: string; children?: unknown[] }): void => {
+    if (node.type === 'text' && node.value !== undefined) node.value = node.value.toUpperCase();
+    for (const child of node.children ?? []) visit(child as typeof node);
+  };
+  return visit;
+}
+
+test('mdxPluginOptions: compiled by @mdx-js/mdx with the plugins, even when satteri is installed', async () => {
+  const seen: string[] = [];
+  const load = async (spec: string): Promise<unknown> => {
+    seen.push(spec);
+    return import(spec);
+  };
+  const compile = await loadCompiler({ remarkPlugins: [shout] }, load);
+  expect(seen).toEqual(['@mdx-js/mdx']);
+  expect(await compile('# quiet words', page)).toContain('QUIET WORDS');
+  await expect(loadCompiler({ remarkPlugins: [] }, only('satteri'))).rejects.toThrow(
+    'mdxPluginOptions need @mdx-js/mdx',
+  );
+});
+
+test('compileMdx recompiles a page when the compile options change', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'wc-mdx-'));
+  try {
+    const plain = await Bun.file(await compileMdx(page, root, cacheDir)).text();
+    expect(plain).toContain('ステータスの見せ方');
+    const again = await compileMdx(page, root, cacheDir);
+    expect(await Bun.file(again).text()).toBe(plain);
+    const loud = await compileMdx(page, root, cacheDir, { remarkPlugins: [shout] });
+    expect(plain).toContain('React のコンポーネント');
+    expect(await Bun.file(loud).text()).toContain('REACT のコンポーネント');
+  } finally {
+    await rm(cacheDir, { recursive: true, force: true });
+  }
+});
+
+test('reads mdxPluginOptions from the config like Storybook', async () => {
+  const options = async (dir: string): Promise<unknown> => {
+    const config = await loadConfig(dir);
+    return config.mdxCompileOptions;
+  };
+  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-config-'));
+  try {
+    await Bun.write(
+      join(dir, 'web-catalog.config.ts'),
+      'export default { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [] } } };',
+    );
+    expect(await options(dir)).toEqual({ remarkPlugins: [] });
+    await Bun.write(join(dir, 'web-catalog.config.ts'), 'export default { mdxPluginOptions: 1 };');
+    expect(await options(dir)).toEqual({});
+    await Bun.write(
+      join(dir, 'web-catalog.config.ts'),
+      'export default { mdxPluginOptions: { mdxCompileOptions: 1 } };',
+    );
+    expect(await options(dir)).toEqual({});
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

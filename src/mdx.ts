@@ -103,10 +103,14 @@ export async function indexMdx(
 
 /** Turns one MDX page into a JS module whose imports are absolute paths or bare specifiers. */
 type Compile = (source: string, file: string) => Promise<string>;
+/** @mdx-js/mdx compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`). */
+type CompileOptions = Record<string, unknown>;
 
-let compiler: Promise<Compile> | undefined;
-/** Compiled output path → the source it was compiled from (this process only). */
-const compiled = new Map<string, string>();
+/** One compiler per options object (the config's, so one per config load). */
+const compilers = new WeakMap<CompileOptions, Promise<Compile>>();
+const NO_OPTIONS: CompileOptions = {};
+/** Compiled output path → the source and options it was compiled from (this process only). */
+const compiled = new Map<string, { source: string; options: CompileOptions }>();
 
 const FILE_URL = /(?<q>["'])(?<url>file:\/\/[^"']+)\k<q>/gu;
 /** `import` / `export … from` statements at the start of a line. */
@@ -124,7 +128,7 @@ const fn = (mod: unknown, key: string): ((...args: unknown[]) => unknown) | unde
 };
 
 /** satteri (Rust): ~30× faster than @mdx-js/mdx with the same output (docs/PLAN.md, MDX). */
-function satteri(mdxToJs: (...args: unknown[]) => unknown): Compile {
+function satteri(mdxToJs: (...args: unknown[]) => unknown, _options: CompileOptions): Compile {
   return async (source, file) => {
     const out: unknown = await mdxToJs(source, {
       jsxImportSource: JSX_SOURCE,
@@ -145,10 +149,11 @@ function satteri(mdxToJs: (...args: unknown[]) => unknown): Compile {
   };
 }
 
-/** @mdx-js/mdx (JS): used when satteri is not installed. */
-function mdxJs(compile: (...args: unknown[]) => unknown): Compile {
+/** @mdx-js/mdx (JS): used when satteri is not installed, or when `mdxPluginOptions` are set. */
+function mdxJs(compile: (...args: unknown[]) => unknown, options: CompileOptions): Compile {
   return async (source, file) => {
     const out: unknown = await compile(source, {
+      ...options,
       jsxImportSource: JSX_SOURCE,
       baseUrl: pathToFileURL(file).href,
     });
@@ -173,27 +178,45 @@ const COMPILERS = [
   ['@mdx-js/mdx', 'compile', mdxJs],
 ] as const;
 
-/** satteri if installed, else @mdx-js/mdx. Both are optional peer dependencies. */
-export async function loadCompiler(
+/**
+ * satteri if installed, else @mdx-js/mdx. Both are optional peer dependencies.
+ * With compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`: remark / rehype plugins…)
+ * only @mdx-js/mdx, the compiler those options are written for.
+ */
+export function loadCompiler(
+  options: CompileOptions = {},
   load: Importer = (spec) => IMPORTS[spec](),
-  candidates: readonly (typeof COMPILERS)[number][] = COMPILERS,
-  errors: string[] = [],
+): Promise<Compile> {
+  const withOptions = Object.keys(options).length > 0;
+  return firstCompiler(
+    withOptions ? COMPILERS.filter(([spec]) => spec === '@mdx-js/mdx') : COMPILERS,
+    load,
+    options,
+    withOptions
+      ? 'mdxPluginOptions need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx".'
+      : 'MDX docs need an MDX compiler. Install one with "bun add -d satteri" (or @mdx-js/mdx).',
+    [],
+  );
+}
+
+async function firstCompiler(
+  candidates: readonly (typeof COMPILERS)[number][],
+  load: Importer,
+  options: CompileOptions,
+  hint: string,
+  errors: string[],
 ): Promise<Compile> {
   const [first, ...rest] = candidates;
-  if (first === undefined) {
-    throw new Error(
-      `MDX docs need an MDX compiler. Install one with "bun add -d satteri" (or @mdx-js/mdx). (${errors.join('; ')})`,
-    );
-  }
+  if (first === undefined) throw new Error(`${hint} (${errors.join('; ')})`);
   const [spec, key, wrap] = first;
   try {
     const run = fn(await load(spec), key);
-    if (run !== undefined) return wrap(run);
+    if (run !== undefined) return wrap(run, options);
     errors.push(`${spec}: no ${key} export`);
   } catch (error) {
     errors.push(`${spec}: ${String(error)}`);
   }
-  return loadCompiler(load, rest, errors);
+  return firstCompiler(rest, load, options, hint, errors);
 }
 
 const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
@@ -226,18 +249,27 @@ function mdxDir(root: string, cacheDir: string): string {
 }
 
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
-export async function compileMdx(file: string, root: string, cacheDir: string): Promise<string> {
+export async function compileMdx(
+  file: string,
+  root: string,
+  cacheDir: string,
+  options: CompileOptions = NO_OPTIONS,
+): Promise<string> {
   const source = await Bun.file(file).text();
   const target = join(mdxDir(root, cacheDir), `${relative(root, file)}.js`);
   // The dev server recompiles on every .mdx change: skip pages whose source did not change.
-  if (compiled.get(target) === source && (await Bun.file(target).exists())) return target;
-  compiler ??= loadCompiler();
+  const last = compiled.get(target);
+  if (last?.source === source && last.options === options && (await Bun.file(target).exists())) {
+    return target;
+  }
+  const compiler = compilers.get(options) ?? loadCompiler(options);
+  compilers.set(options, compiler);
   const code = await resolveBareImports(await (await compiler)(source, file), dirname(file));
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)
     .text()
     .catch(() => '');
   if (prev !== code) await Bun.write(target, code);
-  compiled.set(target, source);
+  compiled.set(target, { source, options });
   return target;
 }

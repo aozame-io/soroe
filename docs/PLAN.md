@@ -76,9 +76,10 @@ web-catalog dev / build
 | dev の起動（MDX 200 ページ）       | 1606 ms           | 321 ms                              | 165 ms         |
 
 - **satteri を既定にした。** 静的ビルドの 200 ページで、ブラウザーに出る中身が @mdx-js/mdx と全ページ同じだった。GFM と frontmatter は satteri では既定で有効なので切って渡す（Storybook も remark-gfm を足さなければ GFM なし）
-- **@mdx-js/mdx は残す。** satteri が入っていなければこちらを使う。remark / rehype のプラグインは satteri では使えない（独自のプラグイン API）。Storybook の `mdxPluginOptions` に合わせるときは、プラグインがあれば @mdx-js/mdx に回す
+- **@mdx-js/mdx は残す。** satteri が入っていなければこちらを使う。remark / rehype のプラグインは satteri では使えない（独自のプラグイン API）ので、設定に Storybook と同じ `mdxPluginOptions.mdxCompileOptions` があるときは、satteri が入っていても @mdx-js/mdx で変換する（無ければ入れるよう案内して止まる）
 - **mdxjs-rs は使わない。** npm のパッケージが無く（OS 別のバイナリを自前で配ることになる）、2025-06 から更新が無い。今の serde と組むと、そのままではビルドできなかった
-- **satteri の注意点。** 0.x で、主な作者は 1 人。壊れたら @mdx-js/mdx に戻せる形にしてある。satteri は baseUrl を持たないので、相対 import はモジュールの頭（`function _createMdxContent` より前）だけ自前で絶対パスにする
+- **依存にはしない。** web-catalog の依存はゼロのまま。satteri も @mdx-js/mdx も任意の peer 依存で、MDX を使う人だけが入れる。入れるのも軽い（npm・キャッシュ無し: @mdx-js/mdx 104 パッケージ・9.9 MB・約 2.9 秒 → satteri 3 パッケージ・5.0 MB・約 1.0 秒。bun は約 0.35 → 0.25 秒）。OS 別のバイナリは 3.2〜4.3 MB（linux-x64 4.3、darwin-arm64 3.4、win32-x64 3.5、wasm の予備 3.2）
+- **satteri の注意点（供給網）。** 0.x で、npm の管理者は 1 人。peer の範囲は `^0.11.7`（0.11 系だけ）、開発では 0.11.7 に固定し、上げるときは bench の比較をやり直す。壊れたら @mdx-js/mdx を入れれば戻れる。satteri は baseUrl を持たないので、相対 import はモジュールの頭（`function _createMdxContent` より前）だけ自前で絶対パスにする
 - **Bun のプラグイン（`onLoad`）にしなかった理由**: `Bun.build` にはプラグインを渡せるが、dev サーバー（HTML ルートの束ね）はプラグインを bunfig.toml からしか読まない。利用者の bunfig を書き換えずに dev と build を同じ道にするため、先に JS へ変換してから束ねる形にした
 - **一時フォルダに置く理由**: Bun の dev サーバーは node_modules の中を変わらないものとして扱い、`node_modules/.cache` に置くと HMR が効かない
 
