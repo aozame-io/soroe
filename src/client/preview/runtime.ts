@@ -19,7 +19,7 @@ import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
-import { createRecorder } from './recorder';
+import { createRecorder, pageIsEmpty } from './recorder';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -76,6 +76,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   const recorder = createRecorder();
+  // What the page holds before any story: anything a story adds to <body> later counts as its output.
+  const initialBody = new Set(document.body.children);
   const post = (msg: ToManager) => {
     recorder.record(msg);
     if (embedded) send(globalThis.parent, msg);
@@ -213,6 +215,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         controller.a11yOn();
         recorder.reset(storyId);
         await controller.select(storyId, 'story', {}, {});
+        if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return recorder.result(storyId);
       },
       /**

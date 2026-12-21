@@ -316,6 +316,8 @@ export default defineConfig({
 
 `web-catalog test` は静的ビルドを `Bun.WebView`（Chrome）で開いて、ストーリーを 1 つずつ描画し、`play` と axe-core のチェックを回す。CI でもそのまま使える（Chrome が要る）。
 
+エラーが出なくても、画面に何も出なかったストーリー（`#storybook-root` に要素も文字も無く、`<body>` にポータルなども足されていない）は失敗にする。レンダラーが黙って何も描かない壊れ方を拾うため（Storybook のテストランナーはここを見ない）。わざと何も描かないストーリーは `!test` タグで外す。
+
 ```ts
 export const Experimental: Story = { tags: ['!test'] }; // テストから外す
 

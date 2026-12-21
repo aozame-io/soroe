@@ -15,6 +15,25 @@ export type StoryResult = {
 
 type Entry = Omit<StoryResult, 'status'>;
 
+export const EMPTY_STORY =
+  'the story rendered nothing (no element or text on the page). Tag it `!test` if that is intended.';
+
+const HIDDEN_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT']);
+const shows = (el: Element): boolean => !HIDDEN_TAGS.has(el.tagName);
+
+/**
+ * Whether the page shows nothing from the story: the story root has no element and no text, and
+ * nothing (a portal, a dialog appended to <body>) was added next to the nodes the page started with.
+ */
+export function pageIsEmpty(doc: Document, initial: ReadonlySet<Element>): boolean {
+  const root = doc.querySelector('#storybook-root');
+  if (root === null) return false;
+  if ([...root.querySelectorAll('*')].some(shows) || root.textContent.trim() !== '') return false;
+  return ![...doc.body.children].some(
+    (el) => !initial.has(el) && shows(el) && !el.id.startsWith('storybook-highlights'),
+  );
+}
+
 export function createRecorder() {
   const entries = new Map<string, Entry>();
   const entryFor = (id: string): Entry => {
@@ -44,6 +63,14 @@ export function createRecorder() {
         e.a11y = msg.violations;
         e.a11yMode = msg.mode;
       }
+    },
+    /**
+     * The story finished without an error but put nothing on the page. A renderer that silently
+     * mounts nothing (a template it ignores, a wrapper that drops the story) would otherwise pass.
+     */
+    renderedNothing(id: string): void {
+      const e = entryFor(id);
+      e.error ??= EMPTY_STORY;
     },
     result(id: string): StoryResult {
       const e = entryFor(id);
