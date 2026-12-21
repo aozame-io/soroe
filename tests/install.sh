@@ -60,8 +60,6 @@ first_fetch=1
 # --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
 tarball="$work/$tarball"
-# MDX の docs ページは任意の peerDependency。README のすすめ（satteri）を使う側と同じく一緒に入れる（版は devDependencies と揃える）
-mdx="satteri@$(node -p "require('$root/package.json').devDependencies.satteri")"
 echo "packed: $tarball"
 
 # --- 1 つのパッケージマネージャーで確かめる ----------------------------------------
@@ -86,7 +84,7 @@ check() {
     case $name in
     npm)
       pm=(npm)
-      npm install --no-audit --no-fund "$tarball" "$mdx" 2>&1 | tee "$project/npm.log"
+      npm install --no-audit --no-fund "$tarball" 2>&1 | tee "$project/npm.log"
       # インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
       if grep -q 'install-scripts' "$project/npm.log"; then
         echo "web-catalog にインストールスクリプトがあります" >&2
@@ -94,12 +92,12 @@ check() {
       fi
       ;;
     pnpm)
-      "${pm[@]}" add "$tarball" "$mdx"
+      "${pm[@]}" add "$tarball"
       ;;
     yarn)
       # yarn 2 以降は既定が PnP（node_modules を作らない）。それもそのまま試す
       touch yarn.lock
-      "${pm[@]}" add "web-catalog@file:$tarball" "$mdx"
+      "${pm[@]}" add "web-catalog@file:$tarball"
       if [[ $manager != yarn@1.* ]]; then
         if "${pm[@]}" web-catalog --version 2>"$project/pnp.log"; then
           echo "PnP なのに止まりませんでした" >&2
@@ -136,7 +134,7 @@ check() {
     fi
 
     "${run[@]}" init
-    # MDX の docs ページ（satteri の OS 別バイナリ）も、入れた先で解決できるか
+    # MDX の docs ページ: web-catalog と一緒に入る satteri（OS 別バイナリ）だけで変換できるか（@mdx-js/mdx は入れない）
     mkdir -p docs
     printf '%s\n' \
       "import { Canvas, Meta } from 'web-catalog/blocks';" \

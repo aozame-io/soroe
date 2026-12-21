@@ -62,10 +62,10 @@
     "./nextjs": "./src/frameworks/nextjs/index.ts",
     "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
     "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",
-    "./nextjs/navigation": "./src/frameworks/nextjs/mocks/navigation.ts",
-    "./nextjs/router": "./src/frameworks/nextjs/mocks/router.ts",
-    "./nextjs/headers": "./src/frameworks/nextjs/mocks/headers.ts",
-    "./nextjs/cache": "./src/frameworks/nextjs/mocks/cache.ts",
+    "./nextjs/navigation.mock": "./src/frameworks/nextjs/mocks/navigation.ts",
+    "./nextjs/router.mock": "./src/frameworks/nextjs/mocks/router.ts",
+    "./nextjs/headers.mock": "./src/frameworks/nextjs/mocks/headers.ts",
+    "./nextjs/cache.mock": "./src/frameworks/nextjs/mocks/cache.ts",
     "./astro": "./src/frameworks/astro/index.ts",
     "./astro/plugin": "./src/frameworks/astro/plugin.ts",
     "./plugins/css-modules": "./src/plugins/cssModules.ts",
@@ -104,6 +104,10 @@
     "access": "public",
     "provenance": true
   },
+  "//optionalDependencies": "satteri は MDX を変換する Rust 製のコンパイラー（OS 別のバイナリ 3〜4 MB）。標準で入れる（ユーザー決定）。任意の依存なので、入れられない OS でも web-catalog の導入は止まらず、MDX は @mdx-js/mdx（任意の peer）で変換する。.mdx が無いプロジェクトでは読み込まない。0.x で管理者が 1 人なので版は固定し、上げるときは MDX の比較をやり直す",
+  "optionalDependencies": {
+    "satteri": "0.11.7"
+  },
   "//peerDependencies": "@oven/bun-* は bun の実行ファイル。任意（optional）の peer なので、npm・pnpm・yarn・bun のどれも自動では入れない（bun で入れる人や setup-bun 済みの CI が 80 MB を落とさずに済む）。bun が無ければ bin/fetchBun.js が初回に 1 回だけ取ってくる。ネットワークに出られない環境では使う側が自分で入れておけば bin/findBun.js がそれを使う。範囲は engines.bun と同じ（使う側が新しい版を入れても警告にならない）。取ってくるときの版と sha512 だけは bin/bunDist.json に固定する（tests/bunDist.test.ts）",
   "peerDependencies": {
     "react": ">=18",
@@ -115,7 +119,6 @@
     "svelte": ">=5",
     "lit": ">=3",
     "@mdx-js/mdx": ">=3",
-    "satteri": "^0.11.7",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
     "@oven/bun-darwin-aarch64": ">=1.5.0",
@@ -161,9 +164,6 @@
       "optional": true
     },
     "@mdx-js/mdx": {
-      "optional": true
-    },
-    "satteri": {
       "optional": true
     },
     "astro": {
@@ -250,7 +250,6 @@
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "satteri": "0.11.7",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",

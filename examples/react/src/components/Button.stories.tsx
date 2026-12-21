@@ -83,7 +83,7 @@ export const AllVariants: Story = {
 
 /** Pseudo-states addon: forces `:hover` / `:focus-visible` without a pointer. */
 export const States: Story = {
-  parameters: { pseudo: { hover: ['#hovered button'], 'focus-visible': ['#focused button'] } },
+  parameters: { pseudo: { hover: ['#hovered button'], focusVisible: ['#focused button'] } },
   render: (args) => (
     <div style={{ display: 'flex', gap: 8 }}>
       <Button {...args} label="Default" />

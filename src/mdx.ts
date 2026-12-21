@@ -1,16 +1,17 @@
 /**
  * MDX docs pages (`*.mdx`). Read statically for the index, and compiled with `satteri` (Rust) or
  * `@mdx-js/mdx` into the cache dir so that both the dev server and `build` import plain JS.
- * Both are optional peer dependencies, only loaded when the project has `.mdx` files.
+ * satteri comes with web-catalog (optional dependency); both are only loaded when the project has `.mdx` files.
  */
 import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { autoTitle, combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
+import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { isRecord } from './guards';
 import { ownDir } from './ownPaths';
+import { type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -66,15 +67,34 @@ export async function analyzeMdx(code: string, file: string, root: string): Prom
   };
 }
 
+type StoryLookup = { storyOf: Map<string, IndexEntry>; byId: Map<string, IndexEntry> };
+/** Every page asks the same entry list: look entries up by key instead of scanning it per page. */
+const lookups = new WeakMap<IndexEntry[], StoryLookup>();
+
+function lookupOf(stories: IndexEntry[]): StoryLookup {
+  const known = lookups.get(stories);
+  if (known !== undefined) return known;
+  const storyOf = new Map<string, IndexEntry>();
+  const byId = new Map<string, IndexEntry>();
+  for (const e of stories) {
+    if (e.type === 'story' && !storyOf.has(e.importPath)) storyOf.set(e.importPath, e);
+    if (!byId.has(e.id)) byId.set(e.id, e);
+  }
+  const created = { storyOf, byId };
+  lookups.set(stories, created);
+  return created;
+}
+
 /** Index entry for an MDX page. Attached pages (`<Meta of={Stories} />`) replace that component's autodocs. */
 export async function indexMdx(
   file: string,
-  config: { root: string; titlePrefix: string },
+  config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
-  const owner = stories.find((e) => e.type === 'story' && e.importPath === info.attached);
+  const { storyOf, byId } = lookupOf(stories);
+  const owner = info.attached === undefined ? undefined : storyOf.get(info.attached);
   const name = info.name ?? 'Docs';
   const base = {
     name,
@@ -89,7 +109,7 @@ export async function indexMdx(
   };
   if (owner !== undefined) {
     const kind = owner.id.slice(0, owner.id.indexOf('--'));
-    const docs = stories.find((e) => e.id === `${kind}--docs`);
+    const docs = byId.get(`${kind}--docs`);
     return {
       ...base,
       id: `${kind}--${sanitize(name)}`,
@@ -97,7 +117,7 @@ export async function indexMdx(
       description: docs?.description,
     };
   }
-  const title = info.title ?? autoTitle(rel, config.titlePrefix);
+  const title = info.title ?? titleFor(rel, config.titleSpecs);
   return { ...base, id: toId(title, name), title };
 }
 
@@ -194,7 +214,7 @@ export function loadCompiler(
     options,
     withOptions
       ? 'mdxPluginOptions need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx".'
-      : 'MDX docs need an MDX compiler. Install one with "bun add -d satteri" (or @mdx-js/mdx).',
+      : 'MDX docs need an MDX compiler: satteri, installed with web-catalog, could not be loaded. Reinstall without omitting optional dependencies, or add @mdx-js/mdx ("bun add -d @mdx-js/mdx").',
     [],
   );
 }

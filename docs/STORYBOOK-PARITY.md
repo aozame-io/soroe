@@ -16,7 +16,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）                                                                | ✅   |                                                                                                                    |
 | CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                                                                                 | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
 | 自動タイトル（ファイル名の大文字小文字はそのまま、`button/Button` を 1 つにまとめる、`index` はフォルダ名）、`includeStories` / `excludeStories` の正規表現 | ✅   |                                                                                                                    |
-| `stories` の `{ directory, titlePrefix }`（titlePrefix をタイトルの前に付ける）                                                                             | 🟡   | 設定の `titlePrefix` は「取り除く前置き」（既定 `src/`）で、Storybook と意味が逆                                   |
+| `stories` の `{ directory, files, titlePrefix }`（titlePrefix をタイトルの前に付ける）                                                                      | ✅   |                                                                                                                    |
 | `beforeEach`（preview・meta・story）、片付け関数を返す                                                                                                      | ✅   |                                                                                                                    |
 | `afterEach`（preview・meta・story）                                                                                                                         | ✅   | play の後に走る。Storybook 9 から                                                                                  |
 | `beforeAll`（preview）                                                                                                                                      | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
@@ -29,21 +29,21 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
-| Storybook の機能                                                                                 | 状態 | メモ                                                                   |
-| ------------------------------------------------------------------------------------------------ | ---- | ---------------------------------------------------------------------- |
-| `stories`（glob）・`titlePrefix`                                                                 | 🟡   | `{ directory, files, titlePrefix }` の形（フォルダごとの接頭辞）が無い |
-| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット                    |
-| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                        |
-| `previewHead`                                                                                    | ✅   |                                                                        |
-| `previewBody`・`managerHead`                                                                     | ❌   |                                                                        |
-| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                        |
-| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                             |
-| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                        |
-| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                           |
-| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）               |
-| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                        |
-| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                      |
-| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン    |
+| Storybook の機能                                                                                 | 状態 | メモ                                                                |
+| ------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------- |
+| `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                     |
+| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット                 |
+| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                     |
+| `previewHead`                                                                                    | ✅   |                                                                     |
+| `previewBody`・`managerHead`                                                                     | ❌   |                                                                     |
+| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                     |
+| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                          |
+| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                     |
+| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                        |
+| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）            |
+| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                     |
+| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                   |
+| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン |
 
 ## CLI
 
@@ -131,8 +131,8 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 | Storybook の機能                                                                                                                  | 状態 | メモ                                                                                                                                               |
 | --------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next.js: `next/navigation`・`next/router` のモックと `parameters.nextjs.navigation` / `router`                                    | ✅   |                                                                                                                                                    |
-| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | ❌   | 今は `next/navigation` を常に App Router として扱う                                                                                                |
-| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | 🟡   | `web-catalog/nextjs/navigation` などはあるが、`headers` / `cookies` を parameters で渡す独自の形。Storybook の `headers().set()` の形に揃える      |
+| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | 🟡   | `appDirectory` は Storybook と同じ（false なら Pages Router、true なら App Router だけ）。`image` は未対応                                         |
+| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | ✅   | `web-catalog/nextjs/*.mock`。ストーリーごとにローダーで作り直し、`beforeEach` で書き込める                                                         |
 | Next.js: `next/image`（ローカル・リモート）・画像の静的インポート（`logo.src`）                                                   | 🟡   | 静的インポートが無い                                                                                                                               |
 | Next.js: `next/font/google`・`next/font/local`・テストでのフォントのモック                                                        | 🟡   | Google Fonts は `<link>` を入れるだけ（Storybook はビルドのときに取ってくる）                                                                      |
 | Next.js: `next/head`・`next/script`・`next/dynamic`・Runtime config（`getConfig`）                                                | 🟡   | `getConfig` が無い                                                                                                                                 |
@@ -149,14 +149,14 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 
 ## ネットワークのモック・PWA
 
-| Storybook の機能                                                                                                                                             | 状態 | メモ                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MSW: 本物の `msw` と `msw-storybook-addon`（3.x）。CSF Next は `addonMsw()`、CSF3 は `mswLoader()` と `parameters.msw`、`beforeEach({ msw })` で `msw.use()` | ✅   | CSF3 の `mswLoader()` と `parameters.msw` を例の 7 フレームワークで確かめた（Chrome の本物の Service Worker）。CSF Next の `addonMsw()` は `web-catalog/storybook-compat` プラグインが要る（未検証）。独自の `web-catalog/msw` は外した |
-| MSW の Service Worker（`npx msw init public` で作る `mockServiceWorker.js` を `staticDirs` で配る）                                                          | ✅   | `staticDirs` で配る                                                                                                                                                                                                                     |
-| `staticDirs`（manifest・Service Worker などの静的ファイルをルートで配る）                                                                                    | ✅   |                                                                                                                                                                                                                                         |
-| 部品が登録する Service Worker・PWA の manifest                                                                                                               | ✅   | Storybook と同じく特別な扱いは無い。プレビューと同じオリジンで登録される                                                                                                                                                                |
-| カタログ自体をオフラインで開く・インストールする（PWA 化）                                                                                                   | ➖   | Storybook に無い                                                                                                                                                                                                                        |
-| SvelteKit の `$app/service-worker`                                                                                                                           | ➖   | Storybook も対応しない                                                                                                                                                                                                                  |
+| Storybook の機能                                                                                                                                             | 状態 | メモ                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MSW: 本物の `msw` と `msw-storybook-addon`（3.x）。CSF Next は `addonMsw()`、CSF3 は `mswLoader()` と `parameters.msw`、`beforeEach({ msw })` で `msw.use()` | ✅   | CSF3 の `mswLoader()` と `parameters.msw` を例の 7 フレームワークで確かめた（Chrome の本物の Service Worker）。`mswLoader()` を `loaders` に入れても型が通ることを別プロジェクトの型検査テストで確かめる。CSF Next の `addonMsw()` は `web-catalog/storybook-compat` プラグインが要る（未検証）。独自の `web-catalog/msw` は外した |
+| MSW の Service Worker（`npx msw init public` で作る `mockServiceWorker.js` を `staticDirs` で配る）                                                          | ✅   | `staticDirs` で配る                                                                                                                                                                                                                                                                                                                |
+| `staticDirs`（manifest・Service Worker などの静的ファイルをルートで配る）                                                                                    | ✅   |                                                                                                                                                                                                                                                                                                                                    |
+| 部品が登録する Service Worker・PWA の manifest                                                                                                               | ✅   | Storybook と同じく特別な扱いは無い。プレビューと同じオリジンで登録される                                                                                                                                                                                                                                                           |
+| カタログ自体をオフラインで開く・インストールする（PWA 化）                                                                                                   | ➖   | Storybook に無い                                                                                                                                                                                                                                                                                                                   |
+| SvelteKit の `$app/service-worker`                                                                                                                           | ➖   | Storybook も対応しない                                                                                                                                                                                                                                                                                                             |
 
 ## 埋める順番
 
@@ -168,7 +168,7 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、~~`subcomponents`、
    `parameters.controls` の `include` などの表示の設定~~（済み）
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `web-catalog/msw` を外す~~（済み）
-7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、Next.js の `*.mock`・`appDirectory`・RSC の Suspense・画像の静的インポート
+7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、Next.js の RSC の Suspense・画像の静的インポート
 8. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
    `previewBody`・`managerHead`・`env`・`docs.defaultName`
 9. **Change detection** と状態の API

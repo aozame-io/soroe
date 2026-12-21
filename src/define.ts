@@ -9,9 +9,21 @@ export type AddonEntry = string | { name: string; options?: Record<string, unkno
 
 export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
+/**
+ * One `stories` entry, as in Storybook's main.ts: a glob (relative to the root), or a folder with a
+ * glob inside it and a prefix for the auto-titles of its files.
+ */
+export type StoriesEntry =
+  | string
+  | { directory: string; files?: string | undefined; titlePrefix?: string | undefined };
+
 export type UserConfig = {
-  /** Globs (relative to root) that locate story files. */
-  stories?: string[] | undefined;
+  /**
+   * Where the stories are. Auto-titles are the path after the entry's folder (for a glob, the part
+   * before its first wildcard), behind `titlePrefix`: `'src/**\/*.stories.tsx'` gives
+   * `src/components/Button.stories.tsx` the title `components/Button`.
+   */
+  stories?: StoriesEntry[] | undefined;
   /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `satteri` or `@mdx-js/mdx`). */
   docs?: string[] | undefined;
   /**
@@ -42,8 +54,6 @@ export type UserConfig = {
   port?: number | undefined;
   /** Extra HTML injected into the preview iframe `<head>`. */
   previewHead?: string | undefined;
-  /** Path prefix stripped when deriving titles from file paths. */
-  titlePrefix?: string | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */

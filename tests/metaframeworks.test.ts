@@ -51,7 +51,10 @@ describe('presets', () => {
 
   test('nuxt and sveltekit', () => {
     expect(nuxt().renderer).toEndWith('nuxt/renderer.ts');
-    expect(sveltekit().titlePrefix).toBe('src/lib/');
+    expect(sveltekit().stories?.[0]).toEqual({
+      directory: 'src/lib',
+      files: '**/*.stories.{ts,js}',
+    });
   });
 });
 
@@ -106,7 +109,7 @@ describe('next.js', () => {
     expect(all).toContain('Acme Store');
     expect(all).toContain('.bg-brand');
     expect(all).toMatch(/\.header_[\w-]+/u);
-    expect(all).not.toContain('next/navigation');
+    expect(all).not.toMatch(/from\s*["']next\/navigation["']/u); // the import was swapped for the mock
   });
 
   test('CSS Modules for the dev server: class map plus injected CSS', async () => {

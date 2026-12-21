@@ -19,10 +19,10 @@ import { relative } from 'node:path';
 import { addonPreviews } from './addonEntries';
 import type { CsfModule } from './compose';
 import { loadConfig, type ResolvedConfig } from './config';
-import { autoTitle } from './csf';
 import { isRecord } from './guards';
 import { runtimeMockPlugin } from './mocking/modules';
 import { composeProjectAnnotations } from './projectAnnotations';
+import { titleFor } from './storiesSpec';
 import { registerStoryTests, toPreview, type StoryTestOptions, type TagFilter } from './storyTest';
 
 export type BunStoryTestOptions = {
@@ -111,7 +111,7 @@ export async function testStories(mod: unknown, options: BunStoryTestOptions = {
 export async function testAllStories(options: BunStoryTestOptions = {}): Promise<void> {
   assertDom();
   const project = await loadProject(options.cwd);
-  const { root, stories, titlePrefix } = project.config;
+  const { root, stories, titleSpecs } = project.config;
   const found = await Promise.all(
     stories.map((pattern) =>
       Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: root, absolute: true, onlyFiles: true })),
@@ -130,7 +130,7 @@ export async function testAllStories(options: BunStoryTestOptions = {}): Promise
   files.forEach((file, i) => {
     registerStoryTests(asModule(modules[i]), {
       ...testOptions(project, options),
-      title: autoTitle(relative(root, file), titlePrefix),
+      title: titleFor(relative(root, file), titleSpecs),
       describe,
       test,
     });
