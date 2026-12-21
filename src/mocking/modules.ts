@@ -144,37 +144,82 @@ function escapeRegExp(s: string): string {
   return s.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
 }
 
+type MockTargets = {
+  /** Mocked file → the file imports of it go to (the `__mocks__` file or the generated automock). */
+  targets: Map<string, string>;
+  /** Files that must still see the real module: the wrappers and the `__mocks__` files themselves. */
+  exempt: Set<string>;
+  /** Only specifiers that could point at a mocked file are resolved. */
+  filter: RegExp;
+};
+
+async function mockTargets(entries: MockEntry[], cacheDir: string): Promise<MockTargets> {
+  const generated = await Promise.all(
+    entries.map((entry, i) =>
+      entry.replacement === undefined
+        ? writeAutomock(entry, cacheDir, i)
+        : Promise.resolve(entry.replacement),
+    ),
+  );
+  const names = entries.map((e) =>
+    escapeRegExp(isPackage(e.spec) ? e.spec : basename(e.path, extname(e.path))),
+  );
+  return {
+    targets: new Map(entries.map((e, i) => [e.path, generated[i] ?? e.path])),
+    exempt: new Set(generated),
+    filter: new RegExp(`(?:^|/)(?:${names.join('|')})(?:\\.[cm]?[jt]sx?)?$`, 'u'),
+  };
+}
+
+function swapTarget(t: MockTargets, resolved: string | undefined): { path: string } | undefined {
+  if (resolved === undefined) return undefined;
+  const target = t.targets.get(resolved);
+  return target === undefined ? undefined : { path: target };
+}
+
+const skip = (t: MockTargets, importer: string): boolean =>
+  t.exempt.has(importer) || importer === '';
+
 /** Bundler plugin that swaps imports of mocked modules (used by `Bun.build` and the dev server). */
 export function mockPlugin(entries: MockEntry[], cacheDir: string): BunPlugin {
   return {
     name: 'web-catalog-mocks',
     async setup(build) {
       if (entries.length === 0) return;
-      const generated = await Promise.all(
-        entries.map((entry, i) =>
-          entry.replacement === undefined
-            ? writeAutomock(entry, cacheDir, i)
-            : Promise.resolve(entry.replacement),
-        ),
-      );
-      const targets = new Map(entries.map((e, i) => [e.path, generated[i] ?? e.path]));
-      // Files that must still see the real module: the wrapper and the `__mocks__` file itself.
-      const exempt = new Set(generated);
-      // Only specifiers that could point at a mocked file reach the resolve below.
-      const names = entries.map((e) =>
-        escapeRegExp(isPackage(e.spec) ? e.spec : basename(e.path, extname(e.path))),
-      );
-      const filter = new RegExp(`(?:^|/)(?:${names.join('|')})(?:\\.[cm]?[jt]sx?)?$`, 'u');
-      build.onResolve({ filter }, async (args) => {
-        if (exempt.has(args.importer) || args.importer === '') return undefined;
-        let resolved: string;
+      const t = await mockTargets(entries, cacheDir);
+      build.onResolve({ filter: t.filter }, async (args) => {
+        if (skip(t, args.importer)) return undefined;
+        const resolved = await Bun.resolve(args.path, dirname(args.importer)).catch(
+          () => undefined,
+        );
+        return swapTarget(t, resolved);
+      });
+    },
+  };
+}
+
+/**
+ * The same swap for code that runs in Bun itself (`web-catalog/bun-test`): runtime plugins must
+ * answer `onResolve` synchronously, so the targets are prepared first.
+ */
+export async function runtimeMockPlugin(
+  entries: MockEntry[],
+  cacheDir: string,
+): Promise<BunPlugin> {
+  const t = await mockTargets(entries, cacheDir);
+  return {
+    name: 'web-catalog-mocks',
+    setup(build) {
+      build.onResolve({ filter: t.filter }, (args) => {
+        if (skip(t, args.importer)) return undefined;
+        let resolved: string | undefined;
         try {
-          resolved = await Bun.resolve(args.path, dirname(args.importer));
+          // oxlint-disable-next-line node/no-sync -- ランタイムのプラグインの onResolve は同期で答える決まり
+          resolved = Bun.resolveSync(args.path, dirname(args.importer));
         } catch {
-          return undefined;
+          resolved = undefined;
         }
-        const target = targets.get(resolved);
-        return target === undefined ? undefined : { path: target };
+        return swapTarget(t, resolved);
       });
     },
   };

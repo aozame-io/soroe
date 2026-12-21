@@ -4,12 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { fn, isMock, mocked } from '../src/fn';
+import { isRecord } from '../src/guards';
 import {
   decodeMocks,
   encodeMocks,
   MOCKS_ENV,
   mockPlugin,
   resolveMocks,
+  runtimeMockPlugin,
   scanSbMocks,
   serveBunfig,
 } from '../src/mocking/modules';
@@ -152,6 +154,29 @@ describe('module mocks', () => {
     // session.ts goes through the generated automock wrapper; api.ts is replaced by its __mocks__ file
     expect(code).toContain('automock(');
     expect(code).toMatch(/"mock\(" \+ \w+\(\) \+ "\)"/u);
+  });
+
+  test('the runtime plugin (bun test) answers onResolve synchronously', async () => {
+    const root = await fixture({
+      'src/lib/session.ts': 'export function id() { return "real"; }',
+      'src/entry.ts': 'import "./lib/session";',
+    });
+    const entries = await resolveMocks(root, ['./src/lib/session.ts'], undefined);
+    const plugin = await runtimeMockPlugin(entries, join(root, 'node_modules/.cache'));
+    type Resolve = (args: { path: string; importer: string }) => unknown;
+    let onResolve: Resolve = () => undefined;
+    const build = {
+      onResolve: (_o: unknown, resolver: Resolve) => {
+        onResolve = resolver;
+      },
+    };
+    await plugin.setup(build as unknown as Parameters<typeof plugin.setup>[0]);
+    const importer = join(root, 'src/entry.ts');
+    const swapped: unknown = onResolve({ path: './lib/session', importer });
+    const target = isRecord(swapped) ? String(swapped['path']) : '';
+    expect(target).toStartWith(join(root, 'node_modules/.cache/mocks/'));
+    expect(onResolve({ path: './lib/missing/session', importer })).toBeUndefined();
+    expect(onResolve({ path: './lib/session', importer: '' })).toBeUndefined();
   });
 
   test('serveBunfig adds the plugin without dropping the user bunfig', () => {

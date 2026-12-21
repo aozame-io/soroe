@@ -358,7 +358,7 @@ export default defineConfig({
 ```toml
 # bunfig.toml
 [test]
-preload = ["./happydom.ts"] # import { GlobalRegistrator } from '@happy-dom/global-registrator'; GlobalRegistrator.register();
+preload = ["./happydom.ts"] # import { GlobalRegistrator } from '@happy-dom/global-registrator'; GlobalRegistrator.register({ url: 'http://localhost:6006/' });
 ```
 
 ```ts
@@ -369,6 +369,8 @@ await testAllStories(); // カタログの全ストーリー。1 ファイルだ
 ```
 
 タグの絞り込みはどちらも `tags: { include, exclude, skip }`。a11y のチェックを止めるなら `a11y: false`。
+
+bun test では、設定の `addons` の preview 側（msw など）とモジュールのモック（`sb.mock` / `mocks`）もカタログと同じく効く。相対 URL の `fetch` をモックするなら、上のように happy-dom にページの URL を渡す。
 
 ## ほかのカタログを束ねる（composition）
 

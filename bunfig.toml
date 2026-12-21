@@ -29,6 +29,9 @@ coveragePathIgnorePatterns = [
   "src/frameworks/*/renderers/**",
   "src/frameworks/*/ServerComponent.tsx",
   "src/frameworks/astro/element.ts",
+  # アドオンの preview 側（キャンバスで動く）。web-catalog/bun-test が読むので数えられてしまうが、
+  # 中身はブラウザの中でだけ動く（src/client/** と同じ扱い）
+  "src/addons/*/preview.ts",
   "src/frameworks/shared.ts",
 ]
 coverageReporter = ["text", "lcov"]

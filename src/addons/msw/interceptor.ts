@@ -16,7 +16,10 @@ type Active = MswConfig & { used: Set<RequestHandler> };
 
 let active: Active = { handlers: [], onUnhandledRequest: 'bypass', used: new Set() };
 let log: NetworkLog = () => undefined;
-let installed = false;
+// What is patched now. A test environment (happy-dom) can swap `fetch` / `XMLHttpRequest` for new
+// ones between files, so the patch is checked against the current globals, not a one-time flag.
+let patchedFetch: typeof fetch | undefined;
+const patchedXhr = new WeakSet<object>();
 
 function shortUrl(url: string): string {
   const u = new URL(url);
@@ -50,7 +53,8 @@ function patchFetch(): void {
       throw new TypeError('Failed to fetch (mocked network error)');
     return outcome.response;
   };
-  globalThis.fetch = Object.assign(mockedFetch, { preconnect: realFetch.preconnect });
+  patchedFetch = Object.assign(mockedFetch, { preconnect: realFetch.preconnect });
+  globalThis.fetch = patchedFetch;
 }
 
 type XhrRequest = { method: string; url: string; headers: Headers };
@@ -105,6 +109,8 @@ function failXhr(xhr: XMLHttpRequest): void {
 function patchXhr(): void {
   if (typeof XMLHttpRequest === 'undefined') return;
   const proto = XMLHttpRequest.prototype;
+  if (patchedXhr.has(proto)) return;
+  patchedXhr.add(proto);
   // oxlint-disable-next-line typescript/unbound-method -- 元のメソッドは Reflect.apply で必ず XHR 自身を this にして呼ぶ
   const { open, send, setRequestHeader } = proto;
   proto.open = function patchedOpen(this: XMLHttpRequest, ...args: unknown[]): void {
@@ -159,9 +165,7 @@ function patchXhr(): void {
 /** Installs the interceptors (idempotent). `onLog` receives every request a handler answered or let through. */
 export function installNetworkMocks(onLog: NetworkLog): void {
   log = onLog;
-  if (installed) return;
-  installed = true;
-  patchFetch();
+  if (globalThis.fetch !== patchedFetch) patchFetch();
   patchXhr();
 }
 
