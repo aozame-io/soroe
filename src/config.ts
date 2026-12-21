@@ -239,6 +239,7 @@ export async function loadConfig(
       root,
       [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
       user.features ?? {},
+      user.managerMode ?? 'light',
     ),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),
