@@ -1,6 +1,6 @@
 {
   "name": "web-catalog",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "type": "module",
   "license": "MIT",

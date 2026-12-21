@@ -16,7 +16,18 @@ describe('csf', () => {
     expect(storyNameFromExport('WithIcon')).toBe('With Icon');
     expect(storyNameFromExport('withLongName')).toBe('With Long Name');
     expect(storyNameFromExport('ABCTest')).toBe('ABC Test');
-    expect(storyNameFromExport('snake_case_story')).toBe('Snake case story');
+    expect(storyNameFromExport('snake_case_story')).toBe('Snake Case Story');
+    expect(storyNameFromExport('HTMLParser')).toBe('HTML Parser');
+  });
+
+  test('numbers split like Storybook (lodash startCase)', () => {
+    expect(toId('MaskedDateInput', storyNameFromExport('Format12H'))).toBe(
+      'maskeddateinput--format-12-h',
+    );
+    expect(toId('ModalBase', storyNameFromExport('Usage2'))).toBe('modalbase--usage-2');
+    expect(toId('MantineProvider', storyNameFromExport('V8CssVariablesResolver'))).toBe(
+      'mantineprovider--v-8-css-variables-resolver',
+    );
   });
 
   test('isExportStory', () => {

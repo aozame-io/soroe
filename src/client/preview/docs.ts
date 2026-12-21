@@ -8,6 +8,7 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
+import { docsStories } from '../../docsStories';
 import { isRecord, stringOr } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { argsTable, h, markdownish, rendered } from './docsParts';
@@ -23,6 +24,8 @@ export type DocsOptions = {
   container: HTMLElement;
   withActions: (prepared: PreparedStory, args: Args) => Args;
   onNavigate: (id: string) => void;
+  /** Autodocs: every CSF file with the page's title, by importPath (defaults to just `mod`). */
+  modules?: Map<string, CsfModule> | undefined;
 };
 
 type DocsParams = { description?: unknown; source?: unknown; disable?: unknown };
@@ -143,9 +146,10 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   const page = h('article', { class: 'wc-docs' }, header(o));
   o.container.append(page);
 
-  const sections = Object.values(o.index.entries)
-    .filter((e) => e.importPath === o.entry.importPath && e.type === 'story')
-    .map((s) => section(o, s))
+  const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);
+  const sections = docsStories(o.index, o.entry)
+    .filter((e) => modules.has(e.importPath))
+    .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
     .filter((s) => s !== undefined);
 
   sections.forEach((s, i) => {
