@@ -2,7 +2,7 @@
  * Second half of `mise run test:coverage`: checks `coverage/lcov.info` that `bun test --coverage` wrote.
  *
  * `bun test` only counts files that some test imported, so a source file that no test loads would
- * silently drop out of the numbers. This script lists every file under src/ that has runtime code
+ * silently drop out of the numbers. This script lists every file under src/ and bin/ that has runtime code
  * (type-only files are skipped) and fails when one of them is missing from the report. It also prints
  * the totals and, on GitHub Actions, writes them to the job summary.
  *
@@ -36,17 +36,33 @@ function parseLcov(text: string): Map<string, FileStats> {
 
 /** True when the file compiles to nothing (only types and type imports). */
 async function typeOnly(path: string, code: string): Promise<boolean> {
-  const loader = path.endsWith('.tsx') ? 'tsx' : 'ts';
+  const loader = path.endsWith('.tsx') ? 'tsx' : path.endsWith('.js') ? 'js' : 'ts';
   const js = await new Bun.Transpiler({ loader }).transform(code);
   return js.trim() === '';
 }
 
+/**
+ * Shipped code that `bun test` cannot count. bin/cli.js is the Node entry of the npm package: it only
+ * finds bun and re-runs src/cli.ts, and runs under Node in tests/install.sh (`mise run test:install`).
+ * Its logic lives in bin/findBun.js and bin/explainMissing.js, which are counted.
+ */
+const NOT_COUNTED = new Set(['bin/cli.js']);
+
 async function sourceFiles(): Promise<string[]> {
-  const out: string[] = [];
-  for await (const path of new Bun.Glob('src/**/*.{ts,tsx}').scan('.')) {
-    const normalized = path.replaceAll('\\', '/');
-    if (!(await typeOnly(normalized, await Bun.file(normalized).text()))) out.push(normalized);
-  }
+  const scans = ['src/**/*.{ts,tsx}', 'bin/**/*.js'].map((p) =>
+    Array.fromAsync(new Bun.Glob(p).scan('.')),
+  );
+  const found = await Promise.all(scans);
+  const paths = found
+    .flat()
+    .map((p) => p.replaceAll('\\', '/'))
+    .filter((p) => !NOT_COUNTED.has(p));
+  const runtime = await Promise.all(
+    paths.map(async (p) => ((await typeOnly(p, await Bun.file(p).text())) ? [] : [p])),
+  );
+  const out = runtime.flat();
+  // Running from the wrong directory would find nothing and pass: treat that as an error.
+  if (out.length === 0) throw new Error('no source files found; run from the repository root');
   return out.toSorted();
 }
 
@@ -65,7 +81,7 @@ const lines = pct(sum('linesHit'), sum('lines'));
 const fns = pct(sum('fnsHit'), sum('fns'));
 
 const summary = [
-  `### Coverage (src/, ${String(sources.length)} files)`,
+  `### Coverage (src/ and bin/, ${String(sources.length)} files)`,
   '',
   '| | covered | minimum |',
   '| --- | --- | --- |',

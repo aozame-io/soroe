@@ -16,6 +16,12 @@ export type ResolvedConfig = {
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
+  /**
+   * Bundler plugins (absolute paths or package specifiers) listed under
+   * `[serve.static] plugins` in the project's bunfig.toml. Bun's dev server reads
+   * them from there itself; `build` passes them to `Bun.build`.
+   */
+  plugins: string[];
   /** Working directory for generated files. */
   cacheDir: string;
   stories: string[];
@@ -129,6 +135,7 @@ export async function loadConfig(
     docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     renderer: rendererName,
     rendererPath,
+    plugins: await bunfigPlugins(root),
     preview,
     staticDir,
     outDir: abs(user.outDir ?? 'catalog-static'),
@@ -159,6 +166,23 @@ async function detectRenderer(root: string): Promise<RendererName> {
   if ('react' in deps && 'react-dom' in deps) return 'react';
   if ('hono' in deps) return 'hono';
   return 'vanilla';
+}
+
+/** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
+export async function bunfigPlugins(root: string): Promise<string[]> {
+  const file = Bun.file(join(root, 'bunfig.toml'));
+  if (!(await file.exists())) return [];
+  const toml: unknown = Bun.TOML.parse(await file.text());
+  const serve = isRecord(toml) ? toml['serve'] : undefined;
+  const statics = isRecord(serve) ? serve['static'] : undefined;
+  const specs = isRecord(statics) ? stringArray(statics['plugins']) : undefined;
+  return Promise.all(
+    (specs ?? []).map((spec) =>
+      spec.startsWith('.') || isAbsolute(spec)
+        ? Promise.resolve(resolve(root, spec))
+        : Bun.resolve(spec, root),
+    ),
+  );
 }
 
 function stripUndefined(o: Partial<UserConfig>): Partial<UserConfig> {

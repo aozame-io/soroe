@@ -147,6 +147,56 @@ describe('cli', () => {
   });
 });
 
+describe('cli: dev with bundler plugins and preview', () => {
+  test('dev re-runs itself from the project directory when its bunfig.toml lists plugins', async () => {
+    const project = await mkdtemp(join(tmpdir(), 'wc-plugins-'));
+    try {
+      await Bun.write(join(project, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n');
+      const killed: string[] = [];
+      const spawn = spyOn(Bun, 'spawn').mockImplementation(((
+        cmd: string[],
+        opts: { cwd: string },
+      ) => {
+        expect(cmd).toContain(project);
+        expect(opts.cwd).toBe(project);
+        return {
+          kill: (signal: string) => {
+            killed.push(signal);
+          },
+          exited: Promise.resolve(3),
+        };
+      }) as unknown as typeof Bun.spawn);
+      const exit = spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+      spies.push(spawn, exit);
+      const before = { int: process.listeners('SIGINT'), term: process.listeners('SIGTERM') };
+      await cli(['dev', '--cwd', project]);
+      expect(exit).toHaveBeenCalledWith(3);
+      const added = [
+        ...process.listeners('SIGINT').filter((l) => !before.int.includes(l)),
+        ...process.listeners('SIGTERM').filter((l) => !before.term.includes(l)),
+      ];
+      for (const l of added) (l as () => void)();
+      expect(killed).toEqual(['SIGINT', 'SIGTERM']);
+      for (const l of added) {
+        process.off('SIGINT', l);
+        process.off('SIGTERM', l);
+      }
+    } finally {
+      await rm(project, { recursive: true, force: true });
+    }
+  });
+
+  test('preview serves a finished build', async () => {
+    capture();
+    const outDir = join(dir, 'preview-out');
+    await cli(['build', '--cwd', dir, '--renderer', 'vanilla', '-o', outDir]);
+    await cli(['preview', '--cwd', dir, '-o', outDir, '-p', '16190', '--host', '127.0.0.1']);
+    expect(out.join('\n')).toContain('serving');
+    const res = await fetch('http://127.0.0.1:16190/index.json');
+    expect(res.status).toBe(200);
+  });
+});
+
 describe('init', () => {
   test('creates config, preview and an example story; skips files that exist', async () => {
     const react = await mkdtemp(join(tmpdir(), 'wc-init-'));

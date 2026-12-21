@@ -26,5 +26,12 @@ export default {
     // mise の test:coverage タスクから直接実行する
     'scripts/*.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'scripts/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
+  // Tailwind の例だけが使う。bunfig.toml の [serve.static] plugins から読まれ、knip からは見えない
+  ignoreDependencies: ['bun-plugin-tailwind'],
+  project: [
+    'src/**/*.{ts,tsx}',
+    'tests/**/*.ts',
+    'scripts/**/*.ts',
+    'examples/**/*.{ts,tsx,mdx,css}',
+  ],
 } satisfies KnipConfig;
