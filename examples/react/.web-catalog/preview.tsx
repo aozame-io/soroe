@@ -1,3 +1,4 @@
+import { mswLoader } from 'msw-storybook-addon/csf3';
 import { sb, type Preview } from 'web-catalog';
 
 import '../src/theme.css';
@@ -6,6 +7,8 @@ import '../src/theme.css';
 sb.mock(import('../src/lib/session'));
 
 const preview: Preview = {
+  // `parameters.msw` handlers, answered by a real Mock Service Worker (public/mockServiceWorker.js).
+  loaders: [mswLoader()],
   parameters: {
     layout: 'centered',
     // Accessibility violations fail `web-catalog test` (use 'todo' to only report them).

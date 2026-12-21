@@ -24,7 +24,7 @@ export function serveDir(
 
 /**
  * `assets/` holds only content-hashed files, so they never change under the same URL; everything
- * else (`index.html`, `iframe.html`, `index.json`, `staticDir` files) is revalidated every time.
+ * else (`index.html`, `iframe.html`, `index.json`, `staticDirs` files) is revalidated every time.
  */
 function cacheControl(path: string): string {
   return path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';

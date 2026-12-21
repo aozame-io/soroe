@@ -35,6 +35,8 @@ type PlayContext = Parameters<PlayFunction>[0];
 const examples = join(import.meta.dir, '../examples');
 
 // The bun-test entry registers real bun tests: the example catalogs' stories run as part of this suite.
+// react の例の preview は msw-storybook-addon を使う（happy-dom には Service Worker が無い）
+await import('../examples/mswNode');
 await testAllStories({ cwd: join(examples, 'react'), filter: 'Badge' });
 await testStories(AlertStories, { cwd: join(examples, 'vanilla') });
 

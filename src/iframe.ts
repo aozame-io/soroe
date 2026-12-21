@@ -26,7 +26,7 @@ ${head}
 
 /**
  * `previewHead` for the dev page. Bun's dev server bundles the page and fails on URLs it can't
- * resolve (`/fonts.css` served from `staticDir`), so the user's HTML is written by the browser
+ * resolve (`/fonts.css` served from `staticDirs`), so the user's HTML is written by the browser
  * while it parses `<head>`: links load and scripts run in place, exactly as written, unbundled.
  */
 export function devPreviewHead(head: string): string {

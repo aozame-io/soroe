@@ -1,5 +1,6 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
 import type { RefConfig } from './refs';
+import type { StaticDirEntry } from './staticDirs';
 import type { StorySort } from './storySort';
 import type { VisualSettings } from './visualSettings';
 
@@ -22,8 +23,12 @@ export type UserConfig = {
    * call `addons.setConfig({ theme })` from `web-catalog/manager` there. Default `.web-catalog/manager.ts`.
    */
   manager?: string | undefined;
-  /** Directory copied/served as-is (images, fonts...). */
-  staticDir?: string | undefined;
+  /**
+   * Folders served and copied as they are (images, fonts, `mockServiceWorker.js`…), like
+   * Storybook's `staticDirs`: `['public', { from: './assets', to: '/assets' }]`.
+   * Default: `public/` when the project has one.
+   */
+  staticDirs?: StaticDirEntry[] | undefined;
   /** Output directory for `web-catalog build`. */
   outDir?: string | undefined;
   /** Title shown in the manager UI. */

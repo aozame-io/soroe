@@ -115,7 +115,7 @@ export async function writePreviewHtml(
   // In its own folder, so a dev server running on the same project never sees it change.
   const source = join(config.cacheDir, 'static', 'iframe.html');
   const rel = (p: string) => relative(dirname(source), p).replaceAll('\\', '/');
-  // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDir`, which the bundler
+  // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDirs`, which the bundler
   // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
   await writeIfChanged(source, iframeHtml(rel(PREVIEW_CSS), rel(entry), ''));
   return source;
