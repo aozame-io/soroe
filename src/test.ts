@@ -257,7 +257,12 @@ export function playContext(canvasElement: HTMLElement): {
   canvas: BoundFunctions<typeof queries>;
   userEvent: UserEvent;
 } {
-  return { canvas: within(canvasElement), userEvent: userEvent.setup() };
+  // The canvas's own document: user-event otherwise takes the one that existed when it was imported,
+  // which is none when a DOM (happy-dom in bun test / Vitest) is set up after the imports.
+  return {
+    canvas: within(canvasElement),
+    userEvent: userEvent.setup({ document: canvasElement.ownerDocument }),
+  };
 }
 
 registerTestApi({ resetMocks, playContext });

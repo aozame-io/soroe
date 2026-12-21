@@ -1,5 +1,7 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
+import type { RefConfig } from './refs';
 import type { StorySort } from './storySort';
+import type { VisualSettings } from './visualSettings';
 
 export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
@@ -27,6 +29,21 @@ export type UserConfig = {
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
   storySort?: StorySort | undefined;
+  /**
+   * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
+   * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
+   * `false` turns a ref off.
+   */
+  refs?: Record<string, RefConfig | false> | undefined;
+  /** Visual tests (`web-catalog test --visual`): defaults for every story, plus where files go. */
+  visual?: VisualConfig | undefined;
+};
+
+export type VisualConfig = VisualSettings & {
+  /** Baseline folder; a folder per platform is made inside. Default `__visual__`. */
+  dir?: string | undefined;
+  /** HTML report and failure images. Default `catalog-visual-report`. */
+  reportDir?: string | undefined;
 };
 
 export function defineConfig(config: UserConfig): UserConfig {

@@ -20,6 +20,8 @@ export default {
     'examples/*/web-catalog.config.ts',
     'examples/*/.web-catalog/preview.tsx',
     'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+    // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
+    'examples/happydom.ts',
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',

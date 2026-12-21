@@ -1,5 +1,7 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
+import { refIframeUrl } from '../../refs';
 import { buildArgsParam, parseArgsParam } from '../../urlArgs';
+import { refEntryOf } from './refs';
 import { state } from './state';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
@@ -61,6 +63,8 @@ export function readUrl(): void {
 /** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */
 export function iframeUrl(): string {
   if (state.selectedId === undefined) return 'iframe.html';
+  const ref = refEntryOf(state.selectedId);
+  if (ref !== undefined) return refIframeUrl(ref);
   return `iframe.html?${query([
     ['id', encodeURIComponent(state.selectedId)],
     ['viewMode', state.viewMode],

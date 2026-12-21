@@ -1,4 +1,6 @@
-import { afterEach, describe, expect as bunExpect, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, describe, expect as bunExpect, test } from 'bun:test';
+
+import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 import {
   callLabel,
@@ -43,12 +45,6 @@ function recorder(): { labels: string[]; hook: Instrument } {
   };
 }
 
-/** bun test has no DOM: a stand-in that Testing Library rejects. */
-function notAnElement(): HTMLElement {
-  const stub: object = {};
-  return stub as HTMLElement;
-}
-
 afterEach(() => setInstrument(undefined));
 
 describe('instrument', () => {
@@ -89,7 +85,9 @@ describe('instrument', () => {
     bunExpect(loadedTestApi()).toBeDefined();
     const api: unknown = loadedTestApi();
     bunExpect(api).toBe(await ensureTestApi());
-    bunExpect(Object.keys(await playExtras(notAnElement()))).toEqual([]);
+    bunExpect(typeof document).toBe('undefined');
+    const noElement: object = {};
+    bunExpect(Object.keys(await playExtras(noElement as HTMLElement))).toEqual([]);
   });
 });
 
@@ -151,30 +149,48 @@ describe('web-catalog/test', () => {
     resetMocks({});
     bunExpect(obj.hi()).toBe('hi');
   });
+});
 
-  test('Testing Library and userEvent calls are listed (no DOM here, so they fail)', async () => {
+describe('web-catalog/test in a DOM (happy-dom)', () => {
+  beforeAll(() => GlobalRegistrator.register());
+  afterAll(async () => GlobalRegistrator.unregister());
+
+  test('Testing Library, fireEvent and userEvent are listed and work', async () => {
     const r = recorder();
     setInstrument(r.hook);
-    const seen: string[] = [];
-    const target = notAnElement();
-    Object.assign(target, { dispatchEvent: (e: Event) => seen.push(e.type) > 0 });
-    bunExpect(fireEvent(target, new Event('ping'))).toBe(true);
-    bunExpect(seen).toEqual(['ping']);
-    await bunExpect(waitFor(() => undefined)).rejects.toThrow();
-    await bunExpect(screen.findByText('x')).rejects.toThrow();
-    bunExpect(typeof screen.getByText).toBe('function');
-    bunExpect(screen.debug).toBeDefined();
-    const canvas = within(notAnElement());
-    await bunExpect(canvas.findByRole('button')).rejects.toThrow();
-    bunExpect(() => fireEvent.click(notAnElement())).toThrow();
-    await bunExpect(userEvent.click(notAnElement())).rejects.toThrow();
+    document.body.innerHTML = '<label>Name <input id="name"></label><button>Go</button>';
+    const clicks = fn();
+    const button = document.querySelector('button');
+    if (button === null) throw new Error('no button');
+    button.addEventListener('click', () => {
+      clicks();
+    });
+    const extras = await playExtras(document.body);
+    const { canvas } = extras;
+    await extras.userEvent.type(canvas.getByLabelText('Name'), 'hi');
+    expect(canvas.getByLabelText('Name')).toHaveValue('hi');
+    fireEvent.click(button);
+    fireEvent(button, new MouseEvent('click', { bubbles: true }));
+    await userEvent.click(await within(document.body).findByRole('button'));
+    // container: the default is read from a global window that other test files swap.
+    await waitFor(
+      () => {
+        expect(clicks).toHaveBeenCalledTimes(3);
+      },
+      { container: document.body },
+    );
+    // screen is bound to whatever document existed when it was imported (differs per test order).
+    bunExpect(typeof screen.findByText).toBe('function');
     bunExpect(r.labels).toEqual([
-      'fireEvent({…}, {…})',
-      'waitFor(fn)',
-      'findByText("x")',
+      'userEvent.type(<input#name>, "hi")',
+      'expect(<input#name>).toHaveValue("hi")',
+      'fireEvent.click(<button>)',
+      'fireEvent(<button>, {…})',
       'findByRole("button")',
-      'fireEvent.click({…})',
-      'userEvent.click({…})',
+      'userEvent.click(<button>)',
+      'waitFor(fn, {…})',
+      'expect(vi.fn()).toHaveBeenCalledTimes(3)',
     ]);
+    bunExpect(screen.debug).toBeDefined();
   });
 });

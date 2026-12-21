@@ -1,4 +1,5 @@
 import { isRecord } from '../src/guards';
+import type { RgbaImage } from '../src/png';
 import type { StoryContext } from '../src/types';
 
 export async function fetchJson(url: string): Promise<unknown> {
@@ -26,4 +27,18 @@ export function context(args: Record<string, unknown>): StoryContext {
 /** Reads `obj.a.b.c` from untyped values, for asserting on story render output. */
 export function pick(obj: unknown, ...keys: string[]): unknown {
   return keys.reduce<unknown>((cur, key) => (isRecord(cur) ? cur[key] : undefined), obj);
+}
+
+/** A `width`×`height` image filled with one colour, with optional single-pixel overrides. */
+export function solid(
+  width: number,
+  height: number,
+  rgba: [number, number, number, number],
+  pixels: Record<string, [number, number, number, number]> = {},
+): RgbaImage {
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1)
+      data.set(pixels[`${String(x)},${String(y)}`] ?? rgba, (y * width + x) * 4);
+  return { width, height, data };
 }

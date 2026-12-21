@@ -12,11 +12,15 @@ exact = true
 # 関数の下限が行より低いのは、CLI の出力やエラーの組み立てなど 1 行の小さな関数が多いため。
 coverageThreshold = { lines = 0.8, functions = 0.6 }
 coverageSkipTestFiles = true
+# 例のカタログの試験（examples/*/stories.test.ts）は、例ごとの tsconfig・bunfig で回す（mise run test:examples）
+pathIgnorePatterns = ["examples/**"]
 coveragePathIgnorePatterns = [
   "src/client/**",
   "src/renderers/**",
   "src/testing.ts",
   "src/runner.ts",
+  "src/visualRunner.ts",
+  "src/timeout.ts",
   "tests/**",
   "examples/**",
   # メタフレームワークの差し替え（モック）と、ブラウザでだけ動く部分。test:stories で本物のブラウザから確かめる

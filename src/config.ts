@@ -1,8 +1,10 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import type { RendererName, UserConfig } from './define';
+import type { RendererName, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
+import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
 
@@ -31,6 +33,13 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Composed catalogs (validated `refs`). */
+  refs: Ref[];
+  /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
+  visual: VisualSettings;
+  /** Baseline folder, without the platform folder. */
+  visualDir: string;
+  visualReportDir: string;
 };
 
 const CONFIG_FILES = [
@@ -84,6 +93,21 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    refs: isRecord(value['refs'])
+      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
+      : undefined,
+    visual: toVisualConfig(value['visual']),
+  };
+}
+
+function toVisualConfig(value: unknown): VisualConfig | undefined {
+  if (value === undefined) return undefined;
+  const dir = isRecord(value) ? stringOr(value['dir']) : undefined;
+  const reportDir = isRecord(value) ? stringOr(value['reportDir']) : undefined;
+  return {
+    ...toVisualSettings(value),
+    ...(dir === undefined ? {} : { dir }),
+    ...(reportDir === undefined ? {} : { reportDir }),
   };
 }
 
@@ -141,6 +165,10 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    refs: toRefs(user.refs),
+    visual: toVisualSettings(user.visual),
+    visualDir: abs(user.visual?.dir ?? '__visual__'),
+    visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }
