@@ -197,9 +197,9 @@ describe('vitest plugin', () => {
     const plugin = webCatalogTest();
     const { test: settings } = await plugin.config(undefined);
     expect(settings.include.length).toBeGreaterThan(0);
-    const config = await loadConfig(join(examples, 'vanilla'));
-    const footer = storyTestFooter(join(config.root, 'src/Alert.stories.ts'), config);
+    const config = await loadConfig(join(examples, 'lit'));
+    const footer = storyTestFooter(join(config.root, 'src/TagInput.stories.ts'), config);
     expect(footer).toContain('const __wcPreview = undefined;');
-    expect(footer).toContain('"title":"Alert"');
+    expect(footer).toContain('"title":"TagInput"');
   });
 });

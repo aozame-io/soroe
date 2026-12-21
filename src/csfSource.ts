@@ -89,18 +89,31 @@ export function matchStringArray(src: string, key: string): string[] {
 }
 
 const DEFAULT_REF = /export\s+default\s+(?<name>[A-Za-z_$][\w$]*)/u;
+const STORY_CALL = /[=]\s*(?<name>[A-Za-z_$][\w$]*)\.story\(/u;
 
-/** Best-effort: find the object literal of `export default {...}` or `const meta = {...}`. */
+/**
+ * Optional CSF Factory call in front of an object literal: `preview.meta({`, `meta.story({`,
+ * `Primary.extend({` (Storybook's CSF 4). Stops at `;` / `=` so it never runs into the next statement.
+ */
+const FACTORY_CALL = String.raw`(?:[^;=]*?\.(?:meta|story|extend)\(\s*)?`;
+
+/**
+ * Best-effort: find the object literal of `export default {...}`, `const meta = {...}` or
+ * `const meta = preview.meta({...})`.
+ */
 export function extractMetaSource(code: string): string | undefined {
-  const direct = /export\s+default\s+\{/u.exec(code);
+  const direct = new RegExp(String.raw`export\s+default\s+${FACTORY_CALL}\{`, 'u').exec(code);
   if (direct !== null) return balanced(code, direct.index + direct[0].length - 1);
-  const name = DEFAULT_REF.exec(code)?.groups?.['name'];
+  // CSF Factories need no default export: the meta is the receiver of `meta.story(…)`.
+  const name = DEFAULT_REF.exec(code)?.groups?.['name'] ?? STORY_CALL.exec(code)?.groups?.['name'];
   if (name === undefined) return undefined;
-  const decl = new RegExp(`(?:const|let|var)\\s+${name}\\b[^=]*=\\s*\\{`, 'u').exec(code);
+  const decl = new RegExp(
+    String.raw`(?:const|let|var)\s+${name}\b[^=]*=\s*${FACTORY_CALL}\{`,
+    'u',
+  ).exec(code);
   return decl === null ? undefined : balanced(code, decl.index + decl[0].length - 1);
 }
 
-/** Markdown body of a `/** ... *\/` comment that ends right before `pos` (whitespace only in between). */
 export function jsDocBefore(code: string, pos: number): string | undefined {
   if (pos <= 0 || pos >= code.length) return undefined;
   const before = code.slice(0, pos).trimEnd();
@@ -117,7 +130,7 @@ export function jsDocBefore(code: string, pos: number): string | undefined {
 }
 
 export function metaPosition(code: string): number {
-  const name = DEFAULT_REF.exec(code)?.groups?.['name'];
+  const name = DEFAULT_REF.exec(code)?.groups?.['name'] ?? STORY_CALL.exec(code)?.groups?.['name'];
   if (name !== undefined) {
     const decl = new RegExp(`(?:const|let|var)\\s+${name}\\b`, 'u').exec(code);
     if (decl !== null) return decl.index;
@@ -151,9 +164,15 @@ export function extractStorySource(code: string, exportName: string): string | u
   return (next === null ? rest : rest.slice(0, next.index + 1)).trim();
 }
 
-/** Object literal of `export const Primary = { ... }` (undefined for functions / other shapes). */
+/**
+ * Object literal of `export const Primary = { ... }` or `= meta.story({ ... })` (undefined for
+ * functions / other shapes).
+ */
 function storyObject(code: string, exportName: string): string | undefined {
-  const decl = new RegExp(`export\\s+const\\s+${exportName}\\b[^=]*=\\s*\\{`, 'u').exec(code);
+  const decl = new RegExp(
+    String.raw`export\s+const\s+${exportName}\b[^=]*=\s*${FACTORY_CALL}\{`,
+    'u',
+  ).exec(code);
   return decl === null ? undefined : balanced(code, decl.index + decl[0].length - 1);
 }
 
@@ -169,13 +188,47 @@ export function findStoryName(code: string, exportName: string): string | undefi
   return obj === undefined ? undefined : matchString(obj, 'name');
 }
 
-/** Literal `tags: [...]` of a story object. */
-export function findStoryTags(code: string, exportName: string): string[] {
-  return matchStringArray(storyObject(code, exportName) ?? '{}', 'tags');
+/** `export const Big = Primary.extend({ … })`: the story it extends. */
+function extendedFrom(code: string, exportName: string): string | undefined {
+  return new RegExp(
+    String.raw`export\s+const\s+${exportName}\b[^=]*=\s*(?<parent>[A-Za-z_$][\w$]*)\.extend\(`,
+    'u',
+  ).exec(code)?.groups?.['parent'];
+}
+
+/** Literal `tags: [...]` of a story object, after the tags of the story it extends (if any). */
+export function findStoryTags(
+  code: string,
+  exportName: string,
+  seen = new Set<string>(),
+): string[] {
+  const own = matchStringArray(storyObject(code, exportName) ?? '{}', 'tags');
+  const parent = extendedFrom(code, exportName);
+  if (parent === undefined || seen.has(parent)) return own;
+  seen.add(exportName);
+  return [...findStoryTags(code, parent, seen), ...own];
+}
+
+/** `Primary.test('name', …)` calls (Storybook's experimental `.test`), per story, in order. */
+export function findStoryTests(code: string): Map<string, string[]> {
+  const tests = new Map<string, string[]>();
+  const call =
+    /(?:^|[;\n}])\s*(?<story>[A-Za-z_$][\w$]*)\.test\(\s*(?<q>['"`])(?<name>(?:\\.|(?!\k<q>).)*)\k<q>\s*,/gu;
+  for (const m of code.matchAll(call)) {
+    const story = m.groups?.['story'];
+    const name = m.groups?.['name'];
+    if (story !== undefined && name !== undefined)
+      tests.set(story, [...(tests.get(story) ?? []), name]);
+  }
+  return tests;
 }
 
 /** `play` on a story object or assigned later (`Primary.play = …`): the story gets the `play-fn` tag. */
-export function storyHasPlay(code: string, exportName: string): boolean {
+export function storyHasPlay(code: string, exportName: string, seen = new Set<string>()): boolean {
   if (new RegExp(String.raw`\b${exportName}\.play\s*=`, 'u').test(code)) return true;
-  return topLevelProps(storyObject(code, exportName) ?? '{}').has('play');
+  if (topLevelProps(storyObject(code, exportName) ?? '{}').has('play')) return true;
+  const parent = extendedFrom(code, exportName);
+  if (parent === undefined || seen.has(parent)) return false;
+  seen.add(exportName);
+  return storyHasPlay(code, parent, seen);
 }

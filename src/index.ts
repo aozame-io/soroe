@@ -15,4 +15,14 @@ export {
 export { sanitize, toId, storyNameFromExport } from './csf';
 export { assert, find, sleep, type, waitFor, type WaitForOptions } from './testing';
 export { definePreviewAddon } from './addon';
+export {
+  definePreview,
+  type ArgsOf,
+  type MetaFactory,
+  type MetaInput,
+  type PreviewFactory,
+  type PreviewInput,
+  type StoryFactory,
+  type TestFunction,
+} from './csfFactories';
 export type { PreviewAddon, PreviewApi } from './previewApi';
