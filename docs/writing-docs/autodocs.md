@@ -89,9 +89,10 @@ component ([Subcomponents](../writing-stories/stories-for-multiple-components.md
 | `docs.disable`               | Leaves the story off the page                                          |
 | `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                     |
 | `docs.extractArgTypes`       | Returns the argTypes of a component (used for subcomponent tabs)       |
+| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))    |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.
 
-**Not yet supported:** a custom page template (`parameters.docs.page`), a table of contents
-(`parameters.docs.toc`), and per-story `docs.story.inline` / `height`.
+**Not yet supported:** a custom page template (`parameters.docs.page`) and per-story
+`docs.story.inline` / `height`.
