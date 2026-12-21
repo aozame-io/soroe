@@ -156,6 +156,41 @@ export const ValidSubmit: Story = {
 
 結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
 
+### CSF Factories（`definePreview`）
+
+Storybook の CSF 4 と同じ書き方もできる。preview を `definePreview` で作り、`preview.meta()` → `meta.story()` で
+ストーリーを作る（default export は要らない）。型は部品の props と preview から付く。
+
+```ts
+// .web-catalog/preview.ts
+import { definePreview } from 'web-catalog';
+
+export default definePreview({ parameters: { layout: 'centered' } });
+```
+
+```ts
+// Button.stories.ts
+import { expect } from 'web-catalog/test';
+
+import preview from '../.web-catalog/preview';
+import { Button } from './Button';
+
+const meta = preview.meta({ component: Button, args: { label: 'Save' } });
+
+export const Primary = meta.story({ args: { primary: true } });
+export const Large = Primary.extend({ args: { size: 'large' } }); // Primary の args などを引き継ぐ
+
+// .test() はストーリーの下にテストとして並ぶ（サイドバー・web-catalog test・vitest / bun test）
+Primary.test('renders the label', async ({ canvas }) => {
+  await expect(canvas.getByRole('button')).toHaveTextContent('Save');
+});
+```
+
+- `definePreview({ addons: [...] })` にアドオンの preview を渡すと、その注釈が先に合成される
+- `.extend()` の混ぜ方は Storybook と同じ（args は浅く、parameters は深く（配列は置き換え）、decorators・tags などはつなぐ）
+- `.test()` は index に `<story id>:<名前>`・`subtype: 'test'`・タグ `test-fn` で入り、Docs には出ない
+- `<Story>.composed` で合成後の args・parameters などを読める。`<Story>.run()` はまだ無い（ポータブルストーリーは `composeStories` を使う）
+
 ### hono/jsx
 
 ```ts

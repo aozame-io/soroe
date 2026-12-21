@@ -1,4 +1,5 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
+import { unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import { toTheme } from '../../theming';
 import type { Globals, Parameters } from '../../types';
@@ -56,7 +57,8 @@ const DOCS_VARS = [
   '--docs-bg',
 ];
 
-function docsThemeOf(annotations: unknown): unknown {
+function docsThemeOf(value: unknown): unknown {
+  const annotations = unwrapFactory(value);
   const params = isRecord(annotations) ? annotations['parameters'] : undefined;
   const docs = isRecord(params) ? params['docs'] : undefined;
   return isRecord(docs) ? docs['theme'] : undefined;

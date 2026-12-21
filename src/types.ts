@@ -216,8 +216,11 @@ export type IndexEntry = {
   html?: string | undefined;
   /** Docs pages: importPaths of the CSF files the page uses (Storybook's `storiesImports`). */
   storiesImports?: string[] | undefined;
-  /** Stories: always `'story'` here (Storybook also has `'test'`). */
-  subtype?: 'story' | undefined;
+  /** Stories: `'story'`, or `'test'` for a `<Story>.test()` (shown under its story). */
+  subtype?: 'story' | 'test' | undefined;
+  /** Tests: the id and name of the story the test belongs to. */
+  parent?: string | undefined;
+  parentName?: string | undefined;
 };
 
 /** `index.json`, in Storybook's v5 format (plus a few extra fields this tool reads). */

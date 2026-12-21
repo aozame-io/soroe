@@ -256,6 +256,22 @@ kbd {
   color: inherit;
 }
 
+/* a story with `.test()` entries: the link plus a toggle for its tests */
+.wc-leaf-row {
+  position: relative;
+}
+
+.wc-test-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  padding: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  translate: 0 -50%;
+}
+
 .wc-chevron {
   display: inline-flex;
   color: var(--muted);
