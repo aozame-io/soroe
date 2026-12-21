@@ -23,7 +23,7 @@ function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
         app.renderPanel();
       },
     },
-    panel.title,
+    typeof panel.title === 'function' ? (panel.title() ?? panel.id) : panel.title,
     badge === undefined || badge === 0 || badge === ''
       ? null
       : h('span', { class: 'wc-count' }, String(badge)),
@@ -43,14 +43,17 @@ export function renderPanel(app: App): void {
     delete panelBody.dataset['panel'];
     return;
   }
-  // A panel only gets to keep its previous DOM (to update it in place) when it drew it.
+  // A panel only gets to keep its previous DOM when it drew it.
   if (panelBody.dataset['panel'] !== active.id) {
     panelBody.replaceChildren();
     panelBody.dataset['panel'] = active.id;
   }
   try {
     const out = active.render(ctx, panelBody);
-    if (out !== undefined) panelBody.replaceChildren(out ?? '');
+    // Returning the node that is already shown keeps it (and its state) in place.
+    const kept =
+      out instanceof Node && out.parentNode === panelBody && panelBody.childNodes.length === 1;
+    if (!kept) panelBody.replaceChildren(out ?? '');
   } catch (error) {
     console.error(`[web-catalog] panel "${active.id}" failed to render`, error);
     panelBody.replaceChildren(h('pre', { class: 'wc-error' }, String(error)));

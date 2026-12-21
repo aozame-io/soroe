@@ -7,6 +7,7 @@ import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { isPlainObject, isRecord } from './guards';
+import { withHooks } from './previewHooks';
 import type {
   ArgTypes,
   Args,
@@ -63,8 +64,9 @@ export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
 ): (context: StoryContext) => RenderResult {
-  const base = (context: StoryContext): RenderResult => storyFn(context.args, context);
-  return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator) => {
+  const base = (context: StoryContext): RenderResult =>
+    withHooks('render', context, () => storyFn(context.args, context));
+  return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
     const ref: { current?: StoryContext } = {};
     const Story = (update?: { args?: Args }) => {
       const ctx = ref.current;
@@ -77,7 +79,7 @@ export function decorateStory(
     };
     return (context) => {
       ref.current = context;
-      return decorator(Story, context);
+      return withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
     };
   }, base);
 }

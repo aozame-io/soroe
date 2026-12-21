@@ -1,31 +1,51 @@
 /**
- * `web-catalog/manager`: the API for the manager half of an addon (runs in the catalog UI).
+ * `web-catalog/manager`: the API for the manager half of an addon, with the same names as
+ * Storybook's `storybook/manager-api`.
  *
- *   import { register, h, toolButton } from 'web-catalog/manager';
+ *   import { addons, types, useParameter, h } from 'web-catalog/manager';
  *
- *   register('acme/notes', (api) => {
- *     api.addPanel({
- *       id: 'acme/notes',
+ *   addons.register('acme/notes', () => {
+ *     addons.add('acme/notes/panel', {
+ *       type: types.PANEL,
  *       title: 'Notes',
- *       match: (ctx) => ctx.parameters['notes'] !== undefined,
- *       render: (ctx) => h('p', null, String(ctx.parameters['notes'])),
+ *       paramKey: 'notes',
+ *       render: () => h('p', null, useParameter('notes', 'No notes')),
  *     });
  *   });
  *
- * The UI is framework-free: panels and tools return DOM nodes (build them with `h`, or mount
- * your own framework into the element a panel receives).
+ * The UI has no framework: `render` returns DOM nodes (build them with `h`, or render your own
+ * framework into an element you return) instead of React elements.
  */
 export { h, icon, type IconName } from './client/manager/dom';
-export { addons, types, type AddonSpec } from './client/manager/compat';
 export {
-  register,
-  type ManagerApi,
-  type ManagerConfig,
-  type ManagerContext,
-  type PanelSpec,
-  type ShortcutSpec,
-  type ToolSpec,
-} from './client/manager/registry';
+  addons,
+  types,
+  type API,
+  type Addon,
+  type Addon_BaseType,
+  type Addon_PageType,
+  type AddonRenderOptions,
+  type AddonShortcut,
+  type Channel,
+  type Notification,
+  type RenderData,
+  type StoryData,
+} from './client/manager/storybookApi';
+export {
+  useAddonState,
+  useArgs,
+  useArgTypes,
+  useChannel,
+  useGlobals,
+  useGlobalTypes,
+  useParameter,
+  useSharedState,
+  useStorybookApi,
+  useStorybookState,
+  type StorybookState,
+} from './client/manager/hooks';
+export type { ManagerConfig } from './client/manager/registry';
+export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
 export {
   toolButton,
   toolMenu,

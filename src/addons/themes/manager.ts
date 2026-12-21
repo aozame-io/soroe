@@ -1,9 +1,19 @@
 /** Themes addon (manager): a toolbar picker for the `theme` global, shown once a theme decorator announced its themes. */
-import { h, icon } from '../../client/manager/dom';
-import { register } from '../../client/manager/registry';
-import { toolSelect } from '../../client/manager/widgets';
+import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord, stringArray, stringOr } from '../../guards';
+import {
+  addons,
+  h,
+  icon,
+  toolSelect,
+  types,
+  useAddonState,
+  useGlobals,
+  useParameter,
+} from '../../manager';
 import { THEME_GLOBAL, THEMES_EVENT, type ThemesConfig } from './shared';
+
+const ADDON_ID = 'storybook/themes';
 
 function toConfig(payload: unknown): ThemesConfig | undefined {
   if (!isRecord(payload)) return undefined;
@@ -13,40 +23,41 @@ function toConfig(payload: unknown): ThemesConfig | undefined {
     : { themes, defaultTheme: stringOr(payload['defaultTheme']) };
 }
 
-register('themes', (api) => {
-  let config: ThemesConfig | undefined;
-  api.on(THEMES_EVENT, (payload) => {
-    const next = toConfig(payload);
-    if (JSON.stringify(next) === JSON.stringify(config)) return;
-    config = next;
-    api.refresh();
-  });
-  api.onStoryChange(() => {
-    config = undefined;
-  });
-  api.addTool({
-    id: 'themes',
-    order: 60,
-    match: () => config !== undefined && config.themes.length > 1,
-    render: (ctx) => {
-      if (config === undefined) return null;
-      const themes: unknown = ctx.parameters['themes'];
-      const override =
-        (isRecord(themes) ? stringOr(themes['themeOverride']) : undefined) ??
-        (Object.hasOwn(ctx.storyGlobals, THEME_GLOBAL)
-          ? stringOr(ctx.storyGlobals[THEME_GLOBAL])
-          : undefined);
-      const selected = override ?? stringOr(ctx.globals[THEME_GLOBAL]) ?? config.defaultTheme;
-      return toolSelect({
-        label: override === undefined ? 'Theme' : `Theme (fixed by the story: ${override})`,
-        prefix: h('span', { class: 'wc-select-icon' }, icon('palette', 14)),
-        items: config.themes.map((t) => ({ value: t, title: t })),
-        value: selected,
-        disabled: override !== undefined,
-        onChange: (v) => {
-          api.setGlobals({ [THEME_GLOBAL]: v });
-        },
-      });
+function ThemesTool(): HTMLElement | null {
+  const [config] = useAddonState<ThemesConfig | undefined>(ADDON_ID);
+  const [globals, updateGlobals, storyGlobals] = useGlobals();
+  const themesParam = useParameter<unknown>('themes');
+  if (config === undefined || config.themes.length <= 1) return null;
+  const override =
+    (isRecord(themesParam) ? stringOr(themesParam['themeOverride']) : undefined) ??
+    (Object.hasOwn(storyGlobals, THEME_GLOBAL) ? stringOr(storyGlobals[THEME_GLOBAL]) : undefined);
+  const selected = override ?? stringOr(globals[THEME_GLOBAL]) ?? config.defaultTheme;
+  return toolSelect({
+    label: override === undefined ? 'Theme' : `Theme (fixed by the story: ${override})`,
+    prefix: h('span', { class: 'wc-select-icon' }, icon('palette', 14)),
+    items: config.themes.map((t) => ({ value: t, title: t })),
+    value: selected,
+    disabled: override !== undefined,
+    onChange: (v) => {
+      updateGlobals({ [THEME_GLOBAL]: v });
     },
+  });
+}
+
+addons.register(ADDON_ID, (api) => {
+  // The decorator announces its themes after each render; forget them when the story changes.
+  api.on(THEMES_EVENT, (payload: never) => {
+    const next = toConfig(payload);
+    if (JSON.stringify(next) !== JSON.stringify(api.getAddonState(ADDON_ID)))
+      void api.setAddonState(ADDON_ID, next);
+  });
+  api.on(STORY_CHANGED, () => {
+    void api.setAddonState(ADDON_ID, undefined);
+  });
+  addons.add(`${ADDON_ID}/tool`, {
+    type: types.TOOL,
+    title: 'Themes',
+    match: ({ viewMode }) => viewMode === 'story',
+    render: () => ThemesTool(),
   });
 });

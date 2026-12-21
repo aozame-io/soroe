@@ -122,7 +122,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const flush = async (): Promise<void> => {
     const batch = [...changed];
     changed = new Set();
-    const managerFiles = new Set([config.manager, ...config.addons.map((a) => a.manager)]);
+    const managerFiles = new Set([
+      config.manager,
+      ...config.addons.flatMap((a) => a.managerEntries),
+    ]);
     const configChanged = config.configFile !== undefined && batch.includes(config.configFile);
     if (configChanged) {
       config = await loadConfig(cwd, overrides);

@@ -3,7 +3,7 @@ import type { GlobalType } from '../../types';
 import type { App } from './app';
 import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
-import { visibleTools, type ManagerContext } from './registry';
+import { getConfig, visibleTools, type ManagerContext } from './registry';
 import { feature, globalOf, LOCKED, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
@@ -54,29 +54,55 @@ function tools(ctx: ManagerContext, area: 'start' | 'end'): Item[] {
   });
 }
 
+/** A core toolbar button, unless `setConfig({ toolbar: { <id>: { hidden: true } } })` hides it. */
+function core(id: string, item: Item): Item {
+  return getConfig().toolbar?.[id]?.hidden === true ? null : item;
+}
+
 export function renderToolbar(app: App): void {
   const ctx = app.context();
   const story = state.viewMode !== 'docs';
   const items: Item[] = [
-    toolButton('sidebar', 'Toggle sidebar [S]', () => toggleSidebar(app), state.sidebarOpen),
-    toolSeparator(),
+    core(
+      'sidebar',
+      toolButton('sidebar', 'Toggle sidebar [alt S]', () => toggleSidebar(app), state.sidebarOpen),
+    ),
+    core('sidebar', toolSeparator()),
     ...tools(ctx, 'start'),
     ...(feature('toolbars')
       ? Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g))
       : []),
     h('span', { class: 'wc-spacer' }),
     story && state.renderMs !== undefined
-      ? h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`)
+      ? core(
+          'renderTime',
+          h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`),
+        )
       : null,
     ...tools(ctx, 'end'),
-    toolButton('reload', 'Remount story', () => app.post({ type: 'rerun' })),
-    toolButton('expand', 'Fullscreen [F]', () => toggleFullscreen(app), state.fullscreen),
-    toolButton('external', 'Open canvas in new tab', () => {
-      globalThis.open(iframeUrl(), '_blank');
-    }),
-    toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
+    core(
+      'remount',
+      toolButton('reload', 'Remount component [alt R]', () => app.post({ type: 'rerun' })),
+    ),
+    core(
+      'fullscreen',
+      toolButton('expand', 'Go full screen [alt F]', () => toggleFullscreen(app), state.fullscreen),
+    ),
+    core(
+      'eject',
+      toolButton('external', 'Open canvas in new tab', () => {
+        globalThis.open(iframeUrl(), '_blank');
+      }),
+    ),
+    core(
+      'copy',
+      toolButton('link', 'Copy canvas link', () => void copy(location.href, 'Link copied')),
+    ),
     story
-      ? toolButton('panel', 'Toggle addons panel [A]', () => togglePanel(app), state.panelOpen)
+      ? core(
+          'addons',
+          toolButton('panel', 'Toggle addons [alt A]', () => togglePanel(app), state.panelOpen),
+        )
       : null,
   ];
   toolbar.replaceChildren(...items.filter((x) => x !== null));

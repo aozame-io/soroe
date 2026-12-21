@@ -61,7 +61,24 @@ export function filterEntries(index: StoryIndex, query: string): Set<string> | n
   return out;
 }
 
+/** `addons.setConfig({ sidebar })`, as in Storybook. */
+export type SidebarOptions = {
+  /** Show top-level groups as section headers (default true). */
+  showRoots?: boolean | undefined;
+  /** Root ids (sanitized top-level title) collapsed at start. */
+  collapsedRoots?: string[] | undefined;
+  /** Custom label: return a string or DOM (`undefined` keeps the name). */
+  renderLabel?:
+    | ((item: {
+        id: string;
+        name: string;
+        type: TreeNode['kind'] | 'root';
+      }) => Node | string | undefined)
+    | undefined;
+};
+
 export type SidebarProps = {
+  options?: SidebarOptions | undefined;
   tree: TreeNode[];
   selectedId: string | undefined;
   expanded: Set<string>;
@@ -77,6 +94,44 @@ function hasMatch(n: TreeNode, matches: Set<string>): boolean {
 function containsSelected(n: TreeNode, id: string | undefined): boolean {
   if (id === undefined) return false;
   return n.children.some((c) => c.id === id || containsSelected(c, id));
+}
+
+function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'): Node | string {
+  const custom = p.options?.renderLabel?.({ id: n.id ?? n.key, name: n.label, type });
+  return h('span', null, custom ?? n.label);
+}
+
+const rootId = (key: string): string =>
+  key
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9-]+/gu, '-')
+    .replaceAll(/^-+|-+$/gu, '');
+
+/** A top-level group shown as a section header. Open unless collapsed (toggled with `root:<key>`). */
+function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
+  if (p.matches !== null && !hasMatch(n, p.matches)) return null;
+  const collapsedAtStart = p.options?.collapsedRoots?.includes(rootId(n.key)) === true;
+  const toggled = p.expanded.has(`root:${n.key}`);
+  const open = p.matches !== null || collapsedAtStart === toggled;
+  const li = h(
+    'li',
+    { role: 'treeitem', 'aria-expanded': String(open), class: 'wc-root' },
+    h(
+      'button',
+      { class: 'wc-node wc-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
+      h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+      nodeLabel(n, p, 'root'),
+    ),
+  );
+  if (open)
+    li.append(
+      h(
+        'ul',
+        { role: 'group' },
+        n.children.map((c) => renderNode(c, p, 0)),
+      ),
+    );
+  return li;
 }
 
 function renderLeaf(n: TreeNode, id: string, p: SidebarProps, pad: string): HTMLElement {
@@ -99,7 +154,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, pad: string): HTML
         },
       },
       icon(kind, 14),
-      h('span', null, n.label),
+      nodeLabel(n, p, kind),
     ),
   );
 }
@@ -118,7 +173,7 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
       { class: `wc-node wc-branch is-${n.kind}`, style: pad, onClick: () => p.onToggle(n.key) },
       h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       icon(n.kind === 'component' ? 'component' : 'folder', 14),
-      h('span', null, n.label),
+      nodeLabel(n, p, n.kind),
     ),
   );
   if (open)
@@ -133,7 +188,10 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
 }
 
 export function renderTree(p: SidebarProps): HTMLElement {
-  const items = p.tree.map((n) => renderNode(n, p, 0)).filter((li) => li !== null);
+  const roots = p.options?.showRoots !== false;
+  const items = p.tree
+    .map((n) => (roots && n.kind === 'group' ? renderRoot(n, p) : renderNode(n, p, 0)))
+    .filter((li) => li !== null);
   if (items.length > 0) return h('ul', { class: 'wc-tree', role: 'tree' }, items);
   const message =
     p.matches === null

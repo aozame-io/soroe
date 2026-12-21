@@ -1,17 +1,51 @@
+import { isRecord } from '../../guards';
 /**
  * Design addon (manager): a "Design" panel that embeds the story's design next to it.
  *
  *   parameters: { design: { type: 'figma', url: 'https://www.figma.com/design/…' } }
  *   parameters: { design: [{ name: 'Spec', type: 'image', url: '/spec.png' }, { type: 'link', url }] }
  *
- * Types: `figma` (Figma's embed), `iframe` (any embeddable page), `image`, `link`.
+ * Types: `figma` (Figma's embed), `figspec` (the frame rendered through Figma's REST API with
+ * `accessToken`), `iframe` (any embeddable page), `image`, `link`.
  */
-import { h } from '../../client/manager/dom';
-import { register, type ManagerContext } from '../../client/manager/registry';
-import { designsOf, type DesignSpec } from './spec';
+import { addons, h, types, useParameter } from '../../manager';
+import { designsOf, figmaImagesRequest, figmaTarget, type DesignSpec } from './spec';
 
 function figmaEmbed(url: string): string {
   return `https://www.figma.com/embed?embed_host=web-catalog&url=${encodeURIComponent(url)}`;
+}
+
+/** `figspec`: asks Figma's REST API for an SVG of the frame and shows it. */
+function figspecView(spec: DesignSpec): HTMLElement {
+  const target = figmaTarget(spec.url);
+  const request =
+    target === undefined || spec.accessToken === undefined
+      ? undefined
+      : figmaImagesRequest(target, spec.accessToken);
+  if (request === undefined) {
+    return h(
+      'p',
+      { class: 'wc-empty' },
+      'figspec needs a Figma URL with ?node-id= and an accessToken.',
+    );
+  }
+  const box = h('div', { class: 'wc-design-figspec' }, 'Loading from Figma…');
+  void (async () => {
+    try {
+      const res = await fetch(request.url, { headers: request.headers });
+      const body: unknown = await res.json();
+      const images = isRecord(body) && isRecord(body['images']) ? body['images'] : {};
+      const src = target?.nodeId === undefined ? undefined : images[target.nodeId];
+      if (!res.ok || typeof src !== 'string')
+        throw new Error(`Figma answered ${String(res.status)}`);
+      box.replaceChildren(h('img', { src, alt: spec.name ?? 'Design' }));
+    } catch (error) {
+      box.replaceChildren(
+        h('p', { class: 'wc-error' }, `Could not load the frame: ${String(error)}`),
+      );
+    }
+  })();
+  return box;
 }
 
 function view(spec: DesignSpec): HTMLElement {
@@ -23,6 +57,8 @@ function view(spec: DesignSpec): HTMLElement {
     open,
   );
   if (spec.type === 'link') return h('section', { class: 'wc-design' }, head);
+  if (spec.type === 'figspec')
+    return h('section', { class: 'wc-design is-image' }, head, figspecView(spec));
   const body =
     spec.type === 'image'
       ? h('img', { src: spec.url, alt: spec.name ?? 'Design' })
@@ -36,27 +72,37 @@ function view(spec: DesignSpec): HTMLElement {
   return h('section', { class: `wc-design is-${spec.type}` }, head, body);
 }
 
-register('design', (api) => {
-  let cache: { key: string; el: HTMLElement } | undefined;
-  api.addPanel({
-    id: 'design',
+const ADDON_ID = 'storybook/design';
+const PARAM_KEY = 'design';
+
+const views = new Map<string, HTMLElement>();
+
+/** Keeps the embedded iframes alive while args change: the same designs give the same node. */
+function designsView(designs: DesignSpec[]): HTMLElement {
+  const key = JSON.stringify(designs);
+  const kept = views.get(key);
+  if (kept !== undefined) return kept;
+  const el = h(
+    'div',
+    { class: 'wc-designs' },
+    designs.map((d) => view(d)),
+  );
+  views.clear();
+  views.set(key, el);
+  return el;
+}
+
+function DesignPanel(): HTMLElement {
+  return designsView(designsOf({ [PARAM_KEY]: useParameter(PARAM_KEY) }));
+}
+
+addons.register(ADDON_ID, () => {
+  addons.add(`${ADDON_ID}/panel`, {
+    type: types.PANEL,
     title: 'Design',
-    order: 60,
-    match: (ctx: ManagerContext) => ctx.viewMode !== 'docs' && designsOf(ctx.parameters).length > 0,
-    render: (ctx, el) => {
-      const designs = designsOf(ctx.parameters);
-      const key = JSON.stringify(designs);
-      // Keep the embedded iframes alive while args change; reload only when the design changed.
-      if (cache?.key === key && el.contains(cache.el)) return undefined;
-      cache = {
-        key,
-        el: h(
-          'div',
-          { class: 'wc-designs' },
-          designs.map((d) => view(d)),
-        ),
-      };
-      return cache.el;
-    },
+    paramKey: PARAM_KEY,
+    match: ({ viewMode }) => viewMode === 'story',
+    disabled: (parameters) => designsOf(parameters).length === 0,
+    render: () => DesignPanel(),
   });
 });

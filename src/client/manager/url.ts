@@ -1,6 +1,7 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state (Storybook-compatible). */
 import { isRecord } from '../../guards';
 import type { Globals } from '../../types';
+import { isPage } from './pages';
 import { diffArgs, state } from './state';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
@@ -23,7 +24,9 @@ function definedGlobals(globals: Globals, dropFalse: boolean): Record<string, un
 
 export function syncUrl(replace = true): void {
   const params = new URLSearchParams();
-  if (state.selectedId !== undefined) params.set('path', `/${state.viewMode}/${state.selectedId}`);
+  if (state.page !== undefined) params.set('path', state.page);
+  else if (state.selectedId !== undefined)
+    params.set('path', `/${state.viewMode}/${state.selectedId}`);
   const args = diffArgs();
   if (Object.keys(args).length > 0) params.set('args', JSON.stringify(args));
   const g = definedGlobals(state.globals, true);
@@ -36,8 +39,10 @@ export function syncUrl(replace = true): void {
 
 export function readUrl(): void {
   const params = new URLSearchParams(location.search);
-  const groups = PATH.exec(params.get('path') ?? '')?.groups;
+  const path = params.get('path') ?? '';
+  const groups = PATH.exec(path)?.groups;
   const id = groups?.['id'];
+  state.page = id === undefined && isPage(path) ? path : undefined;
   if (id !== undefined) {
     state.viewMode = groups?.['mode'] === 'docs' ? 'docs' : 'story';
     state.selectedId = id;
