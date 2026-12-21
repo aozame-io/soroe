@@ -9,7 +9,7 @@ import { setViewport, setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
 import { register, type ManagerContext } from './registry';
-import { backgroundsOf, state, VIEWPORTS } from './state';
+import { backgroundsOf, globalOf, LOCKED, state, VIEWPORTS } from './state';
 import { panelBody } from './ui';
 import { toolButton, toolSelect } from './widgets';
 
@@ -54,12 +54,13 @@ const isStory = (ctx: ManagerContext): boolean => ctx.viewMode !== 'docs';
 
 function backgroundTool(app: App): HTMLElement {
   const bgs = backgroundsOf(state.parameters);
-  const current: unknown = state.globals['backgrounds'];
+  const { value: current, locked } = globalOf('backgrounds');
   const swatch =
     bgs.find((b) => b.name === current)?.value ??
     (typeof current === 'string' ? current : 'transparent');
   return toolSelect({
-    label: 'Background',
+    label: locked ? LOCKED : 'Background',
+    disabled: locked,
     prefix: h('span', { class: 'wc-swatch-dot', style: `background:${swatch}` }),
     items: [
       { value: '', title: 'Background' },
@@ -73,8 +74,9 @@ function backgroundTool(app: App): HTMLElement {
 }
 
 function toggleGlobal(app: App, key: 'grid' | 'outline', title: string): HTMLElement {
-  const on = state.globals[key] === true;
-  return toolButton(key, title, () => app.setGlobals({ [key]: !on }), on);
+  const { value, locked } = globalOf(key);
+  const on = value === true;
+  return toolButton(key, locked ? LOCKED : title, () => app.setGlobals({ [key]: !on }), on, locked);
 }
 
 function viewportTools(app: App): (HTMLElement | null)[] {

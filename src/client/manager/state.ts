@@ -78,6 +78,8 @@ export type State = {
   parameters: Record<string, unknown>;
   source: string | undefined;
   globals: Globals;
+  /** Globals fixed by the current story (`globals` on meta / story). They win over `globals`. */
+  storyGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
@@ -110,6 +112,7 @@ export const state: State = {
   parameters: {},
   source: undefined,
   globals: {},
+  storyGlobals: {},
   globalTypes: {},
   actions: [],
   play: undefined,
@@ -129,6 +132,15 @@ export const state: State = {
   previewReady: false,
   urlArgs: undefined,
 };
+
+/** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
+/** Tooltip of a toolbar item whose global the story fixed with `globals`. */
+export const LOCKED = 'Set by this story (globals)';
+
+export function globalOf(key: string): { value: unknown; locked: boolean } {
+  const locked = Object.hasOwn(state.storyGlobals, key);
+  return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };
+}
 
 /** Args that differ from the story's initial args (functions excluded): what goes into the URL. */
 export function diffArgs(): Args {

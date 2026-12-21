@@ -48,6 +48,8 @@ export type ToManager =
       initialArgs: Args;
       argTypes: ArgTypes;
       parameters: Parameters;
+      /** `globals` set by the meta / story: shown locked in the toolbar. */
+      storyGlobals: Globals;
       source?: string;
     }
   | { type: 'storyRendered'; id: string; ms: number }

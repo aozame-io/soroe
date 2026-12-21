@@ -4,7 +4,7 @@ import type { App } from './app';
 import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { visibleTools, type ManagerContext } from './registry';
-import { state } from './state';
+import { globalOf, LOCKED, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 import { toolButton, toolSeparator } from './widgets';
@@ -15,13 +15,15 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   const tb = g.toolbar;
   if (tb === undefined) return null;
   const prefix = tb.title === undefined ? '' : `${tb.title}: `;
+  const { value: current, locked } = globalOf(key);
   return h(
     'label',
-    { class: 'wc-select', title: g.description ?? key },
+    { class: 'wc-select', title: locked ? LOCKED : (g.description ?? key) },
     h(
       'select',
       {
         'aria-label': tb.title ?? key,
+        disabled: locked,
         onChange: (e) => {
           const value: unknown = JSON.parse(valueOf(e));
           app.setGlobals({ [key]: value });
@@ -29,7 +31,7 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
       },
       tb.items.map((it) => {
         const item = typeof it === 'string' ? { value: it, title: it } : it;
-        const selected = Object.is(state.globals[key], item.value);
+        const selected = Object.is(current, item.value);
         return h(
           'option',
           { value: JSON.stringify(item.value), selected },

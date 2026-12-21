@@ -1,4 +1,3 @@
-import type { ThemeVars } from '../../theming';
 /**
  * Addon registry of the manager UI. Addons call `register()` (from `web-catalog/manager`) when
  * their module is imported; `boot()` runs every setup with the API once the UI exists.
@@ -7,23 +6,9 @@ import type { ThemeVars } from '../../theming';
  */
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
+import type { ManagerConfig } from './managerConfig';
 
-/** Options of `addons.setConfig()` (same names as Storybook's manager config). */
-export type ManagerConfig = {
-  /** A complete theme from `create()` or `themes.*`. Unset: follow the OS, like Storybook's `themes.normal`. */
-  theme?: ThemeVars | undefined;
-  /** Id of the panel to open first (unless the user picked another one before). */
-  selectedPanel?: string | undefined;
-  /** `false` turns off the single-key shortcuts (F, A, S, M, …). */
-  enableShortcuts?: boolean | undefined;
-  /** `false` hides the toolbar. */
-  showToolbar?: boolean | undefined;
-  /** Hide toolbar tools by id: `{ zoom: { hidden: true } }`. */
-  toolbar?: Record<string, { hidden?: boolean }> | undefined;
-  /** Initial width of the sidebar and height of the panel, in px. */
-  navSize?: number | undefined;
-  bottomPanelHeight?: number | undefined;
-};
+export type { ManagerConfig } from './managerConfig';
 
 /** What panels and tools see. Read-only snapshot of the manager state. */
 export type ManagerContext = {
@@ -34,7 +19,12 @@ export type ManagerContext = {
   initialArgs: Args;
   argTypes: ArgTypes;
   parameters: Parameters;
+  /** Effective globals: the toolbar's values with the story's `globals` on top. */
   globals: Globals;
+  /** Globals fixed by the story's `globals` (their toolbar items should be disabled). */
+  storyGlobals: Globals;
+  /** The toolbar's own values. */
+  userGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
 };
 

@@ -102,3 +102,9 @@ export const LinkToSecondary: Story = {
   name: 'Link to Secondary',
   args: { label: 'Go to Secondary', onClick: linkTo('Components/Button', 'Secondary') },
 };
+
+/** `globals` fix the toolbar for this story: it always renders on the dark theme. */
+export const OnDark: Story = {
+  name: 'On dark',
+  globals: { theme: 'dark', backgrounds: 'dark' },
+};

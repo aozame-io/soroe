@@ -168,3 +168,24 @@ export const Two = {};`;
     expect(r.result('b')).toMatchObject({ status: 'passed', a11y: [] });
   });
 });
+
+describe('story globals', () => {
+  test('meta and story globals override the toolbar values the story sees', () => {
+    const prepared = prepareStory(
+      'Dark',
+      { globals: { theme: 'dark' } },
+      { title: 'T', globals: { theme: 'light', locale: 'ja' } },
+    );
+    expect(prepared.storyGlobals).toEqual({ theme: 'dark', locale: 'ja' });
+    const ctx = createContext(prepared, {}, { theme: 'light', grid: true }, {} as HTMLElement);
+    expect(ctx.globals).toEqual({ theme: 'dark', grid: true, locale: 'ja' });
+  });
+
+  test('stories without globals see the toolbar values unchanged', () => {
+    const prepared = prepareStory('S', {}, { title: 'T' });
+    expect(prepared.storyGlobals).toEqual({});
+    expect(createContext(prepared, {}, { theme: 'light' }, {} as HTMLElement).globals).toEqual({
+      theme: 'light',
+    });
+  });
+});
