@@ -14,6 +14,8 @@ static builds and compared.
 | radix      | radix-ui/primitives `72b4895` apps/storybook              | 9 react-vite                                        | 315 / 315         |
 | swc        | adobe/spectrum-web-components `60b3c22` gen2/packages/swc | 11.0.3 web-components-vite (patched by the project) | 418 / 521         |
 
+Latest results: [RESULTS.md](RESULTS.md).
+
 ## Run
 
 ```sh
