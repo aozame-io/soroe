@@ -50,6 +50,10 @@ const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: resolve(import.meta.dir, 'renderers/react.tsx'),
   vanilla: resolve(import.meta.dir, 'renderers/vanilla.ts'),
   hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
+  preact: resolve(import.meta.dir, 'renderers/preact.tsx'),
+  vue: resolve(import.meta.dir, 'renderers/vue.ts'),
+  svelte: resolve(import.meta.dir, 'renderers/svelte.ts'),
+  lit: resolve(import.meta.dir, 'renderers/lit.ts'),
 };
 
 function isBuiltinRenderer(name: string): name is RendererName {
@@ -155,10 +159,19 @@ async function detectRenderer(root: string): Promise<RendererName> {
     ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
     ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
   };
-  if ('react' in deps && 'react-dom' in deps) return 'react';
-  if ('hono' in deps) return 'hono';
-  return 'vanilla';
+  // The first match wins: meta-frameworks often pull in a second one (e.g. preact/compat for React)
+  const detected = DETECT.find(([, needs]) => needs.every((dep) => dep in deps));
+  return detected?.[0] ?? 'vanilla';
 }
+
+const DETECT: [RendererName, string[]][] = [
+  ['react', ['react', 'react-dom']],
+  ['preact', ['preact']],
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['lit', ['lit']],
+  ['hono', ['hono']],
+];
 
 /** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
 export async function bunfigPlugins(root: string): Promise<string[]> {

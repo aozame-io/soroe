@@ -1,7 +1,7 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
 import type { StorySort } from './storySort';
 
-export type RendererName = 'react' | 'vanilla' | 'hono';
+export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
