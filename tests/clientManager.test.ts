@@ -522,7 +522,9 @@ describe('manager', () => {
     });
     expect($('select[aria-label="Background"]', 'select').disabled).toBe(true);
     expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
-    expect($('.wc-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(true);
+    expect($('.wc-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
+      true,
+    );
     expect($('select[aria-label="Theme"]', 'select').disabled).toBe(true);
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
     expect($('select[aria-label="Background"]', 'select').disabled).toBe(false);
