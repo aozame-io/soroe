@@ -6,7 +6,24 @@ import type { IndexEntry } from './types';
 // `?path=/story/<id>` URLs match Storybook. Storybook's regexes have no `u` flag; ours do (lint), so
 // letter classes are spelled `[A-Za-z]` instead of using `i`: with `u`, `i` would also match `ſ`/`K`.
 
+/**
+ * Results of the two helpers below for names seen before: the indexer asks for the same story names
+ * (`Primary`, `Default`...) and titles over and over.
+ */
+const sanitizeCache = new Map<string, string>();
+const startCaseCache = new Map<string, string>();
+
+function remember(cache: Map<string, string>, key: string, value: string): string {
+  if (cache.size >= 10_000) cache.clear();
+  cache.set(key, value);
+  return value;
+}
+
 export function sanitize(input: string): string {
+  return sanitizeCache.get(input) ?? remember(sanitizeCache, input, sanitizeUncached(input));
+}
+
+function sanitizeUncached(input: string): string {
   return input
     .toLowerCase()
     .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, '-')
@@ -34,6 +51,10 @@ export function toId(kind: string, name?: string): string {
  * `snake_case` -> `Snake Case`. Non-ASCII letters are kept as they are (`通常` -> `通常`).
  */
 export function storyNameFromExport(key: string): string {
+  return startCaseCache.get(key) ?? remember(startCaseCache, key, startCase(key));
+}
+
+function startCase(key: string): string {
   return key
     .replaceAll('_', ' ')
     .replaceAll('-', ' ')

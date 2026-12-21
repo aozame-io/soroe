@@ -13,6 +13,9 @@ bunx web-catalog test --visual    # also compare screenshots (see Visual tests)
 Chrome is found through `--browser <path>`, the `BUN_CHROME_PATH` environment variable, or Bun's
 automatic detection. Stories tagged `!test` are skipped.
 
+Stories run in several browser pages at once: one fewer than the CPUs by default, like Storybook's
+test-runner. Set the number with `--maxWorkers <n>` (`--maxWorkers 1` runs them one after another).
+
 ## GitHub Actions
 
 ```yaml

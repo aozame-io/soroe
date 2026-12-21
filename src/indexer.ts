@@ -26,6 +26,7 @@ import {
   storyHasPlay,
   topLevelProps,
 } from './csfSource';
+import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx } from './mdx';
 import { type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
@@ -41,17 +42,6 @@ function transpilerFor(file: string): Bun.Transpiler {
   const transpiler = transpilers.get(loader) ?? new Bun.Transpiler({ loader });
   transpilers.set(loader, transpiler);
   return transpiler;
-}
-
-async function findStoryFiles(config: Pick<ResolvedConfig, 'root' | 'stories'>): Promise<string[]> {
-  const perPattern = await Promise.all(
-    config.stories.map((pattern) =>
-      Array.fromAsync(
-        new Bun.Glob(pattern).scan({ cwd: config.root, absolute: true, onlyFiles: true }),
-      ),
-    ),
-  );
-  return [...new Set(perPattern.flat().filter((f) => !f.includes('/node_modules/')))].toSorted();
 }
 
 export type CsfFileInfo = {
@@ -120,12 +110,6 @@ export function analyzeCsf(
   };
 }
 
-/** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */
-function markdown(src: string | undefined): string | undefined {
-  if (src === undefined) return undefined;
-  return Bun.markdown.html(src, { tagFilter: true, autolinks: true, headings: { ids: true } });
-}
-
 function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;
   const importPath = `./${rel}`;
@@ -162,64 +146,23 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
   return [...docs, ...stories];
 }
 
-const FRONT_MATTER = /^---\r?\n(?<body>[\s\S]*?)\r?\n---\r?\n?/u;
-const FM_LINE = /^(?<key>\w+)\s*:\s*(?<value>.*)$/u;
-
-function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
-  const fm = FRONT_MATTER.exec(raw);
-  const meta = new Map<string, string>();
-  for (const line of (fm?.groups?.['body'] ?? '').split('\n')) {
-    const g = FM_LINE.exec(line.trim())?.groups;
-    const key = g?.['key'];
-    if (key !== undefined) meta.set(key, (g?.['value'] ?? '').replaceAll(/^['"]|['"]$/gu, ''));
-  }
-  return { meta, body: fm === null ? raw : raw.slice(fm[0].length) };
-}
-
-/** Standalone Markdown pages (`*.docs.md`, `docs/**\/*.md`) become docs entries in the sidebar. */
-async function indexMarkdownDocs(
-  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titleSpecs'>,
-): Promise<IndexEntry[]> {
-  const found = await findStoryFiles({ root: config.root, stories: config.docs });
-  const files = found.filter((f) => !isMdx(f));
-  return Promise.all(
-    files.map(async (file): Promise<IndexEntry> => {
-      const rel = relative(config.root, file).replaceAll('\\', '/');
-      const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
-      const { meta, body } = frontMatter(await Bun.file(file).text());
-      const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs, titlePath);
-      const name = meta.get('name') ?? heading ?? 'Docs';
-      const tags = (meta.get('tags') ?? '')
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t !== '');
-      return {
-        id: toId(title, name),
-        title,
-        name,
-        exportName: '',
-        importPath: `./${rel}`,
-        type: 'docs',
-        tags: combineTags(...DEFAULT_TAGS, ...tags),
-        storiesImports: [],
-        html: markdown(body),
-      };
-    }),
-  );
-}
-
 // The dev server re-indexes on every save; only files whose text changed are analysed again.
 type Specs = readonly TitleSpec[];
-const analyzed = new Map<string, { code: string; key: string; info: CsfFileInfo }>();
+const analyzed = new Map<string, { code: string; key: string; entries: IndexEntry[] }>();
 
-function analyzeCached(code: string, file: string, rel: string, titleSpecs: Specs): CsfFileInfo {
+function entriesCached(
+  code: string,
+  file: string,
+  rel: string,
+  titleSpecs: Specs,
+  projectTags: string[],
+): IndexEntry[] {
   const hit = analyzed.get(file);
-  const key = `${rel}\0${JSON.stringify(titleSpecs)}`;
-  if (hit?.code === code && hit.key === key) return hit.info;
-  const info = analyzeCsf(code, file, rel, titleSpecs);
-  analyzed.set(file, { code, key, info });
-  return info;
+  const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
+  if (hit?.code === code && hit.key === key) return hit.entries;
+  const entries = entriesForFile(analyzeCsf(code, file, rel, titleSpecs), rel, projectTags);
+  analyzed.set(file, { code, key, entries });
+  return entries;
 }
 
 type FileResult = { entries: IndexEntry[]; error?: string };
@@ -232,9 +175,7 @@ async function indexFile(
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    return {
-      entries: entriesForFile(analyzeCached(code, file, rel, config.titleSpecs), rel, projectTags),
-    };
+    return { entries: entriesCached(code, file, rel, config.titleSpecs, projectTags) };
   } catch (error) {
     return {
       entries: [],
@@ -282,7 +223,8 @@ export async function buildIndex(
       entries.set(e.id, e);
     } else if (isAutodocs(prev) && isAutodocs(e)) {
       // CSF files with the same title (and meta id) share one docs page, as in Storybook; it shows all their stories.
-      prev.description ??= e.description;
+      // (A copy: entries are kept between re-indexes.)
+      entries.set(e.id, { ...prev, description: prev.description ?? e.description });
     } else if (isAutodocs(prev) && isMdx(e.importPath)) {
       // An attached MDX page takes the place of the component's generated docs page.
       entries.set(e.id, e);
