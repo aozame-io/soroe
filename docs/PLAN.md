@@ -48,6 +48,7 @@ web-catalog dev / build
 | テストランナー       | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ                                      | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                                                                   |
 | a11y                 | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`                                             | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                                                             |
 | MDX の変換           | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                            | 下の「MDX の計測」を参照                                                                                                                                                      |
+| CSS の前処理         | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`        | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動したフォルダの bunfig からしか読まないので、`--cwd` が別なら dev をそのフォルダで起動し直す |
 | MDX の描画           | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                        | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                    |
 
 ## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0、@mdx-js/mdx 3.1.1）
@@ -71,7 +72,7 @@ web-catalog dev / build
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
-- beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
+- meta / story の `globals`（ツールバーの値を固定）、beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景・グリッド・アウトライン・ビューポート・ズーム・globalTypes・テーマ
 - URL に args と globals を残す、キーボード操作
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
@@ -85,12 +86,13 @@ Chromatic との連携は入れない（決定済み）。
 | Storybook の機能                                                                     | ここでは                                                      |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                          |
-| beforeEach、argTypes の if / mapping、storySort                                      | ある                                                          |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                          |
 | Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                          |
 | Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える） |
 | test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                |
 | ポータブルストーリー（composeStories）                                               | ある                                                          |
 | 静的ビルド・HMR                                                                      | ある                                                          |
+| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）              |
 | Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                 |
 | Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                          |
 | Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                       |

@@ -9,6 +9,7 @@ import type {
   Args,
   BeforeEach,
   Decorator,
+  Globals,
   LoaderFunction,
   Parameters,
   PlayFunction,
@@ -24,6 +25,7 @@ export type NormalizedAnnotations = {
   name?: string | undefined;
   component?: unknown;
   args: Args;
+  globals: Globals;
   argTypes: ArgTypes;
   parameters: Parameters;
   decorators: Decorator[];
@@ -79,6 +81,7 @@ export function readAnnotations(raw: unknown): NormalizedAnnotations {
         : stringOr(src['name']),
     component: src['component'],
     args: isRecord(src['args']) ? src['args'] : {},
+    globals: isRecord(src['globals']) ? src['globals'] : {},
     argTypes: isArgTypes(src['argTypes']) ? src['argTypes'] : {},
     parameters: isRecord(src['parameters']) ? src['parameters'] : {},
     decorators: isDecorators(src['decorators']) ? src['decorators'] : [],
