@@ -283,12 +283,54 @@ TypeScript のまま出してよい（Bun がそのまま束ねる）。
 - 定数（アドオン id・イベント名・パラメーターのキー・global のキー）は 1 つのファイルにまとめ、両方から読む
 - Storybook 版でしか無い API（`storybook/internal/components` など）を使う部分は React 版の描画に閉じ込める
 
+## React 互換モード（`managerMode: 'react'`）
+
+既定のカタログ画面（manager）は React を含まない軽量版。Storybook 向けに React で書かれたアドオンの
+パッケージをそのまま使いたいときだけ、設定で React 互換モードに切り替える。
+
+```ts
+// web-catalog.config.ts
+export default defineConfig({
+  managerMode: 'react', // 既定は 'light'（manager に React を入れない）
+  addons: ['@storybook/addon-themes'],
+});
+```
+
+```toml
+# bunfig.toml（アドオンの preview 側が storybook/preview-api などを import するとき）
+[serve.static]
+plugins = ["web-catalog/storybook-compat"]
+```
+
+- プロジェクトに `react` と `react-dom` が要る。manager もアドオンもプロジェクトの同じ React を使う
+- アドオンが import する Storybook のモジュールを、web-catalog の代わりの実装に差し替える
+
+  | Storybook のモジュール                                                            | 中身                                                                                                                                                                                              |
+  | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `storybook/manager-api`（`@storybook/manager-api`）                               | `addons` `types` と React のフック（`useStorybookApi` `useStorybookState` `useGlobals` `useArgs` ほか）                                                                                           |
+  | `storybook/theming`（`@storybook/theming`）                                       | `create` `themes` `convert` `ensure` と、emotion を使わない `styled` `css` `keyframes` `Global` `ThemeProvider` `useTheme` `withTheme`                                                            |
+  | `storybook/internal/components`（`@storybook/components`）                        | `Button` `IconButton` `ToggleButton` `Select` `AddonPanel` `Badge` `Placeholder` `Separator` `Spaced` `Bar` `ScrollArea` `Link` `TooltipLinkList` `WithTooltip` `TabButton` `H1`〜`H3` `P` `Code` |
+  | `storybook/internal/core-events` `storybook/internal/csf` `storybook/preview-api` | `web-catalog/core-events` / CSF の関数 / `web-catalog/preview-api`                                                                                                                                |
+  | `storybook/internal/types`                                                        | 型だけ（中身は空）                                                                                                                                                                                |
+
+- 動作を確かめたアドオン: `@storybook/addon-themes` 11.0.7、`storybook-dark-mode` 5.0.0
+- 軽量版のまま Storybook のモジュールを import すると、`managerMode: 'react'` にするよう促すエラーでビルドが止まる
+- 軽量版の manager は約 62 KB（React なし）、React 互換モードは約 293 KB
+
+できないこと（必要になったら足す）:
+
+- emotion そのものは入れていない。`styled` はネイティブの CSS ネストで書いたクラスを当てる
+- サイドバーの `renderLabel`、`TooltipProvider` / `PopoverProvider` など、上の一覧に無い部品を使うアドオン
+  （例: タグのバッジを出すアドオン）は動かない
+- React 19 前提。`forwardRef` は使わず、`ref` は props で渡す
+
 ## Storybook との違い
 
-- `render` は React 要素ではなく DOM を返す。React で書かれた Storybook のアドオンのパッケージはそのままでは動かない
+- 軽量版の `render` は React 要素ではなく DOM を返す。React で書かれた Storybook のアドオンのパッケージは
+  React 互換モード（上）で動かす
 - フックは React ではなく自前の実装。決まり（呼ぶ順番を変えない、大文字の関数の中で呼ぶ）は同じだが、
   `useState` などで manager の部品を作ることはできない（状態は `useAddonState` か自分の変数で持つ）
 - `types.TAB` は無い（ストーリーごとのタブは `experimental_PAGE` で代わりにする）
 - API は上の一覧にあるものだけ（`getElements` `expandAll` などの内部向けは無い）
-- `storybook/internal/components`（`IconButton` など）は無い。`toolButton` などで代わりにする
+- 軽量版には `storybook/internal/components`（`IconButton` など）は無い。`toolButton` などで代わりにする（React 互換モードにはある）
 - preview 側の `onStoryRendered` / `definePreviewAddon({ setup })` はこちら独自（イベントでも同じことができる）

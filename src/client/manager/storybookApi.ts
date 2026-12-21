@@ -205,9 +205,12 @@ export function routerData(ctx: Pick<ManagerContext, 'storyId' | 'viewMode'>): R
 
 /** Set by hooks.ts: runs a render with the hook slot of the addon element. */
 type SlotRunner = <T>(slot: string, fn: () => T) => T;
-let inSlot: SlotRunner = (_slot, fn) => fn();
+let slotRunner: SlotRunner | undefined;
 export function setSlotRunner(runner: SlotRunner): void {
-  inSlot = runner;
+  slotRunner = runner;
+}
+function inSlot<T>(slot: string, fn: () => T): T {
+  return slotRunner === undefined ? fn() : slotRunner(slot, fn);
 }
 
 function visible(addon: Addon_BaseType, ctx: ManagerContext): boolean {
@@ -222,14 +225,14 @@ function asNodes(out: Content | (Node | null)[]): Node | (Node | null)[] | null 
 }
 
 /** Set by pages.ts. */
-let addPage: (id: string, page: Addon_PageType) => void = () => undefined;
+let addPage: ((id: string, page: Addon_PageType) => void) | undefined;
 export function setPageHandler(fn: (id: string, page: Addon_PageType) => void): void {
   addPage = fn;
 }
 
 function add(id: string, addon: Addon): void {
   if (addon.type === types.experimental_PAGE) {
-    addPage(id, addon);
+    addPage?.(id, addon);
     return;
   }
   const common = {

@@ -24,6 +24,9 @@ export default {
     // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
     'src/addons/*/{manager,preview}.ts',
     'examples/*/addons/*/{manager,preview}.ts',
+    // React 互換モード（managerMode: 'react'）で、src/compat/plugin.ts が storybook/* の import をパスで差し替える先。
+    // export は Storybook の同名モジュールの API
+    'src/compat/{managerApi,theming,components,csf}.ts',
     // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
     'examples/happydom.ts',
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム

@@ -17,7 +17,7 @@ import {
 import { isRecord } from '../guards';
 
 export type Theme = Record<string, unknown>;
-export const ThemeContext = createContext<Theme>({});
+const ThemeContext = createContext<Theme>({});
 
 /** What `css` returns; interpolate it into other styles. */
 export type SerializedStyles = { styles: string; toString: () => string };
@@ -127,7 +127,7 @@ function hash(text: string): string {
 }
 
 /** Class name for the CSS text (inserted once). */
-export function classFor(cssText: string): string {
+function classFor(cssText: string): string {
   const name = `wcs-${hash(cssText)}`;
   insert(`.${name}{${cssText}}`);
   return name;

@@ -58,6 +58,16 @@ describe('import paths', () => {
     }
   });
 
+  test('the bunfig plugin, csf and types-only modules', async () => {
+    const plugin = await import('../src/compat/bunPlugin');
+    expect(plugin.default.name).toBe('web-catalog-storybook-compat');
+    const csf = await import('../src/compat/csf');
+    expect(csf.toId('A', 'B')).toBe('a--b');
+    expect(csf.definePreviewAddon({})).toEqual({});
+    const empty = await import('../src/compat/empty');
+    expect(empty.STORYBOOK_TYPES_ONLY).toBe(true);
+  });
+
   test('light mode: a Storybook import fails with a hint', async () => {
     const res = await bundle("import 'storybook/manager-api';", lightModeGuard());
     expect(res.success).toBe(false);
@@ -79,11 +89,12 @@ describe('theming', () => {
 });
 
 describe('React addons in the manager (happy-dom)', () => {
-  setupDom('<div id="app"></div>');
+  // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled
+  // work while the DOM globals are still there.
   afterAll(async () => {
-    // let React finish scheduled work before the DOM globals go away
-    await Bun.sleep(50);
+    await Bun.sleep(100);
   });
+  setupDom('<div id="app"></div>');
 
   const flush = () => Bun.sleep(20);
 
@@ -186,6 +197,8 @@ describe('React addons in the manager (happy-dom)', () => {
       const argTypes = m.useArgTypes();
       const globalTypes = m.useGlobalTypes();
       const [shared, setShared] = m.useSharedState('acme/shared', 1);
+      // re-subscribes when `shared` changes (the old subscription is cleaned up)
+      m.useChannel({ 'acme/never': () => undefined }, [shared]);
       seen.push([state.storyId, args['label'], typeof updateArgs, argTypes, globalTypes, shared]);
       return createElement('button', { onClick: () => setShared((n) => n + 1) }, String(shared));
     }
@@ -209,6 +222,20 @@ describe('React addons in the manager (happy-dom)', () => {
     await flush();
     expect(document.querySelector('.wc-page button')?.textContent).toBe('2');
     expect(seen[0]).toEqual([undefined, 'Hi', 'function', {}, {}, 1]);
+    // the preview side of shared state answers through the channel
+    fake.api.emit('sharedStateChanged-client-acme/shared', 5);
+    expect(fake.api.getAddonState('acme/shared')).toBe(5);
+    // hooks unsubscribe when their component goes away
+    const { createRoot } = await import('react-dom/client');
+    function Globals(): ReactNode {
+      return String(m.useGlobals()[0]['theme']);
+    }
+    const host = document.createElement('div');
+    const own = createRoot(host);
+    own.render(createElement(Globals));
+    await flush();
+    expect(host.textContent).toBe('light');
+    own.unmount();
     state.page = undefined;
     renderPage();
   });

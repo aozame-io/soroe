@@ -1,6 +1,6 @@
 /** One fake manager API per test process (the registry and the addon store are global, like in the UI). */
 import { dispatchEvent, listen, type ManagerContext } from '../src/client/manager/registry';
-import { loadAddons, type API } from '../src/client/manager/storybookApi';
+import { loadAddons, type API, type Listener } from '../src/client/manager/storybookApi';
 
 export function ctx(over: Partial<ManagerContext> = {}): ManagerContext {
   return {
@@ -65,7 +65,23 @@ function fakeApi(): { api: API; globals: Record<string, unknown>; args: Record<s
     on: (event, fn) => listen(event, fn),
     off: () => undefined,
     once: (event, fn) => listen(event, fn),
-    getChannel: unsupported,
+    getChannel: () => ({
+      emit: (event: string, ...a: unknown[]) => {
+        dispatchEvent(event, a);
+      },
+      on: (event: string, fn: Listener) => {
+        listen(event, fn);
+      },
+      off: () => undefined,
+      once: (event: string, fn: Listener) => {
+        listen(event, fn);
+      },
+      addListener: (event: string, fn: Listener) => {
+        listen(event, fn);
+      },
+      removeListener: () => undefined,
+      last: () => undefined,
+    }),
     setAddonShortcut: (_id, s) => Promise.resolve(s),
     // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- API と同じ形の置き物
     getAddonState: <S>(id: string): S | undefined => addonState.get(id) as S | undefined,

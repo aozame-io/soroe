@@ -51,6 +51,7 @@ export function IconButton(p: ButtonProps): ReactNode {
   return Button({ ...p, variant: 'ghost' });
 }
 
+/** @alias Storybook exports the same button under both names. */
 export const ToggleButton = Button;
 
 export type SelectOption = { title: string; value: string; icon?: ReactNode | undefined };

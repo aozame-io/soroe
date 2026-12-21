@@ -9,7 +9,7 @@ import type { BunPlugin } from 'bun';
 const SRC = resolve(import.meta.dir, '..');
 
 /** Storybook module → file under src/ (both the `storybook/*` and the older `@storybook/*` names). */
-export const STORYBOOK_MODULES: Readonly<Record<string, string>> = {
+const STORYBOOK_MODULES: Readonly<Record<string, string>> = {
   'storybook/manager-api': 'compat/managerApi.ts',
   'storybook/internal/manager-api': 'compat/managerApi.ts',
   '@storybook/manager-api': 'compat/managerApi.ts',

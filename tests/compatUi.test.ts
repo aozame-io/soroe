@@ -7,11 +7,12 @@ import { setupDom } from './dom';
 const flush = () => Bun.sleep(20);
 
 describe('storybook/internal/components and storybook/theming stand-ins (happy-dom)', () => {
-  setupDom('<div id="app"></div>');
+  // Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled
+  // work while the DOM globals are still there.
   afterAll(async () => {
-    // let React finish scheduled work before the DOM globals go away
-    await Bun.sleep(50);
+    await Bun.sleep(100);
   });
+  setupDom('<div id="app"></div>');
 
   test('every component renders', async () => {
     const c = await import('../src/compat/components');

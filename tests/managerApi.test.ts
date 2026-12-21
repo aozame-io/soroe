@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import {
   dispatchEvent,
@@ -9,7 +9,8 @@ import {
   type ManagerContext,
 } from '../src/client/manager/registry';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcut';
-import { STORY_CHANGED } from '../src/coreEvents';
+import { setPageHandler } from '../src/client/manager/storybookApi';
+import { SHARED_STATE_CHANGED, STORY_CHANGED } from '../src/coreEvents';
 import {
   addons,
   types,
@@ -18,6 +19,8 @@ import {
   useChannel,
   useGlobals,
   useParameter,
+  useSharedState,
+  controlOrMetaKey,
 } from '../src/manager';
 import { ctx, fake } from './managerFake';
 
@@ -110,6 +113,22 @@ describe('addons.register / addons.add (Storybook shape)', () => {
     expect(visibleTools(ctx(), 'end').map((t) => t.id)).toContain('acme/notes/extra');
   });
 
+  test('tools render through the hook slot; pages go to the page handler', () => {
+    const extra = visibleTools(ctx(), 'end').find((t) => t.id === 'acme/notes/extra');
+    expect(extra?.render(ctx())).toBeNull();
+    const pages: string[] = [];
+    setPageHandler((id) => {
+      pages.push(id);
+    });
+    addons.add('acme/page', {
+      type: types.experimental_PAGE,
+      title: 'Page',
+      url: '/acme',
+      render: () => null,
+    });
+    expect(pages).toEqual(['acme/page']);
+  });
+
   test('render gets { active } and the hooks read the current state', () => {
     const panel = visiblePanels(ctx({ parameters: { notes: 'x' } })).find(
       (p) => p.id === 'acme/notes/panel',
@@ -155,5 +174,63 @@ describe('addons.register / addons.add (Storybook shape)', () => {
 
   test('registered shortcuts are found by key event', () => {
     expect(findShortcut(key('q', { alt: true, shift: true }))).toBeUndefined();
+  });
+
+  test('hook setters, shared state, channel outside a render, ready and failures', async () => {
+    const [, updateArgs, resetArgs] = useArgs();
+    updateArgs({ label: 'Set' });
+    expect(fake.args['label']).toBe('Set');
+    resetArgs(['label']);
+    const [, setState] = useAddonState<number>('acme/count', 0);
+    setState((n) => (n ?? 0) + 5);
+    expect(fake.api.getAddonState('acme/count')).toBe(5);
+    const shared: unknown[] = [];
+    const offShared = listen(`${SHARED_STATE_CHANGED}-manager-acme/shared`, (v: never) => {
+      shared.push(v);
+    });
+    const [, setShared] = useSharedState<number>('acme/shared', 1);
+    setShared(2);
+    expect(shared).toEqual([2]);
+    dispatchEvent(`${SHARED_STATE_CHANGED}-client-acme/shared`, [9]);
+    expect(fake.api.getAddonState('acme/shared')).toBe(9);
+    offShared();
+    const outside: unknown[] = [];
+    const emit = useChannel({
+      'acme/outside': (n: never) => {
+        outside.push(n);
+      },
+    });
+    emit('acme/outside', 3);
+    expect(outside).toEqual([3]);
+
+    expect(typeof addons.getChannel().emit).toBe('function');
+    const ready = await addons.ready();
+    expect(typeof ready.on).toBe('function');
+    const failed = spyOn(console, 'error').mockImplementation(() => undefined);
+    const warned = spyOn(console, 'warn').mockImplementation(() => undefined);
+    addons.register('acme/broken', () => {
+      throw new Error('broken addon');
+    });
+    addons.register('acme/broken', () => undefined);
+    expect(failed).toHaveBeenCalled();
+    expect(warned).toHaveBeenCalled();
+    failed.mockRestore();
+    warned.mockRestore();
+  });
+
+  test('macOS labels and controlOrMetaKey', () => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { platform: 'MacIntel' },
+    });
+    try {
+      expect(controlOrMetaKey()).toBe('meta');
+      expect(shortcutLabel(['meta', 'shift', 'K'])).toBe('⌘ ⇧ K');
+    } finally {
+      if (before === undefined) Reflect.deleteProperty(globalThis, 'navigator');
+      else Object.defineProperty(globalThis, 'navigator', before);
+    }
+    expect(controlOrMetaKey()).toBe('control');
   });
 });
