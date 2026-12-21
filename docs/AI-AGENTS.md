@@ -179,7 +179,7 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
    - 注意: Storybook 自身が「スキーマは公開 API ではない」と書いている。版（`v`）を見て、11.0.7 の形に固定して追う。
 2. **`soroe tools` の docs と test** — `docs list`・`docs show`・`docs show-story`（マニフェストを読むだけ。**実装済み**、[docs/ai/tools.md](ai/tools.md)。出力は `@storybook/mcp` と 1 文字まで同じことを `mise run test:manifest-mcp` で確かめる）と、
    `test run [files…] [--changed [ref]] [--json] [--a11y false]`（既存の `soroe test` に引数の形を合わせる）。出力の文面も Storybook に寄せる。
-3. **スキルと AGENTS.md の節** — `soroe init`（と移行用のコマンド）で `.claude/skills/`・`.agents/skills/` に 6 つのスキル相当を置き、
+3. **スキルと AGENTS.md の節**（`component-docs`・`write-stories`・`test-stories` は**実装済み**、[docs/ai/skills.md](ai/skills.md)。`soroe skills install` で置く）— `soroe init`（と移行用のコマンド）で `.claude/skills/`・`.agents/skills/` に 6 つのスキル相当を置き、
    AGENTS.md に目印付きの節を足す。中身は `storybook` を `soroe` に読み替えた手順。Storybook 本体（MIT）の `dist/cli/skills` が組み立てる文面は
    下敷きにできる（`storybookjs/skills` リポジトリのライセンスは未確認）が、名前とロゴは使わない（商標の方針どおり）。
    エージェントにとっては 1〜2 があって初めて意味が出るので、この順。

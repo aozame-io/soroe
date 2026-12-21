@@ -21,6 +21,7 @@ ${log.bold('Commands')}
   index        Print the story index as JSON
   tools [toolset] [tool]
                Tools for AI agents: component docs from the stories (soroe tools --help)
+  skills [id]  Instructions for AI agents (soroe skills install: SKILL.md files + AGENTS.md)
   init         Create a config, preview file and an example story
   init addon [name]
                Create a local addon in addons/<name>/ (manager + preview)

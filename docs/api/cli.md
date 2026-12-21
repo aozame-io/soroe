@@ -13,6 +13,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `preview`                | Serves a built catalog, with the cache headers a host should use                                                                     |
 | `test [text]`            | Renders every story in headless Chrome, runs play functions and a11y checks; exits 1 on failure. `text` filters by story id or title |
 | `index`                  | Prints the story index (`index.json`) to stdout                                                                                      |
+| `skills [id]`            | Prints the skills for AI agents; `skills install` writes them and an `AGENTS.md` section ([Agent skills](../ai/skills.md))           |
 | `tools [toolset] [tool]` | Tools for AI agents: component docs from the stories ([Agent tools](../ai/tools.md))                                                 |
 | `init`                   | Writes a config, a preview file and an example story                                                                                 |
 | `init addon [name]`      | Writes a local addon into `addons/<name>/`                                                                                           |
