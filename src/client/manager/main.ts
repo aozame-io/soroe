@@ -202,6 +202,11 @@ async function onDevMessage(raw: unknown): Promise<void> {
     return;
   }
   banner.hidden = true;
+  // A compiled MDX page is a lazily imported module the preview has already cached: reload the canvas.
+  if ((stringArray(msg['files']) ?? []).some((f) => f.endsWith('.mdx'))) {
+    state.previewReady = false;
+    iframe.contentWindow?.location.reload();
+  }
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
   if (msg['indexChanged'] !== true) return;
   await loadIndex();

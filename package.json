@@ -18,6 +18,7 @@
     "./lit": "./src/renderers/lit.ts",
     "./plugins/vue": "./src/plugins/vue.ts",
     "./plugins/svelte": "./src/plugins/svelte.ts",
+    "./blocks": "./src/client/mdx/blocks.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -40,7 +41,8 @@
     "vue": ">=3.4",
     "@vue/compiler-sfc": ">=3.4",
     "svelte": ">=5",
-    "lit": ">=3"
+    "lit": ">=3",
+    "@mdx-js/mdx": ">=3"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -66,9 +68,13 @@
     },
     "lit": {
       "optional": true
+    },
+    "@mdx-js/mdx": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@mdx-js/mdx": "3.1.1",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

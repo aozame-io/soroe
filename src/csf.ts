@@ -54,7 +54,7 @@ export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
       ? normalized.slice(stripPrefix.length)
       : normalized;
   const parts = withoutPrefix
-    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.md$/u, '')
+    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.mdx?$/u, '')
     .replace(/\/index$/u, '')
     .split('/')
     .filter((part) => part !== '');

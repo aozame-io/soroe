@@ -15,6 +15,7 @@ import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { runPlay } from './play';
 import { sourceFor } from './previewAnnotations';
 
@@ -75,7 +76,19 @@ export function createController(o: ControllerOptions) {
     docsRoot.hidden = false;
     setLayout('docs');
     docsId = entry.id;
-    if (entry.html === undefined) {
+    if (isMdxEntry(entry)) {
+      docsCleanup = await renderMdxDocs({
+        entry,
+        index,
+        preview,
+        renderer,
+        globals,
+        load,
+        container: docsRoot,
+        withActions: (prepared, args) => actions.withActions(prepared, args),
+        onNavigate: (id) => post({ type: 'navigate', id }),
+      });
+    } else if (entry.html === undefined) {
       const mod = await load(entry.importPath);
       if (mine !== token) return;
       const meta = isRecord(mod['default']) ? mod['default'] : {};
