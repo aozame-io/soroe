@@ -28,7 +28,7 @@ import {
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages } from './mdx';
-import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
+import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -115,7 +115,7 @@ export function analyzeCsf(
 
 function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;
-  const importPath = `./${rel}`;
+  const importPath = importPathOf(rel);
   const base = { title: info.title, importPath };
   const stories = info.stories.flatMap((s): IndexEntry[] => {
     const story: IndexEntry = {
@@ -197,7 +197,7 @@ async function indexFile(
   try {
     const code = await Bun.file(file).text();
     const { entries, metaTags } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
-    return { entries, meta: [`./${rel}`, metaTags] };
+    return { entries, meta: [importPathOf(rel), metaTags] };
   } catch (error) {
     return {
       entries: [],

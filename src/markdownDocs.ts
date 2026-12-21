@@ -4,7 +4,7 @@ import { relative } from 'node:path';
 import type { ResolvedConfig } from './config';
 import { combineTags, DEFAULT_TAGS, toId } from './csf';
 import { isMdx } from './mdx';
-import { prefixedTitle, titleFor } from './storiesSpec';
+import { importPathOf, prefixedTitle, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 export async function findStoryFiles(
@@ -67,7 +67,7 @@ export async function indexMarkdownDocs(
         title,
         name,
         exportName: '',
-        importPath: `./${rel}`,
+        importPath: importPathOf(rel),
         type: 'docs',
         tags: combineTags(...DEFAULT_TAGS, ...tags),
         storiesImports: [],

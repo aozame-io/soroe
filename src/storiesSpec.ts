@@ -56,6 +56,14 @@ export function titleFor(
  * A title written in the file (`title: 'Accordion'`, `<Meta title=... />`), behind the `titlePrefix`
  * of the first spec that matches the file, as Storybook does.
  */
+/**
+ * Storybook's `importPath` for a file at `rel` (relative to the project): `./` in front, unless it
+ * already starts with `./` or `../` (stories outside the project, `{ directory: '../lib' }`).
+ */
+export function importPathOf(rel: string): string {
+  return /^\.{1,2}\//u.test(rel) ? rel : `./${rel}`;
+}
+
 export function prefixedTitle(relPath: string, specs: readonly TitleSpec[], title: string): string {
   const rel = clean(relPath);
   const prefix = specs.find((s) => new Bun.Glob(s.glob).match(rel))?.titlePrefix ?? '';

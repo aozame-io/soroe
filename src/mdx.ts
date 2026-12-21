@@ -12,7 +12,7 @@ import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir, ownPath } from './ownPaths';
-import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
+import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -41,7 +41,9 @@ async function resolveImport(
 ): Promise<string | undefined> {
   if (!spec.startsWith('.')) return undefined;
   try {
-    return `./${relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/')}`;
+    return importPathOf(
+      relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/'),
+    );
   } catch {
     return undefined;
   }
@@ -101,7 +103,7 @@ export async function indexMdx(
   const base = {
     name,
     exportName: '',
-    importPath: `./${rel}`,
+    importPath: importPathOf(rel),
     type: 'docs' as const,
     // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(

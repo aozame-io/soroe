@@ -12,6 +12,7 @@ import { devDefines, devPreviewHead, finishIframeHtml, iframeHtml, outputPath } 
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
+import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -64,7 +65,7 @@ export async function writePreviewEntry(
   await mkdir(config.cacheDir, { recursive: true });
   const targets = await Promise.all(
     storyFiles.map(async (f): Promise<[string, string, string]> => [
-      `./${f.slice(config.root.length + 1).replaceAll('\\', '/')}`,
+      importPathOf(relative(config.root, f).replaceAll('\\', '/')),
       // MDX pages are compiled to JS in the cache dir first (only when the project has any).
       isMdx(f) ? await compileMdx(f, config) : f,
       f,
