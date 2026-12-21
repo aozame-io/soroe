@@ -12,11 +12,11 @@ export type BuildResult = {
   index: StoryIndex;
   files: string[];
   ms: number;
-}
+};
 
 /** Build a fully static catalog (deployable to any static host). */
 export async function buildStatic(
-  opts: Partial<UserConfig> & { cwd?: string; quiet?: boolean } = {},
+  opts: Partial<UserConfig> & { cwd?: string | undefined; quiet?: boolean | undefined } = {},
 ): Promise<BuildResult> {
   const { cwd, quiet, ...overrides } = opts;
   const t0 = performance.now();
@@ -32,10 +32,11 @@ export async function buildStatic(
 
   await rm(config.outDir, { recursive: true, force: true });
   await mkdir(config.outDir, { recursive: true });
-  if (config.staticDir) await cp(config.staticDir, config.outDir, { recursive: true });
+  if (config.staticDir !== undefined)
+    await cp(config.staticDir, config.outDir, { recursive: true });
 
   const written: string[] = [];
-  const write = async (path: string, data: Blob | string) => {
+  const write = async (path: string, data: Blob | string): Promise<void> => {
     const full = join(config.outDir, path);
     await mkdir(dirname(full), { recursive: true });
     await Bun.write(full, data);
@@ -50,13 +51,14 @@ export async function buildStatic(
   ]);
 
   const ms = Math.round(performance.now() - t0);
-  if (!quiet) {
+  if (quiet !== true) {
     const stories = Object.values(index.entries).filter((e) => e.type === 'story').length;
-    let total = 0;
-    for (const p of written) total += Bun.file(join(config.outDir, p)).size;
+    const total = written.reduce((sum, p) => sum + Bun.file(join(config.outDir, p)).size, 0);
+    const out = relative(process.cwd(), config.outDir);
+    const detail = log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`);
     log.info(
-      `built ${log.bold(String(stories))} stories → ${log.bold(relative(process.cwd(), config.outDir) || '.')} ${log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`)}`,
+      `built ${log.bold(String(stories))} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
   }
-  return { outDir: config.outDir, index, files: written.sort(), ms };
+  return { outDir: config.outDir, index, files: written.toSorted(), ms };
 }

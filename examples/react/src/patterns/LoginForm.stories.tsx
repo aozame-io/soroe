@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog';
 
 import { LoginForm } from './LoginForm';
 
@@ -23,13 +22,16 @@ export const Empty: Story = {};
 
 export const InvalidSubmit: Story = {
   play: async ({ canvasElement, step }) => {
-    await step('submit empty form', async () => {
-      canvasElement.querySelector('form')!.requestSubmit();
-      await new Promise((r) => setTimeout(r, 50));
+    await step('submit empty form', () => {
+      find(canvasElement, 'form', HTMLFormElement).requestSubmit();
     });
     await step('shows validation error', async () => {
-      if (!canvasElement.textContent?.includes('Enter a valid email'))
-        throw new Error('validation message missing');
+      await waitFor(() => {
+        assert(
+          canvasElement.textContent.includes('Enter a valid email'),
+          'validation message missing',
+        );
+      });
     });
   },
 };

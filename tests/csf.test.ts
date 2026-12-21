@@ -24,8 +24,8 @@ describe('csf', () => {
     expect(isExportStory('__namedExportsOrder')).toBe(false);
     expect(isExportStory('Primary')).toBe(true);
     expect(isExportStory('helper', { excludeStories: ['helper'] })).toBe(false);
-    expect(isExportStory('Primary', { includeStories: /^P/ })).toBe(true);
-    expect(isExportStory('Secondary', { includeStories: /^P/ })).toBe(false);
+    expect(isExportStory('Primary', { includeStories: /^P/u })).toBe(true);
+    expect(isExportStory('Secondary', { includeStories: /^P/u })).toBe(false);
   });
 
   test('autoTitle', () => {

@@ -1,24 +1,29 @@
-import { existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig } from './define';
-export type { RendererName, UserConfig } from './define';
-export { defineConfig } from './define';
+import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+
+export type { UserConfig } from './define';
 
 export type ResolvedConfig = {
   root: string;
-  configFile?: string;
-  preview?: string;
-  staticDir?: string;
+  configFile?: string | undefined;
+  preview?: string | undefined;
+  staticDir?: string | undefined;
   previewHead: string;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
   /** Working directory for generated files. */
   cacheDir: string;
-} & Required<
-  Omit<UserConfig, 'preview' | 'staticDir' | 'previewHead' | 'define'>
->
+  stories: string[];
+  docs: string[];
+  renderer: string;
+  outDir: string;
+  title: string;
+  port: number;
+  titlePrefix: string;
+};
 
 const CONFIG_FILES = [
   'web-catalog.config.ts',
@@ -39,50 +44,55 @@ const BUILTIN_RENDERERS: Record<RendererName, string> = {
   hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
 };
 
+function isBuiltinRenderer(name: string): name is RendererName {
+  return Object.hasOwn(BUILTIN_RENDERERS, name);
+}
+
+async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
+  const found = await Promise.all(
+    names.map(async (n) => ((await Bun.file(join(root, n)).exists()) ? n : undefined)),
+  );
+  const name = found.find((n) => n !== undefined);
+  return name === undefined ? undefined : join(root, name);
+}
+
+/** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
+function toUserConfig(value: unknown): UserConfig {
+  if (!isRecord(value)) return {};
+  return {
+    stories: stringArray(value['stories']),
+    docs: stringArray(value['docs']),
+    renderer: stringOr(value['renderer']),
+    preview: stringOr(value['preview']),
+    staticDir: stringOr(value['staticDir']),
+    outDir: stringOr(value['outDir']),
+    title: stringOr(value['title']),
+    port: typeof value['port'] === 'number' ? value['port'] : undefined,
+    previewHead: stringOr(value['previewHead']),
+    titlePrefix: stringOr(value['titlePrefix']),
+    define: stringRecord(value['define']),
+  };
+}
+
 export async function loadConfig(
   rootArg = process.cwd(),
   overrides: Partial<UserConfig> = {},
 ): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
-  let user: UserConfig = {};
-  let configFile: string | undefined;
-  for (const name of CONFIG_FILES) {
-    const p = join(root, name);
-    if (existsSync(p)) {
-      configFile = p;
-      // cache-bust so that `dev` can reload the config
-      const mod = await import(`${p}?t=${Date.now()}`);
-      user = (mod.default ?? mod) as UserConfig;
-      break;
-    }
-  }
-  user = { ...user, ...stripUndefined(overrides) };
+  const configFile = await firstExisting(root, CONFIG_FILES);
+  // cache-bust so that `dev` can reload the config
+  const mod: unknown =
+    configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
+  const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
+  const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
-
-  let preview = user.preview ? abs(user.preview) : undefined;
-  if (!preview) {
-    for (const f of PREVIEW_FILES) {
-      if (existsSync(join(root, f))) {
-        preview = join(root, f);
-        break;
-      }
-    }
-  }
-
+  const preview =
+    user.preview === undefined ? await firstExisting(root, PREVIEW_FILES) : abs(user.preview);
   const rendererName = user.renderer ?? (await detectRenderer(root));
-  const rendererPath =
-    rendererName in BUILTIN_RENDERERS
-      ? BUILTIN_RENDERERS[rendererName as RendererName]
-      : rendererName.startsWith('.') || isAbsolute(rendererName)
-        ? abs(rendererName)
-        : rendererName;
-
-  const staticDir = user.staticDir
-    ? abs(user.staticDir)
-    : existsSync(join(root, 'public'))
-      ? join(root, 'public')
-      : undefined;
+  const rendererPath = resolveRenderer(rendererName, abs);
+  const staticDir =
+    user.staticDir === undefined ? await firstExisting(root, ['public']) : abs(user.staticDir);
 
   return {
     root,
@@ -106,16 +116,26 @@ export async function loadConfig(
   };
 }
 
+function resolveRenderer(name: string, abs: (p: string) => string): string {
+  if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];
+  return name.startsWith('.') || isAbsolute(name) ? abs(name) : name;
+}
+
 async function detectRenderer(root: string): Promise<RendererName> {
-  try {
-    const pkg = await Bun.file(join(root, 'package.json')).json();
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
-    if (deps.react && deps['react-dom']) return 'react';
-    if (deps.hono) return 'hono';
-  } catch {}
+  const file = Bun.file(join(root, 'package.json'));
+  if (!(await file.exists())) return 'vanilla';
+  const pkg: unknown = await file.json();
+  if (!isRecord(pkg)) return 'vanilla';
+  const deps = {
+    ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
+    ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
+  };
+  if ('react' in deps && 'react-dom' in deps) return 'react';
+  if ('hono' in deps) return 'hono';
   return 'vanilla';
 }
 
-function stripUndefined<T extends object>(o: T): Partial<T> {
-  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+function stripUndefined(o: Partial<UserConfig>): Partial<UserConfig> {
+  const entries: [string, unknown][] = Object.entries(o);
+  return Object.fromEntries(entries.filter(([, v]) => v !== undefined));
 }

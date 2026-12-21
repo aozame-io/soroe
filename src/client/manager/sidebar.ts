@@ -1,3 +1,4 @@
+/** Sidebar tree: groups → components → stories/docs, plus search filtering. */
 import type { IndexEntry, StoryIndex } from '../../types';
 import { h, icon } from './dom';
 
@@ -5,8 +6,21 @@ export type TreeNode = {
   key: string;
   label: string;
   kind: 'group' | 'component' | 'story' | 'docs';
-  id?: string;
+  id?: string | undefined;
   children: TreeNode[];
+};
+
+function branchFor(parent: TreeNode, key: string, label: string, last: boolean): TreeNode {
+  const found = parent.children.find(
+    (c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs',
+  );
+  if (found !== undefined) {
+    if (last) found.kind = 'component';
+    return found;
+  }
+  const child: TreeNode = { key, label, kind: last ? 'component' : 'group', children: [] };
+  parent.children.push(child);
+  return child;
 }
 
 export function buildTree(index: StoryIndex): TreeNode[] {
@@ -15,24 +29,12 @@ export function buildTree(index: StoryIndex): TreeNode[] {
     const parts = entry.title
       .split('/')
       .map((s) => s.trim())
-      .filter(Boolean);
-    let node = root;
-    parts.forEach((part, i) => {
-      const key = parts.slice(0, i + 1).join('/');
-      let child = node.children.find(
-        (c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs',
-      );
-      if (!child) {
-        child = {
-          key,
-          label: part,
-          kind: i === parts.length - 1 ? 'component' : 'group',
-          children: [],
-        };
-        node.children.push(child);
-      } else if (i === parts.length - 1) child.kind = 'component';
-      node = child;
-    });
+      .filter((s) => s !== '');
+    const node = parts.reduce(
+      (parent, part, i) =>
+        branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
+      root,
+    );
     node.children.push({
       key: entry.id,
       label: entry.name,
@@ -44,9 +46,12 @@ export function buildTree(index: StoryIndex): TreeNode[] {
   return root.children;
 }
 
-/** Every term must appear in "title name" (case-insensitive). Returns matching ids. */
+/** Every term must appear in "title name tags" (case-insensitive). Returns matching ids, or null without a query. */
 export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = query
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((t) => t !== '');
   if (terms.length === 0) return null;
   const out = new Set<string>();
   for (const e of Object.values(index.entries)) {
@@ -58,63 +63,56 @@ export function filterEntries(index: StoryIndex, query: string): Set<string> | n
 
 export type SidebarProps = {
   tree: TreeNode[];
-  selectedId?: string;
+  selectedId: string | undefined;
   expanded: Set<string>;
   matches: Set<string> | null;
   onSelect: (entryId: string) => void;
   onToggle: (key: string) => void;
-}
-
-export function renderTree(p: SidebarProps): HTMLElement {
-  const ul = h('ul', { class: 'wc-tree', role: 'tree' });
-  for (const n of p.tree) {
-    const li = renderNode(n, p, 0);
-    if (li) ul.append(li);
-  }
-  if (ul.children.length === 0)
-    return h(
-      'div',
-      { class: 'wc-empty' },
-      p.matches
-        ? 'No stories match your search.'
-        : 'No stories found. Check the "stories" globs in your config.',
-    );
-  return ul;
-}
+};
 
 function hasMatch(n: TreeNode, matches: Set<string>): boolean {
-  return n.id ? matches.has(n.id) : n.children.some((c) => hasMatch(c, matches));
+  return n.id === undefined ? n.children.some((c) => hasMatch(c, matches)) : matches.has(n.id);
+}
+
+function containsSelected(n: TreeNode, id: string | undefined): boolean {
+  if (id === undefined) return false;
+  return n.children.some((c) => c.id === id || containsSelected(c, id));
+}
+
+function renderLeaf(n: TreeNode, id: string, p: SidebarProps, pad: string): HTMLElement {
+  const selected = id === p.selectedId;
+  const kind = n.kind === 'docs' ? 'docs' : 'story';
+  return h(
+    'li',
+    { role: 'treeitem', 'aria-selected': String(selected) },
+    h(
+      'a',
+      {
+        class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${kind}`,
+        href: `?path=/${kind}/${id}`,
+        'data-id': id,
+        style: pad,
+        onClick: (e) => {
+          if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+          e.preventDefault();
+          p.onSelect(id);
+        },
+      },
+      icon(kind, 14),
+      h('span', null, n.label),
+    ),
+  );
 }
 
 function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | null {
-  if (p.matches && !hasMatch(n, p.matches)) return null;
+  if (p.matches !== null && !hasMatch(n, p.matches)) return null;
   const pad = `padding-left:${8 + depth * 14}px`;
-  if (n.kind === 'story' || n.kind === 'docs') {
-    const selected = n.id === p.selectedId;
-    return h(
-      'li',
-      { role: 'treeitem', 'aria-selected': String(selected) },
-      h(
-        'a',
-        {
-          class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}`,
-          href: `?path=/${n.kind === 'docs' ? 'docs' : 'story'}/${n.id}`,
-          'data-id': n.id,
-          style: pad,
-          onClick: (e: MouseEvent) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-            e.preventDefault();
-            p.onSelect(n.id!);
-          },
-        },
-        icon(n.kind === 'docs' ? 'docs' : 'story', 14),
-        h('span', null, n.label),
-      ),
-    );
-  }
-  const open = Boolean(p.matches) || p.expanded.has(n.key) || containsSelected(n, p.selectedId);
-  const li = h('li', { role: 'treeitem', 'aria-expanded': String(open) });
-  li.append(
+  if (n.id !== undefined) return renderLeaf(n, n.id, p, pad);
+
+  const open = p.matches !== null || p.expanded.has(n.key) || containsSelected(n, p.selectedId);
+  const li = h(
+    'li',
+    { role: 'treeitem', 'aria-expanded': String(open) },
     h(
       'button',
       { class: `wc-node wc-branch is-${n.kind}`, style: pad, onClick: () => p.onToggle(n.key) },
@@ -123,28 +121,34 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
       h('span', null, n.label),
     ),
   );
-  if (open) {
-    const ul = h('ul', { role: 'group' });
-    for (const c of n.children) {
-      const el = renderNode(c, p, depth + 1);
-      if (el) ul.append(el);
-    }
-    li.append(ul);
-  }
+  if (open)
+    li.append(
+      h(
+        'ul',
+        { role: 'group' },
+        n.children.map((c) => renderNode(c, p, depth + 1)),
+      ),
+    );
   return li;
 }
 
-function containsSelected(n: TreeNode, id?: string): boolean {
-  if (!id) return false;
-  return n.children.some((c) => c.id === id || containsSelected(c, id));
+export function renderTree(p: SidebarProps): HTMLElement {
+  const items = p.tree.map((n) => renderNode(n, p, 0)).filter((li) => li !== null);
+  if (items.length > 0) return h('ul', { class: 'wc-tree', role: 'tree' }, items);
+  const message =
+    p.matches === null
+      ? 'No stories found. Check the "stories" globs in your config.'
+      : 'No stories match your search.';
+  return h('div', { class: 'wc-empty' }, message);
 }
 
 /** Flat list of visible leaves in order — used for keyboard navigation. */
 export function leafOrder(index: StoryIndex): IndexEntry[] {
   const out: IndexEntry[] = [];
-  const walk = (nodes: TreeNode[]) => {
+  const walk = (nodes: TreeNode[]): void => {
     for (const n of nodes) {
-      if (n.id) out.push(index.entries[n.id]);
+      const entry = n.id === undefined ? undefined : index.entries[n.id];
+      if (entry !== undefined) out.push(entry);
       walk(n.children);
     }
   };

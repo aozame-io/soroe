@@ -3,27 +3,27 @@ export type RendererName = 'react' | 'vanilla' | 'hono';
 
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
-  stories?: string[];
+  stories?: string[] | undefined;
   /** Globs for standalone Markdown docs pages (rendered with Bun's built-in Markdown parser). */
-  docs?: string[];
+  docs?: string[] | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
-  renderer?: RendererName | (string & {});
+  renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
-  preview?: string;
+  preview?: string | undefined;
   /** Directory copied/served as-is (images, fonts...). */
-  staticDir?: string;
+  staticDir?: string | undefined;
   /** Output directory for `web-catalog build`. */
-  outDir?: string;
+  outDir?: string | undefined;
   /** Title shown in the manager UI. */
-  title?: string;
-  port?: number;
+  title?: string | undefined;
+  port?: number | undefined;
   /** Extra HTML injected into the preview iframe `<head>`. */
-  previewHead?: string;
+  previewHead?: string | undefined;
   /** Path prefix stripped when deriving titles from file paths. */
-  titlePrefix?: string;
+  titlePrefix?: string | undefined;
   /** `define` replacements passed to Bun.build. */
-  define?: Record<string, string>;
-}
+  define?: Record<string, string> | undefined;
+};
 
 export function defineConfig(config: UserConfig): UserConfig {
   return config;

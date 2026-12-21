@@ -2,10 +2,13 @@
  * Public types. Intentionally close to Storybook's CSF3 so existing stories
  * can be migrated with (almost) no changes.
  */
+/* oxlint-disable typescript/no-explicit-any -- 公開の型は Storybook の CSF と同じく any で受ける。unknown にすると利用者の render 関数で毎回 args を絞り込むことになり、移行の手間が増える。内部のコードは UnknownArgs（unknown）で扱う */
 
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
 export type Parameters = Record<string, any>;
+/** Internal counterpart of `Args`: values are not trusted until narrowed. */
+export type UnknownArgs = Record<string, unknown>;
 
 export type ControlType =
   | 'text'
@@ -29,11 +32,11 @@ export type ControlConfig = {
   step?: number;
   presetColors?: string[];
   labels?: Record<string, string>;
-}
+};
 
 export type ArgType = {
   name?: string;
-  description?: string;
+  description?: string | undefined;
   /** `false` hides the control. A string is shorthand for `{ type }`. */
   control?: ControlType | ControlConfig | false;
   options?: readonly any[];
@@ -46,7 +49,7 @@ export type ArgType = {
     defaultValue?: { summary?: string };
   };
   type?: string | { name: string; required?: boolean };
-}
+};
 
 export type ArgTypes<TArgs = Args> = { [K in keyof TArgs]?: ArgType } & Record<string, ArgType>;
 
@@ -61,7 +64,9 @@ export type StoryContext<TArgs = Args> = {
   viewMode: 'story' | 'docs';
   /** Root element the story is rendered into. */
   canvasElement: HTMLElement;
-}
+  /** Merged results of every loader, available after loaders ran. */
+  loaded?: Record<string, any> | undefined;
+};
 
 /** What a renderer can mount. React element, DOM node, HTML string, ... */
 export type RenderResult = unknown;
@@ -75,7 +80,7 @@ export type Decorator<TArgs = Args> = (
 
 export type PlayFunction<TArgs = Args> = (
   context: StoryContext<TArgs> & { step: (label: string, fn: () => unknown) => Promise<void> },
-) => unknown | Promise<unknown>;
+) => unknown;
 
 export type LoaderFunction<TArgs = Args> = (
   context: StoryContext<TArgs>,
@@ -89,7 +94,7 @@ export type Annotations<TArgs = Args> = {
   loaders?: LoaderFunction<TArgs>[];
   render?: StoryFn<TArgs>;
   tags?: string[];
-}
+};
 
 export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => any
   ? P
@@ -106,7 +111,7 @@ export type Meta<TCmpOrArgs = Args> = {
   id?: string;
   includeStories?: string[] | RegExp;
   excludeStories?: string[] | RegExp;
-} & Annotations<MetaArgs<TCmpOrArgs>>
+} & Annotations<MetaArgs<TCmpOrArgs>>;
 
 type MetaArgs<T> = T extends (...args: any[]) => any
   ? ComponentProps<T>
@@ -117,7 +122,7 @@ type MetaArgs<T> = T extends (...args: any[]) => any
 export type StoryAnnotations<TArgs = Args> = {
   name?: string;
   play?: PlayFunction<TArgs>;
-} & Annotations<TArgs>
+} & Annotations<TArgs>;
 
 /** CSF3 story object. `StoryObj<typeof meta>` or `StoryObj<typeof Button>`. */
 export type StoryObj<T = Args> = StoryAnnotations<
@@ -137,7 +142,7 @@ export type Story<TArgs = Args> = StoryFn<TArgs> & StoryAnnotations<TArgs>;
 export type Preview = {
   globalTypes?: Record<string, GlobalType>;
   initialGlobals?: Globals;
-} & Annotations
+} & Annotations;
 
 export type GlobalType = {
   description?: string;
@@ -147,7 +152,7 @@ export type GlobalType = {
     icon?: string;
     items: (string | { value: any; title: string; icon?: string })[];
   };
-}
+};
 
 /** Entry of the generated story index (`index.json`). */
 export type IndexEntry = {
@@ -159,17 +164,17 @@ export type IndexEntry = {
   type: 'story' | 'docs';
   tags: string[];
   /** Original source of the story export (best effort, static). */
-  source?: string;
+  source?: string | undefined;
   /** JSDoc above the meta (docs entries) or the story export, rendered to HTML. */
-  description?: string;
+  description?: string | undefined;
   /** Rendered HTML of a standalone Markdown docs page. */
-  html?: string;
-}
+  html?: string | undefined;
+};
 
 export type StoryIndex = {
   v: 1;
   entries: Record<string, IndexEntry>;
-}
+};
 
 export type RendererModule = {
   /**
@@ -177,11 +182,11 @@ export type RendererModule = {
    * should call it inside their own component model (e.g. a React component)
    * so hooks in decorators/render functions work. Called again on re-render.
    */
-  render(storyFn: () => RenderResult, el: HTMLElement, context: StoryContext): void | Promise<void>;
+  render: (storyFn: () => RenderResult, el: HTMLElement, context: StoryContext) => Promise<void>;
   /** Clean up everything mounted into `el`. */
-  unmount(el: HTMLElement): void | Promise<void>;
+  unmount: (el: HTMLElement) => void;
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
-  defaultRender?(component: unknown, args: Args): RenderResult;
+  defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
-  sourceSnippet?(component: unknown, args: Args, name: string): string | undefined;
-}
+  sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+};

@@ -6,7 +6,7 @@ import { TextField } from '../components/TextField';
 export type LoginFormProps = {
   title?: string;
   onSubmit?: (data: { email: string; password: string }) => void;
-}
+};
 
 export function LoginForm({ title = 'Sign in', onSubmit }: LoginFormProps) {
   const [email, setEmail] = useState('');

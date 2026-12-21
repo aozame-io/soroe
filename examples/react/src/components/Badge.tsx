@@ -4,7 +4,7 @@ export type BadgeProps = {
   /** Custom background color (overrides tone) */
   color?: string;
   pill?: boolean;
-}
+};
 
 const TONES = {
   neutral: ['#eef0f3', '#3b4250'],

@@ -1,5 +1,12 @@
 export type * from './types';
-export { defineConfig, type UserConfig } from './define';
-export { fn, isMock, type Mock } from './fn';
-export { composeStory, composeStories, type ComposedStory } from './portable';
+export { defineConfig, type RendererName, type UserConfig } from './define';
+export { fn, isMock, type Mock, type MockResult } from './fn';
+export {
+  composeStory,
+  composeStories,
+  setProjectAnnotations,
+  type ComposedStories,
+  type ComposedStory,
+} from './portable';
 export { sanitize, toId, storyNameFromExport } from './csf';
+export { assert, find, sleep, type, waitFor, type WaitForOptions } from './testing';

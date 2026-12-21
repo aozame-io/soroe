@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+import { assert, find, fn, type, waitFor, type Meta, type StoryObj } from 'web-catalog';
 
 import { TextField } from './TextField';
 
@@ -32,18 +31,15 @@ export const WithCounter: Story = {
 export const Typing: Story = {
   args: { label: 'Nickname', maxLength: 10, placeholder: '' },
   play: async ({ canvasElement, step }) => {
-    const input = canvasElement.querySelector('input')!;
+    const input = find(canvasElement, 'input', HTMLInputElement);
     await step('type "hello"', async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      for (const ch of 'hello') {
-        setter.call(input, input.value + ch);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 60));
-      }
+      await type(input, 'hello', { delay: 60 });
     });
     await step('counter shows 5/10', async () => {
-      const text = canvasElement.querySelector('small')!.textContent ?? '';
-      if (!text.includes('5/10')) throw new Error(`Expected counter 5/10, got "${text}"`);
+      await waitFor(() => {
+        const text = find(canvasElement, 'small').textContent;
+        assert(text.includes('5/10'), `Expected counter 5/10, got "${text}"`);
+      });
     });
   },
 };

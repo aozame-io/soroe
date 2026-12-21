@@ -948,6 +948,14 @@
         "no-console": "off",
         "unicorn/no-process-exit": "off"
       }
+    },
+    {
+      // レンダラーはアプリの部品ではなく、ストーリーを描画するための仕組み。
+      // 内部用のラッパー部品と render/unmount を同じファイルから出すので、Fast Refresh の規則は当てない。
+      "files": ["src/renderers/**"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
     }
   ]
 }

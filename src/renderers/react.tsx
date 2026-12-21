@@ -1,63 +1,85 @@
 /** React 18/19 renderer. */
-import { Component, createElement, isValidElement, useEffect, type ReactNode } from 'react';
+import {
+  Component,
+  createElement,
+  isValidElement,
+  useEffect,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
+import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
 const roots = new WeakMap<HTMLElement, { root: Root; generation: number; failed: boolean }>();
 
-function Committed({ onCommit, children }: { onCommit: () => void; children?: ReactNode }) {
+function isReactNode(v: unknown): v is ReactNode {
+  if (v === null || v === undefined || Array.isArray(v) || isValidElement(v)) return true;
+  return ['string', 'number', 'bigint', 'boolean'].includes(typeof v);
+}
+const isComponent = (v: unknown): v is ComponentType<Args> | string =>
+  typeof v === 'function' || typeof v === 'string' || (isRecord(v) && '$$typeof' in v);
+
+function Committed({
+  onCommit,
+  children,
+}: {
+  onCommit: () => void;
+  children?: ReactNode;
+}): ReactNode {
   useEffect(onCommit);
   return children;
 }
 
-function StoryRoot({ storyFn }: { storyFn: () => RenderResult }) {
-  return storyFn() as ReactNode;
+function StoryRoot({ storyFn }: { storyFn: () => RenderResult }): ReactNode {
+  const node: unknown = storyFn();
+  if (isReactNode(node)) return node;
+  throw new TypeError(`react renderer: story returned an unrenderable value (${typeof node})`);
 }
 
-class ErrorBoundary extends Component<
-  { children?: ReactNode; onError: (e: Error) => void },
-  { error: Error | null }
-> {
-  state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
+type BoundaryProps = { children?: ReactNode; onError: (e: Error) => void };
+
+class ErrorBoundary extends Component<BoundaryProps, { error: Error | null }> {
+  override state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
     return { error };
   }
-  componentDidCatch(error: Error) {
+
+  override componentDidCatch(error: Error): void {
     this.props.onError(error);
   }
-  render() {
-    return this.state.error ? null : this.props.children;
+
+  override render(): ReactNode {
+    return this.state.error === null ? this.props.children : null;
   }
 }
 
-export const render: RendererModule['render'] = (storyFn, el) =>
-  new Promise<void>((resolve, reject) => {
-    let state = roots.get(el);
-    if (!state) {
-      state = { root: createRoot(el), generation: 0, failed: false };
-      roots.set(el, state);
-    }
-    // Remount only after an error, so component state survives arg changes.
-    if (state.failed) {
-      state.generation++;
-      state.failed = false;
-    }
-    const s = state;
-    s.root.render(
-      <ErrorBoundary
-        key={s.generation}
-        onError={(e) => {
-          s.failed = true;
-          reject(e);
-        }}
-      >
-        <Committed onCommit={resolve}>
-          <StoryRoot storyFn={storyFn} />
-        </Committed>
-      </ErrorBoundary>,
-    );
-  });
+export const render: RendererModule['render'] = async (storyFn, el) => {
+  const state = roots.get(el) ?? { root: createRoot(el), generation: 0, failed: false };
+  roots.set(el, state);
+  // Remount only after an error, so component state survives arg changes.
+  if (state.failed) {
+    state.generation += 1;
+    state.failed = false;
+  }
+  const done = Promise.withResolvers<undefined>();
+  state.root.render(
+    <ErrorBoundary
+      key={state.generation}
+      onError={(e) => {
+        state.failed = true;
+        done.reject(e);
+      }}
+    >
+      <Committed onCommit={() => done.resolve(undefined)}>
+        <StoryRoot storyFn={storyFn} />
+      </Committed>
+    </ErrorBoundary>,
+  );
+  await done.promise;
+};
 
 export const unmount: RendererModule['unmount'] = (el) => {
   roots.get(el)?.root.unmount();
@@ -65,37 +87,43 @@ export const unmount: RendererModule['unmount'] = (el) => {
 };
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
-  return createElement(component as any, args);
+  if (!isComponent(component))
+    throw new TypeError('react renderer: `component` is not a React component');
+  return createElement(component, args);
 }
 
-export function sourceSnippet(component: unknown, args: Args, _name: string): string | undefined {
-  const tag = displayName(component);
-  if (!tag) return undefined;
-  const { children, ...rest } = args;
-  const props = Object.entries(rest)
-    .filter(([, v]) => v !== undefined && typeof v !== 'function')
-    .map(([k, v]) => {
-      if (v === true) return k;
-      if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-      if (isValidElement(v)) return `${k}={<${displayName(v.type) ?? '...'} />}`;
-      return `${k}={${JSON.stringify(v)}}`;
-    });
-  for (const [k, v] of Object.entries(rest))
-    if (typeof v === 'function') props.push(`${k}={() => {}}`);
-  const attrs =
-    props.length > 2
-      ? `\n  ${  props.join('\n  ')  }\n`
-      : props.length > 0
-        ? ` ${  props.join(' ')}`
-        : '';
-  if (children === undefined || children === null)
-    return `<${tag}${attrs}${props.length > 2 ? '' : ' '}/>`;
-  const inner = typeof children === 'string' ? children : '{children}';
-  return `<${tag}${attrs}>${props.length > 2 ? '\n  ' : ''}${inner}${props.length > 2 ? '\n' : ''}</${tag}>`;
-}
-
-function displayName(c: any): string | undefined {
-  if (!c) return undefined;
+function displayName(c: unknown): string | undefined {
   if (typeof c === 'string') return c;
-  return c.displayName ?? c.name ?? c.render?.displayName ?? c.render?.name ?? c.type?.name;
+  if (typeof c !== 'function' && !isRecord(c)) return undefined;
+  const named: unknown = Reflect.get(c, 'displayName') ?? Reflect.get(c, 'name');
+  if (typeof named === 'string' && named !== '') return named;
+  if (!isRecord(c)) return undefined;
+  // forwardRef / memo wrappers
+  return displayName(c['render']) ?? displayName(c['type']);
+}
+
+function propSource(k: string, v: unknown): string {
+  if (v === true) return k;
+  if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
+  if (isValidElement(v)) return `${k}={<${displayName(v.type) ?? '...'} />}`;
+  return `${k}={${JSON.stringify(v)}}`;
+}
+
+export function sourceSnippet(component: unknown, args: Args): string | undefined {
+  const tag = displayName(component);
+  if (tag === undefined) return undefined;
+  const { children, ...rest }: Record<string, unknown> = args;
+  const entries = Object.entries(rest).filter(([, v]) => v !== undefined);
+  const props = [
+    ...entries.filter(([, v]) => typeof v !== 'function').map(([k, v]) => propSource(k, v)),
+    ...entries.filter(([, v]) => typeof v === 'function').map(([k]) => `${k}={() => {}}`),
+  ];
+  const multiline = props.length > 2;
+  const attrs = multiline ? `\n  ${props.join('\n  ')}\n` : props.map((p) => ` ${p}`).join('');
+  if (children === undefined || children === null)
+    return `<${tag}${attrs}${multiline ? '' : ' '}/>`;
+  const inner = typeof children === 'string' ? children : '{children}';
+  return multiline
+    ? `<${tag}${attrs}>\n  ${inner}\n</${tag}>`
+    : `<${tag}${attrs}>${inner}</${tag}>`;
 }

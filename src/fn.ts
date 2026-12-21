@@ -1,38 +1,54 @@
 /** Minimal spy function. Calls show up in the Actions panel and can be asserted in tests. */
-export type Mock<A extends any[] = any[], R = any> = {
-  (...args: A): R;
-  mock: { calls: A[]; results: { type: 'return' | 'throw'; value: unknown }[] };
-  _isMockFunction: true;
-  getMockName(): string;
-  mockName(name: string): Mock<A, R>;
-  mockClear(): Mock<A, R>;
-  mockImplementation(impl: (...args: A) => R): Mock<A, R>;
-}
+export type MockResult = { type: 'return' | 'throw'; value: unknown };
 
-export function fn<A extends any[] = any[], R = any>(impl?: (...args: A) => R): Mock<A, R> {
-  let current = impl;
+export type Mock<A extends unknown[] = unknown[], R = unknown> = ((...args: A) => R) & {
+  mock: { calls: A[]; results: MockResult[] };
+  isMockFunction: true;
+  getMockName: () => string;
+  mockName: (name: string) => Mock<A, R>;
+  mockClear: () => Mock<A, R>;
+  mockImplementation: (impl: (...args: A) => R) => Mock<A, R>;
+};
+
+/** Creates a spy. Without an implementation it returns `undefined`. */
+export function fn<A extends unknown[] = unknown[], R = unknown>(
+  impl?: (...args: A) => R,
+): Mock<A, R | undefined> {
+  let current: ((...args: A) => R | undefined) | undefined = impl;
   let name = 'fn()';
-  const mock: Mock<A, R>['mock'] = { calls: [], results: [] };
-  const spy = function (this: unknown, ...args: A): R {
+  const mock: { calls: A[]; results: MockResult[] } = { calls: [], results: [] };
+  const call = (...args: A): R | undefined => {
     mock.calls.push(args);
     try {
-      const value = current ? current.apply(this, args) : (undefined as R);
+      const value = current?.(...args);
       mock.results.push({ type: 'return', value });
       return value;
     } catch (error) {
       mock.results.push({ type: 'throw', value: error });
       throw error;
     }
-  } as Mock<A, R>;
-  spy.mock = mock;
-  spy._isMockFunction = true;
-  spy.getMockName = () => name;
-  spy.mockName = (n) => ((name = n), spy);
-  spy.mockClear = () => ((mock.calls.length = 0), (mock.results.length = 0), spy);
-  spy.mockImplementation = (i) => ((current = i), spy);
+  };
+  const spy: Mock<A, R | undefined> = Object.assign(call, {
+    mock,
+    isMockFunction: true as const,
+    getMockName: () => name,
+    mockName: (next: string) => {
+      name = next;
+      return spy;
+    },
+    mockClear: () => {
+      mock.calls.length = 0;
+      mock.results.length = 0;
+      return spy;
+    },
+    mockImplementation: (next: (...args: A) => R | undefined) => {
+      current = next;
+      return spy;
+    },
+  });
   return spy;
 }
 
 export function isMock(v: unknown): v is Mock {
-  return typeof v === 'function' &&  (v as Mock)._isMockFunction;
+  return typeof v === 'function' && 'isMockFunction' in v && v.isMockFunction === true;
 }

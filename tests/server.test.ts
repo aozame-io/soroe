@@ -3,7 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { isRecord } from '../src/guards';
 import { startDevServer, type DevServer } from '../src/server';
+import { entryIds, fetchJson } from './helpers';
 
 let dir: string;
 let srv: DevServer;
@@ -22,26 +24,32 @@ afterAll(async () => {
 });
 
 test('serves manager, preview and index', async () => {
-  expect(await (await fetch(srv.url)).text()).toContain('__WEB_CATALOG_CONFIG__');
-  expect((await fetch(`${srv.url  }iframe.html`)).status).toBe(200);
-  const index = await (await fetch(`${srv.url  }index.json`)).json();
-  expect(Object.keys(index.entries)).toEqual(['hello--docs', 'hello--world']);
+  const manager = await fetch(srv.url);
+  expect(await manager.text()).toContain('id="wc-config"');
+  const iframe = await fetch(`${srv.url}iframe.html`);
+  expect(iframe.status).toBe(200);
+  expect(entryIds(await fetchJson(`${srv.url}index.json`))).toEqual([
+    'hello--docs',
+    'hello--world',
+  ]);
 });
 
 test('picks up new stories and notifies clients over websocket', async () => {
-  const ws = new WebSocket(`${srv.url.replace('http', 'ws')  }__web-catalog/ws`);
-  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-  const msg = new Promise<any>((r) =>
-    ws.addEventListener('message', (e) => r(JSON.parse(e.data as string)), { once: true }),
-  );
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  const received = Promise.withResolvers<unknown>();
+  ws.addEventListener('message', (e) => received.resolve(JSON.parse(String(e.data))), {
+    once: true,
+  });
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = {};\nexport const Moon = {};\n`,
   );
-  const m = await msg;
-  expect(m.type).toBe('index');
-  expect(m.indexChanged).toBe(true);
-  const index = await (await fetch(`${srv.url  }index.json`)).json();
-  expect(Object.keys(index.entries)).toContain('hello--moon');
+  const m = await received.promise;
+  expect(isRecord(m) && m['type']).toBe('index');
+  expect(isRecord(m) && m['indexChanged']).toBe(true);
+  expect(entryIds(await fetchJson(`${srv.url}index.json`))).toContain('hello--moon');
   ws.close();
 });

@@ -1,18 +1,44 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // 型チェックは `bun check`（`mise run typecheck`）。TypeScript 本体は入れていない。
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "Preserve",
+    "target": "ES2026",
+    "lib": ["ES2026", "DOM", "DOM.Iterable"],
+    "module": "preserve",
     "moduleResolution": "bundler",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "moduleDetection": "force",
     "jsx": "react-jsx",
+
     "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "allowImportingTsExtensions": true,
+    // 配列・Record の添字アクセスは undefined かもしれない（取りこぼしを型で見る）
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    // `x?: T` に undefined を明示で入れるのを禁止（「無い」と「undefined」を区別する）
+    "exactOptionalPropertyTypes": true,
+    "noErrorTruncation": true,
+    // 決まった名前のキーは `obj.key`、名前の決まっていないキーは `obj['key']`（lint の dot-notation と対）
+    "noPropertyAccessFromIndexSignature": true,
+
+    "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+
+    "noEmit": true,
     "types": ["bun"],
-    "paths": { "web-catalog": ["./src/index.ts"], "web-catalog/*": ["./src/renderers/*"] }
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "useDefineForClassFields": true,
+    "paths": {
+      "web-catalog": ["./src/index.ts"]
+    }
   },
-  "include": ["src", "tests", "examples", "types"],
+  "include": ["src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
   "exclude": ["examples/hono"]
 }

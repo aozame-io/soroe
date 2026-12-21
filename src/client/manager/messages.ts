@@ -1,0 +1,101 @@
+/** Handles messages coming from the preview iframe. */
+import type { ToManager } from '../channel';
+import type { App } from './app';
+import { diffArgs, state } from './state';
+import { syncUrl } from './url';
+
+const MAX_ACTIONS = 200;
+
+/** Asks the preview to show the selected story, applying args from the URL once. */
+export function requestSelected(app: App, includeDiff: boolean): void {
+  if (state.selectedId === undefined) return;
+  const args = { ...(includeDiff ? diffArgs() : {}), ...state.urlArgs };
+  state.urlArgs = undefined;
+  app.post({
+    type: 'selectStory',
+    id: state.selectedId,
+    viewMode: state.viewMode,
+    args,
+    globals: state.globals,
+  });
+}
+
+function logAction(msg: Extract<ToManager, { type: 'action' }>): void {
+  const last = state.actions.at(-1);
+  if (last?.name === msg.name && JSON.stringify(last.args) === JSON.stringify(msg.args)) {
+    last.count += 1;
+    last.time = msg.time;
+  } else {
+    state.actions.push({ name: msg.name, args: msg.args, time: msg.time, count: 1 });
+  }
+  if (state.actions.length > MAX_ACTIONS) state.actions.shift();
+}
+
+export function handlePreviewMessage(
+  app: App,
+  msg: ToManager,
+  onShortcut: (msg: Extract<ToManager, { type: 'shortcut' }>) => void,
+): void {
+  switch (msg.type) {
+    case 'previewReady': {
+      state.previewReady = true;
+      state.globalTypes = msg.globalTypes;
+      state.globals = { ...msg.initialGlobals, ...state.globals };
+      app.renderToolbar();
+      requestSelected(app, true);
+      break;
+    }
+    case 'storyPrepared': {
+      if (msg.id !== state.selectedId) return;
+      state.args = msg.args;
+      state.initialArgs = msg.initialArgs;
+      state.argTypes = msg.argTypes;
+      state.parameters = msg.parameters;
+      state.source = msg.source;
+      state.error = undefined;
+      app.renderPanel();
+      app.renderToolbar();
+      break;
+    }
+    case 'argsUpdated': {
+      if (msg.id !== state.selectedId) return;
+      state.args = msg.args;
+      state.source = msg.source;
+      syncUrl();
+      app.renderPanel();
+      break;
+    }
+    case 'storyRendered': {
+      state.renderMs = msg.ms;
+      state.error = undefined;
+      app.renderToolbar();
+      break;
+    }
+    case 'storyError': {
+      state.error = { message: msg.message, stack: msg.stack };
+      app.renderPanel();
+      break;
+    }
+    case 'action': {
+      logAction(msg);
+      app.renderPanel();
+      break;
+    }
+    case 'playStatus': {
+      state.play = { status: msg.status, steps: msg.steps, error: msg.error };
+      app.renderPanel();
+      break;
+    }
+    case 'navigate': {
+      app.select(msg.id);
+      break;
+    }
+    case 'shortcut': {
+      onShortcut(msg);
+      break;
+    }
+    case 'docsRendered': {
+      break;
+    }
+  }
+}

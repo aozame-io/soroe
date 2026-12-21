@@ -1,5 +1,28 @@
 type Child = Node | string | number | null | undefined | false | Child[];
-type Attrs = Record<string, any> & { class?: string; style?: string };
+type AttrValue = string | number | boolean | null | undefined;
+type Handler = (event: Event) => void;
+export type Attrs = Record<string, AttrValue | Handler>;
+
+function setProp(
+  el: HTMLElement,
+  key: string,
+  value: Exclude<AttrValue, null | undefined | false>,
+): void {
+  if (
+    key === 'value' &&
+    (el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement)
+  ) {
+    el.value = String(value);
+  } else if (key === 'checked' && el instanceof HTMLInputElement) {
+    el.checked = value === true;
+  } else if (key === 'selected' && el instanceof HTMLOptionElement) {
+    el.selected = value === true;
+  } else {
+    el.setAttribute(key, value === true ? '' : String(value));
+  }
+}
 
 /** Tiny hyperscript helper. `on*` props become listeners, everything else attributes. */
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -8,22 +31,17 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  if (attrs) {
-    for (const [k, v] of Object.entries(attrs)) {
-      if (v === undefined || v === null || v === false) continue;
-      if (k.startsWith('on') && typeof v === 'function')
-        el.addEventListener(k.slice(2).toLowerCase(), v);
-      else if (k === 'value' && 'value' in el) (el as HTMLInputElement).value = v;
-      else if (k === 'checked' && 'checked' in el) (el as HTMLInputElement).checked = v;
-      else if (k === 'selected' && 'selected' in el) (el as HTMLOptionElement).selected = v;
-      else el.setAttribute(k, v === true ? '' : String(v));
-    }
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (typeof v === 'function') {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    } else setProp(el, k, v);
   }
   append(el, children);
   return el;
 }
 
-function append(el: HTMLElement, children: Child[]) {
+function append(el: HTMLElement, children: Child[]): void {
   for (const c of children) {
     if (c === null || c === undefined || c === false) continue;
     if (Array.isArray(c)) append(el, c);
@@ -31,11 +49,29 @@ function append(el: HTMLElement, children: Child[]) {
   }
 }
 
-export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
-  root.querySelector(sel) as T;
+/** Finds an element the manager's HTML is guaranteed to contain. */
+export function mustFind(sel: string, root: ParentNode = document): HTMLElement {
+  const el = root.querySelector(sel);
+  if (!(el instanceof HTMLElement)) throw new Error(`Missing element: ${sel}`);
+  return el;
+}
+
+/** Value of the form control that fired `event`, or '' for anything else. */
+export function valueOf(event: Event): string {
+  const t = event.target;
+  return t instanceof HTMLInputElement ||
+    t instanceof HTMLSelectElement ||
+    t instanceof HTMLTextAreaElement
+    ? t.value
+    : '';
+}
+
+export function checkedOf(event: Event): boolean {
+  return event.target instanceof HTMLInputElement && event.target.checked;
+}
 
 /** Inline SVG icons (no icon font, no extra requests). */
-const ICONS: Record<string, string> = {
+const ICONS = {
   search: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>',
   zoomIn: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/>',
   zoomOut: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4"/>',
@@ -61,18 +97,40 @@ const ICONS: Record<string, string> = {
   reset: '<path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5"/>',
   clear: '<path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5"/>',
   copy: '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M3 10.5V2.5h8"/>',
-};
+} as const;
 
-export function icon(name: keyof typeof ICONS  , size = 16): SVGSVGElement {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = `<svg class="wc-icon" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
-  return tpl.content.firstChild as SVGSVGElement;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export type IconName = keyof typeof ICONS;
+
+export function icon(name: IconName, size = 16): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  const attrs: Record<string, string> = {
+    class: 'wc-icon',
+    width: String(size),
+    height: String(size),
+    viewBox: '0 0 16 16',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '1.3',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  };
+  for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
+  svg.innerHTML = ICONS[name];
+  return svg;
 }
 
-export function debounce<A extends unknown[]>(fn: (...a: A) => void, ms: number) {
+export function debounce<A extends unknown[]>(
+  fn: (...a: A) => void,
+  ms: number,
+): (...a: A) => void {
   let t: ReturnType<typeof setTimeout> | undefined;
   return (...a: A) => {
     clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
+    t = setTimeout(() => {
+      fn(...a);
+    }, ms);
   };
 }

@@ -12,7 +12,7 @@ export type ButtonProps = {
   /** Optional icon rendered before the label */
   icon?: ReactNode;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-}
+};
 
 export function Button({
   variant = 'primary',
@@ -25,7 +25,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      type={type}
+      type={type === 'submit' ? 'submit' : 'button'}
       className={`acme-btn acme-btn--${variant} acme-btn--${size}`}
       disabled={disabled}
       onClick={onClick}
