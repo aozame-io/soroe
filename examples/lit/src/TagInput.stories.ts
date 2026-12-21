@@ -16,6 +16,7 @@ type Args = {
  * Lit patches the same element on every arg change, so tags you typed stay.
  */
 const meta: Meta<Args> = {
+  tags: ['autodocs'],
   title: 'lit/TagInput',
   component: 'tag-input',
   args: { label: 'Skills', tags: ['lit', 'bun'], max: 5, disabled: false, onChange: fn() },

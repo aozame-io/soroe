@@ -7,6 +7,7 @@ import Callout from './Callout.astro';
  * `slots` の arg は名前つきスロットに入る HTML。
  */
 const meta = {
+  tags: ['autodocs'],
   title: 'Content/Callout',
   component: Callout,
   args: {

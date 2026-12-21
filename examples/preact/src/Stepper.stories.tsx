@@ -4,6 +4,7 @@ import { Stepper } from './Stepper';
 
 /** Preact components render through `preact`'s own `render`, so hooks keep their state across arg changes. */
 const meta = {
+  tags: ['autodocs'],
   title: 'preact/Stepper',
   component: Stepper,
   args: { label: 'Guests', min: 0, max: 5, onChange: fn() },

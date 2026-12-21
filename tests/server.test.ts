@@ -14,7 +14,7 @@ beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'wc-dev-'));
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
-    `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
+    `export default { title: 'Hello', tags: ['autodocs'] };\nexport const World = { render: () => '<p>hi</p>' };\n`,
   );
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
 });
