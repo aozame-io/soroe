@@ -25,7 +25,9 @@ import {
   renderRefPanel,
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
+import { registerSettings } from './settings';
 import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
+import { installSidebarMenu } from './sidebarMenu';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, search, sidebarBody } from './ui';
@@ -120,6 +122,8 @@ function firstStoryId(): string | undefined {
 }
 
 installKeyboard(app);
+installSidebarMenu(app);
+registerSettings(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();

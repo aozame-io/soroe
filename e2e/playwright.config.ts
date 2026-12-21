@@ -51,6 +51,8 @@ export default defineConfig<CatalogOptions>({
       timeout: 60_000,
       stdout: 'ignore' as const,
       stderr: 'pipe' as const,
+      // 「エディタで開く」が手元のエディタを開かないように、何もしない `true` をエディタにする
+      env: { EDITOR: 'true', VISUAL: '' },
     })),
   ),
 });

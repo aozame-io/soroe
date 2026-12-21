@@ -1,6 +1,7 @@
 /** Storybook's default keyboard shortcuts, bound to manager actions. */
 import type { IndexEntry } from '../../types';
 import type { App } from './app';
+import { moveLandmark } from './landmarks';
 import {
   exitFullscreen,
   toggleFullscreen,
@@ -9,7 +10,9 @@ import {
   toggleSidebar,
   toggleToolbar,
 } from './layout';
+import { openSelectedInEditor } from './openInEditor';
 import { findShortcut, getConfig } from './registry';
+import { closeSettings, isSettings, openSettings } from './settings';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebar';
 import { state, store } from './state';
@@ -46,7 +49,7 @@ function setExpanded(app: App, keys: string[]): void {
 }
 
 // ---------- keyboard (Storybook's default shortcuts) ----------
-function actions(app: App): Record<ShortcutAction, () => void> {
+export function actions(app: App): Record<ShortcutAction, () => void> {
   return {
     fullScreen: () => toggleFullscreen(app),
     togglePanel: () => togglePanel(app),
@@ -72,7 +75,15 @@ function actions(app: App): Record<ShortcutAction, () => void> {
       globalThis.open(iframeUrl(), '_blank');
     },
     copyStoryLink: () => void copy(location.href, 'Link copied'),
-    escape: () => exitFullscreen(app),
+    shortcutsPage: () => openSettings(app, 'shortcuts'),
+    aboutPage: () => openSettings(app, 'about'),
+    openInEditor: openSelectedInEditor,
+    goToPreviousLandmark: () => moveLandmark(-1),
+    goToNextLandmark: () => moveLandmark(1),
+    escape: () => {
+      if (isSettings(state.page)) closeSettings(app);
+      else exitFullscreen(app);
+    },
   };
 }
 
