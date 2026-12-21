@@ -4,6 +4,8 @@
  * are pointed at the client build, and `.svelte` / `.svelte.ts` files are compiled by our plugin.
  */
 import { mock } from 'bun:test';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { setupSvelte } from '../src/plugins/svelte';
@@ -21,5 +23,7 @@ export async function useSvelteClient(): Promise<void> {
   // Plugins stay registered for the whole run: register it once.
   if (Reflect.get(globalThis, REGISTERED) === true) return;
   Reflect.set(globalThis, REGISTERED, true);
-  Bun.plugin({ name: 'svelte (tests)', setup: setupSvelte });
+  // A fresh compile cache, so every run compiles (and covers the compiler calls)
+  const cache = mkdtempSync(join(tmpdir(), 'soroe-svelte-cache-'));
+  Bun.plugin({ name: 'svelte (tests)', setup: (build) => setupSvelte(build, cache) });
 }
