@@ -5,6 +5,8 @@
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { BUILTIN_ADDONS } from '../addonResolve';
+import { VERSION } from '../builder';
 import { loadConfig } from '../config';
 import { setLogLevel } from '../log';
 import { isSkillId, SKILL_BLURBS, SKILL_IDS, skillInputs, skillText } from './content';
@@ -21,6 +23,7 @@ function help(): string {
   const rows: [string, string][] = [
     ['--cwd <path>', 'Project directory of the catalog (default: current directory)'],
     ['--all', 'Print every skill in full'],
+    ['--mcp', "Name the tools of the dev server's MCP endpoint instead of commands"],
     ['-h, --help', 'Show this usage and every skill'],
   ];
   const skills: [string, string][] = SKILL_IDS.map((id) => [id, SKILL_BLURBS[id]]);
@@ -51,6 +54,7 @@ export async function skillsCommand(tokens: string[]): Promise<Outcome> {
     options: {
       cwd: { type: 'string' },
       all: { type: 'boolean', default: false },
+      mcp: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -80,7 +84,13 @@ export async function skillsCommand(tokens: string[]): Promise<Outcome> {
       out: `Unexpected arguments: ${rest.map((t) => `"${t}"`).join(' ')}. Run \`${COMMAND} --help\` for usage.`,
     };
   const config = await loadConfig(cwd);
-  const inputs = await skillInputs(config.root, config.preview);
+  const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
+  const inputs = await skillInputs(config.root, config.preview, {
+    renderer: config.renderer,
+    version: VERSION,
+    addons: config.addons.map((a) => a.id).filter((a) => !builtin.has(a)),
+    mcp: values.mcp,
+  });
   const ids = id === undefined ? SKILL_IDS : [id];
   return { code: 0, out: ids.map((s) => skillText(s, inputs)).join('\n\n---\n\n') };
 }
