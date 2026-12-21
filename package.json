@@ -41,6 +41,9 @@
     "./addons/react-router": "./src/addons/reactRouter/index.ts",
     "./addons/react-router/manager": "./src/addons/reactRouter/manager.ts",
     "./addons/react-router/preview": "./src/addons/reactRouter/preview.ts",
+    "./addons/react-i18next": "./src/addons/reactI18next/index.ts",
+    "./addons/react-i18next/manager": "./src/addons/reactI18next/manager.ts",
+    "./addons/react-i18next/preview": "./src/addons/reactI18next/preview.ts",
     "./addons/tag-badges/manager": "./src/addons/tagBadges/manager.ts",
     "./addons/tag-badges/manager-helpers": "./src/addons/tagBadges/managerHelpers.ts",
     "./addons/design": "./src/addons/design/index.ts",
@@ -94,6 +97,8 @@
     "react": ">=18",
     "react-dom": ">=18",
     "react-router": ">=7.0.2",
+    "i18next": ">=27.0.1",
+    "react-i18next": ">=18",
     "hono": ">=4.7",
     "preact": ">=10",
     "vue": ">=3.4",
@@ -127,6 +132,12 @@
       "optional": true
     },
     "react-router": {
+      "optional": true
+    },
+    "i18next": {
+      "optional": true
+    },
+    "react-i18next": {
       "optional": true
     },
     "hono": {
@@ -223,6 +234,7 @@
     "chai": "6.3.0",
     "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
+    "i18next": "27.2.16",
     "knip": "6.57.0",
     "lefthook": "2.3.3",
     "lit": "3.3.3",
@@ -232,6 +244,7 @@
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-i18next": "18.0.4",
     "react-router": "8.5.5",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",

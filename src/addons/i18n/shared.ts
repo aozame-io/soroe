@@ -14,6 +14,9 @@ import { isRecord, stringOr } from '../../guards';
 /** The global the toolbar menu sets and stories read. */
 export const LOCALE_GLOBAL = 'locale';
 
+/** Sent with the new locale when it is picked in the menu (`storybook-i18n`'s `EVENT_NAME`). */
+export const LOCALE_CHANGED = 'LOCALE_CHANGED';
+
 type Locales = Record<string, string>;
 
 export type I18nParameters = {
