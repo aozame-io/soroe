@@ -263,6 +263,11 @@ export function createController(o: ControllerOptions) {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
+    /** Show the current story or docs page again (after its module was hot-updated). */
+    async refresh(): Promise<void> {
+      if (docsId !== undefined) await select(docsId, 'docs');
+      else if (current !== undefined) await select(current.entry.id, 'story');
+    },
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
     },

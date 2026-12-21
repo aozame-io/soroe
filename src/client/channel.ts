@@ -37,6 +37,8 @@ export type A11yMode = 'error' | 'todo' | 'off';
 
 export type ToManager =
   | { type: 'previewReady'; globalTypes: Record<string, GlobalType>; initialGlobals: Globals }
+  /** Story modules were hot-updated: send the current selection again. */
+  | { type: 'storiesUpdated' }
   | {
       type: 'storyPrepared';
       id: string;
@@ -66,6 +68,7 @@ const TO_PREVIEW = new Set([
 ]);
 const TO_MANAGER = new Set([
   'previewReady',
+  'storiesUpdated',
   'storyPrepared',
   'storyRendered',
   'storyError',
