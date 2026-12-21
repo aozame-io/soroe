@@ -37,6 +37,8 @@ export default {
     'examples/**/__mocks__/*.{ts,tsx}',
     // mise の test:coverage タスクから直接実行する
     'scripts/*.ts',
+    // scripts/vendor.ts が vendor/ に束ねる入口（パスで渡す）。同梱するライブラリはここからだけ読む
+    'scripts/vendor/*.ts',
     // 試験が一時プロジェクトの入口から絶対パスで読む
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を

@@ -36,9 +36,10 @@ shfmt = "3.15.0"
 # CI では --frozen-lockfile を足す。素の bun install は bun.lock と package.json が
 # 食い違っていても黙って lockfile を書き換えるので、CI ではそれを落とさせたい。
 # CI の audit / secrets だけを回すときは SKIP_DEPS で依存の導入ごと飛ばせる。
+# 続けて scripts/vendor.ts が同梱する依存（テスト用ライブラリ・axe-core）を vendor/ に書き出す（bun.lock が変わったときだけ）。
 # 続けて lefthook が lefthook.yml の git フックを .git/hooks に張る。package.json の prepare に置かないのは、
 # 公開したパッケージにも残り、使う側の npm 11 が「承認されていないインストールスクリプト」と警告するため。
-postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %} && bunx --bun lefthook install{% endif %}"
+postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %} && bun scripts/vendor.ts && bunx --bun lefthook install{% endif %}"
 
 [tasks.setup]
 description = "ツールと依存関係をインストールする（各タスクから自動で呼ばれる）"
@@ -46,6 +47,11 @@ run = "mise install"
 # マニフェストが変わったときか、node_modules が消えたときだけ走らせる
 sources = ["package.json", "bun.lock", "mise.toml"]
 outputs = ["node_modules/.bin/knip"]
+
+[tasks.vendor]
+description = "同梱する依存（Testing Library・Vitest の expect / spy・chai・axe-core）を vendor/ に書き出し直す（mise install でも走る）"
+depends = ["setup"]
+run = "bun scripts/vendor.ts --force"
 
 # --- 開発・ビルド --------------------------------------------------------------
 

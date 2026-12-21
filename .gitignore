@@ -12,3 +12,4 @@ e2e/.hmr
 e2e/.out
 test-results
 playwright-report
+/vendor
