@@ -182,7 +182,7 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
 | `storybook-addon-remix-react-router`（35 万）                                   | ✅   | 移植（Apache-2.0）。パネルは React 無しで、中身はオブジェクトインスペクターでなく JSON |
 | `@storybook/addon-coverage`（32 万）                                            | ❌   | istanbul（Vite / webpack 前提）。Bun のカバレッジで考え直す                            |
 | `storybook-addon-rtl`（20 万）                                                  | 🟡   | 同梱の i18n が `dir` を切り替える。ツールの形は違う                                    |
-| `storybook-react-i18next`（16 万）                                              | ❌   |                                                                                        |
+| `storybook-react-i18next`（16 万）・`storybook-i18n`（35 万）                   | ✅   | 同梱の自前版（i18n に `parameters.locale`・`LOCALE_CHANGED` を足した）                 |
 
 ## 埋める順番
 

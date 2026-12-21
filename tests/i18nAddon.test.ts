@@ -3,8 +3,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
+import { LOCALE_CHANGED } from '../src/addons/i18n/index';
 import { visibleTools, type ManagerContext } from '../src/client/manager/registry';
 import { loadAddons } from '../src/client/manager/storybookApi';
+import { UPDATE_GLOBALS } from '../src/coreEvents';
 import type { API } from '../src/manager';
 import type { StoryContext } from '../src/types';
 
@@ -13,6 +15,10 @@ beforeAll(() => {
 });
 afterAll(async () => {
   await GlobalRegistrator.unregister();
+});
+
+test("LOCALE_CHANGED keeps storybook-i18n's event name", () => {
+  expect(LOCALE_CHANGED).toBe('LOCALE_CHANGED');
 });
 
 describe('manager: Locale tool', () => {
@@ -29,7 +35,11 @@ describe('manager: Locale tool', () => {
     updateGlobals: (g: Record<string, unknown>) => {
       globals = { ...globals, ...g };
     },
+    emit: (event: string, ...args: unknown[]) => {
+      emitted.push([event, ...args]);
+    },
   } as unknown as API;
+  const emitted: unknown[][] = [];
 
   beforeAll(async () => {
     await import('../src/addons/i18n/manager');
@@ -56,6 +66,7 @@ describe('manager: Locale tool', () => {
     s.value = 'ar';
     s.dispatchEvent(new Event('change'));
     expect(globals['locale']).toBe('ar');
+    expect(emitted).toEqual([[LOCALE_CHANGED, 'ar']]);
     expect(select().value).toBe('ar');
   });
 
@@ -79,11 +90,22 @@ test('preview: the decorator mirrors globals.locale onto <html lang dir>', async
   const { default: addon } = await import('../src/addons/i18n/preview');
   const decorator = addon.decorators?.[0];
   if (decorator === undefined) throw new Error('no decorator');
-  const run = (globals: Record<string, unknown>, parameters: Record<string, unknown> = {}) =>
-    Reflect.apply(decorator, undefined, [
-      () => 'story',
-      { globals, parameters } as unknown as StoryContext,
-    ]);
+  const { runEffects, withHooks } = await import('../src/previewHooks');
+  const { on } = await import('../src/client/preview/hub');
+  const updates: unknown[] = [];
+  on(UPDATE_GLOBALS, (payload: never) => {
+    updates.push(payload);
+  });
+  let n = 0;
+  const run = (globals: Record<string, unknown>, parameters: Record<string, unknown> = {}) => {
+    n += 1;
+    const context = { id: `s--${String(n)}`, globals, parameters } as unknown as StoryContext;
+    const result: unknown = withHooks('d', context, () =>
+      Reflect.apply(decorator, undefined, [() => 'story', context]),
+    );
+    runEffects();
+    return result;
+  };
   const root = document.documentElement;
   expect(run({ locale: 'ar' })).toBe('story');
   expect([root.lang, root.dir]).toEqual(['ar', 'rtl']);
@@ -93,4 +115,8 @@ test('preview: the decorator mirrors globals.locale onto <html lang dir>', async
   expect(root.dir).toBe('rtl');
   run({ locale: '' });
   expect(root.hasAttribute('dir')).toBe(false);
+  // storybook-i18n's `parameters.locale` switches the catalog's locale when the story is shown.
+  expect(updates).toEqual([]);
+  run({ locale: 'en' }, { locale: 'fr' });
+  expect(updates).toEqual([{ globals: { locale: 'fr' } }]);
 });

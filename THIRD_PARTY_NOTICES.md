@@ -21,6 +21,13 @@ in which the saved choice, `current` and the OS setting apply), so that its conf
 unchanged. Source: <https://github.com/hipstersmoothie/storybook-dark-mode>, MIT License, Copyright
 (c) 2019 Andrew Lisowski.
 
+## storybook-react-i18next and storybook-i18n
+
+`src/addons/reactI18next/preview.ts` follows the decorator of `storybook-react-i18next`, and
+`src/addons/i18n/` reads `storybook-i18n`'s globals, `parameters.locale` and `LOCALE_CHANGED`, so that
+their configuration works unchanged. Sources: <https://github.com/stevensacks/storybook-react-i18next>
+and <https://github.com/stevensacks/storybook-i18n>, MIT License, Copyright (c) 2021 and 2023 Storybook contributors.
+
 ## storybook-addon-remix-react-router
 
 `src/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from
