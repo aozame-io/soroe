@@ -35,8 +35,23 @@ const EXTENSIONS = [
 /** Package files don't change while the process runs (dev watches the project only). */
 const packageFiles = new Map<string, string | null>();
 
+/** Told of every project file docgen reads (the compile cache lists them with its entry). */
+let onRead: ((path: string) => void) | undefined;
+
+/** Runs `run` with `record` told of the project files it reads (including ones that don't exist). */
+export function recordingReads<T>(record: (path: string) => void, run: () => T): T {
+  const before = onRead;
+  onRead = record;
+  try {
+    return run();
+  } finally {
+    onRead = before;
+  }
+}
+
 function readText(path: string): string | undefined {
   const inPackage = path.includes('/node_modules/');
+  if (!inPackage) onRead?.(path);
   const cached = inPackage ? packageFiles.get(path) : undefined;
   if (cached !== undefined) return cached ?? undefined;
   let text: string | undefined;

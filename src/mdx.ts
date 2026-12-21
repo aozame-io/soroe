@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
+import { cached } from './compileCache';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir, ownPath } from './ownPaths';
@@ -220,10 +221,46 @@ function mdxDir(root: string, cacheDir: string): string {
     : join(cacheDir, 'mdx');
 }
 
+const configTexts = new Map<string, Promise<string>>();
+
+/**
+ * The config file and the project files it imports (remark / rehype plugins written in the
+ * project): MDX compile options come from there, so a cached page is found by their text too.
+ */
+function configText(configFile: string | undefined): Promise<string> {
+  if (configFile === undefined) return Promise.resolve('');
+  // read again when the config is saved (dev reloads it)
+  const key = `${configFile}\0${Bun.file(configFile).lastModified}`;
+  let found = configTexts.get(key);
+  if (found === undefined) {
+    found = (async () => {
+      const text = await Bun.file(configFile).text();
+      const local = new Bun.Transpiler({ loader: 'ts' })
+        .scanImports(text)
+        .map((i) => i.path)
+        .filter((p) => p.startsWith('.'));
+      const texts = await Promise.all(
+        local.map(async (spec) => {
+          const path = await Bun.resolve(spec, dirname(configFile)).catch(() => undefined);
+          return path === undefined ? spec : `${path}\0${await Bun.file(path).text()}`;
+        }),
+      );
+      return [text, ...texts].join('\0');
+    })();
+    configTexts.set(key, found);
+  }
+  return found;
+}
+
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
 export async function compileMdx(
   file: string,
-  config: { root: string; cacheDir: string; addons: readonly ResolvedAddon[] },
+  config: {
+    root: string;
+    cacheDir: string;
+    addons: readonly ResolvedAddon[];
+    configFile?: string | undefined;
+  },
 ): Promise<string> {
   const { root, cacheDir } = config;
   const addon = mdxAddon(config.addons);
@@ -239,12 +276,16 @@ export async function compileMdx(
   if (last?.source === source && last.addon === addon && (await Bun.file(target).exists())) {
     return target;
   }
-  const compiler = compilers.get(addon) ?? createCompiler(addon);
-  compilers.set(addon, compiler);
-  const compile = await compiler;
-  const code = await resolveBareImports(
-    await compile(source, { file, jsxImportSource: JSX_SOURCE }),
-    dirname(file),
+  const { contents: code } = await cached(
+    root,
+    ['mdx', addon.id, await configText(config.configFile), file, source],
+    async () => {
+      const compiler = compilers.get(addon) ?? createCompiler(addon);
+      compilers.set(addon, compiler);
+      const compile = await compiler;
+      const js = await compile(source, { file, jsxImportSource: JSX_SOURCE });
+      return { contents: await resolveBareImports(js, dirname(file)), loader: 'js' };
+    },
   );
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)

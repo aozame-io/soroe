@@ -23,3 +23,6 @@ pathIgnorePatterns = ["examples/**", "e2e/**", "bench/**"]
 coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**", "vendor/**"]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"
+# 試験はコンパイルのキャッシュ（node_modules/.cache/soroe/compile）を使わない。前の実行の結果で
+# コンパイラーの処理が飛ばされると、試験の中身とカバレッジが実行ごとに変わる（tests/compileCache.test.ts だけは使う）
+preload = ["./tests/noCompileCache.ts"]

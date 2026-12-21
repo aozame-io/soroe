@@ -52,6 +52,29 @@ catalog takes well under a second. Two things keep installs fast:
 - run: npx soroe test
 ```
 
+### Vue, Svelte and MDX: the compile cache
+
+Soroe keeps what it compiled from `.vue`, `.svelte` and `.mdx` files in
+`node_modules/.cache/soroe/compile` (Storybook's webpack builder uses `node_modules/.cache` the same
+way) and reads it back when a file, the files it read and the lockfile are unchanged. With 600
+Vue or Svelte stories that is most of the build: on 4 cores a cold build of 3–5 s becomes 0.5–1 s.
+Catalogs of React, Preact, Lit, HTML or hono/jsx have nothing to compile this way; their build is the
+same with or without it.
+
+To keep it between CI runs, cache the folder:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: node_modules/.cache/soroe/compile
+    key: soroe-compile-${{ github.sha }}
+    restore-keys: soroe-compile-
+- run: bunx soroe build
+```
+
+A build removes the entries it did not use, so the folder stays the size of one build. Set
+`SOROE_COMPILE_CACHE=off` to build without it.
+
 ## Publishing the catalog from CI
 
 See [Publish](../sharing/publish.md).

@@ -74,7 +74,7 @@ export function matching(src: string, open: number): number {
 }
 
 /** Whether `text[i]` (a `<`) follows a name, i.e. opens type arguments (`Name <`). */
-export function afterName(text: string, i: number): boolean {
+function afterName(text: string, i: number): boolean {
   let k = i - 1;
   while (k >= 0 && /\s/u.test(text[k] ?? '')) k -= 1;
   return k >= 0 && /[\w$]/u.test(text[k] ?? '');
