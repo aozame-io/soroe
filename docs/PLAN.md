@@ -43,6 +43,7 @@ web-catalog dev / build
 | play の道具      | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                     | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                              |
 | 型と lint        | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                              | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                         |
 | ビルドキャッシュ | いまは入れない。大規模リポで計測して遅くなったら検討する                                              | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                              |
+| ビジュアルテスト | PNG の読み書きと比較を自前で持つ。基準画像は OS ごと。CI は PR の base と撮り比べて知らせる           | pngjs・pixelmatch が要らない。OS とフォントで画素が変わる。意図した変更でも差分は出るので、落とさず人が見る                           |
 | テストランナー   | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                           |
 | a11y             | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`        | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                     |
 | MDX の変換       | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ       | 下の「MDX の計測」を参照                                                                                                              |
@@ -69,6 +70,7 @@ web-catalog dev / build
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
+- ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
 - beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景・グリッド・アウトライン・ビューポート・ズーム・globalTypes・テーマ
 - URL に args と globals を残す、キーボード操作
@@ -78,7 +80,7 @@ web-catalog dev / build
 
 ## Storybook との対応
 
-Chromatic との連携は入れない（決定済み）。
+Chromatic との連携は入れない（決定済み）。見た目の比較は自前で手元と CI で回す。
 
 | Storybook の機能                                                                     | ここでは                                                      |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
@@ -92,7 +94,8 @@ Chromatic との連携は入れない（決定済み）。
 | Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                 |
 | Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                          |
 | Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                       |
-| Chromatic・ビジュアルテスト                                                          | 入れない                                                      |
+| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                           |
+| Chromatic との連携                                                                   | 入れない                                                      |
 
 ## 次にやること（優先順）
 

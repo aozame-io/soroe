@@ -7,9 +7,9 @@ import { loadConfig } from './config';
 import { buildIndex } from './indexer';
 import { init } from './init';
 import { log } from './log';
-import type { ScreenshotOptions } from './runner';
 import { serveDir, serverUrl } from './serveStatic';
 import { MISSING_MODES } from './visual';
+import type { ScreenshotOptions } from './visualRunner';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog

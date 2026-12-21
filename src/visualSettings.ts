@@ -67,5 +67,7 @@ export function toVisualSettings(value: unknown): VisualSettings {
 
 /** Later layers win (config defaults, then meta, then story). Keys a layer leaves out are inherited. */
 export function mergeVisualSettings(...layers: VisualSettings[]): VisualSettings {
-  return layers.reduce<VisualSettings>((acc, layer) => ({ ...acc, ...layer }), {});
+  const out: VisualSettings = {};
+  for (const layer of layers) Object.assign(out, layer);
+  return out;
 }

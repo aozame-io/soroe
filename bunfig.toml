@@ -17,6 +17,8 @@ coveragePathIgnorePatterns = [
   "src/renderers/**",
   "src/testing.ts",
   "src/runner.ts",
+  "src/visualRunner.ts",
+  "src/timeout.ts",
   "tests/**",
   "examples/**",
 ]

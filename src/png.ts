@@ -1,8 +1,15 @@
 /**
  * Minimal PNG codec for visual tests: 8-bit, non-interlaced images in, RGBA out.
  * That covers what Chrome's screenshots produce, so no image library is needed.
+ * zlib comes from the web-standard (De)CompressionStream ('deflate' is the zlib format PNG uses).
  */
-import { deflateSync, inflateSync } from 'node:zlib';
+
+function pipe(
+  data: Uint8Array<ArrayBuffer>,
+  through: CompressionStream | DecompressionStream,
+): Promise<Uint8Array> {
+  return new Response(new Blob([data]).stream().pipeThrough(through)).bytes();
+}
 
 /** RGBA pixels, 4 bytes each, row by row. */
 export type RgbaImage = { width: number; height: number; data: Uint8Array };
@@ -65,7 +72,7 @@ function toRgba(pixels: Uint8Array, count: number, channels: number): Uint8Array
   return out;
 }
 
-export function decodePng(bytes: Uint8Array): RgbaImage {
+export async function decodePng(bytes: Uint8Array): Promise<RgbaImage> {
   if (!SIGNATURE.every((b, i) => bytes[i] === b)) throw new Error('PNG: bad signature');
   let width = 0;
   let height = 0;
@@ -79,7 +86,9 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
     if (type === 'IHDR') {
       width = u32(body, 0);
       height = u32(body, 4);
-      const [depth, colour, , , interlace] = body.subarray(8, 13);
+      const depth = body[8];
+      const colour = body[9];
+      const interlace = body[12];
       channels = CHANNELS[colour ?? -1] ?? 0;
       if (depth !== 8 || channels === 0 || interlace !== 0)
         throw new Error(
@@ -93,7 +102,7 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
     at += 12 + length;
   }
   if (width === 0 || height === 0) throw new Error('PNG: missing IHDR');
-  const raw = new Uint8Array(inflateSync(Buffer.concat(idat)));
+  const raw = await pipe(Buffer.concat(idat), new DecompressionStream('deflate'));
   const pixels = unfilter(raw, width, height, channels);
   return { width, height, data: toRgba(pixels, width * height, channels) };
 }
@@ -109,7 +118,7 @@ function chunk(type: string, body: Uint8Array): Uint8Array {
 }
 
 /** RGBA PNG with the "Up" filter on every row (cheap, and compresses UI screenshots well). */
-export function encodePng(image: RgbaImage): Uint8Array {
+export async function encodePng(image: RgbaImage): Promise<Uint8Array> {
   const { width, height, data } = image;
   const stride = width * 4;
   const raw = new Uint8Array((stride + 1) * height);
@@ -129,7 +138,7 @@ export function encodePng(image: RgbaImage): Uint8Array {
   return Buffer.concat([
     SIGNATURE,
     chunk('IHDR', header),
-    chunk('IDAT', deflateSync(raw)),
+    chunk('IDAT', await pipe(raw, new CompressionStream('deflate'))),
     chunk('IEND', new Uint8Array(0)),
   ]);
 }

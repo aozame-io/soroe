@@ -49,7 +49,9 @@ export function isVisualFailure(r: Pick<VisualResult, 'status'>): boolean {
 }
 
 /** Defaults to `CI` → fail (a forgotten baseline must not pass silently), elsewhere → write. */
-export function defaultMissing(env: Record<string, string | undefined> = process.env): MissingBaseline {
+export function defaultMissing(
+  env: Record<string, string | undefined> = process.env,
+): MissingBaseline {
   const ci = env['CI'];
   return ci !== undefined && ci !== '' && ci !== 'false' && ci !== '0' ? 'fail' : 'write';
 }
@@ -62,9 +64,7 @@ export function platformDir(dir: string, platform: string = process.platform): s
 export function snapshotFile(id: string, viewport: Viewport): string {
   const isDefault =
     viewport.width === DEFAULT_VIEWPORT.width && viewport.height === DEFAULT_VIEWPORT.height;
-  return isDefault
-    ? `${id}.png`
-    : `${id}@${String(viewport.width)}x${String(viewport.height)}.png`;
+  return isDefault ? `${id}.png` : `${id}@${String(viewport.width)}x${String(viewport.height)}.png`;
 }
 
 /** Every tolerance that is set must hold; with none set, any differing pixel fails. */
@@ -94,7 +94,7 @@ export async function checkSnapshot(
   const stem = file.replace(/\.png$/u, '');
   const evidence = (kind: 'baseline' | 'actual' | 'diff'): string => `images/${stem}.${kind}.png`;
   const exists = await baselineFile.exists();
-  const actual = decodePng(png);
+  const actual = await decodePng(png);
 
   if (!exists) {
     if (o.update || o.missing === 'write') {
@@ -112,7 +112,7 @@ export async function checkSnapshot(
   }
 
   const baselineBytes = await baselineFile.bytes();
-  const result = compareImages(decodePng(baselineBytes), actual, settings.threshold);
+  const result = compareImages(await decodePng(baselineBytes), actual, settings.threshold);
   const { diffPixels, diffRatio } = result;
   if (result.sameSize && within(diffPixels, diffRatio, settings))
     return { status: 'passed', diffPixels, diffRatio, images: {} };
@@ -123,7 +123,7 @@ export async function checkSnapshot(
   await Promise.all([
     save(join(o.reportDir, evidence('baseline')), baselineBytes),
     save(join(o.reportDir, evidence('actual')), png),
-    save(join(o.reportDir, evidence('diff')), encodePng(result.diff)),
+    save(join(o.reportDir, evidence('diff')), await encodePng(result.diff)),
   ]);
   const size = result.sameSize
     ? ''
@@ -232,7 +232,10 @@ ${body}
 
 /** A Markdown table cell: no pipes or line breaks, and no HTML (GitHub would render it). */
 const cell = (s: string): string =>
-  s.replaceAll('|', String.raw`\|`).replaceAll('\n', ' ').replaceAll('<', '&lt;');
+  s
+    .replaceAll('|', String.raw`\|`)
+    .replaceAll('\n', ' ')
+    .replaceAll('<', '&lt;');
 
 /** Markdown for `$GITHUB_STEP_SUMMARY`: counts plus one line per story that needs a look. */
 export function summaryMarkdown(results: VisualResult[], title = 'Visual tests'): string {

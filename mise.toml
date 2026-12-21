@@ -169,6 +169,31 @@ run = [
   "bun src/cli.ts test --cwd examples/vanilla",
 ]
 
+[tasks."test:visual"]
+description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
+depends = ["setup"]
+# 差分は examples/*/catalog-visual-report/index.html。このリポジトリでは基準画像をコミットしない
+# （OS とフォントで画素が変わるため。CI は test:visual:base で PR の base と比べる）
+run = [
+  "bun src/cli.ts test --visual --cwd examples/react",
+  "bun src/cli.ts test --visual --cwd examples/hono",
+  "bun src/cli.ts test --visual --cwd examples/vanilla",
+]
+
+[tasks."test:visual:update"]
+description = "手元の基準画像をいまの見た目で撮り直す（変える前に 1 回回しておくと、変えた後の test:visual が差分を出す）"
+depends = ["setup"]
+run = [
+  "bun src/cli.ts test --update --cwd examples/react",
+  "bun src/cli.ts test --update --cwd examples/hono",
+  "bun src/cli.ts test --update --cwd examples/vanilla",
+]
+
+[tasks."test:visual:base"]
+description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
+depends = ["setup"]
+run = "scripts/visual-against-base.sh"
+
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]

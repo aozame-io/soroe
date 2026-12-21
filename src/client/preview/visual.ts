@@ -28,7 +28,11 @@ function maskCss(selectors: string[]): string {
 }
 
 const nextFrame = async (): Promise<void> => {
-  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      resolve();
+    });
+  });
 };
 
 /** Apply the freeze / mask styles, wait for fonts and images, and return the story's box. */
