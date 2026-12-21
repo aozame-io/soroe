@@ -129,7 +129,8 @@ Storybook の API のうち、DOM の画面で意味のあるもの:
 - URL: `getUrlState` `getQueryParam`
 - globals / args: `getGlobals` `getStoryGlobals` `getUserGlobals` `getGlobalTypes` `updateGlobals` `updateStoryArgs` `resetStoryArgs`
 - チャンネル: `emit` `on`（解除関数を返す）`off` `once` `getChannel`
-- 状態・ショートカット: `getAddonState` `setAddonState` `setAddonShortcut`
+- 状態・ショートカット: `getAddonState` `setAddonState` `setAddonShortcut`（`showInMenu: true` でサイドバーのメニューにも出る。ショートカットのページで変えられる） `getShortcutKeys`
+- 設定のページ・エディタ: `changeSettingsTab('about' | 'shortcuts')` `closeSettings` `openInEditor({ file, line?, column? })`（dev サーバーだけ）
 - レイアウト: `togglePanel` `togglePanelPosition` `toggleNav` `toggleToolbar` `toggleFullscreen` `getSelectedPanel` `setSelectedPanel`
 - 通知: `addNotification` `clearNotification`
 

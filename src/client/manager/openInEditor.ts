@@ -1,0 +1,47 @@
+/**
+ * "Open in editor" (dev server only), as Storybook's: the server opens the story file in the user's
+ * editor (`Bun.openInEditor`: `$VISUAL` / `$EDITOR`, or `[debug] editor` in bunfig.toml).
+ */
+import { isRecord } from '../../guards';
+import { refEntryOf } from './refs';
+import { config, state } from './state';
+import { notify } from './ui';
+
+const OPEN_IN_EDITOR_ENDPOINT = '/__web-catalog/open-in-editor';
+
+export type OpenInEditorPayload = { file: string; line?: number; column?: number };
+export type OpenInEditorResult = OpenInEditorPayload & { error: string | null };
+
+async function request(payload: OpenInEditorPayload): Promise<string | null> {
+  try {
+    const res = await fetch(OPEN_IN_EDITOR_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const body: unknown = await res.json().catch(() => undefined);
+    const reported = isRecord(body) ? body['error'] : undefined;
+    if (typeof reported === 'string') return reported;
+    return res.ok ? null : `HTTP ${res.status}`;
+  } catch (error) {
+    return String(error);
+  }
+}
+
+export async function openInEditor(payload: OpenInEditorPayload): Promise<OpenInEditorResult> {
+  const error = await request(payload);
+  if (error !== null) notify(`Failed to open in editor — ${error}`);
+  return { ...payload, error };
+}
+
+/** The file of the selected entry, when it can be opened: dev server, not a composed catalog. */
+export function selectedFile(): string | undefined {
+  const id = state.selectedId;
+  if (!config.dev || id === undefined || refEntryOf(id) !== undefined) return undefined;
+  return state.index.entries[id]?.importPath;
+}
+
+export function openSelectedInEditor(): void {
+  const file = selectedFile();
+  if (file !== undefined) void openInEditor({ file });
+}
