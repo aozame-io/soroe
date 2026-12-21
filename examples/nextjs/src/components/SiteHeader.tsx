@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import logo from '@/assets/logo.svg';
+
 import styles from './SiteHeader.module.css';
 
 const inter = Inter({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-inter' });
@@ -20,7 +22,7 @@ export function SiteHeader() {
   return (
     <header className={`${styles['header']} ${inter.variable} ${inter.className}`}>
       <Link href="/" className={styles['brand']}>
-        <Image src="/logo.svg" alt="" width={32} height={32} priority />
+        <Image src={logo} alt="" priority />
         <span>{process.env.NEXT_PUBLIC_SITE_NAME}</span>
       </Link>
       <nav aria-label="メイン">

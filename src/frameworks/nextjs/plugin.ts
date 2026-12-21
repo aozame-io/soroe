@@ -10,15 +10,16 @@
  * ```
  *
  * Path aliases (`@/components/...`) come from the project's tsconfig.json and image imports
- * are handled by Bun itself. CSS Modules go through `../../plugins/cssModules` (see there why).
+ * become `{ src, width, height, blurDataURL }` as in Next.js. CSS Modules go through `../../plugins/cssModules` (see there why).
  */
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
-import { ownPath } from '../../ownPaths';
+import { ownPath, PACKAGE_ROOT } from '../../ownPaths';
 import { setupCssModules } from '../../plugins/cssModules';
 import { setupSingleCopy } from '../singleCopy';
+import { imageSize } from './imageSize';
 
 /** `next/*` module → its stand-in in `./mocks`. */
 const MODULES: Record<string, string> = {
@@ -39,6 +40,13 @@ const MODULES: Record<string, string> = {
 };
 
 const FONT_NAMESPACE = 'web-catalog-next-font';
+const IMAGE_NAMESPACE = 'web-catalog-next-image';
+const IMAGE_PREFIX = 'next-image:';
+const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico|bmp|svg)$/iu;
+const JS_IMPORTS = new Set(['import-statement', 'require-call', 'dynamic-import']);
+const OWN_SOURCE = join(PACKAGE_ROOT, 'src') + sep;
+/** web-catalog's own modules (the mocks, renderers...), which keep React's own JSX runtime. */
+const isOwnSource = (path: string): boolean => path.startsWith(OWN_SOURCE);
 const FONT_FILE = /^(?:\.{1,2}\/)[^'"`]+\.(?:woff2?|ttf|otf|eot)$/u;
 
 /** Names imported from `next/font/google` in `source` (`import { Inter, Roboto_Mono as Mono }`). */
@@ -96,6 +104,18 @@ function localModule(source: string, importer: string): string {
   ].join('\n');
 }
 
+/**
+ * A static image import as Next.js gives it: `{ src, width, height, blurDataURL }` (Storybook's
+ * Next.js framework does the same; `blurDataURL` is the image itself, as there).
+ */
+async function imageModule(file: string): Promise<string> {
+  const size = imageSize(new Uint8Array(await Bun.file(file).arrayBuffer()));
+  return [
+    `import src from ${JSON.stringify(file)};`,
+    `export default { src, height: ${String(size?.height)}, width: ${String(size?.width)}, blurDataURL: src };`,
+  ].join('\n');
+}
+
 const nextPlugin: BunPlugin = {
   name: 'web-catalog:nextjs',
   setup(build) {
@@ -106,6 +126,26 @@ const nextPlugin: BunPlugin = {
     build.onResolve({ filter }, ({ path }) => ({
       path: mock(MODULES[path.replace(/\.js$/u, '')] ?? 'empty'),
     }));
+    // The project's JSX goes through a runtime that lets async (server) components render anywhere
+    build.onResolve({ filter: /^react\/jsx(?:-dev)?-runtime$/u }, ({ importer }) =>
+      isOwnSource(importer)
+        ? undefined
+        : { path: ownPath('#internal/frameworks/nextjs/jsxRuntime') },
+    );
+    // Image imports from JS become Next.js's static image objects; the module itself imports the file
+    build.onResolve({ filter: IMAGE_FILE }, ({ path, importer, kind, resolveDir }) => {
+      if (!JS_IMPORTS.has(kind) || importer.startsWith(IMAGE_PREFIX) || isOwnSource(importer))
+        return undefined;
+      const file = /^(?:\.{1,2}\/|\/)/u.test(path)
+        ? resolve(resolveDir, path)
+        : // oxlint-disable-next-line node/no-sync -- dev サーバーのプラグインの onResolve は同期で答える
+          Bun.resolveSync(path, resolveDir);
+      return { path: `${IMAGE_PREFIX}${file}`, namespace: IMAGE_NAMESPACE };
+    });
+    build.onLoad({ filter: /.*/u, namespace: IMAGE_NAMESPACE }, async ({ path }) => {
+      const file = path.slice(IMAGE_PREFIX.length);
+      return { contents: await imageModule(file), loader: 'js', resolveDir: dirname(file) };
+    });
     // The exports of `next/font/google` depend on the importing file, so the module is generated per importer
     build.onResolve({ filter: /^next\/font\/(?:google|local)$/u }, ({ path, importer }) => ({
       path: `${path.endsWith('google') ? 'google' : 'local'}:${importer}`,

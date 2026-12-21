@@ -52,7 +52,7 @@ const nuxtPlugin: BunPlugin = {
       const code = await Bun.file(path).text();
       return {
         // Story files are loaded here, not by the dev server's story plugin (it comes after this one).
-        contents: hotStory(injectIntoModule(code, await table(root), path), path),
+        contents: hotStory(injectIntoModule(code, await table(root), path), path, code),
         loader: path.endsWith('js') ? 'js' : 'ts',
       };
     });
