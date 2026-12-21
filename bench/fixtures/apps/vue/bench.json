@@ -1,0 +1,9 @@
+{
+  "story": "components-button--primary",
+  "hmr": {
+    "file": "src/components/Button.vue",
+    "find": "<button\n    :type",
+    "insert": "<button\n    data-hmr=\"TAG\"\n    :type"
+  },
+  "ready": "#storybook-root .btn"
+}

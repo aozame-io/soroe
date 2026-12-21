@@ -16,8 +16,8 @@ linker = "hoisted"
 coverageThreshold = { lines = 0.9, functions = 0.9 }
 coverageSkipTestFiles = true
 # 例のカタログの試験（examples/*/stories.test.ts）は、例ごとの tsconfig・bunfig で回す（mise run test:examples）。
-# e2e/*.spec.ts は Playwright の試験（mise run test:e2e）
-pathIgnorePatterns = ["examples/**", "e2e/**"]
+# e2e/*.spec.ts は Playwright の試験（mise run test:e2e）。bench/ は計測スクリプト（bench/README.md）
+pathIgnorePatterns = ["examples/**", "e2e/**", "bench/**"]
 # 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）。
 # vendor/ は同梱したほかのライブラリ（scripts/vendor.ts）なので数えない
 coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**", "vendor/**"]

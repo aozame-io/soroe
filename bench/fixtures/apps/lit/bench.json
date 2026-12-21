@@ -1,0 +1,9 @@
+{
+  "story": "components-button--primary",
+  "hmr": {
+    "file": "src/components/Button.ts",
+    "find": "return html`<button\n      type=",
+    "insert": "return html`<button\n      data-hmr=\"TAG\"\n      type="
+  },
+  "ready": "#storybook-root .btn"
+}

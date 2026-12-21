@@ -1,0 +1,12 @@
+diff --git a/apps/storybook/stories/radio-group.stories.module.css b/apps/storybook/stories/radio-group.stories.module.css
+index b5982cf9..c5b4907b 100644
+--- a/apps/storybook/stories/radio-group.stories.module.css
++++ b/apps/storybook/stories/radio-group.stories.module.css
+@@ -17,7 +17,6 @@
+     box-shadow: 0 0 0 1px var(--color-red);
+   }
+ 
+-  ,
+   &[data-disabled] {
+     opacity: 0.5;
+   }

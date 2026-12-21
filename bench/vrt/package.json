@@ -1,0 +1,39 @@
+{
+  "name": "fx-vrt-react",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/addon-vitest": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@storybook/test-runner": "0.26.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
+    "jest-image-snapshot": "6.5.2",
+    "lost-pixel": "3.22.0",
+    "msw": "2.15.0",
+    "msw-storybook-addon": "3.0.4",
+    "playwright": "1.63.0",
+    "storybook": "11.0.7",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "playwright": "1.63.0",
+    "playwright-core": "1.63.0"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}
