@@ -117,7 +117,7 @@ locale, a viewport. Each mode gets its own screenshot, `<story id>.<mode>.png`, 
 again (loaders, play function and all) for each one. Modes set on the preview or a meta are inherited
 and merged by name, so a story can turn one off with `disable: true`.
 
-```tsx file=src/components/Button.stories.tsx
+```tsx file=src/components/Button.stories.tsx project=modes
 import type { Meta, StoryObj } from 'web-catalog';
 
 import { Button } from './Button';

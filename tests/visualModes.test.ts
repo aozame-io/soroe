@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import { runTests, type TestOptions } from '../src/runner';
 import type { VisualResult } from '../src/visual';
+import { stableShot } from '../src/visualCapture';
 
 const out: string[] = [];
 const statuses = (results: VisualResult[] | undefined): Record<string, string> =>
@@ -59,19 +60,6 @@ export const Random = {
   parameters: { visual: { ignoreSelectors: ['.rand'] } },
 };
 export const Viewport = { render: () => '<p>whole viewport</p>', parameters: { visual: { cropToViewport: true } } };
-export const Restless = {
-  render: () => (el) => {
-    el.innerHTML = '<p style="padding:8px">moving</p>';
-    let on = true;
-    const tick = () => {
-      if (!on) return;
-      el.firstChild.style.background = 'rgb(' + (Math.floor(performance.now()) % 256) + ',0,0)';
-      requestAnimationFrame(tick);
-    };
-    tick();
-    return () => { on = false; };
-  },
-};
 `;
 
 describe('modes, Chromatic parameters, media, ignored areas, stability, workers', () => {
@@ -141,10 +129,6 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
     const s = statuses(summary.visual?.results);
     for (const file of ['features--modes.dark.png', 'features--random.png', 'features--print.png'])
       expect(s[file]).toBe('passed');
-    // a page that never settles is reported as such
-    const restless = summary.visual?.results.find((r) => r.id === 'features--restless');
-    expect(restless?.status).toBe('changed');
-    expect(restless?.message).toContain('kept changing');
   });
 
   test('isVisualTest() reads the flag the runner sets', async () => {
@@ -158,7 +142,7 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
   test('baselines of removed stories are reported, and deleted with --update', async () => {
     await Bun.write(
       join(fdir, 'src/Features.stories.js'),
-      featureStories.replace(/export const Restless[\s\S]*$/u, ''),
+      featureStories.replace(/export const Viewport[^\n]*\n/u, ''),
     );
     await Bun.write(join(fdir, 'shots/features--gone.png'), new Uint8Array([1]));
     const summary = await run({ maxWorkers: 1 });
@@ -169,7 +153,54 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
     expect(out.join('\n')).toContain('obsolete');
     await run({}, { update: true });
     expect(await Bun.file(join(fdir, 'shots/features--gone.png')).exists()).toBe(false);
-    expect(await Bun.file(join(fdir, 'shots/features--restless.png')).exists()).toBe(false);
+    expect(await Bun.file(join(fdir, 'shots/features--viewport.png')).exists()).toBe(false);
     expect(await Bun.file(join(fdir, 'shots/features--print.png')).exists()).toBe(true);
   });
 });
+
+test('retakes until two screenshots in a row match, and says when the page never settles', async () => {
+  const bytes = (n: number): Uint8Array => Uint8Array.of(n);
+  const sequence = (...ns: number[]) => {
+    let i = 0;
+    return async (): Promise<Uint8Array> => {
+      const n = ns[Math.min(i, ns.length - 1)] ?? 0;
+      i += 1;
+      return bytes(n);
+    };
+  };
+  // equal to the baseline at once: one screenshot
+  expect(await stableShot(sequence(1, 2), bytes(1))).toEqual({ png: bytes(1) });
+  // a late change settles: 1, 2, 2
+  expect(await stableShot(sequence(1, 2, 2), bytes(9))).toEqual({ png: bytes(2) });
+  // reaching the baseline on a retake is enough too
+  expect(await stableShot(sequence(1, 9), bytes(9))).toEqual({ png: bytes(9) });
+  // no baseline yet: still waits for two equal screenshots
+  expect(await stableShot(sequence(3, 3), undefined)).toEqual({ png: bytes(3) });
+  const restless = await stableShot(sequence(1, 2, 3, 4, 5, 6), undefined);
+  expect(restless.png).toEqual(bytes(5));
+  expect(restless.note).toContain('kept changing over 5 captures');
+});
+
+test('a page that reloads under a story (as msw does for a page it does not control) gets one retry', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wc-reload-'));
+  try {
+    await Bun.write(
+      join(dir, 'src/Reload.stories.js'),
+      `export default { title: 'Reload' };
+export const Once = {
+  loaders: [async () => {
+    if (sessionStorage.getItem('reloaded') === null) {
+      sessionStorage.setItem('reloaded', '1');
+      location.reload();
+      await new Promise(() => {});
+    }
+  }],
+  render: () => '<p>after the reload</p>',
+};`,
+    );
+    const summary = await runTests({ cwd: dir, renderer: 'vanilla', timeout: 5000, maxWorkers: 1 });
+    expect(summary.results.map((r) => r.status)).toEqual(['passed']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}, 30_000);

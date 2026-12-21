@@ -89,13 +89,24 @@ async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void>
   }
 }
 
-async function runtimeReady(view: Bun.WebView): Promise<boolean> {
+const READY = 'typeof globalThis.__WEB_CATALOG__?.test === "function"';
+/** Set on a page once a story ran on it, to tell a reloaded page from the old one. */
+const USED = '__WEB_CATALOG_PAGE_USED__';
+
+async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> {
   try {
-    return await view.evaluate<boolean>('typeof globalThis.__WEB_CATALOG__?.test === "function"');
+    return await view.evaluate<boolean>(fresh ? `${READY} && globalThis.${USED} !== true` : READY);
   } catch {
     // The page is navigating: not ready yet.
     return false;
   }
+}
+
+/** After a reload started under a story: wait for the new page, not the old one still unloading. */
+async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
+  while (!(await runtimeReady(view, true)) && Date.now() < deadline) await Bun.sleep(25);
 }
 
 /** The page went away under the story (a reload), as opposed to the story failing. */
@@ -126,10 +137,11 @@ async function runStory(
   visual: boolean,
 ): Promise<StoryResult> {
   const result = await runOne(view, entry, timeout, visual);
-  // A service worker taking over or a form submitting reloads the page: that is not the
-  // story's fault, so it gets one more try once the preview is back.
+  // A service worker taking over (msw reloads a page it does not control yet) or a form
+  // submitting reloads the page: not the story's fault, so it gets one more try on the new page.
   if (result.status === 'passed' || !(navigated(result) || !(await runtimeReady(view))))
     return result;
+  await waitForReload(view, timeout);
   return runOne(view, entry, timeout, visual);
 }
 
@@ -141,8 +153,10 @@ async function runOne(
 ): Promise<StoryResult> {
   try {
     await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
-    // Set per story: a page that reloaded has lost it.
-    if (visual) await view.evaluate(`globalThis.${VISUAL_TEST_FLAG} = true`);
+    // Set per story: a page that reloaded has lost them.
+    await view.evaluate(
+      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
+    );
     const raw = await withTimeout(
       view.evaluate(`globalThis.__WEB_CATALOG__.test(${JSON.stringify(entry.id)})`),
       timeout,

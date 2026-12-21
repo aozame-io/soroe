@@ -9,7 +9,7 @@ const STYLE_ID = 'wc-visual-test';
 /** Finish animations and transitions at once and hide the text caret: they are timing, not design. */
 const FREEZE = `*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;caret-color:transparent!important}`;
 
-export type CaptureArea = { x: number; y: number; width: number; height: number };
+type CaptureArea = { x: number; y: number; width: number; height: number };
 
 export type CaptureOptions = {
   /** Painted over (`parameters.visual.mask`). */
