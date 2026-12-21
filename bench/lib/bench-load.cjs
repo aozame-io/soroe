@@ -9,7 +9,10 @@ const [fx, outFile] = process.argv.slice(2);
 const { story, ready } = JSON.parse(fs.readFileSync(path.join(fx, 'bench.json'), 'utf8'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    // PW_CHROMIUM: a Chromium of its own when the installed browsers do not match this Playwright
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const out = {};
   const tools = (process.env.TOOLS || 'wc sb').split(/\s+/);
   for (const [tool, dir, port] of [

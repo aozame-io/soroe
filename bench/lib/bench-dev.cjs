@@ -18,6 +18,17 @@ const hmrFile = path.join(fx, cfg.hmr.file);
 const original = fs.readFileSync(hmrFile, 'utf8');
 if (!original.includes(cfg.hmr.find)) throw new Error(`"${cfg.hmr.find}" not found in ${hmrFile}`);
 
+/** Storybook's CLI: storybook 10+ ships dist/bin/dispatcher.js, 9 dist/bin/index.cjs; workspaces hoist it. */
+function storybookBin() {
+  for (let dir = path.resolve(fx); ; dir = path.dirname(dir)) {
+    for (const bin of ['dispatcher.js', 'index.cjs']) {
+      const file = path.join(dir, 'node_modules/storybook/dist/bin', bin);
+      if (fs.existsSync(file)) return file;
+    }
+    if (dir === path.dirname(dir)) throw new Error(`no storybook CLI above ${fx}`);
+  }
+}
+
 function start() {
   const env = { ...process.env, STORYBOOK_DISABLE_TELEMETRY: '1' };
   // WC_CMD (JSON array) swaps in another build of the CLI, e.g. an AOT executable
@@ -27,18 +38,7 @@ function start() {
   const [cmd, args] =
     tool === 'wc'
       ? [wcCmd[0], [...wcCmd.slice(1), 'dev', '-p', String(port)]]
-      : [
-          'node',
-          [
-            'node_modules/storybook/dist/bin/dispatcher.js',
-            'dev',
-            '-p',
-            String(port),
-            '--ci',
-            '--no-open',
-            '--quiet',
-          ],
-        ];
+      : ['node', [storybookBin(), 'dev', '-p', String(port), '--ci', '--no-open', '--quiet']];
   return spawn(cmd, args, { cwd: fx, env, stdio: 'ignore', detached: true });
 }
 async function untilHttp(proc) {
@@ -55,7 +55,10 @@ async function untilHttp(proc) {
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    // PW_CHROMIUM: a Chromium of its own when the installed browsers do not match this Playwright
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const context = await browser.newContext();
   // The iframe's first navigation keeps the window of its initial blank document (the script does
   // not run again), so the observer is attached to the current document again before each save.
@@ -82,10 +85,12 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   const samples = [];
   try {
     for (let i = 0; i < runs; i++) {
-      // "cold" for Storybook = no Vite dep-optimizer cache; soroe keeps no cache at all
-      if (tool === 'sb')
-        for (const d of ['node_modules/.cache', 'node_modules/.vite'])
-          fs.rmSync(path.join(fx, d), { recursive: true, force: true });
+      // Cold starts: Storybook without its Vite dep-optimizer cache, soroe without its compile cache
+      const caches =
+        tool === 'sb'
+          ? ['node_modules/.cache', 'node_modules/.vite']
+          : ['node_modules/.cache/soroe'];
+      for (const d of caches) fs.rmSync(path.join(fx, d), { recursive: true, force: true });
       const t0 = performance.now();
       const proc = start();
       try {

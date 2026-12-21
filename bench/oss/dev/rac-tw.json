@@ -1,0 +1,8 @@
+{
+  "story": "button--primary",
+  "hmr": {
+    "file": "src/Button.tsx",
+    "find": "          {children}\n",
+    "insert": "          {children}<i data-hmr=\"TAG\">hmr</i>\n"
+  }
+}
