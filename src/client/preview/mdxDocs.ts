@@ -5,8 +5,8 @@ import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
 import { append } from '../mdx/jsx-runtime';
 import { withScope, type MdxScope, type Resolved } from '../mdx/scope';
+import { storyArgTypes } from './argTypesTables';
 import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
-import { argsTable } from './docsParts';
 import { toError } from './dom';
 
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
@@ -106,9 +106,9 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     argsTable: (e) => {
       const options = optionsFor(e);
       const prepared = options === undefined ? undefined : section(options, e)?.prepared;
-      return prepared === undefined
+      return prepared === undefined || options === undefined
         ? document.createElement('div')
-        : argsTable(prepared.argTypes, prepared.initialArgs);
+        : storyArgTypes(prepared, options.mod);
     },
     source: (e) => e.source,
     mountComponent: (el, render) => {

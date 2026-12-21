@@ -121,6 +121,8 @@ export const Primary: Story = { args: { variant: 'primary' } };
 
 - `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
+- Controls パネルは Storybook と同じく、既定では名前とコントロールだけを出す。`parameters.controls` の `expanded: true`（説明と既定値も出す）・`sort`（`'alpha'` / `'requiredFirst'`）・`include` / `exclude`（名前の配列か RegExp）・`matchers`（例: `{ color: /(background|color)$/i, date: /Date$/ }`）・`presetColors`・`disable` が使える。Docs の表は `parameters.docs.argTypes` の `include` / `exclude` / `sort`
+- meta の `subcomponents` は Docs の表にタブで並ぶ。docgen は無いので、表の中身は `parameters.docs.extractArgTypes(component)` が返す argTypes から作る
 - Docs ページは Storybook と同じく `tags: ['autodocs']` を付けたコンポーネントにだけ作る（meta・story か、preview の `tags` で全部に。`'!autodocs'` で外す）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
 - Docs ページには Storybook と同じく、テスト・`mount` を使うストーリー・`parameters.docs.disable`・`tags.hideFromAutodocs` のタグが付いたものを出さない。どれかに `autodocs` が付いていれば、それが付いたストーリーだけを出す
 - サイドバーには `dev` タグのあるものだけが出る（`'!dev'` で隠す）。検索欄の横のボタンでタグの絞り込み（含める / 除く）ができ、選択は URL の `tags=` に残る。設定の `tags` で既定の選択や隠し方を決められる

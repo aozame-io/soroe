@@ -14,7 +14,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | Storybook の機能                                                                                       | 状態 | メモ                                                                                                               |
 | ------------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------ |
 | CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）           | ✅   |                                                                                                                    |
-| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`（型だけ）                  | 🟡   | `subcomponents` の ArgTypes をタブで並べる表示が無い                                                               |
+| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                            | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
 | `beforeEach`（preview・meta・story）、片付け関数を返す                                                 | ✅   |                                                                                                                    |
 | `afterEach`（preview・meta・story）                                                                    | ✅   | play の後に走る。Storybook 9 から                                                                                  |
 | `beforeAll`（preview）                                                                                 | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
@@ -77,15 +77,15 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 組み込みの機能（essentials）
 
-| Storybook の機能                                                                              | 状態 | メモ                                                   |
-| --------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------ |
-| Actions（`fn()`・`argTypesRegex` 相当）                                                       | ✅   |                                                        |
-| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                     | ✅   |                                                        |
-| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                     | ✅   |                                                        |
-| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`disable`      | ❌   |                                                        |
-| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー） | ✅   | `web-catalog/highlight`。a11y の違反の位置もこれで示す |
-| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes | ✅   |                                                        |
-| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                     | ✅   |                                                        |
+| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Actions（`fn()`・`argTypesRegex` 相当）                                                                  | ✅   |                                                                                                                                    |
+| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                                | ✅   |                                                                                                                                    |
+| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                                | ✅   |                                                                                                                                    |
+| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`presetColors`・`disable` | ✅   | 既定は Storybook と同じく名前とコントロールだけの表示（`expanded: true` で説明と既定値も）。docs の表は `parameters.docs.argTypes` |
+| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー）            | ✅   | `web-catalog/highlight`。a11y の違反の位置もこれで示す                                                                             |
+| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes            | ✅   |                                                                                                                                    |
+| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                                | ✅   |                                                                                                                                    |
 
 ## Docs
 
@@ -128,8 +128,8 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 3. **画面**: ~~タグの絞り込みと `tags` の設定~~（済み）、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
    ~~ショートカットと About のページ、F6、エディタで開く~~（済み）
 4. ~~**Highlight** と a11y の見え方のシミュレーション~~（済み）
-5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、`subcomponents`、
-   `parameters.controls` の `include` などの表示の設定
+5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、~~`subcomponents`、
+   `parameters.controls` の `include` などの表示の設定~~（済み）
 6. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
    `staticDirs`・`previewBody`・`managerHead`・`env`・`docs.defaultName`
 7. **Change detection** と状態の API
