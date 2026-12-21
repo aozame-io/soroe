@@ -121,7 +121,10 @@ async function wcOpen(page, port, e) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    // PW_CHROMIUM: a Chromium of its own when the installed browsers do not match this Playwright
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const serve = (dir, port) =>
     spawn('bun', [path.join(__dirname, 'serve.ts'), dir, String(port)], { stdio: 'ignore' });
   const P = Number(process.env.PORT_BASE || 6321);

@@ -39,6 +39,18 @@ describe('story files accept their own hot updates', () => {
     expect(storyFilter([]).test('/p/a.stories.ts')).toBe(false);
   });
 
+  test("the filter reads Storybook's extglobs", () => {
+    const filter = storyFilter(['src/**/*.@(mdx|stories.@(js|ts))', '*.?(x)story.+(m)js']);
+    expect(filter.test('/p/src/Button.stories.ts')).toBe(true);
+    expect(filter.test('/p/src/Intro.mdx')).toBe(true);
+    expect(filter.test('/p/src/Button.stories.tsx')).toBe(false);
+    expect(filter.test('/p/a.xstory.mmjs')).toBe(true);
+    expect(filter.test('/p/a.story.mjs')).toBe(true);
+    expect(filter.test('/p/a.story.js')).toBe(false);
+    expect(storyFilter(['*.!(a|b).ts', 'a(b).ts']).test('/p/x.c.ts')).toBe(true);
+    expect(storyFilter(['a(b).ts']).test('/p/a(b).ts')).toBe(true);
+  });
+
   test('a story file gets the accept appended; other files are left to the bundler', async () => {
     await Bun.write(join(root, 'src/Button.stories.ts'), 'export default {};\n// last line');
     await Bun.write(join(root, 'other/Button.stories.ts'), 'export default {};');
@@ -113,9 +125,13 @@ describe('the bunfig of the dev server', () => {
 
   test('our plugins go around the project ones, which are named so the cache folder finds them', () => {
     const empty = serveBunfig('', root, false);
-    expect(empty).toMatch(/^\[serve\.static\]\nplugins = \[".*storyHotPlugin\.ts"\]\n$/u);
+    expect(empty).toMatch(
+      /^\[serve\.static\]\nplugins = \[".*cssModules\.ts", ".*storyHotPlugin\.ts"\]\n$/u,
+    );
     const mocks = serveBunfig('', root, true);
-    expect(mocks).toMatch(/plugins = \[".*servePlugin\.ts", ".*storyHotPlugin\.ts"\]/u);
+    expect(mocks).toMatch(
+      /plugins = \[".*servePlugin\.ts", ".*cssModules\.ts", ".*storyHotPlugin\.ts"\]/u,
+    );
     const own = serveBunfig(
       '[install]\nexact = true\n\n[serve.static]\nplugins = [\n  "./p.ts",\n  \'/abs/q.ts\',\n  "not-installed-plugin",\n]\nenv = false\n\n[test]\nroot = "."\n',
       root,

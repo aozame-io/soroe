@@ -1,0 +1,8 @@
+{
+  "story": "components-accordion--basic",
+  "hmr": {
+    "file": "src/components/accordion/accordion-item-trigger.tsx",
+    "find": "return <ark.button {...mergedProps} ref={ref} />",
+    "insert": "return <><i data-hmr=\"TAG\">hmr</i><ark.button {...mergedProps} ref={ref} /></>"
+  }
+}

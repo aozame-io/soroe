@@ -1,0 +1,8 @@
+{
+  "story": "components-accordion--basic",
+  "hmr": {
+    "file": "src/lib/components/accordion/examples/basic.svelte",
+    "find": "<Accordion.Root class={styles.Root} defaultValue={['ark-ui']}>",
+    "insert": "<Accordion.Root class={styles.Root} defaultValue={['ark-ui']}><i data-hmr=\"TAG\">hmr</i>"
+  }
+}
