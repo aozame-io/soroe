@@ -38,6 +38,11 @@ export default {
     // SvelteKit の例は svelte.config.js の kit.alias（$ui）から読む
     'examples/nuxt/app/{composables,utils,components}/**/*.{ts,vue}',
     'examples/sveltekit/src/lib/components/*.svelte',
+    // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
+    'e2e/*.spec.ts',
+    // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
+    'e2e/fixtures/*/web-catalog.config.ts',
+    'e2e/fixtures/*/src/**/*.stories.ts',
   ],
   // 例の bunfig.toml に書く Tailwind のプラグインと、
   // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
@@ -48,6 +53,7 @@ export default {
   project: [
     'src/**/*.{ts,tsx,astro}',
     'tests/**/*.ts',
+    'e2e/**/*.ts',
     'scripts/**/*.ts',
     'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
   ],
