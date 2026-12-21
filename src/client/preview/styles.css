@@ -160,29 +160,36 @@ body.wc-grid {
   border-top: 1px solid #e3e6ea;
 }
 
-.wc-docs-source .wc-tk-comment {
+.wc-docs-source .wc-tk-comment,
+.wc-docs-code .wc-tk-comment {
   font-style: italic;
   color: #6b7380;
 }
 
-.wc-docs-source .wc-tk-string {
+.wc-docs-source .wc-tk-string,
+.wc-docs-code .wc-tk-string {
   color: #0a7d48;
 }
 
-.wc-docs-source .wc-tk-keyword {
+.wc-docs-source .wc-tk-keyword,
+.wc-docs-code .wc-tk-keyword {
   color: #8a3ffc;
 }
 
-.wc-docs-source .wc-tk-number {
+.wc-docs-source .wc-tk-number,
+.wc-docs-code .wc-tk-number {
   color: #b35c00;
 }
 
-.wc-docs-source .wc-tk-tag {
+.wc-docs-source .wc-tk-tag,
+.wc-docs-code .wc-tk-tag {
   color: #c0264a;
 }
 
 .wc-docs-source .wc-tk-attr,
-.wc-docs-source .wc-tk-prop {
+.wc-docs-source .wc-tk-prop,
+.wc-docs-code .wc-tk-attr,
+.wc-docs-code .wc-tk-prop {
   color: #1f5fbf;
 }
 
@@ -302,4 +309,10 @@ body.wc-grid {
 
 #error-display pre {
   white-space: pre-wrap;
+}
+
+.wc-docs-subtitle {
+  margin: -8px 0 16px;
+  font-size: 18px;
+  color: #6b7280;
 }

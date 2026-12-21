@@ -7,7 +7,8 @@ exact = true
 [test]
 # カバレッジは `mise run test:coverage` で出す。下回ったら落とす下限（**ファイルごと**に見る）。
 # ブラウザの中でしか動かないところ（manager の画面・preview の実行時・レンダラー・play の道具）は
-# bun test では数えず、本物のブラウザで確かめる。
+# bun test では数えず、本物のブラウザで確かめる。テストランナー（src/runner.ts）も Chrome を動かすので、
+# CI の stories ジョブ（`mise run test:stories`）で例のカタログを丸ごと回して確かめる。
 # 関数の下限が行より低いのは、CLI の出力やエラーの組み立てなど 1 行の小さな関数が多いため。
 coverageThreshold = { lines = 0.8, functions = 0.6 }
 coverageSkipTestFiles = true
@@ -15,6 +16,7 @@ coveragePathIgnorePatterns = [
   "src/client/**",
   "src/renderers/**",
   "src/testing.ts",
+  "src/runner.ts",
   "tests/**",
   "examples/**",
 ]

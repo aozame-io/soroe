@@ -6,7 +6,7 @@ export type RendererName = 'react' | 'vanilla' | 'hono';
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
   stories?: string[] | undefined;
-  /** Globs for standalone Markdown docs pages (rendered with Bun's built-in Markdown parser). */
+  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `@mdx-js/mdx`). */
   docs?: string[] | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
@@ -27,6 +27,12 @@ export type UserConfig = {
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
   storySort?: StorySort | undefined;
+  /**
+   * Modules to mock in the catalog, like Storybook's `sb.mock()`. A `__mocks__/<name>` file next to
+   * the module replaces it; otherwise every exported function becomes a spy (`spy: true` keeps
+   * the real implementation behind it). `sb.mock(import('./x'))` in the preview file works too.
+   */
+  mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
 };
 
 export function defineConfig(config: UserConfig): UserConfig {

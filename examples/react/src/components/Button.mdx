@@ -1,0 +1,25 @@
+import { ArgTypes, Canvas, Description, Meta, Primary, Stories, Title } from 'web-catalog/blocks';
+
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+<Description />
+
+> この MDX ページは自動の Docs ページの代わりに表示されます。
+
+<Primary />
+
+## 使い分け
+
+危ないことをするボタンは `danger` にします。
+
+<Canvas of={ButtonStories.Danger} />
+
+## Props
+
+<ArgTypes of={ButtonStories} />
+
+<Stories />

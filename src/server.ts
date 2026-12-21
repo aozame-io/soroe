@@ -8,6 +8,7 @@ import { loadConfig, type UserConfig } from './config';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { MOCKS_ENV } from './mocking/modules';
 
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -36,6 +37,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
+  if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
+    log.warn('module mocks are ignored by this dev server: start it with `web-catalog dev`');
+  }
 
   const first = await buildIndex(config);
   let indexJson = JSON.stringify(first.index);
@@ -116,7 +120,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const batch = [...changed];
     changed = new Set();
     if (config.configFile !== undefined && batch.includes(config.configFile)) {
+      const before = JSON.stringify(config.mocks);
       config = await loadConfig(cwd, overrides);
+      if (JSON.stringify(config.mocks) !== before)
+        log.warn('mocks changed: restart the dev server');
       managerDoc = await managerHtml(config, true);
       log.info('config reloaded');
     }
@@ -126,7 +133,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const indexChanged = nextJson !== indexJson;
     indexJson = nextJson;
     indexErrors = res.errors;
-    if (res.files.join('\n') !== files.join('\n')) {
+    if (res.files.join('\n') !== files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
       ({ files } = res);
       // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.
       await writePreviewEntry(config, files);

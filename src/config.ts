@@ -2,6 +2,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import type { StorySort, StorySortOrder } from './storySort';
 
 export type { UserConfig } from './define';
@@ -25,6 +26,8 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
+  mocks: MockEntry[];
 };
 
 const CONFIG_FILES = [
@@ -74,6 +77,7 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    mocks: toMockSpecs(value['mocks']),
   };
 }
 
@@ -118,7 +122,7 @@ export async function loadConfig(
       'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
       'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
     ],
-    docs: user.docs ?? ['src/**/*.docs.md', 'docs/**/*.md'],
+    docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     renderer: rendererName,
     rendererPath,
     preview,
@@ -130,6 +134,7 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    mocks: await resolveMocks(root, user.mocks ?? [], preview),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }

@@ -3,6 +3,8 @@ import { join, relative, resolve } from 'node:path';
 
 import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
+import { compileMdx, isMdx } from './mdx';
+import { mockPlugin } from './mocking/modules';
 
 const CLIENT = resolve(import.meta.dir, 'client');
 const RUNTIME = join(CLIENT, 'preview/runtime.ts');
@@ -31,10 +33,14 @@ export async function writePreviewEntry(
       : `import * as __preview from ${JSON.stringify(config.preview)};`,
     `import { start } from ${JSON.stringify(RUNTIME)};`,
     'const importers = {',
-    ...storyFiles.map((f) => {
-      const rel = `./${f.slice(config.root.length + 1).replaceAll('\\', '/')}`;
-      return `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(f)}),`;
-    }),
+    ...(await Promise.all(
+      storyFiles.map(async (f) => {
+        const rel = `./${f.slice(config.root.length + 1).replaceAll('\\', '/')}`;
+        // MDX pages are compiled to JS in the cache dir first (only when the project has any).
+        const target = isMdx(f) ? await compileMdx(f, config.root, config.cacheDir) : f;
+        return `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(target)}),`;
+      }),
+    )),
     '};',
     'start({ renderer: __renderer, preview: __preview.default ?? __preview, importers });',
     '',
@@ -63,6 +69,7 @@ export async function buildPreview(
     minify: mode === 'production',
     sourcemap: mode === 'production' ? 'none' : 'inline',
     root: config.root,
+    plugins: config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : [],
     naming: {
       entry: '[name].[ext]',
       chunk: 'assets/[name]-[hash].[ext]',

@@ -15,7 +15,7 @@ import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 import { sourceFor } from './source';
 
-type DocsOptions = {
+export type DocsOptions = {
   mod: CsfModule;
   entry: IndexEntry;
   index: StoryIndex;
@@ -63,9 +63,14 @@ function header(o: DocsOptions): HTMLElement {
   );
 }
 
-type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
+export type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
 
-function section(o: DocsOptions, s: IndexEntry): Section {
+/** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
+export function section(
+  o: DocsOptions,
+  s: IndexEntry,
+  show: { heading?: boolean; source?: boolean } = {},
+): Section {
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
@@ -90,11 +95,13 @@ function section(o: DocsOptions, s: IndexEntry): Section {
   const el = h(
     'section',
     { class: 'wc-docs-story', id: `anchor--${s.id}` },
-    h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
-    description(params, 'story', s.description),
+    show.heading === false
+      ? null
+      : h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
+    show.heading === false ? null : description(params, 'story', s.description),
     h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
   );
-  void appendSource(el, o, s, prepared);
+  if (show.source !== false) void appendSource(el, o, s, prepared);
   return { el, mount, prepared };
 }
 
@@ -121,9 +128,9 @@ async function appendSource(
   }
 }
 
-type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
+export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
 
-async function mountStory(
+export async function mountStory(
   o: DocsOptions,
   { mount, prepared }: NonNullable<Section>,
 ): Promise<Mounted | undefined> {

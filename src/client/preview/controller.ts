@@ -8,6 +8,7 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { isRecord } from '../../guards';
+import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { StorySource, ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
@@ -15,6 +16,7 @@ import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { installNetworkMocks, applyNetworkMocks } from './network';
 import { runPlay } from './play';
 import { sourceFor } from './source';
@@ -92,7 +94,19 @@ export function createController(o: ControllerOptions) {
     docsRoot.hidden = false;
     setLayout('docs');
     docsId = entry.id;
-    if (entry.html === undefined) {
+    if (isMdxEntry(entry)) {
+      docsCleanup = await renderMdxDocs({
+        entry,
+        index,
+        preview,
+        renderer,
+        globals,
+        load,
+        container: docsRoot,
+        withActions: (prepared, args) => actions.withActions(prepared, args),
+        onNavigate: (id) => post({ type: 'navigate', id }),
+      });
+    } else if (entry.html === undefined) {
       const mod = await load(entry.importPath);
       if (mine !== token) return;
       const meta = isRecord(mod['default']) ? mod['default'] : {};
@@ -152,6 +166,8 @@ export function createController(o: ControllerOptions) {
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
       const t0 = performance.now();
+      // Module mocks start every render clean; loaders / beforeEach set them up again.
+      resetModuleMocks();
       const fullContext = await withLoaders(prepared, context);
       await cleanupHooks();
       hooksCleanup = await runBeforeEach(prepared, fullContext);

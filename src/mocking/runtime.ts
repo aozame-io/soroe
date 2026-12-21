@@ -17,7 +17,7 @@ function registry(): Set<Mock> {
   return created;
 }
 
-function isClass(value: (...a: unknown[]) => unknown): boolean {
+function isClass(value: object): boolean {
   return /^class[\s{]/u.test(Function.prototype.toString.call(value));
 }
 
