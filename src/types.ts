@@ -99,6 +99,13 @@ export type PlayContext<TArgs = Args> = StoryContext<TArgs> & {
   canvas: BoundFunctions<typeof queries>;
   /** `userEvent.setup()`, listed in the Interactions panel. */
   userEvent: UserEvent;
+  /**
+   * Renders the story and resolves to `canvas` (Storybook's `mount`). Destructure it in `play`
+   * (`async ({ mount }) => { …; await mount(); }`) and the story is not rendered before `play`
+   * runs, so the setup before `mount()` happens first. `mount(ui)` renders `ui` instead of the
+   * story's render result (decorators still wrap it).
+   */
+  mount: (ui?: unknown) => Promise<BoundFunctions<typeof queries>>;
 };
 
 export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknown;
@@ -110,6 +117,12 @@ export type LoaderFunction<TArgs = Args> = (
 /** Runs before each render (after loaders). May return a cleanup that runs before the next render or on unmount. */
 export type BeforeEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
 
+/** Runs after `play` (story → meta → preview). A failing assertion here fails the story. */
+export type AfterEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
+
+/** Preview only: runs once before the first story renders. May return a cleanup. */
+export type BeforeAll = () => unknown;
+
 export type Annotations<TArgs = Args> = {
   args?: Partial<TArgs>;
   argTypes?: ArgTypes<TArgs>;
@@ -117,6 +130,7 @@ export type Annotations<TArgs = Args> = {
   decorators?: Decorator<TArgs>[];
   loaders?: LoaderFunction<TArgs>[];
   beforeEach?: BeforeEach<TArgs> | BeforeEach<TArgs>[];
+  afterEach?: AfterEach<TArgs> | AfterEach<TArgs>[];
   render?: StoryFn<TArgs>;
   tags?: string[];
   /** Meta / story: fix toolbar globals for these stories (the toolbar shows them locked). */
@@ -130,6 +144,8 @@ export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => an
     : Args;
 
 export type Meta<TCmpOrArgs = Args> = {
+  /** Default `play` for every story of the file that has none. */
+  play?: PlayFunction<MetaArgs<TCmpOrArgs>>;
   /** Sidebar path, e.g. `"Inputs/Button"`. Defaults to the file path. */
   title?: string;
   component?: TCmpOrArgs extends Args ? unknown : TCmpOrArgs;
@@ -169,6 +185,8 @@ export type Story<TArgs = Args> = StoryFn<TArgs> & StoryAnnotations<TArgs>;
 export type Preview = {
   globalTypes?: Record<string, GlobalType>;
   initialGlobals?: Globals;
+  /** Runs once before the first story renders (Storybook's `beforeAll`). */
+  beforeAll?: BeforeAll;
 } & Annotations;
 
 export type GlobalType = {

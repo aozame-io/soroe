@@ -7,8 +7,9 @@
  *   Primary.args                          // composed args
  */
 import { readAnnotations } from './annotations';
-import { createContext, prepareStory, storiesOf, type CsfModule } from './compose';
+import { createContext, prepareStory, runAfterEach, storiesOf, type CsfModule } from './compose';
 import { playExtras } from './instrument';
+import { mountNotDestructured } from './mountUtils';
 import { composeProjectAnnotations } from './projectAnnotations';
 import type { Args, Parameters, Preview } from './types';
 
@@ -94,13 +95,19 @@ export function composeStory<TArgs extends Args = Args>(
               {},
               canvasElement,
             );
+            const extras = await playExtras(canvasElement);
             await play({
               ...ctx,
-              ...(await playExtras(canvasElement)),
+              ...extras,
+              // The caller has already mounted the story into canvasElement, so `mount` only hands back `canvas`.
+              mount: prepared.usesMount
+                ? () => Promise.resolve(extras.canvas)
+                : mountNotDestructured,
               step: async (_label, fn) => {
                 await fn();
               },
             });
+            await runAfterEach(prepared, ctx);
           },
   });
 }

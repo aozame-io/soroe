@@ -15,6 +15,16 @@ test.describe('addon-interactions', () => {
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
   });
 
+  test('should render with mount() inside play and run afterEach', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-forms-textfield--prefilled');
+    await catalog.viewAddonPanel('Interactions');
+    await expect(catalog.panelContent().locator('.wc-play-status')).toHaveText('Pass');
+    // play の中で mount の前に args を変えたので、最初から値が入っている
+    await expect(catalog.previewRoot().locator('input')).toHaveValue('web');
+    // afterEach の expect も段として並ぶ
+    await expect(catalog.panelContent().locator('.wc-play ol > li')).toHaveCount(2);
+  });
+
   test('should step back and forward with the debugger', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await catalog.viewAddonPanel('Interactions');
