@@ -26,8 +26,9 @@ import {
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { registerSettings } from './settings';
-import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
+import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
+import { ancestorKeys, buildTree, filterEntries, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
 import { sidebarIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';

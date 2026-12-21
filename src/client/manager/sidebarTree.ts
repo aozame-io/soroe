@@ -1,0 +1,141 @@
+/** Sidebar tree data: groups → components → stories/docs (→ tests), search, and walks over it. */
+import type { IndexEntry, StoryIndex } from '../../types';
+
+export type TreeNode = {
+  key: string;
+  label: string;
+  kind: 'group' | 'component' | 'story' | 'docs' | 'test';
+  id?: string | undefined;
+  /** Key of the parent node (`undefined` at the top). */
+  parent?: string | undefined;
+  /** The entry's tags; for components and groups, the tags all their children share. */
+  tags: string[];
+  children: TreeNode[];
+};
+
+function branchFor(parent: TreeNode, key: string, label: string, last: boolean): TreeNode {
+  const found = parent.children.find(
+    (c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs',
+  );
+  if (found !== undefined) {
+    if (last) found.kind = 'component';
+    return found;
+  }
+  const child: TreeNode = {
+    key,
+    label,
+    kind: last ? 'component' : 'group',
+    parent: parent.key === '' ? undefined : parent.key,
+    tags: [],
+    children: [],
+  };
+  parent.children.push(child);
+  return child;
+}
+
+/**
+ * Tags of a component or group: those every story, docs page and test below it has (the
+ * intersection Storybook 8.4–10 computed, and that tag badges show).
+ */
+function hoistTags(n: TreeNode): string[][] {
+  if (n.id !== undefined) return [n.tags, ...n.children.map((t) => t.tags)];
+  const lists = n.children.flatMap(hoistTags);
+  const [first, ...rest] = lists;
+  n.tags = (first ?? []).filter((t) => rest.every((tags) => tags.includes(t)));
+  return [n.tags];
+}
+
+export function buildTree(index: StoryIndex): TreeNode[] {
+  const root: TreeNode = { key: '', label: '', kind: 'group', tags: [], children: [] };
+  const leaves = new Map<string, TreeNode>();
+  const all = Object.values(index.entries);
+  for (const entry of all.filter((e) => e.subtype !== 'test')) {
+    const parts = entry.title
+      .split('/')
+      .map((s) => s.trim())
+      .filter((s) => s !== '');
+    const node = parts.reduce(
+      (parent, part, i) =>
+        branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
+      root,
+    );
+    const leaf: TreeNode = {
+      key: entry.id,
+      label: entry.name,
+      kind: entry.type === 'docs' ? 'docs' : 'story',
+      id: entry.id,
+      parent: node.key === '' ? undefined : node.key,
+      tags: entry.tags,
+      children: [],
+    };
+    leaves.set(entry.id, leaf);
+    node.children.push(leaf);
+  }
+  // `<Story>.test()` entries sit under their story, as in Storybook.
+  for (const entry of all.filter((e) => e.subtype === 'test')) {
+    const parent = entry.parent === undefined ? undefined : leaves.get(entry.parent);
+    parent?.children.push({
+      key: entry.id,
+      label: entry.name,
+      kind: 'test',
+      id: entry.id,
+      parent: entry.parent,
+      tags: entry.tags,
+      children: [],
+    });
+  }
+  for (const n of root.children) hoistTags(n);
+  return root.children;
+}
+
+/** Every term must appear in "title name tags" (case-insensitive). Returns matching ids, or null without a query. */
+export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
+  const terms = query
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((t) => t !== '');
+  if (terms.length === 0) return null;
+  const out = new Set<string>();
+  for (const e of Object.values(index.entries)) {
+    const hay = `${e.title} ${e.name} ${e.tags.join(' ')}`.toLowerCase().replaceAll('/', ' ');
+    if (terms.every((t) => hay.includes(t))) out.add(e.id);
+  }
+  return out;
+}
+
+/** Flat list of visible leaves in order — used for keyboard navigation. */
+export function leafOrder(index: StoryIndex): IndexEntry[] {
+  const out: IndexEntry[] = [];
+  const walk = (nodes: TreeNode[]): void => {
+    for (const n of nodes) {
+      const entry = n.id === undefined ? undefined : index.entries[n.id];
+      if (entry !== undefined) out.push(entry);
+      walk(n.children);
+    }
+  };
+  walk(buildTree(index));
+  return out;
+}
+
+/** Keys of every group / component node, for "expand all". */
+export function branchKeys(index: StoryIndex): string[] {
+  const out: string[] = [];
+  const walk = (nodes: TreeNode[]): void => {
+    for (const n of nodes) {
+      if (n.id !== undefined) continue;
+      out.push(n.key);
+      walk(n.children);
+    }
+  };
+  walk(buildTree(index));
+  return out;
+}
+
+/** Keys of the groups / component holding a title (`A`, `A/B`, `A/B/C`): opened on selection. */
+export function ancestorKeys(title: string): string[] {
+  const parts = title
+    .split('/')
+    .map((s) => s.trim())
+    .filter((s) => s !== '');
+  return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
+}

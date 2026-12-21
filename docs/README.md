@@ -88,7 +88,8 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Using addons](./addons/index.md)
 - Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md),
-  [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md)
+  [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
+  [Tag badges](./addons/bundled/tag-badges.md)
 - [Write an addon](./addons/writing-addons.md)
 - [Addon types](./addons/addon-types.md)
 - [Addons API](./addons/addons-api.md)

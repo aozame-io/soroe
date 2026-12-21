@@ -34,6 +34,8 @@
     "./addons/links/preview": "./src/addons/links/preview.ts",
     "./addons/pseudo-states/manager": "./src/addons/pseudoStates/manager.ts",
     "./addons/pseudo-states/preview": "./src/addons/pseudoStates/preview.ts",
+    "./addons/tag-badges/manager": "./src/addons/tagBadges/manager.ts",
+    "./addons/tag-badges/manager-helpers": "./src/addons/tagBadges/managerHelpers.ts",
     "./addons/design": "./src/addons/design/index.ts",
     "./addons/design/manager": "./src/addons/design/manager.ts",
     "./test": "./src/test.ts",
