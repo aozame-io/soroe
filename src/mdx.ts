@@ -1,15 +1,16 @@
 /**
- * MDX docs pages (`*.mdx`). Read statically for the index, and compiled with `satteri` (Rust) or
- * `@mdx-js/mdx` into the cache dir so that both the dev server and `build` import plain JS.
- * satteri comes with web-catalog (optional dependency); both are only loaded when the project has `.mdx` files.
+ * MDX docs pages (`*.mdx`). Read statically for the index, and compiled by the MDX addon
+ * (`web-catalog-addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
+ * so that both the dev server and `build` import plain JS. Without the addon, `.mdx` files are left
+ * out of the catalog with a warning, as Storybook does without its docs addon.
  */
 import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
 import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
-import { isRecord } from './guards';
+import { log } from './log';
 import { ownDir } from './ownPaths';
 import { type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
@@ -121,122 +122,49 @@ export async function indexMdx(
   return { ...base, id: toId(title, name), title };
 }
 
-/** Turns one MDX page into a JS module whose imports are absolute paths or bare specifiers. */
-type Compile = (source: string, file: string) => Promise<string>;
-/** @mdx-js/mdx compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`). */
-type CompileOptions = Record<string, unknown>;
+/** Compiles one page (from the MDX addon). Relative imports in the result are absolute paths. */
+type Compile = (
+  source: string,
+  options: { file: string; jsxImportSource: string },
+) => Promise<string>;
+type MdxAddon = Pick<ResolvedAddon, 'id' | 'mdxCompiler'>;
 
-/** One compiler per options object (the config's, so one per config load). */
-const compilers = new WeakMap<CompileOptions, Promise<Compile>>();
-const NO_OPTIONS: CompileOptions = {};
-/** Compiled output path → the source and options it was compiled from (this process only). */
-const compiled = new Map<string, { source: string; options: CompileOptions }>();
+/** The addon that compiles MDX (Storybook's docs addon plays this part), if one is configured. */
+export const mdxAddon = (addons: readonly ResolvedAddon[]): MdxAddon | undefined =>
+  addons.find((a) => a.mdxCompiler !== undefined);
 
-const FILE_URL = /(?<q>["'])(?<url>file:\/\/[^"']+)\k<q>/gu;
-/** `import` / `export … from` statements at the start of a line. */
-const MODULE_SPEC = /^(?<head>(?:import|export)\b[^'";]*?)(?<q>["'])(?<spec>[^"'\n]+)\k<q>/gmu;
+/** Projects warned about `.mdx` files without the MDX addon (once per project and process). */
+const warnedMdx = new Set<string>();
 
-const CONTENT_FN = '\nfunction _createMdxContent(';
-
-const fn = (mod: unknown, key: string): ((...args: unknown[]) => unknown) | undefined => {
-  const value = isRecord(mod) ? mod[key] : undefined;
-  if (typeof value !== 'function') return undefined;
-  return (...args) => {
-    const out: unknown = Reflect.apply(value, undefined, args);
-    return out;
-  };
-};
-
-/** satteri (Rust): ~30× faster than @mdx-js/mdx with the same output (docs/PLAN.md, MDX). */
-function satteri(mdxToJs: (...args: unknown[]) => unknown, _options: CompileOptions): Compile {
-  return async (source, file) => {
-    const out: unknown = await mdxToJs(source, {
-      jsxImportSource: JSX_SOURCE,
-      // On by default in satteri; off in @mdx-js/mdx and in Storybook (without remark-gfm).
-      features: { gfm: false, frontmatter: false },
-    });
-    const code = isRecord(out) ? String(out['code']) : '';
-    // No baseUrl option: relative imports are resolved against the page here. Only in the module's
-    // head (satteri hoists import/export there), so code in a template literal below stays as is.
-    const body = code.indexOf(CONTENT_FN);
-    const head = body === -1 ? code : code.slice(0, body);
-    return (
-      head.replaceAll(MODULE_SPEC, (_m, start: string, _q: string, spec: string) => {
-        const isRelative = spec.startsWith('./') || spec.startsWith('../');
-        return `${start}${JSON.stringify(isRelative ? join(dirname(file), spec) : spec)}`;
-      }) + (body === -1 ? '' : code.slice(body))
+/** The `.mdx` files among `found`. They need the MDX addon; without it they are left out, as Storybook does without its docs addon. */
+export function mdxPages(
+  config: { root: string; addons: readonly ResolvedAddon[] },
+  found: string[],
+): string[] {
+  const files = found.filter(isMdx);
+  if (files.length === 0 || mdxAddon(config.addons) !== undefined) return files;
+  if (!warnedMdx.has(config.root)) {
+    warnedMdx.add(config.root);
+    log.warn(
+      `${files.length} .mdx file(s) left out: MDX pages need the MDX addon ("bun add -d ${MDX_ADDON}", then add '${MDX_ADDON}' to addons).`,
     );
-  };
-}
-
-/** @mdx-js/mdx (JS): used when satteri is not installed, or when `mdxPluginOptions` are set. */
-function mdxJs(compile: (...args: unknown[]) => unknown, options: CompileOptions): Compile {
-  return async (source, file) => {
-    const out: unknown = await compile(source, {
-      ...options,
-      jsxImportSource: JSX_SOURCE,
-      baseUrl: pathToFileURL(file).href,
-    });
-    // baseUrl turns relative imports into file URLs; Bun's bundler wants plain paths.
-    return String(out).replaceAll(
-      FILE_URL,
-      (_m, q: string, url: string) => `${q}${fileURLToPath(url)}${q}`,
-    );
-  };
-}
-
-/** Literal imports, so that tools that follow imports (knip, bundlers) see both packages. */
-const IMPORTS = {
-  satteri: () => import('satteri'),
-  '@mdx-js/mdx': () => import('@mdx-js/mdx'),
-} as const;
-
-type Importer = (spec: keyof typeof IMPORTS) => Promise<unknown>;
-
-const COMPILERS = [
-  ['satteri', 'mdxToJs', satteri],
-  ['@mdx-js/mdx', 'compile', mdxJs],
-] as const;
-
-/**
- * satteri if installed, else @mdx-js/mdx. Both are optional peer dependencies.
- * With compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`: remark / rehype plugins…)
- * only @mdx-js/mdx, the compiler those options are written for.
- */
-export function loadCompiler(
-  options: CompileOptions = {},
-  load: Importer = (spec) => IMPORTS[spec](),
-): Promise<Compile> {
-  const withOptions = Object.keys(options).length > 0;
-  return firstCompiler(
-    withOptions ? COMPILERS.filter(([spec]) => spec === '@mdx-js/mdx') : COMPILERS,
-    load,
-    options,
-    withOptions
-      ? 'mdxPluginOptions need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx".'
-      : 'MDX docs need an MDX compiler: satteri, installed with web-catalog, could not be loaded. Reinstall without omitting optional dependencies, or add @mdx-js/mdx ("bun add -d @mdx-js/mdx").',
-    [],
-  );
-}
-
-async function firstCompiler(
-  candidates: readonly (typeof COMPILERS)[number][],
-  load: Importer,
-  options: CompileOptions,
-  hint: string,
-  errors: string[],
-): Promise<Compile> {
-  const [first, ...rest] = candidates;
-  if (first === undefined) throw new Error(`${hint} (${errors.join('; ')})`);
-  const [spec, key, wrap] = first;
-  try {
-    const run = fn(await load(spec), key);
-    if (run !== undefined) return wrap(run, options);
-    errors.push(`${spec}: no ${key} export`);
-  } catch (error) {
-    errors.push(`${spec}: ${String(error)}`);
   }
-  return firstCompiler(rest, load, options, hint, errors);
+  return [];
+}
+
+/** One compiler per addon (the config's, so one per config load). */
+const compilers = new WeakMap<MdxAddon, Promise<Compile>>();
+/** Compiled output path → the source and addon it was compiled with (this process only). */
+const compiled = new Map<string, { source: string; addon: MdxAddon }>();
+
+async function createCompiler(addon: MdxAddon): Promise<Compile> {
+  const made: unknown = await addon.mdxCompiler?.();
+  if (typeof made !== 'function')
+    throw new Error(`${addon.id}: mdxCompiler() returned no compiler`);
+  return async (source, options) => {
+    const out: unknown = await Reflect.apply(made, undefined, [source, options]);
+    return String(out);
+  };
 }
 
 const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
@@ -271,25 +199,34 @@ function mdxDir(root: string, cacheDir: string): string {
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
 export async function compileMdx(
   file: string,
-  root: string,
-  cacheDir: string,
-  options: CompileOptions = NO_OPTIONS,
+  config: { root: string; cacheDir: string; addons: readonly ResolvedAddon[] },
 ): Promise<string> {
+  const { root, cacheDir } = config;
+  const addon = mdxAddon(config.addons);
+  if (addon === undefined) {
+    throw new Error(
+      `${relative(root, file)}: MDX pages need the MDX addon. Install it with "bun add -d ${MDX_ADDON}" and add '${MDX_ADDON}' to addons in web-catalog.config.ts.`,
+    );
+  }
   const source = await Bun.file(file).text();
   const target = join(mdxDir(root, cacheDir), `${relative(root, file)}.js`);
   // The dev server recompiles on every .mdx change: skip pages whose source did not change.
   const last = compiled.get(target);
-  if (last?.source === source && last.options === options && (await Bun.file(target).exists())) {
+  if (last?.source === source && last.addon === addon && (await Bun.file(target).exists())) {
     return target;
   }
-  const compiler = compilers.get(options) ?? loadCompiler(options);
-  compilers.set(options, compiler);
-  const code = await resolveBareImports(await (await compiler)(source, file), dirname(file));
+  const compiler = compilers.get(addon) ?? createCompiler(addon);
+  compilers.set(addon, compiler);
+  const compile = await compiler;
+  const code = await resolveBareImports(
+    await compile(source, { file, jsxImportSource: JSX_SOURCE }),
+    dirname(file),
+  );
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)
     .text()
     .catch(() => '');
   if (prev !== code) await Bun.write(target, code);
-  compiled.set(target, { source, options });
+  compiled.set(target, { source, addon });
   return target;
 }

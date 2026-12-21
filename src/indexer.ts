@@ -27,7 +27,7 @@ import {
   topLevelProps,
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
-import { indexMdx, isMdx } from './mdx';
+import { indexMdx, isMdx, mdxPages } from './mdx';
 import { type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
@@ -226,13 +226,13 @@ export async function buildIndex(
   const [results, pages, mdxFiles] = await Promise.all([
     Promise.all(files.map((file) => indexFile(config, file, projectTags))),
     indexMarkdownDocs(config),
-    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => fs.filter(isMdx)),
+    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => mdxPages(config, fs)),
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
-  const mdxPages = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries)));
+  const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries)));
   const entries = new Map<string, IndexEntry>();
-  for (const e of [...csfEntries, ...pages, ...mdxPages]) {
+  for (const e of [...csfEntries, ...pages, ...mdxEntries]) {
     const prev = entries.get(e.id);
     if (prev === undefined) {
       entries.set(e.id, e);

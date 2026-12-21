@@ -1,0 +1,43 @@
+{
+  "name": "web-catalog-addon-mdx",
+  "version": "0.0.1",
+  "description": "MDX docs pages for web-catalog, compiled with satteri (Rust) or @mdx-js/mdx",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knowlege-camp/web-catalog.git",
+    "directory": "packages/addon-mdx"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./preset": "./src/preset.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "//dependencies": "satteri は Rust 製の MDX コンパイラー（OS 別のバイナリ 3〜4 MB）。0.x で管理者が 1 人。^0.11.7（0.x では 0.11 系だけ）にし、上げるときは MDX の比較をやり直す",
+  "dependencies": {
+    "satteri": "^0.11.7"
+  },
+  "//peerDependencies": "web-catalog は使う側が必ず入れている（この addon は web-catalog が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "peerDependencies": {
+    "@mdx-js/mdx": ">=3",
+    "web-catalog": ">=0.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@mdx-js/mdx": {
+      "optional": true
+    },
+    "web-catalog": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mdx-js/mdx": "3.1.1"
+  }
+}
