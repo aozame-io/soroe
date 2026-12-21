@@ -33,6 +33,9 @@ async function tools(...args: string[]): Promise<{ code: number; out: string }> 
   return { code, out: text.trimEnd() };
 }
 
+const nudge = (review: string): string =>
+  `These preview links are for iterating or sharing a specific story — they are not how a browse request or a requested review ends. The ${review} tool is available in this session: when the user (or the agent instructions of the project) asked for a review, or the user asked to see a set of stories, create the review with **${review}** and link that instead.`;
+
 const STORIES = JSON.stringify([
   { storyId: 'button--primary' },
   { storyId: 'button--primry' },
@@ -52,6 +55,7 @@ test('links with args and globals, and the closest ids for an unknown one', asyn
       `http://127.0.0.1:${port}/?path=/story/button--primary`,
       'No story found for story ID "button--primry". Did you mean "button--primary", "button--large"?',
       `http://127.0.0.1:${port}/?path=/story/button--large&args=label:Hi+there;disabled:!true;count:3;obj.a:b+c&globals=theme:dark;backgrounds.value:!hex(000)`,
+      nudge('bunx soroe tools review create'),
     ].join('\n\n'),
   });
 });
@@ -82,6 +86,6 @@ test('over MCP, links point where the client reached the dev server', async () =
   const res = await mcpResponse(req, sources);
   const content = pick(await res.json(), 'result', 'content');
   expect(Array.isArray(content) ? pick(content[0], 'text') : undefined).toBe(
-    'http://example.test:7000/?path=/story/button--primary',
+    `http://example.test:7000/?path=/story/button--primary\n\n${nudge('review-create')}`,
   );
 });

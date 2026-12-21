@@ -26,8 +26,9 @@ const plain = (value: unknown): Record<string, unknown> => (isRecord(value) ? va
 export const previewTool: Tool = {
   name: 'preview',
   title: 'Get story preview URLs',
-  description: () =>
-    'Get links to stories in the running soroe dev server, while you work on a story or when the user asks for a link to one. Needs `bunx soroe dev` to be running.',
+  devServer: true,
+  description: (ref) =>
+    `Get links to stories in the running soroe dev server, while you work on a story or when the user asks for a link to one. Needs \`bunx soroe dev\` to be running.\nDo not end a browse request or a requested review with these links: create a review with ${ref('review', 'create')} instead (with changedFiles: [] when no code changed) and link that.`,
   args: {
     stories: {
       type: 'array',
@@ -55,8 +56,16 @@ export const previewTool: Tool = {
       if (globals !== '') previewUrl += `&globals=${globals}`;
       return { title: f.entry.title, name: f.entry.name, previewUrl };
     });
-    const markdown = results.map((r) => ('error' in r ? r.error : r.previewUrl)).join('\n\n');
+    const review = ctx.ref('review', 'create');
+    // where a review is the better answer, the links say so (as in Storybook)
+    const instructions = results.some((r) => 'previewUrl' in r)
+      ? `These preview links are for iterating or sharing a specific story — they are not how a browse request or a requested review ends. The ${review} tool is available in this session: when the user (or the agent instructions of the project) asked for a review, or the user asked to see a set of stories, create the review with **${review}** and link that instead.`
+      : undefined;
+    const blocks = results.map((r) => ('error' in r ? r.error : r.previewUrl));
+    const markdown = [...blocks, ...(instructions === undefined ? [] : [instructions])].join(
+      '\n\n',
+    );
     // as in Storybook, a story that is not found does not fail the call
-    return { ok: true, markdown, data: { stories: results } };
+    return { ok: true, markdown, data: { stories: results, instructions } };
   },
 };

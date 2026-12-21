@@ -11,12 +11,19 @@ import { setLogLevel } from '../log';
 import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';
 import { inspectToolset } from './inspect';
+import { reviewToolset } from './review';
 import { toolSources } from './sources';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
-const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset, inspectToolset];
+const TOOLSETS: Toolset[] = [
+  storiesToolset,
+  reviewToolset,
+  testToolset,
+  docsToolset,
+  inspectToolset,
+];
 
 const COMMAND = 'bunx soroe tools';
 
@@ -128,6 +135,9 @@ function toolHelp(set: Toolset, tool: Tool): string {
   return [
     `Usage: ${ref(set.id, tool.name)}${tool.positional === undefined ? '' : ` [${tool.positional}...]`} [--key value ...]`,
     '',
+    ...(tool.devServer === true
+      ? ['Execution: requires a running soroe dev server; start it first.', '']
+      : []),
     tool.description(ref),
     '',
     ...argLines(tool),

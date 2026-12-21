@@ -54,6 +54,7 @@ describe('the /mcp endpoint', () => {
       'stories-preview',
       'stories-changed',
       'stories-find-by-component',
+      'review-create',
       'test-run',
       'docs-list',
       'docs-show',
@@ -62,8 +63,8 @@ describe('the /mcp endpoint', () => {
       'inspect-a11y-tree',
       'inspect-screenshot',
     ]);
-    expect(pick(item(tools, 5), 'inputSchema', 'required')).toEqual(['id']);
-    expect(String(pick(item(tools, 5), 'description'))).toContain('docs-show-story');
+    expect(pick(item(tools, 6), 'inputSchema', 'required')).toEqual(['id']);
+    expect(String(pick(item(tools, 6), 'description'))).toContain('docs-show-story');
   });
 
   test('tools/call runs a tool; failures are tool errors', async () => {

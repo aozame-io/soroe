@@ -36,6 +36,14 @@ export const key = (
 };
 export const path = (): string | null => new URLSearchParams(location.search).get('path');
 
+const devListeners: ((ev: { data: string }) => void)[] = [];
+
+/** A message of the dev server's socket, as the manager gets it. */
+export async function devMessage(msg: unknown): Promise<void> {
+  for (const listener of devListeners) listener({ data: JSON.stringify(msg) });
+  await flush();
+}
+
 export type Boot = {
   /** The preview window stand-in (what the manager posted to it). */
   preview: ReturnType<typeof fakeWindow>;
@@ -72,8 +80,8 @@ export async function bootManager(o: {
   Element.prototype.scrollIntoView = () => undefined;
   Object.assign(globalThis, {
     WebSocket: class {
-      addEventListener(): void {
-        // the dev socket is not under test here
+      addEventListener(type: string, listener: (ev: { data: string }) => void): void {
+        if (type === 'message') devListeners.push(listener);
       }
     },
   });

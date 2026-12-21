@@ -25,6 +25,7 @@ import {
   renderRefPanel,
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
+import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { registerSettings } from './settings';
 import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
@@ -98,6 +99,7 @@ const app: App = {
   },
   renderSidebar: () => {
     renderTagFilter();
+    renderReviewChrome(app);
     const tree = buildTree(sidebarIndex());
     sidebarBody.replaceChildren(
       renderTree({
@@ -137,6 +139,7 @@ installKeyboard(app);
 installSidebarMenu(app);
 const renderTagFilter = installTagFilter(app);
 registerSettings(app);
+registerReview(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
@@ -187,6 +190,10 @@ async function loadIndex(): Promise<void> {
 async function onDevMessage(raw: unknown): Promise<void> {
   const msg: unknown = JSON.parse(String(raw));
   if (!isRecord(msg)) return;
+  if (msg['type'] === 'review') {
+    onReviewMessage(msg);
+    return;
+  }
   if (msg['type'] === 'reload') {
     location.reload();
     return;
@@ -245,6 +252,8 @@ export async function boot(): Promise<void> {
   renderPage();
   await loadRefs();
   await loadIndex();
+  // a page shown before the index came (the review names its stories from it) renders again
+  if (state.page !== undefined) renderPage();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
     state.selectedId = firstStoryId();
   if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();

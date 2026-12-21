@@ -56,6 +56,8 @@ export type Tool = {
   args: Record<string, ArgSpec>;
   /** The array argument that bare words on the command line go to (`test run Button.stories`). */
   positional?: string | undefined;
+  /** It talks to the running dev server (the CLI help says so). */
+  devServer?: true | undefined;
   run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
 };
 

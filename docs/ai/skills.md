@@ -41,7 +41,8 @@ plain `Meta` / `StoryObj` types in TypeScript, and MSW's `beforeEach({ msw })` o
 | `write-stories`  | Imports, one story per state, `play` functions, network and module mocks                        |
 | `test-stories`   | Run `soroe tools test run`, and how to read and fix what fails, accessibility included          |
 
-**Not yet supported:** Storybook's `ui-review` skill (it needs `review create`) and its `setup`
+**Not yet supported:** Storybook's `ui-review` skill (the description of `review create` carries
+its rules for now) and its `setup`
 skill, and `--mcp` (skills that name MCP tools instead of commands).
 
 **Differs from Storybook:** Storybook installs its skills from the `storybookjs/skills` repository
