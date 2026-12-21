@@ -17,9 +17,19 @@ test('static build produces a self-contained catalog', async () => {
     quiet: true,
   });
   expect(entryIds(await readJson(join(outDir, 'index.json'))).length).toBeGreaterThan(10);
-  // only the pages and the index keep stable names; everything else is content-hashed in assets/
-  const unhashed = res.files.filter((f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f));
-  expect(unhashed).toEqual(['iframe.html', 'index.html', 'index.json']);
+  // only the pages, the index and the manifests keep stable names; everything else is
+  // content-hashed in assets/
+  const unhashed = res.files.filter(
+    (f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f) && !f.startsWith('services/'),
+  );
+  expect(unhashed).toEqual([
+    'iframe.html',
+    'index.html',
+    'index.json',
+    'manifests/components.html',
+    'manifests/components.json',
+    'manifests/docs.json',
+  ]);
   // story files are code-split into lazy chunks
   expect(res.files.some((f) => f.startsWith('assets/Button.stories-'))).toBe(true);
 

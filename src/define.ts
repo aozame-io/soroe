@@ -176,6 +176,7 @@ export type Features = Partial<
   Record<
     | 'actions'
     | 'backgrounds'
+    | 'componentsManifest'
     | 'controls'
     | 'highlight'
     | 'interactions'

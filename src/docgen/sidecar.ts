@@ -239,3 +239,21 @@ export async function docgenImporter(
     return `() => ${both}.then(([m, d]) => (registerDocgen(m, d.default), m))`;
   };
 }
+
+/**
+ * The component a story file documents (its meta's `component`, else the best title match), with
+ * its docgen and the file or package it comes from: for the components manifest.
+ */
+export async function documentedComponent(
+  root: string,
+  story: string,
+  cache = new Map<string, Promise<FileDocs>>(),
+): Promise<{ doc: ComponentDoc; file: string } | undefined> {
+  for (const f of await storyDocgen(root, story, cache, false)) {
+    const doc = f.main === undefined ? undefined : f.docs.find((d) => d.exported === f.main);
+    if (doc !== undefined) return { doc, file: f.file };
+  }
+  return undefined;
+}
+
+export type { FileDocs };

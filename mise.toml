@@ -260,6 +260,11 @@ run = [
   "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
+[tasks."test:manifest-mcp"]
+description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+depends = ["setup"]
+run = "bun scripts/manifestMcp.ts"
+
 [tasks."test:apps"]
 description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
 depends = ["setup"]

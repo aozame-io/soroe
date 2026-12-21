@@ -4,11 +4,17 @@
  * of their props (docgen/types.ts) and the defaults from destructuring. Storybook's React docs read
  * the same shape (`__docgenInfo`).
  */
-import { docComment, matching, splitMembers, squash, stripComments } from './source';
+import { jsDoc, matching, splitMembers, squash, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenInfo, type DocgenProp } from './types';
 
 /** `exported`: the name the module exports it under (`default` for a default export). */
-export type ComponentDoc = { name: string; exported: string; info: DocgenInfo };
+/** `jsDocTags`: the tags of the component's JSDoc (`@summary`, `@deprecated`…), for the manifest. */
+export type ComponentDoc = {
+  name: string;
+  exported: string;
+  info: DocgenInfo;
+  jsDocTags?: Record<string, string[]> | undefined;
+};
 
 /** `{ a, b = 'x', c: alias = 1, ...rest }` → defaults by prop name. */
 export function destructuredDefaults(pattern: string): Map<string, string> {
@@ -79,14 +85,16 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
           String.raw`\bexport\s+default\s+${name.replaceAll('$', String.raw`\$`)}\s*;?\s*(?:\n|$)`,
           'u',
         ).test(src));
+    const doc = jsDoc(src, at);
     found.push({
       name,
       exported: isDefault ? 'default' : name,
       info: {
         displayName: name,
-        description: docComment(src, at),
+        description: doc.description,
         props: Object.fromEntries(props),
       },
+      jsDocTags: doc.tags,
     });
   };
   for (const m of src.matchAll(FUNCTION)) {
