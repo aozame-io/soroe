@@ -45,7 +45,6 @@ async function sourceFiles(): Promise<string[]> {
   const out: string[] = [];
   for await (const path of new Bun.Glob('src/**/*.{ts,tsx}').scan('.')) {
     const normalized = path.replaceAll('\\', '/');
-    // oxlint-disable-next-line no-await-in-loop -- 数十ファイルを順に読むだけなので並べる必要がない
     if (!(await typeOnly(normalized, await Bun.file(normalized).text()))) out.push(normalized);
   }
   return out.toSorted();
@@ -78,7 +77,7 @@ const summary = [
     : []),
 ].join('\n');
 
-console.log(summary);
+process.stdout.write(`${summary}\n`);
 const stepSummary = process.env['GITHUB_STEP_SUMMARY'];
 if (stepSummary !== undefined && stepSummary !== '') await appendFile(stepSummary, `${summary}\n`);
 
