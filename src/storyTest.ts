@@ -12,6 +12,7 @@ import { initialGlobalsOf } from './client/preview/previewAnnotations';
 import {
   createContext,
   prepareStory,
+  rendererOptions,
   runAfterEach,
   runBeforeAll,
   runBeforeEach,
@@ -197,10 +198,14 @@ export function prepareStories(mod: CsfModule, options: StoryTestOptions): Prepa
   const renderer = toRenderer(options.renderer);
   const preview = toPreview(options.preview) ?? {};
   const prepare = (exportName: string, story: unknown): PreparedStory =>
-    prepareStory(exportName, story, csfMeta(mod), preview, options.title, {
-      defaultRender: renderer.defaultRender,
-      decorated: renderer.decorated,
-    });
+    prepareStory(
+      exportName,
+      story,
+      csfMeta(mod),
+      preview,
+      options.title,
+      rendererOptions(renderer),
+    );
   // A story's `.test()`s (CSF Factories) follow it, as in the index.
   const out: PreparedStory[] = [];
   for (const exportName of storiesOf(mod)) {

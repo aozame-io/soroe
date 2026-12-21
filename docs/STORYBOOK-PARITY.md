@@ -11,19 +11,19 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 書き方（CSF）
 
-| Storybook の機能                                                                                       | 状態 | メモ                                                                                                               |
-| ------------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------ |
-| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）           | ✅   |                                                                                                                    |
-| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                            | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
-| `beforeEach`（preview・meta・story）、片付け関数を返す                                                 | ✅   |                                                                                                                    |
-| `afterEach`（preview・meta・story）                                                                    | ✅   | play の後に走る。Storybook 9 から                                                                                  |
-| `beforeAll`（preview）                                                                                 | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
-| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                         | ✅   | 描画の前にモックを準備する書き方                                                                                   |
-| meta / story の `globals`、preview の `initialGlobals`                                                 | ✅   |                                                                                                                    |
-| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`） | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い |
-| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                     | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                           |
-| 自動のタグ `play-fn`                                                                                   | ✅   | play があるストーリーに付く                                                                                        |
-| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                        | ✅   |                                                                                                                    |
+| Storybook の機能                                                                                       | 状態 | メモ                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）           | ✅   |                                                                                                                          |
+| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                            | ✅   | `subcomponents` は ArgTypes をタブで並べる。表の中身は docgen（下の Docs の表）か `parameters.docs.extractArgTypes` から |
+| `beforeEach`（preview・meta・story）、片付け関数を返す                                                 | ✅   |                                                                                                                          |
+| `afterEach`（preview・meta・story）                                                                    | ✅   | play の後に走る。Storybook 9 から                                                                                        |
+| `beforeAll`（preview）                                                                                 | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                            |
+| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                         | ✅   | 描画の前にモックを準備する書き方                                                                                         |
+| meta / story の `globals`、preview の `initialGlobals`                                                 | ✅   |                                                                                                                          |
+| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`） | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い       |
+| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                     | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                                 |
+| 自動のタグ `play-fn`                                                                                   | ✅   | play があるストーリーに付く                                                                                              |
+| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                        | ✅   |                                                                                                                          |
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
@@ -41,7 +41,8 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）               |
 | `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                        |
 | `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                      |
-| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン    |
+| `typescript.reactDocgen: false`（docgen を切る）                                                 | ✅   | ほかの `typescript` の値は読まない                                     |
+| `viteFinal`・`webpackFinal`・`swc`・`babel`                                                      | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン    |
 
 ## CLI
 
@@ -89,15 +90,16 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## Docs
 
-| Storybook の機能                                                                                         | 状態 | メモ                                              |
-| -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
-| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                   |
-| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                 |
-| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                |
-| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                   |
-| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                   |
-| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                       |
-| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない） |
+| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                                                                                                                                                                                     |
+| docgen（コンポーネントの props から argTypes・Controls・表・説明を作る）                                 | 🟡   | React・Preact・hono/jsx・Vue（`<script setup>`）。型はソースの文字から読む（TypeScript の型検査はしない）ので、ジェネリクスや外部パッケージの型は名前のまま。Svelte・Lit・HTML は無し（Storybook の既定でも出ない） |
+| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                                                                                                                                                                                   |
+| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                                                                                                                                                                                  |
+| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                                                                                                                                                                                     |
+| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                                                                                                                                                                                     |
+| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                                                                                                                                                                                         |
+| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない）                                                                                                                                                                   |
 
 ## テスト
 

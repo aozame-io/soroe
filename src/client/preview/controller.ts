@@ -3,6 +3,7 @@ import { readAnnotations } from '../../annotations';
 import {
   createContext,
   prepareStory,
+  rendererOptions,
   runAfterEach,
   runBeforeEach,
   withLoaders,
@@ -195,10 +196,7 @@ export function createController(o: ControllerOptions) {
       csfMeta(mod),
       preview,
       entry.title,
-      {
-        defaultRender: renderer.defaultRender,
-        decorated: renderer.decorated,
-      },
+      rendererOptions(renderer),
     );
     const c: Current = {
       entry,

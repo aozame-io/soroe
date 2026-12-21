@@ -53,6 +53,8 @@ export type ResolvedConfig = {
   features: Features;
   /** Storybook's `tags` options (filter defaults, hidden tags). */
   tags: TagsOptions;
+  /** Props of JSX components read at build time (`typescript.reactDocgen` not `false`). */
+  docgen: boolean;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
@@ -135,6 +137,10 @@ function toUserConfig(value: unknown): UserConfig {
     addons: toAddons(value['addons']),
     features: toFeatures(value['features']),
     tags: toTagsOptions(value['tags']),
+    typescript:
+      isRecord(value['typescript']) && value['typescript']['reactDocgen'] === false
+        ? { reactDocgen: false }
+        : undefined,
     managerMode:
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
@@ -231,6 +237,7 @@ export async function loadConfig(
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
     tags: user.tags ?? {},
+    docgen: user.typescript?.reactDocgen !== false,
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     refs: toRefs(user.refs),

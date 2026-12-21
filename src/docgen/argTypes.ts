@@ -1,0 +1,166 @@
+/**
+ * Storybook's `extractArgTypes` for components with docgen (`__docgenInfo`, or what
+ * docgen/registry.ts registered for them at build time): each prop becomes an arg type with its type, whether it is required, its
+ * description and default, the way Storybook's React docs turn docgen into argTypes.
+ */
+import { isRecord } from '../guards';
+import type { ArgType, ArgTypes } from '../types';
+import { docgenOf } from './registry';
+import { isArrayType, isArrow } from './source';
+import type { DocgenInfo, DocgenProp, DocgenType } from './types';
+
+/** `"primary"` → `primary`, `3` → 3 (enum values as the control's options). */
+function literal(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text.replaceAll(/^'|'$/gu, '');
+  }
+}
+
+/** Storybook's SBType for a docgen type. */
+function sbType(t: DocgenType): { name: string; value?: unknown } {
+  switch (t.name) {
+    case 'string':
+    case 'number':
+    case 'boolean': {
+      return { name: t.name };
+    }
+    case 'enum': {
+      const values = Array.isArray(t.value) ? t.value : [];
+      return {
+        name: 'enum',
+        value: values.map((v) =>
+          literal('value' in v && typeof v.value === 'string' ? v.value : ''),
+        ),
+      };
+    }
+    case 'object': {
+      return { name: 'object' };
+    }
+    default: {
+      if (t.name === 'Function' || isArrow(t.name)) return { name: 'function' };
+      if (isArrayType(t.name)) return { name: 'array' };
+      return { name: 'other', value: t.raw ?? t.name };
+    }
+  }
+}
+
+function argType(name: string, prop: DocgenProp): ArgType {
+  const summary = prop.type.raw ?? prop.type.name;
+  return {
+    name,
+    description: prop.description,
+    type: { ...sbType(prop.type), required: prop.required },
+    table: {
+      type: { summary },
+      ...(prop.defaultValue === undefined
+        ? {}
+        : { defaultValue: { summary: prop.defaultValue.value } }),
+    },
+  };
+}
+
+const isDocgen = (v: unknown): v is DocgenInfo => isRecord(v) && isRecord(v['props']);
+
+/** Arg types from `component.__docgenInfo`, or `undefined` when the component has none. */
+export function argTypesFromDocgen(component: unknown): ArgTypes | undefined {
+  const info = docgenOf(component);
+  if (!isDocgen(info)) return undefined;
+  return Object.fromEntries(Object.entries(info.props).map(([k, p]) => [k, argType(k, p)]));
+}
+
+/** The component's own description (docs page). */
+export function docgenDescription(component: unknown): string | undefined {
+  const info = docgenOf(component);
+  return isDocgen(info) && info.description !== '' ? info.description : undefined;
+}
+
+const VUE_TYPES = new Map<unknown, string>([
+  [String, 'string'],
+  [Number, 'number'],
+  [Boolean, 'boolean'],
+  [Array, 'array'],
+  [Object, 'object'],
+  [Function, 'function'],
+]);
+
+/** Arg types from a Vue component's runtime `props` (when it has no `__docgenInfo`). */
+function vueRuntimeProps(props: unknown): ArgTypes {
+  if (Array.isArray(props)) {
+    return Object.fromEntries(
+      props.filter((p) => typeof p === 'string').map((p) => [p, { name: p }]),
+    );
+  }
+  if (!isRecord(props)) return {};
+  return Object.fromEntries(
+    Object.entries(props).map(([key, def]): [string, ArgType] => {
+      const spec = isRecord(def) ? def : { type: def };
+      const types = Array.isArray(spec['type']) ? spec['type'] : [spec['type']];
+      const names = types.map((t) => VUE_TYPES.get(t) ?? 'other');
+      const value = spec['default'];
+      const shown =
+        typeof value === 'function' || value === undefined ? undefined : JSON.stringify(value);
+      return [
+        key,
+        {
+          name: key,
+          type: {
+            name: names.length === 1 ? (names[0] ?? 'other') : 'union',
+            required: spec['required'] === true,
+          },
+          table: {
+            category: 'props',
+            type: { summary: names.join(' | ') },
+            ...(shown === undefined ? {} : { defaultValue: { summary: shown } }),
+          },
+        },
+      ];
+    }),
+  );
+}
+
+/** Storybook's Vue `extractArgTypes`: props (category "props") and emitted events ("events"). */
+export function vueArgTypes(component: unknown): ArgTypes | undefined {
+  if (!isRecord(component) && typeof component !== 'function') return undefined;
+  const info: unknown = Reflect.get(component, '__docgenInfo');
+  const props = isDocgen(info)
+    ? Object.fromEntries(
+        Object.entries(argTypesFromDocgen(component) ?? {}).map(([k, at]) => [
+          k,
+          { ...at, table: { ...at.table, category: 'props' } },
+        ]),
+      )
+    : vueRuntimeProps(Reflect.get(component, 'props'));
+  const events = isDocgen(info) ? (info.events ?? {}) : {};
+  const eventTypes = Object.fromEntries(
+    Object.entries(events).map(([name, e]): [string, ArgType] => [
+      name,
+      {
+        name,
+        description: e.description,
+        type: { name: 'other', value: 'void' },
+        control: false,
+        table: { category: 'events' },
+      },
+    ]),
+  );
+  const all = { ...props, ...eventTypes };
+  return Object.keys(all).length === 0 ? undefined : all;
+}
+
+/** Storybook's enhanceArgTypes: what `extractArgTypes` reads from the component (docgen). */
+export function componentArgTypes(
+  component: unknown,
+  parameters: Record<string, unknown>,
+  fallback: ((component: unknown) => ArgTypes | undefined) | undefined,
+): ArgTypes {
+  if (component === undefined) return {};
+  const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
+  const own = docs['extractArgTypes'];
+  const extract = typeof own === 'function' ? own : fallback;
+  if (extract === undefined) return {};
+  const out: unknown = Reflect.apply(extract, undefined, [component]);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- extractArgTypes は argTypes を返す約束（Storybook と同じ）
+  return isRecord(out) ? (out as ArgTypes) : {};
+}

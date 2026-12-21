@@ -83,9 +83,21 @@ export function toSort(value: unknown): ArgTypesSort {
   return value === 'alpha' || value === 'requiredFirst' ? value : 'none';
 }
 
+/** Controls for a type known from docgen when the story sets no value (Storybook's inferControls). */
+const TYPE_CONTROLS: Record<string, ControlConfig | false> = {
+  boolean: { type: 'boolean' },
+  number: { type: 'number' },
+  string: { type: 'text' },
+  object: { type: 'object' },
+  array: { type: 'object' },
+  function: false,
+};
+
 function inferControl(at: ArgType, value: unknown): ControlConfig | false {
   if (at.options !== undefined) return { type: at.options.length <= 4 ? 'inline-radio' : 'select' };
   if (at.action !== undefined && at.action !== false) return false;
+  const declared = typeof at.type === 'object' ? TYPE_CONTROLS[at.type.name] : undefined;
+  if (value === undefined && declared !== undefined) return declared;
   switch (typeName(value)) {
     case 'boolean': {
       return { type: 'boolean' };
@@ -124,6 +136,19 @@ function needsAction(at: ArgType, key: string, value: unknown, actionRegex?: Reg
   return value === undefined && actionRegex?.test(key) === true;
 }
 
+/** A docgen enum (`'sm' | 'md'`) becomes options with a radio (up to 5) or a select, as in Storybook. */
+function enumOptions(at: ArgType): Pick<ArgType, 'options' | 'control'> {
+  if (at.options !== undefined || typeof at.type !== 'object' || at.type.name !== 'enum') return {};
+  const values = at.type.value;
+  if (!Array.isArray(values)) return {};
+  return {
+    options: values,
+    ...(at.control === undefined
+      ? { control: { type: values.length <= 5 ? 'radio' : 'select' } }
+      : {}),
+  };
+}
+
 /** Fill `control`, `action` and `type` for every arg type that doesn't specify them. */
 export function inferControls(
   argTypes: ArgTypes,
@@ -134,8 +159,10 @@ export function inferControls(
   return Object.fromEntries(
     Object.entries(argTypes).map(([key, at]): [string, ArgType] => {
       const value = args[key];
+      const typed = enumOptions(at);
       const withAction: ArgType = {
         ...at,
+        ...typed,
         name: at.name ?? key,
         ...(needsAction(at, key, value, actionRegex) ? { action: key } : {}),
       };

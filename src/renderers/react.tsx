@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 
+import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
@@ -130,3 +131,6 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
     ? `<${tag}${attrs}>\n  ${inner}\n</${tag}>`
     : `<${tag}${attrs}>${inner}</${tag}>`;
 }
+
+/** Arg types from the component's props type (`__docgenInfo`, added at build time by docgen/plugin.ts). */
+export const extractArgTypes: RendererModule['extractArgTypes'] = argTypesFromDocgen;

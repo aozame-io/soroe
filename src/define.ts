@@ -61,6 +61,11 @@ export type UserConfig = {
    */
   tags?: TagsOptions | undefined;
   /**
+   * As Storybook's `typescript` in main.ts. `reactDocgen: false` stops reading the props of
+   * React / Preact / hono/jsx components into argTypes and docs tables (docgen is on by default).
+   */
+  typescript?: { reactDocgen?: false | 'react-docgen-typescript' | undefined } | undefined;
+  /**
    * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.

@@ -50,7 +50,7 @@ export type ArgType = {
     type?: { summary?: string };
     defaultValue?: { summary?: string };
   };
-  type?: string | { name: string; required?: boolean };
+  type?: string | { name: string; required?: boolean; value?: unknown };
   /** Show the control only when another arg (or a global) matches. */
   if?: ArgCondition;
   /** Map option keys (what the control shows and the URL stores) to the values the story receives. */
@@ -249,4 +249,9 @@ export type RendererModule = {
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
   sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+  /**
+   * Storybook's `parameters.docs.extractArgTypes`: arg types read from the component itself (its
+   * docgen), merged under the story's own. `parameters.docs.extractArgTypes` overrides it.
+   */
+  extractArgTypes?: ((component: unknown) => ArgTypes | undefined) | undefined;
 };
