@@ -390,6 +390,16 @@ describe('manager', () => {
     });
     expect(row('label').querySelector('input')).toBe(label);
     expect(row('label').classList.contains('is-changed')).toBe(false);
+    // The reset button is always there (CSS shows it on changed rows), so it works mid-typing.
+    fromPreview({
+      type: 'argsUpdated',
+      id: 'components-button--secondary',
+      args: { ...ARGS, label: 'Typed' },
+    });
+    expect(row('label').querySelector('input')).toBe(label);
+    expect(row('label').classList.contains('is-changed')).toBe(true);
+    (row('label').querySelector('.wc-col-reset button') as HTMLElement).click();
+    expect(lastPost()).toMatchObject({ type: 'resetArgs', keys: ['label'] });
     label.blur();
     fromPreview({ type: 'argsUpdated', id: 'someone--else', args: {} });
   });
@@ -725,6 +735,21 @@ describe('manager', () => {
     change(search, 'input');
     await flush(100);
     expect($$('.wc-leaf').map((a) => a.textContent)).toEqual(['Success']);
+    key('Enter', {}, search);
+    await flush();
+    expect(lastPost()).toMatchObject({ id: 'components-badge--success' });
+    // A story wins over a docs page that comes first in the tree.
+    search.value = 'button';
+    change(search, 'input');
+    await flush(100);
+    expect($$('.wc-leaf')[0]?.dataset['id']).toBe('components-button--docs');
+    key('Enter', {}, search);
+    await flush();
+    expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
+    // Back to the story the following tests expect.
+    search.value = 'status';
+    change(search, 'input');
+    await flush(100);
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ id: 'components-badge--success' });

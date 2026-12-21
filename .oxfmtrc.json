@@ -22,7 +22,15 @@
   "sortImports": {},
   // package.json のキーは並べ替えない（説明キーの位置に意味を持たせるため）
   "sortPackageJson": false,
-  "ignorePatterns": ["**/node_modules", "**/catalog-static", "**/coverage"],
+  "ignorePatterns": [
+    "**/node_modules",
+    "**/catalog-static",
+    "**/coverage",
+    "e2e/.hmr",
+    "e2e/.out",
+    "test-results",
+    "playwright-report"
+  ],
   "overrides": [
     {
       "files": ["**/*.css"],

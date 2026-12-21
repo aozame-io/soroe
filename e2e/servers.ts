@@ -1,0 +1,37 @@
+/**
+ * E2E が相手にするカタログの一覧と、その立て方（`mise run test:e2e`）。
+ *
+ * 1 つの例ごとに dev サーバーと「静的ビルド → preview で配信」の 2 本を立て、同じ試験を両方に当てる。
+ * dev とビルドで見た目や挙動が食い違うのを拾うため（Storybook 本体も dev とビルドの両方に E2E を回している）。
+ */
+export type Mode = 'dev' | 'build';
+export const CATALOGS = ['react', 'hono', 'vanilla', 'hmr'] as const;
+export type Catalog = (typeof CATALOGS)[number];
+
+type Server = { cwd: string; port: Record<Mode, number> };
+
+/** ポートは 62xx（dev）と 63xx（ビルド）。手元で `mise run dev`（6006）を開いたままでも回せる。 */
+export const SERVERS: Record<Catalog, Server> = {
+  react: { cwd: 'examples/react', port: { dev: 6210, build: 6310 } },
+  hono: { cwd: 'examples/hono', port: { dev: 6211, build: 6311 } },
+  vanilla: { cwd: 'examples/vanilla', port: { dev: 6212, build: 6312 } },
+  // ストーリーを書き換える HMR の試験専用。e2e/fixtures/hmr を e2e/.hmr に写してから立てる（dev のみ）
+  hmr: { cwd: 'e2e/.hmr', port: { dev: 6213, build: 0 } },
+};
+
+export function urlOf(catalog: Catalog, mode: Mode): string {
+  return `http://localhost:${String(SERVERS[catalog].port[mode])}`;
+}
+
+/** Playwright の webServer に渡すシェルのコマンド。カレントはリポジトリの根。 */
+export function commandOf(catalog: Catalog, mode: Mode): string {
+  const { cwd, port } = SERVERS[catalog];
+  const cli = 'bun src/cli.ts';
+  if (mode === 'dev') {
+    const copy = catalog === 'hmr' ? 'rm -rf e2e/.hmr && cp -R e2e/fixtures/hmr e2e/.hmr && ' : '';
+    return `${copy}exec ${cli} dev --cwd ${cwd} -p ${String(port.dev)}`;
+  }
+  // 出力先は例の中（catalog-static）を避け、E2E 専用の e2e/.out/<例> にする
+  const out = `e2e/.out/${catalog}`;
+  return `${cli} build --cwd ${cwd} -o "$PWD/${out}" && exec ${cli} preview --cwd ${cwd} -o "$PWD/${out}" -p ${String(port.build)}`;
+}

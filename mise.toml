@@ -290,6 +290,30 @@ depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
 run = "tests/install.sh"
 
+[tasks."test:e2e"]
+description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
+depends = ["setup"]
+# サーバーは e2e/playwright.config.ts の webServer が立てる。片方だけは test:e2e:dev / test:e2e:build。
+# 引数はそのまま Playwright に渡る（例: `mise run test:e2e -- addon-controls --headed`）
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:dev"]
+description = "E2E を dev サーバーにだけ回す（HMR の試験を含む）"
+depends = ["setup"]
+env = { E2E_MODE = "dev" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:build"]
+description = "E2E を静的ビルドの配信にだけ回す"
+depends = ["setup"]
+env = { E2E_MODE = "build" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:install"]
+description = "E2E が使う Chromium を入れる（初回と @playwright/test を上げたとき）。CI は --with-deps で OS のライブラリも入れる"
+depends = ["setup"]
+run = "bunx --bun playwright install chromium"
+
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]
