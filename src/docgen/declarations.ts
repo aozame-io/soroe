@@ -193,11 +193,12 @@ type ModuleNames = {
   stars: string[];
 };
 
-const packageNames = new Map<string, ModuleNames>();
+/** By file, with the text they were read from (a project file is read again when it changes). */
+const fileNames = new Map<string, { src: string; names: ModuleNames }>();
 
 function moduleNames(ctx: FileCtx): ModuleNames {
-  const cached = packageNames.get(ctx.path);
-  if (cached?.declared !== undefined && packageFiles.get(ctx.path) === ctx.src) return cached;
+  const cached = fileNames.get(ctx.path);
+  if (cached?.src === ctx.src) return cached.names;
   const declared = new Set([...ctx.src.matchAll(DECLARED)].map((m) => m[1] ?? ''));
   if (/\bexport\s+default\b/u.test(ctx.src)) declared.add('default');
   const named = new Map<string, { imported: string; spec: string }>();
@@ -211,7 +212,7 @@ function moduleNames(ctx: FileCtx): ModuleNames {
     }
   }
   const names = { declared, named, stars: [...ctx.src.matchAll(STAR)].map((m) => m[1] ?? '') };
-  if (ctx.path.includes('/node_modules/')) packageNames.set(ctx.path, names);
+  fileNames.set(ctx.path, { src: ctx.src, names });
   return names;
 }
 

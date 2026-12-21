@@ -57,6 +57,7 @@ const CONST =
 /** Every component the file declares at the top level, with its docgen. */
 export function componentDocs(src: string, path: string): ComponentDoc[] {
   const found: ComponentDoc[] = [];
+  const hasDefault = /\bexport\s+default\b/u.test(src);
   const add = (name: string, at: number, open: number, annotation?: string): void => {
     const { pattern, type } = open === -1 ? {} : firstParam(src, open);
     const propsType = type ?? annotation;
@@ -73,10 +74,11 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
     }
     const isDefault =
       /^\s*export\s+default\b/u.test(src.slice(at, at + 40)) ||
-      new RegExp(
-        String.raw`\bexport\s+default\s+${name.replaceAll('$', String.raw`\$`)}\s*;?\s*(?:\n|$)`,
-        'u',
-      ).test(src);
+      (hasDefault &&
+        new RegExp(
+          String.raw`\bexport\s+default\s+${name.replaceAll('$', String.raw`\$`)}\s*;?\s*(?:\n|$)`,
+          'u',
+        ).test(src));
     found.push({
       name,
       exported: isDefault ? 'default' : name,
