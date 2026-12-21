@@ -13,8 +13,10 @@ export type StoryComponents = {
   component?: string | undefined;
   subcomponents: string[];
   title?: string | undefined;
+  /** The capitalized JSX element names the file uses. */
+  jsx: Set<string>;
   /** JSX component name → how deep its outermost use is nested (0: not inside other JSX). */
-  jsxDepth: Map<string, number>;
+  depths: () => Map<string, number>;
 };
 
 const IMPORT =
@@ -100,7 +102,8 @@ export function storyComponents(src: string): StoryComponents {
     component,
     subcomponents,
     title,
-    jsxDepth: jsxDepths(src),
+    jsx: new Set([...src.matchAll(/<(?<n>[A-Z][\w$.]*)/gu)].map((m) => m.groups?.['n'] ?? '')),
+    depths: () => jsxDepths(src),
   };
 }
 
@@ -108,7 +111,7 @@ export function storyComponents(src: string): StoryComponents {
 export function mainComponent(found: StoryComponents, fallbackTitle: string): string | undefined {
   if (found.component !== undefined) return found.component;
   const title = (found.title ?? fallbackTitle).replaceAll(/\s+/gu, '');
-  const matches = [...found.jsxDepth.keys()]
+  const matches = [...found.jsx]
     .filter((name) => found.bindings.has(name.split('.')[0] ?? ''))
     .toSorted((a, b) => a.localeCompare(b))
     .filter((name) => {
@@ -122,10 +125,12 @@ export function mainComponent(found: StoryComponents, fallbackTitle: string): st
       );
     });
   let best = matches[0];
+  // nesting only decides between several matches (reading it is the costly part)
+  if (matches.length < 2) return best;
+  const depth = found.depths();
   for (const cur of matches) {
-    if (found.jsxDepth.get(cur) === 0) return cur;
-    if ((found.jsxDepth.get(cur) ?? Infinity) < (found.jsxDepth.get(best ?? '') ?? Infinity))
-      best = cur;
+    if (depth.get(cur) === 0) return cur;
+    if ((depth.get(cur) ?? Infinity) < (depth.get(best ?? '') ?? Infinity)) best = cur;
   }
   return best;
 }

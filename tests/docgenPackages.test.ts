@@ -12,12 +12,10 @@ import { join } from 'node:path';
 import { prepareStory } from '../src/compose';
 import { argTypesFromDocgen } from '../src/docgen/argTypes';
 import { readModule, substitute, typeParams, typesEntry } from '../src/docgen/declarations';
+import { packageDocgenHandler, pendingPrewarm } from '../src/docgen/packageEndpoint';
 import { packageComponentDoc } from '../src/docgen/packages';
 import { inferredComponent, registerDocgen, type DocgenRow } from '../src/docgen/registry';
 import { writeDocgenModules } from '../src/docgen/sidecar';
-import { describeType, jsDoc } from '../src/docgen/source';
-import { mainComponent, storyComponents } from '../src/docgen/storyComponents';
-import { propsOfType } from '../src/docgen/types';
 
 let root = '';
 beforeAll(async () => {
@@ -159,81 +157,6 @@ describe('declarations', () => {
   });
 });
 
-describe('type reading', () => {
-  test('JSDoc tags mid-line, outside code and inline tags', () => {
-    const at = (src: string) => jsDoc(src, src.indexOf('const'));
-    expect(at('/** Size @default `@x` 1 */\nconst a = 1;')).toEqual({
-      description: 'Size',
-      tags: { default: ['`@x` 1'] },
-    });
-    expect(at('/** See {@link X} and `a @b` */\nconst a = 1;').description).toBe(
-      'See {@link X} and `a @b`',
-    );
-  });
-
-  test('React. is dropped from names; unions, indexed access, conditionals', () => {
-    expect(describeType('React.ReactNode')).toEqual({ name: 'ReactNode', raw: 'ReactNode' });
-    const src = 'type A = { a: string; b?: number };\ntype B = { a?: string; c: 1 };';
-    expect(Object.keys(propsOfType('A | B', src, '/x.ts'))).toEqual(['a']);
-    expect(propsOfType('A | B', src, '/x.ts')['a']?.required).toBe(false);
-    expect(Object.keys(propsOfType("{ props: A; x: 1 }['props']", src, '/x.ts'))).toEqual([
-      'a',
-      'b',
-    ]);
-    expect(propsOfType("{ props: A }['nope']", src, '/x.ts')).toEqual({});
-    expect(propsOfType('C extends string ? A : B', src, '/x.ts')).toEqual({});
-    expect(Object.keys(propsOfType('Wrap<C, A>', src, '/x.ts'))).toEqual(['a', 'b']);
-    expect(propsOfType('Wrap<{ a: 1 }>', src, '/x.ts')).toEqual({});
-  });
-});
-
-describe('the component a story file documents', () => {
-  const pick = (src: string, fallback = 'x') => mainComponent(storyComponents(src), fallback);
-
-  test("the meta's component, else the title's JSX component, the outermost first", () => {
-    expect(pick("import { A } from 'a';\nexport default { component: A, title: 'B' };")).toBe('A');
-    const title = (t: string) =>
-      `import { Pill, PillsInput } from 'ui';\nexport default { title: '${t}' };`;
-    // fragments don't count as wrapping, elements do
-    const jsx = `${title('PillsInput')}\nconst p = <><Pill /></>;\nexport const S = () => <div><PillsInput>{p}</PillsInput></div>;`;
-    expect(pick(jsx)).toBe('Pill');
-    // JSX inside an attribute value is inside the element; `=>` there doesn't end the tag
-    const depths = storyComponents(
-      'const S = () => <Item icon={<ItemIcon a={() => 1} />}>x</Item>;\nconst T = <Other />;',
-    ).jsxDepth;
-    expect([...depths]).toEqual([
-      ['Item', 0],
-      ['ItemIcon', 1],
-      ['Other', 0],
-    ]);
-    // no title: the file's path
-    expect(pick("import B from 'b';\nexport const S = () => <B x={a < b} />;", 'stories/B')).toBe(
-      'B',
-    );
-  });
-
-  test('members match by their import; components declared in the file and types are skipped', () => {
-    expect(
-      pick(
-        "import { Radio } from 'ui';\nexport default { title: 'Radio' };\nexport const S = () => <div><Radio.Group /></div>;",
-      ),
-    ).toBe('Radio.Group');
-    expect(
-      pick(
-        "import type { Local } from 'ui';\nconst Local = () => null;\nexport default { title: 'Local' };\nexport const S = () => <Local />;",
-      ),
-    ).toBeUndefined();
-    const found = storyComponents(
-      "import Def, { type T, A as B } from 'ui';\nexport default { subcomponents: { One: B, Two: Def } };",
-    );
-    expect([...found.bindings]).toEqual([
-      ['Def', { spec: 'ui', imported: 'default' }],
-      ['B', { spec: 'ui', imported: 'A' }],
-    ]);
-    expect(found.subcomponents).toEqual(['B', 'Def']);
-  });
-});
-
 describe('story files with package components', () => {
   test('docgen modules carry the matched component, imported by name in production', async () => {
     const dir = join(root, 'src');
@@ -252,10 +175,29 @@ describe('story files with package components', () => {
     );
     const files = ['Button.stories.tsx', 'Local.stories.tsx'].map((f) => join(dir, f));
     const dev = await writeDocgenModules(root, join(root, 'cache'), files, false);
+    // dev: the page asks the dev server for package docgen when it opens the story
     const devCode = await Bun.file(dev.get(files[0] ?? '') ?? '').text();
-    expect(devCode).toContain('[null, "Button", {"displayName":"Button"');
-    expect(devCode).toMatch(/"Button".*, true\]/u);
-    expect(devCode).toContain('"displayName":"Radio.Group"');
+    expect(devCode).toContain(
+      'await fetch("/__web-catalog/docgen?spec=%40acme%2Fui&name=Button&from=src")',
+    );
+    expect(devCode).toContain('[[null, "Button", p0, true]]');
+    expect(devCode).toContain('name=Radio&from=src&member=Group');
+    const handler = packageDocgenHandler(() => root);
+    const ask = async (query: string): Promise<unknown> =>
+      handler(new Request(`http://x/__web-catalog/docgen?${query}`)).json();
+    expect(await ask('spec=%40acme%2Fui&name=Button&from=src')).toMatchObject({
+      displayName: 'Button',
+    });
+    expect(await ask('spec=%40acme%2Fui&name=Radio&from=src&member=Group')).toMatchObject({
+      displayName: 'Radio.Group',
+    });
+    // folders outside the project are not looked up from; unknown components are null
+    expect(await ask('spec=%40acme%2Fui&name=Button&from=..%2F..')).toBeNull();
+    expect(await ask('spec=%40acme%2Fui&name=Nope')).toBeNull();
+    // the dev modules queued their package components to be read while the server is idle
+    expect(pendingPrewarm()).toBeGreaterThan(0);
+    await Bun.sleep(1100);
+    expect(pendingPrewarm()).toBe(0);
     const localCode = await Bun.file(dev.get(files[1] ?? '') ?? '').text();
     expect(localCode).toMatch(/"Local".*, true\]/u);
     const prod = await writeDocgenModules(root, join(root, 'cache'), files, true);

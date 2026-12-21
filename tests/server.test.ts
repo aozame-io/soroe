@@ -41,6 +41,9 @@ test('serves manager, preview and index', async () => {
     'hello--docs',
     'hello--world',
   ]);
+  // package docgen for the stories' docgen modules (a package the project doesn't have: null)
+  const docgen = await fetch(`${srv.url}__web-catalog/docgen?spec=nope&name=X&from=src`);
+  expect(await docgen.json()).toBeNull();
 });
 
 test('picks up new stories and notifies clients over websocket', async () => {

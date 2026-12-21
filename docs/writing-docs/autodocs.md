@@ -92,7 +92,8 @@ in `node_modules`) get docgen too, read from the package's type declarations (`.
 functions, `FC` / `forwardRef` / `memo` types, polymorphic and factory component types, and statics
 such as `Radio.Group`. As in Storybook, props that come in bulk from a package type with more than
 30 of them (DOM attributes, style props) are left out unless that type is the component's own props
-type, and `ref` is not listed.
+type, and `ref` is not listed. The dev server reads a package component's declarations when a story
+first needs them (and the rest while it is idle), so starting it doesn't wait for them.
 
 | Renderer                | Read from                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
