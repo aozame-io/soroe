@@ -5,16 +5,21 @@
 import type { App } from './app';
 import { h } from './dom';
 import { state } from './state';
-import { setPageHandler, type Addon_PageType } from './storybookApi';
+import { setPageHandler, type Addon_PageType, types } from './storybookApi';
 import { app as root } from './ui';
 
 const pages = new Map<string, Addon_PageType & { id: string }>();
-const view = h('section', { class: 'wc-page', 'aria-label': 'Addon page' });
+const view = h('section', { class: 'wc-page', 'aria-label': 'Page', tabindex: -1 });
 root.append(view);
 
 setPageHandler((id, page) => {
   pages.set(page.url, { ...page, id });
 });
+
+/** A page of the UI itself (the settings pages). */
+export function addPage(id: string, url: string, title: string, render: () => Node): void {
+  pages.set(url, { type: types.experimental_PAGE, id, url, title, render });
+}
 
 export function isPage(url: string): boolean {
   return pages.has(url);

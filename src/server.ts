@@ -18,6 +18,7 @@ import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { MOCKS_ENV } from './mocking/modules';
+import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -85,6 +86,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
         // Astro projects: the preview asks the server for the HTML of `.astro` components
         [RENDER_ENDPOINT]: astroHandler(() => config),
+        // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
+        [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(() => config.root),
         // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;

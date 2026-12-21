@@ -41,32 +41,36 @@ export const panelTabs = h('div', { class: 'wc-tabs', role: 'tablist' });
 export const panelBody = h('div', { class: 'wc-panel-body' });
 export const resizer = h('div', { class: 'wc-resizer', title: 'Drag to resize' });
 const toast = h('div', { class: 'wc-toast', role: 'status' });
+export const panel = h(
+  'section',
+  { class: 'wc-panel', 'aria-label': 'Addons', tabindex: -1 },
+  panelTabs,
+  panelBody,
+);
 export const main = h(
   'main',
   { class: 'wc-main' },
   toolbar,
   h('div', { class: 'wc-canvas-area' }, canvas, banner),
   resizer,
-  h('section', { class: 'wc-panel', 'aria-label': 'Addons' }, panelTabs, panelBody),
+  panel,
+);
+export const sidebarHead = h('div', { class: 'wc-sidebar-head' }, brand);
+export const sidebar = h(
+  'aside',
+  { class: 'wc-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
+  sidebarHead,
+  h(
+    'div',
+    { class: 'wc-search-wrap' },
+    icon('search', 14),
+    search,
+    h('kbd', null, shortcutLabel('search')),
+  ),
+  sidebarBody,
 );
 
-app.append(
-  h(
-    'aside',
-    { class: 'wc-sidebar' },
-    brand,
-    h(
-      'div',
-      { class: 'wc-search-wrap' },
-      icon('search', 14),
-      search,
-      h('kbd', null, shortcutLabel('search')),
-    ),
-    sidebarBody,
-  ),
-  main,
-  toast,
-);
+app.append(sidebar, main, toast);
 
 export function notify(text: string): void {
   toast.textContent = text;
