@@ -91,7 +91,7 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:coverage
-      # 例のカタログのストーリーを bun test で（soroe/bun-test。数秒で終わるので同じジョブに足す）
+      # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples
       # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
       - run: mise run test:install

@@ -10,7 +10,7 @@ import { toTitleSpec } from '../src/storiesSpec';
 
 const csf = `
 import { Button } from './Button';
-import { fn } from 'soroe';
+import { fn } from '@soroe/soroe';
 
 const meta = {
   title: 'Inputs/Button',

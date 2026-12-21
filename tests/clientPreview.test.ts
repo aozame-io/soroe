@@ -432,7 +432,7 @@ describe('preview runtime', () => {
   test('the interactions debugger replays and pauses; handler failures are logged', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--played', viewMode: 'story' });
-    // The first play loads soroe/test lazily, so wait for that run to finish.
+    // The first play loads @soroe/soroe/test lazily, so wait for that run to finish.
     await waitFor(() => {
       const last = posted('playStatus').at(-1);
       return last?.type === 'playStatus' && last.status === 'passed';

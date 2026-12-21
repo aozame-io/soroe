@@ -31,7 +31,7 @@ Pass the provider's value through parameters, so each story can choose it while 
 one place:
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import { UserProvider, type User } from '../src/user';
 
@@ -50,8 +50,8 @@ export default preview;
 ```
 
 ```tsx file=src/components/AdminBadge.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 
 import { AdminBadge } from './AdminBadge';
 

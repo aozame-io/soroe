@@ -4,7 +4,7 @@ The catalog UI is configured with `addons.setConfig()` in `.soroe/manager.ts`. T
 are Storybook's.
 
 ```ts file=.soroe/manager.ts
-import { addons } from 'soroe/manager';
+import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
   navSize: 260,
@@ -46,7 +46,7 @@ Toolbar ids: `sidebar`, `remount`, `zoom`, `storybook/background`, `storybook/ou
 state. Return `undefined` to keep what the user chose:
 
 ```ts file=.soroe/manager.ts project=custom
-import { addons } from 'soroe/manager';
+import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
   layoutCustomisations: {

@@ -6,9 +6,9 @@ addon `storybook-react-i18next` does, with the same settings, and lists under th
 `i18next` and `react-i18next` in your project.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/react-i18next'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/react-i18next'] });
 ```
 
 Set up i18next for the catalog in a file of its own:
@@ -35,7 +35,7 @@ Then give the preview the instance in `parameters.i18n`, and the locales in `ini
 (`locale` is the first one, `locales` maps each id to the label of the menu):
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import i18n from './i18next';
 
@@ -53,8 +53,8 @@ export default preview;
 Components use `useTranslation()` as in your app:
 
 ```tsx file=src/Hello.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { useTranslation } from 'react-i18next';
-import type { Meta, StoryObj } from 'soroe';
 
 function Hello() {
   const { t } = useTranslation();
@@ -70,4 +70,4 @@ export const InJapanese: StoryObj<typeof meta> = { globals: { locale: 'ja' } };
 
 The addon includes the [i18n addon](./i18n.md), so `<html lang dir>` follow the locale and a story
 can set `parameters.locale`; don't list both. With CSF Next, register it in `definePreview` as
-`addons: [i18nAddon()]`, with `i18nAddon` imported from `soroe/addons/react-i18next`.
+`addons: [i18nAddon()]`, with `i18nAddon` imported from `@soroe/soroe/addons/react-i18next`.

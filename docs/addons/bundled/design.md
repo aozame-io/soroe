@@ -4,13 +4,13 @@ The design addon adds a **Design** panel that shows the design next to the story
 image, any page in an iframe, or a plain link.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/design'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/design'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

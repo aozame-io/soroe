@@ -9,7 +9,7 @@ section.
 Set `title` on the meta:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -43,7 +43,7 @@ another spelling. To put the titles of a folder under a common prefix, use the o
 `stories` entry, as in Storybook:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   stories: [
@@ -63,7 +63,7 @@ A story's name comes from its export name, split into words: `Primary` is "Prima
 `WithLongLabel` is "With Long Label". Set `name` to choose another:
 
 ```tsx file=src/components/UserList.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { UserList } from './UserList';
 

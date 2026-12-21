@@ -1,5 +1,5 @@
+import { defineConfig } from '@soroe/soroe';
 import remarkGfm from 'remark-gfm';
-import { defineConfig } from 'soroe';
 
 // .storybook/main.ts in its `build` mode (NODE_ENV=production), as it is
 const COMPONENT_STORIES = { directory: 'components', titlePrefix: 'Components' };

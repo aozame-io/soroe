@@ -9,7 +9,7 @@ Tags can be set in the preview file, on the meta and on a story. They add up fro
 a tag prefixed with `!` removes a tag inherited from an outer level:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -47,7 +47,7 @@ export const ManyButtons: Story = { tags: ['!dev'] };
 To give every story a docs page, add `autodocs` in the preview file:
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = { tags: ['autodocs'] };
 
@@ -66,7 +66,7 @@ pages, stories with a play function and tests. The selection is written to the U
 The `tags` option of `soroe.config.ts` sets how each tag behaves:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   tags: {
@@ -85,5 +85,5 @@ export default defineConfig({
 | `hideFromAutodocs`       | Stories with the tag are left out of generated docs pages                        |
 | `hideFromFilterPanel`    | The tag is not offered in the filter menu                                        |
 
-Tests can be filtered by tag too: `soroe/vitest` and `soroe/bun-test` take
+Tests can be filtered by tag too: `@soroe/soroe/vitest` and `@soroe/soroe/bun-test` take
 `tags: { include, exclude, skip }` (see [Vitest and bun test](../writing-tests/integrations/vitest.md)).

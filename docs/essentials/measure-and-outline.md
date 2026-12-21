@@ -10,7 +10,7 @@ Two toolbar tools help check spacing and layout:
 Both can be pinned in a story or set at startup with globals:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

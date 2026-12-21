@@ -1,12 +1,12 @@
 /**
- * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `soroe/plugins/vue`)
+ * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `@soroe/soroe/plugins/vue`)
  * after adding Nuxt's auto-imports, resolves `~/` `@/` `~~/` `@@/` and `#imports` / `#app` /
  * `#components`, and swaps Nuxt's runtime for browser mocks (`./mocks`).
  *
  * ```toml
  * # bunfig.toml of the Nuxt project (run soroe from that directory)
  * [serve.static]
- * plugins = ["soroe/nuxt/plugin"]
+ * plugins = ["@soroe/soroe/nuxt/plugin"]
  * ```
  */
 

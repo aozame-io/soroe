@@ -4,7 +4,7 @@ Add the `autodocs` tag to a component's stories and Soroe generates a docs page 
 is listed first under the component in the sidebar, named "Docs".
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -111,17 +111,17 @@ docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in
 
 ## Customizing the page
 
-| Parameter                    | Effect                                                                |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `docs.description.component` | Replaces the component description                                    |
-| `docs.description.story`     | Replaces a story's description                                        |
-| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                   |
-| `docs.canvas.sourceState`    | `'shown'` opens "Show code", `'none'` removes it (`'hidden'`: closed) |
-| `docs.theme`                 | The page's theme, for example `themes.dark` from `soroe/theming`      |
-| `docs.disable`               | Leaves the story off the page                                         |
-| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                    |
-| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                 |
-| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))   |
+| Parameter                    | Effect                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `docs.description.component` | Replaces the component description                                      |
+| `docs.description.story`     | Replaces a story's description                                          |
+| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                     |
+| `docs.canvas.sourceState`    | `'shown'` opens "Show code", `'none'` removes it (`'hidden'`: closed)   |
+| `docs.theme`                 | The page's theme, for example `themes.dark` from `@soroe/soroe/theming` |
+| `docs.disable`               | Leaves the story off the page                                           |
+| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                      |
+| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                   |
+| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))     |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.

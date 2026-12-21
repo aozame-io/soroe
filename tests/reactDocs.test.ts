@@ -18,7 +18,7 @@ import { attached, autodocs, csf, page, shared } from './reactDocsPage';
 describe('React components on an MDX page', () => {
   test('importing the blocks turns React on for the page', async () => {
     expect(reactIslands()).toBeDefined();
-    // What soroe/storybook-compat gives docs pages when the project has React
+    // What @soroe/soroe/storybook-compat gives docs pages when the project has React
     const { loadDocsReact } = await import('../src/client/mdx/docsReactLoad');
     expect(await loadDocsReact()).toHaveProperty('useOf');
   });

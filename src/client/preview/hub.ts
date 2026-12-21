@@ -1,7 +1,7 @@
 /**
  * Event hub of the preview iframe, shared by the runtime and every addon.
  *
- * It lives on `globalThis` so that an addon importing `soroe/preview-api` from another
+ * It lives on `globalThis` so that an addon importing `@soroe/soroe/preview-api` from another
  * copy of the package (a nested `node_modules`) still talks to the same runtime.
  */
 import { DOCS_RENDERED, STORY_FINISHED, STORY_RENDERED } from '../../coreEvents';

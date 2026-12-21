@@ -4,14 +4,14 @@ React 18 and 19 are supported. Install `react` and `react-dom` in your project; 
 your copies.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'react' });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
 
@@ -46,5 +46,5 @@ export const InAToolbar: Story = {
 
 ## Portable stories
 
-For unit tests outside the catalog, `soroe/react` exports the React `defaultRender` that
+For unit tests outside the catalog, `@soroe/soroe/react` exports the React `defaultRender` that
 [`composeStories`](../../api/portable-stories.md) needs.

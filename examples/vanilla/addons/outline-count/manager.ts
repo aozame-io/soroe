@@ -8,7 +8,7 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-} from 'soroe/manager';
+} from '@soroe/soroe/manager';
 
 import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './constants';
 

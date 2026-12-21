@@ -10,7 +10,7 @@ way as in the catalog. Stories tagged `!test` are left out.
 Add the plugin to `vitest.config.ts`:
 
 ```ts nocheck
-import { soroeTest } from 'soroe/vitest';
+import { soroeTest } from '@soroe/soroe/vitest';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -41,7 +41,7 @@ GlobalRegistrator.register({ url: 'http://localhost:6006/' });
 ```
 
 ```ts file=stories.test.ts
-import { testAllStories } from 'soroe/bun-test';
+import { testAllStories } from '@soroe/soroe/bun-test';
 
 await testAllStories({ tags: { exclude: ['experimental'] } });
 ```

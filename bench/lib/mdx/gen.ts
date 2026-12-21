@@ -3,7 +3,7 @@
  *   small   one Storybook-style docs page (~2.4 KB): imports, <Meta>, blocks, prose, code, lists, JSX
  *   huge    the same sections repeated 64× (~60 KB), like a long hand-written guide
  *   project 200 pages of 1–4 sections each (~550 KB), as in a design system with many MDX docs
- * Pages import `soroe/blocks` and a CSF file through `STORIES` (a path relative to the page).
+ * Pages import `@soroe/soroe/blocks` and a CSF file through `STORIES` (a path relative to the page).
  */
 export const STORIES = '../../src/components/Button.stories';
 
@@ -47,7 +47,7 @@ export const Example${i} = () => (
 
 const header = (
   title: string,
-): string => `import { ArgTypes, Canvas, Controls, Description, Meta, Primary, Stories as AllStories } from 'soroe/blocks';
+): string => `import { ArgTypes, Canvas, Controls, Description, Meta, Primary, Stories as AllStories } from '@soroe/soroe/blocks';
 
 import * as Stories from '${STORIES}';
 import { Button } from '${STORIES.replace('.stories', '')}';

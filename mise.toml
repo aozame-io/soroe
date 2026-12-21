@@ -277,7 +277,7 @@ run = [
 ]
 
 [tasks."test:examples"]
-description = "例のカタログの全ストーリーを bun test で回す（soroe/bun-test。happy-dom の上で描画・play・a11y）"
+description = "例のカタログの全ストーリーを bun test で回す（@soroe/soroe/bun-test。happy-dom の上で描画・play・a11y）"
 depends = ["setup"]
 # 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
 dir = "examples"

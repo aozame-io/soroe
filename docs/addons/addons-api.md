@@ -2,7 +2,7 @@
 
 ## Manager
 
-Import from `soroe/manager` (Storybook: `storybook/manager-api`).
+Import from `@soroe/soroe/manager` (Storybook: `storybook/manager-api`).
 
 ### Registering
 
@@ -45,7 +45,7 @@ The `api` passed to `register` and returned by `useStorybookApi()`:
 - **Notifications**: `addNotification`, `clearNotification`
 
 ```ts file=addons/shortcut/manager.ts
-import { addons } from 'soroe/manager';
+import { addons } from '@soroe/soroe/manager';
 
 addons.register('acme/shortcut', (api) => {
   void api.setAddonShortcut('acme/shortcut', {
@@ -61,7 +61,7 @@ addons.register('acme/shortcut', (api) => {
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ addons: ['./addons/shortcut'] });
 ```
@@ -74,7 +74,7 @@ also colour the row. `experimental_getStatusStore(typeId)` returns a store for o
 addon's id): `set`, `unset(storyIds?)`, `getAll`, `onAllStatusChange` and `onSelect`. Setting a status
 with another type id throws. `experimental_useStatusStore(selector?)` reads them in a `render`
 function, and `internal_fullStatusStore` holds every type. The preview has the same store:
-`experimental_getStatusStore` from `soroe/preview-api`. Changes in either one reach the other.
+`experimental_getStatusStore` from `@soroe/soroe/preview-api`. Changes in either one reach the other.
 
 The values are `status-value:` + `pending`, `success`, `new`, `modified`, `affected`, `reviewing`,
 `warning`, `error` or `unknown`. The filter panel lists `new`, `modified` and `related` (`affected`)
@@ -83,7 +83,7 @@ while statuses of the `storybook/change-detection` type exist, and `reviewing` w
 `resetStatusFilters` change the filters. The URL keeps them as `statuses=new;!related`.
 
 ```ts file=addons/lint-status/manager.ts
-import { addons, experimental_getStatusStore } from 'soroe/manager';
+import { addons, experimental_getStatusStore } from '@soroe/soroe/manager';
 
 addons.register('acme/lint', () => {
   experimental_getStatusStore('acme/lint').set([
@@ -106,7 +106,7 @@ To use a framework, create an element and mount into it yourself.
 
 ## Preview
 
-Import from `soroe/preview-api` (Storybook: `storybook/preview-api`). A preview module exports
+Import from `@soroe/soroe/preview-api` (Storybook: `storybook/preview-api`). A preview module exports
 the same annotations as a preview file: `decorators`, `parameters`, `globalTypes`, `initialGlobals`,
 `loaders`, `beforeEach`, `afterEach`, `beforeAll`, `argTypes`, `tags`.
 
@@ -126,7 +126,7 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 
 ## Events
 
-`soroe/core-events` exports Storybook's event names, with the same values: `STORY_CHANGED`,
+`@soroe/soroe/core-events` exports Storybook's event names, with the same values: `STORY_CHANGED`,
 `STORY_PREPARED`, `STORY_RENDERED`, `STORY_FINISHED`, `STORY_ERRORED`, `DOCS_RENDERED`,
 `STORY_ARGS_UPDATED`, `GLOBALS_UPDATED`, `SET_GLOBALS` (once, when the preview is ready, with
 `{ globals, globalTypes }`), `UPDATE_STORY_ARGS`, `RESET_STORY_ARGS`, `UPDATE_GLOBALS`,

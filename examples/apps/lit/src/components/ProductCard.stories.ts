@@ -1,6 +1,6 @@
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 import { html } from 'lit';
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
 
 import { lowStock, onSale, products, shirt, soldOut, type Product } from '../../../shared/data';
 import { productAdds } from '../../../shared/plays';

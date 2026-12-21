@@ -7,11 +7,11 @@ files and rewriting imports.
 ## 1. Install and keep your stories where they are
 
 ```sh
-bun add -d soroe
+bun add -d @soroe/soroe
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   // The globs from .storybook/main.ts
@@ -38,23 +38,23 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | Soroe                                                    |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `soroe`                                                  |
-| `storybook/test`                                                             | `soroe/test`                                             |
-| `storybook/actions` (`action`, `actions`)                                    | `soroe/actions`                                          |
-| `storybook/preview-api`                                                      | `soroe/preview-api`                                      |
-| `storybook/manager-api`                                                      | `soroe/manager`                                          |
-| `storybook/theming`                                                          | `soroe/theming`                                          |
-| `storybook/highlight`                                                        | `soroe/highlight`                                        |
-| `storybook/internal/core-events`                                             | `soroe/core-events`                                      |
-| `@storybook/addon-docs/blocks`                                               | `soroe/blocks` (MDX pages may keep the Storybook import) |
-| `@storybook/addon-themes`                                                    | `soroe/addons/themes`                                    |
-| `@storybook/addon-links`                                                     | `soroe/addons/links`                                     |
-| `storybook-dark-mode`                                                        | `soroe/addons/dark-mode`                                 |
-| `storybook-addon-remix-react-router`                                         | `soroe/addons/react-router`                              |
-| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `soroe/nextjs/navigation.mock`                           |
-| `storybook-react-i18next`                                                    | `soroe/addons/react-i18next`                             |
+| Storybook                                                                    | Soroe                                                           |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `soroe`                                                         |
+| `storybook/test`                                                             | `@soroe/soroe/test`                                             |
+| `storybook/actions` (`action`, `actions`)                                    | `@soroe/soroe/actions`                                          |
+| `storybook/preview-api`                                                      | `@soroe/soroe/preview-api`                                      |
+| `storybook/manager-api`                                                      | `@soroe/soroe/manager`                                          |
+| `storybook/theming`                                                          | `@soroe/soroe/theming`                                          |
+| `storybook/highlight`                                                        | `@soroe/soroe/highlight`                                        |
+| `storybook/internal/core-events`                                             | `@soroe/soroe/core-events`                                      |
+| `@storybook/addon-docs/blocks`                                               | `@soroe/soroe/blocks` (MDX pages may keep the Storybook import) |
+| `@storybook/addon-themes`                                                    | `@soroe/soroe/addons/themes`                                    |
+| `@storybook/addon-links`                                                     | `@soroe/soroe/addons/links`                                     |
+| `storybook-dark-mode`                                                        | `@soroe/soroe/addons/dark-mode`                                 |
+| `storybook-addon-remix-react-router`                                         | `@soroe/soroe/addons/react-router`                              |
+| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `@soroe/soroe/nextjs/navigation.mock`                           |
+| `storybook-react-i18next`                                                    | `@soroe/soroe/addons/react-i18next`                             |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
@@ -73,7 +73,7 @@ The `addons` list can stay as it is: the names below are understood without inst
 | `@storybook/addon-a11y`                                                                         | Install `@soroe/addon-a11y` ([Accessibility tests](./writing-tests/accessibility-testing.md))                    |
 | Interactions                                                                                    | Built in                                                                                                         |
 | `@storybook/addon-docs`                                                                         | Built in; MDX pages need `@soroe/addon-mdx` ([MDX](./writing-docs/mdx.md))                                       |
-| `@storybook/addon-vitest`                                                                       | `soroe/vitest`, or `soroe test`                                                                                  |
+| `@storybook/addon-vitest`                                                                       | `@soroe/soroe/vitest`, or `soroe test`                                                                           |
 | `@storybook/addon-coverage`                                                                     | Built in: `soroe test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                            |
 | themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
 | `msw-storybook-addon`                                                                           | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
@@ -87,7 +87,7 @@ The `addons` list can stay as it is: the names below are understood without inst
 - `title`, `tags`, `name`, `id` and `includeStories` / `excludeStories` must be literals: story files
   are indexed without running them.
 - The catalog UI follows the OS light/dark setting, like Storybook's default theme.
-- Use `fn` from `soroe/test` in stories, and always `await expect(...)` in play functions, as in
+- Use `fn` from `@soroe/soroe/test` in stories, and always `await expect(...)` in play functions, as in
   Storybook 9 and later.
 
 Features that are not available yet are listed at the end of each page, and all together in the
@@ -102,7 +102,7 @@ While migrating, you can keep both tools working on the same files: type-only im
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/storybook-compat"]
+plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
 With React installed, the plugin also lets docs pages use your own React doc blocks, `useOf`,

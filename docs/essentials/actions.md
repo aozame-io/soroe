@@ -8,8 +8,8 @@ with their arguments. Use it to check that a component reports events when you i
 Give callback args a spy made with `fn()`:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
 
@@ -31,7 +31,7 @@ To log every arg whose name matches a pattern, without listing each one, set
 `parameters.actions.argTypesRegex`. Args that have no value get a logging function:
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: { actions: { argTypesRegex: '^on[A-Z].*' } },
@@ -47,7 +47,7 @@ Such generated functions are not spies, so prefer explicit `fn()` args when a te
 `argTypes.<name>.action` logs the arg under the given name:
 
 ```tsx file=src/components/ButtonNamed.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -67,8 +67,8 @@ export const Default: StoryObj<typeof meta> = {};
 A handler that is not an arg can log to the panel too, as with Storybook's `storybook/actions`:
 
 ```tsx file=src/components/DropZone.stories.tsx
-import type { StoryObj } from 'soroe';
-import { action } from 'soroe/actions';
+import type { StoryObj } from '@soroe/soroe';
+import { action } from '@soroe/soroe/actions';
 
 export default { title: 'DropZone' };
 
@@ -77,5 +77,5 @@ export const Default: StoryObj = {
 };
 ```
 
-`actions('onOpen', 'onClose')` returns one per name. With the `soroe/storybook-compat` plugin,
+`actions('onOpen', 'onClose')` returns one per name. With the `@soroe/soroe/storybook-compat` plugin,
 `storybook/actions` imports resolve here.

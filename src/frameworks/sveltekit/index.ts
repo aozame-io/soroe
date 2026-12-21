@@ -3,13 +3,13 @@
  *
  * ```ts
  * // soroe.config.ts
- * import { defineConfig } from 'soroe';
- * import { sveltekit } from 'soroe/sveltekit';
+ * import { defineConfig } from '@soroe/soroe';
+ * import { sveltekit } from '@soroe/soroe/sveltekit';
  *
  * export default defineConfig({ ...sveltekit(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`soroe/sveltekit/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/sveltekit/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

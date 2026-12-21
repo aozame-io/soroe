@@ -34,10 +34,10 @@
   },
   "//peerDependencies": "soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
-    "soroe": ">=0.0.1"
+    "@soroe/soroe": ">=0.0.1"
   },
   "peerDependenciesMeta": {
-    "soroe": {
+    "@soroe/soroe": {
       "optional": true
     }
   }

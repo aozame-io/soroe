@@ -1,4 +1,4 @@
-import { defineConfig } from 'soroe';
-import { sveltekit } from 'soroe/sveltekit';
+import { defineConfig } from '@soroe/soroe';
+import { sveltekit } from '@soroe/soroe/sveltekit';
 
 export default defineConfig({ ...sveltekit(), title: 'Acme Blog (SvelteKit)' });

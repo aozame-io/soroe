@@ -1,4 +1,4 @@
-import { expect, fn } from 'soroe/test';
+import { expect, fn } from '@soroe/soroe/test';
 
 import preview from '../.soroe/preview';
 import './CounterButton';

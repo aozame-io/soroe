@@ -38,6 +38,6 @@ Docs entries: page rendered text on both sides.
 ## Overlays (what a user writes instead of `.storybook/main.ts`)
 
 `overlays/<name>/`: `soroe.config.ts`, `bunfig.toml` plugins (Vue/Svelte/SvelteKit plugins,
-`soroe/storybook-compat`, bun-plugin-tailwind) and the projects' Vite aliases / PostCSS as a
+`@soroe/soroe/storybook-compat`, bun-plugin-tailwind) and the projects' Vite aliases / PostCSS as a
 Bun plugin (`wc-alias.ts`, `wc-swc-plugin.ts`). Vite `resolve.alias` must be tsconfig `paths` where
 the files use TS decorators: Bun 1.5 does not apply a folder's tsconfig to files a plugin resolved.

@@ -4,16 +4,16 @@ The themes addon adds a toolbar menu to switch the theme your components are ren
 in the config, then choose a decorator for the way your styles switch themes.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/themes'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/themes'] });
 ```
 
 ## Class names or data attributes
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
-import { withThemeByDataAttribute } from 'soroe/addons/themes';
+import type { Preview } from '@soroe/soroe';
+import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
 
 const preview: Preview = {
   decorators: [
@@ -32,12 +32,12 @@ on the element instead (useful with Tailwind's `dark` class). Both accept `paren
 ## Theme providers
 
 For CSS-in-JS libraries that take a theme object through a React provider, use
-`withThemeFromJSXProvider` from `soroe/addons/themes/react`:
+`withThemeFromJSXProvider` from `@soroe/soroe/addons/themes/react`:
 
 ```tsx file=.soroe/preview.tsx project=provider
+import type { Preview } from '@soroe/soroe';
+import { withThemeFromJSXProvider } from '@soroe/soroe/addons/themes/react';
 import { createContext, type ReactNode } from 'react';
-import type { Preview } from 'soroe';
-import { withThemeFromJSXProvider } from 'soroe/addons/themes/react';
 
 const light = { background: '#fff', text: '#111' };
 const dark = { background: '#111', text: '#eee' };
@@ -61,9 +61,9 @@ export default preview;
 ```
 
 ```ts file=soroe.config.ts project=provider
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/themes'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/themes'] });
 ```
 
 `GlobalStyles` can be passed too, a component rendered next to the story.
@@ -71,7 +71,7 @@ export default defineConfig({ addons: ['soroe/addons/themes'] });
 ## Per story
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

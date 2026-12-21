@@ -111,7 +111,7 @@ jobs:
             export NPM_CONFIG_USERCONFIG=$npmrc
           fi
           scripts/release.sh publish
-          # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i soroe@beta が古い beta を入れないように）
+          # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が古い beta を入れないように）
           scripts/release.sh retag
 
   release:

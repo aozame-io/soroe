@@ -46,7 +46,7 @@ export function Comp${i}({ label, variant = 'primary', size = 'md', disabled, co
 const storiesFile = (
   i: number,
   k: number,
-) => `import { expect, fn, userEvent, within } from 'soroe/test';
+) => `import { expect, fn, userEvent, within } from '@soroe/soroe/test';
 import { Comp${i} } from './Comp${i}';
 
 /** Comp${i} shows a labelled button. */
@@ -94,7 +94,7 @@ for (let j = 0; j < Math.ceil(files / 20); j++) {
   const i = j * 20;
   writeFileSync(
     join(dir, 'docs', `Page${j}.mdx`),
-    `import { Meta, Canvas } from 'soroe/blocks';
+    `import { Meta, Canvas } from '@soroe/soroe/blocks';
 import * as Stories from '../stories/g${Math.floor(i / 50)}/Comp${i}.stories';
 
 <Meta title="Guides/Page ${j}" />

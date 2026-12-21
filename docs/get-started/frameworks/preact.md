@@ -4,7 +4,7 @@ Set the renderer and make JSX compile to Preact, either in `tsconfig.json`
 (`"jsxImportSource": "preact"`) or with a pragma at the top of each file:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'preact' });
 ```
@@ -41,7 +41,7 @@ export function Counter({ label, step = 1 }: CounterProps) {
 
 ```tsx file=src/components/Counter.stories.tsx
 /** @jsxImportSource preact */
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Counter } from './Counter';
 

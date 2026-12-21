@@ -1,4 +1,4 @@
 # .svelte の変換と、$app/*・$lib・$env/*/public を扱うプラグイン。dev サーバーも build もここを読む。
-# 利用者のプロジェクトでは "soroe/sveltekit/plugin" と書く。
+# 利用者のプロジェクトでは "@soroe/soroe/sveltekit/plugin" と書く。
 [serve.static]
 plugins = ["../../src/frameworks/sveltekit/plugin.ts"]

@@ -7,14 +7,14 @@ a filled-in form or an open menu, and to test behavior: the same play function r
 
 ## Writing a play function
 
-The testing helpers come from `soroe/test`, with the same names as in Storybook's
+The testing helpers come from `@soroe/soroe/test`, with the same names as in Storybook's
 `storybook/test`: `expect`, `fn`, `spyOn`, `userEvent`, `within`, `screen`, `waitFor`, `fireEvent`,
 the Testing Library queries and `mocked`. They are bundled with Soroe, so there is nothing else
 to install.
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect, fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -81,8 +81,8 @@ Anything before that call runs first, which is the place to prepare mocks or sto
 reads on mount. `mount(<Something />)` renders something else inside the story's decorators.
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 
 import { Greeting } from './Greeting';
 

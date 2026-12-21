@@ -1,4 +1,4 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'soroe';
+import { assert, find, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
 
 import { Stepper } from './Stepper';
 

@@ -24,7 +24,7 @@ for n in "$@"; do
   cp "$src/../tsconfig.json" "$dir/" 2>/dev/null || true
   echo '{ "name": "fx-scale", "private": true, "type": "module" }' >"$dir/package.json"
   cat >"$dir/soroe.config.ts" <<'CFG'
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ title: 'Scale', renderer: 'react', stories: ['stories/**/*.stories.tsx'] });
 CFG
@@ -37,7 +37,7 @@ const config: StorybookConfig = {
   addons: [],
   framework: { name: '@storybook/react-vite', options: {} },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
-  viteFinal: (c) => ({ ...c, resolve: { ...c.resolve, alias: { ...(c.resolve?.alias ?? {}), 'soroe/test': 'storybook/test' } } }),
+  viteFinal: (c) => ({ ...c, resolve: { ...c.resolve, alias: { ...(c.resolve?.alias ?? {}), '@soroe/soroe/test': 'storybook/test' } } }),
 };
 export default config;
 CFG

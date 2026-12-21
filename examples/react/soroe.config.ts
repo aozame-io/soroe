@@ -1,4 +1,4 @@
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Acme UI',
@@ -7,11 +7,11 @@ export default defineConfig({
   // Optional addons, like Storybook's addon packages
   addons: [
     '@soroe/addon-a11y',
-    'soroe/addons/pseudo-states',
-    'soroe/addons/links',
-    'soroe/addons/design',
+    '@soroe/soroe/addons/pseudo-states',
+    '@soroe/soroe/addons/links',
+    '@soroe/soroe/addons/design',
     'msw-storybook-addon',
-    'soroe/addons/i18n',
+    '@soroe/soroe/addons/i18n',
     // MDX pages (docs/guide.mdx, Button.mdx), like Storybook's docs addon
     '@soroe/addon-mdx',
   ],

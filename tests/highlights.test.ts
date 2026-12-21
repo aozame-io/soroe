@@ -1,4 +1,4 @@
-/** The highlight feature in the canvas (`soroe/highlight` events) and the vision simulator. */
+/** The highlight feature in the canvas (`@soroe/soroe/highlight` events) and the vision simulator. */
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import {

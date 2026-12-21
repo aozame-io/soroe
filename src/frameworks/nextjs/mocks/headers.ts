@@ -1,5 +1,5 @@
 /**
- * `next/headers` for the catalog, and `soroe/nextjs/headers.mock` (Storybook's
+ * `next/headers` for the catalog, and `@soroe/soroe/nextjs/headers.mock` (Storybook's
  * `@storybook/nextjs-vite/headers.mock`): writable `headers()` and `cookies()` whose methods are
  * named spies, and a `draftMode` spy. Set them up in `beforeEach` and assert on them in `play`:
  *

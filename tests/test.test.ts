@@ -87,7 +87,7 @@ describe('instrument', () => {
     bunExpect(describeValue(undefined)).toBe('undefined');
   });
 
-  test('soroe/test registers itself; no DOM means no canvas / userEvent', async () => {
+  test('@soroe/soroe/test registers itself; no DOM means no canvas / userEvent', async () => {
     bunExpect(loadedTestApi()).toBeDefined();
     const api: unknown = loadedTestApi();
     bunExpect(api).toBe(await ensureTestApi());
@@ -97,7 +97,7 @@ describe('instrument', () => {
   });
 });
 
-describe('soroe/test', () => {
+describe('@soroe/soroe/test', () => {
   test('expect lists each matcher, also through not / resolves / rejects', async () => {
     const r = recorder();
     setInstrument(r.hook);
@@ -218,7 +218,7 @@ describe('spies are the same everywhere and reset between stories (as storybook/
   });
 });
 
-describe('soroe/test in a DOM (happy-dom)', () => {
+describe('@soroe/soroe/test in a DOM (happy-dom)', () => {
   beforeAll(() => GlobalRegistrator.register());
   afterAll(async () => GlobalRegistrator.unregister());
 

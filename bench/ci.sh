@@ -24,8 +24,8 @@ WC_DIR=$(soroe_checkout "$WORK/soroe")
 LABEL=${LABEL:-$(git -C "$WC_DIR" rev-parse --short HEAD)$(git -C "$WC_DIR" diff --quiet || echo -dirty)}
 export RESULTS=${RESULTS:-$HERE/results/ci-$LABEL}
 mkdir -p "$RESULTS"
-rm -f "$WORK"/soroe-*.tgz
+rm -f "$WORK"/soroe-soroe-*.tgz
 (cd "$WC_DIR" && npm pack --ignore-scripts --silent --pack-destination "$WORK" >/dev/null)
-TARBALL=$(ls "$WORK"/soroe-*.tgz)
+TARBALL=$(ls "$WORK"/soroe-soroe-*.tgz)
 export TARBALL WC_DIR LABEL
 bun "$HERE/lib/bench-ci.ts"

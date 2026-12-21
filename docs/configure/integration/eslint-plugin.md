@@ -105,10 +105,10 @@ This is `flat/recommended` written out. Run `oxlint` or `bun lint` as usual.
 | [`prefer-pascal-case`](#prefer-pascal-case)                       | A story export that is not PascalCase                            | ✅  | 💡    |
 | [`static-csf-properties`](#static-csf-properties)                 | `title`, `id`, `tags`, `includeStories` the indexer cannot read  | ✅  | 💡    |
 | [`story-exports`](#story-exports)                                 | A story file with no story                                       | ✅  |       |
-| [`use-storybook-expect`](#use-storybook-expect)                   | `expect` not imported from `soroe/test`                          | ✅  |       |
+| [`use-storybook-expect`](#use-storybook-expect)                   | `expect` not imported from `@soroe/soroe/test`                   | ✅  |       |
 | [`use-storybook-testing-library`](#use-storybook-testing-library) | An import from `@testing-library/*`                              | ✅  | 🔧 💡 |
 
-`soroe/test`, `storybook/test` and `@storybook/test` all count as the test library, so stories
+`@soroe/soroe/test`, `storybook/test` and `@storybook/test` all count as the test library, so stories
 written for Storybook pass unchanged.
 
 ### await-interactions
@@ -148,7 +148,7 @@ checked against them; `as` and a type annotation widen them.
 
 ### no-renderer-packages
 
-In Soroe, `Meta`, `StoryObj` and `Preview` come from `soroe`
+In Soroe, `Meta`, `StoryObj` and `Preview` come from `@soroe/soroe`
 ([Migrate from Storybook](../../migration.md)).
 
 ### no-stories-of
@@ -202,19 +202,19 @@ message says so.
 
 ### use-storybook-expect
 
-The `expect` from `soroe/test` is the one the Interactions panel records.
+The `expect` from `@soroe/soroe/test` is the one the Interactions panel records.
 
 ### use-storybook-testing-library
 
-`soroe/test` has the Testing Library queries, `userEvent` and `waitFor`, instrumented for the
+`@soroe/soroe/test` has the Testing Library queries, `userEvent` and `waitFor`, instrumented for the
 Interactions panel. The fix rewrites the import, and turns a default import into a named one.
 
 ## Differences from eslint-plugin-storybook
 
 - The prefix is `soroe/`; the rule names, configs, options and messages are the same, with
-  `soroe/test` where Storybook says `storybook/test`.
+  `@soroe/soroe/test` where Storybook says `storybook/test`.
 - `no-uninstalled-addons` checks `soroe.config.*` instead of `.storybook/main.*`, and compares the
-  package name, so `soroe/addons/themes` counts as installed with `soroe`.
+  package name, so `@soroe/soroe/addons/themes` counts as installed with `soroe`.
 - `await-interactions` reports in every story file. Storybook's rule only runs when the file's last
   import brings `userEvent` or `expect` from its test library.
 - `static-csf-properties` follows Soroe's indexer (above).

@@ -5,7 +5,7 @@
  * ```toml
  * # bunfig.toml of the Next.js project
  * [serve.static]
- * plugins = ["soroe/nextjs/plugin"]
+ * plugins = ["@soroe/soroe/nextjs/plugin"]
  * env = "NEXT_PUBLIC_*"
  * ```
  *

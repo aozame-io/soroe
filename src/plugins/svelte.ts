@@ -7,7 +7,7 @@
  *
  * ```toml
  * [serve.static]
- * plugins = ["soroe/plugins/svelte"]
+ * plugins = ["@soroe/soroe/plugins/svelte"]
  * ```
  *
  * `<script lang="ts">` is handled by the Svelte compiler itself. Component CSS is

@@ -200,7 +200,7 @@ export function mockPlugin(entries: MockEntry[], cacheDir: string): BunPlugin {
 }
 
 /**
- * The same swap for code that runs in Bun itself (`soroe/bun-test`): runtime plugins must
+ * The same swap for code that runs in Bun itself (`@soroe/soroe/bun-test`): runtime plugins must
  * answer `onResolve` synchronously, so the targets are prepared first.
  */
 export async function runtimeMockPlugin(

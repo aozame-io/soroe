@@ -1,7 +1,7 @@
 import { page } from '$app/state';
-import type { Meta, StoryObj } from 'soroe';
-import { formAction } from 'soroe/sveltekit/forms.mock';
-import { expect, userEvent, within } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { formAction } from '@soroe/soroe/sveltekit/forms.mock';
+import { expect, userEvent, within } from '@soroe/soroe/test';
 
 import Subscribe from './Subscribe.svelte';
 

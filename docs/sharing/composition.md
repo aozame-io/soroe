@@ -6,7 +6,7 @@ that uses it, or several teams' catalogs in one place. It works with other Soroe
 Storybook builds (version 6 or later).
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   refs: {

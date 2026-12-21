@@ -1,4 +1,4 @@
-import { assert, find, fn, type, waitFor, type Meta, type StoryObj } from 'soroe';
+import { assert, find, fn, type, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
 
 import TodoList from './TodoList.vue';
 

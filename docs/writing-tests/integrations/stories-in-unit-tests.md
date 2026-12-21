@@ -6,10 +6,10 @@ project annotations, and returns functions that render it. Use them with your us
 ```tsx file=src/components/Button.test.tsx
 import { afterEach, expect, test } from 'bun:test';
 
+import { composeStories, setProjectAnnotations } from '@soroe/soroe';
+import { defaultRender } from '@soroe/soroe/react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { composeStories, setProjectAnnotations } from 'soroe';
-import { defaultRender } from 'soroe/react';
 
 import preview from '../../.soroe/preview';
 import * as stories from './Button.stories';
@@ -47,7 +47,7 @@ test('args can be overridden', () => {
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -60,7 +60,7 @@ export const Disabled: Story = { args: { disabled: true } };
 ```
 
 ```ts file=.soroe/preview.ts
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = { parameters: { layout: 'centered' } };
 
@@ -72,7 +72,7 @@ Each composed story is a function that takes extra args and returns what the ren
 and `play`. `composeStory(story, meta)` composes a single one.
 
 - `defaultRender` is needed for stories without a `render` function. Each renderer exports one
-  (`soroe/react`, `soroe/vue`...).
+  (`@soroe/soroe/react`, `@soroe/soroe/vue`...).
 - Pass addon preview modules too, if stories depend on them:
   `setProjectAnnotations([addonPreview, preview])`.
 - `Primary.play({ canvasElement })` runs the play function against the element you mounted into.
