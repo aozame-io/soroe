@@ -99,7 +99,7 @@ storybun（Bun ベース、`clusterize/storybun`）は npm に無く、この環
 | Docs（autodocs・MDX・docgen）     | ✅                                                                          | ✅                         | 🟡 MDX ページ                         | 🟡 ホームの Markdown のみ                              | ❌                                             | 🟡 Markdown                                 | 🟡 部品カタログ（CLI）       |
 | ビジュアルリグレッション          | ✅ `test --visual`                                                          | 🟡 Chromatic（有料）か自前 | ❌                                    | ❌                                                     | ❌                                             | ✅ `histoire visual`                        | ✅ 中心機能（GitHub Action） |
 | Storybook のアドオン              | 🟡 互換モードで一部                                                         | ✅                         | ❌                                    | ❌                                                     | ❌（「アドオン不要」）                         | ❌                                          | ❌                           |
-| AI エージェント向け（一覧・MCP）  | ❌（パリティ表で未）                                                        | ✅ マニフェスト・MCP       | ❌                                    | 🟡 llms.txt                                            | ✅ `list`・`inspect`・`generate`・MCP          | ✅ `histoire mcp`                           | ✅ `storybun components`     |
+| AI エージェント向け（一覧・MCP）  | ❌（パリティ表で未）                                                        | ✅ マニフェスト・MCP       | ❌                                    | ❌（llms.txt は StoryLite 自身の文書）                 | 🟡 `list`・`inspect`（MCP は 0.1.0 では空）    | ✅ `histoire mcp`・スキル                   | 🟡 `storybun components`     |
 | 成熟度                            | 0.0.x（未公開）                                                             | 安定                       | 安定、更新は 2025-11 が最後           | 1.x、活発                                              | 0.1（alpha）                                   | 1.0 beta                                    | npm 未公開                   |
 
 ### 見えたこと
@@ -109,8 +109,8 @@ storybun（Bun ベース、`clusterize/storybun`）は npm に無く、この環
    （Ladle の build は Storybook とほぼ同じ、Vue の Histoire は Storybook より遅い）。「軽量」はおもに機能の少なさと依存の少なさのことで、ビルドの速さではない。
 2. **機能の幅は Storybook に次いで soroe**。CSF3 をそのまま読めて play・msw・a11y・Docs・VRT まで揃うのは、軽量系には無い。
    Openstory が CSF 互換で一番近いが、alpha で msw・a11y・Docs が無い。
-3. **soroe に足りないのは AI エージェント向けの入口**。Openstory（`list`/`inspect`/`generate`/MCP）、Histoire（`mcp`）、
-   storybun（`components`）、Storybook 11（マニフェスト・MCP）と、比べた相手の多くがここに力を入れている。
+3. **soroe に足りないのは AI エージェント向けの入口**。Storybook 11（マニフェスト・スキル・MCP）と Histoire（MCP・スキル）が
+   動くものを出していて、Openstory（`list`/`inspect`、MCP は空）と storybun（`components`）は CLI だけ。詳しくは [docs/AI-AGENTS.md](../../docs/AI-AGENTS.md)。
    パリティ表でも ❌ のまま（マニフェスト・MCP）。差別化の次の一手の候補。
 4. Bun 前提であること（Bun が無い環境では初回に約 80 MB）は、依存の軽さの比較では正直に書くべき弱点。
 

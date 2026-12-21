@@ -126,7 +126,7 @@ Storybook の最新版にある機能を洗い出し、Soroe でどうなって�
 | 静的ビルドの公開・Composition（`refs`）・埋め込み（`iframe.html?id=…`）              | ✅   |                                                                             |
 | パッケージの Composition（依存の `package.json` の `storybook.url` を自動で ref に） | ❌   |                                                                             |
 | Manifests（`manifests/components.json`・docs のマニフェスト、`manifest` タグ）       | ❌   | AI のエージェント向けに部品の一覧と props を出す。Storybook 11 の中心の一つ |
-| MCP サーバー（`@storybook/addon-mcp`）・エージェント向けのスキル                     | ❌   | マニフェストの後で考える                                                    |
+| MCP サーバー（`@storybook/addon-mcp`）・エージェント向けのスキル                     | ❌   | マニフェストの後で考える。調査と順番は [AI-AGENTS.md](AI-AGENTS.md)         |
 | Chromatic との連携・Agentic UI review                                                | ➖   | Chromatic は入れない（決定済み）                                            |
 
 ## フレームワーク（`@storybook/nextjs` など）
