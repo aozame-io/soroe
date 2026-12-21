@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { writePreviewEntry } from '../src/builder';
 import { bunfigPlugins, loadConfig } from '../src/config';
 import { sourceSnippet as preactSnippet } from '../src/renderers/preact';
 import { sourceSnippet as vueSnippet } from '../src/renderers/vue';
@@ -99,5 +100,23 @@ describe('source snippets', () => {
       }),
     ).toBe('<AppButton variant="danger" disabled @click="() => {}">Delete</AppButton>');
     expect(vueSnippet({ __file: 'TodoList.vue' }, { limit: 3 })).toBe(`<TodoList :limit='3' />`);
+  });
+});
+
+describe('framework renderers are bundled from the project', () => {
+  test.each([
+    ['preact', 'preact.tsx', "from 'preact'"],
+    ['vue', 'vue.ts', "from 'vue'"],
+    ['svelte', 'svelte.ts', "from 'svelte'"],
+    ['lit', 'lit.ts', "from 'lit'"],
+  ])('%s', async (name, file, framework) => {
+    const root = join(examples, name);
+    const copy = join(root, 'node_modules/.cache/web-catalog/renderers', file);
+    const entry = await writePreviewEntry(await loadConfig(root), []);
+    expect(await Bun.file(entry).text()).toContain(copy);
+    const code = await Bun.file(copy).text();
+    // The framework resolves from the project (the copy its components use); web-catalog's own files by path
+    expect(code).toContain(framework);
+    expect(code).not.toMatch(/from '\.\.?\//u);
   });
 });
