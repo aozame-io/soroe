@@ -6,8 +6,6 @@
 
 import type { DocgenType } from './types';
 
-const OPEN: Record<string, string> = { '(': ')', '[': ']', '{': '}', '<': '>' };
-
 /** Index just past the string, template literal or comment starting at `i`, or `i` if none. */
 export function skipTrivia(src: string, i: number): number {
   const c = src[i];
@@ -37,26 +35,49 @@ export function skipTrivia(src: string, i: number): number {
  * says it opens type arguments; inside, `=>` is an arrow and not a closing `>`.
  */
 export function matching(src: string, open: number): number {
+  // closing brackets still expected, innermost last
   const stack: string[] = [];
+  let top = '';
   let i = open;
   while (i < src.length) {
-    const skipped = skipTrivia(src, i);
-    if (skipped !== i) {
-      i = skipped;
-      continue;
-    }
     const c = src[i] ?? '';
-    const angle = c === '<' && (i === open || stack.at(-1) === '>');
-    if (c in OPEN && (c !== '<' || angle)) stack.push(OPEN[c] ?? '');
-    else if (c === '>' && src[i - 1] === '=') {
+    if (c === '/' || c === '"' || c === "'" || c === '`') {
+      const skipped = skipTrivia(src, i);
+      if (skipped !== i) {
+        i = skipped;
+        continue;
+      }
+    }
+    const close =
+      c === '('
+        ? ')'
+        : c === '['
+          ? ']'
+          : c === '{'
+            ? '}'
+            : c === '<' && (i === open || top === '>')
+              ? '>'
+              : '';
+    if (close !== '') {
+      stack.push(close);
+      top = close;
+    } else if (c === '>' && src[i - 1] === '=') {
       // an arrow, not a closing angle bracket
-    } else if (c === stack.at(-1)) {
+    } else if (c === top) {
       stack.pop();
       if (stack.length === 0) return i;
+      top = stack.at(-1) ?? '';
     }
     i += 1;
   }
   return src.length - 1;
+}
+
+/** Whether `text[i]` (a `<`) follows a name, i.e. opens type arguments (`Name <`). */
+function afterName(text: string, i: number): boolean {
+  let k = i - 1;
+  while (k >= 0 && /\s/u.test(text[k] ?? '')) k -= 1;
+  return k >= 0 && /[\w$]/u.test(text[k] ?? '');
 }
 
 /** The `/** … *\/` comment that ends right before `at` (only whitespace and `//` comments between), as lines. */
@@ -143,7 +164,7 @@ export function splitMembers(text: string): { part: string; at: number }[] {
       continue;
     }
     const c = text[i] ?? '';
-    if (c === '(' || c === '[' || c === '{' || (c === '<' && /[\w$]\s*$/u.test(text.slice(0, i)))) {
+    if (c === '(' || c === '[' || c === '{' || (c === '<' && afterName(text, i))) {
       i = matching(text, i) + 1;
       continue;
     }
@@ -165,24 +186,27 @@ function endsMember(text: string, start: number, at: number): boolean {
 }
 
 export function stripComments(text: string): string {
-  let out = '';
+  if (!text.includes('/')) return text;
+  const out: string[] = [];
+  let from = 0;
   let i = 0;
   while (i < text.length) {
     const c = text[i];
-    if (c === '/' && (text[i + 1] === '/' || text[i + 1] === '*')) {
-      i = skipTrivia(text, i);
+    if (c !== '/' && c !== '"' && c !== "'" && c !== '`') {
+      i += 1;
       continue;
     }
     const skipped = skipTrivia(text, i);
-    if (skipped !== i) {
-      out += text.slice(i, skipped);
+    if (skipped === i) i += 1;
+    else if (c === '/') {
+      // a comment: dropped
+      out.push(text.slice(from, i));
       i = skipped;
-      continue;
-    }
-    out += c;
-    i += 1;
+      from = i;
+    } else i = skipped; // a string or template literal: kept as is
   }
-  return out;
+  out.push(text.slice(from));
+  return out.join('');
 }
 
 /**
@@ -200,7 +224,7 @@ export function splitTop(type: string, sep: '|' | '&'): string[] {
       continue;
     }
     const c = type[i] ?? '';
-    if (c === '(' || c === '[' || c === '{' || (c === '<' && /[\w$]\s*$/u.test(type.slice(0, i)))) {
+    if (c === '(' || c === '[' || c === '{' || (c === '<' && afterName(type, i))) {
       i = matching(type, i) + 1;
       continue;
     }

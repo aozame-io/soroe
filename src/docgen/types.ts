@@ -62,24 +62,39 @@ function bodyStart(src: string, from: number): number {
   return -1;
 }
 
+/** The patterns finding `type Name` / `interface Name` (built once per name: they are asked for often). */
+const declarationPatterns = new Map<string, { alias: RegExp; iface: RegExp }>();
+function declarationRes(id: string): { alias: RegExp; iface: RegExp } {
+  let found = declarationPatterns.get(id);
+  if (found === undefined) {
+    found = {
+      alias: new RegExp(
+        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
+        'u',
+      ),
+      iface: new RegExp(
+        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?interface\s+${id}\b`,
+        'u',
+      ),
+    };
+    declarationPatterns.set(id, found);
+  }
+  return found;
+}
+
 /** `type Name<…> = …` or `interface Name<…> extends … { … }` in `ctx` (with `args` filled in). */
 function declaredHere(name: string, here: FileCtx, args: readonly string[]): Props | undefined {
   const id = escapeRe(name);
   // what the declaration refers to counts one level deeper (recursive types end)
   const ctx = { ...here, depth: here.depth + 1, parent: name };
-  const alias = new RegExp(
-    String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
-    'u',
-  ).exec(ctx.src);
+  const { alias: aliasRe, iface: ifaceRe } = declarationRes(id);
+  const alias = aliasRe.exec(ctx.src);
   if (alias !== null) {
     const start = alias.index + alias[0].length;
     const text = ctx.src.slice(start, typeEnd(ctx.src, start));
     return typeProps(substitute(text, alias.groups?.['tp'] ?? '', args), ctx);
   }
-  const iface = new RegExp(
-    String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?interface\s+${id}\b`,
-    'u',
-  ).exec(ctx.src);
+  const iface = ifaceRe.exec(ctx.src);
   if (iface === null) return undefined;
   const after = iface.index + iface[0].length;
   const lt = /^\s*</u.exec(ctx.src.slice(after));
@@ -110,7 +125,12 @@ function declaredProps(
   return locate(name, ctx, (n, c) => {
     if (!c.path.includes('/node_modules/')) return declaredHere(n, c, args);
     const key = `${c.path}\0${n}\0${args.join('\0')}`;
-    if (!packageProps.has(key)) packageProps.set(key, declaredHere(n, c, args));
+    if (!packageProps.has(key)) {
+      // Read from depth 0, so the result doesn't depend on how deep the first asker was; a type
+      // that refers back to itself while being read finds nothing (the entry set first).
+      packageProps.set(key, undefined);
+      packageProps.set(key, declaredHere(n, { ...c, depth: 0 }, args));
+    }
     const props = packageProps.get(key);
     return props === undefined ? undefined : new Map(props);
   });

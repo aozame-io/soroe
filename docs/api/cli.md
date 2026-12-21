@@ -49,14 +49,15 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
 ## Environment variables
 
-| Variable             | Meaning                                                         |
-| -------------------- | --------------------------------------------------------------- |
-| `BUN_CHROME_PATH`    | Chrome used by `test`                                           |
-| `CI`                 | When set, `test --visual` fails on missing baselines            |
-| `SOROE_BUN`          | Bun executable to run with (installs through npm, pnpm or Yarn) |
-| `SOROE_CACHE_DIR`    | Where a downloaded Bun is kept (default `~/.cache/soroe`)       |
-| `SOROE_DEBUG`        | `1` prints which Bun was chosen                                 |
-| `SOROE_GOOGLE_FONTS` | `off` stops `next/font/google` from adding Google Fonts links   |
+| Variable              | Meaning                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `BUN_CHROME_PATH`     | Chrome used by `test`                                                                               |
+| `CI`                  | When set, `test --visual` fails on missing baselines                                                |
+| `SOROE_BUN`           | Bun executable to run with (installs through npm, pnpm or Yarn)                                     |
+| `SOROE_CACHE_DIR`     | Where a downloaded Bun is kept (default `~/.cache/soroe`)                                           |
+| `SOROE_COMPILE_CACHE` | `off` stops reusing compiled Vue / Svelte / MDX files ([CI speed](../writing-tests/in-ci.md#speed)) |
+| `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                     |
+| `SOROE_GOOGLE_FONTS`  | `off` stops `next/font/google` from adding Google Fonts links                                       |
 
 ## Not yet supported
 
