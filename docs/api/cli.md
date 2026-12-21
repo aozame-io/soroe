@@ -25,6 +25,7 @@ Run it with `bunx web-catalog`, `npx web-catalog`, `pnpm exec web-catalog` or `y
 | `--renderer <name>` | all              | Overrides `renderer`                                                                 |
 | `--open`            | `dev`, `preview` | Opens a browser                                                                      |
 | `--browser <path>`  | `test`           | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                  |
+| `--maxWorkers <n>`  | `test`           | Browser pages that run stories at the same time (default: number of CPUs minus one)  |
 | `--visual`          | `test`           | Also compare screenshots with the baselines                                          |
 | `-u, --update`      | `test`           | Write screenshots as the new baselines (implies `--visual`)                          |
 | `--snapshots <dir>` | `test`           | Baseline folder, used as is                                                          |

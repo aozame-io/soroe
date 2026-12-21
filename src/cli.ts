@@ -39,6 +39,7 @@ ${log.bold('Options')}
   --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
+  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1)
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
@@ -52,6 +53,7 @@ type Options = {
   cwd: string;
   positionals: string[];
   browser: string | undefined;
+  maxWorkers: number | undefined;
   screenshots: ScreenshotOptions | undefined;
   host: string | undefined;
   open: boolean;
@@ -156,6 +158,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
+      maxWorkers: o.maxWorkers,
       screenshots: o.screenshots,
       ...o.overrides,
     });
@@ -196,6 +199,7 @@ async function main(args: string[]): Promise<void> {
       out: { type: 'string', short: 'o' },
       renderer: { type: 'string' },
       browser: { type: 'string' },
+      maxWorkers: { type: 'string' },
       visual: { type: 'boolean', default: false },
       update: { type: 'boolean', short: 'u', default: false },
       snapshots: { type: 'string' },
@@ -224,6 +228,7 @@ async function main(args: string[]): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
+    maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
     screenshots: screenshotOptions(values),
     host: values.host,
     open: values.open,
