@@ -2,7 +2,10 @@
 # 本体（soroe）と packages/* を同じ版でそろえて npm に出す（.github/workflows/release.yml）。
 # 版の元は本体の package.json の version。packages/* は毎回その版で一緒に出す（変わっていなくても）。
 #
-#   scripts/release.sh version <patch|x.y.z>   全パッケージの version を一緒に上げる（mise run release:version）
+#   scripts/release.sh version <上げ方>        全パッケージの version を一緒に上げる（mise run release:version）。上げ方は
+#                                              patch / minor / major / alpha / beta / rc / x.y.z / x.y.z-beta.N など
+#                                              （alpha・beta・rc はその段のプレリリース。例: 0.0.1 → beta → 0.0.2-beta.0 → beta → 0.0.2-beta.1
+#                                              → rc → 0.0.2-rc.0 → patch → 0.0.2）
 #   scripts/release.sh check                   全パッケージの version が本体と同じか確かめる（lint:deps）
 #   scripts/release.sh plan                    本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
 #   scripts/release.sh publish                 まだ出ていないパッケージを npm に出す。本体が先
@@ -27,6 +30,14 @@ packages() {
 
 field() { jq -r ".$2" "$1/package.json"; }
 
+# 出してよい版の形。x.y.z か、プレリリースの x.y.z-alpha.N / -beta.N / -rc.N
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'
+
+# npm の dist-tag。プレリリースは Storybook と同じく next に出す（npm i soroe の latest は動かさない）
+dist_tag() {
+  if [[ $1 == *-* ]]; then echo next; else echo latest; fi
+}
+
 # レジストリにその版のメタデータを直接引いて、HTTP の状態だけを返す。
 # 200 なら公開済み、404 ならまだ無い（パッケージごと無いときも 404）。スコープの / は %2f にする
 registry_status() {
@@ -38,9 +49,9 @@ registry_status() {
 check() {
   local version dir ok=0
   version=$(field . version)
-  # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリース表記などは出さない
-  if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "::error file=package.json::version は x.y.z の形にする（いま: $version）" >&2
+  # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリースは alpha・beta・rc だけ
+  if [[ ! $version =~ $VERSION_RE ]]; then
+    echo "::error file=package.json::version は x.y.z か x.y.z-(alpha|beta|rc).N の形にする（いま: $version）" >&2
     return 1
   fi
   while IFS= read -r dir; do
@@ -53,24 +64,29 @@ check() {
 }
 
 version() {
-  local bump=${1:?patch か x.y.z を渡す} current next dir major minor patch
+  local bump=${1:?上げ方（patch / beta / x.y.z など）を渡す} current next dir args
   current=$(field . version)
-  if [[ $bump == patch ]]; then
-    IFS=. read -r major minor patch <<<"$current"
-    next="$major.$minor.$((patch + 1))"
-  elif [[ $bump =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    next=$bump
-  else
-    echo "patch か x.y.z を渡す（いま: $bump）" >&2
+  case $bump in
+  alpha | beta | rc) args=(prerelease --preid "$bump") ;;
+  patch | minor | major | premajor | preminor | prepatch) args=("$bump") ;;
+  *) args=("$bump") ;;
+  esac
+  # 次の版の計算は npm の semver に任せる（本体で計算して、その版をほかのパッケージにそのまま書く）。
+  # npm version は package.json の書式を保ったまま version だけを書き換える（タグは Actions が打つ）
+  npm version "${args[@]}" --no-git-tag-version --ignore-scripts --no-workspaces-update >/dev/null
+  next=$(field . version)
+  if [[ ! $next =~ $VERSION_RE ]]; then
+    npm version "$current" --no-git-tag-version --allow-same-version --ignore-scripts --no-workspaces-update >/dev/null
+    echo "$next は出せない形（x.y.z か x.y.z-(alpha|beta|rc).N）。元に戻した" >&2
     return 2
   fi
   while IFS= read -r dir; do
-    # npm version は package.json の書式を保ったまま version だけを書き換える（タグは Actions が打つ）
+    [[ $dir == . ]] && continue
     (cd "$dir" && npm version "$next" --no-git-tag-version --allow-same-version --ignore-scripts --no-workspaces-update >/dev/null)
   done < <(packages)
   # bun.lock も workspaces の版を持っているので書き直す（CI は --frozen-lockfile で食い違いを落とす）
   bun install >/dev/null
-  echo "$current → $next（package.json と bun.lock をコミットする）"
+  echo "$current → $next（npm の dist-tag: $(dist_tag "$next")。package.json と bun.lock をコミットする）"
 }
 
 plan() {
@@ -126,7 +142,8 @@ publish() {
     fi
     # --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
     # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
-    (cd "$dir" && npm publish --access public --provenance --ignore-scripts)
+    # --tag: プレリリースは next、それ以外は latest（npm はプレリリースに --tag を求める）
+    (cd "$dir" && npm publish --access public --provenance --ignore-scripts --tag "$(dist_tag "$(field "$dir" version)")")
   done
 }
 
@@ -145,8 +162,8 @@ release() {
     echo "$tag のリリースはもうある"
     return 0
   fi
-  # 一般公開（0.1.0）までは 0.0.x をプレリリースとして出す
-  if [[ $version == 0.0.* ]]; then
+  # プレリリース（-alpha / -beta / -rc）と、一般公開（0.1.0）までの 0.0.x は GitHub でもプレリリースにする
+  if [[ $version == *-* || $version == 0.0.* ]]; then
     flags=(--prerelease)
   fi
   gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${flags[@]}"
@@ -159,7 +176,7 @@ plan) plan ;;
 publish) publish ;;
 release) release ;;
 *)
-  echo "使い方: $0 version <patch|x.y.z> | check | plan | publish | release" >&2
+  echo "使い方: $0 version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | plan | publish | release" >&2
   exit 2
   ;;
 esac

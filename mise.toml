@@ -351,7 +351,7 @@ depends = ["setup"]
 run = "bunx --bun playwright install chromium"
 
 [tasks."release:version"]
-description = "本体と packages/* の version を一緒に上げる（引数は patch か x.y.z）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
+description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
 depends = ["setup"]
 run = "scripts/release.sh version"
 
