@@ -21,21 +21,35 @@ import type { BunPlugin } from 'bun';
 import { HOT_HOOK } from './client/preview/hot';
 import { withStorySources } from './storySources';
 
-/** Regular expression source for one path segment of a glob (`*.stories.{ts,tsx}`). */
+/** What closes an extglob group (`@(a|b)`, `?(…)`, `*(…)`, `+(…)`, `!(…)`) in the expression. */
+const EXT_CLOSE: Partial<Record<string, string>> = {
+  '@': ')',
+  '?': ')?',
+  '*': ')*',
+  '+': ')+',
+  // Anything: the filter only narrows the files the plugin sees, which checks each against the glob.
+  '!': '|[^/]*)',
+};
+
+/** Regular expression source for one path segment of a glob (`*.stories.{ts,@(js|jsx)}`). */
 function segmentPattern(segment: string): string {
   let out = '';
-  let group = 0;
-  for (const ch of segment) {
-    if (ch === '*') out += '[^/]*';
+  const groups: string[] = [];
+  for (let i = 0; i < segment.length; i += 1) {
+    const ch = segment.charAt(i);
+    const ext = segment.charAt(i + 1) === '(' ? EXT_CLOSE[ch] : undefined;
+    if (ext !== undefined) {
+      groups.push(ext);
+      out += '(?:';
+      i += 1;
+    } else if (ch === '*') out += '[^/]*';
     else if (ch === '?') out += '[^/]';
     else if (ch === '{') {
-      group += 1;
+      groups.push(')');
       out += '(?:';
-    } else if (ch === '}' && group > 0) {
-      group -= 1;
-      out += ')';
-    } else if (ch === ',' && group > 0) out += '|';
-    else out += /[$()+.[\\\]^|}]/u.test(ch) ? `\\${ch}` : ch;
+    } else if ((ch === '}' || ch === ')') && groups.length > 0) out += groups.pop() ?? ')';
+    else if ((ch === ',' || ch === '|') && groups.length > 0) out += '|';
+    else out += /[$()+.[\\\]^|{}]/u.test(ch) ? `\\${ch}` : ch;
   }
   return out;
 }
