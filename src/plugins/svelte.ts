@@ -13,19 +13,15 @@
  * `<script lang="ts">` is handled by the Svelte compiler itself. Component CSS is
  * injected by the component at runtime (`css: 'injected'`). As with `vite-plugin-svelte`, packages
  * resolve through their `svelte` export condition first (component libraries that ship only it).
- *
- * Compiling is most of a Svelte build (an icon library alone can be 1,700 components), and a
- * component compiles alone: the output is kept in `node_modules/.cache/soroe/svelte`, keyed by the
- * compiler version, the file and its text, so the next build or dev start reuses it.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
 import { readFileSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
-import type { compileModule, VERSION } from 'svelte/compiler';
 
+import { cached } from '../compileCache';
+import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir, resolveExports } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
 
@@ -64,38 +60,8 @@ export function svelteExport(path: string, importer: string): string | undefined
   return target === undefined ? undefined : join(dir, target);
 }
 
-/** The parts of `svelte/compiler` used here (`compile` is typed at its call). */
-type Compiler = {
-  compile: (
-    source: string,
-    options: { filename: string; generate: 'client'; css: 'injected'; modernAst: true },
-  ) => { js: { code: string } };
-  compileModule: typeof compileModule;
-  VERSION: typeof VERSION;
-};
-
-/**
- * `compile(source)` through the cache in `dir`. The key holds everything the output depends on:
- * the compiler version, what is compiled (`kind`, which fixes the options), the path (in the
- * output's file names) and the text.
- */
-export async function cachedCompile(
-  dir: string,
-  key: readonly string[],
-  compile: () => string,
-): Promise<string> {
-  const file = Bun.file(join(dir, `${Bun.hash(key.join('\0')).toString(36)}.js`));
-  if (await file.exists()) return file.text();
-  const code = compile();
-  await mkdir(dir, { recursive: true });
-  await Bun.write(file, code);
-  return code;
-}
-
 /** Registers the `.svelte` / `.svelte.ts` loaders (also used by the SvelteKit plugin). */
-export function setupSvelte(build: PluginBuilder, cacheDir = defaultCacheDir()): void {
-  let compiler: Promise<Compiler> | undefined;
-  const svelte = (): Promise<Compiler> => (compiler ??= import('svelte/compiler'));
+export function setupSvelte(build: PluginBuilder): void {
   // Every bare import of the build comes here: answers are kept per importing folder
   const resolved = new Map<string, string | undefined>();
   build.onResolve({ filter: BARE }, ({ path, importer }) => {
@@ -104,32 +70,30 @@ export function setupSvelte(build: PluginBuilder, cacheDir = defaultCacheDir()):
     const file = resolved.get(key);
     return file === undefined ? undefined : { path: file };
   });
+  const root = pluginRoot(build);
   build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
-    const { compile, VERSION } = await svelte();
     const source = await Bun.file(path).text();
-    const code = await cachedCompile(
-      cacheDir,
-      [VERSION, 'component', path, source],
-      () =>
-        compile(source, { filename: path, generate: 'client', css: 'injected', modernAst: true }).js
-          .code,
-    );
-    return { contents: code, loader: 'js' };
+    // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modernAst: true の版。重なった宣言の 1 つが非推奨なだけ
+    const { compile, VERSION } = await import('svelte/compiler');
+    return cached(root, ['svelte', VERSION, path, source], () => {
+      const result = compile(source, {
+        filename: path,
+        generate: 'client',
+        css: 'injected',
+        modernAst: true,
+      });
+      return { contents: result.js.code, loader: 'js' };
+    });
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {
-    const { compileModule, VERSION } = await svelte();
     const source = await Bun.file(path).text();
-    const code = await cachedCompile(cacheDir, [VERSION, 'module', path, source], () => {
-      const js = path.endsWith('.ts') ? transpiler.transformSync(source) : source;
-      return compileModule(js, { filename: path, generate: 'client' }).js.code;
+    const { compileModule, VERSION } = await import('svelte/compiler');
+    return cached(root, ['svelte-module', VERSION, path, source], async () => {
+      const js = path.endsWith('.ts') ? await transpiler.transform(source) : source;
+      const result = compileModule(js, { filename: path, generate: 'client' });
+      return { contents: result.js.code, loader: 'js' };
     });
-    return { contents: code, loader: 'js' };
   });
-}
-
-/** soroe's cache folder of the project (`soroe dev` / `build` run in the project folder). */
-function defaultCacheDir(): string {
-  return join(process.cwd(), 'node_modules', '.cache', 'soroe', 'svelte');
 }
 
 const sveltePlugin: BunPlugin = { name: 'soroe:svelte', setup: setupSvelte };

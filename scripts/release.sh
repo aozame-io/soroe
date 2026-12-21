@@ -51,7 +51,7 @@ dist_tag() {
 registry_status() {
   local name
   name=$(field "$1" name)
-  curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name//\//%2f}/$(field "$1" version)"
+  curl -sS -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' "https://registry.npmjs.org/${name//\//%2f}/$(field "$1" version)"
 }
 
 check() {
@@ -285,13 +285,25 @@ release() {
   local version tag flags=() dir
   version=$(field . version)
   tag="v$version"
-  # 全部のパッケージが npm に出ていなければ、タグもリリースも作らない
-  while IFS= read -r dir; do
-    if [[ $(registry_status "$dir") != 200 ]]; then
-      echo "$(field "$dir" name)@$version が npm に無いので、$tag のリリースは作らない"
-      return 0
+  # 全部のパッケージが npm に出ていなければ、タグもリリースも作らない。
+  # 出した直後は npm が処理中で数分 404 を返す（初めての名前ほど遅い）ので、少し待つ。待っても無ければ落とす
+  # （黙って成功にすると、タグとリリースが無いまま気づかない。直ったら Release を手で起動し直す）
+  local missing tries=0
+  while :; do
+    missing=()
+    while IFS= read -r dir; do
+      if [[ $(registry_status "$dir") != 200 ]]; then
+        missing+=("$(field "$dir" name)@$version")
+      fi
+    done < <(packages)
+    ((${#missing[@]} == 0)) && break
+    if ((++tries > ${RELEASE_WAIT_TRIES:-40})); then
+      echo "::error::${missing[*]} が npm に見えないので、$tag のリリースは作らない（npm に出たら Release を手で起動し直す）"
+      return 1
     fi
-  done < <(packages)
+    echo "${missing[*]} はまだ npm に見えない。15 秒待つ（$tries 回目）"
+    sleep "${RELEASE_WAIT_SECONDS:-15}"
+  done
   if gh release view "$tag" >/dev/null 2>&1; then
     echo "$tag のリリースはもうある"
     return 0
@@ -300,7 +312,7 @@ release() {
   if [[ $version == *-* || $version == 0.0.* ]]; then
     flags=(--prerelease)
   fi
-  gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${flags[@]}"
+  gh release create "$tag" --target "${RELEASE_SHA:-$GITHUB_SHA}" --title "$tag" --generate-notes "${flags[@]}"
 }
 
 case ${1:-} in

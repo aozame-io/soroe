@@ -1,21 +1,20 @@
 # リリース（npm への公開）
 
-本体（`soroe`）と `packages/*`（`@soroe/*`）は **同じ版でそろえて、毎回一緒に出す**（変わっていないパッケージも新しい版で出る）。
-版の元は本体の `package.json` の `version`。版を上げて main に入れると、GitHub Actions（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が
+本体（`@soroe/soroe`。コマンド名は `soroe`）と `packages/*`（`@soroe/*`）は **同じ版でそろえて、毎回一緒に出す**（変わっていないパッケージも新しい版で出る）。
+版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が、CI が通ったその commit について
 
 1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
-2. CI（`ci.yml`）を丸ごと回し
-3. GitHub の環境 `npm` で、全パッケージを npm に公開し（本体が先。リポジトリが公開なら provenance つき）
-4. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作る
+2. GitHub の環境 `npm` で、全パッケージを npm に公開し（本体が先。リポジトリが公開なら provenance つき）
+3. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作る
 
-公開は必ず環境 `npm` で動き、環境の URL は公開した版の本体の npm のページ（`https://www.npmjs.com/package/soroe/v/<版>`）になる。
+公開は必ず環境 `npm` で動き、環境の URL は公開した版の本体の npm のページ（`https://www.npmjs.com/package/@soroe/soroe/v/<版>`）になる。
 リリース 1 回につき、環境の履歴（リポジトリのトップの Deployments）に 1 件残る。
 
-版を上げていない push では、1 で何もせずに終わる。手で何かを打つのは版を上げるところだけ。
+CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通ったことを受けて動く）。CI が落ちた commit では Release は動かない。版を上げていない push では、1 で何もせずに終わる。手で何かを打つのは版を上げるところだけ。
 
 | パッケージ             | ディレクトリ             |
 | ---------------------- | ------------------------ |
-| `soroe`                | `.`                      |
+| `@soroe/soroe`         | `.`                      |
 | `@soroe/addon-mdx`     | `packages/addon-mdx`     |
 | `@soroe/addon-a11y`    | `packages/addon-a11y`    |
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
@@ -137,5 +136,7 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 - **dist-tag を寄せるところで落ちる（trusted publisher cannot manage dist-tags）**: そのパッケージの信頼の設定で Allow npm dist-tag が入っているか。直したら Release を手で起動し直す（公開済みは飛ばして、dist-tag だけ寄せる）
 - **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` がリポジトリ（か環境 `npm`）のシークレットに入っているか
-- **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る
+- **npm には全部出たのに「タグと GitHub のリリース」が落ちた（npm に見えない）**: 出した直後の npm は処理中で数分 404 を返す。Release は最大 10 分待つ。それでも見えなければ落ちるので、npm に見えてから Release を手で起動し直す
+- **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る。手で起動したときも、main の先頭の commit で（main への push の）CI が通っていなければ止まる
+- **版を上げてマージしたのに Release が動かない**: main の CI が落ちていないか見る。CI が通った commit でしか Release は動かない。直してから入れ直す（直す PR の版は上げない。npm にまだ出ていない版なので、そのまま出る）
 - **同じ版を出し直したい**: できない（npm は一度使った版番号を再利用させない）。版を上げて出す
