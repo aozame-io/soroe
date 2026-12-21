@@ -119,7 +119,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { variant: 'primary' } };
 ```
 
-- `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
+- `title` を省くと Storybook と同じくファイルのパスから付く（`stories` の glob のワイルドカードより前のフォルダは外す。`{ directory, files, titlePrefix }` の形で接頭辞を付けられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
 - Controls パネルは Storybook と同じく、既定では名前とコントロールだけを出す。`parameters.controls` の `expanded: true`（説明と既定値も出す）・`sort`（`'alpha'` / `'requiredFirst'`）・`include` / `exclude`（名前の配列か RegExp）・`matchers`（例: `{ color: /(background|color)$/i, date: /Date$/ }`）・`presetColors`・`disable` が使える。Docs の表は `parameters.docs.argTypes` の `include` / `exclude` / `sort`
 - meta の `subcomponents` は Docs の表にタブで並ぶ。docgen は無いので、表の中身は `parameters.docs.extractArgTypes(component)` が返す argTypes から作る

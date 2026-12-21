@@ -110,15 +110,25 @@ export type PlayContext<TArgs = Args> = StoryContext<TArgs> & {
 
 export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknown;
 
-export type LoaderFunction<TArgs = Args> = (
-  context: StoryContext<TArgs>,
-) => Promise<Record<string, any>> | Record<string, any>;
+/**
+ * What loaders and `beforeEach` / `afterEach` hooks are typed with. Checked bivariantly (a method's
+ * parameter) and without a required `argTypes`, like Storybook's `StoryContext`, so that loaders and
+ * hooks typed with Storybook's types (e.g. `mswLoader()` of msw-storybook-addon) fit: the context
+ * web-catalog passes has the fields they read, not every field of Storybook's type.
+ */
+export type HookContext<TArgs = Args> = Omit<StoryContext<TArgs>, 'argTypes'> &
+  Partial<Pick<StoryContext<TArgs>, 'argTypes'>>;
+// oxlint-disable-next-line typescript/method-signature-style -- メソッドの引数は双変で比べられる（Storybook の型の関数を受けるため。React の型と同じ手）
+type Bivariant<C, R> = { bivarianceHack(context: C): R }['bivarianceHack'];
+
+/** Resolves to what goes into `loaded`. Anything else (nothing, like msw-storybook-addon's) adds nothing. */
+export type LoaderFunction<TArgs = Args> = Bivariant<HookContext<TArgs>, unknown>;
 
 /** Runs before each render (after loaders). May return a cleanup that runs before the next render or on unmount. */
-export type BeforeEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
+export type BeforeEach<TArgs = Args> = Bivariant<HookContext<TArgs>, unknown>;
 
 /** Runs after `play` (story → meta → preview). A failing assertion here fails the story. */
-export type AfterEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
+export type AfterEach<TArgs = Args> = Bivariant<HookContext<TArgs>, unknown>;
 
 /** Preview only: runs once before the first story renders. May return a cleanup. */
 export type BeforeAll = () => unknown;

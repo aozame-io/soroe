@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { loadConfig } from '../src/config';
 import { docsStories } from '../src/docsStories';
 import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
+import { toTitleSpec } from '../src/storiesSpec';
 
 const csf = `
 import { Button } from './Button';
@@ -112,6 +113,7 @@ describe('analyzeCsf', () => {
       'export default {}; export const A = {};',
       'x.stories.ts',
       'src/widgets/Card.stories.ts',
+      [toTitleSpec('src/**/*.stories.ts')],
     );
     expect(i.title).toBe('widgets/Card');
   });

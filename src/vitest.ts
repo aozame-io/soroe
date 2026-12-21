@@ -19,9 +19,9 @@
 import { basename, join, relative, resolve } from 'node:path';
 
 import { loadConfig, type ResolvedConfig } from './config';
-import { autoTitle } from './csf';
 import { isRecord } from './guards';
 import { ownPath } from './ownPaths';
+import { titleFor } from './storiesSpec';
 import type { TagFilter } from './storyTest';
 
 export type WebCatalogTestOptions = {
@@ -59,11 +59,11 @@ function matcher(config: ResolvedConfig): (file: string) => boolean {
 /** Lines appended to a stories file. The module imports itself to read its own exports. */
 export function storyTestFooter(
   file: string,
-  config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titlePrefix'>,
+  config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titleSpecs'>,
   options: Pick<WebCatalogTestOptions, 'tags' | 'a11y'> = {},
 ): string {
   const settings = {
-    title: autoTitle(relative(config.root, file), config.titlePrefix),
+    title: titleFor(relative(config.root, file), config.titleSpecs),
     tags: options.tags,
     a11y: options.a11y,
   };

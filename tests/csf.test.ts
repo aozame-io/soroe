@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from '../src/csf';
+import { titleFor, toTitleSpec } from '../src/storiesSpec';
 
 describe('csf', () => {
   // Expected values were produced by Storybook 11.0.7's own `storyNameFromExport` / `toId`.
@@ -80,15 +81,42 @@ describe('csf', () => {
   });
 
   test('autoTitle keeps the case and dedupes like Storybook', () => {
-    expect(autoTitle('src/components/Button/Button.stories.tsx')).toBe('components/Button');
+    expect(autoTitle('src/components/Button/Button.stories.tsx', 'src')).toBe('components/Button');
     // the folder and the file differ only in case: one segment, named after the file
-    expect(autoTitle('src/components/button/Button.stories.tsx')).toBe('components/Button');
-    expect(autoTitle('./src/forms/input.stories.ts')).toBe('forms/input');
-    expect(autoTitle('stories/Intro.stories.js', '')).toBe('stories/Intro');
-    expect(autoTitle('src/atoms/button/index.stories.tsx')).toBe('atoms/button');
-    expect(autoTitle('src/atoms/button/stories.tsx')).toBe('atoms/button');
-    expect(autoTitle('src/atoms/Button.story.jsx')).toBe('atoms/Button');
-    expect(autoTitle('src/docs/Intro.mdx')).toBe('docs/Intro');
-    expect(autoTitle('src/MyComponent.stories.tsx')).toBe('MyComponent');
+    expect(autoTitle('src/components/button/Button.stories.tsx', 'src')).toBe('components/Button');
+    expect(autoTitle('./src/forms/input.stories.ts', './src/')).toBe('forms/input');
+    expect(autoTitle('stories/Intro.stories.js')).toBe('stories/Intro');
+    expect(autoTitle('src/atoms/button/index.stories.tsx', 'src')).toBe('atoms/button');
+    expect(autoTitle('src/atoms/button/stories.tsx', 'src')).toBe('atoms/button');
+    expect(autoTitle('src/atoms/Button.story.jsx', 'src')).toBe('atoms/Button');
+    expect(autoTitle('src/docs/Intro.mdx', 'src')).toBe('docs/Intro');
+    expect(autoTitle('src/MyComponent.stories.tsx', 'src')).toBe('MyComponent');
+    // titlePrefix goes in front, as Storybook's `{ directory, titlePrefix }`
+    expect(autoTitle('src/Button.stories.tsx', 'src', 'Design System/')).toBe(
+      'Design System/Button',
+    );
+    expect(autoTitle('lib/Button.stories.tsx', 'src')).toBe('lib/Button');
+  });
+});
+
+describe('stories entries (titleFor)', () => {
+  test('the first matching entry gives the folder to drop and the prefix', () => {
+    const specs = [
+      toTitleSpec({ directory: './src/lib', files: '**/*.stories.ts', titlePrefix: 'Kit' }),
+      toTitleSpec('src/**/*.stories.{ts,tsx}'),
+      toTitleSpec({ directory: 'packages/ui' }),
+      toTitleSpec('**/*.stories.ts'),
+    ];
+    expect(specs[1]).toEqual({
+      directory: 'src',
+      glob: 'src/**/*.stories.{ts,tsx}',
+      titlePrefix: '',
+    });
+    expect(titleFor('src/lib/components/Card.stories.ts', specs)).toBe('Kit/components/Card');
+    expect(titleFor('src/routes/Page.stories.tsx', specs)).toBe('routes/Page');
+    expect(titleFor('packages/ui/Button.mdx', specs)).toBe('Button');
+    expect(titleFor('other/x/Y.stories.ts', specs)).toBe('other/x/Y');
+    expect(titleFor('elsewhere/Z.stories.js', specs)).toBe('elsewhere/Z');
+    expect(toTitleSpec({ directory: '.', files: '*.stories.ts' }).glob).toBe('*.stories.ts');
   });
 });

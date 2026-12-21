@@ -38,7 +38,9 @@ const cardStories: CsfModule = {
   },
   Plain: {},
   Linked: {},
-  Pseudo: { parameters: { pseudo: { focus: ['#b'], hover: '#b', active: true } } },
+  Pseudo: {
+    parameters: { pseudo: { focus: ['#b'], hover: '#b', active: true, focusVisible: ['#b'] } },
+  },
   NoVisual: { tags: ['!visual'], parameters: { visual: { threshold: 0.5 } } },
 };
 
@@ -134,6 +136,8 @@ describe('addon preview halves', () => {
     const root = document.querySelector('#storybook-root');
     expect(root?.classList.contains('pseudo-active-all')).toBe(true);
     expect(document.querySelector('#b')?.classList.contains('pseudo-hover')).toBe(true);
+    // Storybook's parameter names: focusVisible for :focus-visible
+    expect(document.querySelector('#b')?.classList.contains('pseudo-focus-visible')).toBe(true);
     const rules = [...document.styleSheets].flatMap((sheet) =>
       [...sheet.cssRules].map((r) => r.cssText),
     );

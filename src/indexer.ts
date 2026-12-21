@@ -3,7 +3,6 @@ import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
 import {
-  autoTitle,
   combineTags,
   DEFAULT_TAGS,
   isExportStory,
@@ -28,6 +27,7 @@ import {
   topLevelProps,
 } from './csfSource';
 import { indexMdx, isMdx } from './mdx';
+import { type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -82,7 +82,7 @@ export function analyzeCsf(
   code: string,
   file: string,
   relPath: string,
-  titlePrefix = 'src/',
+  titleSpecs: readonly TitleSpec[] = [],
 ): CsfFileInfo {
   const { exports } = transpilerFor(file).scan(code);
   const metaSrc = extractMetaSource(code) ?? '{}';
@@ -111,7 +111,7 @@ export function analyzeCsf(
     });
   const title = matchString(metaSrc, 'title');
   return {
-    title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
+    title: title === undefined || title === '' ? titleFor(relPath, titleSpecs) : title,
     metaId: matchString(metaSrc, 'id'),
     stories,
     tags: [
@@ -180,7 +180,7 @@ function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
 
 /** Standalone Markdown pages (`*.docs.md`, `docs/**\/*.md`) become docs entries in the sidebar. */
 async function indexMarkdownDocs(
-  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>,
+  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titleSpecs'>,
 ): Promise<IndexEntry[]> {
   const found = await findStoryFiles({ root: config.root, stories: config.docs });
   const files = found.filter((f) => !isMdx(f));
@@ -189,7 +189,7 @@ async function indexMarkdownDocs(
       const rel = relative(config.root, file).replaceAll('\\', '/');
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? autoTitle(rel, config.titlePrefix);
+      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')
@@ -211,13 +211,14 @@ async function indexMarkdownDocs(
 }
 
 // The dev server re-indexes on every save; only files whose text changed are analysed again.
+type Specs = readonly TitleSpec[];
 const analyzed = new Map<string, { code: string; key: string; info: CsfFileInfo }>();
 
-function analyzeCached(code: string, file: string, rel: string, titlePrefix: string): CsfFileInfo {
+function analyzeCached(code: string, file: string, rel: string, titleSpecs: Specs): CsfFileInfo {
   const hit = analyzed.get(file);
-  const key = `${rel}\0${titlePrefix}`;
+  const key = `${rel}\0${JSON.stringify(titleSpecs)}`;
   if (hit?.code === code && hit.key === key) return hit.info;
-  const info = analyzeCsf(code, file, rel, titlePrefix);
+  const info = analyzeCsf(code, file, rel, titleSpecs);
   analyzed.set(file, { code, key, info });
   return info;
 }
@@ -233,7 +234,7 @@ async function indexFile(
   try {
     const code = await Bun.file(file).text();
     return {
-      entries: entriesForFile(analyzeCached(code, file, rel, config.titlePrefix), rel, projectTags),
+      entries: entriesForFile(analyzeCached(code, file, rel, config.titleSpecs), rel, projectTags),
     };
   } catch (error) {
     return {
