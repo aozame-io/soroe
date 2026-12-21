@@ -1,0 +1,378 @@
+/* oxlint-disable max-lines -- start() は window にリスナーを張ってストーリーの一覧を握るので、1 つの起動を共有する試験は 1 ファイルにまとめる */
+/**
+ * The preview iframe end to end, in happy-dom: `start()` with the vanilla renderer, driven through the
+ * same postMessage channel the manager uses, and through `__WEB_CATALOG__.test` like `web-catalog test`.
+ */
+import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
+
+import type { ToManager } from '../src/client/channel';
+import type { StoryResult } from '../src/client/preview/recorder';
+import type { CsfModule } from '../src/compose';
+import type { IndexEntry, StoryContext } from '../src/types';
+import { deliver, flush, jsonFetch, setupDom } from './dom';
+
+const IFRAME_BODY = `<div id="storybook-root"></div>
+<div id="docs-root" hidden></div>
+<div id="error-display" hidden><h1>Failed</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>`;
+
+setupDom(IFRAME_BODY);
+
+const story = (id: string, exportName: string, more: Partial<IndexEntry> = {}): IndexEntry => ({
+  id: `button--${id}`,
+  title: 'Button',
+  name: exportName,
+  exportName,
+  importPath: './Button.stories.ts',
+  type: 'story',
+  tags: [],
+  ...more,
+});
+
+const entries: IndexEntry[] = [
+  story('docs', 'docs', { type: 'docs', name: 'Docs', description: '<p>All buttons</p>' }),
+  story('primary', 'Primary', { source: '{ args: { label: "Hi" } }' }),
+  story('broken', 'Broken'),
+  story('played', 'Played'),
+  story('failing-play', 'FailingPlay'),
+  story('a11y-off', 'A11yOff'),
+  story('slow', 'Slow'),
+  story('clickable', 'Clickable'),
+  {
+    id: 'guides-page--docs',
+    title: 'Guides/Page',
+    name: 'Docs',
+    exportName: '',
+    importPath: './Page.mdx',
+    type: 'docs',
+    tags: [],
+    csfImports: ['./Button.stories.ts'],
+  },
+  {
+    id: 'guide--docs',
+    title: 'Guide',
+    name: 'Docs',
+    exportName: '',
+    importPath: './Guide.md',
+    type: 'docs',
+    tags: [],
+    html: '<h1>Guide</h1>',
+  },
+  {
+    id: 'missing--one',
+    title: 'Missing',
+    name: 'One',
+    exportName: 'One',
+    importPath: './Missing.stories.ts',
+    type: 'story',
+    tags: [],
+  },
+];
+
+const calls: unknown[][] = [];
+let slowGate = Promise.withResolvers<undefined>();
+
+const buttonStories: CsfModule = {
+  default: {
+    title: 'Button',
+    component: (args: Record<string, unknown>) =>
+      `<button aria-label="b">${String(args['label'])}</button>`,
+    args: { label: 'Button', onClick: (...a: unknown[]) => calls.push(a) },
+    argTypes: { onClick: { action: 'clicked' }, label: { control: 'text' } },
+    parameters: {
+      docs: { description: { component: 'From **parameters**' } },
+      backgrounds: { values: [{ name: 'dark', value: '#000' }] },
+    },
+  },
+  Primary: { args: { label: 'Hi' }, parameters: { layout: 'centered' } },
+  Broken: {
+    render: () => {
+      throw new Error('boom');
+    },
+  },
+  Played: {
+    play: async ({
+      step,
+      canvasElement,
+    }: StoryContext & { step: (l: string, f: () => unknown) => Promise<void> }) => {
+      await step('find', () => {
+        if (canvasElement.querySelector('button') === null) throw new Error('no button');
+      });
+    },
+  },
+  FailingPlay: {
+    play: () => {
+      throw new Error('play failed');
+    },
+  },
+  A11yOff: { parameters: { a11y: { test: 'off' } } },
+  Clickable: {
+    render: (args: Record<string, unknown>) => {
+      const b = document.createElement('button');
+      b.textContent = 'click me';
+      b.addEventListener('click', () => (args['onClick'] as (n: number) => void)(7));
+      return b;
+    },
+  },
+  Slow: {
+    loaders: [async () => slowGate.promise],
+  },
+};
+
+let posts: ToManager[] = [];
+const posted = (type: ToManager['type']): ToManager[] => posts.filter((m) => m.type === type);
+
+type Runtime = {
+  test: (id: string) => Promise<StoryResult>;
+  controller: { current: { entry: IndexEntry; args: Record<string, unknown> } | undefined };
+};
+let runtime: Runtime;
+
+beforeAll(async () => {
+  globalThis.fetch = jsonFetch({
+    v: 1,
+    entries: Object.fromEntries(entries.map((e) => [e.id, e])),
+  });
+  // The preview posts to its parent; make the parent another (fake) window that records the posts.
+  Object.defineProperty(globalThis, 'parent', {
+    configurable: true,
+    value: {
+      postMessage: (msg: ToManager) => {
+        posts.push(msg);
+      },
+    },
+  });
+  history.replaceState(null, '', '/iframe.html?id=button--primary&args={"label":"From URL"}');
+  const vanilla = await import('../src/renderers/vanilla');
+  const { start } = await import('../src/client/preview/runtime');
+  await start({
+    renderer: vanilla,
+    preview: {
+      globalTypes: {
+        theme: { defaultValue: 'light', toolbar: { items: ['light', 'dark'] } },
+        broken: { toolbar: 'nope' },
+      },
+      initialGlobals: { locale: 'ja' },
+    },
+    importers: {
+      './Button.stories.ts': async () => buttonStories,
+      './Guide.md': async () => ({}),
+      './Page.mdx': async () => {
+        const { jsx } = await import('../src/client/mdx/jsx-runtime');
+        const { Canvas } = await import('../src/client/mdx/blocks');
+        return { default: () => jsx(Canvas, { of: buttonStories['Primary'] }) };
+      },
+    },
+  });
+  runtime = Reflect.get(globalThis, '__WEB_CATALOG__') as Runtime;
+});
+
+const root = (): HTMLElement => document.querySelector('#storybook-root') as HTMLElement;
+const errorEl = (): HTMLElement => document.querySelector('#error-display') as HTMLElement;
+
+describe('preview runtime', () => {
+  test('announces itself and renders the story from the URL (standalone iframe.html)', () => {
+    const [ready] = posted('previewReady');
+    expect(ready).toMatchObject({
+      globalTypes: { theme: { defaultValue: 'light' } },
+      initialGlobals: { theme: 'light', locale: 'ja' },
+    });
+    expect(root().innerHTML).toBe('<button aria-label="b">From URL</button>');
+    expect(document.body.dataset['layout']).toBe('centered');
+    expect(posted('storyPrepared')[0]).toMatchObject({
+      id: 'button--primary',
+      args: { label: 'From URL' },
+      initialArgs: { label: 'Hi' },
+    });
+  });
+
+  test('selectStory / updateArgs / resetArgs / setGlobals / rerun over the channel', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    expect(root().textContent).toBe('Hi');
+
+    deliver({ type: 'updateArgs', args: { label: 'Changed' } });
+    await flush();
+    expect(root().textContent).toBe('Changed');
+    expect(posted('argsUpdated').at(-1)).toMatchObject({ args: { label: 'Changed' } });
+
+    deliver({ type: 'updateArgs', args: { label: undefined } });
+    await flush();
+    expect(runtime.controller.current?.args).not.toHaveProperty('label');
+
+    deliver({ type: 'resetArgs', keys: ['label'] });
+    await flush();
+    expect(root().textContent).toBe('Hi');
+
+    deliver({ type: 'updateArgs', args: { label: 'Again' } });
+    await flush();
+    deliver({ type: 'resetArgs' });
+    await flush();
+    expect(root().textContent).toBe('Hi');
+
+    deliver({ type: 'setGlobals', globals: { backgrounds: 'dark', outline: true, grid: true } });
+    await flush();
+    expect(document.body.style.background).toContain('#000');
+    expect(document.body.classList.contains('wc-outline')).toBe(true);
+    expect(document.body.classList.contains('wc-grid')).toBe(true);
+    deliver({
+      type: 'setGlobals',
+      globals: { backgrounds: undefined, outline: false, grid: false },
+    });
+    await flush();
+
+    const before = posted('storyRendered').length;
+    deliver({ type: 'rerun' });
+    await flush();
+    expect(posted('storyRendered').length).toBe(before + 1);
+  });
+
+  test('function args are reported as actions', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--clickable', viewMode: 'story' });
+    await flush();
+    (root().querySelector('button') as HTMLElement).click();
+    expect(posted('action')[0]).toMatchObject({
+      id: 'button--clickable',
+      name: 'clicked',
+      args: [7],
+    });
+    expect(calls).toEqual([[7]]);
+  });
+
+  test('MDX docs pages mount their stories', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'guides-page--docs', viewMode: 'docs' });
+    await flush(50);
+    const docs = document.querySelector('#docs-root') as HTMLElement;
+    expect(docs.querySelector('.wc-mdx .wc-docs-mount')?.textContent).toBe('Hi');
+    expect(posted('docsRendered')).toHaveLength(1);
+  });
+
+  test('render errors show the error overlay and are reported', async () => {
+    posts = [];
+    const quiet = spyOn(console, 'error').mockImplementation(() => undefined);
+    deliver({ type: 'selectStory', id: 'button--broken', viewMode: 'story' });
+    await flush();
+    expect(errorEl().hidden).toBe(false);
+    expect(errorEl().querySelector('.wc-error-message')?.textContent).toBe('boom');
+    expect(posted('storyError')[0]).toMatchObject({ id: 'button--broken', message: 'boom' });
+
+    deliver({ type: 'selectStory', id: 'nope--nope', viewMode: 'story' });
+    await flush();
+    expect(posted('storyError').at(-1)).toMatchObject({ id: 'nope--nope' });
+
+    deliver({ type: 'selectStory', id: 'missing--one', viewMode: 'story' });
+    await flush();
+    expect(String(Reflect.get(posted('storyError').at(-1) ?? {}, 'message'))).toContain(
+      'No importer',
+    );
+    quiet.mockRestore();
+  });
+
+  test('a newer selection wins over a story that is still loading', async () => {
+    posts = [];
+    slowGate = Promise.withResolvers<undefined>();
+    deliver({ type: 'selectStory', id: 'button--slow', viewMode: 'story' });
+    await flush();
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    slowGate.resolve(undefined);
+    await flush();
+    expect(posted('storyRendered').map((m) => (m.type === 'storyRendered' ? m.id : ''))).toEqual([
+      'button--primary',
+    ]);
+  });
+
+  test('docs pages: generated, standalone markdown, and docs view mode of a story', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });
+    await flush(50);
+    const docs = document.querySelector('#docs-root') as HTMLElement;
+    expect(docs.hidden).toBe(false);
+    expect(root().hidden).toBe(true);
+    expect(docs.querySelector('h1')?.textContent).toBe('Button');
+    expect(docs.querySelector('.wc-docs-desc strong')?.textContent).toBe('parameters');
+    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(7);
+    expect(docs.querySelector('.wc-docs-error')?.textContent).toBe('boom');
+    expect(posted('docsRendered')).toHaveLength(1);
+
+    // Globals re-render the whole docs page.
+    deliver({ type: 'setGlobals', globals: { grid: true } });
+    await flush(50);
+    expect(posted('docsRendered')).toHaveLength(2);
+
+    // "Open ↗" asks the manager to navigate.
+    (docs.querySelector('.wc-docs-open') as HTMLElement).click();
+    expect(posted('navigate')[0]).toMatchObject({ id: 'button--primary' });
+
+    deliver({ type: 'selectStory', id: 'guide--docs', viewMode: 'docs' });
+    await flush();
+    expect(docs.querySelector('.wc-markdown h1')?.textContent).toBe('Guide');
+    deliver({ type: 'setGlobals', globals: { grid: false } });
+    await flush();
+  });
+
+  test('a docs page that is replaced while loading is dropped', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush(50);
+    expect(posted('docsRendered')).toHaveLength(0);
+    expect(root().textContent).toBe('Hi');
+  });
+
+  test('a11y: off per story, otherwise only while enabled', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--a11y-off', viewMode: 'story' });
+    await flush();
+    expect(posted('a11yResults')[0]).toMatchObject({ mode: 'off', violations: [] });
+
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    expect(posted('a11yResults')).toHaveLength(0);
+    deliver({ type: 'setA11y', enabled: true });
+    await flush(1500);
+    expect(posted('a11yResults')[0]).toMatchObject({ id: 'button--primary', mode: 'todo' });
+    deliver({ type: 'setA11y', enabled: false });
+    await flush();
+  }, 15_000);
+
+  test('keyboard shortcuts are forwarded unless the user is typing', () => {
+    posts = [];
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
+    input.remove();
+    expect(posted('shortcut')).toEqual([
+      { 'web-catalog': true, type: 'shortcut', key: 'f', shift: false, alt: false, meta: false },
+    ] as unknown as ToManager[]);
+  });
+
+  test('__WEB_CATALOG__.test reports pass, render errors and play results', async () => {
+    const ok = await runtime.test('button--played');
+    expect(ok).toMatchObject({ status: 'passed', play: 'passed' });
+    expect(ok.steps.map((s) => s.label)).toEqual(['find']);
+
+    const broken = await runtime.test('button--broken');
+    expect(broken).toMatchObject({ status: 'failed', error: 'boom' });
+
+    const play = await runtime.test('button--failing-play');
+    expect(play).toMatchObject({ status: 'failed', play: 'failed', error: 'play failed' });
+  }, 15_000);
+
+  test('messages for other windows or with an unknown type are ignored', async () => {
+    posts = [];
+    deliver({ type: 'somethingElse' });
+    globalThis.dispatchEvent(
+      new MessageEvent('message', {
+        data: { 'web-catalog': true, type: 'rerun' },
+        origin: 'https://evil.example',
+      }),
+    );
+    await flush();
+    expect(posts).toEqual([]);
+  });
+});

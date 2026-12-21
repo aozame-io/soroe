@@ -155,9 +155,9 @@ depends = ["setup"]
 run = "bun test --changed=origin/main"
 
 [tasks."test:coverage"]
-description = "カバレッジつきで bun test（下限は bunfig.toml。coverage/lcov.info も出る）"
+description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
-run = "bun test --coverage"
+run = ["bun test --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"

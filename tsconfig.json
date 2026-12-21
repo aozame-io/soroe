@@ -39,6 +39,6 @@
       "web-catalog": ["./src/index.ts"]
     }
   },
-  "include": ["src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
+  "include": ["src", "tests", "scripts", "examples", "types", "*.ts", ".syncpackrc.ts"],
   "exclude": ["examples/hono"]
 }

@@ -23,6 +23,8 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // mise の test:coverage タスクから直接実行する
+    'scripts/*.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'scripts/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
 } satisfies KnipConfig;
