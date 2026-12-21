@@ -1,0 +1,80 @@
+/**
+ * `staticDirs`, as in Storybook's main.ts: folders served (dev) and copied (build) as they are,
+ * at the root or under `to`: `['public', { from: './assets', to: '/assets' }]`. Without the
+ * option, the project's `public/` folder is used when there is one.
+ */
+import { cp, mkdir, stat } from 'node:fs/promises';
+import { join, resolve, sep } from 'node:path';
+
+import { isRecord } from './guards';
+
+export type StaticDirEntry = string | { from: string; to: string };
+/** Absolute `from`; `to` always starts and ends with `/`. */
+export type StaticDir = { from: string; to: string };
+
+function mountPoint(to: string): string {
+  const trimmed = to.replaceAll(/^\/+|\/+$/gu, '');
+  return trimmed === '' ? '/' : `/${trimmed}/`;
+}
+
+/** Keeps the entries that have the right shape (config files are user input). */
+export function toStaticDirEntries(value: unknown): StaticDirEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v): StaticDirEntry[] => {
+    if (typeof v === 'string') return [v];
+    if (isRecord(v) && typeof v['from'] === 'string' && typeof v['to'] === 'string')
+      return [{ from: v['from'], to: v['to'] }];
+    return [];
+  });
+}
+
+async function isDir(path: string): Promise<boolean> {
+  try {
+    const info = await stat(path);
+    return info.isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+export async function resolveStaticDirs(
+  entries: StaticDirEntry[] | undefined,
+  root: string,
+): Promise<StaticDir[]> {
+  if (entries === undefined) {
+    const pub = resolve(root, 'public');
+    return (await isDir(pub)) ? [{ from: pub, to: '/' }] : [];
+  }
+  const dirs = entries.map((e) =>
+    typeof e === 'string'
+      ? { from: resolve(root, e), to: '/' }
+      : { from: resolve(root, e.from), to: mountPoint(e.to) },
+  );
+  const found = await Promise.all(dirs.map((d) => isDir(d.from)));
+  for (const [i, d] of dirs.entries())
+    if (found[i] !== true) throw new Error(`staticDirs: ${d.from} is not a directory`);
+  return dirs;
+}
+
+/** The file for a request path, from the first folder that has it. */
+export async function staticFile(dirs: StaticDir[], pathname: string): Promise<Blob | undefined> {
+  const path = decodeURIComponent(pathname);
+  for (const { from, to } of dirs) {
+    if (!path.startsWith(to)) continue;
+    const full = resolve(from, `./${path.slice(to.length)}`);
+    const file = Bun.file(full);
+    // oxlint-disable-next-line no-await-in-loop -- 先に書いたフォルダが勝つので順に見る
+    if (full.startsWith(from + sep) && (await file.exists())) return file;
+  }
+  return undefined;
+}
+
+export async function copyStaticDirs(dirs: StaticDir[], outDir: string): Promise<void> {
+  for (const { from, to } of dirs) {
+    const target = join(outDir, to);
+    // oxlint-disable-next-line no-await-in-loop -- 後のフォルダが前のファイルを上書きしないよう順に写す
+    await mkdir(target, { recursive: true });
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await cp(from, target, { recursive: true, force: false });
+  }
+}

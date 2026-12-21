@@ -5,5 +5,5 @@
     "jsxImportSource": "preact"
   },
   "include": ["src", ".web-catalog", "*.ts", "../shared", "../../../types"],
-  "exclude": []
+  "exclude": ["../shared/public"]
 }

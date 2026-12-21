@@ -60,7 +60,8 @@ export function serializable(value: unknown, depth = 0, seen = new WeakSet<objec
       return value.toString();
     }
     case 'object': {
-      if (value === null || value instanceof Date) return value;
+      // RegExp survives structured clone (parameters.controls.include / exclude / matchers).
+      if (value === null || value instanceof Date || value instanceof RegExp) return value;
       if (value instanceof Event) return describeEvent(value);
       if (value instanceof Node) return `<${value.nodeName.toLowerCase()}>`;
       if (Array.isArray(value)) {

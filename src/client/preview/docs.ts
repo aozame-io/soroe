@@ -14,7 +14,8 @@ import { isRecord, stringOr } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
-import { argsTable, h, markdownish, rendered } from './docsParts';
+import { storyArgTypes } from './argTypesTables';
+import { h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 import { sourceFor } from './source';
 
@@ -188,7 +189,11 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);
   const sections = docsStories(o.index, o.entry)
     .filter((e) => modules.has(e.importPath))
-    .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
+    .map((s) => {
+      const mod = modules.get(s.importPath) ?? o.mod;
+      const made = section({ ...o, mod }, s);
+      return made === undefined ? undefined : Object.assign(made, { mod });
+    })
     // Storybook leaves out stories that mount in their play function (play does not run here)
     // and those with `parameters.docs.disable`
     .filter((s) => s !== undefined)
@@ -198,7 +203,7 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(h('h2', {}, 'Primary'));
     if (i === 1) page.append(h('h2', {}, 'Stories'));
     page.append(s.el);
-    if (i === 0) page.append(argsTable(s.prepared.argTypes, s.prepared.initialArgs));
+    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod));
   });
 
   const mounted = await mountInOrder(sections.map((s) => () => mountStory(o, s)));

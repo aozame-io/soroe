@@ -247,6 +247,33 @@ body.wc-grid {
   color: #d6334b;
 }
 
+.wc-args-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--docs-border);
+}
+
+.wc-args-tab {
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--docs-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.wc-args-tab[aria-selected="true"] {
+  color: var(--docs-accent);
+  border-bottom-color: var(--docs-accent);
+}
+
+.wc-docs-empty {
+  color: var(--docs-muted);
+}
+
 /* markdown pages */
 .wc-markdown a {
   color: var(--docs-accent);

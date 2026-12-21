@@ -4,7 +4,7 @@
  * (portable stories for unit tests), so it must stay DOM-free.
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
-import { inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { csfMeta } from './factoryTags';
@@ -114,6 +114,12 @@ function toRegex(v: unknown): RegExp | undefined {
   return typeof v === 'string' ? new RegExp(v, 'u') : undefined;
 }
 
+/** `parameters.controls.include` / `exclude`: a RegExp or a list of arg names. */
+function descriptor(v: unknown): RegExp | string[] | undefined {
+  if (v instanceof RegExp) return v;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined;
+}
+
 function fallbackRender(exportName: string, component: unknown, options: PrepareOptions): StoryFn {
   return (args) => {
     if (options.defaultRender === undefined) {
@@ -152,7 +158,14 @@ export function prepareStory(
       (entry): entry is [string, Record<string, unknown>] => isRecord(entry[1]),
     ),
   );
-  const argTypes = inferControls(explicit, initialArgs, toRegex(actions['argTypesRegex']));
+  const controls = isRecord(parameters['controls']) ? parameters['controls'] : {};
+  const matchers = isRecord(controls['matchers']) ? controls['matchers'] : {};
+  const argTypes = inferControls(
+    filterArgTypes(explicit, descriptor(controls['include']), descriptor(controls['exclude'])),
+    initialArgs,
+    toRegex(actions['argTypesRegex']),
+    { color: toRegex(matchers['color']), date: toRegex(matchers['date']) },
+  );
   const render =
     story.render ??
     meta.render ??

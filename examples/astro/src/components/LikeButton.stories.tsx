@@ -2,7 +2,7 @@ import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog
 
 import { LikeButton } from './LikeButton';
 
-const onLike = fn<[count: number], undefined>();
+const onLike = fn<(count: number) => void>();
 
 /** Astro の中のアイランドは、そのフレームワークの部品としてストーリーを書く。 */
 const meta = {

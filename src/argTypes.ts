@@ -27,6 +27,62 @@ export function inferArgTypes(args: UnknownArgs): ArgTypes {
   );
 }
 
+/** `parameters.controls.matchers`: arg names that get a color or date control (Storybook). */
+export type ControlsMatchers = { color?: RegExp | undefined; date?: RegExp | undefined };
+
+function matchedControl(
+  key: string,
+  value: unknown,
+  matchers: ControlsMatchers,
+): ControlConfig | undefined {
+  if (matchers.color?.test(key) === true && (value === undefined || typeof value === 'string'))
+    return { type: 'color' };
+  if (matchers.date?.test(key) === true) return { type: 'date' };
+  return undefined;
+}
+
+type PropDescriptor = readonly string[] | RegExp;
+
+const described = (name: string, d: PropDescriptor): boolean =>
+  d instanceof RegExp ? d.test(name) : d.includes(name);
+
+/** `parameters.controls.include` / `exclude`: arg types left out of the story (Storybook's filterArgTypes). */
+export function filterArgTypes(
+  argTypes: ArgTypes,
+  include?: PropDescriptor,
+  exclude?: PropDescriptor,
+): ArgTypes {
+  if (include === undefined && exclude === undefined) return argTypes;
+  return Object.fromEntries(
+    Object.entries(argTypes).filter(([key, at]) => {
+      const name = at.name ?? key;
+      return (
+        (include === undefined || described(name, include)) &&
+        (exclude === undefined || !described(name, exclude))
+      );
+    }),
+  );
+}
+
+export type ArgTypesSort = 'none' | 'alpha' | 'requiredFirst';
+
+export const isRequired = (at: ArgType): boolean =>
+  typeof at.type === 'object' && at.type.required === true;
+
+/** `sort` of the Controls panel and the docs tables, as in Storybook's ArgsTable. */
+export function sortArgTypes<T extends [string, ArgType]>(rows: T[], sort: ArgTypesSort): T[] {
+  if (sort === 'none') return rows;
+  return rows.toSorted(
+    ([a, x], [b, y]) =>
+      (sort === 'requiredFirst' ? Number(isRequired(y)) - Number(isRequired(x)) : 0) ||
+      a.localeCompare(b),
+  );
+}
+
+export function toSort(value: unknown): ArgTypesSort {
+  return value === 'alpha' || value === 'requiredFirst' ? value : 'none';
+}
+
 function inferControl(at: ArgType, value: unknown): ControlConfig | false {
   if (at.options !== undefined) return { type: at.options.length <= 4 ? 'inline-radio' : 'select' };
   if (at.action !== undefined && at.action !== false) return false;
@@ -73,6 +129,7 @@ export function inferControls(
   argTypes: ArgTypes,
   args: UnknownArgs,
   actionRegex?: RegExp,
+  matchers: ControlsMatchers = {},
 ): ArgTypes {
   return Object.fromEntries(
     Object.entries(argTypes).map(([key, at]): [string, ArgType] => {
@@ -85,7 +142,11 @@ export function inferControls(
       const control =
         typeof withAction.control === 'string'
           ? { type: withAction.control }
-          : (withAction.control ?? inferControl(withAction, value));
+          : (withAction.control ??
+            (withAction.options === undefined && withAction.action === undefined
+              ? matchedControl(key, value, matchers)
+              : undefined) ??
+            inferControl(withAction, value));
       const next: ArgType = { ...withAction, control };
       const hasType = next.type !== undefined && next.type !== 'undefined';
       return [key, hasType ? next : { ...next, type: controlTypeName(next, value) }];

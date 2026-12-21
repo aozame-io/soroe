@@ -32,7 +32,7 @@ export type ControlConfig = {
   min?: number;
   max?: number;
   step?: number;
-  presetColors?: string[];
+  presetColors?: (string | { color: string; title?: string })[];
   labels?: Record<string, string>;
 };
 

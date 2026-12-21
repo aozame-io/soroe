@@ -36,7 +36,8 @@ export function automock(
     Object.entries(original).map(([name, value]) => {
       if (typeof value !== 'function' || isClass(value)) return [name, value];
       const impl = (...args: unknown[]): unknown => Reflect.apply(value, undefined, args);
-      const mock = fn(spy ? impl : undefined).mockName(`${label}.${name}`);
+      const mock = fn(spy ? impl : undefined);
+      mock.mockName(`${label}.${name}`);
       mocks.add(mock);
       return [name, mock];
     }),
@@ -45,5 +46,10 @@ export function automock(
 
 /** Back to the state right after `automock`: calls forgotten, story-specific implementations dropped. */
 export function resetModuleMocks(): void {
-  for (const mock of registry()) mock.mockReset();
+  for (const mock of registry()) {
+    // Since Vitest 4 `mockReset()` forgets the name, which the Actions panel and errors show
+    const name = mock.getMockName();
+    mock.mockReset();
+    mock.mockName(name);
+  }
 }
