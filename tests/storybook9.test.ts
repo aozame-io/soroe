@@ -10,7 +10,7 @@ import {
   viewportOptions,
   viewportSize,
 } from '../src/client/addons';
-import type { PlayStatus, PlayStep } from '../src/client/channel';
+import type { PlayStatus, PlayStep, ToManager } from '../src/client/channel';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcuts';
 import { createPlaySession, runPlay } from '../src/client/preview/play';
 import { sleep, waitFor } from '../src/testing';
@@ -191,8 +191,8 @@ describe('interactions debugger', () => {
   test('session: back / start / goto replay to an earlier point, cancel stays silent', async () => {
     const session = createPlaySession();
     const reports: Report[] = [];
-    const report = (status: PlayStatus, steps: PlayStep[]) => {
-      reports.push({ status, steps });
+    const report = (msg: ToManager) => {
+      if (msg.type === 'playStatus') reports.push({ status: msg.status, steps: msg.steps });
     };
     expect(session.control('back')).toBeUndefined();
     await session.start('s', play, context, report);

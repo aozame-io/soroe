@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { BuildError, VERSION } from './builder';
-import { loadConfig } from './config';
+import { bunfigPlugins, loadConfig } from './config';
 import { buildIndex } from './indexer';
 import { init } from './init';
 import { log } from './log';
@@ -63,7 +63,34 @@ function openBrowser(url: string): void {
   }
 }
 
+/** Set on the re-executed dev process so it never re-executes again. */
+const DEV_CHILD = 'WEB_CATALOG_DEV_CHILD';
+
+/**
+ * Bun's dev server takes bundler plugins (Tailwind, .vue, ...) only from the bunfig.toml
+ * of the process's working directory. When `--cwd` points elsewhere and the project
+ * lists plugins, run the dev server again from the project directory.
+ */
+async function devFromProjectDir(o: Options): Promise<boolean> {
+  if (process.env[DEV_CHILD] !== undefined || resolve(process.cwd()) === o.cwd) return false;
+  const plugins = await bunfigPlugins(o.cwd);
+  if (plugins.length === 0) return false;
+  const child = Bun.spawn([process.execPath, ...process.argv.slice(1), '--cwd', o.cwd], {
+    cwd: o.cwd,
+    env: { ...process.env, [DEV_CHILD]: '1' },
+    stdio: ['inherit', 'inherit', 'inherit'],
+  });
+  const forward = (signal: NodeJS.Signals) => () => {
+    child.kill(signal);
+  };
+  process.on('SIGINT', forward('SIGINT'));
+  process.on('SIGTERM', forward('SIGTERM'));
+  const code = await child.exited;
+  return process.exit(code);
+}
+
 async function dev(o: Options): Promise<void> {
+  if (await devFromProjectDir(o)) return;
   const { startDevServer } = await import('./server');
   const srv = await startDevServer({ cwd: o.cwd, host: o.host, ...o.overrides });
   if (o.open) openBrowser(srv.url);

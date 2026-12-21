@@ -10,7 +10,7 @@ import {
 import { docsStories } from '../../docsStories';
 import { isRecord } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
-import type { PlayStatus, PlayStep, ToManager, ViewMode } from '../channel';
+import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
@@ -159,18 +159,10 @@ export function createController(o: ControllerOptions) {
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
       if (withPlay && prepared.play !== undefined) {
-        const { id } = prepared;
-        const report = (status: PlayStatus, steps: PlayStep[], error?: string) => {
-          if (mine === token)
-            post({
-              type: 'playStatus',
-              id,
-              status,
-              steps,
-              ...(error === undefined ? {} : { error }),
-            });
+        const send = (msg: ToManager) => {
+          if (mine === token) post(msg);
         };
-        await plays.start(id, prepared.play, fullContext, report, pauseAt);
+        await plays.start(prepared.id, prepared.play, fullContext, send, pauseAt);
         if (mine !== token) return;
       }
       await reportA11y(mine, prepared);
@@ -269,6 +261,11 @@ export function createController(o: ControllerOptions) {
     async setGlobals(patch: Globals): Promise<void> {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
+    },
+    /** Show the current story or docs page again (after its module was hot-updated). */
+    async refresh(): Promise<void> {
+      if (docsId !== undefined) await select(docsId, 'docs');
+      else if (current !== undefined) await select(current.entry.id, 'story');
     },
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);

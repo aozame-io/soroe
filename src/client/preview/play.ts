@@ -7,7 +7,7 @@
  */
 import { setInstrument, type Instrument } from '../../testing';
 import type { PlayFunction, StoryContext } from '../../types';
-import type { PlayStatus, PlayStep, ToPreview } from '../channel';
+import type { PlayStatus, PlayStep, ToManager, ToPreview } from '../channel';
 
 export type PlayReporter = (status: PlayStatus, steps: PlayStep[], error?: string) => void;
 
@@ -149,7 +149,7 @@ export function createPlaySession() {
       id: string,
       play: PlayFunction,
       context: StoryContext,
-      report: PlayReporter,
+      post: (msg: ToManager) => void,
       pauseAt?: number,
     ): Promise<void> {
       const run = runPlay(
@@ -157,7 +157,13 @@ export function createPlaySession() {
         context,
         (status, steps, error) => {
           if (status === 'passed' || status === 'failed') last.set(id, steps);
-          report(status, steps, error);
+          post({
+            type: 'playStatus',
+            id,
+            status,
+            steps,
+            ...(error === undefined ? {} : { error }),
+          });
         },
         { pauseAt, expected: last.get(id) },
       );

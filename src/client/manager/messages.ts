@@ -48,6 +48,10 @@ export function handlePreviewMessage(
       requestSelected(app, true);
       break;
     }
+    case 'storiesUpdated': {
+      requestSelected(app, true);
+      break;
+    }
     case 'storyPrepared': {
       if (msg.id !== state.selectedId) return;
       state.args = msg.args;

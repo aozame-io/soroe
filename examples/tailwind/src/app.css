@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* data-theme="dark"（ツールバーの Theme）で dark: を効かせる */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-brand-50: oklch(97% 0.02 270deg);
+  --color-brand-500: oklch(48% 0.2 270deg);
+  --color-brand-600: oklch(40% 0.2 270deg);
+}

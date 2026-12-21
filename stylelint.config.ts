@@ -20,4 +20,29 @@ export default {
       { message: (selector: string) => `クラス名はケバブケースにする: ${selector}` },
     ],
   },
+  overrides: [
+    {
+      // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す
+      files: ['examples/tailwind/**/*.css'],
+      rules: {
+        'import-notation': 'string',
+        'at-rule-no-unknown': [
+          true,
+          {
+            ignoreAtRules: [
+              'theme',
+              'source',
+              'utility',
+              'variant',
+              'custom-variant',
+              'apply',
+              'reference',
+              'plugin',
+              'config',
+            ],
+          },
+        ],
+      },
+    },
+  ],
 } satisfies Config;
