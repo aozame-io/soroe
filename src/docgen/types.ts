@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 
 import {
   describeType,
-  docComment,
+  jsDoc,
   matching,
   skipTrivia,
   splitMembers,
@@ -267,10 +267,14 @@ function members(body: string, ctx: FileCtx): Props {
     const name = m.groups['name'] ?? '';
     const typeText = m.groups['kind'] === ':' ? code.slice(m[0].length) : 'Function';
     const at = part.indexOf(code.slice(0, 20), lead);
+    const doc = jsDoc(part, at === -1 ? lead : at);
+    // `@default x` is the default when destructuring gives none (TypeScript reads it the same way)
+    const fallback = doc.tags['default']?.[0];
     props.set(name, {
       required: m.groups['opt'] === undefined,
-      description: docComment(part, at === -1 ? lead : at),
+      description: doc.description,
       type: resolveAlias(describeType(typeText), ctx),
+      ...(fallback === undefined || fallback === '' ? {} : { defaultValue: { value: fallback } }),
     });
   }
   return props;

@@ -9,7 +9,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { componentDocs, destructuredDefaults } from '../src/docgen/react';
-import { describeType, docComment, isArrow, splitTop, stripComments } from '../src/docgen/source';
+import {
+  describeType,
+  docComment,
+  isArrow,
+  jsDoc,
+  splitTop,
+  stripComments,
+} from '../src/docgen/source';
 import { propsOfType, type DocgenProp } from '../src/docgen/types';
 import { vueDocgen } from '../src/docgen/vue';
 import { readJson } from './helpers';
@@ -230,4 +237,34 @@ describe('parity with Storybook 11.0.7', () => {
       expect({ name, props: actual }).toEqual({ name, props });
     }
   });
+  test('JSDoc: descriptions stop at the first tag, and `@default` gives the default, as Storybook reads them', async () => {
+    const dir = resolve(import.meta.dir, 'fixtures/storybook-docgen/jsdoc');
+    const expected = (await readJson(join(dir, 'expected.json'))) as {
+      description: string;
+      props: Record<string, { description: string; default?: string }>;
+    };
+    const path = join(dir, 'Tagged.tsx');
+    const [doc] = componentDocs(await Bun.file(path).text(), path);
+    expect(doc?.info.description).toBe(expected.description);
+    const actual = Object.fromEntries(
+      Object.entries(doc?.info.props ?? {}).map(([k, p]) => [
+        k,
+        {
+          description: p.description,
+          ...(p.defaultValue === undefined ? {} : { default: p.defaultValue.value }),
+        },
+      ]),
+    );
+    expect(actual).toEqual(expected.props);
+  });
+});
+
+test('jsDoc keeps multi-line tags out of the description and collects them', () => {
+  const src =
+    '/**\n * Text.\n * @deprecated Use x\n *   instead.\n * @param a first\n * @param b second\n */\nX';
+  expect(jsDoc(src, src.length - 1)).toEqual({
+    description: 'Text.',
+    tags: { deprecated: ['Use x\n  instead.'], param: ['a first', 'b second'] },
+  });
+  expect(jsDoc('x', 1)).toEqual({ description: '', tags: {} });
 });

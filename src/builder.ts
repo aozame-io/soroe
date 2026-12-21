@@ -91,10 +91,9 @@ export async function writePreviewEntry(
     ...targets.map(([rel, target, file]) => `  ${JSON.stringify(rel)}: ${importer(file, target)},`),
     '};',
     `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
-    // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
-    // reloading the page (re-running every dependency: most of a second with big UI libraries).
-    // A story file that changed comes through this accept; one whose imports changed, through its
-    // own (src/storyHot.ts). The call has to name its modules literally; production builds drop it.
+    // Bun's dev server swaps a saved story file (or its imports) in place instead of reloading the
+    // page. Changed story files come through this accept, ones whose imports changed through their
+    // own (src/storyHot.ts); it names its modules literally, and production builds drop it.
     'if (import.meta.hot) {',
     `  const hot = hotUpdates(${JSON.stringify(targets.map(([rel, target]) => [target, rel]))}, (updated) => void preview.then((p) => p.hotUpdate(updated)));`,
     `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, hot);`,
@@ -103,7 +102,8 @@ export async function writePreviewEntry(
     '}',
     '',
   ];
-  const entry = join(config.cacheDir, 'preview.ts');
+  // Own file for production (other importers): a dev server may be serving the dev one
+  const entry = join(config.cacheDir, production ? 'static' : '', 'preview.ts');
   await writeIfChanged(entry, lines.join('\n'));
   return entry;
 }

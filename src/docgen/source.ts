@@ -59,21 +59,52 @@ export function matching(src: string, open: number): number {
   return src.length - 1;
 }
 
-/** The `/** … *\/` comment that ends right before `at` (only whitespace between), cleaned up. */
-export function docComment(src: string, at: number): string {
+/** The `/** … *\/` comment that ends right before `at` (only whitespace and `//` comments between), as lines. */
+function commentLines(src: string, at: number): string[] {
   let end = at;
-  while (end > 0 && /\s/u.test(src[end - 1] ?? '')) end -= 1;
-  if (!src.slice(0, end).endsWith('*/')) return '';
+  for (;;) {
+    while (end > 0 && /\s/u.test(src[end - 1] ?? '')) end -= 1;
+    // line comments between the JSDoc and the declaration (lint directives) are skipped, as in TypeScript
+    const lineStart = src.lastIndexOf('\n', end - 1) + 1;
+    if (!src.slice(lineStart, end).trimStart().startsWith('//')) break;
+    end = lineStart;
+  }
+  if (!src.slice(0, end).endsWith('*/')) return [];
   const start = src.lastIndexOf('/**', end);
-  if (start === -1) return '';
+  if (start === -1) return [];
   return src
     .slice(start + 3, end - 2)
     .split('\n')
-    .map((line) => line.replace(/^\s*\*?\s?/u, ''))
-    .filter((line) => !line.startsWith('@'))
-    .join('\n')
-    .trim();
+    .map((line) => line.replace(/^\s*\*?\s?/u, ''));
 }
+
+/**
+ * The JSDoc comment right before `at`: its description (up to the first `@tag`, as TypeScript
+ * reads it) and its tags (`@default 'md'` → `{ default: ["'md'"] }`).
+ */
+export function jsDoc(
+  src: string,
+  at: number,
+): { description: string; tags: Record<string, string[]> } {
+  const lines = commentLines(src, at);
+  const first = lines.findIndex((line) => line.startsWith('@'));
+  const description = (first === -1 ? lines : lines.slice(0, first)).join('\n').trim();
+  const tags: Record<string, string[]> = {};
+  if (first !== -1) {
+    for (const block of lines
+      .slice(first)
+      .join('\n')
+      .split(/^(?=@)/mu)) {
+      const m = /^@(?<name>[\w-]+)(?<text>[\s\S]*)$/u.exec(block);
+      if (m?.groups !== undefined)
+        (tags[m.groups['name'] ?? ''] ??= []).push((m.groups['text'] ?? '').trim());
+    }
+  }
+  return { description, tags };
+}
+
+/** The description of the JSDoc comment right before `at`. */
+export const docComment = (src: string, at: number): string => jsDoc(src, at).description;
 
 /**
  * Splits `text` at the top level (outside brackets, strings and comments) on `;`, `,` and line
