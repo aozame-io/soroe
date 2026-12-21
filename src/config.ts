@@ -39,6 +39,8 @@ export type ResolvedConfig = {
   storySort?: StorySort | undefined;
   /** Built-in features turned off with `false` (Storybook's `features`). */
   features: Features;
+  /** `'react'`: Storybook React addons in the manager (compat mode). */
+  managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
   addons: ResolvedAddon[];
   /** Composed catalogs (validated `refs`). */
@@ -116,6 +118,10 @@ function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     addons: toAddons(value['addons']),
     features: toFeatures(value['features']),
+    managerMode:
+      value['managerMode'] === 'react' || value['managerMode'] === 'light'
+        ? value['managerMode']
+        : undefined,
     refs: isRecord(value['refs'])
       ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
       : undefined,
@@ -206,6 +212,7 @@ export async function loadConfig(
     define: user.define ?? {},
     storySort: user.storySort,
     features: user.features ?? {},
+    managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),

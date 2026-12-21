@@ -50,6 +50,13 @@ export type UserConfig = {
    */
   features?: Features | undefined;
   /**
+   * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
+   * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
+   * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
+   * Needs `react` and `react-dom` in the project. See docs/ADDONS.md for what is supported.
+   */
+  managerMode?: 'light' | 'react' | undefined;
+  /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
    * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
    * `false` turns a ref off.

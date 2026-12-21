@@ -73,6 +73,8 @@ type Registry = {
   tools: Map<string, ToolSpec>;
   shortcuts: Map<string, ShortcutEntry>;
   events: Map<string, Set<Listener>>;
+  /** Arguments of the latest dispatch of each event (`channel.last()`). */
+  last: Map<string, unknown[]>;
   config: ManagerConfig;
   configListeners: Set<(config: ManagerConfig) => void>;
   /** Sends an event to the preview. Unset before the UI started. */
@@ -97,6 +99,7 @@ export function registry(): Registry {
     tools: new Map(),
     shortcuts: new Map(),
     events: new Map(),
+    last: new Map(),
     config: {},
     configListeners: new Set(),
     send: undefined,
@@ -143,6 +146,7 @@ export function send(event: string, args: unknown[]): void {
 
 /** Runs the manager-side listeners of an event. */
 export function dispatchEvent(event: string, args: unknown[]): void {
+  registry().last.set(event, args);
   for (const fn of registry().events.get(event) ?? []) {
     try {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
@@ -156,6 +160,12 @@ export function dispatchEvent(event: string, args: unknown[]): void {
 /** Merges into the manager config (`addons.setConfig`). Applied right away when the UI is up. */
 export function setConfig(patch: ManagerConfig): void {
   const reg = registry();
+  const current: Record<string, unknown> = reg.config;
+  // Addons often set the same options again on every render; only real changes redraw the UI.
+  const changed = Object.entries(patch).some(
+    ([key, value]) => JSON.stringify(value) !== JSON.stringify(current[key]),
+  );
+  if (!changed) return;
   reg.config = { ...reg.config, ...patch };
   for (const fn of reg.configListeners) fn(reg.config);
 }

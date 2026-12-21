@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
+import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
 import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
@@ -196,7 +197,7 @@ export function invalidateManager(): void {
  * and stylesheet are separate, content-hashed files, so browsers keep them across catalog rebuilds.
  */
 export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
-  const key = `${config.cacheDir}\0${addonManagers(config).join('\0')}`;
+  const key = [config.cacheDir, config.managerMode, ...addonManagers(config)].join('\0');
   const cached = managerCache.get(key);
   if (cached !== undefined) return cached;
   const built = (async () => {
@@ -206,6 +207,9 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
       format: 'esm',
       minify: true,
       naming: 'assets/manager-[hash].[ext]',
+      // React (compat mode only) reads NODE_ENV; the light manager does not mention it.
+      define: { 'process.env.NODE_ENV': '"production"' },
+      plugins: [config.managerMode === 'react' ? storybookCompat(config.root) : lightModeGuard()],
       throw: false,
     });
     if (!result.success) throw new BuildError(result.logs.map((l) => formatLog(l)));

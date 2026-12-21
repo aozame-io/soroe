@@ -27,6 +27,8 @@ export const search = h('input', {
 });
 export const sidebarBody = h('nav', { class: 'wc-sidebar-body', 'aria-label': 'Stories' });
 export const iframe = h('iframe', {
+  // Storybook's id: some addons look the canvas up by it.
+  id: 'storybook-preview-iframe',
   class: 'wc-iframe',
   title: 'Story preview',
   src: 'iframe.html',

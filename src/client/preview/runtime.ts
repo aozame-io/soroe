@@ -12,7 +12,7 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { setFeatures } from './dom';
-import { dispatch, hub, renderedContext } from './hub';
+import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder } from './recorder';
@@ -97,7 +97,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   });
 
   const entries = Object.values(index.entries);
-  hub().bridge = {
+  connectBridge({
     post: (event, args) => {
       post({ type: 'addonEvent', event, args });
     },
@@ -109,7 +109,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
-  };
+  });
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);

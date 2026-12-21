@@ -89,6 +89,8 @@ export type Channel = {
   once: (event: string, listener: Listener) => void;
   addListener: (event: string, listener: Listener) => void;
   removeListener: (event: string, listener: Listener) => void;
+  /** Arguments of the latest event of that name, if any. */
+  last: (event: string) => unknown[] | undefined;
 };
 
 export type AddonShortcut = {
@@ -146,6 +148,8 @@ export type API = {
   setSelectedPanel: (panelId: string) => void;
   addNotification: (notification: Notification) => void;
   clearNotification: (id: string) => void;
+  /** Same as `addons.setConfig()` (Storybook's older name, still used by addons). */
+  setOptions: (options: ManagerConfig) => void;
   /** Redraws the toolbar and the panel (after state the hooks don't know about changed). */
   refresh: () => void;
 };
