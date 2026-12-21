@@ -7,6 +7,7 @@ import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
+import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { managerContext } from './context';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
@@ -100,6 +101,7 @@ const app: App = {
   renderSidebar: () => {
     renderTagFilter();
     renderReviewChrome(app);
+    renderChangesButton(app);
     const tree = buildTree(sidebarIndex());
     sidebarBody.replaceChildren(
       renderTree({
@@ -107,6 +109,7 @@ const app: App = {
         plainGroups: refTitles(),
         tree,
         statuses: treeStatuses(tree, fullStatusStore.getAll()),
+        modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
         selectedId: state.selectedId,
         expanded: state.expanded,
         matches: filterEntries(sidebarIndex(), state.query),
@@ -194,6 +197,10 @@ async function onDevMessage(raw: unknown): Promise<void> {
     onReviewMessage(msg);
     return;
   }
+  if (msg['type'] === 'changes') {
+    onChangesMessage(msg);
+    return;
+  }
   if (msg['type'] === 'reload') {
     location.reload();
     return;
@@ -260,5 +267,8 @@ export async function boot(): Promise<void> {
   else app.select(state.selectedId, false);
   applyViewport();
   applyLayout(app);
-  if (config.dev) connectDevServer();
+  if (config.dev) {
+    void loadChanges();
+    connectDevServer();
+  }
 }

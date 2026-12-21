@@ -1,6 +1,7 @@
 /**
- * Status icons of sidebar rows, as Storybook draws them: a story shows its most critical status
- * (its tests' included), a component or group the most critical status of everything below it.
+ * Status icons of sidebar rows, as Storybook draws them: a change-detection icon and a test icon
+ * (the most critical of the other statuses). A component or group shows the most critical of each
+ * below it. Related stories show no change icon, modified ones only while that filter is on.
  */
 import {
   STATUS_DESCRIPTIONS,
@@ -24,26 +25,41 @@ const ICON: Partial<Record<StatusValue, IconName>> = {
   'status-value:error': 'fail',
 };
 
-/** The status of every node below `nodes` that has one, by node key. */
+export type RowStatus = { change: StatusValue; test: StatusValue };
+
+const UNKNOWN: StatusValue = 'status-value:unknown';
+
+/** The statuses of every node below `nodes` that has one, by node key. */
 export function treeStatuses(
   nodes: TreeNode[],
   all: StatusesByStoryIdAndTypeId,
-): Map<string, StatusValue> {
-  const out = new Map<string, StatusValue>();
-  const visit = (n: TreeNode): StatusValue => {
-    const own = n.id === undefined ? [] : [storyStatus(n.id, all)];
-    const value = mostCriticalStatus([...own, ...n.children.map(visit)]);
-    if (value !== 'status-value:unknown') out.set(n.key, value);
+): Map<string, RowStatus> {
+  const out = new Map<string, RowStatus>();
+  const visit = (n: TreeNode): RowStatus => {
+    const parts = [
+      ...(n.id === undefined ? [] : [storyStatus(n.id, all)]),
+      ...n.children.map(visit),
+    ];
+    const value: RowStatus = {
+      change: mostCriticalStatus(parts.map((p) => p.change)),
+      test: mostCriticalStatus(parts.map((p) => p.test)),
+    };
+    if (value.change !== UNKNOWN || value.test !== UNKNOWN) out.set(n.key, value);
     return value;
   };
   for (const n of nodes) visit(n);
   return out;
 }
 
-/** The icon at the end of a row (`null` when the row has no status). */
-export function statusIcon(value: StatusValue | undefined): HTMLElement | null {
-  const name = value === undefined ? undefined : ICON[value];
-  if (value === undefined || name === undefined) return null;
+/** Storybook's rule for the change icon. */
+const showsChange = (value: StatusValue, modifiedFilter: boolean): boolean =>
+  value !== UNKNOWN &&
+  value !== 'status-value:affected' &&
+  (value !== 'status-value:modified' || modifiedFilter);
+
+function one(value: StatusValue): HTMLElement | null {
+  const name = ICON[value];
+  if (name === undefined) return null;
   return h(
     'span',
     {
@@ -55,8 +71,22 @@ export function statusIcon(value: StatusValue | undefined): HTMLElement | null {
   );
 }
 
+/** The icons at the end of a row (`null` when the row shows none). */
+export function statusIcon(
+  value: RowStatus | undefined,
+  modifiedFilter = false,
+): HTMLElement | null {
+  if (value === undefined) return null;
+  const icons = [
+    showsChange(value.change, modifiedFilter) ? one(value.change) : null,
+    one(value.test),
+  ].filter((e) => e !== null);
+  if (icons.length === 0) return null;
+  return icons.length === 1 ? (icons[0] ?? null) : h('span', { class: 'soroe-statuses' }, icons);
+}
+
 /** Rows whose label takes the status colour (Storybook colours errors and warnings). */
-export const statusRowClass = (value: StatusValue | undefined): string =>
-  value === 'status-value:error' || value === 'status-value:warning'
-    ? ` has-status-${statusValueShortName(value)}`
+export const statusRowClass = (value: RowStatus | undefined): string =>
+  value?.test === 'status-value:error' || value?.test === 'status-value:warning'
+    ? ` has-status-${statusValueShortName(value.test)}`
     : '';

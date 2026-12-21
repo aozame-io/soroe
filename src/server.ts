@@ -4,6 +4,7 @@ import type { Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
 import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { changeDetection, type ChangesMessage } from './changeDetection';
 import { loadConfig, type ConfigOverrides } from './config';
 import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
@@ -43,7 +44,8 @@ type ReloadMessage =
   | { type: 'index'; indexChanged: boolean; files: string[] }
   | { type: 'error'; errors: string[] }
   | { type: 'reload' }
-  | ReviewMessage;
+  | ReviewMessage
+  | ChangesMessage;
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -86,6 +88,11 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     await pending?.promise;
     return index;
   }, broadcast);
+  // git change detection: new / modified / related stories in the sidebar
+  const changes = changeDetection(async () => {
+    await pending?.promise;
+    return { config, index };
+  }, broadcast);
 
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
@@ -124,8 +131,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
-        const reviewed = await review.respond(req, url.pathname);
-        if (reviewed !== undefined) return reviewed;
+        const own =
+          (await review.respond(req, url.pathname)) ?? (await changes.respond(req, url.pathname));
+        if (own !== undefined) return own;
         // Storybook 11's manifests and MCP endpoint (`/mcp`) for AI agents
         const manifest = await manifests.respond(req, url.pathname);
         if (manifest !== undefined) return manifest;
@@ -169,6 +177,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const batch = [...changed];
     manifests.invalidate();
     review.filesChanged();
+    changes.schedule();
     changed = new Set();
     const managerFiles = new Set([
       config.manager,
@@ -236,6 +245,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     }
   };
 
+  void changes.start(config.root);
   const watcher = await watchProject(
     config.root,
     (name) => isIgnored(config.root, ignored, name),
@@ -264,6 +274,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     },
     async close() {
       watcher.close();
+      changes.close();
       clearTimeout(timer);
       await server.stop(true);
     },
