@@ -55,6 +55,9 @@ A search and replace over `from '@storybook/react'` and `from 'storybook/test'` 
 
 ## 4. Addons
 
+The `addons` list can stay as it is: the names below are understood without installing the packages
+([Storybook addon names](./addons/index.md#storybook-addon-names)).
+
 | Storybook addon                                                                              | web-catalog                                                                                                      |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport) | Built in ([Essentials](./essentials/index.md))                                                                   |

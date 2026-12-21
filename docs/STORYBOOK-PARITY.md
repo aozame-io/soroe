@@ -29,21 +29,21 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
-| Storybook の機能                                                                                 | 状態 | メモ                                                                |
-| ------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------- |
-| `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                     |
-| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット                 |
-| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                     |
-| `previewHead`                                                                                    | ✅   |                                                                     |
-| `previewBody`・`managerHead`                                                                     | ❌   |                                                                     |
-| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                     |
-| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                          |
-| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                     |
-| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                        |
-| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）            |
-| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                     |
-| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                   |
-| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン |
+| Storybook の機能                                                                                 | 状態 | メモ                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                                                                                                                   |
+| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット。`addons` に Storybook のアドオン名（`@storybook/addon-themes` など）を書いても、同梱の自前版か内蔵機能になる |
+| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                                                                                                                   |
+| `previewHead`                                                                                    | ✅   |                                                                                                                                                                   |
+| `previewBody`・`managerHead`                                                                     | ❌   |                                                                                                                                                                   |
+| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                                                                                                                   |
+| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                                                                                                                        |
+| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                                                                                                                   |
+| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                                                                                                                      |
+| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）                                                                                                          |
+| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                                                                                                                   |
+| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                                                                                                                 |
+| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン                                                                                               |
 
 ## CLI
 
