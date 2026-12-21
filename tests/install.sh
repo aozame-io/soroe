@@ -60,8 +60,8 @@ first_fetch=1
 # --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
 tarball="$work/$tarball"
-# MDX の docs ページは任意の peerDependency。使う側と同じく一緒に入れる（版は devDependencies と揃える）
-mdx="@mdx-js/mdx@$(node -p "require('$root/package.json').devDependencies['@mdx-js/mdx']")"
+# MDX の docs ページは任意の peerDependency。README のすすめ（satteri）を使う側と同じく一緒に入れる（版は devDependencies と揃える）
+mdx="satteri@$(node -p "require('$root/package.json').devDependencies.satteri")"
 echo "packed: $tarball"
 
 # --- 1 つのパッケージマネージャーで確かめる ----------------------------------------
@@ -136,7 +136,7 @@ check() {
     fi
 
     "${run[@]}" init
-    # MDX の docs ページ（@mdx-js/mdx などの依存）も、入れた先で解決できるか
+    # MDX の docs ページ（satteri の OS 別バイナリ）も、入れた先で解決できるか
     mkdir -p docs
     printf '%s\n' \
       "import { Canvas, Meta } from 'web-catalog/blocks';" \

@@ -11,7 +11,7 @@ export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'sv
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
   stories?: string[] | undefined;
-  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `@mdx-js/mdx`). */
+  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `satteri` or `@mdx-js/mdx`). */
   docs?: string[] | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
