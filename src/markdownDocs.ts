@@ -1,10 +1,10 @@
-/** Finding story files and standalone Markdown docs pages. */
+/** Story-file discovery and standalone Markdown docs pages (`*.docs.md`, `docs/**\/*.md`). */
 import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
 import { combineTags, DEFAULT_TAGS, toId } from './csf';
 import { isMdx } from './mdx';
-import { titleFor } from './storiesSpec';
+import { importPathOf, prefixedTitle, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 export async function findStoryFiles(
@@ -20,8 +20,8 @@ export async function findStoryFiles(
   return [...new Set(perPattern.flat().filter((f) => !f.includes('/node_modules/')))].toSorted();
 }
 
-export /** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */
-function markdown(src: string | undefined): string | undefined {
+/** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */
+export function markdown(src: string | undefined): string | undefined {
   if (src === undefined) return undefined;
   return Bun.markdown.html(src, { tagFilter: true, autolinks: true, headings: { ids: true } });
 }
@@ -52,7 +52,11 @@ export async function indexMarkdownDocs(
       const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs, titlePath);
+      const own = meta.get('title');
+      const title =
+        own === undefined
+          ? titleFor(rel, config.titleSpecs, titlePath)
+          : prefixedTitle(rel, config.titleSpecs, own);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')
@@ -63,7 +67,7 @@ export async function indexMarkdownDocs(
         title,
         name,
         exportName: '',
-        importPath: `./${rel}`,
+        importPath: importPathOf(rel),
         type: 'docs',
         tags: combineTags(...DEFAULT_TAGS, ...tags),
         storiesImports: [],

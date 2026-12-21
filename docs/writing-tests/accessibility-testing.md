@@ -51,17 +51,19 @@ export const LowContrast: Story = {
 
 ## Configuring axe
 
-| Key            | Meaning                                                               |
-| -------------- | --------------------------------------------------------------------- |
-| `a11y.test`    | `'todo'`, `'error'` or `'off'`, as above                              |
-| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` switches rules off (or back on) |
-| `a11y.disable` | `true` skips the check, like `test: 'off'`                            |
+| Key            | Meaning                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `a11y.test`    | `'todo'`, `'error'` or `'off'`, as above                                                 |
+| `a11y.config`  | Passed to `axe.configure()` (`rules: [{ id, enabled }]` and the rest)                    |
+| `a11y.options` | Passed to `axe.run()`, such as `runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }` |
+| `a11y.context` | What to check: a selector, or `{ include, exclude }`                                     |
+| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` switches rules off (or back on)                    |
+| `a11y.disable` | `true` skips the check, like `test: 'off'`                                               |
 
-The check covers the story's root element.
+As in Storybook, the check covers the page without web-catalog's own elements, and the `region` rule
+is off (a story is not a whole page).
 
-**Not yet supported:** Storybook's `a11y.config` (`axe.configure()`), `a11y.options` (`axe.run()`
-options such as `runOnly`) and `a11y.context` (what part of the page to check), and the panel's
-passes and incomplete lists.
+**Not yet supported:** the panel's passes and incomplete lists.
 
 ## Seeing the problem
 

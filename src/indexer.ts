@@ -28,7 +28,7 @@ import {
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages } from './mdx';
-import { type TitleSpec, titleFor } from './storiesSpec';
+import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -99,7 +99,10 @@ export function analyzeCsf(
     });
   const title = matchString(metaSrc, 'title');
   return {
-    title: title === undefined || title === '' ? titleFor(relPath, titleSpecs) : title,
+    title:
+      title === undefined || title === ''
+        ? titleFor(relPath, titleSpecs)
+        : prefixedTitle(relPath, titleSpecs, title),
     metaId: matchString(metaSrc, 'id'),
     stories,
     tags: [
@@ -112,7 +115,7 @@ export function analyzeCsf(
 
 function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;
-  const importPath = `./${rel}`;
+  const importPath = importPathOf(rel);
   const base = { title: info.title, importPath };
   const stories = info.stories.flatMap((s): IndexEntry[] => {
     const story: IndexEntry = {
@@ -194,7 +197,7 @@ async function indexFile(
   try {
     const code = await Bun.file(file).text();
     const { entries, metaTags } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
-    return { entries, meta: [`./${rel}`, metaTags] };
+    return { entries, meta: [importPathOf(rel), metaTags] };
   } catch (error) {
     return {
       entries: [],
@@ -237,12 +240,16 @@ export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
 ): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
-  const files = knownFiles?.filter((f) => !isMdx(f)) ?? (await findStoryFiles(config));
+  // As in Storybook, `stories` may match MDX pages too: they are indexed with the `docs` ones.
+  const found = knownFiles ?? (await findStoryFiles(config));
+  const files = found.filter((f) => !isMdx(f));
   const projectTags = await readProjectTags(config.preview);
   const [results, pages, mdxFiles] = await Promise.all([
     Promise.all(files.map((file) => indexFile(config, file, projectTags))),
     indexMarkdownDocs(config),
-    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => mdxPages(config, fs)),
+    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) =>
+      mdxPages(config, [...new Set([...found.filter(isMdx), ...fs])]),
+    ),
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);

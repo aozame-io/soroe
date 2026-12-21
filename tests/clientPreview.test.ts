@@ -258,6 +258,9 @@ describe('preview runtime', () => {
     });
     expect(root().innerHTML).toBe('<button aria-label="b">From URL</button>');
     expect(document.body.dataset['layout']).toBe('centered');
+    // Storybook's body classes, so a project's `#storybook-root` CSS applies on top as it does there
+    expect(document.body.classList.contains('sb-main-centered')).toBe(true);
+    expect(document.body.classList.contains('sb-main-padded')).toBe(false);
     expect(posted('storyPrepared')[0]).toMatchObject({
       id: 'button--primary',
       args: { label: 'From URL' },

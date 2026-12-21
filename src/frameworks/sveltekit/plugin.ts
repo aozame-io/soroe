@@ -50,9 +50,14 @@ function kitConfig(root: string): { lib: string; alias: Record<string, string> }
       const lib = typeof files['lib'] === 'string' ? resolve(root, files['lib']) : fallback.lib;
       const alias = isRecord(kit['alias'])
         ? Object.fromEntries(
-            Object.entries(kit['alias']).flatMap(([k, v]) =>
-              typeof v === 'string' ? [[k, isAbsolute(v) ? v : resolve(root, v)]] : [],
-            ),
+            // `'dir/*': 'path/*'` is SvelteKit's form of `'dir': 'path'`
+            Object.entries(kit['alias']).flatMap(([k, v]) => {
+              if (typeof v !== 'string') return [];
+              const target = v.replace(/\/\*$/u, '');
+              return [
+                [k.replace(/\/\*$/u, ''), isAbsolute(target) ? target : resolve(root, target)],
+              ];
+            }),
           )
         : {};
       return { lib, alias };

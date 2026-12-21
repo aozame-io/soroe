@@ -119,3 +119,78 @@ test("Storybook's '@storybook/addon-docs' (with its options) loads the MDX addon
   expect(docs?.id).toBe(MDX_ADDON);
   expect(typeof (await docs?.mdxCompiler?.())).toBe('function');
 });
+
+test('prose with "from" before inline code is left alone (only import statements are resolved)', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-from-'));
+  try {
+    const file = join(dir, 'page.mdx');
+    await Bun.write(file, '# Migrate\n\nMigrating from `<old-button>`? Import `"x"` from `"y"`.\n');
+    // @mdx-js/mdx (what `mdxCompileOptions` select) keeps the text and the code in one expression
+    const [, docs] = await resolveAddons(
+      root,
+      [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: {} } } }],
+      {},
+    );
+    const addons = docs === undefined ? [] : [docs];
+    const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
+    const code = await Bun.file(out).text();
+    expect(code).toContain('"Migrating from "');
+    expect(code).toContain('"<old-button>"');
+    expect(() => new Bun.Transpiler({ loader: 'jsx' }).transformSync(code)).not.toThrow();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and the tags of the project and the meta', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-stories-'));
+  try {
+    await Bun.write(
+      join(dir, 'web-catalog.config.ts'),
+      "export default { stories: [{ directory: 'components', titlePrefix: 'Components' }], preview: 'preview.ts' };\n",
+    );
+    await Bun.write(join(dir, 'preview.ts'), "export default { tags: ['!dev'] };\n");
+    await Bun.write(
+      join(dir, 'components/badge/badge.stories.ts'),
+      "export default { title: 'Badge', tags: ['migrated'] };\nexport const Primary = {};\n",
+    );
+    await Bun.write(
+      join(dir, 'components/badge/badge.mdx'),
+      "import * as S from './badge.stories';\n\n<Meta of={S} />\n\n# Badge\n",
+    );
+    await Bun.write(join(dir, 'components/guide.mdx'), '<Meta title="Guide" />\n\n# Guide\n');
+    // The MDX addon as the React example has it (it only needs to be there to index)
+    const { addons } = await loadConfig(root);
+    const { index, errors } = await buildIndex({ ...(await loadConfig(dir)), addons });
+    expect(errors).toEqual([]);
+    expect(index.entries['components-badge--primary']?.title).toBe('Components/Badge');
+    expect(index.entries['components-badge--docs']).toMatchObject({
+      title: 'Components/Badge',
+      tags: ['test', 'manifest', 'migrated', 'attached-mdx'],
+    });
+    expect(index.entries['components-guide--docs']).toMatchObject({
+      title: 'Components/Guide',
+      tags: ['test', 'manifest', 'unattached-mdx'],
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("pages written for Storybook import its doc blocks modules: they get web-catalog's blocks", async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-sbblocks-'));
+  try {
+    const file = join(dir, 'intro.mdx');
+    await Bun.write(
+      file,
+      "import { Meta } from '@storybook/addon-docs/blocks';\nimport { Title } from '@storybook/blocks';\n\n<Meta title=\"Intro\" />\n\n<Title>Intro</Title>\n",
+    );
+    const { addons } = await loadConfig(root);
+    const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
+    const code = await Bun.file(out).text();
+    expect(code).not.toContain('@storybook/');
+    expect(code.match(/\/src\/client\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

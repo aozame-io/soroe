@@ -37,40 +37,47 @@ export function packageDir(name: string, from: string): string | undefined {
   }
 }
 
-function pickCondition(target: unknown): string | undefined {
+function pickCondition(target: unknown, conditions: readonly string[]): string | undefined {
   if (typeof target === 'string') return target;
   if (Array.isArray(target)) {
     for (const t of target) {
-      const found = pickCondition(t);
+      const found = pickCondition(t, conditions);
       if (found !== undefined) return found;
     }
     return undefined;
   }
   if (!isRecord(target)) return undefined;
-  for (const condition of CONDITIONS) {
+  for (const condition of conditions) {
     if (condition in target) {
-      const found = pickCondition(target[condition]);
+      const found = pickCondition(target[condition], conditions);
       if (found !== undefined) return found;
     }
   }
   return undefined;
 }
 
-/** Resolves `subpath` (`.` or `./x`) through a package.json `exports` map, `*` patterns included. */
-export function resolveExports(exports: unknown, subpath: string): string | undefined {
+/**
+ * Resolves `subpath` (`.` or `./x`) through a package.json `exports` map, `*` patterns included.
+ * `conditions` default to the browser ones Bun's bundler uses.
+ */
+export function resolveExports(
+  exports: unknown,
+  subpath: string,
+  conditions: readonly string[] = CONDITIONS,
+): string | undefined {
   if (typeof exports === 'string' || Array.isArray(exports))
-    return subpath === '.' ? pickCondition(exports) : undefined;
+    return subpath === '.' ? pickCondition(exports, conditions) : undefined;
   if (!isRecord(exports)) return undefined;
   if (!Object.keys(exports).some((k) => k.startsWith('.')))
-    return subpath === '.' ? pickCondition(exports) : undefined;
-  if (subpath in exports) return pickCondition(exports[subpath]);
+    return subpath === '.' ? pickCondition(exports, conditions) : undefined;
+  if (subpath in exports) return pickCondition(exports[subpath], conditions);
   for (const [key, target] of Object.entries(exports)) {
     const star = key.indexOf('*');
     if (star === -1) continue;
     const [head, tail] = [key.slice(0, star), key.slice(star + 1)];
     if (subpath.startsWith(head) && subpath.endsWith(tail) && subpath.length >= key.length - 1) {
       const match = subpath.slice(head.length, subpath.length - tail.length);
-      return pickCondition(target)?.replaceAll('*', match);
+      return pickCondition(target, conditions)?.replaceAll('*', match);
     }
   }
   return undefined;

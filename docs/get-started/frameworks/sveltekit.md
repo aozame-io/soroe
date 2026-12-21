@@ -16,7 +16,7 @@ plugins = ["web-catalog/sveltekit/plugin"]
 
 The plugin compiles `.svelte` files and replaces `$app/navigation`, `$app/state`, `$app/stores`,
 `$app/environment`, `$app/paths` and `$app/forms`. It resolves `$lib` and the `kit.alias` entries of
-`svelte.config.js`. `$env/static/public` and `$env/dynamic/public` are built from the `PUBLIC_*`
+`svelte.config.js`, including SvelteKit's `'name/*': 'path/*'` form. `$env/static/public` and `$env/dynamic/public` are built from the `PUBLIC_*`
 variables in `.env`; importing `$env/*/private` fails the build on purpose, so secrets never reach the
 catalog.
 

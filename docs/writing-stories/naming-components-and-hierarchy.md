@@ -52,7 +52,9 @@ export default defineConfig({
 });
 ```
 
-`src/components/Button.stories.tsx` is then titled `Design System/Button`. `files` defaults to
+`src/components/Button.stories.tsx` is then titled `Design System/Button`. A title written in the
+file gets the prefix too (`title: 'Button'` becomes `Design System/Button`), and so does the
+`<Meta title>` of an MDX page. `files` defaults to
 `'**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))'`. The first entry that matches a file decides its title.
 
 ## Story names
