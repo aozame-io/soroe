@@ -132,7 +132,7 @@ describe('imageSize', () => {
 
 describe('static image imports', () => {
   test('become { src, width, height, blurDataURL } like Next.js', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-next-image-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-next-image-'));
     try {
       await Bun.write(join(dir, 'logo.png'), PNG);
       await Bun.write(join(dir, 'icon.svg'), '<svg viewBox="0 0 8 4"></svg>');

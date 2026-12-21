@@ -20,7 +20,7 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   const { value: current, locked } = globalOf(key);
   return h(
     'label',
-    { class: 'wc-select', title: locked ? LOCKED : (g.description ?? key) },
+    { class: 'soroe-select', title: locked ? LOCKED : (g.description ?? key) },
     h(
       'select',
       {
@@ -79,11 +79,11 @@ export function renderToolbar(app: App): void {
     ...(feature('toolbars')
       ? Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g))
       : []),
-    h('span', { class: 'wc-spacer' }),
+    h('span', { class: 'soroe-spacer' }),
     story && state.renderMs !== undefined
       ? core(
           'renderTime',
-          h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`),
+          h('span', { class: 'soroe-badge', title: 'Render time' }, `${state.renderMs} ms`),
         )
       : null,
     ...tools(ctx, 'end'),

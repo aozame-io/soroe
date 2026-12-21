@@ -269,7 +269,7 @@ describe('sidebar', () => {
       }),
     );
     expect(closed.querySelector('[data-id="f-button--primary:renders"]')).toBeNull();
-    closed.querySelector<HTMLButtonElement>('.wc-test-toggle')?.click();
+    closed.querySelector<HTMLButtonElement>('.soroe-test-toggle')?.click();
     expect(toggled).toEqual(['f-button--primary']);
 
     const open = renderTree(props({ selectedId: 'f-button--primary:renders' }));

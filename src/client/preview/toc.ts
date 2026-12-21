@@ -38,13 +38,13 @@ export function tocParameters(preview: unknown, meta: unknown): TocParameters | 
 }
 
 // Story contents are never part of the page's outline
-const IN_STORY = '.wc-docs-mount *, .wc-mdx-component *';
+const IN_STORY = '.soroe-docs-mount *, .soroe-mdx-component *';
 
 type Item = { heading: HTMLElement; level: number; link: HTMLAnchorElement };
 
 function link(heading: HTMLElement): HTMLAnchorElement {
   const a = document.createElement('a');
-  a.className = 'wc-toc-link';
+  a.className = 'soroe-toc-link';
   a.href = `#${heading.id}`;
   a.textContent = heading.textContent;
   a.addEventListener('click', (e) => {
@@ -117,10 +117,10 @@ function follow(items: Item[]): () => void {
  */
 export function addTableOfContents(article: HTMLElement, p: TocParameters): () => void {
   const layout = document.createElement('div');
-  layout.className = 'wc-docs-with-toc';
+  layout.className = 'soroe-docs-with-toc';
   article.replaceWith(layout);
   const aside = document.createElement('aside');
-  aside.className = 'wc-toc';
+  aside.className = 'soroe-toc';
   layout.append(article, aside);
   if (p.disable === true) return () => undefined;
 
@@ -129,7 +129,7 @@ export function addTableOfContents(article: HTMLElement, p: TocParameters): () =
     .map((heading) => ({ heading, level: Number(heading.tagName.slice(1)), link: link(heading) }));
   const title = document.createElement('h2');
   title.id = 'table-of-contents';
-  title.className = p.title === undefined || p.title === null ? 'wc-sr-only' : 'wc-toc-title';
+  title.className = p.title === undefined || p.title === null ? 'soroe-sr-only' : 'soroe-toc-title';
   title.textContent = p.title ?? 'Table of contents';
   const nav = document.createElement('nav');
   nav.setAttribute('aria-labelledby', title.id);

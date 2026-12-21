@@ -1,5 +1,5 @@
 /**
- * `<wc-astro>`: shows the server-rendered HTML of an `.astro` component in the preview.
+ * `<soroe-astro>`: shows the server-rendered HTML of an `.astro` component in the preview.
  * Every renderer can mount a custom element, so Astro stories work next to React / Preact /
  * Vue islands, and decorators can wrap them.
  *
@@ -16,8 +16,8 @@ import {
   type AstroStub,
 } from './key';
 
-const TAG = 'wc-astro';
-const STYLE_ATTR = 'data-wc-astro-style';
+const TAG = 'soroe-astro';
+const STYLE_ATTR = 'data-soroe-astro-style';
 
 let manifest: Promise<Set<string> | undefined> | undefined;
 
@@ -116,7 +116,7 @@ export function defineAstroElement(): void {
   if (customElements.get(TAG) === undefined) customElements.define(TAG, AstroElement);
 }
 
-/** Waits until every `<wc-astro>` inside `el` shows its HTML (rethrows render errors). */
+/** Waits until every `<soroe-astro>` inside `el` shows its HTML (rethrows render errors). */
 export async function astroReady(el: HTMLElement): Promise<void> {
   const elements = [...el.querySelectorAll(TAG)].filter((e) => e instanceof AstroElement);
   await Promise.all(elements.map((e) => e.ready));

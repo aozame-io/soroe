@@ -76,7 +76,7 @@ function header(o: DocsOptions): HTMLElement {
   return h(
     'header',
     {},
-    h('p', { class: 'wc-docs-kicker' }, parts.slice(0, -1).join(' / ')),
+    h('p', { class: 'soroe-docs-kicker' }, parts.slice(0, -1).join(' / ')),
     h('h1', {}, parts.at(-1) ?? o.entry.title),
     description(params, 'component', o.entry.description) ??
       (fromDocgen === undefined ? null : markdownish(fromDocgen)),
@@ -103,21 +103,21 @@ export function section(
   const params = docsParams(prepared.parameters);
   if (params.disable === true) return undefined;
 
-  const open = h('a', { href: '#', class: 'wc-docs-open', title: 'Open story' }, 'Open ↗');
+  const open = h('a', { href: '#', class: 'soroe-docs-open', title: 'Open story' }, 'Open ↗');
   open.addEventListener('click', (e) => {
     e.preventDefault();
     o.onNavigate(s.id);
   });
-  const mount = h('div', { class: 'wc-docs-mount' });
+  const mount = h('div', { class: 'soroe-docs-mount' });
   const layout = stringOr(prepared.parameters['layout'], 'padded');
   const el = h(
     'section',
-    { class: 'wc-docs-story', id: `anchor--${s.id}` },
+    { class: 'soroe-docs-story', id: `anchor--${s.id}` },
     show.heading === false
       ? null
-      : h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
+      : h('div', { class: 'soroe-docs-story-head' }, h('h3', {}, s.name), open),
     show.heading === false ? null : description(params, 'story', s.description),
-    h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
+    h('div', { class: 'soroe-docs-canvas', 'data-layout': layout }, mount),
   );
   if (show.source !== false) void appendSource(el, o, s, prepared);
   return { el, mount, prepared };
@@ -136,7 +136,7 @@ async function appendSource(
     el.append(
       h(
         'details',
-        { class: 'wc-docs-source' },
+        { class: 'soroe-docs-source' },
         h('summary', {}, 'Show code'),
         h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
       ),
@@ -171,7 +171,7 @@ export async function mountStory(
     });
     return { mount, cleanup };
   } catch (error) {
-    mount.append(h('pre', { class: 'wc-docs-error' }, toError(error).message));
+    mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
     return undefined;
   }
 }
@@ -191,7 +191,7 @@ export async function mountInOrder(
 
 /** Renders the docs page and returns a cleanup function that unmounts every story. */
 export async function renderDocs(o: DocsOptions): Promise<() => void> {
-  const page = h('article', { class: 'wc-docs' }, header(o));
+  const page = h('article', { class: 'soroe-docs' }, header(o));
   o.container.append(page);
 
   const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);

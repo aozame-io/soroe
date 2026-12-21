@@ -14,7 +14,7 @@ const story = (text: string) =>
   `export default { title: 'Hot' };\nexport const Story = { render: () => '<p id="msg">${text}</p>' };\n`;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-hmr-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-hmr-'));
   await Bun.write(join(dir, 'src/Hot.stories.ts'), story('before'));
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_106 });
   const path = process.env['BUN_CHROME_PATH'];

@@ -14,7 +14,7 @@ function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
     'button',
     {
       role: 'tab',
-      class: `wc-tab ${active ? 'is-active' : ''}`,
+      class: `soroe-tab ${active ? 'is-active' : ''}`,
       'aria-selected': String(active),
       'data-panel': panel.id,
       onClick: () => {
@@ -26,8 +26,8 @@ function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
     typeof panel.title === 'function' ? (panel.title() ?? panel.id) : panel.title,
     badge === undefined || badge === 0 || badge === ''
       ? null
-      : h('span', { class: 'wc-count' }, String(badge)),
-    status === undefined ? null : h('span', { class: `wc-dot is-${status}` }),
+      : h('span', { class: 'soroe-count' }, String(badge)),
+    status === undefined ? null : h('span', { class: `soroe-dot is-${status}` }),
   );
 }
 
@@ -56,6 +56,6 @@ export function renderPanel(app: App): void {
     if (!kept) panelBody.replaceChildren(out ?? '');
   } catch (error) {
     console.error(`[soroe] panel "${active.id}" failed to render`, error);
-    panelBody.replaceChildren(h('pre', { class: 'wc-error' }, String(error)));
+    panelBody.replaceChildren(h('pre', { class: 'soroe-error' }, String(error)));
   }
 }

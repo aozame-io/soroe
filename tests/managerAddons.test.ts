@@ -11,7 +11,7 @@ import type { IndexEntry } from '../src/types';
 import { deliver, fakeWindow, flush, setupDom } from './dom';
 
 setupDom(
-  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'Addons', dev: false, version: '0.0.1', features: { outline: false } })}</script>`,
+  `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'Addons', dev: false, version: '0.0.1', features: { outline: false } })}</script>`,
 );
 
 const entry = (title: string, name: string): IndexEntry => ({
@@ -139,14 +139,14 @@ beforeAll(async () => {
 
 describe('addons in the manager', () => {
   test('config: hidden toolbar items, features and sidebar options', () => {
-    expect(document.querySelector('.wc-toolbar [title^="Zoom in"]')).toBeNull();
-    expect(document.querySelector('.wc-toolbar [title^="Apply outlines"]')).toBeNull();
-    expect(document.querySelector('.wc-root-label')).toBeNull();
-    expect(document.querySelector('.wc-toolbar [title="Pseudo states"]')).not.toBeNull();
+    expect(document.querySelector('.soroe-toolbar [title^="Zoom in"]')).toBeNull();
+    expect(document.querySelector('.soroe-toolbar [title^="Apply outlines"]')).toBeNull();
+    expect(document.querySelector('.soroe-root-label')).toBeNull();
+    expect(document.querySelector('.soroe-toolbar [title="Pseudo states"]')).not.toBeNull();
   });
 
   test('measure: the tool and its M shortcut toggle the global', () => {
-    const tool = $('.wc-toolbar [title="Measure on hover [M]"]');
+    const tool = $('.soroe-toolbar [title="Measure on hover [M]"]');
     tool.click();
     expect(posts('setGlobals').at(-1)).toMatchObject({ globals: { measureEnabled: true } });
     key('m', { code: 'KeyM' });
@@ -154,14 +154,14 @@ describe('addons in the manager', () => {
   });
 
   test('pseudo-states: the menu sets and clears the global', () => {
-    const menu = $('.wc-toolbar details.wc-menu');
+    const menu = $('.soroe-toolbar details.soroe-menu');
     const box = menu.querySelector<HTMLInputElement>('input[type="checkbox"]');
     if (box === null) throw new Error('no checkbox');
     box.checked = true;
     box.dispatchEvent(new Event('change', { bubbles: true }));
     expect(api.getGlobals()['pseudo']).toEqual({ hover: true });
     // the keys are Storybook's (camelCase)
-    const boxes = $('.wc-toolbar details.wc-menu').querySelectorAll<HTMLInputElement>(
+    const boxes = $('.soroe-toolbar details.soroe-menu').querySelectorAll<HTMLInputElement>(
       'input[type="checkbox"]',
     );
     const visible = boxes[2];
@@ -171,7 +171,7 @@ describe('addons in the manager', () => {
     expect(api.getGlobals()['pseudo']).toEqual({ hover: true, focusVisible: true });
     visible.checked = false;
     visible.dispatchEvent(new Event('change', { bubbles: true }));
-    const again = $('.wc-toolbar details.wc-menu input[type="checkbox"]');
+    const again = $('.soroe-toolbar details.soroe-menu input[type="checkbox"]');
     if (again instanceof HTMLInputElement) again.checked = false;
     again.dispatchEvent(new Event('change', { bubbles: true }));
     expect(api.getGlobals()['pseudo']).toBeUndefined();
@@ -217,8 +217,8 @@ describe('addons in the manager', () => {
     );
     api.setSelectedPanel('storybook/design/panel');
     await flush();
-    const panel = $('.wc-panel-body');
-    expect([...panel.querySelectorAll('.wc-design strong')].map((s) => s.textContent)).toEqual([
+    const panel = $('.soroe-panel-body');
+    expect([...panel.querySelectorAll('.soroe-design strong')].map((s) => s.textContent)).toEqual([
       'figma',
       'Spec',
       'iframe',
@@ -241,7 +241,7 @@ describe('addons in the manager', () => {
       }),
     );
     await flush();
-    expect($('.wc-panel-body').textContent).toContain('Could not load the frame');
+    expect($('.soroe-panel-body').textContent).toContain('Could not load the frame');
   });
 
   test('the API reads and changes the story, args and globals', () => {
@@ -345,7 +345,7 @@ describe('addons in the manager', () => {
     expect(api.getSelectedPanel()).toBe('controls');
     api.addNotification({ id: 'n', content: { headline: 'Saved', subHeadline: 'ok' } });
     api.addNotification({ id: 'n2', content: { headline: 'Plain' } });
-    expect($('.wc-toast').textContent).toContain('Plain');
+    expect($('.soroe-toast').textContent).toContain('Plain');
     api.clearNotification('n');
     api.setOptions({ showToolbar: true });
     api.refresh();
@@ -358,7 +358,7 @@ describe('addons in the manager', () => {
     expect($('.acme-page').textContent).toBe('Acme page');
     expect(pageRenders.length).toBeGreaterThan(0);
     expect(location.search).toContain('path=/acme');
-    $('.wc-leaf[data-id="card--basic"]').click();
+    $('.soroe-leaf[data-id="card--basic"]').click();
     await flush();
     expect($('#app').classList.contains('is-page')).toBe(false);
   });
@@ -366,21 +366,21 @@ describe('addons in the manager', () => {
   test('failing pages and panels show the error; menus close and refuse when locked', async () => {
     api.navigate('/broken');
     await flush();
-    expect($('.wc-page .wc-error').textContent).toContain('page broke');
+    expect($('.soroe-page .soroe-error').textContent).toContain('page broke');
     api.navigate('/story/button--primary');
     fromPreview(prepared('button--primary', { throws: true }));
     api.setSelectedPanel('acme/page/panel');
     await flush();
-    expect($('.wc-panel-body .wc-error').textContent).toContain('panel broke');
+    expect($('.soroe-panel-body .soroe-error').textContent).toContain('panel broke');
 
-    const menu = $('.wc-toolbar details.wc-menu');
+    const menu = $('.soroe-toolbar details.soroe-menu');
     if (!(menu instanceof HTMLDetailsElement)) throw new Error('not details');
     menu.open = true;
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(menu.open).toBe(false);
     // Fixed by the story: the menu does not open.
     fromPreview({ ...prepared('button--primary'), storyGlobals: { pseudo: { hover: true } } });
-    const locked = $('.wc-toolbar details.wc-menu summary');
+    const locked = $('.soroe-toolbar details.soroe-menu summary');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     locked.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);

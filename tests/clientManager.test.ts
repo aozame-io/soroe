@@ -14,7 +14,7 @@ const REFS = [
   { title: 'no id' },
 ];
 setupDom(
-  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.1', refs: REFS })}</script>`,
+  `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.1', refs: REFS })}</script>`,
 );
 
 const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): IndexEntry => {
@@ -92,9 +92,9 @@ const lastPost = (): Record<string, unknown> =>
 const postsOf = (type: string): Record<string, unknown>[] =>
   (preview.posted as Record<string, unknown>[]).filter((m) => m['type'] === type);
 const fromPreview = (data: Record<string, unknown>): void => deliver(data, preview.win);
-const tool = (title: string): HTMLElement => $(`.wc-toolbar [title^="${title}"]`);
+const tool = (title: string): HTMLElement => $(`.soroe-toolbar [title^="${title}"]`);
 const tab = (label: string): HTMLElement => {
-  const found = $$('.wc-tab').find((t) => t.textContent.startsWith(label));
+  const found = $$('.soroe-tab').find((t) => t.textContent.startsWith(label));
   if (found === undefined) throw new Error(`no tab ${label}`);
   return found;
 };
@@ -111,8 +111,8 @@ const key = (
   );
 };
 const row = (name: string): HTMLElement => {
-  const found = $$('.wc-controls tbody tr').find(
-    (tr) => tr.querySelector('.wc-col-name span')?.textContent === name,
+  const found = $$('.soroe-controls tbody tr').find(
+    (tr) => tr.querySelector('.soroe-col-name span')?.textContent === name,
   );
   if (found === undefined) throw new Error(`no row ${name}`);
   return found;
@@ -154,10 +154,10 @@ const ARGS = {
 };
 
 beforeAll(async () => {
-  localStorage.setItem('wc:panelTab', '{broken json');
-  localStorage.setItem('wc:panelH', '"240px"');
-  localStorage.setItem('wc:panelW', '"300px"');
-  localStorage.setItem('wc:expanded', '["Components"]');
+  localStorage.setItem('soroe:panelTab', '{broken json');
+  localStorage.setItem('soroe:panelH', '"240px"');
+  localStorage.setItem('soroe:panelW', '"300px"');
+  localStorage.setItem('soroe:expanded', '["Components"]');
   globalThis.fetch = routedFetch;
   spyOn(console, 'warn').mockImplementation(() => undefined);
   // happy-dom never loads iframe pages and logs each attempt; the tests stand in for the preview.
@@ -214,9 +214,9 @@ beforeAll(async () => {
 describe('manager', () => {
   test('boots: sidebar from the index, selection from the URL, dev socket', () => {
     expect(document.title).toBe('Button › Secondary · My Catalog');
-    expect($('.wc-logo').textContent).toContain('My Catalog');
-    expect($$('.wc-leaf').map((a) => a.textContent)).toEqual(['Docs', 'Primary', 'Secondary']);
-    expect($('.wc-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
+    expect($('.soroe-logo').textContent).toContain('My Catalog');
+    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual(['Docs', 'Primary', 'Secondary']);
+    expect($('.soroe-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
     expect($('main').style.getPropertyValue('--panel-h')).toBe('240px');
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
     // Only "no a11y checks" is sent before the preview says it is ready.
@@ -276,7 +276,7 @@ describe('manager', () => {
       parameters: {},
       storyGlobals: {},
     });
-    expect($('.wc-panel-body').textContent).toContain('This story has no args');
+    expect($('.soroe-panel-body').textContent).toContain('This story has no args');
     fromPreview({
       type: 'storyPrepared',
       id: 'components-button--secondary',
@@ -290,17 +290,19 @@ describe('manager', () => {
       storyGlobals: {},
       source: { code: '<Button />', language: 'tsx' },
     });
-    expect($('.wc-category').textContent).toBe('Numbers');
-    expect(row('flag').querySelector('.wc-required')).not.toBeNull();
+    expect($('.soroe-category').textContent).toBe('Numbers');
+    expect(row('flag').querySelector('.soroe-required')).not.toBeNull();
     expect(row('label').classList.contains('is-changed')).toBe(true);
-    expect(row('label').querySelector('.wc-type')?.textContent).toBe('string');
-    expect(row('kind').querySelector('.wc-type')?.textContent).toBe('"a" | "b"');
+    expect(row('label').querySelector('.soroe-type')?.textContent).toBe('string');
+    expect(row('kind').querySelector('.soroe-type')?.textContent).toBe('"a" | "b"');
     expect(row('plain').textContent).toContain('string-—');
     expect(row('onClick').textContent).toContain('action → clicked');
     expect(row('onHover').textContent).toContain('action → onHover');
     expect(row('radio').textContent).toContain('Radio 1');
-    expect($$('.wc-controls tbody tr').some((tr) => tr.textContent.includes('hidden'))).toBe(false);
-    expect($('.wc-tab').textContent).toBe(`Controls${String(Object.keys(ARG_TYPES).length)}`);
+    expect($$('.soroe-controls tbody tr').some((tr) => tr.textContent.includes('hidden'))).toBe(
+      false,
+    );
+    expect($('.soroe-tab').textContent).toBe(`Controls${String(Object.keys(ARG_TYPES).length)}`);
   });
 
   test('editing controls posts updateArgs', () => {
@@ -332,7 +334,7 @@ describe('manager', () => {
     field.value = 'red';
     change(field);
     expect(updates()).toEqual({ color: 'red' });
-    (row('color').querySelector('.wc-swatch') as HTMLElement).click();
+    (row('color').querySelector('.soroe-swatch') as HTMLElement).click();
     expect(updates()).toEqual({ color: '#ff0000' });
 
     const date = row('date').querySelector('input') as HTMLInputElement;
@@ -400,7 +402,7 @@ describe('manager', () => {
     });
     expect(row('label').querySelector('input')).toBe(label);
     expect(row('label').classList.contains('is-changed')).toBe(true);
-    (row('label').querySelector('.wc-col-reset button') as HTMLElement).click();
+    (row('label').querySelector('.soroe-col-reset button') as HTMLElement).click();
     expect(lastPost()).toMatchObject({ type: 'resetArgs', keys: ['label'] });
     label.blur();
     fromPreview({ type: 'argsUpdated', id: 'someone--else', args: {} });
@@ -412,9 +414,9 @@ describe('manager', () => {
       id: 'components-button--secondary',
       args: { ...ARGS, label: 'Changed' },
     });
-    (row('label').querySelector('.wc-col-reset button') as HTMLElement).click();
+    (row('label').querySelector('.soroe-col-reset button') as HTMLElement).click();
     expect(lastPost()).toMatchObject({ type: 'resetArgs', keys: ['label'] });
-    $('thead .wc-icon-btn').click();
+    $('thead .soroe-icon-btn').click();
     expect(lastPost()).toEqual({ soroe: true, type: 'resetArgs' });
     // An `if` that is no longer met hides its row.
     fromPreview({
@@ -428,7 +430,7 @@ describe('manager', () => {
 
   test('Actions tab collapses repeated calls and can be cleared', () => {
     tab('Actions').click();
-    expect($('.wc-panel-body').textContent).toContain('No actions yet');
+    expect($('.soroe-panel-body').textContent).toContain('No actions yet');
     const action = (args: unknown[]): void => {
       fromPreview({ type: 'action', id: 'x', name: 'onClick', args, time: 1000 });
     };
@@ -442,21 +444,21 @@ describe('manager', () => {
       'x'.repeat(300),
     ]);
     action([1]);
-    const items = $$('.wc-action-list li');
+    const items = $$('.soroe-action-list li');
     expect(items).toHaveLength(3);
     expect(items[2]?.textContent).toContain('clickEvent {"target":"button"}×2');
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
-    expect($('.wc-actions-head').textContent).toContain('4 calls');
+    expect($('.soroe-actions-head').textContent).toContain('4 calls');
     for (let i = 0; i < 205; i += 1) action([i]);
-    expect($$('.wc-action-list li')).toHaveLength(200);
-    $('.wc-actions-head .wc-btn').click();
-    expect($('.wc-panel-body').textContent).toContain('No actions yet');
+    expect($$('.soroe-action-list li')).toHaveLength(200);
+    $('.soroe-actions-head .soroe-btn').click();
+    expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });
 
   test('Interactions tab shows play steps and errors', () => {
     tab('Interactions').click();
-    expect($('.wc-panel-body').textContent).toContain('has no play function');
+    expect($('.soroe-panel-body').textContent).toContain('has no play function');
     fromPreview({
       type: 'playStatus',
       id: 'x',
@@ -467,12 +469,12 @@ describe('manager', () => {
       ],
       error: 'expected 1',
     });
-    expect($('.wc-play-status').textContent).toBe('Fail');
-    expect($$('.wc-play li').map((li) => li.textContent)).toEqual([
+    expect($('.soroe-play-status').textContent).toBe('Fail');
+    expect($$('.soroe-play li').map((li) => li.textContent)).toEqual([
       'click 3 ms',
       'checkexpected 1',
     ]);
-    expect($$('.wc-play > .wc-error')).toHaveLength(0);
+    expect($$('.soroe-play > .soroe-error')).toHaveLength(0);
     fromPreview({
       type: 'playStatus',
       id: 'x',
@@ -480,9 +482,9 @@ describe('manager', () => {
       steps: [],
       error: 'outside a step',
     });
-    expect($('.wc-play > .wc-error').textContent).toBe('outside a step');
-    expect(tab('Interactions').querySelector('.wc-dot.is-failed')).not.toBeNull();
-    $('.wc-play-head > .wc-btn:not(.wc-play-ctl)').click();
+    expect($('.soroe-play > .soroe-error').textContent).toBe('outside a step');
+    expect(tab('Interactions').querySelector('.soroe-dot.is-failed')).not.toBeNull();
+    $('.soroe-play-head > .soroe-btn:not(.soroe-play-ctl)').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     // The step debugger: paused in the middle, every control and every step can be used.
     fromPreview({
@@ -495,7 +497,7 @@ describe('manager', () => {
       ],
     });
     for (const label of ['Go to start', 'Go back', 'Go forward', 'Go to end']) {
-      const button = $(`.wc-play-ctl[title="${label}"]`, 'button');
+      const button = $(`.soroe-play-ctl[title="${label}"]`, 'button');
       expect(button.disabled).toBe(false);
       button.click();
     }
@@ -505,9 +507,9 @@ describe('manager', () => {
       'next',
       'end',
     ]);
-    $$('.wc-play li')[1]?.click();
+    $$('.soroe-play li')[1]?.click();
     expect(lastPost()).toMatchObject({ type: 'playControl', action: 'goto', index: 1 });
-    expect($$('.wc-play li')[1]?.getAttribute('style')).toBe('padding-left:16px');
+    expect($$('.soroe-play li')[1]?.getAttribute('style')).toBe('padding-left:16px');
     // While it runs, steps cannot be jumped to.
     fromPreview({
       type: 'playStatus',
@@ -515,13 +517,13 @@ describe('manager', () => {
       status: 'running',
       steps: [{ label: 'a', status: 'pending' }],
     });
-    expect($('.wc-play li').title).toBe('');
+    expect($('.soroe-play li').title).toBe('');
   });
 
   test('Accessibility tab: turns checks on, sorts by impact, modes', () => {
     tab('Accessibility').click();
     expect(lastPost()).toMatchObject({ type: 'setA11y', enabled: true });
-    expect($('.wc-panel-body').textContent).toContain('Checking with axe-core');
+    expect($('.soroe-panel-body').textContent).toContain('Checking with axe-core');
     const v = (id: string, impact: string) => ({
       id,
       impact,
@@ -530,16 +532,16 @@ describe('manager', () => {
       nodes: [{ target: '#x', html: '<img>' }],
     });
     fromPreview({ type: 'a11yResults', id: 'another--story', mode: 'todo', violations: [] });
-    expect($('.wc-panel-body').textContent).toContain('Checking with axe-core');
+    expect($('.soroe-panel-body').textContent).toContain('Checking with axe-core');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
       mode: 'error',
       violations: [v('minor-one', 'minor'), v('odd', 'unknown'), v('crit', 'critical')],
     });
-    expect($$('.wc-impact').map((s) => s.textContent)).toEqual(['critical', 'minor', 'unknown']);
-    expect($('.wc-a11y .wc-muted').textContent).toBe('3 violations (fails soroe test)');
-    $('.wc-a11y .wc-btn').click();
+    expect($$('.soroe-impact').map((s) => s.textContent)).toEqual(['critical', 'minor', 'unknown']);
+    expect($('.soroe-a11y .soroe-muted').textContent).toBe('3 violations (fails soroe test)');
+    $('.soroe-a11y .soroe-btn').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     fromPreview({
       type: 'a11yResults',
@@ -547,25 +549,25 @@ describe('manager', () => {
       mode: 'todo',
       violations: [v('one', 'serious')],
     });
-    expect($('.wc-a11y .wc-muted').textContent).toBe('1 violation');
+    expect($('.soroe-a11y .soroe-muted').textContent).toBe('1 violation');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
       mode: 'todo',
       violations: [],
     });
-    expect($('.wc-a11y .wc-muted').textContent).toBe('No violations found.');
+    expect($('.soroe-a11y .soroe-muted').textContent).toBe('No violations found.');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
       mode: 'off',
       violations: [],
     });
-    expect($('.wc-panel-body').textContent).toContain('checks are off');
+    expect($('.soroe-panel-body').textContent).toContain('checks are off');
   });
 
   test('parameters.controls / actions .disable hide those tabs', () => {
-    const tabs = (): string[] => $$('.wc-tab').map((t) => t.textContent);
+    const tabs = (): string[] => $$('.soroe-tab').map((t) => t.textContent);
     const prepared = (parameters: Record<string, unknown>): void => {
       fromPreview({
         type: 'storyPrepared',
@@ -591,26 +593,26 @@ describe('manager', () => {
       source: { code: '<Button label="Hi" />', language: 'tsx' },
     });
     tab('Code').click();
-    expect($('.wc-code code').textContent).toBe('<Button label="Hi" />');
-    $('.wc-copy').click();
+    expect($('.soroe-code code').textContent).toBe('<Button label="Hi" />');
+    $('.soroe-copy').click();
     await flush();
     expect(copied).toEqual(['<Button label="Hi" />']);
-    expect($('.wc-toast').textContent).toBe('Copied');
+    expect($('.soroe-toast').textContent).toBe('Copied');
     fromPreview({
       type: 'argsUpdated',
       id: 'components-button--secondary',
       args: ARGS,
       source: { code: '', language: 'tsx' },
     });
-    expect($('.wc-panel-body').textContent).toBe('No source available.');
+    expect($('.soroe-panel-body').textContent).toBe('No source available.');
     tab('Controls').click();
   });
 
   test('render time, errors without controls', () => {
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
-    expect($('.wc-badge').textContent).toBe('12 ms');
+    expect($('.soroe-badge').textContent).toBe('12 ms');
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
-    expect($('.wc-controls')).toBeDefined();
+    expect($('.soroe-controls')).toBeDefined();
     const prepared = {
       type: 'storyPrepared',
       id: 'components-button--secondary',
@@ -621,7 +623,7 @@ describe('manager', () => {
     };
     fromPreview({ ...prepared, argTypes: {} });
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
-    expect($('.wc-panel-body .wc-error').textContent).toBe('kaboom');
+    expect($('.soroe-panel-body .soroe-error').textContent).toBe('kaboom');
     // Globals fixed by the story are shown locked in the toolbar.
     fromPreview({
       ...prepared,
@@ -629,13 +631,13 @@ describe('manager', () => {
       storyGlobals: { backgrounds: 'brand', outline: true, viewport: 'tablet', theme: 'dark' },
     });
     expect($('select[aria-label="Background"]', 'select').disabled).toBe(true);
-    expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
-    expect($('.wc-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
+    expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
+    expect($('.soroe-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
       true,
     );
     expect($('select[aria-label="Theme"]', 'select').disabled).toBe(true);
     expect($('select[aria-label="Viewport"]', 'select').disabled).toBe(true);
-    expect($('.wc-iframe').style.width).toBe('834px');
+    expect($('.soroe-iframe').style.width).toBe('834px');
     // Addons a story switches off leave the toolbar.
     fromPreview({
       ...prepared,
@@ -650,7 +652,7 @@ describe('manager', () => {
   });
 
   test('toolbar: zoom, background, grid, outline, viewport, rotate', () => {
-    const iframe = $('.wc-iframe');
+    const iframe = $('.soroe-iframe');
     tool('Zoom in').click();
     expect(iframe.style.transform).toBe('scale(1.25)');
     tool('Zoom out').click();
@@ -667,7 +669,7 @@ describe('manager', () => {
       type: 'setGlobals',
       globals: { backgrounds: { value: 'brand', grid: false } },
     });
-    expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
+    expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
     const bg2 = $('select[aria-label="Background"]', 'select');
     bg2.value = '';
     change(bg2);
@@ -682,9 +684,9 @@ describe('manager', () => {
     vp.value = 'mobile1';
     change(vp);
     expect(iframe.style.width).toBe('320px');
-    expect($('.wc-canvas').classList.contains('is-fixed')).toBe(true);
+    expect($('.soroe-canvas').classList.contains('is-fixed')).toBe(true);
     tool('Zoom in').click();
-    expect($('.wc-frame-wrap').style.width).toBe('400px');
+    expect($('.soroe-frame-wrap').style.width).toBe('400px');
     tool('Reset zoom').click();
     tool('Rotate viewport').click();
     expect(iframe.style.width).toBe('568px');
@@ -727,7 +729,7 @@ describe('manager', () => {
   });
 
   test('sidebar: select, collapse, modifier clicks, search', async () => {
-    const primary = $('.wc-leaf[data-id="components-button--primary"]');
+    const primary = $('.soroe-leaf[data-id="components-button--primary"]');
     primary.click();
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
@@ -736,26 +738,26 @@ describe('manager', () => {
     );
 
     const before = preview.posted.length;
-    $('.wc-leaf[data-id="components-button--secondary"]').dispatchEvent(
+    $('.soroe-leaf[data-id="components-button--secondary"]').dispatchEvent(
       new MouseEvent('click', { metaKey: true, bubbles: true, cancelable: true }),
     );
     expect(preview.posted.length).toBe(before);
 
     const branch = (label: string): HTMLElement => {
-      const found = $$('.wc-branch').find((b) => b.textContent === label);
+      const found = $$('.soroe-branch').find((b) => b.textContent === label);
       if (found === undefined) throw new Error(`no branch ${label}`);
       return found;
     };
     branch('Badge').click();
-    expect($$('.wc-leaf').map((a) => a.textContent)).toContain('Success');
+    expect($$('.soroe-leaf').map((a) => a.textContent)).toContain('Success');
     branch('Badge').click();
-    expect($$('.wc-leaf').map((a) => a.textContent)).not.toContain('Success');
+    expect($$('.soroe-leaf').map((a) => a.textContent)).not.toContain('Success');
 
-    const search = $('.wc-search', 'input');
+    const search = $('.soroe-search', 'input');
     search.value = 'status';
     change(search, 'input');
     await flush(100);
-    expect($$('.wc-leaf').map((a) => a.textContent)).toEqual(['Success']);
+    expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual(['Success']);
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ id: 'components-badge--success' });
@@ -763,7 +765,7 @@ describe('manager', () => {
     search.value = 'button';
     change(search, 'input');
     await flush(100);
-    expect($$('.wc-leaf')[0]?.dataset['id']).toBe('components-button--docs');
+    expect($$('.soroe-leaf')[0]?.dataset['id']).toBe('components-button--docs');
     key('Enter', {}, search);
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
@@ -777,14 +779,14 @@ describe('manager', () => {
     search.value = 'zzz';
     change(search, 'input');
     await flush(100);
-    expect($('.wc-sidebar-body').textContent).toBe('No stories match your search.');
+    expect($('.soroe-sidebar-body').textContent).toBe('No stories match your search.');
     key('Enter', {}, search);
     key('Escape', {}, search);
     key('x', {}, search);
     expect(search.value).toBe('');
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
-    expect($$('.wc-root-label').map((b) => b.textContent)).toEqual(['Components']);
-    expect($$('.wc-branch').map((b) => b.textContent)).toEqual([
+    expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
+    expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([
       'Button',
       'Badge',
       'Intro',
@@ -794,7 +796,7 @@ describe('manager', () => {
   });
 
   test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', () => {
-    const selected = (): string | undefined => $('.wc-leaf.is-selected').dataset['id'];
+    const selected = (): string | undefined => $('.soroe-leaf.is-selected').dataset['id'];
     const start = selected();
     key('ArrowRight', { altKey: true });
     expect(selected()).not.toBe(start);
@@ -806,11 +808,11 @@ describe('manager', () => {
     expect(selected()).toBe('components-badge--success');
 
     key('k', { code: 'KeyK', metaKey: true });
-    expect(document.activeElement).toBe($('.wc-search'));
+    expect(document.activeElement).toBe($('.soroe-search'));
     // Typing in the search box is not a shortcut, but ⌘K / Ctrl+K still is.
-    key('s', { code: 'KeyS', altKey: true }, $('.wc-search'));
-    key('k', { code: 'KeyK', ctrlKey: true }, $('.wc-search'));
-    $('.wc-search', 'input').blur();
+    key('s', { code: 'KeyS', altKey: true }, $('.soroe-search'));
+    key('k', { code: 'KeyK', ctrlKey: true }, $('.soroe-search'));
+    $('.soroe-search', 'input').blur();
     key('z');
 
     const app = $('#app');
@@ -832,7 +834,7 @@ describe('manager', () => {
     key('ß', { code: 'KeyS', altKey: true });
     key('k', { code: 'KeyK', metaKey: true });
     expect(app.classList.contains('no-sidebar')).toBe(false);
-    $('.wc-search', 'input').blur();
+    $('.soroe-search', 'input').blur();
 
     key('ƒ', { code: 'KeyF', altKey: true });
     expect(app.classList.contains('no-sidebar')).toBe(true);
@@ -841,14 +843,14 @@ describe('manager', () => {
     key('Escape');
 
     key('1', { code: 'Digit1' });
-    expect(document.activeElement?.classList.contains('wc-node')).toBe(true);
+    expect(document.activeElement?.classList.contains('soroe-node')).toBe(true);
     key('2', { code: 'Digit2' });
     key('3', { code: 'Digit3' });
 
     key('ArrowUp', { metaKey: true, shiftKey: true });
-    expect($$('.wc-branch').map((b) => b.textContent)).not.toContain('Card');
+    expect($$('.soroe-branch').map((b) => b.textContent)).not.toContain('Card');
     key('ArrowDown', { ctrlKey: true, shiftKey: true });
-    expect($$('.wc-branch').map((b) => b.textContent)).toContain('Card');
+    expect($$('.soroe-branch').map((b) => b.textContent)).toContain('Card');
 
     key('r', { code: 'KeyR', altKey: true });
     expect(lastPost()).toMatchObject({ type: 'rerun' });
@@ -881,7 +883,7 @@ describe('manager', () => {
     });
     expect($('#app').classList.contains('no-panel')).toBe(true);
     expect(() => tool('Zoom in')).toThrow();
-    expect($('.wc-iframe').style.width).toBe('100%');
+    expect($('.soroe-iframe').style.width).toBe('100%');
     tool('Open canvas in new tab').click();
     // The standalone canvas keeps `false` globals; the manager URL drops them.
     expect(decodeURIComponent(opened.at(-1) ?? '')).toBe(
@@ -901,20 +903,20 @@ describe('manager', () => {
   });
 
   test('panel resizer', () => {
-    const resizer = $('.wc-resizer');
+    const resizer = $('.soroe-resizer');
     resizer.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true }));
-    expect($('.wc-iframe').style.pointerEvents).toBe('none');
+    expect($('.soroe-iframe').style.pointerEvents).toBe('none');
     resizer.dispatchEvent(new PointerEvent('pointermove', { clientY: 100, bubbles: true }));
     expect($('main').style.getPropertyValue('--panel-h')).toMatch(/px$/u);
     resizer.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-    expect($('.wc-iframe').style.pointerEvents).toBe('');
-    expect(localStorage.getItem('wc:panelH')).toMatch(/px"$/u);
+    expect($('.soroe-iframe').style.pointerEvents).toBe('');
+    expect(localStorage.getItem('soroe:panelH')).toMatch(/px"$/u);
     // With the panel on the right, the resizer sets its width.
     key('x', { code: 'KeyD', altKey: true });
     resizer.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true }));
     resizer.dispatchEvent(new PointerEvent('pointermove', { clientX: 100, bubbles: true }));
     resizer.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-    expect(localStorage.getItem('wc:panelW')).toMatch(/px"$/u);
+    expect(localStorage.getItem('soroe:panelW')).toMatch(/px"$/u);
     key('x', { code: 'KeyD', altKey: true });
   });
 
@@ -925,12 +927,12 @@ describe('manager', () => {
       await flush();
     };
     await send({ type: 'error', errors: ['a.stories.ts: bad', 'b'] });
-    expect($('.wc-banner').hidden).toBe(false);
-    expect($('.wc-banner pre').textContent).toBe('a.stories.ts: bad\n\nb');
+    expect($('.soroe-banner').hidden).toBe(false);
+    expect($('.soroe-banner pre').textContent).toBe('a.stories.ts: bad\n\nb');
     await send({ type: 'error' });
     await send(['not', 'a', 'message']);
     await send({ type: 'update', files: ['src/Guide.mdx'] });
-    expect($('.wc-banner').hidden).toBe(true);
+    expect($('.soroe-banner').hidden).toBe(true);
     expect(preview.reloads).toBe(1);
     // The selected story was removed: the first remaining story is selected instead.
     localIndex = indexOf(ENTRIES.filter((e) => e.name !== 'Primary'));
@@ -938,7 +940,7 @@ describe('manager', () => {
     expect(document.title).toContain('Secondary');
     localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
     await send({ type: 'update', indexChanged: true });
-    expect($$('.wc-branch').map((b) => b.textContent)).toContain('New');
+    expect($$('.soroe-branch').map((b) => b.textContent)).toContain('New');
     // Reconnects after the socket closes.
     socket?.listeners.get('close')?.({ data: undefined });
     await flush(1100);
@@ -946,25 +948,25 @@ describe('manager', () => {
   });
 
   test('composed catalogs (refs): sidebar, canvas and panel', async () => {
-    const branches = (): string[] => $$('.wc-branch').map((b) => b.textContent);
+    const branches = (): string[] => $$('.soroe-branch').map((b) => b.textContent);
     // A ref that fails to load is left out; an expanded one is open.
     expect(branches()).toContain('Design');
     expect(branches()).not.toContain('Broken');
     // "Expand all" above opened the ref's components too.
-    $('.wc-leaf[data-id="design_card--basic"]').click();
-    const iframe = $('.wc-iframe', 'iframe');
+    $('.soroe-leaf[data-id="design_card--basic"]').click();
+    const iframe = $('.soroe-iframe', 'iframe');
     expect(iframe.src).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
-    expect($('.wc-panel-body a').getAttribute('href')).toBe(
+    expect($('.soroe-panel-body a').getAttribute('href')).toBe(
       'https://design.example/?path=%2Fstory%2Fcard--basic',
     );
-    expect($('.wc-panel-body').textContent).toContain('This story comes from “Design”');
+    expect($('.soroe-panel-body').textContent).toContain('This story comes from “Design”');
     // Messages from the other catalog's canvas are not ours.
     fromPreview({ type: 'navigate', id: 'intro--welcome' });
     expect(document.title).toContain('Basic');
     tool('Open canvas in new tab').click();
     expect(opened.at(-1)).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
-    $('.wc-leaf[data-id="design_card--docs"]').click();
-    expect($('.wc-panel-body').textContent).toContain('This page comes from');
+    $('.soroe-leaf[data-id="design_card--docs"]').click();
+    expect($('.soroe-panel-body').textContent).toContain('This page comes from');
 
     // Back to a local story: our preview is loaded again and asked once it is ready.
     history.pushState(null, '', '?path=/story/components-button--secondary');
@@ -979,10 +981,10 @@ describe('manager', () => {
   test('a failing clipboard says so', async () => {
     const { copy } = await import('../src/client/manager/ui');
     await copy('fail', 'nope');
-    expect($('.wc-toast').textContent).toBe('Copy failed');
+    expect($('.soroe-toast').textContent).toBe('Copy failed');
     // The toast hides itself again.
     await flush(1700);
-    expect($('.wc-toast').classList.contains('is-visible')).toBe(false);
+    expect($('.soroe-toast').classList.contains('is-visible')).toBe(false);
   });
 
   test('state: storage failures and backgrounds', async () => {
@@ -992,7 +994,7 @@ describe('manager', () => {
     });
     expect(() => store.set('x', 1)).not.toThrow();
     setItem.mockRestore();
-    localStorage.setItem('wc:bad', '{not json');
+    localStorage.setItem('soroe:bad', '{not json');
     expect(store.get('bad')).toBeUndefined();
   });
 

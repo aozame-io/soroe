@@ -55,7 +55,7 @@ export function highlightInto(target: HTMLElement, code: string): HTMLElement {
     ...tokenize(code).map((t) => {
       if (t.kind === 'plain') return document.createTextNode(t.text);
       const span = document.createElement('span');
-      span.className = `wc-tk-${t.kind}`;
+      span.className = `soroe-tk-${t.kind}`;
       span.textContent = t.text;
       return span;
     }),

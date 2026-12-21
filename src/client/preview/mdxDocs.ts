@@ -125,7 +125,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   };
 
   const article = document.createElement('article');
-  article.className = 'wc-docs wc-markdown wc-mdx';
+  article.className = 'soroe-docs soroe-markdown soroe-mdx';
   append(
     article,
     withScope(scope, () => Reflect.apply(content, undefined, [{}]) as unknown),

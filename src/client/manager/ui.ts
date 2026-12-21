@@ -3,7 +3,7 @@ import { shortcutLabel } from './shortcuts';
 import { previewSrc } from './urlParams';
 
 export const app = mustFind('#app');
-const brand = h('header', { class: 'wc-brand' });
+const brand = h('header', { class: 'soroe-brand' });
 
 /** Brand in the sidebar header: `brandImage` replaces the mark and title, `brandUrl` the link. */
 export function renderBrand(o: {
@@ -14,56 +14,56 @@ export function renderBrand(o: {
 }): void {
   const content =
     o.image === undefined
-      ? [h('span', { class: 'wc-logo-mark' }, '◆'), h('span', null, o.title)]
-      : [h('img', { class: 'wc-logo-image', src: o.image, alt: o.title })];
+      ? [h('span', { class: 'soroe-logo-mark' }, '◆'), h('span', null, o.title)]
+      : [h('img', { class: 'soroe-logo-image', src: o.image, alt: o.title })];
   brand.replaceChildren(
-    h('a', { href: o.url ?? './', class: 'wc-logo', target: o.target ?? null }, ...content),
+    h('a', { href: o.url ?? './', class: 'soroe-logo', target: o.target ?? null }, ...content),
   );
 }
 export const search = h('input', {
-  class: 'wc-search',
+  class: 'soroe-search',
   type: 'search',
   placeholder: 'Find components',
   'aria-label': 'Search stories',
 });
-export const sidebarBody = h('nav', { class: 'wc-sidebar-body', 'aria-label': 'Stories' });
+export const sidebarBody = h('nav', { class: 'soroe-sidebar-body', 'aria-label': 'Stories' });
 export const iframe = h('iframe', {
   // Storybook's id: some addons look the canvas up by it.
   id: 'storybook-preview-iframe',
-  class: 'wc-iframe',
+  class: 'soroe-iframe',
   title: 'Story preview',
   src: previewSrc(location.search),
 });
-export const frameWrap = h('div', { class: 'wc-frame-wrap' }, iframe);
-export const canvas = h('div', { class: 'wc-canvas' }, frameWrap);
-export const banner = h('div', { class: 'wc-banner', hidden: true });
-export const toolbar = h('div', { class: 'wc-toolbar', role: 'toolbar' });
-export const panelTabs = h('div', { class: 'wc-tabs', role: 'tablist' });
-export const panelBody = h('div', { class: 'wc-panel-body' });
-export const resizer = h('div', { class: 'wc-resizer', title: 'Drag to resize' });
-const toast = h('div', { class: 'wc-toast', role: 'status' });
+export const frameWrap = h('div', { class: 'soroe-frame-wrap' }, iframe);
+export const canvas = h('div', { class: 'soroe-canvas' }, frameWrap);
+export const banner = h('div', { class: 'soroe-banner', hidden: true });
+export const toolbar = h('div', { class: 'soroe-toolbar', role: 'toolbar' });
+export const panelTabs = h('div', { class: 'soroe-tabs', role: 'tablist' });
+export const panelBody = h('div', { class: 'soroe-panel-body' });
+export const resizer = h('div', { class: 'soroe-resizer', title: 'Drag to resize' });
+const toast = h('div', { class: 'soroe-toast', role: 'status' });
 export const panel = h(
   'section',
-  { class: 'wc-panel', 'aria-label': 'Addons', tabindex: -1 },
+  { class: 'soroe-panel', 'aria-label': 'Addons', tabindex: -1 },
   panelTabs,
   panelBody,
 );
 export const main = h(
   'main',
-  { class: 'wc-main' },
+  { class: 'soroe-main' },
   toolbar,
-  h('div', { class: 'wc-canvas-area' }, canvas, banner),
+  h('div', { class: 'soroe-canvas-area' }, canvas, banner),
   resizer,
   panel,
 );
-export const sidebarHead = h('div', { class: 'wc-sidebar-head' }, brand);
+export const sidebarHead = h('div', { class: 'soroe-sidebar-head' }, brand);
 /** Search box, and the tag filter button next to it. */
 export const searchRow = h(
   'div',
-  { class: 'wc-search-row' },
+  { class: 'soroe-search-row' },
   h(
     'div',
-    { class: 'wc-search-wrap' },
+    { class: 'soroe-search-wrap' },
     icon('search', 14),
     search,
     h('kbd', null, shortcutLabel('search')),
@@ -71,7 +71,7 @@ export const searchRow = h(
 );
 export const sidebar = h(
   'aside',
-  { class: 'wc-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
+  { class: 'soroe-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
   sidebarHead,
   searchRow,
   sidebarBody,

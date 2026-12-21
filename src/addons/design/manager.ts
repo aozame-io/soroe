@@ -25,11 +25,11 @@ function figspecView(spec: DesignSpec): HTMLElement {
   if (request === undefined) {
     return h(
       'p',
-      { class: 'wc-empty' },
+      { class: 'soroe-empty' },
       'figspec needs a Figma URL with ?node-id= and an accessToken.',
     );
   }
-  const box = h('div', { class: 'wc-design-figspec' }, 'Loading from Figma…');
+  const box = h('div', { class: 'soroe-design-figspec' }, 'Loading from Figma…');
   void (async () => {
     try {
       const res = await fetch(request.url, { headers: request.headers });
@@ -41,7 +41,7 @@ function figspecView(spec: DesignSpec): HTMLElement {
       box.replaceChildren(h('img', { src, alt: spec.name ?? 'Design' }));
     } catch (error) {
       box.replaceChildren(
-        h('p', { class: 'wc-error' }, `Could not load the frame: ${String(error)}`),
+        h('p', { class: 'soroe-error' }, `Could not load the frame: ${String(error)}`),
       );
     }
   })();
@@ -52,13 +52,13 @@ function view(spec: DesignSpec): HTMLElement {
   const open = h('a', { href: spec.url, target: '_blank', rel: 'noreferrer' }, 'Open in new tab');
   const head = h(
     'div',
-    { class: 'wc-actions-head' },
+    { class: 'soroe-actions-head' },
     h('strong', null, spec.name ?? spec.type),
     open,
   );
-  if (spec.type === 'link') return h('section', { class: 'wc-design' }, head);
+  if (spec.type === 'link') return h('section', { class: 'soroe-design' }, head);
   if (spec.type === 'figspec')
-    return h('section', { class: 'wc-design is-image' }, head, figspecView(spec));
+    return h('section', { class: 'soroe-design is-image' }, head, figspecView(spec));
   const body =
     spec.type === 'image'
       ? h('img', { src: spec.url, alt: spec.name ?? 'Design' })
@@ -69,7 +69,7 @@ function view(spec: DesignSpec): HTMLElement {
           loading: 'lazy',
           referrerpolicy: 'no-referrer',
         });
-  return h('section', { class: `wc-design is-${spec.type}` }, head, body);
+  return h('section', { class: `soroe-design is-${spec.type}` }, head, body);
 }
 
 const ADDON_ID = 'storybook/design';
@@ -84,7 +84,7 @@ function designsView(designs: DesignSpec[]): HTMLElement {
   if (kept !== undefined) return kept;
   const el = h(
     'div',
-    { class: 'wc-designs' },
+    { class: 'soroe-designs' },
     designs.map((d) => view(d)),
   );
   views.clear();

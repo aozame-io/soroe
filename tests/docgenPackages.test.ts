@@ -19,7 +19,7 @@ import { writeDocgenModules } from '../src/docgen/sidecar';
 
 let root = '';
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), 'wc-docgen-pkg-'));
+  root = await mkdtemp(join(tmpdir(), 'soroe-docgen-pkg-'));
   await mkdir(join(root, 'node_modules/@acme'), { recursive: true });
   await cp(
     join(import.meta.dir, 'fixtures/docgen-package/ui'),

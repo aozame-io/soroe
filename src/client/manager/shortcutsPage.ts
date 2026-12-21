@@ -35,9 +35,9 @@ function row(command: Command, all: Command[]): HTMLElement {
   const fixed = FIXED_SHORTCUTS.has(command.id);
   const current = (): KeyCollection => keysOf(command.id, command.defaults);
   let pending: KeyCollection | undefined;
-  const mark = h('span', { class: 'wc-shortcut-mark', 'aria-hidden': 'true' });
+  const mark = h('span', { class: 'soroe-shortcut-mark', 'aria-hidden': 'true' });
   const input = h('input', {
-    class: 'wc-shortcut-input',
+    class: 'soroe-shortcut-input',
     'aria-label': command.label,
     'aria-disabled': fixed ? 'true' : null,
     title: fixed ? 'This shortcut cannot be changed.' : null,
@@ -88,21 +88,21 @@ function row(command: Command, all: Command[]): HTMLElement {
       show(saved ? 'valid' : '');
     });
   }
-  return h('div', { class: 'wc-shortcut-row' }, h('span', null, command.label), input, mark);
+  return h('div', { class: 'soroe-shortcut-row' }, h('span', null, command.label), input, mark);
 }
 
 export function renderShortcutsPage(): Node {
-  const root = h('div', { class: 'wc-shortcuts' });
+  const root = h('div', { class: 'soroe-shortcuts' });
   const render = (): void => {
     const all = commands();
     root.replaceChildren(
       h('h1', null, 'Keyboard shortcuts'),
       h(
         'div',
-        { class: 'wc-shortcut-grid' },
+        { class: 'soroe-shortcut-grid' },
         h(
           'div',
-          { class: 'wc-shortcut-row wc-shortcut-head' },
+          { class: 'soroe-shortcut-row soroe-shortcut-head' },
           h('span', null, 'Commands'),
           h('span', null, 'Shortcut'),
         ),
@@ -111,7 +111,7 @@ export function renderShortcutsPage(): Node {
       h(
         'button',
         {
-          class: 'wc-btn',
+          class: 'soroe-btn',
           id: 'restoreDefaultsHotkeys',
           onClick: () => {
             restoreAllShortcuts();

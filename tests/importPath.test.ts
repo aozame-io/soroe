@@ -9,7 +9,7 @@ import { buildIndex } from '../src/indexer';
 import { importPathOf } from '../src/storiesSpec';
 
 test("stories outside the project get Storybook's importPath (`../lib/...`) and a matching importer", async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-outside-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-outside-'));
   try {
     const app = join(dir, 'app');
     await Bun.write(

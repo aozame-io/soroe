@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const repo = join(import.meta.dir, '..');
-const dir = await mkdtemp(join(tmpdir(), 'wc-types-'));
+const dir = await mkdtemp(join(tmpdir(), 'soroe-types-'));
 
 afterAll(async () => {
   await rm(dir, { recursive: true, force: true });

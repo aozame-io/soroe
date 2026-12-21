@@ -26,7 +26,7 @@ describe('systemProbe', () => {
   });
 
   test('which finds the real file on PATH and skips directories without it', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-which-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-which-'));
     try {
       await writeFile(join(dir, 'fake-bun'), '');
       await symlink(join(dir, 'fake-bun'), join(dir, 'linked-bun'));

@@ -14,7 +14,7 @@ export default {
   reportInvalidScopeDisables: true,
   reportDescriptionlessDisables: true,
   rules: {
-    // 画面の部品は `wc-` 始まりのケバブケース（BEM 風の `--` / `__` も許す）。例の部品は `acme-` 始まり
+    // 画面の部品は `soroe-` 始まりのケバブケース（BEM 風の `--` / `__` も許す）。例の部品は `acme-` 始まり
     'selector-class-pattern': [
       '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:(?:__|--)[a-z0-9]+(?:-[a-z0-9]+)*)*$',
       { message: (selector: string) => `クラス名はケバブケースにする: ${selector}` },

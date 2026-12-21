@@ -25,7 +25,7 @@ import { toolButton } from './widgets';
 /** While the user is typing in a control, only refresh the "changed" markers instead of re-rendering. */
 function markChanged(): void {
   for (const tr of panelBody.querySelectorAll('tbody tr')) {
-    const key = tr.querySelector('.wc-col-name span')?.textContent ?? '';
+    const key = tr.querySelector('.soroe-col-name span')?.textContent ?? '';
     if (key !== '')
       tr.classList.toggle('is-changed', isChanged(state.args[key], state.initialArgs[key]));
   }
@@ -33,14 +33,14 @@ function markChanged(): void {
 
 function controlsView(app: App, el: HTMLElement): Element | null {
   if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
-    return h('pre', { class: 'wc-error' }, state.error.message);
+    return h('pre', { class: 'soroe-error' }, state.error.message);
   // Keep the focused input while typing, unless an `if` condition changed which rows are shown.
   const rows = visibleRows(state)
     .map(([k]) => k)
     .join(',');
   const editing =
     el.contains(document.activeElement) &&
-    el.querySelector<HTMLElement>('.wc-controls')?.dataset['rows'] === rows;
+    el.querySelector<HTMLElement>('.soroe-controls')?.dataset['rows'] === rows;
   if (editing) {
     markChanged();
     return el.firstElementChild;
@@ -116,7 +116,7 @@ function registerTools(app: App): void {
       toolButton('zoomIn', 'Zoom in', () => setZoom(state.zoom * 1.25)),
       toolButton('zoomOut', 'Zoom out', () => setZoom(state.zoom / 1.25)),
       toolButton('zoomReset', 'Reset zoom', () => setZoom(1)),
-      h('span', { class: 'wc-sep' }),
+      h('span', { class: 'soroe-sep' }),
     ],
   });
   // As in Storybook, the grid belongs to the backgrounds feature.

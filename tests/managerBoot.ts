@@ -6,7 +6,7 @@ import type { IndexEntry } from '../src/types';
 import { fakeWindow, flush, urlOf } from './dom';
 
 export const managerConfigScript = (config: Record<string, unknown> = {}): string =>
-  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.9', ...config })}</script>`;
+  `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.9', ...config })}</script>`;
 
 export const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): IndexEntry => ({
   id: `${title.toLowerCase()}--${name.toLowerCase()}`,

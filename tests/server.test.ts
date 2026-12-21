@@ -11,7 +11,7 @@ let dir: string;
 let srv: DevServer;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-dev-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-dev-'));
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello', tags: ['autodocs'] };\nexport const World = { render: () => '<p>hi</p>' };\n`,
@@ -31,7 +31,7 @@ afterAll(async () => {
 
 test('serves manager, preview and index', async () => {
   const manager = await fetch(srv.url);
-  expect(await manager.text()).toContain('id="wc-config"');
+  expect(await manager.text()).toContain('id="soroe-config"');
   const iframe = await fetch(`${srv.url}iframe.html`);
   expect(iframe.status).toBe(200);
   expect(entryIds(await fetchJson(`${srv.url}index.json`))).toEqual([

@@ -28,7 +28,7 @@ export default {
 `;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-options-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-options-'));
   await Bun.write(join(dir, 'soroe.config.ts'), CONFIG);
   await Bun.write(join(dir, 'addon/preview.ts'), 'export const parameters = { fromAddon: true };');
   await Bun.write(join(dir, '.env'), 'STORYBOOK_FROM_FILE=file\nOTHER=secret\n');

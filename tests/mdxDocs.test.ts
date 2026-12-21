@@ -105,12 +105,12 @@ describe('MDX runtime and doc blocks', () => {
     (out.querySelector('p') as HTMLElement).click();
     expect(clicks).toEqual(['p']);
     expect((out.querySelector('p') as HTMLElement).style.color).toBe('red');
-    expect(out.querySelector('.wc-mdx-component')?.innerHTML).toBe('<b>hey</b>');
+    expect(out.querySelector('.soroe-mdx-component')?.innerHTML).toBe('<b>hey</b>');
     expect(out.querySelector('i')?.textContent).toBe('nested');
     expect(() => jsx(42, {})).toThrow('Unsupported JSX element type');
     for (const c of cleanups) c();
     cleanups = [];
-    expect(out.querySelector('.wc-mdx-component')?.innerHTML).toBe('');
+    expect(out.querySelector('.soroe-mdx-component')?.innerHTML).toBe('');
   });
 
   test('a user component that fails to render shows its error in place', async () => {
@@ -119,7 +119,7 @@ describe('MDX runtime and doc blocks', () => {
         throw new Error('component broke');
       }, {}),
     );
-    expect(out.querySelector('.wc-mdx-component')?.textContent).toBe('component broke');
+    expect(out.querySelector('.soroe-mdx-component')?.textContent).toBe('component broke');
   });
 
   test('doc blocks attached with <Meta of>', async () => {
@@ -150,17 +150,17 @@ describe('MDX runtime and doc blocks', () => {
       'Button',
       'Explicit',
     ]);
-    expect(out.querySelector('.wc-docs-subtitle')?.textContent).toBe('Sub');
-    expect([...out.querySelectorAll('.wc-docs-desc')].map((d) => d.textContent)).toEqual([
+    expect(out.querySelector('.soroe-docs-subtitle')?.textContent).toBe('Sub');
+    expect([...out.querySelectorAll('.soroe-docs-desc')].map((d) => d.textContent)).toEqual([
       'Page desc',
       'Primary desc',
       'Primary desc',
     ]);
-    expect(out.querySelectorAll('.wc-docs-story').length).toBe(6);
-    expect(out.querySelector('.wc-docs-mount my-button')?.getAttribute('label')).toBe('P');
+    expect(out.querySelectorAll('.soroe-docs-story').length).toBe(6);
+    expect(out.querySelector('.soroe-docs-mount my-button')?.getAttribute('label')).toBe('P');
     expect([...out.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Stories', 'All']);
-    expect(out.querySelectorAll('.wc-args-table').length).toBe(2);
-    expect([...out.querySelectorAll('.wc-docs-code')].map((c) => c.textContent)).toEqual([
+    expect(out.querySelectorAll('.soroe-args-table').length).toBe(2);
+    expect([...out.querySelectorAll('.soroe-docs-code')].map((c) => c.textContent)).toEqual([
       '{ args: { label: "P" } }',
       'const x = 1;',
     ]);
@@ -188,7 +188,7 @@ describe('MDX runtime and doc blocks', () => {
         ],
       }),
     );
-    const errors = [...out.querySelectorAll('.wc-docs-error')].map((e) => e.textContent);
+    const errors = [...out.querySelectorAll('.soroe-docs-error')].map((e) => e.textContent);
     expect(errors[0]).toBe('<Stories>: add <Meta of={...} /> first.');
     expect(errors.filter((e) => e.includes('could not find the story')).length).toBe(5);
     expect(errors.at(-1)).toBe('<Primary>: ./Empty.stories.ts has no stories.');

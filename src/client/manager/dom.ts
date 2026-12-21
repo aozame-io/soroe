@@ -131,7 +131,7 @@ export type IconName = keyof typeof ICONS;
 export function icon(name: IconName | { svg: string }, size = 16): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   const attrs: Record<string, string> = {
-    class: 'wc-icon',
+    class: 'soroe-icon',
     width: String(size),
     height: String(size),
     viewBox: '0 0 16 16',

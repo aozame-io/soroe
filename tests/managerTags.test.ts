@@ -34,12 +34,13 @@ const ENTRIES = [
   }),
 ];
 
-const shown = (): string[] => $$('.wc-sidebar-body .wc-leaf').map((l) => l.dataset['id'] ?? '');
-const button = (): HTMLElement => $('.wc-filter-button');
+const shown = (): string[] =>
+  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
+const button = (): HTMLElement => $('.soroe-filter-button');
 const tags = (): string | null => new URLSearchParams(location.search).get('tags');
 const checkbox = (label: string): HTMLInputElement => {
   const el = document.querySelector<HTMLInputElement>(
-    `.wc-filter-panel input[aria-label="${label}"]`,
+    `.soroe-filter-panel input[aria-label="${label}"]`,
   );
   if (el === null) throw new Error(`no checkbox ${label}`);
   return el;
@@ -93,7 +94,7 @@ describe('sidebar', () => {
 
   test('the panel: built-ins and tags with counts, include, exclude, reset', () => {
     button().click();
-    const labels = $$('.wc-filter-label > span').map((s) => s.textContent);
+    const labels = $$('.soroe-filter-label > span').map((s) => s.textContent);
     expect(labels).toEqual([
       'Documentation',
       'Play',
@@ -101,14 +102,14 @@ describe('sidebar', () => {
       'experimental (excluded)',
       'stable',
     ]);
-    expect($$('.wc-filter-count').map((c) => c.textContent)).toEqual(['1', '1', '1', '1', '2']);
+    expect($$('.soroe-filter-count').map((c) => c.textContent)).toEqual(['1', '1', '1', '1', '2']);
 
     checkbox('tag filter: stable').click();
     expect(shown()).toEqual(['button--primary', 'button--clicks']);
     expect(tags()).toBe('stable;!experimental');
     expect(button().getAttribute('aria-label')).toBe('2 active tag filters');
 
-    $$('.wc-filter-invert')[0]?.click(); // exclude Documentation
+    $$('.soroe-filter-invert')[0]?.click(); // exclude Documentation
     expect(tags()).toBe('stable;!$docs;!experimental');
     checkbox('built-in filter: exclude Documentation').click(); // unchecking removes it
     checkbox('built-in filter: Play').click();
@@ -125,16 +126,18 @@ describe('sidebar', () => {
     expect(($('#reset-filters') as HTMLButtonElement).disabled).toBe(true);
 
     // excluded → Include puts it back as included
-    const experimental = $$('.wc-filter-item').find((i) => i.textContent.includes('experimental'));
-    experimental?.querySelector<HTMLElement>('.wc-filter-invert')?.click();
+    const experimental = $$('.soroe-filter-item').find((i) =>
+      i.textContent.includes('experimental'),
+    );
+    experimental?.querySelector<HTMLElement>('.soroe-filter-invert')?.click();
     expect(shown()).toEqual(['button--beta']);
     click('#reset-filters');
 
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect($('.wc-filter-panel').hidden).toBe(true);
+    expect($('.soroe-filter-panel').hidden).toBe(true);
     button().click();
     button().click();
-    expect($('.wc-filter-panel').hidden).toBe(true);
+    expect($('.soroe-filter-panel').hidden).toBe(true);
   });
 
   test('a tags= URL wins over the default selection (back / forward too)', async () => {

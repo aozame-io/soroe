@@ -11,13 +11,13 @@ import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
 const examples = join(import.meta.dir, '../examples');
-const outRoot = await mkdtemp(join(tmpdir(), 'wc-frameworks-'));
+const outRoot = await mkdtemp(join(tmpdir(), 'soroe-frameworks-'));
 afterAll(() => rm(outRoot, { recursive: true, force: true }));
 
 // First in this file: once a project's typescript is registered, the compiler keeps it.
 describe('vue without typescript installed', () => {
   test('defineProps<T>() still reads types imported from relative files', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-vue-nots-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-vue-nots-'));
     await Bun.write(
       join(dir, 'props.ts'),
       'export interface Props { label: string; count?: number }\n',
@@ -47,7 +47,7 @@ describe('bunfig.toml plugins', () => {
 
   test('resolves package specifiers from the project', async () => {
     // Inside the repository, so that the package resolves from its node_modules
-    const dir = join(import.meta.dir, '../node_modules/.cache/wc-bunfig-test');
+    const dir = join(import.meta.dir, '../node_modules/.cache/soroe-bunfig-test');
     await Bun.write(join(dir, 'bunfig.toml'), '[serve.static]\nplugins = ["svelte/compiler"]\n');
     const [plugin] = await bunfigPlugins(dir);
     expect(plugin).toBeString();
@@ -56,7 +56,7 @@ describe('bunfig.toml plugins', () => {
   });
 
   test('a module that is not a plugin fails the build with a clear message', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-bad-plugin-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-bad-plugin-'));
     await Bun.write(join(dir, 'bunfig.toml'), '[serve.static]\nplugins = ["./not-a-plugin.ts"]\n');
     await Bun.write(join(dir, 'not-a-plugin.ts'), 'export default 42;\n');
     await Bun.write(
@@ -142,7 +142,7 @@ describe('framework examples build', () => {
     // Inside the repository, so that typescript resolves from its node_modules as in a project
     const cache = join(import.meta.dir, '../node_modules/.cache');
     await mkdir(cache, { recursive: true });
-    const dir = await mkdtemp(join(cache, 'wc-vue-types-'));
+    const dir = await mkdtemp(join(cache, 'soroe-vue-types-'));
     // A package type (`extends` across files) resolves with the project's typescript
     await Bun.write(
       join(dir, 'node_modules/@acme/types/package.json'),

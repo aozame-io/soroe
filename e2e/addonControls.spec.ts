@@ -18,7 +18,7 @@ test.describe('addon-controls', () => {
     await catalog.controlRow('variant').getByRole('combobox').selectOption('danger');
     await expect(button).toHaveClass(/acme-btn--danger/u);
 
-    await catalog.controlRow('disabled').locator('.wc-switch').click();
+    await catalog.controlRow('disabled').locator('.soroe-switch').click();
     await expect(button).toBeDisabled();
   });
 

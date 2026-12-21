@@ -24,7 +24,7 @@ export function createSlugger(): Slugger {
   };
 }
 
-const IN_STORY = '.wc-docs-mount *, .wc-mdx-component *, .sb-unstyled *, .skip-toc';
+const IN_STORY = '.soroe-docs-mount *, .soroe-mdx-component *, .sb-unstyled *, .skip-toc';
 
 /** Gives every heading of the page (outside stories) an id, as rehype-slug does for MDX. */
 export function slugHeadings(root: HTMLElement, slugger: Slugger): void {

@@ -138,7 +138,7 @@ test('mergeIndexes keeps local entries first and wins on collisions', () => {
 });
 
 test('refs from the config reach the manager page', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-refs-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-refs-'));
   try {
     await Bun.write(
       join(dir, 'soroe.config.ts'),
@@ -157,7 +157,7 @@ test('refs from the config reach the manager page', async () => {
 });
 
 test('a served catalog lets other origins read its index', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-refs-serve-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-refs-serve-'));
   const server = serveDir(dir, { port: 0, hostname: '127.0.0.1' });
   try {
     await Bun.write(join(dir, 'index.json'), '{"v":1,"entries":{}}');

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { isVisualFailure, type VisualResult } from '../src/visual';
 import { countByStatus, summaryMarkdown, writeReport } from '../src/visualReport';
 
-const work = await mkdtemp(join(tmpdir(), 'wc-visual-report-'));
+const work = await mkdtemp(join(tmpdir(), 'soroe-visual-report-'));
 afterAll(() => rm(work, { recursive: true, force: true }));
 
 describe('report', () => {

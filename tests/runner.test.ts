@@ -39,7 +39,7 @@ export const Hang = { loaders: [() => new Promise(() => {})], render: () => '' }
 `;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-runner-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-runner-'));
   await Bun.write(join(dir, 'src/Runner.stories.js'), STORIES);
   // The a11y checks come from @soroe/addon-a11y, installed here as a link to the workspace package
   await mkdir(join(dir, 'node_modules/@soroe'), { recursive: true });

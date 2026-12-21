@@ -26,7 +26,7 @@ export function cleanupSlot(): {
 /** A standalone Markdown page, pre-rendered on the server by Bun.markdown. */
 export function markdownArticle(html: string): HTMLElement {
   const article = document.createElement('article');
-  article.className = 'wc-docs wc-markdown';
+  article.className = 'soroe-docs soroe-markdown';
   article.innerHTML = html;
   return article;
 }

@@ -76,7 +76,7 @@ test('without the MDX addon, .mdx pages are left out with one warning (like Stor
 });
 
 test('compiles with the addon to JS that imports the DOM JSX runtime by absolute path', async () => {
-  const cacheDir = await mkdtemp(join(tmpdir(), 'wc-mdx-'));
+  const cacheDir = await mkdtemp(join(tmpdir(), 'soroe-mdx-'));
   try {
     const config = { ...(await loadConfig(root)), cacheDir };
     const out = await compileMdx(page, config);
@@ -100,7 +100,7 @@ test('an addon whose mdxCompiler() gives no function is reported by name', async
     previewAnnotations: [],
     mdxCompiler: async () => 'nope',
   };
-  const cacheDir = await mkdtemp(join(tmpdir(), 'wc-mdx-'));
+  const cacheDir = await mkdtemp(join(tmpdir(), 'soroe-mdx-'));
   try {
     await expect(compileMdx(page, { root, cacheDir, addons: [broken] })).rejects.toThrow(
       'broken-mdx: mdxCompiler() returned no compiler',
@@ -121,7 +121,7 @@ test("Storybook's '@storybook/addon-docs' (with its options) loads the MDX addon
 });
 
 test('prose with "from" before inline code is left alone (only import statements are resolved)', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-from-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-mdx-from-'));
   try {
     const file = join(dir, 'page.mdx');
     await Bun.write(file, '# Migrate\n\nMigrating from `<old-button>`? Import `"x"` from `"y"`.\n');
@@ -143,7 +143,7 @@ test('prose with "from" before inline code is left alone (only import statements
 });
 
 test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and the tags of the project and the meta', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-stories-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-mdx-stories-'));
   try {
     await Bun.write(
       join(dir, 'soroe.config.ts'),
@@ -178,7 +178,7 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
 });
 
 test("pages written for Storybook import its doc blocks modules: they get soroe's blocks", async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-sbblocks-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-mdx-sbblocks-'));
   try {
     const file = join(dir, 'intro.mdx');
     await Bun.write(

@@ -26,7 +26,7 @@ describe('init addon', () => {
   });
 
   test('writes the files, keeps existing ones, and the result resolves as an addon', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-init-addon-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-init-addon-'));
     try {
       await initAddon(dir, 'notes');
       await Bun.write(join(dir, 'addons/notes/manager.ts'), '// mine');

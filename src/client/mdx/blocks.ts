@@ -25,7 +25,7 @@ function el(tag: string, className: string, text?: string): HTMLElement {
 }
 
 function problem(message: string): HTMLElement {
-  return el('pre', 'wc-docs-error', message);
+  return el('pre', 'soroe-docs-error', message);
 }
 
 function resolved(of: unknown, what: string): Resolved | HTMLElement {
@@ -54,7 +54,7 @@ export const Meta = block((props: Of & { title?: string; name?: string }): Node 
 
 export const Title = block((props: { children?: unknown }): Node => {
   const scope = activeScope();
-  const h1 = el('h1', 'wc-docs-title');
+  const h1 = el('h1', 'soroe-docs-title');
   if (typeof props.children === 'string') h1.textContent = props.children;
   else {
     const r = scope.resolve(undefined);
@@ -64,7 +64,7 @@ export const Title = block((props: { children?: unknown }): Node => {
 });
 
 export const Subtitle = block((props: { children?: unknown }): Node =>
-  el('p', 'wc-docs-subtitle', typeof props.children === 'string' ? props.children : ''),
+  el('p', 'soroe-docs-subtitle', typeof props.children === 'string' ? props.children : ''),
 );
 
 /** JSDoc of the story / component (rendered to HTML at index time). */
@@ -72,7 +72,7 @@ export const Description = block((props: Of): Node => {
   const scope = activeScope();
   const r = scope.resolve(props.of);
   const html = r?.kind === 'story' ? r.entry.description : scope.entry.description;
-  const wrap = el('div', 'wc-docs-desc');
+  const wrap = el('div', 'soroe-docs-desc');
   // HTML produced by Bun.markdown at index time from the project's own comments (GFM tag filter on).
   wrap.innerHTML = html ?? '';
   return wrap;
@@ -127,7 +127,7 @@ export const Source = block((props: Of & { code?: string; language?: string }): 
     if (story instanceof HTMLElement) return story;
     code = activeScope().source(story);
   }
-  const pre = el('pre', 'wc-docs-code');
+  const pre = el('pre', 'soroe-docs-code');
   pre.append(
     highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), dedent(code ?? '')),
   );

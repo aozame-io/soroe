@@ -19,8 +19,8 @@ export function toError(e: unknown): Error {
 export function showError(errorEl: HTMLElement, e: unknown): Error {
   const err = toError(e);
   errorEl.hidden = false;
-  mustFind('.wc-error-message', errorEl).textContent = err.message;
-  mustFind('.wc-error-stack', errorEl).textContent = err.stack ?? '';
+  mustFind('.soroe-error-message', errorEl).textContent = err.message;
+  mustFind('.soroe-error-stack', errorEl).textContent = err.stack ?? '';
   return err;
 }
 
@@ -55,12 +55,12 @@ export function applyGlobals(globals: Globals, parameters: Parameters = {}): voi
   const backgrounds = features['backgrounds'] !== false;
   document.body.style.background = backgrounds ? (backgroundColor(globals, parameters) ?? '') : '';
   document.body.classList.toggle(
-    'wc-outline',
+    'soroe-outline',
     features['outline'] !== false && globals['outline'] === true,
   );
   const grid = backgrounds && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
-  document.body.classList.toggle('wc-grid', grid);
-  document.body.style.setProperty('--wc-grid-size', `${String(gridCellSize(parameters))}px`);
+  document.body.classList.toggle('soroe-grid', grid);
+  document.body.style.setProperty('--soroe-grid-size', `${String(gridCellSize(parameters))}px`);
   applyVision(globals['vision']);
 }
 

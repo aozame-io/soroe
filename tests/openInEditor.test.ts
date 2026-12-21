@@ -89,7 +89,7 @@ describe('open in editor endpoint', () => {
     expect(
       await hasEditor(ROOT, { env: {}, which: (b) => (b === 'cursor' ? '/bin/cursor' : null) }),
     ).toBe(true);
-    const dir = await mkdtemp(join(tmpdir(), 'wc-editor-'));
+    const dir = await mkdtemp(join(tmpdir(), 'soroe-editor-'));
     await writeFile(join(dir, 'bunfig.toml'), '[debug]\neditor = "subl"\n');
     expect(await hasEditor(dir, NOTHING)).toBe(true);
     await writeFile(join(dir, 'bunfig.toml'), 'not = [toml');

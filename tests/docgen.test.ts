@@ -134,7 +134,7 @@ export function E(props: Foo.Bar) { return null; }
   describe('types imported from other files', () => {
     let dir = '';
     beforeAll(async () => {
-      dir = await mkdtemp(join(tmpdir(), 'wc-docgen-'));
+      dir = await mkdtemp(join(tmpdir(), 'soroe-docgen-'));
       await writeFile(
         join(dir, 'types.ts'),
         "export type Kind = 'x' | 'y';\nexport interface Shared { kind: Kind }\n",

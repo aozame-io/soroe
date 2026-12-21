@@ -53,14 +53,14 @@ async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugge
     slugHeadings(target, slugger);
   } catch (error) {
     target.textContent = toError(error).message;
-    target.className = 'wc-docs-error';
+    target.className = 'soroe-docs-error';
   }
 }
 
 /** Renders a Markdown string (for example a README imported as text). */
 export const Markdown = block((props: { children?: unknown }): Node => {
   const out = document.createElement('div');
-  out.className = 'wc-markdown-block';
+  out.className = 'soroe-markdown-block';
   if (props.children === undefined || props.children === '') return out;
   if (typeof props.children !== 'string') throw new TypeError(NOT_A_STRING);
   const scope = activeScope();

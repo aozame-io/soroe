@@ -25,7 +25,7 @@ test.describe('settings', () => {
     await expect(page).toHaveURL(/path=\/story\/components-button--primary/u);
     await catalog.waitUntilLoaded();
     await page.locator('body').press('Alt+b');
-    await expect(page.locator('.wc-sidebar')).toBeHidden();
+    await expect(page.locator('.soroe-sidebar')).toBeHidden();
     await page.locator('body').press('Alt+b');
 
     // the binding survives a reload, and Restore defaults puts it back

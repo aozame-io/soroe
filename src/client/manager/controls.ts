@@ -44,7 +44,7 @@ function groupByCategory(rows: [string, ArgType][]): Map<string, [string, ArgTyp
 }
 
 function resetButton(title: string, onClick: () => void): HTMLElement {
-  return h('button', { class: 'wc-icon-btn', title, onClick }, icon('reset'));
+  return h('button', { class: 'soroe-icon-btn', title, onClick }, icon('reset'));
 }
 
 function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTMLElement {
@@ -57,22 +57,22 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
     { class: changed ? 'is-changed' : '' },
     h(
       'td',
-      { class: 'wc-col-name' },
+      { class: 'soroe-col-name' },
       h('span', null, key),
-      required ? h('span', { class: 'wc-required', title: 'Required' }, '*') : null,
+      required ? h('span', { class: 'soroe-required', title: 'Required' }, '*') : null,
     ),
     expanded
       ? h(
           'td',
-          { class: 'wc-col-desc' },
+          { class: 'soroe-col-desc' },
           at.description ?? '',
-          type === '' ? null : h('div', { class: 'wc-type' }, h('code', null, type)),
+          type === '' ? null : h('div', { class: 'soroe-type' }, h('code', null, type)),
         )
       : null,
     expanded
       ? h(
           'td',
-          { class: 'wc-col-default' },
+          { class: 'soroe-col-default' },
           at.table?.defaultValue?.summary === undefined
             ? '-'
             : h('code', null, at.table.defaultValue.summary),
@@ -80,12 +80,12 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       : null,
     h(
       'td',
-      { class: 'wc-col-control' },
+      { class: 'soroe-col-control' },
       controlFor(key, at, value, (v) => p.onChange({ [key]: v })),
     ),
     h(
       'td',
-      { class: 'wc-col-reset' },
+      { class: 'soroe-col-reset' },
       // Always rendered and shown by CSS: while typing, only the row's is-changed class is updated.
       resetButton(`Reset ${key}`, () => p.onReset([key])),
     ),
@@ -129,7 +129,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
   if (rows.length === 0) {
     return h(
       'div',
-      { class: 'wc-empty' },
+      { class: 'soroe-empty' },
       'This story has no args. Add ',
       h('code', null, 'args'),
       ' to get interactive controls.',
@@ -147,14 +147,14 @@ export function renderControls(p: ControlsProps): HTMLElement {
     h('th', null, 'Control'),
     h(
       'th',
-      { class: 'wc-col-reset' },
+      { class: 'soroe-col-reset' },
       resetButton('Reset all controls', () => p.onReset()),
     ),
   );
   const table = h(
     'table',
     {
-      class: expanded ? 'wc-controls is-expanded' : 'wc-controls',
+      class: expanded ? 'soroe-controls is-expanded' : 'soroe-controls',
       'data-rows': rows.map(([k]) => k).join(','),
     },
     h('thead', null, head),
@@ -163,7 +163,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
     const body = h('tbody');
     if (cat !== '')
       body.append(
-        h('tr', { class: 'wc-category' }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
+        h('tr', { class: 'soroe-category' }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
       );
     for (const [key, at] of items)
       body.append(row(p, key, withPresetColors(at, presetColors), expanded));

@@ -25,7 +25,7 @@ export const Sum = { render: () => '<p>' + String(add(1, 2)) + '</p>' };
 `;
 
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'wc-coverage-'));
+  dir = await mkdtemp(join(tmpdir(), 'soroe-coverage-'));
   await Bun.write(join(dir, 'src/math.js'), MATH);
   await Bun.write(join(dir, 'src/Cov.stories.js'), STORIES);
   await Bun.write(

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { cli } from '../src/cli';
 import { MOCKS_ENV } from '../src/mocking/modules';
 
-const project = await mkdtemp(join(tmpdir(), 'wc-mocks-'));
+const project = await mkdtemp(join(tmpdir(), 'soroe-mocks-'));
 afterAll(() => rm(project, { recursive: true, force: true }));
 
 class ExitedError extends Error {

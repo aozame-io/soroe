@@ -22,7 +22,7 @@ import type { StoryContext } from '../src/types';
 import { setupDom } from './dom';
 
 setupDom(
-  '<div id="storybook-root"><button class="a">A</button><button class="b" id="b">B</button><p class="a">P</p></div><div class="portal a">portal</div><div class="wc-error a">own</div>',
+  '<div id="storybook-root"><button class="a">A</button><button class="b" id="b">B</button><p class="a">P</p></div><div class="portal a">portal</div><div class="soroe-error a">own</div>',
 );
 
 const posted: [string, unknown[]][] = [];

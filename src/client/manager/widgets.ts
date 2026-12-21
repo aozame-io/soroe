@@ -13,7 +13,7 @@ export function toolButton(
   return h(
     'button',
     {
-      class: `wc-tool ${active ? 'is-active' : ''}`,
+      class: `soroe-tool ${active ? 'is-active' : ''}`,
       title,
       'aria-label': title,
       'aria-pressed': String(active),
@@ -24,7 +24,7 @@ export function toolButton(
   );
 }
 
-export const toolSeparator = (): HTMLElement => h('span', { class: 'wc-sep' });
+export const toolSeparator = (): HTMLElement => h('span', { class: 'soroe-sep' });
 
 export type SelectItem = { value: string; title: string };
 
@@ -39,7 +39,7 @@ export function toolSelect(o: {
 }): HTMLElement {
   return h(
     'label',
-    { class: 'wc-select', title: o.label },
+    { class: 'soroe-select', title: o.label },
     o.prefix ?? null,
     h(
       'select',
@@ -71,11 +71,11 @@ export function toolMenu(o: {
   const active = o.items.some((i) => i.checked);
   const details = h(
     'details',
-    { class: 'wc-menu' },
+    { class: 'soroe-menu' },
     h(
       'summary',
       {
-        class: `wc-tool ${active ? 'is-active' : ''}`,
+        class: `soroe-tool ${active ? 'is-active' : ''}`,
         title: o.label,
         'aria-label': o.label,
         'aria-disabled': o.disabled === true ? 'true' : null,
@@ -87,11 +87,11 @@ export function toolMenu(o: {
     ),
     h(
       'div',
-      { class: 'wc-menu-body', role: 'menu' },
+      { class: 'soroe-menu-body', role: 'menu' },
       o.items.map((it) =>
         h(
           'label',
-          { class: 'wc-menu-item' },
+          { class: 'soroe-menu-item' },
           h('input', {
             type: 'checkbox',
             checked: it.checked,

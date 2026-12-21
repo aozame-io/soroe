@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { originalSource, STORY_SOURCES } from '../src/client/preview/storySources';
 import { withStorySources } from '../src/storySources';
 
-const dir = await mkdtemp(join(tmpdir(), 'wc-story-sources-'));
+const dir = await mkdtemp(join(tmpdir(), 'soroe-story-sources-'));
 afterAll(() => rm(dir, { recursive: true, force: true }));
 const file = '/p/src/Button.stories.ts';
 const code = `export default { title: 'Button' };

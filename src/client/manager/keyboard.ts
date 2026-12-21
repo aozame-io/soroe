@@ -63,7 +63,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
       search.focus();
       search.select();
     },
-    focusNav: () => sidebarBody.querySelector<HTMLElement>('.is-selected, .wc-node')?.focus(),
+    focusNav: () => sidebarBody.querySelector<HTMLElement>('.is-selected, .soroe-node')?.focus(),
     focusIframe: () => iframe.focus(),
     focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
     prevComponent: () => stepComponent(app, -1),

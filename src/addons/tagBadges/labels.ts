@@ -65,7 +65,7 @@ export function renderBadge(badge: Badge, context: BadgeContext, compact = false
   return h(
     'span',
     {
-      class: 'wc-tag-badge',
+      class: 'soroe-tag-badge',
       style: styleText({ ...base, ...badgeStyle(badge.style) }),
       title: context === 'sidebar' ? (compact ? badge.text : undefined) : tooltip,
       'data-context': context,
@@ -112,7 +112,7 @@ export function Tool(api: API): HTMLElement | null {
   if (shown.length === 0) return null;
   return h(
     'span',
-    { class: 'wc-tag-badges', style: 'display:flex;gap:6px;align-items:center;padding:0 4px' },
+    { class: 'soroe-tag-badges', style: 'display:flex;gap:6px;align-items:center;padding:0 4px' },
     shown.map(({ badge }) => renderBadge(badge, 'toolbar')),
   );
 }

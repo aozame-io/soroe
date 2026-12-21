@@ -6,7 +6,7 @@ import { iframe, panel, app as root, sidebar } from './ui';
 
 function landmarks(): HTMLElement[] {
   const cls = root.classList;
-  const page = root.querySelector<HTMLElement>('.wc-page');
+  const page = root.querySelector<HTMLElement>('.soroe-page');
   const list: (HTMLElement | null)[] = [
     cls.contains('no-sidebar') ? null : sidebar,
     cls.contains('is-page') ? page : iframe,
@@ -18,7 +18,7 @@ function landmarks(): HTMLElement[] {
 function focusIn(landmark: HTMLElement): void {
   const target =
     landmark === sidebar
-      ? (sidebar.querySelector<HTMLElement>('.wc-leaf.is-selected') ?? sidebar)
+      ? (sidebar.querySelector<HTMLElement>('.soroe-leaf.is-selected') ?? sidebar)
       : landmark;
   target.focus();
 }

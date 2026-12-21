@@ -4,6 +4,10 @@
   "description": "MDX docs pages for Soroe, compiled with satteri (Rust) or @mdx-js/mdx",
   "license": "MIT",
   "type": "module",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": {
+    "url": "https://github.com/aozame-io/soroe/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aozame-io/soroe.git",

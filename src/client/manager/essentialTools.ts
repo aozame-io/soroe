@@ -28,8 +28,8 @@ export function backgroundTools(app: App): Item[] {
     current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
   const picker = h(
     'label',
-    { class: 'wc-select', title: locked ? LOCKED : 'Change the background of the preview' },
-    h('span', { class: 'wc-swatch-dot', style: `background:${swatch}` }),
+    { class: 'soroe-select', title: locked ? LOCKED : 'Change the background of the preview' },
+    h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
     h(
       'select',
       {
@@ -83,7 +83,7 @@ export function viewportTools(app: App): Item[] {
   };
   const select = h(
     'label',
-    { class: 'wc-select', title: locked ? LOCKED : 'Change the size of the preview' },
+    { class: 'soroe-select', title: locked ? LOCKED : 'Change the size of the preview' },
     h(
       'select',
       {
@@ -124,7 +124,7 @@ export function visionTool(app: App): HTMLElement {
   return h(
     'label',
     {
-      class: 'wc-select',
+      class: 'soroe-select',
       title: locked ? 'Vision filter set by story globals' : 'Change vision filter',
     },
     h(

@@ -10,7 +10,7 @@ import { HOT_HOOK, hotUpdates } from '../src/client/preview/hot';
 import { decodeStories, encodeStories, serveBunfig, STORIES_ENV } from '../src/devBunfig';
 import { hotStory, storyFilter, storyHotPlugin, withSelfAccept } from '../src/storyHot';
 
-const root = await mkdtemp(join(tmpdir(), 'wc-story-hot-'));
+const root = await mkdtemp(join(tmpdir(), 'soroe-story-hot-'));
 afterAll(() => rm(root, { recursive: true, force: true }));
 
 type OnLoad = (args: { path: string }) => Promise<{ contents: string; loader: string } | undefined>;

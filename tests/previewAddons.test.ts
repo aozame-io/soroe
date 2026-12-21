@@ -10,7 +10,7 @@ import type { IndexEntry } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 
 setupDom(`<div id="storybook-root"></div><div id="docs-root" hidden></div>
-<div id="error-display" hidden><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>`);
+<div id="error-display" hidden><pre class="soroe-error-message"></pre><pre class="soroe-error-stack"></pre></div>`);
 
 const story = (name: string, more: Partial<IndexEntry> = {}): IndexEntry => ({
   id: `card--${name.toLowerCase()}`,
@@ -34,7 +34,7 @@ const cardStories: CsfModule = {
   default: {
     title: 'Card',
     render: () =>
-      '<button class="btn" id="b">Hi</button><a data-sb-kind="Card" data-sb-story="Pseudo">to pseudo</a><span data-wc-title="Nope">nope</span>',
+      '<button class="btn" id="b">Hi</button><a data-sb-kind="Card" data-sb-story="Pseudo">to pseudo</a><span data-soroe-title="Nope">nope</span>',
   },
   Plain: {},
   Linked: {},
@@ -115,7 +115,9 @@ describe('addon preview halves', () => {
 
   test('measure draws boxes around the hovered element while the global is on', async () => {
     fromManager({ type: 'setGlobals', globals: { measureEnabled: true } });
-    await waitFor(() => document.querySelector('[data-wc-measure]') !== null || posts.length > 3);
+    await waitFor(
+      () => document.querySelector('[data-soroe-measure]') !== null || posts.length > 3,
+    );
     await flush();
     const target = document.querySelector('#b');
     document.elementFromPoint = () => target;
@@ -154,7 +156,7 @@ describe('addon preview halves', () => {
     expect(posted('navigate')).toEqual([
       { type: 'navigate', id: 'card--pseudo', soroe: true } as unknown as ToManager,
     ]);
-    document.querySelector<HTMLElement>('[data-wc-title]')?.click();
+    document.querySelector<HTMLElement>('[data-soroe-title]')?.click();
     document.querySelector<HTMLElement>('#storybook-root')?.click();
     expect(posted('navigate')).toHaveLength(1);
   });

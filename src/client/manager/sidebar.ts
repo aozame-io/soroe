@@ -54,7 +54,7 @@ const itemOf = (n: TreeNode, type: TreeNode['kind'] | 'root'): SidebarItem => ({
 
 function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'): Node | string {
   const custom = p.options?.renderLabel?.(itemOf(n, type));
-  return h('span', { class: 'wc-node-label' }, custom ?? n.label);
+  return h('span', { class: 'soroe-node-label' }, custom ?? n.label);
 }
 
 const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string | undefined =>
@@ -74,11 +74,11 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
   const open = p.matches !== null || collapsedAtStart === toggled;
   const li = h(
     'li',
-    { role: 'treeitem', 'aria-expanded': String(open), class: 'wc-root' },
+    { role: 'treeitem', 'aria-expanded': String(open), class: 'soroe-root' },
     h(
       'button',
-      { class: 'wc-node wc-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
-      h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+      { class: 'soroe-node soroe-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
+      h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       nodeLabel(n, p, 'root'),
       statusIcon(p.statuses?.get(n.key)),
     ),
@@ -101,7 +101,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
   const link = h(
     'a',
     {
-      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+      class: `soroe-node soroe-leaf ${selected ? 'is-selected' : ''} is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
       href: `?path=/${kind}/${id}`,
       'data-id': id,
       'data-nodetype': n.kind,
@@ -127,12 +127,12 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
     { role: 'treeitem', 'aria-selected': String(selected), 'aria-expanded': String(open) },
     h(
       'div',
-      { class: 'wc-leaf-row' },
+      { class: 'soroe-leaf-row' },
       link,
       h(
         'button',
         {
-          class: `wc-test-toggle wc-chevron ${open ? 'is-open' : ''}`,
+          class: `soroe-test-toggle soroe-chevron ${open ? 'is-open' : ''}`,
           'aria-label': open ? 'Collapse tests' : 'Expand tests',
           onClick: () => p.onToggle(n.key),
         },
@@ -164,12 +164,12 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
     h(
       'button',
       {
-        class: `wc-node wc-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+        class: `soroe-node soroe-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
         style: pad,
         'aria-label': ariaLabel(n, p, n.kind),
         onClick: () => p.onToggle(n.key),
       },
-      h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+      h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       icon(n.kind === 'component' ? 'component' : 'folder', 14),
       nodeLabel(n, p, n.kind),
       statusIcon(p.statuses?.get(n.key)),
@@ -195,10 +195,10 @@ export function renderTree(p: SidebarProps): HTMLElement {
         : renderNode(n, p, 0),
     )
     .filter((li) => li !== null);
-  if (items.length > 0) return h('ul', { class: 'wc-tree', role: 'tree' }, items);
+  if (items.length > 0) return h('ul', { class: 'soroe-tree', role: 'tree' }, items);
   const message =
     p.matches === null
       ? 'No stories found. Check the "stories" globs in your config.'
       : 'No stories match your search.';
-  return h('div', { class: 'wc-empty' }, message);
+  return h('div', { class: 'soroe-empty' }, message);
 }

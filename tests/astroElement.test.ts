@@ -1,5 +1,5 @@
 /**
- * The Astro adapter in the browser (happy-dom): `<wc-astro>` fetching server-rendered HTML,
+ * The Astro adapter in the browser (happy-dom): `<soroe-astro>` fetching server-rendered HTML,
  * and the renderers that combine it with React / Preact / Vue / vanilla islands.
  */
 import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
@@ -55,7 +55,7 @@ const devServer: Route = (url, init) => {
   });
 };
 
-describe('<wc-astro> under the dev server', () => {
+describe('<soroe-astro> under the dev server', () => {
   test('renders on demand, applies CSS once, reports errors', async () => {
     route = devServer;
     const { render, unmount, defaultRender, sourceSnippet } =
@@ -64,8 +64,8 @@ describe('<wc-astro> under the dev server', () => {
     document.body.append(el);
     await render(() => defaultRender?.(stub('src/Card.astro'), { title: 'Hi' }), el, ctx(el));
     expect(el.textContent).toBe('src/Card.astro {"title":"Hi"}');
-    expect(document.head.querySelectorAll('style[data-wc-astro-style]')).toHaveLength(1);
-    const astro = el.querySelector('wc-astro') as HTMLElement & {
+    expect(document.head.querySelectorAll('style[data-soroe-astro-style]')).toHaveLength(1);
+    const astro = el.querySelector('soroe-astro') as HTMLElement & {
       props: Record<string, unknown>;
       component: AstroStub | undefined;
       ready: Promise<void>;
@@ -89,7 +89,7 @@ describe('<wc-astro> under the dev server', () => {
     await expect(astro.ready).rejects.toThrow('unexpected response');
     unmount(el);
 
-    const bare = document.createElement('wc-astro') as typeof astro;
+    const bare = document.createElement('soroe-astro') as typeof astro;
     bare.props = { ignored: true };
     expect(bare.component).toBeUndefined();
 
@@ -101,19 +101,19 @@ describe('<wc-astro> under the dev server', () => {
   });
 });
 
-describe('<wc-astro> in a static build', () => {
+describe('<soroe-astro> in a static build', () => {
   test('only prerendered keys are shown; others explain why', async () => {
     // A second copy of the module: its manifest cache starts empty.
     const { AstroElement } = await elementCopy('static');
     const { requestKey, toRequest } = await import('../src/frameworks/astro/key');
-    customElements.define('wc-astro-static', AstroElement);
+    customElements.define('soroe-astro-static', AstroElement);
     const key = requestKey(toRequest('src/Card.astro', { title: 'Hi' }));
     route = (url) => {
       if (url === './astro/index.json') return Response.json([key, 42]);
       if (url === `./astro/${key}.json`) return Response.json({ html: '<b>static</b>', css: [] });
       return new Response('', { status: 404 });
     };
-    const el = document.createElement('wc-astro-static') as InstanceType<typeof AstroElement>;
+    const el = document.createElement('soroe-astro-static') as InstanceType<typeof AstroElement>;
     document.body.append(el);
     // Props first: a component without them would ask for a key that was not prerendered.
     el.props = { title: 'Hi' };
@@ -127,12 +127,12 @@ describe('<wc-astro> in a static build', () => {
   test('a broken or missing manifest means the dev server', async () => {
     const cases = [
       {
-        tag: 'wc-astro-list',
+        tag: 'soroe-astro-list',
         load: async () => elementCopy('not-a-list'),
         manifest: () => Response.json({ not: 'a list' }),
       },
       {
-        tag: 'wc-astro-offline',
+        tag: 'soroe-astro-offline',
         load: async () => elementCopy('offline'),
         manifest: (): Response => {
           throw new TypeError('offline');

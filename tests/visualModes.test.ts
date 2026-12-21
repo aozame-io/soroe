@@ -84,7 +84,7 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
   };
 
   beforeAll(async () => {
-    fdir = await mkdtemp(join(tmpdir(), 'wc-visual-features-'));
+    fdir = await mkdtemp(join(tmpdir(), 'soroe-visual-features-'));
     await Bun.write(join(fdir, 'src/Features.stories.js'), featureStories);
   });
   afterAll(async () => {
@@ -182,7 +182,7 @@ test('retakes until two screenshots in a row match, and says when the page never
 });
 
 test('a page that reloads under a story (as msw does for a page it does not control) gets one retry', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-reload-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-reload-'));
   try {
     await Bun.write(
       join(dir, 'src/Reload.stories.js'),

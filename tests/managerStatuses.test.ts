@@ -37,8 +37,9 @@ const status = (storyId: string, typeId: string, value: Status['value']): Status
 });
 
 const rowStatus = (selector: string): string | undefined =>
-  document.querySelector<HTMLElement>(`${selector} .wc-status`)?.dataset['status'];
-const shown = (): string[] => $$('.wc-sidebar-body .wc-leaf').map((l) => l.dataset['id'] ?? '');
+  document.querySelector<HTMLElement>(`${selector} .soroe-status`)?.dataset['status'];
+const shown = (): string[] =>
+  $$('.soroe-sidebar-body .soroe-leaf').map((l) => l.dataset['id'] ?? '');
 const statusesParam = (): string | null => new URLSearchParams(location.search).get('statuses');
 const addonEvents = (boot: Boot): Record<string, unknown>[] =>
   (boot.preview.posted as Record<string, unknown>[]).filter((m) => m['type'] === 'addonEvent');
@@ -60,7 +61,7 @@ beforeAll(async () => {
   await flush();
   // every click redraws the tree, so look for the next collapsed branch each time
   for (;;) {
-    const collapsed = $$('.wc-branch').find(
+    const collapsed = $$('.soroe-branch').find(
       (b) => b.closest('li')?.getAttribute('aria-expanded') === 'false',
     );
     if (collapsed === undefined) break;
@@ -84,15 +85,15 @@ describe('statuses in the sidebar', () => {
       .set([status('button--primary', 'acme/lint', 'status-value:pending')]);
     await flush();
     // the review status is not the row's status
-    expect(rowStatus('.wc-leaf[data-id="button--primary"]')).toBe('success');
-    expect(rowStatus('.wc-leaf[data-id="button--secondary"]')).toBeUndefined();
-    expect(rowStatus('.wc-leaf[data-id="form-input--basic"]')).toBe('warning');
+    expect(rowStatus('.soroe-leaf[data-id="button--primary"]')).toBe('success');
+    expect(rowStatus('.soroe-leaf[data-id="button--secondary"]')).toBeUndefined();
+    expect(rowStatus('.soroe-leaf[data-id="form-input--basic"]')).toBe('warning');
     // the story holding a failing test
-    expect(rowStatus('.wc-leaf[data-id="form-input--clicks"]')).toBe('error');
-    expect($('.wc-leaf[data-id="form-input--clicks"]').className).toContain('has-status-error');
-    expect(rowStatus('.wc-root')).toBeDefined();
+    expect(rowStatus('.soroe-leaf[data-id="form-input--clicks"]')).toBe('error');
+    expect($('.soroe-leaf[data-id="form-input--clicks"]').className).toContain('has-status-error');
+    expect(rowStatus('.soroe-root')).toBeDefined();
     expect(
-      $$('.wc-status')
+      $$('.soroe-status')
         .map((s) => s.dataset['status'])
         .toSorted((a, b) => String(a).localeCompare(String(b))),
     ).toContain('error');
@@ -100,7 +101,7 @@ describe('statuses in the sidebar', () => {
     expect(Object.keys(manager.experimental_useStatusStore())).toContain('button--primary');
     manager.internal_fullStatusStore.unset();
     await flush();
-    expect($$('.wc-status')).toHaveLength(0);
+    expect($$('.soroe-status')).toHaveLength(0);
   });
 });
 
@@ -137,10 +138,10 @@ describe('status filters', () => {
   });
 
   test('the filter panel lists the change-detection statuses', async () => {
-    $('.wc-filter-button').click();
+    $('.soroe-filter-button').click();
     const box = (label: string): HTMLInputElement => {
       const el = document.querySelector<HTMLInputElement>(
-        `.wc-filter-panel input[aria-label="${label}"]`,
+        `.soroe-filter-panel input[aria-label="${label}"]`,
       );
       if (el === null) throw new Error(`no checkbox ${label}`);
       return el;
@@ -151,12 +152,12 @@ describe('status filters', () => {
     box('status filter: New').click();
     expect(statusesParam()).toBe('new');
     expect(shown()).toEqual(['button--primary']);
-    expect($('.wc-filter-button').getAttribute('aria-label')).toBe('1 active tag filter');
-    $('.wc-filter-panel button[aria-label="Exclude status: Related"]').click();
+    expect($('.soroe-filter-button').getAttribute('aria-label')).toBe('1 active tag filter');
+    $('.soroe-filter-panel button[aria-label="Exclude status: Related"]').click();
     expect(statusesParam()).toBe('new;!related');
     $('#deselect-all').click();
     expect(statusesParam()).toBeNull();
-    $('.wc-filter-button').click();
+    $('.soroe-filter-button').click();
     manager.internal_fullStatusStore.unset();
     await flush();
   });
@@ -193,7 +194,7 @@ describe('sync with the preview', () => {
     );
     await flush();
     expect(Object.keys(manager.internal_fullStatusStore.getAll())).toEqual(['button--primary']);
-    expect(rowStatus('.wc-leaf[data-id="button--primary"]')).toBe('warning');
+    expect(rowStatus('.soroe-leaf[data-id="button--primary"]')).toBe('warning');
     expect(addonEvents(boot)).toHaveLength(before);
   });
 });

@@ -16,7 +16,7 @@ import type { BunPlugin, PluginBuilder } from 'bun';
 
 /** Bundles one CSS Module with Bun itself, so class names and `composes` match `Bun.build`. */
 export async function compileCssModule(path: string): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-css-module-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-css-module-'));
   try {
     const entry = join(dir, 'entry.js');
     await Bun.write(entry, `export { default } from ${JSON.stringify(path)};\n`);

@@ -42,7 +42,7 @@ export class CatalogPage {
 
   /** サイドバーのストーリー・docs の行。 */
   sidebarItem(id: string): Locator {
-    return this.page.locator(`.wc-sidebar [data-id="${id}"]`);
+    return this.page.locator(`.soroe-sidebar [data-id="${id}"]`);
   }
 
   /** サイドバーからストーリーを開き、描画を待つ。閉じているグループ・コンポーネントは開いてからたどる。 */
@@ -68,10 +68,10 @@ export class CatalogPage {
   private async expandPath(level: Locator, [part, ...rest]: string[]): Promise<void> {
     if (part === undefined) return;
     const branch = level.locator(':scope > li[role="treeitem"]').filter({
-      has: this.page.locator(':scope > .wc-node', { hasText: new RegExp(`^${part}$`, 'u') }),
+      has: this.page.locator(':scope > .soroe-node', { hasText: new RegExp(`^${part}$`, 'u') }),
     });
     if ((await branch.getAttribute('aria-expanded')) === 'false') {
-      await branch.locator(':scope > .wc-node').click();
+      await branch.locator(':scope > .soroe-node').click();
     }
     await this.expandPath(branch.locator(':scope > ul'), rest);
   }
@@ -81,7 +81,7 @@ export class CatalogPage {
   }
 
   preview(): FrameLocator {
-    return this.page.frameLocator('iframe.wc-iframe');
+    return this.page.frameLocator('iframe.soroe-iframe');
   }
 
   /** preview の中のストーリーの根。 */
@@ -98,7 +98,7 @@ export class CatalogPage {
   }
 
   iframe(): Locator {
-    return this.page.locator('iframe.wc-iframe');
+    return this.page.locator('iframe.soroe-iframe');
   }
 
   toolbar(): Locator {
@@ -123,7 +123,7 @@ export class CatalogPage {
   }
 
   panelContent(): Locator {
-    return this.page.locator('.wc-panel-body');
+    return this.page.locator('.soroe-panel-body');
   }
 
   /** Controls の 1 行（引数の名前で探す）。 */
@@ -131,7 +131,7 @@ export class CatalogPage {
     return this.panelContent()
       .locator('tbody tr')
       .filter({
-        has: this.page.locator('.wc-col-name > span', { hasText: new RegExp(`^${arg}$`, 'u') }),
+        has: this.page.locator('.soroe-col-name > span', { hasText: new RegExp(`^${arg}$`, 'u') }),
       });
   }
 }

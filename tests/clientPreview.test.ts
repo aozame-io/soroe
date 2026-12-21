@@ -17,7 +17,7 @@ await import('@soroe/addon-a11y/preview');
 
 const IFRAME_BODY = `<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
-<div id="error-display" hidden><h1>Failed</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>`;
+<div id="error-display" hidden><h1>Failed</h1><pre class="soroe-error-message"></pre><pre class="soroe-error-stack"></pre></div>`;
 
 setupDom(IFRAME_BODY);
 
@@ -302,8 +302,8 @@ describe('preview runtime', () => {
     });
     await flush();
     expect(document.body.style.background).toContain('#333');
-    expect(document.body.classList.contains('wc-outline')).toBe(true);
-    expect(document.body.classList.contains('wc-grid')).toBe(true);
+    expect(document.body.classList.contains('soroe-outline')).toBe(true);
+    expect(document.body.classList.contains('soroe-grid')).toBe(true);
     deliver({
       type: 'setGlobals',
       globals: { backgrounds: undefined, outline: false },
@@ -334,7 +334,7 @@ describe('preview runtime', () => {
     deliver({ type: 'selectStory', id: 'guides-page--docs', viewMode: 'docs' });
     await flush(50);
     const docs = document.querySelector('#docs-root') as HTMLElement;
-    expect(docs.querySelector('.wc-mdx .wc-docs-mount')?.textContent).toBe('Hi');
+    expect(docs.querySelector('.soroe-mdx .soroe-docs-mount')?.textContent).toBe('Hi');
     expect(posted('docsRendered')).toHaveLength(1);
   });
 
@@ -344,7 +344,7 @@ describe('preview runtime', () => {
     deliver({ type: 'selectStory', id: 'button--broken', viewMode: 'story' });
     await flush();
     expect(errorEl().hidden).toBe(false);
-    expect(errorEl().querySelector('.wc-error-message')?.textContent).toBe('boom');
+    expect(errorEl().querySelector('.soroe-error-message')?.textContent).toBe('boom');
     expect(posted('storyError')[0]).toMatchObject({ id: 'button--broken', message: 'boom' });
 
     deliver({ type: 'selectStory', id: 'nope--nope', viewMode: 'story' });
@@ -381,10 +381,10 @@ describe('preview runtime', () => {
     expect(docs.hidden).toBe(false);
     expect(root().hidden).toBe(true);
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
-    expect(docs.querySelector('.wc-docs-desc strong')?.textContent).toBe('parameters');
+    expect(docs.querySelector('.soroe-docs-desc strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
-    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(11);
-    expect(docs.querySelector('.wc-docs-error')?.textContent).toBe('boom');
+    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(11);
+    expect(docs.querySelector('.soroe-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
     // Globals re-render the whole docs page.
@@ -393,12 +393,12 @@ describe('preview runtime', () => {
     expect(posted('docsRendered')).toHaveLength(2);
 
     // "Open ↗" asks the manager to navigate.
-    (docs.querySelector('.wc-docs-open') as HTMLElement).click();
+    (docs.querySelector('.soroe-docs-open') as HTMLElement).click();
     expect(posted('navigate')[0]).toMatchObject({ id: 'button--primary' });
 
     deliver({ type: 'selectStory', id: 'guide--docs', viewMode: 'docs' });
     await flush();
-    expect(docs.querySelector('.wc-markdown h1')?.textContent).toBe('Guide');
+    expect(docs.querySelector('.soroe-markdown h1')?.textContent).toBe('Guide');
     deliver({ type: 'setGlobals', globals: { grid: false } });
     await flush();
   });
@@ -549,7 +549,7 @@ describe('preview runtime', () => {
     deliver({ type: 'selectStory', id: 'guide--docs', viewMode: 'docs' });
     await flush();
     await runtime.controller.refresh();
-    expect(document.querySelector('#docs-root .wc-markdown')).not.toBeNull();
+    expect(document.querySelector('#docs-root .soroe-markdown')).not.toBeNull();
     globalThis.fetch = jsonFetch(indexWith([]));
   });
 

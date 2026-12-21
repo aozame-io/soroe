@@ -24,14 +24,14 @@ function violationItem(v: A11yViolation): HTMLElement {
     { 'data-rule': v.id, class: selectedViolation() === v.id ? 'is-selected' : '' },
     h(
       'div',
-      { class: 'wc-a11y-head' },
-      h('span', { class: `wc-impact is-${v.impact}` }, v.impact),
+      { class: 'soroe-a11y-head' },
+      h('span', { class: `soroe-impact is-${v.impact}` }, v.impact),
       h('strong', null, v.help),
       h('a', { href: v.helpUrl, target: '_blank', rel: 'noreferrer' }, v.id),
     ),
     h(
       'ul',
-      { class: 'wc-a11y-nodes' },
+      { class: 'soroe-a11y-nodes' },
       v.nodes.map((n) =>
         h(
           'li',
@@ -39,7 +39,7 @@ function violationItem(v: A11yViolation): HTMLElement {
           h('code', null, n.target),
           h(
             'button',
-            { class: 'wc-btn', onClick: () => jumpToElement(n.target) },
+            { class: 'soroe-btn', onClick: () => jumpToElement(n.target) },
             icon('location', 14),
             'Jump to element',
           ),
@@ -54,14 +54,14 @@ export function a11yView(app: App): HTMLElement {
   syncA11yHighlight();
   const { a11y } = state;
   if (a11y === undefined) {
-    return h('div', { class: 'wc-empty' }, 'Checking with axe-core…');
+    return h('div', { class: 'soroe-empty' }, 'Checking with axe-core…');
   }
   if (a11y.mode === 'off') {
-    return h('div', { class: 'wc-empty' }, 'Accessibility checks are off for this story.');
+    return h('div', { class: 'soroe-empty' }, 'Accessibility checks are off for this story.');
   }
   const rerun = h(
     'button',
-    { class: 'wc-btn', onClick: () => app.post({ type: 'rerun' }) },
+    { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
     icon('reload', 14),
     'Rerun',
   );
@@ -71,16 +71,16 @@ export function a11yView(app: App): HTMLElement {
       : `${String(a11y.violations.length)} violation${a11y.violations.length === 1 ? '' : 's'}${a11y.mode === 'error' ? ' (fails soroe test)' : ''}`;
   return h(
     'div',
-    { class: 'wc-a11y' },
+    { class: 'soroe-a11y' },
     h(
       'div',
-      { class: 'wc-actions-head' },
-      h('span', { class: 'wc-muted' }, summary),
+      { class: 'soroe-actions-head' },
+      h('span', { class: 'soroe-muted' }, summary),
       rerun,
       h(
         'button',
         {
-          class: 'wc-btn',
+          class: 'soroe-btn',
           'aria-pressed': String(isHighlighted()),
           'aria-label': isHighlighted()
             ? 'Hide accessibility test result highlights'
@@ -92,7 +92,7 @@ export function a11yView(app: App): HTMLElement {
     ),
     h(
       'ol',
-      { class: 'wc-a11y-list' },
+      { class: 'soroe-a11y-list' },
       a11y.violations.toSorted((a, b) => rank(a) - rank(b)).map((v) => violationItem(v)),
     ),
   );

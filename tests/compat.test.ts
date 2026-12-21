@@ -14,7 +14,7 @@ import { ctx, fake } from './managerFake';
 const root = join(import.meta.dir, '..');
 
 async function bundle(code: string, plugin: ReturnType<typeof storybookCompat>) {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-compat-'));
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-compat-'));
   try {
     await Bun.write(join(dir, 'entry.ts'), code);
     return await Bun.build({
@@ -50,7 +50,7 @@ describe('import paths', () => {
   });
 
   test('a missing react says what to install', async () => {
-    const empty = await mkdtemp(join(tmpdir(), 'wc-noreact-'));
+    const empty = await mkdtemp(join(tmpdir(), 'soroe-noreact-'));
     try {
       const res = await bundle("import 'react';", storybookCompat(empty));
       expect(res.success).toBe(false);
@@ -196,7 +196,7 @@ describe('React addons in the manager (happy-dom)', () => {
     expect(el.querySelector('button')?.getAttribute('aria-pressed')).toBe('false');
     expect(el.textContent).toBe('light');
     expect(el.querySelector('span')?.className).toMatch(/^wcs-/u);
-    expect(document.querySelector('style[data-wc-styled]')?.textContent).toContain('&:hover');
+    expect(document.querySelector('style[data-soroe-styled]')?.textContent).toContain('&:hover');
 
     // the UI redraws after a state change: the same host comes back, re-rendered
     await step(() => {
@@ -254,13 +254,13 @@ describe('React addons in the manager (happy-dom)', () => {
     const { state } = await import('../src/client/manager/state');
     state.page = '/acme-page';
     await step(renderPage);
-    const button = document.querySelector<HTMLButtonElement>('.wc-page button');
+    const button = document.querySelector<HTMLButtonElement>('.soroe-page button');
     expect(button?.textContent).toBe('1');
     await step(() => {
       button?.click();
       renderPage();
     });
-    expect(document.querySelector('.wc-page button')?.textContent).toBe('2');
+    expect(document.querySelector('.soroe-page button')?.textContent).toBe('2');
     expect(seen[0]).toEqual([undefined, 'Hi', 'function', {}, {}, 1]);
     // the preview side of shared state answers through the channel
     fake.api.emit('sharedStateChanged-client-acme/shared', 5);

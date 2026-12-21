@@ -16,7 +16,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 
 /** HTML produced at index time by Bun.markdown (GFM tag filter on) from the project's own source comments. */
 export function rendered(html: string): HTMLElement {
-  const wrap = h('div', { class: 'wc-docs-desc' });
+  const wrap = h('div', { class: 'soroe-docs-desc' });
   wrap.innerHTML = html;
   return wrap;
 }
@@ -56,13 +56,13 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
           'td',
           {},
           h('code', {}, key),
-          isRequired(at) ? h('span', { class: 'wc-required' }, '*') : null,
+          isRequired(at) ? h('span', { class: 'soroe-required' }, '*') : null,
         ),
         h(
           'td',
           {},
           at.description ?? '',
-          type === undefined ? null : h('div', { class: 'wc-type' }, h('code', {}, type)),
+          type === undefined ? null : h('div', { class: 'soroe-type' }, h('code', {}, type)),
         ),
         h('td', {}, h('code', {}, defaultSummary(at, args[key]))),
       ),
@@ -70,8 +70,8 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   }
   return h(
     'div',
-    { class: 'wc-args-wrap' },
-    h('table', { class: 'wc-args-table' }, h('thead', {}, head), body),
+    { class: 'soroe-args-wrap' },
+    h('table', { class: 'soroe-args-table' }, h('thead', {}, head), body),
   );
 }
 
@@ -90,7 +90,7 @@ function inlineNode(tok: string): Node | string {
 
 /** Tiny safe markdown for runtime strings: paragraphs, `code`, **bold**, [links](https://...). */
 export function markdownish(text: string): HTMLElement {
-  const wrap = h('div', { class: 'wc-docs-desc' });
+  const wrap = h('div', { class: 'soroe-docs-desc' });
   for (const para of text.trim().split(/\n{2,}/u)) {
     const p = h('p');
     let last = 0;
