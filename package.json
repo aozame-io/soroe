@@ -1,0 +1,56 @@
+{
+  "name": "web-catalog",
+  "version": "0.1.0",
+  "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "web-catalog": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/renderers/react.tsx",
+    "./vanilla": "./src/renderers/vanilla.ts",
+    "./hono": "./src/renderers/hono.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "scripts": {
+    "dev": "bun src/cli.ts dev --cwd examples/react",
+    "dev:vanilla": "bun src/cli.ts dev --cwd examples/vanilla",
+    "build:example": "bun src/cli.ts build --cwd examples/react",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "hono": ">=4.7"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "hono": "5.0.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

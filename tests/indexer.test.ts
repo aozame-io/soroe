@@ -1,0 +1,82 @@
+import { describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
+import { loadConfig } from '../src/config.ts';
+import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer.ts';
+
+const csf = `
+import { Button } from './Button';
+import { fn } from 'web-catalog';
+
+const meta = {
+  title: 'Inputs/Button',
+  component: Button,
+  tags: ['autodocs', 'beta'],
+  args: { nested: { title: 'not me' }, onClick: fn() },
+  excludeStories: ['mockData'],
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const mockData = { a: 1 };
+
+export const Primary: Story = { args: { primary: true } };
+
+export const Renamed = {
+  name: 'Custom name',
+  render: (args) => <Button {...args} />,
+};
+
+export function Legacy(args) {
+  return <Button {...args} />;
+}
+Legacy.storyName = 'Old school';
+`;
+
+describe('analyzeCsf', () => {
+  const info = analyzeCsf(csf, 'Button.stories.tsx', 'src/Button.stories.tsx');
+
+  test('reads meta title and tags without executing', () => {
+    expect(info.title).toBe('Inputs/Button');
+    expect(info.tags).toEqual(['autodocs', 'beta']);
+  });
+
+  test('lists stories in source order with names', () => {
+    expect(info.stories.map((s) => [s.exportName, s.name])).toEqual([
+      ['Primary', 'Primary'],
+      ['Renamed', 'Custom name'],
+      ['Legacy', 'Old school'],
+    ]);
+  });
+
+  test('falls back to path-based title', () => {
+    const i = analyzeCsf('export default {}; export const A = {};', 'x.stories.ts', 'src/widgets/Card.stories.ts');
+    expect(i.title).toBe('Widgets/Card');
+  });
+
+  test('export default object literal', () => {
+    const i = analyzeCsf(`export default { title: "Direct/Title" }; export const A = {};`, 'x.stories.ts', 'x.stories.ts');
+    expect(i.title).toBe('Direct/Title');
+  });
+
+  test('extractStorySource', () => {
+    expect(extractStorySource(csf, 'Primary')).toBe('export const Primary: Story = { args: { primary: true } };');
+    expect(extractStorySource(csf, 'Legacy')).toContain('return <Button {...args} />;');
+  });
+
+  test('topLevelProps ignores nested keys', () => {
+    const props = topLevelProps(`{ a: 'x', nested: { title: 'no' }, list: ['p', "q"] }`);
+    expect([...props.keys()]).toEqual(['a', 'nested', 'list']);
+  });
+});
+
+describe('buildIndex', () => {
+  test('indexes the react example', async () => {
+    const config = await loadConfig(join(import.meta.dir, '../examples/react'));
+    const { index, errors, files } = await buildIndex(config);
+    expect(errors).toEqual([]);
+    expect(files.length).toBe(4);
+    expect(index.entries['components-button--primary']).toMatchObject({ title: 'Components/Button', exportName: 'Primary', type: 'story' });
+    expect(index.entries['components-button--with-icon']?.name).toBe('With icon');
+    expect(index.entries['components-button--docs']?.type).toBe('docs');
+    expect(index.entries['patterns-loginform--invalid-submit']).toBeDefined();
+  });
+});

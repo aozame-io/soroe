@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": ["bun"],
+    "paths": { "web-catalog": ["./src/index.ts"], "web-catalog/*": ["./src/renderers/*"] }
+  },
+  "include": ["src", "tests", "examples"],
+  "exclude": ["examples/hono"]
+}
