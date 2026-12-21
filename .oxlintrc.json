@@ -950,7 +950,7 @@
     },
     {
       // 端末で動く CLI。Node の標準モジュールと標準出力・終了コードを使ってよい。
-      "files": ["src/cli.ts", "src/log.ts", "src/runner.ts"],
+      "files": ["src/cli.ts", "src/log.ts", "src/runner.ts", "src/visualRunner.ts"],
       "rules": {
         "no-console": "off",
         "unicorn/no-process-exit": "off"
