@@ -244,14 +244,15 @@ export async function buildIndex(
   // As in Storybook, `stories` may match MDX pages too: they are indexed with the `docs` ones.
   const found = knownFiles ?? (await findStoryFiles(config));
   const files = found.filter((f) => !isMdx(f));
-  const projectTags = await readProjectTags(config.preview);
-  const [results, pages, mdxFiles] = await Promise.all([
+  const [projectTags, docFiles] = await Promise.all([
+    readProjectTags(config.preview),
+    findStoryFiles({ root: config.root, stories: config.docs }),
+  ]);
+  const [results, pages] = await Promise.all([
     Promise.all(files.map((file) => indexFile(config, file, projectTags))),
     indexMarkdownDocs(config),
-    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) =>
-      mdxPages(config, [...new Set([...found.filter(isMdx), ...fs])]),
-    ),
   ]);
+  const mdxFiles = mdxPages(config, [...new Set([...found.filter(isMdx), ...docFiles])]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
   const metas = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
@@ -278,7 +279,8 @@ export async function buildIndex(
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
     }
   }
-  const ordered = sortEntries([...entries.values()], config.storySort);
+  const fileOrder = [...found, ...docFiles].map((f) => importPathOf(relative(config.root, f)));
+  const ordered = sortEntries([...entries.values()], config.storySort, fileOrder);
   return {
     index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
     files: [...files, ...mdxFiles],

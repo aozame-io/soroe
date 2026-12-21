@@ -1,35 +1,41 @@
 /**
- * Sidebar order, like Storybook's `options.storySort`:
+ * Sidebar order, the same as Storybook's (11.0.7) `options.storySort`:
  *
  * ```ts
  * storySort: { order: ['Intro', 'Components', ['Button', '*', 'Deprecated'], '*'], method: 'alphabetical' }
  * ```
  *
- * `order` lists names per level of the title path (`Components/Forms/TextField` → 3 levels, then the
- * story name). A nested array right after a name orders that name's children. `*` marks where unlisted
- * names go (default: after the listed ones). Unlisted titles are sorted alphabetically; stories keep
- * their file order unless `method: 'alphabetical'`. Docs pages always come first within a component.
+ * Without `storySort`, entries follow their files (by path) and, within a file, the order of the
+ * file (the docs page first). With it, titles are compared level by level (`Components/Forms/TextField`
+ * → 3 levels; with `includeNames` the story name is one more level): a shorter title comes first,
+ * names listed in `order` come in that order (`*` marks where unlisted names go, else they go last), a
+ * nested array right after a name (or after `*`) orders the next level, and unlisted names keep the
+ * file order (`method: 'configure'`, the default) or are sorted by name (`'alphabetical'`, with
+ * numbers compared as numbers: `Item 2` before `Item 10`). Entries of the same title keep the file
+ * order unless `includeNames`. The sort is stable, so ties keep the file order.
  */
 import type { IndexEntry } from './types';
 
 export type StorySortOrder = (string | StorySortOrder)[];
-type StorySortConfig = { order?: StorySortOrder; method?: 'alphabetical' | 'configure' };
-export type StorySort = StorySortConfig | ((a: IndexEntry, b: IndexEntry) => number);
+type StorySortConfig = {
+  order?: StorySortOrder;
+  method?: 'alphabetical' | 'configure';
+  includeNames?: boolean;
+  locales?: string;
+};
+export type StorySort =
+  | StorySortConfig
+  | StorySortOrder
+  | ((a: IndexEntry, b: IndexEntry) => number);
 
-function pathOf(e: IndexEntry): string[] {
-  return [...e.title.split('/'), e.name];
-}
+// Storybook's STORY_KIND_PATH_SEPARATOR
+const SEPARATOR = /\s*\/\s*/u;
 
-function position(order: StorySortOrder, name: string): number {
-  const exact = order.indexOf(name);
-  if (exact !== -1) return exact;
-  const wildcard = order.indexOf('*');
+/** Index of `name` in `order`; an unlisted name goes where `*` is, else after all. */
+function position(order: StorySortOrder, name: string, wildcard: number): number {
+  const at = order.indexOf(name);
+  if (at !== -1) return at;
   return wildcard === -1 ? order.length : wildcard;
-}
-
-function childOrder(order: StorySortOrder, name: string): StorySortOrder {
-  const next = order[order.indexOf(name) + 1];
-  return Array.isArray(next) && order.includes(name) ? next : [];
 }
 
 function compareWith(
@@ -38,31 +44,58 @@ function compareWith(
   b: IndexEntry,
   paths: Map<IndexEntry, string[]>,
 ): number {
-  const pa = paths.get(a) ?? pathOf(a);
-  const pb = paths.get(b) ?? pathOf(b);
-  const titleDepth = Math.min(pa.length, pb.length) - 1;
+  if (a.title === b.title && config.includeNames !== true) return 0;
+  const pa = paths.get(a) ?? [];
+  const pb = paths.get(b) ?? [];
   let order = config.order ?? [];
   for (let depth = 0; depth < Math.max(pa.length, pb.length); depth += 1) {
     const na = pa[depth];
     const nb = pb[depth];
-    if (na === undefined || nb === undefined) return na === undefined ? -1 : 1;
+    // a shorter title comes first
+    if (na === undefined || na === '') return -1;
+    if (nb === undefined || nb === '') return 1;
     if (na !== nb) {
-      const byOrder = position(order, na) - position(order, nb);
-      if (byOrder !== 0) return byOrder;
-      const storyLevel = depth >= titleDepth && a.title === b.title;
-      if (storyLevel && a.type !== b.type) return a.type === 'docs' ? -1 : 1;
-      if (storyLevel && config.method !== 'alphabetical') return 0;
-      return na.localeCompare(nb, 'en');
+      const wildcard = order.indexOf('*');
+      if (order.includes(na) || order.includes(nb)) {
+        return position(order, na, wildcard) - position(order, nb, wildcard);
+      }
+      if (config.method !== 'alphabetical') return 0;
+      return na.localeCompare(nb, config.locales, { numeric: true, sensitivity: 'accent' });
     }
-    order = childOrder(order, na);
+    const at = order.includes(na) ? order.indexOf(na) : order.indexOf('*');
+    const nested = order[at + 1];
+    order = at !== -1 && Array.isArray(nested) ? nested : [];
   }
   return 0;
 }
 
-/** Stable sort of index entries (file order is kept where nothing else decides). */
-export function sortEntries(entries: IndexEntry[], sort: StorySort = {}): IndexEntry[] {
-  if (typeof sort === 'function') return entries.toSorted(sort);
+/**
+ * Stable sort of index entries (given in file order within each file). `fileOrder` lists the import
+ * paths in the order the `stories` patterns found them (Storybook's `fileNameOrder`); files it does
+ * not list go after, by path.
+ */
+export function sortEntries(
+  entries: IndexEntry[],
+  sort?: StorySort,
+  fileOrder: readonly string[] = [],
+): IndexEntry[] {
+  const rank = new Map(fileOrder.map((f, i) => [f, i]));
+  const at = (e: IndexEntry): number => rank.get(e.importPath) ?? fileOrder.length;
+  // Storybook sorts by file first when there is no storySort, and its storySort sees entries in that
+  // order, so ties keep it.
+  const files = entries.toSorted(
+    (a, b) =>
+      at(a) - at(b) || (a.importPath < b.importPath ? -1 : a.importPath > b.importPath ? 1 : 0),
+  );
+  if (sort === undefined) return files;
+  if (typeof sort === 'function') return files.toSorted(sort);
+  const config: StorySortConfig = Array.isArray(sort) ? { order: sort } : sort;
   // Each entry's title path is split once, not once per comparison (n log n of them).
-  const paths = new Map(entries.map((e) => [e, pathOf(e)]));
-  return entries.toSorted((a, b) => compareWith(sort, a, b, paths));
+  const paths = new Map(
+    files.map((e) => [
+      e,
+      [...e.title.trim().split(SEPARATOR), ...(config.includeNames === true ? [e.name] : [])],
+    ]),
+  );
+  return files.toSorted((a, b) => compareWith(config, a, b, paths));
 }

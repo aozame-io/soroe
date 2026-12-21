@@ -98,13 +98,8 @@ E2E
 
 ## 残したもの（気づいたが、この PR では直していない）
 
-- **`storySort` が Storybook と違うところ**（Storybook の `storySort.ts` と読み比べた）:
-  - 名前の比べ方が `localeCompare(…, 'en')` で、Storybook は `{ numeric: true, sensitivity: 'accent' }`。
-    `Item 2` と `Item 10` の順が逆になる。
-  - `order` の `*` の直後の配列（`['*', ['Overview', '*']]`）を、Storybook は載っていない名前の子の並びに使うが、Soroe は使わない。
-  - `method` を書かないとき、Storybook は載っていないタイトルを読み込み順（`configure`）のままにし、Soroe は名前順に並べる
-    （ファイルの順はたいてい名前順なので、違いが出ることは少ない）。`includeNames` も無い。
-    方針（Storybook に合わせる）に関わる挙動の変更なので、別に直すのがよい。
+- ~~`storySort` が Storybook と違うところ~~（数字の並び・`*` の後ろの入れ子・`configure` の既定・`includeNames`・`locales`）は
+  次の PR で Storybook 11.0.7 の実装どおりに直した。
 - **CI の E2E は `retries: 2`。** 揺れは通ってしまうので気づけない。Playwright の `failOnFlakyTests` か、
   レポートの flaky を定期的に見ることを検討する。
 - `examples/apps/hono` の全ストーリー試験が 1 回だけ 1 件落ちた（設定を変えた直後の 1 回目）。その後 6 回は再現しなかった。
