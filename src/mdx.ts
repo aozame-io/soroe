@@ -8,7 +8,9 @@ import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
-import type { ResolvedAddon } from './addonResolve';
+import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
+
+export { MDX_ADDON };
 import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir } from './ownPaths';
@@ -128,8 +130,6 @@ type Compile = (
   options: { file: string; jsxImportSource: string },
 ) => Promise<string>;
 type MdxAddon = Pick<ResolvedAddon, 'id' | 'mdxCompiler'>;
-
-export const MDX_ADDON = 'web-catalog-addon-mdx';
 
 /** The addon that compiles MDX (Storybook's docs addon plays this part), if one is configured. */
 export const mdxAddon = (addons: readonly ResolvedAddon[]): MdxAddon | undefined =>

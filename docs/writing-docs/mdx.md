@@ -16,7 +16,8 @@ export default defineConfig({
 });
 ```
 
-Without the addon, `.mdx` files are left out of the catalog (with a warning). The addon compiles
+Without the addon, `.mdx` files are left out of the catalog (with a warning). A main.ts copied from
+Storybook that lists `@storybook/addon-docs` (with its options) uses this addon when it is installed. The addon compiles
 pages with `satteri`, an MDX compiler written in Rust, and with `@mdx-js/mdx` when
 [remark / rehype plugins](#remark-and-rehype-plugins) are configured. Both render the same pages;
 satteri is much faster (measured on 4 cores, Bun 1.5.0):

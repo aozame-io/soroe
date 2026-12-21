@@ -43,6 +43,9 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   },
 ];
 
+/** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
+export const MDX_ADDON = 'web-catalog-addon-mdx';
+
 /**
  * Storybook addon packages that web-catalog answers itself, so the `addons` list of a main.ts can be
  * copied as it is. A bundled addon takes the package's place (it reads the same parameters and
@@ -54,7 +57,6 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@storybook/addon-links': 'web-catalog/addons/links',
   '@storybook/addon-designs': 'web-catalog/addons/design',
   'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
-  '@storybook/addon-docs': 'builtin',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -89,6 +91,11 @@ async function storybookAddon(
   root: string,
   react: boolean,
 ): Promise<{ use: string | undefined } | undefined> {
+  // The docs addon's MDX part is web-catalog-addon-mdx: use it (with the same options) when installed.
+  if (name === '@storybook/addon-docs') {
+    const mdx = await tryResolve(`${MDX_ADDON}/package.json`, root);
+    return { use: mdx === undefined ? undefined : MDX_ADDON };
+  }
   const target = STORYBOOK_ADDONS[name];
   if (target === undefined) return undefined;
   if (target === 'builtin') return { use: undefined };

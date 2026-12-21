@@ -11,6 +11,7 @@ import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './ifra
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
+import { storyHotPlugin } from './storyHot';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
@@ -136,6 +137,7 @@ export async function bundlePreview(
     plugins: [
       ...(await loadPlugins(config.plugins)),
       ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
+      storyHotPlugin(config.root, config.stories, false), // last, as in dev: stories' source
     ],
     target: 'browser',
     format: 'esm',

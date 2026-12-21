@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { ResolvedAddon } from '../src/addonResolve';
+import { resolveAddons, type ResolvedAddon } from '../src/addonResolve';
 import { loadConfig } from '../src/config';
 import { buildIndex } from '../src/indexer';
 import { log } from '../src/log';
@@ -94,4 +94,14 @@ test('an addon whose mdxCompiler() gives no function is reported by name', async
   } finally {
     await rm(cacheDir, { recursive: true, force: true });
   }
+});
+
+test("Storybook's '@storybook/addon-docs' (with its options) loads the MDX addon when installed", async () => {
+  const [, docs] = await resolveAddons(
+    root,
+    [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: {} } } }],
+    {},
+  );
+  expect(docs?.id).toBe(MDX_ADDON);
+  expect(typeof (await docs?.mdxCompiler?.())).toBe('function');
 });

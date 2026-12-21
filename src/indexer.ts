@@ -123,7 +123,6 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
       type: 'story',
       subtype: 'story',
       tags: combineTags(...projectTags, ...info.tags, ...s.tags),
-      source: s.source,
       description: markdown(s.description),
     };
     return [story, ...s.tests.map((name) => testEntry(story, name))];
@@ -148,7 +147,19 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
 
 // The dev server re-indexes on every save; only files whose text changed are analysed again.
 type Specs = readonly TitleSpec[];
-const analyzed = new Map<string, { code: string; key: string; entries: IndexEntry[] }>();
+type Analyzed = {
+  code: string;
+  key: string;
+  entries: IndexEntry[];
+  sources: Record<string, string>;
+};
+const analyzed = new Map<string, Analyzed>();
+
+/** The stories' source of `file` when the index last read the same text (src/storySources.ts). */
+export function cachedStorySources(file: string, code: string): Record<string, string> | undefined {
+  const hit = analyzed.get(file);
+  return hit?.code === code ? hit.sources : undefined;
+}
 
 function entriesCached(
   code: string,
@@ -160,8 +171,12 @@ function entriesCached(
   const hit = analyzed.get(file);
   const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
   if (hit?.code === code && hit.key === key) return hit.entries;
-  const entries = entriesForFile(analyzeCsf(code, file, rel, titleSpecs), rel, projectTags);
-  analyzed.set(file, { code, key, entries });
+  const info = analyzeCsf(code, file, rel, titleSpecs);
+  const entries = entriesForFile(info, rel, projectTags);
+  const sources = Object.fromEntries(
+    info.stories.flatMap((st) => (st.source === undefined ? [] : [[st.exportName, st.source]])),
+  );
+  analyzed.set(file, { code, key, entries, sources });
   return entries;
 }
 
