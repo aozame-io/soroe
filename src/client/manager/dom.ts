@@ -110,6 +110,8 @@ const ICONS = {
   filter: '<path d="M2 3.5h12l-4.5 5.5v4.5l-3-1.5v-3z"/>',
   close: '<path d="m4 4 8 8M12 4l-8 8"/>',
   cog: '<circle cx="8" cy="8" r="2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
+  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>',
+  moon: '<path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z"/>',
   editor: '<path d="m10.5 2.5 3 3-8 8h-3v-3z"/><path d="m9 4 3 3"/>',
   check: '<path d="m3 8.5 3 3 7-7"/>',
   design: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',

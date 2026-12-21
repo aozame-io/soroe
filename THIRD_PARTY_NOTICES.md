@@ -14,6 +14,13 @@ patterns, display rules and the colours of its style presets), so that its manag
 unchanged. Source: <https://github.com/Sidnioulz/storybook-addon-tag-badges>, MIT License, Copyright
 (c) 2024 Storybook contributors.
 
+## storybook-dark-mode
+
+`src/addons/darkMode/` follows `storybook-dark-mode` (its parameters, storage key, events and the order
+in which the saved choice, `current` and the OS setting apply), so that its configuration works
+unchanged. Source: <https://github.com/hipstersmoothie/storybook-dark-mode>, MIT License, Copyright
+(c) 2019 Andrew Lisowski.
+
 ## Storybook
 
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

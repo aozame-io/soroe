@@ -58,6 +58,8 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@storybook/addon-designs': 'web-catalog/addons/design',
   'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
   'storybook-addon-tag-badges': 'web-catalog/addons/tag-badges',
+  'storybook-dark-mode': 'web-catalog/addons/dark-mode',
+  '@vueless/storybook-dark-mode': 'web-catalog/addons/dark-mode',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-essentials': 'builtin',
