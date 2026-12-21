@@ -65,7 +65,7 @@ export async function writePreviewEntry(
     storyFiles.map(async (f): Promise<[string, string, string]> => [
       `./${f.slice(config.root.length + 1).replaceAll('\\', '/')}`,
       // MDX pages are compiled to JS in the cache dir first (only when the project has any).
-      isMdx(f) ? await compileMdx(f, config.root, config.cacheDir, config.mdxCompileOptions) : f,
+      isMdx(f) ? await compileMdx(f, config) : f,
       f,
     ]),
   );

@@ -81,6 +81,8 @@ export default {
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
       ],
     },
+    // MDX アドオン。preset は web-catalog が addons の名前から `<name>/preset` を解決して読む（exports にある）
+    'packages/addon-mdx': {},
     // lint のプラグイン（eslint-plugin-web-catalog）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {
       // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）

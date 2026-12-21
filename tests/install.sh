@@ -60,7 +60,10 @@ first_fetch=1
 # --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
 tarball="$work/$tarball"
-echo "packed: $tarball"
+# MDX はアドオン（別パッケージ）。satteri（OS 別バイナリ）はこちらの依存
+addon=$(cd "$root/packages/addon-mdx" && npm pack --ignore-scripts --silent --pack-destination "$work")
+addon="$work/$addon"
+echo "packed: $tarball $addon"
 
 # --- 1 つのパッケージマネージャーで確かめる ----------------------------------------
 check() {
@@ -84,7 +87,7 @@ check() {
     case $name in
     npm)
       pm=(npm)
-      npm install --no-audit --no-fund "$tarball" 2>&1 | tee "$project/npm.log"
+      npm install --no-audit --no-fund "$tarball" "$addon" 2>&1 | tee "$project/npm.log"
       # インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
       if grep -q 'install-scripts' "$project/npm.log"; then
         echo "web-catalog にインストールスクリプトがあります" >&2
@@ -92,12 +95,12 @@ check() {
       fi
       ;;
     pnpm)
-      "${pm[@]}" add "$tarball"
+      "${pm[@]}" add "$tarball" "$addon"
       ;;
     yarn)
       # yarn 2 以降は既定が PnP（node_modules を作らない）。それもそのまま試す
       touch yarn.lock
-      "${pm[@]}" add "web-catalog@file:$tarball"
+      "${pm[@]}" add "web-catalog@file:$tarball" "web-catalog-addon-mdx@file:$addon"
       if [[ $manager != yarn@1.* ]]; then
         if "${pm[@]}" web-catalog --version 2>"$project/pnp.log"; then
           echo "PnP なのに止まりませんでした" >&2
@@ -134,7 +137,9 @@ check() {
     fi
 
     "${run[@]}" init
-    # MDX の docs ページ: web-catalog と一緒に入る satteri（OS 別バイナリ）だけで変換できるか（@mdx-js/mdx は入れない）
+    # MDX の docs ページ: アドオンを足し、その依存の satteri（OS 別バイナリ）だけで変換できるか（@mdx-js/mdx は入れない）
+    sed -i.bak "s|^export default defineConfig({|export default defineConfig({ addons: ['web-catalog-addon-mdx'],|" web-catalog.config.ts
+    grep -q "web-catalog-addon-mdx" web-catalog.config.ts
     mkdir -p docs
     printf '%s\n' \
       "import { Canvas, Meta } from 'web-catalog/blocks';" \
