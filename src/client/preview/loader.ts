@@ -46,3 +46,17 @@ export function createLoader(importers: Record<string, () => Promise<CsfModule>>
     return loading;
   };
 }
+
+/** Every CSF file with the entry's title contributes stories to its docs page (the first one owns the meta). */
+export async function loadTitleModules(
+  index: StoryIndex,
+  entry: IndexEntry,
+  load: (importPath: string) => Promise<CsfModule>,
+): Promise<Map<string, CsfModule>> {
+  const others = Object.values(index.entries)
+    .filter((e) => e.title === entry.title && e.type === 'story')
+    .map((e) => e.importPath);
+  const unique = [...new Set([entry.importPath, ...others])];
+  const loaded = await Promise.all(unique.map((p) => load(p)));
+  return new Map(unique.map((p, i) => [p, loaded[i] ?? {}]));
+}

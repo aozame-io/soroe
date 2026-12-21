@@ -197,6 +197,11 @@ async function indexFile(config: ResolvedConfig, file: string): Promise<FileResu
   }
 }
 
+/** A docs page generated from a CSF file (not a Markdown or MDX page). */
+function isAutodocs(e: IndexEntry): boolean {
+  return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
+}
+
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
@@ -213,12 +218,17 @@ export async function buildIndex(
   const entries = new Map<string, IndexEntry>();
   for (const e of [...csfEntries, ...pages, ...mdxPages]) {
     const prev = entries.get(e.id);
-    // An attached MDX page takes the place of the component's generated docs page.
-    const replacesAutodocs =
-      prev?.exportName === '' && prev.html === undefined && isMdx(e.importPath);
-    if (prev !== undefined && !(replacesAutodocs && !isMdx(prev.importPath)))
+    if (prev === undefined) {
+      entries.set(e.id, e);
+    } else if (isAutodocs(prev) && isAutodocs(e)) {
+      // Several CSF files with one title share one docs page (as in Storybook); it shows all their stories.
+      prev.description ??= e.description;
+    } else if (isAutodocs(prev) && isMdx(e.importPath)) {
+      // An attached MDX page takes the place of the component's generated docs page.
+      entries.set(e.id, e);
+    } else {
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
-    entries.set(e.id, e);
+    }
   }
   const ordered = sortEntries([...entries.values()], config.storySort);
   return {

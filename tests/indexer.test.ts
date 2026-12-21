@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { loadConfig } from '../src/config';
@@ -95,4 +97,24 @@ describe('buildIndex', () => {
     expect(index.entries['components-button--docs']?.type).toBe('docs');
     expect(index.entries['patterns-loginform--invalid-submit']).toBeDefined();
   });
+});
+
+test('CSF files sharing a title share one docs page', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-shared-title-'));
+  try {
+    await Bun.write(
+      join(root, 'src/a.stories.ts'),
+      "export default { title: 'Shared' };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/b.stories.ts'),
+      "export default { title: 'Shared' };\nexport const Two = {};",
+    );
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    expect(Object.keys(index.entries)).toEqual(['shared--docs', 'shared--one', 'shared--two']);
+    expect(index.entries['shared--docs']?.importPath).toBe('./src/a.stories.ts');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

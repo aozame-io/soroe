@@ -9,21 +9,15 @@ import {
 } from '../../compose';
 import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
-import type {
-  Args,
-  Globals,
-  IndexEntry,
-  RendererModule,
-  StoryContext,
-  StoryIndex,
-} from '../../types';
+import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { StorySource, ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
-import { runDocsHooks, runStoryHooks } from './hub';
+import { cleanupRendered, runDocsHooks, runStoryHooks, storyRendered } from './hub';
+import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { runPlay } from './play';
 import { sourceFor } from './source';
@@ -52,16 +46,10 @@ export function createController(o: ControllerOptions) {
   let docsId: string | undefined;
   let docsCleanup: (() => void) | undefined;
   let token = 0;
+  // axe runs only when the manager's Accessibility tab is open, or for `web-catalog test`.
+  let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
-  // Context of the last successful render, handed to addon hooks.
-  let rendered: StoryContext | undefined;
-
-  function addonCleanup(): void {
-    const ctx = rendered;
-    rendered = undefined;
-    if (ctx !== undefined) void runStoryHooks('cleanup', ctx);
-  }
 
   async function cleanupHooks(): Promise<void> {
     const cleanup = hooksCleanup;
@@ -75,7 +63,7 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
-    addonCleanup();
+    void cleanupRendered();
     void cleanupHooks();
     if (current !== undefined) {
       renderer.unmount(root);
@@ -107,12 +95,14 @@ export function createController(o: ControllerOptions) {
         onNavigate: (id) => post({ type: 'navigate', id }),
       });
     } else if (entry.html === undefined) {
-      const mod = await load(entry.importPath);
+      const modules = await loadTitleModules(index, entry, load);
       if (mine !== token) return;
+      const mod = modules.get(entry.importPath) ?? {};
       const meta = isRecord(mod['default']) ? mod['default'] : {};
       applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
       docsCleanup = await renderDocs({
         mod,
+        modules,
         entry,
         index,
         preview,
@@ -174,8 +164,7 @@ export function createController(o: ControllerOptions) {
       if (mine !== token) return;
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
-      rendered = fullContext;
-      await runStoryHooks('rendered', fullContext);
+      await storyRendered(fullContext);
       if (mine !== token) return;
       if (withPlay && prepared.play !== undefined) {
         await runPlay(prepared.play, fullContext, (status, steps, error) => {
@@ -198,7 +187,12 @@ export function createController(o: ControllerOptions) {
 
   async function reportA11y(mine: number, prepared: PreparedStory): Promise<void> {
     const mode = a11yMode(prepared.parameters);
-    if (mode === 'off' || mine !== token) return;
+    if (mine !== token) return;
+    if (mode === 'off') {
+      post({ type: 'a11yResults', id: prepared.id, mode, violations: [] });
+      return;
+    }
+    if (!a11yEnabled) return;
     const violations = await checkA11y(root, prepared.parameters);
     if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, violations });
   }
@@ -288,11 +282,17 @@ export function createController(o: ControllerOptions) {
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
     },
+    /** Turn checks on (and check the story on screen) or off. */
+    async setA11y(enabled: boolean): Promise<void> {
+      a11yEnabled = enabled;
+      if (enabled && current !== undefined && docsId === undefined)
+        await reportA11y(token, current.prepared);
+    },
+    a11yOn(): void {
+      a11yEnabled = true;
+    },
     get current(): Current | undefined {
       return current;
-    },
-    get context(): StoryContext | undefined {
-      return rendered;
     },
   };
 }

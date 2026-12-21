@@ -33,7 +33,7 @@ function violationItem(v: A11yViolation): HTMLElement {
 export function a11yView(app: App): HTMLElement {
   const { a11y } = state;
   if (a11y === undefined) {
-    return h('div', { class: 'wc-empty' }, 'Checks run after the story renders (axe-core).');
+    return h('div', { class: 'wc-empty' }, 'Checking with axe-core…');
   }
   if (a11y.mode === 'off') {
     return h('div', { class: 'wc-empty' }, 'Accessibility checks are off for this story.');

@@ -99,8 +99,10 @@ export type State = {
   renderMs: number | undefined;
   query: string;
   expanded: Set<string>;
-  /** Id of the selected addon panel. */
+  /** Id of the panel the user picked last (kept even while a story hides that panel). */
   panelTab: string;
+  /** Id of the panel actually shown: `panelTab`, or the first visible one when it is hidden. */
+  activePanel: string | undefined;
   panelOpen: boolean;
   sidebarOpen: boolean;
   fullscreen: boolean;
@@ -131,6 +133,7 @@ export const state: State = {
   query: '',
   expanded: new Set(stringArray(store.get('expanded'))),
   panelTab: stringOr(store.get('panelTab'), 'controls'),
+  activePanel: undefined,
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
   fullscreen: false,
