@@ -109,6 +109,7 @@ web-catalog dev / build
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
 - ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
+- ビジュアルテストを他ツール（Chromatic・Playwright・Vitest・Argos・Lost Pixel・test-runner）と比べて足したもの: modes（Chromatic と同じ形。`parameters.chromatic` も読む）・アンチエイリアスの無視・2 枚続けて同じになるまで撮り直す・同じバイトなら即合格・ignoreSelectors・cropToViewport・media のエミュレーション・`isVisualTest()`・使われない基準画像の検出・複数タブで並列（`--max-workers`）。入れないもの: 外部サービスでの承認 UI、TurboSnap 相当、Chrome 以外のブラウザ
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach・afterEach・beforeAll・play の `mount`、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
 - アドオン API（[addons/](./addons/index.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・i18n（`addons` に書いて入れる。MSW は Storybook と同じく msw-storybook-addon）

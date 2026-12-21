@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 
-import { colourDelta, compareImages } from '../src/imageDiff';
+import { colourDelta, compareImages, isAntiAliased } from '../src/imageDiff';
 import { decodePng, encodePng } from '../src/png';
 import { solid } from './helpers';
 
@@ -93,36 +93,126 @@ describe('PNG codec', () => {
 
 describe('compareImages', () => {
   const white: [number, number, number, number] = [255, 255, 255, 255];
+  const black: [number, number, number, number] = [0, 0, 0, 255];
+  const grey: [number, number, number, number] = [128, 128, 128, 255];
 
-  test('identical images have no difference', () => {
+  test('identical images have no difference (and no diff image unless asked)', () => {
     const r = compareImages(solid(3, 2, white), solid(3, 2, white));
-    expect(r).toMatchObject({ diffPixels: 0, diffRatio: 0, sameSize: true });
-    expect([r.diff.width, r.diff.height]).toEqual([3, 2]);
+    expect(r).toMatchObject({ diffPixels: 0, diffRatio: 0, sameSize: true, antiAliasedPixels: 0 });
+    expect(r.diff).toBeUndefined();
+    const painted = compareImages(solid(3, 2, white), solid(3, 2, white), { diffImage: true });
+    expect([painted.diff?.width, painted.diff?.height]).toEqual([3, 2]);
   });
 
   test('counts and paints changed pixels', () => {
-    const r = compareImages(solid(2, 2, white), solid(2, 2, white, { '1,0': [0, 0, 0, 255] }));
+    const r = compareImages(solid(2, 2, white), solid(2, 2, white, { '1,0': black }), {
+      diffImage: true,
+    });
     expect(r.diffPixels).toBe(1);
     expect(r.diffRatio).toBe(0.25);
-    expect([...r.diff.data.subarray(4, 8)]).toEqual([255, 0, 64, 255]);
+    expect([...(r.diff?.data.subarray(4, 8) ?? [])]).toEqual([255, 0, 64, 255]);
     // unchanged pixels are a faded grey, not red
-    expect(r.diff.data[0]).toBeGreaterThan(200);
+    expect(r.diff?.data[0]).toBeGreaterThan(200);
   });
 
   test('threshold ignores faint differences', () => {
     const faint = solid(1, 1, [250, 250, 250, 255]);
-    expect(compareImages(solid(1, 1, white), faint, 0.1).diffPixels).toBe(0);
-    expect(compareImages(solid(1, 1, white), faint, 0).diffPixels).toBe(1);
+    expect(compareImages(solid(1, 1, white), faint, { threshold: 0.1 }).diffPixels).toBe(0);
+    expect(compareImages(solid(1, 1, white), faint, { threshold: 0 }).diffPixels).toBe(1);
   });
 
   test('transparent pixels count as white', () => {
-    expect(compareImages(solid(1, 1, [0, 0, 0, 0]), solid(1, 1, white), 0).diffPixels).toBe(0);
+    const r = compareImages(solid(1, 1, [0, 0, 0, 0]), solid(1, 1, white), { threshold: 0 });
+    expect(r.diffPixels).toBe(0);
     expect(colourDelta([255, 255, 255], [0, 0, 0])).toBeGreaterThan(30_000);
   });
 
   test('area that only one image has is a difference', () => {
-    const r = compareImages(solid(2, 1, white), solid(2, 2, white));
+    const r = compareImages(solid(2, 1, white), solid(2, 2, white), { diffImage: true });
     expect(r).toMatchObject({ sameSize: false, diffPixels: 2, diffRatio: 0.5 });
+    expect([...(r.diff?.data.subarray(8, 12) ?? [])]).toEqual([255, 0, 64, 255]);
     expect(compareImages(solid(0, 0, white), solid(0, 0, white)).diffRatio).toBe(0);
+  });
+
+  // A black square on white whose left edge moved by a sub-pixel: the edge column turns grey.
+  const edge = (column: [number, number, number, number]) => {
+    const pixels: Record<string, [number, number, number, number]> = {};
+    for (let y = 0; y < 8; y += 1) {
+      for (let x = 4; x < 8; x += 1) pixels[`${String(x)},${String(y)}`] = black;
+      pixels[`3,${String(y)}`] = column;
+    }
+    return solid(8, 8, white, pixels);
+  };
+
+  test('anti-aliased edges are ignored unless diffIncludeAntiAliasing', () => {
+    const before = edge(white);
+    const after = edge(grey);
+    const r = compareImages(before, after, { diffImage: true });
+    expect(r.diffPixels).toBe(0);
+    expect(r.antiAliasedPixels).toBe(8);
+    // painted yellow, not red
+    expect([...(r.diff?.data.subarray((3 * 8 + 3) * 4, (3 * 8 + 3) * 4 + 4) ?? [])]).toEqual([
+      255, 200, 0, 255,
+    ]);
+    expect(compareImages(before, after, { includeAntiAliasing: true }).diffPixels).toBe(8);
+  });
+
+  test('a new shape is a change, not anti-aliasing', () => {
+    // a lone grey dot in a flat white area has no darker and brighter neighbour pair
+    const r = compareImages(solid(5, 5, white), solid(5, 5, white, { '2,2': grey }));
+    expect(r).toMatchObject({ diffPixels: 1, antiAliasedPixels: 0 });
+    // a 3×3 block: its centre has 8 identical neighbours
+    const block: Record<string, [number, number, number, number]> = {};
+    for (let y = 1; y < 4; y += 1)
+      for (let x = 1; x < 4; x += 1) block[`${String(x)},${String(y)}`] = black;
+    expect(compareImages(solid(5, 5, white), solid(5, 5, white, block)).diffPixels).toBe(9);
+  });
+
+  test('isAntiAliased needs a flat area on both sides in both images', () => {
+    const before = edge(white);
+    const after = edge(grey);
+    expect(isAntiAliased(after, 3, 3, before)).toBe(true);
+    // a noisy photo-like area: every pixel a different grey, so no flat area anchors an edge
+    const noise: Record<string, [number, number, number, number]> = {};
+    for (let y = 0; y < 5; y += 1)
+      for (let x = 0; x < 5; x += 1) {
+        const v = ((x * 7 + y * 3) % 25) * 10;
+        noise[`${String(x)},${String(y)}`] = [v, v, v, 255];
+      }
+    const busy = solid(5, 5, white, noise);
+    expect(isAntiAliased(busy, 2, 2, busy)).toBe(false);
+    // the edge pixel of the image: one neighbour row fewer
+    expect(isAntiAliased(before, 0, 0, after)).toBe(false);
+  });
+
+  test('ignored areas are left out and painted blue', () => {
+    const r = compareImages(
+      solid(4, 4, white),
+      solid(4, 4, white, { '1,1': black, '3,3': black }),
+      {
+        ignore: [{ x: 0.5, y: 0.5, width: 1, height: 1 }],
+        diffImage: true,
+      },
+    );
+    expect(r.diffPixels).toBe(1);
+    expect([...(r.diff?.data.subarray((1 * 4 + 1) * 4, (1 * 4 + 1) * 4 + 4) ?? [])]).toEqual([
+      140, 170, 255, 255,
+    ]);
+    // an area fully outside the image is harmless
+    expect(
+      compareImages(solid(2, 2, white), solid(2, 2, black), {
+        ignore: [{ x: 10, y: 10, width: 5, height: 5 }],
+      }).diffPixels,
+    ).toBe(4);
+  });
+
+  test('images whose bytes are not 4-aligned still compare', () => {
+    const a = solid(1, 1, white);
+    const shifted = new Uint8Array(5);
+    shifted.set(a.data, 1);
+    const b = { width: 1, height: 1, data: shifted.subarray(1) };
+    expect(compareImages(a, b).diffPixels).toBe(0);
+    shifted[2] = 0;
+    expect(compareImages(a, b, { threshold: 0 }).diffPixels).toBe(1);
   });
 });

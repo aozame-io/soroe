@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import type { StoryResult } from './client/preview/recorder';
 import type { UserConfig } from './config';
 import { isRecord } from './guards';
+import { VISUAL_TEST_FLAG } from './isVisualTest';
 import { log } from './log';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
@@ -79,15 +80,37 @@ function backend(browser: string | undefined): Bun.WebView.Backend {
 }
 
 async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
-  const ready = 'typeof globalThis.__WEB_CATALOG__?.test === "function"';
   const deadline = Date.now() + timeout;
   // oxlint-disable-next-line no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
-  while (!(await view.evaluate<boolean>(ready))) {
+  while (!(await runtimeReady(view))) {
     if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.sleep(50);
   }
 }
+
+const READY = 'typeof globalThis.__WEB_CATALOG__?.test === "function"';
+/** Set on a page once a story ran on it, to tell a reloaded page from the old one. */
+const USED = '__WEB_CATALOG_PAGE_USED__';
+
+async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> {
+  try {
+    return await view.evaluate<boolean>(fresh ? `${READY} && globalThis.${USED} !== true` : READY);
+  } catch {
+    // The page is navigating: not ready yet.
+    return false;
+  }
+}
+
+/** After a reload started under a story: wait for the new page, not the old one still unloading. */
+async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
+  while (!(await runtimeReady(view, true)) && Date.now() < deadline) await Bun.sleep(25);
+}
+
+/** The page went away under the story (a reload), as opposed to the story failing. */
+const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
 
 function report(entry: IndexEntry, r: StoryResult): void {
   const name = `${entry.title} › ${entry.name}`;
@@ -106,8 +129,34 @@ function report(entry: IndexEntry, r: StoryResult): void {
   }
 }
 
-async function runOne(view: Bun.WebView, entry: IndexEntry, timeout: number): Promise<StoryResult> {
+/** One story, retried once on a fresh page when the page reloaded under it. */
+async function runStory(
+  view: Bun.WebView,
+  entry: IndexEntry,
+  timeout: number,
+  visual: boolean,
+): Promise<StoryResult> {
+  const result = await runOne(view, entry, timeout, visual);
+  // A service worker taking over (msw reloads a page it does not control yet) or a form
+  // submitting reloads the page: not the story's fault, so it gets one more try on the new page.
+  if (result.status === 'passed' || !(navigated(result) || !(await runtimeReady(view))))
+    return result;
+  await waitForReload(view, timeout);
+  return runOne(view, entry, timeout, visual);
+}
+
+async function runOne(
+  view: Bun.WebView,
+  entry: IndexEntry,
+  timeout: number,
+  visual: boolean,
+): Promise<StoryResult> {
   try {
+    await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
+    // Set per story: a page that reloaded has lost them.
+    await view.evaluate(
+      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
+    );
     const raw = await withTimeout(
       view.evaluate(`globalThis.__WEB_CATALOG__.test(${JSON.stringify(entry.id)})`),
       timeout,
@@ -165,13 +214,14 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     );
 
     log.info(`testing ${log.bold(String(run.length))} stories`);
-    const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[] }[] = [];
+    const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[]; shot: boolean }[] =
+      [];
     let reported = 0;
     // Results are printed in index order, whichever page finished first.
     const flush = (): void => {
       for (let next = done[reported]; next !== undefined; next = done[reported]) {
         report(next.entry, next.result);
-        reportVisual(next.shots);
+        for (const line of reportVisual(next.shots)) console.log(line);
         reported += 1;
       }
     };
@@ -181,9 +231,10 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       for (let i = cursor, entry = run[i]; entry !== undefined; i = cursor, entry = run[i]) {
         cursor += 1;
         // oxlint-disable-next-line no-await-in-loop -- 1つのページではストーリーを順番に実行する
-        let result = await runOne(view, entry, timeout);
+        let result = await runStory(view, entry, timeout, visualRun !== undefined);
+        const shot = result.status === 'passed';
         const shots =
-          visualRun === undefined || result.status === 'failed'
+          visualRun === undefined || !shot
             ? []
             : // oxlint-disable-next-line no-await-in-loop -- 同上
               await checkVisual(view, entry, visualRun);
@@ -192,7 +243,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
           const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
           result = { ...result, status: 'failed', error };
         }
-        done[i] = { entry, result, shots };
+        done[i] = { entry, result, shots, shot };
         flush();
       }
     };
@@ -202,9 +253,11 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     const failed = results.filter((r) => r.status === 'failed').length;
     const summary: TestSummary = { passed: results.length - failed, failed, skipped, results };
     if (visualRun === undefined) return summary;
+    // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.
+    const complete = filter === undefined && done.every((d) => d.shot);
     return {
       ...summary,
-      visual: { results: visual, report: await finishVisual(visualRun, visual) },
+      visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },
     };
   } finally {
     for (const view of views) view.close();

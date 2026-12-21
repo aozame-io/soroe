@@ -109,15 +109,15 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## テスト
 
-| Storybook の機能                                                                             | 状態 | メモ                                                           |
-| -------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------- |
-| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`                                             |
-| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                                                                |
-| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値              |
-| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある                                             |
-| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                                                                |
-| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない） |
-| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から                                            |
+| Storybook の機能                                                                             | 状態 | メモ                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`                                                                                                            |
+| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                                                                                                                               |
+| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値                                                                             |
+| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある                                                                                                            |
+| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                                                                                                                               |
+| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない）。ビジュアルテストは `parameters.chromatic` の modes なども読む |
+| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から                                                                                                           |
 
 ## 共有・AI
 
