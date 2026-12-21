@@ -420,7 +420,7 @@ import '../src/app.css';
 
 ## MDX の docs ページ
 
-`.mdx` を置くと docs ページになる（Storybook の MDX と同じ書き方）。MDX の変換には `@mdx-js/mdx` が要る（`bun add -d @mdx-js/mdx`）。`.mdx` が無いプロジェクトでは読み込まない。
+`.mdx` を置くと docs ページになる（Storybook の MDX と同じ書き方）。MDX の変換には `satteri`（Rust 製、速い）か `@mdx-js/mdx` のどちらかが要る（`bun add -d satteri`）。両方あれば satteri を使う。`.mdx` が無いプロジェクトでは読み込まない。remark / rehype のプラグインは Storybook と同じ `mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } }` で渡せる（このときは `@mdx-js/mdx` で変換するので、そちらを入れる）。
 
 ```mdx
 import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'web-catalog/blocks';

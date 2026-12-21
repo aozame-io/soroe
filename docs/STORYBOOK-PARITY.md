@@ -94,6 +94,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | Storybook の機能                                                                                         | 状態 | メモ                                              |
 | -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
 | Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                   |
+| MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | 設定の最上位に書く。このときは @mdx-js/mdx で変換 |
 | ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                 |
 | ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                |
 | ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                   |

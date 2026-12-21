@@ -1,7 +1,7 @@
 /**
- * MDX docs pages (`*.mdx`). Read statically for the index, and compiled with `@mdx-js/mdx`
- * into the cache dir so that both the dev server and `build` import plain JS.
- * `@mdx-js/mdx` is an optional peer dependency: it is only loaded when the project has `.mdx` files.
+ * MDX docs pages (`*.mdx`). Read statically for the index, and compiled with `satteri` (Rust) or
+ * `@mdx-js/mdx` into the cache dir so that both the dev server and `build` import plain JS.
+ * Both are optional peer dependencies, only loaded when the project has `.mdx` files.
  */
 import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -101,33 +101,123 @@ export async function indexMdx(
   return { ...base, id: toId(title, name), title };
 }
 
-type Compile = (
-  source: string,
-  options: Record<string, unknown>,
-) => Promise<{ toString: () => string }>;
+/** Turns one MDX page into a JS module whose imports are absolute paths or bare specifiers. */
+type Compile = (source: string, file: string) => Promise<string>;
+/** @mdx-js/mdx compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`). */
+type CompileOptions = Record<string, unknown>;
 
-let compiler: Promise<Compile> | undefined;
-/** Compiled output path → the source it was compiled from (this process only). */
-const compiled = new Map<string, string>();
-
-async function loadCompiler(): Promise<Compile> {
-  try {
-    const mod: unknown = await import('@mdx-js/mdx');
-    const compile = isRecord(mod) ? mod['compile'] : undefined;
-    if (typeof compile !== 'function') throw new TypeError('no compile export');
-    return async (source, options) => {
-      const out: unknown = await Reflect.apply(compile, undefined, [source, options]);
-      return { toString: () => String(out) };
-    };
-  } catch (error) {
-    throw new Error(
-      `MDX docs need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx". (${String(error)})`,
-      { cause: error },
-    );
-  }
-}
+/** One compiler per options object (the config's, so one per config load). */
+const compilers = new WeakMap<CompileOptions, Promise<Compile>>();
+const NO_OPTIONS: CompileOptions = {};
+/** Compiled output path → the source and options it was compiled from (this process only). */
+const compiled = new Map<string, { source: string; options: CompileOptions }>();
 
 const FILE_URL = /(?<q>["'])(?<url>file:\/\/[^"']+)\k<q>/gu;
+/** `import` / `export … from` statements at the start of a line. */
+const MODULE_SPEC = /^(?<head>(?:import|export)\b[^'";]*?)(?<q>["'])(?<spec>[^"'\n]+)\k<q>/gmu;
+
+const CONTENT_FN = '\nfunction _createMdxContent(';
+
+const fn = (mod: unknown, key: string): ((...args: unknown[]) => unknown) | undefined => {
+  const value = isRecord(mod) ? mod[key] : undefined;
+  if (typeof value !== 'function') return undefined;
+  return (...args) => {
+    const out: unknown = Reflect.apply(value, undefined, args);
+    return out;
+  };
+};
+
+/** satteri (Rust): ~30× faster than @mdx-js/mdx with the same output (docs/PLAN.md, MDX). */
+function satteri(mdxToJs: (...args: unknown[]) => unknown, _options: CompileOptions): Compile {
+  return async (source, file) => {
+    const out: unknown = await mdxToJs(source, {
+      jsxImportSource: JSX_SOURCE,
+      // On by default in satteri; off in @mdx-js/mdx and in Storybook (without remark-gfm).
+      features: { gfm: false, frontmatter: false },
+    });
+    const code = isRecord(out) ? String(out['code']) : '';
+    // No baseUrl option: relative imports are resolved against the page here. Only in the module's
+    // head (satteri hoists import/export there), so code in a template literal below stays as is.
+    const body = code.indexOf(CONTENT_FN);
+    const head = body === -1 ? code : code.slice(0, body);
+    return (
+      head.replaceAll(MODULE_SPEC, (_m, start: string, _q: string, spec: string) => {
+        const isRelative = spec.startsWith('./') || spec.startsWith('../');
+        return `${start}${JSON.stringify(isRelative ? join(dirname(file), spec) : spec)}`;
+      }) + (body === -1 ? '' : code.slice(body))
+    );
+  };
+}
+
+/** @mdx-js/mdx (JS): used when satteri is not installed, or when `mdxPluginOptions` are set. */
+function mdxJs(compile: (...args: unknown[]) => unknown, options: CompileOptions): Compile {
+  return async (source, file) => {
+    const out: unknown = await compile(source, {
+      ...options,
+      jsxImportSource: JSX_SOURCE,
+      baseUrl: pathToFileURL(file).href,
+    });
+    // baseUrl turns relative imports into file URLs; Bun's bundler wants plain paths.
+    return String(out).replaceAll(
+      FILE_URL,
+      (_m, q: string, url: string) => `${q}${fileURLToPath(url)}${q}`,
+    );
+  };
+}
+
+/** Literal imports, so that tools that follow imports (knip, bundlers) see both packages. */
+const IMPORTS = {
+  satteri: () => import('satteri'),
+  '@mdx-js/mdx': () => import('@mdx-js/mdx'),
+} as const;
+
+type Importer = (spec: keyof typeof IMPORTS) => Promise<unknown>;
+
+const COMPILERS = [
+  ['satteri', 'mdxToJs', satteri],
+  ['@mdx-js/mdx', 'compile', mdxJs],
+] as const;
+
+/**
+ * satteri if installed, else @mdx-js/mdx. Both are optional peer dependencies.
+ * With compile options (Storybook's `mdxPluginOptions.mdxCompileOptions`: remark / rehype plugins…)
+ * only @mdx-js/mdx, the compiler those options are written for.
+ */
+export function loadCompiler(
+  options: CompileOptions = {},
+  load: Importer = (spec) => IMPORTS[spec](),
+): Promise<Compile> {
+  const withOptions = Object.keys(options).length > 0;
+  return firstCompiler(
+    withOptions ? COMPILERS.filter(([spec]) => spec === '@mdx-js/mdx') : COMPILERS,
+    load,
+    options,
+    withOptions
+      ? 'mdxPluginOptions need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx".'
+      : 'MDX docs need an MDX compiler. Install one with "bun add -d satteri" (or @mdx-js/mdx).',
+    [],
+  );
+}
+
+async function firstCompiler(
+  candidates: readonly (typeof COMPILERS)[number][],
+  load: Importer,
+  options: CompileOptions,
+  hint: string,
+  errors: string[],
+): Promise<Compile> {
+  const [first, ...rest] = candidates;
+  if (first === undefined) throw new Error(`${hint} (${errors.join('; ')})`);
+  const [spec, key, wrap] = first;
+  try {
+    const run = fn(await load(spec), key);
+    if (run !== undefined) return wrap(run, options);
+    errors.push(`${spec}: no ${key} export`);
+  } catch (error) {
+    errors.push(`${spec}: ${String(error)}`);
+  }
+  return firstCompiler(rest, load, options, hint, errors);
+}
 
 const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
 
@@ -159,27 +249,27 @@ function mdxDir(root: string, cacheDir: string): string {
 }
 
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
-export async function compileMdx(file: string, root: string, cacheDir: string): Promise<string> {
+export async function compileMdx(
+  file: string,
+  root: string,
+  cacheDir: string,
+  options: CompileOptions = NO_OPTIONS,
+): Promise<string> {
   const source = await Bun.file(file).text();
   const target = join(mdxDir(root, cacheDir), `${relative(root, file)}.js`);
   // The dev server recompiles on every .mdx change: skip pages whose source did not change.
-  if (compiled.get(target) === source && (await Bun.file(target).exists())) return target;
-  compiler ??= loadCompiler();
-  const compile = await compiler;
-  const out = await compile(source, {
-    jsxImportSource: JSX_SOURCE,
-    baseUrl: pathToFileURL(file).href,
-  });
-  // baseUrl turns relative imports into file URLs; Bun's bundler wants plain paths.
-  const withPaths = out
-    .toString()
-    .replaceAll(FILE_URL, (_m, q: string, url: string) => `${q}${fileURLToPath(url)}${q}`);
-  const code = await resolveBareImports(withPaths, dirname(file));
+  const last = compiled.get(target);
+  if (last?.source === source && last.options === options && (await Bun.file(target).exists())) {
+    return target;
+  }
+  const compiler = compilers.get(options) ?? loadCompiler(options);
+  compilers.set(options, compiler);
+  const code = await resolveBareImports(await (await compiler)(source, file), dirname(file));
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)
     .text()
     .catch(() => '');
   if (prev !== code) await Bun.write(target, code);
-  compiled.set(target, source);
+  compiled.set(target, { source, options });
   return target;
 }
