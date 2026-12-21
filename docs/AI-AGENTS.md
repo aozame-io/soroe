@@ -170,7 +170,7 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
 
 ### 足す順番
 
-1. **マニフェスト（`/manifests/components.json`・`docs.json`・`components.html`）** — いちばん先。
+1. **マニフェスト（`/manifests/components.json`・`docs.json`・`components.html`）** — いちばん先。**実装済み**（[docs/ai/manifests.md](ai/manifests.md)、`mise run test:manifest-mcp` で公式の `@storybook/mcp` が読めることを確かめる）。
    - 材料はもうある: `index.json`（ストーリーの一覧）、docgen（React・Vue ほか）、JSDoc の読み取り、`manifest` タグ（既定のタグとして実装済み）、
      composition（`refs`）。足すのは「部品ごとにまとめ直して、ストーリーのコードを `snippet` に入れて書き出す」部分と、`features.componentsManifest`。
    - これだけで、**公式の `@storybook/mcp`（Chromatic の公開 MCP と同じもの）がそのまま soroe のビルド結果で動く**ようになる。
