@@ -1,4 +1,4 @@
-# すべての PR と main への push で検査を回す。
+# すべての PR と main への push で検査を回す。main への push で通ったら、Release（release.yml）がそれを受けて動く。
 #
 # **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
 # ジョブは「検査とビルド」「テスト」の 2 本だけにまとめ、並列に走らせる。
@@ -25,15 +25,12 @@ on:
   push:
     branches: [main]
     paths: *paths
-  # 公開の前に同じ検査を回す（release.yml から呼ぶ）
-  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   # 同じ PR に続けて push したら、古いほうの実行は捨てる。main は 1 本ずつ最後まで走らせる。
-  # release.yml から呼ばれたときは github.workflow が呼び出し元（Release）になるので、ふだんの CI とは別の組になる
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
