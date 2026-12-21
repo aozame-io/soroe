@@ -62,7 +62,8 @@ mise run release:version -- 0.0.3-rc.0    # 段を飛ばすときは版を指定
 - GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 
-書き換わった `package.json`（全パッケージ）と `bun.lock` を PR にして main に入れる。版の変更は単独の PR にしなくてよい。
+書き換わった `package.json`（全パッケージ）と `bun.lock` を PR にして main に入れる。
+版を変えた PR には `release` ラベルが自動で付く（`.github/workflows/release-label.yml`。版を戻すと外れる）。マージすると公開されるので、レビューのときの目印にする。版の変更は単独の PR にしなくてよい。
 
 ## npm への認証（Trusted Publishing）
 
