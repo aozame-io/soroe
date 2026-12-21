@@ -1,7 +1,7 @@
 /**
  * MDX docs pages (`*.mdx`). Read statically for the index, and compiled with `satteri` (Rust) or
  * `@mdx-js/mdx` into the cache dir so that both the dev server and `build` import plain JS.
- * Both are optional peer dependencies, only loaded when the project has `.mdx` files.
+ * satteri comes with web-catalog (optional dependency); both are only loaded when the project has `.mdx` files.
  */
 import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -195,7 +195,7 @@ export function loadCompiler(
     options,
     withOptions
       ? 'mdxPluginOptions need @mdx-js/mdx. Install it with "bun add -d @mdx-js/mdx".'
-      : 'MDX docs need an MDX compiler. Install one with "bun add -d satteri" (or @mdx-js/mdx).',
+      : 'MDX docs need an MDX compiler: satteri, installed with web-catalog, could not be loaded. Reinstall without omitting optional dependencies, or add @mdx-js/mdx ("bun add -d @mdx-js/mdx").',
     [],
   );
 }
