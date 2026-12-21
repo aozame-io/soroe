@@ -5,15 +5,15 @@ Container API and places the HTML on the canvas. Framework components used as is
 or Vue) get ordinary stories with the matching renderer.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
-import { astro } from 'soroe/astro';
+import { defineConfig } from '@soroe/soroe';
+import { astro } from '@soroe/soroe/astro';
 
 export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir }) });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/astro/plugin"]
+plugins = ["@soroe/soroe/astro/plugin"]
 ```
 
 Install `astro` and `@astrojs/compiler` in the project. Declare `.astro` imports for TypeScript:
@@ -39,8 +39,8 @@ const { title, tone = 'info' } = Astro.props;
 Args become props. The `slots` arg maps slot names to HTML:
 
 ```ts file=src/components/Callout.stories.ts
-import type { Meta, StoryObj } from 'soroe';
-import { expect, waitFor } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, waitFor } from '@soroe/soroe/test';
 
 import Callout from './Callout.astro';
 

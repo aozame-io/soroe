@@ -9,7 +9,7 @@ bun add -d @soroe/addon-mdx
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   addons: ['@soroe/addon-mdx'],
@@ -35,7 +35,7 @@ By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it wit
 ## A component page
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -49,7 +49,7 @@ export const Disabled: Story = { args: { disabled: true } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'soroe/blocks';
+import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -80,7 +80,7 @@ replaces the generated Autodocs page. The [doc blocks](./doc-blocks.md) then ref
 Give the page its own title instead:
 
 ```mdx file=src/Introduction.mdx
-import { Meta } from 'soroe/blocks';
+import { Meta } from '@soroe/soroe/blocks';
 
 <Meta title="Introduction" />
 
@@ -94,7 +94,7 @@ Components for Acme's products. Start with the **Components** section in the sid
 MDX can import and render your components (React or hono/jsx):
 
 ```mdx file=src/Colors.mdx
-import { Meta } from 'soroe/blocks';
+import { Meta } from '@soroe/soroe/blocks';
 
 import { Button } from './components/Button';
 
@@ -113,8 +113,8 @@ satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install it
 (`bun add -d @mdx-js/mdx remark-gfm`):
 
 ```ts nocheck
+import { defineConfig } from '@soroe/soroe';
 import remarkGfm from 'remark-gfm';
-import { defineConfig } from 'soroe';
 
 export default defineConfig({
   addons: [

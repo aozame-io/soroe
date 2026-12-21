@@ -73,12 +73,12 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 
 正式版の前に試してもらう版。`x.y.z-alpha.N` / `x.y.z-beta.N` / `x.y.z-rc.N` の形だけを出せる（ほかの形は検査で落とす）。
 
-| 段      | 使いどころ                                       | npm の dist-tag | 入れ方                 |
-| ------- | ------------------------------------------------ | --------------- | ---------------------- |
-| `alpha` | 作りかけ。API も変わりうる。早く触ってほしいとき | `alpha`         | `npm i -D soroe@alpha` |
-| `beta`  | 機能はそろった。不具合を探してほしいとき         | `beta`          | `npm i -D soroe@beta`  |
-| `rc`    | このまま正式版にするつもり。最後の確認           | `rc`            | `npm i -D soroe@rc`    |
-| 正式版  | ふだん使う版                                     | `latest`        | `npm i -D soroe`       |
+| 段      | 使いどころ                                       | npm の dist-tag | 入れ方                        |
+| ------- | ------------------------------------------------ | --------------- | ----------------------------- |
+| `alpha` | 作りかけ。API も変わりうる。早く触ってほしいとき | `alpha`         | `npm i -D @soroe/soroe@alpha` |
+| `beta`  | 機能はそろった。不具合を探してほしいとき         | `beta`          | `npm i -D @soroe/soroe@beta`  |
+| `rc`    | このまま正式版にするつもり。最後の確認           | `rc`            | `npm i -D @soroe/soroe@rc`    |
+| 正式版  | ふだん使う版                                     | `latest`        | `npm i -D @soroe/soroe`       |
 
 ```sh
 mise run release:version -- alpha         # 0.0.1 → 0.0.2-alpha.0 → 0.0.2-alpha.1 …
@@ -89,9 +89,9 @@ mise run release:version -- 0.0.3-rc.0    # 段を飛ばすときは版を指定
 ```
 
 - 同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.0.2-beta.1`）
-- プレリリースは `latest` を動かさない。`npm i soroe` の人は正式版のまま
-- dist-tag は段ごとに最後に出した版を指す（`soroe@beta` は最新の beta）
-- 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.0`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
+- プレリリースは `latest` を動かさない。`npm i @soroe/soroe` の人は正式版のまま
+- dist-tag は段ごとに最後に出した版を指す（`@soroe/soroe@beta` は最新の beta）
+- 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`@soroe/soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.0`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
 - GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 

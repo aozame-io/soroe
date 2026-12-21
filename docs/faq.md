@@ -35,8 +35,8 @@ must be a plain string, not a computed value.
 
 ## A Vue or Svelte file does not compile
 
-Add the plugin to the `bunfig.toml` in your project folder: `soroe/plugins/vue` or
-`soroe/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
+Add the plugin to the `bunfig.toml` in your project folder: `@soroe/soroe/plugins/vue` or
+`@soroe/soroe/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
 
 ## Does Soroe collect telemetry?
 

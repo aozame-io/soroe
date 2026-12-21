@@ -53,7 +53,7 @@ differences is also added to the job summary. Change the folder with `--report` 
 `soroe.config.ts` sets project-wide defaults with the same keys.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -118,7 +118,7 @@ again (loaders, play function and all) for each one. Modes set on the preview or
 and merged by name, so a story can turn one off with `disable: true`.
 
 ```tsx file=src/components/Button.stories.tsx project=modes
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -157,7 +157,7 @@ When a story has modes, `viewports` is not used: give a mode a `viewport` instea
 that changes from run to run.
 
 ```ts file=src/clock.ts
-import { isVisualTest } from 'soroe';
+import { isVisualTest } from '@soroe/soroe';
 
 export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z') : new Date());
 ```

@@ -3,15 +3,15 @@
 Svelte components from a SvelteKit project render with mocked `$app/*` modules.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
-import { sveltekit } from 'soroe/sveltekit';
+import { defineConfig } from '@soroe/soroe';
+import { sveltekit } from '@soroe/soroe/sveltekit';
 
 export default defineConfig({ ...sveltekit(), title: 'Acme Blog' });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/sveltekit/plugin"]
+plugins = ["@soroe/soroe/sveltekit/plugin"]
 ```
 
 The plugin compiles `.svelte` files and replaces `$app/navigation`, `$app/state`, `$app/stores`,
@@ -26,10 +26,10 @@ setting it is an error), and every mock goes back to its default before each sto
 - `page`, `navigating` and `updated` from `$app/state` are writable.
 - Every function of `$app/navigation` is a spy, listed in the Actions panel as
   `$app/navigation::goto` and so on. Clicking a link does not navigate; it calls `link` from
-  `soroe/sveltekit/navigation.mock`. New windows (`target="_blank"`), `download` links and
+  `@soroe/soroe/sveltekit/navigation.mock`. New windows (`target="_blank"`), `download` links and
   clicks with a modifier key or the middle button are left to the browser.
 - `use:enhance` handles `method="post"` forms: instead of a server, it calls `formAction` from
-  `soroe/sveltekit/forms.mock`, then follows SvelteKit's flow for the result (reset the form and
+  `@soroe/soroe/sveltekit/forms.mock`, then follows SvelteKit's flow for the result (reset the form and
   `refreshAll()` on success, `page.form` / `page.status`, `goto` for a redirect, `page.error`).
 - `afterNavigate` is called once after mounting; `setAfterNavigate()` sets the navigation it receives.
 
@@ -56,9 +56,9 @@ setting it is an error), and every mock goes back to its default before each sto
 
 ```ts file=src/lib/Subscribe.stories.ts
 import { page } from '$app/state';
-import type { Meta, StoryObj } from 'soroe';
-import { formAction } from 'soroe/sveltekit/forms.mock';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { formAction } from '@soroe/soroe/sveltekit/forms.mock';
+import { expect } from '@soroe/soroe/test';
 
 import Subscribe from './Subscribe.svelte';
 

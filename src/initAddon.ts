@@ -30,7 +30,7 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-} from 'soroe/manager';
+} from '@soroe/soroe/manager';
 
 import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './constants';
 
@@ -75,8 +75,8 @@ addons.register(ADDON_ID, () => {
 `;
 
 const PREVIEW = `/** Preview half: runs in the canvas iframe, with the same exports as a preview file. */
-import type { Decorator } from 'soroe';
-import { addons, useEffect, useGlobals } from 'soroe/preview-api';
+import type { Decorator } from '@soroe/soroe';
+import { addons, useEffect, useGlobals } from '@soroe/soroe/preview-api';
 
 import { EVENTS, GLOBAL_KEY } from './constants';
 

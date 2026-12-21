@@ -6,7 +6,7 @@
  * ```toml
  * # bunfig.toml of the Astro project
  * [serve.static]
- * plugins = ["soroe/astro/plugin"]
+ * plugins = ["@soroe/soroe/astro/plugin"]
  * ```
  */
 import { basename, relative } from 'node:path';

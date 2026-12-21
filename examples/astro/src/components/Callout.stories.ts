@@ -1,4 +1,4 @@
-import { assert, waitFor, type Meta, type StoryObj } from 'soroe';
+import { assert, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
 
 import Callout from './Callout.astro';
 

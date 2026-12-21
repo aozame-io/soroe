@@ -1,6 +1,6 @@
 /**
  * The preview's copy of the status store (`experimental_getStatusStore` from
- * `soroe/preview-api`). It asks the manager for its statuses when first used, sends every
+ * `@soroe/soroe/preview-api`). It asks the manager for its statuses when first used, sends every
  * change to the manager, and takes the manager's changes.
  */
 import {

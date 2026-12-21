@@ -11,7 +11,7 @@ CSF Factories (CSF Next).
 Write the preview file with `definePreview`:
 
 ```ts file=.soroe/preview.ts
-import { definePreview } from 'soroe';
+import { definePreview } from '@soroe/soroe';
 
 export default definePreview({
   parameters: { layout: 'centered' },
@@ -27,7 +27,7 @@ Addons whose preview part you want typed and applied in unit tests can be passed
 Import the preview into the story file and build from it. The file needs no default export:
 
 ```tsx file=src/components/Button.stories.tsx
-import { expect, fn } from 'soroe/test';
+import { expect, fn } from '@soroe/soroe/test';
 
 import preview from '../../.soroe/preview';
 import { Button } from './Button';
@@ -64,7 +64,7 @@ function. Tests appear under their story in the sidebar (tagged `test-fn`), and 
 `soroe test`, Vitest and bun test. They are not shown on docs pages.
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import { expect, fn } from 'soroe/test';
+import { expect, fn } from '@soroe/soroe/test';
 
 import preview from '../../.soroe/preview';
 import { LoginForm } from './LoginForm';

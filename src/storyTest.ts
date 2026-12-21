@@ -4,7 +4,7 @@ import { readAnnotations } from './annotations';
  * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
  * runs its `play` function and, with `parameters.a11y.test: 'error'`, checks accessibility.
  *
- * Used by the Vitest plugin (`soroe/vitest`) and by `soroe/bun-test`.
+ * Used by the Vitest plugin (`@soroe/soroe/vitest`) and by `@soroe/soroe/bun-test`.
  * Needs a DOM: a real browser (Vitest browser mode) or happy-dom / jsdom.
  */
 import { a11yMode, checkA11y } from './client/preview/a11y';
@@ -40,7 +40,7 @@ export type TagFilter = {
 };
 
 export type StoryTestOptions = {
-  /** Renderer module (`soroe/react`, `soroe/vanilla`, `soroe/hono` or your own). */
+  /** Renderer module (`@soroe/soroe/react`, `@soroe/soroe/vanilla`, `@soroe/soroe/hono` or your own). */
   renderer: unknown;
   /** Your preview file's default export (global decorators, parameters, globals). */
   preview?: unknown;

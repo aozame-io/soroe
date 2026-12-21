@@ -7,7 +7,7 @@ components below. Show them as ordinary folders, or collapse some by default, in
 `.soroe/manager.ts`:
 
 ```ts file=.soroe/manager.ts
-import { addons } from 'soroe/manager';
+import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
   sidebar: {
@@ -23,7 +23,7 @@ Entries are listed in the order their files are found. Set `storySort` in `soroe
 order them; it takes the same values as Storybook's `options.storySort`:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   storySort: {
@@ -47,7 +47,7 @@ options.
 numeric prefix used for ordering:
 
 ```ts file=.soroe/manager.ts project=labels
-import { addons } from 'soroe/manager';
+import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
   sidebar: { renderLabel: ({ name }) => name.replace(/^\d+-/u, '') },

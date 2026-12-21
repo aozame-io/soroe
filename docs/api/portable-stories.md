@@ -1,6 +1,6 @@
 # Portable stories
 
-Functions from `soroe` to use stories outside the catalog, typically in unit tests. A guide with a
+Functions from `@soroe/soroe` to use stories outside the catalog, typically in unit tests. A guide with a
 full example is in [Stories in unit tests](../writing-tests/integrations/stories-in-unit-tests.md).
 
 ## `composeStories(module, options?)`

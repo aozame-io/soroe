@@ -5,7 +5,7 @@ Storybook render React components in its UI, so they need the **React compatibil
 when you want to use such a package as it is:
 
 ```ts nocheck
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   managerMode: 'react',
@@ -18,7 +18,7 @@ compatibility plugin to `bunfig.toml`:
 
 ```toml
 [serve.static]
-plugins = ["soroe/storybook-compat"]
+plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
 The project needs `react` and `react-dom`; the UI and the addons share the project's React. The UI is
@@ -33,9 +33,9 @@ The Storybook modules an addon imports are replaced with Soroe's implementations
 | `storybook/manager-api` (`@storybook/manager-api`)                                  | `addons`, `types`, and the React hooks (`useStorybookApi`, `useStorybookState`, `useGlobals`, `useArgs`...)                                                                                                       |
 | `storybook/theming` (`@storybook/theming`)                                          | `create`, `themes`, `convert`, `ensure`, and an emotion-free `styled`, `css`, `keyframes`, `Global`, `ThemeProvider`, `useTheme`, `withTheme`                                                                     |
 | `storybook/internal/components` (`@storybook/components`)                           | `Button`, `IconButton`, `ToggleButton`, `Select`, `AddonPanel`, `Badge`, `Placeholder`, `Separator`, `Spaced`, `Bar`, `ScrollArea`, `Link`, `TooltipLinkList`, `WithTooltip`, `TabButton`, `H1`–`H3`, `P`, `Code` |
-| `storybook/internal/core-events`, `storybook/internal/csf`, `storybook/preview-api` | `soroe/core-events`, the CSF helpers, `soroe/preview-api`                                                                                                                                                         |
-| `storybook/test` (`@storybook/test`)                                                | `soroe/test`, so stories that still import it keep working                                                                                                                                                        |
-| `storybook/actions` (`@storybook/addon-actions`)                                    | `soroe/actions`                                                                                                                                                                                                   |
+| `storybook/internal/core-events`, `storybook/internal/csf`, `storybook/preview-api` | `@soroe/soroe/core-events`, the CSF helpers, `@soroe/soroe/preview-api`                                                                                                                                           |
+| `storybook/test` (`@storybook/test`)                                                | `@soroe/soroe/test`, so stories that still import it keep working                                                                                                                                                 |
+| `storybook/actions` (`@storybook/addon-actions`)                                    | `@soroe/soroe/actions`                                                                                                                                                                                            |
 | `storybook/internal/types`                                                          | Types only                                                                                                                                                                                                        |
 
 Verified with `@storybook/addon-themes` 11.0.7 and `storybook-dark-mode` 5.0.0. Importing Storybook

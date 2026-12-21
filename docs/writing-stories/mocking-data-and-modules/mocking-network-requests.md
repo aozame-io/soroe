@@ -17,7 +17,7 @@ bunx msw init public
 Serve that folder and register the addon:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   // mockServiceWorker.js must be served from the site root
@@ -29,8 +29,8 @@ export default defineConfig({
 Then start the worker from the preview file with the addon's loader:
 
 ```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import type { Preview } from 'soroe';
 
 const preview: Preview = { loaders: [mswLoader()] };
 export default preview;
@@ -42,7 +42,7 @@ compatibility plugin to your `bunfig.toml`:
 
 ```toml
 [serve.static]
-plugins = ["soroe/storybook-compat"]
+plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
 ## Write handlers
@@ -50,9 +50,9 @@ plugins = ["soroe/storybook-compat"]
 Handlers go in `parameters.msw` and use MSW's own `http`, `graphql`, `HttpResponse` and `delay`:
 
 ```tsx file=src/components/UserProfile.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 import { delay, http, HttpResponse } from 'msw';
-import type { Meta, StoryObj } from 'soroe';
-import { expect } from 'soroe/test';
 
 import { UserProfile } from './UserProfile';
 

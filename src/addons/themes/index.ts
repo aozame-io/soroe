@@ -1,7 +1,7 @@
 /**
- * `soroe/addons/themes`: switch a story between themes from the toolbar.
+ * `@soroe/soroe/addons/themes`: switch a story between themes from the toolbar.
  *
- *   import { withThemeByDataAttribute } from 'soroe/addons/themes';
+ *   import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
  *   export default {
  *     decorators: [
  *       withThemeByDataAttribute({ themes: { light: 'light', dark: 'dark' }, defaultTheme: 'light' }),
@@ -14,7 +14,7 @@
  *
  * Do not also declare a `theme` entry in `globalTypes`, or two pickers will drive the same global.
  *
- * Register it in the config (`addons: ['soroe/addons/themes']`) to get the toolbar picker.
+ * Register it in the config (`addons: ['@soroe/soroe/addons/themes']`) to get the toolbar picker.
  */
 import { emit } from '../../client/preview/hub';
 import { isRecord, stringOr } from '../../guards';

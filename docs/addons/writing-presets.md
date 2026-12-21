@@ -17,7 +17,7 @@ export const previewAnnotations = (entries: string[] = [], options: Options = {}
 ```
 
 ```ts file=addons/notes/manager.ts
-import { addons, h, types, useParameter } from 'soroe/manager';
+import { addons, h, types, useParameter } from '@soroe/soroe/manager';
 
 function Notes(): HTMLElement {
   return h('div', { style: 'padding: 12px' }, String(useParameter('notes', '')));
@@ -37,7 +37,7 @@ export const parameters = { notes: '', layout: 'centered' };
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   addons: [{ name: './addons/notes', options: { compact: true } }],

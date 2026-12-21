@@ -3,13 +3,13 @@
  *
  * ```ts
  * // soroe.config.ts
- * import { defineConfig } from 'soroe';
- * import { nextjs } from 'soroe/nextjs';
+ * import { defineConfig } from '@soroe/soroe';
+ * import { nextjs } from '@soroe/soroe/nextjs';
  *
  * export default defineConfig({ ...nextjs(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`soroe/nextjs/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/nextjs/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

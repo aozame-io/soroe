@@ -1,5 +1,5 @@
 /**
- * `next/cache` for the catalog, and `soroe/nextjs/cache.mock` (Storybook's
+ * `next/cache` for the catalog, and `@soroe/soroe/nextjs/cache.mock` (Storybook's
  * `@storybook/nextjs-vite/cache.mock`): every export is a named spy, so a story can assert on it
  * (`expect(revalidatePath).toHaveBeenCalledWith('/')`). Calls show in the Actions panel.
  */

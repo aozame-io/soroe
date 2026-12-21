@@ -33,7 +33,7 @@ export type ResolvedAddon = {
 /**
  * Addons that are part of the core, like Storybook's measure: on unless `features` turns them off.
  * The optional ones (themes, pseudo-states, links, design, i18n) are listed in `addons` by the user,
- * e.g. `'soroe/addons/themes'`, as with Storybook's addon packages.
+ * e.g. `'@soroe/soroe/addons/themes'`, as with Storybook's addon packages.
  */
 export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   {
@@ -55,16 +55,16 @@ export const A11Y_ADDON = '@soroe/addon-a11y';
  * `'none'` ones have no counterpart and are skipped with a warning.
  */
 const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
-  '@storybook/addon-themes': 'soroe/addons/themes',
-  '@storybook/addon-links': 'soroe/addons/links',
-  '@storybook/addon-designs': 'soroe/addons/design',
-  'storybook-addon-pseudo-states': 'soroe/addons/pseudo-states',
-  'storybook-addon-remix-react-router': 'soroe/addons/react-router',
-  'storybook-i18n': 'soroe/addons/i18n',
-  'storybook-react-i18next': 'soroe/addons/react-i18next',
-  'storybook-addon-tag-badges': 'soroe/addons/tag-badges',
-  'storybook-dark-mode': 'soroe/addons/dark-mode',
-  '@vueless/storybook-dark-mode': 'soroe/addons/dark-mode',
+  '@storybook/addon-themes': '@soroe/soroe/addons/themes',
+  '@storybook/addon-links': '@soroe/soroe/addons/links',
+  '@storybook/addon-designs': '@soroe/soroe/addons/design',
+  'storybook-addon-pseudo-states': '@soroe/soroe/addons/pseudo-states',
+  'storybook-addon-remix-react-router': '@soroe/soroe/addons/react-router',
+  'storybook-i18n': '@soroe/soroe/addons/i18n',
+  'storybook-react-i18next': '@soroe/soroe/addons/react-i18next',
+  'storybook-addon-tag-badges': '@soroe/soroe/addons/tag-badges',
+  'storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
+  '@vueless/storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -191,7 +191,7 @@ async function load(
   if (alias !== undefined && alias.use === undefined) return undefined;
   const name = alias?.use ?? given;
   // Bundled addons come from the running soroe itself, wherever the project installed it.
-  const from = name.startsWith('soroe/') ? PACKAGE_ROOT : root;
+  const from = name.startsWith('@soroe/soroe/') ? PACKAGE_ROOT : root;
   const spec = specifier(name, root);
   const direct = await tryResolve(spec, from);
   if (direct !== undefined && isPresetFile(direct))

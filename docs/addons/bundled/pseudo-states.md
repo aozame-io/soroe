@@ -5,13 +5,13 @@ The pseudo-states addon shows components in states that normally need a pointer 
 Toggle them from the toolbar, or fix them in a story:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/pseudo-states'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/pseudo-states'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import './button.css';
 

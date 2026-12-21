@@ -1,5 +1,5 @@
+import { assert, fn, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
 import { html } from 'lit';
-import { assert, fn, waitFor, type Meta, type StoryObj } from 'soroe';
 
 import './TagInput';
 

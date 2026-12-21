@@ -1,7 +1,7 @@
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
 
 import { loginErrors, loginSubmits } from '../../../shared/plays';
 import './LoginForm';

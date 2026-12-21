@@ -5,8 +5,8 @@ Soroe, interaction tests are [play functions](../writing-stories/play-function.m
 attached with [`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story).
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect, fn, waitFor } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, waitFor } from '@soroe/soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -50,7 +50,7 @@ function (story, then meta, then preview); assertions there count as part of the
 the preview runs once before the first story.
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   beforeAll: () => {

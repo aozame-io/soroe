@@ -8,7 +8,7 @@ import { defineRule, findProperty, topLevelInit, unwrap } from '../utils.js';
 /** @import { Node } from '../types' */
 
 /**
- * The package an addon entry names: `soroe/addons/themes` -> `soroe`,
+ * The package an addon entry names: `@soroe/soroe/addons/themes` -> `@soroe/soroe`,
  * `@scope/addon-x/preset` -> `@scope/addon-x`. `undefined` for local files (`./addon`, `/abs`, `C:\`, `file:`).
  * @param {string} addon
  */

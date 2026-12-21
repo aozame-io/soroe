@@ -42,9 +42,9 @@ cat >"$RESULTS/env.json" <<JSON
 { "date": "$(date -u +%FT%TZ)", "cpu": "$(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || sysctl -n machdep.cpu.brand_string)",
   "cores": $(getconf _NPROCESSORS_ONLN), "os": "$(uname -sr)", "bun": "$(bun --version)", "node": "$(node --version)", "wc": "$LABEL" }
 JSON
-rm -f "$WORK"/soroe-*.tgz
+rm -f "$WORK"/soroe-soroe-*.tgz
 (cd "$WORK/soroe" && npm pack --ignore-scripts --silent --pack-destination "$WORK" >/dev/null)
-TARBALL=$(ls "$WORK"/soroe-*.tgz)
+TARBALL=$(ls "$WORK"/soroe-soroe-*.tgz)
 
 for fw in "${FWS[@]}"; do
   tools="wc sb"

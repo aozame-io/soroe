@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { message: string; kind: 'info' | 'success' | 'error'; dismissible: boolean };
 

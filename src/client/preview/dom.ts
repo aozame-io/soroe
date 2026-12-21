@@ -95,7 +95,7 @@ function docsThemeOf(value: unknown): unknown {
 }
 
 /**
- * `parameters.docs.theme` (a theme from `soroe/theming`) colors docs pages. Like Storybook,
+ * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages. Like Storybook,
  * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
  */
 export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {

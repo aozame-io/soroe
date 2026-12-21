@@ -37,7 +37,7 @@ export type UserConfig = {
   preview?: string | undefined;
   /**
    * Manager UI file, run in the catalog UI before it starts. Like `.storybook/manager.ts`:
-   * call `addons.setConfig({ theme })` from `soroe/manager` there. Default `.soroe/manager.ts`.
+   * call `addons.setConfig({ theme })` from `@soroe/soroe/manager` there. Default `.soroe/manager.ts`.
    */
   manager?: string | undefined;
   /**
@@ -80,7 +80,7 @@ export type UserConfig = {
    */
   mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
   /**
-   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'soroe/addons/themes'`,
+   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'@soroe/soroe/addons/themes'`,
    * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
    * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
    */
@@ -108,7 +108,7 @@ export type UserConfig = {
    */
   typescript?: { reactDocgen?: false | 'react-docgen-typescript' | undefined } | undefined;
   /**
-   * `'light'` (default): the manager UI has no framework; addons use `soroe/manager` and
+   * `'light'` (default): the manager UI has no framework; addons use `@soroe/soroe/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
    * Needs `react` and `react-dom` in the project. See docs/addons/storybook-addons.md for what is supported.

@@ -12,7 +12,7 @@ rm -rf "$WORK" && mkdir -p "$WORK"
 for side in BASE HEAD; do
   dir=${!side}
   (cd "$dir" && npm pack --ignore-scripts --silent --pack-destination "$WORK" >/dev/null)
-  mv "$WORK"/soroe-*.tgz "$WORK/$side.tgz"
+  mv "$WORK"/soroe-soroe-*.tgz "$WORK/$side.tgz"
 done
 median() { sort -n | awk '{a[NR]=$1} END {print a[int((NR+1)/2)]}'; }
 for pm in $PMS; do

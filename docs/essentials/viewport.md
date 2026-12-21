@@ -7,7 +7,7 @@ By default the menu offers small mobile (320×568), large mobile (414×896), tab
 (1280×1024). Replace the list with `parameters.viewport.options`:
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: {
@@ -27,7 +27,7 @@ The selection is the `viewport` global, `{ value: '<id>', isRotated: boolean }`.
 width and height.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

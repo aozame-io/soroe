@@ -3,13 +3,13 @@
  *
  * ```ts
  * // soroe.config.ts
- * import { defineConfig } from 'soroe';
- * import { nuxt } from 'soroe/nuxt';
+ * import { defineConfig } from '@soroe/soroe';
+ * import { nuxt } from '@soroe/soroe/nuxt';
  *
  * export default defineConfig({ ...nuxt(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`soroe/nuxt/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/nuxt/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

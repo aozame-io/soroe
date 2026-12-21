@@ -1,6 +1,6 @@
-import { assert, waitFor, type Meta, type StoryObj } from 'soroe';
-import { cookies } from 'soroe/nextjs/headers.mock';
-import { expect } from 'soroe/test';
+import { assert, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
+import { cookies } from '@soroe/soroe/nextjs/headers.mock';
+import { expect } from '@soroe/soroe/test';
 
 import { Greeting } from './Greeting';
 

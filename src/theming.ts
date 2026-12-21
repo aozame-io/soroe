@@ -1,10 +1,10 @@
 /**
- * `soroe/theming`: themes for the catalog UI, with the same variable names as
+ * `@soroe/soroe/theming`: themes for the catalog UI, with the same variable names as
  * Storybook's `storybook/theming` (`create`, `themes.light` / `themes.dark` / `themes.normal`).
  *
  *   // .soroe/manager.ts
- *   import { addons } from 'soroe/manager';
- *   import { create } from 'soroe/theming';
+ *   import { addons } from '@soroe/soroe/manager';
+ *   import { create } from '@soroe/soroe/theming';
  *   addons.setConfig({ theme: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#3fb950' }) });
  *
  * Without a theme the UI follows the OS (`prefers-color-scheme`), like Storybook's "normal" theme.

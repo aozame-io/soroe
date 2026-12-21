@@ -1,6 +1,6 @@
 // Interaction tests shared by every framework's stories. They query the DOM through shadow roots
 // too (the Lit components render into shadow DOM), so one play function fits all implementations.
-import { expect, userEvent, waitFor } from 'soroe/test';
+import { expect, userEvent, waitFor } from '@soroe/soroe/test';
 
 import { orders, money, type Product } from './data';
 

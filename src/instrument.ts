@@ -2,7 +2,7 @@ import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
 /**
  * The hook that lets the Interactions panel list (and the debugger pause) what a `play` function
- * does. `soroe/test` (expect, userEvent, Testing Library) and the small helpers in
+ * does. `@soroe/soroe/test` (expect, userEvent, Testing Library) and the small helpers in
  * `soroe` call it; the preview installs it while a play function runs.
  */
 export type Instrument = {
@@ -72,7 +72,7 @@ export function describeValue(value: unknown): string {
   return String(value);
 }
 
-/** What `soroe/test` gives the preview once loaded (mock resets, `canvas` / `userEvent`). */
+/** What `@soroe/soroe/test` gives the preview once loaded (mock resets, `canvas` / `userEvent`). */
 export type TestApi = {
   /** Resets spies per `parameters.test` and names the spies in `args` after their arg. */
   resetMocks: (parameters: Record<string, unknown>, args: Record<string, unknown>) => void;
@@ -90,15 +90,15 @@ export function registerTestApi(api: TestApi): void {
   h[TEST_API] = api;
 }
 
-/** Loads `soroe/test` (a separate chunk: only stories with a play function pay for it). */
+/** Loads `@soroe/soroe/test` (a separate chunk: only stories with a play function pay for it). */
 export async function ensureTestApi(): Promise<TestApi> {
   await import('./test');
   const api = loadedTestApi();
-  if (api === undefined) throw new Error('soroe/test did not register itself');
+  if (api === undefined) throw new Error('@soroe/soroe/test did not register itself');
   return api;
 }
 
-/** The loaded `soroe/test`, if a story (or a play function) has imported it. */
+/** The loaded `@soroe/soroe/test`, if a story (or a play function) has imported it. */
 export function loadedTestApi(): TestApi | undefined {
   const h: TestHolder & typeof globalThis = globalThis;
   return h[TEST_API];

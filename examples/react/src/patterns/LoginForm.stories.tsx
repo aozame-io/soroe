@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'soroe';
-import { expect, fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -42,7 +42,7 @@ export const InvalidSubmit: Story = {
   },
 };
 
-/** Written like a Storybook interaction test (`storybook/test` → `soroe/test`). */
+/** Written like a Storybook interaction test (`storybook/test` → `@soroe/soroe/test`). */
 export const ValidSubmit: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');

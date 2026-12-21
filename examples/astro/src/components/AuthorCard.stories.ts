@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import AuthorCard from './AuthorCard.astro';
 

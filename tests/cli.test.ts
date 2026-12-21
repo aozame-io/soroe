@@ -244,12 +244,12 @@ describe('init', () => {
         join(react, 'package.json'),
         JSON.stringify({ dependencies: { react: '19', 'react-dom': '19' } }),
       );
-      // The generated files import 'soroe' and React, as an installed project would.
+      // The generated files import '@soroe/soroe' and React, as an installed project would.
       const repo = join(import.meta.dir, '..');
-      await mkdir(join(react, 'node_modules'));
+      await mkdir(join(react, 'node_modules/@soroe'), { recursive: true });
       await Promise.all(
         [
-          ['soroe', repo],
+          ['@soroe/soroe', repo],
           ['react', join(repo, 'node_modules/react')],
           ['react-dom', join(repo, 'node_modules/react-dom')],
         ].map(([name = '', target = '']) =>

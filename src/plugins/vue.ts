@@ -6,7 +6,7 @@
  *
  * ```toml
  * [serve.static]
- * plugins = ["soroe/plugins/vue"]
+ * plugins = ["@soroe/soroe/plugins/vue"]
  * ```
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles

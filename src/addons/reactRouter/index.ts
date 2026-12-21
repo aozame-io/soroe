@@ -2,7 +2,7 @@
 // Jonathan MASSUCHETTI (src/addons/reactRouter/LICENSE). Changed for soroe: stricter types,
 // and soroe's preview API instead of Storybook's.
 /**
- * `soroe/addons/react-router`: React Router in stories, the same API as
+ * `@soroe/soroe/addons/react-router`: React Router in stories, the same API as
  * `storybook-addon-remix-react-router` (ported from it). Needs `react-router` 7 or 8.
  */
 import type { ReactRouterAddonStoryParameters } from './components/ReactRouterDecorator';

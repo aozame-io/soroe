@@ -4,7 +4,7 @@
 Every option is optional.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Acme UI',
@@ -12,7 +12,7 @@ export default defineConfig({
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
   storySort: { order: ['Introduction', 'Components', '*'] },
-  addons: ['soroe/addons/themes'],
+  addons: ['@soroe/soroe/addons/themes'],
   features: { measure: false },
   tags: { experimental: { defaultFilterSelection: 'exclude' } },
   port: 6006,

@@ -3,13 +3,13 @@
  *
  * ```ts
  * // soroe.config.ts
- * import { defineConfig } from 'soroe';
- * import { astro } from 'soroe/astro';
+ * import { defineConfig } from '@soroe/soroe';
+ * import { astro } from '@soroe/soroe/astro';
  *
  * export default defineConfig({ ...astro({ islands: 'react' }), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`soroe/astro/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/astro/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

@@ -10,7 +10,7 @@ bun add -d @soroe/addon-a11y
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   addons: ['@soroe/addon-a11y'],
@@ -36,7 +36,7 @@ downloaded while the panel is closed. With
 | `'off'`            | No check, axe-core is not loaded                      |
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: {
@@ -52,7 +52,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

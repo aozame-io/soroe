@@ -10,7 +10,7 @@ By default, Soroe looks for `src/**/*.stories.{ts,tsx,js,jsx,mjs}` and
 `soroe.config.ts`:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   stories: ['src/**/*.stories.tsx', 'packages/*/src/**/*.stories.tsx'],
@@ -24,8 +24,8 @@ one broken file does not hide the others. Keep `title`, `tags`, `name` and `incl
 ## The default export
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
 
@@ -61,7 +61,7 @@ Each named export becomes a story. The export name becomes the display name (`Pr
 using an array of export names or a regular expression:
 
 ```tsx file=src/components/UserList.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { UserList } from './UserList';
 
@@ -88,7 +88,7 @@ A story is normally an object (CSF 3). The older function form, where the export
 that takes args, still works:
 
 ```tsx file=src/components/Legacy.stories.tsx
-import type { Meta, Story } from 'soroe';
+import type { Meta, Story } from '@soroe/soroe';
 
 import { Button, type ButtonProps } from './Button';
 
@@ -107,7 +107,7 @@ it; see [CSF Factories](./csf-factories.md).
 Stories are plain objects, so you can reuse their args:
 
 ```tsx file=src/components/Toolbar.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 import * as ButtonStories from './Button.stories';

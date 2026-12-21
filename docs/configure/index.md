@@ -9,14 +9,14 @@ A project is configured with up to three files. All of them are optional.
 | `.soroe/manager.ts`    | in the catalog UI                         | UI options and theme (`addons.setConfig`)                        | `.storybook/manager.ts` |
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Acme UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
-  addons: ['soroe/addons/themes'],
+  addons: ['@soroe/soroe/addons/themes'],
   outDir: 'dist/catalog',
 });
 ```

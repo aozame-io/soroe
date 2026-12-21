@@ -1,4 +1,4 @@
-import { assert, find, type Meta, type StoryObj } from 'soroe';
+import { assert, find, type Meta, type StoryObj } from '@soroe/soroe';
 
 import { SiteHeader } from './SiteHeader';
 

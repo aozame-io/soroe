@@ -5,7 +5,7 @@ renderer and compile JSX to `hono/jsx/dom`, in `tsconfig.json` (`"jsxImportSourc
 or with a pragma per file:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'hono' });
 ```
@@ -45,8 +45,8 @@ export function Toggle({ label, defaultOn = false, onToggle }: ToggleProps) {
 
 ```tsx file=src/components/Toggle.stories.tsx
 /** @jsxImportSource hono/jsx/dom */
-import type { Meta, StoryObj } from 'soroe';
-import { expect, fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { Toggle } from './Toggle';
 

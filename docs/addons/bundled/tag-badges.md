@@ -5,13 +5,13 @@ sidebar, and in the toolbar for the open story or docs page. It reads the same c
 community addon `storybook-addon-tag-badges`.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/tag-badges'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/tag-badges'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 function Button({ label }: { label: string }) {
   return <button type="button">{label}</button>;
@@ -52,8 +52,11 @@ Set `tagBadges` in `.soroe/manager.ts`. Put your entries before the defaults: a 
 first entry that matches it.
 
 ```ts file=.soroe/manager.ts
-import { defaultConfig, type TagBadgeParameters } from 'soroe/addons/tag-badges/manager-helpers';
-import { addons } from 'soroe/manager';
+import {
+  defaultConfig,
+  type TagBadgeParameters,
+} from '@soroe/soroe/addons/tag-badges/manager-helpers';
+import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
   tagBadges: [

@@ -1,5 +1,5 @@
 /**
- * `fn()` of `soroe`: the same Vitest spy as `fn()` of `soroe/test` (src/spy.ts), so
+ * `fn()` of `soroe`: the same Vitest spy as `fn()` of `@soroe/soroe/test` (src/spy.ts), so
  * `expect(spy).toHaveBeenCalled()` works on it and it is reset between stories, as in Storybook.
  */
 import { isMockFunction, type Mock } from './spy';

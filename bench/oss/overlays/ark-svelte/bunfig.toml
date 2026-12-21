@@ -1,2 +1,2 @@
 [serve.static]
-plugins = ["soroe/sveltekit/plugin"]
+plugins = ["@soroe/soroe/sveltekit/plugin"]

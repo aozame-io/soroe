@@ -47,7 +47,7 @@ sample() { # sample <dir>
   rm -f "$dir/bun.lock"
   cp -R "$ex/src" "$ex/.soroe" "$ex/soroe.config.ts" "$dir/"
   # Storybook's preview: the same file, typed with Storybook's Preview
-  sed "s#import type { Preview } from 'soroe';#import type { Preview } from '@storybook/react-vite';#" \
+  sed "s#import type { Preview } from '@soroe/soroe';#import type { Preview } from '@storybook/react-vite';#" \
     "$ex/.soroe/preview.tsx" >"$dir/.storybook/preview.tsx"
   # the Markdown docs page -> MDX for Storybook (front matter dropped)
   {

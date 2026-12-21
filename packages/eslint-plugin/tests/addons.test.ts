@@ -13,7 +13,7 @@ const pkg = join(dir, 'package.json');
 writeFileSync(
   pkg,
   JSON.stringify({
-    dependencies: { soroe: '0.0.1' },
+    dependencies: { '@soroe/soroe': '0.0.1' },
     devDependencies: { '@acme/addon-x': '1.0.0' },
   }),
 );
@@ -24,7 +24,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const options = [{ packageJsonLocation: pkg }];
 
 test('packageOf', () => {
-  expect(packageOf('soroe/addons/themes')).toBe('soroe');
+  expect(packageOf('@soroe/soroe/addons/themes')).toBe('@soroe/soroe');
   expect(packageOf('@acme/addon-x/preset')).toBe('@acme/addon-x');
   expect(packageOf('./local-addon')).toBeUndefined();
   expect(packageOf(String.raw`C:\addons\x`)).toBeUndefined();
@@ -34,11 +34,11 @@ test('packageOf', () => {
 run('no-uninstalled-addons', noUninstalledAddons, {
   valid: [
     {
-      code: "export default defineConfig({ addons: ['soroe/addons/themes', { name: '@acme/addon-x/preset' }, './local'] });",
+      code: "export default defineConfig({ addons: ['@soroe/soroe/addons/themes', { name: '@acme/addon-x/preset' }, './local'] });",
       options,
     },
     {
-      code: "const config = defineConfig({ addons: ['soroe/addons/links'] }); export default config;",
+      code: "const config = defineConfig({ addons: ['@soroe/soroe/addons/links'] }); export default config;",
       options,
     },
     {
@@ -54,7 +54,7 @@ run('no-uninstalled-addons', noUninstalledAddons, {
     { code: 'export default addons;', options },
     { code: 'export default config();', options },
     { code: "export const stories = ['x'];", options },
-    { code: "export const addons = ['soroe/addons/design'];", options },
+    { code: "export const addons = ['@soroe/soroe/addons/design'];", options },
     { code: 'export function f() {}', options },
     { code: 'module.exports = { addons: ["@acme/addon-x"] };', options },
   ],
@@ -71,7 +71,7 @@ run('no-uninstalled-addons', noUninstalledAddons, {
       ],
     },
     {
-      code: "export default { addons: ['soroe/addons/themes'] } satisfies Config;",
+      code: "export default { addons: ['@soroe/soroe/addons/themes'] } satisfies Config;",
       options: [{ packageJsonLocation: noDeps }],
       errors: [{ messageId: 'addonIsNotInstalled' }],
     },

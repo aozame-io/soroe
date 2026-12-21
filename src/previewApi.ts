@@ -1,7 +1,7 @@
 /**
- * `soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
+ * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
  *
- *   import { emit, on, onStoryRendered } from 'soroe/preview-api';
+ *   import { emit, on, onStoryRendered } from '@soroe/soroe/preview-api';
  *
  * Events are plain names; prefix them with your addon id (`"msw/status"`) to avoid clashes.
  * Payloads cross `postMessage`, so they must be structured-cloneable (no functions or DOM nodes).

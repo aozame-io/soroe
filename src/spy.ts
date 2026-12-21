@@ -1,10 +1,10 @@
 /**
- * The spies of `soroe` and `soroe/test`, as in Storybook's `storybook/test`
+ * The spies of `soroe` and `@soroe/soroe/test`, as in Storybook's `storybook/test`
  * (core/src/test/spy.ts): Vitest's mocks, kept in a registry of our own.
  *
  * @vitest/spy stopped tracking `fn()` mocks for `restoreAllMocks()` in Vitest 4, so the helpers
  * below go through every mock made by `fn()` / `spyOn()` (and the framework / module mocks, which
- * use `fn()` too) and reset it between stories. Loaded without the rest of `soroe/test`
+ * use `fn()` too) and reset it between stories. Loaded without the rest of `@soroe/soroe/test`
  * (vendor/spy.js shares its copy of @vitest/spy with vendor/testing.js).
  */
 import {

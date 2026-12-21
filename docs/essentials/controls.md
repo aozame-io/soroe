@@ -28,7 +28,7 @@ no value in `args` still gets a control from its type: a union of string literal
 ## Choosing controls with argTypes
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -66,7 +66,7 @@ The full list of `argTypes` fields is in the [ArgTypes reference](../api/arg-typ
 `parameters.controls` changes how the panel looks for a story, a component or the whole catalog:
 
 ```tsx file=src/components/ConfiguredControls.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

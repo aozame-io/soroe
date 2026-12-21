@@ -11,7 +11,7 @@ Call `sb.mock()` in the preview file, with a dynamic `import()` of the module. T
 the catalog is built, so write the path as a string literal:
 
 ```ts file=.soroe/preview.ts
-import { sb, type Preview } from 'soroe';
+import { sb, type Preview } from '@soroe/soroe';
 
 // Every exported function becomes a spy that returns undefined
 sb.mock(import('../src/lib/session'));
@@ -25,7 +25,7 @@ export default preview;
 The `mocks` option of `soroe.config.ts` does the same, and also accepts package names:
 
 ```ts file=soroe.config.ts project=config
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   mocks: ['./src/lib/analytics.ts', { path: './src/lib/api.ts', spy: true }],
@@ -38,8 +38,8 @@ Use `mocked()` to reach the spy with its types, and set its behavior in `beforeE
 before every render, so each story starts from a clean state:
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect, mocked } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, mocked } from '@soroe/soroe/test';
 
 import { getCurrentUser } from '../lib/session';
 import { Greeting } from './Greeting';
@@ -71,15 +71,15 @@ To provide a hand-written replacement instead of automatic spies, put a file wit
 project root.
 
 ```ts file=src/lib/__mocks__/analytics.ts project=config
-import { fn } from 'soroe/test';
+import { fn } from '@soroe/soroe/test';
 
 /** Records events instead of sending them. */
 export const track = fn().mockName('track');
 ```
 
 ```tsx file=src/components/TrackedButton.stories.tsx project=config
-import type { Meta, StoryObj } from 'soroe';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect } from '@soroe/soroe/test';
 
 import { track } from '../lib/analytics';
 

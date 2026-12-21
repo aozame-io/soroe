@@ -19,7 +19,7 @@ title. The page's name in the sidebar is its first heading.
 Change the globs with `docs` in `soroe.config.ts`:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   docs: ['src/**/*.docs.md', 'src/**/*.mdx', 'guides/**/*.md'],

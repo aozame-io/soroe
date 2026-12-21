@@ -5,7 +5,7 @@
 Images and other files imported from JavaScript are bundled by Bun, which gives you their URL:
 
 ```tsx file=src/components/Logo.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import logo from '../logo.svg';
 
@@ -36,7 +36,7 @@ in a static folder. A `public/` folder is used automatically; list others with `
 option as Storybook's:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   staticDirs: ['static', { from: './brand', to: '/brand' }],
@@ -68,7 +68,7 @@ stops the build with an error.
 in builds. Use it for font stylesheets, meta tags or scripts that must load before your components:
 
 ```ts file=soroe.config.ts project=head
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   previewHead: '<link rel="stylesheet" href="/fonts.css" />',
@@ -79,7 +79,7 @@ As in Storybook, each of `previewHead`, `previewBody` (the start of the canvas p
 `managerHead` (the catalog UI's `<head>`) can be a function that gets the HTML so far:
 
 ```ts file=soroe.config.ts project=body
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   previewBody: (body) => `${body}<div id="portal-root"></div>`,

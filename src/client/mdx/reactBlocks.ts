@@ -1,6 +1,6 @@
 /**
  * Storybook's doc blocks for the project's own React components (`@storybook/addon-docs/blocks`
- * imported from a `.tsx` file, through `soroe/storybook-compat`). They render soroe's blocks
+ * imported from a `.tsx` file, through `@soroe/soroe/storybook-compat`). They render soroe's blocks
  * (./blocks.ts) inside React; `useOf`, `HeaderMdx`, `AnchorMdx` and `DocsContainer` are as in
  * Storybook. MDX files get ./blocks.ts directly.
  */

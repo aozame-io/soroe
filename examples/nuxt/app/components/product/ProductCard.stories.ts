@@ -1,5 +1,5 @@
-import { assert, find, type Meta, type StoryObj } from 'soroe';
-import { getRouter } from 'soroe/nuxt/app';
+import { assert, find, type Meta, type StoryObj } from '@soroe/soroe';
+import { getRouter } from '@soroe/soroe/nuxt/app';
 import { h } from 'vue';
 
 import { NuxtLink } from '#components';

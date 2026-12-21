@@ -7,7 +7,7 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs'],
   framework: { name: '@storybook/react-vite', options: {} },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
-  // The story files import helpers from 'soroe'; point that at Storybook's equivalents
+  // The story files import helpers from '@soroe/soroe'; point that at Storybook's equivalents
   // so the very same files run under both tools.
   viteFinal: (c) => {
     c.resolve ??= {};

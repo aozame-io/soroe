@@ -1,4 +1,4 @@
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 // HMR の E2E 専用。試験はこの写し（e2e/.hmr/）のストーリーを書き換えて、画面が追いつくかを見る。
 export default defineConfig({

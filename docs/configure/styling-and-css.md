@@ -8,7 +8,7 @@ Import global stylesheets in the preview file. Component files can import their 
 bundles it, and in static builds each story file's CSS is split out and loaded with it.
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import '../src/global.css';
 
@@ -43,7 +43,7 @@ plugins = ["bun-plugin-tailwind"]
 ```
 
 ```tsx file=.soroe/preview.tsx project=tailwind
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import '../src/app.css';
 
@@ -52,7 +52,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Pill.stories.tsx project=tailwind
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 function Pill({ label }: { label: string }) {
   return <span className="rounded-full bg-indigo-100 px-3 py-1 text-indigo-900">{label}</span>;

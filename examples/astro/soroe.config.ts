@@ -1,5 +1,5 @@
-import { defineConfig } from 'soroe';
-import { astro } from 'soroe/astro';
+import { defineConfig } from '@soroe/soroe';
+import { astro } from '@soroe/soroe/astro';
 
 // .astro のストーリーと、アイランド（React の部品）のストーリーを 1 つのカタログに並べる
 export default defineConfig({

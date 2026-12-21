@@ -40,8 +40,8 @@ PUBLIC_RELEASE=false
 # 出してよい版の形。x.y.z か、プレリリースの x.y.z-alpha.N / -beta.N / -rc.N
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'
 
-# npm の dist-tag。プレリリースはその段の名前（alpha・beta・rc）に出し、npm i soroe の latest は動かさない。
-# 使う人は npm i soroe@beta のように段を選んで入れる
+# npm の dist-tag。プレリリースはその段の名前（alpha・beta・rc）に出し、npm i @soroe/soroe の latest は動かさない。
+# 使う人は npm i @soroe/soroe@beta のように段を選んで入れる
 dist_tag() {
   if [[ $1 =~ -(alpha|beta|rc)\. ]]; then echo "${BASH_REMATCH[1]}"; else echo latest; fi
 }
@@ -256,7 +256,7 @@ older_than_release() {
 }
 
 # 正式版を出したあと、alpha・beta・rc の dist-tag がそれより古い版を指していたら正式版に寄せる。
-# npm i soroe@beta が、もう出た正式版より古い beta を入れないようにするため。
+# npm i @soroe/soroe@beta が、もう出た正式版より古い beta を入れないようにするため。
 # 新しいプレリリース（例: 次の版の beta）を指している dist-tag は動かさない。無い dist-tag は作らない
 retag() {
   local version dir name tags tag current

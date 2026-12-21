@@ -12,13 +12,13 @@ element is created for you, string, number and boolean args become attributes, a
 `onSomething` callbacks listen to the `something` event.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'vanilla' });
 ```
 
 ```ts file=src/components/Alert.stories.ts
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { message: string; kind: 'info' | 'error' };
 

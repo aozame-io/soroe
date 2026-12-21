@@ -1,6 +1,6 @@
 /**
  * The manager's copy of the status store (`experimental_getStatusStore`), synced with the preview's
- * copy. Needs no DOM, so `soroe/manager` can be imported anywhere.
+ * copy. Needs no DOM, so `@soroe/soroe/manager` can be imported anywhere.
  */
 import {
   CHANGE_DETECTION_STATUS_TYPE_ID,
