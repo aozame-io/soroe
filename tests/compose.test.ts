@@ -76,6 +76,21 @@ describe('prepareStory', () => {
     );
     expect(fnStory(context({ n: 1 }))).toBe(2);
   });
+
+  test("a renderer's `decorated` hook sees what each decorator returned, unless it is Story() itself", () => {
+    const seen: unknown[] = [];
+    const decorated = (result: unknown, story: () => unknown): unknown => {
+      seen.push(result);
+      return { wrapped: result, inner: story() };
+    };
+    const fnStory = decorateStory(
+      () => 'story',
+      [(Story): unknown => Story(), (): unknown => 'wrapper'],
+      decorated,
+    );
+    expect(fnStory(context({}))).toEqual({ wrapped: 'wrapper', inner: 'story' });
+    expect(seen).toEqual(['wrapper']);
+  });
 });
 
 describe('inferControls', () => {

@@ -151,6 +151,31 @@ describe('svelte renderer', () => {
     expect(el.innerHTML).toBe('');
   });
 
+  test("a decorator's wrapper component gets the story as `children`, as in Storybook", async () => {
+    const svelte = await import('../src/renderers/svelte');
+    const { default: Wrap } = (await import('./fixtures/svelte/Wrap.svelte')) as unknown as {
+      default: () => unknown;
+    };
+    const { default: Rating } =
+      (await import('../examples/svelte/src/Rating.svelte')) as unknown as {
+        default: () => unknown;
+      };
+    const el = canvas();
+    const story = () => ({ Component: Rating, props: { label: 'Inner', max: 2 } });
+    await svelte.render(
+      () => svelte.decorated({ Component: Wrap, props: { theme: 'dark' } }, story),
+      el,
+      ctx(el),
+    );
+    expect(el.querySelectorAll('.wrap[data-theme="dark"] button')).toHaveLength(2);
+    // A bare component works too; re-rendering swaps the inner story.
+    await svelte.render(() => svelte.decorated(Wrap, story), el, ctx(el));
+    expect(el.querySelector<HTMLElement>('.wrap')?.dataset['theme']).toBe('light');
+    expect(el.querySelectorAll('.wrap button')).toHaveLength(2);
+    svelte.unmount(el);
+    expect(el.innerHTML).toBe('');
+  });
+
   test('default render and source snippets', async () => {
     const svelte = await import('../src/renderers/svelte');
     expect(() => svelte.defaultRender('div', {})).toThrow('must be a Svelte component');

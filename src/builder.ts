@@ -74,6 +74,7 @@ export async function writePreviewEntry(
       ? 'const __preview = {};'
       : `import * as __preview from ${JSON.stringify(config.preview)};`,
     `import { start } from ${JSON.stringify(RUNTIME)};`,
+    `import { bridgeFastRefresh } from ${JSON.stringify(join(CLIENT, 'preview/refresh.ts'))};`,
     ...addonPreviews(config).map((p, i) => `import * as __addon${i} from ${JSON.stringify(p)};`),
     `const addons = [${addonPreviews(config)
       .map((_, i) => `__addon${i}.default ?? __addon${i}`)
@@ -94,11 +95,12 @@ export async function writePreviewEntry(
     '    for (const [i, mod] of mods.entries()) if (mod !== undefined) updated[paths[i]] = mod;',
     '    void preview.then((p) => p.hotUpdate(updated));',
     '  });',
+    // Preact / hono/jsx components get Bun's React Fast Refresh too: re-render on its updates.
+    '  if (!__renderer.fastRefresh) bridgeFastRefresh(() => void preview.then((p) => p.hotUpdate({})));',
     '}',
     '',
   ];
   const entry = join(config.cacheDir, 'preview.ts');
-  // Avoid touching the file when nothing changed (keeps watchers quiet).
   await writeIfChanged(entry, lines.join('\n'));
   return entry;
 }

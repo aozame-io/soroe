@@ -5,6 +5,7 @@
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { isPlainObject, isRecord } from './guards';
 import { withHooks } from './previewHooks';
@@ -85,7 +86,9 @@ export function decorateStory(
       ref.last = undefined;
       const result = withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
       // A decorator that returns `Story()` as is needs no wrapping.
-      return decorated === undefined || result === ref.last ? result : decorated(result, () => Story());
+      return decorated === undefined || result === ref.last
+        ? result
+        : decorated(result, () => Story());
     };
   }, base);
 }
@@ -112,7 +115,7 @@ function fallbackRender(exportName: string, component: unknown, options: Prepare
         `Story "${exportName}" has no render function and meta has no \`component\`.`,
       );
     }
-    return options.defaultRender(component, args);
+    return options.defaultRender(latestComponent(component), args);
   };
 }
 
@@ -156,11 +159,11 @@ export function prepareStory(
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
-    unboundStoryFn: decorateStory(render, [
-      ...story.decorators,
-      ...meta.decorators,
-      ...preview.decorators,
-    ], options.decorated),
+    unboundStoryFn: decorateStory(
+      render,
+      [...story.decorators, ...meta.decorators, ...preview.decorators],
+      options.decorated,
+    ),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
     play: story.play,
