@@ -24,7 +24,7 @@ import { renderDocs } from './docs';
 import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
-import { isMdxEntry, renderMdxDocs } from './mdxDocs';
+import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { createPlaySession, type PlayAction } from './play';
 
 export type ControllerOptions = {
@@ -77,6 +77,20 @@ export function createController(o: ControllerOptions) {
     docsRoot.replaceChildren();
   }
 
+  const docsOptions = (entry: IndexEntry) => ({
+    entry,
+    index,
+    preview,
+    renderer,
+    globals,
+    load,
+    container: docsRoot,
+    withActions: (prepared: PreparedStory, args: Args) => actions.withActions(prepared, args),
+    onNavigate: (id: string) => {
+      post({ type: 'navigate', id });
+    },
+  });
+
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     clear();
     root.hidden = true;
@@ -85,17 +99,7 @@ export function createController(o: ControllerOptions) {
     applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     if (isMdxEntry(entry)) {
-      docsCleanup = await renderMdxDocs({
-        entry,
-        index,
-        preview,
-        renderer,
-        globals,
-        load,
-        container: docsRoot,
-        withActions: (prepared, args) => actions.withActions(prepared, args),
-        onNavigate: (id) => post({ type: 'navigate', id }),
-      });
+      docsCleanup = await renderMdxDocs(docsOptions(entry));
     } else if (entry.html === undefined) {
       const modules = await loadTitleModules(index, entry, load);
       if (mine !== token) return;
@@ -103,18 +107,11 @@ export function createController(o: ControllerOptions) {
       const meta = csfMeta(mod);
       applyGlobals(globals, readAnnotations(meta).parameters);
       applyDocsTheme(docsRoot, preview, meta);
-      docsCleanup = await renderDocs({
-        mod,
-        modules,
-        entry,
-        index,
-        preview,
-        renderer,
-        globals,
-        container: docsRoot,
-        withActions: (prepared, args) => actions.withActions(prepared, args),
-        onNavigate: (id) => post({ type: 'navigate', id }),
-      });
+      // Storybook's `parameters.docs.page`: the project's own autodocs page
+      const page = docsPage(preview, meta);
+      docsCleanup = await (page === undefined
+        ? renderDocs({ ...docsOptions(entry), mod, modules })
+        : renderMdxDocs({ ...docsOptions(entry), page }));
     } else docsRoot.append(markdownArticle(entry.html));
     runDocsHooks(entry);
     post({ type: 'docsRendered', id: entry.id });

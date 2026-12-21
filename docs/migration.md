@@ -105,5 +105,9 @@ While migrating, you can keep both tools working on the same files: type-only im
 plugins = ["soroe/storybook-compat"]
 ```
 
+With React installed, the plugin also lets docs pages use your own React doc blocks, `useOf`,
+`parameters.docs.page` / `container` / `components` (see
+[Doc blocks](./writing-docs/doc-blocks.md#your-own-blocks-in-react)).
+
 Aliases from `viteFinal` / `webpackFinal` (`resolve.alias`) become a small Bun plugin in the same
 list, or `paths` in tsconfig.json.

@@ -79,3 +79,5 @@ mise run fmt          # format and auto-fix
 
 Design notes are in [docs/PLAN.md](docs/PLAN.md) and the comparison with Storybook in
 [docs/STORYBOOK-PARITY.md](docs/STORYBOOK-PARITY.md) (both in Japanese).
+Releases are published to npm by GitHub Actions when the `version` in package.json is bumped on
+main; see [docs/RELEASE.md](docs/RELEASE.md) (in Japanese).

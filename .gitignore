@@ -15,3 +15,7 @@ test-results
 playwright-report
 /vendor
 docs/.snippets
+
+# bench/: measured numbers stay out of git (rerun the scripts)
+bench/results*/
+bench/*/results*/

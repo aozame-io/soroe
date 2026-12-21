@@ -1,0 +1,7 @@
+{
+  "name": "wcdeps",
+  "private": true,
+  "dependencies": {
+    "bun-plugin-tailwind": "0.1.2"
+  }
+}

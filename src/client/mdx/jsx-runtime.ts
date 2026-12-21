@@ -1,7 +1,9 @@
 /**
  * JSX runtime for compiled MDX: builds DOM nodes directly, so MDX pages work with every renderer.
  * Doc blocks return DOM. Any other component (e.g. a React component imported into the page)
- * gets a placeholder that the project's renderer mounts after the page is attached.
+ * gets a placeholder that the project's renderer mounts after the page is attached. Once the
+ * project imports Storybook's doc blocks into its own React components, React renders them in
+ * place instead, as on a Storybook docs page (./reactIslands.ts).
  */
 import { activeScope } from './scope';
 
@@ -16,6 +18,23 @@ export function block<P>(fn: (props: P) => Node): (props: P) => Node {
 }
 
 type Props = Record<string, unknown>;
+
+/** React on the page, set by ./reactIslands.ts once the project's code uses Storybook's blocks. */
+export type Islands = {
+  /** Renders a component that is not a doc block in place; returns its element. */
+  render: (type: unknown, props: Props) => Node;
+  /** Renders `parameters.docs.container` around the page into `el`; resolves once the page is in. */
+  container: (type: unknown, context: object, page: Node, el: HTMLElement) => Promise<void>;
+  /** Unmounts what the two above rendered. */
+  cleanup: () => void;
+};
+let islands: Islands | undefined;
+
+export function setIslands(value: Islands | undefined): void {
+  islands = value;
+}
+
+export const reactIslands = (): Islands | undefined => islands;
 
 export function append(parent: Element | DocumentFragment, child: unknown): void {
   if (child === null || child === undefined || typeof child === 'boolean') return;
@@ -75,11 +94,15 @@ export function jsx(type: unknown, props: Props): Node {
       append(out, Reflect.apply(type, undefined, [props]));
       return out;
     }
+    if (islands !== undefined) return islands.render(type, props);
     const mount = document.createElement('span');
     mount.className = 'soroe-mdx-component';
     activeScope().mountComponent(mount, () => Reflect.apply(type, undefined, [props]));
     return mount;
   }
+  // React.memo / forwardRef / lazy components are objects
+  if (islands !== undefined && typeof type === 'object' && type !== null)
+    return islands.render(type, props);
   throw new TypeError(`Unsupported JSX element type in MDX: ${String(type)}`);
 }
 

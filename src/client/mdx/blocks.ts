@@ -12,6 +12,13 @@ import type { IndexEntry } from '../../types';
  * ```
  */
 import { dedent, highlightInto } from '../highlight';
+import {
+  componentDescription,
+  copyButton,
+  sourceShown,
+  subtitleOf,
+  type CanvasAction,
+} from '../preview/docs';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
@@ -46,6 +53,14 @@ function storyOf(of: unknown, what: string): IndexEntry | HTMLElement {
   return r.stories[0] ?? problem(`${what}: ${r.title} has no stories.`);
 }
 
+/**
+ * Storybook's `useOf`: what `of` points to (`'meta'`, `'story'` and `'component'` mean the attached
+ * file), as `{ type: 'story', story }` or `{ type: 'meta', csfFile, preparedMeta }`. Works in an
+ * MDX page and in the project's React doc blocks.
+ */
+export const useOf = (of: unknown, validTypes?: readonly string[]): unknown =>
+  activeScope().useOf(of, validTypes);
+
 /** Attaches the page to a stories file. Renders nothing. */
 export const Meta = block((props: Of & { title?: string; name?: string }): Node => {
   if (props.of !== undefined) activeScope().attach(props.of);
@@ -63,14 +78,42 @@ export const Title = block((props: { children?: unknown }): Node => {
   return h1;
 });
 
-export const Subtitle = block((props: { children?: unknown }): Node =>
-  el('p', 'soroe-docs-subtitle', typeof props.children === 'string' ? props.children : ''),
-);
+type MetaOf = { preparedMeta: { parameters: Record<string, unknown>; component?: unknown } };
 
-/** JSDoc of the story / component (rendered to HTML at index time). */
+/** The CSF file an `of` (or the page) is attached to, as `useOf` gives it; none on a page alone. */
+function metaOf(of: unknown): MetaOf | undefined {
+  try {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- useOf('meta') の形（docsOf.ts）
+    return activeScope().useOf(of ?? 'meta', ['meta']) as MetaOf;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The text given, else the meta's `componentSubtitle` / `docs.subtitle` (as Storybook). */
+export const Subtitle = block((props: Of & { children?: unknown }): Node => {
+  const text =
+    typeof props.children === 'string'
+      ? props.children
+      : subtitleOf(metaOf(props.of)?.preparedMeta.parameters ?? {});
+  return el('p', 'soroe-docs-subtitle', text ?? '');
+});
+
+/**
+ * A story's JSDoc, or the component's description (`docs.description.component`, the meta's JSDoc,
+ * else docgen's), as Storybook's `<Description />`.
+ */
 export const Description = block((props: Of): Node => {
   const scope = activeScope();
   const r = scope.resolve(props.of);
+  const meta = r?.kind === 'story' ? undefined : metaOf(props.of);
+  if (meta !== undefined) {
+    const { parameters, component } = meta.preparedMeta;
+    return (
+      componentDescription(parameters, component, scope.entry.description) ??
+      el('div', 'soroe-docs-desc')
+    );
+  }
   const html = r?.kind === 'story' ? r.entry.description : scope.entry.description;
   const wrap = el('div', 'soroe-docs-desc');
   // HTML produced by Bun.markdown at index time from the project's own comments (GFM tag filter on).
@@ -78,11 +121,25 @@ export const Description = block((props: Of): Node => {
   return wrap;
 });
 
-/** Story with its name, description and "Show code". */
-export const Canvas = block((props: Of & { sourceState?: 'hidden' | 'shown' }): Node => {
+type CanvasProps = Of & {
+  /**
+   * As Storybook: `'hidden'` "Show code" closed, `'shown'` open, `'none'` no code. Defaults to
+   * `parameters.docs.canvas.sourceState`.
+   */
+  sourceState?: 'hidden' | 'shown' | 'none';
+  additionalActions?: readonly CanvasAction[];
+};
+
+/** The story with "Show code" (and the buttons in `additionalActions`). */
+export const Canvas = block((props: CanvasProps): Node => {
   const story = storyOf(props.of, '<Canvas>');
   if (story instanceof HTMLElement) return story;
-  return activeScope().story(story, { heading: false, source: props.sourceState !== 'hidden' });
+  const { sourceState, additionalActions } = props;
+  return activeScope().story(story, {
+    heading: false,
+    ...(sourceState === undefined ? {} : { source: sourceShown(sourceState) }),
+    ...(additionalActions === undefined ? {} : { actions: additionalActions }),
+  });
 });
 
 /** Just the rendered story. */
@@ -127,11 +184,12 @@ export const Source = block((props: Of & { code?: string; language?: string }): 
     if (story instanceof HTMLElement) return story;
     code = activeScope().source(story);
   }
+  const text = dedent(code ?? '');
   const pre = el('pre', 'soroe-docs-code');
-  pre.append(
-    highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), dedent(code ?? '')),
-  );
-  return pre;
+  pre.append(highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), text));
+  const wrap = el('div', 'soroe-docs-code-block');
+  wrap.append(pre, copyButton(text, 'Copy code'));
+  return wrap;
 });
 
 export {
@@ -145,5 +203,13 @@ export {
   type Colors,
   type TypesetProps,
 } from './designBlocks';
-export { Anchor, anchorBlockIdFromId, Heading, Markdown, Subheading } from './textBlocks';
+export {
+  Anchor,
+  AnchorMdx,
+  anchorBlockIdFromId,
+  HeaderMdx,
+  Heading,
+  Markdown,
+  Subheading,
+} from './textBlocks';
 export type { TocParameters } from '../preview/toc';

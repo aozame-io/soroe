@@ -1,0 +1,134 @@
+# 版を上げて main に入れたら、npm に公開して GitHub のリリースを作る。
+# 本体（soroe）と packages/*（@soroe/*）は同じ版でそろえて毎回一緒に出す（変わっていないパッケージも）。
+# 版の元は本体の package.json の version。上げるときは `mise run release:version -- patch`。
+# 中身は scripts/release.sh（check / plan / publish / release）。
+#
+# 流れ（どれかが落ちたら後ろは走らない）:
+#   1. version: 版がそろっているか、npm に出ている一番新しい版から数字を飛ばさずに 1 段だけ進んでいるか
+#      （0.0.1 の次に 0.0.3・0.2.0 などは落とす）、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる。
+#      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）
+#   2. ci: CI（ci.yml）を丸ごと回す。落ちた版は出さない
+#   3. publish: 環境 npm で、全パッケージを npm に公開する（Trusted Publishing。トークンを置かない）。
+#      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/soroe/v/0.0.2）。
+#      正式版なら、古い版を指す alpha・beta・rc の dist-tag もその版に寄せる
+#   4. release: タグ v<版> と GitHub のリリースを作る
+#
+# **npm への認証は Trusted Publishing（OIDC）。** npmjs.com の各パッケージの設定で、このリポジトリの
+# このファイル（release.yml）と環境 npm を信頼させておく。手順は docs/RELEASE.md。
+# パッケージごとの最初の 1 回だけは npm にまだ無く、信頼の設定ができないので、環境 npm のシークレット
+# NPM_TOKEN（期限の短い Granular Access Token）で出す。出たら信頼を設定して、トークンは消す。
+#
+# **publish ジョブだけ GitHub ホストのランナー（ubuntu-24.04）で動かす。** npm の Trusted Publishing は
+# GitHub ホストのランナーにしか対応していない（ほかのジョブは CI と同じランナー）。
+#
+# 落ちたときは、Actions の画面から手で起動し直せる（workflow_dispatch）。公開済みのパッケージは飛ばし、
+# 足りないものとタグ・リリースだけを作る。
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json, 'packages/*/package.json']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # 公開は 1 本ずつ。途中で捨てると「npm には出たがタグが無い」が起きるので、キャンセルしない
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: 版を確かめる（npm にまだ無いか）
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+      url: ${{ steps.plan.outputs.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: scripts/release.sh plan
+
+  ci:
+    name: CI
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: $/.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: npm に公開
+    needs: [version, ci]
+    # 手で起動し直したときは、本体が公開済みでも走らせる（落ちて出ていないパッケージを出す。公開済みは飛ばす）
+    if: >-
+      !cancelled() && needs.version.result == 'success'
+      && (needs.ci.result == 'success'
+        || (needs.ci.result == 'skipped' && github.event_name == 'workflow_dispatch'))
+    # npm の Trusted Publishing は GitHub ホストのランナーだけが対象
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 公開は必ず環境 npm で行う（npmjs.com の信頼の設定もこの環境名を指定する。承認者などの保護もここに掛けられる）。
+    # 環境の URL は公開した版の本体の npm のページ（@soroe/* も同じ版で一緒に出る）
+    environment:
+      name: npm
+      url: ${{ needs.version.outputs.url }}
+    permissions:
+      contents: read
+      # npm の Trusted Publishing と provenance（来歴の証明）の署名に使う OIDC トークン
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: mise（node と bun、依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          # node は npm 11.5.1 以上のため（Trusted Publishing）。bun は mise の postinstall が依存を入れ、
+          # 同梱物（package.json の files にある生成物）を書き出すため
+          install_args: node bun
+          # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
+          cache: false
+      - name: npm に公開
+        env:
+          # パッケージごとの最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [[ -n $NPM_TOKEN ]]; then
+            npmrc="$RUNNER_TEMP/.npmrc"
+            # 鍵をコマンドラインに載せない。npm が .npmrc を読むときに環境変数を展開する
+            # shellcheck disable=SC2016
+            printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
+            export NPM_CONFIG_USERCONFIG=$npmrc
+          fi
+          scripts/release.sh publish
+          # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i soroe@beta が古い beta を入れないように）
+          scripts/release.sh retag
+
+  release:
+    name: タグと GitHub のリリース
+    needs: publish
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      # タグとリリースを作る
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: タグと GitHub のリリース
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # 全パッケージが npm に出ていて、タグ・リリースがまだ無いときだけ作る
+        run: scripts/release.sh release

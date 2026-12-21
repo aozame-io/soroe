@@ -29,6 +29,9 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/addon-actions': '#internal/actions',
   'storybook/test': '#internal/test',
   '@storybook/test': '#internal/test',
+  // Doc blocks in the project's own React components (MDX files get the DOM blocks from src/mdx.ts)
+  '@storybook/addon-docs/blocks': '#internal/client/mdx/reactBlocks',
+  '@storybook/blocks': '#internal/client/mdx/reactBlocks',
   'storybook/preview-api': '#internal/previewApi',
   'storybook/internal/preview-api': '#internal/previewApi',
   '@storybook/preview-api': '#internal/previewApi',
@@ -66,6 +69,16 @@ export function lightModeGuard(): BunPlugin {
   };
 }
 
+function installed(name: string, root: string): boolean {
+  try {
+    // oxlint-disable-next-line node/no-sync -- プラグインの setup は同期
+    Bun.resolveSync(name, root);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** `react` and `react-dom` (and their subpaths) from `root`, so addons and the stand-ins share them. */
 export function storybookCompat(root: string): BunPlugin {
   return {
@@ -74,6 +87,14 @@ export function storybookCompat(root: string): BunPlugin {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/compat/empty'),
       }));
+      // Docs pages render the project's own doc components with React, as Storybook's do
+      if (installed('react', root) && installed('react-dom', root)) {
+        build.onResolve({ filter: /^\.\.\/mdx\/docsReact$/u }, (args) =>
+          args.importer === ownPath('#internal/client/preview/mdxDocs')
+            ? { path: ownPath('#internal/client/mdx/docsReactLoad') }
+            : undefined,
+        );
+      }
       build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, (args) => {
         try {
           // oxlint-disable-next-line node/no-sync -- onResolve は同期で答える API

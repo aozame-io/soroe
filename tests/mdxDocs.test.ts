@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { Fragment, append, block, jsx, jsxs } from '../src/client/mdx/jsx-runtime';
-import { activeScope, withScope, type MdxScope } from '../src/client/mdx/scope';
+import { activeScope, showScope, withScope, type MdxScope } from '../src/client/mdx/scope';
 import { renderMdxDocs } from '../src/client/preview/mdxDocs';
 import type { CsfModule } from '../src/compose';
 import {
@@ -135,7 +135,7 @@ describe('MDX runtime and doc blocks', () => {
           jsx(blocks.Description, {}),
           jsx(blocks.Description, { of: csf['Primary'] }),
           jsx(blocks.Primary, {}),
-          jsx(blocks.Canvas, { of: csf['Secondary'], sourceState: 'hidden' }),
+          jsx(blocks.Canvas, { of: csf['Secondary'], sourceState: 'none' }),
           jsx(blocks.Story, { of: csf['Primary'] }),
           jsx(blocks.Stories, {}),
           jsx(blocks.Stories, { title: 'All', includePrimary: true }),
@@ -232,6 +232,7 @@ describe('MDX runtime and doc blocks', () => {
   });
 
   test('scope and block helpers', () => {
+    showScope(undefined);
     expect(() => activeScope()).toThrow('only be used inside an MDX docs page');
     const scope = { entry: index.entries['page--docs'] } as MdxScope;
     expect(withScope(scope, () => activeScope())).toBe(scope);

@@ -1,0 +1,13 @@
+diff --git a/packages/vue/src/components/toc/examples/with-collapsible.vue b/packages/vue/src/components/toc/examples/with-collapsible.vue
+index 2e15d72a5..420b86d54 100644
+--- a/packages/vue/src/components/toc/examples/with-collapsible.vue
++++ b/packages/vue/src/components/toc/examples/with-collapsible.vue
+@@ -4,7 +4,7 @@ import { Collapsible } from '@ark-ui/vue/collapsible'
+ import { Toc } from '@ark-ui/vue/toc'
+ import { ChevronRight } from 'lucide-vue-next'
+ import styles from 'styles/toc.module.css'
+-import collapsibleStyles from 'styles/Collapsible.module.css'
++import collapsibleStyles from 'styles/collapsible.module.css'
+ 
+ const items = [
+   { value: '04-introduction', depth: 2, label: 'Introduction', lines: 12 },

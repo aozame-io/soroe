@@ -154,6 +154,7 @@ body.soroe-grid {
 }
 
 .soroe-docs-source {
+  position: relative;
   background: var(--docs-hover-bg);
   border: 1px solid var(--docs-border);
   border-top: 0;
@@ -598,4 +599,36 @@ body.soroe-grid {
   .soroe-toc {
     display: none;
   }
+}
+
+.soroe-docs-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  padding: 4px 8px;
+  background: var(--docs-hover-bg);
+  border: 1px solid var(--docs-border);
+  border-top: 0;
+}
+
+.soroe-docs-actions button,
+.soroe-docs-copy {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--docs-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.soroe-docs-code-block {
+  position: relative;
+}
+
+.soroe-docs-code-block .soroe-docs-copy,
+.soroe-docs-source .soroe-docs-copy {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
 }

@@ -19,6 +19,20 @@ The renderer is picked from your `package.json`: the first of React (`react` and
 Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
 `renderer` in the config file to choose another one (see [Frameworks](./frameworks.md)).
 
+### Pre-releases
+
+Versions that are not final yet are published under their own tags and never replace the default
+one. Install one to try upcoming changes early:
+
+```sh
+bun add -d soroe@rc      # release candidate: expected to become the next release unchanged
+bun add -d soroe@beta    # feature complete, still being tested
+bun add -d soroe@alpha   # work in progress: APIs may still change
+```
+
+Keep the addons and the lint plugin on the same version as `soroe` (for example
+`@soroe/addon-mdx@beta` with `soroe@beta`): every package is released together with one version.
+
 ## Start the catalog
 
 ```sh

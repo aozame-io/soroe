@@ -1,0 +1,8 @@
+{
+  "story": "button--base",
+  "hmr": {
+    "file": "stories/core/components/Button/Button.story.tsx",
+    "find": "return <Button attributes",
+    "insert": "return <Button data-hmr=\"TAG\" attributes"
+  }
+}

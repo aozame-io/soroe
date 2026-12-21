@@ -1,0 +1,3 @@
+[serve.static]
+# soroe/storybook-compat: the Storybook imports in the project's own preview and doc blocks
+plugins = ["soroe/storybook-compat", "./wc-swc-plugin.ts"]

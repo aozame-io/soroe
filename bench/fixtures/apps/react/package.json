@@ -1,0 +1,26 @@
+{
+  "name": "fx-apps-react",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "msw": "2.15.0",
+    "msw-storybook-addon": "3.0.4",
+    "storybook": "11.0.7",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+[serve.static]
+plugins = ["soroe/plugins/vue", "./wc-alias.ts"]

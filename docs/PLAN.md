@@ -171,4 +171,4 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 1. **E2E を CI に入れる**: いまは手元の Playwright で確かめている（Controls・Actions・play・Docs・MDX・HMR・状態の保持・7 つのレンダラー）。`soroe test` は CI で回している
 2. **Solid のレンダラー**: Solid 2 の JSX 変換が安定したら、Vue・Svelte と同じくプラグインつきで足す
 3. **大きなリポジトリでの計測**: ストーリーが数千のとき、インデクサが重ければ Rust（napi）に差し替える。MDX は上の計測の目安で mdxjs-rs に替える
-4. **npm への公開**: いまは TypeScript のまま Bun で動かす前提。Node でも使うなら束ねたものを出す
+4. **npm への公開**: `version` を上げて main に入れると GitHub Actions が公開する（[RELEASE.md](RELEASE.md)）。いまは TypeScript のまま Bun で動かす前提。Node でも使うなら束ねたものを出す

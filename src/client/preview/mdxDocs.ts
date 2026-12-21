@@ -1,27 +1,36 @@
 /** Renders an MDX docs page: compiled MDX content + doc blocks, with stories mounted by the renderer. */
+import { readAnnotations } from '../../annotations';
 import type { CsfModule } from '../../compose';
 import { csfMeta } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
-import { append } from '../mdx/jsx-runtime';
-import { withScope, type MdxScope, type Resolved } from '../mdx/scope';
+import { loadDocsReact } from '../mdx/docsReact';
+import { append, reactIslands } from '../mdx/jsx-runtime';
+import { showScope, withScope, type MdxScope, type Resolved } from '../mdx/scope';
 import { createSlugger } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
 import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
+import { createUseOf, docsContext } from './docsOf';
 import { toError } from './dom';
 import { originalSource } from './storySources';
 import { addTableOfContents, tocParameters } from './toc';
 
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
   load: (importPath: string) => Promise<CsfModule>;
+  /**
+   * `parameters.docs.page` of a CSF file (Storybook's custom autodocs page, often an MDX template
+   * with `<Meta isTemplate />`): rendered attached to that file instead of an MDX entry's content.
+   */
+  page?: unknown;
 };
 
 type CsfFile = { importPath: string; mod: CsfModule; title: string; stories: IndexEntry[] };
 
 function loadCsfFiles(o: MdxDocsOptions): Promise<CsfFile[]> {
   const all = Object.values(o.index.entries).filter((e) => e.type === 'story');
+  const imports = o.page === undefined ? (o.entry.storiesImports ?? []) : [o.entry.importPath];
   return Promise.all(
-    (o.entry.storiesImports ?? []).map(async (importPath) => {
+    imports.map(async (importPath) => {
       const stories = all.filter((e) => e.importPath === importPath);
       return {
         importPath,
@@ -76,10 +85,37 @@ async function mountComponent(
   }
 }
 
+type DocsParams = { components?: unknown; container?: unknown };
+
+/** `parameters.docs` of a preview or a meta. */
+function docsOf(annotations: unknown): Record<string, unknown> {
+  const { docs } = readAnnotations(annotations).parameters;
+  return isRecord(docs) ? docs : {};
+}
+
+/** `parameters.docs` of the preview and the attached file (Storybook reads both). */
+function docsParameters(preview: unknown, csf: CsfFile | undefined): DocsParams {
+  const own = docsOf(preview);
+  const meta = csf === undefined ? {} : docsOf(csfMeta(csf.mod));
+  const merge = (k: string): unknown =>
+    isRecord(own[k]) && isRecord(meta[k]) ? { ...own[k], ...meta[k] } : (meta[k] ?? own[k]);
+  return { components: merge('components'), container: merge('container') };
+}
+
+/** `parameters.docs.page` (meta over preview) when it is a component, else the built-in page. */
+export function docsPage(preview: unknown, meta: unknown): unknown {
+  const page = docsOf(meta)['page'] ?? docsOf(preview)['page'];
+  return typeof page === 'function' ? page : undefined;
+}
+
 /** Renders the page and returns a cleanup function that unmounts every story and component. */
 export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
-  const [files, page] = await Promise.all([loadCsfFiles(o), o.load(o.entry.importPath)]);
-  const content = page['default'];
+  if (loadDocsReact !== undefined && reactIslands() === undefined) await loadDocsReact();
+  const [files, page] = await Promise.all([
+    loadCsfFiles(o),
+    o.page === undefined ? o.load(o.entry.importPath) : { default: o.page },
+  ]);
+  const content = page.default;
   if (typeof content !== 'function') throw new Error(`${o.entry.importPath} has no default export`);
 
   const find = resolver(files);
@@ -89,14 +125,24 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     const f = csfOf(e);
     return f === undefined ? undefined : { ...o, mod: f.mod, entry: e };
   };
-  let attached: Resolved | undefined;
+  // A docs.page template is attached to the file whose page it is
+  let attached: Resolved | undefined =
+    o.page === undefined || files[0] === undefined ? undefined : { kind: 'csf', ...files[0] };
   const stories: { section: NonNullable<ReturnType<typeof section>>; options: DocsOptions }[] = [];
   const components: { el: HTMLElement; render: () => unknown; ctx: StoryContext }[] = [];
   const pending: Promise<void>[] = [];
+  const ofOptions = {
+    files,
+    preview: o.preview,
+    renderer: o.renderer,
+    globals: o.globals,
+    resolve: (of: unknown) => (of === undefined ? attached : find(of)),
+  };
+  const useOf = createUseOf(ofOptions);
 
   const scope: MdxScope = {
     entry: o.entry,
-    resolve: (of) => (of === undefined ? attached : find(of)),
+    resolve: ofOptions.resolve,
     attach: (of) => {
       attached = find(of);
     },
@@ -122,21 +168,34 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     pending: (work) => {
       pending.push(work);
     },
+    useOf,
   };
 
   const article = document.createElement('article');
   article.className = 'soroe-docs soroe-markdown soroe-mdx';
+  showScope(scope);
+  const params = docsParameters(o.preview, o.page === undefined ? undefined : files[0]);
   append(
     article,
-    withScope(scope, () => Reflect.apply(content, undefined, [{}]) as unknown),
+    withScope(
+      scope,
+      () => Reflect.apply(content, undefined, [{ components: params.components ?? {} }]) as unknown,
+    ),
   );
-  o.container.append(article);
-  await Promise.all(pending);
   const attachedCsf = scope.resolve(undefined);
   const csf =
     attachedCsf?.kind === 'csf'
       ? files.find((f) => f.importPath === attachedCsf.importPath)
       : undefined;
+  const islands = reactIslands();
+  const { container } = docsParameters(o.preview, csf);
+  if (islands !== undefined && container !== undefined) {
+    const wrap = document.createElement('div');
+    wrap.className = 'soroe-docs-container';
+    o.container.append(wrap);
+    await islands.container(container, docsContext(ofOptions, useOf), article, wrap);
+  } else o.container.append(article);
+  await Promise.all(pending);
   const toc = tocParameters(o.preview, csf === undefined ? undefined : csfMeta(csf.mod));
   const stopToc = toc === undefined ? undefined : addTableOfContents(article, toc);
 
@@ -146,6 +205,8 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   ];
   return () => {
     stopToc?.();
+    showScope(undefined);
+    islands?.cleanup();
     for (const m of mounted) {
       if (m === undefined) continue;
       o.renderer.unmount(m.mount);
