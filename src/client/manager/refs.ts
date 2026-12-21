@@ -72,6 +72,11 @@ export async function loadRefs(): Promise<void> {
   }
 }
 
+/** Titles of the composed catalogs (their top-level group in the sidebar). */
+export function refTitles(): Set<string> {
+  return new Set(refs.map((r) => r.title));
+}
+
 export function refIndexEntries(): IndexEntry[] {
   return composed;
 }

@@ -3,6 +3,9 @@ import type { RefConfig } from './refs';
 import type { StorySort } from './storySort';
 import type { VisualSettings } from './visualSettings';
 
+/** One item of `addons` (Storybook's form). */
+export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
+
 export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
 export type UserConfig = {
@@ -14,6 +17,11 @@ export type UserConfig = {
   renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
   preview?: string | undefined;
+  /**
+   * Manager UI file, run in the catalog UI before it starts. Like `.storybook/manager.ts`:
+   * call `addons.setConfig({ theme })` from `web-catalog/manager` there. Default `.web-catalog/manager.ts`.
+   */
+  manager?: string | undefined;
   /** Directory copied/served as-is (images, fonts...). */
   staticDir?: string | undefined;
   /** Output directory for `web-catalog build`. */
@@ -30,6 +38,25 @@ export type UserConfig = {
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
   storySort?: StorySort | undefined;
   /**
+   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'web-catalog/addons/themes'`,
+   * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
+   * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
+   */
+  addons?: AddonEntry[] | undefined;
+  /**
+   * Turn built-in features off, like Storybook's `features` in main.ts:
+   * `{ backgrounds: false, measure: false, outline: false, viewport: false, controls: false,
+   * actions: false, interactions: false, toolbars: false }`. Everything is on by default.
+   */
+  features?: Features | undefined;
+  /**
+   * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
+   * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
+   * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
+   * Needs `react` and `react-dom` in the project. See docs/ADDONS.md for what is supported.
+   */
+  managerMode?: 'light' | 'react' | undefined;
+  /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
    * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
    * `false` turns a ref off.
@@ -45,6 +72,21 @@ export type VisualConfig = VisualSettings & {
   /** HTML report and failure images. Default `catalog-visual-report`. */
   reportDir?: string | undefined;
 };
+
+/** Built-in features (Storybook's core addons). `false` turns one off. */
+export type Features = Partial<
+  Record<
+    | 'actions'
+    | 'backgrounds'
+    | 'controls'
+    | 'interactions'
+    | 'measure'
+    | 'outline'
+    | 'toolbars'
+    | 'viewport',
+    boolean
+  >
+>;
 
 export function defineConfig(config: UserConfig): UserConfig {
   return config;

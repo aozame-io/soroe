@@ -3,7 +3,13 @@ import { isRecord, stringArray, stringOr } from '../../guards';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
 import type { A11yMode, A11yViolation, PlayStatus, PlayStep, ViewMode } from '../channel';
 
-type ManagerConfig = { title: string; dev: boolean; version: string };
+type ManagerConfig = {
+  title: string;
+  dev: boolean;
+  version: string;
+  /** `features` from the config: `false` turns a built-in feature off. */
+  features: Record<string, boolean>;
+};
 
 /** Written by the server into `<script type="application/json" id="wc-config">`. */
 function readConfig(): ManagerConfig {
@@ -19,15 +25,19 @@ function readConfig(): ManagerConfig {
     title: stringOr(c['title'], 'Web Catalog'),
     dev: c['dev'] === true,
     version: stringOr(c['version'], ''),
+    features: isRecord(c['features'])
+      ? Object.fromEntries(
+          Object.entries(c['features']).filter(
+            (e): e is [string, boolean] => typeof e[1] === 'boolean',
+          ),
+        )
+      : {},
   };
 }
 
 export const config = readConfig();
 
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
-
-export const PANEL_TABS = ['controls', 'actions', 'interactions', 'a11y', 'code'] as const;
-export type PanelTab = (typeof PANEL_TABS)[number];
 
 /** localStorage wrapper. Values are read back as `unknown` and narrowed by the caller. */
 export const store = {
@@ -48,13 +58,13 @@ export const store = {
   },
 };
 
+function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
+  return options.find((o) => o === value) ?? fallback;
+}
+
 function storedBoolean(k: string, fallback: boolean): boolean {
   const v = store.get(k);
   return typeof v === 'boolean' ? v : fallback;
-}
-
-function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
-  return options.find((o) => o === value) ?? fallback;
 }
 
 export type State = {
@@ -79,7 +89,10 @@ export type State = {
   renderMs: number | undefined;
   query: string;
   expanded: Set<string>;
-  panelTab: PanelTab;
+  /** Id of the panel the user picked last (kept even while a story hides that panel). */
+  panelTab: string;
+  /** Id of the panel actually shown: `panelTab`, or the first visible one when it is hidden. */
+  activePanel: string | undefined;
   panelOpen: boolean;
   sidebarOpen: boolean;
   toolbarOpen: boolean;
@@ -88,6 +101,8 @@ export type State = {
   zoom: number;
   previewReady: boolean;
   urlArgs: Args | undefined;
+  /** URL of the addon page shown instead of the canvas (`types.experimental_PAGE`). */
+  page: string | undefined;
 };
 
 export const state: State = {
@@ -110,7 +125,8 @@ export const state: State = {
   renderMs: undefined,
   query: '',
   expanded: new Set(stringArray(store.get('expanded'))),
-  panelTab: oneOf(store.get('panelTab'), PANEL_TABS, 'controls'),
+  panelTab: stringOr(store.get('panelTab'), 'controls'),
+  activePanel: undefined,
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
   toolbarOpen: storedBoolean('toolbarOpen', true),
@@ -119,9 +135,13 @@ export const state: State = {
   zoom: 1,
   previewReady: false,
   urlArgs: undefined,
+  page: undefined,
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
+/** Tooltip of a toolbar item whose global the story fixed with `globals`. */
+export const LOCKED = 'Set by this story (globals)';
+
 export function globalOf(key: string): { value: unknown; locked: boolean } {
   const locked = Object.hasOwn(state.storyGlobals, key);
   return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };
@@ -135,4 +155,9 @@ export function diffArgs(): Args {
         !(isRecord(v) && '__fn' in v) && JSON.stringify(v) !== JSON.stringify(state.initialArgs[k]),
     ),
   );
+}
+
+/** Whether a built-in feature is on (Storybook's `features` in main.ts; everything defaults to on). */
+export function feature(name: string): boolean {
+  return config.features[name] !== false;
 }

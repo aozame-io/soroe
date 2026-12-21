@@ -9,6 +9,7 @@ import {
   toggleSidebar,
   toggleToolbar,
 } from './layout';
+import { findShortcut, getConfig } from './registry';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebar';
 import { state, store } from './state';
@@ -75,11 +76,17 @@ function actions(app: App): Record<ShortcutAction, () => void> {
   };
 }
 
+/** Runs the core action (Storybook's defaults) or an addon's `setAddonShortcut` for the combo. */
 export function handleShortcut(app: App, combo: KeyCombo): boolean {
+  if (getConfig().enableShortcuts === false) return false;
   const action = matchShortcut(combo);
-  if (action === undefined) return false;
-  actions(app)[action]();
-  return true;
+  if (action !== undefined) {
+    actions(app)[action]();
+    return true;
+  }
+  const addon = findShortcut(combo);
+  addon?.run();
+  return addon !== undefined;
 }
 
 function isTyping(target: EventTarget | null): boolean {

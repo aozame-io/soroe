@@ -1,6 +1,7 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
 import { refIframeUrl } from '../../refs';
 import { buildArgsParam, parseArgsParam } from '../../urlArgs';
+import { isPage } from './pages';
 import { refEntryOf } from './refs';
 import { state } from './state';
 
@@ -35,7 +36,8 @@ function globalsParam(): string {
 }
 
 export function syncUrl(replace = true): void {
-  const path = state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`;
+  const path =
+    state.page ?? (state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`);
   const url = `?${query([
     ['path', encodePath(path)],
     ['args', argsParam()],
@@ -48,8 +50,10 @@ export function syncUrl(replace = true): void {
 
 export function readUrl(): void {
   const params = new URLSearchParams(location.search);
-  const groups = PATH.exec(params.get('path') ?? '')?.groups;
+  const path = params.get('path') ?? '';
+  const groups = PATH.exec(path)?.groups;
   const id = groups?.['id'];
+  state.page = id === undefined && isPage(path) ? path : undefined;
   if (id !== undefined) {
     state.viewMode = groups?.['mode'] === 'docs' ? 'docs' : 'story';
     state.selectedId = id;

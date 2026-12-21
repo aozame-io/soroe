@@ -15,7 +15,11 @@ export type ToPreview =
   /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */
   | { type: 'playControl'; action: 'start' | 'back' | 'next' | 'end' | 'goto'; index?: number }
   /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
-  | { type: 'setA11y'; enabled: boolean };
+  | { type: 'setA11y'; enabled: boolean }
+  | AddonEvent;
+
+/** Free-form event between addon halves (manager ⇄ preview). */
+type AddonEvent = { type: 'addonEvent'; event: string; args: unknown[] };
 
 export type PlayStatus = 'running' | 'paused' | 'passed' | 'failed';
 
@@ -70,7 +74,8 @@ export type ToManager =
       alt: boolean;
       meta: boolean;
     }
-  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] };
+  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] }
+  | AddonEvent;
 
 const TO_PREVIEW = new Set([
   'selectStory',
@@ -78,6 +83,7 @@ const TO_PREVIEW = new Set([
   'resetArgs',
   'setGlobals',
   'rerun',
+  'addonEvent',
   'playControl',
   'setA11y',
 ]);
@@ -94,6 +100,7 @@ const TO_MANAGER = new Set([
   'navigate',
   'shortcut',
   'a11yResults',
+  'addonEvent',
 ]);
 
 function isChannelMessage(data: unknown, types: Set<string>): boolean {

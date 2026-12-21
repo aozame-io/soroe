@@ -21,14 +21,15 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 bunx web-catalog test --visual  # さらに全ストーリーを撮って基準画像と比べる（ビジュアルリグレッション）
 ```
 
-| コマンド      | 内容                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| `dev`         | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
-| `build`       | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
-| `preview`     | `build` の出力をそのまま配信する                                                                       |
-| `test [文字]` | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
-| `index`       | ストーリーの一覧（`index.json`）を出力する                                                             |
-| `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
+| コマンド            | 内容                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dev`               | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
+| `build`             | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
+| `preview`           | `build` の出力をそのまま配信する                                                                       |
+| `test [文字]`       | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
+| `index`             | ストーリーの一覧（`index.json`）を出力する                                                             |
+| `init`              | 設定ファイル・preview・例のストーリーを作る                                                            |
+| `init addon [名前]` | `addons/<名前>/` にアドオンのひな形を作る（[docs/ADDONS.md](docs/ADDONS.md)）                          |
 
 オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
 
@@ -214,6 +215,10 @@ export default defineConfig({
   staticDir: 'public',
   outDir: 'catalog-static',
   port: 6006,
+  // アドオン（docs/ADDONS.md）。themes などは使うものだけ足す（Storybook と同じ opt-in）
+  addons: ['web-catalog/addons/themes', './addons/notes/index.ts'],
+  // 組み込み機能を切る（Storybook の main.ts の features と同じ名前）
+  features: { measure: false },
 });
 ```
 
@@ -403,6 +408,8 @@ Primary.args; // 合成した args
 - サイドバー（検索は `⌘K` / `Ctrl+K`）
 - ツールバー: ズーム・背景とグリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面・新しいタブで開く・リンクのコピー
 - パネル: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
+- 画面のライト / ダークは OS に従う。`.web-catalog/manager.ts` の `addons.setConfig({ theme: create({ … }) })` で配色やロゴを変えられる（Storybook と同じ）
+- アドオン: Storybook と同じ `addons.register` / `addons.add` / `useGlobals` などで書ける（[docs/ADDONS.md](docs/ADDONS.md)）。計測（`M`）は組み込み。疑似状態・テーマ切り替え・ストーリー間のリンク・デザインの埋め込みは `addons` に書いて入れる
 - 変えた args と globals は URL に残る（そのまま共有できる）
 - ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
 

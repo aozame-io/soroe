@@ -4,11 +4,16 @@
  */
 import { storiesOf, type CsfModule } from '../../compose';
 import { isRecord } from '../../guards';
+import { previewApi, type PreviewAddon } from '../../previewApi';
+import { composeProjectAnnotations } from '../../projectAnnotations';
+import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, StoryIndex } from '../../types';
 import { parseArgsParam } from '../../urlArgs';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
+import { setFeatures } from './dom';
+import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder } from './recorder';
@@ -17,6 +22,10 @@ import { endCapture, prepareCapture } from './visual';
 export type PreviewOptions = {
   renderer: RendererModule;
   preview: unknown;
+  /** Default exports of the addons' preview halves, in config order. */
+  addons?: unknown[];
+  /** `features` from the config. */
+  features?: Record<string, boolean>;
   importers: Record<string, () => Promise<CsfModule>>;
 };
 
@@ -35,6 +44,16 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
 }
 
+function setupOf(addon: unknown): PreviewAddon['setup'] {
+  if (typeof addon !== 'object' || addon === null) return undefined;
+  const setup: unknown = Reflect.get(addon, 'setup');
+  return typeof setup === 'function'
+    ? (api) => {
+        Reflect.apply(setup, addon, [api]);
+      }
+    : undefined;
+}
+
 export type Preview = {
   /** Called by the generated entry when Bun's dev server hot-updates story modules. */
   hotUpdate: (updated: Record<string, CsfModule>) => Promise<void>;
@@ -44,7 +63,11 @@ const entriesOf = (index: StoryIndex, paths: Set<string>): string =>
   JSON.stringify(Object.values(index.entries).filter((e) => paths.has(e.importPath)));
 
 export async function start(options: PreviewOptions): Promise<Preview> {
-  const { renderer, preview } = options;
+  const { renderer } = options;
+  const addons = options.addons ?? [];
+  setFeatures(options.features ?? {});
+  // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
+  const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   const recorder = createRecorder();
   const post = (msg: ToManager) => {
@@ -74,6 +97,28 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     post,
   });
 
+  const entries = Object.values(index.entries);
+  connectBridge({
+    post: (event, args) => {
+      post({ type: 'addonEvent', event, args });
+    },
+    navigate: (target) => {
+      const id = resolveStoryId(entries, target);
+      if (id === undefined) console.warn('[web-catalog] no story matches', target);
+      else post({ type: 'navigate', id });
+    },
+    rerender: () => void run(() => controller.rerender()),
+    context: renderedContext,
+    entries: () => entries,
+  });
+  for (const addon of addons) {
+    try {
+      setupOf(addon)?.(previewApi);
+    } catch (error) {
+      console.error('[web-catalog] addon setup failed', error);
+    }
+  }
+
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
@@ -94,6 +139,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       }
       case 'rerun': {
         void run(() => controller.rerun());
+        break;
+      }
+      case 'addonEvent': {
+        dispatch(msg.event, msg.args);
         break;
       }
       case 'playControl': {

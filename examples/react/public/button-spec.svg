@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160" viewBox="0 0 360 160" font-family="system-ui, sans-serif" font-size="12">
+  <rect width="360" height="160" fill="#f6f7f9"/>
+  <rect x="110" y="56" width="140" height="40" rx="6" fill="#5b5bd6"/>
+  <text x="180" y="81" fill="#fff" text-anchor="middle" font-size="14">Button</text>
+  <path d="M110 112h140M110 108v8M250 108v8" stroke="#d6334b"/>
+  <text x="180" y="130" fill="#d6334b" text-anchor="middle">140 × 40, radius 6</text>
+  <path d="M96 56v40M92 56h8M92 96h8" stroke="#d6334b"/>
+  <text x="88" y="80" fill="#d6334b" text-anchor="end">40</text>
+  <text x="16" y="24" fill="#6b7380">Primary button spec</text>
+</svg>

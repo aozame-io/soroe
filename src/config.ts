@@ -1,7 +1,8 @@
 import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
-import type { RendererName, UserConfig, VisualConfig } from './define';
+import { resolveAddons, type ResolvedAddon } from './addonResolve';
+import type { AddonEntry, Features, RendererName, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -13,6 +14,8 @@ export type ResolvedConfig = {
   root: string;
   configFile?: string | undefined;
   preview?: string | undefined;
+  /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
+  manager?: string | undefined;
   staticDir?: string | undefined;
   previewHead: string;
   define: Record<string, string>;
@@ -34,6 +37,12 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Built-in features turned off with `false` (Storybook's `features`). */
+  features: Features;
+  /** `'react'`: Storybook React addons in the manager (compat mode). */
+  managerMode: 'light' | 'react';
+  /** Enabled addons (built-ins first), with absolute module paths. */
+  addons: ResolvedAddon[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
   /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
@@ -48,6 +57,12 @@ const CONFIG_FILES = [
   'web-catalog.config.tsx',
   'web-catalog.config.js',
   'web-catalog.config.mjs',
+];
+const MANAGER_FILES = [
+  '.web-catalog/manager.ts',
+  '.web-catalog/manager.tsx',
+  '.web-catalog/manager.js',
+  'catalog.manager.ts',
 ];
 const PREVIEW_FILES = [
   '.web-catalog/preview.ts',
@@ -93,6 +108,7 @@ function toUserConfig(value: unknown): UserConfig {
     docs: stringArray(value['docs']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
+    manager: stringOr(value['manager']),
     staticDir: stringOr(value['staticDir']),
     outDir: stringOr(value['outDir']),
     title: stringOr(value['title']),
@@ -101,6 +117,12 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    addons: toAddons(value['addons']),
+    features: toFeatures(value['features']),
+    managerMode:
+      value['managerMode'] === 'react' || value['managerMode'] === 'light'
+        ? value['managerMode']
+        : undefined,
     refs: isRecord(value['refs'])
       ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
       : undefined,
@@ -117,6 +139,20 @@ function toVisualConfig(value: unknown): VisualConfig | undefined {
     ...(dir === undefined ? {} : { dir }),
     ...(reportDir === undefined ? {} : { reportDir }),
   };
+}
+
+function toFeatures(value: unknown): Features | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
+}
+
+function toAddons(value: unknown): AddonEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v: unknown): AddonEntry[] => {
+    if (typeof v === 'string') return [v];
+    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
+    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
+  });
 }
 
 function isOrder(value: unknown): value is StorySortOrder {
@@ -148,6 +184,8 @@ export async function loadConfig(
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
   const preview =
     user.preview === undefined ? await firstExisting(root, PREVIEW_FILES) : abs(user.preview);
+  const manager =
+    user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDir =
@@ -165,6 +203,7 @@ export async function loadConfig(
     rendererPath,
     plugins: await bunfigPlugins(root),
     preview,
+    manager,
     staticDir,
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',
@@ -173,6 +212,9 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    features: user.features ?? {},
+    managerMode: user.managerMode ?? 'light',
+    addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),

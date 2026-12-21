@@ -147,7 +147,7 @@ test('refs from the config reach the manager page', async () => {
     expect(config.refs).toEqual([
       { id: 'ds', title: 'DS', url: 'http://localhost:7007', expanded: true },
     ]);
-    expect(managerHtml(config, false, await buildManager())).toContain(
+    expect(managerHtml(config, false, await buildManager(config))).toContain(
       '"refs":[{"id":"ds","title":"DS","url":"http://localhost:7007","expanded":true}]',
     );
   } finally {

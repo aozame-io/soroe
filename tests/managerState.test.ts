@@ -11,7 +11,7 @@ setupDom('<script type="application/json" id="wc-config">{ not json</script>');
 describe('manager state', () => {
   test('a broken config falls back to the defaults', async () => {
     const { config }: typeof StateModule = await import('../src/client/manager/state');
-    expect(config).toEqual({ title: 'Web Catalog', dev: false, version: '' });
+    expect(config).toEqual({ title: 'Web Catalog', dev: false, version: '', features: {} });
   });
 
   test('preferences that cannot be stored are dropped quietly', async () => {

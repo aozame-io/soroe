@@ -7,16 +7,19 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
-import { docsStories } from '../../docsStories';
 import { isRecord } from '../../guards';
+import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
+import { cleanupSlot, markdownArticle } from './controllerParts';
 import { renderDocs } from './docs';
-import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
+import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
+import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { createPlaySession, type PlayAction } from './play';
 import { sourceFor } from './previewAnnotations';
@@ -47,14 +50,8 @@ export function createController(o: ControllerOptions) {
   // axe runs only when the manager's Accessibility tab is open, or for `web-catalog test`.
   let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
-  let hooksCleanup: (() => Promise<void>) | undefined;
+  const beforeEachCleanup = cleanupSlot();
   const plays = createPlaySession();
-
-  async function cleanupHooks(): Promise<void> {
-    const cleanup = hooksCleanup;
-    hooksCleanup = undefined;
-    await cleanup?.();
-  }
 
   const fail = (id: string, error: unknown) => {
     const err = showError(errorEl, error);
@@ -62,8 +59,10 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
+    void cleanupRendered();
     plays.cancel();
-    void cleanupHooks();
+    void beforeEachCleanup.run();
+    resetPreviewHooks();
     if (current !== undefined) {
       renderer.unmount(root);
       actions.reset();
@@ -80,6 +79,7 @@ export function createController(o: ControllerOptions) {
     root.hidden = true;
     docsRoot.hidden = false;
     setLayout('docs');
+    applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs({
@@ -94,15 +94,12 @@ export function createController(o: ControllerOptions) {
         onNavigate: (id) => post({ type: 'navigate', id }),
       });
     } else if (entry.html === undefined) {
-      // Every CSF file of this component (same title and meta id) contributes stories to the page (the first one owns the meta).
-      const paths = [entry.importPath, ...docsStories(index, entry).map((e) => e.importPath)];
-      const unique = [...new Set(paths)];
-      const loaded = await Promise.all(unique.map((p) => load(p)));
+      const modules = await loadTitleModules(index, entry, load);
       if (mine !== token) return;
-      const modules = new Map(unique.map((p, i) => [p, loaded[i] ?? {}]));
       const mod = modules.get(entry.importPath) ?? {};
       const meta = isRecord(mod['default']) ? mod['default'] : {};
       applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
+      applyDocsTheme(docsRoot, preview, meta);
       docsCleanup = await renderDocs({
         mod,
         modules,
@@ -115,13 +112,8 @@ export function createController(o: ControllerOptions) {
         withActions: (prepared, args) => actions.withActions(prepared, args),
         onNavigate: (id) => post({ type: 'navigate', id }),
       });
-    } else {
-      // Standalone Markdown page, pre-rendered on the server by Bun.markdown.
-      const article = document.createElement('article');
-      article.className = 'wc-docs wc-markdown';
-      article.innerHTML = entry.html;
-      docsRoot.append(article);
-    }
+    } else docsRoot.append(markdownArticle(entry.html));
+    runDocsHooks(entry);
     post({ type: 'docsRendered', id: entry.id });
   }
 
@@ -154,19 +146,26 @@ export function createController(o: ControllerOptions) {
       const t0 = performance.now();
       await plays.prepare(prepared.parameters, c.args, withPlay && prepared.play !== undefined);
       const fullContext = await withLoaders(prepared, context);
-      await cleanupHooks();
-      hooksCleanup = await runBeforeEach(prepared, fullContext);
+      await beforeEachCleanup.run();
+      beforeEachCleanup.set(await runBeforeEach(prepared, fullContext));
       await renderer.render(() => prepared.unboundStoryFn(fullContext), root, fullContext);
       if (mine !== token) return;
+      runEffects();
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
+      await storyRendered(fullContext);
+      if (mine !== token) return;
+      let failed = false;
       if (withPlay && prepared.play !== undefined) {
         const send = (msg: ToManager) => {
+          if (msg.type === 'playStatus') failed = msg.status === 'failed';
           if (mine === token) post(msg);
         };
         await plays.start(prepared.id, prepared.play, fullContext, send, pauseAt);
         if (mine !== token) return;
       }
+      if (mine !== token) return;
+      await storyFinished(fullContext, failed);
       await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
@@ -264,6 +263,8 @@ export function createController(o: ControllerOptions) {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
+    /** Render again with the same args and globals, without remounting or replaying `play`. */
+    rerender,
     /** Show the current story or docs page again (after its module was hot-updated). */
     async refresh(): Promise<void> {
       if (docsId !== undefined) await select(docsId, 'docs');

@@ -1,27 +1,34 @@
+import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { isRecord, stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
+import { startAddons } from './api';
 import type { App } from './app';
+import { managerContext } from './context';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
+import { applyManagerConfig, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
+import { renderPage } from './pages';
 import { renderPanel } from './panel';
 import {
   isShowingRef,
   loadRefs,
   pointCanvas,
   refEntryOf,
+  refTitles,
   refIndexEntries,
   renderRefPanel,
 } from './refs';
+import { dispatchEvent, getConfig, onConfig } from './registry';
 import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
-import { banner, iframe, main as mainEl, resizer, search, sidebarBody } from './ui';
+import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 
 function resetStoryState(): void {
@@ -48,7 +55,10 @@ const app: App = {
   select: (id, push = true) => {
     const entry = state.index.entries[id];
     if (entry === undefined) return;
-    if (id !== state.selectedId) resetStoryState();
+    const changed = id !== state.selectedId;
+    if (changed) resetStoryState();
+    state.page = undefined;
+    renderPage();
     if (id !== revealed) {
       // Reveal a newly selected story once; the user can still collapse its component afterwards.
       revealed = id;
@@ -61,6 +71,7 @@ const app: App = {
     // A composed (ref) entry is shown by the other catalog's own iframe
     if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
     syncUrl(!push);
+    if (changed) dispatchEvent(STORY_CHANGED, [id]);
     app.renderSidebar();
     app.renderPanel();
     requestAnimationFrame(() =>
@@ -73,10 +84,14 @@ const app: App = {
     syncUrl();
     applyViewport();
     app.renderToolbar();
+    const { globals, storyGlobals, userGlobals } = managerContext();
+    dispatchEvent(GLOBALS_UPDATED, [{ globals, storyGlobals, userGlobals }]);
   },
   renderSidebar: () => {
     sidebarBody.replaceChildren(
       renderTree({
+        options: getConfig().sidebar,
+        plainGroups: refTitles(),
         tree: buildTree(state.index),
         selectedId: state.selectedId,
         expanded: state.expanded,
@@ -96,6 +111,7 @@ const app: App = {
     if (ref !== undefined) renderRefPanel(ref);
   },
   renderToolbar: () => renderToolbar(app),
+  context: managerContext,
 };
 
 function firstStoryId(): string | undefined {
@@ -107,7 +123,9 @@ installKeyboard(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
-  if (state.selectedId !== undefined) app.select(state.selectedId, false);
+  renderPage();
+  if (state.page === undefined && state.selectedId !== undefined)
+    app.select(state.selectedId, false);
 });
 
 // ---------- sidebar search ----------
@@ -134,34 +152,7 @@ search.addEventListener('keydown', (e) => {
   }
 });
 
-// ---------- panel resizer ----------
-function move(ev: PointerEvent): void {
-  const rect = mainEl.getBoundingClientRect();
-  if (state.panelPosition === 'right') {
-    const width = Math.min(rect.width - 160, Math.max(200, rect.right - ev.clientX));
-    mainEl.style.setProperty('--panel-w', `${width}px`);
-  } else {
-    const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));
-    mainEl.style.setProperty('--panel-h', `${height}px`);
-  }
-}
-
-resizer.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  resizer.setPointerCapture(e.pointerId);
-  iframe.style.pointerEvents = 'none';
-  resizer.addEventListener('pointermove', move);
-  resizer.addEventListener(
-    'pointerup',
-    () => {
-      resizer.removeEventListener('pointermove', move);
-      store.set('panelH', mainEl.style.getPropertyValue('--panel-h'));
-      store.set('panelW', mainEl.style.getPropertyValue('--panel-w'));
-      iframe.style.pointerEvents = '';
-    },
-    { once: true },
-  );
-});
+listenToResizer();
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
@@ -179,6 +170,10 @@ async function loadIndex(): Promise<void> {
 async function onDevMessage(raw: unknown): Promise<void> {
   const msg: unknown = JSON.parse(String(raw));
   if (!isRecord(msg)) return;
+  if (msg['type'] === 'reload') {
+    location.reload();
+    return;
+  }
   if (msg['type'] === 'error') {
     banner.hidden = false;
     banner.replaceChildren(
@@ -216,23 +211,27 @@ function connectDevServer(): void {
   );
 }
 
-async function start(): Promise<void> {
+export async function boot(): Promise<void> {
+  startAddons(app);
   applyTheme();
   watchSystemTheme();
-  const panelH = store.get('panelH');
-  if (typeof panelH === 'string' && panelH !== '') mainEl.style.setProperty('--panel-h', panelH);
-  const panelW = store.get('panelW');
-  if (typeof panelW === 'string' && panelW !== '') mainEl.style.setProperty('--panel-w', panelW);
+  applyManagerConfig(true);
+  onConfig(() => {
+    applyTheme();
+    applyManagerConfig();
+    applyLayout(app);
+    app.renderToolbar();
+    app.renderPanel();
+  });
   readUrl();
+  renderPage();
   await loadRefs();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
     state.selectedId = firstStoryId();
-  if (state.selectedId === undefined) app.renderSidebar();
+  if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
   else app.select(state.selectedId, false);
   applyViewport();
   applyLayout(app);
   if (config.dev) connectDevServer();
 }
-
-await start();

@@ -95,13 +95,19 @@ const ICONS = {
   reset: '<path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5"/>',
   clear: '<path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5"/>',
   copy: '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M3 10.5V2.5h8"/>',
+  ruler: '<path d="m2 11 9-9 3 3-9 9z"/><path d="m5 8 1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8"/>',
+  pointer: '<path d="M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5z"/>',
+  palette:
+    '<path d="M8 2a6 6 0 1 0 0 12c1 0 1.4-.7 1-1.5-.5-1 .1-2 1.2-2H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2Z"/><circle cx="5" cy="7" r=".8"/><circle cx="7.5" cy="4.8" r=".8"/><circle cx="10.5" cy="5.5" r=".8"/>',
+  design: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',
 } as const;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export type IconName = keyof typeof ICONS;
 
-export function icon(name: IconName, size = 16): SVGSVGElement {
+/** A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box. */
+export function icon(name: IconName | { svg: string }, size = 16): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   const attrs: Record<string, string> = {
     class: 'wc-icon',
@@ -116,7 +122,7 @@ export function icon(name: IconName, size = 16): SVGSVGElement {
     'aria-hidden': 'true',
   };
   for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
-  svg.innerHTML = ICONS[name];
+  svg.innerHTML = typeof name === 'string' ? ICONS[name] : name.svg;
   return svg;
 }
 

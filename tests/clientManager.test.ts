@@ -204,7 +204,9 @@ beforeAll(async () => {
     '',
     '/?path=/story/components-button--secondary&globals=outline:!true',
   );
-  await import('../src/client/manager/main');
+  // the generated manager entry imports the addons, then calls boot()
+  const { boot } = await import('../src/client/manager/main');
+  await boot();
   await flush();
 });
 
@@ -759,8 +761,9 @@ describe('manager', () => {
     key('Escape', {}, search);
     key('x', {}, search);
     expect(search.value).toBe('');
+    // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
+    expect($$('.wc-root-label').map((b) => b.textContent)).toEqual(['Components']);
     expect($$('.wc-branch').map((b) => b.textContent)).toEqual([
-      'Components',
       'Button',
       'Badge',
       'Intro',

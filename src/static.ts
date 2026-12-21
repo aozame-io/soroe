@@ -27,7 +27,7 @@ export async function buildStatic(
 
   const [preview, manager, astro] = await Promise.all([
     buildPreview(config, files, 'production'),
-    buildManager(),
+    buildManager(config),
     prerenderAstro(config, files),
   ]);
 

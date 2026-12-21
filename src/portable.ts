@@ -9,6 +9,7 @@
 import { readAnnotations } from './annotations';
 import { createContext, prepareStory, storiesOf, type CsfModule } from './compose';
 import { playExtras } from './instrument';
+import { composeProjectAnnotations } from './projectAnnotations';
 import type { Args, Parameters, Preview } from './types';
 
 type PlayContext<TArgs> = { canvasElement: HTMLElement; args?: Partial<TArgs> | undefined };
@@ -32,9 +33,12 @@ type ComposeOptions = {
 
 let globalAnnotations: Preview = {};
 
-/** Apply the same global annotations as your preview file. */
-export function setProjectAnnotations(preview: Preview): void {
-  globalAnnotations = preview;
+/**
+ * Apply the same global annotations as your preview file. Pass a list to include addon
+ * previews too, in the same order as the catalog: `setProjectAnnotations([themes, preview])`.
+ */
+export function setProjectAnnotations(preview: Preview | unknown[]): void {
+  globalAnnotations = Array.isArray(preview) ? composeProjectAnnotations(preview) : preview;
 }
 
 /**

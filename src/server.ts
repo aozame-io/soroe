@@ -3,7 +3,14 @@ import { join, relative, resolve, sep } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
 
-import { buildManager, managerHtml, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { addonManagers } from './addonEntries';
+import {
+  buildManager,
+  invalidateManager,
+  managerHtml,
+  writeDevIframeHtml,
+  writePreviewEntry,
+} from './builder';
 import { loadConfig, type UserConfig } from './config';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
@@ -26,7 +33,8 @@ export type DevServer = {
 
 type ReloadMessage =
   | { type: 'index'; indexChanged: boolean; files: string[] }
-  | { type: 'error'; errors: string[] };
+  | { type: 'error'; errors: string[] }
+  | { type: 'reload' };
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -51,7 +59,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
   const iframe = htmlBundle(await import(iframePath));
-  const manager = await buildManager();
+  let manager = await buildManager(config);
   let managerDoc = managerHtml(config, true, manager);
 
   const sockets = new Set<ServerWebSocket>();
@@ -70,9 +78,6 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         '/iframe.html': iframe,
         '/': () => html(managerDoc),
         '/index.html': () => html(managerDoc),
-        ...Object.fromEntries(
-          [...manager.files].map(([path, blob]) => [`/${path}`, () => new Response(blob)]),
-        ),
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
         // Astro projects: the preview asks the server for the HTML of `.astro` components
         [RENDER_ENDPOINT]: astroHandler(() => config),
@@ -95,6 +100,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
+        // The manager's hashed files change when it is rebuilt (addons, manager file).
+        const asset = manager.files.get(url.pathname.slice(1));
+        if (asset !== undefined) return new Response(asset);
         return staticFile(config.staticDir, url.pathname);
       },
       websocket: {
@@ -129,10 +137,26 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const flush = async (): Promise<void> => {
     const batch = [...changed];
     changed = new Set();
-    if (config.configFile !== undefined && batch.includes(config.configFile)) {
+    const managerFiles = new Set([
+      config.manager,
+      ...config.addons.flatMap((a) => a.managerEntries),
+    ]);
+    const configChanged = config.configFile !== undefined && batch.includes(config.configFile);
+    const managerKey = (): string => [config.managerMode, ...addonManagers(config)].join('\0');
+    const managerBefore = managerKey();
+    if (configChanged) {
       config = await loadConfig(cwd, overrides);
       managerDoc = managerHtml(config, true, manager);
+      // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
+      await writePreviewEntry(config, files);
       log.info('config reloaded');
+    }
+    // The manager is not hot-reloaded: rebuild it and have the open pages reload.
+    if (managerKey() !== managerBefore || batch.some((f) => managerFiles.has(f))) {
+      invalidateManager();
+      manager = await buildManager(config);
+      managerDoc = managerHtml(config, true, manager);
+      broadcast({ type: 'reload' });
     }
     const startedAt = performance.now();
     const res = await buildIndex(config);

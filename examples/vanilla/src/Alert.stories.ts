@@ -10,6 +10,8 @@ const meta: Meta<Args> = {
   title: 'HTML/Alert',
   args: { message: 'Saved successfully.', kind: 'success', dismissible: true },
   argTypes: { kind: { options: ['info', 'success', 'error'] } },
+  // Read by the sample addon in addons/outline-count (its panel shows this note).
+  parameters: { outlineCount: 'Alerts are a single element, so the outline is easy to see.' },
   render: ({ message, kind, dismissible }) => `
     <div role="alert" style="display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:8px;border-left:4px solid ${COLORS[kind]};background:#f6f7f9;font:14px system-ui">
       <span>${message}</span>

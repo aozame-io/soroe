@@ -1,4 +1,5 @@
 import { fn, type Meta, type StoryObj } from 'web-catalog';
+import { linkTo } from 'web-catalog/addons/links';
 
 import { Button } from './Button';
 
@@ -44,6 +45,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: { variant: 'primary' },
+  parameters: {
+    // Design addon: shown in the "Design" panel next to the story.
+    design: { type: 'image', name: 'Spec', url: './button-spec.svg' },
+  },
 };
 
 export const Secondary: Story = {
@@ -74,6 +79,28 @@ export const AllVariants: Story = {
       <Button {...args} variant="ghost" />
     </div>
   ),
+};
+
+/** Pseudo-states addon: forces `:hover` / `:focus-visible` without a pointer. */
+export const States: Story = {
+  parameters: { pseudo: { hover: ['#hovered button'], 'focus-visible': ['#focused button'] } },
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <Button {...args} label="Default" />
+      <span id="hovered">
+        <Button {...args} label="Hover" />
+      </span>
+      <span id="focused">
+        <Button {...args} label="Focus visible" />
+      </span>
+    </div>
+  ),
+};
+
+/** Links addon: clicking opens the Secondary story. */
+export const LinkToSecondary: Story = {
+  name: 'Link to Secondary',
+  args: { label: 'Go to Secondary', onClick: linkTo('Components/Button', 'Secondary') },
 };
 
 /** `globals` fix the toolbar for this story: it always renders on the dark theme. */

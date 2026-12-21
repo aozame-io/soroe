@@ -3,6 +3,8 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
+import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
 import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
@@ -74,12 +76,16 @@ export async function writePreviewEntry(
       ? 'const __preview = {};'
       : `import * as __preview from ${JSON.stringify(config.preview)};`,
     `import { start } from ${JSON.stringify(RUNTIME)};`,
+    ...addonPreviews(config).map((p, i) => `import * as __addon${i} from ${JSON.stringify(p)};`),
+    `const addons = [${addonPreviews(config)
+      .map((_, i) => `__addon${i}.default ?? __addon${i}`)
+      .join(', ')}];`,
     'const importers = {',
     ...targets.map(
       ([rel, target]) => `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(target)}),`,
     ),
     '};',
-    'const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers });',
+    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
     // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
     // reloading the page, which would download and re-run every dependency (most of a second with big UI libraries).
     // The call has to name its modules literally; production builds drop it.
@@ -180,19 +186,30 @@ export type ManagerBundle = {
   files: Map<string, Blob>;
 };
 
-let managerCache: Promise<ManagerBundle> | undefined;
+const managerCache = new Map<string, Promise<ManagerBundle>>();
+/** Forgets built managers, so the next build picks up edits to the manager file or addons. */
+export function invalidateManager(): void {
+  managerCache.clear();
+}
+
 /**
- * The manager UI is independent of the user's project, so it is built once per process. Script and
- * stylesheet are separate, content-hashed files, so browsers keep them across catalog rebuilds.
+ * The manager only depends on the addon list, so it is built once per process for each list. Script
+ * and stylesheet are separate, content-hashed files, so browsers keep them across catalog rebuilds.
  */
-export function buildManager(): Promise<ManagerBundle> {
-  managerCache ??= (async () => {
+export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
+  const key = [config.cacheDir, config.managerMode, ...addonManagers(config)].join('\0');
+  const cached = managerCache.get(key);
+  if (cached !== undefined) return cached;
+  const built = (async () => {
     const result = await Bun.build({
-      entrypoints: [join(CLIENT, 'manager/main.ts'), join(CLIENT, 'manager/styles.css')],
+      entrypoints: [await writeManagerEntry(config)],
       target: 'browser',
       format: 'esm',
       minify: true,
       naming: 'assets/manager-[hash].[ext]',
+      // React (compat mode only) reads NODE_ENV; the light manager does not mention it.
+      define: { 'process.env.NODE_ENV': '"production"' },
+      plugins: [config.managerMode === 'react' ? storybookCompat(config.root) : lightModeGuard()],
       throw: false,
     });
     if (!result.success) throw new BuildError(result.logs.map((l) => formatLog(l)));
@@ -204,7 +221,8 @@ export function buildManager(): Promise<ManagerBundle> {
     };
     return { js: find('.js'), css: find('.css'), files };
   })();
-  return managerCache;
+  managerCache.set(key, built);
+  return built;
 }
 
 export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: ManagerBundle): string {
@@ -212,6 +230,7 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
     title: config.title,
     dev,
     version: VERSION,
+    features: config.features,
     refs: config.refs,
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>
