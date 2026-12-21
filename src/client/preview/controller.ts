@@ -17,7 +17,7 @@ import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
-import { runPlay } from './play';
+import { createPlaySession, type PlayAction } from './play';
 import { sourceFor } from './previewAnnotations';
 
 export type ControllerOptions = {
@@ -30,7 +30,6 @@ export type ControllerOptions = {
 };
 
 type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
-
 export function createController(o: ControllerOptions) {
   const { index, renderer, preview, load, post, globals: initialGlobals } = o;
   const root = mustFind('#storybook-root');
@@ -48,6 +47,7 @@ export function createController(o: ControllerOptions) {
   let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
+  const plays = createPlaySession();
 
   async function cleanupHooks(): Promise<void> {
     const cleanup = hooksCleanup;
@@ -61,6 +61,7 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
+    plays.cancel();
     void cleanupHooks();
     if (current !== undefined) {
       renderer.unmount(root);
@@ -141,10 +142,11 @@ export function createController(o: ControllerOptions) {
     });
   }
 
-  async function render(mine: number, withPlay: boolean): Promise<void> {
+  async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
     const c = current;
     if (c === undefined) return;
     const { prepared } = c;
+    plays.cancel();
     applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
@@ -157,15 +159,11 @@ export function createController(o: ControllerOptions) {
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
       if (withPlay && prepared.play !== undefined) {
-        await runPlay(prepared.play, fullContext, (status, steps, error) => {
-          post({
-            type: 'playStatus',
-            id: prepared.id,
-            status,
-            steps,
-            ...(error === undefined ? {} : { error }),
-          });
-        });
+        const send = (msg: ToManager) => {
+          if (mine === token) post(msg);
+        };
+        await plays.start(prepared.id, prepared.play, fullContext, send, pauseAt);
+        if (mine !== token) return;
       }
       await reportA11y(mine, prepared);
     } catch (error) {
@@ -264,8 +262,23 @@ export function createController(o: ControllerOptions) {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
+    /** Show the current story or docs page again (after its module was hot-updated). */
+    async refresh(): Promise<void> {
+      if (docsId !== undefined) await select(docsId, 'docs');
+      else if (current !== undefined) await select(current.entry.id, 'story');
+    },
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
+    },
+    /** Interactions debugger (Storybook's ⏮ ◀ ▶ ⏭): replays the story and pauses before interaction N. */
+    async playControl(action: PlayAction, at?: number): Promise<void> {
+      if (current === undefined) return;
+      const pauseAt = plays.control(action, at);
+      if (pauseAt === undefined) return;
+      token += 1;
+      const mine = token;
+      renderer.unmount(root);
+      await render(mine, true, pauseAt);
     },
     /** Turn checks on (and check the story on screen) or off. */
     async setA11y(enabled: boolean): Promise<void> {

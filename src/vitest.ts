@@ -1,0 +1,105 @@
+/**
+ * Vitest plugin: every story becomes a Vitest test (like Storybook's `@storybook/addon-vitest`).
+ *
+ *   // vitest.config.ts
+ *   import { defineConfig } from 'vitest/config';
+ *   import { webCatalogTest } from 'web-catalog/vitest';
+ *
+ *   export default defineConfig({
+ *     plugins: [webCatalogTest()],
+ *     test: { environment: 'happy-dom' }, // or browser mode
+ *   });
+ *
+ * Run it with `bunx --bun vitest` (web-catalog ships TypeScript and reads its config with Bun).
+ *
+ * The plugin points `test.include` at the catalog's `stories` globs and appends a few lines to
+ * each stories file that register one test per story. Renderer and preview file come from
+ * `web-catalog.config.*`, so a story renders the same way as in the catalog.
+ */
+import { basename, join, relative, resolve } from 'node:path';
+
+import { loadConfig, type ResolvedConfig } from './config';
+import { autoTitle } from './csf';
+import { isRecord } from './guards';
+import type { TagFilter } from './storyTest';
+
+export type WebCatalogTestOptions = {
+  /** Folder with `web-catalog.config.*`. Default: Vite's `root`, else the current directory. */
+  cwd?: string | undefined;
+  /** Which stories become tests. A story with the `!test` tag never does. */
+  tags?: TagFilter | undefined;
+  /** Check accessibility for stories with `parameters.a11y.test: 'error'`. Default: true. */
+  a11y?: boolean | undefined;
+};
+
+/** The subset of Vite's `Plugin` this plugin uses (vite is not a dependency of web-catalog). */
+export type WebCatalogVitePlugin = {
+  name: string;
+  enforce: 'post';
+  config: (user: unknown) => Promise<{ test: { include: string[] } }>;
+  transform: (code: string, id: string) => { code: string; map: null } | undefined;
+};
+
+const RUNTIME = resolve(import.meta.dir, 'storyTest.ts');
+
+const json = (v: string | object): string => JSON.stringify(v);
+const noStoryFiles = (): boolean => false;
+
+/** Stories files are matched by the config's globs, relative to the catalog root. */
+function matcher(config: ResolvedConfig): (file: string) => boolean {
+  const globs = config.stories.map((p) => new Bun.Glob(p));
+  return (file) => {
+    if (file.includes('/node_modules/')) return false;
+    const rel = relative(config.root, file);
+    return !rel.startsWith('..') && globs.some((g) => g.match(rel));
+  };
+}
+
+/** Lines appended to a stories file. The module imports itself to read its own exports. */
+export function storyTestFooter(
+  file: string,
+  config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titlePrefix'>,
+  options: Pick<WebCatalogTestOptions, 'tags' | 'a11y'> = {},
+): string {
+  const settings = {
+    title: autoTitle(relative(config.root, file), config.titlePrefix),
+    tags: options.tags,
+    a11y: options.a11y,
+  };
+  return [
+    '',
+    '// ---- web-catalog: one Vitest test per story ----',
+    `import { describe as __wcDescribe, test as __wcTest } from 'vitest';`,
+    `import { registerStoryTests as __wcRegister } from ${json(RUNTIME)};`,
+    `import * as __wcRenderer from ${json(config.rendererPath)};`,
+    config.preview === undefined
+      ? 'const __wcPreview = undefined;'
+      : `import * as __wcPreview from ${json(config.preview)};`,
+    `import * as __wcSelf from ${json(`./${basename(file)}`)};`,
+    `__wcRegister(__wcSelf, { ...${json(settings)}, renderer: __wcRenderer, preview: __wcPreview, describe: __wcDescribe, test: __wcTest });`,
+    '',
+  ].join('\n');
+}
+
+export function webCatalogTest(options: WebCatalogTestOptions = {}): WebCatalogVitePlugin {
+  let config: ResolvedConfig | undefined;
+  let isStoryFile: (file: string) => boolean = noStoryFiles;
+  return {
+    name: 'web-catalog:test',
+    // After other plugins (JSX, TypeScript) so the footer is appended to plain JavaScript.
+    enforce: 'post',
+    async config(user) {
+      const root = isRecord(user) && typeof user['root'] === 'string' ? user['root'] : undefined;
+      const viteRoot = resolve(root ?? process.cwd());
+      config = await loadConfig(options.cwd ?? viteRoot);
+      isStoryFile = matcher(config);
+      const base = relative(viteRoot, config.root);
+      return { test: { include: config.stories.map((p) => (base === '' ? p : join(base, p))) } };
+    },
+    transform(code, id) {
+      const [file = id] = id.split('?');
+      if (config === undefined || !isStoryFile(file)) return undefined;
+      return { code: `${code}\n${storyTestFooter(file, config, options)}`, map: null };
+    },
+  };
+}

@@ -1,0 +1,86 @@
+/**
+ * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `web-catalog/plugins/vue`)
+ * after adding Nuxt's auto-imports, resolves `~/` `@/` `~~/` `@@/` and `#imports` / `#app` /
+ * `#components`, and swaps Nuxt's runtime for browser mocks (`./mocks`).
+ *
+ * ```toml
+ * # bunfig.toml of the Nuxt project (run web-catalog from that directory)
+ * [serve.static]
+ * plugins = ["web-catalog/nuxt/plugin"]
+ * ```
+ */
+import { resolve } from 'node:path';
+
+import type { BunPlugin } from 'bun';
+
+import { setupVue } from '../../plugins/vue';
+import { pluginRoot } from '../pluginRoot';
+import { setupSingleCopy } from '../singleCopy';
+import {
+  buildTable,
+  injectIntoModule,
+  injectIntoSfc,
+  isAppModule,
+  srcDirOf,
+  type ImportTable,
+} from './autoImports';
+
+const MOCKS = resolve(import.meta.dir, 'mocks');
+const COMPONENTS_NAMESPACE = 'web-catalog-nuxt-components';
+
+let cached: { at: number; table: Promise<ImportTable> } | undefined;
+
+/** The table is rebuilt at most every half second (new composables and components show up in dev). */
+function table(root: string): Promise<ImportTable> {
+  if (cached === undefined || performance.now() - cached.at > 500)
+    cached = { at: performance.now(), table: buildTable(root) };
+  return cached.table;
+}
+
+const nuxtPlugin: BunPlugin = {
+  name: 'web-catalog:nuxt',
+  setup(build) {
+    setupSingleCopy(build);
+    const root = pluginRoot(build);
+    const src = srcDirOf(root);
+    setupVue(build, async (source, path) =>
+      isAppModule(root, path) ? injectIntoSfc(source, await table(root), path) : source,
+    );
+    build.onLoad({ filter: /\.[cm]?[jt]s$/u }, async ({ path }) => {
+      if (!isAppModule(root, path)) return undefined;
+      const code = await Bun.file(path).text();
+      return {
+        contents: injectIntoModule(code, await table(root), path),
+        loader: path.endsWith('js') ? 'js' : 'ts',
+      };
+    });
+    build.onResolve({ filter: /^#(?:imports|app)(?:\/.*)?$/u }, () => ({
+      path: resolve(MOCKS, 'app.ts'),
+    }));
+    build.onResolve({ filter: /^#components$/u }, () => ({
+      path: 'components',
+      namespace: COMPONENTS_NAMESPACE,
+    }));
+    build.onLoad({ filter: /.*/u, namespace: COMPONENTS_NAMESPACE }, async () => {
+      const lines = [...(await table(root))]
+        .filter(
+          ([name, e]) =>
+            /^[A-Z]/u.test(name) && (e.name === 'default' || e.from.endsWith('components.ts')),
+        )
+        .map(([name, e]) =>
+          e.name === 'default'
+            ? `export { default as ${name} } from ${JSON.stringify(e.from)};`
+            : `export { ${e.name} as ${name} } from ${JSON.stringify(e.from)};`,
+        );
+      return { contents: lines.join('\n'), loader: 'js' };
+    });
+    build.onResolve({ filter: /^(?:~~|@@|~|@)\//u }, ({ path }) => {
+      const [, prefix = '', rest = ''] = /^(~~|@@|~|@)\/(.*)$/u.exec(path) ?? [];
+      const base = prefix === '~~' || prefix === '@@' ? root : src;
+      // oxlint-disable-next-line node/no-sync -- Bun の dev サーバーに渡すプラグインの setup / onResolve は同期で答える
+      return { path: Bun.resolveSync(`./${rest}`, base) };
+    });
+  },
+};
+
+export default nuxtPlugin;

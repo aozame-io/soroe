@@ -19,15 +19,39 @@ export default {
     // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
     'examples/*/web-catalog.config.ts',
     'examples/*/.web-catalog/preview.tsx',
-    'examples/*/src/**/*.stories.{ts,tsx}',
+    'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+    // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
+    'examples/happydom.ts',
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // 試験が一時プロジェクトの入口から絶対パスで読む
+    'tests/fixtures/**/*.ts',
+    // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
+    // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
+    'src/frameworks/*/renderer.{ts,tsx}',
+    'src/frameworks/astro/renderers/*.{ts,tsx}',
+    'src/frameworks/*/mocks/*.{ts,tsx}',
+    // Nuxt は composables・utils・components を import なしで使う（自動インポート）。
+    // SvelteKit の例は svelte.config.js の kit.alias（$ui）から読む
+    'examples/nuxt/app/{composables,utils,components}/**/*.{ts,vue}',
+    'examples/sveltekit/src/lib/components/*.svelte',
     // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
     'e2e/*.spec.ts',
     // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
     'e2e/fixtures/*/web-catalog.config.ts',
     'e2e/fixtures/*/src/**/*.stories.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'e2e/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
+  // 例の bunfig.toml に書く Tailwind のプラグインと、
+  // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
+  ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react'],
+  // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する
+  ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components'],
+  // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）
+  project: [
+    'src/**/*.{ts,tsx,astro}',
+    'tests/**/*.ts',
+    'e2e/**/*.ts',
+    'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
+  ],
 } satisfies KnipConfig;

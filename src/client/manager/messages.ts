@@ -1,7 +1,7 @@
 /** Handles messages coming from the preview iframe. */
 import type { ToManager } from '../channel';
 import type { App } from './app';
-import { syncA11y } from './layout';
+import { applyViewport, syncA11y } from './layout';
 import { diffArgs, state } from './state';
 import { syncUrl } from './url';
 
@@ -43,7 +43,12 @@ export function handlePreviewMessage(
       syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
       state.globals = { ...msg.initialGlobals, ...state.globals };
+      applyViewport();
       app.renderToolbar();
+      requestSelected(app, true);
+      break;
+    }
+    case 'storiesUpdated': {
       requestSelected(app, true);
       break;
     }
@@ -56,6 +61,7 @@ export function handlePreviewMessage(
       state.storyGlobals = msg.storyGlobals;
       state.source = msg.source;
       state.error = undefined;
+      applyViewport();
       app.renderPanel();
       app.renderToolbar();
       break;

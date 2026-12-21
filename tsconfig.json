@@ -33,13 +33,27 @@
     "types": ["bun"],
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    // bin/ は Node でも動く素の JS（JSDoc で型を付ける）。型は同じ厳しさで見る
+    "allowJs": true,
+    "checkJs": true,
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
     "paths": {
-      "web-catalog": ["./src/index.ts"]
+      "web-catalog": ["./src/index.ts"],
+      "web-catalog/bun-test": ["./src/bunTest.ts"],
+      "web-catalog/vitest": ["./src/vitest.ts"]
     }
   },
-  "include": ["src", "tests", "examples", "e2e", "types", "*.ts", ".syncpackrc.ts"],
-  // e2e/.hmr と e2e/.out は E2E が作る写しとビルドの出力
-  "exclude": ["examples/hono", "e2e/.hmr", "e2e/.out"]
+  "include": ["bin", "src", "tests", "examples", "e2e", "types", "*.ts", ".syncpackrc.ts"],
+  "exclude": [
+    "examples/hono",
+    "examples/preact",
+    "examples/nextjs",
+    "examples/astro",
+    "examples/nuxt",
+    "examples/sveltekit",
+    // E2E が作る写し（HMR）とビルドの出力
+    "e2e/.hmr",
+    "e2e/.out"
+  ]
 }
