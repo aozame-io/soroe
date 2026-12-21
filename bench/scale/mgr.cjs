@@ -28,7 +28,9 @@ const srv = http
     });
   })
   .listen(6390, async () => {
-    const b = await chromium.launch();
+    const b = await chromium.launch(
+      process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+    );
     const page = await b.newPage();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Profiler.enable');

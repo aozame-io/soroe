@@ -61,10 +61,10 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs'],
   framework: { name: '${framework}', options: {} },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
-  // The stories import soroe/test (fn); point it at Storybook's own.
+  // The stories import @soroe/soroe/test (fn); point it at Storybook's own.
   viteFinal: (c) => {
     c.resolve ??= {};
-    c.resolve.alias = [{ find: /^soroe\\/test$/, replacement: 'storybook/test' }];
+    c.resolve.alias = [{ find: /^@soroe\\/soroe\\/test$/, replacement: 'storybook/test' }];
     return c;
   },
 };
@@ -74,7 +74,7 @@ export default config;
 export const soroeConfig = (
   renderer: Framework,
   ext: string,
-): string => `import { defineConfig } from 'soroe';
+): string => `import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Shop Admin',

@@ -11,18 +11,33 @@ mkdirSync(out, { recursive: true });
 // soroe finds its client sources / renderers via import.meta.dir (older commits) or
 // import.meta.resolve('#internal/...') (src/ownPaths.ts). Pin both to the source
 // file's real directory so a bundled or compiled CLI still finds them on disk.
+// package.json `imports`: "#internal/*": "./src/*" (older commits have none)
+const imports = (
+  (await Bun.file(join(wc, 'package.json')).json()) as { imports?: Record<string, string> }
+).imports?.['#internal/*'];
+const internalDir = join(wc, (imports ?? './src/*').replace(/\*$/u, ''));
 const pinDir: Bun.BunPlugin = {
   name: 'pin-import-meta-dir',
   setup(b) {
+    // packages: 'external' also leaves package.json `imports` (#vendor/*, #package.json) as is,
+    // which the bundle can't resolve from its own folder: resolve them to the files (bundled).
+    b.onResolve({ filter: /^#/ }, ({ path, importer }) => ({
+      path: Bun.resolveSync(path, dirname(importer)),
+    }));
     b.onLoad({ filter: /[\\/]src[\\/].*\.tsx?$/ }, async ({ path }) => {
       const src = await Bun.file(path).text();
       // ownPath('#internal/...') resolves through package.json `imports` from the file's own folder
       const dir = JSON.stringify(dirname(path));
       const contents = src
         .replaceAll('import.meta.dir', dir)
+        // literal specifiers resolve now: a compiled CLI can't read package.json `imports` at run time
+        .replaceAll(/import\.meta\.resolve\((['"])([^'"]+)\1\)/gu, (_m, _q: string, spec: string) =>
+          JSON.stringify(Bun.pathToFileURL(Bun.resolveSync(spec, dirname(path))).href),
+        )
+        // the rest (ownPath('#internal/...')): map #internal/* by hand, for the same reason
         .replaceAll(
           'import.meta.resolve(',
-          `((s) => Bun.pathToFileURL(Bun.resolveSync(s, ${dir})).href)(`,
+          `((s) => Bun.pathToFileURL(Bun.resolveSync(s.startsWith('#internal/') ? ${JSON.stringify(internalDir)} + s.slice(10) : s, ${dir})).href)(`,
         );
       return { contents, loader: path.endsWith('x') ? 'tsx' : 'ts' };
     });

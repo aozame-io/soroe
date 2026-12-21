@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// MDX compile: @mdx-js/mdx (JS, what soroe uses) vs Rust compilers (mdxjs-rs, satteri).
+// MDX compile: @mdx-js/mdx (JS) vs Rust compilers (mdxjs-rs, satteri = @soroe/addon-mdx's default).
 //   bun mdx.ts                   compare on this checkout (WC_REF=<commit>: that commit)
 //   WC_DIR=~/soroe bun mdx.ts    use a local checkout for the build/dev part
 //   RUNS=7 bun mdx.ts

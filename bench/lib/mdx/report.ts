@@ -14,12 +14,12 @@ const parity = await read('parity.json');
 const verify = await read('verify.json').catch(() => undefined);
 const label = (e: string) =>
   e === 'js'
-    ? '@mdx-js/mdx 3.1.1 (now)'
+    ? '@mdx-js/mdx 3.1.1 (with mdxPluginOptions)'
     : e === 'rspress-mdx-rs'
       ? '@rspress/mdx-rs 0.6.6 (reference)'
       : e === 'mdxjs-rs'
         ? 'mdxjs-rs 1.0.4 (napi)'
-        : 'satteri 0.11.7';
+        : 'satteri 0.11.7 (default)';
 const x = (e: string, k: string) =>
   e === 'js' ? '' : ` (${(compile.js[k] / compile[e][k]).toFixed(1)}×)`;
 

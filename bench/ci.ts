@@ -9,7 +9,16 @@ import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BENCH, env, label, packSoroe, requireBun, run, soroeCheckout } from './lib/common';
+import {
+  BENCH,
+  env,
+  label,
+  packAddons,
+  packSoroe,
+  requireBun,
+  run,
+  soroeCheckout,
+} from './lib/common';
 
 /** Measures one soroe checkout; the env of the caller (WORK, RESULTS, LABEL, WC_DIR, RUNS, PMS) decides what. */
 export async function ci(vars: Record<string, string> = {}): Promise<void> {
@@ -22,12 +31,13 @@ export async function ci(vars: Record<string, string> = {}): Promise<void> {
     requireBun();
     mkdirSync(work, { recursive: true });
     const wcDir = await soroeCheckout(join(work, 'soroe'));
-    const lbl = env('LABEL', await label(wcDir));
+    const lbl = process.env['LABEL'] ?? (await label(wcDir));
     const results = env('RESULTS', join(BENCH, 'results', `ci-${lbl}`));
     mkdirSync(results, { recursive: true });
     const tarball = await packSoroe(wcDir, work);
     run(['bun', join(BENCH, 'lib/bench-ci.ts')], undefined, {
       TARBALL: tarball,
+      ADDON_TARBALLS: JSON.stringify(await packAddons(wcDir, work)),
       WC_DIR: wcDir,
       LABEL: lbl,
       RESULTS: results,

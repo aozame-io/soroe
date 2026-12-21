@@ -57,7 +57,9 @@ async function untilHttp(proc) {
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const context = await browser.newContext();
   // The iframe's first navigation keeps the window of its initial blank document (the script does
   // not run again), so the observer is attached to the current document again before each save.

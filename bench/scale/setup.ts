@@ -1,11 +1,11 @@
 // Makes $WORK/fixtures/scale-<N> for each N: the generated catalog + a node_modules that links every
 // package of the mantine fixture (Storybook 11.0.7 react-vite, React 19.3.1, satteri for MDX),
-// and node_modules/soroe -> $WC_DIR.
+// and node_modules/soroe, @soroe/* -> $WC_DIR.
 // usage: WC_DIR=<checkout> bun setup.ts 1000 5000 ...   (needs ../lib/setup.ts run once for the mantine fixture)
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { REPO, env, forceLink, run } from '../lib/common';
+import { REPO, env, forceLink, linkSoroe, run } from '../lib/common';
 
 const HERE = import.meta.dir;
 const WORK = env('WORK', '/tmp/wc-bench-work');
@@ -18,7 +18,13 @@ if (!existsSync(src)) {
 
 const soroeConfig = `import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ title: 'Scale', renderer: 'react', stories: ['stories/**/*.stories.tsx'] });
+export default defineConfig({
+  title: 'Scale',
+  renderer: 'react',
+  stories: ['stories/**/*.stories.tsx'],
+  // docs/*.mdx (soroe only): MDX is its own package since 0.0.1
+  addons: ['@soroe/addon-mdx'],
+});
 `;
 const storybookMain = `import type { StorybookConfig } from '@storybook/react-vite';
 
@@ -38,11 +44,11 @@ for (const n of process.argv.slice(2)) {
     mkdirSync(join(dir, d), { recursive: true });
   // every package (and .bin) of the mantine fixture except soroe itself
   for (const name of readdirSync(src).filter(
-    (x) => x !== 'soroe' && (!x.startsWith('.') || x === '.bin'),
+    (x) => x !== 'soroe' && x !== '@soroe' && (!x.startsWith('.') || x === '.bin'),
   ))
     forceLink(join(src, name), join(dir, 'node_modules', name));
   forceLink(join(WC_DIR, 'node_modules/satteri'), join(dir, 'node_modules/satteri'));
-  forceLink(WC_DIR, join(dir, 'node_modules/soroe'));
+  linkSoroe(join(dir), WC_DIR);
   const tsconfig = join(src, '../tsconfig.json');
   if (existsSync(tsconfig)) cpSync(tsconfig, join(dir, 'tsconfig.json'));
   writeFileSync(

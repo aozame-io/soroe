@@ -1,7 +1,8 @@
 /**
  * End-to-end: `soroe build` and dev start of examples/react + N generated MDX pages
  * (docs/gen/*.mdx, attached to Button.stories), with each compiler swapped in for '@mdx-js/mdx'.
- * A copy of WC_DIR gets one patch in src/mdx.ts: import(process.env.WC_MDX_ENGINE ?? '@mdx-js/mdx').
+ * A copy of WC_DIR gets one patch in packages/addon-mdx/src/compiler.ts: with WC_MDX_ENGINE set, that
+ * module is loaded in place of '@mdx-js/mdx' (satteri, the default, runs without it).
  * Runs are interleaved (js, mdxjs-rs, satteri, js, ...) so drift hits every engine alike.
  *   bun build.ts → JSON on stdout
  */
@@ -25,16 +26,32 @@ for (const entry of await readdir(WC_DIR)) {
   if (['node_modules', '.git', 'catalog-static'].includes(entry)) continue;
   await cp(join(WC_DIR, entry), join(WC, entry), { recursive: true });
 }
-await symlink(join(WC_DIR, 'node_modules'), join(WC, 'node_modules'));
-const mdxTs = join(WC, 'src', 'mdx.ts');
-const src = await Bun.file(mdxTs).text();
-const patched = src.replace(
-  "import('@mdx-js/mdx')",
-  "import(process.env['WC_MDX_ENGINE'] ?? '@mdx-js/mdx')",
-);
-if (patched === src)
-  throw new Error("src/mdx.ts no longer has import('@mdx-js/mdx'): update the patch in build.ts");
-await Bun.write(mdxTs, patched);
+// node_modules: links to WC_DIR's, except @soroe/* which point at this copy's packages/ (the patch
+// below is in packages/addon-mdx; WC_DIR's own links would lead back to WC_DIR/packages).
+await mkdir(join(WC, 'node_modules', '@soroe'), { recursive: true });
+for (const entry of await readdir(join(WC_DIR, 'node_modules'))) {
+  if (entry === '@soroe') continue;
+  await symlink(join(WC_DIR, 'node_modules', entry), join(WC, 'node_modules', entry));
+}
+for (const entry of await readdir(join(WC, 'packages')))
+  await symlink(join(WC, 'packages', entry), join(WC, 'node_modules', '@soroe', entry));
+await symlink(WC, join(WC, 'node_modules', '@soroe', 'soroe'));
+// The MDX compiler (@soroe/addon-mdx) uses satteri unless compile options are given, else
+// @mdx-js/mdx. Patch: with WC_MDX_ENGINE set, skip satteri and load that module as '@mdx-js/mdx'.
+const compilerTs = join(WC, 'packages', 'addon-mdx', 'src', 'compiler.ts');
+const src = await Bun.file(compilerTs).text();
+const patched = src
+  .replace(
+    "'@mdx-js/mdx': () => import('@mdx-js/mdx'),",
+    "'@mdx-js/mdx': () => import(process.env['WC_MDX_ENGINE'] ?? '@mdx-js/mdx'),",
+  )
+  .replace(
+    'if (Object.keys(options).length === 0) {',
+    "if (Object.keys(options).length === 0 && process.env['WC_MDX_ENGINE'] === undefined) {",
+  );
+if ((patched.match(/WC_MDX_ENGINE/gu) ?? []).length !== 2)
+  throw new Error('packages/addon-mdx/src/compiler.ts changed: update the patch in build.ts');
+await Bun.write(compilerTs, patched);
 
 async function makeProject(n: number): Promise<string> {
   // Inside the copy, so 'soroe', 'react', ... resolve exactly as for examples/react.
@@ -46,8 +63,12 @@ async function makeProject(n: number): Promise<string> {
   return dir;
 }
 
-const engineEnv = (e: EngineName): Record<string, string> =>
-  e === 'js' ? {} : { WC_MDX_ENGINE: join(import.meta.dir, ENGINES[e]) };
+// satteri = soroe's default path (no env); the others are loaded in place of '@mdx-js/mdx'
+// The compile cache is off: its key has the addon, not the engine, so engines would share pages.
+const engineEnv = (e: EngineName): Record<string, string> => ({
+  SOROE_COMPILE_CACHE: 'off',
+  ...(e === 'satteri' ? {} : { WC_MDX_ENGINE: join(import.meta.dir, ENGINES[e]) }),
+});
 const median = (xs: number[]) =>
   [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] ?? Number.NaN;
 

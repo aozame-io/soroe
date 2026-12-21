@@ -1,5 +1,6 @@
 // What installing each tool costs a project of this framework: an empty project with the
-// framework + only soroe, and the same with only Storybook (+ its Vite builder, plugins, msw).
+// framework + only soroe, and the same with only Storybook (+ its Vite builder, plugins). Both
+// sides get msw + msw-storybook-addon when the fixture has them (soroe loads the real addon).
 // Cold install (empty package cache, no lockfile) with bun and npm, packages and node_modules size.
 // usage: bun bench-install.ts <fixture-dir> <soroe.tgz> <out.json>
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,10 @@ const isSb = (n: string) =>
 const pick = (f: (n: string) => boolean) =>
   Object.fromEntries(Object.entries(dev).filter(([n]) => f(n)));
 const variants = {
-  wc: { ...pick((n) => n === '@vue/compiler-sfc'), '@soroe/soroe': `file:${tarball}` },
+  wc: {
+    ...pick((n) => n === '@vue/compiler-sfc' || /^msw/.test(n)),
+    '@soroe/soroe': `file:${tarball}`,
+  },
   sb: pick(isSb),
 };
 const withSb = (process.env.TOOLS ?? 'wc sb').split(/\s+/).includes('sb');

@@ -10,8 +10,8 @@ const config: StorybookConfig = {
   viteFinal: (c) => {
     c.resolve ??= {};
     c.resolve.alias = [
-      { find: /^soroe\/test$/, replacement: 'storybook/test' },
-      { find: /^soroe\/msw$/, replacement: 'msw' },
+      { find: /^@soroe\/soroe\/test$/, replacement: 'storybook/test' },
+      { find: /^@soroe\/soroe\/msw$/, replacement: 'msw' },
     ];
     return c;
   },

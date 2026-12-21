@@ -1,7 +1,7 @@
 /**
  * The MDX compilers under test, behind the call soroe makes:
  *   compile(source, { jsxImportSource, baseUrl }) → JS module text
- * Each module in `engine-*.ts` exports exactly that, so soroe's src/mdx.ts can load any of
+ * Each module in `engine-*.ts` exports exactly that, so @soroe/addon-mdx can load any of
  * them in place of '@mdx-js/mdx' (see build.ts). `baseUrl` is emulated for the Rust compilers,
  * which have no such option: relative import specifiers become file URLs, like @mdx-js/mdx does.
  */
@@ -11,11 +11,11 @@ export type Compile = (
 ) => Promise<string>;
 
 export const ENGINES = {
-  /** @mdx-js/mdx 3.1.1, what soroe uses today (unified: micromark → remark → rehype → estree). */
+  /** @mdx-js/mdx 3.1.1, what @soroe/addon-mdx uses when mdxPluginOptions are given (unified: micromark → remark → rehype → estree). */
   js: 'engine-js.ts',
   /** The official Rust port (crates.io mdxjs 1.0.4) through a 20-line napi-rs addon built by mdx.ts. */
   'mdxjs-rs': 'engine-mdxjs-rs.ts',
-  /** satteri 0.11.7: Rust parser/compiler with prebuilt npm binaries, its own (non-unified) plugin API. */
+  /** satteri 0.11.7: Rust parser/compiler with prebuilt npm binaries; @soroe/addon-mdx's default. */
   satteri: 'engine-satteri.ts',
 } as const;
 export type EngineName = keyof typeof ENGINES;

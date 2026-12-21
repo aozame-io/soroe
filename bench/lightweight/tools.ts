@@ -40,17 +40,17 @@ export const TOOLS: readonly Tool[] = [
     deps: { react: REACT, 'react-dom': REACT, msw: MSW },
     files: {
       'soroe.config.ts': soroeConfig('react', 'tsx'),
-      '.soroe/preview.tsx': previewTs('../src/preview', 'soroe'),
+      '.soroe/preview.tsx': previewTs('../src/preview', '@soroe/soroe'),
     },
     build: {
-      cmd: ['bun', 'node_modules/soroe/src/cli.ts', 'build', '--quiet'],
+      cmd: ['bun', 'node_modules/@soroe/soroe/src/cli.ts', 'build', '--quiet'],
       out: 'catalog-static',
     },
     caches: ['catalog-static'],
     dev: {
       cmd: (port) => [
         'bun',
-        'node_modules/soroe/src/cli.ts',
+        'node_modules/@soroe/soroe/src/cli.ts',
         'dev',
         '-p',
         String(port),
@@ -185,18 +185,18 @@ export const TOOLS: readonly Tool[] = [
     files: {
       'soroe.config.ts': soroeConfig('vue', 'ts'),
       // As docs/get-started/frameworks/vue.md says: Bun compiles .vue through this plugin.
-      'bunfig.toml': '[serve.static]\nplugins = ["soroe/plugins/vue"]\n',
-      '.soroe/preview.ts': previewTs('../src/preview', 'soroe'),
+      'bunfig.toml': '[serve.static]\nplugins = ["@soroe/soroe/plugins/vue"]\n',
+      '.soroe/preview.ts': previewTs('../src/preview', '@soroe/soroe'),
     },
     build: {
-      cmd: ['bun', 'node_modules/soroe/src/cli.ts', 'build', '--quiet'],
+      cmd: ['bun', 'node_modules/@soroe/soroe/src/cli.ts', 'build', '--quiet'],
       out: 'catalog-static',
     },
     caches: ['catalog-static'],
     dev: {
       cmd: (port) => [
         'bun',
-        'node_modules/soroe/src/cli.ts',
+        'node_modules/@soroe/soroe/src/cli.ts',
         'dev',
         '-p',
         String(port),

@@ -6,7 +6,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,6 +27,7 @@ import { $, type Subprocess } from 'bun';
 import {
   BENCH,
   env,
+  linkSoroe,
   machine,
   needEnv,
   pkgVersion,
@@ -36,6 +36,7 @@ import {
   words,
   writeJson,
 } from './lib/common';
+import { copyApp } from './lib/setup-app';
 
 const WORK = (process.env['WORK'] = env('WORK', join(tmpdir(), 'wc-bench-work')));
 const RUNS = Number(env('RUNS', '3'));
@@ -92,13 +93,7 @@ const num = (text: string, re: RegExp, fallback = 0): number => {
 // One app copy with Storybook, the Playwright-based tools and soroe installed (vrt/package.json + bun.lock).
 const APP = join(WORK, 'fixtures/apps/vrt-react');
 if (!existsSync(join(APP, 'node_modules/@storybook/test-runner'))) {
-  rmSync(APP, { recursive: true, force: true });
-  mkdirSync(APP, { recursive: true });
-  cpSync(join(BENCH, 'fixtures/apps/react'), APP, { recursive: true, dereference: true });
-  cpSync(join(BENCH, 'fixtures/apps/shared'), join(APP, 'shared'), {
-    recursive: true,
-    dereference: true,
-  });
+  copyApp(APP, 'react');
   for (const f of ['package.json', 'bun.lock']) cpSync(join(BENCH, 'vrt', f), join(APP, f));
   await $`bun install --frozen-lockfile`.cwd(APP).quiet();
   mkdirSync(join(APP, 'public'), { recursive: true });
@@ -204,8 +199,7 @@ async function runTool(tool: string, phase: string, run: string): Promise<void> 
     const wcdir = WC_DIRS.findLast(([k]) => k === name)?.[1] ?? '';
     const extra = process.env['WC_WORKERS'] ? ['--max-workers', process.env['WC_WORKERS']] : [];
     // the app imports soroe from node_modules: point it at the checkout under test
-    rmSync(join(APP, 'node_modules/soroe'), { recursive: true, force: true });
-    symlinkSync(wcdir, join(APP, 'node_modules/soroe'));
+    linkSoroe(APP, wcdir);
     logged(log, [
       'bun',
       join(wcdir, 'src/cli.ts'),
@@ -313,8 +307,7 @@ for (let r = 1; r <= RUNS; r++) {
   restore();
 }
 stopServer();
-rmSync(join(APP, 'node_modules/soroe'), { recursive: true, force: true });
-symlinkSync(join(WORK, 'soroe'), join(APP, 'node_modules/soroe'));
+linkSoroe(APP, join(WORK, 'soroe'));
 const { memGB: _mem, ...info } = await machine();
 writeJson(join(RESULTS, 'env.json'), {
   ...info,
