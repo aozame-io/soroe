@@ -8,7 +8,8 @@ export {
   type VisualConfig,
 } from './define';
 export type { StaticDirEntry } from './staticDirs';
-export type { Viewport, VisualSettings } from './visualSettings';
+export type { Viewport, VisualMode, VisualSettings } from './visualSettings';
+export { isVisualTest } from './isVisualTest';
 export type { StorySort, StorySortOrder } from './storySort';
 export type { RefConfig } from './refs';
 export { fn, isMock, mocked, type Mock, type MockResult } from './fn';

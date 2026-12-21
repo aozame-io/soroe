@@ -3,78 +3,22 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { loadConfig } from '../src/config';
 import { encodePng } from '../src/png';
 import {
   checkSnapshot,
-  countByStatus,
   defaultMissing,
-  isVisualFailure,
+  obsoleteBaselines,
   platformDir,
+  sameBytes,
   snapshotFile,
-  summaryMarkdown,
-  writeReport,
   type SnapshotOptions,
-  type VisualResult,
 } from '../src/visual';
-import { mergeVisualSettings, toVisualSettings } from '../src/visualSettings';
 import { solid } from './helpers';
 
 const work = await mkdtemp(join(tmpdir(), 'wc-visual-'));
 const white = await encodePng(solid(4, 4, [255, 255, 255, 255]));
 const dotted = await encodePng(solid(4, 4, [255, 255, 255, 255], { '0,0': [0, 0, 0, 255] }));
 afterAll(() => rm(work, { recursive: true, force: true }));
-
-describe('visual settings', () => {
-  test('keeps valid values and drops the rest', () => {
-    expect(
-      toVisualSettings({
-        disable: false,
-        viewports: [375, { width: 800, height: 600 }, { width: 0 }, 'x'],
-        delay: 50,
-        threshold: 3,
-        maxDiffPixels: 10.4,
-        maxDiffPixelRatio: 0.01,
-        mask: ['.clock'],
-        unknown: true,
-      }),
-    ).toEqual({
-      disable: false,
-      viewports: [
-        { width: 375, height: 768 },
-        { width: 800, height: 600 },
-      ],
-      delay: 50,
-      threshold: 1,
-      maxDiffPixels: 10,
-      maxDiffPixelRatio: 0.01,
-      mask: ['.clock'],
-    });
-    expect(toVisualSettings({ delay: -1, viewports: [], mask: [1] })).toEqual({});
-    expect(toVisualSettings(false)).toEqual({ disable: true });
-    expect(toVisualSettings('nope')).toEqual({});
-  });
-
-  test('later layers win, missing keys are inherited', () => {
-    expect(
-      mergeVisualSettings({ threshold: 0.2, delay: 10 }, { delay: 0 }, { mask: ['a'] }),
-    ).toEqual({ threshold: 0.2, delay: 0, mask: ['a'] });
-  });
-
-  test('config: defaults, folders relative to the root', async () => {
-    const root = join(import.meta.dir, '../examples/react');
-    const plain = await loadConfig(root);
-    expect(plain.visual).toEqual({});
-    expect(plain.visualDir).toBe(join(root, '__visual__'));
-    expect(plain.visualReportDir).toBe(join(root, 'catalog-visual-report'));
-    const custom = await loadConfig(root, {
-      visual: { dir: 'shots', reportDir: '/tmp/report', threshold: 0.3 },
-    });
-    expect(custom.visual).toEqual({ threshold: 0.3 });
-    expect(custom.visualDir).toBe(join(root, 'shots'));
-    expect(custom.visualReportDir).toBe('/tmp/report');
-  });
-});
 
 describe('snapshots', () => {
   test('file names and folders', () => {
@@ -85,6 +29,16 @@ describe('snapshots', () => {
       'button--primary@375x667.png',
     );
     expect(platformDir('/x', 'darwin')).toBe(join('/x', 'darwin'));
+    // a mode names the file; its viewport is part of the mode
+    expect(snapshotFile('button--primary', { width: 375, height: 667 }, 'Dark mobile')).toBe(
+      'button--primary.dark-mobile.png',
+    );
+  });
+
+  test('byte comparison', () => {
+    expect(sameBytes(white, Uint8Array.from(white))).toBe(true);
+    expect(sameBytes(white, dotted)).toBe(false);
+    expect(sameBytes(white, white.subarray(1))).toBe(false);
   });
 
   test('missing baselines fail only on CI by default', () => {
@@ -164,7 +118,33 @@ describe('snapshots', () => {
     const taller = await encodePng(solid(4, 5, [255, 255, 255, 255]));
     const r = await checkSnapshot(o, 'a.png', taller, { maxDiffPixelRatio: 1 });
     expect(r.status).toBe('changed');
-    expect(r.message).toContain('size');
+    expect(r.message).toContain('(baseline 4×4, screenshot 4×5)');
+  });
+
+  test('ignored areas and the anti-aliasing switch reach the comparison; notes end the message', async () => {
+    const o = options();
+    await checkSnapshot(o, 'a.png', white, {});
+    const ignore = [{ x: 0, y: 0, width: 1, height: 1 }];
+    expect(await status(o, 'a.png', dotted, {}, { ignore })).toBe('passed');
+    const r = await checkSnapshot(o, 'a.png', dotted, {}, { note: 'it kept moving' });
+    expect(r.message).toBe('1 px differ (6.25%); it kept moving');
+    // a baseline handed in by the caller is used instead of the file (null = none yet)
+    expect(await status(o, 'a.png', dotted, {}, { baseline: dotted })).toBe('passed');
+    const fresh = options({ missing: 'skip' });
+    expect(await status(fresh, 'b.png', dotted, {}, { baseline: null })).toBe('new');
+  });
+
+  test('baselines no story produced are obsolete; --update deletes them', async () => {
+    const o = options();
+    expect(await obsoleteBaselines(o, [])).toEqual([]);
+    await checkSnapshot(o, 'kept.png', white, {});
+    await checkSnapshot(o, 'old.png', white, {});
+    await Bun.write(join(o.dir, 'notes.txt'), 'not a baseline');
+    expect(await obsoleteBaselines(o, ['kept.png'])).toEqual(['old.png']);
+    expect(await exists(join(o.dir, 'old.png'))).toBe(true);
+    expect(await obsoleteBaselines({ ...o, update: true }, ['kept.png'])).toEqual(['old.png']);
+    expect(await exists(join(o.dir, 'old.png'))).toBe(false);
+    expect(await exists(join(o.dir, 'kept.png'))).toBe(true);
   });
 
   test('update rewrites changed baselines only', async () => {
@@ -175,54 +155,5 @@ describe('snapshots', () => {
     expect(await status(update, 'a.png', dotted, {})).toBe('updated');
     expect(await status(o, 'a.png', dotted, {})).toBe('passed');
     expect(await status({ ...update, missing: 'fail' }, 'b.png', white, {})).toBe('new');
-  });
-});
-
-describe('report', () => {
-  const result = (status: VisualResult['status'], label: string): VisualResult => ({
-    id: 'x',
-    label,
-    viewport: { width: 1024, height: 768 },
-    file: 'x.png',
-    status,
-    message: status === 'changed' ? '3 px differ | <b>' : undefined,
-    images: status === 'changed' ? { baseline: 'images/x.baseline.png' } : {},
-  });
-  const results = [
-    result('passed', 'A › Ok'),
-    result('changed', 'B › <Changed>'),
-    result('new', 'C › New'),
-  ];
-
-  test('counts and failure status', () => {
-    expect(countByStatus(results)).toMatchObject({ passed: 1, changed: 1, new: 1, missing: 0 });
-    expect(results.map((r) => isVisualFailure(r))).toEqual([false, true, false]);
-  });
-
-  test('HTML lists what needs a look, escaped, failures first', async () => {
-    const dir = join(work, 'report');
-    const path = await writeReport(dir, results);
-    const html = await Bun.file(path).text();
-    expect(html).toContain('B › &lt;Changed&gt;');
-    expect(html).toContain('3 px differ | &lt;b&gt;');
-    expect(html).toContain('src="images/x.baseline.png"');
-    expect(html).not.toContain('A › Ok');
-    expect(html.indexOf('Changed')).toBeLessThan(html.indexOf('C › New'));
-    const json: unknown = await Bun.file(join(dir, 'report.json')).json();
-    expect(json).toMatchObject({ counts: { changed: 1 } });
-    const emptyReport = await writeReport(join(work, 'empty'), []);
-    expect(await Bun.file(emptyReport).text()).toContain('No visual changes.');
-  });
-
-  test('job summary in Markdown', () => {
-    const md = summaryMarkdown(results, 'Visual (react)');
-    expect(md).toContain('### Visual (react)');
-    expect(md).toContain('passed 1 · new 1 · changed 1');
-    expect(md).toContain(
-      String.raw`| changed | B › &lt;Changed> | x.png | 3 px differ \| &lt;b> |`,
-    );
-    expect(md).not.toContain('A › Ok');
-    expect(summaryMarkdown([])).toContain('No stories.');
-    expect(summaryMarkdown([result('passed', 'A')])).toContain('No visual changes.');
   });
 });

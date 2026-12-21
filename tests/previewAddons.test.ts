@@ -181,7 +181,14 @@ describe('addon preview halves', () => {
     );
     const runtime = Reflect.get(globalThis, '__WEB_CATALOG__') as {
       visualParameters: () => unknown;
+      visualViewport: (globals?: Record<string, unknown>) => unknown;
     };
-    expect(runtime.visualParameters()).toEqual({ threshold: 0.5, disable: true });
+    expect(runtime.visualParameters()).toEqual({
+      visual: { threshold: 0.5, disable: true },
+      chromatic: undefined,
+    });
+    // viewport globals resolve against parameters.viewport.options (Storybook's defaults here)
+    expect(runtime.visualViewport()).toBeNull();
+    expect(runtime.visualViewport({ viewport: 'mobile1' })).toEqual({ width: 320, height: 568 });
   });
 });
