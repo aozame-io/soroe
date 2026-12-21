@@ -45,5 +45,12 @@
     }
   },
   "include": ["bin", "src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
-  "exclude": ["examples/hono"]
+  "exclude": [
+    "examples/hono",
+    "examples/preact",
+    "examples/nextjs",
+    "examples/astro",
+    "examples/nuxt",
+    "examples/sveltekit"
+  ]
 }

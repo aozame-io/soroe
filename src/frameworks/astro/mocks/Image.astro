@@ -1,0 +1,8 @@
+---
+// `<Image>` of astro:assets for the catalog: a plain <img> (no image service).
+const { src, alt, width, height, ...rest } = Astro.props;
+const url = typeof src === 'string' ? src : src.src;
+const w = width ?? (typeof src === 'string' ? undefined : src.width);
+const h = height ?? (typeof src === 'string' ? undefined : src.height);
+---
+<img src={url} alt={alt} width={w} height={h} loading="lazy" decoding="async" {...rest} />
