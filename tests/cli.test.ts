@@ -51,7 +51,10 @@ describe('cli', () => {
     await cli(['--help']);
     expect(out.join('\n')).toContain('Usage');
     await cli(['-v']);
-    expect(out.at(-1)).toBe('0.0.1');
+    const manifest = (await Bun.file(join(import.meta.dir, '../package.json')).json()) as {
+      version: string;
+    };
+    expect(out.at(-1)).toBe(manifest.version);
     await cli(['launch-rockets']);
     expect(process.exitCode).toBe(1);
   });

@@ -129,3 +129,12 @@ export async function distTags(name: string): Promise<Record<string, string>> {
     Object.entries(tags).filter((e): e is [string, string] => typeof e[1] === 'string'),
   );
 }
+
+/** ソースに版を書いているパッケージ（ESLint プラグインの meta。JSON の import を避けて直書きしている）も合わせる */
+export async function syncSourceVersion(dir: string, next: string): Promise<void> {
+  const file = Bun.file(join(dir, 'src/index.js'));
+  if (!(await file.exists())) return;
+  const text = await file.text();
+  const re = /^(export const meta = \{ name: '[^']*', version: ')[^']*'/mu;
+  if (re.test(text)) await Bun.write(file, text.replace(re, `$1${next}'`));
+}

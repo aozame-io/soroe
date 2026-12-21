@@ -32,6 +32,7 @@ import {
   packages,
   parseManifest,
   registryStatus,
+  syncSourceVersion,
 } from './releasePackages';
 import { distTag, olderThanRelease, validStep, VERSION_RE } from './releaseVersion';
 
@@ -122,12 +123,14 @@ async function bump(how: string | undefined): Promise<number> {
     return 2;
   }
   for (const dir of await packages()) {
-    if (dir !== '.') await npmVersion([next, '--allow-same-version'], dir);
+    if (dir === '.') continue;
+    await npmVersion([next, '--allow-same-version'], dir);
+    await syncSourceVersion(dir, next);
   }
   // bun.lock も workspaces の版を持っているので書き直す（CI は --frozen-lockfile で食い違いを落とす）
   await Bun.$`bun install`.quiet();
   console.log(
-    `${current} → ${next}（npm の dist-tag: ${distTag(next)}。package.json と bun.lock をコミットする）`,
+    `${current} → ${next}（npm の dist-tag: ${distTag(next)}。package.json・bun.lock・ESLint プラグインの meta をコミットする）`,
   );
   return 0;
 }

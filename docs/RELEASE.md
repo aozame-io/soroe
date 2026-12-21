@@ -32,7 +32,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
-mise run release:version -- patch   # 全パッケージの version と bun.lock を一緒に書き換える（タグは Actions が打つ）
+mise run release:version -- patch   # 全パッケージの version・bun.lock・ESLint プラグインの meta を一緒に書き換える（タグは Actions が打つ）
 mise run release:version -- 0.0.5   # 版を指定するとき
 ```
 
