@@ -84,7 +84,7 @@ export function serializeArgs(args: Record<string, unknown>): Record<string, unk
 /** Arg types are plain data except `options`, which may hold anything. */
 export function serializeArgTypes(argTypes: ArgTypes): ArgTypes {
   return Object.fromEntries(
-    Object.entries(argTypes).map(([k, at]) => [
+    Object.entries(argTypes).map(([k, { mapping: _mapping, ...at }]) => [
       k,
       at.options === undefined
         ? at

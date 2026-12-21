@@ -9,6 +9,7 @@ import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
+import { createRecorder } from './recorder';
 
 export type PreviewOptions = {
   renderer: RendererModule;
@@ -34,7 +35,9 @@ function isTyping(target: EventTarget | null): boolean {
 export async function start(options: PreviewOptions): Promise<void> {
   const { renderer, preview } = options;
   const embedded = globalThis.parent !== globalThis.window;
+  const recorder = createRecorder();
   const post = (msg: ToManager) => {
+    recorder.record(msg);
     if (embedded) send(globalThis.parent, msg);
   };
   const index = await fetchIndex();
@@ -110,6 +113,17 @@ export async function start(options: PreviewOptions): Promise<void> {
 
   // Expose for automation / test runners.
   Object.assign(globalThis, {
-    __WEB_CATALOG__: { index, controller, storiesOf, serializable },
+    __WEB_CATALOG__: {
+      index,
+      controller,
+      storiesOf,
+      serializable,
+      /** Render one story (loaders, beforeEach, play, a11y) and report what happened. */
+      test: async (storyId: string) => {
+        recorder.reset(storyId);
+        await controller.select(storyId, 'story', {}, {});
+        return recorder.result(storyId);
+      },
+    },
   });
 }

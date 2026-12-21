@@ -2,6 +2,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import type { StorySort, StorySortOrder } from './storySort';
 
 export type { UserConfig } from './define';
 
@@ -23,6 +24,7 @@ export type ResolvedConfig = {
   title: string;
   port: number;
   titlePrefix: string;
+  storySort?: StorySort | undefined;
 };
 
 const CONFIG_FILES = [
@@ -71,6 +73,21 @@ function toUserConfig(value: unknown): UserConfig {
     previewHead: stringOr(value['previewHead']),
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
+    storySort: toStorySort(value['storySort']),
+  };
+}
+
+function isOrder(value: unknown): value is StorySortOrder {
+  return Array.isArray(value) && value.every((v) => typeof v === 'string' || isOrder(v));
+}
+
+function toStorySort(value: unknown): StorySort | undefined {
+  if (typeof value === 'function') return (a, b) => Number(Reflect.apply(value, undefined, [a, b]));
+  if (!isRecord(value)) return undefined;
+  const { order, method } = value;
+  return {
+    ...(isOrder(order) ? { order } : {}),
+    ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
   };
 }
 
@@ -112,6 +129,7 @@ export async function loadConfig(
     previewHead: user.previewHead ?? '',
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
+    storySort: user.storySort,
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }

@@ -159,6 +159,16 @@ description = "カバレッジつきで bun test（下限は bunfig.toml。cover
 depends = ["setup"]
 run = "bun test --coverage"
 
+[tasks."test:stories"]
+description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"
+depends = ["setup"]
+# Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
+run = [
+  "bun src/cli.ts test --cwd examples/react",
+  "bun src/cli.ts test --cwd examples/hono",
+  "bun src/cli.ts test --cwd examples/vanilla",
+]
+
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]

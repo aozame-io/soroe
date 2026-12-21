@@ -1,5 +1,6 @@
 export type * from './types';
 export { defineConfig, type RendererName, type UserConfig } from './define';
+export type { StorySort, StorySortOrder } from './storySort';
 export { fn, isMock, type Mock, type MockResult } from './fn';
 export {
   composeStory,

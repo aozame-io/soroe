@@ -1,4 +1,6 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
+import type { StorySort } from './storySort';
+
 export type RendererName = 'react' | 'vanilla' | 'hono';
 
 export type UserConfig = {
@@ -23,6 +25,8 @@ export type UserConfig = {
   titlePrefix?: string | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
+  /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
+  storySort?: StorySort | undefined;
 };
 
 export function defineConfig(config: UserConfig): UserConfig {

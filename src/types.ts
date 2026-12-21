@@ -49,6 +49,18 @@ export type ArgType = {
     defaultValue?: { summary?: string };
   };
   type?: string | { name: string; required?: boolean };
+  /** Show the control only when another arg (or a global) matches. */
+  if?: ArgCondition;
+  /** Map option keys (what the control shows and the URL stores) to the values the story receives. */
+  mapping?: Record<string, unknown>;
+};
+
+/** `{ arg: 'outlined' }` = shown when truthy. `truthy`, `exists`, `eq` and `neq` refine the test. */
+export type ArgCondition = ({ arg: string; global?: never } | { global: string; arg?: never }) & {
+  truthy?: boolean;
+  exists?: boolean;
+  eq?: unknown;
+  neq?: unknown;
 };
 
 export type ArgTypes<TArgs = Args> = { [K in keyof TArgs]?: ArgType } & Record<string, ArgType>;
@@ -86,12 +98,16 @@ export type LoaderFunction<TArgs = Args> = (
   context: StoryContext<TArgs>,
 ) => Promise<Record<string, any>> | Record<string, any>;
 
+/** Runs before each render (after loaders). May return a cleanup that runs before the next render or on unmount. */
+export type BeforeEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
+
 export type Annotations<TArgs = Args> = {
   args?: Partial<TArgs>;
   argTypes?: ArgTypes<TArgs>;
   parameters?: Parameters;
   decorators?: Decorator<TArgs>[];
   loaders?: LoaderFunction<TArgs>[];
+  beforeEach?: BeforeEach<TArgs> | BeforeEach<TArgs>[];
   render?: StoryFn<TArgs>;
   tags?: string[];
 };

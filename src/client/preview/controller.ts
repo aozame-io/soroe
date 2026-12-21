@@ -2,6 +2,7 @@
 import {
   createContext,
   prepareStory,
+  runBeforeEach,
   withLoaders,
   type CsfModule,
   type PreparedStory,
@@ -10,6 +11,7 @@ import { isRecord } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
+import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
@@ -40,6 +42,14 @@ export function createController(o: ControllerOptions) {
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
   let token = 0;
+  // Cleanup returned by the current story's beforeEach hooks.
+  let hooksCleanup: (() => Promise<void>) | undefined;
+
+  async function cleanupHooks(): Promise<void> {
+    const cleanup = hooksCleanup;
+    hooksCleanup = undefined;
+    await cleanup?.();
+  }
 
   const fail = (id: string, error: unknown) => {
     const err = showError(errorEl, error);
@@ -47,6 +57,7 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
+    void cleanupHooks();
     if (current !== undefined) {
       renderer.unmount(root);
       actions.reset();
@@ -116,6 +127,8 @@ export function createController(o: ControllerOptions) {
     try {
       const t0 = performance.now();
       const fullContext = await withLoaders(prepared, context);
+      await cleanupHooks();
+      hooksCleanup = await runBeforeEach(prepared, fullContext);
       await renderer.render(() => prepared.unboundStoryFn(fullContext), root, fullContext);
       if (mine !== token) return;
       errorEl.hidden = true;
@@ -131,9 +144,17 @@ export function createController(o: ControllerOptions) {
           });
         });
       }
+      await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
     }
+  }
+
+  async function reportA11y(mine: number, prepared: PreparedStory): Promise<void> {
+    const mode = a11yMode(prepared.parameters);
+    if (mode === 'off' || mine !== token) return;
+    const violations = await checkA11y(root, prepared.parameters);
+    if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, violations });
   }
 
   async function showStory(entry: IndexEntry, mine: number, overrides: Args): Promise<void> {

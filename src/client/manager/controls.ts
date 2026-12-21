@@ -1,5 +1,6 @@
 /** The Controls panel: one row per arg, grouped by `table.category`. */
-import type { ArgType, Args } from '../../types';
+import { includeConditionalArg } from '../../argTypes';
+import type { ArgType, Args, Globals } from '../../types';
 import { controlFor } from './controlInputs';
 import { h, icon } from './dom';
 
@@ -7,6 +8,7 @@ export type ControlsProps = {
   args: Args;
   initialArgs: Args;
   argTypes: Record<string, ArgType>;
+  globals: Globals;
   onChange: (patch: Args) => void;
   onReset: (keys?: string[]) => void;
 };
@@ -69,8 +71,17 @@ function row(p: ControlsProps, key: string, at: ArgType): HTMLElement {
   );
 }
 
+/** Rows the panel shows: hidden tables and unmet `if` conditions are left out. */
+export function visibleRows(
+  p: Pick<ControlsProps, 'args' | 'argTypes' | 'globals'>,
+): [string, ArgType][] {
+  return Object.entries(p.argTypes).filter(
+    ([, at]) => at.table?.disable !== true && includeConditionalArg(at, p.args, p.globals),
+  );
+}
+
 export function renderControls(p: ControlsProps): HTMLElement {
-  const rows = Object.entries(p.argTypes).filter(([, at]) => at.table?.disable !== true);
+  const rows = visibleRows(p);
   if (rows.length === 0) {
     return h(
       'div',
@@ -92,7 +103,11 @@ export function renderControls(p: ControlsProps): HTMLElement {
       resetButton('Reset all controls', () => p.onReset()),
     ),
   );
-  const table = h('table', { class: 'wc-controls' }, h('thead', null, head));
+  const table = h(
+    'table',
+    { class: 'wc-controls', 'data-rows': rows.map(([k]) => k).join(',') },
+    h('thead', null, head),
+  );
   for (const [cat, items] of groupByCategory(rows)) {
     const body = h('tbody');
     if (cat !== '') body.append(h('tr', { class: 'wc-category' }, h('td', { colspan: '4' }, cat)));

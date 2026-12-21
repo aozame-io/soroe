@@ -7,7 +7,7 @@ Bun だけで動く、軽くて速い UI コンポーネントのカタログ。
 - **レンダラー**: React 18/19、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
 - **依存ゼロの実行時**: manager の画面はフレームワークを使わず、配る JS は manager と preview だけ
 
-例（React・15 ストーリー）の静的ビルドは約 35 ms、出力は約 290 KB。
+例（React・15 ストーリー）の静的ビルドは、4 コアのクラウド環境で約 55〜65 ms（`web-catalog build` が表示する値、5 回の中央値付近。マシンで変わる）。出力は約 980 KB で、うち約 680 KB は a11y チェック用の axe-core。これは別ファイルに分かれていて、チェックが動くときだけ読み込まれる（`parameters.a11y.test: 'off'` なら読まない）。
 
 ## 使い方
 

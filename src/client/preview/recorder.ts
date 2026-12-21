@@ -1,0 +1,55 @@
+/** Collects what happened while a story was shown, for `web-catalog test` (which drives the preview headlessly). */
+import type { A11yViolation, PlayStatus, PlayStep, ToManager } from '../channel';
+
+export type StoryResult = {
+  id: string;
+  status: 'passed' | 'failed';
+  ms: number;
+  error?: string | undefined;
+  play?: PlayStatus | undefined;
+  steps: PlayStep[];
+  a11y: A11yViolation[];
+  /** `parameters.a11y.test`: 'error' makes violations fail the story, 'todo' only reports them. */
+  a11yMode: 'error' | 'todo' | 'off';
+};
+
+type Entry = Omit<StoryResult, 'status'>;
+
+export function createRecorder() {
+  const entries = new Map<string, Entry>();
+  const entryFor = (id: string): Entry => {
+    const found = entries.get(id);
+    if (found !== undefined) return found;
+    const created: Entry = { id, ms: 0, steps: [], a11y: [], a11yMode: 'todo' };
+    entries.set(id, created);
+    return created;
+  };
+
+  return {
+    reset(id: string): void {
+      entries.delete(id);
+    },
+    record(msg: ToManager): void {
+      if (msg.type === 'storyRendered') {
+        entryFor(msg.id).ms = msg.ms;
+      } else if (msg.type === 'storyError') {
+        entryFor(msg.id).error = msg.message;
+      } else if (msg.type === 'playStatus') {
+        const e = entryFor(msg.id);
+        e.play = msg.status;
+        e.steps = msg.steps;
+        if (msg.error !== undefined) e.error = msg.error;
+      } else if (msg.type === 'a11yResults') {
+        const e = entryFor(msg.id);
+        e.a11y = msg.violations;
+        e.a11yMode = msg.mode;
+      }
+    },
+    result(id: string): StoryResult {
+      const e = entryFor(id);
+      const a11yFailed = e.a11yMode === 'error' && e.a11y.length > 0;
+      const failed = e.error !== undefined || e.play === 'failed' || a11yFailed;
+      return { ...e, status: failed ? 'failed' : 'passed' };
+    },
+  };
+}

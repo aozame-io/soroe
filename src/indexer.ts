@@ -8,11 +8,13 @@ import {
   extractMetaSource,
   extractStorySource,
   findStoryName,
+  findStoryTags,
   jsDocBefore,
   matchString,
   matchStringArray,
   metaPosition,
 } from './csfSource';
+import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
 export { extractStorySource, topLevelProps } from './csfSource';
@@ -50,6 +52,8 @@ export type CsfFileInfo = {
     name: string;
     source?: string | undefined;
     description?: string | undefined;
+    /** Story-level `tags`, merged with the meta's in the index. */
+    tags: string[];
   }[];
   tags: string[];
 };
@@ -75,12 +79,16 @@ export function analyzeCsf(
   const stories = exports
     .filter((key) => isExportStory(key, metaFilter))
     .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
-    .map((exportName) => ({
-      exportName,
-      name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
-      source: extractStorySource(code, exportName),
-      description: jsDocBefore(code, exportPosition(code, exportName)),
-    }));
+    .map((exportName) => {
+      const source = extractStorySource(code, exportName);
+      return {
+        exportName,
+        name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
+        source,
+        description: jsDocBefore(code, exportPosition(code, exportName)),
+        tags: findStoryTags(code, exportName),
+      };
+    });
   const title = matchString(metaSrc, 'title');
   return {
     title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
@@ -121,6 +129,7 @@ function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
     name: s.name,
     exportName: s.exportName,
     type: 'story',
+    tags: [...new Set([...info.tags, ...s.tags])],
     source: s.source,
     description: markdown(s.description),
   }));
@@ -203,8 +212,7 @@ export async function buildIndex(
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
     entries.set(e.id, e);
   }
-  // Stable order: by title path, then file order (docs first). toSorted is stable.
-  const ordered = [...entries.values()].toSorted((a, b) => a.title.localeCompare(b.title, 'en'));
+  const ordered = sortEntries([...entries.values()], config.storySort);
   return {
     index: { v: 1, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
     files,

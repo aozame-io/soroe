@@ -4,12 +4,13 @@
  * (portable stories for unit tests), so it must stay DOM-free.
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
-import { inferArgTypes, inferControls } from './argTypes';
+import { inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { isPlainObject, isRecord } from './guards';
 import type {
   ArgTypes,
   Args,
+  BeforeEach,
   Decorator,
   Globals,
   LoaderFunction,
@@ -36,6 +37,7 @@ export type PreparedStory = {
   /** Renders the story with all decorators applied. */
   unboundStoryFn: (context: StoryContext) => RenderResult;
   loaders: LoaderFunction[];
+  beforeEach: BeforeEach[];
   play?: PlayFunction | undefined;
 };
 
@@ -148,6 +150,7 @@ export function prepareStory(
       ...preview.decorators,
     ]),
     loaders: layers.flatMap((l) => l.loaders),
+    beforeEach: layers.flatMap((l) => l.beforeEach),
     play: story.play,
   };
 }
@@ -169,7 +172,7 @@ export function createContext(
     id: prepared.id,
     name: prepared.name,
     title: prepared.title,
-    args,
+    args: mapArgs(args, prepared.argTypes),
     argTypes: prepared.argTypes,
     globals,
     parameters: prepared.parameters,
@@ -191,4 +194,27 @@ export async function withLoaders(
     }),
   );
   return { ...context, loaded: results.reduce((acc, r) => Object.assign(acc, r), {}) };
+}
+
+/**
+ * Runs `beforeEach` hooks in order (preview → meta → story) and returns one cleanup
+ * that calls the hooks' cleanups in reverse order.
+ */
+export async function runBeforeEach(
+  prepared: PreparedStory,
+  context: StoryContext,
+): Promise<() => Promise<void>> {
+  const cleanups: (() => unknown)[] = [];
+  for (const hook of prepared.beforeEach) {
+    // Hooks run one after another on purpose: a later hook may rely on what an earlier one set up.
+    // oxlint-disable-next-line no-await-in-loop -- 前の beforeEach が整えたものを次が使えるよう、順番に待つ
+    const cleanup: unknown = await hook(context);
+    if (typeof cleanup === 'function') cleanups.push(() => Reflect.apply(cleanup, undefined, []));
+  }
+  return async () => {
+    for (const cleanup of cleanups.toReversed()) {
+      // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
+      await cleanup();
+    }
+  };
 }

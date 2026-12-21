@@ -88,3 +88,15 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:coverage
+
+  stories:
+    name: ストーリーの描画・play・a11y（web-catalog test）
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - *bun-cache
+      - *mise
+      - run: mise run test:stories
