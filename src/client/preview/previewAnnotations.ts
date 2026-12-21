@@ -1,7 +1,7 @@
-import type { PreparedStory } from '../../compose';
 /** Reads the user's preview file (global decorators, parameters, toolbar globals) without trusting its shape. */
-import { isRecord, stringOr } from '../../guards';
-import type { Globals, GlobalType, IndexEntry, RendererModule } from '../../types';
+import { isRecord } from '../../guards';
+import { i18nConfigOf, localeGlobalType } from '../../i18n';
+import type { Globals, GlobalType } from '../../types';
 
 function isGlobalType(v: unknown): v is GlobalType {
   return (
@@ -12,9 +12,13 @@ function isGlobalType(v: unknown): v is GlobalType {
 
 export function globalTypesOf(preview: unknown): Record<string, GlobalType> {
   const raw = isRecord(preview) && isRecord(preview['globalTypes']) ? preview['globalTypes'] : {};
-  return Object.fromEntries(
+  const declared = Object.fromEntries(
     Object.entries(raw).filter((entry): entry is [string, GlobalType] => isGlobalType(entry[1])),
   );
+  // `parameters.i18n.locales` (or `initialGlobals.locales`) adds a Locale menu unless `locale` is user-defined.
+  const i18n = i18nConfigOf(preview);
+  if (i18n === undefined || 'locale' in declared) return declared;
+  return { ...declared, locale: localeGlobalType(i18n) };
 }
 
 export function initialGlobalsOf(preview: unknown): Globals {
@@ -26,25 +30,6 @@ export function initialGlobalsOf(preview: unknown): Globals {
   const initial =
     isRecord(preview) && isRecord(preview['initialGlobals']) ? preview['initialGlobals'] : {};
   return { ...defaults, ...initial };
-}
-
-/**
- * The snippet shown in the Code panel: an explicit `parameters.docs.source.code`, else the
- * original story source when the story has its own `render`, else a generated JSX snippet.
- */
-export function sourceFor(
-  prepared: PreparedStory,
-  entry: IndexEntry | undefined,
-  args: Record<string, unknown>,
-  renderer: RendererModule,
-): string | undefined {
-  const docs = isRecord(prepared.parameters['docs']) ? prepared.parameters['docs'] : {};
-  const custom = isRecord(docs['source']) ? stringOr(docs['source']['code']) : undefined;
-  if (custom !== undefined) return custom;
-  const generated = renderer.sourceSnippet?.(prepared.component, args, prepared.name);
-  const original = entry?.source;
-  const hasCustomRender = original !== undefined && /\brender\s*[:(]/u.test(original);
-  return hasCustomRender || generated === undefined ? original : generated;
 }
 
 export function parseJsonParam(v: string | null): Record<string, unknown> | undefined {

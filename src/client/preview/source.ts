@@ -1,0 +1,82 @@
+/**
+ * The snippet shown in the Code panel and under each story of a docs page.
+ *
+ * `parameters.docs.source` (same keys as Storybook):
+ * - `code`: show this text as-is
+ * - `type`: `'code'` = the story's source as written, `'dynamic'` = generated from the current
+ *   args (renderers with `sourceSnippet`), `'auto'` (default) = dynamic unless the story has its own `render`
+ * - `transform(code, context)`: rewrite the snippet (may be async)
+ * - `language`: for highlighting and the label (default `tsx`)
+ * - `format: false`: keep the original indentation
+ */
+import type { PreparedStory } from '../../compose';
+import { isRecord, stringOr } from '../../guards';
+import type { Args, IndexEntry, RendererModule } from '../../types';
+import { dedent } from '../highlight';
+
+export type SourceInfo = { code: string; language: string };
+
+type SourceParams = {
+  code?: string | undefined;
+  type: 'auto' | 'code' | 'dynamic';
+  transform?: ((code: string, context: unknown) => unknown) | undefined;
+  language?: string | undefined;
+  format: boolean;
+};
+
+function sourceParams(parameters: Record<string, unknown>): SourceParams {
+  const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
+  const src = isRecord(docs['source']) ? docs['source'] : {};
+  const { type, transform } = src;
+  return {
+    code: stringOr(src['code']),
+    type: type === 'code' || type === 'dynamic' ? type : 'auto',
+    transform:
+      typeof transform === 'function'
+        ? (code, context): unknown => {
+            const out: unknown = Reflect.apply(transform, undefined, [code, context]);
+            return out;
+          }
+        : undefined,
+    language: stringOr(src['language']),
+    format: src['format'] !== false,
+  };
+}
+
+const CUSTOM_RENDER = /\brender\s*[:(]/u;
+
+function pick(
+  p: SourceParams,
+  original: string | undefined,
+  generated: string | undefined,
+): string | undefined {
+  if (p.code !== undefined) return p.code;
+  if (p.type === 'code') return original ?? generated;
+  if (p.type === 'dynamic') return generated ?? original;
+  const hasCustomRender = original !== undefined && CUSTOM_RENDER.test(original);
+  return hasCustomRender || generated === undefined ? original : generated;
+}
+
+export async function sourceFor(
+  prepared: PreparedStory,
+  entry: IndexEntry | undefined,
+  args: Args,
+  renderer: RendererModule,
+): Promise<SourceInfo | undefined> {
+  const p = sourceParams(prepared.parameters);
+  const generated = renderer.sourceSnippet?.(prepared.component, args, prepared.name);
+  let code = pick(p, entry?.source, generated);
+  if (code === undefined) return undefined;
+  if (p.transform !== undefined) {
+    const context = {
+      id: prepared.id,
+      name: prepared.name,
+      title: prepared.title,
+      args,
+      parameters: prepared.parameters,
+    };
+    const out: unknown = await p.transform(code, context);
+    if (typeof out === 'string') code = out;
+  }
+  return { code: p.format ? dedent(code) : code, language: p.language ?? 'tsx' };
+}

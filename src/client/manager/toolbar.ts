@@ -1,7 +1,7 @@
 /** Toolbar above the canvas: zoom, backgrounds, grid/outline, viewport, user globals, utilities. */
 import type { GlobalType } from '../../types';
 import type { App } from './app';
-import { h, icon, valueOf, type IconName } from './dom';
+import { h, icon, isIconName, valueOf, type IconName } from './dom';
 import {
   setViewport,
   setZoom,
@@ -102,6 +102,7 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   return h(
     'label',
     { class: 'wc-select', title: g.description ?? key },
+    isIconName(tb.icon) ? icon(tb.icon, 14) : null,
     h(
       'select',
       {

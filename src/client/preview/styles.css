@@ -160,6 +160,32 @@ body.wc-grid {
   border-top: 1px solid #e3e6ea;
 }
 
+.wc-docs-source .wc-tk-comment {
+  font-style: italic;
+  color: #6b7380;
+}
+
+.wc-docs-source .wc-tk-string {
+  color: #0a7d48;
+}
+
+.wc-docs-source .wc-tk-keyword {
+  color: #8a3ffc;
+}
+
+.wc-docs-source .wc-tk-number {
+  color: #b35c00;
+}
+
+.wc-docs-source .wc-tk-tag {
+  color: #c0264a;
+}
+
+.wc-docs-source .wc-tk-attr,
+.wc-docs-source .wc-tk-prop {
+  color: #1f5fbf;
+}
+
 .wc-docs-error {
   color: #d6334b;
   white-space: pre-wrap;

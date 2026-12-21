@@ -10,8 +10,10 @@ import {
 } from '../../compose';
 import { isRecord, stringOr } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import { highlightInto } from '../highlight';
 import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
+import { sourceFor } from './source';
 
 type DocsOptions = {
   mod: CsfModule;
@@ -85,26 +87,38 @@ function section(o: DocsOptions, s: IndexEntry): Section {
   });
   const mount = h('div', { class: 'wc-docs-mount' });
   const layout = stringOr(prepared.parameters['layout'], 'padded');
-  const source =
-    (isRecord(params.source) ? stringOr(params.source['code']) : undefined) ??
-    s.source ??
-    o.renderer.sourceSnippet?.(prepared.component, prepared.initialArgs, prepared.name);
   const el = h(
     'section',
     { class: 'wc-docs-story', id: `anchor--${s.id}` },
     h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
     description(params, 'story', s.description),
     h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
-    source === undefined || source === ''
-      ? null
-      : h(
-          'details',
-          { class: 'wc-docs-source' },
-          h('summary', {}, 'Show code'),
-          h('pre', {}, h('code', {}, source)),
-        ),
   );
+  void appendSource(el, o, s, prepared);
   return { el, mount, prepared };
+}
+
+/** "Show code" under a story; same rules as the Code panel (`parameters.docs.source`). */
+async function appendSource(
+  el: HTMLElement,
+  o: DocsOptions,
+  s: IndexEntry,
+  prepared: PreparedStory,
+): Promise<void> {
+  try {
+    const info = await sourceFor(prepared, s, prepared.initialArgs, o.renderer);
+    if (info === undefined || info.code === '') return;
+    el.append(
+      h(
+        'details',
+        { class: 'wc-docs-source' },
+        h('summary', {}, 'Show code'),
+        h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
+      ),
+    );
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };

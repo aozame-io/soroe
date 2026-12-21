@@ -9,14 +9,15 @@ import {
 } from '../../compose';
 import { isRecord } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
-import type { ToManager, ViewMode } from '../channel';
+import type { StorySource, ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { installNetworkMocks, applyNetworkMocks } from './network';
 import { runPlay } from './play';
-import { sourceFor } from './previewAnnotations';
+import { sourceFor } from './source';
 
 export type ControllerOptions = {
   index: StoryIndex;
@@ -26,6 +27,10 @@ export type ControllerOptions = {
   load: (importPath: string) => Promise<CsfModule>;
   post: (msg: ToManager) => void;
 };
+
+function parametersOf(preview: unknown): Record<string, unknown> {
+  return isRecord(preview) && isRecord(preview['parameters']) ? preview['parameters'] : {};
+}
 
 type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
 
@@ -39,8 +44,20 @@ export function createController(o: ControllerOptions) {
   });
   let globals = initialGlobals;
   let current: Current | undefined;
-  let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
+  // Requests answered by `parameters.msw` show up in the Actions panel as `msw`.
+  installNetworkMocks(({ method, url, status }) => {
+    const id = current?.entry.id ?? docsId;
+    if (id !== undefined)
+      post({
+        type: 'action',
+        id,
+        name: 'msw',
+        args: [`${method} ${url}`, status],
+        time: Date.now(),
+      });
+  });
+  let docsCleanup: (() => void) | undefined;
   let token = 0;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
@@ -79,7 +96,9 @@ export function createController(o: ControllerOptions) {
       const mod = await load(entry.importPath);
       if (mine !== token) return;
       const meta = isRecord(mod['default']) ? mod['default'] : {};
-      applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
+      const metaParameters = isRecord(meta['parameters']) ? meta['parameters'] : {};
+      applyGlobals(globals, metaParameters);
+      applyNetworkMocks({ ...parametersOf(preview), ...metaParameters });
       docsCleanup = await renderDocs({
         mod,
         entry,
@@ -101,10 +120,17 @@ export function createController(o: ControllerOptions) {
     post({ type: 'docsRendered', id: entry.id });
   }
 
-  function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): void {
-    const source = sourceFor(c.prepared, c.entry, c.args, renderer) ?? '';
+  async function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> {
+    let source: StorySource | undefined;
+    try {
+      source = await sourceFor(c.prepared, c.entry, c.args, renderer);
+    } catch (error) {
+      // A throwing `docs.source.transform` must not keep the story from rendering.
+      console.error(error);
+    }
+    const extra = source === undefined ? {} : { source };
     if (type === 'argsUpdated') {
-      post({ type, id: c.entry.id, args: serializeArgs(c.args), source });
+      post({ type, id: c.entry.id, args: serializeArgs(c.args), ...extra });
       return;
     }
     post({
@@ -114,7 +140,7 @@ export function createController(o: ControllerOptions) {
       initialArgs: serializeArgs(c.prepared.initialArgs),
       argTypes: serializeArgTypes(c.prepared.argTypes),
       parameters: serializeArgs(c.prepared.parameters),
-      source,
+      ...extra,
     });
   }
 
@@ -179,8 +205,10 @@ export function createController(o: ControllerOptions) {
       args: { ...prepared.initialArgs, ...overrides },
     };
     current = c;
+    applyNetworkMocks(prepared.parameters);
     setLayout(prepared.parameters['layout']);
-    announce(c, 'storyPrepared');
+    await announce(c, 'storyPrepared');
+    if (mine !== token) return;
     await render(mine, true);
   }
 
@@ -219,7 +247,7 @@ export function createController(o: ControllerOptions) {
       current.args = Object.fromEntries(
         Object.entries(next).filter(([k]) => !(k in patch) || patch[k] !== undefined),
       );
-      announce(current, 'argsUpdated');
+      await announce(current, 'argsUpdated');
       await rerender();
     },
     async resetArgs(keys?: string[]): Promise<void> {
@@ -229,7 +257,7 @@ export function createController(o: ControllerOptions) {
         keys === undefined
           ? { ...init }
           : { ...current.args, ...Object.fromEntries(keys.map((k) => [k, init[k]])) };
-      announce(current, 'argsUpdated');
+      await announce(current, 'argsUpdated');
       await rerender();
     },
     async setGlobals(patch: Globals): Promise<void> {

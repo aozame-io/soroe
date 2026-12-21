@@ -1,5 +1,6 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
 import { isRecord, stringOr } from '../../guards';
+import { applyLocale } from '../../i18n';
 import type { Globals, Parameters } from '../../types';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
@@ -30,11 +31,12 @@ function backgroundValue(globals: Globals, parameters: Parameters): string {
   return (isRecord(match) ? stringOr(match['value']) : undefined) ?? name;
 }
 
-/** Built-in globals: `backgrounds`, `outline`, `grid`. */
+/** Built-in globals: `backgrounds`, `outline`, `grid`, `locale`. */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
   document.body.style.background = backgroundValue(globals, parameters);
   document.body.classList.toggle('wc-outline', globals['outline'] === true);
   document.body.classList.toggle('wc-grid', globals['grid'] === true);
+  applyLocale(globals, parameters);
 }
 
 export function setLayout(layout: unknown): void {
