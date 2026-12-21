@@ -52,6 +52,8 @@ export default {
         'scripts/vendor/*.ts',
         // 試験が一時プロジェクトの入口から絶対パスで読む
         'tests/fixtures/**/*.ts',
+        // docgen の試験が node_modules に写して読むパッケージ
+        'tests/fixtures/docgen-package/**',
         // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
         // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
         'src/frameworks/*/{renderer,preset,preview,jsxRuntime}.{ts,tsx}',

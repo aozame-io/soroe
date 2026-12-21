@@ -41,7 +41,9 @@
     "test-results",
     "playwright-report",
     // msw の生成物（npx msw init）。手で直さない
-    "**/mockServiceWorker.js"
+    "**/mockServiceWorker.js",
+    // docgen の試験が読むパッケージの型定義（外のパッケージが出す .d.ts の書き方のまま置く）
+    "tests/fixtures/docgen-package"
   ],
   "rules": {
     // CSS の副作用 import は代入できない。
