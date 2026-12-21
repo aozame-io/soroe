@@ -3,7 +3,8 @@ export { defineConfig, type RendererName, type UserConfig, type VisualConfig } f
 export type { Viewport, VisualSettings } from './visualSettings';
 export type { StorySort, StorySortOrder } from './storySort';
 export type { RefConfig } from './refs';
-export { fn, isMock, type Mock, type MockResult } from './fn';
+export { fn, isMock, mocked, type Mock, type MockResult } from './fn';
+export { sb } from './sb';
 export {
   composeStory,
   composeStories,

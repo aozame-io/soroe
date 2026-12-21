@@ -4,7 +4,7 @@ import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
 import { append } from '../mdx/jsx-runtime';
 import { withScope, type MdxScope, type Resolved } from '../mdx/scope';
-import { mountStory, section, type DocsOptions, type Mounted } from './docs';
+import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
 import { argsTable } from './docsParts';
 import { toError } from './dom';
 
@@ -123,10 +123,10 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   );
   o.container.append(article);
 
-  const mounted = await Promise.all([
-    ...stories.map((s) => mountStory(s.options, s.section)),
-    ...components.map((c) => mountComponent(o.renderer, c)),
-  ]);
+  const mounted = [
+    ...(await mountInOrder(stories.map((s) => () => mountStory(s.options, s.section)))),
+    ...(await Promise.all(components.map((c) => mountComponent(o.renderer, c)))),
+  ];
   return () => {
     for (const m of mounted) {
       if (m === undefined) continue;

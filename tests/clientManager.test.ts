@@ -286,7 +286,7 @@ describe('manager', () => {
         backgrounds: { options: { brand: { name: 'Brand', value: '#123456' }, bad: { x: 1 } } },
       },
       storyGlobals: {},
-      source: '<Button />',
+      source: { code: '<Button />', language: 'tsx' },
     });
     expect($('.wc-category').textContent).toBe('Numbers');
     expect(row('flag').querySelector('.wc-required')).not.toBeNull();
@@ -386,7 +386,7 @@ describe('manager', () => {
       type: 'argsUpdated',
       id: 'components-button--secondary',
       args: { ...ARGS, label: 'Hi' },
-      source: '<Button label="Hi" />',
+      source: { code: '<Button label="Hi" />', language: 'tsx' },
     });
     expect(row('label').querySelector('input')).toBe(label);
     expect(row('label').classList.contains('is-changed')).toBe(false);
@@ -567,7 +567,7 @@ describe('manager', () => {
       type: 'argsUpdated',
       id: 'components-button--secondary',
       args: ARGS,
-      source: '<Button label="Hi" />',
+      source: { code: '<Button label="Hi" />', language: 'tsx' },
     });
     tab('Code').click();
     expect($('.wc-code code').textContent).toBe('<Button label="Hi" />');
@@ -579,7 +579,7 @@ describe('manager', () => {
       type: 'argsUpdated',
       id: 'components-button--secondary',
       args: ARGS,
-      source: '',
+      source: { code: '', language: 'tsx' },
     });
     expect($('.wc-panel-body').textContent).toBe('No source available.');
     tab('Controls').click();

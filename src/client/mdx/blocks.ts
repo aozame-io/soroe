@@ -1,3 +1,4 @@
+import type { IndexEntry } from '../../types';
 /**
  * Doc blocks for MDX pages, named like Storybook's (`import { Meta, Canvas } from 'web-catalog/blocks'`).
  *
@@ -10,7 +11,7 @@
  * <ArgTypes of={ButtonStories} />
  * ```
  */
-import type { IndexEntry } from '../../types';
+import { dedent, highlightInto } from '../highlight';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
@@ -119,7 +120,7 @@ export const ArgTypes = block((props: Of): Node => {
 /** Storybook's interactive table; here the same table as `<ArgTypes>` (edit values in the Controls panel). */
 export const Controls = block((props: Of): Node => ArgTypes(props));
 
-export const Source = block((props: Of & { code?: string }): Node => {
+export const Source = block((props: Of & { code?: string; language?: string }): Node => {
   let { code } = props;
   if (code === undefined) {
     const story = storyOf(props.of, '<Source>');
@@ -127,6 +128,8 @@ export const Source = block((props: Of & { code?: string }): Node => {
     code = activeScope().source(story);
   }
   const pre = el('pre', 'wc-docs-code');
-  pre.append(el('code', '', code ?? ''));
+  pre.append(
+    highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), dedent(code ?? '')),
+  );
   return pre;
 });

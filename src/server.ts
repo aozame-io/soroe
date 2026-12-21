@@ -17,6 +17,7 @@ import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { MOCKS_ENV } from './mocking/modules';
 
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -46,6 +47,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
+  if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
+    log.warn('module mocks are ignored by this dev server: start it with `web-catalog dev`');
+  }
   // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
   if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
     log.warn(
@@ -145,7 +149,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const managerKey = (): string => [config.managerMode, ...addonManagers(config)].join('\0');
     const managerBefore = managerKey();
     if (configChanged) {
+      const before = JSON.stringify(config.mocks);
       config = await loadConfig(cwd, overrides);
+      if (JSON.stringify(config.mocks) !== before)
+        log.warn('mocks changed: restart the dev server');
       managerDoc = managerHtml(config, true, manager);
       // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
       await writePreviewEntry(config, files);

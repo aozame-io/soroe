@@ -87,8 +87,8 @@ describe('buildIndex', () => {
     const config = await loadConfig(join(import.meta.dir, '../examples/react'));
     const { index, errors, files } = await buildIndex(config);
     expect(errors).toEqual([]);
-    // 4 CSF files + 2 MDX pages (both are lazily imported by the preview)
-    expect(files.length).toBe(6);
+    // 5 CSF files + 2 MDX pages (both are lazily imported by the preview)
+    expect(files.length).toBe(7);
     expect(index.entries['components-button--primary']).toMatchObject({
       title: 'Components/Button',
       exportName: 'Primary',

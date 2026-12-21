@@ -1,0 +1,75 @@
+/**
+ * Tiny syntax highlighter for the Code panel and the docs "Show code" blocks.
+ * One regex pass, no grammar: good enough for TS/JSX/HTML/CSS/JSON snippets, a few hundred bytes
+ * instead of a highlighting library. Output is built with text nodes only (no innerHTML).
+ */
+
+type TokenKind = 'comment' | 'string' | 'keyword' | 'number' | 'tag' | 'attr' | 'prop' | 'plain';
+
+export type Token = { kind: TokenKind; text: string };
+
+const KEYWORDS = String.raw`\b(?:as|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|false|finally|for|from|function|if|implements|import|in|instanceof|interface|let|new|null|of|private|protected|public|readonly|return|satisfies|static|super|switch|this|throw|true|try|type|typeof|undefined|var|void|while|yield)\b`;
+
+/** A backtick can't be escaped inside String.raw without the escape reaching the regex (invalid with the u flag). */
+const TICK = '`';
+
+const SCRIPT = new RegExp(
+  [
+    String.raw`(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)`,
+    String.raw`(?<string>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|${TICK}(?:\\.|[^${TICK}\\])*${TICK})`,
+    String.raw`(?<tag><\/?[A-Za-z][\w.:-]*|\/?>)`,
+    String.raw`(?<attr>[A-Za-z_:][\w:.-]*(?==[{"']))`,
+    String.raw`(?<prop>[A-Za-z_$][\w$-]*(?=\s*:(?!:)))`,
+    `(?<keyword>${KEYWORDS})`,
+    String.raw`(?<number>\b(?:0x[\da-fA-F]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?n?)\b|#[\da-fA-F]{3,8}\b)`,
+  ].join('|'),
+  'gu',
+);
+
+const KINDS: readonly TokenKind[] = [
+  'comment',
+  'string',
+  'tag',
+  'attr',
+  'prop',
+  'keyword',
+  'number',
+];
+
+export function tokenize(code: string): Token[] {
+  const tokens: Token[] = [];
+  let last = 0;
+  for (const m of code.matchAll(SCRIPT)) {
+    const kind = KINDS.find((k) => m.groups?.[k] !== undefined) ?? 'plain';
+    if (m.index > last) tokens.push({ kind: 'plain', text: code.slice(last, m.index) });
+    tokens.push({ kind, text: m[0] });
+    last = m.index + m[0].length;
+  }
+  if (last < code.length) tokens.push({ kind: 'plain', text: code.slice(last) });
+  return tokens;
+}
+
+/** Fills `target` (usually a `<code>`) with highlighted spans. */
+export function highlightInto(target: HTMLElement, code: string): HTMLElement {
+  target.replaceChildren(
+    ...tokenize(code).map((t) => {
+      if (t.kind === 'plain') return document.createTextNode(t.text);
+      const span = document.createElement('span');
+      span.className = `wc-tk-${t.kind}`;
+      span.textContent = t.text;
+      return span;
+    }),
+  );
+  return target;
+}
+
+/** Removes the indentation every non-empty line shares (sources cut out of a file keep theirs). */
+export function dedent(code: string): string {
+  const lines = code.replaceAll('\t', '  ').split('\n');
+  const indents = lines.filter((l) => l.trim() !== '').map((l) => /^ */u.exec(l)?.[0].length ?? 0);
+  const min = indents.length === 0 ? 0 : Math.min(...indents);
+  return lines
+    .map((l) => l.slice(min))
+    .join('\n')
+    .trim();
+}

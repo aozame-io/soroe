@@ -1,0 +1,96 @@
+/** The i18n addon in a browser-like page: the Locale tool and `<html lang dir>`. */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
+import { GlobalRegistrator } from '@happy-dom/global-registrator';
+
+import { visibleTools, type ManagerContext } from '../src/client/manager/registry';
+import { loadAddons } from '../src/client/manager/storybookApi';
+import type { API } from '../src/manager';
+import type { StoryContext } from '../src/types';
+
+beforeAll(() => {
+  GlobalRegistrator.register({ url: 'http://localhost:6006/' });
+});
+afterAll(async () => {
+  await GlobalRegistrator.unregister();
+});
+
+describe('manager: Locale tool', () => {
+  let globals: Record<string, unknown> = {};
+  let storyGlobals: Record<string, unknown> = {};
+  let globalTypes: Record<string, unknown> = {};
+  let i18n: unknown = { locales: { en: 'English', ar: 'العربية' }, defaultLocale: 'en' };
+  const api = {
+    getGlobals: () => globals,
+    getStoryGlobals: () => storyGlobals,
+    getUserGlobals: () => globals,
+    getGlobalTypes: () => globalTypes,
+    getCurrentParameter: (key: string) => (key === 'i18n' ? i18n : undefined),
+    updateGlobals: (g: Record<string, unknown>) => {
+      globals = { ...globals, ...g };
+    },
+  } as unknown as API;
+
+  beforeAll(async () => {
+    await import('../src/addons/i18n/manager');
+    loadAddons(api);
+  });
+
+  const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as ManagerContext;
+  const render = (): Node | (Node | null)[] | null =>
+    visibleTools(ctx, 'start')
+      .find((t) => t.id === 'web-catalog/i18n/tool')
+      ?.render(ctx) ?? null;
+  const select = (): HTMLSelectElement => {
+    const el = render();
+    const found = el instanceof HTMLElement ? el.querySelector('select') : null;
+    if (found === null) throw new Error('no select');
+    return found;
+  };
+
+  test('lists the locales, starts on the default and updates globals.locale', () => {
+    const s = select();
+    expect([...s.options].map((o) => o.textContent)).toEqual(['English', 'العربية']);
+    expect(s.value).toBe('en');
+    expect(s.disabled).toBe(false);
+    s.value = 'ar';
+    s.dispatchEvent(new Event('change'));
+    expect(globals['locale']).toBe('ar');
+    expect(select().value).toBe('ar');
+  });
+
+  test('a story that fixes the locale locks the menu', () => {
+    storyGlobals = { locale: 'ar' };
+    expect(select().disabled).toBe(true);
+    expect(select().getAttribute('aria-label')).toBe('Locale (fixed by the story)');
+    storyGlobals = {};
+  });
+
+  test('no menu without locales, or when the project has its own locale global', () => {
+    i18n = undefined;
+    expect(render()).toBeNull();
+    i18n = { locales: ['en'] };
+    globalTypes = { locale: { toolbar: { items: ['en'] } } };
+    expect(render()).toBeNull();
+  });
+});
+
+test('preview: the decorator mirrors globals.locale onto <html lang dir>', async () => {
+  const { default: addon } = await import('../src/addons/i18n/preview');
+  const decorator = addon.decorators?.[0];
+  if (decorator === undefined) throw new Error('no decorator');
+  const run = (globals: Record<string, unknown>, parameters: Record<string, unknown> = {}) =>
+    Reflect.apply(decorator, undefined, [
+      () => 'story',
+      { globals, parameters } as unknown as StoryContext,
+    ]);
+  const root = document.documentElement;
+  expect(run({ locale: 'ar' })).toBe('story');
+  expect([root.lang, root.dir]).toEqual(['ar', 'rtl']);
+  run({}, { i18n: { defaultLocale: 'ja' } });
+  expect([root.lang, root.dir]).toEqual(['ja', 'ltr']);
+  run({ locale: 'en' }, { i18n: { dir: 'rtl' } });
+  expect(root.dir).toBe('rtl');
+  run({ locale: '' });
+  expect(root.hasAttribute('dir')).toBe(false);
+});

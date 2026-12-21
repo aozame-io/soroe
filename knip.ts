@@ -32,6 +32,9 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // モジュールモック。dev が生成する bunfig の plugins から読まれる plugin と、import を差し替える先の __mocks__
+    'src/mocking/servePlugin.ts',
+    'examples/**/__mocks__/*.{ts,tsx}',
     // mise の test:coverage タスクから直接実行する
     'scripts/*.ts',
     // 試験が一時プロジェクトの入口から絶対パスで読む

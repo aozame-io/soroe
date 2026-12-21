@@ -1,6 +1,7 @@
 /** Contents of the Actions, Interactions and Code tabs. */
 import { isRecord } from '../../guards';
 import type { PlayStatus } from '../channel';
+import { highlightInto } from '../highlight';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state, type ActionLog } from './state';
@@ -155,19 +156,39 @@ export function interactionsView(app: App): HTMLElement {
   );
 }
 
+function lineNumbers(code: string): HTMLElement {
+  const count = [...code.matchAll(/\n/gu)].length + 1;
+  return h(
+    'span',
+    { class: 'wc-code-lines', 'aria-hidden': 'true' },
+    Array.from({ length: count }, (_, i) => `${String(i + 1)}\n`).join(''),
+  );
+}
+
 export function codeView(): HTMLElement {
   const { source } = state;
-  if (source === undefined || source === '')
+  if (source === undefined || source.code === '')
     return h('div', { class: 'wc-empty' }, 'No source available.');
+  const { code, language } = source;
   return h(
     'div',
     { class: 'wc-code' },
     h(
-      'button',
-      { class: 'wc-btn wc-copy', onClick: () => void copy(source, 'Copied') },
-      icon('copy', 14),
-      'Copy',
+      'div',
+      { class: 'wc-code-head' },
+      h('span', { class: 'wc-code-lang' }, language),
+      h(
+        'button',
+        { class: 'wc-btn wc-copy', onClick: () => void copy(code, 'Copied') },
+        icon('copy', 14),
+        'Copy',
+      ),
     ),
-    h('pre', null, h('code', null, source)),
+    h(
+      'pre',
+      null,
+      lineNumbers(code),
+      highlightInto(h('code', { class: `language-${language}` }), code),
+    ),
   );
 }

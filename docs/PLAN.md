@@ -84,6 +84,15 @@ web-catalog dev / build
 - **manager はアドオンの組み合わせごとに束ねる**（1 プロセスで組み合わせごとにキャッシュ）。Bun.build で数十 ms なので、実行時に読み込む仕組みは作らない
 - **preview 側は preview ファイルと同じ注釈 + `setup`。** 合わせ方は Storybook の composeConfigs と同じ（decorators などは連結、parameters は深いマージ）
 
+## モックと i18n の判断
+
+- **ネットワークのモックは MSW を入れずに fetch / XHR を差し替える。** Service Worker は配る場所（静的ビルドのパス）と登録の待ちが要り、iframe ごとの切り替えも遅い。書き方（`http` / `HttpResponse` / `graphql`）だけ MSW に合わせ、移行は import 先を変えるだけにする
+- **handler はアドオンの loader で有効にする。** ストーリーの loaders より先に走るので、loaders の中の fetch もモックされる
+- **モジュールのモックはバンドラーのプラグインで import の行き先を変える。** 実行時に差し替える方法（ESM の名前束縛は書き換えられない）は無い。`sb.mock` の呼び出しは Storybook と同じく静的に読む
+- **dev ではモックがあるときだけ自分を起動し直す。** Bun の dev サーバー（HTML ルート）はプラグインを bunfig の `[serve.static]` からしか読まない。モックが無ければ今までどおり 1 プロセス
+- **docs ページはストーリーを順に描く。** モックはページ全体で 1 つなので、並べて描くとストーリー同士のモックが混ざる。描画のあとに 1 タスク待って、マウント直後の fetch までは各ストーリーのモックで動かす
+- **i18n は `globals.locale` に寄せる。** 翻訳ライブラリには依存せず、decorator で `globals.locale` を読めば i18next などにもつなげる。`lang` / `dir` はアドオンが合わせる
+
 ## できていること
 
 - CSF3: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
@@ -94,7 +103,9 @@ web-catalog dev / build
 - ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
-- アドオン API（[ADDONS.md](./ADDONS.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design（`addons` に書いて入れる）
+- アドオン API（[ADDONS.md](./ADDONS.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・msw・i18n（`addons` に書いて入れる）
+- モジュールのモック（`sb.mock` / `mocks`・`__mocks__`・automock・`mocked()`）、`fn()` の mockReturnValue / mockResolvedValue など
+- ソースの表示: 色付け・行番号、`docs.source` の type / transform / language / format
 - URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
 - 静的ビルド、`preview` コマンド、`init` コマンド
@@ -123,6 +134,7 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | Vitest アドオン（ストーリーを Vitest で回す）                                        | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）                                                                                                              |
 | Composition（別の Storybook を束ねる）                                               | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                                                                                                                |
 | アドオン API、measure・pseudo-states・themes・links・design                          | ある（[ADDONS.md](./ADDONS.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                    |
+| MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え      | ある（MSW 本体は入れない。書き方は同じ）                                                                                                                                        |
 | Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）                                                                                                      |
 | Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                                                                                                                      |
 | Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                                                                                                                         |

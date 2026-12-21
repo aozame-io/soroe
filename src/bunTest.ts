@@ -16,11 +16,14 @@
 import { describe, test } from 'bun:test';
 import { relative } from 'node:path';
 
+import { addonPreviews } from './addonEntries';
 import type { CsfModule } from './compose';
 import { loadConfig, type ResolvedConfig } from './config';
 import { autoTitle } from './csf';
 import { isRecord } from './guards';
-import { registerStoryTests, type StoryTestOptions, type TagFilter } from './storyTest';
+import { runtimeMockPlugin } from './mocking/modules';
+import { composeProjectAnnotations } from './projectAnnotations';
+import { registerStoryTests, toPreview, type StoryTestOptions, type TagFilter } from './storyTest';
 
 export type BunStoryTestOptions = {
   /** Folder with `web-catalog.config.*`. Default: the current directory. */
@@ -38,10 +41,25 @@ type Project = { config: ResolvedConfig; renderer: unknown; preview: unknown };
 
 const projects = new Map<string, Promise<Project>>();
 
+/** An addon's preview module: its default export, or the module itself (named exports). */
+function addonOf(mod: unknown): unknown {
+  return isRecord(mod) && isRecord(mod['default']) ? mod['default'] : mod;
+}
+
 async function importProject(cwd: string): Promise<Project> {
   const config = await loadConfig(cwd);
+  // Module mocks (`sb.mock` / `mocks`) swap imports at resolve time, so the plugin must be in place
+  // before the preview and the stories (and through them the mocked modules) are imported.
+  if (config.mocks.length > 0)
+    await Bun.plugin(await runtimeMockPlugin(config.mocks, config.cacheDir));
   const renderer: unknown = await import(config.rendererPath);
-  const preview: unknown = config.preview === undefined ? undefined : await import(config.preview);
+  const user: unknown = config.preview === undefined ? undefined : await import(config.preview);
+  // Like the canvas, addon annotations come first (the preview wraps them). Their `setup` hooks are
+  // for the catalog's canvas and are not run here.
+  const addons = await Promise.all(
+    addonPreviews(config).map(async (p) => addonOf(await import(p))),
+  );
+  const preview = composeProjectAnnotations([...addons, toPreview(user)]);
   return { config, renderer, preview };
 }
 

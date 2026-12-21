@@ -4,6 +4,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
 import type { AddonEntry, Features, RendererName, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
@@ -37,6 +38,8 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
+  mocks: MockEntry[];
   /** Built-in features turned off with `false` (Storybook's `features`). */
   features: Features;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
@@ -117,6 +120,7 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
     features: toFeatures(value['features']),
     managerMode:
@@ -212,6 +216,7 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),

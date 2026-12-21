@@ -38,6 +38,12 @@ export type UserConfig = {
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
   storySort?: StorySort | undefined;
   /**
+   * Modules to mock in the catalog, like Storybook's `sb.mock()`. A `__mocks__/<name>` file next to
+   * the module replaces it; otherwise every exported function becomes a spy (`spy: true` keeps
+   * the real implementation behind it). `sb.mock(import('./x'))` in the preview file works too.
+   */
+  mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
+  /**
    * Addons, as Storybook's `addons` in main.ts: a package name or path (`'web-catalog/addons/themes'`,
    * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
    * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.

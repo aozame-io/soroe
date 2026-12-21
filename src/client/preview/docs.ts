@@ -10,9 +10,12 @@ import {
 } from '../../compose';
 import { docsStories } from '../../docsStories';
 import { isRecord, stringOr } from '../../guards';
+import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import { highlightInto } from '../highlight';
 import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
+import { sourceFor } from './source';
 
 export type DocsOptions = {
   mod: CsfModule;
@@ -93,10 +96,6 @@ export function section(
   });
   const mount = h('div', { class: 'wc-docs-mount' });
   const layout = stringOr(prepared.parameters['layout'], 'padded');
-  const source =
-    (isRecord(params.source) ? stringOr(params.source['code']) : undefined) ??
-    s.source ??
-    o.renderer.sourceSnippet?.(prepared.component, prepared.initialArgs, prepared.name);
   const el = h(
     'section',
     { class: 'wc-docs-story', id: `anchor--${s.id}` },
@@ -105,16 +104,32 @@ export function section(
       : h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
     show.heading === false ? null : description(params, 'story', s.description),
     h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
-    source === undefined || source === '' || show.source === false
-      ? null
-      : h(
-          'details',
-          { class: 'wc-docs-source' },
-          h('summary', {}, 'Show code'),
-          h('pre', {}, h('code', {}, source)),
-        ),
   );
+  if (show.source !== false) void appendSource(el, o, s, prepared);
   return { el, mount, prepared };
+}
+
+/** "Show code" under a story; same rules as the Code panel (`parameters.docs.source`). */
+async function appendSource(
+  el: HTMLElement,
+  o: DocsOptions,
+  s: IndexEntry,
+  prepared: PreparedStory,
+): Promise<void> {
+  try {
+    const info = await sourceFor(prepared, s, prepared.initialArgs, o.renderer);
+    if (info === undefined || info.code === '') return;
+    el.append(
+      h(
+        'details',
+        { class: 'wc-docs-source' },
+        h('summary', {}, 'Show code'),
+        h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
+      ),
+    );
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
@@ -131,14 +146,33 @@ export async function mountStory(
     'docs',
   );
   try {
+    // Module and network mocks are page-wide: give each story its own, one story at a time.
+    resetModuleMocks();
     const full = await withLoaders(prepared, context);
     const cleanup = await runBeforeEach(prepared, full);
     await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
+    // Let effects that run right after mounting (data fetching) start while these mocks are active.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     return { mount, cleanup };
   } catch (error) {
     mount.append(h('pre', { class: 'wc-docs-error' }, toError(error).message));
     return undefined;
   }
+}
+
+/** Mounts stories one after another (their mocks must not overlap); failed ones are left out. */
+export async function mountInOrder(
+  tasks: (() => Promise<Mounted | undefined>)[],
+): Promise<Mounted[]> {
+  const mounted: Mounted[] = [];
+  for (const task of tasks) {
+    // oxlint-disable-next-line no-await-in-loop -- モックはページ全体で 1 つなので、ストーリーは順に描く
+    const m = await task();
+    if (m !== undefined) mounted.push(m);
+  }
+  return mounted;
 }
 
 /** Renders the docs page and returns a cleanup function that unmounts every story. */
@@ -159,8 +193,7 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(argsTable(s.prepared.argTypes, s.prepared.initialArgs));
   });
 
-  const results = await Promise.all(sections.map((s) => mountStory(o, s)));
-  const mounted = results.filter((m) => m !== undefined);
+  const mounted = await mountInOrder(sections.map((s) => () => mountStory(o, s)));
   return () => {
     for (const m of mounted) {
       o.renderer.unmount(m.mount);

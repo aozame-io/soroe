@@ -9,6 +9,7 @@ import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
 import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
 import { compileMdx, isMdx } from './mdx';
+import { mockPlugin } from './mocking/modules';
 
 const CLIENT = resolve(import.meta.dir, 'client');
 const RUNTIME = join(CLIENT, 'preview/runtime.ts');
@@ -128,7 +129,10 @@ export async function buildPreview(
   await writeIfChanged(source, iframeHtml(rel(join(CLIENT, 'preview/styles.css')), rel(entry), ''));
   const result = await Bun.build({
     entrypoints: [source],
-    plugins: await loadPlugins(config.plugins),
+    plugins: [
+      ...(await loadPlugins(config.plugins)),
+      ...(config.mocks.length > 0 ? [mockPlugin(config.mocks, config.cacheDir)] : []),
+    ],
     target: 'browser',
     format: 'esm',
     splitting: true,

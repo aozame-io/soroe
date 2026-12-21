@@ -16,6 +16,12 @@ beforeAll(async () => {
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello', tags: ['autodocs'] };\nexport const World = { render: () => '<p>hi</p>' };\n`,
   );
+  // A module mock: the in-process server can't apply it (only `web-catalog dev` can) and says so.
+  await Bun.write(join(dir, 'src/lib.ts'), 'export const id = () => 1;\n');
+  await Bun.write(
+    join(dir, 'web-catalog.config.ts'),
+    "export default { mocks: ['./src/lib.ts'] };\n",
+  );
   await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'first';\n");
   await Bun.write(join(dir, 'web-catalog.config.ts'), `export default { title: 'First title' };\n`);
   await Bun.write(join(dir, 'public/hello.txt'), 'static hello');

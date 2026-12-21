@@ -1,0 +1,46 @@
+/** i18n addon (manager): the "Locale" toolbar menu for `globals.locale`. */
+import { stringOr } from '../../guards';
+import {
+  addons,
+  h,
+  icon,
+  toolSelect,
+  types,
+  useGlobals,
+  useGlobalTypes,
+  useStorybookApi,
+} from '../../manager';
+import { i18nConfigOf, LOCALE_GLOBAL } from './shared';
+
+const ADDON_ID = 'web-catalog/i18n';
+
+function LocaleTool(): HTMLElement | null {
+  const [globals, updateGlobals, storyGlobals] = useGlobals();
+  const globalTypes = useGlobalTypes();
+  const api = useStorybookApi();
+  // A project that defines its own `locale` global keeps its own menu.
+  if (LOCALE_GLOBAL in globalTypes) return null;
+  // Locales come from the merged story parameters (`parameters.i18n`) or the `locales` global.
+  const parameters = { i18n: api.getCurrentParameter('i18n') };
+  const config = i18nConfigOf({ parameters, initialGlobals: globals });
+  if (config === undefined) return null;
+  const locked = Object.hasOwn(storyGlobals, LOCALE_GLOBAL);
+  return toolSelect({
+    label: locked ? 'Locale (fixed by the story)' : 'Locale',
+    prefix: h('span', { class: 'wc-select-icon' }, icon('globe', 14)),
+    items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
+    value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,
+    disabled: locked,
+    onChange: (value) => {
+      updateGlobals({ [LOCALE_GLOBAL]: value });
+    },
+  });
+}
+
+addons.register(ADDON_ID, () => {
+  addons.add(`${ADDON_ID}/tool`, {
+    type: types.TOOL,
+    title: 'Locale',
+    render: () => LocaleTool(),
+  });
+});

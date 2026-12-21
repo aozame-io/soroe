@@ -8,21 +8,20 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { isRecord } from '../../guards';
+import { resetModuleMocks } from '../../mocking/runtime';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
-import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, markdownArticle } from './controllerParts';
+import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { createPlaySession, type PlayAction } from './play';
-import { sourceFor } from './previewAnnotations';
 
 export type ControllerOptions = {
   index: StoryIndex;
@@ -117,22 +116,8 @@ export function createController(o: ControllerOptions) {
     post({ type: 'docsRendered', id: entry.id });
   }
 
-  function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): void {
-    const source = sourceFor(c.prepared, c.entry, c.args, renderer) ?? '';
-    if (type === 'argsUpdated') {
-      post({ type, id: c.entry.id, args: serializeArgs(c.args), source });
-      return;
-    }
-    post({
-      type,
-      id: c.entry.id,
-      args: serializeArgs(c.args),
-      initialArgs: serializeArgs(c.prepared.initialArgs),
-      argTypes: serializeArgTypes(c.prepared.argTypes),
-      parameters: serializeArgs(c.prepared.parameters),
-      storyGlobals: serializeArgs(c.prepared.storyGlobals),
-      source,
-    });
+  async function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> {
+    post(await storyMessage(c, type, renderer));
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
@@ -144,6 +129,7 @@ export function createController(o: ControllerOptions) {
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
       const t0 = performance.now();
+      resetModuleMocks(); // loaders / beforeEach set module mocks up again for each render
       await plays.prepare(prepared.parameters, c.args, withPlay && prepared.play !== undefined);
       const fullContext = await withLoaders(prepared, context);
       await beforeEachCleanup.run();
@@ -207,7 +193,8 @@ export function createController(o: ControllerOptions) {
     };
     current = c;
     setLayout(prepared.parameters['layout']);
-    announce(c, 'storyPrepared');
+    await announce(c, 'storyPrepared');
+    if (mine !== token) return;
     await render(mine, true);
   }
 
@@ -246,7 +233,7 @@ export function createController(o: ControllerOptions) {
       current.args = Object.fromEntries(
         Object.entries(next).filter(([k]) => !(k in patch) || patch[k] !== undefined),
       );
-      announce(current, 'argsUpdated');
+      await announce(current, 'argsUpdated');
       await rerender();
     },
     async resetArgs(keys?: string[]): Promise<void> {
@@ -256,7 +243,7 @@ export function createController(o: ControllerOptions) {
         keys === undefined
           ? { ...init }
           : { ...current.args, ...Object.fromEntries(keys.map((k) => [k, init[k]])) };
-      announce(current, 'argsUpdated');
+      await announce(current, 'argsUpdated');
       await rerender();
     },
     async setGlobals(patch: Globals): Promise<void> {

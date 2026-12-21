@@ -4,4 +4,5 @@
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-GlobalRegistrator.register();
+// A page URL, so relative `fetch('/api/...')` works (and the msw addon can answer it).
+GlobalRegistrator.register({ url: 'http://localhost:6006/' });

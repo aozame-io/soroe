@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { BuildError, VERSION } from './builder';
@@ -8,6 +8,7 @@ import { buildIndex } from './indexer';
 import { init } from './init';
 import { initAddon } from './initAddon';
 import { log } from './log';
+import { encodeMocks, MOCKS_ENV, serveBunfig } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
 import { MISSING_MODES } from './visual';
 import type { ScreenshotOptions } from './visualRunner';
@@ -75,6 +76,28 @@ function openBrowser(url: string): void {
   }
 }
 
+/**
+ * Bun's dev server reads bundler plugins only from bunfig, so with module mocks `dev` runs itself
+ * again with a generated bunfig (and the resolved mock list in the environment).
+ */
+async function restartWithMocks(o: Options): Promise<number | undefined> {
+  if (process.env[MOCKS_ENV] !== undefined) return undefined;
+  const config = await loadConfig(o.cwd, o.overrides);
+  if (config.mocks.length === 0) return undefined;
+  const userBunfig = Bun.file(join(o.cwd, 'bunfig.toml'));
+  const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
+  const bunfig = join(config.cacheDir, 'bunfig.toml');
+  await Bun.write(bunfig, serveBunfig(text));
+  const args = [`--config=${bunfig}`, ...process.argv.slice(1), '--cwd', o.cwd];
+  const child = Bun.spawn([process.execPath, ...args], {
+    cwd: o.cwd,
+    stdio: ['inherit', 'inherit', 'inherit'],
+    env: { ...process.env, [MOCKS_ENV]: encodeMocks(config.mocks, config.cacheDir) },
+  });
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => child.kill(signal));
+  return child.exited;
+}
+
 /** Set on the re-executed dev process so it never re-executes again. */
 const DEV_CHILD = 'WEB_CATALOG_DEV_CHILD';
 
@@ -103,6 +126,8 @@ async function devFromProjectDir(o: Options): Promise<boolean> {
 
 async function dev(o: Options): Promise<void> {
   if (await devFromProjectDir(o)) return;
+  const exitCode = await restartWithMocks(o);
+  if (exitCode !== undefined) process.exit(exitCode);
   const { startDevServer } = await import('./server');
   const srv = await startDevServer({ cwd: o.cwd, host: o.host, ...o.overrides });
   if (o.open) openBrowser(srv.url);

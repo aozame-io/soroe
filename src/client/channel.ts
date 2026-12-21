@@ -42,6 +42,9 @@ export type A11yViolation = {
   nodes: { target: string; html: string }[];
 };
 
+/** Snippet for the Code panel. */
+export type StorySource = { code: string; language: string };
+
 export type A11yMode = 'error' | 'todo' | 'off';
 
 export type ToManager =
@@ -57,14 +60,14 @@ export type ToManager =
       parameters: Parameters;
       /** `globals` set by the meta / story: shown locked in the toolbar. */
       storyGlobals: Globals;
-      source?: string;
+      source?: StorySource;
     }
   | { type: 'storyRendered'; id: string; ms: number }
   | { type: 'storyError'; id: string; message: string; stack?: string }
   | { type: 'docsRendered'; id: string }
   | { type: 'action'; id: string; name: string; args: unknown[]; time: number }
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
-  | { type: 'argsUpdated'; id: string; args: Args; source?: string }
+  | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }
   | { type: 'navigate'; id: string }
   | {
       type: 'shortcut';

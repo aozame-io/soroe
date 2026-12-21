@@ -1,7 +1,14 @@
 /** Manager state, persisted UI preferences and constants. */
 import { isRecord, stringArray, stringOr } from '../../guards';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
-import type { A11yMode, A11yViolation, PlayStatus, PlayStep, ViewMode } from '../channel';
+import type {
+  A11yMode,
+  A11yViolation,
+  PlayStatus,
+  PlayStep,
+  StorySource,
+  ViewMode,
+} from '../channel';
 
 type ManagerConfig = {
   title: string;
@@ -75,7 +82,7 @@ export type State = {
   initialArgs: Args;
   argTypes: Record<string, ArgType>;
   parameters: Record<string, unknown>;
-  source: string | undefined;
+  source: StorySource | undefined;
   globals: Globals;
   /** The preview's initial globals: the URL only keeps what differs from them. */
   initialGlobals: Globals;

@@ -5,7 +5,7 @@ import { listenToManager, send } from '../src/client/channel';
 import { createActions } from '../src/client/preview/actions';
 import { mustFind } from '../src/client/preview/dom';
 import { createLoader, fetchIndex } from '../src/client/preview/loader';
-import { sourceFor } from '../src/client/preview/previewAnnotations';
+import { sourceFor } from '../src/client/preview/source';
 import { serializable, serializeArgTypes } from '../src/client/serialize';
 import { prepareStory } from '../src/compose';
 import { fn } from '../src/fn';
@@ -150,24 +150,24 @@ describe('preview loader', () => {
 });
 
 describe('preview annotations', () => {
-  const prepared = (parameters: Record<string, unknown> = {}) =>
+  const story = (parameters: Record<string, unknown> = {}) =>
     prepareStory('Primary', {}, { title: 'X', component: 'my-el', parameters }, {}, 'X', {});
 
-  test('sourceFor: explicit code, custom render source, generated snippet', () => {
+  test('sourceFor: explicit code, custom render source, generated snippet', async () => {
     const entry = { source: '{ render: () => "x" }' } as IndexEntry;
     const code = { docs: { source: { code: 'custom' } } };
-    expect(sourceFor(prepared(code), entry, {}, vanilla)).toBe('custom');
-    expect(sourceFor(prepared(), entry, {}, vanilla)).toBe('{ render: () => "x" }');
-    expect(sourceFor(prepared(), { source: '{ args: {} }' } as IndexEntry, { a: 1 }, vanilla)).toBe(
-      '<my-el a="1"></my-el>',
-    );
-    expect(
-      sourceFor(prepared(), undefined, {}, { render: vanilla.render, unmount: vanilla.unmount }),
-    ).toBeUndefined();
+    const shown = async (...a: Parameters<typeof sourceFor>) => {
+      const info = await sourceFor(...a);
+      return info?.code;
+    };
+    expect(await shown(story(code), entry, {}, vanilla)).toBe('custom');
+    expect(await shown(story(), entry, {}, vanilla)).toBe('{ render: () => "x" }');
+    const args = { source: '{ args: {} }' } as IndexEntry;
+    expect(await shown(story(), args, { a: 1 }, vanilla)).toBe('<my-el a="1"></my-el>');
+    const bare = { render: vanilla.render, unmount: vanilla.unmount };
+    expect(await sourceFor(story(), undefined, {}, bare)).toBeUndefined();
   });
-});
 
-describe('actions', () => {
   test('wraps function args and `action` arg types, keeping wrappers stable', () => {
     const reported: unknown[] = [];
     const actions = createActions((id, name, args) => {
