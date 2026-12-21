@@ -38,6 +38,7 @@ function resetStoryState(): void {
   state.actions = [];
   state.play = undefined;
   state.a11y = undefined;
+  state.storyGlobals = {};
   state.source = undefined;
   state.error = undefined;
   state.renderMs = undefined;
