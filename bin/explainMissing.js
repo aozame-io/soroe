@@ -14,9 +14,10 @@ import { platformPackages, STUB_MAX_BYTES } from './findBun.js';
  *
  * @param {Probe} probe
  * @param {{ from: string, minVersion: string }} options
+ * @param {unknown} [fetchError] 取ってこようとして失敗したときの理由（./fetchBun.js が投げたもの）
  * @returns {string}
  */
-export function explainMissing(probe, { from, minVersion }) {
+export function explainMissing(probe, { from, minVersion }, fetchError) {
   const lines = [`web-catalog: bun ${minVersion} 以上が見つかりませんでした。`, ''];
   const target = `${probe.platform}-${probe.arch}${probe.platform === 'linux' && probe.isMusl() ? '-musl' : ''}`;
   const packages = platformPackages(probe.platform, probe.arch, probe.isMusl());
@@ -50,14 +51,18 @@ export function explainMissing(probe, { from, minVersion }) {
         '',
       );
     }
+    const reason =
+      fetchError instanceof Error
+        ? fetchError.message
+        : typeof fetchError === 'string'
+          ? fetchError
+          : '';
     lines.push(
-      `■ 依存の ${packages[0] ?? ''}（optionalDependencies）が入っていません。`,
-      '    optional な依存を省く指定を外して入れ直してください:',
-      '      npm:  --omit=optional / --no-optional を付けない（.npmrc の omit=optional も）',
-      '      pnpm: --no-optional を付けない',
-      '      yarn: --ignore-optional を付けない（yarn 2 以降は supportedArchitectures にこの OS・CPU を含める）',
-      '    別の OS で作ったロックファイルから入れると、この OS 用が抜けることがあります。',
-      '    ロックファイルを作り直すか、手元でもう一度 install してください。',
+      '■ bun を取ってこられませんでした（npm pack で npm のレジストリから取ります）。',
+      ...(reason === '' ? [] : reason.split('\n').map((l) => `    ${l}`)),
+      '    ネットワークに出られない CI などでは、どれか 1 つで先に用意してください:',
+      `      依存に入れる:   npm i -D ${packages[0] ?? ''}@${minVersion}（${packages[0] ?? ''} は今の OS・CPU 用）`,
+      '      キャッシュを置く: WEB_CATALOG_CACHE_DIR に、取ってきた bun を置いたディレクトリを指定',
       '',
     );
   }

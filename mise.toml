@@ -36,7 +36,9 @@ shfmt = "3.15.0"
 # CI では --frozen-lockfile を足す。素の bun install は bun.lock と package.json が
 # 食い違っていても黙って lockfile を書き換えるので、CI ではそれを落とさせたい。
 # CI の audit / secrets だけを回すときは SKIP_DEPS で依存の導入ごと飛ばせる。
-postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %}{% endif %}"
+# 続けて lefthook が lefthook.yml の git フックを .git/hooks に張る。package.json の prepare に置かないのは、
+# 公開したパッケージにも残り、使う側の npm 11 が「承認されていないインストールスクリプト」と警告するため。
+postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %} && bunx --bun lefthook install{% endif %}"
 
 [tasks.setup]
 description = "ツールと依存関係をインストールする（各タスクから自動で呼ばれる）"
@@ -336,6 +338,11 @@ run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --confi
 [tasks.secrets]
 description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"
 run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."update:bun-dist"]
+description = "bin/bunDist.json（初回に取ってくる bun の版と sha512）を mise.toml の bun の版で作り直す。bun を上げたら回す"
+depends = ["setup"]
+run = "bun scripts/bunDist.ts"
 
 [tasks."update:deps"]
 description = "npm の依存をまとめて上げる（対話式）。上げたら bun.lock も一緒にコミットする"

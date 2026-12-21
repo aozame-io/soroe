@@ -5,13 +5,13 @@
 #   tests/install.sh [パッケージマネージャー@版 ...]   既定は下の DEFAULT_MANAGERS
 #
 # 1 つのパッケージマネージャーごとに、空のプロジェクトへ `npm pack` した tarball を入れて
-#   1. 依存の bun（optionalDependencies の @oven/bun-<OS>-<CPU>）が入り、bin の起動シム（bin/cli.js）が
-#      それを見つけて本体を起こせるか（--version → init → index → build）
-#   2. どこの bun を使ったか（WEB_CATALOG_DEBUG）が、このプロジェクトに入った依存の bun か
+#   1. bun の実行ファイルを依存として落とさないこと（node_modules に @oven/bun-* が無い）
+#   2. bin の起動シム（bin/cli.js）が、bun が無いので初回に 1 回だけ取ってきて（bin/fetchBun.js）
+#      キャッシュに置き、本体を起こせるか（--version → init → index → build）。2 つ目からはキャッシュを使うか
 #   3. 承認の要るビルドスクリプトが無く、pnpm でもそのまま入るか（pnpm 11 以降は止めると失敗で終わる）
 # を見る。yarn 2 以降は、既定の PnP（node_modules を作らない）では直し方を出して止まることを確かめてから、
 # `nodeLinker: node-modules` にして同じことを確かめる（bun は PnP の zip を読めない）。
-# 最後に、PATH に新しい bun があればそちらを優先することも npm で 1 回確かめる。
+# 最後に、PATH に新しい bun があればそちらを優先すること、取ってこられないときに直し方を出すことを npm で確かめる。
 #
 # パッケージマネージャー本体は npx で版を指定して取ってくる（mise の [tools] には入れない。
 # ここでしか使わず、版ごとに試したいので）。
@@ -52,8 +52,12 @@ fi
 # NODE_PATH があると、プロジェクトの外（グローバル）に入った bun パッケージまで見えてしまう
 unset NODE_PATH
 
+# 取ってきた bun の置き場所。パッケージマネージャーをまたいで共有し、最初の 1 回だけ落とす
+export WEB_CATALOG_CACHE_DIR="$work/bun-cache"
+first_fetch=1
+
 # --- tarball -----------------------------------------------------------------------
-# --ignore-scripts: prepare（husky）は開発用なので走らせない
+# --ignore-scripts: 念のため（パッケージにライフサイクルスクリプトは置かない）
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
 tarball="$work/$tarball"
 # MDX の docs ページは任意の peerDependency。使う側と同じく一緒に入れる（版は devDependencies と揃える）
@@ -82,7 +86,12 @@ check() {
     case $name in
     npm)
       pm=(npm)
-      npm install --no-audit --no-fund "$tarball" "$mdx"
+      npm install --no-audit --no-fund "$tarball" "$mdx" 2>&1 | tee "$project/npm.log"
+      # インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
+      if grep -q 'install-scripts' "$project/npm.log"; then
+        echo "web-catalog にインストールスクリプトがあります" >&2
+        exit 1
+      fi
       ;;
     pnpm)
       "${pm[@]}" add "$tarball" "$mdx"
@@ -113,10 +122,18 @@ check() {
       run=(node_modules/.bin/web-catalog)
     fi
 
+    if [[ -n $(find node_modules -maxdepth 4 -path '*@oven/bun-*' -print -quit) ]]; then
+      echo "bun の実行ファイルが依存として入っています" >&2
+      exit 1
+    fi
     local log="$project/debug.log"
     WEB_CATALOG_DEBUG=1 "${run[@]}" --version 2>"$log"
     cat "$log"
-    grep -q "using bun from package: $(pwd -P)/" "$log"
+    if [[ $first_fetch == 1 ]]; then
+      grep -q "using bun from download: $WEB_CATALOG_CACHE_DIR/" "$log"
+    else
+      grep -q "using bun from cache: $WEB_CATALOG_CACHE_DIR/" "$log"
+    fi
 
     "${run[@]}" init
     # MDX の docs ページ（@mdx-js/mdx などの依存）も、入れた先で解決できるか
@@ -142,6 +159,7 @@ check() {
 
 for manager in "${managers[@]}"; do
   check "$manager"
+  first_fetch=0
 done
 
 # --- PATH の bun が新しければそちらを使う -------------------------------------------
@@ -161,21 +179,46 @@ if [[ -n $real_bun ]]; then
   fi
 fi
 
-# --- bun が入らなかったときに直し方を出す ---------------------------------------------
+# --- bun を取ってこられなかったときに直し方を出す --------------------------------------
 echo
-echo "=== optional を省いたときの案内 ==="
+echo "=== 取ってこられないときの案内 ==="
 (
-  project="$work/project-omit-optional"
-  mkdir -p "$project"
+  project=$(find "$work" -maxdepth 1 -name 'project-npm*' | head -n 1)
+  [[ -n $project ]] || exit 0
   cd "$project"
   export PATH="$clean_path"
-  echo '{ "name": "install-check", "version": "0.0.0", "private": true }' >package.json
-  npm install --no-audit --no-fund --omit=optional "$tarball"
-  if node_modules/.bin/web-catalog --version 2>"$project/omit.log"; then
+  # 空のキャッシュと、つながらないレジストリ（ネットワークに出られない CI の代わり）
+  export WEB_CATALOG_CACHE_DIR="$work/empty-cache" npm_config_registry=http://127.0.0.1:9/ npm_config_fetch_retries=0
+  if node_modules/.bin/web-catalog --version 2>"$project/offline.log"; then
     echo "bun が無いのに動いてしまいました" >&2
     exit 1
   fi
-  cat "$project/omit.log"
-  grep -q -- '--omit=optional' "$project/omit.log"
+  cat "$project/offline.log"
+  grep -q 'bun を取ってこられませんでした' "$project/offline.log"
+  grep -q 'npm i -D @oven/bun-' "$project/offline.log"
 )
-echo "ok: optional を省いたときの案内"
+echo "ok: 取ってこられないときの案内"
+
+# --- 使う側が bun のパッケージを依存に入れておけば、取ってこずにそれを使う ---------------------
+echo
+echo "=== 依存に入れた @oven/bun-* を使う ==="
+(
+  project=$(find "$work" -maxdepth 1 -name 'project-npm*' | head -n 1)
+  [[ -n $project ]] || exit 0
+  cd "$project"
+  export PATH="$clean_path" WEB_CATALOG_CACHE_DIR="$work/empty-cache"
+  name=$(node --input-type=module -e "
+    import { platformPackages, systemProbe } from '$root/bin/findBun.js';
+    const p = systemProbe(() => ({ status: 1, stdout: '' }));
+    console.log(platformPackages(p.platform, p.arch, p.isMusl())[0]);")
+  version=$(node -p "require('$root/bin/bunDist.json').version")
+  npm install --no-audit --no-fund -D "$name@$version"
+  WEB_CATALOG_DEBUG=1 node_modules/.bin/web-catalog --version 2>"$project/peer.log"
+  cat "$project/peer.log"
+  grep -q "using bun from package: $(pwd -P)/node_modules/$name/" "$project/peer.log"
+  if [[ -e $WEB_CATALOG_CACHE_DIR/bun-$version ]]; then
+    echo "依存の bun があるのに取ってきました" >&2
+    exit 1
+  fi
+)
+echo "ok: 依存に入れた @oven/bun-*"

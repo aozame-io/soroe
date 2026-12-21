@@ -124,7 +124,7 @@ jobs:
             printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
             export NPM_CONFIG_USERCONFIG=$npmrc
           fi
-          # --ignore-scripts: prepare（lefthook install）は開発用なので公開では走らせない。
+          # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない（package.json に scripts は無いが、念のため）。
           # 公開の範囲（access）と provenance は package.json の publishConfig
           npm publish --ignore-scripts
       - name: タグと GitHub のリリース
