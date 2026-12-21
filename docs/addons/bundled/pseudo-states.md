@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>;
 // Every element in the story
 export const Hovered: Story = { parameters: { pseudo: { hover: true } } };
 // Only matching elements
-export const Focused: Story = { parameters: { pseudo: { 'focus-visible': ['.btn'] } } };
+export const Focused: Story = { parameters: { pseudo: { focusVisible: ['.btn'] } } };
 ```
 
 ```ts file=src/css.d.ts
@@ -50,9 +50,8 @@ declare module '*.css';
 
 Use `rootSelector` to apply states inside a different root than the story's.
 
-Parameter keys are the pseudo-class names: `hover`, `active`, `focus`, `'focus-visible'`,
-`'focus-within'`, `visited`, `link`, `target`. **Not yet supported:** the camel-case keys
-(`focusVisible`, `focusWithin`) that Storybook's pseudo-states addon uses.
+Parameter keys are the same as in Storybook's pseudo-states addon: `hover`, `active`, `focus`,
+`focusVisible`, `focusWithin`, `visited`, `link`, `target`.
 
 The addon reads same-origin stylesheets and adds a class-based copy next to every rule that uses one of
 these pseudo-classes (`.btn:hover` also becomes `.btn.pseudo-hover, .pseudo-hover-all .btn`). Negations

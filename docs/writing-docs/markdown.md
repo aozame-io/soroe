@@ -10,10 +10,11 @@ Two patterns are picked up by default:
 
 ```text
 src/components/Card.docs.md   → "components/Card", next to the Card stories
-docs/getting-started.md       → "docs/getting-started"
+docs/getting-started.md       → "getting-started"
 ```
 
-The page's name in the sidebar is its first heading.
+As with stories, the folder before a glob's first wildcard (`src/`, `docs/`) is left out of the
+title. The page's name in the sidebar is its first heading.
 
 Change the globs with `docs` in `web-catalog.config.ts`:
 

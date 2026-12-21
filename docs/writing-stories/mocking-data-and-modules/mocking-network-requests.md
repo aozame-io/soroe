@@ -30,12 +30,11 @@ Then start the worker from the preview file with the addon's loader:
 
 ```ts file=.web-catalog/preview.ts
 import { mswLoader } from 'msw-storybook-addon/csf3';
+import type { Preview } from 'web-catalog';
 
-export default { loaders: [mswLoader()] };
+const preview: Preview = { loaders: [mswLoader()] };
+export default preview;
 ```
-
-Leave this object unannotated for now: the addon's loader is typed against Storybook's story context,
-and `Preview` from `web-catalog` does not accept it yet.
 
 With [CSF Factories](../csf-factories.md), use the addon's default export (`addonMsw()`) in
 `definePreview({ addons: [...] })` instead. It imports `storybook/internal/csf`, so also add the

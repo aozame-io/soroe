@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { loadConfig } from '../src/config';
 import { docsStories } from '../src/docsStories';
 import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
+import { toTitleSpec } from '../src/storiesSpec';
 
 const csf = `
 import { Button } from './Button';
@@ -112,6 +113,7 @@ describe('analyzeCsf', () => {
       'export default {}; export const A = {};',
       'x.stories.ts',
       'src/widgets/Card.stories.ts',
+      [toTitleSpec('src/**/*.stories.ts')],
     );
     expect(i.title).toBe('widgets/Card');
   });
@@ -192,7 +194,7 @@ test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path
     expect(errors).toEqual([]);
     expect(Object.values(index.entries).map((e) => [e.title, e.name])).toEqual([
       ['components/Card', 'Usage'],
-      ['docs/intro', 'Welcome'],
+      ['intro', 'Welcome'],
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });

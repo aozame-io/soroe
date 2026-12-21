@@ -229,8 +229,9 @@ export async function withLoaders(
   if (prepared.loaders.length === 0) return context;
   const results: Record<string, unknown>[] = await Promise.all(
     prepared.loaders.map(async (loader) => {
-      const loaded = await loader(context);
-      return loaded;
+      // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
+      const loaded: unknown = await loader(context);
+      return isRecord(loaded) ? loaded : {};
     }),
   );
   return { ...context, loaded: results.reduce((acc, r) => Object.assign(acc, r), {}) };
