@@ -483,6 +483,10 @@ kbd {
   text-align: center;
 }
 
+.wc-empty a {
+  color: var(--accent);
+}
+
 .wc-empty code {
   padding: 1px 4px;
   background: var(--surface-2);

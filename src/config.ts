@@ -2,6 +2,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
 
 export type { UserConfig } from './define';
@@ -25,6 +26,8 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Composed catalogs (validated `refs`). */
+  refs: Ref[];
 };
 
 const CONFIG_FILES = [
@@ -74,6 +77,9 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    refs: isRecord(value['refs'])
+      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
+      : undefined,
   };
 }
 
@@ -130,6 +136,7 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    refs: toRefs(user.refs),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }

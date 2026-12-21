@@ -1,5 +1,6 @@
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { isRecord, stringArray } from '../../guards';
+import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
@@ -16,6 +17,14 @@ import {
 } from './layout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPanel } from './panel';
+import {
+  isShowingRef,
+  loadRefs,
+  pointCanvas,
+  refEntryOf,
+  refIndexEntries,
+  renderRefPanel,
+} from './refs';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
@@ -45,7 +54,8 @@ const app: App = {
     state.selectedId = id;
     state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
     document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
-    if (state.previewReady) requestSelected(app, false);
+    // A composed (ref) entry is shown by the other catalog's own iframe
+    if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
     syncUrl(!push);
     app.renderSidebar();
     app.renderPanel();
@@ -75,7 +85,11 @@ const app: App = {
       }),
     );
   },
-  renderPanel: () => renderPanel(app),
+  renderPanel: () => {
+    renderPanel(app);
+    const ref = refEntryOf(state.selectedId);
+    if (ref !== undefined) renderRefPanel(ref);
+  },
   renderToolbar: () => renderToolbar(app),
 };
 
@@ -179,7 +193,7 @@ resizer.addEventListener('pointerdown', (e) => {
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
-  if (ev.source !== iframe.contentWindow) return;
+  if (ev.source !== iframe.contentWindow || isShowingRef()) return;
   handlePreviewMessage(app, msg, (s) => {
     handleShortcut(s.key, s.alt, s.meta);
   });
@@ -187,7 +201,7 @@ listenToPreview((msg, ev) => {
 
 // ---------- index & live reload ----------
 async function loadIndex(): Promise<void> {
-  state.index = await fetchIndex('index.json');
+  state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
 }
 
 async function onDevMessage(raw: unknown): Promise<void> {
@@ -236,6 +250,7 @@ async function start(): Promise<void> {
   const panelH = store.get('panelH');
   if (typeof panelH === 'string' && panelH !== '') mainEl.style.setProperty('--panel-h', panelH);
   readUrl();
+  await loadRefs();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
     state.selectedId = firstStoryId();
