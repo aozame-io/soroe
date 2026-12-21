@@ -17,7 +17,7 @@ type CsfFile = { importPath: string; mod: CsfModule; title: string; stories: Ind
 function loadCsfFiles(o: MdxDocsOptions): Promise<CsfFile[]> {
   const all = Object.values(o.index.entries).filter((e) => e.type === 'story');
   return Promise.all(
-    (o.entry.csfImports ?? []).map(async (importPath) => {
+    (o.entry.storiesImports ?? []).map(async (importPath) => {
       const stories = all.filter((e) => e.importPath === importPath);
       return {
         importPath,

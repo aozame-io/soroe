@@ -2,7 +2,15 @@
 import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
-import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from './csf';
+import {
+  autoTitle,
+  combineTags,
+  DEFAULT_TAGS,
+  isExportStory,
+  sanitize,
+  storyNameFromExport,
+  toId,
+} from './csf';
 import {
   exportPosition,
   extractMetaSource,
@@ -109,7 +117,7 @@ function markdown(src: string | undefined): string | undefined {
 function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
   const kind = info.metaId ?? info.title;
   const importPath = `./${rel}`;
-  const base = { title: info.title, importPath, tags: info.tags };
+  const base = { title: info.title, importPath };
   // Docs entry for every component (autodocs on by default, opt out with tags: ['!autodocs']).
   const docs: IndexEntry[] =
     info.tags.includes('!autodocs') || info.stories.length === 0
@@ -121,6 +129,8 @@ function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
             name: 'Docs',
             exportName: '',
             type: 'docs',
+            tags: combineTags(...DEFAULT_TAGS, ...info.tags, 'autodocs'),
+            storiesImports: [],
             description: markdown(info.description),
           },
         ];
@@ -130,7 +140,8 @@ function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
     name: s.name,
     exportName: s.exportName,
     type: 'story',
-    tags: [...new Set([...info.tags, ...s.tags])],
+    subtype: 'story',
+    tags: combineTags(...DEFAULT_TAGS, ...info.tags, ...s.tags),
     source: s.source,
     description: markdown(s.description),
   }));
@@ -175,7 +186,8 @@ async function indexMarkdownDocs(
         exportName: '',
         importPath: `./${rel}`,
         type: 'docs',
-        tags,
+        tags: combineTags(...DEFAULT_TAGS, ...tags),
+        storiesImports: [],
         html: markdown(body),
       };
     }),
@@ -244,7 +256,7 @@ export async function buildIndex(
   }
   const ordered = sortEntries([...entries.values()], config.storySort);
   return {
-    index: { v: 1, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
+    index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
     files: [...files, ...mdxFiles],
     errors,
   };

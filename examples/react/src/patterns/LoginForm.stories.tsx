@@ -1,4 +1,5 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'web-catalog';
+import { expect, fn } from 'web-catalog/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -21,17 +22,26 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {};
 
 export const InvalidSubmit: Story = {
-  play: async ({ canvasElement, step }) => {
-    await step('submit empty form', () => {
-      find(canvasElement, 'form', HTMLFormElement).requestSubmit();
+  play: async ({ canvas, userEvent, args, step }) => {
+    await step('submit empty form', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
     await step('shows validation error', async () => {
-      await waitFor(() => {
-        assert(
-          canvasElement.textContent.includes('Enter a valid email'),
-          'validation message missing',
-        );
-      });
+      expect(await canvas.findByText('Enter a valid email')).toBeInTheDocument();
+      expect(args.onSubmit).not.toHaveBeenCalled();
+    });
+  },
+};
+
+/** Written like a Storybook interaction test (`storybook/test` → `web-catalog/test`). */
+export const ValidSubmit: Story = {
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.type(canvas.getByLabelText('Password'), 'secret');
+    await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    expect(args.onSubmit).toHaveBeenCalledWith({
+      email: 'ada@example.com',
+      password: 'secret',
     });
   },
 };
