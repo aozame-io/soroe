@@ -1,4 +1,5 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
+import type { AddonDefinition } from './addon';
 import type { StorySort } from './storySort';
 
 export type RendererName = 'react' | 'vanilla' | 'hono';
@@ -27,6 +28,13 @@ export type UserConfig = {
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
   storySort?: StorySort | undefined;
+  /**
+   * Extra addons: a module specifier / path whose default export is an `AddonDefinition`,
+   * or the definition itself. Relative paths are resolved from the project root.
+   */
+  addons?: (string | AddonDefinition)[] | undefined;
+  /** Ids of built-in addons to turn off: `measure`, `pseudo-states`, `themes`, `links`, `design`. */
+  disableAddons?: string[] | undefined;
 };
 
 export function defineConfig(config: UserConfig): UserConfig {

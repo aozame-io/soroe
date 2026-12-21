@@ -8,13 +8,21 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { isRecord } from '../../guards';
-import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import type {
+  Args,
+  Globals,
+  IndexEntry,
+  RendererModule,
+  StoryContext,
+  StoryIndex,
+} from '../../types';
 import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { runDocsHooks, runStoryHooks } from './hub';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { runPlay } from './play';
 import { sourceFor } from './previewAnnotations';
@@ -45,6 +53,14 @@ export function createController(o: ControllerOptions) {
   let token = 0;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
+  // Context of the last successful render, handed to addon hooks.
+  let rendered: StoryContext | undefined;
+
+  function addonCleanup(): void {
+    const ctx = rendered;
+    rendered = undefined;
+    if (ctx !== undefined) void runStoryHooks('cleanup', ctx);
+  }
 
   async function cleanupHooks(): Promise<void> {
     const cleanup = hooksCleanup;
@@ -58,6 +74,7 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
+    addonCleanup();
     void cleanupHooks();
     if (current !== undefined) {
       renderer.unmount(root);
@@ -111,6 +128,7 @@ export function createController(o: ControllerOptions) {
       article.innerHTML = entry.html;
       docsRoot.append(article);
     }
+    runDocsHooks(entry);
     post({ type: 'docsRendered', id: entry.id });
   }
 
@@ -146,6 +164,9 @@ export function createController(o: ControllerOptions) {
       if (mine !== token) return;
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
+      rendered = fullContext;
+      await runStoryHooks('rendered', fullContext);
+      if (mine !== token) return;
       if (withPlay && prepared.play !== undefined) {
         await runPlay(prepared.play, fullContext, (status, steps, error) => {
           post({
@@ -157,6 +178,8 @@ export function createController(o: ControllerOptions) {
           });
         });
       }
+      if (mine !== token) return;
+      await runStoryHooks('finished', fullContext);
       await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
@@ -249,11 +272,16 @@ export function createController(o: ControllerOptions) {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
+    /** Render again with the same args and globals, without remounting or replaying `play`. */
+    rerender,
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
     },
     get current(): Current | undefined {
       return current;
+    },
+    get context(): StoryContext | undefined {
+      return rendered;
     },
   };
 }

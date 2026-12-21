@@ -53,7 +53,7 @@ app.append(
   toast,
 );
 
-function notify(text: string): void {
+export function notify(text: string): void {
   toast.textContent = text;
   toast.classList.add('is-visible');
   setTimeout(() => toast.classList.remove('is-visible'), 1600);

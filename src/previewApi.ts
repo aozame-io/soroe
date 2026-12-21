@@ -1,0 +1,84 @@
+/**
+ * `web-catalog/preview-api`: what addons (and stories) can use inside the canvas iframe.
+ *
+ *   import { emit, on, onStoryRendered } from 'web-catalog/preview-api';
+ *
+ * Events are plain names; prefix them with your addon id (`"msw/status"`) to avoid clashes.
+ * Payloads cross `postMessage`, so they must be structured-cloneable (no functions or DOM nodes).
+ */
+import { emit, hub, on, onDocsRendered, onStory, type NavigateTarget } from './client/preview/hub';
+import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from './types';
+
+export { emit, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
+
+/** After the story rendered (before `play`). Return value is awaited before `play` starts. */
+export function onStoryRendered(fn: (context: StoryContext) => unknown): () => void {
+  return onStory('rendered', fn);
+}
+
+/** After `play` finished (or right after rendering when there is none). */
+export function onStoryFinished(fn: (context: StoryContext) => unknown): () => void {
+  return onStory('finished', fn);
+}
+
+/** Before the story is unmounted or another story is shown. */
+export function onStoryCleanup(fn: (context: StoryContext) => unknown): () => void {
+  return onStory('cleanup', fn);
+}
+
+/** Shows another story in the manager (no-op when the canvas runs standalone). */
+export function navigate(target: NavigateTarget): void {
+  hub().bridge?.navigate(target);
+}
+
+/** Renders the current story again with the same args and globals. */
+export function rerender(): void {
+  hub().bridge?.rerender();
+}
+
+/** Context of the story currently shown, if any. */
+export function currentContext(): StoryContext | undefined {
+  return hub().bridge?.context();
+}
+
+/** Entries of the story index (stories and docs pages). */
+export function indexEntries(): IndexEntry[] {
+  return hub().bridge?.entries() ?? [];
+}
+
+export type PreviewApi = {
+  emit: typeof emit;
+  on: typeof on;
+  onStoryRendered: typeof onStoryRendered;
+  onStoryFinished: typeof onStoryFinished;
+  onStoryCleanup: typeof onStoryCleanup;
+  onDocsRendered: typeof onDocsRendered;
+  navigate: typeof navigate;
+  rerender: typeof rerender;
+  currentContext: typeof currentContext;
+  indexEntries: typeof indexEntries;
+};
+
+export const previewApi: PreviewApi = {
+  emit,
+  on,
+  onStoryRendered,
+  onStoryFinished,
+  onStoryCleanup,
+  onDocsRendered,
+  navigate,
+  rerender,
+  currentContext,
+  indexEntries,
+};
+
+/**
+ * The preview half of an addon: the same annotations as a preview file, merged in before
+ * the user's own preview (so the user's decorators wrap the addon's), plus a `setup` hook
+ * that runs once when the canvas starts.
+ */
+export type PreviewAddon = Annotations & {
+  globalTypes?: Record<string, GlobalType>;
+  initialGlobals?: Globals;
+  setup?: (api: PreviewApi) => void;
+};

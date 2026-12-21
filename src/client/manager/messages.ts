@@ -1,6 +1,7 @@
 /** Handles messages coming from the preview iframe. */
 import type { ToManager } from '../channel';
 import type { App } from './app';
+import { dispatchAddonEvent } from './registry';
 import { diffArgs, state } from './state';
 import { syncUrl } from './url';
 
@@ -98,6 +99,10 @@ export function handlePreviewMessage(
     }
     case 'shortcut': {
       onShortcut(msg);
+      break;
+    }
+    case 'addonEvent': {
+      dispatchAddonEvent(msg.event, msg.payload);
       break;
     }
     case 'docsRendered': {

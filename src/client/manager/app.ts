@@ -1,6 +1,7 @@
 /** Cross-module actions of the manager, wired together in main.ts. */
 import type { Globals } from '../../types';
 import type { ToPreview } from '../channel';
+import type { ManagerContext } from './registry';
 
 export type App = {
   post: (msg: ToPreview) => void;
@@ -9,4 +10,5 @@ export type App = {
   renderSidebar: () => void;
   renderPanel: () => void;
   renderToolbar: () => void;
+  context: () => ManagerContext;
 };

@@ -43,7 +43,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
   const iframe = htmlBundle(await import(iframePath));
-  const managerJs = await buildManager();
+  let managerJs = await buildManager(config);
   let managerDoc = await managerHtml(config, true);
 
   const sockets = new Set<ServerWebSocket>();
@@ -118,6 +118,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     if (config.configFile !== undefined && batch.includes(config.configFile)) {
       config = await loadConfig(cwd, overrides);
       managerDoc = await managerHtml(config, true);
+      managerJs = await buildManager(config);
+      // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
+      await writePreviewEntry(config, files);
       log.info('config reloaded');
     }
     const startedAt = performance.now();

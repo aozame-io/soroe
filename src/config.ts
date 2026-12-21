@@ -1,5 +1,8 @@
+import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
+import type { AddonDefinition } from './addon';
+import { resolveAddons, toAddonDefinition, type ResolvedAddon } from './addonResolve';
 import type { RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -25,6 +28,8 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Enabled addons (built-ins first), with absolute module paths. */
+  addons: ResolvedAddon[];
 };
 
 const CONFIG_FILES = [
@@ -48,6 +53,12 @@ const BUILTIN_RENDERERS: Record<RendererName, string> = {
 
 function isBuiltinRenderer(name: string): name is RendererName {
   return Object.hasOwn(BUILTIN_RENDERERS, name);
+}
+
+/** `Bun.file().exists()` is false for directories, so the default `public/` is checked with stat. */
+async function existingDir(path: string): Promise<string | undefined> {
+  const info = await stat(path).catch(() => undefined);
+  return info?.isDirectory() === true ? path : undefined;
 }
 
 async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
@@ -74,7 +85,18 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    addons: toAddons(value['addons']),
+    disableAddons: stringArray(value['disableAddons']),
   };
+}
+
+function toAddons(value: unknown): (string | AddonDefinition)[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v: unknown): (string | AddonDefinition)[] => {
+    if (typeof v === 'string') return [v];
+    const def = toAddonDefinition(v);
+    return def === undefined ? [] : [def];
+  });
 }
 
 function isOrder(value: unknown): value is StorySortOrder {
@@ -109,7 +131,7 @@ export async function loadConfig(
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDir =
-    user.staticDir === undefined ? await firstExisting(root, ['public']) : abs(user.staticDir);
+    user.staticDir === undefined ? await existingDir(join(root, 'public')) : abs(user.staticDir);
 
   return {
     root,
@@ -130,6 +152,7 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    addons: await resolveAddons(root, user.addons ?? [], user.disableAddons ?? []),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }

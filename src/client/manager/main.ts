@@ -4,7 +4,9 @@ import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
 import type { App } from './app';
+import { managerContext } from './context';
 import { debounce, h } from './dom';
+import { registerEssentials } from './essentials';
 import {
   applyLayout,
   applyTheme,
@@ -16,10 +18,11 @@ import {
 } from './layout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPanel } from './panel';
+import { findShortcut, notifyStoryChange, startRegistry } from './registry';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
-import { banner, iframe, main as mainEl, resizer, search, sidebarBody } from './ui';
+import { banner, iframe, main as mainEl, notify, resizer, search, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 
 function resetStoryState(): void {
@@ -41,12 +44,14 @@ const app: App = {
   select: (id, push = true) => {
     const entry = state.index.entries[id];
     if (entry === undefined) return;
-    if (id !== state.selectedId) resetStoryState();
+    const changed = id !== state.selectedId;
+    if (changed) resetStoryState();
     state.selectedId = id;
     state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
     document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
     if (state.previewReady) requestSelected(app, false);
     syncUrl(!push);
+    if (changed) notifyStoryChange(managerContext());
     app.renderSidebar();
     app.renderPanel();
     requestAnimationFrame(() =>
@@ -77,6 +82,7 @@ const app: App = {
   },
   renderPanel: () => renderPanel(app),
   renderToolbar: () => renderToolbar(app),
+  context: managerContext,
 };
 
 function firstStoryId(): string | undefined {
@@ -113,7 +119,7 @@ function handleShortcut(key: string, alt: boolean, meta: boolean): boolean {
     step(nav);
     return true;
   }
-  const action = KEYS[key.toLowerCase()];
+  const action = KEYS[key.toLowerCase()] ?? findShortcut(key)?.run;
   action?.();
   return action !== undefined;
 }
@@ -230,7 +236,42 @@ function connectDevServer(): void {
   );
 }
 
-async function start(): Promise<void> {
+function startAddons(): void {
+  registerEssentials(app);
+  startRegistry({
+    getContext: managerContext,
+    setGlobals: (patch) => {
+      app.setGlobals(patch);
+    },
+    updateArgs: (patch) => {
+      Object.assign(state.args, patch);
+      app.post({ type: 'updateArgs', args: patch });
+    },
+    resetArgs: (keys) => {
+      app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys });
+    },
+    selectStory: (id) => {
+      app.select(id);
+    },
+    rerun: () => {
+      app.post({ type: 'rerun' });
+    },
+    emit: (event, payload) => {
+      app.post({ type: 'addonEvent', event, payload });
+    },
+    refresh: () => {
+      app.renderToolbar();
+      app.renderPanel();
+    },
+    storeGet: store.get,
+    storeSet: store.set,
+    notify,
+  });
+}
+
+/** Starts the UI. Called by the generated manager entry after every addon module registered. */
+export async function boot(): Promise<void> {
+  startAddons();
   applyTheme();
   watchSystemTheme();
   const panelH = store.get('panelH');
@@ -245,5 +286,3 @@ async function start(): Promise<void> {
   applyLayout(app);
   if (config.dev) connectDevServer();
 }
-
-await start();
