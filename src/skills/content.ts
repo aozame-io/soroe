@@ -3,9 +3,18 @@
  * this project (its preview file, TypeScript or not, MSW or not). Same skill ids and purpose as
  * Storybook 11's `storybook skills`, in soroe's own words and commands.
  */
-import { relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
-export const SKILL_IDS = ['component-docs', 'write-stories', 'test-stories'] as const;
+import { setupText } from './setup';
+import { uiReview } from './uiReview';
+
+export const SKILL_IDS = [
+  'component-docs',
+  'write-stories',
+  'test-stories',
+  'ui-review',
+  'setup',
+] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
 /** One line per skill: shown by `soroe skills --help` and as the description of its SKILL.md. */
@@ -15,6 +24,9 @@ export const SKILL_BLURBS: Record<SkillId, string> = {
   'write-stories':
     'How to write the stories of a component in this project: imports, play functions and mocks.',
   'test-stories': 'Run the story tests, with their accessibility checks.',
+  'ui-review':
+    'When the person asks for a review, or to see components, stories or their states: find the stories and create a review that shows them.',
+  setup: "Set up the catalog for this project's real components and write their first stories.",
 };
 
 /** What the skills need to know about the project. */
@@ -26,11 +38,31 @@ export type SkillInputs = {
   typescript: boolean;
   /** `msw-storybook-addon` is a dependency of the project. */
   msw: boolean;
+  /** Name the tools of the dev server's `/mcp` endpoint instead of commands (`--mcp`). */
+  mcp: boolean;
+  renderer: string;
+  /** soroe's own version. */
+  version: string;
+  /** The addons of the config. */
+  addons: string[];
+  packageManager: 'bun' | 'npm' | 'pnpm' | 'yarn';
 };
 
 export const isSkillId = (value: string): value is SkillId => SKILL_IDS.some((id) => id === value);
 
 const TOOLS = 'bunx soroe tools';
+
+function componentDocsMcp(): string {
+  return `# Component docs of the catalog
+
+The tools named here are tools of the soroe dev server's MCP endpoint (\`/mcp\`). Some tools return what to do next; follow that too.
+
+- \`docs-list\`: every component and docs page, with its id
+- \`docs-show\` with an \`id\`: props and usage examples of one entry
+- \`docs-show-story\` with a \`storyId\`: the code of a story that \`docs-show\` only lists
+
+Before you edit any file, call \`docs-list\` once and read its result. Then call \`docs-show\` with an id from that result for every listed component your change uses (also one you only add, such as a button) and for each one you are asked about. Never make up an id. Reuse a component that exists instead of writing a new one that does the same. Use only the props that \`docs-show\` documents, never one you assume from a name or from another library. Call \`docs-show\` once per id and read its whole result: the props often come after long examples. Answer questions about props, API and usage from these tools; read source files or \`node_modules\` only when they return nothing that helps.`;
+}
 
 function componentDocs(): string {
   return `# Component docs of the catalog
@@ -67,6 +99,16 @@ Every component you create or change gets stories: one for each distinct state i
 - Mock a module only for a dependency that is not a network call: register it in \`${preview}\` with \`sb.mock(import('../src/lib/api'), { spy: true })\` (\`sb\` from \`@soroe/soroe\`, the path relative to that file, as a string literal), then set its result for each story in \`beforeEach\` with \`mocked(getUser).mockResolvedValue(...)\`.`;
 }
 
+function testStoriesMcp(): string {
+  return `# Test the stories
+
+The tools named here are tools of the soroe dev server's MCP endpoint (\`/mcp\`).
+
+\`test-run\` renders stories in headless Chrome and runs their \`play\` functions and accessibility checks. While you work, test only what your change affects: \`changed: true\` picks the stories of the uncommitted changes (\`changed: "main"\` adds what the branch committed), and \`files\` (parts of story file paths) or \`stories\` (\`[{ "storyId": "…" }]\`) narrow it further. Without arguments it tests every story.
+
+Its result lists the passing and failing stories, each failure with its error, the accessibility violations and a result. Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
+}
+
 function testStories(): string {
   return `# Test the stories
 
@@ -84,13 +126,46 @@ It prints the passing and failing stories, each failure with its error, the acce
 
 /** The text of one skill, for this project. */
 export function skillText(id: SkillId, inputs: SkillInputs): string {
-  if (id === 'component-docs') return componentDocs();
+  if (id === 'component-docs') return inputs.mcp ? componentDocsMcp() : componentDocs();
   if (id === 'write-stories') return writeStories(inputs);
-  return testStories();
+  if (id === 'test-stories') return inputs.mcp ? testStoriesMcp() : testStories();
+  if (id === 'ui-review') return uiReview(inputs.mcp);
+  return setupText(inputs);
 }
 
+const LOCKFILES: [string, SkillInputs['packageManager']][] = [
+  ['bun.lock', 'bun'],
+  ['bun.lockb', 'bun'],
+  ['pnpm-lock.yaml', 'pnpm'],
+  ['yarn.lock', 'yarn'],
+  ['package-lock.json', 'npm'],
+];
+
+/** The package manager of the project, from the nearest lockfile up (bun when there is none). */
+async function packageManager(root: string): Promise<SkillInputs['packageManager']> {
+  const dirs = [root];
+  for (let dir = root; dirname(dir) !== dir; dir = dirname(dir)) dirs.push(dirname(dir));
+  const candidates = dirs.flatMap((dir) =>
+    LOCKFILES.map(([file, pm]) => ({ path: join(dir, file), pm })),
+  );
+  const found = await Promise.all(candidates.map((c) => Bun.file(c.path).exists()));
+  return candidates[found.indexOf(true)]?.pm ?? 'bun';
+}
+
+/** What `skillInputs` reads from the loaded config, and `--mcp`. */
+export type ProjectFacts = {
+  renderer: string;
+  version: string;
+  addons: string[];
+  mcp: boolean;
+};
+
 /** What the skills need to know, read from the project. */
-export async function skillInputs(root: string, preview: string | undefined): Promise<SkillInputs> {
+export async function skillInputs(
+  root: string,
+  preview: string | undefined,
+  facts: ProjectFacts,
+): Promise<SkillInputs> {
   const source =
     preview === undefined
       ? ''
@@ -105,5 +180,7 @@ export async function skillInputs(root: string, preview: string | undefined): Pr
     csfFactories: /\bdefinePreview\s*\(/u.test(source),
     typescript: preview === undefined ? true : /\.[cm]?tsx?$/u.test(preview),
     msw: pkg.includes('"msw-storybook-addon"'),
+    packageManager: await packageManager(root),
+    ...facts,
   };
 }

@@ -26,6 +26,9 @@ For every change to how the UI looks (you create, change or delete a component, 
 1. \`/component-docs\`: look up the components to reuse and their props.
 2. \`/write-stories\`: write the stories of each component you create or change.
 3. \`/test-stories\`: run the story tests of what you changed, and fix what fails.
+4. \`/ui-review\`: when the person asks for a review or to see stories, create a review of what you changed.
+
+To set up the catalog for this project's components for the first time, use \`/setup\`.
 
 ${END}
 `;
