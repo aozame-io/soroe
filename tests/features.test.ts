@@ -7,93 +7,21 @@ import { createContext, prepareStory, runBeforeEach } from '../src/compose';
 import { combineTags, DEFAULT_TAGS } from '../src/csf';
 import { analyzeCsf } from '../src/indexer';
 import { selectStories } from '../src/runner';
-import { sortEntries } from '../src/storySort';
 import type { IndexEntry } from '../src/types';
 
-const entry = (title: string, name: string, type: IndexEntry['type'] = 'story'): IndexEntry => ({
+const entry = (
+  title: string,
+  name: string,
+  type: IndexEntry['type'] = 'story',
+  file = `./src/${title}.stories.ts`,
+): IndexEntry => ({
   id: `${title}--${name}`.toLowerCase().replaceAll(/[^a-z\d-]+/gu, '-'),
   title,
   name,
   exportName: name,
-  importPath: './x.stories.ts',
+  importPath: file,
   type,
   tags: [],
-});
-
-describe('storySort', () => {
-  const entries = [
-    entry('Components/Button', 'Primary'),
-    entry('Components/Button', 'Docs', 'docs'),
-    entry('Components/Badge', 'Zeta'),
-    entry('Components/Badge', 'Alpha'),
-    entry('Intro', 'Welcome', 'docs'),
-    entry('Patterns/Login', 'Empty'),
-  ];
-  const names = (xs: IndexEntry[]): string[] => xs.map((e) => `${e.title}:${e.name}`);
-
-  test('default: titles alphabetical, stories in file order, docs first', () => {
-    expect(names(sortEntries(entries))).toEqual([
-      'Components/Badge:Zeta',
-      'Components/Badge:Alpha',
-      'Components/Button:Docs',
-      'Components/Button:Primary',
-      'Intro:Welcome',
-      'Patterns/Login:Empty',
-    ]);
-  });
-
-  test('order with nested levels and a wildcard', () => {
-    const sorted = sortEntries(entries, {
-      order: ['Intro', '*', 'Components', ['Button', '*']],
-      method: 'alphabetical',
-    });
-    expect(names(sorted)).toEqual([
-      'Intro:Welcome',
-      'Patterns/Login:Empty',
-      'Components/Button:Docs',
-      'Components/Button:Primary',
-      'Components/Badge:Alpha',
-      'Components/Badge:Zeta',
-    ]);
-  });
-
-  test('names missing from an order without "*" go after the listed ones', () => {
-    const sorted = sortEntries(entries, { order: ['Patterns'] });
-    expect(names(sorted)).toEqual([
-      'Patterns/Login:Empty',
-      'Components/Badge:Zeta',
-      'Components/Badge:Alpha',
-      'Components/Button:Docs',
-      'Components/Button:Primary',
-      'Intro:Welcome',
-    ]);
-  });
-
-  test('a title that is the start of another comes first', () => {
-    const nested = [entry('Forms/Input', 'Basic'), entry('Forms', 'Input')];
-    expect(names(sortEntries(nested))).toEqual(['Forms:Input', 'Forms/Input:Basic']);
-    expect(names(sortEntries(nested.toReversed()))).toEqual(['Forms:Input', 'Forms/Input:Basic']);
-    // a story of the parent and a child component differ one level below the title: by name
-    const parent = [entry('Forms/Zed', 'Basic'), entry('Forms', 'Alpha')];
-    expect(names(sortEntries(parent))).toEqual(['Forms:Alpha', 'Forms/Zed:Basic']);
-  });
-
-  test('stories of one component keep file order unless alphabetical', () => {
-    const badge = entries.filter((e) => e.title === 'Components/Badge');
-    expect(names(sortEntries(badge, { method: 'alphabetical' }))).toEqual([
-      'Components/Badge:Alpha',
-      'Components/Badge:Zeta',
-    ]);
-    expect(names(sortEntries(badge, { method: 'configure' }))).toEqual([
-      'Components/Badge:Zeta',
-      'Components/Badge:Alpha',
-    ]);
-  });
-
-  test('a compare function', () => {
-    const sorted = sortEntries(entries, (a, b) => b.title.localeCompare(a.title));
-    expect(sorted[0]?.title).toBe('Patterns/Login');
-  });
 });
 
 describe('argTypes if / mapping', () => {

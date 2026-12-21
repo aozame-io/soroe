@@ -69,11 +69,15 @@ function isOrder(value: unknown): value is StorySortOrder {
 
 function toStorySort(value: unknown): StorySort | undefined {
   if (typeof value === 'function') return (a, b) => Number(Reflect.apply(value, undefined, [a, b]));
+  // Storybook also takes the order array on its own
+  if (isOrder(value)) return { order: value };
   if (!isRecord(value)) return undefined;
-  const { order, method } = value;
+  const { order, method, includeNames, locales } = value;
   return {
     ...(isOrder(order) ? { order } : {}),
     ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
+    ...(typeof includeNames === 'boolean' ? { includeNames } : {}),
+    ...(typeof locales === 'string' ? { locales } : {}),
   };
 }
 

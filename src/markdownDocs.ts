@@ -17,7 +17,12 @@ export async function findStoryFiles(
       ),
     ),
   );
-  return [...new Set(perPattern.flat().filter((f) => !f.includes('/node_modules/')))].toSorted();
+  // Like Storybook's file order: pattern by pattern, each pattern's files by path
+  return [
+    ...new Set(
+      perPattern.flatMap((files) => files.filter((f) => !f.includes('/node_modules/')).toSorted()),
+    ),
+  ];
 }
 
 /** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */

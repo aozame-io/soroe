@@ -24,7 +24,8 @@ test.describe('manager', () => {
 
     test('orders entries by storySort', async ({ catalog }) => {
       const top = catalog.page.locator('.soroe-tree > li > .soroe-node > span:last-child');
-      await expect(top).toHaveText(['Introduction', 'Components', 'Guides', 'Patterns']);
+      // `*` keeps the file order (method "configure"): Patterns (src/) before Guides (docs/)
+      await expect(top).toHaveText(['Introduction', 'Components', 'Patterns', 'Guides']);
       const components = catalog.page.locator(
         '.soroe-tree > li:nth-child(2) > ul > li > .soroe-node > span:last-child',
       );

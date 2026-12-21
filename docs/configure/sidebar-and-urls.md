@@ -19,8 +19,10 @@ addons.setConfig({
 
 ## Order
 
-Entries are listed in the order their files are found. Set `storySort` in `soroe.config.ts` to
-order them; it takes the same values as Storybook's `options.storySort`:
+Entries are listed in the order their files are found: pattern by pattern of `stories`, each
+pattern's files by path, and each file's stories in the order they are written (its docs page first).
+Set `storySort` in `soroe.config.ts` to order them; it takes the same values as Storybook's
+`options.storySort` and sorts the same way:
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -35,11 +37,14 @@ export default defineConfig({
 ```
 
 - `order` lists titles, with nested arrays for their children, and `'*'` for everything not listed.
-- `method` is `'configure'` (file order, the default) or `'alphabetical'`.
+  An array right after `'*'` orders the children of every unlisted title. The array can also be
+  given on its own (`storySort: ['Introduction', '*']`).
+- `method` is `'configure'` (file order, the default) or `'alphabetical'`. Alphabetical compares
+  numbers as numbers (`Item 2` before `Item 10`) and ignores case.
+- `locales` sets the language used to compare names alphabetically (for example `'ru-RU'`).
+- `includeNames: true` also sorts the stories of a title by name; otherwise they keep file order.
+- A title comes before the titles nested under it (`Forms` before `Forms/Input`).
 - A function `(a, b) => number` comparing two index entries can be given instead.
-
-**Not yet supported:** the `'alphabetical-by-kind'` method and the `includeNames` and `locales`
-options.
 
 ## Custom labels
 

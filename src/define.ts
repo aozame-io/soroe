@@ -71,7 +71,7 @@ export type UserConfig = {
     | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
-  /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
+  /** Sidebar order, like Storybook's `options.storySort`: `{ order, method, locales, includeNames }`, an order array or a compare function. */
   storySort?: StorySort | undefined;
   /**
    * Modules to mock in the catalog, like Storybook's `sb.mock()`. A `__mocks__/<name>` file next to
