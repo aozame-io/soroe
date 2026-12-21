@@ -9,11 +9,11 @@ WC_DIR=${WC_DIR:-$(cd "$(dirname "$0")/../.." && pwd)} # default: this checkout
 ROUNDS=${ROUNDS:-3}
 RES=${RES:-$HERE/results/latest}
 mkdir -p "$RES"
-declare -A DIRS=([ark - react]=ark/packages/react [ark - vue]=ark/packages/vue [ark - svelte]=ark/packages/svelte
-  [rac - tw]=rs/starters/tailwind [rac - docs]=rs/starters/docs [radix]=radix/apps/storybook [swc]=swc/gen2/packages/swc)
-declare -A SB=([ark - react]="bunx storybook build" [ark - vue]="bunx storybook build" [ark - svelte]="bunx storybook build"
-  [rac - tw]="yarn exec storybook build" [rac - docs]="yarn exec storybook build" [radix]="pnpm exec storybook build"
-  [swc]="yarn exec storybook build")
+declare -A DIRS=(["ark-react"]=ark/packages/react ["ark-vue"]=ark/packages/vue ["ark-svelte"]=ark/packages/svelte
+  ["rac-tw"]=rs/starters/tailwind ["rac-docs"]=rs/starters/docs ["radix"]=radix/apps/storybook ["swc"]=swc/gen2/packages/swc)
+declare -A SB=(["ark-react"]="bunx storybook build" ["ark-vue"]="bunx storybook build" ["ark-svelte"]="bunx storybook build"
+  ["rac-tw"]="yarn exec storybook build" ["rac-docs"]="yarn exec storybook build" ["radix"]="pnpm exec storybook build"
+  ["swc"]="yarn exec storybook build")
 now() { date +%s.%N; }
 # run <tool> <round> <cmd...>: one timed build; a failed build is recorded as "fail"
 run() {

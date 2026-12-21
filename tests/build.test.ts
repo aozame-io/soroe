@@ -162,6 +162,14 @@ test('finishIframeHtml links story CSS, preloads static imports and appends prev
 <link rel="modulepreload" crossorigin href="./assets/shared-d.js">
 <meta name="x"></head>`,
   );
+  // story stylesheets come out in the same order however Bun listed them
+  const css = (names: string[]) => new Map(names.map((n): [string, Blob] => [n, new Blob([''])]));
+  const links = (page: string) =>
+    [...page.matchAll(/href="\.\/(assets\/[^"]+\.css)"/gu)].map((m) => m[1]);
+  const order = ['assets/b.stories-1.css', 'assets/a.stories-2.css'];
+  expect(links(finishIframeHtml('<head></head>', css(order), undefined, ''))).toEqual(
+    links(finishIframeHtml('<head></head>', css(order.toReversed()), undefined, '')),
+  );
   // nothing to add, no metafile
   expect(finishIframeHtml(html, new Map(), undefined, '')).toBe(html);
   expect(() => finishIframeHtml('<p>', new Map(), undefined, '')).toThrow('</head>');
