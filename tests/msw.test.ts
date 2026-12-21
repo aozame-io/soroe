@@ -123,3 +123,31 @@ test('HttpResponse helpers and delay', async () => {
   await delay(5);
   expect(performance.now() - t0).toBeGreaterThanOrEqual(4);
 });
+
+test('more response helpers, and delay without a time', async () => {
+  expect(HttpResponse.xml('<a/>').headers.get('content-type')).toBe('text/xml');
+  const bin = HttpResponse.arrayBuffer(new Uint8Array([1, 2]).buffer);
+  expect(bin.headers.get('content-type')).toBe('application/octet-stream');
+  expect(new Uint8Array(await bin.arrayBuffer())).toEqual(new Uint8Array([1, 2]));
+  const t0 = performance.now();
+  await delay();
+  expect(performance.now() - t0).toBeGreaterThanOrEqual(90);
+});
+
+test('graphql: GET variables, and requests that are not GraphQL', async () => {
+  const handler = graphql.query('Me', ({ variables }) => HttpResponse.json({ variables }));
+  const get = (vars: string) =>
+    new Request(
+      `http://localhost:6006/graphql?query=${encodeURIComponent('query Me { me { id } }')}&variables=${encodeURIComponent(vars)}`,
+    );
+  const out = await run(get('{"id":1}'), [handler]);
+  if (out.type !== 'mocked') throw new Error(out.type);
+  expect(await out.response.json()).toEqual({ variables: { id: 1 } });
+  const broken = await run(get('{'), [handler]);
+  if (broken.type !== 'mocked') throw new Error(broken.type);
+  expect(await broken.response.json()).toEqual({ variables: {} });
+  const notJson = new Request('http://localhost:6006/graphql', { method: 'POST', body: 'x' });
+  expect(await run(notJson, [handler])).toMatchObject({ type: 'unhandled' });
+  const noQuery = new Request('http://localhost:6006/graphql', { method: 'POST', body: '{}' });
+  expect(await run(noQuery, [handler])).toMatchObject({ type: 'unhandled' });
+});

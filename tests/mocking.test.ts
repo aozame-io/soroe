@@ -7,6 +7,7 @@ import { fn, isMock, mocked } from '../src/fn';
 import {
   decodeMocks,
   encodeMocks,
+  MOCKS_ENV,
   mockPlugin,
   resolveMocks,
   scanSbMocks,
@@ -116,6 +117,13 @@ describe('module mocks', () => {
     expect(decoded.cacheDir).toBe('/c');
     expect(decoded.entries.map((e) => e.path)).toEqual(entries.map((e) => e.path));
     await expect(resolveMocks(root, ['./missing'], undefined)).rejects.toThrow('cannot resolve');
+  });
+
+  test('the dev server plugin reads the mock list from the environment', async () => {
+    process.env[MOCKS_ENV] = encodeMocks([], '/c');
+    const { default: plugin } = await import('../src/mocking/servePlugin');
+    Reflect.deleteProperty(process.env, MOCKS_ENV);
+    expect(plugin.name).toBe('web-catalog-mocks');
   });
 
   test('the bundler plugin swaps imports (replacement file and automock)', async () => {
