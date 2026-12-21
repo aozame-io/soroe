@@ -52,6 +52,7 @@
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "bun-plugin-tailwind": "0.1.2",
     "hono": "5.0.3",
     "husky": "9.1.7",
     "knip": "6.57.0",
@@ -60,7 +61,8 @@
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",
-    "syncpack": "15.6.0"
+    "syncpack": "15.6.0",
+    "tailwindcss": "4.3.5"
   },
   "dependencies": {
     "axe-core": "4.14.1"
