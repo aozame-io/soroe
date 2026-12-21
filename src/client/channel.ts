@@ -12,6 +12,8 @@ export type ToPreview =
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
   | { type: 'rerun' }
+  /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */
+  | { type: 'playControl'; action: 'start' | 'back' | 'next' | 'end' | 'goto'; index?: number }
   /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
   | { type: 'setA11y'; enabled: boolean }
   | AddonEvent;
@@ -19,11 +21,14 @@ export type ToPreview =
 /** Free-form event between addon halves (manager ⇄ preview). */
 type AddonEvent = { type: 'addonEvent'; event: string; args: unknown[] };
 
-export type PlayStatus = 'running' | 'passed' | 'failed';
+export type PlayStatus = 'running' | 'paused' | 'passed' | 'failed';
 
 export type PlayStep = {
   label: string;
-  status: PlayStatus;
+  /** `pending`: not reached yet while the debugger is paused. */
+  status: Exclude<PlayStatus, 'paused'> | 'pending';
+  /** Nesting level (an interaction inside a `step`). */
+  depth?: number;
   ms?: number;
   error?: string;
 };
@@ -41,6 +46,8 @@ export type A11yMode = 'error' | 'todo' | 'off';
 
 export type ToManager =
   | { type: 'previewReady'; globalTypes: Record<string, GlobalType>; initialGlobals: Globals }
+  /** Story modules were hot-updated: send the current selection again. */
+  | { type: 'storiesUpdated' }
   | {
       type: 'storyPrepared';
       id: string;
@@ -62,11 +69,10 @@ export type ToManager =
   | {
       type: 'shortcut';
       key: string;
-      code: string;
-      shiftKey: boolean;
-      altKey: boolean;
-      ctrlKey: boolean;
-      metaKey: boolean;
+      code?: string;
+      shift: boolean;
+      alt: boolean;
+      meta: boolean;
     }
   | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] }
   | AddonEvent;
@@ -78,10 +84,12 @@ const TO_PREVIEW = new Set([
   'setGlobals',
   'rerun',
   'addonEvent',
+  'playControl',
   'setA11y',
 ]);
 const TO_MANAGER = new Set([
   'previewReady',
+  'storiesUpdated',
   'storyPrepared',
   'storyRendered',
   'storyError',

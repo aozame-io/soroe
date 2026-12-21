@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+
+type Props = {
+  name: string;
+  role: string;
+  avatar?: string;
+};
+const { name, role, avatar = '/avatar.svg' } = Astro.props;
+---
+<figure class="author">
+  <Image src={avatar} alt="" width={48} height={48} />
+  <figcaption>
+    <strong>{name}</strong>
+    <span>{role}</span>
+  </figcaption>
+</figure>
+<style>
+  .author { display: flex; gap: 12px; align-items: center; margin: 0; font-family: system-ui, sans-serif; }
+  figcaption { display: flex; flex-direction: column; }
+  img { border-radius: 50%; }
+</style>

@@ -14,18 +14,9 @@ import type { App } from './app';
 import { managerContext } from './context';
 import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
-import { applyLayout } from './layout';
-import { panelPosition, setPanelPosition } from './managerLayout';
+import { applyLayout, togglePanelPosition, toggleToolbar } from './layout';
 import { isPage, showPage } from './pages';
-import {
-  addShortcut,
-  dispatchEvent,
-  listen,
-  registry,
-  send,
-  setConfig,
-  getConfig,
-} from './registry';
+import { addShortcut, dispatchEvent, listen, registry, send } from './registry';
 import { state, store } from './state';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
 import { notify } from './ui';
@@ -219,12 +210,12 @@ function createApi(app: App, ops: Ops = app): API {
     },
     togglePanel: layoutToggle('panelOpen', app),
     togglePanelPosition: (position) => {
-      setPanelPosition(position ?? (panelPosition() === 'right' ? 'bottom' : 'right'));
+      if (position === undefined || position !== state.panelPosition) togglePanelPosition(app);
     },
     toggleNav: layoutToggle('sidebarOpen', app),
     toggleFullscreen: layoutToggle('fullscreen', app),
     toggleToolbar: (toggle) => {
-      setConfig({ showToolbar: toggle ?? getConfig().showToolbar === false });
+      if (toggle === undefined || toggle !== state.toolbarOpen) toggleToolbar(app);
     },
     getSelectedPanel: () => state.activePanel,
     setSelectedPanel: (id) => {

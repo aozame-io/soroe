@@ -1,0 +1,6 @@
+/* stylelint-disable import-notation, at-rule-no-unknown -- Tailwind CSS v4 の読み込みと @theme の書き方 */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #5b5bd6;
+}

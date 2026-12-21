@@ -5,16 +5,14 @@
  */
 export type KeyCollection = readonly string[];
 
+/** A key press: Ctrl and ⌘ both count as `meta` (Storybook binds both). */
 export type KeyEventLike = {
   key: string;
   code?: string | undefined;
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
+  alt: boolean;
+  meta: boolean;
+  shift: boolean;
 };
-
-const MODIFIERS = ['alt', 'control', 'meta', 'shift'] as const;
 
 const isMac = (): boolean =>
   typeof navigator !== 'undefined' && /mac|iphone|ipad/iu.test(navigator.platform);
@@ -41,13 +39,18 @@ function normalize(key: string): string {
 export function matchShortcut(e: KeyEventLike, keys: KeyCollection): boolean {
   const key = keys.at(-1);
   if (key === undefined) return false;
-  const wanted = new Set(keys.slice(0, -1));
-  const pressed = { alt: e.altKey, control: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey };
+  const mods = new Set(keys.slice(0, -1));
+  const wanted = {
+    alt: mods.has('alt'),
+    meta: mods.has('meta') || mods.has('control'),
+    shift: mods.has('shift'),
+  };
   // `?` needs Shift on most layouts: a symbol key ignores Shift unless the shortcut names it.
   const symbol = key.length === 1 && !/[a-z0-9]/iu.test(key);
-  const modifiersMatch = MODIFIERS.every(
-    (m) => (symbol && m === 'shift' && !wanted.has('shift')) || pressed[m] === wanted.has(m),
-  );
+  const modifiersMatch =
+    e.alt === wanted.alt &&
+    e.meta === wanted.meta &&
+    (e.shift === wanted.shift || (symbol && !wanted.shift));
   return modifiersMatch && eventKeys(e).includes(normalize(key));
 }
 

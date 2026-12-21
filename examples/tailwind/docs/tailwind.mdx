@@ -1,0 +1,15 @@
+import { Canvas, Meta } from 'web-catalog/blocks';
+
+import * as CardStories from '../src/components/Card.stories';
+
+<Meta title="Guides/Tailwind" />
+
+# Tailwind CSS で書く
+
+MDX の中でも Tailwind のクラスがそのまま使えます。
+
+<div className="my-4 rounded-lg bg-brand-50 p-4 text-brand-600">
+  このお知らせの色は <code>@theme</code> で足した <code>brand</code> の色です。
+</div>
+
+<Canvas of={CardStories.WithActions} />

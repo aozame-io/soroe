@@ -44,7 +44,7 @@ body.wc-grid {
   background-image:
     linear-gradient(rgb(91 91 214 / 12%) 1px, transparent 1px),
     linear-gradient(90deg, rgb(91 91 214 / 12%) 1px, transparent 1px) !important;
-  background-size: 10px 10px !important;
+  background-size: var(--wc-grid-size, 20px) var(--wc-grid-size, 20px) !important;
 }
 
 #error-display {
