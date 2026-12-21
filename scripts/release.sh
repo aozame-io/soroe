@@ -167,10 +167,15 @@ version() {
   while IFS= read -r dir; do
     [[ $dir == . ]] && continue
     (cd "$dir" && npm version "$next" --no-git-tag-version --allow-same-version --ignore-scripts --no-workspaces-update >/dev/null)
+    # ソースに版を書いているパッケージ（ESLint プラグインの meta。JSON の import を避けて直書きしている）も合わせる
+    if [[ -f $dir/src/index.js ]] && grep -q "^export const meta = { name: '[^']*', version: '" "$dir/src/index.js"; then
+      sed -i.bak -E "s/^(export const meta = \{ name: '[^']*', version: ')[^']*'/\1$next'/" "$dir/src/index.js"
+      rm -f "$dir/src/index.js.bak"
+    fi
   done < <(packages)
   # bun.lock も workspaces の版を持っているので書き直す（CI は --frozen-lockfile で食い違いを落とす）
   bun install >/dev/null
-  echo "$current → $next（npm の dist-tag: $(dist_tag "$next")。package.json と bun.lock をコミットする）"
+  echo "$current → $next（npm の dist-tag: $(dist_tag "$next")。package.json・bun.lock・ESLint プラグインの meta をコミットする）"
 }
 
 plan() {

@@ -1,6 +1,6 @@
 {
   "name": "@soroe/soroe",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "keywords": [
     "storybook-alternative",

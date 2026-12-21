@@ -24,7 +24,7 @@ import useStorybookTestingLibrary from './rules/use-storybook-testing-library.js
 /** @import { Rule } from './types' */
 
 /** Kept equal to package.json by tests/plugin.test.ts (a JSON import would need Node 22's import attributes). */
-export const meta = { name: '@soroe/eslint-plugin', version: '0.0.1' };
+export const meta = { name: '@soroe/eslint-plugin', version: '0.0.2' };
 
 /** @type {Record<string, Rule>} */
 export const rules = {
