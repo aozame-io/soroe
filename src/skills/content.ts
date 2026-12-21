@@ -70,14 +70,16 @@ Every component you create or change gets stories: one for each distinct state i
 function testStories(): string {
   return `# Test the stories
 
-\`bunx soroe test\` renders every story in headless Chrome and runs its \`play\` function and accessibility checks. Run it from the folder of the soroe config. To find the stories your change affects, run \`bunx soroe tools stories changed\` (it lists their ids and titles) and test those.
+\`bunx soroe tools test run\` renders stories in headless Chrome and runs their \`play\` functions and accessibility checks. Run it from the folder of the soroe config. While you work, test only what your change affects: \`--changed\` picks the stories of the uncommitted changes (\`--changed main\` adds what the branch committed), and story files or ids narrow it further.
 
 \`\`\`sh
-bunx soroe test                 # every story
-bunx soroe test button          # the stories whose id or title contains this text
+bunx soroe tools test run --changed                # the stories the uncommitted changes affect
+bunx soroe tools test run src/Button.stories.tsx   # the stories of these story files
+bunx soroe tools test run --stories '[{"storyId":"components-button--primary"}]'
+bunx soroe tools test run                          # every story
 \`\`\`
 
-The command exits with 1 when a story fails. Each failing story is printed with its error. Accessibility violations are printed with the story: fix only those your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass.`;
+It prints the passing and failing stories, each failure with its error, the accessibility violations and a result, and exits with 1 when something fails. Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
 }
 
 /** The text of one skill, for this project. */

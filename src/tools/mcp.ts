@@ -8,12 +8,13 @@ import { VERSION } from '../builder';
 import { isRecord } from '../guards';
 import { docsToolset } from './docs';
 import { storiesToolset } from './stories';
+import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
 /** What the tools read (see ./sources.ts). */
 type Sources = Pick<ToolContext, 'catalog' | 'project'>;
 
-const TOOLSETS: Toolset[] = [storiesToolset, docsToolset];
+const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset];
 /** Protocol versions this endpoint speaks; the newest is offered when the client's is unknown. */
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -36,7 +37,13 @@ function schema(tool: Tool): Record<string, unknown> {
   return {
     type: 'object',
     properties: Object.fromEntries(
-      entries.map(([key, spec]) => [key, { type: spec.type, description: spec.description }]),
+      entries.map(([key, spec]) => [
+        key,
+        {
+          type: spec.type.includes('|') ? spec.type.split('|') : spec.type,
+          description: spec.description,
+        },
+      ]),
     ),
     required: entries.filter(([, spec]) => spec.required === true).map(([key]) => key),
     additionalProperties: false,
@@ -97,6 +104,7 @@ async function call(
       ...sources,
       ref,
       call: (set, tool, args) => `${name(set, tool)} ${JSON.stringify(args)}`,
+      transport: 'mcp',
     });
     return text(out.markdown, !out.ok);
   } catch (error) {

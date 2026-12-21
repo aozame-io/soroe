@@ -156,6 +156,30 @@ async function changedStories(
   return { statuses, unreachable, config };
 }
 
+type ChangedStory = Omit<Match, 'distance'> & { status: Status };
+
+/** The stories a git change affects (`since`: also what was committed since that ref), or why not. */
+export async function listChanged(
+  project: Project,
+  since: string | undefined,
+): Promise<{ stories: ChangedStory[]; unreachable: string[]; config: string[] } | string> {
+  const files = await changedFiles(project.root, since);
+  if (typeof files === 'string') return files;
+  const { statuses, unreachable, config } = await changedStories(project, files);
+  const byFile = storiesByFile(project);
+  const stories = [...statuses].flatMap(([file, status]) =>
+    (byFile.get(file) ?? []).map((s): ChangedStory => ({
+      storyId: s.storyId,
+      title: s.title,
+      name: s.name,
+      importPath: s.importPath,
+      status,
+    })),
+  );
+  stories.sort((a, b) => RANK[a.status] - RANK[b.status] || a.storyId.localeCompare(b.storyId));
+  return { stories, unreachable, config };
+}
+
 export const storiesToolset: Toolset = {
   id: 'stories',
   description: 'Find the stories that render a file, or that a change affects.',
@@ -175,22 +199,10 @@ export const storiesToolset: Toolset = {
       run: async ({ since }, ctx) => {
         const project = await ctx.project();
         const ref = typeof since === 'string' ? since : undefined;
-        const files = await changedFiles(project.root, ref);
-        if (typeof files === 'string') return { ok: false, markdown: files, data: { since: ref } };
-        const { statuses, unreachable, config } = await changedStories(project, files);
-        const byFile = storiesByFile(project);
-        const stories = [...statuses].flatMap(([file, status]) =>
-          (byFile.get(file) ?? []).map((s) => ({
-            storyId: s.storyId,
-            title: s.title,
-            name: s.name,
-            importPath: s.importPath,
-            status,
-          })),
-        );
-        stories.sort(
-          (a, b) => RANK[a.status] - RANK[b.status] || a.storyId.localeCompare(b.storyId),
-        );
+        const changed = await listChanged(project, ref);
+        if (typeof changed === 'string')
+          return { ok: false, markdown: changed, data: { since: ref } };
+        const { stories, unreachable, config } = changed;
         const count = (s: Status): number => stories.filter((x) => x.status === s).length;
         const counts = {
           new: count('new'),

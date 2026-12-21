@@ -89,6 +89,7 @@ function ownTools(
     project: () => Promise.reject(new Error('not used by the docs tools')),
     ref: (set, tool) => `${set}-${tool}`,
     call: (set, tool, args) => `${set}-${tool} ${JSON.stringify(args)}`,
+    transport: 'mcp',
   };
   return async (name, args) => {
     const tool = docsToolset.tools.find((t) => `docs-${t.name}` === name);
