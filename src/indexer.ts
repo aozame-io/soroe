@@ -182,13 +182,25 @@ async function indexMarkdownDocs(
   );
 }
 
+// The dev server re-indexes on every save; only files whose text changed are analysed again.
+const analyzed = new Map<string, { code: string; key: string; info: CsfFileInfo }>();
+
+function analyzeCached(code: string, file: string, rel: string, titlePrefix: string): CsfFileInfo {
+  const hit = analyzed.get(file);
+  const key = `${rel}\0${titlePrefix}`;
+  if (hit?.code === code && hit.key === key) return hit.info;
+  const info = analyzeCsf(code, file, rel, titlePrefix);
+  analyzed.set(file, { code, key, info });
+  return info;
+}
+
 type FileResult = { entries: IndexEntry[]; error?: string };
 
 async function indexFile(config: ResolvedConfig, file: string): Promise<FileResult> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    return { entries: entriesForFile(analyzeCsf(code, file, rel, config.titlePrefix), rel) };
+    return { entries: entriesForFile(analyzeCached(code, file, rel, config.titlePrefix), rel) };
   } catch (error) {
     return {
       entries: [],

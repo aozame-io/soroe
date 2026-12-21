@@ -1,0 +1,67 @@
+// Saving a story file swaps the module in place (Bun's HMR) instead of reloading the preview page.
+import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { startDevServer, type DevServer } from '../src/server';
+
+let dir: string;
+let srv: DevServer;
+let view: Bun.WebView;
+
+const story = (text: string) =>
+  `export default { title: 'Hot' };\nexport const Story = { render: () => '<p id="msg">${text}</p>' };\n`;
+
+beforeAll(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'wc-hmr-'));
+  await Bun.write(join(dir, 'src/Hot.stories.ts'), story('before'));
+  srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_106 });
+  const path = process.env['BUN_CHROME_PATH'];
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  view = new Bun.WebView({
+    backend:
+      path === undefined || path === ''
+        ? { type: 'chrome', url: false, argv }
+        : { type: 'chrome', url: false, path, argv },
+    width: 1024,
+    height: 768,
+  });
+});
+afterAll(async () => {
+  view.close();
+  await srv.close();
+  await rm(dir, { recursive: true, force: true });
+});
+
+async function until(expr: string, timeout = 10_000): Promise<void> {
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- ページの変化を順番にポーリングするため
+  while (!(await view.evaluate<boolean>(expr))) {
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${expr}`);
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(20);
+  }
+}
+
+const IFRAME = 'document.querySelector("iframe")?.contentWindow';
+
+test('standalone preview: a saved story re-renders without a page reload', async () => {
+  await view.navigate(`${srv.url}iframe.html?id=hot--story`);
+  await until(`document.querySelector("#msg")?.textContent === "before"`);
+  await view.evaluate('globalThis.__marker = 1');
+  await Bun.write(join(dir, 'src/Hot.stories.ts'), story('after'));
+  await until(`document.querySelector("#msg")?.textContent === "after"`);
+  expect(await view.evaluate<number | undefined>('globalThis.__marker')).toBe(1);
+});
+
+test('inside the manager: the story is selected again without a reload', async () => {
+  await Bun.write(join(dir, 'src/Hot.stories.ts'), story('one'));
+  await srv.rebuild();
+  await view.navigate(`${srv.url}?path=/story/hot--story`);
+  await until(`${IFRAME}?.document.querySelector("#msg")?.textContent === "one"`);
+  await view.evaluate(`document.querySelector("iframe").contentWindow.__marker = 2`);
+  await Bun.write(join(dir, 'src/Hot.stories.ts'), story('two'));
+  await until(`${IFRAME}?.document.querySelector("#msg")?.textContent === "two"`);
+  expect(await view.evaluate<number | undefined>(`${IFRAME}.__marker`)).toBe(2);
+});
