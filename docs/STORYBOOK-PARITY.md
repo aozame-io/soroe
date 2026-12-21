@@ -11,19 +11,21 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 書き方（CSF）
 
-| Storybook の機能                                                                                       | 状態 | メモ                                                                                                               |
-| ------------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------ |
-| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）           | ✅   |                                                                                                                    |
-| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                            | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
-| `beforeEach`（preview・meta・story）、片付け関数を返す                                                 | ✅   |                                                                                                                    |
-| `afterEach`（preview・meta・story）                                                                    | ✅   | play の後に走る。Storybook 9 から                                                                                  |
-| `beforeAll`（preview）                                                                                 | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
-| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                         | ✅   | 描画の前にモックを準備する書き方                                                                                   |
-| meta / story の `globals`、preview の `initialGlobals`                                                 | ✅   |                                                                                                                    |
-| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`） | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い |
-| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                     | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                           |
-| 自動のタグ `play-fn`                                                                                   | ✅   | play があるストーリーに付く                                                                                        |
-| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                        | ✅   |                                                                                                                    |
+| Storybook の機能                                                                                                                                            | 状態 | メモ                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------ |
+| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）                                                                | ✅   |                                                                                                                    |
+| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                                                                                 | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
+| 自動タイトル（ファイル名の大文字小文字はそのまま、`button/Button` を 1 つにまとめる、`index` はフォルダ名）、`includeStories` / `excludeStories` の正規表現 | ✅   |                                                                                                                    |
+| `stories` の `{ directory, titlePrefix }`（titlePrefix をタイトルの前に付ける）                                                                             | 🟡   | 設定の `titlePrefix` は「取り除く前置き」（既定 `src/`）で、Storybook と意味が逆                                   |
+| `beforeEach`（preview・meta・story）、片付け関数を返す                                                                                                      | ✅   |                                                                                                                    |
+| `afterEach`（preview・meta・story）                                                                                                                         | ✅   | play の後に走る。Storybook 9 から                                                                                  |
+| `beforeAll`（preview）                                                                                                                                      | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
+| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                                                                              | ✅   | 描画の前にモックを準備する書き方                                                                                   |
+| meta / story の `globals`、preview の `initialGlobals`                                                                                                      | ✅   |                                                                                                                    |
+| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`）                                                      | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い |
+| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                                                                          | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                           |
+| 自動のタグ `play-fn`                                                                                                                                        | ✅   | play があるストーリーに付く                                                                                        |
+| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                                                                             | ✅   |                                                                                                                    |
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
@@ -77,15 +79,15 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 組み込みの機能（essentials）
 
-| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Actions（`fn()`・`argTypesRegex` 相当）                                                                  | ✅   |                                                                                                                                    |
-| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                                | ✅   |                                                                                                                                    |
-| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                                | ✅   |                                                                                                                                    |
-| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`presetColors`・`disable` | ✅   | 既定は Storybook と同じく名前とコントロールだけの表示（`expanded: true` で説明と既定値も）。docs の表は `parameters.docs.argTypes` |
-| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー）            | ✅   | `web-catalog/highlight`。a11y の違反の位置もこれで示す                                                                             |
-| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes            | ✅   |                                                                                                                                    |
-| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                                | ✅   |                                                                                                                                    |
+| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions（`fn()`・`argTypesRegex` 相当）                                                                  | ✅   | `fn()` は `web-catalog` のものも、フレームワーク・`sb.mock` のモックも Vitest のスパイ。ストーリーごとに戻す（Storybook と同じ登録簿） |
+| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                                | ✅   |                                                                                                                                        |
+| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                                | ✅   |                                                                                                                                        |
+| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`presetColors`・`disable` | ✅   | 既定は Storybook と同じく名前とコントロールだけの表示（`expanded: true` で説明と既定値も）。docs の表は `parameters.docs.argTypes`     |
+| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー）            | ✅   | `web-catalog/highlight`。a11y の違反の位置もこれで示す                                                                                 |
+| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes            | ✅   |                                                                                                                                        |
+| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                                | ✅   |                                                                                                                                        |
 
 ## Docs
 

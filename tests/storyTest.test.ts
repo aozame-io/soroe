@@ -188,7 +188,7 @@ describe('vitest plugin', () => {
     );
     expect(out?.code).toStartWith('const a = 1;\n');
     expect(out?.code).toContain(`import * as __wcSelf from "./Button.stories.tsx";`);
-    expect(out?.code).toContain('"title":"Components/Button"');
+    expect(out?.code).toContain('"title":"components/Button"');
     expect(out?.code).toContain('"skip":["wip"]');
     expect(plugin.transform('x', join(root, 'src/components/Button.tsx'))).toBeUndefined();
     expect(plugin.transform('x', join(root, 'node_modules/x/a.stories.tsx'))).toBeUndefined();

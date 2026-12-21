@@ -8,6 +8,8 @@ const VENDOR = [
   'vendor/LICENSES.md',
   'vendor/axe.d.ts',
   'vendor/axe.js',
+  'vendor/spy.d.ts',
+  'vendor/spy.js',
   'vendor/testing.d.ts',
   'vendor/testing.js',
 ];
@@ -39,6 +41,8 @@ describe('published package', () => {
       (p) =>
         !/^(?:bin|src)\//u.test(p) &&
         !VENDOR.includes(p) &&
+        // the copy of @vitest/spy that vendor/testing.js and vendor/spy.js share
+        !/^vendor\/chunk-[a-z0-9]+\.js$/u.test(p) &&
         !['package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'].includes(p),
     );
     expect(outside).toEqual([]);

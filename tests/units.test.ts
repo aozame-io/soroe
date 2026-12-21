@@ -30,7 +30,7 @@ describe('fn()', () => {
   });
 
   test('mockClear and mockImplementation', () => {
-    const spy = fn<[], string>();
+    const spy = fn<() => string | undefined>();
     expect(spy()).toBeUndefined();
     spy.mockImplementation(() => 'hi').mockClear();
     expect(spy.mock.calls).toHaveLength(0);

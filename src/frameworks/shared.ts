@@ -16,7 +16,7 @@ import type { Parameters, RendererModule, StoryContext } from '../types';
 type Current = { id: string; parameters: Parameters };
 
 let current: Current = { id: '', parameters: {} };
-const spies = new Set<Mock<never[]>>();
+const spies = new Set<Mock>();
 const listeners = new Set<() => void>();
 
 /** Records the story about to render and clears the calls of every mock from the last one. */
@@ -58,13 +58,13 @@ export function reportAction(name: string, args: unknown[]): void {
 export function action<A extends unknown[], R = undefined>(
   name: string,
   impl?: (...args: A) => R,
-): Mock<A, R | undefined> {
-  const spy = fn((...args: A) => {
+): Mock<(...args: A) => R | undefined> {
+  const spy = fn((...args: A): R | undefined => {
     reportAction(name, args);
     return impl?.(...args);
-  }).mockName(name);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 集合に入れるのは mockClear を呼ぶためだけ。引数の型は使わない
-  spies.add(spy as unknown as Mock<never[]>);
+  });
+  spy.mockName(name);
+  spies.add(spy);
   return spy;
 }
 
