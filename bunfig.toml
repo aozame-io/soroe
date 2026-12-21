@@ -5,32 +5,17 @@
 exact = true
 
 [test]
-# カバレッジは `mise run test:coverage` で出す。下回ったら落とす下限（**ファイルごと**に見る）。
-# ブラウザの中でしか動かないところ（manager の画面・preview の実行時・レンダラー・play の道具）は
-# bun test では数えず、本物のブラウザで確かめる。テストランナー（src/runner.ts）も Chrome を動かすので、
-# CI の stories ジョブ（`mise run test:stories`）で例のカタログを丸ごと回して確かめる。
-# 関数の下限が行より低いのは、CLI の出力やエラーの組み立てなど 1 行の小さな関数が多いため。
-coverageThreshold = { lines = 0.8, functions = 0.6 }
+# カバレッジは `mise run test:coverage` で出す。下限は行・関数とも 90%（**ファイルごと**に見る）。
+# ブラウザで動くところ（manager の画面・preview の実行時・レンダラー・play の道具）も
+# happy-dom の上で bun test から数える（tests/dom.ts）。外すのは試験と例だけ。
+# bun test は「読み込まれたファイル」しか数えないので、どの試験からも読まれていない src のファイルは
+# scripts/coverageCheck.ts が lcov と突き合わせて落とす（数えられていない＝ 0% と同じ扱い）。
+coverageThreshold = { lines = 0.9, functions = 0.9 }
 coverageSkipTestFiles = true
 # 例のカタログの試験（examples/*/stories.test.ts）は、例ごとの tsconfig・bunfig で回す（mise run test:examples）。
 # e2e/*.spec.ts は Playwright の試験（mise run test:e2e）
 pathIgnorePatterns = ["examples/**", "e2e/**"]
-coveragePathIgnorePatterns = [
-  "src/client/**",
-  "src/renderers/**",
-  "src/testing.ts",
-  "src/runner.ts",
-  "src/visualRunner.ts",
-  "src/timeout.ts",
-  "tests/**",
-  "examples/**",
-  # メタフレームワークの差し替え（モック）と、ブラウザでだけ動く部分。test:stories で本物のブラウザから確かめる
-  "src/frameworks/*/mocks/**",
-  "src/frameworks/*/renderer.{ts,tsx}",
-  "src/frameworks/*/renderers/**",
-  "src/frameworks/*/ServerComponent.tsx",
-  "src/frameworks/astro/element.ts",
-  "src/frameworks/shared.ts",
-]
+# 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）
+coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**"]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"

@@ -93,7 +93,7 @@ export const Primary: Story = { args: { variant: 'primary' } };
 
 - `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
-- Docs ページは自動で作る（`tags: ['!autodocs']` で止める）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
+- Docs ページは Storybook と同じく `tags: ['autodocs']` を付けたコンポーネントにだけ作る（meta・story か、preview の `tags` で全部に。`'!autodocs'` で外す）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
 - `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
 - `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
 - `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
@@ -112,12 +112,13 @@ export const ValidSubmit: Story = {
       await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
       await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
-    expect(args.onSubmit).toHaveBeenCalled();
+    await expect(args.onSubmit).toHaveBeenCalled();
   },
 };
 ```
 
 - `expect`・`userEvent`・`within`・`screen`・`fireEvent`・`waitFor`・`find*`・`fn`・`spyOn`・`mocked` などがある。呼び出しは Interactions パネルに 1 行ずつ出る
+- Storybook と同じく `expect(...)` と `fireEvent` も `await` する。ふだんは同期で終わるが、ステップ実行でその手前に止まるときは Promise を返して待つため
 - play の引数の `canvas`（`within(canvasElement)`）と `userEvent`（`userEvent.setup()`）も Storybook と同じ
 - 描画の前にモックを戻す（既定は `restoreAllMocks`。`parameters.test.mockReset` / `clearMocks` / `restoreMocks: false` で変えられる）
 - 前からの `find` / `type` / `waitFor` / `assert` / `sleep`（`web-catalog` から）も互換のため残している
@@ -446,6 +447,6 @@ mise run test:visual  # 例の見た目を手元の基準画像と比べる（�
 mise run fmt          # 整形と自動修正
 ```
 
-検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --coverage`）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
+検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --isolate --coverage`。`src/` のファイルごとに行・関数とも 90% 以上。画面側のコードも happy-dom の上で数え、どの試験からも読まれていないファイルは落とす）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
 
 計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。

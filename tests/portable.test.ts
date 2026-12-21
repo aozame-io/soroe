@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 // oxlint-disable-next-line import/no-namespace -- composeStories はストーリーファイルの export をまとめて受け取る API
 import * as ButtonStories from '../examples/react/src/components/Button.stories';
 import { isMock } from '../src/fn';
-import { composeStories } from '../src/portable';
+import { composeStories, composeStory } from '../src/portable';
 import { defaultRender } from '../src/renderers/react';
 
 const { Primary, Danger, AllVariants } = composeStories(ButtonStories, { defaultRender });
@@ -29,4 +29,25 @@ test('fn() spies record calls', () => {
   if (!isMock(onClick)) throw new Error('onClick is not a fn() spy');
   onClick('x');
   expect(onClick.mock.calls).toEqual([['x']]);
+});
+
+test('a function story (CSF 2) takes its name from the function or `storyName`', () => {
+  const meta = { title: 'Fn', component: 'my-el' };
+  function Named(): string {
+    return 'named';
+  }
+  const named = composeStory(Named, meta);
+  expect(named.storyName).toBe('Named');
+  expect(named()).toBe('named');
+  const renamed = composeStory(
+    Object.assign(() => 'x', { storyName: 'Custom' }),
+    meta,
+  );
+  expect(renamed.storyName).toBe('Custom');
+  expect(
+    composeStory(
+      Object.assign(() => 'x', { storyName: undefined }),
+      meta,
+    ).id,
+  ).toBe('fn--story');
 });

@@ -44,7 +44,17 @@
       "web-catalog/vitest": ["./src/vitest.ts"]
     }
   },
-  "include": ["bin", "src", "tests", "examples", "e2e", "types", "*.ts", ".syncpackrc.ts"],
+  "include": [
+    "bin",
+    "src",
+    "tests",
+    "scripts",
+    "examples",
+    "e2e",
+    "types",
+    "*.ts",
+    ".syncpackrc.ts"
+  ],
   "exclude": [
     "examples/hono",
     "examples/preact",

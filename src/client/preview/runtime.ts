@@ -3,6 +3,7 @@
  * composes stories and mounts them with the configured renderer.
  */
 import { storiesOf, type CsfModule } from '../../compose';
+import { isRecord } from '../../guards';
 import type { Args, RendererModule, StoryIndex } from '../../types';
 import { parseArgsParam } from '../../urlArgs';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
@@ -151,8 +152,17 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);
       },
-      /** For `web-catalog test --visual`: `parameters.visual` of the story on screen. */
-      visualParameters: () => serializable(controller.current?.prepared.parameters['visual']),
+      /**
+       * For `web-catalog test --visual`: `parameters.visual` of the story on screen. The
+       * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
+       */
+      visualParameters: () => {
+        const prepared = controller.current?.prepared;
+        const visual: unknown = prepared?.parameters['visual'];
+        if (prepared?.tags.includes('!visual') !== true) return serializable(visual);
+        const data = serializable(visual);
+        return { ...(isRecord(data) ? data : {}), disable: true };
+      },
       prepareCapture,
       endCapture,
     },

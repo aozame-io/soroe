@@ -43,6 +43,7 @@ function Button({ label, primary = false, onClick }: { label: string; primary?: 
 const meta = {
   title: 'Example/Button',
   component: Button,
+  tags: ['autodocs'],
   args: { label: 'Button', onClick: fn() },
 } satisfies Meta<typeof Button>;
 export default meta;
@@ -58,6 +59,7 @@ type Args = { label: string; primary: boolean };
 
 const meta: Meta<Args> = {
   title: 'Example/Button',
+  tags: ['autodocs'],
   render: ({ label, primary }) => \`<button style="padding:8px 16px;border-radius:6px;border:0;background:\${primary ? '#5b5bd6' : '#e3e6ea'};color:\${primary ? '#fff' : '#1d2330'}">\${label}</button>\`,
   args: { label: 'Button', primary: false },
 };

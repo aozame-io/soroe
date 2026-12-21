@@ -3,6 +3,7 @@ import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog
 import { Toggle } from './Toggle';
 
 const meta = {
+  tags: ['autodocs'],
   title: 'hono/Toggle',
   component: Toggle,
   args: { label: 'Notifications', onToggle: fn() },

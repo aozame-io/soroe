@@ -85,7 +85,6 @@ export async function checkVisual(
   entry: IndexEntry,
   run: VisualRun,
 ): Promise<VisualResult[]> {
-  if (entry.tags.includes('!visual')) return [];
   const fromStory = toVisualSettings(
     await view.evaluate('globalThis.__WEB_CATALOG__.visualParameters()'),
   );
