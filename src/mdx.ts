@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
-import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
+import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir } from './ownPaths';
 import { type TitleSpec, titleFor } from './storiesSpec';
@@ -91,6 +91,7 @@ export async function indexMdx(
   file: string,
   config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
+  tags: { projectTags: readonly string[]; metaTags: ReadonlyMap<string, readonly string[]> },
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
@@ -102,8 +103,10 @@ export async function indexMdx(
     exportName: '',
     importPath: `./${rel}`,
     type: 'docs' as const,
+    // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(
-      ...DEFAULT_TAGS,
+      ...tags.projectTags,
+      ...(info.attached === undefined ? [] : (tags.metaTags.get(info.attached) ?? [])),
       info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
     ),
     storiesImports: info.csfImports,

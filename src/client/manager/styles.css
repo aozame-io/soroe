@@ -206,7 +206,9 @@ kbd {
   border-radius: 4px;
 }
 
-.wc-node span:last-child {
+.wc-node-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

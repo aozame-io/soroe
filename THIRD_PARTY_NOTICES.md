@@ -7,6 +7,13 @@ jest-dom, Vitest's expect / spy, chai and axe-core, with their own dependencies)
 `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
 package with its license. axe-core is MPL-2.0; its source is at <https://github.com/dequelabs/axe-core>.
 
+## storybook-addon-tag-badges
+
+`src/addons/tagBadges/shared.ts` follows `storybook-addon-tag-badges` (the default badge config, tag
+patterns, display rules and the colours of its style presets), so that its manager config works
+unchanged. Source: <https://github.com/Sidnioulz/storybook-addon-tag-badges>, MIT License, Copyright
+(c) 2024 Storybook contributors.
+
 ## Storybook
 
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

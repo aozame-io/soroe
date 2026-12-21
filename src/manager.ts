@@ -45,6 +45,7 @@ export {
   type StorybookState,
 } from './client/manager/hooks';
 export type { ManagerConfig } from './client/manager/registry';
+export type { SidebarItem, SidebarOptions } from './client/manager/sidebar';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
 export {
   toolButton,

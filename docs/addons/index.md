@@ -74,6 +74,7 @@ These ship with web-catalog and are added only when listed, like their Storybook
 | `web-catalog/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md)) |
 | `web-catalog/addons/links`         | Links between stories ([Links](./bundled/links.md))                                     |
 | `web-catalog/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))              |
+| `web-catalog/addons/tag-badges`    | Badges for tags in the sidebar and toolbar ([Tag badges](./bundled/tag-badges.md))      |
 
 ### Storybook addon names
 
@@ -82,7 +83,7 @@ covers itself need no package installed:
 
 | Listed name                                                                                                                                                                                                                                                      | Loads                                            |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`                                                                                                                                                 | The bundled addon above                          |
+| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`                                                                                                                   | The bundled addon above                          |
 | `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`) | Nothing: these are built in                      |
 | `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                | Nothing, with a warning: there is no counterpart |
 
