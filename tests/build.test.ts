@@ -63,3 +63,15 @@ test('bunfig.toml plugins are used by the static build (Tailwind CSS v4)', async
   // nothing is left for the browser to process
   expect(all).not.toContain('@import "tailwindcss"');
 });
+
+test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
+  const root = join(import.meta.dir, '../examples/react');
+  const copy = join(root, 'node_modules/.cache/web-catalog/renderers/react.tsx');
+  const { writePreviewEntry } = await import('../src/builder');
+  const { loadConfig } = await import('../src/config');
+  const entry = await writePreviewEntry(await loadConfig(root), []);
+  expect(await Bun.file(entry).text()).toContain(copy);
+  const code = await Bun.file(copy).text();
+  expect(code).toContain("from 'react-dom/client'");
+  expect(code).not.toMatch(/from '\.\.?\//u);
+});
