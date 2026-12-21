@@ -9,8 +9,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
-
-export { MDX_ADDON };
 import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir } from './ownPaths';

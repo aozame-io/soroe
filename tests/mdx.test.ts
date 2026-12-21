@@ -3,11 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { resolveAddons, type ResolvedAddon } from '../src/addonResolve';
+import { MDX_ADDON, resolveAddons, type ResolvedAddon } from '../src/addonResolve';
 import { loadConfig } from '../src/config';
 import { buildIndex } from '../src/indexer';
 import { log } from '../src/log';
-import { analyzeMdx, compileMdx, MDX_ADDON, mdxAddon } from '../src/mdx';
+import { analyzeMdx, compileMdx, mdxAddon } from '../src/mdx';
 
 const root = join(import.meta.dir, '../examples/react');
 const page = join(root, 'docs/guide.mdx');
