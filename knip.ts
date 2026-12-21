@@ -20,6 +20,9 @@ export default {
     'examples/*/web-catalog.config.ts',
     'examples/*/.web-catalog/preview.tsx',
     'examples/*/src/**/*.stories.{ts,tsx}',
+    // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
+    'examples/**/*.mdx',
+    'src/client/mdx/jsx-runtime.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx}'],
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
 } satisfies KnipConfig;

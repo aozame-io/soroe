@@ -12,6 +12,7 @@
     "./react": "./src/renderers/react.tsx",
     "./vanilla": "./src/renderers/vanilla.ts",
     "./hono": "./src/renderers/hono.tsx",
+    "./blocks": "./src/client/mdx/blocks.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -29,7 +30,8 @@
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
-    "hono": ">=4.7"
+    "hono": ">=4.7",
+    "@mdx-js/mdx": ">=3"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -40,9 +42,13 @@
     },
     "hono": {
       "optional": true
+    },
+    "@mdx-js/mdx": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@mdx-js/mdx": "3.1.1",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

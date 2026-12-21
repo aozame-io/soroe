@@ -118,7 +118,7 @@ export async function loadConfig(
       'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
       'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
     ],
-    docs: user.docs ?? ['src/**/*.docs.md', 'docs/**/*.md'],
+    docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     renderer: rendererName,
     rendererPath,
     preview,
