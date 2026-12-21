@@ -15,15 +15,17 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 
 ## Tools
 
-| Tool              | Same as                       | Arguments                                   |
-| ----------------- | ----------------------------- | ------------------------------------------- |
-| `docs-list`       | `soroe tools docs list`       | `withStoryIds` (boolean)                    |
-| `docs-show`       | `soroe tools docs show`       | `id` (string, required)                     |
-| `docs-show-story` | `soroe tools docs show-story` | `storyId`, or `componentId` and `storyName` |
+| Tool                        | Same as                                 | Arguments                                                   |
+| --------------------------- | --------------------------------------- | ----------------------------------------------------------- |
+| `stories-changed`           | `soroe tools stories changed`           | `since` (string)                                            |
+| `stories-find-by-component` | `soroe tools stories find-by-component` | `componentPaths` (array, required), `maxDistance` (integer) |
+| `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                    |
+| `docs-show`                 | `soroe tools docs show`                 | `id` (string, required)                                     |
+| `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`                 |
 
 The answers are the same text as the [agent tools](./tools.md) print, with tools named the MCP way
-(`docs-show` instead of `bunx soroe tools docs show`), and the same as `@storybook/mcp` gives for
-the same catalog. They read the catalog as it is: after you save a file, the next call sees the
+(`docs-show` instead of `bunx soroe tools docs show`); the docs tools answer the same as
+`@storybook/mcp` for the same catalog. They read the catalog as it is: after you save a file, the next call sees the
 change. `initialize` returns instructions that tell the agent to list the components first and to
 use only documented props.
 

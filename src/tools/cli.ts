@@ -5,15 +5,16 @@
  */
 import { resolve } from 'node:path';
 
-import { loadConfig } from '../config';
+import { loadConfig, type ResolvedConfig } from '../config';
 import { buildIndex } from '../indexer';
 import { setLogLevel } from '../log';
-import { buildManifests } from '../manifest/files';
+import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';
-import { type Catalog, loadCatalog } from './load';
+import { toolSources } from './sources';
+import { storiesToolset } from './stories';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
-const TOOLSETS: Toolset[] = [docsToolset];
+const TOOLSETS: Toolset[] = [storiesToolset, docsToolset];
 
 const COMMAND = 'bunx soroe tools';
 
@@ -141,12 +142,11 @@ function toolsetHelp(set: Toolset): string {
   ].join('\n');
 }
 
-/** The catalog's components and docs pages, made from its stories as a build would. */
-async function projectCatalog(cwd: string): Promise<Catalog> {
+/** The project in `cwd`, read as a build would: its config and story index. */
+async function loadProject(cwd: string): Promise<{ config: ResolvedConfig; index: StoryIndex }> {
   const config = await loadConfig(cwd);
   const { index } = await buildIndex(config);
-  const files = await buildManifests(config, index);
-  return loadCatalog((path) => Promise.resolve(files.get(path)));
+  return { config, index };
 }
 
 type Outcome = { code: number; text: string };
@@ -199,9 +199,8 @@ async function dispatch(p: Parsed): Promise<Outcome> {
       text: `Invalid arguments for \`${path}\`:\n\n${problems.join('\n')}\n\nValid flags: ${valid || 'none'}.`,
     };
   }
-  let catalog: Promise<Catalog> | undefined;
   const result = await tool.run(input, {
-    catalog: () => (catalog ??= projectCatalog(p.cwd)),
+    ...toolSources(() => loadProject(p.cwd)),
     ref,
     call: (s, t, a) =>
       `${ref(s, t)}${Object.entries(a)

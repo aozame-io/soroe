@@ -70,7 +70,7 @@ Every component you create or change gets stories: one for each distinct state i
 function testStories(): string {
   return `# Test the stories
 
-\`bunx soroe test\` renders every story in headless Chrome and runs its \`play\` function and accessibility checks. Run it from the folder of the soroe config.
+\`bunx soroe test\` renders every story in headless Chrome and runs its \`play\` function and accessibility checks. Run it from the folder of the soroe config. To find the stories your change affects, run \`bunx soroe tools stories changed\` (it lists their ids and titles) and test those.
 
 \`\`\`sh
 bunx soroe test                 # every story

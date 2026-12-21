@@ -4,8 +4,8 @@
  * MCP endpoint whose tools read the same files.
  */
 import type { ResolvedConfig } from '../config';
-import { loadCatalog } from '../tools/load';
 import { mcpResponse } from '../tools/mcp';
+import { toolSources } from '../tools/sources';
 import type { StoryIndex } from '../types';
 import { buildManifests, type ManifestFiles } from './files';
 
@@ -24,6 +24,7 @@ export function manifestRoutes(
   },
 ): ManifestRoutes {
   let files: Promise<ManifestFiles> | undefined;
+  let sources: ReturnType<typeof toolSources> | undefined;
   const manifests = async (): Promise<ManifestFiles> => {
     // a rebuild of the index in progress: wait for it
     await current().ready;
@@ -33,11 +34,14 @@ export function manifestRoutes(
   };
   return {
     async respond(req, pathname) {
-      if (pathname === '/mcp')
-        return mcpResponse(req, async () => {
-          const all = await manifests();
-          return loadCatalog((path) => Promise.resolve(all.get(path)));
-        });
+      if (pathname === '/mcp') {
+        sources ??= toolSources(async () => {
+          await current().ready;
+          const { config, index } = current();
+          return { config, index };
+        }, manifests);
+        return mcpResponse(req, sources);
+      }
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
       if (current().config.features.componentsManifest === false) return undefined;
@@ -57,6 +61,7 @@ export function manifestRoutes(
     },
     invalidate() {
       files = undefined;
+      sources = undefined;
     },
   };
 }

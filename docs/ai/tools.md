@@ -15,11 +15,13 @@ server needs to run.
 
 ## Tools
 
-| Tool              | Arguments                                                    | Prints                                                                                                                                                                                            |
-| ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs list`       | `--withStoryIds true` to list each component's stories too   | Every component (with its summary) and docs page, with the ids the other tools take                                                                                                               |
-| `docs show`       | `--id <id>` (required)                                       | A component's description, JSDoc tags, props as a TypeScript interface and its first 3 stories with code; the other stories by id; its attached docs pages. For a docs page id, the page's source |
-| `docs show-story` | `--storyId <id>`, or `--componentId <id> --storyName <name>` | The code of one story, with the component's import                                                                                                                                                |
+| Tool                        | Arguments                                                                           | Prints                                                                                                                                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs list`                 | `--withStoryIds true` to list each component's stories too                          | Every component (with its summary) and docs page, with the ids the other tools take                                                                                                                                                                  |
+| `docs show`                 | `--id <id>` (required)                                                              | A component's description, JSDoc tags, props as a TypeScript interface and its first 3 stories with code; the other stories by id; its attached docs pages. For a docs page id, the page's source                                                    |
+| `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'` (required), `--maxDistance <n>` (default 3) | The stories that render each file, by import distance: 0 = the story file itself, 1 = a story file imports it, 2 and more = through other files. A barrel (`Button/index.ts`) stands for its component (`Button/Button.tsx`) and the other way round |
+| `stories changed`           | `--since <ref>` to add what the branch committed since it forked from that ref      | The stories that git changes make new, modified or related, plus changed config files and changed files no story reaches                                                                                                                             |
+| `docs show-story`           | `--storyId <id>`, or `--componentId <id> --storyName <name>`                        | The code of one story, with the component's import                                                                                                                                                                                                   |
 
 An id that does not exist prints the closest ids and exits with code 1.
 
@@ -36,10 +38,11 @@ An id that does not exist prints the closest ids and exits with code 1.
 Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
 arguments that take a string (`--id 123` is the id `"123"`).
 
-**Not yet supported:** the `stories` tools (`stories changed`, `stories find-by-component`,
-`stories preview`), `test run` and `review create`. The dev server's [MCP endpoint](./mcp.md) has the
-same docs tools. The [agent skills](./skills.md)
+**Not yet supported:** `stories preview`, `test run` and `review create`. The dev server's [MCP endpoint](./mcp.md) has the
+same tools. The [agent skills](./skills.md)
 tell agents when to run these tools. Composed catalogs (`refs`) are not listed.
 
 **Differs from Storybook:** there are no `--port`, `--attach` or `--config-dir` options: the tools
-always read the project in `--cwd` themselves.
+always read the project in `--cwd` themselves. The `stories` tools follow the static imports of the
+story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph; `stories
+changed` does not print Storybook's closing note about reviews, which soroe does not have yet.
