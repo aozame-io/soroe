@@ -10,6 +10,7 @@ import { createController } from './controller';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
 import { createRecorder } from './recorder';
+import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
   renderer: RendererModule;
@@ -124,6 +125,10 @@ export async function start(options: PreviewOptions): Promise<void> {
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);
       },
+      /** For `web-catalog test --visual`: `parameters.visual` of the story on screen. */
+      visualParameters: () => serializable(controller.current?.prepared.parameters['visual']),
+      prepareCapture,
+      endCapture,
     },
   });
 }
