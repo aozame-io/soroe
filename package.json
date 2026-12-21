@@ -26,9 +26,9 @@
   },
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "lefthook install"
   },
-  "//scripts": "bun install のあとに husky がフック（.husky/）を張る。ほかのタスクは mise.toml に置く。",
+  "//scripts": "bun install のあとに lefthook が lefthook.yml のフックを .git/hooks に張る。ほかのタスクは mise.toml に置く。",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
@@ -55,7 +55,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "hono": "5.0.3",
-    "husky": "9.1.7",
+    "lefthook": "2.3.3",
     "knip": "6.57.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

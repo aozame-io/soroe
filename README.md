@@ -203,6 +203,6 @@ mise run check        # CI と同じ検査をまとめて回す
 mise run fmt          # 整形と自動修正
 ```
 
-検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --coverage`）、鍵（gitleaks）、脆弱性（osv-scanner）。husky の pre-commit / pre-push でも速いものだけ回る。
+検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --coverage`）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
 
 計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。

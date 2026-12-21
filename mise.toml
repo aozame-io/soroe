@@ -25,7 +25,7 @@ gitleaks = "8.30.1"
 osv-scanner = "2.8.0"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
 tombi = "1.12.1"
-# シェルの検査と整形（.husky のフック）。字下げなどは .editorconfig に従う
+# シェルの検査と整形（scripts/*.sh。フックの rc も含む）。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 # GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
@@ -77,7 +77,7 @@ run = [
   "bun lint --no-script --type-aware --fix",
   "bunx --bun stylelint --fix '**/*.css'",
   "tombi format",
-  "shfmt --write $(git ls-files '*.sh' '.husky/*')",
+  "shfmt --write $(git ls-files '*.sh')",
 ]
 
 [tasks."fmt:check"]
@@ -86,7 +86,7 @@ depends = ["setup"]
 run = [
   "bun fmt --no-script --check .",
   "tombi format --check",
-  "shfmt --diff $(git ls-files '*.sh' '.husky/*')",
+  "shfmt --diff $(git ls-files '*.sh')",
 ]
 
 [tasks.lint]
@@ -105,7 +105,7 @@ run = "bunx --bun stylelint --max-warnings=0 '**/*.css'"
 [tasks."lint:files"]
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
 depends = ["setup"]
-run = ["tombi lint", "shellcheck $(git ls-files '*.sh' '.husky/*')"]
+run = ["tombi lint", "shellcheck $(git ls-files '*.sh')"]
 
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
