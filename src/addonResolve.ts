@@ -45,6 +45,8 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
 
 /** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
 export const MDX_ADDON = '@soroe/addon-mdx';
+/** The accessibility addon (a separate package, like Storybook's a11y addon): axe-core is large. */
+export const A11Y_ADDON = '@soroe/addon-a11y';
 
 /**
  * Storybook addon packages that soroe answers itself, so the `addons` list of a main.ts can be
@@ -63,7 +65,6 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   'storybook-addon-tag-badges': 'soroe/addons/tag-badges',
   'storybook-dark-mode': 'soroe/addons/dark-mode',
   '@vueless/storybook-dark-mode': 'soroe/addons/dark-mode',
-  '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -102,6 +103,14 @@ async function storybookAddon(
   if (name === '@storybook/addon-docs') {
     const mdx = await tryResolve(`${MDX_ADDON}/package.json`, root);
     return { use: mdx === undefined ? undefined : MDX_ADDON };
+  }
+  if (name === '@storybook/addon-a11y') {
+    if ((await tryResolve(`${A11Y_ADDON}/package.json`, root)) !== undefined)
+      return { use: A11Y_ADDON };
+    log.warn(
+      `addon "${name}" needs ${A11Y_ADDON}: install it with "bun add -d ${A11Y_ADDON}" for the Accessibility panel and checks.`,
+    );
+    return { use: undefined };
   }
   const target = STORYBOOK_ADDONS[name];
   if (target === undefined) return undefined;

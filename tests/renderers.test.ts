@@ -1,7 +1,6 @@
-/** Renderers (vanilla, React, hono/jsx), axe checks, docs page parts and the play helpers, in happy-dom. */
+/** Renderers (vanilla, React, hono/jsx), docs page parts and the play helpers, in happy-dom. */
 import { beforeAll, describe, expect, mock, test } from 'bun:test';
 
-import { checkA11y } from '../src/client/preview/a11y';
 import { argsTable, markdownish, rendered } from '../src/client/preview/docsParts';
 import {
   defaultRender as vanillaDefaultRender,
@@ -15,44 +14,6 @@ import { flush, setupDom } from './dom';
 setupDom();
 
 const ctx = (el: HTMLElement): StoryContext => ({ canvasElement: el }) as StoryContext;
-
-describe('a11y', () => {
-  test('reports axe violations and honours rule switches', async () => {
-    const el = document.createElement('div');
-    el.innerHTML = '<img src="x.png">';
-    document.body.append(el);
-    const [first, second] = await Promise.all([
-      checkA11y(el, {}),
-      checkA11y(el, { a11y: { rules: { 'image-alt': { enabled: false }, junk: 1 } } }),
-    ]);
-    expect(first.map((v) => v.id)).toContain('image-alt');
-    expect(first.find((v) => v.id === 'image-alt')?.nodes[0]?.html).toContain('<img');
-    expect(second.map((v) => v.id)).not.toContain('image-alt');
-    el.remove();
-  }, 15_000);
-
-  test("Storybook's config, options (runOnly) and context, outside soroe's own elements", async () => {
-    const el = document.createElement('div');
-    el.innerHTML = '<img src="x.png"><div id="skip"><img src="y.png"></div>';
-    document.body.append(el);
-    const ids = async (a11y: Record<string, unknown>): Promise<string[]> => {
-      const violations = await checkA11y(el, { a11y });
-      return violations.map((v) => v.id);
-    };
-    // Only the WCAG tags: the best-practice `region` rule is not run (and is off anyway, as in Storybook)
-    expect(await ids({ options: { runOnly: { type: 'tag', values: ['wcag2a'] } } })).toEqual([
-      'image-alt',
-    ]);
-    expect(await ids({ config: { rules: [{ id: 'image-alt', enabled: false }] } })).not.toContain(
-      'image-alt',
-    );
-    const nodes = await checkA11y(el, { a11y: { context: { exclude: ['#skip'] } } });
-    expect(nodes.find((v) => v.id === 'image-alt')?.nodes.map((n) => n.html)).toEqual([
-      '<img src="x.png">',
-    ]);
-    el.remove();
-  }, 15_000);
-});
 
 describe('docs parts', () => {
   test('argsTable: types, defaults, required marks and hidden rows', () => {

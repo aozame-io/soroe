@@ -74,9 +74,20 @@ describe('addon resolution', () => {
     ]);
     const warned = warn.mock.calls.map((c) => String(c[0]));
     warn.mockRestore();
-    expect(warned).toHaveLength(2);
-    expect(warned[0]).toContain('soroe test --visual');
-    expect(warned[1]).toContain('bunfig.toml');
+    expect(warned).toHaveLength(3);
+    expect(warned.find((w) => w.includes('@storybook/addon-a11y'))).toContain(
+      'bun add -d @soroe/addon-a11y',
+    );
+    expect(warned.some((w) => w.includes('soroe test --visual'))).toBe(true);
+    expect(warned.some((w) => w.includes('bunfig.toml'))).toBe(true);
+  });
+
+  test("Storybook's a11y addon name loads @soroe/addon-a11y when it is installed", async () => {
+    const repo = join(import.meta.dir, '..');
+    const [, a11y] = await resolveAddons(repo, ['@storybook/addon-a11y'], {});
+    expect(a11y?.id).toBe('@soroe/addon-a11y');
+    expect(a11y?.previewAnnotations).toEqual([join(repo, 'packages/addon-a11y/src/preview.ts')]);
+    expect(a11y?.managerEntries).toEqual([]);
   });
 
   test('React mode keeps an installed Storybook addon, and falls back when it is missing', async () => {
@@ -145,7 +156,8 @@ describe('addon resolution', () => {
     await Bun.write(join(root, 'x/preview.ts'), 'export {};');
     const config = await loadConfig(root);
     expect(config.addons.map((a) => a.id)).toEqual(['./x']);
-    expect(config.features).toEqual({ measure: false });
+    // The Accessibility panel is off without @soroe/addon-a11y
+    expect(config.features).toEqual({ measure: false, a11y: false });
     expect(config.tags).toEqual({
       beta: { defaultFilterSelection: 'exclude' },
       internal: { hideFromAutodocs: true },

@@ -1,5 +1,5 @@
 /**
- * Built-in panels (Controls, Actions, Interactions, Accessibility, Code) and toolbar tools
+ * Built-in panels (Controls, Actions, Interactions, Accessibility with @soroe/addon-a11y, Code) and toolbar tools
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
@@ -93,14 +93,17 @@ function registerPanels(app: App): void {
       render: () => interactionsView(app),
     });
   }
-  listenToA11yHighlight(app);
-  addPanel({
-    id: 'a11y',
-    title: 'Accessibility',
-    order: 40,
-    badge: () => state.a11y?.violations.length ?? 0,
-    render: () => a11yView(app),
-  });
+  // With @soroe/addon-a11y only (the config turns the feature off without it)
+  if (feature('a11y')) {
+    listenToA11yHighlight(app);
+    addPanel({
+      id: 'a11y',
+      title: 'Accessibility',
+      order: 40,
+      badge: () => state.a11y?.violations.length ?? 0,
+      render: () => a11yView(app),
+    });
+  }
   addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
 }
 
@@ -141,12 +144,14 @@ function registerTools(app: App): void {
       match: isStory,
       render: () => viewportTools(app),
     });
-  addTool({
-    id: 'storybook/a11y/vision',
-    order: 60,
-    match: isStory,
-    render: () => visionTool(app),
-  });
+  // As in Storybook, the vision simulator belongs to the a11y addon.
+  if (feature('a11y'))
+    addTool({
+      id: 'storybook/a11y/vision',
+      order: 60,
+      match: isStory,
+      render: () => visionTool(app),
+    });
 }
 
 /** Core panels and tools; `features: { controls: false, … }` in the config leaves one out. */
