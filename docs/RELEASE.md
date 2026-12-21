@@ -36,6 +36,35 @@ mise run release:version -- patch   # 全パッケージの version と bun.lock
 mise run release:version -- 0.0.5   # 版を指定するとき
 ```
 
+### リリースの PR のマージ（正式版は人の承認が要る）
+
+正式版（`x.y.z`）に上げる PR は、マージすると npm の `latest` に出る。なので、あおきが GitHub の画面で承認するまでマージできないようにしている（`.github/workflows/release-gate.yml`）。
+プレリリース（`-alpha.N`・`-beta.N`・`-rc.N`）に上げる PR は承認なしでマージしてよい（Claude がマージしてもよい。あおきの決定）。
+
+| PR の中身            | ラベル       | 「リリースの承認」 | マージ                  |
+| -------------------- | ------------ | ------------------ | ----------------------- |
+| 正式版に上げる       | `release`    | 承認待ちで止まる   | あおきが承認してから    |
+| プレリリースに上げる | `prerelease` | スキップ（通る）   | そのまま（Claude も可） |
+| version を変えない   | なし         | スキップ（通る）   | そのまま                |
+
+- 承認は PR の Checks → Release gate → **Review deployments** → `release-approval` にチェック → **Approve and deploy**
+- 承認のあとに push すると、もう一度承認が要る
+- Claude はこの承認をしない。正式版の PR もマージしない（CLAUDE.md）
+
+Claude もあおきの GitHub アカウントで動いているので、GitHub からは区別できない。止めているのは「Actions の画面で承認ボタンを押す」という手の操作で、Claude はそれをしない決まりにしている。
+
+最初に 1 回だけ、リポジトリの設定が要る（Claude のセッションからは設定を書き換えられない）:
+
+1. Settings → Environments → **New environment** → `release-approval`
+   - **Required reviewers** にチェックして `aozame-dev` を入れる。Prevent self-review は **入れない**（PR を作るのも同じアカウントなので、入れると誰も承認できなくなる）
+   - Deployment branches and tags は「No restriction」のまま（PR のブランチから動くため）
+2. Settings → Rules → Rulesets → **New branch ruleset**
+   - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
+   - **Require a pull request before merging** と **Require status checks to pass** を入れ、チェックに `リリースの承認` を足す（一度 PR で動いたあとに候補に出る）
+   - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
+
+環境 `npm` には Required reviewers を入れない（入れるとプレリリースの公開も毎回承認待ちになる）。止めるのはマージの手前の 1 か所にする。
+
 ### プレリリース（alpha・beta・rc）
 
 正式版の前に試してもらう版。`x.y.z-alpha.N` / `x.y.z-beta.N` / `x.y.z-rc.N` の形だけを出せる（ほかの形は検査で落とす）。
@@ -63,7 +92,7 @@ mise run release:version -- 0.0.3-rc.0    # 段を飛ばすときは版を指定
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 
 書き換わった `package.json`（全パッケージ）と `bun.lock` を PR にして main に入れる。
-版を変えた PR には `release` ラベルが自動で付く（`.github/workflows/release-label.yml`。版を戻すと外れる）。マージすると公開されるので、レビューのときの目印にする。版の変更は単独の PR にしなくてよい。
+版を変えた PR には自動でラベルが付く（正式版は `release`、プレリリースは `prerelease`。版を戻すと外れる）。正式版の PR は**人が承認するまでマージできない**（次の節）。版の変更は単独の PR にしなくてよい。
 
 ## npm への認証（Trusted Publishing）
 
