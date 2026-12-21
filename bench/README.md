@@ -17,6 +17,7 @@ see `lib/soroe.sh`), installs its own pinned dependencies under `$WORK`, and wri
 | `mdx.sh`, `mdx-install.sh` | MDX compilers                                                                               |
 | `aot.sh`, `prebuilt.sh`    | Bun AOT executables, prebuilt JS                                                            |
 | `profile/`                 | where soroe's own JS spends time                                                            |
+| `mutation/`                | how many planted bugs the unit tests catch (mutation sample, see docs/TEST-QUALITY.md)      |
 
 ## run.sh: soroe vs Storybook (React + Vite)
 

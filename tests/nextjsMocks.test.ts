@@ -2,7 +2,7 @@
  * The Next.js adapter in the browser (happy-dom + React): the renderer (server components,
  * `parameters.nextjs`) and every mocked `next/*` module.
  */
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import React, { type ReactNode } from 'react';
 
@@ -14,6 +14,12 @@ import * as next from '../src/frameworks/nextjs/renderer';
 import type { Parameters, RenderResult, StoryContext } from '../src/types';
 import { fakeWindow, flush, setupDom } from './dom';
 
+// Registered before setupDom's own afterAll, so it runs first: React finishes its scheduled work
+// while the DOM globals are still there (else "window is not defined" from React's scheduler, seen
+// once under load).
+afterAll(async () => {
+  await Bun.sleep(100);
+});
 // Scripts and font stylesheets are not fetched; they "load" at once. Links that the mocks leave to
 // the browser (target="_blank", ⌘-click) do not navigate anywhere.
 setupDom('', {

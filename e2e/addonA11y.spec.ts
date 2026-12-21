@@ -29,6 +29,8 @@ test.describe('addon-a11y', () => {
     await catalog.open('react', 'path=/story/components-button--primary');
     await catalog.viewAddonPanel('Controls');
     await expect(catalog.previewRoot().getByRole('button')).toBeVisible();
+    // let late requests land, so a lazy load right after the render is not missed
+    await catalog.page.waitForLoadState('networkidle');
     expect(axe).toEqual([]);
   });
 
@@ -51,11 +53,14 @@ test.describe('addon-a11y', () => {
     await menu.getByRole('button', { name: 'Learn how to resolve this violation' }).first().click();
     await expect(catalog.panelContent().locator('li.is-selected')).toHaveCount(1);
     await catalog.panelContent().getByRole('button', { name: 'Jump to element' }).first().click();
+    // the element blinks (SCROLL_INTO_VIEW's highlight, drawn on the same box)
+    await expect(boxes.first()).toHaveCSS('animation-name', /^kf-/u);
     await catalog
       .panelContent()
       .getByRole('button', { name: 'Hide accessibility test result highlights' })
       .click();
-    await expect(boxes).toHaveCount(0);
+    // the blink keeps its box for 3.5 s after the jump, longer than half the default expect timeout
+    await expect(boxes).toHaveCount(0, { timeout: 10_000 });
   });
 
   test('should simulate vision deficiencies on the story only', async ({ catalog }) => {

@@ -62,7 +62,11 @@ describe('PNG codec', () => {
 
   test('undoes every filter type', async () => {
     const rows = Array.from({ length: 10 }, (_, y) =>
-      Array.from({ length: 4 * 3 }, (_unused, x) => (x * 37 + y * 91) % 256),
+      // not a linear ramp: on a ramp every predictor guesses alike, and a wrong neighbour goes unseen
+      Array.from(
+        { length: 4 * 3 },
+        (_unused, x) => (x * 37 + y * 91 + ((x * y * 53) ^ (y * 29))) % 256,
+      ),
     );
     const image = await decodePng(filteredPng(4, rows, 3, 2));
     expect(image.width).toBe(4);
@@ -132,6 +136,10 @@ describe('compareImages', () => {
     expect(r).toMatchObject({ sameSize: false, diffPixels: 2, diffRatio: 0.5 });
     expect([...(r.diff?.data.subarray(8, 12) ?? [])]).toEqual([255, 0, 64, 255]);
     expect(compareImages(solid(0, 0, white), solid(0, 0, white)).diffRatio).toBe(0);
+    for (const colour of [black, [0, 0, 0, 0] as typeof black]) {
+      expect(compareImages(solid(2, 1, colour), solid(2, 2, colour)).diffPixels).toBe(2);
+      expect(compareImages(solid(2, 2, colour), solid(1, 2, colour)).diffPixels).toBe(2);
+    }
   });
 
   // A black square on white whose left edge moved by a sub-pixel: the edge column turns grey.
