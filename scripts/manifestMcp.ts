@@ -2,7 +2,8 @@
  * Checks that Storybook's own MCP library reads Soroe's manifests: builds catalogs, installs
  * `@storybook/mcp` (pinned below) into a temporary folder, and asks its `docs-list`, `docs-show`
  * and `docs-show-story` tools about every component, story and docs page. Fails when the library
- * rejects a manifest, misses an entry, or shows a component without props or a story without code.
+ * rejects a manifest, misses an entry, or shows a component without props or a story without code,
+ * and when `soroe tools docs …` prints anything else than the library for the same call.
  *
  * Needs the network (npm). Not part of `mise run check`.
  *
@@ -15,6 +16,9 @@ import { join, relative, resolve } from 'node:path';
 
 import { isRecord } from '../src/guards';
 import { buildStatic } from '../src/static';
+import { docsToolset } from '../src/tools/docs';
+import { loadCatalog } from '../src/tools/load';
+import type { ToolContext } from '../src/tools/toolset';
 
 /** The Storybook release whose manifests Soroe writes (docs/STORYBOOK-PARITY.md). */
 const STORYBOOK_MCP = '@storybook/mcp@11.0.7';
@@ -68,6 +72,39 @@ async function session(handler: Handler): Promise<(name: string, args: object) =
 
 const failed = (e: unknown): string => `ERROR ${String(e)}`;
 
+/** Soroe's docs tools on a build, naming tools as MCP does (`docs-show`), to compare outputs. */
+function ownTools(
+  outDir: string,
+): (name: string, args: Record<string, unknown>) => Promise<string> {
+  const catalog = loadCatalog(async (path) => {
+    const file = Bun.file(join(outDir, path));
+    return (await file.exists()) ? file.text() : undefined;
+  });
+  const ctx: ToolContext = {
+    catalog: () => catalog,
+    ref: (set, tool) => `${set}-${tool}`,
+    call: (set, tool, args) => `${set}-${tool} ${JSON.stringify(args)}`,
+  };
+  return async (name, args) => {
+    const tool = docsToolset.tools.find((t) => `docs-${t.name}` === name);
+    if (tool === undefined) throw new Error(`no soroe tool ${name}`);
+    const result = await tool.run(args, ctx);
+    // The MCP session throws a tool's error result too (`isError`)
+    if (!result.ok) throw new Error(result.markdown);
+    return result.markdown;
+  };
+}
+
+/** The first line where two outputs differ, or undefined when they are the same. */
+function difference(theirs: string, ours: string): string | undefined {
+  if (theirs === ours) return undefined;
+  const a = theirs.split('\n');
+  const b = ours.split('\n');
+  const at = a.findIndex((line, i) => line !== b[i]);
+  const line = at === -1 ? a.length : at;
+  return `line ${String(line + 1)}: ${JSON.stringify(a[line])} vs soroe ${JSON.stringify(b[line])}`;
+}
+
 async function check(
   create: CreateHandler,
   outDir: string,
@@ -79,11 +116,23 @@ async function check(
   const handler = await create({
     manifestProvider: (_req, path) => Bun.file(join(outDir, path)).text(),
   });
-  const tool = await session(handler);
+  const mcp = await session(handler);
+  const own = ownTools(outDir);
+  const problems: string[] = [];
+  const tool = async (name: string, args: Record<string, unknown>): Promise<string> => {
+    const theirs = await mcp(name, args).catch(failed);
+    const ours = await own(name, args).catch(failed);
+    const diff = difference(theirs, ours);
+    if (diff !== undefined)
+      problems.push(`soroe tools ${name} ${JSON.stringify(args)} differs, ${diff}`);
+    return theirs;
+  };
   const components = keys(await read('manifests/components.json'), 'components');
   const docs = keys(await read('manifests/docs.json'), 'docs');
-  const problems: string[] = [];
   let stories = 0;
+  await tool('docs-list', {});
+  await tool('docs-show', { id: 'button' });
+  await tool('docs-show-story', { storyId: 'nothing--here' });
   const list = await tool('docs-list', { withStoryIds: true });
   for (const id of [...components, ...docs]) {
     if (!list.includes(`(${id})`)) problems.push(`docs-list leaves out ${id}`);

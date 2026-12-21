@@ -187,6 +187,11 @@ function screenshotOptions(values: {
 }
 
 async function main(args: string[]): Promise<void> {
+  if (args[0] === 'tools') {
+    const { runTools } = await import('./tools/cli');
+    process.exitCode = await runTools(args.slice(1));
+    return;
+  }
   const { values, positionals } = parseArgs({
     args: optionalValue(args, '--stats-json'),
     allowPositionals: true,

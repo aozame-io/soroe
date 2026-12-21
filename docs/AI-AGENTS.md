@@ -177,7 +177,7 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
      Chromatic を使わない（決定済み）利用者にも「公開したカタログを AI に読ませる」道ができる。
    - 形が Storybook と同じかは、開発用の依存として `@storybook/mcp` を入れ、soroe が出した JSON を読ませるテストで確かめる（本体の依存はゼロのまま）。
    - 注意: Storybook 自身が「スキーマは公開 API ではない」と書いている。版（`v`）を見て、11.0.7 の形に固定して追う。
-2. **`soroe tools` の docs と test** — `docs list`・`docs show`・`docs show-story`（マニフェストを読むだけ）と、
+2. **`soroe tools` の docs と test** — `docs list`・`docs show`・`docs show-story`（マニフェストを読むだけ。**実装済み**、[docs/ai/tools.md](ai/tools.md)。出力は `@storybook/mcp` と 1 文字まで同じことを `mise run test:manifest-mcp` で確かめる）と、
    `test run [files…] [--changed [ref]] [--json] [--a11y false]`（既存の `soroe test` に引数の形を合わせる）。出力の文面も Storybook に寄せる。
 3. **スキルと AGENTS.md の節** — `soroe init`（と移行用のコマンド）で `.claude/skills/`・`.agents/skills/` に 6 つのスキル相当を置き、
    AGENTS.md に目印付きの節を足す。中身は `storybook` を `soroe` に読み替えた手順。Storybook 本体（MIT）の `dist/cli/skills` が組み立てる文面は

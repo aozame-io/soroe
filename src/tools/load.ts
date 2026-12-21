@@ -1,0 +1,157 @@
+/**
+ * Reads the manifest files (`manifests/components.json`, `manifests/docs.json`) into plain
+ * components and docs pages, following their `$ref`s into `services/`. Takes the version-1 layout
+ * Storybook 11 and soroe write, and the older inline one (no `$ref`s).
+ */
+import { isRecord } from '../guards';
+import { COMPONENTS_MANIFEST, DOCS_MANIFEST } from '../manifest/files';
+
+export type Story = {
+  id?: string | undefined;
+  name: string;
+  description?: string | undefined;
+  summary?: string | undefined;
+  snippet?: string | undefined;
+};
+
+export type DocEntry = {
+  id: string;
+  name: string;
+  path?: string | undefined;
+  title?: string | undefined;
+  summary?: string | undefined;
+  content?: string | undefined;
+};
+
+/** A component as the docs tools see it: its entry, docgen and stories in one object. */
+export type Component = Record<string, unknown> & {
+  id: string;
+  name: string;
+  description?: string | undefined;
+  summary?: string | undefined;
+  import?: string | undefined;
+  apiDescription?: string | undefined;
+  jsDocTags?: Record<string, string[]> | undefined;
+  error?: { name: string; message: string } | undefined;
+  stories: Story[];
+  docs?: Record<string, DocEntry> | undefined;
+};
+
+export type Catalog = { components: Component[]; docs: DocEntry[] };
+
+/** Path (from the catalog's root, like `manifests/components.json`) → its text, if it exists. */
+export type ManifestReader = (path: string) => Promise<string | undefined>;
+
+const text = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+function parse(source: string | undefined, path: string): unknown {
+  if (source === undefined) return undefined;
+  try {
+    return JSON.parse(source);
+  } catch (error) {
+    throw new Error(`${path} is not valid JSON`, { cause: error });
+  }
+}
+
+/** Follows `{ $ref: '../services/x.json#/a/b' }` (relative to `manifests/`); other values as is. */
+async function deref(value: unknown, read: ManifestReader): Promise<unknown> {
+  if (!isRecord(value) || typeof value['$ref'] !== 'string') return value;
+  const [file = '', pointer = ''] = value['$ref'].split('#');
+  const path = new URL(file, 'file:///manifests/').pathname.slice(1);
+  let node = parse(await read(path), path);
+  for (const key of pointer.split('/').filter(Boolean)) {
+    node = isRecord(node)
+      ? node[decodeURIComponent(key.replaceAll('~1', '/').replaceAll('~0', '~'))]
+      : undefined;
+  }
+  return node;
+}
+
+function story(value: unknown): Story | undefined {
+  if (!isRecord(value) || typeof value['name'] !== 'string') return undefined;
+  return {
+    id: text(value['id']),
+    name: value['name'],
+    description: text(value['description']),
+    summary: text(value['summary']),
+    snippet: text(value['snippet']),
+  };
+}
+
+async function docEntry(value: unknown, read: ManifestReader): Promise<DocEntry | undefined> {
+  if (!isRecord(value) || typeof value['id'] !== 'string') return undefined;
+  const mdx = await deref(value['mdx'], read);
+  const merged = isRecord(mdx) ? { ...mdx, ...value } : value;
+  return {
+    id: value['id'],
+    name: text(merged['name']) ?? value['id'],
+    path: text(merged['path']),
+    title: text(merged['title']),
+    summary: text(merged['summary']),
+    content: text(merged['content']) ?? (isRecord(mdx) ? text(mdx['content']) : undefined),
+  };
+}
+
+function tags(value: unknown): Record<string, string[]> | undefined {
+  if (!isRecord(value)) return undefined;
+  const out: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries(value))
+    out[k] = Array.isArray(v) ? v.map(String) : [String(v)];
+  return out;
+}
+
+async function component(value: unknown, read: ManifestReader): Promise<Component | undefined> {
+  if (!isRecord(value) || typeof value['id'] !== 'string') return undefined;
+  const { docgen, stories, docs, ...rest } = value;
+  const [gen, storyDocs] = await Promise.all([deref(docgen, read), deref(stories, read)]);
+  const merged: Record<string, unknown> = { ...(isRecord(gen) ? gen : {}), ...rest };
+  const storyList =
+    isRecord(storyDocs) && !Array.isArray(storyDocs) ? storyDocs['stories'] : stories;
+  if (isRecord(storyDocs) && merged['import'] === undefined) merged['import'] = storyDocs['import'];
+  const rawStories = Array.isArray(storyList)
+    ? storyList
+    : isRecord(storyList)
+      ? Object.values(storyList)
+      : [];
+  const pages = isRecord(docs)
+    ? await Promise.all(Object.values(docs).map((d) => docEntry(d, read)))
+    : [];
+  const found = pages.filter((p) => p !== undefined);
+  const { error } = merged;
+  return {
+    ...merged,
+    id: value['id'],
+    name: text(merged['name']) ?? value['id'],
+    description: text(merged['description']),
+    summary: text(merged['summary']),
+    import: text(merged['import']),
+    apiDescription: text(merged['apiDescription']),
+    jsDocTags: tags(merged['jsDocTags']),
+    error:
+      isRecord(error) && typeof error['message'] === 'string'
+        ? { name: text(error['name']) ?? 'Error', message: error['message'] }
+        : undefined,
+    stories: rawStories.map(story).filter((s) => s !== undefined),
+    docs: found.length > 0 ? Object.fromEntries(found.map((d) => [d.id, d])) : undefined,
+  };
+}
+
+/** The components and docs pages of a catalog, from its manifest files. */
+export async function loadCatalog(read: ManifestReader): Promise<Catalog> {
+  const [components, docs] = [
+    parse(await read(COMPONENTS_MANIFEST), COMPONENTS_MANIFEST),
+    parse(await read(DOCS_MANIFEST), DOCS_MANIFEST),
+  ];
+  const componentMap = isRecord(components) ? components['components'] : undefined;
+  const docMap = isRecord(docs) ? docs['docs'] : undefined;
+  const [c, d] = await Promise.all([
+    Promise.all(
+      Object.values(isRecord(componentMap) ? componentMap : {}).map((v) => component(v, read)),
+    ),
+    Promise.all(Object.values(isRecord(docMap) ? docMap : {}).map((v) => docEntry(v, read))),
+  ]);
+  return {
+    components: c.filter((x) => x !== undefined),
+    docs: d.filter((x) => x !== undefined),
+  };
+}

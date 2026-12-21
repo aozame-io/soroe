@@ -262,7 +262,7 @@ run = [
 ]
 
 [tasks."test:manifest-mcp"]
-description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか、`soroe tools docs …` の出力がそのライブラリと 1 文字まで同じかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
 depends = ["setup"]
 run = "bun scripts/manifestMcp.ts"
 
