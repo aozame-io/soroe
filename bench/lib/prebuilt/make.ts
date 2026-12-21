@@ -2,6 +2,7 @@
 // src/**/*.ts(x) were transpiled to dist/**/*.js (one file per file, nothing bundled, deps untouched).
 // usage: bun make.ts <soroe-checkout> <out-dir>
 // Only package.json (exports / imports / files) and the bin shim's path to the CLI change.
+// packages/* (the addons) are copied as they are: ci.ts installs them next to the core.
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,11 +16,14 @@ const tracked = Bun.spawnSync(['git', 'ls-files'], { cwd: wc })
 // examples/react too: ci.ts builds the user's project from it (not part of the package)
 for (const f of tracked)
   if (
-    /^(bin|src|examples\/react)\/|^(package\.json|README\.md|THIRD_PARTY_NOTICES\.md|tsconfig\.json)$/.test(
+    /^(bin|src|packages|examples\/react)\/|^(package\.json|README\.md|THIRD_PARTY_NOTICES\.md|tsconfig\.json)$/.test(
       f,
     )
   )
     cpSync(join(wc, f), join(out, f));
+// vendor/ (bundled test libraries, made by bun install's postinstall) is not tracked
+if (existsSync(join(wc, 'vendor')))
+  cpSync(join(wc, 'vendor'), join(out, 'vendor'), { recursive: true });
 
 const code = tracked.filter(
   (f) => f.startsWith('src/') && /\.tsx?$/.test(f) && !f.endsWith('.d.ts'),
@@ -56,11 +60,14 @@ for (const [k, v] of Object.entries(pkg.exports as Record<string, string>))
 // (`state.svelte.ts`) get their own pattern
 pkg.imports = {
   '#internal/*.svelte.ts': './dist/*.svelte.js',
-  '#internal/*': './dist/*',
-  '#package.json': './package.json',
+  ...Object.fromEntries(
+    Object.entries((pkg.imports ?? {}) as Record<string, string>).map(([k, v]) => [
+      k,
+      v.replace(/^\.\/src\//, './dist/'),
+    ]),
+  ),
 };
 pkg.files = pkg.files.map((f: string) => (f === 'src' ? 'dist' : f));
-pkg.name = 'soroe';
 writeFileSync(join(out, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
 const shim = join(out, 'bin/cli.js');
 writeFileSync(shim, readFileSync(shim, 'utf8').replace("'../src/cli.ts'", "'../dist/cli.js'"));

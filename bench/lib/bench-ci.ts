@@ -15,6 +15,8 @@ import { join } from 'node:path';
 
 const env = process.env as Record<string, string>;
 const { WORK, TARBALL, WC_DIR, LABEL, RESULTS } = env;
+// addon packages split out of the core (@soroe/addon-a11y, @soroe/addon-mdx), name → tarball
+const ADDONS = JSON.parse(env.ADDON_TARBALLS ?? '{}') as Record<string, string>;
 const RUNS = Number(env.RUNS ?? 3);
 const PMS = (env.PMS ?? 'npm pnpm bun').split(/\s+/).filter(Boolean);
 const PNPM = env.PNPM_VERSION ?? '12.30.1';
@@ -84,9 +86,12 @@ writeFileSync(
       type: 'module',
       devDependencies: {
         '@soroe/soroe': `file:${TARBALL}`,
+        ...Object.fromEntries(Object.entries(ADDONS).map(([n, t]) => [n, `file:${t}`])),
         react: dev.react,
         'react-dom': dev['react-dom'],
         '@mdx-js/mdx': dev['@mdx-js/mdx'],
+        // the example mocks its API with the real msw-storybook-addon
+        ...(dev.msw ? { msw: dev.msw, 'msw-storybook-addon': dev['msw-storybook-addon'] } : {}),
       },
     },
     null,
@@ -119,6 +124,9 @@ const pms: Record<string, Pm> = {
       'install',
       ...(frozen ? ['--frozen-lockfile'] : []),
       '--config.confirmModulesPurge=false',
+      // msw/esbuild have install scripts; the project needs neither (public/ has the worker), so
+      // leave them unrun like npm --ignore-scripts would, instead of failing on ERR_PNPM_IGNORED_BUILDS
+      '--config.strictDepBuilds=false',
     ],
     cacheEnv: (d) => ({
       npm_config_store_dir: join(d, 'store'),
@@ -246,7 +254,7 @@ writeFileSync(join(RESULTS, 'ci.json'), JSON.stringify(out, null, 2));
 const mb = (b: number) => `${(b / 1e6).toFixed(1)} MB`;
 const s = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
 let md = `# CI cost of soroe (${LABEL})\n\n${out.date}, ${RUNS} runs (median), ${out.cores} cores, bun ${out.bun}, node ${out.node}. soroe tarball ${mb(tgz)}.\n`;
-md += `Project = soroe's React example + react, react-dom, @mdx-js/mdx. npm/pnpm run on a PATH without bun (Node-only CI); bun runs with bun on PATH.\n\n`;
+md += `Project = soroe's React example + its addon packages, react, react-dom, @mdx-js/mdx, msw. npm/pnpm run on a PATH without bun (Node-only CI); bun runs with bun on PATH.\n\n`;
 md += `| | cold install | warm install (cache + lockfile) | PM cache | node_modules | packages | first run, empty bun cache | fetched bun | \`--version\` | build |\n|---|---|---|---|---|---|---|---|---|---|\n`;
 for (const name of PMS) {
   const r = results[name] as Record<string, number>;

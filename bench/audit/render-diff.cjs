@@ -75,7 +75,9 @@ const docsFacts = () => {
 };
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const srvs = [
     spawn('bun', [SERVE, path.join(fx, 'catalog-static'), '6311'], { stdio: 'ignore' }),
     spawn('bun', [SERVE, path.join(fx, 'sb-static'), '6312'], { stdio: 'ignore' }),

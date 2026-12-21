@@ -41,7 +41,9 @@ function serve(root) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const out = {};
   for (const e of engines) {
     const server = await serve(path.join(dir, `out-${e}`));

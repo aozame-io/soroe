@@ -10,7 +10,9 @@ const SERVE = path.join(__dirname, '..', 'lib', 'serve.ts');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const out = {};
   for (const [tool, dir, port] of [
     ['wc', 'catalog-static', 6331],

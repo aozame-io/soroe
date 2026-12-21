@@ -143,30 +143,24 @@ async function wcStory(page, port, entry) {
       Array.from({ length: PAR }, async () => {
         const ctx = await browser.newContext();
         if (tool === 'sb') await ctx.addInitScript(SB_HOOK);
-        const page = await ctx.newPage();
         let pageErrors = [];
-        page.on('pageerror', (e) => pageErrors.push(e.message.slice(0, 200)));
-        page.on('console', (m) => {
-          if (m.type() === 'error') pageErrors.push(`console: ${m.text().slice(0, 200)}`);
-        });
         while (next < entries.length) {
           const entry = entries[next++];
           pageErrors = [];
           let r;
-          // Storybook: a fresh page per story (a leftover page can navigate back on its own later)
-          const p = tool === 'sb' ? await ctx.newPage() : page;
-          if (p !== page) {
-            p.on('pageerror', (e) => pageErrors.push(e.message.slice(0, 200)));
-            p.on('console', (m) => {
-              if (m.type() === 'error') pageErrors.push(`console: ${m.text().slice(0, 200)}`);
-            });
-          }
+          // A fresh page per story: a leftover page can navigate back on its own later (Storybook),
+          // or still be running the last story's a11y check when the next goto starts (soroe)
+          const p = await ctx.newPage();
+          p.on('pageerror', (e) => pageErrors.push(e.message.slice(0, 200)));
+          p.on('console', (m) => {
+            if (m.type() === 'error') pageErrors.push(`console: ${m.text().slice(0, 200)}`);
+          });
           try {
             r = await (tool === 'wc' ? wcStory : sbStory)(p, port, entry);
           } catch (error) {
             r = { status: 'failed', error: String(error.message).slice(0, 300) };
           }
-          if (p !== page) await p.close();
+          await p.close();
           results.push({
             id: entry.id,
             type: entry.type,

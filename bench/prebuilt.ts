@@ -4,12 +4,23 @@
 //   PARTS=ci bun prebuilt.ts               only install + --version + build in a user project (ci.ts)
 //   PARTS=fixtures bun prebuilt.ts sample  only --help / index / build / dev on bench fixtures
 // Output: results/PREBUILT.md (+ results/ci-ts, results/ci-js, results/*.prebuilt*.json)
-import { cpSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { ci } from './ci';
-import { BENCH, REPO, env, relabel, requireBun, requirePlaywright, run, words } from './lib/common';
+import {
+  BENCH,
+  REPO,
+  env,
+  forceLink,
+  linkSoroe,
+  relabel,
+  requireBun,
+  requirePlaywright,
+  run,
+  words,
+} from './lib/common';
 import { setup } from './lib/setup';
 
 const WC_DIR = env('WC_DIR', REPO); // default: this checkout
@@ -45,10 +56,13 @@ if (PARTS.includes('fixtures')) {
       rmSync(wc, { recursive: true, force: true });
       mkdirSync(wc, { recursive: true });
       if (form === 'ts')
-        for (const p of ['src', 'bin', 'package.json'])
-          cpSync(join(WC_DIR, p), join(wc, p), { recursive: true });
-      else cpSync(JS, wc, { recursive: true });
+        for (const p of ['src', 'bin', 'vendor', 'package.json'])
+          if (existsSync(join(WC_DIR, p)))
+            cpSync(join(WC_DIR, p), join(wc, p), { recursive: true });
+      if (form === 'js') cpSync(JS, wc, { recursive: true });
       symlinkSync(join(WC_DIR, 'node_modules'), join(wc, 'node_modules'));
+      // the project's soroe.config.ts imports @soroe/soroe: the same copy
+      forceLink(wc, join(dir, 'node_modules/@soroe/soroe'));
       const entry = form === 'ts' ? 'src/cli.ts' : 'dist/cli.js';
       console.log(`▶ ${fx} (${form})`);
       run([
@@ -76,6 +90,7 @@ if (PARTS.includes('fixtures')) {
       process.stdout.write(relabel(dev.stdout.toString(), form));
       if (dev.exitCode !== 0) throw new Error('dev failed');
     }
+    linkSoroe(dir, join(WORK, 'soroe'));
   }
 }
 run([

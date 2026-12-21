@@ -18,8 +18,8 @@ mkdirSync(OUT, { recursive: true });
 for (const fw of FWS) {
   const big = `${fw}-x20`;
   await scaledCopy(join(F, fw), join(F, big));
-  writeConfig('lean', join(F, fw));
-  writeConfig('lean', join(F, big));
+  for (const d of [fw, big])
+    for (const kind of ['lean', 'match'] as const) writeConfig(kind, join(F, d));
   run(['bun', join(HERE, 'build-ab.ts'), join(F, fw), RUNS, join(OUT, `${fw}.build-ab.json`)]);
   run(['bun', join(HERE, 'build-ab.ts'), join(F, big), RUNS, join(OUT, `${big}.build-ab.json`)]);
 }

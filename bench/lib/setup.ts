@@ -71,14 +71,34 @@ export async function setup(): Promise<void> {
     rmSync(join(dir, 'bun.lock'), { force: true });
     for (const p of ['src', '.soroe', 'soroe.config.ts'])
       cpSync(join(ex, p), join(dir, p), { recursive: true });
-    // Storybook's preview: the same file, typed with Storybook's Preview
+    // Storybook's preview: the same file (its '@soroe/soroe' import goes through .storybook/wc-shim.ts),
+    // plus the module mocks soroe.config.ts lists (`mocks`), which Storybook declares in the preview
+    const preview = readFileSync(join(ex, '.soroe/preview.tsx'), 'utf8');
+    const config = readFileSync(join(ex, 'soroe.config.ts'), 'utf8');
+    const mocks = [
+      ...(/mocks:\s*\[([^\]]*)\]/u.exec(config)?.[1] ?? '').matchAll(/'\.\/([^']+)\.tsx?'/gu),
+    ]
+      .map((m) => `sb.mock(import('../${m[1] ?? ''}'));\n`)
+      .join('');
     writeFileSync(
       join(dir, '.storybook/preview.tsx'),
-      readFileSync(join(ex, '.soroe/preview.tsx'), 'utf8').replace(
-        "import type { Preview } from '@soroe/soroe';",
-        "import type { Preview } from '@storybook/react-vite';",
-      ),
+      preview
+        // Storybook finds sb.mock() calls only when sb is imported from storybook/test
+        .replace(
+          "import { sb, type Preview } from '@soroe/soroe';",
+          "import { sb } from 'storybook/test';\nimport type { Preview } from '@storybook/react-vite';",
+        )
+        .replace(/^(sb\.mock\()/mu, `${mocks}$1`)
+        // Storybook resolves the mocked path with require.resolve: give it the file's extension
+        .replaceAll(/sb\.mock\(import\('([^']+)'\)\)/gu, (call, path: string) => {
+          const ext = ['.ts', '.tsx'].find((e) =>
+            existsSync(join(dir, '.storybook', `${path}${e}`)),
+          );
+          return ext === undefined ? call : `sb.mock(import('${path}${ext}'))`;
+        }),
     );
+    if (existsSync(join(ex, 'public')))
+      cpSync(join(ex, 'public'), join(dir, 'public'), { recursive: true });
     // the Markdown docs page -> MDX for Storybook (front matter dropped);
     // outside docs/ so soroe only sees the .md
     const md = readFileSync(join(ex, 'docs/introduction.md'), 'utf8').split('\n');

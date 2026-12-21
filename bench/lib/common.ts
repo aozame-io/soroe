@@ -161,7 +161,29 @@ export async function label(dir: string): Promise<string> {
 
 /** npm pack of a soroe checkout into <dest>; returns the tarball (replacing older ones). */
 export async function packSoroe(dir: string, dest: string): Promise<string> {
-  for (const f of readdirSync(dest)) if (/^soroe-soroe-.*\.tgz$/u.test(f)) rmSync(join(dest, f));
+  return await packDir(dir, dest, /^soroe-soroe-.*\.tgz$/u);
+}
+
+/**
+ * `npm pack` of every addon package in packages/addon-* (split out of the core package:
+ * @soroe/addon-a11y, @soroe/addon-mdx), as name → tarball. Empty in older checkouts.
+ */
+export async function packAddons(dir: string, dest: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const root = join(dir, 'packages');
+  if (!existsSync(root)) return out;
+  for (const d of readdirSync(root)
+    .filter((n) => n.startsWith('addon-'))
+    .sort()) {
+    const { name } = (await Bun.file(join(root, d, 'package.json')).json()) as { name: string };
+    const file = new RegExp(`^${name.replace('@', '').replace('/', '-')}-.*\\.tgz$`, 'u');
+    out[name] = await packDir(join(root, d), dest, file);
+  }
+  return out;
+}
+
+async function packDir(dir: string, dest: string, old: RegExp): Promise<string> {
+  for (const f of readdirSync(dest)) if (old.test(f)) rmSync(join(dest, f));
   const name = (
     await $`npm pack --ignore-scripts --silent --pack-destination ${dest}`.cwd(dir).text()
   ).trim();

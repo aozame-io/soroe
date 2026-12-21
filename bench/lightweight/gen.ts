@@ -108,9 +108,9 @@ function generate(tool: Tool): void {
   const isSoroe = tool.name.startsWith('soroe');
   const isStorybook = tool.name.startsWith('storybook');
   const deps: Record<string, string> = { ...tool.deps };
-  // soroe is this checkout, packed by run.ts as npm would get it; the others get a stub for soroe/test.
-  if (isSoroe) deps['soroe'] = 'file:../soroe.tgz';
-  else if (!isStorybook) deps['soroe'] = 'file:../stub-soroe';
+  // soroe is this checkout, packed by run.ts as npm would get it; the others get a stub for @soroe/soroe/test.
+  if (isSoroe) deps['@soroe/soroe'] = 'file:../soroe.tgz';
+  else if (!isStorybook) deps['@soroe/soroe'] = 'file:../stub-soroe';
   write(
     path.join(root, 'package.json'),
     `${JSON.stringify({ name: `lw-${tool.name}`, private: true, type: 'module', devDependencies: deps }, null, 2)}\n`,
@@ -170,7 +170,7 @@ for (const tool of TOOLS) {
   generate(tool);
   const root = path.join(work, tool.name);
   // The tarball keeps its name across checkouts: drop the installed copy so it is unpacked again.
-  rmSync(path.join(root, 'node_modules/soroe'), { recursive: true, force: true });
+  rmSync(path.join(root, 'node_modules/@soroe/soroe'), { recursive: true, force: true });
   const r = Bun.spawnSync(['bun', 'install'], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   if (r.exitCode !== 0) throw new Error(`bun install failed in ${root}:\n${r.stderr.toString()}`);
   console.log(`  set up ${tool.name}`);

@@ -58,5 +58,12 @@ for (const fx of fixtures) {
   }
   lines.push('');
 }
+lines.push(
+  'Known "fails" (2026-12, soroe 0.0.2, bun 1.5.0):',
+  '',
+  "- `bun build --compile` (with or without --bytecode): the executable can't resolve `@soroe/soroe` from the project's soroe.config.ts (loaded from disk at run time). `bun compile` (--aot) can.",
+  '- dev with any compiled form: `soroe dev` starts itself again as `bun --config=<generated bunfig> …` (Bun.serve reads plugins only from bunfig), and a compiled executable takes no bun runtime flags.',
+  '',
+);
 writeFileSync(outFile, lines.join('\n'));
 console.log(`▶ wrote ${outFile}`);

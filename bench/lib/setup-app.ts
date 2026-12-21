@@ -17,10 +17,10 @@ import { $ } from 'bun';
 
 import { BENCH, REPO, linkSoroe } from './common';
 
-export async function setupApp(work: string, fw: string): Promise<string> {
+/** Copies examples/apps/<fw> + shared/ + the bench files to <dir> (not installed). */
+export function copyApp(dir: string, fw: string): void {
   const tpl = join(BENCH, 'fixtures/apps', fw);
   const examples = join(REPO, 'examples/apps');
-  const dir = join(work, 'fixtures/apps', fw);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   cpSync(join(examples, fw), dir, { recursive: true, dereference: true });
@@ -39,6 +39,21 @@ export async function setupApp(work: string, fw: string): Promise<string> {
     const next = text.replaceAll(/(['"])\.\.\/((?:\.\.\/)*)shared\//gu, '$1$2shared/');
     if (next !== text) writeFileSync(f, next);
   }
+  // Same features on both sides: where the Storybook config has the a11y addon, soroe gets its
+  // own (@soroe/addon-a11y, a separate package since 0.0.1; examples/apps leave it out).
+  const sbMain = join(dir, '.storybook/main.ts');
+  const config = join(dir, 'soroe.config.ts');
+  if (existsSync(sbMain) && readFileSync(sbMain, 'utf8').includes('@storybook/addon-a11y')) {
+    const text = readFileSync(config, 'utf8');
+    if (!text.includes('@soroe/addon-a11y'))
+      writeFileSync(config, text.replace(/addons: \[/u, "addons: ['@soroe/addon-a11y', "));
+  }
+}
+
+export async function setupApp(work: string, fw: string): Promise<string> {
+  const tpl = join(BENCH, 'fixtures/apps', fw);
+  const dir = join(work, 'fixtures/apps', fw);
+  copyApp(dir, fw);
   rmSync(join(dir, 'bun.lock'), { force: true });
   if (existsSync(join(tpl, 'bun.lock'))) {
     cpSync(join(tpl, 'bun.lock'), join(dir, 'bun.lock'));
