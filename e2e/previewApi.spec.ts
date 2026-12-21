@@ -16,10 +16,8 @@ test.describe('preview-api', () => {
   });
 
   test('should render the canvas on its own with args and globals', async ({ catalog, page }) => {
-    const args = encodeURIComponent(JSON.stringify({ label: 'Standalone' }));
-    const globals = encodeURIComponent(JSON.stringify({ theme: 'dark' }));
     await page.goto(
-      `${urlOf('react', catalog.mode)}/iframe.html?id=components-button--primary&viewMode=story&args=${args}&globals=${globals}`,
+      `${urlOf('react', catalog.mode)}/iframe.html?id=components-button--primary&viewMode=story&args=label:Standalone&globals=theme:dark`,
     );
     await expect(page.locator('#storybook-root').getByRole('button')).toHaveText('Standalone');
     await expect(page.locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
@@ -35,6 +33,7 @@ test.describe('preview-api', () => {
     expect(res.ok()).toBe(true);
     const index: unknown = await res.json();
     expect(index).toMatchObject({
+      v: 5,
       entries: {
         'components-button--primary': {
           type: 'story',

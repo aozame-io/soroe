@@ -31,8 +31,11 @@ test.describe('addon-controls', () => {
   });
 
   test('should apply controls automatically when passed via url', async ({ catalog }) => {
-    const args = encodeURIComponent(JSON.stringify({ label: 'Linked', variant: 'secondary' }));
-    await catalog.open('react', `path=/story/components-button--primary&args=${args}`);
+    // Storybook と同じ `key:value;key:value` の形
+    await catalog.open(
+      'react',
+      'path=/story/components-button--primary&args=label:Linked;variant:secondary',
+    );
     const button = catalog.previewRoot().getByRole('button');
     await expect(button).toHaveText('Linked');
     await expect(button).toHaveClass(/acme-btn--secondary/u);

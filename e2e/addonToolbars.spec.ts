@@ -25,8 +25,7 @@ test.describe('addon-toolbars', () => {
   });
 
   test('should read globals from the URL', async ({ catalog }) => {
-    const globals = encodeURIComponent(JSON.stringify({ theme: 'dark' }));
-    await catalog.open('react', `path=/story/components-button--primary&globals=${globals}`);
+    await catalog.open('react', 'path=/story/components-button--primary&globals=theme:dark');
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
     await expect(catalog.toolSelect('Theme')).toHaveValue('"dark"');
   });

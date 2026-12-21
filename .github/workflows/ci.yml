@@ -146,6 +146,8 @@ jobs:
       - run: mise run test:e2e
       - name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()
+        # 保存枠の上限などで残せなくても、失敗の中身はログ（list / github レポーター）に出ている
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
