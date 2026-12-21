@@ -17,9 +17,10 @@ import { ownPath } from '../../ownPaths';
 export function sveltekit(): UserConfig {
   return {
     renderer: ownPath('#internal/frameworks/sveltekit/renderer'),
-    stories: ['src/**/*.stories.{ts,js}'],
+    // beforeEach that resets the $app/* mocks before the project's (as Storybook's framework does)
+    framework: ownPath('#internal/frameworks/sveltekit/preset'),
+    // `src/lib/components/Button.stories.ts` → `components/Button` (Storybook's `{ directory, files }`)
+    stories: [{ directory: 'src/lib', files: '**/*.stories.{ts,js}' }, 'src/**/*.stories.{ts,js}'],
     docs: ['src/**/*.mdx', 'docs/**/*.{md,mdx}'],
-    // `src/lib/components/Button.svelte` → `components/Button`
-    titlePrefix: 'src/lib/',
   };
 }

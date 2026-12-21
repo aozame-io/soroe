@@ -3,7 +3,6 @@ import { readAnnotations } from '../../annotations';
 import {
   createContext,
   prepareStory,
-  rendererOptions,
   runBeforeEach,
   withLoaders,
   type CsfModule,
@@ -14,6 +13,7 @@ import { docsStories } from '../../docsStories';
 import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
+import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
 import { storyArgTypes } from './argTypesTables';

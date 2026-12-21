@@ -11,7 +11,7 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { AddonEntry } from './define';
+import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { ownPath } from './ownPaths';
 
@@ -131,4 +131,20 @@ export async function resolveAddons(
   }
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
+}
+
+/** `features` from a config file: only boolean values are kept. */
+export function toFeatures(value: unknown): Features | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
+}
+
+/** `addons` from a config file: names, or `{ name, options }`. */
+export function toAddons(value: unknown): AddonEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v: unknown): AddonEntry[] => {
+    if (typeof v === 'string') return [v];
+    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
+    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
+  });
 }

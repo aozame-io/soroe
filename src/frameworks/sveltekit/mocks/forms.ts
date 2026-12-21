@@ -1,70 +1,180 @@
 /**
- * `$app/forms`: `use:enhance` stops the real submit and logs it (Actions panel); the
- * submit callback still runs, with a `result` from `parameters.sveltekit.formResult`
- * (default `{ type: 'success', status: 200 }`).
+ * `$app/forms` (and `web-catalog/sveltekit/forms.mock`), as Storybook's SvelteKit framework mocks it
+ * (src/mocks/app/forms.ts): `use:enhance` runs SvelteKit's submit flow, with `formAction` in place
+ * of the request to the server. Set the result in `beforeEach`:
+ * `formAction.mockResolvedValue({ type: 'failure', status: 400, data: { error: 'Invalid email' } })`.
  */
-import { action, frameworkParameters, recordParam } from '../../shared';
+import { fn } from '../../../spy';
+import { action } from '../../shared';
+import { goto, refreshAll } from './navigation';
+import { page } from './state.svelte';
 
-type ActionResult = { type: string; status?: number; data?: unknown; location?: string };
-type SubmitInput = {
-  formElement: HTMLFormElement;
-  formData: FormData;
+/** The result of a form action, which `formAction` resolves to. */
+export type ActionResult =
+  | { type: 'success'; status: number; data?: Record<string, unknown>; location?: string }
+  | { type: 'failure'; status: number; data?: Record<string, unknown>; location?: string }
+  | { type: 'redirect'; status: number; location: string }
+  | { type: 'error'; status?: number; error: unknown; location?: string };
+
+/** What `formAction` receives: the submission SvelteKit would send to the server. */
+export type FormSubmission = {
   action: URL;
-  cancel: () => void;
-};
-type After = (opts: {
-  result: ActionResult;
-  update: () => Promise<void>;
+  formData: FormData;
   formElement: HTMLFormElement;
-}) => unknown;
-type Submit = (input: SubmitInput) => After | undefined | Promise<After | undefined>;
+  submitter: HTMLElement | null;
+};
 
-const logSubmit = action<[action: string, data: Record<string, string>]>('sveltekit.enhance');
-export const applyAction = action('sveltekit.applyAction', (_result: ActionResult) =>
-  Promise.resolve(),
+type UpdateOptions = { reset?: boolean; refreshAll?: boolean; invalidateAll?: boolean };
+
+type SubmitCallback = (opts: {
+  formData: FormData;
+  formElement: HTMLFormElement;
+  action: URL;
+  result: ActionResult;
+  update: (options?: UpdateOptions) => Promise<void>;
+}) => unknown;
+
+export type SubmitFunction = (
+  input: FormSubmission & { controller: AbortController; cancel: () => void },
+) => SubmitCallback | undefined | Promise<SubmitCallback | undefined>;
+
+const name = (n: string): string => `$app/forms::${n}`;
+
+/** Stands in for the server's form action. Resolves `{ type: 'success', status: 200 }` by default. */
+export const formAction = action(
+  name('formAction'),
+  (_submission: FormSubmission): Promise<ActionResult> =>
+    Promise.resolve({ type: 'success', status: 200 }),
 );
 
-export function deserialize(text: string): ActionResult {
-  const parsed: unknown = JSON.parse(text);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- SvelteKit の deserialize と同じく、応答の形はサーバーとの約束
-  return parsed as ActionResult;
+/** Applies a result to the page, like SvelteKit: a redirect calls `goto`, an error sets `page.error`. */
+export const applyAction = action(name('applyAction'), async (result: ActionResult) => {
+  if (result.type === 'redirect') {
+    await goto(result.location);
+    return;
+  }
+  if (result.type === 'error') {
+    page.error = errorOf(result.error);
+    page.status = result.status ?? 500;
+    return;
+  }
+  page.form = result.data;
+  page.status = result.status;
+});
+
+function errorOf(error: unknown): { message: string } {
+  if (error instanceof Error) return { message: error.message };
+  if (typeof error === 'object' && error !== null && 'message' in error)
+    return { message: String(error.message) };
+  return { message: String(error) };
 }
 
-function result(): ActionResult {
-  const r = recordParam(frameworkParameters('sveltekit'), 'formResult');
-  return typeof r['type'] === 'string'
-    ? { ...r, type: r['type'] }
-    : { type: 'success', status: 200 };
+/** Stories have no server response to deserialize: give it an implementation if a component needs one. */
+export const deserialize = action<[result: string], ActionResult | undefined>(name('deserialize'));
+
+/** Read after an await (the submission may have been aborted meanwhile). */
+const isAborted = (signal: AbortSignal): boolean => signal.aborted;
+
+type Submitter = HTMLButtonElement | HTMLInputElement;
+
+function submitterOf(event: Event): Submitter | null {
+  const submitter = 'submitter' in event ? event.submitter : null;
+  return submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement
+    ? submitter
+    : null;
 }
 
-export function enhance(form: HTMLFormElement, submit?: Submit): { destroy: () => void } {
-  const onSubmit = async (e: SubmitEvent) => {
-    e.preventDefault();
-    const formData = new FormData(form, e.submitter);
-    const state = { cancelled: false };
-    const target = new URL(form.action, globalThis.location.href);
-    const after = await submit?.({
-      formElement: form,
-      formData,
-      action: target,
-      cancel: () => {
-        state.cancelled = true;
+/** `form.action` / `form.method` without inputs named `action` / `method` shadowing them. */
+function formAttribute(form: HTMLFormElement, key: 'action' | 'method'): string {
+  const value: unknown = Reflect.get(HTMLFormElement.prototype.cloneNode.call(form), key);
+  return typeof value === 'string' ? value : '';
+}
+
+// Not named: mounting a form logs nothing
+export const enhance = fn(
+  (formElement: HTMLFormElement, submit: SubmitFunction = () => undefined) => {
+    // `destroy` aborts the submissions in flight, so a late result doesn't change the next story
+    const controllers = new Set<AbortController>();
+    const life = { destroyed: false };
+
+    const fallback = async (
+      signal: AbortSignal,
+      result: ActionResult,
+      options: UpdateOptions = {},
+    ) => {
+      const stopped = (): boolean => signal.aborted || life.destroyed;
+      if (stopped()) return;
+      const reset = options.reset ?? true;
+      const shouldRefresh =
+        options.refreshAll ?? options.invalidateAll ?? result.type === 'success';
+      if (result.type === 'success' && reset) HTMLFormElement.prototype.reset.call(formElement);
+      if (shouldRefresh && result.type !== 'redirect') await refreshAll();
+      // The refresh is awaited: the story may have ended meanwhile
+      if (!stopped()) await applyAction(result);
+    };
+
+    const submitWith = async (controller: AbortController, submission: FormSubmission) => {
+      const { signal } = controller;
+      const flags = { cancelled: false };
+      const onResult: SubmitCallback =
+        (await submit({
+          ...submission,
+          cancel: () => {
+            flags.cancelled = true;
+          },
+          controller,
+        })) ?? (({ result }) => fallback(signal, result));
+      if (flags.cancelled || signal.aborted) return;
+      let result: ActionResult;
+      try {
+        result = await formAction(submission);
+      } catch (error) {
+        result = { type: 'error', status: 500, error };
+      }
+      if (isAborted(signal)) return;
+      await onResult({
+        action: submission.action,
+        formData: submission.formData,
+        formElement: submission.formElement,
+        result,
+        update: (options) => fallback(signal, result, options),
+      });
+    };
+
+    const handleSubmit = async (event: Event) => {
+      const submitter = submitterOf(event);
+      const method =
+        submitter?.hasAttribute('formmethod') === true
+          ? submitter.formMethod
+          : formAttribute(formElement, 'method');
+      // Like SvelteKit, only `method="post"` forms
+      if (method !== 'post') return;
+      event.preventDefault();
+      const target = new URL(
+        submitter?.hasAttribute('formaction') === true
+          ? submitter.formAction
+          : formAttribute(formElement, 'action'),
+      );
+      const formData = new FormData(formElement, submitter);
+      const controller = new AbortController();
+      controllers.add(controller);
+      try {
+        await submitWith(controller, { action: target, formData, formElement, submitter });
+      } finally {
+        controllers.delete(controller);
+      }
+    };
+    const listener = (event: Event): void => {
+      void handleSubmit(event);
+    };
+
+    HTMLFormElement.prototype.addEventListener.call(formElement, 'submit', listener);
+    return {
+      destroy(): void {
+        life.destroyed = true;
+        for (const controller of controllers) controller.abort();
+        HTMLFormElement.prototype.removeEventListener.call(formElement, 'submit', listener);
       },
-    });
-    if (state.cancelled) return;
-    logSubmit(
-      target.search === '' ? 'default' : target.search,
-      Object.fromEntries([...formData].map(([k, v]) => [k, typeof v === 'string' ? v : v.name])),
-    );
-    await after?.({ result: result(), update: () => Promise.resolve(), formElement: form });
-  };
-  const listener = (e: SubmitEvent) => {
-    void onSubmit(e);
-  };
-  form.addEventListener('submit', listener);
-  return {
-    destroy: () => {
-      form.removeEventListener('submit', listener);
-    },
-  };
-}
+    };
+  },
+);

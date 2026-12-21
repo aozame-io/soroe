@@ -12,7 +12,6 @@ import { initialGlobalsOf } from './client/preview/previewAnnotations';
 import {
   createContext,
   prepareStory,
-  rendererOptions,
   runAfterEach,
   runBeforeAll,
   runBeforeEach,
@@ -27,6 +26,7 @@ import { isRecord } from './guards';
 import { playExtras } from './instrument';
 import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
 import { composeProjectAnnotations } from './projectAnnotations';
+import { rendererOptions } from './rendererOptions';
 import type { Args, Globals, RendererModule } from './types';
 
 /** Which stories become tests, by tag. A story is tested unless it has `!test`. */

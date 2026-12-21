@@ -29,7 +29,8 @@ export const Broken = {
   },
 };
 export const Full = { render: () => '<div style="height:40px;background:#123">full</div>', parameters: { layout: 'fullscreen' } };
-export const Empty = { render: () => '' };
+// an element with no size: nothing to frame, so the root's own box is captured
+export const Empty = { render: () => '<span></span>' };
 `;
 
 const options = (extra: TestOptions['screenshots'] = {}): TestOptions => ({

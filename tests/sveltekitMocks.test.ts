@@ -1,8 +1,18 @@
-/** The SvelteKit adapter in the browser (happy-dom + Svelte): the renderer and the `$app/*` mocks. */
+/**
+ * The SvelteKit adapter in the browser (happy-dom + Svelte): the `$app/*` mocks and the framework's
+ * `beforeEach`, which follow Storybook 11's `@storybook/sveltekit` (mocks set in `beforeEach`).
+ */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は svelte の差し替えの後に import する）
+import type * as Nav from '../src/frameworks/sveltekit/mocks/navigation';
+// oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
+import type * as State from '../src/frameworks/sveltekit/mocks/state.svelte';
+// oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
+import type * as Preview from '../src/frameworks/sveltekit/preview';
+// oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
 import type * as KitRenderer from '../src/frameworks/sveltekit/renderer';
+import { isMockFunction, restoreAllMocks } from '../src/spy';
 import type { Parameters, StoryContext } from '../src/types';
 import { fakeWindow, flush, setupDom } from './dom';
 import { useSvelteClient } from './svelteClient';
@@ -16,12 +26,31 @@ const actions = (): string[] =>
     .map((m) => String(m['name']));
 
 let kit: typeof KitRenderer;
+let preview: typeof Preview;
+let state: typeof State;
+let nav: typeof Nav;
 
 beforeAll(async () => {
   await useSvelteClient();
   Object.defineProperty(globalThis, 'parent', { configurable: true, value: parent.win });
   kit = await import('../src/frameworks/sveltekit/renderer');
+  preview = await import('../src/frameworks/sveltekit/preview');
+  state = await import('../src/frameworks/sveltekit/mocks/state.svelte');
+  nav = await import('../src/frameworks/sveltekit/mocks/navigation');
 });
+
+/** Runs the framework's `beforeEach` for a story, as the preview does before the project's own. */
+function enter(
+  parameters: Parameters = {},
+  viewMode: 'story' | 'docs' = 'story',
+): { canvas: HTMLElement; cleanup: () => void } {
+  // The preview restores every spy before the story (parameters.test.restoreMocks), as Storybook
+  restoreAllMocks();
+  const canvas = document.createElement('div');
+  document.body.append(canvas);
+  const cleanup = preview.beforeEach({ parameters, canvasElement: canvas, viewMode });
+  return { canvas, cleanup };
+}
 
 /** A hand-written Svelte 5 component: writes `text()` before its anchor. */
 const textOf =
@@ -30,55 +59,156 @@ const textOf =
     anchor.parentNode?.insertBefore(document.createTextNode(text()), anchor);
   };
 
-async function show(
-  sveltekit: Record<string, unknown>,
-  id: string,
-  text: () => string = () => '',
-): Promise<HTMLElement> {
-  const el = document.createElement('div');
-  document.body.append(el);
-  const parameters: Parameters = { sveltekit };
-  const ctx = { canvasElement: el, id, parameters } as unknown as StoryContext;
+async function show(el: HTMLElement, id: string, text: () => string): Promise<void> {
+  const ctx = { canvasElement: el, id, parameters: {} } as unknown as StoryContext;
   await kit.render(() => kit.defaultRender?.(textOf(text), {}), el, ctx);
-  return el;
 }
 
-describe('$app/state and $app/stores', () => {
-  test('follow parameters.sveltekit of the story being rendered', async () => {
-    const state = await import('../src/frameworks/sveltekit/mocks/state.svelte');
-    const stores = await import('../src/frameworks/sveltekit/mocks/stores');
-    const el = await show(
-      {
-        page: {
-          url: '/blog/hello?x=1',
-          params: { slug: 'hello', n: 1 },
-          route: { id: '/blog/[slug]' },
-          status: 404,
-          error: { message: 'gone' },
-          data: { title: 'T' },
-          form: { ok: true },
-          state: { modal: true },
-        },
-        navigating: { from: { url: '/a' } },
-        updated: true,
-      },
-      'kit--one',
-      () => state.page.url.pathname,
-    );
-    expect(el.textContent).toBe('/blog/hello');
-    expect(state.page).toMatchObject({
-      params: { slug: 'hello', n: '1' },
-      route: { id: '/blog/[slug]' },
-      status: 404,
-      error: { message: 'gone' },
-      data: { title: 'T' },
-      form: { ok: true },
-      state: { modal: true },
-    });
-    expect(state.navigating.current).toEqual({ from: { url: '/a' }, to: null, type: 'link' });
-    expect(state.updated.current).toBe(true);
-    expect(await state.updated.check()).toBe(false);
+describe('framework beforeEach', () => {
+  test('resets $app/state to Storybook defaults before every story', async () => {
+    const first = enter();
+    state.page.url = new URL('/blog/hello', location.origin);
+    state.page.params = { slug: 'hello' };
+    state.page.data['user'] = 'ann';
+    state.navigating.type = 'link';
+    state.updated.current = true;
+    await show(first.canvas, 'kit--one', () => state.page.url.pathname);
+    expect(first.canvas.textContent).toBe('/blog/hello');
+    expect(await state.updated.check()).toBe(true);
+    first.cleanup();
+    kit.unmount(first.canvas);
 
+    const second = enter();
+    expect(state.page).toMatchObject({
+      params: {},
+      route: { id: null },
+      status: -1,
+      error: null,
+      data: {},
+      form: null,
+      state: {},
+    });
+    expect(state.page.url.href).toBe(new URL(location.origin).href);
+    expect({ ...state.navigating }).toEqual({
+      from: null,
+      to: null,
+      type: null,
+      willUnload: null,
+      delta: null,
+      complete: null,
+    });
+    expect(state.updated.current).toBe(false);
+    second.cleanup();
+  });
+
+  test('parameters.sveltekit / sveltekit_experimental fail like Storybook 11', () => {
+    for (const key of ['sveltekit', 'sveltekit_experimental']) {
+      expect(() => enter({ [key]: { page: {} } })).toThrow(`parameters.${key} was removed`);
+    }
+  });
+
+  test('link clicks go to the `link` spy; new windows, downloads and modifiers are left alone', () => {
+    const { canvas, cleanup } = enter();
+    canvas.innerHTML = `
+      <a id="in" href="/settings">in</a>
+      <a id="blank" href="/x" target="_blank">blank</a>
+      <a id="dl" href="/f" download>dl</a>
+      <a id="none">no href</a>`;
+    nav.link.mockClear();
+    const click = (id: string, init: MouseEventInit = {}): boolean => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+      canvas.querySelector(`#${id}`)?.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(click('in')).toBe(true);
+    expect(click('blank')).toBe(false);
+    expect(click('dl')).toBe(false);
+    expect(click('none')).toBe(false);
+    expect(click('in', { ctrlKey: true })).toBe(false);
+    expect(click('in', { button: 1 })).toBe(false);
+    expect(nav.link.mock.calls.map(([href]) => href)).toEqual(['/settings']);
+    expect(actions()).toContain('$app/navigation::link');
+    cleanup();
+    expect(click('in')).toBe(false);
+  });
+
+  test('on a docs page only the clicks inside the story are taken', () => {
+    const { canvas, cleanup } = enter({}, 'docs');
+    const outside = document.createElement('a');
+    outside.href = '/docs-link';
+    document.body.append(outside);
+    canvas.innerHTML = '<a href="/story-link">s</a>';
+    nav.link.mockClear();
+    outside.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    canvas
+      .querySelector('a')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(nav.link.mock.calls.map(([href]) => href)).toEqual(['/story-link']);
+    cleanup();
+  });
+});
+
+describe('$app/navigation', () => {
+  test('every export is a spy; the named ones show up as actions', async () => {
+    const { cleanup } = enter();
+    await nav.goto('/a', { replaceState: true });
+    await nav.invalidate('app:data');
+    await nav.invalidateAll();
+    await nav.refreshAll();
+    expect(await nav.preloadData('/b')).toEqual({ type: 'loaded', status: 200, data: {} });
+    await nav.preloadCode('/c');
+    nav.pushState('/e', {});
+    nav.replaceState('/f', {});
+    nav.disableScrollHandling();
+    nav.beforeNavigate(() => undefined);
+    nav.onNavigate(() => undefined);
+    nav.snapshot({ capture: () => 1, restore: () => undefined });
+    expect(nav.goto.mock.calls[0]).toEqual(['/a', { replaceState: true }]);
+    for (const name of ['goto', 'preloadCode', 'replaceState', 'disableScrollHandling']) {
+      expect(actions()).toContain(`$app/navigation::${name}`);
+    }
+    expect(isMockFunction(nav.beforeNavigate)).toBe(true);
+    // A story's own implementation is still reported
+    nav.goto.mockImplementation(() => Promise.reject(new Error('blocked')));
+    await expect(nav.goto('/z')).rejects.toThrow('blocked');
+    expect(actions().filter((a) => a === '$app/navigation::goto')).toHaveLength(2);
+    cleanup();
+  });
+
+  test('afterNavigate calls back once on mount, with what setAfterNavigate set', async () => {
+    const seen: unknown[] = [];
+    const { canvas, cleanup } = enter();
+    nav.setAfterNavigate({ type: 'link', from: { url: new URL('http://localhost/search') } });
+    const component = (anchor: Node): void => {
+      nav.afterNavigate((n) => {
+        seen.push([n.type, n.from?.url.pathname, n.shallow]);
+      });
+      anchor.parentNode?.insertBefore(document.createTextNode('x'), anchor);
+    };
+    const ctx = {
+      canvasElement: canvas,
+      id: 'kit--nav',
+      parameters: {},
+    } as unknown as StoryContext;
+    await kit.render(() => kit.defaultRender?.(component, {}), canvas, ctx);
+    await flush();
+    expect(seen).toEqual([['link', '/search', false]]);
+    kit.unmount(canvas);
+    cleanup();
+    // reset by the next story's beforeEach
+    const next = enter();
+    await kit.render(() => kit.defaultRender?.(component, {}), next.canvas, ctx);
+    await flush();
+    expect(seen.at(-1)).toEqual(['enter', undefined, false]);
+    kit.unmount(next.canvas);
+    next.cleanup();
+  });
+});
+
+describe('$app/stores', () => {
+  test('follows $app/state', async () => {
+    const stores = await import('../src/frameworks/sveltekit/mocks/stores.svelte');
+    const { cleanup } = enter();
     const seen: unknown[] = [];
     const { page, navigating, updated } = stores.getStores();
     const stop = [
@@ -86,49 +216,27 @@ describe('$app/state and $app/stores', () => {
         seen.push(p.url.pathname);
       }),
       navigating.subscribe((n) => {
-        seen.push(n?.type);
+        seen.push(n?.type ?? null);
       }),
       updated.subscribe((u) => {
         seen.push(u);
       }),
-      stores.version.subscribe((v) => {
-        seen.push(v);
-      }),
     ];
-    expect(seen).toEqual(['/blog/hello', 'link', true, 'catalog']);
+    state.page.url = new URL('/x', location.origin);
+    state.navigating.type = 'goto';
+    await flush();
+    expect(seen).toContain('/x');
+    expect(seen).toContain('goto');
     expect(await updated.check()).toBe(false);
-
-    // The next story has no parameters: everything is back to the defaults.
-    await show({ page: { error: 'not an object' } }, 'kit--two');
-    expect(state.page).toMatchObject({ status: 200, error: null, form: null, route: { id: null } });
-    expect(state.page.url.href).toBe('http://localhost/');
-    expect(state.navigating.current).toBeNull();
-    expect(seen.slice(4)).toEqual(['/', undefined, false]);
     for (const unsubscribe of stop) unsubscribe();
-    kit.unmount(document.body);
+    cleanup();
   });
 });
 
-describe('$app/navigation, $app/paths, $app/environment', () => {
-  test('navigation calls are spies; paths resolve route params', async () => {
-    const nav = await import('../src/frameworks/sveltekit/mocks/navigation');
+describe('$app/paths, $app/environment', () => {
+  test('paths resolve route params; version is empty as in Storybook', async () => {
     const paths = await import('../src/frameworks/sveltekit/mocks/paths');
     const env = await import('../src/frameworks/sveltekit/mocks/environment');
-    await nav.goto('/a', { replaceState: true });
-    await nav.invalidate('app:data');
-    await nav.invalidateAll();
-    await nav.refreshAll();
-    expect(await nav.preloadData('/b')).toEqual({ type: 'loaded', status: 200, data: {} });
-    await nav.preloadCode('/c', '/d');
-    nav.pushState('/e', {});
-    nav.replaceState('/f', {});
-    // Lifecycle hooks never fire in the catalog; calling them is harmless.
-    for (const hook of [nav.beforeNavigate, nav.afterNavigate, nav.onNavigate])
-      hook(() => undefined);
-    nav.disableScrollHandling();
-    expect(nav.goto.mock.calls).toEqual([['/a', { replaceState: true }]]);
-    expect(actions()).toContain('sveltekit.preloadCode');
-
     expect(paths.resolve('/blog/[slug]/[...rest]/[id=integer]', { slug: 'hi', rest: 'a/b' })).toBe(
       '/blog/hi/a/b/',
     );
@@ -137,55 +245,6 @@ describe('$app/navigation, $app/paths, $app/environment', () => {
     expect(paths.resolveRoute('/u')).toBe('/u');
     expect(paths.asset('/favicon.png')).toBe('/favicon.png');
     expect([paths.base, paths.assets]).toEqual(['', '']);
-    expect(env).toMatchObject({ browser: true, dev: true, building: false, version: 'catalog' });
-  });
-});
-
-describe('$app/forms', () => {
-  test('use:enhance logs the submit and calls back with parameters.sveltekit.formResult', async () => {
-    const forms = await import('../src/frameworks/sveltekit/mocks/forms');
-    await show(
-      { formResult: { type: 'failure', status: 400, data: { reason: 'x' } } },
-      'kit--form',
-    );
-    const form = document.createElement('form');
-    form.action = '/login?/signin';
-    form.innerHTML = '<input name="user" value="ann"><input type="file" name="avatar">';
-    document.body.append(form);
-    const results: unknown[] = [];
-    const enhanced = forms.enhance(form, ({ formData }) => {
-      results.push(formData.get('user'));
-      return async ({ result, update }) => {
-        results.push(result);
-        await update();
-      };
-    });
-    const submit = async (): Promise<void> => {
-      form.dispatchEvent(new Event('submit', { cancelable: true }));
-      await flush();
-    };
-    await submit();
-    expect(results).toEqual(['ann', { type: 'failure', status: 400, data: { reason: 'x' } }]);
-    enhanced.destroy();
-
-    // Cancelled submits are not logged; without a callback the default result is used.
-    const cancelling = forms.enhance(form, ({ cancel }) => {
-      cancel();
-      return undefined;
-    });
-    await submit();
-    cancelling.destroy();
-    await show({}, 'kit--form2');
-    form.action = '/login';
-    const bare = forms.enhance(form);
-    await submit();
-    bare.destroy();
-    expect(actions().filter((a) => a === 'sveltekit.enhance')).toHaveLength(2);
-
-    await forms.applyAction({ type: 'success' });
-    expect(forms.deserialize('{"type":"redirect","location":"/"}')).toEqual({
-      type: 'redirect',
-      location: '/',
-    });
+    expect(env).toMatchObject({ browser: true, dev: true, building: false, version: '' });
   });
 });

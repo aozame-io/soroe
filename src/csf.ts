@@ -67,16 +67,17 @@ export function isExportStory(
  * Derive a sidebar title from a file path relative to the project root, as Storybook's auto-title
  * (`sanitize` in core/src/shared/story-index/autoTitle.ts): the file name keeps its case,
  * `button/Button.stories.tsx` -> `button/Button` collapses to `Button` (compared without case), and
- * `index.stories.tsx` / `stories.tsx` / `index.mdx` take the folder's name.
- * `src/components/Button/Button.stories.tsx` -> `components/Button`
+ * `index.stories.tsx` / `stories.tsx` / `index.mdx` take the folder's name. `directory` (the
+ * `stories` entry's folder) is left out and `titlePrefix` put in front, as in Storybook:
+ * `('src/components/Button/Button.stories.tsx', 'src')` -> `components/Button`
  */
-export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
+export function autoTitle(relPath: string, directory = '', titlePrefix = ''): string {
   const normalized = relPath.replaceAll('\\', '/').replace(/^\.\//u, '');
-  const withoutPrefix =
-    stripPrefix !== '' && normalized.startsWith(stripPrefix)
-      ? normalized.slice(stripPrefix.length)
-      : normalized;
-  return sanitizeTitleParts(withoutPrefix.split('/').filter((part) => part !== '')).join('/');
+  const dir = directory.replaceAll('\\', '/').replace(/^\.\//u, '').replace(/\/+$/u, '');
+  const suffix =
+    dir !== '' && normalized.startsWith(`${dir}/`) ? normalized.slice(dir.length + 1) : normalized;
+  const parts = `${titlePrefix}/${suffix}`.split('/').filter((part) => part !== '');
+  return sanitizeTitleParts(parts).join('/');
 }
 
 function sanitizeTitleParts(parts: string[]): string[] {

@@ -1,0 +1,94 @@
+/**
+ * Type-checks a small project that uses web-catalog from outside this repository (its own
+ * tsconfig, `web-catalog` from node_modules), so that the repository's own settings and paths
+ * don't hide errors users would see. Third-party code written for Storybook must fit our types,
+ * e.g. msw-storybook-addon's `mswLoader()` (typed with Storybook's `StoryContext`) in `loaders`.
+ */
+import { afterAll, describe, expect, test } from 'bun:test';
+import { mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const repo = join(import.meta.dir, '..');
+const dir = await mkdtemp(join(tmpdir(), 'wc-types-'));
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+async function project(files: Record<string, string>): Promise<void> {
+  const modules = join(dir, 'node_modules');
+  await mkdir(modules, { recursive: true });
+  const all = await readdir(join(repo, 'node_modules'));
+  const names = all.filter((n) => !n.startsWith('.'));
+  await Promise.all(
+    names.map((name) =>
+      symlink(join(repo, 'node_modules', name), join(modules, name)).catch(() => undefined),
+    ),
+  );
+  await symlink(repo, join(modules, 'web-catalog')).catch(() => undefined);
+  const tsconfig = {
+    compilerOptions: {
+      strict: true,
+      module: 'preserve',
+      moduleResolution: 'bundler',
+      target: 'esnext',
+      lib: ['esnext', 'dom'],
+      jsx: 'react-jsx',
+      noEmit: true,
+      skipLibCheck: true,
+      types: ['bun'],
+    },
+    include: ['.web-catalog/**/*.ts', '*.ts'],
+    exclude: ['node_modules'],
+  };
+  await writeFile(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
+  await Promise.all(
+    Object.entries(files).map(async ([file, text]) => {
+      await mkdir(join(dir, file, '..'), { recursive: true });
+      await writeFile(join(dir, file), text);
+    }),
+  );
+}
+
+function check(): { ok: boolean; out: string } {
+  const res = Bun.spawnSync([process.execPath, 'check', '--no-script', '-p', dir], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  return { ok: res.exitCode === 0, out: `${res.stdout.toString()}${res.stderr.toString()}` };
+}
+
+describe('types in a project of its own', () => {
+  test('Storybook-typed loaders and hooks (msw-storybook-addon) fit Preview and Meta', async () => {
+    await project({
+      '.web-catalog/preview.ts': `
+import type { Preview } from 'web-catalog';
+import { mswLoader } from 'msw-storybook-addon/csf3';
+import type { AfterEach, BeforeEach } from 'storybook/internal/types';
+
+declare const sbBefore: BeforeEach;
+declare const sbAfter: AfterEach;
+
+const preview: Preview = {
+  loaders: [mswLoader(), async ({ args }) => ({ n: Object.keys(args).length })],
+  beforeEach: [sbBefore, ({ parameters }) => { void parameters; }],
+  afterEach: sbAfter,
+};
+export default preview;
+`,
+    });
+    const { ok, out } = check();
+    expect(out).not.toContain('<error');
+    expect(ok).toBe(true);
+  }, 60_000);
+
+  test('the check does catch errors (it is not vacuous)', async () => {
+    await project({
+      'bad.ts': `import type { Preview } from 'web-catalog';\nexport const p: Preview = { loaders: [1] };\n`,
+    });
+    const { ok } = check();
+    expect(ok).toBe(false);
+    await rm(join(dir, 'bad.ts'));
+  }, 60_000);
+});

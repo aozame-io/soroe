@@ -17,7 +17,7 @@ web-catalog dev / build
   │                Bun.Glob で探し、Bun.Transpiler.scan で export を取り、meta は文字列として読む
   │                JSDoc と *.docs.md は Bun.markdown（組み込みのパーサー、GFM のタグフィルタ）で HTML に
   │                *.mdx は <Meta> と import を文字列で読む（変換はしない）
-  ├─ mdx         .mdx があるときだけ @mdx-js/mdx を読み込み、JS に変換して一時フォルダに置く
+  ├─ mdx         .mdx があるときだけ satteri（無ければ @mdx-js/mdx）を読み込み、JS に変換して一時フォルダに置く
   ├─ builder     preview の入口（レンダラー・preview・各ストーリーへの動的 import）を生成して Bun.build
   ├─ server      Bun.serve の HTML ルートに preview を載せる（Bun が束ね・HMR・エラーオーバーレイを持つ）
   │                こちらは index を作り直して WebSocket で manager に知らせるだけ
@@ -58,21 +58,28 @@ web-catalog dev / build
 | フレームワークを 1 つに | Next.js などのプラグインは、web-catalog 自身のファイル（レンダラー・モック）が名前で読む react・vue・svelte などをプロジェクトから解決する                                                                        | リンクで入れたとき、組み込みレンダラーのコピーだけでは next/link などのモックが web-catalog 側の React を読んで 2 つになる。プラグインで解決し直せば、レンダラーもモックもまとめて揃う                                                                                                                                            |
 | Vitest 連携             | Vite のプラグイン（`web-catalog/vitest`）が stories ファイルの末尾にテストの登録を足す。描画は `src/storyTest.ts` に寄せ、bun test（`web-catalog/bun-test`）と共有                                                | ファイルを書き換えずに Storybook の Vitest アドオンと同じ使い心地にできる。テストの枠組みに依存するのは `describe` / `test` だけ                                                                                                                                                                                                  |
 | Composition             | 相手の `index.json` を manager で読み、id を `<ref>_<id>`・タイトルを ref の名前の下に入れて自分の index に混ぜる。キャンバスは相手の `iframe.html`                                                               | サイドバー・検索・キー操作・URL がそのまま使える。相手は別のアプリなので、パネル（postMessage）は相手のカタログに任せる                                                                                                                                                                                                           |
-| MDX の変換              | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                                                                                                   | 下の「MDX の計測」を参照                                                                                                                                                                                                                                                                                                          |
+| MDX の変換              | `satteri`（Rust 製）を任意の peer 依存にし、`.mdx` があるときだけ読む。無ければ `@mdx-js/mdx` を使う。結果は JS にして一時フォルダへ                                                                              | 下の「MDX の計測」を参照                                                                                                                                                                                                                                                                                                          |
 | CSS の前処理            | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`                                                                               | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動時の bunfig からしか読まないので、dev はこの設定を引き継いだ bunfig を生成して起動し直す                                                                                                                                                        |
 | MDX の描画              | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                                                                                               | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                                                                                                                                                                        |
 
-## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0、@mdx-js/mdx 3.1.1）
+## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0）
 
-| 計ったもの                                       | 結果                                                 |
-| ------------------------------------------------ | ---------------------------------------------------- |
-| 初回（@mdx-js/mdx の読み込み + 1 ファイル）      | 約 73 ms（.mdx が無ければ 0）                        |
-| 例の 2 ページ（2 回目以降）                      | 中央値 約 4 ms（1 ページ約 2 ms）                    |
-| 大きいページ（見出し 200・Canvas 20・約 1 万字） | 中央値 約 32 ms                                      |
-| dev で 1 ページを直したとき                      | 変わったページだけ変換し直す（中身が同じなら飛ばす） |
+最初は `@mdx-js/mdx` 3.1.1 だけだった。1 ページ数 ms だったが、読み込み（約 35 ms）と最初の 1 ページ（約 50 ms、JIT が温まる前）が build のたびにかかり、ページが増えると build 全体を支配した。Rust 製の MDX コンパイラーと同じ条件で比べた結果、`satteri` に切り替えた。
 
-- **Rust に書き直さない。** 1 ページ数 ms で、dev の再読み込み全体（Bun の束ね直し 50 ms 前後）より小さい。自前で書き直すと MDX の仕様を追い続けることになる
-- **遅くなったら差し替える先**: MDX の Rust 実装 [mdxjs-rs](https://github.com/wooorm/mdxjs-rs) と、その Node バインディング（例: `@rspress/mdx-rs`）。`src/mdx.ts` の `loadCompiler` だけを替えれば済む形にしてある。目安は「ページ数百で dev の再変換が 100 ms を超えたら」
+| 計ったもの（中央値）               | @mdx-js/mdx 3.1.1 | mdxjs-rs 1.0.4（napi を自前ビルド） | satteri 0.11.7 |
+| ---------------------------------- | ----------------- | ----------------------------------- | -------------- |
+| 読み込み + 最初の 1 ページ（2 KB） | 約 83 ms          | 約 4 ms                             | 約 13 ms       |
+| 1 ページ（2 KB、温まった後）       | 3.4 ms            | 0.67 ms                             | 0.10 ms        |
+| 大きいページ（57 KB）              | 91 ms             | 24 ms                               | 3.3 ms         |
+| `build`：例 + MDX 200 ページ       | 1538 ms           | 378 ms                              | 217 ms         |
+| `build`：例だけ（MDX 2 ページ）    | 193 ms            | 127 ms                              | 136 ms         |
+| dev の起動（MDX 200 ページ）       | 1606 ms           | 321 ms                              | 165 ms         |
+
+- **satteri を既定にした。** 静的ビルドの 200 ページで、ブラウザーに出る中身が @mdx-js/mdx と全ページ同じだった。GFM と frontmatter は satteri では既定で有効なので切って渡す（Storybook も remark-gfm を足さなければ GFM なし）
+- **@mdx-js/mdx は残す。** satteri が入っていなければこちらを使う。remark / rehype のプラグインは satteri では使えない（独自のプラグイン API）ので、設定に Storybook と同じ `mdxPluginOptions.mdxCompileOptions` があるときは、satteri が入っていても @mdx-js/mdx で変換する（無ければ入れるよう案内して止まる）
+- **mdxjs-rs は使わない。** npm のパッケージが無く（OS 別のバイナリを自前で配ることになる）、2025-06 から更新が無い。今の serde と組むと、そのままではビルドできなかった
+- **依存にはしない。** web-catalog の依存はゼロのまま。satteri も @mdx-js/mdx も任意の peer 依存で、MDX を使う人だけが入れる。入れるのも軽い（npm・キャッシュ無し: @mdx-js/mdx 104 パッケージ・9.9 MB・約 2.9 秒 → satteri 3 パッケージ・5.0 MB・約 1.0 秒。bun は約 0.35 → 0.25 秒）。OS 別のバイナリは 3.2〜4.3 MB（linux-x64 4.3、darwin-arm64 3.4、win32-x64 3.5、wasm の予備 3.2）
+- **satteri の注意点（供給網）。** 0.x で、npm の管理者は 1 人。peer の範囲は `^0.11.7`（0.11 系だけ）、開発では 0.11.7 に固定し、上げるときは bench の比較をやり直す。壊れたら @mdx-js/mdx を入れれば戻れる。satteri は baseUrl を持たないので、相対 import はモジュールの頭（`function _createMdxContent` より前）だけ自前で絶対パスにする
 - **Bun のプラグイン（`onLoad`）にしなかった理由**: `Bun.build` にはプラグインを渡せるが、dev サーバー（HTML ルートの束ね）はプラグインを bunfig.toml からしか読まない。利用者の bunfig を書き換えずに dev と build を同じ道にするため、先に JS へ変換してから束ねる形にした
 - **一時フォルダに置く理由**: Bun の dev サーバーは node_modules の中を変わらないものとして扱い、`node_modules/.cache` に置くと HMR が効かない
 
@@ -103,7 +110,7 @@ web-catalog dev / build
 - ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach・afterEach・beforeAll・play の `mount`、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
-- アドオン API（[ADDONS.md](./ADDONS.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・i18n（`addons` に書いて入れる。MSW は Storybook と同じく msw-storybook-addon）
+- アドオン API（[addons/](./addons/index.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・i18n（`addons` に書いて入れる。MSW は Storybook と同じく msw-storybook-addon）
 - モジュールのモック（`sb.mock` / `mocks`・`__mocks__`・automock・`mocked()`）、`fn()` の mockReturnValue / mockResolvedValue など
 - ソースの表示: 色付け・行番号、`docs.source` の type / transform / language / format
 - URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
@@ -133,9 +140,9 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | 静的ビルド・HMR                                                                       | ある                                                                                                                                                                            |
 | Vitest アドオン（ストーリーを Vitest で回す）                                         | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）                                                                                                              |
 | Composition（別の Storybook を束ねる）                                                | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                                                                                                                |
-| アドオン API、measure・pseudo-states・themes・links・design                           | ある（[ADDONS.md](./ADDONS.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                    |
+| アドオン API、measure・pseudo-states・themes・links・design                           | ある（[addons/](./addons/index.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                |
 | MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え       | ある（MSW は本物の msw と msw-storybook-addon。Storybook と同じ）                                                                                                               |
-| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）             | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）                                                                                                      |
+| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）             | ある（[get-started/frameworks/](./get-started/frameworks/index.md)）。Astro もある（Storybook には無い）                                                                        |
 | Preact・Vue・Svelte・Lit のレンダラー                                                 | ある（.vue / .svelte は Bun のプラグイン）                                                                                                                                      |
 | Solid・Angular などのレンダラー                                                       | 無い（`RendererModule` を書けば足せる）                                                                                                                                         |
 | ビジュアルテスト（Chromatic の比較の部分）                                            | ある（`web-catalog test --visual`）                                                                                                                                             |

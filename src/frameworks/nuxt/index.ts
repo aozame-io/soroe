@@ -17,8 +17,11 @@ import { ownPath } from '../../ownPaths';
 export function nuxt(): UserConfig {
   return {
     renderer: ownPath('#internal/frameworks/nuxt/renderer'),
-    stories: ['{app,components,src}/**/*.stories.{ts,js}'],
+    // `app/components/X.stories.ts` → `components/X` (Storybook's `{ directory, files }`)
+    stories: [
+      { directory: 'app', files: '**/*.stories.{ts,js}' },
+      '{components,src}/**/*.stories.{ts,js}',
+    ],
     docs: ['{app,components,src,docs}/**/*.mdx', 'docs/**/*.md'],
-    titlePrefix: 'app/',
   };
 }

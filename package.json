@@ -52,7 +52,8 @@
     "./nuxt/app": "./src/frameworks/nuxt/mocks/app.ts",
     "./sveltekit": "./src/frameworks/sveltekit/index.ts",
     "./sveltekit/plugin": "./src/frameworks/sveltekit/plugin.ts",
-    "./sveltekit/navigation": "./src/frameworks/sveltekit/mocks/navigation.ts",
+    "./sveltekit/navigation.mock": "./src/frameworks/sveltekit/mocks/navigation.ts",
+    "./sveltekit/forms.mock": "./src/frameworks/sveltekit/mocks/forms.ts",
     "./addons/i18n": "./src/addons/i18n/index.ts",
     "./addons/i18n/manager": "./src/addons/i18n/manager.ts",
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
@@ -86,6 +87,7 @@
     "svelte": ">=5",
     "lit": ">=3",
     "@mdx-js/mdx": ">=3",
+    "satteri": "^0.11.7",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
     "@oven/bun-darwin-aarch64": ">=1.5.0",
@@ -131,6 +133,9 @@
       "optional": true
     },
     "@mdx-js/mdx": {
+      "optional": true
+    },
+    "satteri": {
       "optional": true
     },
     "astro": {
@@ -217,6 +222,7 @@
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "satteri": "0.11.7",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",

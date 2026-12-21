@@ -9,11 +9,29 @@ export type AddonEntry = string | { name: string; options?: Record<string, unkno
 
 export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
 
+/**
+ * One `stories` entry, as in Storybook's main.ts: a glob (relative to the root), or a folder with a
+ * glob inside it and a prefix for the auto-titles of its files.
+ */
+export type StoriesEntry =
+  | string
+  | { directory: string; files?: string | undefined; titlePrefix?: string | undefined };
+
 export type UserConfig = {
-  /** Globs (relative to root) that locate story files. */
-  stories?: string[] | undefined;
-  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `@mdx-js/mdx`). */
+  /**
+   * Where the stories are. Auto-titles are the path after the entry's folder (for a glob, the part
+   * before its first wildcard), behind `titlePrefix`: `'src/**\/*.stories.tsx'` gives
+   * `src/components/Button.stories.tsx` the title `components/Button`.
+   */
+  stories?: StoriesEntry[] | undefined;
+  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `satteri` or `@mdx-js/mdx`). */
   docs?: string[] | undefined;
+  /**
+   * Like the `mdxPluginOptions` option of Storybook's docs addon: `mdxCompileOptions` is passed to
+   * `@mdx-js/mdx` (e.g. `{ remarkPlugins: [remarkGfm] }`). When set, MDX is compiled with
+   * `@mdx-js/mdx` (install it), not satteri, which can't run remark / rehype plugins.
+   */
+  mdxPluginOptions?: { mdxCompileOptions?: Record<string, unknown> | undefined } | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
@@ -36,8 +54,6 @@ export type UserConfig = {
   port?: number | undefined;
   /** Extra HTML injected into the preview iframe `<head>`. */
   previewHead?: string | undefined;
-  /** Path prefix stripped when deriving titles from file paths. */
-  titlePrefix?: string | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
@@ -54,6 +70,12 @@ export type UserConfig = {
    * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
    */
   addons?: AddonEntry[] | undefined;
+  /**
+   * The framework, as Storybook's `framework` in main.ts: an addon entry (usually a preset file)
+   * whose preview annotations come before every addon's and the project's. Set by the framework
+   * presets (`...sveltekit()`), not by hand.
+   */
+  framework?: AddonEntry | undefined;
   /**
    * Turn built-in features off, like Storybook's `features` in main.ts:
    * `{ backgrounds: false, measure: false, outline: false, viewport: false, controls: false,
@@ -74,7 +96,7 @@ export type UserConfig = {
    * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
-   * Needs `react` and `react-dom` in the project. See docs/ADDONS.md for what is supported.
+   * Needs `react` and `react-dom` in the project. See docs/addons/storybook-addons.md for what is supported.
    */
   managerMode?: 'light' | 'react' | undefined;
   /**

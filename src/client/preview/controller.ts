@@ -3,7 +3,6 @@ import { readAnnotations } from '../../annotations';
 import {
   createContext,
   prepareStory,
-  rendererOptions,
   runAfterEach,
   runBeforeEach,
   withLoaders,
@@ -14,6 +13,7 @@ import { csfMeta, storyExportFor } from '../../factoryTags';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
+import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';

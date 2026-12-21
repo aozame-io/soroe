@@ -1,9 +1,10 @@
-import { assert, find, type Meta, type StoryObj } from 'web-catalog';
-import { goto } from 'web-catalog/sveltekit/navigation';
+import { goto } from '$app/navigation';
+import type { Meta, StoryObj } from 'web-catalog';
+import { expect, userEvent, within } from 'web-catalog/test';
 
 import PostCard from './PostCard.svelte';
 
-/** `goto` は記録だけしてページを移らない。`$env/static/public` は .env の PUBLIC_* から。 */
+/** `goto` は記録だけしてページを移らない（Actions に出る）。`$env/static/public` は .env の PUBLIC_* から。 */
 const meta = {
   tags: ['autodocs'],
   title: 'components/PostCard',
@@ -19,9 +20,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  play: ({ canvasElement }) => {
-    assert(canvasElement.textContent.includes('support@example.com'), '公開の環境変数が出ていない');
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    assert(goto.mock.calls[0]?.[0] === '/blog/hello-bun', 'goto が呼ばれていない');
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/support@example\.com/u)).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: '続きを読む' }));
+    await expect(goto).toHaveBeenCalledWith('/blog/hello-bun');
   },
 };

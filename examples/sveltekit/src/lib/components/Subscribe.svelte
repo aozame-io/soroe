@@ -1,7 +1,7 @@
 <script lang="ts">
-  // $app/stores（古い書き方）と use:enhance を使うフォーム
+  // $app/state の page と use:enhance を使うフォーム
   import { enhance } from '$app/forms';
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
 
   let message = $state('');
 </script>
@@ -16,5 +16,5 @@
   <label>メール <input name="email" type="email" required /></label>
   <button>登録</button>
   {#if message}<p role="status">{message}</p>{/if}
-  <small>{$page.url.pathname}</small>
+  <small>{page.url.pathname}</small>
 </form>

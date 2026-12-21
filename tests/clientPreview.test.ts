@@ -43,6 +43,8 @@ const entries: IndexEntry[] = [
   story('never-mounted', 'NeverMounted'),
   story('after-each-fails', 'AfterEachFails'),
   story('after-each', 'AfterEach'),
+  story('empty', 'Empty'),
+  story('portaled', 'Portaled'),
   {
     id: 'guides-page--docs',
     title: 'Guides/Page',
@@ -117,6 +119,16 @@ const buttonStories: CsfModule = {
     },
   },
   A11yOff: { parameters: { a11y: { test: 'off' } } },
+  Empty: { render: () => document.createComment('nothing') },
+  Portaled: {
+    render: () => {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      dialog.textContent = 'in a portal';
+      document.body.append(dialog);
+      return document.createComment('portal');
+    },
+  },
   Clickable: {
     render: (args: Record<string, unknown>) => {
       const b = document.createElement('button');
@@ -364,7 +376,7 @@ describe('preview runtime', () => {
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('.wc-docs-desc strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
-    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(9);
+    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(11);
     expect(docs.querySelector('.wc-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
@@ -465,6 +477,15 @@ describe('preview runtime', () => {
 
     const play = await runtime.test('button--failing-play');
     expect(play).toMatchObject({ status: 'failed', play: 'failed', error: 'play failed' });
+
+    // A renderer that mounts nothing without throwing must not pass (a blank Vue / Svelte build did).
+    // (the docs page above rendered Portaled too; drop its dialog so it doesn't count as output)
+    for (const el of document.querySelectorAll('body > [role="dialog"]')) el.remove();
+    const empty = await runtime.test('button--empty');
+    expect(empty).toMatchObject({ status: 'failed' });
+    expect(empty.error).toContain('rendered nothing');
+    // Content a story appends to <body> (a portal) is its output.
+    expect(await runtime.test('button--portaled')).toMatchObject({ status: 'passed' });
   }, 15_000);
 
   test('play with mount renders only when mount() is called; afterEach runs after play', async () => {

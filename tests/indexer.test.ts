@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { loadConfig } from '../src/config';
 import { docsStories } from '../src/docsStories';
 import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
+import { toTitleSpec } from '../src/storiesSpec';
 
 const csf = `
 import { Button } from './Button';
@@ -112,6 +113,7 @@ describe('analyzeCsf', () => {
       'export default {}; export const A = {};',
       'x.stories.ts',
       'src/widgets/Card.stories.ts',
+      [toTitleSpec('src/**/*.stories.ts')],
     );
     expect(i.title).toBe('widgets/Card');
   });
@@ -177,6 +179,22 @@ test('CSF files sharing a title share one docs page', async () => {
     expect(docsStories(index, docs).map((e) => [e.id, e.importPath])).toEqual([
       ['shared--one', './src/a.stories.ts'],
       ['shared--two', './src/b.stories.ts'],
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path and heading', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-md-title-'));
+  try {
+    await Bun.write(join(root, 'src/components/Card.docs.md'), '# Usage\n\nText');
+    await Bun.write(join(root, 'docs/intro.md'), '# Welcome\n');
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    expect(Object.values(index.entries).map((e) => [e.title, e.name])).toEqual([
+      ['components/Card', 'Usage'],
+      ['intro', 'Welcome'],
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });
