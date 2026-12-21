@@ -38,11 +38,9 @@ const transpilers = new Map<string, Bun.Transpiler>();
 
 function transpilerFor(file: string): Bun.Transpiler {
   const loader = Object.entries(LOADERS).find(([ext]) => file.endsWith(ext))?.[1] ?? 'js';
-  const cached = transpilers.get(loader);
-  if (cached !== undefined) return cached;
-  const created = new Bun.Transpiler({ loader });
-  transpilers.set(loader, created);
-  return created;
+  const transpiler = transpilers.get(loader) ?? new Bun.Transpiler({ loader });
+  transpilers.set(loader, transpiler);
+  return transpiler;
 }
 
 async function findStoryFiles(config: Pick<ResolvedConfig, 'root' | 'stories'>): Promise<string[]> {
@@ -187,9 +185,10 @@ async function indexMarkdownDocs(
   return Promise.all(
     files.map(async (file): Promise<IndexEntry> => {
       const rel = relative(config.root, file).replaceAll('\\', '/');
+      const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs);
+      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs, titlePath);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')

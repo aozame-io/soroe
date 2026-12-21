@@ -1,0 +1,109 @@
+# Addons API
+
+## Manager
+
+Import from `web-catalog/manager` (Storybook: `storybook/manager-api`).
+
+### Registering
+
+- `addons.register(id, (api) => { … })` runs once when the UI starts; add elements inside it.
+- `addons.add(id, element)` adds a panel, tool or page ([Addon types](./addon-types.md)).
+- `addons.setConfig(options)` configures the UI ([Features and behavior](../configure/features-and-behavior.md)).
+- `addons.getChannel()` returns the event channel.
+
+### Hooks
+
+Call hooks from capitalized functions, in the same order on every call, as in React.
+
+| Hook                                                        | Returns                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `useStorybookApi()`                                         | The API below                                                             |
+| `useStorybookState()`                                       | `storyId`, `viewMode`, `path` and more                                    |
+| `useParameter(key, defaultValue)`                           | `parameters[key]` of the selected story                                   |
+| `useGlobals()`                                              | `[globals, updateGlobals, storyGlobals, userGlobals]`                     |
+| `useGlobalTypes()`, `useArgTypes()`                         | The global types, the story's arg types                                   |
+| `useArgs()`                                                 | `[args, updateArgs, resetArgs, initialArgs]`                              |
+| `useAddonState(id, initial)`, `useSharedState(id, initial)` | `[state, setState]`, shared between the manager and the preview           |
+| `useChannel({ event: handler })`                            | `emit`. One subscription per call site, always calling the latest handler |
+
+### API
+
+The `api` passed to `register` and returned by `useStorybookApi()`:
+
+- **Stories**: `getCurrentStoryData`, `getCurrentParameter`, `getData`, `selectStory(idOrTitle, name?)`,
+  `navigate(path)`
+- **URL**: `getUrlState`, `getQueryParam`
+- **Args and globals**: `getGlobals`, `getStoryGlobals`, `getUserGlobals`, `getGlobalTypes`,
+  `updateGlobals`, `updateStoryArgs`, `resetStoryArgs`
+- **Events**: `emit`, `on` (returns an unsubscribe function), `off`, `once`, `getChannel`
+- **State and shortcuts**: `getAddonState`, `setAddonState`, `setAddonShortcut` (`showInMenu: true` also
+  lists it in the sidebar menu; users can rebind it on the shortcuts page), `getShortcutKeys`
+- **Settings pages and editor**: `changeSettingsTab('about' | 'shortcuts')`, `closeSettings`,
+  `openInEditor({ file, line?, column? })` (dev server only)
+- **Layout**: `togglePanel`, `togglePanelPosition`, `toggleNav`, `toggleToolbar`, `toggleFullscreen`,
+  `getSelectedPanel`, `setSelectedPanel`
+- **Notifications**: `addNotification`, `clearNotification`
+
+```ts file=addons/shortcut/manager.ts
+import { addons } from 'web-catalog/manager';
+
+addons.register('acme/shortcut', (api) => {
+  void api.setAddonShortcut('acme/shortcut', {
+    label: 'Log the current story',
+    defaultShortcut: ['L'],
+    actionName: 'log',
+    showInMenu: true,
+    action: () => {
+      console.log(api.getCurrentStoryData()?.id);
+    },
+  });
+});
+```
+
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({ addons: ['./addons/shortcut'] });
+```
+
+### Building UI
+
+`render` functions return DOM. `h(tag, attributes, ...children)` creates elements; `toolButton`,
+`toolSelect`, `toolMenu` (a list of checkboxes), `toolSeparator` and `icon` match the built-in toolbar.
+To use a framework, create an element and mount into it yourself.
+
+## Preview
+
+Import from `web-catalog/preview-api` (Storybook: `storybook/preview-api`). A preview module exports
+the same annotations as a preview file: `decorators`, `parameters`, `globalTypes`, `initialGlobals`,
+`loaders`, `beforeEach`, `afterEach`, `beforeAll`, `argTypes`, `tags`.
+
+- **Hooks**, for decorators and render functions: `useArgs`, `useGlobals`, `useParameter`,
+  `useStoryContext`, `useChannel`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `useState`,
+  `useReducer`.
+- **Channel**: `addons.getChannel()` with `emit`, `on`, `off` and `once`. Events reach both the manager
+  and the preview. Payloads must be structured-cloneable (no functions or DOM nodes).
+- To apply an addon's preview in portable stories, pass it to `setProjectAnnotations([addonPreview, preview])`.
+
+`onStoryRendered`, `onStoryFinished`, `onStoryCleanup`, `onDocsRendered` and
+`definePreviewAddon({ setup })` also exist; they are specific to web-catalog. Listening to the
+`STORY_RENDERED` and similar events on the channel does the same and also works in Storybook.
+
+## Events
+
+`web-catalog/core-events` exports Storybook's event names, with the same values: `STORY_CHANGED`,
+`STORY_PREPARED`, `STORY_RENDERED`, `STORY_FINISHED`, `STORY_ERRORED`, `DOCS_RENDERED`,
+`STORY_ARGS_UPDATED`, `GLOBALS_UPDATED`, `UPDATE_STORY_ARGS`, `RESET_STORY_ARGS`, `UPDATE_GLOBALS`,
+`FORCE_RE_RENDER`, `FORCE_REMOUNT`, `SELECT_STORY`, `SHARED_STATE_CHANGED`, `SHARED_STATE_SET`.
+
+Prefix your own events with your addon's id (`acme/notes/highlight`).
+
+## Differences from Storybook
+
+- In the default UI, `render` returns DOM rather than React elements, and the hooks are
+  web-catalog's own implementation. React addons can run in the
+  [compatibility mode](./storybook-addons.md).
+- Manager hooks cannot hold component state with `useState`; keep state in `useAddonState` or in your
+  own variables.
+- Internal API methods (`getElements`, `expandAll`...) and `storybook/internal/components` are not
+  available in the default UI.

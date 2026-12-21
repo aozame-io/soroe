@@ -91,7 +91,7 @@ export type UserConfig = {
    * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
-   * Needs `react` and `react-dom` in the project. See docs/ADDONS.md for what is supported.
+   * Needs `react` and `react-dom` in the project. See docs/addons/storybook-addons.md for what is supported.
    */
   managerMode?: 'light' | 'react' | undefined;
   /**

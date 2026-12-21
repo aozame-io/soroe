@@ -1,0 +1,63 @@
+# Main config
+
+`web-catalog.config.ts` (or `.js`) at the project root. Wrap the object in `defineConfig` for types.
+Every option is optional.
+
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  title: 'Acme UI',
+  stories: ['src/**/*.stories.{ts,tsx}'],
+  docs: ['src/**/*.mdx', 'docs/**/*.md'],
+  renderer: 'react',
+  storySort: { order: ['Introduction', 'Components', '*'] },
+  addons: ['web-catalog/addons/themes'],
+  features: { measure: false },
+  tags: { experimental: { defaultFilterSelection: 'exclude' } },
+  port: 6006,
+  outDir: 'catalog-static',
+  visual: { threshold: 0.1 },
+});
+```
+
+| Option             | Type and default                                                                                                                             | See                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `title`            | `string`. Shown at the top of the sidebar                                                                                                    | [Theming](../configure/theming.md) for a logo                                     |
+| `stories`          | Globs or `{ directory, files, titlePrefix }`. Default `['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}']` | [Writing stories](../writing-stories/index.md)                                    |
+| `docs`             | Globs. Default `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`                                                                  | [Writing docs](../writing-docs/index.md)                                          |
+| `mdxPluginOptions` | `{ mdxCompileOptions }` passed to `@mdx-js/mdx` (remark / rehype plugins)                                                                    | [MDX](../writing-docs/mdx.md#remark-and-rehype-plugins)                           |
+| `renderer`         | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` or a module path. Default: detected from `package.json`           | [Frameworks](../get-started/frameworks/index.md)                                  |
+| `preview`          | Path of the preview file. Default `.web-catalog/preview.ts(x)` or `catalog.preview.ts(x)`                                                    | [Preview](./preview.md)                                                           |
+| `manager`          | Path of the manager file. Default `.web-catalog/manager.ts(x)`                                                                               | [Features and behavior](../configure/features-and-behavior.md)                    |
+| `storySort`        | `{ order, method }` or a compare function                                                                                                    | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
+| `addons`           | Package names, paths, or `{ name, options }`                                                                                                 | [Addons](../addons/index.md)                                                      |
+| `features`         | `{ actions, backgrounds, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default                   | [Essentials](../essentials/index.md)                                              |
+| `tags`             | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                              | [Tags](../writing-stories/tags.md)                                                |
+| `managerMode`      | `'light'` (default) or `'react'`                                                                                                             | [Storybook addons](../addons/storybook-addons.md)                                 |
+| `refs`             | `{ [id]: { title, url, expanded? } \| false }`                                                                                               | [Composition](../sharing/composition.md)                                          |
+| `mocks`            | Module paths or package names, or `{ path, spy }`                                                                                            | [Mocking modules](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
+| `staticDirs`       | Folders served and copied to the build: `'public'` or `{ from, to }`. Default `['public']` if it exists                                      | [Assets](../configure/images-and-assets.md)                                       |
+| `previewHead`      | HTML added to the canvas page's `<head>`                                                                                                     | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
+| `define`           | `{ [expression]: code }`, replaced at build time                                                                                             | [Environment variables](../configure/environment-variables.md)                    |
+| `port`             | Dev and preview server port. Default `6006`                                                                                                  | [CLI](./cli.md)                                                                   |
+| `outDir`           | Build output folder. Default `catalog-static`                                                                                                | [Publish](../sharing/publish.md)                                                  |
+| `visual`           | Default `parameters.visual`, plus `dir` and `reportDir`                                                                                      | [Visual tests](../writing-tests/visual-testing.md)                                |
+
+Framework presets (`nextjs()`, `nuxt()`, `sveltekit()`, `astro()`) return a partial config to spread
+into yours.
+
+## Compared with Storybook's `main.ts`
+
+| Storybook                                                                 | web-catalog                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `stories` (including `{ directory, files, titlePrefix }` objects)         | `stories`                                                                |
+| `framework`                                                               | `renderer`, or a framework preset                                        |
+| `staticDirs`                                                              | `staticDirs`                                                             |
+| `previewHead`                                                             | `previewHead`                                                            |
+| `env`                                                                     | `define`                                                                 |
+| `typescript`, `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder` | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |
+| `core.disableTelemetry`                                                   | Not needed: nothing is collected                                         |
+
+**Not yet supported:** `previewBody`, `managerHead`, `docs.defaultName`, `docs.docsMode`, `logLevel`,
+`indexers`, `build.test`, and `security` options.

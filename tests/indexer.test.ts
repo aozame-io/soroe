@@ -185,6 +185,22 @@ test('CSF files sharing a title share one docs page', async () => {
   }
 });
 
+test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path and heading', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-md-title-'));
+  try {
+    await Bun.write(join(root, 'src/components/Card.docs.md'), '# Usage\n\nText');
+    await Bun.write(join(root, 'docs/intro.md'), '# Welcome\n');
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    expect(Object.values(index.entries).map((e) => [e.title, e.name])).toEqual([
+      ['components/Card', 'Usage'],
+      ['intro', 'Welcome'],
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('same title but different meta ids get separate docs pages', async () => {
   const root = await mkdtemp(join(tmpdir(), 'wc-meta-id-'));
   try {

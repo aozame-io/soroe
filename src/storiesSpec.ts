@@ -37,11 +37,19 @@ export function toTitleSpec(entry: StoriesEntry): TitleSpec {
   };
 }
 
-/** The auto-title of `relPath` (relative to the root), from the first spec that matches it. */
-export function titleFor(relPath: string, specs: readonly TitleSpec[]): string {
+/**
+ * The auto-title of `relPath` (relative to the root), from the first spec that matches it. `titlePath`
+ * is titled instead when given (`Card.docs.md` takes the title of `Card.md`, like its stories).
+ */
+export function titleFor(
+  relPath: string,
+  specs: readonly TitleSpec[],
+  titlePath = relPath,
+): string {
   const rel = clean(relPath);
   const spec = specs.find((s) => new Bun.Glob(s.glob).match(rel));
-  return spec === undefined ? autoTitle(rel) : autoTitle(rel, spec.directory, spec.titlePrefix);
+  const path = clean(titlePath);
+  return spec === undefined ? autoTitle(path) : autoTitle(path, spec.directory, spec.titlePrefix);
 }
 
 /** `stories` of the config file, without trusting its shape. */
