@@ -9,6 +9,7 @@
 #   scripts/release.sh check                   全パッケージの version が本体と同じか確かめる（lint:deps）
 #   scripts/release.sh plan                    本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
 #   scripts/release.sh publish                 まだ出ていないパッケージを npm に出す。本体が先
+#   scripts/release.sh retag                   正式版を出したら、それより古い版を指す alpha・beta・rc の dist-tag をその版に寄せる
 #   scripts/release.sh release                 タグ v<版> と GitHub のリリースを作る（無ければ。gh を使う）
 #
 # publish と release は「npm やタグの今の状態」を見て足りない分だけを行うので、途中で落ちても
@@ -148,6 +149,46 @@ publish() {
   done
 }
 
+# a が b より古いか（a はプレリリースでもよい、b は正式版）。x.y.z を数で比べ、同じならプレリリースのほうが古い
+older_than_release() {
+  local a=$1 b=$2 a_core i
+  a_core=${a%%-*}
+  local -a x y
+  IFS=. read -r -a x <<<"$a_core"
+  IFS=. read -r -a y <<<"$b"
+  for i in 0 1 2; do
+    ((x[i] < y[i])) && return 0
+    ((x[i] > y[i])) && return 1
+  done
+  [[ $a == *-* ]]
+}
+
+# 正式版を出したあと、alpha・beta・rc の dist-tag がそれより古い版を指していたら正式版に寄せる。
+# npm i soroe@beta が、もう出た正式版より古い beta を入れないようにするため。
+# 新しいプレリリース（例: 次の版の beta）を指している dist-tag は動かさない。無い dist-tag は作らない
+retag() {
+  local version dir name tags tag current
+  version=$(field . version)
+  if [[ $version == *-* ]]; then
+    echo "$version はプレリリースなので dist-tag は寄せない"
+    return 0
+  fi
+  while IFS= read -r dir; do
+    name=$(field "$dir" name)
+    # 公開パッケージの dist-tag は認証なしで読める
+    tags=$(curl -fsS "https://registry.npmjs.org/-/package/${name//\//%2f}/dist-tags")
+    for tag in alpha beta rc; do
+      current=$(jq -r --arg tag "$tag" '.[$tag] // empty' <<<"$tags")
+      [[ -n $current ]] || continue
+      if older_than_release "$current" "$version"; then
+        echo "$name: $tag を $current から $version に寄せる"
+        # Trusted Publishing では、信頼の設定で「npm dist-tag を許可」にしておく（npm 11.21.0 以上）
+        npm dist-tag add "$name@$version" "$tag"
+      fi
+    done
+  done < <(packages)
+}
+
 release() {
   local version tag flags=() dir
   version=$(field . version)
@@ -175,9 +216,10 @@ version) version "${2:-}" ;;
 check) check ;;
 plan) plan ;;
 publish) publish ;;
+retag) retag ;;
 release) release ;;
 *)
-  echo "使い方: $0 version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | plan | publish | release" >&2
+  echo "使い方: $0 version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | plan | publish | retag | release" >&2
   exit 2
   ;;
 esac

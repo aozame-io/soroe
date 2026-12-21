@@ -7,7 +7,8 @@
 #   1. version: 版がそろっているかと、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる
 #   2. ci: CI（ci.yml）を丸ごと回す。落ちた版は出さない
 #   3. publish: 環境 npm で、全パッケージを npm に公開する（Trusted Publishing。トークンを置かない）。
-#      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/soroe/v/0.0.2）
+#      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/soroe/v/0.0.2）。
+#      正式版なら、古い版を指す alpha・beta・rc の dist-tag もその版に寄せる
 #   4. release: タグ v<版> と GitHub のリリースを作る
 #
 # **npm への認証は Trusted Publishing（OIDC）。** npmjs.com の各パッケージの設定で、このリポジトリの
@@ -106,6 +107,8 @@ jobs:
             export NPM_CONFIG_USERCONFIG=$npmrc
           fi
           scripts/release.sh publish
+          # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i soroe@beta が古い beta を入れないように）
+          scripts/release.sh retag
 
   release:
     name: タグと GitHub のリリース

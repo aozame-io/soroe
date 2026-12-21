@@ -56,7 +56,8 @@ mise run release:version -- 0.1.0-beta.0  # 段を飛ばすときや、次のマ
 
 - 同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.0.2-beta.1`）
 - プレリリースは `latest` を動かさない。`npm i soroe` の人は正式版のまま
-- dist-tag は段ごとに最後に出した版を指す（`soroe@beta` は最新の beta。正式版を出しても前の beta を指したまま）
+- dist-tag は段ごとに最後に出した版を指す（`soroe@beta` は最新の beta）
+- 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.0`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
 - GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 
@@ -87,18 +88,19 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
    - Repository: `soroe`
    - Workflow filename: `release.yml`
    - Environment name: `npm`
-   - Allowed actions: `npm publish` を許可する（既定は `npm stage publish` だけ）
+   - Allowed actions: `npm publish` と **Allow npm dist-tag** を入れる（既定は `npm stage publish` だけ。dist-tag は正式版を出したときに alpha・beta・rc を寄せるのに使う。npm 11.21.0 以上が要り、mise の node に付く npm で足りる）
 5. 同じ Settings の Publishing access を **Require two-factor authentication and disallow tokens** にする
 6. `NPM_TOKEN` を GitHub から消し、npmjs.com でトークンを取り消す
 
 信頼の設定は、作ってから 2 日以内に 1 回公開に成功しないと失効する。設定したら早めに次の版（0.0.2）を出して確かめる。
 
-`npm trust github <パッケージ名> --file release.yml --repo aozame-io/soroe --env npm --allow-publish` でも同じ設定ができる（npm 11.15.0 以上、2FA つきのログインが要る）。
+`npm trust github <パッケージ名> --file release.yml --repo aozame-io/soroe --env npm --allow-publish` でも作れる（npm 11.15.0 以上、2FA つきのログインが要る）。ただし CLI には「npm dist-tag を許可」の指定が無いので、作ったあとに npmjs.com で **Allow npm dist-tag** を入れる。
 
 `packages/` にパッケージを足したら、この表に足し、`version` を本体とそろえ、最初の 1 回をトークンで出して信頼を設定する。
 
 ## うまくいかないとき
 
+- **dist-tag を寄せるところで落ちる（trusted publisher cannot manage dist-tags）**: そのパッケージの信頼の設定で Allow npm dist-tag が入っているか。直したら Release を手で起動し直す（公開済みは飛ばして、dist-tag だけ寄せる）
 - **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` が環境 `npm` に入っているか
 - **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る
 - **同じ版を出し直したい**: できない（npm は一度使った版番号を再利用させない）。版を上げて出す
