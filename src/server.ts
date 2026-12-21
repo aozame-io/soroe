@@ -43,8 +43,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
   const iframe = htmlBundle(await import(iframePath));
-  const managerJs = await buildManager();
-  let managerDoc = await managerHtml(config, true);
+  const manager = await buildManager();
+  let managerDoc = managerHtml(config, true, manager);
 
   const sockets = new Set<ServerWebSocket>();
   const broadcast = (msg: ReloadMessage): void => {
@@ -62,10 +62,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         '/iframe.html': iframe,
         '/': () => html(managerDoc),
         '/index.html': () => html(managerDoc),
-        '/manager.js': () =>
-          new Response(managerJs, {
-            headers: { 'content-type': 'text/javascript; charset=utf-8' },
-          }),
+        ...Object.fromEntries(
+          [...manager.files].map(([path, blob]) => [`/${path}`, () => new Response(blob)]),
+        ),
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
         '/index.json': async () => {
           await pending?.promise;
@@ -117,7 +116,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     changed = new Set();
     if (config.configFile !== undefined && batch.includes(config.configFile)) {
       config = await loadConfig(cwd, overrides);
-      managerDoc = await managerHtml(config, true);
+      managerDoc = managerHtml(config, true, manager);
       log.info('config reloaded');
     }
     const startedAt = performance.now();
