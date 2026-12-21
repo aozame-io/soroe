@@ -1,0 +1,4 @@
+# Tailwind CSS v4 を Bun のバンドラープラグインで通す。dev サーバー（Bun）も
+# `web-catalog build` もここを読む。Bun で Tailwind を使うプロジェクトの bunfig そのまま。
+[serve.static]
+plugins = ["bun-plugin-tailwind"]

@@ -33,12 +33,15 @@
     "types": ["bun"],
     "skipLibCheck": true,
     "resolveJsonModule": true,
+    // bin/ は Node でも動く素の JS（JSDoc で型を付ける）。型は同じ厳しさで見る
+    "allowJs": true,
+    "checkJs": true,
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
     "paths": {
       "web-catalog": ["./src/index.ts"]
     }
   },
-  "include": ["src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
+  "include": ["bin", "src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
   "exclude": ["examples/hono"]
 }

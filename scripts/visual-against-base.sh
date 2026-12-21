@@ -13,7 +13,8 @@ report_dir=${2:-visual-report}
 snapshots=$(mktemp -d)
 trap 'rm -rf "$snapshots"' EXIT
 
-(cd "$base_dir" && bun install --frozen-lockfile)
+# 依存だけ入れる（prepare の Git フックの導入などは base の作業ツリーでは要らない）
+(cd "$base_dir" && bun install --frozen-lockfile --ignore-scripts)
 
 # base は base 自身の CLI で撮る。いまの CLI で base の例を束ねると、レンダラー（いまの node_modules の React）と
 # ストーリー（base の node_modules の React）で React が 2 つになり、フックが動かない。
@@ -24,7 +25,7 @@ if ! grep -q -- "--visual" "$base_dir/src/cli.ts"; then
 fi
 
 status=0
-for example in react hono vanilla; do
+for example in react hono vanilla tailwind; do
   if [ -d "$base_dir/examples/$example" ]; then
     # base 側で落ちるストーリーがあっても、撮れたぶんは基準にする（撮れなかったものは PR 側で「新規」になる）
     echo "::group::base の $example を撮る"
