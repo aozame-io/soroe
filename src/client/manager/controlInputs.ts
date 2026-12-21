@@ -74,14 +74,16 @@ function colorInput({ value, config, set }: Input): HTMLElement {
       set(field.value);
     },
   });
-  const swatches = (config.presetColors ?? []).map((pc) =>
-    h('button', {
+  const swatches = (config.presetColors ?? []).map((pc) => {
+    const { color, title } = typeof pc === 'string' ? { color: pc, title: pc } : pc;
+    return h('button', {
       class: 'wc-swatch',
-      style: `background:${pc}`,
-      title: pc,
-      onClick: () => set(pc),
-    }),
-  );
+      style: `background:${color}`,
+      title: title ?? color,
+      'aria-label': title ?? color,
+      onClick: () => set(color),
+    });
+  });
   return h('div', { class: 'wc-row wc-color' }, picker, field, ...swatches);
 }
 

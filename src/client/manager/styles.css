@@ -609,8 +609,21 @@ kbd {
   color: var(--muted);
 }
 
+.wc-col-default {
+  width: 14%;
+  color: var(--muted);
+}
+
 .wc-col-control {
   width: 48%;
+}
+
+.wc-controls.is-expanded .wc-col-control {
+  width: 34%;
+}
+
+.wc-controls:not(.is-expanded) .wc-col-name {
+  width: 30%;
 }
 
 .wc-col-reset {
@@ -1132,7 +1145,8 @@ input[type="range"].wc-input {
     display: none;
   }
 
-  .wc-col-desc {
+  .wc-col-desc,
+  .wc-col-default {
     display: none;
   }
 }
