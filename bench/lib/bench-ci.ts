@@ -1,5 +1,5 @@
 // Measures a user's CI run with soroe: install (cold / warm cache) + --version + build + test.
-// Driven by ../ci.sh (env: WORK, RUNS, PMS, TARBALL, WC_DIR, LABEL, RESULTS).
+// Driven by ../ci.ts (env: WORK, RUNS, PMS, TARBALL, WC_DIR, LABEL, RESULTS).
 import {
   cpSync,
   existsSync,
@@ -83,7 +83,7 @@ writeFileSync(
       private: true,
       type: 'module',
       devDependencies: {
-        soroe: `file:${TARBALL}`,
+        '@soroe/soroe': `file:${TARBALL}`,
         react: dev.react,
         'react-dom': dev['react-dom'],
         '@mdx-js/mdx': dev['@mdx-js/mdx'],

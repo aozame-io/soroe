@@ -3,7 +3,10 @@ import noStoriesOf from '../src/rules/no-stories-of';
 import { run } from './ruleTester';
 
 run('no-renderer-packages', noRendererPackages, {
-  valid: ["import type { Meta } from 'soroe';", "import { nextjs } from '@storybook/nextjs';"],
+  valid: [
+    "import type { Meta } from '@soroe/soroe';",
+    "import { nextjs } from '@storybook/nextjs';",
+  ],
   invalid: [
     {
       code: "import type { Meta } from '@storybook/react';",

@@ -19,7 +19,7 @@ import { astroId } from './plugin';
 const PLUGIN = ownPath('#internal/frameworks/astro/plugin');
 const FILE = Symbol.for('soroe.astro.file');
 
-/** True when the project's bunfig.toml lists `soroe/astro/plugin`. */
+/** True when the project's bunfig.toml lists `@soroe/soroe/astro/plugin`. */
 export function usesAstro(config: ResolvedConfig): boolean {
   return config.plugins.some((p) => resolve(p) === PLUGIN);
 }

@@ -6,7 +6,7 @@
  *
  * ```toml
  * [serve.static]
- * plugins = ["soroe/plugins/vue"]
+ * plugins = ["@soroe/soroe/plugins/vue"]
  * ```
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
@@ -23,6 +23,8 @@ import { basename, dirname, join } from 'node:path';
 import type { BindingMetadata, registerTS } from '@vue/compiler-sfc';
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { cached } from '../compileCache';
+import { recordingReads } from '../docgen/declarations';
 import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
@@ -54,6 +56,37 @@ const SFC_FS = {
 };
 let typescriptRegistered = false;
 type TypeScript = ReturnType<Parameters<typeof registerTS>[0]>;
+type SfcFs = typeof SFC_FS;
+/** The registered `typescript`'s `sys` (what the compiler reads files through when it has one). */
+let typescriptSys: SfcFs | undefined;
+
+/** Project files the compiler read so far: its type cache is dropped for them before a recorded compile. */
+const typeFiles = new Set<string>();
+
+/**
+ * `fs` that tells `read` of every file the compiler looks at. The compiler keeps the types it read
+ * for the rest of the process; the project's are dropped first, so a compile reads (and reports)
+ * all of them again.
+ */
+function recordingFs(
+  base: SfcFs | undefined,
+  read: (path: string) => void,
+  compiler: { invalidateTypeCache: (file: string) => void },
+): SfcFs | undefined {
+  if (base === undefined) return undefined;
+  for (const file of typeFiles) compiler.invalidateTypeCache(file);
+  const seen = (file: string): string => {
+    // package types are left cached: they change only with the lockfile, which the cache key has
+    if (!file.includes('/node_modules/')) typeFiles.add(file);
+    read(file);
+    return file;
+  };
+  return {
+    fileExists: (file) => base.fileExists(seen(file)),
+    readFile: (file) => base.readFile(seen(file)),
+    realpath: (file) => base.realpath(file),
+  };
+}
 
 function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: string): boolean {
   if (typescriptRegistered) return true;
@@ -61,7 +94,13 @@ function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: s
   try {
     const path = load.resolve('typescript');
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- require() は any。vue/compiler-sfc も同じく typescript を require して渡す
-    compiler.registerTS(() => load(path) as TypeScript);
+    const ts = load(path) as TypeScript;
+    compiler.registerTS(() => ts);
+    typescriptSys = {
+      fileExists: (file) => ts.sys.fileExists(file),
+      readFile: (file) => ts.sys.readFile(file),
+      realpath: (file) => ts.sys.realpath?.(file) ?? file,
+    };
     typescriptRegistered = true;
   } catch {
     // not installed (yet): looked up again for the next file
@@ -73,11 +112,14 @@ function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: s
 export async function compileSfc(
   path: string,
   source?: string,
+  read?: (path: string) => void,
 ): Promise<{ code: string; ts: boolean }> {
   const compiler = await import('@vue/compiler-sfc');
   const { compileScript, compileTemplate, parse } = compiler;
   // typescript's own `sys` is the fs when it is there: its module resolution needs more than SFC_FS
-  const fs = registerTypeScript(compiler, dirname(path)) ? undefined : SFC_FS;
+  const base = registerTypeScript(compiler, dirname(path)) ? typescriptSys : SFC_FS;
+  const fs =
+    read === undefined ? (base === SFC_FS ? SFC_FS : undefined) : recordingFs(base, read, compiler);
   const text = source ?? (await Bun.file(path).text());
   // No source maps: the parts are joined into one module, and Bun maps the result
   const { descriptor, errors } = parse(text, { filename: path, sourceMap: false });
@@ -136,7 +178,9 @@ export async function compileSfc(
   const docgen =
     descriptor.scriptSetup === null
       ? undefined
-      : vueDocgen(descriptor.scriptSetup.content, path, basename(path, '.vue'));
+      : recordingReads(read ?? (() => undefined), () =>
+          vueDocgen(descriptor.scriptSetup?.content ?? '', path, basename(path, '.vue')),
+        );
   if (docgen !== undefined) parts.push(`_sfc_main.__docgenInfo = ${JSON.stringify(docgen)};`);
   parts.push(`_sfc_main.__file = ${JSON.stringify(basename(path))};`, 'export default _sfc_main;');
   return { code: parts.join('\n'), ts };
@@ -199,11 +243,16 @@ export function setupVue(
   const root = pluginRoot(build);
   build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
     const raw = await Bun.file(path).text();
-    const { code, ts } = await compileSfc(
-      path,
-      transform === undefined ? raw : await transform(raw, path),
-    );
-    return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
+    // a wrapping plugin's transform (Nuxt's auto-imports) reads more than this file: not cached
+    if (transform !== undefined) {
+      const { code, ts } = await compileSfc(path, await transform(raw, path));
+      return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
+    }
+    const { version } = await import('@vue/compiler-sfc');
+    return cached(root, ['vue', version, path, raw], async (read) => {
+      const { code, ts } = await compileSfc(path, raw, read);
+      return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
+    });
   });
   build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
     path: path.slice(STYLE_PREFIX.length),
@@ -211,7 +260,11 @@ export function setupVue(
   }));
   build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
     const [file = '', index = '0'] = path.split('?');
-    return { contents: await compileSfcStyle(file, Number(index)), loader: 'css' };
+    const { version } = await import('@vue/compiler-sfc');
+    return cached(root, ['vue-style', version, path, await Bun.file(file).text()], async () => ({
+      contents: await compileSfcStyle(file, Number(index)),
+      loader: 'css',
+    }));
   });
 }
 

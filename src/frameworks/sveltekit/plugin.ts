@@ -1,13 +1,13 @@
 /**
  * Bun bundler plugin for SvelteKit projects: compiles `.svelte` / `.svelte.ts` (like
- * `soroe/plugins/svelte`), resolves `$lib` (and `kit.alias` of svelte.config.js),
+ * `@soroe/soroe/plugins/svelte`), resolves `$lib` (and `kit.alias` of svelte.config.js),
  * swaps `$app/*` for browser mocks and inlines `$env/static/public` / `$env/dynamic/public`
  * from the project's .env files.
  *
  * ```toml
  * # bunfig.toml of the SvelteKit project (run soroe from that directory)
  * [serve.static]
- * plugins = ["soroe/sveltekit/plugin"]
+ * plugins = ["@soroe/soroe/sveltekit/plugin"]
  * ```
  */
 import { existsSync } from 'node:fs';

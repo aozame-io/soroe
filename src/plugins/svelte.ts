@@ -7,7 +7,7 @@
  *
  * ```toml
  * [serve.static]
- * plugins = ["soroe/plugins/svelte"]
+ * plugins = ["@soroe/soroe/plugins/svelte"]
  * ```
  *
  * `<script lang="ts">` is handled by the Svelte compiler itself. Component CSS is
@@ -20,6 +20,8 @@ import { dirname, join } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { cached } from '../compileCache';
+import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir, resolveExports } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
 
@@ -68,23 +70,29 @@ export function setupSvelte(build: PluginBuilder): void {
     const file = resolved.get(key);
     return file === undefined ? undefined : { path: file };
   });
+  const root = pluginRoot(build);
   build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
+    const source = await Bun.file(path).text();
     // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modernAst: true の版。重なった宣言の 1 つが非推奨なだけ
-    const { compile } = await import('svelte/compiler');
-    const result = compile(await Bun.file(path).text(), {
-      filename: path,
-      generate: 'client',
-      css: 'injected',
-      modernAst: true,
+    const { compile, VERSION } = await import('svelte/compiler');
+    return cached(root, ['svelte', VERSION, path, source], () => {
+      const result = compile(source, {
+        filename: path,
+        generate: 'client',
+        css: 'injected',
+        modernAst: true,
+      });
+      return { contents: result.js.code, loader: 'js' };
     });
-    return { contents: result.js.code, loader: 'js' };
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {
-    const { compileModule } = await import('svelte/compiler');
     const source = await Bun.file(path).text();
-    const js = path.endsWith('.ts') ? await transpiler.transform(source) : source;
-    const result = compileModule(js, { filename: path, generate: 'client' });
-    return { contents: result.js.code, loader: 'js' };
+    const { compileModule, VERSION } = await import('svelte/compiler');
+    return cached(root, ['svelte-module', VERSION, path, source], async () => {
+      const js = path.endsWith('.ts') ? await transpiler.transform(source) : source;
+      const result = compileModule(js, { filename: path, generate: 'client' });
+      return { contents: result.js.code, loader: 'js' };
+    });
   });
 }
 

@@ -48,7 +48,7 @@ class SvelteKitMockParametersRemovedError extends Error {
     super(
       `parameters.${key} was removed. Set the $app/* mocks in beforeEach instead, as in Storybook 11: ` +
         "`page.url = new URL(...)` (from '$app/state'), `formAction.mockResolvedValue(...)` " +
-        "(from 'soroe/sveltekit/forms.mock'), `mocked(goto).mockImplementation(...)`.",
+        "(from '@soroe/soroe/sveltekit/forms.mock'), `mocked(goto).mockImplementation(...)`.",
     );
     this.name = 'SvelteKitMockParametersRemovedError';
   }

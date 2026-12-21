@@ -5,11 +5,11 @@ root of your project; the dev server and `soroe build` both read it there:
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/plugins/vue"]
+plugins = ["@soroe/soroe/plugins/vue"]
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] });
 ```
@@ -69,8 +69,8 @@ A `render` function can return a VNode made with `h()`, or a component object wi
 since `vue` resolves to the full build that includes the template compiler:
 
 ```ts file=src/components/AppButton.stories.ts
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 import { h } from 'vue';
 
 import AppButton from './AppButton.vue';

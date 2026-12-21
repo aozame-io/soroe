@@ -20,13 +20,23 @@ async function project(files: Record<string, string>): Promise<void> {
   const modules = join(dir, 'node_modules');
   await mkdir(modules, { recursive: true });
   const all = await readdir(join(repo, 'node_modules'));
-  const names = all.filter((n) => !n.startsWith('.'));
+  // @soroe/* はスコープのディレクトリごと張ると、この後の @soroe/soroe がリポジトリの node_modules に書かれるので、中身を 1 つずつ張る
+  const names = all.filter((n) => !n.startsWith('.') && n !== '@soroe');
   await Promise.all(
     names.map((name) =>
       symlink(join(repo, 'node_modules', name), join(modules, name)).catch(() => undefined),
     ),
   );
-  await symlink(repo, join(modules, 'soroe')).catch(() => undefined);
+  await mkdir(join(modules, '@soroe'), { recursive: true });
+  const scoped = await readdir(join(repo, 'node_modules/@soroe')).catch(() => []);
+  await Promise.all(
+    scoped.map((name) =>
+      symlink(join(repo, 'node_modules/@soroe', name), join(modules, '@soroe', name)).catch(
+        () => undefined,
+      ),
+    ),
+  );
+  await symlink(repo, join(modules, '@soroe/soroe')).catch(() => undefined);
   const tsconfig = {
     compilerOptions: {
       strict: true,
@@ -63,7 +73,7 @@ describe('types in a project of its own', () => {
   test('Storybook-typed loaders and hooks (msw-storybook-addon) fit Preview and Meta', async () => {
     await project({
       '.soroe/preview.ts': `
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import type { AfterEach, BeforeEach } from 'storybook/internal/types';
 
@@ -85,7 +95,7 @@ export default preview;
 
   test('the check does catch errors (it is not vacuous)', async () => {
     await project({
-      'bad.ts': `import type { Preview } from 'soroe';\nexport const p: Preview = { loaders: [1] };\n`,
+      'bad.ts': `import type { Preview } from '@soroe/soroe';\nexport const p: Preview = { loaders: [1] };\n`,
     });
     const { ok } = check();
     expect(ok).toBe(false);

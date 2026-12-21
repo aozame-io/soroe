@@ -1,5 +1,5 @@
+import { sb, type Preview } from '@soroe/soroe';
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import { sb, type Preview } from 'soroe';
 
 import '../src/theme.css';
 

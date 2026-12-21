@@ -3,7 +3,7 @@
 Add Soroe as a development dependency and let it create a starting point:
 
 ```sh
-bun add -d soroe
+bun add -d @soroe/soroe
 bunx soroe init
 ```
 
@@ -18,6 +18,20 @@ bunx soroe init
 The renderer is picked from your `package.json`: the first of React (`react` and `react-dom`),
 Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
 `renderer` in the config file to choose another one (see [Frameworks](./frameworks.md)).
+
+### Pre-releases
+
+Versions that are not final yet are published under their own tags and never replace the default
+one. Install one to try upcoming changes early:
+
+```sh
+bun add -d @soroe/soroe@rc      # release candidate: expected to become the next release unchanged
+bun add -d @soroe/soroe@beta    # feature complete, still being tested
+bun add -d @soroe/soroe@alpha   # work in progress: APIs may still change
+```
+
+Keep the addons and the lint plugin on the same version as `soroe` (for example
+`@soroe/addon-mdx@beta` with `@soroe/soroe@beta`): every package is released together with one version.
 
 ## Start the catalog
 
@@ -44,9 +58,9 @@ You can install Soroe with any package manager. The `soroe` command is a small N
 script that looks for Bun and runs the catalog with it:
 
 ```sh
-npm i -D soroe    && npx soroe dev
-pnpm add -D soroe && pnpm exec soroe dev
-yarn add -D soroe && yarn soroe dev
+npm i -D @soroe/soroe    && npx soroe dev
+pnpm add -D @soroe/soroe && pnpm exec soroe dev
+yarn add -D @soroe/soroe && yarn soroe dev
 ```
 
 It uses, in order: the path in `SOROE_BUN`, the Bun that started it, a Bun 1.5.0 or later on

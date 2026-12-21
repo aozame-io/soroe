@@ -19,7 +19,7 @@ Svelte, Lit and hono). Set it explicitly in `soroe.config.ts` when a project has
 one of them:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'react' });
 ```
@@ -30,12 +30,12 @@ For components written for an application framework, a preset adds the renderer,
 (router, headers, images...) and the path aliases that framework uses. The framework itself is not
 started.
 
-| Framework | Preset            | Page                        |
-| --------- | ----------------- | --------------------------- |
-| Next.js   | `soroe/nextjs`    | [Next.js](./nextjs.md)      |
-| Nuxt      | `soroe/nuxt`      | [Nuxt](./nuxt.md)           |
-| SvelteKit | `soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
-| Astro     | `soroe/astro`     | [Astro](./astro.md)         |
+| Framework | Preset                   | Page                        |
+| --------- | ------------------------ | --------------------------- |
+| Next.js   | `@soroe/soroe/nextjs`    | [Next.js](./nextjs.md)      |
+| Nuxt      | `@soroe/soroe/nuxt`      | [Nuxt](./nuxt.md)           |
+| SvelteKit | `@soroe/soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
+| Astro     | `@soroe/soroe/astro`     | [Astro](./astro.md)         |
 
 ## Your own renderer
 

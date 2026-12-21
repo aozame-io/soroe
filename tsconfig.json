@@ -40,8 +40,8 @@
     "useDefineForClassFields": true,
     "paths": {
       "soroe": ["./src/index.ts"],
-      "soroe/bun-test": ["./src/bunTest.ts"],
-      "soroe/vitest": ["./src/vitest.ts"]
+      "@soroe/soroe/bun-test": ["./src/bunTest.ts"],
+      "@soroe/soroe/vitest": ["./src/vitest.ts"]
     }
   },
   "include": [
@@ -53,6 +53,7 @@
     "packages",
     "examples",
     "e2e",
+    "bench",
     "types",
     "*.ts",
     ".syncpackrc.ts"

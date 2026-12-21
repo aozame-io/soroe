@@ -5,7 +5,7 @@ default export holds annotations applied to every story; its imports (global CSS
 of the canvas bundle.
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import '../src/global.css';
 

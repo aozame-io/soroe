@@ -10,7 +10,7 @@ export async function init(cwd: string): Promise<void> {
   const isReact = config.renderer === 'react';
   const ext = isReact ? 'tsx' : 'ts';
   const files: Record<string, string> = {
-    'soroe.config.ts': `import { defineConfig } from 'soroe';
+    'soroe.config.ts': `import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   stories: ['src/**/*.stories.{ts,tsx,js,jsx}'],
@@ -18,7 +18,7 @@ export default defineConfig({
   title: 'My Catalog',
 });
 `,
-    '.soroe/preview.ts': `import type { Preview } from 'soroe';
+    '.soroe/preview.ts': `import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: {
@@ -29,8 +29,8 @@ const preview: Preview = {
 export default preview;
 `,
     [`src/stories/Example.stories.${ext}`]: isReact
-      ? `import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe';
+      ? `import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe';
 
 function Button({ label, primary = false, onClick }: { label: string; primary?: boolean; onClick?: () => void }) {
   return (
@@ -53,7 +53,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { primary: true } };
 export const Secondary: Story = {};
 `
-      : `import type { Meta, StoryObj } from 'soroe';
+      : `import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { label: string; primary: boolean };
 

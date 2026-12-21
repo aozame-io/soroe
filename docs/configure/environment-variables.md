@@ -5,7 +5,7 @@ whose names start with `STORYBOOK_` (in the shell or in `.env` files) are availa
 `process.env.STORYBOOK_NAME`, and the `env` option adds more:
 
 ```ts file=soroe.config.ts project=env
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   env: (env) => ({ ...env, API_URL: process.env['API_URL'] ?? 'https://api.example.com' }),
@@ -16,7 +16,7 @@ export default defineConfig({
 must be JSON-encoded:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   define: {

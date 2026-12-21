@@ -1,5 +1,5 @@
 /**
- * Entry of vendor/testing.js: everything `soroe/test` uses from Testing Library, user-event,
+ * Entry of vendor/testing.js: everything `@soroe/soroe/test` uses from Testing Library, user-event,
  * jest-dom, Vitest's expect / spy and chai, bundled into one file by scripts/vendor.ts, the way
  * Storybook ships `storybook/test` inside its core package (no install-time dependencies).
  *

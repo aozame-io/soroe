@@ -3,14 +3,14 @@
 The links addon lets a story open another story, for example to walk through a flow.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
-export default defineConfig({ addons: ['soroe/addons/links'] });
+export default defineConfig({ addons: ['@soroe/soroe/addons/links'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { linkTo } from 'soroe/addons/links';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { linkTo } from '@soroe/soroe/addons/links';
 
 import { Button } from './Button';
 

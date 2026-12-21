@@ -5,15 +5,15 @@ starting Next.js. A preset sets the React renderer, the story locations and the 
 variables; a Bun plugin swaps Next.js modules for mocks you can control from parameters.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
-import { nextjs } from 'soroe/nextjs';
+import { defineConfig } from '@soroe/soroe';
+import { nextjs } from '@soroe/soroe/nextjs';
 
 export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Acme Store' });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/nextjs/plugin"]
+plugins = ["@soroe/soroe/nextjs/plugin"]
 # On the dev server, inline process.env.NEXT_PUBLIC_* (soroe build reads .env itself)
 env = "NEXT_PUBLIC_*"
 ```
@@ -31,12 +31,12 @@ the mocked functions are named [spies](../../writing-stories/mocking-data-and-mo
 set them up in `beforeEach` and assert on them in `play`. Router calls, `redirect` and the `next/cache`
 functions also appear in the Actions panel. Import the spies from the `.mock` modules:
 
-| Module                         | Exports                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| `soroe/nextjs/navigation.mock` | `next/navigation` plus `getRouter()` (the App Router of `useRouter()`)                |
-| `soroe/nextjs/router.mock`     | `next/router` plus `getRouter()` (the Pages Router)                                   |
-| `soroe/nextjs/headers.mock`    | writable `headers()` and `cookies()` whose methods are spies, and the `draftMode` spy |
-| `soroe/nextjs/cache.mock`      | `revalidatePath`, `revalidateTag`, `unstable_cache`... as spies                       |
+| Module                                | Exports                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `@soroe/soroe/nextjs/navigation.mock` | `next/navigation` plus `getRouter()` (the App Router of `useRouter()`)                |
+| `@soroe/soroe/nextjs/router.mock`     | `next/router` plus `getRouter()` (the Pages Router)                                   |
+| `@soroe/soroe/nextjs/headers.mock`    | writable `headers()` and `cookies()` whose methods are spies, and the `draftMode` spy |
+| `@soroe/soroe/nextjs/cache.mock`      | `revalidatePath`, `revalidateTag`, `unstable_cache`... as spies                       |
 
 ## Routing
 
@@ -45,7 +45,7 @@ is `true`; then it uses the App Router (`next/navigation`), and `next/router` is
 the preview when the project has only an `app/` folder:
 
 ```ts file=.soroe/preview.ts
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: { nextjs: { appDirectory: true } },
@@ -70,9 +70,9 @@ export function NavLink({ href, label }: { href: string; label: string }) {
 ```
 
 ```tsx file=src/components/NavLink.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { getRouter } from 'soroe/nextjs/navigation.mock';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { getRouter } from '@soroe/soroe/nextjs/navigation.mock';
+import { expect } from '@soroe/soroe/test';
 
 import { NavLink } from './NavLink';
 
@@ -118,9 +118,9 @@ as Next.js's redirect boundary does.
 `beforeEach`:
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
-import { cookies } from 'soroe/nextjs/headers.mock';
-import { expect } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { cookies } from '@soroe/soroe/nextjs/headers.mock';
+import { expect } from '@soroe/soroe/test';
 
 import { Greeting } from './Greeting';
 

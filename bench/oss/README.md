@@ -18,16 +18,25 @@ static builds and compared.
 
 ```sh
 export PATH=<mise bun 1.5 dir>:$PATH            # bun 1.5 (mise which bun)
-bash setup.sh            # or: bash setup.sh ark radix  (clones to $WORK=/tmp/wc-oss-work; WC_DIR=<checkout> for another soroe)
-bash build-all.sh                     # soroe builds -> $WORK/wc/<name>
-WORK=... bash cmp-all.sh ark-react:$WORK/wc/ark-react:$WORK/out/ark-react-sb ...   # -> results/latest/
-ROUNDS=3 bash time-builds.sh          # cold build times, interleaved -> results/latest/builds.tsv
+bun setup.ts            # or: bun setup.ts ark radix  (clones to $WORK=/tmp/wc-oss-work; WC_DIR=<checkout> for another soroe)
+bun build-all.ts                     # soroe builds -> $WORK/wc/<name>
+WORK=... bun cmp-all.ts ark-react:$WORK/wc/ark-react:$WORK/out/ark-react-sb ...   # -> results/latest/
+ROUNDS=3 bun time-builds.ts          # cold build times, interleaved -> results/latest/builds.tsv
+RUNS=3 SB_RUNS=1 bun dev-all.ts      # dev server: first story + HMR (dev/<name>.json) -> results/latest/dev-*.json
+node docs-text.cjs 6391 6392 out.tsv  # every docs page: text length soroe vs Storybook (both builds served)
 ```
+
+Set `PW_CHROMIUM=/path/to/chrome` when Playwright's own browser is not installed.
 
 `compare.cjs`: per story, soroe via `__SOROE__.test(id)` (render, play, a11y per
 `parameters.a11y.test`), Storybook via its channel events (`storyRendered`/`playFunctionThrewException`...);
 screenshots 1000x750 diffed with pixelmatch (threshold 0.1), >0.5% differing pixels saved to `img/`.
 Docs entries: page rendered text on both sides.
+
+HMR edits (`dev/<name>.json`) change a component the story renders as a component. Ark React's
+stories are re-exported function stories (`export { Basic } from './examples/basic.tsx'`): an edit
+of `basic.tsx` is taken by React Fast Refresh, which has no mounted `Basic` to refresh, so neither
+Storybook nor soroe shows it until reload. Its edit is in `accordion-item-trigger.tsx` instead.
 
 ## Project patches (applied for both tools)
 
@@ -38,6 +47,6 @@ Docs entries: page rendered text on both sides.
 ## Overlays (what a user writes instead of `.storybook/main.ts`)
 
 `overlays/<name>/`: `soroe.config.ts`, `bunfig.toml` plugins (Vue/Svelte/SvelteKit plugins,
-`soroe/storybook-compat`, bun-plugin-tailwind) and the projects' Vite aliases / PostCSS as a
+`@soroe/soroe/storybook-compat`, bun-plugin-tailwind) and the projects' Vite aliases / PostCSS as a
 Bun plugin (`wc-alias.ts`, `wc-swc-plugin.ts`). Vite `resolve.alias` must be tsconfig `paths` where
 the files use TS decorators: Bun 1.5 does not apply a folder's tsconfig to files a plugin resolved.

@@ -6,7 +6,7 @@ custom element's tag name: args become properties of the element, and callback a
 element keeps for itself survives a control change.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'lit' });
 ```
@@ -49,8 +49,8 @@ customElements.define('greeting-card', GreetingCard);
 ```
 
 ```ts file=src/components/GreetingCard.stories.ts
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { html } from 'lit';
-import type { Meta, StoryObj } from 'soroe';
 
 import './greeting-card';
 

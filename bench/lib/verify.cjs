@@ -122,7 +122,10 @@ async function wcStory(page, port, entry) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    // PW_CHROMIUM: a Chromium of its own when the installed browsers do not match this Playwright
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const out = {};
   for (const tool of tools) {
     const dir = path.join(fx, tool === 'wc' ? 'catalog-static' : 'sb-static');

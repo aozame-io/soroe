@@ -13,6 +13,8 @@ catalog-static/
 ├── index.html       the catalog UI
 ├── iframe.html      the preview (where stories render)
 ├── index.json       the story index (Storybook's v5 format)
+├── manifests/       components and docs for AI agents (../ai/manifests.md)
+├── services/        the details the manifests point to
 └── assets/          every other file, with a content hash in its name
 ```
 
@@ -20,8 +22,8 @@ catalog-static/
   is a separate file loaded only when a check runs.
 - JavaScript and CSS are minified and tree-shaken. No source maps are written.
 - The same sources always produce the same file names, so `assets/` can be cached forever
-  (`Cache-Control: public, max-age=31536000, immutable`). Serve `index.html`, `iframe.html` and
-  `index.json` with `no-cache`. `soroe preview` uses exactly these headers.
+  (`Cache-Control: public, max-age=31536000, immutable`). Serve `index.html`, `iframe.html`,
+  `index.json`, `manifests/` and `services/` with `no-cache`. `soroe preview` uses exactly these headers.
 - Compression (gzip, brotli) is left to the host.
 
 ## Hosting

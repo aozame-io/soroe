@@ -45,7 +45,7 @@
     // docgen の試験が読むパッケージの型定義（外のパッケージが出す .d.ts の書き方のまま置く）
     "tests/fixtures/docgen-package",
     // 計測スクリプト。依存（Storybook・Playwright など）は計測時に $WORK へ入れるので、ここでは型付きの lint が回せない。
-    // 整形（oxfmt）とシェルの検査（shellcheck / shfmt）はかける
+    // 整形（oxfmt）はかける
     "bench"
   ],
   "rules": {
@@ -1005,11 +1005,30 @@
       }
     },
     {
+      // リポジトリのスクリプト（mise のタスク・ワークフローから `bun <file>.ts` で起こす。シェルの代わり。CLAUDE.md）。
+      // 端末で動く CLI と同じく、結果を標準出力に出し、終了コードで返してよい
+      "files": ["scripts/*.ts", "tests/install.ts"],
+      "rules": {
+        "no-console": "off",
+        "unicorn/no-process-exit": "off"
+      }
+    },
+    {
       // 端末で動く CLI。Node の標準モジュールと標準出力・終了コードを使ってよい。
       "files": ["src/cli.ts", "src/log.ts", "src/runner.ts", "src/visualRunner.ts"],
       "rules": {
         "no-console": "off",
         "unicorn/no-process-exit": "off"
+      }
+    },
+    {
+      // 計測スクリプト（bench/）: 1 つずつ順に測るのが目的（並べると測り合いになる）なので loop の中で await する。
+      // 結果は標準出力に出し、ファイルは同期 API で読み書きする
+      "files": ["bench/**"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "node/no-sync": "off",
+        "no-console": "off"
       }
     },
     {

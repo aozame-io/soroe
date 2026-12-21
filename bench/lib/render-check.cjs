@@ -35,7 +35,10 @@ const sample = pairs.filter((_, i) => i % step === 0);
     ),
   }));
   await sleep(1000);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(
+    // PW_CHROMIUM: a Chromium of its own when the installed browsers do not match this Playwright
+    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+  );
   const result = {
     sampled: sample.length,
     idMismatch,

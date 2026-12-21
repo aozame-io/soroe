@@ -44,7 +44,7 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
 
 /**
  * Shipped code that `bun test` cannot count. bin/cli.js is the Node entry of the npm package: it only
- * finds bun and re-runs src/cli.ts, and runs under Node in tests/install.sh (`mise run test:install`).
+ * finds bun and re-runs src/cli.ts, and runs under Node in tests/install.ts (`mise run test:install`).
  * Its logic lives in bin/findBun.js and bin/explainMissing.js, which are counted.
  */
 const NOT_COUNTED = new Set(['bin/cli.js']);

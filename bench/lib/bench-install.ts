@@ -15,7 +15,7 @@ const isSb = (n: string) =>
 const pick = (f: (n: string) => boolean) =>
   Object.fromEntries(Object.entries(dev).filter(([n]) => f(n)));
 const variants = {
-  wc: { ...pick((n) => n === '@vue/compiler-sfc'), soroe: `file:${tarball}` },
+  wc: { ...pick((n) => n === '@vue/compiler-sfc'), '@soroe/soroe': `file:${tarball}` },
   sb: pick(isSb),
 };
 const withSb = (process.env.TOOLS ?? 'wc sb').split(/\s+/).includes('sb');

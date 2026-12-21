@@ -22,11 +22,11 @@ const dir = mkdtempSync(join(tmpdir(), 'soroe-eslint-runtimes-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const FILES: Record<string, string> = {
-  'package.json': JSON.stringify({ name: 'sample', devDependencies: { soroe: '0.0.1' } }),
+  'package.json': JSON.stringify({ name: 'sample', devDependencies: { '@soroe/soroe': '0.0.1' } }),
   'soroe.config.ts':
-    "export default defineConfig({ addons: ['soroe/addons/themes', 'typo-addon'] });\n",
+    "export default defineConfig({ addons: ['@soroe/soroe/addons/themes', 'typo-addon'] });\n",
   'src/Button.stories.ts': [
-    "import { userEvent } from 'soroe/test';",
+    "import { userEvent } from '@soroe/soroe/test';",
     "import { Button } from './Button';",
     '',
     "export default { title: 'Examples|Button', component: Button };",

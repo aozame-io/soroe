@@ -29,7 +29,7 @@ export function Badge({ label, tone = 'neutral' }: BadgeProps) {
 Its stories:
 
 ```tsx file=src/components/Badge.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Badge } from './Badge';
 
@@ -71,7 +71,7 @@ When a story needs more than "the component with these props", give it a `render
 receives the args and returns what to show:
 
 ```tsx file=src/components/BadgeRow.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Badge } from './Badge';
 
@@ -99,7 +99,7 @@ Read more in [Args](../writing-stories/args.md).
 
 ## Typing stories
 
-`Meta` and `StoryObj` come from `soroe`. Writing the meta with `satisfies Meta<typeof Badge>`
+`Meta` and `StoryObj` come from `@soroe/soroe`. Writing the meta with `satisfies Meta<typeof Badge>`
 and the stories as `StoryObj<typeof meta>` lets TypeScript check every arg against the component's
 props, and knows which required props the meta already provides. You can also use the newer
 [CSF Factories](../writing-stories/csf-factories.md) style, where the types follow from the preview

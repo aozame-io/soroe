@@ -17,9 +17,19 @@ test('static build produces a self-contained catalog', async () => {
     quiet: true,
   });
   expect(entryIds(await readJson(join(outDir, 'index.json'))).length).toBeGreaterThan(10);
-  // only the pages and the index keep stable names; everything else is content-hashed in assets/
-  const unhashed = res.files.filter((f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f));
-  expect(unhashed).toEqual(['iframe.html', 'index.html', 'index.json']);
+  // only the pages, the index and the manifests keep stable names; everything else is
+  // content-hashed in assets/
+  const unhashed = res.files.filter(
+    (f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f) && !f.startsWith('services/'),
+  );
+  expect(unhashed).toEqual([
+    'iframe.html',
+    'index.html',
+    'index.json',
+    'manifests/components.html',
+    'manifests/components.json',
+    'manifests/docs.json',
+  ]);
   // story files are code-split into lazy chunks
   expect(res.files.some((f) => f.startsWith('assets/Button.stories-'))).toBe(true);
 
@@ -161,6 +171,14 @@ test('finishIframeHtml links story CSS, preloads static imports and appends prev
     `${html.slice(0, -7)}<link rel="stylesheet" crossorigin href="./assets/Card.stories-c.css">
 <link rel="modulepreload" crossorigin href="./assets/shared-d.js">
 <meta name="x"></head>`,
+  );
+  // story stylesheets come out in the same order however Bun listed them
+  const css = (names: string[]) => new Map(names.map((n): [string, Blob] => [n, new Blob([''])]));
+  const links = (page: string) =>
+    [...page.matchAll(/href="\.\/(assets\/[^"]+\.css)"/gu)].map((m) => m[1]);
+  const order = ['assets/b.stories-1.css', 'assets/a.stories-2.css'];
+  expect(links(finishIframeHtml('<head></head>', css(order), undefined, ''))).toEqual(
+    links(finishIframeHtml('<head></head>', css(order.toReversed()), undefined, '')),
   );
   // nothing to add, no metafile
   expect(finishIframeHtml(html, new Map(), undefined, '')).toBe(html);

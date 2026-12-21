@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
+import { cached } from './compileCache';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
 import { ownDir, ownPath } from './ownPaths';
@@ -88,17 +89,21 @@ function lookupOf(stories: IndexEntry[]): StoryLookup {
   return created;
 }
 
+/** What an attached MDX page takes from its CSF file's meta. */
+export type MetaFacts = { tags: readonly string[]; description?: string | undefined };
+
 /** Index entry for an MDX page. Attached pages (`<Meta of={Stories} />`) replace that component's autodocs. */
 export async function indexMdx(
   file: string,
   config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
-  tags: { projectTags: readonly string[]; metaTags: ReadonlyMap<string, readonly string[]> },
+  files: { projectTags: readonly string[]; metas: ReadonlyMap<string, MetaFacts> },
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
   const { storyOf, byId } = lookupOf(stories);
   const owner = info.attached === undefined ? undefined : storyOf.get(info.attached);
+  const meta = info.attached === undefined ? undefined : files.metas.get(info.attached);
   const name = info.name ?? 'Docs';
   const base = {
     name,
@@ -107,8 +112,8 @@ export async function indexMdx(
     type: 'docs' as const,
     // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(
-      ...tags.projectTags,
-      ...(info.attached === undefined ? [] : (tags.metaTags.get(info.attached) ?? [])),
+      ...files.projectTags,
+      ...(meta?.tags ?? []),
       info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
     ),
     storiesImports: info.csfImports,
@@ -120,7 +125,8 @@ export async function indexMdx(
       ...base,
       id: `${kind}--${sanitize(name)}`,
       title: owner.title,
-      description: docs?.description,
+      // The meta's JSDoc, as Storybook's csf-plugin hands it to `<Description />`
+      description: docs?.description ?? meta?.description,
     };
   }
   const title =
@@ -178,9 +184,10 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
 /** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
 const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
-/** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
 /** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
 const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
+
+/** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
 
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
   const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
@@ -214,10 +221,46 @@ function mdxDir(root: string, cacheDir: string): string {
     : join(cacheDir, 'mdx');
 }
 
+const configTexts = new Map<string, Promise<string>>();
+
+/**
+ * The config file and the project files it imports (remark / rehype plugins written in the
+ * project): MDX compile options come from there, so a cached page is found by their text too.
+ */
+function configText(configFile: string | undefined): Promise<string> {
+  if (configFile === undefined) return Promise.resolve('');
+  // read again when the config is saved (dev reloads it)
+  const key = `${configFile}\0${Bun.file(configFile).lastModified}`;
+  let found = configTexts.get(key);
+  if (found === undefined) {
+    found = (async () => {
+      const text = await Bun.file(configFile).text();
+      const local = new Bun.Transpiler({ loader: 'ts' })
+        .scanImports(text)
+        .map((i) => i.path)
+        .filter((p) => p.startsWith('.'));
+      const texts = await Promise.all(
+        local.map(async (spec) => {
+          const path = await Bun.resolve(spec, dirname(configFile)).catch(() => undefined);
+          return path === undefined ? spec : `${path}\0${await Bun.file(path).text()}`;
+        }),
+      );
+      return [text, ...texts].join('\0');
+    })();
+    configTexts.set(key, found);
+  }
+  return found;
+}
+
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
 export async function compileMdx(
   file: string,
-  config: { root: string; cacheDir: string; addons: readonly ResolvedAddon[] },
+  config: {
+    root: string;
+    cacheDir: string;
+    addons: readonly ResolvedAddon[];
+    configFile?: string | undefined;
+  },
 ): Promise<string> {
   const { root, cacheDir } = config;
   const addon = mdxAddon(config.addons);
@@ -233,12 +276,16 @@ export async function compileMdx(
   if (last?.source === source && last.addon === addon && (await Bun.file(target).exists())) {
     return target;
   }
-  const compiler = compilers.get(addon) ?? createCompiler(addon);
-  compilers.set(addon, compiler);
-  const compile = await compiler;
-  const code = await resolveBareImports(
-    await compile(source, { file, jsxImportSource: JSX_SOURCE }),
-    dirname(file),
+  const { contents: code } = await cached(
+    root,
+    ['mdx', addon.id, await configText(config.configFile), file, source],
+    async () => {
+      const compiler = compilers.get(addon) ?? createCompiler(addon);
+      compilers.set(addon, compiler);
+      const compile = await compiler;
+      const js = await compile(source, { file, jsxImportSource: JSX_SOURCE });
+      return { contents: await resolveBareImports(js, dirname(file)), loader: 'js' };
+    },
   );
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)

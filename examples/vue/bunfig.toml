@@ -1,4 +1,4 @@
 # `.vue` ファイルを束ねるプラグイン。dev サーバー（Bun）も `soroe build` もここを読む。
-# 利用者のプロジェクトでは "soroe/plugins/vue" と書く。
+# 利用者のプロジェクトでは "@soroe/soroe/plugins/vue" と書く。
 [serve.static]
 plugins = ["../../src/plugins/vue.ts"]

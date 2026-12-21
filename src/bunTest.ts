@@ -2,7 +2,7 @@
  * Stories as `bun test` tests.
  *
  *   // stories.test.ts — one file runs every story of the catalog
- *   import { testAllStories } from 'soroe/bun-test';
+ *   import { testAllStories } from '@soroe/soroe/bun-test';
  *   await testAllStories();
  *
  *   // or one stories file at a time
@@ -76,7 +76,7 @@ function loadProject(cwd: string | undefined): Promise<Project> {
 function assertDom(): void {
   if (typeof document !== 'undefined') return;
   throw new Error(
-    'soroe/bun-test needs a DOM. Add `preload = ["./happydom.ts"]` under [test] in bunfig.toml ' +
+    '@soroe/soroe/bun-test needs a DOM. Add `preload = ["./happydom.ts"]` under [test] in bunfig.toml ' +
       'with `GlobalRegistrator.register()` from @happy-dom/global-registrator.',
   );
 }

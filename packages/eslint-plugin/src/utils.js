@@ -24,7 +24,7 @@ export function defineRule(name, meta, create) {
 }
 
 /** Where `expect`, `userEvent` and the queries come from in a story file. The first is ours. */
-export const TEST_MODULE = 'soroe/test';
+export const TEST_MODULE = '@soroe/soroe/test';
 /** Also accepted, so stories written for Storybook pass unchanged. */
 export const TEST_MODULES = new Set([TEST_MODULE, 'storybook/test', '@storybook/test']);
 

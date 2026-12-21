@@ -3,7 +3,7 @@ import { defineRule } from '../utils.js';
 
 /**
  * Storybook's renderer packages. In Storybook a story imports its framework package instead; in
- * soroe the types (`Meta`, `StoryObj`, `Preview`) come from `soroe` itself.
+ * soroe the types (`Meta`, `StoryObj`, `Preview`) come from `@soroe/soroe` itself.
  */
 const RENDERERS = new Set([
   '@storybook/html',
@@ -22,7 +22,7 @@ export default defineRule(
     docs: { description: 'Do not import renderer packages directly in stories' },
     messages: {
       noRendererPackages:
-        'Do not import renderer package "{{rendererPackage}}" directly. Import from "soroe" instead.',
+        'Do not import renderer package "{{rendererPackage}}" directly. Import from "@soroe/soroe" instead.',
     },
     schema: [],
   },

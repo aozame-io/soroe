@@ -27,7 +27,7 @@ export function createActions(report: ActionReporter) {
         a.map((v) => serializable(v)),
       );
     };
-    // A spy (`fn()` from soroe/test) stays the same spy, so `expect(args.onClick)
+    // A spy (`fn()` from @soroe/soroe/test) stays the same spy, so `expect(args.onClick)
     // .toHaveBeenCalled()` works in play, as in Storybook; its calls are logged on the way through.
     const wrapped: Wrapped['wrapped'] = isSpy(orig)
       ? new Proxy(orig, {

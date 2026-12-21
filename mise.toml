@@ -25,7 +25,8 @@ gitleaks = "8.30.1"
 osv-scanner = "2.8.0"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
 tombi = "1.12.1"
-# シェルの検査と整形（scripts/*.sh。フックの rc も含む）。字下げなどは .editorconfig に従う
+# シェルの検査と整形。スクリプトは Bun の TypeScript で書くので（CLAUDE.md）、残るのは bun より先に動く
+# .claude/hooks/session-start.sh と、lefthook の rc（scripts/hook-env.sh）だけ。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 # GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
@@ -186,9 +187,14 @@ run = [
 ]
 
 [tasks."lint:deps"]
-description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）確かめる"
+description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）、本体と packages/* の version が同じか、main の版から数字を飛ばさずに進んでいるか確かめる"
 depends = ["setup"]
-run = ["bunx syncpack lint", "bun dedupe --check"]
+run = [
+  "bunx syncpack lint",
+  "bun dedupe --check",
+  "bun scripts/release.ts check",
+  "bun scripts/release.ts step-main",
+]
 
 [tasks."lint:actions"]
 description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
@@ -255,6 +261,11 @@ run = [
   "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
+[tasks."test:manifest-mcp"]
+description = "Storybook の MCP ライブラリ（@storybook/mcp、版は scripts/manifestMcp.ts に固定）で、例のカタログのマニフェストが全部読めるか、`soroe tools docs …` の出力がそのライブラリと 1 文字まで同じかを確かめる。npm から入れるのでネットワークが要る（check には入れない）"
+depends = ["setup"]
+run = "bun scripts/manifestMcp.ts"
+
 [tasks."test:apps"]
 description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
 depends = ["setup"]
@@ -272,7 +283,7 @@ run = [
 ]
 
 [tasks."test:examples"]
-description = "例のカタログの全ストーリーを bun test で回す（soroe/bun-test。happy-dom の上で描画・play・a11y）"
+description = "例のカタログの全ストーリーを bun test で回す（@soroe/soroe/bun-test。happy-dom の上で描画・play・a11y）"
 depends = ["setup"]
 # 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
 dir = "examples"
@@ -318,13 +329,13 @@ run = [
 [tasks."test:visual:base"]
 description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
 depends = ["setup"]
-run = "scripts/visual-against-base.sh"
+run = "bun scripts/visualAgainstBase.ts"
 
 [tasks."test:install"]
 description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
 depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
-run = "tests/install.sh"
+run = "bun tests/install.ts"
 
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
@@ -350,6 +361,11 @@ description = "E2E が使う Chromium を入れる（初回と @playwright/test 
 depends = ["setup"]
 run = "bunx --bun playwright install chromium"
 
+[tasks."release:version"]
+description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
+depends = ["setup"]
+run = "bun scripts/release.ts version"
+
 # --- 依存・シークレット --------------------------------------------------------
 
 [tasks.audit]
@@ -368,6 +384,11 @@ run = "gitleaks git --staged -v --redact --no-banner --config .gitleaks.toml"
 description = "main から分かれて以降のコミットを調べる（CI）"
 # `origin/main..HEAD` は「このブランチにだけあるコミット」。main への push では空になり 0 で終わる。
 run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."bench:lightweight"]
+description = "軽量系の Storybook 代替（Ladle・StoryLite・Openstory・Histoire）と Storybook を、同じカタログで速さ比べ（bench/lightweight/README.md）。数分かかり、ネットワークも使う"
+depends = ["setup"]
+run = "bun bench/lightweight/run.ts"
 
 [tasks.secrets]
 description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"

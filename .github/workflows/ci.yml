@@ -1,4 +1,4 @@
-# すべての PR と main への push で検査を回す。
+# すべての PR と main への push で検査を回す。main への push で通ったら、Release（release.yml）がそれを受けて動く。
 #
 # **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
 # ジョブは「検査とビルド」「テスト」の 2 本だけにまとめ、並列に走らせる。
@@ -30,8 +30,8 @@ permissions:
   contents: read
 
 concurrency:
-  # 同じ PR に続けて push したら、古いほうの実行は捨てる。main は 1 本ずつ最後まで走らせる
-  group: ci-${{ github.ref }}
+  # 同じ PR に続けて push したら、古いほうの実行は捨てる。main は 1 本ずつ最後まで走らせる。
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -88,7 +88,7 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:coverage
-      # 例のカタログのストーリーを bun test で（soroe/bun-test。数秒で終わるので同じジョブに足す）
+      # 例のカタログのストーリーを bun test で（@soroe/soroe/bun-test。数秒で終わるので同じジョブに足す）
       - run: mise run test:examples
       # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
       - run: mise run test:install

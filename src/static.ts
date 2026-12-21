@@ -3,12 +3,14 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
 import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { pruneCompileCache } from './compileCache';
 import { loadConfig, type ConfigOverrides } from './config';
 import type { CoverageFilter } from './coverage/report';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { managerHtml } from './managerHtml';
+import { buildManifests } from './manifest/files';
 import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
@@ -44,12 +46,18 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
   await writeManagerEntry(config);
+  // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`),
+  // read from the sources while Bun bundles
+  const manifests =
+    config.features.componentsManifest === false ? undefined : buildManifests(config, index);
   const [preview, manager, astro] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
     buildManager(config),
     prerenderAstro(config, files),
   ]);
 
+  // the compile cache keeps what this build used (edits would otherwise pile up in it)
+  await pruneCompileCache(config.root);
   await rm(config.outDir, { recursive: true, force: true });
   await mkdir(config.outDir, { recursive: true });
   await copyStaticDirs(config.staticDirs, config.outDir);
@@ -67,6 +75,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     write('index.json', JSON.stringify(index)),
     ...[...manager.files, ...preview.files].map(([path, blob]) => write(path, blob)),
     ...[...astro].map(([path, json]) => write(path, json)),
+    ...[...((await manifests) ?? [])].map(([path, text]) => write(path, text)),
   ]);
 
   if (statsJson !== undefined && statsJson !== false) {

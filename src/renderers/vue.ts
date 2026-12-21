@@ -1,7 +1,7 @@
 /**
  * Vue 3 renderer. A story returns either a VNode (`h(Button, args)`) or a
  * component (`{ components, setup, template }`, the Storybook Vue 3 shape).
- * Single-file components (`.vue`) need the `soroe/plugins/vue` bundler plugin.
+ * Single-file components (`.vue`) need the `@soroe/soroe/plugins/vue` bundler plugin.
  *
  * Returning the same component with new args patches it in place (state survives);
  * a new component object per render (the usual `render: (args) => ({ ... })`) remounts it.

@@ -1,6 +1,6 @@
 /**
  * `storybook/theming` for React addons (compat mode): the theme variables and helpers of
- * `soroe/theming`, Storybook's converted theme object (`theme.color.secondary`,
+ * `@soroe/soroe/theming`, Storybook's converted theme object (`theme.color.secondary`,
  * `theme.background.app`, …) and the styling functions (`styled`, `css`, …) without emotion.
  */
 import { getConfig } from '../client/manager/registry';

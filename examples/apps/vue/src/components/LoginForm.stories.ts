@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 import { loginErrors, loginSubmits } from '../../../shared/plays';
 import LoginForm from './LoginForm.vue';

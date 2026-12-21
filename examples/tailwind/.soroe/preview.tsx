@@ -1,4 +1,4 @@
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 // Tailwind の入口。プロジェクトのアプリと同じ CSS をそのまま読む。
 import '../src/app.css';

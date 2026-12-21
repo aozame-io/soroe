@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { h } from 'vue';
 
 import CardFrame from './CardFrame.vue';

@@ -1,6 +1,6 @@
 /** Preview half: runs in the canvas iframe, with the same exports as a preview file. */
-import type { Decorator } from 'soroe';
-import { addons, useEffect, useGlobals } from 'soroe/preview-api';
+import type { Decorator } from '@soroe/soroe';
+import { addons, useEffect, useGlobals } from '@soroe/soroe/preview-api';
 
 import { EVENTS, GLOBAL_KEY } from './constants';
 

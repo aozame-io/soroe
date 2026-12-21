@@ -10,7 +10,7 @@ TypeScript then checks every arg against the component's props, and knows which 
 meta already supplies, so stories do not have to repeat them:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -36,7 +36,7 @@ loses the knowledge of which args the meta provides.
 When stories render something other than one component, describe the args yourself:
 
 ```ts file=src/components/Banner.stories.ts
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { text: string; dismissible: boolean };
 

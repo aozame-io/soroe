@@ -27,7 +27,7 @@ import {
   topLevelProps,
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
-import { indexMdx, isMdx, mdxPages } from './mdx';
+import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
 import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
@@ -154,8 +154,8 @@ type Analyzed = {
   code: string;
   key: string;
   entries: IndexEntry[];
-  /** The meta's own tags, for MDX pages attached to the file. */
-  metaTags: string[];
+  /** The meta's own tags and JSDoc, for MDX pages attached to the file. */
+  meta: MetaFacts;
   sources: Record<string, string>;
 };
 const analyzed = new Map<string, Analyzed>();
@@ -172,7 +172,7 @@ function entriesCached(
   rel: string,
   titleSpecs: Specs,
   projectTags: string[],
-): Pick<Analyzed, 'entries' | 'metaTags'> {
+): Pick<Analyzed, 'entries' | 'meta'> {
   const hit = analyzed.get(file);
   const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
   if (hit?.code === code && hit.key === key) return hit;
@@ -181,12 +181,13 @@ function entriesCached(
   const sources = Object.fromEntries(
     info.stories.flatMap((st) => (st.source === undefined ? [] : [[st.exportName, st.source]])),
   );
-  analyzed.set(file, { code, key, entries, metaTags: info.tags, sources });
-  return { entries, metaTags: info.tags };
+  const meta = { tags: info.tags, description: markdown(info.description) };
+  analyzed.set(file, { code, key, entries, meta, sources });
+  return { entries, meta };
 }
 
-/** `meta`: importPath and the meta's own tags (for attached MDX pages). */
-type FileResult = { entries: IndexEntry[]; meta?: readonly [string, string[]]; error?: string };
+/** `meta`: importPath and the meta's own tags and JSDoc (for attached MDX pages). */
+type FileResult = { entries: IndexEntry[]; meta?: readonly [string, MetaFacts]; error?: string };
 
 async function indexFile(
   config: ResolvedConfig,
@@ -196,8 +197,8 @@ async function indexFile(
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    const { entries, metaTags } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
-    return { entries, meta: [importPathOf(rel), metaTags] };
+    const { entries, meta } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
+    return { entries, meta: [importPathOf(rel), meta] };
   } catch (error) {
     return {
       entries: [],
@@ -253,9 +254,11 @@ export async function buildIndex(
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
-  const metaTags = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
-  const tags = { projectTags, metaTags };
-  const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries, tags)));
+  const metas = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
+  const fromCsf = { projectTags, metas };
+  const mdxEntries = await Promise.all(
+    mdxFiles.map((f) => indexMdx(f, config, csfEntries, fromCsf)),
+  );
   const entries = new Map<string, IndexEntry>();
   const all = [...csfEntries, ...pages, ...mdxEntries]
     .map((e) => named(e, config.docsDefaultName))

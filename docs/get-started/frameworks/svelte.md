@@ -5,11 +5,11 @@ project's `bunfig.toml`:
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["soroe/plugins/svelte"]
+plugins = ["@soroe/soroe/plugins/svelte"]
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.ts'] });
 ```
@@ -62,8 +62,8 @@ Args are passed as reactive props, so the component keeps its state when you cha
 `render` function returns `{ Component, props }`:
 
 ```ts file=src/components/Counter.stories.ts
-import type { Meta, StoryObj } from 'soroe';
-import { fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { fn } from '@soroe/soroe/test';
 
 import Counter from './Counter.svelte';
 

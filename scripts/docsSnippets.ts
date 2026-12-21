@@ -13,7 +13,7 @@
  *
  * Code blocks in ts / tsx / js / jsx / mdx must say `file=…`, or `nocheck` when they cannot run
  * on their own (a framework that is not installed here, a fragment of a larger file). The projects
- * live in docs/.snippets (git-ignored) so that `soroe` and `react` resolve like they do in a
+ * live in docs/.snippets (git-ignored) so that `@soroe/soroe` and `react` resolve like they do in a
  * user's project: through node_modules (a link to this repository) and the repository's packages.
  */
 /* oxlint-disable no-await-in-loop -- ページのプロジェクトを順に書き、順に検査する（並べるとビルドの出力が混ざり、どこで落ちたか読めない） */
@@ -121,9 +121,9 @@ async function main(): Promise<number> {
   }
 
   await rm(OUT, { recursive: true, force: true });
-  await mkdir(join(OUT, 'node_modules'), { recursive: true });
-  // `soroe` resolves to this repository, as an installed package would
-  await symlink(ROOT, join(OUT, 'node_modules/soroe'), 'dir');
+  await mkdir(join(OUT, 'node_modules/@soroe'), { recursive: true });
+  // `@soroe/soroe` resolves to this repository, as an installed package would
+  await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);
     await cp(FIXTURE, dir, { recursive: true });

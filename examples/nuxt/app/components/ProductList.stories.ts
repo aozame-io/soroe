@@ -1,4 +1,4 @@
-import { assert, find, waitFor, type Meta, type StoryObj } from 'soroe';
+import { assert, find, waitFor, type Meta, type StoryObj } from '@soroe/soroe';
 
 import { formatYen } from '~/utils/price';
 

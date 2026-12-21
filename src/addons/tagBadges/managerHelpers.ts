@@ -1,5 +1,5 @@
 /**
- * `soroe/addons/tag-badges/manager-helpers`: what `storybook-addon-tag-badges/manager-helpers`
+ * `@soroe/soroe/addons/tag-badges/manager-helpers`: what `storybook-addon-tag-badges/manager-helpers`
  * exports, for `.soroe/manager.ts` (custom badge configs, calling `renderLabel` from your own).
  */
 export { renderAriaLabel, renderBadge, renderLabel } from './labels';

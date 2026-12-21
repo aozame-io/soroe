@@ -1,4 +1,4 @@
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 // .storybook/main.ts, as it is
 export default defineConfig({

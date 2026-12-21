@@ -48,7 +48,7 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-} from 'soroe/manager';
+} from '@soroe/soroe/manager';
 
 import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './constants';
 
@@ -102,8 +102,8 @@ The preview part exports the same things a preview file does. A decorator reacts
 reports the count back:
 
 ```ts file=addons/element-count/preview.ts
-import type { Decorator } from 'soroe';
-import { addons, useEffect, useGlobals } from 'soroe/preview-api';
+import type { Decorator } from '@soroe/soroe';
+import { addons, useEffect, useGlobals } from '@soroe/soroe/preview-api';
 
 import { EVENTS, GLOBAL_KEY } from './constants';
 
@@ -132,13 +132,13 @@ export const initialGlobals = { [GLOBAL_KEY]: false };
 ## Register and use it
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ addons: ['./addons/element-count'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -172,6 +172,6 @@ Add a `./preset` export when the addon takes options ([Write a preset](./writing
 
 The preview half can be shared with a Storybook version of the addon: decorators, parameters, globals,
 the hooks and the event names are the same, so only the import path differs
-(`storybook/preview-api` and `soroe/preview-api`). On the manager side, registration, hooks and
+(`storybook/preview-api` and `@soroe/soroe/preview-api`). On the manager side, registration, hooks and
 the API are also the same; only rendering differs (React elements there, DOM here). Keep ids and keys in
 a shared constants file, and write the two `render` layers separately.

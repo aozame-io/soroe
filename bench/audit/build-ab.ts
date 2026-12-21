@@ -22,7 +22,7 @@ const variants: Record<string, string[]> = {
   wc: ['bun', 'node_modules/soroe/src/cli.ts', 'build'],
   sb: sb(),
   sb_lean: sb('-c', '.storybook-lean'),
-  sb_match: sb('-c', '.storybook-match'), // same features as soroe (match-config.sh)
+  sb_match: sb('-c', '.storybook-match'), // same features as soroe (config.ts match)
   sb_test: sb('--test'),
 };
 const only = (process.env.VARIANTS ?? Object.keys(variants).join(' ')).split(/\s+/);

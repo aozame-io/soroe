@@ -1,5 +1,5 @@
-import { defineConfig } from 'soroe';
-import { sveltekit } from 'soroe/sveltekit';
+import { defineConfig } from '@soroe/soroe';
+import { sveltekit } from '@soroe/soroe/sveltekit';
 
 // .storybook/main.ts, as it is
 export default defineConfig({

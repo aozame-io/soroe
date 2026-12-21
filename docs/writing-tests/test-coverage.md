@@ -27,7 +27,7 @@ MDX pages, tests and mocks (`__tests__`, `__mocks__`, `*.test.*`, `*.spec.*`), a
 the package does not have to be installed:
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   addons: [
@@ -51,5 +51,5 @@ Patterns are globs relative to the project root. `exclude` replaces the default 
 ## Not yet supported
 
 - Coverage in the sidebar's test widget (there is no test widget yet).
-- Coverage from `soroe/vitest` or `soroe/bun-test`: use their own coverage
+- Coverage from `@soroe/soroe/vitest` or `@soroe/soroe/bun-test`: use their own coverage
   (`vitest --coverage`, `bun test --coverage`).

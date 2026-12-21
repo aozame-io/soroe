@@ -20,7 +20,7 @@ isolation, with the stories you already write for Storybook.
 ## Quick start
 
 ```sh
-bun add -d soroe
+bun add -d @soroe/soroe
 bunx soroe init     # config, preview file and an example story
 bunx soroe dev      # http://localhost:6006
 bunx soroe build    # static catalog in catalog-static/
@@ -30,8 +30,8 @@ bunx soroe test     # render every story, run play functions and a11y checks
 npm, pnpm and Yarn work too: the `soroe` command finds Bun, or downloads it once.
 
 ```tsx
-import type { Meta, StoryObj } from 'soroe';
-import { expect, fn } from 'soroe/test';
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
 
@@ -79,3 +79,5 @@ mise run fmt          # format and auto-fix
 
 Design notes are in [docs/PLAN.md](docs/PLAN.md) and the comparison with Storybook in
 [docs/STORYBOOK-PARITY.md](docs/STORYBOOK-PARITY.md) (both in Japanese).
+Releases are published to npm by GitHub Actions when the `version` in package.json is bumped on
+main; see [docs/RELEASE.md](docs/RELEASE.md) (in Japanese).

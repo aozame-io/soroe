@@ -1,0 +1,8 @@
+{
+  "story": "button--example",
+  "hmr": {
+    "file": "src/Button.tsx",
+    "find": "{!isPending && children}",
+    "insert": "{!isPending && children}<i data-hmr=\"TAG\">hmr</i>"
+  }
+}

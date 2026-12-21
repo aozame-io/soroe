@@ -49,6 +49,18 @@ describe('import paths', () => {
     expect(res.success).toBe(true);
   });
 
+  test("docs pages load React for the project's doc components only when it is installed", async () => {
+    const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/client/preview/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
+    const text = async (dir: string): Promise<string> => {
+      const res = await bundle(code, storybookCompat(dir));
+      const texts = await Promise.all(res.outputs.map((o) => o.text()));
+      return texts.join('\n');
+    };
+    expect(await text(root)).toContain('soroe-mdx-dom');
+    // Without React the page has nothing to load (tmpdir has no node_modules)
+    expect(await text(tmpdir())).not.toContain('soroe-mdx-dom');
+  });
+
   test('a missing react says what to install', async () => {
     const empty = await mkdtemp(join(tmpdir(), 'soroe-noreact-'));
     try {

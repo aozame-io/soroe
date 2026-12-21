@@ -1,4 +1,4 @@
-import { join, relative, resolve, sep } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
 
@@ -12,9 +12,11 @@ import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { managerHtml } from './managerHtml';
+import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { staticFile } from './staticDirs';
+import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
 export type DevServerOptions = ConfigOverrides & {
@@ -63,6 +65,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
 
   const first = await buildIndex(config);
   let indexJson = JSON.stringify(first.index);
+  let { index } = first;
   let { files } = first;
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
@@ -70,6 +73,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let manager = await buildManager(config);
   let managerDoc = managerHtml(config, true, manager);
 
+  const manifests = manifestRoutes(() => ({ config, index, ready: pending?.promise }));
   const sockets = new Set<ServerWebSocket>();
   const broadcast = (msg: ReloadMessage): void => {
     const data = JSON.stringify(msg);
@@ -106,13 +110,16 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
           });
         },
       },
-      fetch(req, srv) {
+      async fetch(req, srv) {
         const url = new URL(req.url);
         if (url.pathname === '/__soroe/ws') {
           return srv.upgrade(req, { data: undefined })
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
+        // Storybook 11's manifests for AI agents
+        const manifest = await manifests.respond(url.pathname);
+        if (manifest !== undefined) return manifest;
         // The manager's hashed files change when it is rebuilt (addons, manager file).
         const asset = manager.files.get(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
@@ -151,6 +158,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
 
   const flush = async (): Promise<void> => {
     const batch = [...changed];
+    manifests.invalidate();
     changed = new Set();
     const managerFiles = new Set([
       config.manager,
@@ -181,6 +189,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const nextJson = JSON.stringify(res.index);
     const indexChanged = nextJson !== indexJson;
     indexJson = nextJson;
+    ({ index } = res);
     indexErrors = res.errors;
     if (res.files.join('\n') !== files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
       ({ files } = res);
@@ -285,13 +294,4 @@ function htmlBundle(mod: unknown): HTMLBundle {
   const bundle = isRecord(mod) ? mod['default'] : undefined;
   if (isHtmlBundle(bundle)) return bundle;
   throw new Error('Expected an HTML bundle from the generated iframe.html');
-}
-
-const TEMP_FILE = /~$|\.swp$|\.tmp$/u;
-
-function isIgnored(root: string, ignored: string[], filename: string): boolean {
-  const full = join(root, filename);
-  if (ignored.some((dir) => full === dir || full.startsWith(dir + sep))) return true;
-  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.soroe')) return true;
-  return TEMP_FILE.test(full);
 }

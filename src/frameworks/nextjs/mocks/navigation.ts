@@ -1,6 +1,6 @@
 import { fn, type MockInstance } from '../../../spy';
 /**
- * `next/navigation` for the catalog, and `soroe/nextjs/navigation.mock` (Storybook's
+ * `next/navigation` for the catalog, and `@soroe/soroe/nextjs/navigation.mock` (Storybook's
  * `@storybook/nextjs-vite/navigation.mock`). Like Storybook, it works for stories with
  * `parameters.nextjs.appDirectory: true`; the route comes from `parameters.nextjs.navigation`:
  *

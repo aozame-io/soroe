@@ -3,7 +3,7 @@
  *
  *   // vitest.config.ts
  *   import { defineConfig } from 'vitest/config';
- *   import { soroeTest } from 'soroe/vitest';
+ *   import { soroeTest } from '@soroe/soroe/vitest';
  *
  *   export default defineConfig({
  *     plugins: [soroeTest()],

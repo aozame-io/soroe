@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { usersEmpty, usersError, usersLoading, usersOk } from '../../../shared/handlers';
 import { usersEmptyPlay, usersErrorPlay, usersLoad } from '../../../shared/plays';

@@ -61,6 +61,11 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Embed](./sharing/embed.md)
 - [Composition](./sharing/composition.md)
 
+## AI
+
+- [Manifests](./ai/manifests.md)
+- [Agent tools](./ai/tools.md)
+
 ## Essentials
 
 - [Overview](./essentials/index.md)

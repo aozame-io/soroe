@@ -152,7 +152,7 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
     await Bun.write(join(dir, 'preview.ts'), "export default { tags: ['!dev'] };\n");
     await Bun.write(
       join(dir, 'components/badge/badge.stories.ts'),
-      "export default { title: 'Badge', tags: ['migrated'] };\nexport const Primary = {};\n",
+      "/** Shows a status. */\nexport default { title: 'Badge', tags: ['migrated'] };\nexport const Primary = {};\n",
     );
     await Bun.write(
       join(dir, 'components/badge/badge.mdx'),
@@ -167,6 +167,8 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
     expect(index.entries['components-badge--docs']).toMatchObject({
       title: 'Components/Badge',
       tags: ['test', 'manifest', 'migrated', 'attached-mdx'],
+      // No autodocs page here: the meta's JSDoc comes from the CSF file (for <Description />)
+      description: '<p>Shows a status.</p>\n',
     });
     expect(index.entries['components-guide--docs']).toMatchObject({
       title: 'Components/Guide',

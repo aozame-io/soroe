@@ -21,24 +21,24 @@ describe('addon resolution', () => {
     const addons = await resolveAddons(
       root,
       [
-        'soroe/addons/themes',
-        'soroe/addons/pseudo-states',
-        'soroe/addons/links',
-        'soroe/addons/design',
+        '@soroe/soroe/addons/themes',
+        '@soroe/soroe/addons/pseudo-states',
+        '@soroe/soroe/addons/links',
+        '@soroe/soroe/addons/design',
       ],
       {},
     );
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries, a.previewAnnotations])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')], [join(src, 'measure/preview.ts')]],
-      ['soroe/addons/themes', [join(src, 'themes/manager.ts')], []],
+      ['@soroe/soroe/addons/themes', [join(src, 'themes/manager.ts')], []],
       [
-        'soroe/addons/pseudo-states',
+        '@soroe/soroe/addons/pseudo-states',
         [join(src, 'pseudoStates/manager.ts')],
         [join(src, 'pseudoStates/preview.ts')],
       ],
-      ['soroe/addons/links', [], [join(src, 'links/preview.ts')]],
-      ['soroe/addons/design', [join(src, 'design/manager.ts')], []],
+      ['@soroe/soroe/addons/links', [], [join(src, 'links/preview.ts')]],
+      ['@soroe/soroe/addons/design', [join(src, 'design/manager.ts')], []],
     ]);
   });
 
@@ -58,19 +58,19 @@ describe('addon resolution', () => {
         '@chromatic-com/storybook',
         '@storybook/addon-webpack5-compiler-swc',
         // Listed twice (under both names): loaded once.
-        'soroe/addons/themes',
+        '@soroe/soroe/addons/themes',
       ],
       {},
     );
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')]],
-      ['soroe/addons/pseudo-states', [join(src, 'pseudoStates/manager.ts')]],
-      ['soroe/addons/links', []],
-      ['soroe/addons/design', [join(src, 'design/manager.ts')]],
-      ['soroe/addons/tag-badges', [join(src, 'tagBadges/manager.ts')]],
-      ['soroe/addons/dark-mode', [join(src, 'darkMode/manager.ts')]],
-      ['soroe/addons/themes', [join(src, 'themes/manager.ts')]],
+      ['@soroe/soroe/addons/pseudo-states', [join(src, 'pseudoStates/manager.ts')]],
+      ['@soroe/soroe/addons/links', []],
+      ['@soroe/soroe/addons/design', [join(src, 'design/manager.ts')]],
+      ['@soroe/soroe/addons/tag-badges', [join(src, 'tagBadges/manager.ts')]],
+      ['@soroe/soroe/addons/dark-mode', [join(src, 'darkMode/manager.ts')]],
+      ['@soroe/soroe/addons/themes', [join(src, 'themes/manager.ts')]],
     ]);
     const warned = warn.mock.calls.map((c) => String(c[0]));
     warn.mockRestore();
@@ -105,9 +105,9 @@ describe('addon resolution', () => {
     expect(real?.id).toBe('@storybook/addon-themes');
     expect(real?.managerEntries[0]).toEndWith('addon-themes/manager.js');
     const [, light] = await resolveAddons(root, ['@storybook/addon-themes'], {});
-    expect(light?.id).toBe('soroe/addons/themes');
+    expect(light?.id).toBe('@soroe/soroe/addons/themes');
     const [, fallback] = await resolveAddons(tmp, ['@storybook/addon-links'], {}, 'react');
-    expect(fallback?.id).toBe('soroe/addons/links');
+    expect(fallback?.id).toBe('@soroe/soroe/addons/links');
   });
 
   test('a local folder with manager / preview files, and a preset with options', async () => {

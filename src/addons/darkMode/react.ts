@@ -1,4 +1,4 @@
-/** `soroe/addons/dark-mode/react`: `useDarkMode()` for React components, as in `storybook-dark-mode`. */
+/** `@soroe/soroe/addons/dark-mode/react`: `useDarkMode()` for React components, as in `storybook-dark-mode`. */
 import { useEffect, useState } from 'react';
 
 import { addons } from '../../previewApi';

@@ -2,39 +2,39 @@
 
 Every script that checks how soroe behaves or how fast it is, next to Storybook on the same stories.
 Each one measures the checkout it lives in (`WC_DIR=<checkout>` or `WC_REF=<commit>` for another one,
-see `lib/soroe.sh`), installs its own pinned dependencies under `$WORK`, and writes numbers to a
+see `lib/common.ts`), installs its own pinned dependencies under `$WORK`, and writes numbers to a
 `results*/` folder that git ignores. Run them with `bash` and bun 1.5 on `PATH`.
 
 | script                     | what it answers                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------- |
-| `run.sh`                   | build / load / dev / HMR on the sample, sample-300 and Mantine fixtures (this page)         |
-| `apps.sh`                  | the shop-admin catalog (`examples/apps`) in every framework: render + play parity and speed |
-| `ci.sh`                    | what a user's CI pays: install (npm / pnpm / bun) + build + test                            |
+| `run.ts`                   | build / load / dev / HMR on the sample, sample-300 and Mantine fixtures (this page)         |
+| `apps.ts`                  | the shop-admin catalog (`examples/apps`) in every framework: render + play parity and speed |
+| `ci.ts`                    | what a user's CI pays: install (npm / pnpm / bun) + build + test                            |
 | `oss/`                     | real OSS Storybooks (Ark UI, React Aria, Radix, Spectrum Web Components): parity and speed  |
 | `audit/`                   | feature-matched Storybook builds, pixel diff of every story                                 |
 | `scale/`                   | 1k–50k generated stories                                                                    |
-| `vrt.sh`                   | `soroe test --visual` against Playwright-based visual testing                               |
-| `mdx.sh`, `mdx-install.sh` | MDX compilers                                                                               |
-| `aot.sh`, `prebuilt.sh`    | Bun AOT executables, prebuilt JS                                                            |
+| `vrt.ts`                   | `soroe test --visual` against Playwright-based visual testing                               |
+| `mdx.ts`, `mdx-install.ts` | MDX compilers                                                                               |
+| `aot.ts`, `prebuilt.ts`    | Bun AOT executables, prebuilt JS                                                            |
 | `profile/`                 | where soroe's own JS spends time                                                            |
 | `mutation/`                | how many planted bugs the unit tests catch (mutation sample, see docs/TEST-QUALITY.md)      |
 
-## run.sh: soroe vs Storybook (React + Vite)
+## run.ts: soroe vs Storybook (React + Vite)
 
 ```sh
-bash run.sh                    # everything (about 10 min on 4 cores)
-bash run.sh mantine            # only some fixtures: sample | sample-300 | mantine
-RUNS=7 DEV_RUNS=5 bash run.sh  # more repetitions (defaults: 5 builds, 3 dev starts)
+bun run.ts                    # everything (about 10 min on 4 cores)
+bun run.ts mantine            # only some fixtures: sample | sample-300 | mantine
+RUNS=7 DEV_RUNS=5 bun run.ts  # more repetitions (defaults: 5 builds, 3 dev starts)
 ```
 
 Output: `results/*.json` and `results/RESULTS.md`. Work files go to `$WORK` (default `/tmp/wc-bench-work`).
 
-Needs git, bun (version in `versions.env`), node >= 22 and Playwright's chromium
+Needs git, bun (version in `versions.ts`), node >= 22 and Playwright's chromium
 (`npm i -g playwright@1.63.0 && npx playwright install chromium`).
 
 ## What is pinned
 
-- `versions.env`: Mantine tag, bun and Playwright versions (and WC_REF, empty = this checkout)
+- `versions.ts`: Mantine tag, bun and Playwright versions (and WC_REF, empty = this checkout)
 - `fixtures/*/package.json` + `fixtures/*/bun.lock`: every npm package (Storybook 11.0.7, Vite 8.4.4, React 19.3.1, @mantine/* 9.9.1, ...), installed with `--frozen-lockfile`
 
 ## Fixtures (each runs under both tools)
@@ -63,9 +63,9 @@ Needs git, bun (version in `versions.env`), node >= 22 and Playwright's chromium
 ## CI cost (install + build + test in a user's project)
 
 ```sh
-bash ci.sh                                     # pack this checkout and measure (WC_REF=<sha>: another commit)
-WC_DIR=~/soroe LABEL=my-branch bash ci.sh  # pack a local checkout instead
-RUNS=5 PMS="npm bun" bash ci.sh
+bun ci.ts                                     # pack this checkout and measure (WC_REF=<sha>: another commit)
+WC_DIR=~/soroe LABEL=my-branch bun ci.ts  # pack a local checkout instead
+RUNS=5 PMS="npm bun" bun ci.ts
 ```
 
 `lib/bench-ci.ts` copies soroe's React example into an empty project (+ react, react-dom, @mdx-js/mdx), then per package manager:
@@ -76,15 +76,15 @@ npm / pnpm run on a PATH without bun (Node-only CI). Output `results/ci-<label>/
 ## Prebuilt JS vs .ts sources (running on Bun)
 
 ```sh
-WC_DIR=~/soroe bash prebuilt.sh            # ci.sh for both forms + sample / mantine fixtures
-PARTS=ci WC_DIR=~/soroe bash prebuilt.sh   # only install / --version / build in a user project
+WC_DIR=~/soroe bun prebuilt.ts            # ci.ts for both forms + sample / mantine fixtures
+PARTS=ci WC_DIR=~/soroe bun prebuilt.ts   # only install / --version / build in a user project
 bun lib/prebuilt/ab.ts $WORK/ci-ts/project-bun $WORK/ci-js/project-bun 25   # interleaved A/B
 ```
 
 `lib/prebuilt/make.ts` turns a checkout (at or after the `#internal/*` imports change) into the package as it would ship with `src/**/*.ts` transpiled per file to `dist/**/*.js` (nothing bundled; only package.json `exports` / `imports` / `files` and the bin shim change). Results: `results/prebuilt/PREBUILT.md`.
 
-`bash apps.sh` also takes `ONLY="dev"` (any of `build verify load dev install`) to re-run some steps into the same results folder, e.g. `WC_DIR=~/soroe LABEL=x ONLY=dev bash apps.sh`.
+`bun apps.ts` also takes `ONLY="dev"` (any of `build verify load dev install`) to re-run some steps into the same results folder, e.g. `WC_DIR=~/soroe LABEL=x ONLY=dev bun apps.ts`.
 
-## MDX compilers (`bash mdx.sh`)
+## MDX compilers (`bun mdx.ts`)
 
 @mdx-js/mdx (JS) vs Rust: mdxjs-rs 1.0.4 (own napi addon from `fixtures/mdx/napi`, needs cargo; swc_common patched for current serde), satteri 0.11.7, @rspress/mdx-rs (reference only). Compiler alone (cold/warm, 2 KB / 57 KB / 200 pages), then `soroe build` + dev start of examples/react + 200 generated pages with each compiler swapped in (one-line patch of `import('@mdx-js/mdx')` in a copy of WC_DIR — works for commits before PR 38; after it satteri is already the default), output parity (stub JSX runtime) and a browser check of the static builds. Results: `results/mdx-<label>/MDX.md`.

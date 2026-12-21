@@ -1,4 +1,4 @@
-import { fn, type Meta, type StoryObj } from 'soroe';
+import { fn, type Meta, type StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

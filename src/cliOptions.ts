@@ -19,6 +19,8 @@ ${log.bold('Commands')}
   test [text]  Render every story in headless Chrome and run play / a11y checks
                (--visual also compares screenshots with the baselines)
   index        Print the story index as JSON
+  tools [toolset] [tool]
+               Tools for AI agents: component docs from the stories (soroe tools --help)
   init         Create a config, preview file and an example story
   init addon [name]
                Create a local addon in addons/<name>/ (manager + preview)

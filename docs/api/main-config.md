@@ -4,7 +4,7 @@
 Every option is optional.
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Acme UI',
@@ -12,7 +12,7 @@ export default defineConfig({
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
   storySort: { order: ['Introduction', 'Components', '*'] },
-  addons: ['soroe/addons/themes'],
+  addons: ['@soroe/soroe/addons/themes'],
   features: { measure: false },
   tags: { experimental: { defaultFilterSelection: 'exclude' } },
   port: 6006,
@@ -32,7 +32,7 @@ export default defineConfig({
 | `storySort`   | `{ order, method }` or a compare function                                                                                                             | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
 | `addons`      | Package names, paths, or `{ name, options }`                                                                                                          | [Addons](../addons/index.md)                                                      |
 | `typescript`  | `{ reactDocgen: false }` turns docgen off                                                                                                             | [Docgen](../writing-docs/autodocs.md#docgen)                                      |
-| `features`    | `{ actions, backgrounds, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default                            | [Essentials](../essentials/index.md)                                              |
+| `features`    | `{ actions, backgrounds, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default        | [Essentials](../essentials/index.md), [Manifests](../ai/manifests.md)             |
 | `tags`        | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                       | [Tags](../writing-stories/tags.md)                                                |
 | `managerMode` | `'light'` (default) or `'react'`                                                                                                                      | [Storybook addons](../addons/storybook-addons.md)                                 |
 | `refs`        | `{ [id]: { title, url, expanded? } \| false }`                                                                                                        | [Composition](../sharing/composition.md)                                          |

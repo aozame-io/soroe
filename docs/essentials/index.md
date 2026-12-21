@@ -4,7 +4,7 @@ These features are built in and on by default. Each can be turned off with `feat
 `soroe.config.ts` (the same keys as Storybook's `features`):
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   features: { measure: false, outline: false },

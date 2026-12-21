@@ -11,7 +11,7 @@ Parameters are set at three levels and merged **deeply**: nested objects are com
 the more specific level wins. Arrays are replaced, not concatenated.
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: {
@@ -29,7 +29,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 

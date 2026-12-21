@@ -1,4 +1,4 @@
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   title: 'Shop Admin (Svelte)',

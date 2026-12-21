@@ -5,7 +5,7 @@ them with `globalTypes` in the preview file, and each one with a `toolbar` gets 
 Stories read the current value from `context.globals`, typically in a decorator.
 
 ```tsx file=.soroe/preview.tsx
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   globalTypes: {
@@ -44,7 +44,7 @@ Set `globals` on a meta or a story to fix a value for those stories. The toolbar
 locked while such a story is selected:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -57,7 +57,7 @@ export const Compact: StoryObj<typeof meta> = { globals: { density: 'compact' } 
 ## Reading and changing globals in code
 
 Decorators, `render` and `play` get `globals` in their context. Inside decorators and addons,
-`useGlobals()` from `soroe/preview-api` returns the globals and a function to update them.
+`useGlobals()` from `@soroe/soroe/preview-api` returns the globals and a function to update them.
 
 The built-in tools use globals too: `backgrounds`, `viewport`, `measureEnabled`, `outline` and
 `vision`; addons add their own, such as `locale` for the i18n addon.

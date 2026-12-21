@@ -1,7 +1,7 @@
 /**
- * `soroe/addons/links`: link stories to each other.
+ * `@soroe/soroe/addons/links`: link stories to each other.
  *
- *   import { linkTo } from 'soroe/addons/links';
+ *   import { linkTo } from '@soroe/soroe/addons/links';
  *   export const First = { args: { onClick: linkTo('Inputs/Button', 'Second') } };
  *
  * Plain HTML works too: `<a data-soroe-title="Inputs/Button" data-soroe-story="Second">` (Storybook's

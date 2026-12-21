@@ -1,0 +1,113 @@
+# 正式版（x.y.z）に上げる PR は、人が GitHub の画面で承認するまでマージできないようにする。
+# プレリリース（x.y.z-alpha.N / -beta.N / -rc.N）に上げる PR は承認なしでマージしてよい（Claude も可。あおきの決定）。
+#
+#   1. version: PR をマージすると公開されるか（version を変える、またはその版がまだ npm に無い）を見て、ラベルを付け直す。
+#      正式版に上げるなら `release`、プレリリースなら `prerelease`、変えないならどちらも外す
+#      版を変えるなら、前の版から数字を飛ばさずに 1 段だけ進んでいるかも確かめて、飛んでいたら落とす
+#   2. approval（チェック名「リリースの承認」）: 正式版に上げる PR のときだけ、環境 release-approval で動く。
+#      環境の Required reviewers（あおき）が Actions の画面で Approve するまで待ち、承認されたら通る。
+#      それ以外の PR ではスキップ（スキップは必須チェックとして通る扱い）
+#
+# 「リリースの承認」を main のルールセットで必須チェックにすると、承認されるまでマージボタンが押せない。
+# ただし環境の Required reviewers とルールセットは、非公開リポジトリでは有料プランが要る。なので今は任意で、
+# リポジトリの変数 RELEASE_APPROVAL が true のときだけ動く。それまでは CLAUDE.md の決まり（正式版の PR は
+# Claude がマージしない）だけで止めている。
+# Claude はこの承認をせず、正式版の PR もマージしない（CLAUDE.md）。承認の後に push すると、もう一度承認が要る。
+# 設定の手順は docs/RELEASE.md の「リリースの PR のマージ」。
+#
+# 必須チェックは毎回報告されないと PR が止まるので、paths で絞らずにすべての PR で動かす（数秒で終わる）。
+name: Release gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: release-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: version を変える PR か
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: bun（scripts/release.ts を動かすだけ。依存は入れない）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        env:
+          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
+          SKIP_DEPS: '1'
+        with:
+          version: 2026.12.13
+          install_args: bun
+          cache: true
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          version_at() {
+            gh api "repos/$GH_REPO/contents/package.json?ref=$1" --jq .content | base64 -d | jq -r .version
+          }
+          base=$(version_at "$BASE_SHA")
+          head=$(version_at "$HEAD_SHA")
+          # main に入れると公開されるかで決める: 版を変えたか、版が同じでもまだ npm に無い（最初の 0.0.1 など）
+          name=$(gh api "repos/$GH_REPO/contents/package.json?ref=$HEAD_SHA" --jq .content | base64 -d | jq -r .name)
+          published=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$head")
+          if [[ $head == "$base" && $published == 200 ]]; then
+            kind=none
+          elif [[ $head == *-* ]]; then
+            kind=prerelease
+          else
+            kind=release
+          fi
+          # 版を飛ばしたり戻したりしていないか（0.0.1 → 0.0.3 や 0.2.0 などは落とす）。落ちたらマージしない
+          if [[ $head != "$base" ]]; then
+            bun scripts/release.ts step "$base"
+          fi
+          case $kind in
+            release) echo "version: $base → $head（正式版。マージには承認が要る）" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            prerelease) echo "version: $base → $head（プレリリース。承認なしでマージできる）" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+          esac
+          echo "release=$([[ $kind == release ]] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+          # ラベルは目印だけ（マージを止めるのは approval ジョブ）。フォークの PR はトークンが読み取りだけなので付けない
+          if [[ $SAME_REPO == true ]]; then
+            for label in release prerelease; do
+              if [[ $label == "$kind" ]]; then
+                gh api "repos/$GH_REPO/issues/$PR/labels" -f "labels[]=$label" >/dev/null
+              else
+                # 付いていなければ 404 になるので無視する
+                gh api -X DELETE "repos/$GH_REPO/issues/$PR/labels/$label" >/dev/null 2>&1 || true
+              fi
+            done
+          fi
+
+  approval:
+    name: リリースの承認
+    needs: version
+    # 承認待ちにできるのは、環境に Required reviewers を設定できるとき（公開リポジトリか有料プラン）だけ。
+    # 設定したら、リポジトリの変数 RELEASE_APPROVAL を true にして有効にする。それまでは動かさない
+    # （保護の無い環境だと承認なしで通ってしまい、「承認された」と見えて紛らわしいため）
+    if: needs.version.outputs.release == 'true' && vars.RELEASE_APPROVAL == 'true'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 1
+    # 環境の Required reviewers が承認するまで、このジョブは始まらない（待っている間は「リリースの承認」が保留のまま）
+    environment: release-approval
+    permissions: {}
+    steps:
+      - run: echo "正式版のリリースの PR のマージが承認された"

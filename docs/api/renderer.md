@@ -4,7 +4,7 @@ A renderer mounts what a story returns into the canvas. To support a UI library 
 ship a renderer for, write a module that implements `RendererModule` and point `renderer` at it.
 
 ```ts file=renderer.ts
-import type { RendererModule } from 'soroe';
+import type { RendererModule } from '@soroe/soroe';
 
 type Template = { html: string; onMount?: (root: HTMLElement) => void };
 
@@ -30,13 +30,13 @@ export const defaultRender: RendererModule['defaultRender'] = (component, args) 
 ```
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({ renderer: './renderer.ts' });
 ```
 
 ```ts file=src/components/Greeting.stories.ts
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 type Args = { name: string };
 

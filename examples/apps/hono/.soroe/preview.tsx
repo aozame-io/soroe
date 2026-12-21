@@ -1,5 +1,5 @@
+import type { Preview } from '@soroe/soroe';
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import type { Preview } from 'soroe';
 
 import { decorators, globalTypes, initialGlobals, parameters } from '../src/preview';
 

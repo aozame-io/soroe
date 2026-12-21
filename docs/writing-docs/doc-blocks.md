@@ -1,38 +1,38 @@
 # Doc blocks
 
 Doc blocks are the components that make up a docs page. Autodocs pages are assembled from them, and
-MDX pages import them from `soroe/blocks`. Blocks that take `of` accept a stories module
+MDX pages import them from `@soroe/soroe/blocks`. Blocks that take `of` accept a stories module
 (`of={ButtonStories}`) or one story (`of={ButtonStories.Primary}`); without `of` they use the stories
 attached with `<Meta of={…} />`. MDX pages need the [MDX addon](./mdx.md):
 
 ```ts file=soroe.config.ts
-import { defineConfig } from 'soroe';
+import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
   addons: ['@soroe/addon-mdx'],
 });
 ```
 
-| Block           | Renders                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `<Meta>`        | Nothing. `of` attaches the page to a stories file; `title` names a standalone page                           |
-| `<Title>`       | The component's name, or its children                                                                        |
-| `<Subtitle>`    | A subtitle from its children                                                                                 |
-| `<Description>` | The JSDoc comment of the component, or of the story given in `of`                                            |
-| `<Primary>`     | The first story of the attached file, with "Show code"                                                       |
-| `<Canvas>`      | One story with "Show code". `sourceState="hidden"` removes the toggle                                        |
-| `<Story>`       | One story, rendered only                                                                                     |
-| `<Stories>`     | Every story but the first, each with a heading. `includePrimary` adds the first; `title` changes the heading |
-| `<ArgTypes>`    | The args table                                                                                               |
-| `<Controls>`    | The same table as `<ArgTypes>` (values are edited in the Controls panel)                                     |
-| `<Source>`      | Highlighted source of a story, or of the `code` you pass, in `language`                                      |
-| `<Heading>`     | An `<h2>` with an id from its text (`disableAnchor` leaves the id out). `<Subheading>` is the `<h3>`         |
-| `<Anchor>`      | Its children, in the element that a link to the story (`#anchor--<story id>`) scrolls to                     |
-| `<Markdown>`    | A Markdown string (GitHub flavored), for example a README imported as text                                   |
-| `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                  |
+| Block           | Renders                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `<Meta>`        | Nothing. `of` attaches the page to a stories file; `title` names a standalone page                                   |
+| `<Title>`       | The component's name, or its children                                                                                |
+| `<Subtitle>`    | Its children, else `parameters.componentSubtitle` or `docs.subtitle`                                                 |
+| `<Description>` | `docs.description.component`, the JSDoc comment of the meta or the component; or of the story given in `of`          |
+| `<Primary>`     | The first story of the attached file, with "Show code"                                                               |
+| `<Canvas>`      | One story with "Show code". `sourceState`: `"shown"` opens it, `"none"` removes it; `additionalActions` adds buttons |
+| `<Story>`       | One story, rendered only                                                                                             |
+| `<Stories>`     | Every story but the first, each with a heading. `includePrimary` adds the first; `title` changes the heading         |
+| `<ArgTypes>`    | The args table                                                                                                       |
+| `<Controls>`    | The same table as `<ArgTypes>` (values are edited in the Controls panel)                                             |
+| `<Source>`      | Highlighted source of a story, or of the `code` you pass, in `language`, with a copy button                          |
+| `<Heading>`     | An `<h2>` with an id from its text (`disableAnchor` leaves the id out). `<Subheading>` is the `<h3>`                 |
+| `<Anchor>`      | Its children, in the element that a link to the story (`#anchor--<story id>`) scrolls to                             |
+| `<Markdown>`    | A Markdown string (GitHub flavored), for example a README imported as text                                           |
+| `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                          |
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'soroe';
+import type { Meta, StoryObj } from '@soroe/soroe';
 
 import { Button } from './Button';
 
@@ -46,7 +46,16 @@ export const Small: Story = { args: { size: 'small' } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import { ArgTypes, Canvas, Description, Meta, Source, Story, Subtitle, Title } from 'soroe/blocks';
+import {
+  ArgTypes,
+  Canvas,
+  Description,
+  Meta,
+  Source,
+  Story,
+  Subtitle,
+  Title,
+} from '@soroe/soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -95,7 +104,7 @@ import {
   Markdown,
   Meta,
   Typeset,
-} from 'soroe/blocks';
+} from '@soroe/soroe/blocks';
 
 <Meta title="Design/Style guide" />
 
@@ -145,7 +154,7 @@ import {
 | `disable`          | Keeps the empty column, so the layout stays the same, but lists nothing   |
 
 ```ts file=.soroe/preview.ts
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 const preview: Preview = {
   parameters: {
@@ -157,8 +166,45 @@ export default preview;
 
 Headings inside stories are never listed. The column is hidden on screens narrower than 768px.
 
+## Your own blocks in React
+
+Docs pages are built without React, so they work with every framework. A project that has React
+installed and loads the [Storybook compatibility plugin](../migration.md#6-run-both-side-by-side) can write
+its own blocks in React as on Storybook: import the blocks from `@storybook/addon-docs/blocks` in a
+`.tsx` file and read the page with `useOf`.
+
+```tsx nocheck
+import { Canvas, Description, useOf } from '@storybook/addon-docs/blocks';
+
+export const Overview = () => {
+  const { csfFile, preparedMeta } = useOf('meta', ['meta']);
+  const first = Object.values(csfFile.stories).find((s) => s.tags.includes('overview'));
+  return (
+    <>
+      <Description />
+      {first && <Canvas of={first.moduleExport} sourceState="none" />}
+      <p>{preparedMeta.parameters.fileName}</p>
+    </>
+  );
+};
+```
+
+React components on the page (in MDX or in `parameters.docs.page`) then render with React, and
+these parameters work as in Storybook:
+
+| Parameter         | What it does                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `docs.page`       | Replaces the generated page of a component, usually with an MDX template (`<Meta isTemplate />`) |
+| `docs.container`  | A React component around the page; it gets `context` (`channel`, `projectAnnotations`)           |
+| `docs.components` | Components for the MDX elements (`h1`, `code`, `a`, ...)                                         |
+
+`useOf` returns `{ type: 'meta', csfFile, preparedMeta }`, `{ type: 'story', story }` or
+`{ type: 'component', component }` for `'meta'`, `'story'`, `'component'`, a stories file or one of
+its stories. `HeaderMdx`, `HeadersMdx`, `AnchorMdx`, `CodeOrSourceMdx` and `DocsContainer` come
+from the same import.
+
 ## Not yet supported
 
-The `useOf` hook (Storybook's API for writing your own blocks in React) and the `TableOfContents`
-component itself (use `parameters.docs.toc`) are not available. `<Controls>` does not edit values
-from the docs page. `unsafeTocbotOptions` is ignored.
+The `TableOfContents` component itself (use `parameters.docs.toc`) is not available. `<Controls>`
+does not edit values from the docs page. `unsafeTocbotOptions` is ignored. Without the compatibility
+plugin, `useOf` works in MDX pages but React components are mounted by the project's renderer.

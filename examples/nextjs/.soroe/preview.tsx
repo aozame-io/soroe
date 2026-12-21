@@ -1,4 +1,4 @@
-import type { Preview } from 'soroe';
+import type { Preview } from '@soroe/soroe';
 
 import '../src/app/globals.css';
 

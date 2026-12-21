@@ -1,5 +1,5 @@
+import type { Meta, StoryObj } from '@soroe/soroe';
 import { html } from 'lit';
-import type { Meta, StoryObj } from 'soroe';
 
 import { orders, type Order } from '../../../shared/data';
 import { tablePages, tableSorts } from '../../../shared/plays';

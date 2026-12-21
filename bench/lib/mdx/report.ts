@@ -1,4 +1,4 @@
-/** Turns $RESULTS/*.json from mdx.sh into MDX.md.   bun report.ts <results dir> */
+/** Turns $RESULTS/*.json from mdx.ts into MDX.md.   bun report.ts <results dir> */
 import { join } from 'node:path';
 
 const dir = process.argv[2] ?? '.';

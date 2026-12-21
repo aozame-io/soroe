@@ -182,23 +182,30 @@ export async function writeDocgenModules(
 ): Promise<Map<string, string>> {
   const cache = new Map<string, Promise<FileDocs>>();
   const out = new Map<string, string>();
-  await Promise.all(
+  // Every story file's docgen at once (most of it is reading files). Package types are cached as
+  // they are read; that cache is filled the same way whoever asks first (docgen/types.ts).
+  const docs = await Promise.all(
     storyFiles
       .filter((f) => COMPONENT_FILE.test(f))
-      .map(async (story) => {
-        const files = await storyDocgen(root, story, cache, !linked);
-        if (files.length === 0) return;
-        const rel = relative(root, story).replaceAll('\\', '/');
-        const dir = linked ? 'docgen-static' : 'docgen';
-        const file = join(cacheDir, dir, `${rel.slice(0, -extname(rel).length)}.js`);
-        await mkdir(dirname(file), { recursive: true });
-        const code = moduleCode(story, files, linked);
-        const prev = await Bun.file(file)
-          .text()
-          .catch(() => '');
-        if (prev !== code) await Bun.write(file, code);
-        out.set(story, file);
-      }),
+      .map(async (story): Promise<[string, FileDocs[]]> => [
+        story,
+        await storyDocgen(root, story, cache, !linked),
+      ]),
+  );
+  await Promise.all(
+    docs.map(async ([story, files]) => {
+      if (files.length === 0) return;
+      const rel = relative(root, story).replaceAll('\\', '/');
+      const dir = linked ? 'docgen-static' : 'docgen';
+      const file = join(cacheDir, dir, `${rel.slice(0, -extname(rel).length)}.js`);
+      await mkdir(dirname(file), { recursive: true });
+      const code = moduleCode(story, files, linked);
+      const prev = await Bun.file(file)
+        .text()
+        .catch(() => '');
+      if (prev !== code) await Bun.write(file, code);
+      out.set(story, file);
+    }),
   );
   return out;
 }
@@ -232,3 +239,21 @@ export async function docgenImporter(
     return `() => ${both}.then(([m, d]) => (registerDocgen(m, d.default), m))`;
   };
 }
+
+/**
+ * The component a story file documents (its meta's `component`, else the best title match), with
+ * its docgen and the file or package it comes from: for the components manifest.
+ */
+export async function documentedComponent(
+  root: string,
+  story: string,
+  cache = new Map<string, Promise<FileDocs>>(),
+): Promise<{ doc: ComponentDoc; file: string } | undefined> {
+  for (const f of await storyDocgen(root, story, cache, false)) {
+    const doc = f.main === undefined ? undefined : f.docs.find((d) => d.exported === f.main);
+    if (doc !== undefined) return { doc, file: f.file };
+  }
+  return undefined;
+}
+
+export type { FileDocs };
