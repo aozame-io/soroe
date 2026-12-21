@@ -14,6 +14,8 @@ import { argProblems, type Tool, type ToolContext, type Toolset } from './toolse
 
 /** What the tools read (see ./sources.ts). */
 type Sources = Pick<ToolContext, 'catalog' | 'project'>;
+/** The sources, and where the client reached the dev server (for links). */
+type Served = Sources & { origin: string };
 
 const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset, inspectToolset];
 /** Protocol versions this endpoint speaks; the newest is offered when the client's is unknown. */
@@ -72,7 +74,7 @@ const text = (t: string, isError: boolean, image?: { data: string; mimeType: str
 async function call(
   method: string,
   params: Record<string, unknown>,
-  sources: Sources,
+  sources: Served,
 ): Promise<Reply> {
   if (method === 'initialize') {
     const asked = typeof params['protocolVersion'] === 'string' ? params['protocolVersion'] : '';
@@ -122,7 +124,7 @@ async function call(
   }
 }
 
-async function answer(message: unknown, sources: Sources): Promise<unknown> {
+async function answer(message: unknown, sources: Served): Promise<unknown> {
   const msg: Rpc = isRecord(message) ? message : {};
   // a notification (no id), such as notifications/initialized, gets no answer
   if (msg.id === undefined) return undefined;
@@ -136,7 +138,8 @@ const json = (body: unknown, status = 200): Response =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
 /** The response of `/mcp` to one HTTP request. */
-export async function mcpResponse(req: Request, sources: Sources): Promise<Response> {
+export async function mcpResponse(req: Request, given: Sources): Promise<Response> {
+  const sources: Served = { ...given, origin: new URL(req.url).origin };
   if (req.method === 'DELETE') return new Response(null, { status: 204 });
   // no server-sent events: the client then sends everything as POST
   if (req.method !== 'POST')

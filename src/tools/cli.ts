@@ -22,6 +22,7 @@ const COMMAND = 'bunx soroe tools';
 
 const OPTIONS: [string, string][] = [
   ['--cwd <path>', 'Project directory of the catalog (default: current directory)'],
+  ['-p, --port <number>', "Port of the running dev server, for links (default: the config's port)"],
   ['--input <object>', "Raw JSON object with the tool's arguments (for complex values)"],
   ['--json', "Print the tool's result data as JSON instead of Markdown"],
   ['-o, --output <path>', 'Write the result to a file instead of stdout'],
@@ -33,6 +34,7 @@ type Parsed = {
   /** `--key value` flags: the text as typed, or true for a flag without a value. */
   args: Record<string, string | true>;
   cwd: string;
+  port: string | undefined;
   json: boolean;
   output: string | undefined;
   help: boolean;
@@ -53,6 +55,7 @@ function parse(tokens: string[]): Parsed {
     positionals: [],
     args: {},
     cwd: process.cwd(),
+    port: undefined,
     json: false,
     output: undefined,
     help: false,
@@ -69,6 +72,7 @@ function parse(tokens: string[]): Parsed {
       if (inline === undefined && hasValue) i += 1;
       const raw = inline ?? (hasValue ? (tokens[i] ?? '') : undefined);
       if (flag === 'cwd' && raw !== undefined) out.cwd = resolve(raw);
+      else if ((flag === 'p' || flag === 'port') && raw !== undefined) out.port = raw;
       else if ((flag === 'o' || flag === 'output') && raw !== undefined) out.output = raw;
       else if (flag === 'input' && raw !== undefined) out.input = raw;
       else out.args[flag] = raw ?? true;
@@ -211,6 +215,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
         .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
         .join('')}`,
     transport: 'cli',
+    origin: p.port === undefined ? undefined : `http://127.0.0.1:${p.port}`,
   });
   return {
     code: result.ok ? 0 : 1,

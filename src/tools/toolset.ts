@@ -15,6 +15,8 @@ export type Project = {
   configFiles: string[];
   /** Whether @soroe/addon-a11y is in the project's addons (accessibility checks). */
   a11y: boolean;
+  /** The dev server's port in the config. */
+  port: number;
 };
 
 type ArgSpec = {
@@ -42,6 +44,8 @@ export type ToolContext = {
   call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
   /** Where the call comes from: the `soroe tools` command or the dev server's MCP endpoint. */
   transport: 'cli' | 'mcp';
+  /** Where the dev server runs (`http://127.0.0.1:6006`); by default, the config's port. */
+  origin?: string | undefined;
 };
 
 export type Tool = {

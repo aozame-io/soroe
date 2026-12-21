@@ -36,6 +36,7 @@ export function toolSources(
       graph: once(() => storyGraph(config.root, index)),
       configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),
       a11y: config.features.a11y !== false,
+      port: config.port,
     };
   });
   const catalog = once(async () => {

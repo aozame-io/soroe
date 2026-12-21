@@ -51,6 +51,7 @@ describe('the /mcp endpoint', () => {
     const listed = await rpc('tools/list');
     const tools = pick(listed, 'result', 'tools');
     expect(Array.isArray(tools) ? tools.map((t) => pick(t, 'name')) : []).toEqual([
+      'stories-preview',
       'stories-changed',
       'stories-find-by-component',
       'test-run',
@@ -61,8 +62,8 @@ describe('the /mcp endpoint', () => {
       'inspect-a11y-tree',
       'inspect-screenshot',
     ]);
-    expect(pick(item(tools, 4), 'inputSchema', 'required')).toEqual(['id']);
-    expect(String(pick(item(tools, 4), 'description'))).toContain('docs-show-story');
+    expect(pick(item(tools, 5), 'inputSchema', 'required')).toEqual(['id']);
+    expect(String(pick(item(tools, 5), 'description'))).toContain('docs-show-story');
   });
 
   test('tools/call runs a tool; failures are tool errors', async () => {

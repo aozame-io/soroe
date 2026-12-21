@@ -7,6 +7,7 @@ import { basename, normalize, resolve, sep } from 'node:path';
 
 import { changedFiles, type ChangedFiles } from './git';
 import { storiesFor, withBarrel } from './graph';
+import { previewTool } from './preview';
 import type { Project, Toolset } from './toolset';
 
 const DEFAULT_MAX_DISTANCE = 3;
@@ -184,6 +185,7 @@ export const storiesToolset: Toolset = {
   id: 'stories',
   description: 'Find the stories that render a file, or that a change affects.',
   tools: [
+    previewTool,
     {
       name: 'changed',
       title: 'Get changed stories metadata',

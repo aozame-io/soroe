@@ -55,6 +55,7 @@ Accessibility: 1 story checked, no violations. Stories with a failing component 
 | `docs list`                 | `--withStoryIds true` to list each component's stories too                            | Every component (with its summary) and docs page, with the ids the other tools take                                                                                                                                                                  |
 | `docs show`                 | `--id <id>` (required)                                                                | A component's description, JSDoc tags, props as a TypeScript interface and its first 3 stories with code; the other stories by id; its attached docs pages. For a docs page id, the page's source                                                    |
 | `stories find-by-component` | `--componentPaths '["src/Button.tsx"]'` (required), `--maxDistance <n>` (default 3)   | The stories that render each file, by import distance: 0 = the story file itself, 1 = a story file imports it, 2 and more = through other files. A barrel (`Button/index.ts`) stands for its component (`Button/Button.tsx`) and the other way round |
+| `stories preview`           | `--stories '[{"storyId":"…","props":{…},"globals":{…}}]'` (required)                  | Links to the stories in the running dev server, with the args and globals in the URL. Needs `bunx soroe dev` (`-p` for another port)                                                                                                                 |
 | `stories changed`           | `--since <ref>` to add what the branch committed since it forked from that ref        | The stories that git changes make new, modified or related, plus changed config files and changed files no story reaches                                                                                                                             |
 | `docs show-story`           | `--storyId <id>`, or `--componentId <id> --storyName <name>`                          | The code of one story, with the component's import                                                                                                                                                                                                   |
 | `test run`                  | Story files (bare words or `--files`), `--stories`, `--changed [ref]`, `--a11y false` | The stories' test results and accessibility violations, as above                                                                                                                                                                                     |
@@ -84,23 +85,25 @@ bunx soroe tools inspect screenshot --storyId components-button--primary --viewp
 
 ## Options
 
-| Option                | What it does                                                             |
-| --------------------- | ------------------------------------------------------------------------ |
-| `--cwd <path>`        | Project directory of the catalog (default: the current directory)        |
-| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it |
-| `--json`              | Prints the result's data as JSON instead of Markdown                     |
-| `-o, --output <path>` | Writes the result to a file instead of stdout                            |
-| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments     |
+| Option                | What it does                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `--cwd <path>`        | Project directory of the catalog (default: the current directory)                          |
+| `-p, --port <number>` | Port of the running dev server, for `stories preview` links (default: the config's `port`) |
+| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it                   |
+| `--json`              | Prints the result's data as JSON instead of Markdown                                       |
+| `-o, --output <path>` | Writes the result to a file instead of stdout                                              |
+| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments                       |
 
 Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
 arguments that take a string (`--id 123` is the id `"123"`).
 
-**Not yet supported:** `stories preview` and `review create`. The dev server's [MCP endpoint](./mcp.md) has the
+**Not yet supported:** `review create`. The dev server's [MCP endpoint](./mcp.md) has the
 same tools. The [agent skills](./skills.md)
 tell agents when to run these tools. Composed catalogs (`refs`) are not listed.
 
-**Differs from Storybook:** there are no `--port`, `--attach` or `--config-dir` options: the tools
-always read the project in `--cwd` themselves. The `stories` tools follow the static imports of the
+**Differs from Storybook:** there are no `--attach` or `--config-dir` options: the tools
+always read the project in `--cwd` themselves (`--port` only says where the dev server runs).
+`stories preview` does not add Storybook's note about reviews. The `stories` tools follow the static imports of the
 story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph; `stories
 changed` does not print Storybook's closing note about reviews, which soroe does not have yet.
 `test run` runs the stories with soroe's own runner (headless Chrome) instead of Vitest, so it
