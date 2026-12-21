@@ -1,0 +1,136 @@
+/** Change detection of the dev server: git changes become statuses, pushed to the manager. */
+import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { changeDetection, scanChanges, type ChangesMessage } from '../src/changeDetection';
+import { loadConfig } from '../src/config';
+import { buildIndex } from '../src/indexer';
+import { startDevServer, type DevServer } from '../src/server';
+import { pick } from './helpers';
+
+let dir: string;
+let srv: DevServer;
+
+const git = async (...args: string[]): Promise<void> => {
+  await Bun.$`git -c user.name=t -c user.email=t@t ${args}`.cwd(dir).quiet();
+};
+
+beforeAll(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'soroe-changes-'));
+  await Bun.write(join(dir, 'soroe.config.js'), "export default { renderer: 'vanilla' };\n");
+  await Bun.write(
+    join(dir, 'src/button.js'),
+    "export const button = () => '<button>Hi</button>';\n",
+  );
+  await Bun.write(
+    join(dir, 'src/card.js'),
+    "import { button } from './button.js';\nexport const card = () => '<div>' + button() + '</div>';\n",
+  );
+  await Bun.write(
+    join(dir, 'src/Button.stories.js'),
+    "import { button } from './button.js';\nexport default { title: 'Button' };\nexport const Primary = { render: button };\n",
+  );
+  await Bun.write(
+    join(dir, 'src/Card.stories.js'),
+    "import { card } from './card.js';\nexport default { title: 'Card' };\nexport const Basic = { render: card };\n",
+  );
+  await git('init', '-q');
+  await git('add', '.');
+  await git('commit', '-qm', 'init');
+  srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_406 });
+});
+afterAll(async () => {
+  await srv.close();
+  await rm(dir, { recursive: true, force: true });
+});
+
+const changes = async (): Promise<unknown> => {
+  const res = await fetch(`${srv.url}__soroe/changes`);
+  return res.json();
+};
+
+/** The changes once they settle on `expected` (scans run a moment after files change). */
+async function until(expected: unknown): Promise<unknown> {
+  const deadline = Date.now() + 5000;
+  let last: unknown;
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop -- 待つあいだ繰り返し読む
+    last = await changes();
+    if (JSON.stringify(last) === JSON.stringify(expected) || Date.now() > deadline) return last;
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(50);
+  }
+}
+
+test('a clean tree has no changes', async () => {
+  expect(await changes()).toEqual({});
+});
+
+test('an edit marks the closest stories modified, those further away related, new files new', async () => {
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__soroe/ws`);
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  const pushed = Promise.withResolvers<unknown>();
+  ws.addEventListener('message', (e) => {
+    const msg: unknown = JSON.parse(String(e.data));
+    if (pick(msg, 'type') === 'changes') pushed.resolve(msg);
+  });
+  await Bun.write(
+    join(dir, 'src/button.js'),
+    "export const button = () => '<button>Hey</button>';\n",
+  );
+  await Bun.write(
+    join(dir, 'src/Badge.stories.js'),
+    "export default { title: 'Badge' };\nexport const Basic = { render: () => '<b>1</b>' };\n",
+  );
+  const expected = {
+    'badge--basic': 'status-value:new',
+    'button--primary': 'status-value:modified',
+    'card--basic': 'status-value:affected',
+  };
+  expect(await until(expected)).toEqual(expected);
+  expect(pick(await pushed.promise, 'type')).toBe('changes');
+  ws.close();
+});
+
+test('a commit (watched in the git folder) clears them', async () => {
+  await git('add', '.');
+  await git('commit', '-qm', 'next');
+  expect(await until({})).toEqual({});
+});
+
+test('outside a git repository there is nothing to detect', async () => {
+  const plain = await mkdtemp(join(tmpdir(), 'soroe-nogit-'));
+  try {
+    await Bun.write(
+      join(plain, 'a.stories.js'),
+      "export default { title: 'A' };\nexport const B = {};\n",
+    );
+    const config = await loadConfig(plain, { renderer: 'vanilla' });
+    const { index } = await buildIndex(config);
+    expect(await scanChanges(config, index)).toEqual({});
+    const sent: ChangesMessage[] = [];
+    const detection = changeDetection(
+      () => Promise.resolve({ config, index }),
+      (m) => {
+        sent.push(m);
+      },
+    );
+    await detection.start(plain);
+    detection.schedule();
+    await detection.rescan();
+    const res = await detection.respond(
+      new Request('http://x/__soroe/changes'),
+      '/__soroe/changes',
+    );
+    expect(await res?.json()).toEqual({});
+    expect(await detection.respond(new Request('http://x/'), '/other')).toBeUndefined();
+    expect(sent).toEqual([]);
+    detection.close();
+  } finally {
+    await rm(plain, { recursive: true, force: true });
+  }
+});

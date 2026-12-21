@@ -56,13 +56,27 @@ export function statusFilterItems(): {
   }).filter((it) => (it.id === 'status-value:reviewing' ? it.count > 0 : detecting));
 }
 
-/** The value a story's row shows: its most critical status, review statuses aside. */
-export function storyStatus(id: string, all: StatusesByStoryIdAndTypeId): StatusValue {
-  return mostCriticalStatus(
-    Object.values(all[id] ?? {})
-      .filter((s) => s.typeId !== REVIEW_STATUS_TYPE_ID)
-      .map((s) => s.value),
-  );
+/**
+ * The two values a story's row shows, as in Storybook: its change-detection status, and the most
+ * critical of the others (tests and addons), review statuses aside.
+ */
+export function storyStatus(
+  id: string,
+  all: StatusesByStoryIdAndTypeId,
+): { change: StatusValue; test: StatusValue } {
+  const statuses = Object.values(all[id] ?? {});
+  return {
+    change: mostCriticalStatus(
+      statuses.filter((s) => s.typeId === CHANGE_DETECTION_STATUS_TYPE_ID).map((s) => s.value),
+    ),
+    test: mostCriticalStatus(
+      statuses
+        .filter(
+          (s) => s.typeId !== REVIEW_STATUS_TYPE_ID && s.typeId !== CHANGE_DETECTION_STATUS_TYPE_ID,
+        )
+        .map((s) => s.value),
+    ),
+  };
 }
 
 /**
