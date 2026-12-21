@@ -109,7 +109,7 @@ describe('next.js', () => {
     expect(all).toContain('Acme Store');
     expect(all).toContain('.bg-brand');
     expect(all).toMatch(/\.header_[\w-]+/u);
-    expect(all).not.toContain('next/navigation');
+    expect(all).not.toMatch(/from\s*["']next\/navigation["']/u); // the import was swapped for the mock
   });
 
   test('CSS Modules for the dev server: class map plus injected CSS', async () => {

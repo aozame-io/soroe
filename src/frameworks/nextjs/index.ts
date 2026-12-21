@@ -24,6 +24,8 @@ export function nextjs(options: NextjsOptions = {}): UserConfig {
   const root = options.root ?? process.cwd();
   return {
     renderer: ownPath('#internal/frameworks/nextjs/renderer'),
+    // Loader that sets up the router mocks before the project's beforeEach (as Storybook's framework does)
+    framework: ownPath('#internal/frameworks/nextjs/preset'),
     stories: ['{app,src,components,ui}/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['{app,src,components,ui,docs}/**/*.mdx', 'docs/**/*.md'],
     // `web-catalog build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml

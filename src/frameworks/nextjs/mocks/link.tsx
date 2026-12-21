@@ -1,17 +1,24 @@
 /* oxlint-disable react/only-export-components -- next/link と同じ形（Link と useLinkStatus）を 1 つのモジュールから出す */
 /**
- * `next/link` for the catalog: an `<a>` whose clicks go to the mocked router
- * (Actions panel: `nextNavigation.push` / `replace`) instead of leaving the story.
+ * `next/link` for the catalog, as Storybook mocks it: an `<a>` whose clicks don't leave the story
+ * but call the `next/link::Link` spy with the href and the navigation options.
  */
 import {
   cloneElement,
+  forwardRef,
   isValidElement,
   type AnchorHTMLAttributes,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 
-import { appRouter, formatHref, type Href } from './state';
+import { fn } from '../../../spy';
+import { formatHref, type Href } from './state';
+
+/** Called on every click of a `<Link>` (Storybook's `next/link::Link`). */
+export const linkAction = fn(
+  (_href: string, _options: Record<string, unknown>): void => undefined,
+).mockName('next/link::Link');
 
 export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   href: Href;
@@ -23,59 +30,73 @@ export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & 
   locale?: string | false | undefined;
   legacyBehavior?: boolean | undefined;
   passHref?: boolean | undefined;
-  onNavigate?: ((e: { preventDefault: () => void }) => void) | undefined;
   children?: ReactNode;
 };
 
-function isModified(e: MouseEvent<HTMLAnchorElement>): boolean {
-  const target = e.currentTarget.getAttribute('target');
-  return (
-    (target !== null && target !== '_self') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
-  );
+/** Next.js's `normalizePathTrailingSlash` with the default config: no trailing slash. */
+export function normalizePath(path: string): string {
+  if (!path.startsWith('/')) return path;
+  const end = path.search(/[?#]/u);
+  const pathname = end === -1 ? path : path.slice(0, end);
+  const rest = end === -1 ? '' : path.slice(end);
+  const trimmed = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  return `${trimmed}${rest}`;
 }
 
-export default function Link(props: LinkProps): ReactNode {
+const Link = forwardRef<HTMLAnchorElement, LinkProps>(function NextLink(props, ref) {
   const {
     href,
     as,
     replace,
     scroll,
-    prefetch: _prefetch,
-    shallow: _shallow,
-    locale: _locale,
+    shallow,
+    prefetch,
+    passHref,
     legacyBehavior,
-    passHref: _passHref,
-    onNavigate,
+    locale,
     onClick,
     children,
     ...rest
   } = props;
-  const url = formatHref(as ?? href);
-  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(e);
-    if (e.defaultPrevented || e.button !== 0 || isModified(e)) return;
+  const url = normalizePath(formatHref(as ?? href));
+  const navigate = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.defaultPrevented) return;
     e.preventDefault();
-    const navigation = { prevented: false };
-    onNavigate?.({
-      preventDefault: () => {
-        navigation.prevented = true;
-      },
-    });
-    if (navigation.prevented) return;
-    const options = scroll === undefined ? undefined : { scroll };
-    if (replace === true) appRouter.replace(url, options);
-    else appRouter.push(url, options);
+    linkAction(url, { replace, scroll, shallow, prefetch, locale });
   };
-  if (legacyBehavior === true && isValidElement<Record<string, unknown>>(children))
-    return cloneElement(children, { href: url, onClick: handleClick });
+  if (legacyBehavior === true && isValidElement<Record<string, unknown>>(children)) {
+    const own = children.props['onClick'];
+    const withHref = passHref === true || (children.type === 'a' && !('href' in children.props));
+    // oxlint-disable-next-line react/refs -- ref は読まずに子へ渡すだけ（next/link の legacyBehavior と同じ）
+    return cloneElement(children, {
+      ref,
+      onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+        if (typeof own === 'function') Reflect.apply(own, undefined, [e]);
+        navigate(e);
+      },
+      ...rest,
+      ...(withHref ? { href: url } : {}),
+    });
+  }
   return (
-    <a {...rest} href={url} onClick={handleClick}>
+    <a
+      ref={ref}
+      href={url}
+      onClick={(e) => {
+        onClick?.(e);
+        navigate(e);
+      }}
+      {...rest}
+    >
       {children}
     </a>
   );
-}
+});
+Link.displayName = 'NextLink';
+
+export default Link;
 
 /** Next.js reports whether the link's navigation is pending; in the catalog it never is. */
-export function useLinkStatus(): { pending: boolean } {
-  return { pending: false };
-}
+export const useLinkStatus = fn((): { pending: boolean } => ({ pending: false })).mockName(
+  'next/link::useLinkStatus',
+);

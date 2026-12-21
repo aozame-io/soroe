@@ -26,28 +26,52 @@ CSS, add `"bun-plugin-tailwind"` to the same list (see [Styling and CSS](../../c
 
 `next/link`, `next/image`, `next/legacy/image`, `next/navigation`, `next/router`, `next/compat/router`,
 `next/head`, `next/script`, `next/dynamic`, `next/headers`, `next/cache`, `next/form`,
-`next/font/google`, `next/font/local`, `server-only` and `client-only` are replaced. Router methods
-(`push`, `replace`, `back`, `refresh`...), `revalidatePath` and similar functions are spies: their calls
-appear in the Actions panel, and play functions can inspect them.
+`next/font/google`, `next/font/local`, `server-only` and `client-only` are replaced. As in Storybook,
+the mocked functions are named [spies](../../writing-stories/mocking-data-and-modules/mocking-modules.md):
+set them up in `beforeEach` and assert on them in `play`. Router calls, `redirect` and the `next/cache`
+functions also appear in the Actions panel. Import the spies from the `.mock` modules:
+
+| Module                               | Exports                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| `web-catalog/nextjs/navigation.mock` | `next/navigation` plus `getRouter()` (the App Router of `useRouter()`)                |
+| `web-catalog/nextjs/router.mock`     | `next/router` plus `getRouter()` (the Pages Router)                                   |
+| `web-catalog/nextjs/headers.mock`    | writable `headers()` and `cookies()` whose methods are spies, and the `draftMode` spy |
+| `web-catalog/nextjs/cache.mock`      | `revalidatePath`, `revalidateTag`, `unstable_cache`... as spies                       |
+
+## Routing
+
+As in Storybook, a story uses the Pages Router (`next/router`) unless `parameters.nextjs.appDirectory`
+is `true`; then it uses the App Router (`next/navigation`), and `next/router` is not mounted. Set it in
+the preview when the project has only an `app/` folder:
+
+```ts file=.web-catalog/preview.ts
+import type { Preview } from 'web-catalog';
+
+const preview: Preview = {
+  parameters: { nextjs: { appDirectory: true } },
+};
+
+export default preview;
+```
 
 ```tsx file=src/components/NavLink.tsx
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export function NavLink({ href, label }: { href: string; label: string }) {
   const pathname = usePathname();
+  const router = useRouter();
   return (
-    <Link href={href} aria-current={pathname === href ? 'page' : undefined}>
+    <button aria-current={pathname === href ? 'page' : undefined} onClick={() => router.push(href)}>
       {label}
-    </Link>
+    </button>
   );
 }
 ```
 
 ```tsx file=src/components/NavLink.stories.tsx
 import type { Meta, StoryObj } from 'web-catalog';
-import { getRouter } from 'web-catalog/nextjs/navigation';
+import { getRouter } from 'web-catalog/nextjs/navigation.mock';
 import { expect } from 'web-catalog/test';
 
 import { NavLink } from './NavLink';
@@ -55,6 +79,7 @@ import { NavLink } from './NavLink';
 const meta = {
   component: NavLink,
   args: { href: '/products', label: 'Products' },
+  parameters: { nextjs: { appDirectory: true } },
 } satisfies Meta<typeof NavLink>;
 
 export default meta;
@@ -65,26 +90,63 @@ export const Inactive: Story = {};
 export const Current: Story = {
   parameters: { nextjs: { navigation: { pathname: '/products' } } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link')).toHaveAttribute('aria-current', 'page');
+    await expect(canvas.getByRole('button')).toHaveAttribute('aria-current', 'page');
   },
 };
 
 export const ClickNavigates: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('link'));
-    await expect(getRouter().push).toHaveBeenCalledOnce();
-    await expect(getRouter().push.mock.lastCall?.[0]).toBe('/products');
+    await userEvent.click(canvas.getByRole('button'));
+    await expect(getRouter().push).toHaveBeenCalledWith('/products');
   },
 };
 ```
 
-| Parameter           | Value                                                                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `nextjs.navigation` | App Router state `{ pathname, query, segments }`, read by `usePathname`, `useSearchParams`, `useParams` and `useSelectedLayoutSegment(s)` |
-| `nextjs.router`     | Pages Router state `{ pathname, query, asPath }`                                                                                          |
-| `nextjs.headers`    | What `headers()` returns                                                                                                                  |
-| `nextjs.cookies`    | What `cookies()` returns                                                                                                                  |
-| `nextjs.draftMode`  | `draftMode().isEnabled`                                                                                                                   |
+| Parameter             | Value                                                                                                                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nextjs.appDirectory` | `true` for the App Router (`next/navigation`). Default `false`                                                                                                                                        |
+| `nextjs.navigation`   | App Router route `{ pathname, query, segments }` (default `{ pathname: '/', query: {}, segments: [] }`), read by `usePathname`, `useSearchParams`, `useParams` and `useSelectedLayoutSegment(s)`      |
+| `nextjs.router`       | Merged into Storybook's default Pages Router (`pathname`, `asPath`, `query`, `basePath`...; `locale` comes from the `locale` global). Functions given here become the router methods' implementations |
+
+`<Link>` clicks don't leave the story; they call a `next/link::Link` spy, as in Storybook. With
+`appDirectory`, a `redirect()` thrown while rendering calls the router's `push` or `replace` instead,
+as Next.js's redirect boundary does.
+
+## Request data
+
+`headers()`, `cookies()` and `draftMode()` start empty before every story. Write to them in
+`beforeEach`:
+
+```tsx file=src/components/Greeting.stories.tsx
+import type { Meta, StoryObj } from 'web-catalog';
+import { cookies } from 'web-catalog/nextjs/headers.mock';
+import { expect } from 'web-catalog/test';
+
+import { Greeting } from './Greeting';
+
+const meta = { component: Greeting } satisfies Meta<typeof Greeting>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const SignedIn: Story = {
+  beforeEach() {
+    cookies().set('name', 'Sol');
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/Sol/u)).toBeInTheDocument();
+    await expect(cookies().get).toHaveBeenCalledWith('name');
+  },
+};
+```
+
+```tsx file=src/components/Greeting.tsx
+import { cookies } from 'next/headers';
+
+export async function Greeting() {
+  const jar = await cookies();
+  return <p>Welcome, {jar.get('name')?.value ?? 'guest'}</p>;
+}
+```
 
 Also supported: CSS Modules (`*.module.css`), the `paths` aliases of your `tsconfig.json` (`@/…`),
 `NEXT_PUBLIC_*` variables from `.env`, and async server components used directly as a story's

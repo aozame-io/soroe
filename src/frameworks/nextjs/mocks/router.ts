@@ -1,107 +1,143 @@
 /**
- * `next/router` (Pages Router) for the catalog. Set the route per story:
+ * `next/router` (Pages Router) for the catalog, and `web-catalog/nextjs/router.mock` (Storybook's
+ * `@storybook/nextjs-vite/router.mock`). For stories without `parameters.nextjs.appDirectory`, the
+ * router is Storybook's default router shallowly merged with `parameters.nextjs.router`:
  *
  * ```ts
  * parameters: { nextjs: { router: { pathname: '/posts/[id]', asPath: '/posts/1', query: { id: '1' } } } }
  * ```
+ *
+ * Its methods and `events` are named spies (`getRouter().push`), set up again before every story
+ * (./preview.ts calls `createRouter`).
  */
 import { createElement, type ComponentType } from 'react';
 
+import { fn, type MockInstance } from '../../../spy';
 import { action } from '../../shared';
-import { navigationParams, type Href, type Query } from './state';
+import { NextjsRouterMocksNotAvailableError, type Href, type Query } from './state';
 
-type Handler = (...args: unknown[]) => void;
-const handlers = new Map<string, Set<Handler>>();
+const EMPTY_QUERY: Query = {};
 
-const events = {
-  on: (event: string, handler: Handler): void => {
-    const set = handlers.get(event) ?? new Set();
-    set.add(handler);
-    handlers.set(event, set);
-  },
-  off: (event: string, handler: Handler): void => {
-    handlers.get(event)?.delete(handler);
-  },
-  emit: (event: string, ...args: unknown[]): void => {
-    for (const handler of handlers.get(event) ?? []) handler(...args);
-  },
+const defaultRouterState = {
+  route: '/',
+  asPath: '/',
+  basePath: '/',
+  pathname: '/',
+  query: EMPTY_QUERY,
+  isFallback: false,
+  isLocaleDomain: false,
+  isReady: true,
+  isPreview: false,
 };
 
-const methods = {
-  push: action('nextRouter.push', (_url: Href, _as?: Href, _options?: unknown) =>
+const name = (method: string): string => `next/router::useRouter().${method}`;
+
+const routerActions = {
+  push: action(name('push'), (_url: Href, _as?: Href, _options?: unknown) => Promise.resolve(true)),
+  replace: action(name('replace'), (_url: Href, _as?: Href, _options?: unknown) =>
     Promise.resolve(true),
   ),
-  replace: action('nextRouter.replace', (_url: Href, _as?: Href, _options?: unknown) =>
-    Promise.resolve(true),
+  reload: action<[]>(name('reload')),
+  back: action<[]>(name('back')),
+  forward: action<[]>(name('forward')),
+  prefetch: action(name('prefetch'), (_url: string, _as?: string, _options?: unknown) =>
+    Promise.resolve(),
   ),
-  reload: action<[]>('nextRouter.reload'),
-  back: action<[]>('nextRouter.back'),
-  forward: action<[]>('nextRouter.forward'),
-  prefetch: action('nextRouter.prefetch', (_url: string) => Promise.resolve()),
-  beforePopState: action<[cb: unknown]>('nextRouter.beforePopState'),
+  beforePopState: action<[callback: unknown]>(name('beforePopState')),
 };
 
-export type NextRouter = typeof methods & {
-  route: string;
-  pathname: string;
-  query: Query;
-  asPath: string;
-  basePath: string;
-  locale: string | undefined;
-  isReady: boolean;
-  isFallback: boolean;
-  isPreview: boolean;
-  isLocaleDomain: boolean;
-  events: typeof events;
+const routerEvents = {
+  on: action<[event: string, handler: (...args: unknown[]) => void]>(name('events.on')),
+  off: action<[event: string, handler: (...args: unknown[]) => void]>(name('events.off')),
+  emit: action<[event: string, ...args: unknown[]]>(name('events.emit')),
 };
 
-function current(): NextRouter {
-  const { pathname, query, asPath } = navigationParams('router');
-  const search = new URLSearchParams(
-    Object.entries(query).flatMap(([k, v]): [string, string][] =>
-      Array.isArray(v) ? v.map((x): [string, string] => [k, x]) : [[k, v]],
-    ),
-  ).toString();
-  return {
-    ...methods,
-    route: pathname,
-    pathname,
-    query,
-    asPath: asPath ?? `${pathname}${search === '' ? '' : `?${search}`}`,
-    basePath: '',
-    locale: undefined,
-    isReady: true,
-    isFallback: false,
-    isPreview: false,
-    isLocaleDomain: false,
-    events,
-  };
-}
+export type NextRouter = typeof defaultRouterState &
+  typeof routerActions & { locale?: string | undefined; events: typeof routerEvents };
 
-export function useRouter(): NextRouter {
-  return current();
-}
+const state: { router: NextRouter | undefined } = { router: undefined };
 
-/** The router of the current story, for assertions in `play` (`getRouter().push`). */
-export function getRouter(): NextRouter {
-  return current();
-}
+/** `import Router from 'next/router'`: the singleton, pointing at the current story's router. */
+type Singleton = {
+  router: NextRouter | null;
+  readyCallbacks: (() => void)[];
+  ready: (onReady: () => void) => void;
+};
 
-export function withRouter<P extends object>(
-  Component: ComponentType<P & { router: NextRouter }>,
-): ComponentType<P> {
-  function WithRouter(props: P) {
-    return createElement(Component, { ...props, router: current() });
+const singletonRouter: Singleton & typeof routerActions & { events: typeof routerEvents } = {
+  router: null,
+  readyCallbacks: [],
+  ready(onReady) {
+    if (singletonRouter.router === null) singletonRouter.readyCallbacks.push(onReady);
+    else onReady();
+  },
+  ...routerActions,
+  events: routerEvents,
+};
+
+function overrideSpies(spies: Record<string, MockInstance>, overrides: unknown): void {
+  if (typeof overrides !== 'object' || overrides === null) return;
+  for (const [key, spy] of Object.entries(spies)) {
+    const impl: unknown = Reflect.get(overrides, key);
+    if (typeof impl === 'function') {
+      spy.mockImplementation((...args: unknown[]): unknown => Reflect.apply(impl, undefined, args));
+    }
   }
-  return WithRouter;
 }
 
-/** `import Router from 'next/router'` (the singleton). */
-const Router = {
-  ...methods,
-  events,
-  get router() {
-    return current();
+/**
+ * Sets up the Pages Router for a story (Storybook's `createRouter`): the default state, then
+ * `overrides` (`parameters.nextjs.router`, plus `locale` from the globals). Methods and `events`
+ * given in `overrides` become the spies' implementations. Used internally, before every story.
+ */
+export function createRouter(overrides: Record<string, unknown> = {}): NextRouter {
+  overrideSpies(routerActions, overrides);
+  overrideSpies(routerEvents, overrides['events']);
+  const router: NextRouter = {
+    ...defaultRouterState,
+    ...(overrides as Partial<NextRouter>),
+    ...routerActions,
+    events: routerEvents,
+  };
+  state.router = router;
+  singletonRouter.router = router;
+  for (const onReady of singletonRouter.readyCallbacks) onReady();
+  singletonRouter.readyCallbacks = [];
+  return router;
+}
+
+/** Stories with `appDirectory`: no Pages Router. Used internally. */
+export function unmountRouter(): void {
+  state.router = undefined;
+  singletonRouter.router = null;
+}
+
+/** The Pages Router when the story has one, else `undefined`. Used internally. */
+export function mountedPagesRouter(): NextRouter | undefined {
+  return state.router;
+}
+
+/** The router of the current story, for `play` and `beforeEach` (`getRouter().push`). */
+export function getRouter(): NextRouter {
+  if (state.router === undefined) throw new NextjsRouterMocksNotAvailableError('next/router');
+  return state.router;
+}
+
+export const useRouter = fn((): NextRouter => {
+  if (state.router === undefined)
+    throw new Error(
+      'NextRouter was not mounted. https://nextjs.org/docs/messages/next-router-not-mounted',
+    );
+  return state.router;
+}).mockName('next/router::useRouter');
+
+export const withRouter = fn(
+  <P extends object>(Component: ComponentType<P & { router: NextRouter }>): ComponentType<P> => {
+    function WithRouter(props: P) {
+      return createElement(Component, { ...props, router: useRouter() });
+    }
+    return WithRouter;
   },
-};
-export default Router;
+).mockName('next/router::withRouter');
+
+export default singletonRouter;
