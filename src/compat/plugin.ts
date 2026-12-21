@@ -37,6 +37,17 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/preview-api': '#internal/previewApi',
 };
 
+/**
+ * msw-storybook-addon's modules → the bundled msw addon, when the project does not install the
+ * package (it requires all of Storybook).
+ */
+const MSW_MODULES: Readonly<Record<string, OwnModule>> = {
+  'msw-storybook-addon': '#internal/addons/msw/index',
+  'msw-storybook-addon/csf3': '#internal/addons/msw/csf3',
+  'msw-storybook-addon/preview': '#internal/addons/msw/preview',
+  'msw-storybook-addon/types': '#internal/addons/msw/types',
+};
+
 const escape = (s: string): string => s.replaceAll(/[/.]/gu, String.raw`\$&`);
 const FILTER = new RegExp(`^(?:${Object.keys(STORYBOOK_MODULES).map(escape).join('|')})$`, 'u');
 
@@ -87,6 +98,12 @@ export function storybookCompat(root: string): BunPlugin {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/compat/empty'),
       }));
+      if (!installed('msw-storybook-addon/package.json', root)) {
+        build.onResolve({ filter: /^msw-storybook-addon(?:\/|$)/u }, (args) => {
+          const own = MSW_MODULES[args.path];
+          return own === undefined ? undefined : { path: ownPath(own) };
+        });
+      }
       // Docs pages render the project's own doc components with React, as Storybook's do
       if (installed('react', root) && installed('react-dom', root)) {
         build.onResolve({ filter: /^\.\.\/mdx\/docsReact$/u }, (args) =>

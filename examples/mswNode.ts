@@ -1,6 +1,6 @@
 /**
  * happy-dom has no Service Worker. Answer `parameters.msw` with msw's Node interceptors instead,
- * so msw-storybook-addon's default setup (`setupWorker` from 'msw/browser') works unchanged under bun test.
+ * so the msw addon's default setup (`setupWorker` from 'msw/browser') works unchanged under bun test.
  */
 import { mock } from 'bun:test';
 await mock.module('msw/browser', async () => {

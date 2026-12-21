@@ -67,31 +67,32 @@ reload the page after changing an addon's manager code.
 
 These ship with Soroe and are added only when listed, like their Storybook counterparts:
 
-| Entry                               | What it adds                                                                                              |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `@soroe/soroe/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                                    |
-| `@soroe/soroe/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                                              |
-| `@soroe/soroe/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md))                   |
-| `@soroe/soroe/addons/links`         | Links between stories ([Links](./bundled/links.md))                                                       |
-| `@soroe/soroe/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))                                |
-| `@soroe/soroe/addons/tag-badges`    | Badges for tags in the sidebar and toolbar ([Tag badges](./bundled/tag-badges.md))                        |
-| `@soroe/soroe/addons/dark-mode`     | A light / dark switch for the catalog UI ([Dark mode](./bundled/dark-mode.md))                            |
-| `@soroe/soroe/addons/react-router`  | React Router in React stories, and a log panel ([React Router](./bundled/react-router.md))                |
-| `@soroe/soroe/addons/react-i18next` | react-i18next in React stories, switched by the Locale menu ([react-i18next](./bundled/react-i18next.md)) |
+| Entry                               | What it adds                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `@soroe/soroe/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                                                               |
+| `@soroe/soroe/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                                                                         |
+| `@soroe/soroe/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md))                                              |
+| `@soroe/soroe/addons/links`         | Links between stories ([Links](./bundled/links.md))                                                                                  |
+| `@soroe/soroe/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))                                                           |
+| `@soroe/soroe/addons/tag-badges`    | Badges for tags in the sidebar and toolbar ([Tag badges](./bundled/tag-badges.md))                                                   |
+| `@soroe/soroe/addons/dark-mode`     | A light / dark switch for the catalog UI ([Dark mode](./bundled/dark-mode.md))                                                       |
+| `@soroe/soroe/addons/react-router`  | React Router in React stories, and a log panel ([React Router](./bundled/react-router.md))                                           |
+| `@soroe/soroe/addons/msw`           | Mock Service Worker in stories ([Mocking network requests](../writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
+| `@soroe/soroe/addons/react-i18next` | react-i18next in React stories, switched by the Locale menu ([react-i18next](./bundled/react-i18next.md))                            |
 
 ### Storybook addon names
 
 The `addons` list of a Storybook `main.ts` can be copied as it is. Names of addons that Soroe
 covers itself need no package installed:
 
-| Listed name                                                                                                                                                                                                                                                                                   | Loads                                            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`, `storybook-dark-mode`, `@vueless/storybook-dark-mode`, `storybook-addon-remix-react-router`, `storybook-i18n`, `storybook-react-i18next`      | The bundled addon above                          |
-| `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, `@storybook/addon-coverage`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`) | Nothing: these are built in                      |
-| `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                                             | Nothing, with a warning: there is no counterpart |
+| Listed name                                                                                                                                                                                                                                                                                                     | Loads                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`, `storybook-dark-mode`, `@vueless/storybook-dark-mode`, `storybook-addon-remix-react-router`, `storybook-i18n`, `storybook-react-i18next`, `msw-storybook-addon` | The bundled addon above                          |
+| `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, `@storybook/addon-coverage`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`)                   | Nothing: these are built in                      |
+| `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                                                               | Nothing, with a warning: there is no counterpart |
 
 With `managerMode: 'react'`, an installed package of the first row is loaded instead of the bundled
-addon. Imports still use Soroe's module names (`@soroe/soroe/addons/themes`, not
+addon (`msw-storybook-addon` is in either mode). Imports still use Soroe's module names (`@soroe/soroe/addons/themes`, not
 `@storybook/addon-themes`): see [Migrate from Storybook](../migration.md#3-rewrite-imports).
 
 ## Storybook addons

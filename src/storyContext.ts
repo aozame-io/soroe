@@ -2,7 +2,7 @@
 import { mapArgs } from './argTypes';
 import type { PreparedStory } from './compose';
 import { isRecord } from './guards';
-import type { Args, Globals, StoryContext } from './types';
+import type { Args, Globals, HookContext, StoryContext } from './types';
 
 export function createContext(
   prepared: PreparedStory,
@@ -30,6 +30,15 @@ export function createContext(
   };
 }
 
+/**
+ * The context as loaders and hooks are typed to see it. What addons declare in `AddonContext`
+ * (`msw`) is put there at run time by the addon's own loader or `beforeEach`, which runs first.
+ */
+export function hookContext(context: StoryContext): HookContext {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 足りない項目はアドオンが実行時に入れる
+  return context as HookContext;
+}
+
 /** Runs every loader in parallel and returns the context with `loaded` filled in. */
 export async function withLoaders(
   prepared: PreparedStory,
@@ -39,7 +48,7 @@ export async function withLoaders(
   const results: Record<string, unknown>[] = await Promise.all(
     prepared.loaders.map(async (loader) => {
       // A loader may return nothing (it only sets something up, like msw-storybook-addon's)
-      const loaded: unknown = await loader(context);
+      const loaded: unknown = await loader(hookContext(context));
       return isRecord(loaded) ? loaded : {};
     }),
   );

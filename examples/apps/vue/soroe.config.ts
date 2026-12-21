@@ -4,7 +4,7 @@ export default defineConfig({
   title: 'Shop Admin (Vue)',
   renderer: 'vue',
   stories: ['src/**/*.stories.ts'],
-  addons: ['msw-storybook-addon', '@soroe/addon-a11y'],
+  addons: ['@soroe/soroe/addons/msw', '@soroe/addon-a11y'],
   // mockServiceWorker.js (made with `npx msw init`) is served from here, as with Storybook.
   staticDirs: ['../shared/public'],
 });

@@ -66,6 +66,10 @@
     "./addons/react-i18next": "./src/addons/reactI18next/index.ts",
     "./addons/react-i18next/manager": "./src/addons/reactI18next/manager.ts",
     "./addons/react-i18next/preview": "./src/addons/reactI18next/preview.ts",
+    "./addons/msw": "./src/addons/msw/index.ts",
+    "./addons/msw/csf3": "./src/addons/msw/csf3.ts",
+    "./addons/msw/preview": "./src/addons/msw/preview.ts",
+    "./addons/msw/types": "./src/addons/msw/types.ts",
     "./addons/tag-badges/manager": "./src/addons/tagBadges/manager.ts",
     "./addons/tag-badges/manager-helpers": "./src/addons/tagBadges/managerHelpers.ts",
     "./addons/design": "./src/addons/design/index.ts",
@@ -123,6 +127,7 @@
     "react-router": ">=7.0.2",
     "i18next": ">=27.0.1",
     "react-i18next": ">=18",
+    "msw": ">=2.8",
     "hono": ">=4.7",
     "preact": ">=10",
     "vue": ">=3.4",
@@ -162,6 +167,9 @@
       "optional": true
     },
     "react-i18next": {
+      "optional": true
+    },
+    "msw": {
       "optional": true
     },
     "hono": {

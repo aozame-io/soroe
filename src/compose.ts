@@ -12,6 +12,7 @@ import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
 import { withHooks } from './previewHooks';
+import { hookContext } from './storyContext';
 import type {
   AfterEach,
   ArgTypes,
@@ -225,7 +226,7 @@ export async function runBeforeEach(
   for (const hook of prepared.beforeEach) {
     // Hooks run one after another on purpose: a later hook may rely on what an earlier one set up.
     // oxlint-disable-next-line no-await-in-loop -- 前の beforeEach が整えたものを次が使えるよう、順番に待つ
-    const cleanup: unknown = await hook(context);
+    const cleanup: unknown = await hook(hookContext(context));
     if (typeof cleanup === 'function') cleanups.push(() => Reflect.apply(cleanup, undefined, []));
   }
   return async () => {
@@ -240,7 +241,7 @@ export async function runBeforeEach(
 export async function runAfterEach(prepared: PreparedStory, context: StoryContext): Promise<void> {
   for (const hook of prepared.afterEach.toReversed()) {
     // oxlint-disable-next-line no-await-in-loop -- Storybook と同じく 1 つずつ順に待つ
-    await hook(context);
+    await hook(hookContext(context));
   }
 }
 

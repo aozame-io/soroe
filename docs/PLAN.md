@@ -127,7 +127,7 @@ soroe dev / build
 - ビジュアルテストを他ツール（Chromatic・Playwright・Vitest・Argos・Lost Pixel・test-runner）と比べて足したもの: modes（Chromatic と同じ形。`parameters.chromatic` も読む）・アンチエイリアスの無視・2 枚続けて同じになるまで撮り直す・同じバイトなら即合格・ignoreSelectors・cropToViewport・media のエミュレーション・`isVisualTest()`・使われない基準画像の検出・複数タブで並列（`--max-workers`）。入れないもの: 外部サービスでの承認 UI、TurboSnap 相当、Chrome 以外のブラウザ
 - meta / story の `globals`（ツールバーの値を固定）、beforeEach・afterEach・beforeAll・play の `mount`、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景とグリッド（`globals.backgrounds = { value, grid }`）・アウトライン・ビューポート（`globals.viewport = { value, isRotated }` と `parameters.viewport.options`）・ズーム・globalTypes
-- アドオン API（[addons/](./addons/index.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・i18n（`addons` に書いて入れる。MSW は Storybook と同じく msw-storybook-addon）
+- アドオン API（[addons/](./addons/index.md)。Storybook の `addons.register` / `addons.add` / フックと同じ形）と、measure（組み込み）・pseudo-states・themes・links・design・i18n（`addons` に書いて入れる。MSW は msw-storybook-addon と同じ API の同梱アドオン）
 - モジュールのモック（`sb.mock` / `mocks`・`__mocks__`・automock・`mocked()`）、`fn()` の mockReturnValue / mockResolvedValue など
 - ソースの表示: 色付け・行番号、`docs.source` の type / transform / language / format
 - URL に args と globals を残す、Storybook 既定のキーボード操作、OS に従うライト / ダーク
@@ -158,7 +158,7 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | Vitest アドオン（ストーリーを Vitest で回す）                                         | ある（`@soroe/soroe/vitest`。bun test 用に `@soroe/soroe/bun-test`）                                                                                                            |
 | Composition（別の Storybook を束ねる）                                                | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                                                                                                                |
 | アドオン API、measure・pseudo-states・themes・links・design                           | ある（[addons/](./addons/index.md)。Storybook と同じ形で、render は DOM を返す）                                                                                                |
-| MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え       | ある（MSW は本物の msw と msw-storybook-addon。Storybook と同じ）                                                                                                               |
+| MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え       | ある（MSW は本物の msw と、msw-storybook-addon と同じ API の同梱アドオン）                                                                                                      |
 | Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）             | ある（[get-started/frameworks/](./get-started/frameworks/index.md)）。Astro もある（Storybook には無い）                                                                        |
 | Preact・Vue・Svelte・Lit のレンダラー                                                 | ある（.vue / .svelte は Bun のプラグイン）                                                                                                                                      |
 | Solid・Angular などのレンダラー                                                       | 無い（`RendererModule` を書けば足せる）                                                                                                                                         |

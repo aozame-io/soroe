@@ -93,6 +93,25 @@ export default preview;
     expect(ok).toBe(true);
   }, 60_000);
 
+  test('the bundled msw addon types `msw` in hooks, and mswLoader fits Preview', async () => {
+    await project({
+      '.soroe/preview.ts': `
+import type { Preview } from '@soroe/soroe';
+import { mswLoader } from '@soroe/soroe/addons/msw/csf3';
+import { http, HttpResponse } from 'msw';
+
+const preview: Preview = {
+  loaders: [mswLoader()],
+  beforeEach: ({ msw }) => { msw.use(http.get('/a', () => HttpResponse.json({}))); },
+};
+export default preview;
+`,
+    });
+    const { ok, out } = check();
+    expect(out).not.toContain('<error');
+    expect(ok).toBe(true);
+  }, 60_000);
+
   test('the check does catch errors (it is not vacuous)', async () => {
     await project({
       'bad.ts': `import type { Preview } from '@soroe/soroe';\nexport const p: Preview = { loaders: [1] };\n`,

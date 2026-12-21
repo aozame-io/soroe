@@ -10,7 +10,7 @@ export default defineConfig({
     '@soroe/soroe/addons/pseudo-states',
     '@soroe/soroe/addons/links',
     '@soroe/soroe/addons/design',
-    'msw-storybook-addon',
+    '@soroe/soroe/addons/msw',
     '@soroe/soroe/addons/i18n',
     // MDX pages (docs/guide.mdx, Button.mdx), like Storybook's docs addon
     '@soroe/addon-mdx',

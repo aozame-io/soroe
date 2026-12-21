@@ -121,13 +121,21 @@ export type PlayContext<TArgs = Args> = StoryContext<TArgs> & {
 export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknown;
 
 /**
+ * What addons add to the context of loaders and hooks, by declaration merging (Storybook's
+ * `StoryContext` interface). Empty until such an addon is imported, e.g. `msw` of addons/msw.
+ */
+// oxlint-disable-next-line typescript/consistent-type-definitions -- アドオンが宣言の統合で足す（type ではできない）
+export interface AddonContext {}
+
+/**
  * What loaders and `beforeEach` / `afterEach` hooks are typed with. Checked bivariantly (a method's
  * parameter) and without a required `argTypes`, like Storybook's `StoryContext`, so that loaders and
  * hooks typed with Storybook's types (e.g. `mswLoader()` of msw-storybook-addon) fit: the context
  * soroe passes has the fields they read, not every field of Storybook's type.
  */
 export type HookContext<TArgs = Args> = Omit<StoryContext<TArgs>, 'argTypes'> &
-  Partial<Pick<StoryContext<TArgs>, 'argTypes'>>;
+  Partial<Pick<StoryContext<TArgs>, 'argTypes'>> &
+  AddonContext;
 // oxlint-disable-next-line typescript/method-signature-style -- メソッドの引数は双変で比べられる（Storybook の型の関数を受けるため。React の型と同じ手）
 type Bivariant<C, R> = { bivarianceHack(context: C): R }['bivarianceHack'];
 

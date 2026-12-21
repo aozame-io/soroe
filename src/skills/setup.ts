@@ -52,8 +52,8 @@ export function setupText(i: SkillInputs): string {
   const preview = i.previewFile ?? `.soroe/preview.${i.typescript ? 'ts' : 'js'}`;
   const ext = storyExtension(i);
   const msw = i.msw
-    ? '`msw-storybook-addon` is installed already: use it.'
-    : `Add MSW only when a story you picked fetches data: \`${ADD_DEV[i.packageManager]} msw msw-storybook-addon\`, \`bunx msw init public\`, \`staticDirs: ['public']\` and \`addons: ['msw-storybook-addon']\` in the soroe config, and \`loaders: [mswLoader()]\` (from \`msw-storybook-addon/csf3\`) in \`${preview}\`.`;
+    ? 'MSW is set up already: use it.'
+    : `Add MSW only when a story you picked fetches data: \`${ADD_DEV[i.packageManager]} msw\`, \`bunx msw init public\`, \`staticDirs: ['public']\` and \`addons: ['@soroe/soroe/addons/msw']\` in the soroe config, and \`loaders: [mswLoader()]\` (from \`@soroe/soroe/addons/msw/csf3\`) in \`${preview}\`.`;
   return `# Set up the catalog for this project
 
 ## Project

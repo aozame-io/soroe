@@ -48,6 +48,9 @@ export const MDX_ADDON = '@soroe/addon-mdx';
 /** The accessibility addon (a separate package, like Storybook's a11y addon): axe-core is large. */
 export const A11Y_ADDON = '@soroe/addon-a11y';
 
+/** Runs as it is, but its package requires all of Storybook, so a project may leave it out. */
+const MSW_ADDON = 'msw-storybook-addon';
+
 /**
  * Storybook addon packages that soroe answers itself, so the `addons` list of a main.ts can be
  * copied as it is. A bundled addon takes the package's place (it reads the same parameters and
@@ -62,6 +65,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   'storybook-addon-remix-react-router': '@soroe/soroe/addons/react-router',
   'storybook-i18n': '@soroe/soroe/addons/i18n',
   'storybook-react-i18next': '@soroe/soroe/addons/react-i18next',
+  [MSW_ADDON]: '@soroe/soroe/addons/msw',
   'storybook-addon-tag-badges': '@soroe/soroe/addons/tag-badges',
   'storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
   '@vueless/storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
@@ -93,6 +97,7 @@ const WHY_NONE: Readonly<Record<string, string>> = {
  * What a Storybook addon name stands for here: the bundled addon to load instead, or `undefined`
  * when there is nothing to load. With `managerMode: 'react'`, an installed package is used as it
  * is (the compatibility mode runs it), and only a missing one falls back to the bundled addon.
+ * An installed msw-storybook-addon is always used: it has no UI, and the preview imports it too.
  */
 async function storybookAddon(
   name: string,
@@ -120,7 +125,11 @@ async function storybookAddon(
     log.warn(`addon "${name}" has no soroe counterpart and is skipped (${why}).`);
     return { use: undefined };
   }
-  if (react && (await tryResolve(`${name}/package.json`, root)) !== undefined) return undefined;
+  if (
+    (react || name === MSW_ADDON) &&
+    (await tryResolve(`${name}/package.json`, root)) !== undefined
+  )
+    return undefined;
   return { use: target };
 }
 
