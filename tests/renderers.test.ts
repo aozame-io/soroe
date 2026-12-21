@@ -30,6 +30,28 @@ describe('a11y', () => {
     expect(second.map((v) => v.id)).not.toContain('image-alt');
     el.remove();
   }, 15_000);
+
+  test("Storybook's config, options (runOnly) and context, outside web-catalog's own elements", async () => {
+    const el = document.createElement('div');
+    el.innerHTML = '<img src="x.png"><div id="skip"><img src="y.png"></div>';
+    document.body.append(el);
+    const ids = async (a11y: Record<string, unknown>): Promise<string[]> => {
+      const violations = await checkA11y(el, { a11y });
+      return violations.map((v) => v.id);
+    };
+    // Only the WCAG tags: the best-practice `region` rule is not run (and is off anyway, as in Storybook)
+    expect(await ids({ options: { runOnly: { type: 'tag', values: ['wcag2a'] } } })).toEqual([
+      'image-alt',
+    ]);
+    expect(await ids({ config: { rules: [{ id: 'image-alt', enabled: false }] } })).not.toContain(
+      'image-alt',
+    );
+    const nodes = await checkA11y(el, { a11y: { context: { exclude: ['#skip'] } } });
+    expect(nodes.find((v) => v.id === 'image-alt')?.nodes.map((n) => n.html)).toEqual([
+      '<img src="x.png">',
+    ]);
+    el.remove();
+  }, 15_000);
 });
 
 describe('docs parts', () => {
