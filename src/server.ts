@@ -1,4 +1,3 @@
-import { watch } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
@@ -20,6 +19,7 @@ import { log } from './log';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { staticFile } from './staticDirs';
+import { watchProject } from './watchProject';
 
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -212,14 +212,18 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     }
   };
 
-  const watcher = watch(config.root, { recursive: true }, (_event, filename) => {
-    if (filename === null || isIgnored(config.root, ignored, filename)) return;
-    changed.add(join(config.root, filename));
-    // Index requests made from now on wait for this rebuild.
-    pending ??= Promise.withResolvers<undefined>();
-    clearTimeout(timer);
-    timer = setTimeout(() => void runFlush(), 25);
-  });
+  const watcher = await watchProject(
+    config.root,
+    (name) => isIgnored(config.root, ignored, name),
+    (filename) => {
+      if (isIgnored(config.root, ignored, filename)) return;
+      changed.add(join(config.root, filename));
+      // Index requests made from now on wait for this rebuild.
+      pending ??= Promise.withResolvers<undefined>();
+      clearTimeout(timer);
+      timer = setTimeout(() => void runFlush(), 25);
+    },
+  );
 
   const url = `http://${hostname}:${server.port}/`;
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;

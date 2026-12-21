@@ -1,0 +1,66 @@
+import { afterEach, describe, expect, test } from 'bun:test';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { type ProjectWatcher, watchProject } from '../src/watchProject';
+
+let root = '';
+let watcher: ProjectWatcher | undefined;
+
+afterEach(async () => {
+  watcher?.close();
+  await rm(root, { recursive: true, force: true });
+});
+
+/** Starts watching a fresh project; `seen` collects the reported paths. */
+async function project(): Promise<Set<string>> {
+  root = await mkdtemp(join(tmpdir(), 'wc-watch-'));
+  await mkdir(join(root, 'src/deep'), { recursive: true });
+  await mkdir(join(root, 'node_modules/pkg'), { recursive: true });
+  const seen = new Set<string>();
+  watcher = await watchProject(
+    root,
+    (name) => name === 'node_modules',
+    (f) => {
+      seen.add(f);
+    },
+  );
+  return seen;
+}
+
+/** Waits until `seen` has `path` (file events arrive asynchronously). */
+async function until(seen: Set<string>, path: string): Promise<void> {
+  // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+  for (let i = 0; i < 100 && !seen.has(path); i += 1) await Bun.sleep(10);
+  expect(seen).toContain(path);
+}
+
+describe('watchProject', () => {
+  test('reports files in folders and at the top, relative to the root, but not skipped folders', async () => {
+    const seen = await project();
+    await writeFile(join(root, 'node_modules/pkg/index.js'), '');
+    await writeFile(join(root, 'src/deep/a.stories.ts'), '');
+    await writeFile(join(root, 'web-catalog.config.ts'), '');
+    await until(seen, join('src', 'deep', 'a.stories.ts'));
+    await until(seen, 'web-catalog.config.ts');
+    expect([...seen].some((f) => f.startsWith('node_modules'))).toBe(false);
+  });
+
+  test('watches folders created later, and stops watching removed ones', async () => {
+    const seen = await project();
+    await mkdir(join(root, 'stories'));
+    await until(seen, 'stories');
+    await Bun.sleep(30);
+    await writeFile(join(root, 'stories/b.stories.ts'), '');
+    await until(seen, join('stories', 'b.stories.ts'));
+
+    await rm(join(root, 'src'), { recursive: true });
+    await until(seen, 'src');
+    // created again right away (Bun reports one event for both): watched again
+    await mkdir(join(root, 'src'));
+    await Bun.sleep(100);
+    await writeFile(join(root, 'src/c.stories.ts'), '');
+    await until(seen, join('src', 'c.stories.ts'));
+  });
+});
