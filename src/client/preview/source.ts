@@ -75,8 +75,13 @@ export async function sourceFor(
       args,
       parameters: prepared.parameters,
     };
-    const out: unknown = await p.transform(code, context);
-    if (typeof out === 'string') code = out;
+    try {
+      const out: unknown = await p.transform(code, context);
+      if (typeof out === 'string') code = out;
+    } catch (error) {
+      // A throwing `transform` must not keep the story from rendering: show the untransformed code.
+      console.error(error);
+    }
   }
   return { code: p.format ? dedent(code) : code, language: p.language ?? 'tsx' };
 }

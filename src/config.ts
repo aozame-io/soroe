@@ -14,6 +14,8 @@ export type ResolvedConfig = {
   root: string;
   configFile?: string | undefined;
   preview?: string | undefined;
+  /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
+  manager?: string | undefined;
   staticDir?: string | undefined;
   previewHead: string;
   define: Record<string, string>;
@@ -40,6 +42,12 @@ const CONFIG_FILES = [
   'web-catalog.config.tsx',
   'web-catalog.config.js',
   'web-catalog.config.mjs',
+];
+const MANAGER_FILES = [
+  '.web-catalog/manager.ts',
+  '.web-catalog/manager.tsx',
+  '.web-catalog/manager.js',
+  'catalog.manager.ts',
 ];
 const PREVIEW_FILES = [
   '.web-catalog/preview.ts',
@@ -80,6 +88,7 @@ function toUserConfig(value: unknown): UserConfig {
     docs: stringArray(value['docs']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
+    manager: stringOr(value['manager']),
     staticDir: stringOr(value['staticDir']),
     outDir: stringOr(value['outDir']),
     title: stringOr(value['title']),
@@ -132,6 +141,8 @@ export async function loadConfig(
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
   const preview =
     user.preview === undefined ? await firstExisting(root, PREVIEW_FILES) : abs(user.preview);
+  const manager =
+    user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDir =
@@ -148,6 +159,7 @@ export async function loadConfig(
     renderer: rendererName,
     rendererPath,
     preview,
+    manager,
     staticDir,
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',

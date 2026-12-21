@@ -1,8 +1,24 @@
 /** Static layout of the manager. Built once; the render functions only replace the contents. */
 import { h, icon, mustFind } from './dom';
-import { config } from './state';
 
 export const app = mustFind('#app');
+const brand = h('header', { class: 'wc-brand' });
+
+/** Brand in the sidebar header: `brandImage` replaces the mark and title, `brandUrl` the link. */
+export function renderBrand(o: {
+  title: string;
+  url?: string | undefined;
+  image?: string | undefined;
+  target?: string | undefined;
+}): void {
+  const content =
+    o.image === undefined
+      ? [h('span', { class: 'wc-logo-mark' }, '◆'), h('span', null, o.title)]
+      : [h('img', { class: 'wc-logo-image', src: o.image, alt: o.title })];
+  brand.replaceChildren(
+    h('a', { href: o.url ?? './', class: 'wc-logo', target: o.target ?? null }, ...content),
+  );
+}
 export const search = h('input', {
   class: 'wc-search',
   type: 'search',
@@ -36,16 +52,7 @@ app.append(
   h(
     'aside',
     { class: 'wc-sidebar' },
-    h(
-      'header',
-      { class: 'wc-brand' },
-      h(
-        'a',
-        { href: './', class: 'wc-logo' },
-        h('span', { class: 'wc-logo-mark' }, '◆'),
-        h('span', null, config.title),
-      ),
-    ),
+    brand,
     h('div', { class: 'wc-search-wrap' }, icon('search', 14), search, h('kbd', null, '/')),
     sidebarBody,
   ),

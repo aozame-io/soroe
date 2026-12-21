@@ -170,9 +170,48 @@ decorators: [
 （`.btn:hover` → `.btn.pseudo-hover, .pseudo-hover-all .btn`）。そのうえで対象の要素か根に
 クラスを付ける。`:not(:hover)` のような否定と、Shadow DOM の中のスタイルは書き換えない。
 
+## カタログ画面の設定とテーマ（`.web-catalog/manager.ts`）
+
+Storybook の `.storybook/manager.ts` に当たる。あれば manager の束に入り、画面が立ち上がる前に動く
+（場所は設定の `manager` で変えられる）。dev ではこのファイルを変えると開いている画面が読み直される。
+
+```ts
+// .web-catalog/manager.ts
+import { addons } from 'web-catalog/manager';
+import { create } from 'web-catalog/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'dark',
+    brandTitle: 'Acme UI',
+    brandUrl: 'https://example.com',
+    colorSecondary: '#3fb950',
+  }),
+  selectedPanel: 'controls',
+  toolbar: { zoom: { hidden: true } },
+});
+```
+
+- **テーマを指定しなければ OS のライト / ダークに従う**（Storybook の既定 `themes.normal` と同じ。OS を切り替えると即座に追従）。画面の中に切り替えボタンは置かない（Storybook にも無い）
+- `create({ base, … })` は `base` の配色に上書きを重ねた完全なテーマを返す。変数名は Storybook と同じ:
+  `colorPrimary` `colorSecondary` `appBg` `appContentBg` `appHoverBg` `appPreviewBg` `appBorderColor` `appBorderRadius`
+  `fontBase` `fontCode` `textColor` `textInverseColor` `textMutedColor` `barTextColor` `barHoverColor` `barSelectedColor` `barBg`
+  `buttonBg` `buttonBorder` `booleanBg` `booleanSelectedBg` `inputBg` `inputBorder` `inputTextColor` `inputBorderRadius`
+  `brandTitle` `brandUrl` `brandImage` `brandTarget` `gridCellSize`
+- `themes.light` / `themes.dark` / `themes.normal` もある。配色はこのプロジェクト独自のもの
+- docs ページは画面のテーマと関係なく既定はライト。`parameters.docs.theme = themes.dark`（preview か meta）で変える（Storybook と同じ）
+- ストーリー自体の背景・テーマはこれとは別で、backgrounds（ツールバーの背景）と themes アドオンが受け持つ
+- `setConfig` で使える項目: `theme` `selectedPanel` `enableShortcuts` `showToolbar` `toolbar.<道具の id>.hidden` `navSize` `bottomPanelHeight`
+
+Storybook と同じ形の入口として `addons.register(id, api => …)`・`addons.add(id, { type: types.PANEL | types.TOOL, title, render, match, paramKey })`・
+`addons.getChannel()`（`emit` / `on`）も出している。`paramKey` を書くと `parameters[paramKey].disable` が真のストーリーで隠れる。
+
 ## Storybook との違い
 
-- アドオンは React ではなく DOM を返す（manager をフレームワークなしにしているため）
-- `addons.getChannel()` の代わりに `emit` / `on`。`useGlobals` などのフックは無く、`getContext()` と `setGlobals()`
-- プリセット（main.ts の `managerEntries` / `previewAnnotations`）は `defineAddon` の `manager` / `preview` に当たる
-- 組み込みの essentials は切れない（Controls などは画面の一部として扱う）。measure など上の 7 つは `disableAddons` で切れる
+- アドオンの `render` は React 要素ではなく DOM（manager をフレームワークなしにしているため）。Storybook のアドオンのパッケージはそのままでは動かない
+- `useGlobals` / `useParameter` / `useChannel` / `useStorybookApi` などのフックは無い。`getContext()` / `setGlobals()` / `onStoryChange()` / `addons.getChannel()` で代わりにする
+- `types` は `PANEL` と `TOOL` だけ（`TAB`・`TOOLEXTRA`・ページは無い。道具は `area: 'end'` で右側に置ける）
+- 登録は main.ts のプリセット（`managerEntries` / `previewAnnotations`）ではなく、`defineAddon` の `manager` / `preview`
+- preview 側の `onStoryRendered` などのフックはこちら独自（Storybook ではデコレーターの中で行う）
+- 組み込みの essentials（Controls など）は切れない。measure など上の 7 つは `disableAddons` で切れる（Storybook は main.ts の `features`）
+- import 先が違う（`storybook/manager-api` → `web-catalog/manager`、`storybook/theming` → `web-catalog/theming` など）

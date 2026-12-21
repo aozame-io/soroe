@@ -15,6 +15,7 @@ register('pseudo-states', (api) => {
       return toolMenu({
         icon: 'pointer',
         label: 'Pseudo states',
+        disabled: Object.hasOwn(ctx.storyGlobals, PSEUDO_GLOBAL),
         items: PSEUDO_STATES.map((s) => ({
           id: s,
           title: `${LABELS[s]} (:${s})`,

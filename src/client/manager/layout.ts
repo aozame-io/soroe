@@ -1,24 +1,39 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
+import { themeToCssVars, toTheme } from '../../theming';
 import type { App } from './app';
-import { state, store, VIEWPORTS } from './state';
-import { app as root, canvas, frameWrap, iframe } from './ui';
+import { getConfig } from './registry';
+import { config, state, store, VIEWPORTS } from './state';
+import { app as root, canvas, frameWrap, iframe, renderBrand } from './ui';
 
 const DARK = '(prefers-color-scheme: dark)';
+let themed: string[] = [];
 
+/**
+ * Applies `addons.setConfig({ theme })`. Without one the UI follows the OS setting, like
+ * Storybook's default "normal" theme; there is no toggle in the UI (Storybook has none either).
+ */
 export function applyTheme(): void {
-  const dark = state.theme === 'dark' || (state.theme === 'auto' && matchMedia(DARK).matches);
-  document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
+  const html = document.documentElement;
+  for (const k of themed) html.style.removeProperty(k);
+  themed = [];
+  const theme = toTheme(getConfig().theme);
+  html.dataset['theme'] = theme?.base ?? (matchMedia(DARK).matches ? 'dark' : 'light');
+  if (theme !== undefined) {
+    for (const [k, v] of Object.entries(themeToCssVars(theme))) {
+      html.style.setProperty(k, v);
+      themed.push(k);
+    }
+  }
+  renderBrand({
+    title: theme?.brandTitle ?? config.title,
+    url: theme?.brandUrl,
+    image: theme?.brandImage,
+    target: theme?.brandTarget,
+  });
 }
 
 export function watchSystemTheme(): void {
   matchMedia(DARK).addEventListener('change', applyTheme);
-}
-
-export function toggleTheme(app: App): void {
-  state.theme = document.documentElement.dataset['theme'] === 'dark' ? 'light' : 'dark';
-  store.set('theme', state.theme);
-  applyTheme();
-  app.renderToolbar();
 }
 
 export function applyViewport(): void {

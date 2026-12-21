@@ -8,6 +8,7 @@ export function toolButton(
   title: string,
   onClick: () => void,
   active = false,
+  disabled = false,
 ): HTMLElement {
   return h(
     'button',
@@ -16,6 +17,7 @@ export function toolButton(
       title,
       'aria-label': title,
       'aria-pressed': String(active),
+      disabled,
       onClick,
     },
     icon(name),
@@ -64,6 +66,7 @@ export function toolMenu(o: {
   items: readonly MenuItem[];
   onToggle: (id: string, checked: boolean) => void;
   footer?: Node | null;
+  disabled?: boolean;
 }): HTMLElement {
   const active = o.items.some((i) => i.checked);
   const details = h(
@@ -75,6 +78,10 @@ export function toolMenu(o: {
         class: `wc-tool ${active ? 'is-active' : ''}`,
         title: o.label,
         'aria-label': o.label,
+        'aria-disabled': o.disabled === true ? 'true' : null,
+        onClick: (e) => {
+          if (o.disabled === true) e.preventDefault();
+        },
       },
       icon(o.icon),
     ),

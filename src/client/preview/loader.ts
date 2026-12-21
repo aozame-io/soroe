@@ -1,5 +1,6 @@
 /** Fetches the story index and lazily imports CSF modules through the generated importers. */
 import type { CsfModule } from '../../compose';
+import { docsStories } from '../../docsStories';
 import { isRecord } from '../../guards';
 import type { IndexEntry, StoryIndex } from '../../types';
 
@@ -47,15 +48,13 @@ export function createLoader(importers: Record<string, () => Promise<CsfModule>>
   };
 }
 
-/** Every CSF file with the entry's title contributes stories to its docs page (the first one owns the meta). */
+/** Every CSF file of the component (same title and meta id) contributes stories to its docs page (the first one owns the meta). */
 export async function loadTitleModules(
   index: StoryIndex,
   entry: IndexEntry,
   load: (importPath: string) => Promise<CsfModule>,
 ): Promise<Map<string, CsfModule>> {
-  const others = Object.values(index.entries)
-    .filter((e) => e.title === entry.title && e.type === 'story')
-    .map((e) => e.importPath);
+  const others = docsStories(index, entry).map((e) => e.importPath);
   const unique = [...new Set([entry.importPath, ...others])];
   const loaded = await Promise.all(unique.map((p) => load(p)));
   return new Map(unique.map((p, i) => [p, loaded[i] ?? {}]));

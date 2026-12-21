@@ -5,14 +5,18 @@ import { MEASURE_GLOBAL } from './shared';
 
 register('measure', (api) => {
   const toggle = (): void => {
+    if (Object.hasOwn(api.getContext().storyGlobals, MEASURE_GLOBAL)) return;
     api.setGlobals({ [MEASURE_GLOBAL]: api.getContext().globals[MEASURE_GLOBAL] !== true });
   };
   api.addTool({
     id: 'measure',
     order: 45,
     match: (ctx) => ctx.viewMode !== 'docs',
-    render: (ctx) =>
-      toolButton('ruler', 'Measure on hover [M]', toggle, ctx.globals[MEASURE_GLOBAL] === true),
+    render: (ctx) => {
+      const locked = Object.hasOwn(ctx.storyGlobals, MEASURE_GLOBAL);
+      const on = ctx.globals[MEASURE_GLOBAL] === true;
+      return toolButton('ruler', 'Measure on hover [M]', toggle, on, locked);
+    },
   });
   api.addShortcut({ key: 'm', description: 'Toggle measure', run: toggle });
 });

@@ -31,7 +31,11 @@ register('themes', (api) => {
     render: (ctx) => {
       if (config === undefined) return null;
       const themes: unknown = ctx.parameters['themes'];
-      const override = isRecord(themes) ? stringOr(themes['themeOverride']) : undefined;
+      const override =
+        (isRecord(themes) ? stringOr(themes['themeOverride']) : undefined) ??
+        (Object.hasOwn(ctx.storyGlobals, THEME_GLOBAL)
+          ? stringOr(ctx.storyGlobals[THEME_GLOBAL])
+          : undefined);
       const selected = override ?? stringOr(ctx.globals[THEME_GLOBAL]) ?? config.defaultTheme;
       return toolSelect({
         label: override === undefined ? 'Theme' : `Theme (fixed by the story: ${override})`,

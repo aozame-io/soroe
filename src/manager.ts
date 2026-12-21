@@ -16,9 +16,11 @@
  * your own framework into the element a panel receives).
  */
 export { h, icon, type IconName } from './client/manager/dom';
+export { addons, types, type AddonSpec } from './client/manager/compat';
 export {
   register,
   type ManagerApi,
+  type ManagerConfig,
   type ManagerContext,
   type PanelSpec,
   type ShortcutSpec,

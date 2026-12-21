@@ -22,6 +22,7 @@ beforeAll(async () => {
     join(dir, 'web-catalog.config.ts'),
     "export default { mocks: ['./src/lib.ts'] };\n",
   );
+  await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'first';\n");
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
 });
 afterAll(async () => {
@@ -69,4 +70,23 @@ test('reloads the config file (and notices changed mocks)', async () => {
   await rebuilt;
   const res = await fetch(srv.url);
   expect(await res.text()).toContain('Renamed');
+});
+
+test('rebuilds the manager and asks open pages to reload when the manager file changes', async () => {
+  const before = await fetch(`${srv.url}manager.js`);
+  expect(await before.text()).toContain('first');
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  const reload = Promise.withResolvers<undefined>();
+  ws.addEventListener('message', (e) => {
+    const m: unknown = JSON.parse(String(e.data));
+    if (isRecord(m) && m['type'] === 'reload') reload.resolve(undefined);
+  });
+  await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'second';\n");
+  await reload.promise;
+  const after = await fetch(`${srv.url}manager.js`);
+  expect(await after.text()).toContain('second');
+  ws.close();
 });

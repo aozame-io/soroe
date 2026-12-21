@@ -10,12 +10,12 @@ import {
 import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
-import type { StorySource, ToManager, ViewMode } from '../channel';
+import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
-import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, runStoryHooks, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
@@ -81,6 +81,7 @@ export function createController(o: ControllerOptions) {
     root.hidden = true;
     docsRoot.hidden = false;
     setLayout('docs');
+    applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs({
@@ -100,6 +101,7 @@ export function createController(o: ControllerOptions) {
       const mod = modules.get(entry.importPath) ?? {};
       const meta = isRecord(mod['default']) ? mod['default'] : {};
       applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
+      applyDocsTheme(docsRoot, preview, meta);
       docsCleanup = await renderDocs({
         mod,
         modules,
@@ -124,13 +126,7 @@ export function createController(o: ControllerOptions) {
   }
 
   async function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> {
-    let source: StorySource | undefined;
-    try {
-      source = await sourceFor(c.prepared, c.entry, c.args, renderer);
-    } catch (error) {
-      // A throwing `docs.source.transform` must not keep the story from rendering.
-      console.error(error);
-    }
+    const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
     const extra = source === undefined ? {} : { source };
     if (type === 'argsUpdated') {
       post({ type, id: c.entry.id, args: serializeArgs(c.args), ...extra });
@@ -143,6 +139,7 @@ export function createController(o: ControllerOptions) {
       initialArgs: serializeArgs(c.prepared.initialArgs),
       argTypes: serializeArgTypes(c.prepared.argTypes),
       parameters: serializeArgs(c.prepared.parameters),
+      storyGlobals: serializeArgs(c.prepared.storyGlobals),
       ...extra,
     });
   }
@@ -151,7 +148,7 @@ export function createController(o: ControllerOptions) {
     const c = current;
     if (c === undefined) return;
     const { prepared } = c;
-    applyGlobals(globals, prepared.parameters);
+    applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
       const t0 = performance.now();

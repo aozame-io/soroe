@@ -11,7 +11,9 @@ export function managerContext(): ManagerContext {
     initialArgs: state.initialArgs,
     argTypes: state.argTypes,
     parameters: state.parameters,
-    globals: state.globals,
+    globals: { ...state.globals, ...state.storyGlobals },
+    storyGlobals: state.storyGlobals,
+    userGlobals: state.globals,
     globalTypes: state.globalTypes,
   };
 }

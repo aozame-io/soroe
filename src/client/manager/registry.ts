@@ -6,6 +6,9 @@
  */
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
+import type { ManagerConfig } from './managerConfig';
+
+export type { ManagerConfig } from './managerConfig';
 
 /** What panels and tools see. Read-only snapshot of the manager state. */
 export type ManagerContext = {
@@ -16,7 +19,12 @@ export type ManagerContext = {
   initialArgs: Args;
   argTypes: ArgTypes;
   parameters: Parameters;
+  /** Effective globals: the toolbar's values with the story's `globals` on top. */
   globals: Globals;
+  /** Globals fixed by the story's `globals` (their toolbar items should be disabled). */
+  storyGlobals: Globals;
+  /** The toolbar's own values. */
+  userGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
 };
 
@@ -28,6 +36,8 @@ export type PanelSpec = {
   order?: number;
   /** Hide the tab when this returns false (e.g. no `parameters.design`). */
   match?: (ctx: ManagerContext) => boolean;
+  /** Hide the tab when `parameters[paramKey].disable` is true (Storybook's `paramKey`). */
+  paramKey?: string;
   /** Small counter next to the title (hidden when 0 or undefined). */
   badge?: (ctx: ManagerContext) => number | string | undefined;
   /** Status dot next to the title: `running`, `passed`, `failed` or `warning`. */
@@ -47,6 +57,8 @@ export type ToolSpec = {
   area?: 'start' | 'end';
   /** Hide the tool when this returns false. */
   match?: (ctx: ManagerContext) => boolean;
+  /** Hide the tool when `parameters[paramKey].disable` is true. */
+  paramKey?: string;
   render: (ctx: ManagerContext) => Node | (Node | null)[] | null;
 };
 
@@ -106,6 +118,8 @@ type Registry = {
   shortcuts: ShortcutSpec[];
   events: Map<string, Set<Listener>>;
   storyChange: Set<StoryListener>;
+  config: ManagerConfig;
+  configListeners: Set<(config: ManagerConfig) => void>;
 };
 
 const KEY = '__WEB_CATALOG_MANAGER__';
@@ -125,6 +139,8 @@ function registry(): Registry {
     shortcuts: [],
     events: new Map(),
     storyChange: new Set(),
+    config: {},
+    configListeners: new Set(),
   };
   Reflect.set(globalThis, KEY, created);
   return created;
@@ -157,11 +173,7 @@ function apiFor(id: string, bridge: RegistryBridge): ManagerApi {
     selectStory: bridge.selectStory,
     rerun: bridge.rerun,
     emit: bridge.emit,
-    on: (event, handler) => {
-      const set = reg.events.get(event) ?? new Set<Listener>();
-      reg.events.set(event, set);
-      return subscribe(set, handler);
-    },
+    on: (event, handler) => listen(event, handler),
     onStoryChange: (fn) => subscribe(reg.storyChange, fn),
     refresh: bridge.refresh,
     store: {
@@ -172,6 +184,34 @@ function apiFor(id: string, bridge: RegistryBridge): ManagerApi {
     },
     notify: bridge.notify,
   };
+}
+
+/** Listens to an event from the preview. */
+export function listen(event: string, handler: Listener): () => void {
+  const reg = registry();
+  const set = reg.events.get(event) ?? new Set<Listener>();
+  reg.events.set(event, set);
+  return subscribe(set, handler);
+}
+
+/** Sends an event to the preview (dropped before the UI started). */
+export function send(event: string, payload?: unknown): void {
+  registry().bridge?.emit(event, payload);
+}
+
+/** Merges into the manager config (`addons.setConfig`). Applied right away when the UI is up. */
+export function setConfig(patch: ManagerConfig): void {
+  const reg = registry();
+  reg.config = { ...reg.config, ...patch };
+  for (const fn of reg.configListeners) fn(reg.config);
+}
+
+export function getConfig(): ManagerConfig {
+  return registry().config;
+}
+
+export function onConfig(fn: (config: ManagerConfig) => void): () => void {
+  return subscribe(registry().configListeners, fn);
 }
 
 function run(r: Registration, bridge: RegistryBridge): void {
@@ -198,11 +238,19 @@ export function startRegistry(bridge: RegistryBridge): void {
   for (const r of pending) run(r, bridge);
 }
 
+function disabledBy(paramKey: string | undefined, ctx: ManagerContext): boolean {
+  if (paramKey === undefined) return false;
+  const value: unknown = ctx.parameters[paramKey];
+  return typeof value === 'object' && value !== null && Reflect.get(value, 'disable') === true;
+}
+
 const byOrder = (a: { order?: number }, b: { order?: number }): number =>
   (a.order ?? 100) - (b.order ?? 100);
 
 export function visiblePanels(ctx: ManagerContext): (PanelSpec & { addon: string })[] {
-  return [...registry().panels.values()].filter((p) => p.match?.(ctx) ?? true).toSorted(byOrder);
+  return [...registry().panels.values()]
+    .filter((p) => !disabledBy(p.paramKey, ctx) && (p.match?.(ctx) ?? true))
+    .toSorted(byOrder);
 }
 
 export function visibleTools(
@@ -210,7 +258,13 @@ export function visibleTools(
   area: 'start' | 'end',
 ): (ToolSpec & { addon: string })[] {
   return [...registry().tools.values()]
-    .filter((t) => (t.area ?? 'start') === area && (t.match?.(ctx) ?? true))
+    .filter(
+      (t) =>
+        (t.area ?? 'start') === area &&
+        registry().config.toolbar?.[t.id]?.hidden !== true &&
+        !disabledBy(t.paramKey, ctx) &&
+        (t.match?.(ctx) ?? true),
+    )
     .toSorted(byOrder);
 }
 

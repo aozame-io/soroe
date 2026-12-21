@@ -51,8 +51,6 @@ const DEFAULT_BACKGROUNDS: Background[] = [
 
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
 
-type Theme = 'light' | 'dark' | 'auto';
-
 /** localStorage wrapper. Values are read back as `unknown` and narrowed by the caller. */
 export const store = {
   get: (k: string): unknown => {
@@ -77,10 +75,6 @@ function storedBoolean(k: string, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback;
 }
 
-function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
-  return options.find((o) => o === value) ?? fallback;
-}
-
 export type State = {
   index: StoryIndex;
   selectedId: string | undefined;
@@ -91,6 +85,8 @@ export type State = {
   parameters: Record<string, unknown>;
   source: StorySource | undefined;
   globals: Globals;
+  /** Globals fixed by the current story (`globals` on meta / story). They win over `globals`. */
+  storyGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
@@ -106,7 +102,6 @@ export type State = {
   panelOpen: boolean;
   sidebarOpen: boolean;
   fullscreen: boolean;
-  theme: Theme;
   viewport: string;
   rotated: boolean;
   zoom: number;
@@ -124,6 +119,7 @@ export const state: State = {
   parameters: {},
   source: undefined,
   globals: {},
+  storyGlobals: {},
   globalTypes: {},
   actions: [],
   play: undefined,
@@ -137,13 +133,21 @@ export const state: State = {
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
   fullscreen: false,
-  theme: oneOf(store.get('theme'), ['light', 'dark', 'auto'], 'auto'),
   viewport: stringOr(store.get('viewport'), 'responsive'),
   rotated: storedBoolean('rotated', false),
   zoom: 1,
   previewReady: false,
   urlArgs: undefined,
 };
+
+/** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
+/** Tooltip of a toolbar item whose global the story fixed with `globals`. */
+export const LOCKED = 'Set by this story (globals)';
+
+export function globalOf(key: string): { value: unknown; locked: boolean } {
+  const locked = Object.hasOwn(state.storyGlobals, key);
+  return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };
+}
 
 /** Args that differ from the story's initial args (functions excluded): what goes into the URL. */
 export function diffArgs(): Args {

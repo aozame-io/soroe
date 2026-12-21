@@ -31,6 +31,8 @@ export type PreparedStory = {
   exportName: string;
   component?: unknown;
   initialArgs: Args;
+  /** `globals` of meta and story: override the toolbar's values for this story. */
+  storyGlobals: Globals;
   argTypes: ArgTypes;
   parameters: Parameters;
   tags: string[];
@@ -141,6 +143,7 @@ export function prepareStory(
     exportName,
     component: meta.component,
     initialArgs,
+    storyGlobals: { ...meta.globals, ...story.globals },
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
@@ -174,7 +177,7 @@ export function createContext(
     title: prepared.title,
     args: mapArgs(args, prepared.argTypes),
     argTypes: prepared.argTypes,
-    globals,
+    globals: { ...globals, ...prepared.storyGlobals },
     parameters: prepared.parameters,
     viewMode,
     canvasElement,

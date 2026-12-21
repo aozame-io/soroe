@@ -57,6 +57,7 @@ export const Primary: Story = { args: { variant: 'primary' } };
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
 - Docs ページは自動で作る（`tags: ['!autodocs']` で止める）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
 - `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
+- `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
 - `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
 
 ### play 関数
@@ -260,7 +261,8 @@ Primary.args; // 合成した args
 ## manager の画面
 
 - サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
-- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
+- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー
+- 画面のライト / ダークは OS に従う。`.web-catalog/manager.ts` の `addons.setConfig({ theme: create({ … }) })` で配色やロゴを変えられる（Storybook と同じ変数名。[docs/ADDONS.md](docs/ADDONS.md)）
 - パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code・Design
 - 組み込みのアドオン: 計測（`M`）・疑似状態（:hover などを固定）・テーマ切り替え・ストーリー間のリンク・デザインの埋め込み。自作のアドオンも足せる（[docs/ADDONS.md](docs/ADDONS.md)）
 - 変えた args と globals は URL に残る（そのまま共有できる）
