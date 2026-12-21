@@ -6,7 +6,7 @@
  * - `test`: 'todo' (default) reports violations, 'error' also fails the story in `web-catalog test`, 'off' skips the check
  * - `rules`: `{ 'color-contrast': { enabled: false } }` to switch individual axe rules off
  */
-import type { RunOptions } from 'axe-core';
+import type { RunOptions } from '#vendor/axe.js';
 
 import { isRecord } from '../../guards';
 import type { A11yMode, A11yViolation } from '../channel';
@@ -39,7 +39,7 @@ async function runAxe(
   root: HTMLElement,
   parameters: Record<string, unknown>,
 ): Promise<A11yViolation[]> {
-  const { default: axe } = await import('axe-core');
+  const { default: axe } = await import('#vendor/axe.js');
   const results = await axe.run(root, runOptions(parameters));
   return results.violations.map((v) => ({
     id: v.id,

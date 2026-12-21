@@ -15,7 +15,8 @@ coverageSkipTestFiles = true
 # 例のカタログの試験（examples/*/stories.test.ts）は、例ごとの tsconfig・bunfig で回す（mise run test:examples）。
 # e2e/*.spec.ts は Playwright の試験（mise run test:e2e）
 pathIgnorePatterns = ["examples/**", "e2e/**"]
-# 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）
-coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**"]
+# 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）。
+# vendor/ は同梱したほかのライブラリ（scripts/vendor.ts）なので数えない
+coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**", "vendor/**"]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"

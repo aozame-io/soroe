@@ -4,6 +4,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
+const VENDOR = [
+  'vendor/LICENSES.md',
+  'vendor/axe.d.ts',
+  'vendor/axe.js',
+  'vendor/testing.d.ts',
+  'vendor/testing.js',
+];
 
 describe('published package', () => {
   test('has no lifecycle scripts (npm 11 warns about unapproved ones, pnpm blocks them)', () => {
@@ -11,7 +18,12 @@ describe('published package', () => {
     expect(pkg).not.toHaveProperty('scripts');
   });
 
-  test('ships only the CLI, the sources and the notices: no tests, examples or tool configs', () => {
+  test('installs no dependencies: the libraries it runs are bundled into vendor/ (scripts/vendor.ts)', () => {
+    const pkg: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg).not.toHaveProperty('dependencies');
+  });
+
+  test('ships only the CLI, the sources, the bundled libraries and the notices: no tests, examples or tool configs', () => {
     const res = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
       cwd: root,
       encoding: 'utf8',
@@ -26,9 +38,11 @@ describe('published package', () => {
     const outside = paths.filter(
       (p) =>
         !/^(?:bin|src)\//u.test(p) &&
+        !VENDOR.includes(p) &&
         !['package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'].includes(p),
     );
     expect(outside).toEqual([]);
+    expect(VENDOR.filter((p) => !paths.includes(p))).toEqual([]);
     expect(
       paths.filter((p) => /\.(?:test|spec)\.[jt]sx?$|(?:^|\/)(?:__tests__|fixtures)\//u.test(p)),
     ).toEqual([]);

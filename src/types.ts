@@ -4,8 +4,7 @@
  */
 /* oxlint-disable typescript/no-explicit-any -- 公開の型は Storybook の CSF と同じく any で受ける。unknown にすると利用者の render 関数で毎回 args を絞り込むことになり、移行の手間が増える。内部のコードは UnknownArgs（unknown）で扱う */
 
-import type { BoundFunctions, queries } from '@testing-library/dom';
-import type { UserEvent } from '@testing-library/user-event';
+import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
