@@ -3,30 +3,70 @@ import { describe, expect, test } from 'bun:test';
 import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from '../src/csf';
 
 describe('csf', () => {
-  test('sanitize / toId match Storybook ids', () => {
-    expect(sanitize('Components/Button')).toBe('components-button');
+  // Expected values were produced by Storybook 11.0.7's own `storyNameFromExport` / `toId`.
+  // [export name, story name, id under kind `Comp`]
+  const exportCases: [string, string, string][] = [
+    ['Primary', 'Primary', 'comp--primary'],
+    ['WithIcon', 'With Icon', 'comp--with-icon'],
+    ['withLongName', 'With Long Name', 'comp--with-long-name'],
+    ['ABCTest', 'ABC Test', 'comp--abc-test'],
+    ['HTMLParser', 'HTML Parser', 'comp--html-parser'],
+    ['snake_case_story', 'Snake Case Story', 'comp--snake-case-story'],
+    ['__a', 'A', 'comp--a'],
+    ['_', '', 'comp'],
+    // digits
+    ['Format12H', 'Format 12 H', 'comp--format-12-h'],
+    ['Usage2', 'Usage 2', 'comp--usage-2'],
+    ['V8CssVariablesResolver', 'V 8 Css Variables Resolver', 'comp--v-8-css-variables-resolver'],
+    ['HTML5Video', 'HTML 5 Video', 'comp--html-5-video'],
+    ['IOS15Fix', 'IOS 15 Fix', 'comp--ios-15-fix'],
+    ['a1b2', 'A 1 B 2', 'comp--a-1-b-2'],
+    ['Ab1C', 'Ab 1 C', 'comp--ab-1-c'],
+    // `$` stays in the name but not in the id
+    ['$Primary', '$ Primary', 'comp--primary'],
+    ['Primary$', 'Primary$', 'comp--primary'],
+    ['with$sign', 'With$sign', 'comp--with-sign'],
+    // non-ASCII letters are kept as they are
+    ['通常', '通常', 'comp--通常'],
+    ['ボタン大', 'ボタン大', 'comp--ボタン大'],
+    ['Primaryボタン', 'Primaryボタン', 'comp--primaryボタン'],
+    ['日本語2', '日本語2', 'comp--日本語2'],
+    ['Größe', 'Größe', 'comp--größe'],
+    ['ÉtatInitial', 'État Initial', 'comp--état-initial'],
+    ['ſtate', 'ſtate', 'comp--ſtate'],
+  ];
+
+  test.each(exportCases)('export %p -> name %p, id %p (same as Storybook)', (key, name, id) => {
+    expect(storyNameFromExport(key)).toBe(name);
+    expect(toId('Comp', storyNameFromExport(key))).toBe(id);
+  });
+
+  test.each([
+    ['Components/Button', 'components-button'],
+    ['  Padded  ', 'padded'],
+    ['A  -- B', 'a-b'],
+    ['a—b–c', 'a-b-c'],
+    ['foo.bar(baz)', 'foo-bar-baz'],
+    ['日本語/ボタン', '日本語-ボタン'],
+    ['Ünïcode Title', 'ünïcode-title'],
+    // Storybook only replaces the plain space, not tabs or other whitespace
+    ['a\tb', 'a\tb'],
+  ])('sanitize(%p) -> %p', (input, expected) => {
+    expect(sanitize(input)).toBe(expected);
+  });
+
+  test('toId', () => {
+    expect(toId('Example/Button', 'Primary')).toBe('example-button--primary');
     expect(toId('Components/Forms/TextField', storyNameFromExport('WithError'))).toBe(
       'components-forms-textfield--with-error',
     );
-    expect(toId('Example/Button', 'Primary')).toBe('example-button--primary');
-  });
-
-  test('storyNameFromExport', () => {
-    expect(storyNameFromExport('Primary')).toBe('Primary');
-    expect(storyNameFromExport('WithIcon')).toBe('With Icon');
-    expect(storyNameFromExport('withLongName')).toBe('With Long Name');
-    expect(storyNameFromExport('ABCTest')).toBe('ABC Test');
-    expect(storyNameFromExport('snake_case_story')).toBe('Snake Case Story');
-    expect(storyNameFromExport('HTMLParser')).toBe('HTML Parser');
-  });
-
-  test('numbers split like Storybook (lodash startCase)', () => {
-    expect(toId('MaskedDateInput', storyNameFromExport('Format12H'))).toBe(
-      'maskeddateinput--format-12-h',
+    expect(toId('Example/Button', '')).toBe('example-button');
+    expect(toId('Example/Button')).toBe('example-button');
+    expect(() => toId('Comp', '$')).toThrow(
+      "Invalid name '$', must include alphanumeric characters",
     );
-    expect(toId('ModalBase', storyNameFromExport('Usage2'))).toBe('modalbase--usage-2');
-    expect(toId('MantineProvider', storyNameFromExport('V8CssVariablesResolver'))).toBe(
-      'mantineprovider--v-8-css-variables-resolver',
+    expect(() => toId('!!', 'Primary')).toThrow(
+      "Invalid kind '!!', must include alphanumeric characters",
     );
   });
 

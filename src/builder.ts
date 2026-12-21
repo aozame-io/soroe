@@ -1,6 +1,8 @@
 import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
+import type { BunPlugin } from 'bun';
+
 import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
 import { compileMdx, isMdx } from './mdx';
@@ -87,6 +89,7 @@ export async function buildPreview(
   const entry = await writePreviewEntry(config, storyFiles);
   const result = await Bun.build({
     entrypoints: [entry],
+    plugins: await loadPlugins(config.plugins),
     target: 'browser',
     format: 'esm',
     splitting: true,
@@ -115,6 +118,22 @@ export async function buildPreview(
     if (path.endsWith('.css')) css.push(path);
   }
   return { files, css };
+}
+
+const isPlugin = (v: unknown): v is BunPlugin =>
+  isRecord(v) && typeof v['name'] === 'string' && typeof v['setup'] === 'function';
+
+/** Imports the bunfig.toml plugins; each module must default-export a `BunPlugin`. */
+function loadPlugins(specs: string[]): Promise<BunPlugin[]> {
+  return Promise.all(
+    specs.map(async (spec) => {
+      const mod: unknown = await import(spec);
+      const plugin = isRecord(mod) && 'default' in mod ? mod['default'] : mod;
+      if (!isPlugin(plugin))
+        throw new BuildError([`${spec}: a bundler plugin must default-export { name, setup }`]);
+      return plugin;
+    }),
+  );
 }
 
 let managerCache: Promise<string> | undefined;

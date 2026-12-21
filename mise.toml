@@ -17,13 +17,15 @@ experimental = true
 # 中身が変わり、手元と CI で違うものが動いていても気づけない。
 # bun は package.json の `packageManager` と必ず同じ版にする。
 bun = "1.5.0"
+# npm / pnpm / yarn で入れた人の手元では bin/cli.js（起動シム）が Node で動く。それを確かめるため（test:install）
+node = "26.15.1"
 # コミットに鍵が混ざるのを止める（secrets* タスク）
 gitleaks = "8.30.1"
 # 依存の既知の脆弱性を調べる（audit タスク）
 osv-scanner = "2.8.0"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
 tombi = "1.12.1"
-# シェルの検査と整形（.husky のフック）。字下げなどは .editorconfig に従う
+# シェルの検査と整形（scripts/*.sh。フックの rc も含む）。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 # GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
@@ -60,6 +62,11 @@ description = "例（hono/jsx）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/hono"
 
+[tasks."dev:tailwind"]
+description = "例（React + Tailwind CSS v4。bunfig.toml の bun-plugin-tailwind で CSS を作る）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/tailwind"
+
 [tasks.build]
 description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
 depends = ["setup"]
@@ -75,7 +82,7 @@ run = [
   "bun lint --no-script --type-aware --fix",
   "bunx --bun stylelint --fix '**/*.css'",
   "tombi format",
-  "shfmt --write $(git ls-files '*.sh' '.husky/*')",
+  "shfmt --write $(git ls-files '*.sh')",
 ]
 
 [tasks."fmt:check"]
@@ -84,7 +91,7 @@ depends = ["setup"]
 run = [
   "bun fmt --no-script --check .",
   "tombi format --check",
-  "shfmt --diff $(git ls-files '*.sh' '.husky/*')",
+  "shfmt --diff $(git ls-files '*.sh')",
 ]
 
 [tasks.lint]
@@ -103,7 +110,7 @@ run = "bunx --bun stylelint --max-warnings=0 '**/*.css'"
 [tasks."lint:files"]
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
 depends = ["setup"]
-run = ["tombi lint", "shellcheck $(git ls-files '*.sh' '.husky/*')"]
+run = ["tombi lint", "shellcheck $(git ls-files '*.sh')"]
 
 [tasks."lint:staged"]
 description = "コミットしようとしているファイルだけ lint する（pre-commit）"
@@ -167,6 +174,7 @@ run = [
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",
   "bun src/cli.ts test --cwd examples/vanilla",
+  "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
 [tasks."test:examples"]
@@ -174,7 +182,18 @@ description = "例のカタログの全ストーリーを bun test で回す（w
 depends = ["setup"]
 # 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
 dir = "examples"
-run = ["cd react && bun test", "cd vanilla && bun test", "cd hono && bun test"]
+run = [
+  "cd react && bun test",
+  "cd vanilla && bun test",
+  "cd hono && bun test",
+  "cd tailwind && bun test",
+]
+
+[tasks."test:install"]
+description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
+depends = ["setup"]
+# 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
+run = "tests/install.sh"
 
 # --- 依存・シークレット --------------------------------------------------------
 

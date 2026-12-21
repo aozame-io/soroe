@@ -26,5 +26,7 @@ export default {
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
+  // Tailwind の例だけが使う。bunfig.toml の [serve.static] plugins から読まれ、knip からは見えない
+  ignoreDependencies: ['bun-plugin-tailwind'],
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx,css}'],
 } satisfies KnipConfig;

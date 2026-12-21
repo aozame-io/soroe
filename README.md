@@ -31,6 +31,22 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 
 オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|vanilla|hono|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
 
+### npm / pnpm / yarn で入れる
+
+手元に bun が無くても動く。bun の実行ファイル（`@oven/bun-<OS>-<CPU>`）を依存（optionalDependencies）として持っていて、パッケージマネージャーが OS・CPU に合う 1 つだけを入れる。`web-catalog` コマンドは Node で動く小さな起動シムで、bun を見つけて本体をその bun で動かす。
+
+```sh
+npm i -D web-catalog    && npx web-catalog dev
+pnpm add -D web-catalog && pnpm exec web-catalog dev
+yarn add -D web-catalog && yarn web-catalog dev
+```
+
+- 使う bun の順番: 環境変数 `WEB_CATALOG_BUN`（パス）→ bun で起動されたならその bun → PATH の bun（`engines.bun` 以上のとき）→ 依存の `@oven/bun-*` → 自分で入れた `bun` パッケージ。`WEB_CATALOG_DEBUG=1` でどれを使ったかを出す
+- ライフサイクルスクリプト（postinstall）は無いので、pnpm でビルドの承認を求められることはない。自分で `bun` パッケージも入れていて pnpm にそのビルドを止められた場合は、`pnpm approve-builds`（または `--allow-build=bun`）で許可する
+- bun が見つからないときは、当てはまる原因（optional の省略・古い bun・止められた postinstall・未対応の OS / CPU）と直し方を出して終了する
+- Yarn 2 以降の Plug'n'Play では動かない（bun が zip の中を読めない）。`.yarnrc.yml` に `nodeLinker: node-modules` を書く
+- `--omit=optional` / `--no-optional` を付けると bun が入らない。別の OS で作った npm のロックファイルからだと、この OS 用が抜けることがある（入れ直す）
+
 ## ストーリーを書く
 
 ```tsx
@@ -127,6 +143,38 @@ parameters: {
 ```
 
 違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
+
+## Tailwind CSS などのバンドラープラグイン
+
+Tailwind CSS v4 は、Bun で使うときと同じ設定のまま動く。プロジェクトの `bunfig.toml` に公式の Bun プラグインを書き、preview で CSS を読むだけ。
+
+```sh
+bun add -d tailwindcss bun-plugin-tailwind
+```
+
+```toml
+# bunfig.toml（プロジェクトの直下）
+[serve.static]
+plugins = ["bun-plugin-tailwind"]
+```
+
+```css
+/* src/app.css */
+@import 'tailwindcss';
+```
+
+```ts
+// .web-catalog/preview.tsx
+import '../src/app.css';
+```
+
+- dev（HMR つき）も `build` も同じ `[serve.static] plugins` を読む。ストーリーや MDX に書いたクラスはその場で CSS になる
+- Bun の dev サーバーはプラグインを**起動したフォルダの** bunfig.toml からしか読まない。`--cwd` で別のフォルダを指したときは、web-catalog がそのフォルダで dev を起動し直す
+- `dark:` を `data-theme` などで切り替えるなら `@custom-variant` を書く（例: [examples/tailwind](examples/tailwind)）
+- 注意: `bun-plugin-tailwind` 0.1.2 は Tailwind の変換器を中に持っていて（4.1 系）、入れた `tailwindcss` の版ではなくそちらで変換する。新しい版で足されたユーティリティが出ないときはこれを疑う
+- Tailwind v3（PostCSS）は扱わない
+
+ほかのバンドラープラグイン（`BunPlugin` を default export するモジュール）も同じ所に書けば使える。
 
 ## MDX の docs ページ
 
@@ -237,11 +285,11 @@ Primary.args; // 合成した args
 入口はすべて `mise run <タスク>`（`mise tasks` で一覧）。クローン直後は `mise install` の 1 回でツールと依存が揃う。
 
 ```sh
-mise run dev          # 例（React）のカタログ。dev:vanilla / dev:hono もある
+mise run dev          # 例（React）のカタログ。dev:vanilla / dev:hono / dev:tailwind もある
 mise run check        # CI と同じ検査をまとめて回す
 mise run fmt          # 整形と自動修正
 ```
 
-検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --coverage`）、鍵（gitleaks）、脆弱性（osv-scanner）。husky の pre-commit / pre-push でも速いものだけ回る。
+検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --coverage`）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
 
 計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。
