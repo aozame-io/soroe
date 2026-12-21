@@ -17,7 +17,7 @@ export type ToPreview =
   | AddonEvent;
 
 /** Free-form event between addon halves (manager ⇄ preview). */
-type AddonEvent = { type: 'addonEvent'; event: string; payload: unknown };
+type AddonEvent = { type: 'addonEvent'; event: string; args: unknown[] };
 
 export type PlayStatus = 'running' | 'passed' | 'failed';
 
@@ -62,7 +62,15 @@ export type ToManager =
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
   | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }
   | { type: 'navigate'; id: string }
-  | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean }
+  | {
+      type: 'shortcut';
+      key: string;
+      code: string;
+      shiftKey: boolean;
+      altKey: boolean;
+      ctrlKey: boolean;
+      metaKey: boolean;
+    }
   | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] }
   | AddonEvent;
 

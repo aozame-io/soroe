@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { defineAddon, definePreviewAddon } from '../src/addon';
+import { definePreviewAddon } from '../src/addon';
 import { hrefTo, linkTo, withLinks } from '../src/addons/links/index';
 import { withThemeByClassName, withThemeByDataAttribute } from '../src/addons/themes/index';
 import { dispatch, hub, runDocsHooks, runStoryHooks } from '../src/client/preview/hub';
@@ -44,12 +44,12 @@ describe('preview API and links', () => {
     const off = previewApi.on('x/ping', (p) => {
       seen.push(p);
     });
-    dispatch('x/ping', 1);
+    dispatch('x/ping', [1]);
     off();
-    dispatch('x/ping', 2);
+    dispatch('x/ping', [2]);
     expect(seen).toEqual([1]);
     previewApi.emit('x/pong', { ok: true });
-    expect(posted).toContainEqual(['x/pong', { ok: true }]);
+    expect(posted).toContainEqual(['x/pong', [{ ok: true }]]);
   });
 
   test('lifecycle hooks run, and a failing hook does not break the others', async () => {
@@ -97,12 +97,10 @@ describe('preview API and links', () => {
     const byAttr = withThemeByDataAttribute({ themes: { a: 'a', b: 'b' }, defaultTheme: 'b' });
     expect(byClass(Story, ctx({ theme: 'dark' }))).toBe('story');
     expect(byAttr(Story, ctx({}))).toBe('story');
-    expect(posted).toContainEqual(['themes/config', { themes: ['a', 'b'], defaultTheme: 'b' }]);
+    expect(posted).toContainEqual(['themes/config', [{ themes: ['a', 'b'], defaultTheme: 'b' }]]);
   });
 
-  test('definition helpers are identity functions', () => {
-    const def = { id: 'a', preview: './p.ts' };
-    expect(defineAddon(def)).toBe(def);
+  test('definePreviewAddon is an identity function', () => {
     const prev = { parameters: {} };
     expect(definePreviewAddon(prev)).toBe(prev);
   });

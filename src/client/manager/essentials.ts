@@ -1,6 +1,7 @@
 /**
  * Built-in panels (Controls, Actions, Interactions, Accessibility, Code) and toolbar tools
- * (zoom, backgrounds, grid, outline, viewport), registered through the same API as addons.
+ * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
+ * addons use the public `addons.add()` on top of the same registry.
  */
 import type { App } from './app';
 import { isChanged, renderControls, visibleRows } from './controls';
@@ -8,7 +9,7 @@ import { h } from './dom';
 import { setViewport, setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
-import { register, type ManagerApi, type ManagerContext } from './registry';
+import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
 import { backgroundsOf, feature, globalOf, LOCKED, state, VIEWPORTS } from './state';
 import { panelBody } from './ui';
 import { toolButton, toolSelect } from './widgets';
@@ -22,7 +23,7 @@ function markChanged(): void {
   }
 }
 
-function controlsView(app: App, el: HTMLElement): HTMLElement | undefined {
+function controlsView(app: App, el: HTMLElement): Element | null {
   if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
     return h('pre', { class: 'wc-error' }, state.error.message);
   // Keep the focused input while typing, unless an `if` condition changed which rows are shown.
@@ -34,7 +35,7 @@ function controlsView(app: App, el: HTMLElement): HTMLElement | undefined {
     el.querySelector<HTMLElement>('.wc-controls')?.dataset['rows'] === rows;
   if (editing) {
     markChanged();
-    return undefined;
+    return el.firstElementChild;
   }
   return renderControls({
     args: state.args,
@@ -103,9 +104,9 @@ function viewportTools(app: App): (HTMLElement | null)[] {
   return [select, rotate];
 }
 
-function registerPanels(api: ManagerApi, app: App): void {
+function registerPanels(app: App): void {
   if (feature('controls')) {
-    api.addPanel({
+    addPanel({
       id: 'controls',
       title: 'Controls',
       order: 10,
@@ -114,7 +115,7 @@ function registerPanels(api: ManagerApi, app: App): void {
     });
   }
   if (feature('actions')) {
-    api.addPanel({
+    addPanel({
       id: 'actions',
       title: 'Actions',
       order: 20,
@@ -123,7 +124,7 @@ function registerPanels(api: ManagerApi, app: App): void {
     });
   }
   if (feature('interactions')) {
-    api.addPanel({
+    addPanel({
       id: 'interactions',
       title: 'Interactions',
       order: 30,
@@ -132,18 +133,18 @@ function registerPanels(api: ManagerApi, app: App): void {
       render: () => interactionsView(app),
     });
   }
-  api.addPanel({
+  addPanel({
     id: 'a11y',
     title: 'Accessibility',
     order: 40,
     badge: () => state.a11y?.violations.length ?? 0,
     render: () => a11yView(app),
   });
-  api.addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
+  addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
 }
 
-function registerTools(api: ManagerApi, app: App): void {
-  api.addTool({
+function registerTools(app: App): void {
+  addTool({
     id: 'zoom',
     order: 10,
     match: isStory,
@@ -156,24 +157,40 @@ function registerTools(api: ManagerApi, app: App): void {
   });
   // As in Storybook, the grid belongs to the backgrounds feature.
   if (feature('backgrounds')) {
-    api.addTool({ id: 'backgrounds', order: 20, render: () => backgroundTool(app) });
-    api.addTool({ id: 'grid', order: 30, render: () => toggleGlobal(app, 'grid', 'Toggle grid') });
+    addTool({ id: 'storybook/background', order: 20, render: () => backgroundTool(app) });
+    addTool({
+      id: 'storybook/background/grid',
+      order: 30,
+      render: () => toggleGlobal(app, 'grid', 'Toggle grid'),
+    });
   }
   if (feature('outline')) {
-    api.addTool({
-      id: 'outline',
+    addShortcut({
+      id: 'storybook/outline-outline',
+      label: 'Toggle Outline',
+      keys: ['alt', 'O'],
+      run: () => {
+        if (!globalOf('outline').locked)
+          app.setGlobals({ outline: globalOf('outline').value !== true });
+      },
+    });
+    addTool({
+      id: 'storybook/outline',
       order: 40,
-      render: () => toggleGlobal(app, 'outline', 'Toggle outlines'),
+      render: () => toggleGlobal(app, 'outline', 'Apply outlines to the preview [alt O]'),
     });
   }
   if (feature('viewport'))
-    api.addTool({ id: 'viewport', order: 50, match: isStory, render: () => viewportTools(app) });
+    addTool({
+      id: 'storybook/viewport',
+      order: 50,
+      match: isStory,
+      render: () => viewportTools(app),
+    });
 }
 
 /** Core panels and tools; `features: { controls: false, … }` in the config leaves one out. */
 export function registerEssentials(app: App): void {
-  register('essentials', (api) => {
-    registerPanels(api, app);
-    registerTools(api, app);
-  });
+  registerPanels(app);
+  registerTools(app);
 }

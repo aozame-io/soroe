@@ -1,9 +1,11 @@
 /** msw addon (manager): the "Network" panel lists the requests the story's handlers saw. */
-import { h } from '../../client/manager/dom';
-import { register } from '../../client/manager/registry';
+import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
+import { addons, h, types, useAddonState } from '../../manager';
 import { REQUEST_EVENT, type RequestLog } from './shared';
 
+const ADDON_ID = 'web-catalog/msw';
+const PARAM_KEY = 'msw';
 const MAX = 200;
 
 function isRequestLog(v: unknown): v is RequestLog {
@@ -35,35 +37,51 @@ function row(r: RequestLog): HTMLElement {
   );
 }
 
-register('msw', (api) => {
-  let requests: RequestLog[] = [];
-  api.on(REQUEST_EVENT, (payload) => {
-    if (!isRequestLog(payload) || payload.storyId !== api.getContext().storyId) return;
-    requests = [...requests, payload].slice(-MAX);
-    api.refresh();
+function NetworkPanel(): HTMLElement {
+  const [state] = useAddonState<RequestLog[]>(ADDON_ID, []);
+  const requests = state ?? [];
+  if (requests.length === 0) {
+    return h(
+      'div',
+      { class: 'wc-empty' },
+      'No requests yet. Calls to fetch / XMLHttpRequest that the story’s ',
+      h('code', null, 'parameters.msw'),
+      ' handlers see are listed here.',
+    );
+  }
+  return h(
+    'ol',
+    { class: 'wc-net-list' },
+    requests.toReversed().map((r) => row(r)),
+  );
+}
+
+addons.register(ADDON_ID, (api) => {
+  const current = (): RequestLog[] => {
+    const v: unknown = api.getAddonState(ADDON_ID);
+    return Array.isArray(v) ? v.filter((r) => isRequestLog(r)) : [];
+  };
+  api.on(REQUEST_EVENT, (payload: unknown) => {
+    if (!isRequestLog(payload) || payload.storyId !== api.getUrlState().storyId) return;
+    void api.setAddonState(ADDON_ID, [...current(), payload].slice(-MAX));
   });
-  api.onStoryChange(() => {
-    requests = [];
+  api.on(STORY_CHANGED, () => {
+    void api.setAddonState(ADDON_ID, []);
   });
-  api.addPanel({
-    id: 'msw',
-    title: 'Network',
-    order: 55,
-    match: (ctx) => ctx.viewMode !== 'docs' && ctx.parameters['msw'] !== undefined,
-    badge: () => requests.length,
-    render: () =>
-      requests.length === 0
-        ? h(
-            'div',
-            { class: 'wc-empty' },
-            'No requests yet. Calls to fetch / XMLHttpRequest that the story’s ',
-            h('code', null, 'parameters.msw'),
-            ' handlers see are listed here.',
-          )
-        : h(
-            'ol',
-            { class: 'wc-net-list' },
-            requests.toReversed().map((r) => row(r)),
-          ),
+  addons.add(`${ADDON_ID}/panel`, {
+    type: types.PANEL,
+    title: () => {
+      const count = current().length;
+      return h(
+        'span',
+        null,
+        'Network',
+        count > 0 ? h('span', { class: 'wc-count' }, String(count)) : null,
+      );
+    },
+    paramKey: PARAM_KEY,
+    match: ({ viewMode }) => viewMode === 'story',
+    disabled: (parameters) => parameters[PARAM_KEY] === undefined,
+    render: () => NetworkPanel(),
   });
 });

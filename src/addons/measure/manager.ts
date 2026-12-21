@@ -1,22 +1,37 @@
 /** Measure addon (manager): a toolbar toggle and the `M` shortcut for the `measureEnabled` global. */
-import { register } from '../../client/manager/registry';
-import { toolButton } from '../../client/manager/widgets';
+import { addons, toolButton, types, useGlobals } from '../../manager';
 import { MEASURE_GLOBAL } from './shared';
 
-register('measure', (api) => {
+const ADDON_ID = 'storybook/measure-addon';
+
+function MeasureTool(toggle: () => void): HTMLElement {
+  const [globals, , storyGlobals] = useGlobals();
+  const locked = Object.hasOwn(storyGlobals, MEASURE_GLOBAL);
+  return toolButton(
+    'ruler',
+    'Measure on hover [M]',
+    toggle,
+    globals[MEASURE_GLOBAL] === true,
+    locked,
+  );
+}
+
+addons.register(ADDON_ID, (api) => {
   const toggle = (): void => {
-    if (Object.hasOwn(api.getContext().storyGlobals, MEASURE_GLOBAL)) return;
-    api.setGlobals({ [MEASURE_GLOBAL]: api.getContext().globals[MEASURE_GLOBAL] !== true });
+    if (Object.hasOwn(api.getStoryGlobals(), MEASURE_GLOBAL)) return;
+    api.updateGlobals({ [MEASURE_GLOBAL]: api.getGlobals()[MEASURE_GLOBAL] !== true });
   };
-  api.addTool({
-    id: 'measure',
-    order: 45,
-    match: (ctx) => ctx.viewMode !== 'docs',
-    render: (ctx) => {
-      const locked = Object.hasOwn(ctx.storyGlobals, MEASURE_GLOBAL);
-      const on = ctx.globals[MEASURE_GLOBAL] === true;
-      return toolButton('ruler', 'Measure on hover [M]', toggle, on, locked);
-    },
+  void api.setAddonShortcut('measure', {
+    label: 'Toggle Measure [M]',
+    defaultShortcut: ['M'],
+    actionName: 'measure',
+    showInMenu: false,
+    action: toggle,
   });
-  api.addShortcut({ key: 'm', description: 'Toggle measure', run: toggle });
+  addons.add(`${ADDON_ID}/tool`, {
+    type: types.TOOL,
+    title: 'Measure',
+    match: ({ viewMode }) => viewMode === 'story',
+    render: () => MeasureTool(toggle),
+  });
 });

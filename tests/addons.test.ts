@@ -3,8 +3,8 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUILTIN_ADDONS, resolveAddons, toAddonDefinition } from '../src/addonResolve';
-import { designsOf } from '../src/addons/design/spec';
+import { BUILTIN_ADDONS, resolveAddons } from '../src/addonResolve';
+import { designsOf, figmaImagesRequest, figmaTarget } from '../src/addons/design/spec';
 import { rewriteSelector, splitSelectors, statesIn } from '../src/addons/pseudoStates/rewrite';
 import { pickTheme, withTheme } from '../src/addons/themes/index';
 import { createContext, prepareStory } from '../src/compose';
@@ -171,6 +171,31 @@ describe('themes', () => {
 });
 
 describe('design parameters', () => {
+  test('figspec: token kept, Figma URL parsed into an images request', () => {
+    const url = 'https://www.figma.com/design/AbC123/My-file?node-id=12-34&t=x';
+    expect(designsOf({ design: { type: 'figspec', url, accessToken: 'tok' } })).toEqual([
+      { type: 'figspec', url, name: undefined, accessToken: 'tok' },
+    ]);
+    // the token is only read for figspec
+    expect(designsOf({ design: { type: 'figma', url, accessToken: 'tok' } })[0]).not.toHaveProperty(
+      'accessToken',
+    );
+    const target = figmaTarget(url);
+    expect(target).toEqual({ fileKey: 'AbC123', nodeId: '12:34' });
+    expect(figmaTarget('https://www.figma.com/file/K/x')).toEqual({
+      fileKey: 'K',
+      nodeId: undefined,
+    });
+    expect(figmaTarget('https://evil.example/design/K')).toBeUndefined();
+    expect(figmaTarget('not a url')).toBeUndefined();
+    expect(figmaTarget('https://www.figma.com/community/x')).toBeUndefined();
+    expect(target && figmaImagesRequest(target, 'tok')).toEqual({
+      url: 'https://api.figma.com/v1/images/AbC123?ids=12%3A34&format=svg',
+      headers: { 'X-Figma-Token': 'tok' },
+    });
+    expect(figmaImagesRequest({ fileKey: 'K', nodeId: undefined }, 'tok')).toBeUndefined();
+  });
+
   test('single, list, disabled and invalid values', () => {
     expect(designsOf({ design: { type: 'figma', url: 'https://figma.com/x' } })).toEqual([
       { type: 'figma', url: 'https://figma.com/x', name: undefined },
@@ -192,7 +217,7 @@ describe('addon resolution', () => {
     expect(await resolveAddons(tmp, [], { measure: false })).toEqual([]);
   });
 
-  test('the optional addons are registered by package path, as in Storybook', async () => {
+  test('the optional addons are registered by package name, as in Storybook', async () => {
     const root = join(import.meta.dir, '../examples/react');
     const addons = await resolveAddons(
       root,
@@ -205,54 +230,65 @@ describe('addon resolution', () => {
       {},
     );
     const src = join(import.meta.dir, '../src/addons');
-    expect(addons.map((a) => [a.id, a.manager, a.preview])).toEqual([
-      ['measure', join(src, 'measure/manager.ts'), join(src, 'measure/preview.ts')],
-      ['themes', join(src, 'themes/manager.ts'), undefined],
-      ['pseudo-states', join(src, 'pseudoStates/manager.ts'), join(src, 'pseudoStates/preview.ts')],
-      ['links', undefined, join(src, 'links/setup.ts')],
-      ['design', join(src, 'design/manager.ts'), undefined],
+    expect(addons.map((a) => [a.id, a.managerEntries, a.previewAnnotations])).toEqual([
+      ['measure', [join(src, 'measure/manager.ts')], [join(src, 'measure/preview.ts')]],
+      ['web-catalog/addons/themes', [join(src, 'themes/manager.ts')], []],
+      [
+        'web-catalog/addons/pseudo-states',
+        [join(src, 'pseudoStates/manager.ts')],
+        [join(src, 'pseudoStates/preview.ts')],
+      ],
+      ['web-catalog/addons/links', [], [join(src, 'links/preview.ts')]],
+      ['web-catalog/addons/design', [join(src, 'design/manager.ts')], []],
     ]);
   });
 
-  test('a definition module, an inline definition, and replacing a built-in', async () => {
+  test('a local folder with manager / preview files, and a preset with options', async () => {
     const dir = join(tmp, 'my-addon');
     await mkdir(dir, { recursive: true });
+    await Bun.write(join(dir, 'manager.ts'), 'export {};');
+    await Bun.write(join(dir, 'preview.ts'), 'export const parameters = {};');
+    const presetDir = join(tmp, 'with-preset');
+    await mkdir(presetDir, { recursive: true });
+    await Bun.write(join(presetDir, 'extra.ts'), 'export {};');
     await Bun.write(
-      join(dir, 'index.ts'),
-      "export default { id: 'mine', manager: './manager.ts', preview: new URL('./preview.ts', import.meta.url).href };",
+      join(presetDir, 'preset.ts'),
+      [
+        "export const managerEntries = (entries = []) => [...entries, './extra.ts'];",
+        'export const previewAnnotations = (entries = [], options = {}) =>',
+        "  options.withPreview ? [...entries, new URL('./extra.ts', import.meta.url).pathname] : entries;",
+      ].join('\n'),
     );
-    const addons = await resolveAddons(
+    const ok = await resolveAddons(
       tmp,
-      ['./my-addon/index.ts', { id: 'measure', preview: './custom-measure.ts' }],
+      ['./my-addon', { name: './with-preset/preset.ts', options: { withPreview: true } }],
       {},
     );
-    const mine = addons.find((a) => a.id === 'mine');
-    expect(mine?.manager).toBe(join(dir, 'manager.ts'));
-    expect(mine?.preview).toBe(join(dir, 'preview.ts'));
-    const measure = addons.find((a) => a.id === 'measure');
-    expect(measure).toEqual({
-      id: 'measure',
-      manager: undefined,
-      preview: join(tmp, 'custom-measure.ts'),
-    });
-    // a replaced built-in moves to the user's position
-    expect(addons.at(-1)?.id).toBe('measure');
+    const mine = ok.find((a) => a.id === './my-addon');
+    expect(mine?.managerEntries).toEqual([join(dir, 'manager.ts')]);
+    expect(mine?.previewAnnotations).toEqual([join(dir, 'preview.ts')]);
+    const preset = ok.find((a) => a.id === './with-preset/preset.ts');
+    expect(preset?.managerEntries).toEqual([join(presetDir, 'extra.ts')]);
+    expect(preset?.previewAnnotations).toEqual([join(presetDir, 'extra.ts')]);
+    const folder = await resolveAddons(tmp, ['./with-preset'], {});
+    expect(folder.at(-1)?.previewAnnotations).toEqual([]);
   });
 
-  test('a module without a valid definition is an error', async () => {
-    await Bun.write(join(tmp, 'bad.ts'), 'export default { id: "" };');
-    await expect(resolveAddons(tmp, ['./bad.ts'], {})).rejects.toThrow(/must default-export/u);
-    expect(toAddonDefinition({ id: 'x' })).toBeUndefined();
+  test('an addon with no entry point is an error', async () => {
+    await expect(resolveAddons(tmp, ['./nothing-here'], {})).rejects.toThrow(
+      /Could not resolve addon/u,
+    );
   });
 
   test('loadConfig reads addons and features from the config file', async () => {
     const root = join(tmp, 'project');
     await Bun.write(
       join(root, 'web-catalog.config.ts'),
-      "export default { addons: [{ id: 'x', preview: './x.ts' }, 42], features: { measure: false, outline: 'no' } };",
+      "export default { addons: [{ name: './x', options: { a: 1 } }, 42], features: { measure: false, outline: 'no' } };",
     );
+    await Bun.write(join(root, 'x/preview.ts'), 'export {};');
     const config = await loadConfig(root);
-    expect(config.addons.map((a) => a.id)).toEqual(['x']);
+    expect(config.addons.map((a) => a.id)).toEqual(['./x']);
     expect(config.features).toEqual({ measure: false });
   });
 });

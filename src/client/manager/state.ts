@@ -120,6 +120,8 @@ export type State = {
   zoom: number;
   previewReady: boolean;
   urlArgs: Args | undefined;
+  /** URL of the addon page shown instead of the canvas (`types.experimental_PAGE`). */
+  page: string | undefined;
 };
 
 export const state: State = {
@@ -151,6 +153,7 @@ export const state: State = {
   zoom: 1,
   previewReady: false,
   urlArgs: undefined,
+  page: undefined,
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */

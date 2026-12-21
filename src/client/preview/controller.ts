@@ -9,6 +9,7 @@ import {
 } from '../../compose';
 import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
+import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
@@ -16,7 +17,7 @@ import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
-import { cleanupRendered, runDocsHooks, runStoryHooks, storyRendered } from './hub';
+import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { runPlay } from './play';
@@ -65,6 +66,7 @@ export function createController(o: ControllerOptions) {
   function clear(): void {
     void cleanupRendered();
     void cleanupHooks();
+    resetPreviewHooks();
     if (current !== undefined) {
       renderer.unmount(root);
       actions.reset();
@@ -159,12 +161,15 @@ export function createController(o: ControllerOptions) {
       hooksCleanup = await runBeforeEach(prepared, fullContext);
       await renderer.render(() => prepared.unboundStoryFn(fullContext), root, fullContext);
       if (mine !== token) return;
+      runEffects();
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
       await storyRendered(fullContext);
       if (mine !== token) return;
+      let failed = false;
       if (withPlay && prepared.play !== undefined) {
         await runPlay(prepared.play, fullContext, (status, steps, error) => {
+          failed = status === 'failed';
           post({
             type: 'playStatus',
             id: prepared.id,
@@ -175,7 +180,7 @@ export function createController(o: ControllerOptions) {
         });
       }
       if (mine !== token) return;
-      await runStoryHooks('finished', fullContext);
+      await storyFinished(fullContext, failed);
       await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);

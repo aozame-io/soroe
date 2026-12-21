@@ -6,13 +6,10 @@
  *
  * This module is DOM-free (it only uses Fetch API classes), so it also runs under `bun test`.
  *
- * The same module is the addon definition (`addons: ['web-catalog/addons/msw']`) and the handler
- * API (`import { http, HttpResponse } from 'web-catalog/msw'`).
+ * Register the addon with `addons: ['web-catalog/addons/msw']` (loads `./manager` and `./preview`);
+ * write handlers with `import { http, HttpResponse } from 'web-catalog/msw'` (this module).
  */
-import { defineAddon } from '../../addon';
 import { PASSTHROUGH } from './resolve';
-
-export default defineAddon({ id: 'msw', manager: './manager.ts', preview: './preview.ts' });
 
 export type { MswParameters } from './resolve';
 

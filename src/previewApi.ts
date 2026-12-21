@@ -6,10 +6,64 @@
  * Events are plain names; prefix them with your addon id (`"msw/status"`) to avoid clashes.
  * Payloads cross `postMessage`, so they must be structured-cloneable (no functions or DOM nodes).
  */
-import { emit, hub, on, onDocsRendered, onStory, type NavigateTarget } from './client/preview/hub';
+import {
+  emit,
+  hub,
+  off,
+  on,
+  onDocsRendered,
+  onStory,
+  type NavigateTarget,
+} from './client/preview/hub';
 import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from './types';
 
-export { emit, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
+export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
+export {
+  useArgs,
+  useCallback,
+  useChannel,
+  useEffect,
+  useGlobals,
+  useMemo,
+  useParameter,
+  useReducer,
+  useRef,
+  useState,
+  useStoryContext,
+} from './previewHooks';
+
+type Listener = (...args: never[]) => void;
+
+/** Same shape as Storybook's preview channel: events go to the manager and to the preview's own listeners. */
+export type PreviewChannel = {
+  emit: (event: string, ...args: unknown[]) => void;
+  on: (event: string, listener: Listener) => void;
+  off: (event: string, listener: Listener) => void;
+  once: (event: string, listener: Listener) => void;
+  addListener: (event: string, listener: Listener) => void;
+  removeListener: (event: string, listener: Listener) => void;
+};
+
+const subscribe = (event: string, listener: Listener): void => {
+  on(event, listener);
+};
+
+const channel: PreviewChannel = {
+  emit,
+  on: subscribe,
+  off,
+  once: (event, listener) => {
+    const stop = on(event, (...args: never[]) => {
+      stop();
+      listener(...args);
+    });
+  },
+  addListener: subscribe,
+  removeListener: off,
+};
+
+/** Storybook's preview-side `addons` (`addons.getChannel()`). */
+export const addons = { getChannel: (): PreviewChannel => channel };
 
 /** After the story rendered (before `play`). Return value is awaited before `play` starts. */
 export function onStoryRendered(fn: (context: StoryContext) => unknown): () => void {

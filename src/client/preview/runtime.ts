@@ -81,8 +81,8 @@ export async function start(options: PreviewOptions): Promise<void> {
 
   const entries = Object.values(index.entries);
   hub().bridge = {
-    post: (event, payload) => {
-      post({ type: 'addonEvent', event, payload });
+    post: (event, args) => {
+      post({ type: 'addonEvent', event, args });
     },
     navigate: (target) => {
       const id = resolveStoryId(entries, target);
@@ -124,7 +124,7 @@ export async function start(options: PreviewOptions): Promise<void> {
         break;
       }
       case 'addonEvent': {
-        dispatch(msg.event, msg.payload);
+        dispatch(msg.event, msg.args);
         break;
       }
       case 'setA11y': {
@@ -143,9 +143,11 @@ export async function start(options: PreviewOptions): Promise<void> {
     post({
       type: 'shortcut',
       key: e.key,
-      shift: e.shiftKey,
-      alt: e.altKey,
-      meta: e.metaKey || e.ctrlKey,
+      code: e.code,
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+      ctrlKey: e.ctrlKey,
+      metaKey: e.metaKey,
     });
   });
 

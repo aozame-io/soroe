@@ -1,9 +1,8 @@
 import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
-import type { AddonDefinition } from './addon';
-import { resolveAddons, toAddonDefinition, type ResolvedAddon } from './addonResolve';
-import type { Features, RendererName, UserConfig } from './define';
+import { resolveAddons, type ResolvedAddon } from './addonResolve';
+import type { AddonEntry, Features, RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -110,12 +109,12 @@ function toFeatures(value: unknown): Features | undefined {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
 }
 
-function toAddons(value: unknown): (string | AddonDefinition)[] | undefined {
+function toAddons(value: unknown): AddonEntry[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v: unknown): (string | AddonDefinition)[] => {
+  return value.flatMap((v: unknown): AddonEntry[] => {
     if (typeof v === 'string') return [v];
-    const def = toAddonDefinition(v);
-    return def === undefined ? [] : [def];
+    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
+    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
   });
 }
 

@@ -1,6 +1,8 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
-import type { AddonDefinition } from './addon';
 import type { StorySort } from './storySort';
+
+/** One item of `addons` (Storybook's form). */
+export type AddonEntry = string | { name: string; options?: Record<string, unknown> | undefined };
 
 export type RendererName = 'react' | 'vanilla' | 'hono';
 
@@ -40,11 +42,11 @@ export type UserConfig = {
    */
   mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
   /**
-   * Addons, like Storybook's `addons` in main.ts: a module specifier / path whose default export
-   * is an `AddonDefinition` (e.g. `'web-catalog/addons/themes'`), or the definition itself.
-   * Relative paths are resolved from the project root.
+   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'web-catalog/addons/themes'`,
+   * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
+   * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
    */
-  addons?: (string | AddonDefinition)[] | undefined;
+  addons?: AddonEntry[] | undefined;
   /**
    * Turn built-in features off, like Storybook's `features` in main.ts:
    * `{ backgrounds: false, measure: false, outline: false, viewport: false, controls: false,

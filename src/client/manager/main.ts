@@ -1,28 +1,24 @@
+import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { isRecord, stringArray } from '../../guards';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
+import { startAddons } from './api';
 import type { App } from './app';
 import { managerContext } from './context';
 import { debounce, h } from './dom';
-import {
-  applyLayout,
-  applyTheme,
-  applyViewport,
-  toggleFullscreen,
-  togglePanel,
-  toggleSidebar,
-  watchSystemTheme,
-} from './layout';
+import { handleShortcut, listenToKeyboard, registerCoreShortcuts } from './keyboard';
+import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
+import { applyManagerConfig, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
+import { renderPage } from './pages';
 import { renderPanel } from './panel';
-import { findShortcut, getConfig, notifyStoryChange, onConfig } from './registry';
+import { dispatchEvent, getConfig, onConfig } from './registry';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
-import { startAddons } from './startAddons';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
-import { app as root, banner, iframe, main as mainEl, resizer, search, sidebarBody } from './ui';
+import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 
 function resetStoryState(): void {
@@ -47,12 +43,14 @@ const app: App = {
     if (entry === undefined) return;
     const changed = id !== state.selectedId;
     if (changed) resetStoryState();
+    state.page = undefined;
+    renderPage();
     state.selectedId = id;
     state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
     document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
     if (state.previewReady) requestSelected(app, false);
     syncUrl(!push);
-    if (changed) notifyStoryChange(managerContext());
+    if (changed) dispatchEvent(STORY_CHANGED, [id]);
     app.renderSidebar();
     app.renderPanel();
     requestAnimationFrame(() =>
@@ -64,10 +62,13 @@ const app: App = {
     app.post({ type: 'setGlobals', globals: patch });
     syncUrl();
     app.renderToolbar();
+    const { globals, storyGlobals, userGlobals } = managerContext();
+    dispatchEvent(GLOBALS_UPDATED, [{ globals, storyGlobals, userGlobals }]);
   },
   renderSidebar: () => {
     sidebarBody.replaceChildren(
       renderTree({
+        options: getConfig().sidebar,
         tree: buildTree(state.index),
         selectedId: state.selectedId,
         expanded: state.expanded,
@@ -91,53 +92,13 @@ function firstStoryId(): string | undefined {
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
-function step(delta: number): void {
-  const matches = filterEntries(state.index, state.query);
-  const leaves = leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
-  const i = leaves.findIndex((e) => e.id === state.selectedId);
-  const next = leaves.at((i + delta) % leaves.length);
-  if (next !== undefined) app.select(next.id);
-}
-
-// ---------- keyboard ----------
-const KEYS: Record<string, () => void> = {
-  f: () => toggleFullscreen(app),
-  a: () => togglePanel(app),
-  s: () => toggleSidebar(app),
-  j: () => step(1),
-  k: () => step(-1),
-};
-
-function handleShortcut(key: string, alt: boolean, meta: boolean): boolean {
-  if ((meta && key.toLowerCase() === 'k') || key === '/') {
-    search.focus();
-    search.select();
-    return true;
-  }
-  if (meta || getConfig().enableShortcuts === false) return false;
-  const nav = alt ? { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[key] : undefined;
-  if (nav !== undefined) {
-    step(nav);
-    return true;
-  }
-  const action = KEYS[key.toLowerCase()] ?? findShortcut(key)?.run;
-  action?.();
-  return action !== undefined;
-}
-
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
-document.addEventListener('keydown', (e) => {
-  if (isTyping(e.target)) return;
-  if (handleShortcut(e.key, e.altKey, e.metaKey || e.ctrlKey)) e.preventDefault();
-});
+listenToKeyboard();
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
-  if (state.selectedId !== undefined) app.select(state.selectedId, false);
+  renderPage();
+  if (state.page === undefined && state.selectedId !== undefined)
+    app.select(state.selectedId, false);
 });
 
 // ---------- sidebar search ----------
@@ -161,34 +122,13 @@ search.addEventListener('keydown', (e) => {
   }
 });
 
-// ---------- panel resizer ----------
-function move(ev: PointerEvent): void {
-  const rect = mainEl.getBoundingClientRect();
-  const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));
-  mainEl.style.setProperty('--panel-h', `${height}px`);
-}
-
-resizer.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  resizer.setPointerCapture(e.pointerId);
-  iframe.style.pointerEvents = 'none';
-  resizer.addEventListener('pointermove', move);
-  resizer.addEventListener(
-    'pointerup',
-    () => {
-      resizer.removeEventListener('pointermove', move);
-      store.set('panelH', mainEl.style.getPropertyValue('--panel-h'));
-      iframe.style.pointerEvents = '';
-    },
-    { once: true },
-  );
-});
+listenToResizer();
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
   if (ev.source !== iframe.contentWindow) return;
   handlePreviewMessage(app, msg, (s) => {
-    handleShortcut(s.key, s.alt, s.meta);
+    handleShortcut(s);
   });
 });
 
@@ -241,35 +181,25 @@ function connectDevServer(): void {
   );
 }
 
-/** `addons.setConfig()` options that shape the layout (the theme is applied by applyTheme). */
-function applyManagerConfig(): void {
-  const c = getConfig();
-  root.classList.toggle('no-toolbar', c.showToolbar === false);
-  if (c.navSize !== undefined) root.style.setProperty('--sidebar-w', `${c.navSize}px`);
-  const panelH = store.get('panelH');
-  if (typeof panelH === 'string' && panelH !== '') mainEl.style.setProperty('--panel-h', panelH);
-  else if (c.bottomPanelHeight !== undefined)
-    mainEl.style.setProperty('--panel-h', `${c.bottomPanelHeight}px`);
-  if (store.get('panelTab') === undefined && c.selectedPanel !== undefined)
-    state.panelTab = c.selectedPanel;
-}
-
 export async function boot(): Promise<void> {
+  registerCoreShortcuts(app);
   startAddons(app);
   applyTheme();
   watchSystemTheme();
-  applyManagerConfig();
+  applyManagerConfig(true);
   onConfig(() => {
     applyTheme();
     applyManagerConfig();
+    applyLayout(app);
     app.renderToolbar();
     app.renderPanel();
   });
   readUrl();
+  renderPage();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
     state.selectedId = firstStoryId();
-  if (state.selectedId === undefined) app.renderSidebar();
+  if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
   else app.select(state.selectedId, false);
   applyViewport();
   applyLayout(app);

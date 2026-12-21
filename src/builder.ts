@@ -124,16 +124,16 @@ export async function buildPreview(
 }
 
 function addonPreviews(config: ResolvedConfig): string[] {
-  return config.addons.flatMap((a) => (a.preview === undefined ? [] : [a.preview]));
+  return config.addons.flatMap((a) => a.previewAnnotations);
 }
 
 /** Addon manager halves in order, then the project's manager file (`addons.setConfig`). */
 function addonManagers(config: ResolvedConfig): string[] {
-  const addons = config.addons.flatMap((a) => (a.manager === undefined ? [] : [a.manager]));
+  const addons = config.addons.flatMap((a) => a.managerEntries);
   return config.manager === undefined ? addons : [...addons, config.manager];
 }
 
-/** Manager entry: the core UI, then each addon's manager half (they `register()` on import), then boot. */
+/** Manager entry: the core UI, then each addon's manager entries (they call `addons.register` on import), then boot. */
 async function writeManagerEntry(config: ResolvedConfig): Promise<string> {
   await mkdir(config.cacheDir, { recursive: true });
   const code = [

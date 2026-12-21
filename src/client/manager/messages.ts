@@ -1,8 +1,15 @@
+import {
+  DOCS_RENDERED,
+  STORY_ARGS_UPDATED,
+  STORY_ERRORED,
+  STORY_PREPARED,
+  STORY_RENDERED,
+} from '../../coreEvents';
 /** Handles messages coming from the preview iframe. */
 import type { ToManager } from '../channel';
 import type { App } from './app';
 import { syncA11y } from './layout';
-import { dispatchAddonEvent } from './registry';
+import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
 import { syncUrl } from './url';
 
@@ -59,6 +66,8 @@ export function handlePreviewMessage(
       state.error = undefined;
       app.renderPanel();
       app.renderToolbar();
+      const { id, args, initialArgs, argTypes, parameters } = msg;
+      dispatchEvent(STORY_PREPARED, [{ id, args, initialArgs, argTypes, parameters }]);
       break;
     }
     case 'argsUpdated': {
@@ -67,17 +76,20 @@ export function handlePreviewMessage(
       state.source = msg.source;
       syncUrl();
       app.renderPanel();
+      dispatchEvent(STORY_ARGS_UPDATED, [{ storyId: msg.id, args: msg.args }]);
       break;
     }
     case 'storyRendered': {
       state.renderMs = msg.ms;
       state.error = undefined;
       app.renderToolbar();
+      dispatchEvent(STORY_RENDERED, [msg.id]);
       break;
     }
     case 'storyError': {
       state.error = { message: msg.message, stack: msg.stack };
       app.renderPanel();
+      dispatchEvent(STORY_ERRORED, [{ title: msg.message, description: msg.stack ?? '' }]);
       break;
     }
     case 'action': {
@@ -105,10 +117,11 @@ export function handlePreviewMessage(
       break;
     }
     case 'addonEvent': {
-      dispatchAddonEvent(msg.event, msg.payload);
+      registry().receive(msg.event, msg.args);
       break;
     }
     case 'docsRendered': {
+      dispatchEvent(DOCS_RENDERED, [msg.id]);
       break;
     }
   }
