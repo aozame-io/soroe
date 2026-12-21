@@ -2,32 +2,30 @@
  * Compat mode (`managerMode: 'react'`): Bun plugin that points Storybook's import paths at
  * web-catalog's stand-ins, and `react` / `react-dom` at the project's own copy (one React).
  */
-import { resolve } from 'node:path';
-
 import type { BunPlugin } from 'bun';
 
-const SRC = resolve(import.meta.dir, '..');
+import { ownPath, type OwnModule } from '../ownPaths';
 
-/** Storybook module → file under src/ (both the `storybook/*` and the older `@storybook/*` names). */
-const STORYBOOK_MODULES: Readonly<Record<string, string>> = {
-  'storybook/manager-api': 'compat/managerApi.ts',
-  'storybook/internal/manager-api': 'compat/managerApi.ts',
-  '@storybook/manager-api': 'compat/managerApi.ts',
-  'storybook/theming': 'compat/theming.ts',
-  'storybook/theming/emotion': 'compat/theming.ts',
-  'storybook/internal/theming': 'compat/theming.ts',
-  '@storybook/theming': 'compat/theming.ts',
-  'storybook/internal/components': 'compat/components.ts',
-  '@storybook/components': 'compat/components.ts',
-  'storybook/internal/core-events': 'coreEvents.ts',
-  '@storybook/core-events': 'coreEvents.ts',
-  'storybook/internal/types': 'compat/empty.ts',
-  '@storybook/types': 'compat/empty.ts',
-  'storybook/internal/csf': 'compat/csf.ts',
-  '@storybook/csf': 'compat/csf.ts',
-  'storybook/preview-api': 'previewApi.ts',
-  'storybook/internal/preview-api': 'previewApi.ts',
-  '@storybook/preview-api': 'previewApi.ts',
+/** Storybook module → web-catalog's stand-in (both the `storybook/*` and the older `@storybook/*` names). */
+const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
+  'storybook/manager-api': '#internal/compat/managerApi',
+  'storybook/internal/manager-api': '#internal/compat/managerApi',
+  '@storybook/manager-api': '#internal/compat/managerApi',
+  'storybook/theming': '#internal/compat/theming',
+  'storybook/theming/emotion': '#internal/compat/theming',
+  'storybook/internal/theming': '#internal/compat/theming',
+  '@storybook/theming': '#internal/compat/theming',
+  'storybook/internal/components': '#internal/compat/components',
+  '@storybook/components': '#internal/compat/components',
+  'storybook/internal/core-events': '#internal/coreEvents',
+  '@storybook/core-events': '#internal/coreEvents',
+  'storybook/internal/types': '#internal/compat/empty',
+  '@storybook/types': '#internal/compat/empty',
+  'storybook/internal/csf': '#internal/compat/csf',
+  '@storybook/csf': '#internal/compat/csf',
+  'storybook/preview-api': '#internal/previewApi',
+  'storybook/internal/preview-api': '#internal/previewApi',
+  '@storybook/preview-api': '#internal/previewApi',
 };
 
 const escape = (s: string): string => s.replaceAll(/[/.]/gu, String.raw`\$&`);
@@ -53,7 +51,7 @@ export function storybookCompat(root: string): BunPlugin {
     name: 'web-catalog-storybook-compat',
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => ({
-        path: resolve(SRC, STORYBOOK_MODULES[args.path] ?? 'compat/empty.ts'),
+        path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/compat/empty'),
       }));
       build.onResolve({ filter: /^react(?:-dom)?(?:\/.*)?$/u }, (args) => {
         try {

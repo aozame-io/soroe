@@ -10,14 +10,14 @@
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 
 import type { PluginBuilder } from 'bun';
 
 import { isRecord } from '../guards';
+import { PACKAGE_ROOT } from '../ownPaths';
 import { pluginRoot } from './pluginRoot';
 
-const PACKAGE_ROOT = resolve(import.meta.dir, '../..');
 const FRAMEWORKS =
   /^(?<name>react|react-dom|vue|@vue\/[\w-]+|svelte|preact|hono|lit)(?<sub>\/.*)?$/u;
 /** The conditions Bun's bundler uses for the browser, in order of preference. */

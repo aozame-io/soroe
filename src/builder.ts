@@ -10,10 +10,11 @@ import { isRecord, stringOr } from './guards';
 import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
+import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 
-const CLIENT = resolve(import.meta.dir, 'client');
-const RUNTIME = join(CLIENT, 'preview/runtime.ts');
-const pkg: unknown = await Bun.file(resolve(import.meta.dir, '../package.json')).json();
+const RUNTIME = ownPath('#internal/client/preview/runtime');
+const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
+const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
 export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
 
 export type Mode = 'development' | 'production';
@@ -32,7 +33,7 @@ export type BuiltFiles = {
   html: string;
 };
 
-const RENDERERS = resolve(import.meta.dir, 'renderers');
+const RENDERERS = ownDir('#internal/renderers/vanilla');
 const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>/gu;
 
 /**
@@ -126,7 +127,7 @@ export async function buildPreview(
   const rel = (p: string) => relative(dirname(source), p).replaceAll('\\', '/');
   // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDir`, which the bundler
   // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
-  await writeIfChanged(source, iframeHtml(rel(join(CLIENT, 'preview/styles.css')), rel(entry), ''));
+  await writeIfChanged(source, iframeHtml(rel(PREVIEW_CSS), rel(entry), ''));
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
@@ -266,11 +267,7 @@ export async function writeDevIframeHtml(
   const file = join(config.cacheDir, 'iframe.html');
   await writeIfChanged(
     file,
-    iframeHtml(
-      rel(join(CLIENT, 'preview/styles.css')),
-      rel(entry),
-      devPreviewHead(config.previewHead),
-    ),
+    iframeHtml(rel(PREVIEW_CSS), rel(entry), devPreviewHead(config.previewHead)),
   );
   return file;
 }
