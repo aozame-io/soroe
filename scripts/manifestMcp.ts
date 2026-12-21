@@ -3,7 +3,8 @@
  * `@storybook/mcp` (pinned below) into a temporary folder, and asks its `docs-list`, `docs-show`
  * and `docs-show-story` tools about every component, story and docs page. Fails when the library
  * rejects a manifest, misses an entry, or shows a component without props or a story without code,
- * and when `soroe tools docs …` prints anything else than the library for the same call.
+ * and when `soroe tools docs …` or the dev server's `/mcp` answers anything else than the library
+ * for the same call. The dev server's `/mcp` is also driven with the official MCP SDK client.
  *
  * Needs the network (npm). Not part of `mise run check`.
  *
@@ -15,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
 import { isRecord } from '../src/guards';
+import { startDevServer } from '../src/server';
 import { buildStatic } from '../src/static';
 import { docsToolset } from '../src/tools/docs';
 import { loadCatalog } from '../src/tools/load';
@@ -22,6 +24,8 @@ import type { ToolContext } from '../src/tools/toolset';
 
 /** The Storybook release whose manifests Soroe writes (docs/STORYBOOK-PARITY.md). */
 const STORYBOOK_MCP = '@storybook/mcp@11.0.7';
+/** The official MCP client, to check that `/mcp` speaks the protocol. */
+const MCP_SDK = '@modelcontextprotocol/sdk@1.25.1';
 
 type Handler = (req: Request) => Promise<Response>;
 type CreateHandler = (options: {
@@ -108,6 +112,7 @@ function difference(theirs: string, ours: string): string | undefined {
 async function check(
   create: CreateHandler,
   outDir: string,
+  devMcp: URL,
 ): Promise<{ problems: string[]; counted: string }> {
   const read = async (path: string): Promise<unknown> => {
     const data: unknown = await Bun.file(join(outDir, path)).json();
@@ -117,14 +122,19 @@ async function check(
     manifestProvider: (_req, path) => Bun.file(join(outDir, path)).text(),
   });
   const mcp = await session(handler);
+  const dev = await session((req) => fetch(devMcp, req));
   const own = ownTools(outDir);
   const problems: string[] = [];
   const tool = async (name: string, args: Record<string, unknown>): Promise<string> => {
     const theirs = await mcp(name, args).catch(failed);
-    const ours = await own(name, args).catch(failed);
-    const diff = difference(theirs, ours);
-    if (diff !== undefined)
-      problems.push(`soroe tools ${name} ${JSON.stringify(args)} differs, ${diff}`);
+    for (const [label, ours] of [
+      ['soroe tools', await own(name, args).catch(failed)],
+      ['dev /mcp', await dev(name, args).catch(failed)],
+    ] as const) {
+      const diff = difference(theirs, ours);
+      if (diff !== undefined)
+        problems.push(`${label} ${name} ${JSON.stringify(args)} differs, ${diff}`);
+    }
     return theirs;
   };
   const components = keys(await read('manifests/components.json'), 'components');
@@ -163,6 +173,49 @@ async function check(
   return { problems, counted };
 }
 
+/** Connects the official MCP SDK client to `/mcp`: its tools are listed and one call works. */
+async function sdkProblems(work: string, url: URL): Promise<string[]> {
+  const sdk = join(work, 'node_modules/@modelcontextprotocol/sdk/dist/esm/client');
+  const clientMod: unknown = await import(join(sdk, 'index.js'));
+  const transportMod: unknown = await import(join(sdk, 'streamableHttp.js'));
+  const Client = isRecord(clientMod) ? clientMod['Client'] : undefined;
+  const Transport = isRecord(transportMod)
+    ? transportMod['StreamableHTTPClientTransport']
+    : undefined;
+  if (typeof Client !== 'function' || typeof Transport !== 'function')
+    return [`${MCP_SDK} has no Client or StreamableHTTPClientTransport`];
+  // the SDK's own classes; called through Reflect to keep this script free of its types
+  const client: unknown = Reflect.construct(Client, [{ name: 'soroe-check', version: '0' }]);
+  const transport: unknown = Reflect.construct(Transport, [url]);
+  const method = (name: string): ((...args: unknown[]) => Promise<unknown>) => {
+    const f: unknown = isRecord(client) ? client[name] : undefined;
+    if (typeof f !== 'function') throw new Error(`no ${name}`);
+    return async (...args) => {
+      const out: unknown = await Reflect.apply(f, client, args);
+      return out;
+    };
+  };
+  try {
+    await method('connect')(transport);
+    const listed = await method('listTools')();
+    const names =
+      isRecord(listed) && Array.isArray(listed['tools'])
+        ? listed['tools'].map((t) => (isRecord(t) ? t['name'] : undefined))
+        : [];
+    const wanted = ['docs-list', 'docs-show', 'docs-show-story'];
+    const problems = wanted
+      .filter((n) => !names.includes(n))
+      .map((n) => `SDK client: /mcp has no ${n}`);
+    const result = await method('callTool')({ name: 'docs-list', arguments: {} });
+    const content = isRecord(result) && Array.isArray(result['content']) ? result['content'] : [];
+    if (content.length === 0) problems.push('SDK client: docs-list returned no content');
+    await method('close')();
+    return problems;
+  } catch (error) {
+    return [`SDK client: ${String(error)}`];
+  }
+}
+
 const repo = resolve(import.meta.dir, '..');
 const catalogs =
   process.argv.length > 2
@@ -174,8 +227,8 @@ const catalogs =
 const work = await mkdtemp(join(tmpdir(), 'soroe-mcp-'));
 try {
   await Bun.write(join(work, 'package.json'), '{ "private": true, "type": "module" }');
-  const add = Bun.spawn(['bun', 'add', STORYBOOK_MCP], { cwd: work, stdout: 'ignore' });
-  if ((await add.exited) !== 0) throw new Error(`bun add ${STORYBOOK_MCP} failed`);
+  const add = Bun.spawn(['bun', 'add', STORYBOOK_MCP, MCP_SDK], { cwd: work, stdout: 'ignore' });
+  if ((await add.exited) !== 0) throw new Error(`bun add ${STORYBOOK_MCP} ${MCP_SDK} failed`);
   const mod: unknown = await import(join(work, 'node_modules/@storybook/mcp/dist/index.js'));
   const create = isRecord(mod) ? mod['createStorybookMcpHandler'] : undefined;
   if (!isCreateHandler(create))
@@ -185,7 +238,16 @@ try {
   for (const dir of catalogs) {
     const outDir = join(work, 'out', relative(repo, dir).replaceAll('/', '_'));
     await buildStatic({ cwd: dir, outDir, quiet: true });
-    const { problems, counted } = await check(create, outDir);
+    const server = await startDevServer({ cwd: dir, port: 0 });
+    const devMcp = new URL('/mcp', server.url);
+    let result: { problems: string[]; counted: string };
+    try {
+      result = await check(create, outDir, devMcp);
+      result.problems.push(...(await sdkProblems(work, devMcp)));
+    } finally {
+      await server.close();
+    }
+    const { problems, counted } = result;
     failures += problems.length;
     const label = relative(repo, dir) || dir;
     console.error(

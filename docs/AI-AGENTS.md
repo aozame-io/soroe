@@ -185,7 +185,7 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
    エージェントにとっては 1〜2 があって初めて意味が出るので、この順。
 4. **`stories changed`・`stories find-by-component`・`test run --changed`** — Bun.build の metafile（入力ファイルの依存）から
    「この部品ファイルを使うストーリー」を引く。パリティ表の 9（Change detection）と同じ土台なので、そちらと一緒にやる。
-5. **MCP サーバー（dev の `/mcp`）** — 2〜4 の同じ処理を MCP の名前（`docs-list` など）で出すだけ。ただし Storybook 自身が
+5. **MCP サーバー（dev の `/mcp`）**（docs の 3 つは**実装済み**、[docs/ai/mcp.md](ai/mcp.md)）— 2〜4 の同じ処理を MCP の名前（`docs-list` など）で出すだけ。ただし Storybook 自身が
    スキルを推奨しているので優先度は低め。依存ゼロの方針なので、MCP の Streamable HTTP（JSON-RPC）を自前で最小限に書くか、
    `@storybook/mcp` を任意の依存として読む形にするかは、そのときに決める。
 6. **レビュー（`review create` と `/ui-review` の画面）** — 管理画面にページとサイドバーのウィジェットが要り、一番大きい。最後。
