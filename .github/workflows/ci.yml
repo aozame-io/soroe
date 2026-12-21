@@ -88,6 +88,8 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:coverage
+      # 例のカタログのストーリーを bun test で（web-catalog/bun-test。数秒で終わるので同じジョブに足す）
+      - run: mise run test:examples
 
   stories:
     name: ストーリーの描画・play・a11y（web-catalog test）
