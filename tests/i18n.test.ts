@@ -1,19 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 
+import { directionOf, i18nConfigOf } from '../src/addons/i18n/shared';
 import { dedent, tokenize } from '../src/client/highlight';
-import { globalTypesOf, initialGlobalsOf } from '../src/client/preview/previewAnnotations';
-import { directionOf, i18nConfigOf } from '../src/i18n';
+import { initialGlobalsOf } from '../src/client/preview/previewAnnotations';
 
 describe('i18n', () => {
-  test('parameters.i18n adds a Locale toolbar and a default', () => {
-    const preview = {
-      parameters: { i18n: { locales: { en: 'English', ja: '日本語' }, defaultLocale: 'ja' } },
-    };
-    expect(globalTypesOf(preview)['locale']?.toolbar?.items).toEqual([
-      { value: 'en', title: 'English' },
-      { value: 'ja', title: '日本語' },
-    ]);
-    expect(initialGlobalsOf(preview)['locale']).toBe('ja');
+  test('parameters.i18n seeds globals.locale; explicit initialGlobals win', () => {
+    const i18n = { locales: { en: 'English', ja: '日本語' }, defaultLocale: 'ja' };
+    expect(initialGlobalsOf({ parameters: { i18n } })['locale']).toBe('ja');
+    const explicit = { parameters: { i18n }, initialGlobals: { locale: 'en' } };
+    expect(initialGlobalsOf(explicit)['locale']).toBe('en');
   });
 
   test('initialGlobals.locales (common addon style) and code lists', () => {
@@ -27,12 +23,6 @@ describe('i18n', () => {
       defaultLocale: 'ja',
     });
     expect(i18nConfigOf({})).toBeUndefined();
-  });
-
-  test('a user-defined locale global wins', () => {
-    const locale = { toolbar: { items: ['x'] } };
-    const preview = { globalTypes: { locale }, parameters: { i18n: { locales: ['en'] } } };
-    expect(globalTypesOf(preview)['locale']).toBe(locale);
   });
 
   test('writing direction', () => {

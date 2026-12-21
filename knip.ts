@@ -23,6 +23,11 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
+    'src/addons/*/{manager,preview,setup}.ts',
+    // モジュールモック。dev が生成する bunfig の plugins から読まれる plugin と、import を差し替える先の __mocks__
+    'src/mocking/servePlugin.ts',
+    'examples/**/__mocks__/*.{ts,tsx}',
   ],
   project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,mdx}'],
 } satisfies KnipConfig;

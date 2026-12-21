@@ -51,8 +51,6 @@ const DEFAULT_BACKGROUNDS: Background[] = [
 
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
 
-export const PANEL_TABS = ['controls', 'actions', 'interactions', 'a11y', 'code'] as const;
-export type PanelTab = (typeof PANEL_TABS)[number];
 type Theme = 'light' | 'dark' | 'auto';
 
 /** localStorage wrapper. Values are read back as `unknown` and narrowed by the caller. */
@@ -101,7 +99,8 @@ export type State = {
   renderMs: number | undefined;
   query: string;
   expanded: Set<string>;
-  panelTab: PanelTab;
+  /** Id of the selected addon panel. */
+  panelTab: string;
   panelOpen: boolean;
   sidebarOpen: boolean;
   fullscreen: boolean;
@@ -131,7 +130,7 @@ export const state: State = {
   renderMs: undefined,
   query: '',
   expanded: new Set(stringArray(store.get('expanded'))),
-  panelTab: oneOf(store.get('panelTab'), PANEL_TABS, 'controls'),
+  panelTab: stringOr(store.get('panelTab'), 'controls'),
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
   fullscreen: false,

@@ -56,6 +56,11 @@
   background: transparent;
 }
 
+.acme-btn:focus-visible {
+  outline: 2px solid var(--acme-primary);
+  outline-offset: 2px;
+}
+
 .acme-btn:hover:not(:disabled) {
   filter: brightness(1.08);
 }

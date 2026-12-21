@@ -10,7 +10,7 @@
   color: var(--acme-fg);
 }
 
-.acme-root[data-theme="dark"] {
+[data-theme="dark"] .acme-root {
   --acme-fg: #ececf1;
   --acme-primary: #9d9df5;
   --acme-muted: #a0a4ad;

@@ -43,6 +43,7 @@ web-catalog dev / build
 | play の道具      | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                     | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                              |
 | 型と lint        | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                              | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                         |
 | ビルドキャッシュ | いまは入れない。大規模リポで計測して遅くなったら検討する                                              | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                              |
+| バージョン       | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                          |
 | テストランナー   | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                           |
 | a11y             | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`        | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                     |
 | MDX の変換       | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ       | 下の「MDX の計測」を参照                                                                                                              |
@@ -62,6 +63,23 @@ web-catalog dev / build
 - **Bun のプラグイン（`onLoad`）にしなかった理由**: `Bun.build` にはプラグインを渡せるが、dev サーバー（HTML ルートの束ね）はプラグインを bunfig.toml からしか読まない。利用者の bunfig を書き換えずに dev と build を同じ道にするため、先に JS へ変換してから束ねる形にした
 - **一時フォルダに置く理由**: Bun の dev サーバーは node_modules の中を変わらないものとして扱い、`node_modules/.cache` に置くと HMR が効かない
 
+## アドオン API の判断
+
+- **manager の部品は DOM で返す。** manager はフレームワークなしで作っているので、React を前提にしない。React などを使いたいアドオンは受け取った要素に自分で載せる
+- **組み込みの Controls・Actions などもこの API で登録する。** 本体だけが使える裏口を作らないため。ただし状態（args・play の結果など）は本体の持ち物のまま読む
+- **登録先は `globalThis` に置く。** アドオンが別の node_modules の web-catalog を読んでも、同じ登録先に届く
+- **manager はアドオンの組み合わせごとに束ねる**（1 プロセスで組み合わせごとにキャッシュ）。Bun.build で数十 ms なので、実行時に読み込む仕組みは作らない
+- **preview 側は preview ファイルと同じ注釈 + `setup`。** 合わせ方は Storybook の composeConfigs と同じ（decorators などは連結、parameters は深いマージ）
+
+## モックと i18n の判断
+
+- **ネットワークのモックは MSW を入れずに fetch / XHR を差し替える。** Service Worker は配る場所（静的ビルドのパス）と登録の待ちが要り、iframe ごとの切り替えも遅い。書き方（`http` / `HttpResponse` / `graphql`）だけ MSW に合わせ、移行は import 先を変えるだけにする
+- **handler はアドオンの loader で有効にする。** ストーリーの loaders より先に走るので、loaders の中の fetch もモックされる
+- **モジュールのモックはバンドラーのプラグインで import の行き先を変える。** 実行時に差し替える方法（ESM の名前束縛は書き換えられない）は無い。`sb.mock` の呼び出しは Storybook と同じく静的に読む
+- **dev ではモックがあるときだけ自分を起動し直す。** Bun の dev サーバー（HTML ルート）はプラグインを bunfig の `[serve.static]` からしか読まない。モックが無ければ今までどおり 1 プロセス
+- **docs ページはストーリーを順に描く。** モックはページ全体で 1 つなので、並べて描くとストーリー同士のモックが混ざる。描画のあとに 1 タスク待って、マウント直後の fetch までは各ストーリーのモックで動かす
+- **i18n は `globals.locale` に寄せる。** 翻訳ライブラリには依存せず、decorator で `globals.locale` を読めば i18next などにもつなげる。`lang` / `dir` はアドオンが合わせる
+
 ## できていること
 
 - CSF3: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
@@ -71,6 +89,9 @@ web-catalog dev / build
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
 - beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景・グリッド・アウトライン・ビューポート・ズーム・globalTypes・テーマ
+- アドオン API（[ADDONS.md](./ADDONS.md)）と、組み込みのアドオン: measure・pseudo-states・themes・links・design・msw・i18n
+- モジュールのモック（`sb.mock` / `mocks`・`__mocks__`・automock・`mocked()`）、`fn()` の mockReturnValue / mockResolvedValue など
+- ソースの表示: 色付け・行番号、`docs.source` の type / transform / language / format
 - URL に args と globals を残す、キーボード操作
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
 - 静的ビルド、`preview` コマンド、`init` コマンド
@@ -90,7 +111,9 @@ Chromatic との連携は入れない（決定済み）。
 | ポータブルストーリー（composeStories）                                               | ある                                                          |
 | 静的ビルド・HMR                                                                      | ある                                                          |
 | Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                 |
-| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                          |
+| アドオン API、measure・pseudo-states・themes・links・design                          | ある（[ADDONS.md](./ADDONS.md)。パネルと道具は DOM で返す）   |
+| MSW アドオン（`parameters.msw`）、`sb.mock` / automock、i18n のロケール切り替え      | ある（MSW 本体は入れない。書き方は同じ）                      |
+| Composition（別の Storybook を束ねる）                                               | 無い                                                          |
 | Vue / Svelte / Angular などのレンダラー                                              | 無い（`RendererModule` を書けば足せる）                       |
 | Chromatic・ビジュアルテスト                                                          | 入れない                                                      |
 

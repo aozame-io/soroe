@@ -14,7 +14,6 @@ import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../.
 import { highlightInto } from '../highlight';
 import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
-import { applyNetworkMocks } from './network';
 import { sourceFor } from './source';
 
 export type DocsOptions = {
@@ -146,7 +145,6 @@ export async function mountStory(
   try {
     // Module and network mocks are page-wide: give each story its own, one story at a time.
     resetModuleMocks();
-    applyNetworkMocks(prepared.parameters);
     const full = await withLoaders(prepared, context);
     const cleanup = await runBeforeEach(prepared, full);
     await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);

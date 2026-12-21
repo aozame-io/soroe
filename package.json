@@ -1,6 +1,6 @@
 {
   "name": "web-catalog",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility.",
   "type": "module",
   "license": "MIT",
@@ -12,8 +12,13 @@
     "./react": "./src/renderers/react.tsx",
     "./vanilla": "./src/renderers/vanilla.ts",
     "./hono": "./src/renderers/hono.tsx",
-    "./msw": "./src/mocking/msw.ts",
+    "./msw": "./src/addons/msw/index.ts",
     "./blocks": "./src/client/mdx/blocks.ts",
+    "./manager": "./src/manager.ts",
+    "./preview-api": "./src/previewApi.ts",
+    "./addons/themes": "./src/addons/themes/index.ts",
+    "./addons/themes/react": "./src/addons/themes/react.ts",
+    "./addons/links": "./src/addons/links/index.ts",
     "./package.json": "./package.json"
   },
   "files": [

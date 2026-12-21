@@ -9,15 +9,22 @@ import {
 } from '../../compose';
 import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
-import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import type {
+  Args,
+  Globals,
+  IndexEntry,
+  RendererModule,
+  StoryContext,
+  StoryIndex,
+} from '../../types';
 import type { StorySource, ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { renderDocs } from './docs';
 import { applyGlobals, mustFind, setLayout, showError } from './dom';
+import { runDocsHooks, runStoryHooks } from './hub';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
-import { installNetworkMocks, applyNetworkMocks } from './network';
 import { runPlay } from './play';
 import { sourceFor } from './source';
 
@@ -29,10 +36,6 @@ export type ControllerOptions = {
   load: (importPath: string) => Promise<CsfModule>;
   post: (msg: ToManager) => void;
 };
-
-function parametersOf(preview: unknown): Record<string, unknown> {
-  return isRecord(preview) && isRecord(preview['parameters']) ? preview['parameters'] : {};
-}
 
 type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
 
@@ -47,22 +50,18 @@ export function createController(o: ControllerOptions) {
   let globals = initialGlobals;
   let current: Current | undefined;
   let docsId: string | undefined;
-  // Requests answered by `parameters.msw` show up in the Actions panel as `msw`.
-  installNetworkMocks(({ method, url, status }) => {
-    const id = current?.entry.id ?? docsId;
-    if (id !== undefined)
-      post({
-        type: 'action',
-        id,
-        name: 'msw',
-        args: [`${method} ${url}`, status],
-        time: Date.now(),
-      });
-  });
   let docsCleanup: (() => void) | undefined;
   let token = 0;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
+  // Context of the last successful render, handed to addon hooks.
+  let rendered: StoryContext | undefined;
+
+  function addonCleanup(): void {
+    const ctx = rendered;
+    rendered = undefined;
+    if (ctx !== undefined) void runStoryHooks('cleanup', ctx);
+  }
 
   async function cleanupHooks(): Promise<void> {
     const cleanup = hooksCleanup;
@@ -76,6 +75,7 @@ export function createController(o: ControllerOptions) {
   };
 
   function clear(): void {
+    addonCleanup();
     void cleanupHooks();
     if (current !== undefined) {
       renderer.unmount(root);
@@ -110,9 +110,7 @@ export function createController(o: ControllerOptions) {
       const mod = await load(entry.importPath);
       if (mine !== token) return;
       const meta = isRecord(mod['default']) ? mod['default'] : {};
-      const metaParameters = isRecord(meta['parameters']) ? meta['parameters'] : {};
-      applyGlobals(globals, metaParameters);
-      applyNetworkMocks({ ...parametersOf(preview), ...metaParameters });
+      applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
       docsCleanup = await renderDocs({
         mod,
         entry,
@@ -131,6 +129,7 @@ export function createController(o: ControllerOptions) {
       article.innerHTML = entry.html;
       docsRoot.append(article);
     }
+    runDocsHooks(entry);
     post({ type: 'docsRendered', id: entry.id });
   }
 
@@ -175,6 +174,9 @@ export function createController(o: ControllerOptions) {
       if (mine !== token) return;
       errorEl.hidden = true;
       post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
+      rendered = fullContext;
+      await runStoryHooks('rendered', fullContext);
+      if (mine !== token) return;
       if (withPlay && prepared.play !== undefined) {
         await runPlay(prepared.play, fullContext, (status, steps, error) => {
           post({
@@ -186,6 +188,8 @@ export function createController(o: ControllerOptions) {
           });
         });
       }
+      if (mine !== token) return;
+      await runStoryHooks('finished', fullContext);
       await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
@@ -221,7 +225,6 @@ export function createController(o: ControllerOptions) {
       args: { ...prepared.initialArgs, ...overrides },
     };
     current = c;
-    applyNetworkMocks(prepared.parameters);
     setLayout(prepared.parameters['layout']);
     await announce(c, 'storyPrepared');
     if (mine !== token) return;
@@ -280,11 +283,16 @@ export function createController(o: ControllerOptions) {
       globals = { ...globals, ...patch };
       await (docsId === undefined ? rerender() : select(docsId, 'docs'));
     },
+    /** Render again with the same args and globals, without remounting or replaying `play`. */
+    rerender,
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
     },
     get current(): Current | undefined {
       return current;
+    },
+    get context(): StoryContext | undefined {
+      return rendered;
     },
   };
 }

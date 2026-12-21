@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { delay, graphql, http, HttpResponse, passthrough } from '../src/mocking/msw';
-import { matchPath, mswConfigOf, resolveRequest } from '../src/mocking/mswResolve';
+import { delay, graphql, http, HttpResponse, passthrough } from '../src/addons/msw/index';
+import { matchPath, mswConfigOf, resolveRequest } from '../src/addons/msw/resolve';
 
 const BASE = 'http://localhost:6006/iframe.html';
 

@@ -16,6 +16,12 @@ beforeAll(async () => {
     join(dir, 'src/Hello.stories.ts'),
     `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
   );
+  // A module mock: the in-process server can't apply it (only `web-catalog dev` can) and says so.
+  await Bun.write(join(dir, 'src/lib.ts'), 'export const id = () => 1;\n');
+  await Bun.write(
+    join(dir, 'web-catalog.config.ts'),
+    "export default { mocks: ['./src/lib.ts'] };\n",
+  );
   srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
 });
 afterAll(async () => {
@@ -52,4 +58,15 @@ test('picks up new stories and notifies clients over websocket', async () => {
   expect(isRecord(m) && m['indexChanged']).toBe(true);
   expect(entryIds(await fetchJson(`${srv.url}index.json`))).toContain('hello--moon');
   ws.close();
+});
+
+test('reloads the config file (and notices changed mocks)', async () => {
+  const rebuilt = srv.rebuild();
+  await Bun.write(
+    join(dir, 'web-catalog.config.ts'),
+    "export default { title: 'Renamed', mocks: [] };\n",
+  );
+  await rebuilt;
+  const res = await fetch(srv.url);
+  expect(await res.text()).toContain('Renamed');
 });

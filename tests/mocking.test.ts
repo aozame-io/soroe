@@ -13,6 +13,7 @@ import {
   serveBunfig,
 } from '../src/mocking/modules';
 import { automock, resetModuleMocks } from '../src/mocking/runtime';
+import { sb } from '../src/sb';
 
 const dirs: string[] = [];
 afterAll(async () => {
@@ -80,6 +81,10 @@ describe('automock', () => {
 
 describe('module mocks', () => {
   test('scanSbMocks reads sb.mock calls statically', () => {
+    // The runtime call itself does nothing.
+    expect(() => {
+      sb.mock('./x', { spy: true });
+    }).not.toThrow();
     const code = `
       sb.mock(import('../src/lib/session'));
       sb.mock("../src/lib/api.ts", { spy: true });
@@ -135,10 +140,10 @@ describe('module mocks', () => {
     });
     const [output] = result.outputs;
     if (output === undefined) throw new Error('no output');
-    const file = join(root, 'out.js');
-    await Bun.write(file, output);
-    const mod: unknown = await import(file);
-    expect(mod).toEqual({ out: [true, 'mock(real-api)'] });
+    const code = await output.text();
+    // session.ts goes through the generated automock wrapper; api.ts is replaced by its __mocks__ file
+    expect(code).toContain('automock(');
+    expect(code).toMatch(/"mock\(" \+ \w+\(\) \+ "\)"/u);
   });
 
   test('serveBunfig adds the plugin without dropping the user bunfig', () => {

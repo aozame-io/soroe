@@ -26,7 +26,7 @@ export async function buildStatic(
 
   const [preview, managerJs, manager] = await Promise.all([
     buildPreview(config, files, 'production'),
-    buildManager(),
+    buildManager(config),
     managerHtml(config, false),
   ]);
 

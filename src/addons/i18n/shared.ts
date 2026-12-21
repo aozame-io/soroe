@@ -1,5 +1,5 @@
 /**
- * Locale switching. A project declares its locales once and gets a "Locale" toolbar menu,
+ * i18n addon, shared part. A project declares its locales once and gets a "Locale" toolbar menu,
  * `globals.locale` in every story, and `<html lang dir>` kept in sync in the preview.
  *
  * Two ways to declare them (the second matches the common Storybook i18n addons):
@@ -8,10 +8,12 @@
  *
  * DOM-free except `applyLocale`, which only touches `document.documentElement`.
  */
-import { isRecord, stringOr } from './guards';
-import type { GlobalType } from './types';
+import { isRecord, stringOr } from '../../guards';
 
-export type Locales = Record<string, string>;
+/** The global the toolbar menu sets and stories read. */
+export const LOCALE_GLOBAL = 'locale';
+
+type Locales = Record<string, string>;
 
 export type I18nParameters = {
   /** `{ code: label }` or a list of codes (the label is then the code's own name, e.g. 日本語). */
@@ -70,19 +72,6 @@ export function i18nConfigOf(preview: unknown): I18nConfig | undefined {
   return { locales, defaultLocale };
 }
 
-/** Toolbar entry for `globals.locale`. Not added when the project defines its own `locale` global. */
-export function localeGlobalType(config: I18nConfig): GlobalType {
-  return {
-    description: 'Locale',
-    defaultValue: config.defaultLocale,
-    toolbar: {
-      title: 'Locale',
-      icon: 'globe',
-      items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
-    },
-  };
-}
-
 const RTL_LANGUAGES = new Set([
   'ar',
   'arc',
@@ -114,21 +103,4 @@ export function directionOf(locale: string): 'ltr' | 'rtl' {
   } catch {
     return 'ltr';
   }
-}
-
-/** Mirrors `globals.locale` onto `<html lang dir>` so CSS logical properties and `:dir()` follow it. */
-export function applyLocale(
-  globals: Record<string, unknown>,
-  parameters: Record<string, unknown>,
-): void {
-  const locale = stringOr(globals['locale']);
-  const root = document.documentElement;
-  if (locale === undefined || locale === '') {
-    root.removeAttribute('dir');
-    return;
-  }
-  const i18n = isRecord(parameters['i18n']) ? parameters['i18n'] : {};
-  const dir = i18n['dir'] === 'rtl' || i18n['dir'] === 'ltr' ? i18n['dir'] : directionOf(locale);
-  root.lang = locale;
-  root.dir = dir;
 }

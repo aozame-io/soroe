@@ -3,10 +3,14 @@
  * composes stories and mounts them with the configured renderer.
  */
 import { storiesOf, type CsfModule } from '../../compose';
+import { previewApi, type PreviewAddon } from '../../previewApi';
+import { composeProjectAnnotations } from '../../projectAnnotations';
+import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule } from '../../types';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
+import { dispatch, hub } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
 import { createRecorder } from './recorder';
@@ -14,6 +18,8 @@ import { createRecorder } from './recorder';
 export type PreviewOptions = {
   renderer: RendererModule;
   preview: unknown;
+  /** Default exports of the addons' preview halves, in config order. */
+  addons?: unknown[];
   importers: Record<string, () => Promise<CsfModule>>;
 };
 
@@ -32,8 +38,21 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
 }
 
+function setupOf(addon: unknown): PreviewAddon['setup'] {
+  if (typeof addon !== 'object' || addon === null) return undefined;
+  const setup: unknown = Reflect.get(addon, 'setup');
+  return typeof setup === 'function'
+    ? (api) => {
+        Reflect.apply(setup, addon, [api]);
+      }
+    : undefined;
+}
+
 export async function start(options: PreviewOptions): Promise<void> {
-  const { renderer, preview } = options;
+  const { renderer } = options;
+  const addons = options.addons ?? [];
+  // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
+  const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   const recorder = createRecorder();
   const post = (msg: ToManager) => {
@@ -56,6 +75,28 @@ export async function start(options: PreviewOptions): Promise<void> {
     post,
   });
 
+  const entries = Object.values(index.entries);
+  hub().bridge = {
+    post: (event, payload) => {
+      post({ type: 'addonEvent', event, payload });
+    },
+    navigate: (target) => {
+      const id = resolveStoryId(entries, target);
+      if (id === undefined) console.warn('[web-catalog] no story matches', target);
+      else post({ type: 'navigate', id });
+    },
+    rerender: () => void run(() => controller.rerender()),
+    context: () => controller.context,
+    entries: () => entries,
+  };
+  for (const addon of addons) {
+    try {
+      setupOf(addon)?.(previewApi);
+    } catch (error) {
+      console.error('[web-catalog] addon setup failed', error);
+    }
+  }
+
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
@@ -76,6 +117,10 @@ export async function start(options: PreviewOptions): Promise<void> {
       }
       case 'rerun': {
         void run(() => controller.rerun());
+        break;
+      }
+      case 'addonEvent': {
+        dispatch(msg.event, msg.payload);
         break;
       }
       default: {

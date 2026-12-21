@@ -871,8 +871,84 @@ input[type="range"].wc-input {
   background: var(--danger);
 }
 
-.wc-dot.is-running {
+.wc-dot.is-running,
+.wc-dot.is-warning {
   background: var(--warn);
+}
+
+/* toolbar menu (addons: pseudo states) */
+.wc-menu {
+  position: relative;
+  flex: none;
+}
+
+.wc-menu > summary {
+  list-style: none;
+}
+
+.wc-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wc-menu-body {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
+}
+
+.wc-menu-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.wc-menu-item:hover {
+  background: var(--surface-2);
+}
+
+.wc-select-icon {
+  display: inline-flex;
+}
+
+/* design panel */
+.wc-designs {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+}
+
+.wc-design {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wc-design iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.wc-design img {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .wc-code {
@@ -1054,4 +1130,44 @@ input[type="range"].wc-input {
   margin: 2px 0 0;
   color: var(--muted);
   white-space: pre-wrap;
+}
+
+.wc-net-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wc-net-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wc-net-status {
+  min-width: 72px;
+  font: 12px var(--mono);
+}
+
+.wc-net-status.is-passed {
+  color: var(--ok);
+}
+
+.wc-net-status.is-failed {
+  color: var(--danger);
+}
+
+.wc-net-status.is-muted {
+  color: var(--muted);
+}
+
+.wc-net-method {
+  font-weight: 600;
+}
+
+.wc-net-url {
+  flex: 1;
+  overflow-wrap: anywhere;
 }

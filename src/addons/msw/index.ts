@@ -6,7 +6,9 @@
  *
  * This module is DOM-free (it only uses Fetch API classes), so it also runs under `bun test`.
  */
-import { PASSTHROUGH } from './mswResolve';
+import { PASSTHROUGH } from './resolve';
+
+export type { MswParameters } from './resolve';
 
 export type PathParams = Record<string, string>;
 

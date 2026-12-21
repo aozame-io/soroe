@@ -104,6 +104,9 @@ export default defineConfig({
   staticDir: 'public',
   outDir: 'catalog-static',
   port: 6006,
+  // アドオン（docs/ADDONS.md）。組み込みは disableAddons で切れる
+  addons: ['./addons/notes/index.ts'],
+  disableAddons: [],
 });
 ```
 
@@ -156,6 +159,91 @@ import * as ButtonStories from './Button.stories';
 - 自分のコンポーネント（React / hono）もそのまま書ける。ただし子要素はマークダウン（DOM）になるので、子を受け取るコンポーネントは props で渡す
 - dev では保存するとそのページだけ変換し直して再描画する
 
+## API のモック（MSW 互換）
+
+依存なしで `fetch` と `XMLHttpRequest`（axios など）を差し替える。書き方は MSW と同じ。Service Worker は使わない。
+
+```tsx
+import { delay, graphql, http, HttpResponse } from 'web-catalog/msw';
+
+export const Default: Story = {
+  parameters: {
+    msw: {
+      // 名前つきのまとまりにすると、ストーリー側で 1 つだけ差し替えたり null で消したりできる
+      handlers: {
+        user: [http.get('/api/users/:id', ({ params }) => HttpResponse.json({ id: params['id'] }))],
+        posts: [graphql.query('Posts', () => HttpResponse.json({ data: { posts: [] } }))],
+      },
+      onUnhandledRequest: 'warn', // 'bypass'（既定）| 'warn' | 'error'
+    },
+  },
+};
+export const Loading: Story = {
+  parameters: {
+    msw: {
+      handlers: {
+        user: [
+          http.get('/api/users/:id', async () => {
+            await delay('infinite');
+            return HttpResponse.json({});
+          }),
+        ],
+      },
+    },
+  },
+};
+```
+
+- `http.get/post/put/patch/delete/head/options/all`（`:param`・`*`・正規表現・絶対 URL）、`graphql.query/mutation/operation`、`HttpResponse.json/text/html/xml/error`、`delay`、`passthrough`、`{ once: true }`
+- handler はストーリーの loaders より前に効くので、loaders の中の fetch もモックされる
+- 受けたリクエストは **Network** パネルに出る（組み込みアドオン `msw`）
+
+## モジュールのモック（`sb.mock` 相当）
+
+コンポーネントのコードを変えずに、import しているモジュールを差し替える。束ねるときに import の行き先を変えるので、dev・build・`web-catalog test` のどれでも効く。
+
+```ts
+// .web-catalog/preview.ts — 呼び出しはビルド時に静的に読む（パスは文字列で書く）
+import { sb } from 'web-catalog';
+sb.mock(import('../src/lib/session')); // 関数をすべて spy（中身は undefined を返す）
+sb.mock(import('../src/lib/api'), { spy: true }); // 本物を呼びつつ記録
+```
+
+```ts
+// web-catalog.config.ts でも書ける
+mocks: ['./src/lib/analytics.ts', { path: 'uuid', spy: true }],
+```
+
+- 同じ階層に `__mocks__/<名前>.ts`（パッケージなら `<root>/__mocks__/<パッケージ名>.ts`）があれば、そのファイルに差し替える
+- ストーリーでは `mocked(getUser).mockReturnValue(...)` / `mockResolvedValue` などで振る舞いを決める（`beforeEach` で書くのがおすすめ）。描画のたびに初期状態へ戻る
+- docs ページはストーリーを 1 つずつ順に描いて、それぞれのモックを効かせる。モックはページ全体で 1 つなので、あとから再描画で読み直す値は最後のストーリーのものになる
+- dev サーバーは Bun の仕様で bunfig からしかバンドラーのプラグインを読まないので、モックがあると `web-catalog dev` は生成した bunfig で自分を起動し直す（手元の bunfig.toml の内容は引き継ぐ）
+
+## ロケールの切り替え（i18n）
+
+```ts
+// preview
+parameters: {
+  i18n: { locales: { en: 'English', ja: '日本語', ar: 'العربية' }, defaultLocale: 'en' },
+},
+```
+
+ツールバーに Locale が出て、ストーリーは `globals.locale` で受け取る。キャンバスの `<html lang dir>` も合わせて変わる（`ar`・`he` などは `rtl`。`parameters.i18n.dir` で固定もできる）。`initialGlobals: { locale, locales }`（よくある i18n アドオンの書き方）も読む。
+
+## ソースの表示
+
+Code タブと docs の「Show code」は色付けと行番号つき。`parameters.docs.source` で変えられる（Storybook と同じキー）。
+
+| キー            | 意味                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `code`          | この文字列をそのまま出す                                                              |
+| `type`          | `'code'`（書いたままのソース）・`'dynamic'`（いまの args から作る）・`'auto'`（既定） |
+| `transform`     | `(code, context) => string`（非同期も可）で書き換える                                 |
+| `language`      | 色付けと表示のラベル（既定 `tsx`）                                                    |
+| `format: false` | 字下げをそろえない                                                                    |
+
+MDX の `<Source code="..." language="css" />` も色付けする。
+
 ## 単体テストでストーリーを使う
 
 ```ts
@@ -173,7 +261,8 @@ Primary.args; // 合成した args
 
 - サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
 - ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
-- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
+- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code・Design
+- 組み込みのアドオン: 計測（`M`）・疑似状態（:hover などを固定）・テーマ切り替え・ストーリー間のリンク・デザインの埋め込み。自作のアドオンも足せる（[docs/ADDONS.md](docs/ADDONS.md)）
 - 変えた args と globals は URL に残る（そのまま共有できる）
 
 ## 開発

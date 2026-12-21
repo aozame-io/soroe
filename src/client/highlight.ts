@@ -4,15 +4,7 @@
  * instead of a highlighting library. Output is built with text nodes only (no innerHTML).
  */
 
-export type TokenKind =
-  | 'comment'
-  | 'string'
-  | 'keyword'
-  | 'number'
-  | 'tag'
-  | 'attr'
-  | 'prop'
-  | 'plain';
+type TokenKind = 'comment' | 'string' | 'keyword' | 'number' | 'tag' | 'attr' | 'prop' | 'plain';
 
 export type Token = { kind: TokenKind; text: string };
 

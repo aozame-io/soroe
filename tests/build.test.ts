@@ -26,6 +26,12 @@ test('static build produces a self-contained catalog', async () => {
   // component CSS is linked from the preview
   const iframe = await Bun.file(join(outDir, 'iframe.html')).text();
   expect(iframe).toMatch(/<link rel="stylesheet" href="\.\/(preview|assets\/).*\.css">/u);
+  // built-in addons are bundled into both halves
+  const manager = await Bun.file(join(outDir, 'manager.js')).text();
+  expect(manager).toContain('measureEnabled');
+  expect(manager).toContain('pseudo-states');
+  const preview = await Bun.file(join(outDir, 'preview.js')).text();
+  expect(preview).toContain('measureEnabled');
 });
 
 test('serveDir serves files and refuses paths outside the root', async () => {

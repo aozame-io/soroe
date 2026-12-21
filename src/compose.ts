@@ -41,7 +41,7 @@ export type PreparedStory = {
   play?: PlayFunction | undefined;
 };
 
-function deepMerge(...objs: Record<string, unknown>[]): Record<string, unknown> {
+export function deepMerge(...objs: Record<string, unknown>[]): Record<string, unknown> {
   return objs.reduce<Record<string, unknown>>((out, o) => {
     Object.entries(o).forEach(([k, v]) => {
       const prev = out[k];

@@ -1,6 +1,6 @@
 /** Matching requests against `parameters.msw` handlers (DOM-free, shared by the preview and tests). */
-import { isRecord } from '../guards';
-import type { PathParams, RequestHandler, Resolved } from './msw';
+import { isRecord } from '../../guards';
+import type { PathParams, RequestHandler, Resolved } from './index';
 
 /** Header of the response `passthrough()` returns: "send this request to the real network". */
 export const PASSTHROUGH = 'x-web-catalog-passthrough';
@@ -147,7 +147,7 @@ export async function resolveRequest(
 
 // ---- parameters.msw ---------------------------------------------------------------
 
-export type UnhandledRequestStrategy = 'bypass' | 'warn' | 'error';
+type UnhandledRequestStrategy = 'bypass' | 'warn' | 'error';
 
 export type MswParameters =
   | readonly RequestHandler[]
@@ -159,7 +159,7 @@ export type MswParameters =
       disable?: boolean;
     };
 
-export function isRequestHandler(v: unknown): v is RequestHandler {
+function isRequestHandler(v: unknown): v is RequestHandler {
   return (
     isRecord(v) &&
     (v['kind'] === 'http' || v['kind'] === 'graphql') &&

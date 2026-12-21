@@ -11,7 +11,11 @@ export type ToPreview =
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
-  | { type: 'rerun' };
+  | { type: 'rerun' }
+  | AddonEvent;
+
+/** Free-form event between addon halves (manager ⇄ preview). */
+type AddonEvent = { type: 'addonEvent'; event: string; payload: unknown };
 
 export type PlayStatus = 'running' | 'passed' | 'failed';
 
@@ -55,9 +59,17 @@ export type ToManager =
   | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }
   | { type: 'navigate'; id: string }
   | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean }
-  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] };
+  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] }
+  | AddonEvent;
 
-const TO_PREVIEW = new Set(['selectStory', 'updateArgs', 'resetArgs', 'setGlobals', 'rerun']);
+const TO_PREVIEW = new Set([
+  'selectStory',
+  'updateArgs',
+  'resetArgs',
+  'setGlobals',
+  'rerun',
+  'addonEvent',
+]);
 const TO_MANAGER = new Set([
   'previewReady',
   'storyPrepared',
@@ -70,6 +82,7 @@ const TO_MANAGER = new Set([
   'navigate',
   'shortcut',
   'a11yResults',
+  'addonEvent',
 ]);
 
 function isChannelMessage(data: unknown, types: Set<string>): boolean {

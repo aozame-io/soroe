@@ -1,20 +1,15 @@
-import type { RequestHandler } from '../../mocking/msw';
+import type { Parameters } from '../../types';
+import type { RequestHandler } from './index';
 /**
  * Answers the preview's own `fetch` / `XMLHttpRequest` calls with the story's `parameters.msw`
  * handlers. Installed once; each story swaps the active handlers before its loaders run.
  */
-import {
-  mswConfigOf,
-  resolveRequest,
-  type MockOutcome,
-  type MswConfig,
-} from '../../mocking/mswResolve';
-import type { Parameters } from '../../types';
+import { mswConfigOf, resolveRequest, type MockOutcome, type MswConfig } from './resolve';
 
 export type NetworkLog = (entry: {
   method: string;
   url: string;
-  status: number | 'passthrough';
+  status: number | 'passthrough' | 'unhandled';
 }) => void;
 
 type Active = MswConfig & { used: Set<RequestHandler> };
@@ -31,17 +26,15 @@ function shortUrl(url: string): string {
 async function outcomeFor(request: Request): Promise<MockOutcome> {
   if (active.handlers.length === 0) return { type: 'unhandled' };
   const outcome = await resolveRequest(request, active.handlers, document.baseURI, active.used);
+  log({
+    method: request.method,
+    url: shortUrl(request.url),
+    status: outcome.type === 'mocked' ? outcome.response.status : outcome.type,
+  });
   if (outcome.type === 'unhandled') {
     const message = `[msw] No handler for ${request.method} ${shortUrl(request.url)}`;
     if (active.onUnhandledRequest === 'error') throw new TypeError(message);
     if (active.onUnhandledRequest === 'warn') console.warn(message);
-  }
-  if (outcome.type !== 'unhandled') {
-    log({
-      method: request.method,
-      url: shortUrl(request.url),
-      status: outcome.type === 'mocked' ? outcome.response.status : 'passthrough',
-    });
   }
   return outcome;
 }
@@ -163,7 +156,7 @@ function patchXhr(): void {
   };
 }
 
-/** Installs the interceptors (idempotent). `onLog` receives every request a handler answered. */
+/** Installs the interceptors (idempotent). `onLog` receives every request a handler answered or let through. */
 export function installNetworkMocks(onLog: NetworkLog): void {
   log = onLog;
   if (installed) return;
