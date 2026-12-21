@@ -2,8 +2,30 @@
   "name": "web-catalog",
   "version": "0.0.1",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
+  "keywords": [
+    "storybook-alternative",
+    "component-catalog",
+    "ui-catalog",
+    "csf",
+    "bun",
+    "react",
+    "vue",
+    "svelte",
+    "preact",
+    "lit",
+    "hono",
+    "web-components"
+  ],
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/knowlege-camp/web-catalog#readme",
+  "bugs": {
+    "url": "https://github.com/knowlege-camp/web-catalog/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knowlege-camp/web-catalog.git"
+  },
   "bin": {
     "web-catalog": "./bin/cli.js"
   },
@@ -64,6 +86,7 @@
   "files": [
     "bin",
     "src",
+    "LICENSE",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -71,6 +94,11 @@
     "bun": ">=1.5.0"
   },
   "packageManager": "bun@1.5.0",
+  "//publishConfig": "公開は .github/workflows/release.yml（version を上げて main に入れると走る）。provenance は GitHub Actions の OIDC で来歴に署名する。手順は docs/RELEASE.md",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "prepare": "lefthook install"
   },

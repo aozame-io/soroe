@@ -543,4 +543,4 @@ mise run fmt          # 整形と自動修正
 
 検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --isolate --coverage`。`src/` のファイルごとに行・関数とも 90% 以上。画面側のコードも happy-dom の上で数え、どの試験からも読まれていないファイルは落とす）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
 
-計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。
+計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。npm への公開は `package.json` の `version` を上げて main に入れると GitHub Actions が行う（[docs/RELEASE.md](docs/RELEASE.md)）。

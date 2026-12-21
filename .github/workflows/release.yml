@@ -1,0 +1,145 @@
+# package.json の version を上げて main に入れたら、npm に公開して GitHub のリリースを作る。
+#
+# 流れ（どれかが落ちたら後ろは走らない）:
+#   1. version: package.json の版が npm にまだ無いかを見る。あれば何もせずに終わる（版を上げていない push）
+#   2. ci: CI（ci.yml）を丸ごと回す。落ちた版は出さない
+#   3. publish: npm に公開し（Trusted Publishing。トークンを置かない）、タグ v<版> と GitHub のリリースを作る
+#
+# **npm への認証は Trusted Publishing（OIDC）。** npmjs.com のパッケージ設定で、このリポジトリの
+# このファイル（release.yml）と環境 npm を信頼させておく。手順は docs/RELEASE.md。
+# 最初の 1 回だけは npm にパッケージがまだ無く、信頼の設定ができないので、環境 npm のシークレット
+# NPM_TOKEN（期限の短い Granular Access Token）で出す。出たら信頼を設定して、トークンは消す。
+#
+# **publish ジョブだけ GitHub ホストのランナー（ubuntu-24.04）で動かす。** npm の Trusted Publishing は
+# GitHub ホストのランナーにしか対応していない（ほかのジョブは CI と同じランナー）。
+#
+# 落ちたときや、公開済みの版のタグ・リリースだけ作り直したいときは、Actions の画面から
+# 手で起動し直せる（workflow_dispatch。公開済みなら npm には出さず、無いタグ・リリースだけ作る）。
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # 公開は 1 本ずつ。途中で捨てると「npm には出たがタグが無い」が起きるので、キャンセルしない
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: 版を確かめる（npm にまだ無いか）
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリース表記などは出さない
+          if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=package.json::version は x.y.z の形にする（いま: $version）"
+            exit 1
+          fi
+          # レジストリの「その版のメタデータ」を直接引く。404 ならまだ無い（パッケージごと無いときも 404）
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
+          case $status in
+            200) publish=false ;;
+            404) publish=true ;;
+            *)
+              echo "::error::npm のレジストリから想定外の応答（$status）"
+              exit 1
+              ;;
+          esac
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "publish=$publish" >>"$GITHUB_OUTPUT"
+          echo "$name@$version: npm に未公開 = $publish" >>"$GITHUB_STEP_SUMMARY"
+
+  ci:
+    name: CI
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: $/.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: npm に公開して GitHub のリリースを作る
+    needs: [version, ci]
+    # 公開済みの版でも、手で起動し直したときはタグ・リリースの作り直しのために走らせる
+    if: >-
+      !cancelled() && needs.version.result == 'success'
+      && (needs.ci.result == 'success'
+        || (needs.ci.result == 'skipped' && github.event_name == 'workflow_dispatch'))
+    # npm の Trusted Publishing は GitHub ホストのランナーだけが対象
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # npmjs.com の信頼の設定で、この環境名を指定する。環境の保護（承認者など）もここに掛けられる
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/web-catalog/v/${{ needs.version.outputs.version }}
+    permissions:
+      # タグとリリースを作る
+      contents: write
+      # npm の Trusted Publishing と provenance（来歴の証明）の署名に使う OIDC トークン
+      id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: mise（node だけ。npm 11.5.1 以上が要る）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.13
+          install_args: node
+          # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
+          cache: false
+        env:
+          # 依存は要らない（TypeScript のまま出すのでビルドが無い）。mise の postinstall の bun install を飛ばす
+          SKIP_DEPS: '1'
+      - name: npm に公開
+        if: needs.version.outputs.publish == 'true'
+        env:
+          # 最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [[ -n $NPM_TOKEN ]]; then
+            npmrc="$RUNNER_TEMP/.npmrc"
+            # 鍵をコマンドラインに載せない。npm が .npmrc を読むときに環境変数を展開する
+            # shellcheck disable=SC2016
+            printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
+            export NPM_CONFIG_USERCONFIG=$npmrc
+          fi
+          # --ignore-scripts: prepare（lefthook install）は開発用なので公開では走らせない。
+          # 公開の範囲（access）と provenance は package.json の publishConfig
+          npm publish --ignore-scripts
+      - name: タグと GitHub のリリース
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag のリリースはもうある"
+            exit 0
+          fi
+          # 一般公開（0.1.0）までは 0.0.x をプレリリースとして出す
+          prerelease=()
+          if [[ $VERSION == 0.0.* ]]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${prerelease[@]}"
