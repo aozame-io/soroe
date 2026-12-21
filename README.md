@@ -144,6 +144,38 @@ parameters: {
 
 違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
 
+## Tailwind CSS などのバンドラープラグイン
+
+Tailwind CSS v4 は、Bun で使うときと同じ設定のまま動く。プロジェクトの `bunfig.toml` に公式の Bun プラグインを書き、preview で CSS を読むだけ。
+
+```sh
+bun add -d tailwindcss bun-plugin-tailwind
+```
+
+```toml
+# bunfig.toml（プロジェクトの直下）
+[serve.static]
+plugins = ["bun-plugin-tailwind"]
+```
+
+```css
+/* src/app.css */
+@import 'tailwindcss';
+```
+
+```ts
+// .web-catalog/preview.tsx
+import '../src/app.css';
+```
+
+- dev（HMR つき）も `build` も同じ `[serve.static] plugins` を読む。ストーリーや MDX に書いたクラスはその場で CSS になる
+- Bun の dev サーバーはプラグインを**起動したフォルダの** bunfig.toml からしか読まない。`--cwd` で別のフォルダを指したときは、web-catalog がそのフォルダで dev を起動し直す
+- `dark:` を `data-theme` などで切り替えるなら `@custom-variant` を書く（例: [examples/tailwind](examples/tailwind)）
+- 注意: `bun-plugin-tailwind` 0.1.2 は Tailwind の変換器を中に持っていて（4.1 系）、入れた `tailwindcss` の版ではなくそちらで変換する。新しい版で足されたユーティリティが出ないときはこれを疑う
+- Tailwind v3（PostCSS）は扱わない
+
+ほかのバンドラープラグイン（`BunPlugin` を default export するモジュール）も同じ所に書けば使える。
+
 ## MDX の docs ページ
 
 `.mdx` を置くと docs ページになる（Storybook の MDX と同じ書き方）。MDX の変換には `@mdx-js/mdx` が要る（`bun add -d @mdx-js/mdx`）。`.mdx` が無いプロジェクトでは読み込まない。
@@ -198,7 +230,7 @@ Primary.args; // 合成した args
 入口はすべて `mise run <タスク>`（`mise tasks` で一覧）。クローン直後は `mise install` の 1 回でツールと依存が揃う。
 
 ```sh
-mise run dev          # 例（React）のカタログ。dev:vanilla / dev:hono もある
+mise run dev          # 例（React）のカタログ。dev:vanilla / dev:hono / dev:tailwind もある
 mise run check        # CI と同じ検査をまとめて回す
 mise run fmt          # 整形と自動修正
 ```

@@ -62,6 +62,11 @@ description = "例（hono/jsx）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/hono"
 
+[tasks."dev:tailwind"]
+description = "例（React + Tailwind CSS v4。bunfig.toml の bun-plugin-tailwind で CSS を作る）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/tailwind"
+
 [tasks.build]
 description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
 depends = ["setup"]
@@ -169,6 +174,7 @@ run = [
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",
   "bun src/cli.ts test --cwd examples/vanilla",
+  "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
 [tasks."test:install"]
