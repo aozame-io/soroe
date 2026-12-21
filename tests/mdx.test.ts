@@ -137,25 +137,22 @@ test('compileMdx recompiles a page when the compile options change', async () =>
 });
 
 test('reads mdxPluginOptions from the config like Storybook', async () => {
-  const options = async (dir: string): Promise<unknown> => {
-    const config = await loadConfig(dir);
-    return config.mdxCompileOptions;
+  // One folder per config: an imported config module can stay cached for its path.
+  const dirs: string[] = [];
+  const options = async (config: string): Promise<unknown> => {
+    const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-config-'));
+    dirs.push(dir);
+    await Bun.write(join(dir, 'web-catalog.config.ts'), `export default ${config};`);
+    const loaded = await loadConfig(dir);
+    return loaded.mdxCompileOptions;
   };
-  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-config-'));
   try {
-    await Bun.write(
-      join(dir, 'web-catalog.config.ts'),
-      'export default { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [] } } };',
-    );
-    expect(await options(dir)).toEqual({ remarkPlugins: [] });
-    await Bun.write(join(dir, 'web-catalog.config.ts'), 'export default { mdxPluginOptions: 1 };');
-    expect(await options(dir)).toEqual({});
-    await Bun.write(
-      join(dir, 'web-catalog.config.ts'),
-      'export default { mdxPluginOptions: { mdxCompileOptions: 1 } };',
-    );
-    expect(await options(dir)).toEqual({});
+    expect(
+      await options('{ mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [] } } }'),
+    ).toEqual({ remarkPlugins: [] });
+    expect(await options('{ mdxPluginOptions: 1 }')).toEqual({});
+    expect(await options('{ mdxPluginOptions: { mdxCompileOptions: 1 } }')).toEqual({});
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await Promise.all(dirs.map(async (d) => rm(d, { recursive: true, force: true })));
   }
 });
