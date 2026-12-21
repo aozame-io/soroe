@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
+import type { ReactNode } from 'react';
+
 import { definePreviewAddon } from '../src/addon';
 import { hrefTo, linkTo, withLinks } from '../src/addons/links/index';
 import { withThemeByClassName, withThemeByDataAttribute } from '../src/addons/themes/index';
@@ -97,7 +99,33 @@ describe('preview API and links', () => {
     const byAttr = withThemeByDataAttribute({ themes: { a: 'a', b: 'b' }, defaultTheme: 'b' });
     expect(byClass(Story, ctx({ theme: 'dark' }))).toBe('story');
     expect(byAttr(Story, ctx({}))).toBe('story');
-    expect(posted).toContainEqual(['themes/config', [{ themes: ['a', 'b'], defaultTheme: 'b' }]]);
+    expect(posted).toContainEqual([
+      'storybook/themes/REGISTER_THEMES',
+      [{ themes: ['a', 'b'], defaultTheme: 'b' }],
+    ]);
+  });
+
+  test('withThemeFromJSXProvider wraps the story in the provider with the theme', async () => {
+    const { withThemeFromJSXProvider } = await import('../src/addons/themes/react');
+    const { isValidElement } = await import('react');
+    const Story = () => 'story';
+    function Provider({ children }: { children?: ReactNode }): ReactNode {
+      return children;
+    }
+    function Global(): null {
+      return null;
+    }
+    const withProvider = withThemeFromJSXProvider({
+      themes: { light: { c: 1 }, dark: { c: 2 } },
+      defaultTheme: 'light',
+      Provider,
+      GlobalStyles: Global,
+    });
+    const out: unknown = withProvider(Story, ctx({ theme: 'dark' }));
+    expect(isValidElement(out) && out.type === Provider).toBe(true);
+    expect(isValidElement(out) ? out.props : undefined).toMatchObject({ theme: { c: 2 } });
+    const bare: unknown = withThemeFromJSXProvider({ themes: { only: 1 } })(Story, ctx({}));
+    expect(isValidElement(bare)).toBe(true);
   });
 
   test('definePreviewAddon is an identity function', () => {

@@ -26,6 +26,7 @@
     "./preview-api": "./src/previewApi.ts",
     "./core-events": "./src/coreEvents.ts",
     "./theming": "./src/theming.ts",
+    "./storybook-compat": "./src/compat/bunPlugin.ts",
     "./addons/themes": "./src/addons/themes/index.ts",
     "./addons/themes/manager": "./src/addons/themes/manager.ts",
     "./addons/themes/react": "./src/addons/themes/react.ts",

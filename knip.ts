@@ -24,6 +24,9 @@ export default {
     // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
     'src/addons/*/{manager,preview}.ts',
     'examples/*/addons/*/{manager,preview}.ts',
+    // React 互換モード（managerMode: 'react'）で、src/compat/plugin.ts が storybook/* の import をパスで差し替える先。
+    // export は Storybook の同名モジュールの API
+    'src/compat/{managerApi,theming,components,csf}.ts',
     // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
     'examples/happydom.ts',
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
@@ -32,6 +35,8 @@ export default {
     // モジュールモック。dev が生成する bunfig の plugins から読まれる plugin と、import を差し替える先の __mocks__
     'src/mocking/servePlugin.ts',
     'examples/**/__mocks__/*.{ts,tsx}',
+    // mise の test:coverage タスクから直接実行する
+    'scripts/*.ts',
     // 試験が一時プロジェクトの入口から絶対パスで読む
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
@@ -53,6 +58,7 @@ export default {
   project: [
     'src/**/*.{ts,tsx,astro}',
     'tests/**/*.ts',
+    'scripts/**/*.ts',
     'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
   ],
 } satisfies KnipConfig;

@@ -20,6 +20,7 @@ import {
   loadRefs,
   pointCanvas,
   refEntryOf,
+  refTitles,
   refIndexEntries,
   renderRefPanel,
 } from './refs';
@@ -90,6 +91,7 @@ const app: App = {
     sidebarBody.replaceChildren(
       renderTree({
         options: getConfig().sidebar,
+        plainGroups: refTitles(),
         tree: buildTree(state.index),
         selectedId: state.selectedId,
         expanded: state.expanded,

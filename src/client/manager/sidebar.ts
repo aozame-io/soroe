@@ -79,6 +79,8 @@ export type SidebarOptions = {
 
 export type SidebarProps = {
   options?: SidebarOptions | undefined;
+  /** Top-level groups that stay plain branches (composed catalogs). */
+  plainGroups?: Set<string> | undefined;
   tree: TreeNode[];
   selectedId: string | undefined;
   expanded: Set<string>;
@@ -186,7 +188,11 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
 export function renderTree(p: SidebarProps): HTMLElement {
   const roots = p.options?.showRoots !== false;
   const items = p.tree
-    .map((n) => (roots && n.kind === 'group' ? renderRoot(n, p) : renderNode(n, p, 0)))
+    .map((n) =>
+      roots && n.kind === 'group' && p.plainGroups?.has(n.key) !== true
+        ? renderRoot(n, p)
+        : renderNode(n, p, 0),
+    )
     .filter((li) => li !== null);
   if (items.length > 0) return h('ul', { class: 'wc-tree', role: 'tree' }, items);
   const message =

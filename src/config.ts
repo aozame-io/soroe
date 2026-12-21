@@ -42,6 +42,8 @@ export type ResolvedConfig = {
   mocks: MockEntry[];
   /** Built-in features turned off with `false` (Storybook's `features`). */
   features: Features;
+  /** `'react'`: Storybook React addons in the manager (compat mode). */
+  managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
   addons: ResolvedAddon[];
   /** Composed catalogs (validated `refs`). */
@@ -86,18 +88,19 @@ function isBuiltinRenderer(name: string): name is RendererName {
   return Object.hasOwn(BUILTIN_RENDERERS, name);
 }
 
-/** `Bun.file().exists()` is false for directories, so the default `public/` is checked with stat. */
-async function existingDir(path: string): Promise<string | undefined> {
-  const info = await stat(path).catch(() => undefined);
-  return info?.isDirectory() === true ? path : undefined;
-}
-
 async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
   const found = await Promise.all(
     names.map(async (n) => ((await Bun.file(join(root, n)).exists()) ? n : undefined)),
   );
   const name = found.find((n) => n !== undefined);
   return name === undefined ? undefined : join(root, name);
+}
+
+/** `Bun.file(dir).exists()` is false for directories, so folders are looked up with `stat`. */
+async function existingDir(root: string, name: string): Promise<string | undefined> {
+  const dir = join(root, name);
+  const info = await stat(dir).catch(() => undefined);
+  return info?.isDirectory() === true ? dir : undefined;
 }
 
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
@@ -120,6 +123,10 @@ function toUserConfig(value: unknown): UserConfig {
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
     features: toFeatures(value['features']),
+    managerMode:
+      value['managerMode'] === 'react' || value['managerMode'] === 'light'
+        ? value['managerMode']
+        : undefined,
     refs: isRecord(value['refs'])
       ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
       : undefined,
@@ -186,7 +193,7 @@ export async function loadConfig(
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDir =
-    user.staticDir === undefined ? await existingDir(join(root, 'public')) : abs(user.staticDir);
+    user.staticDir === undefined ? await existingDir(root, 'public') : abs(user.staticDir);
 
   return {
     root,
@@ -211,6 +218,7 @@ export async function loadConfig(
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
+    managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),

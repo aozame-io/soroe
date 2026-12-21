@@ -1,0 +1,87 @@
+import { afterAll, beforeAll } from 'bun:test';
+
+/**
+ * A browser-like global environment (happy-dom) for testing the client code (manager UI, preview
+ * runtime, renderers) with `bun test`. Only the test files that call `setupDom()` get it, and it is
+ * removed again after the file, so the server-side tests keep Bun's own `fetch`, `Response` etc.
+ *
+ * Modules that touch `document` when they are imported (the manager's `ui.ts`, `state.ts`, `main.ts`)
+ * must be imported with `await import()` inside a test or `beforeAll`, after `setupDom()` has run.
+ */
+import { GlobalRegistrator } from '@happy-dom/global-registrator';
+
+/** happy-dom's browser settings (`register()` takes them; happy-dom itself comes with the registrator). */
+type BrowserSettings = NonNullable<
+  NonNullable<Parameters<typeof GlobalRegistrator.register>[0]>['settings']
+>;
+
+export const ORIGIN = 'http://localhost:6006';
+
+export function setupDom(body = '', settings: BrowserSettings = {}): void {
+  beforeAll(() => {
+    GlobalRegistrator.register({
+      url: `${ORIGIN}/`,
+      width: 1024,
+      height: 768,
+      // iframes never load a page here; the tests stand in for the other window themselves.
+      settings: { navigator: { userAgent: 'happy-dom' }, ...settings },
+    });
+    document.body.innerHTML = body;
+  });
+  afterAll(async () => {
+    await GlobalRegistrator.unregister();
+  });
+}
+
+/** Waits for queued microtasks, timers and animation frames (happy-dom runs rAF on a timer). */
+export async function flush(ms = 20): Promise<void> {
+  await Bun.sleep(ms);
+}
+
+/** The URL a `fetch` stand-in was called with. */
+export function urlOf(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+/** A `fetch` that answers every request with `body` as JSON. */
+export function jsonFetch(body: unknown): typeof fetch {
+  const fn = async (): Promise<Response> => Response.json(body);
+  return Object.assign(fn, { preconnect: () => undefined });
+}
+
+/** A stand-in for another window (the iframe's or the parent's) that records what is posted to it. */
+export function fakeWindow(): { win: Window; posted: unknown[]; reloads: number } {
+  const out = { posted: [] as unknown[], reloads: 0, win: undefined as unknown as Window };
+  out.win = {
+    postMessage: (msg: unknown) => {
+      out.posted.push(msg);
+    },
+    location: {
+      reload: () => {
+        out.reloads += 1;
+      },
+    },
+  } as unknown as Window;
+  return out;
+}
+
+/** Delivers a channel message to this window as if `source` had posted it. */
+export function deliver(data: Record<string, unknown>, source: unknown = null): void {
+  const ev = new MessageEvent('message', {
+    data: { 'web-catalog': true, ...data },
+    origin: ORIGIN,
+    source: source as MessageEventSource | null,
+  });
+  globalThis.dispatchEvent(ev);
+}
+
+/** Polls until `ready()` holds (for work whose duration depends on lazy imports), at most `ms`. */
+export async function waitFor(ready: () => boolean, ms = 5000): Promise<void> {
+  const end = performance.now() + ms;
+  while (!ready()) {
+    if (performance.now() > end) throw new Error('waitFor: timed out');
+    // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+    await Bun.sleep(10);
+  }
+}

@@ -109,7 +109,7 @@ export function renderToolbar(app: App): void {
     ),
     core(
       'copy',
-      toolButton('link', 'Copy canvas link', () => void copy(location.href, 'Link copied')),
+      toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
     ),
     story
       ? core(

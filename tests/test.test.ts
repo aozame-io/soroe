@@ -57,7 +57,7 @@ describe('instrument', () => {
     const r = recorder();
     bunExpect(setInstrument(r.hook)).toBeUndefined();
     await interaction('a', () => Promise.resolve());
-    instantInteraction('b', () => undefined);
+    await instantInteraction('b', () => undefined);
     bunExpect(r.labels).toEqual(['a', 'b']);
     bunExpect(setInstrument(undefined)).toBe(r.hook);
   });
@@ -95,8 +95,8 @@ describe('web-catalog/test', () => {
   test('expect lists each matcher, also through not / resolves / rejects', async () => {
     const r = recorder();
     setInstrument(r.hook);
-    expect(1).toBe(1);
-    expect('a').not.toBe('b');
+    await expect(1).toBe(1);
+    await expect('a').not.toBe('b');
     await expect(Promise.resolve(2)).resolves.toBe(2);
     await expect(Promise.reject(new Error('no'))).rejects.toThrow('no');
     bunExpect(r.labels).toEqual([
@@ -107,19 +107,25 @@ describe('web-catalog/test', () => {
     ]);
   });
 
-  test('a failing matcher throws, asymmetric matchers and extend work', () => {
+  test('getState / setState keep the assertion count, as in Vitest', async () => {
+    expect.setState({ assertionCalls: 0 });
+    await expect(1).toBe(1);
+    bunExpect(expect.getState().assertionCalls).toBe(1);
+  });
+
+  test('a failing matcher throws, asymmetric matchers and extend work', async () => {
     bunExpect(() => expect(1).toBe(2)).toThrow();
-    expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }));
+    await expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }));
     expect.extend({
       toBeEven: (n: number) => ({ pass: n % 2 === 0, message: () => `${n} is odd` }),
     });
     bunExpect(() => expect([1]).toHaveLength(2)).toThrow();
   });
 
-  test('fn / spyOn / mocked', () => {
+  test('fn / spyOn / mocked', async () => {
     const f = fn((n: number) => n * 2);
     bunExpect(f(2)).toBe(4);
-    expect(f).toHaveBeenCalledWith(2);
+    await expect(f).toHaveBeenCalledWith(2);
     bunExpect(isMockFunction(fn())).toBe(true);
     const obj = { hi: (): string => 'hi' };
     const spy = spyOn(obj, 'hi').mockReturnValue('mocked');
@@ -168,14 +174,14 @@ describe('web-catalog/test in a DOM (happy-dom)', () => {
     const extras = await playExtras(document.body);
     const { canvas } = extras;
     await extras.userEvent.type(canvas.getByLabelText('Name'), 'hi');
-    expect(canvas.getByLabelText('Name')).toHaveValue('hi');
-    fireEvent.click(button);
-    fireEvent(button, new MouseEvent('click', { bubbles: true }));
+    await expect(canvas.getByLabelText('Name')).toHaveValue('hi');
+    await fireEvent.click(button);
+    await fireEvent(button, new MouseEvent('click', { bubbles: true }));
     await userEvent.click(await within(document.body).findByRole('button'));
     // container: the default is read from a global window that other test files swap.
     await waitFor(
-      () => {
-        expect(clicks).toHaveBeenCalledTimes(3);
+      async () => {
+        await expect(clicks).toHaveBeenCalledTimes(3);
       },
       { container: document.body },
     );

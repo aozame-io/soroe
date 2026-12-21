@@ -36,8 +36,8 @@ export const InvalidSubmit: Story = {
       await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
     await step('shows validation error', async () => {
-      expect(await canvas.findByText('Enter a valid email')).toBeInTheDocument();
-      expect(args.onSubmit).not.toHaveBeenCalled();
+      await expect(await canvas.findByText('Enter a valid email')).toBeInTheDocument();
+      await expect(args.onSubmit).not.toHaveBeenCalled();
     });
   },
 };
@@ -48,7 +48,7 @@ export const ValidSubmit: Story = {
     await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
     await userEvent.type(canvas.getByLabelText('Password'), 'secret');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
-    expect(args.onSubmit).toHaveBeenCalledWith({
+    await expect(args.onSubmit).toHaveBeenCalledWith({
       email: 'ada@example.com',
       password: 'secret',
     });

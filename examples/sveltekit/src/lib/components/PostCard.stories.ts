@@ -5,6 +5,7 @@ import PostCard from './PostCard.svelte';
 
 /** `goto` は記録だけしてページを移らない。`$env/static/public` は .env の PUBLIC_* から。 */
 const meta = {
+  tags: ['autodocs'],
   title: 'components/PostCard',
   component: PostCard,
   args: {

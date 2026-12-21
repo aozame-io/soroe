@@ -16,7 +16,7 @@ import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
 import { applyLayout, togglePanelPosition, toggleToolbar } from './layout';
 import { isPage, showPage } from './pages';
-import { addShortcut, dispatchEvent, listen, registry, send } from './registry';
+import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from './registry';
 import { state, store } from './state';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
 import { notify } from './ui';
@@ -102,6 +102,7 @@ function channelFor(getApi: () => API, ops: Ops): Channel {
     },
     addListener: on,
     removeListener: off,
+    last: (event) => registry().last.get(event),
   };
 }
 
@@ -231,6 +232,9 @@ function createApi(app: App, ops: Ops = app): API {
       );
     },
     clearNotification: () => undefined,
+    setOptions: (options) => {
+      setConfig(options);
+    },
     refresh,
   };
   const channel = channelFor(() => api, ops);

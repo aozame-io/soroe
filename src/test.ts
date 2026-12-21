@@ -24,6 +24,7 @@ import {
   findByText as domFindByText,
   findByTitle as domFindByTitle,
   fireEvent as domFireEvent,
+  type FireObject,
   screen as domScreen,
   waitFor as domWaitFor,
   waitForElementToBeRemoved as domWaitForElementToBeRemoved,
@@ -81,7 +82,18 @@ export function within(element: HTMLElement): BoundFunctions<typeof queries> {
   return instrumentQueries(domWithin(element));
 }
 export const screen = instrumentQueries(domScreen);
-export const fireEvent = new Proxy(domFireEvent, {
+type Promisify<F> = F extends (...args: infer A) => infer R
+  ? (...args: A) => Promise<Awaited<R>>
+  : F;
+/** As in storybook/test: typed as async, because the debugger can pause before a call. */
+type FireEvent = ((
+  element: Document | Element | Node | Window,
+  event: Event,
+) => Promise<boolean>) & {
+  [K in keyof FireObject]: Promisify<FireObject[K]>;
+};
+
+const instrumentedFireEvent = new Proxy(domFireEvent, {
   apply: (target, _this, args: Parameters<typeof domFireEvent>) =>
     instantInteraction(callLabel('fireEvent', args), () => target(...args)),
   get(target, prop, receiver) {
@@ -93,6 +105,9 @@ export const fireEvent = new Proxy(domFireEvent, {
       );
   },
 });
+const looseFireEvent: unknown = instrumentedFireEvent;
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 実行時は同期で、デバッガが止めるときだけ Promise を返す。Storybook と同じく Promise として型を付ける
+export const fireEvent = looseFireEvent as FireEvent;
 export const waitFor = instrumentAsync('waitFor', domWaitFor);
 export const waitForElementToBeRemoved = instrumentAsync(
   'waitForElementToBeRemoved',

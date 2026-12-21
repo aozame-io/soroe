@@ -63,6 +63,8 @@ export function runPlay(
   const steps: PlayStep[] = [];
   let { pauseAt } = options;
   let depth = 0;
+  /** Running interactions other than `step` (a matcher inside a `waitFor` callback is not a pause point). */
+  let inCall = 0;
   let gate: PromiseWithResolvers<undefined> | undefined;
   let cancelled = false;
 
@@ -94,12 +96,13 @@ export function runPlay(
     return s;
   };
 
-  const run: Instrument['run'] = async (label, fn) => {
+  async function record<T>(label: string, fn: () => Promise<T>, isStep: boolean): Promise<T> {
     if (cancelled) throw new PlayCancelledError();
     await waitIfPaused();
     const s = begin(label);
     const t0 = performance.now();
     depth += 1;
+    if (!isStep) inCall += 1;
     try {
       const value = await fn();
       finish(s, t0);
@@ -109,11 +112,12 @@ export function runPlay(
       throw error;
     } finally {
       depth -= 1;
+      if (!isStep) inCall -= 1;
     }
-  };
+  }
+  const run: Instrument['run'] = (label, fn) => record(label, fn, false);
 
-  /** expect matchers: listed while they run, but never a pause point (they are synchronous). */
-  const instant: Instrument['instant'] = (label, fn) => {
+  const runInstant = <T>(label: string, fn: () => T): T => {
     const s = begin(label);
     const t0 = performance.now();
     try {
@@ -125,12 +129,28 @@ export function runPlay(
       throw error;
     }
   };
+  /**
+   * expect matchers / fireEvent: synchronous, unless the debugger pauses before this one. Then,
+   * like Storybook's instrumenter, the call returns a promise that runs it once resumed.
+   */
+  const instant: Instrument['instant'] = (label, fn) => {
+    const pausesHere = pauseAt !== undefined && steps.length >= pauseAt && inCall === 0;
+    if (!pausesHere) return runInstant(label, fn);
+    return waitIfPaused().then(() => {
+      if (cancelled) throw new PlayCancelledError();
+      return runInstant(label, fn);
+    });
+  };
   const interaction: Instrument = { run, instant };
 
   const step = async (label: string, fn: () => unknown): Promise<void> => {
-    await run(label, async () => {
-      await fn();
-    });
+    await record(
+      label,
+      async () => {
+        await fn();
+      },
+      true,
+    );
   };
 
   async function execute(): Promise<void> {

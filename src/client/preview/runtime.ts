@@ -3,6 +3,7 @@
  * composes stories and mounts them with the configured renderer.
  */
 import { storiesOf, type CsfModule } from '../../compose';
+import { isRecord } from '../../guards';
 import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
@@ -12,7 +13,7 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { setFeatures } from './dom';
-import { dispatch, hub, renderedContext } from './hub';
+import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder } from './recorder';
@@ -97,7 +98,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   });
 
   const entries = Object.values(index.entries);
-  hub().bridge = {
+  connectBridge({
     post: (event, args) => {
       post({ type: 'addonEvent', event, args });
     },
@@ -109,7 +110,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
-  };
+  });
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);
@@ -200,8 +201,17 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);
       },
-      /** For `web-catalog test --visual`: `parameters.visual` of the story on screen. */
-      visualParameters: () => serializable(controller.current?.prepared.parameters['visual']),
+      /**
+       * For `web-catalog test --visual`: `parameters.visual` of the story on screen. The
+       * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
+       */
+      visualParameters: () => {
+        const prepared = controller.current?.prepared;
+        const visual: unknown = prepared?.parameters['visual'];
+        if (prepared?.tags.includes('!visual') !== true) return serializable(visual);
+        const data = serializable(visual);
+        return { ...(isRecord(data) ? data : {}), disable: true };
+      },
       prepareCapture,
       endCapture,
     },

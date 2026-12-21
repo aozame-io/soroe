@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import {
   dispatchEvent,
@@ -9,8 +9,8 @@ import {
   type ManagerContext,
 } from '../src/client/manager/registry';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcut';
-import { loadAddons } from '../src/client/manager/storybookApi';
-import { STORY_CHANGED } from '../src/coreEvents';
+import { setPageHandler } from '../src/client/manager/storybookApi';
+import { SHARED_STATE_CHANGED, STORY_CHANGED } from '../src/coreEvents';
 import {
   addons,
   types,
@@ -19,8 +19,10 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-  type API,
+  useSharedState,
+  controlOrMetaKey,
 } from '../src/manager';
+import { ctx, fake } from './managerFake';
 
 const key = (
   k: string,
@@ -63,93 +65,6 @@ describe('shortcuts (Storybook key collections)', () => {
   });
 });
 
-function ctx(over: Partial<ManagerContext> = {}): ManagerContext {
-  return {
-    storyId: 'a--b',
-    entry: undefined,
-    viewMode: 'story',
-    args: {},
-    initialArgs: {},
-    argTypes: {},
-    parameters: {},
-    globals: {},
-    storyGlobals: {},
-    userGlobals: {},
-    globalTypes: {},
-    ...over,
-  };
-}
-
-/** A stand-in for the API the UI builds (the real one needs the DOM). */
-function fakeApi(): { api: API; globals: Record<string, unknown>; args: Record<string, unknown> } {
-  const globals: Record<string, unknown> = { theme: 'light' };
-  const args: Record<string, unknown> = { label: 'Hi' };
-  const addonState = new Map<string, unknown>();
-  const unsupported = (): never => {
-    throw new Error('not in the fake');
-  };
-  const api: API = {
-    getCurrentStoryData: () => ({
-      id: 'a--b',
-      type: 'story',
-      title: 'A',
-      name: 'B',
-      importPath: './a.stories.ts',
-      tags: [],
-      args,
-      initialArgs: { label: 'Hi' },
-      argTypes: {},
-      parameters: { notes: 'hello' },
-    }),
-    // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- API と同じ形の置き物
-    getCurrentParameter: <S>(k: string): S | undefined =>
-      k === 'notes' ? ('hello' as S) : undefined,
-    getData: () => undefined,
-    getUrlState: () => ({ storyId: 'a--b', viewMode: 'story', path: '/story/a--b' }),
-    getQueryParam: () => undefined,
-    getGlobals: () => globals,
-    getStoryGlobals: () => ({}),
-    getUserGlobals: () => globals,
-    getGlobalTypes: () => ({}),
-    updateGlobals: (g) => {
-      Object.assign(globals, g);
-    },
-    updateStoryArgs: (_s, a) => {
-      Object.assign(args, a);
-    },
-    resetStoryArgs: () => undefined,
-    navigate: unsupported,
-    selectStory: unsupported,
-    emit: (event, ...a) => {
-      dispatchEvent(event, a);
-    },
-    on: (event, fn) => listen(event, fn),
-    off: () => undefined,
-    once: (event, fn) => listen(event, fn),
-    getChannel: unsupported,
-    setAddonShortcut: (_id, s) => Promise.resolve(s),
-    // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- API と同じ形の置き物
-    getAddonState: <S>(id: string): S | undefined => addonState.get(id) as S | undefined,
-    setAddonState: <S>(id: string, s: S | ((p: S | undefined) => S)): Promise<S> => {
-      const v =
-        typeof s === 'function' ? (s as (p: S | undefined) => S)(addonState.get(id) as S) : s;
-      addonState.set(id, v);
-      return Promise.resolve(v);
-    },
-    togglePanel: () => undefined,
-    togglePanelPosition: () => undefined,
-    toggleNav: () => undefined,
-    toggleToolbar: () => undefined,
-    toggleFullscreen: () => undefined,
-    getSelectedPanel: () => undefined,
-    setSelectedPanel: () => undefined,
-    addNotification: () => undefined,
-    clearNotification: () => undefined,
-    refresh: () => undefined,
-  };
-  return { api, globals, args };
-}
-
 const seen: string[] = [];
 
 function NotesPanel(active: boolean): string {
@@ -165,7 +80,7 @@ function NotesPanel(active: boolean): string {
 }
 
 describe('addons.register / addons.add (Storybook shape)', () => {
-  const { api, globals, args } = fakeApi();
+  const { api, globals, args } = fake;
   addons.register('acme/notes', (a) => {
     expect(a).toBe(api);
     addons.add('acme/notes/panel', {
@@ -183,7 +98,6 @@ describe('addons.register / addons.add (Storybook shape)', () => {
     });
     addons.add('acme/notes/extra', { type: types.TOOLEXTRA, title: 'Extra', render: () => null });
   });
-  loadAddons(api);
 
   test('panels follow paramKey, disabled and match', () => {
     const shown = (c: ManagerContext) => visiblePanels(c).map((p) => p.id);
@@ -197,6 +111,22 @@ describe('addons.register / addons.add (Storybook shape)', () => {
       'acme/notes/tool',
     );
     expect(visibleTools(ctx(), 'end').map((t) => t.id)).toContain('acme/notes/extra');
+  });
+
+  test('tools render through the hook slot; pages go to the page handler', () => {
+    const extra = visibleTools(ctx(), 'end').find((t) => t.id === 'acme/notes/extra');
+    expect(extra?.render(ctx())).toBeNull();
+    const pages: string[] = [];
+    setPageHandler((id) => {
+      pages.push(id);
+    });
+    addons.add('acme/page', {
+      type: types.experimental_PAGE,
+      title: 'Page',
+      url: '/acme',
+      render: () => null,
+    });
+    expect(pages).toEqual(['acme/page']);
   });
 
   test('render gets { active } and the hooks read the current state', () => {
@@ -244,5 +174,63 @@ describe('addons.register / addons.add (Storybook shape)', () => {
 
   test('registered shortcuts are found by key event', () => {
     expect(findShortcut(key('q', { alt: true, shift: true }))).toBeUndefined();
+  });
+
+  test('hook setters, shared state, channel outside a render, ready and failures', async () => {
+    const [, updateArgs, resetArgs] = useArgs();
+    updateArgs({ label: 'Set' });
+    expect(fake.args['label']).toBe('Set');
+    resetArgs(['label']);
+    const [, setState] = useAddonState<number>('acme/count', 0);
+    setState((n) => (n ?? 0) + 5);
+    expect(fake.api.getAddonState('acme/count')).toBe(5);
+    const shared: unknown[] = [];
+    const offShared = listen(`${SHARED_STATE_CHANGED}-manager-acme/shared`, (v: never) => {
+      shared.push(v);
+    });
+    const [, setShared] = useSharedState<number>('acme/shared', 1);
+    setShared(2);
+    expect(shared).toEqual([2]);
+    dispatchEvent(`${SHARED_STATE_CHANGED}-client-acme/shared`, [9]);
+    expect(fake.api.getAddonState('acme/shared')).toBe(9);
+    offShared();
+    const outside: unknown[] = [];
+    const emit = useChannel({
+      'acme/outside': (n: never) => {
+        outside.push(n);
+      },
+    });
+    emit('acme/outside', 3);
+    expect(outside).toEqual([3]);
+
+    expect(typeof addons.getChannel().emit).toBe('function');
+    const ready = await addons.ready();
+    expect(typeof ready.on).toBe('function');
+    const failed = spyOn(console, 'error').mockImplementation(() => undefined);
+    const warned = spyOn(console, 'warn').mockImplementation(() => undefined);
+    addons.register('acme/broken', () => {
+      throw new Error('broken addon');
+    });
+    addons.register('acme/broken', () => undefined);
+    expect(failed).toHaveBeenCalled();
+    expect(warned).toHaveBeenCalled();
+    failed.mockRestore();
+    warned.mockRestore();
+  });
+
+  test('macOS labels and controlOrMetaKey', () => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { platform: 'MacIntel' },
+    });
+    try {
+      expect(controlOrMetaKey()).toBe('meta');
+      expect(shortcutLabel(['meta', 'shift', 'K'])).toBe('⌘ ⇧ K');
+    } finally {
+      if (before === undefined) Reflect.deleteProperty(globalThis, 'navigator');
+      else Object.defineProperty(globalThis, 'navigator', before);
+    }
+    expect(controlOrMetaKey()).toBe('control');
   });
 });

@@ -6,6 +6,7 @@ const COLORS = { info: '#1f5fd6', success: '#1f7a45', error: '#a3182f' };
 
 /** Stories can return an HTML string... */
 const meta: Meta<Args> = {
+  tags: ['autodocs'],
   title: 'HTML/Alert',
   args: { message: 'Saved successfully.', kind: 'success', dismissible: true },
   argTypes: { kind: { options: ['info', 'success', 'error'] } },

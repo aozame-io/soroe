@@ -179,7 +179,7 @@ export function codeView(): HTMLElement {
       h('span', { class: 'wc-code-lang' }, language),
       h(
         'button',
-        { class: 'wc-btn', onClick: () => void copy(code, 'Copied') },
+        { class: 'wc-btn wc-copy', onClick: () => void copy(code, 'Copied') },
         icon('copy', 14),
         'Copy',
       ),

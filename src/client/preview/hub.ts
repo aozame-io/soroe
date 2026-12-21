@@ -28,6 +28,8 @@ type HubBridge = {
 
 export type Hub = {
   bridge: HubBridge | undefined;
+  /** Events emitted before the canvas connected (e.g. while modules load); sent on connect. */
+  queued: [string, unknown[]][];
   events: Map<string, Set<Listener>>;
   story: Record<Lifecycle, Set<StoryListener>>;
   docs: Set<DocsListener>;
@@ -44,6 +46,7 @@ export function hub(): Hub {
   if (isHub(existing)) return existing;
   const created: Hub = {
     bridge: undefined,
+    queued: [],
     events: new Map(),
     story: { rendered: new Set(), finished: new Set(), cleanup: new Set() },
     docs: new Set(),
@@ -87,8 +90,17 @@ export function dispatch(event: string, args: unknown[]): void {
  * The manager part is dropped when the canvas runs standalone.
  */
 export function emit(event: string, ...args: unknown[]): void {
-  hub().bridge?.post(event, args);
+  const h = hub();
+  if (h.bridge === undefined) h.queued.push([event, args]);
+  else h.bridge.post(event, args);
   dispatch(event, args);
+}
+
+/** Connects the canvas to the manager, then sends what was emitted before (like Storybook's channel buffer). */
+export function connectBridge(bridge: HubBridge): void {
+  const h = hub();
+  h.bridge = bridge;
+  for (const [event, args] of h.queued.splice(0)) bridge.post(event, args);
 }
 
 export function onStory(phase: Lifecycle, fn: StoryListener): () => void {

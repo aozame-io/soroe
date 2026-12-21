@@ -179,7 +179,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
     if (skipped > 0) parts.push(`${String(skipped)} skipped`);
     log.info(parts.join(', '));
-    if (failed > 0) process.exit(1);
+    if (failed > 0) process.exitCode = 1;
   },
 };
 
@@ -202,9 +202,9 @@ function screenshotOptions(values: {
   };
 }
 
-async function main(): Promise<void> {
+async function main(args: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
-    args: Bun.argv.slice(2),
+    args,
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -234,7 +234,8 @@ async function main(): Promise<void> {
   const run = COMMANDS[positionals[0] ?? 'dev'];
   if (run === undefined) {
     console.log(HELP);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
   await run({
     cwd: resolve(values.cwd ?? process.cwd()),
@@ -251,10 +252,15 @@ async function main(): Promise<void> {
   });
 }
 
-try {
-  await main();
-} catch (error) {
-  if (error instanceof BuildError) log.error(error.messages.join('\n'));
-  else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
-  process.exit(1);
+/** Runs one CLI invocation. Failures are logged and set the exit code instead of throwing. */
+export async function cli(args: string[]): Promise<void> {
+  try {
+    await main(args);
+  } catch (error) {
+    if (error instanceof BuildError) log.error(error.messages.join('\n'));
+    else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    process.exitCode = 1;
+  }
 }
+
+if (import.meta.main) await cli(Bun.argv.slice(2));

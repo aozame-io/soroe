@@ -36,8 +36,8 @@ export const Typing: Story = {
       await userEvent.type(canvas.getByLabelText('Nickname'), 'hello');
     });
     await step('counter shows 5/10', async () => {
-      expect(await canvas.findByText('(5/10)')).toBeInTheDocument();
-      expect(args.onChange).toHaveBeenLastCalledWith('hello');
+      await expect(await canvas.findByText('(5/10)')).toBeInTheDocument();
+      await expect(args.onChange).toHaveBeenLastCalledWith('hello');
     });
   },
 };

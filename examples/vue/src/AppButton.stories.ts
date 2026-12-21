@@ -14,6 +14,7 @@ type Args = {
 
 /** A single-file component (`<script setup lang="ts">` + `<style scoped>`), compiled by the Vue plugin. */
 const meta: Meta<Args> = {
+  tags: ['autodocs'],
   title: 'vue/AppButton',
   component: AppButton,
   args: { variant: 'primary', size: 'medium', disabled: false, default: 'Save', onClick: fn() },
