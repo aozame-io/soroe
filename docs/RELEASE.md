@@ -37,17 +37,27 @@ mise run release:version -- 0.1.0   # 版を指定するとき
 
 ### プレリリース（alpha・beta・rc）
 
-`x.y.z-alpha.N` / `x.y.z-beta.N` / `x.y.z-rc.N` の形で出せる（ほかの形は検査で落とす）。
+正式版の前に試してもらう版。`x.y.z-alpha.N` / `x.y.z-beta.N` / `x.y.z-rc.N` の形だけを出せる（ほかの形は検査で落とす）。
+
+| 段      | 使いどころ                                       | npm の dist-tag | 入れ方                 |
+| ------- | ------------------------------------------------ | --------------- | ---------------------- |
+| `alpha` | 作りかけ。API も変わりうる。早く触ってほしいとき | `alpha`         | `npm i -D soroe@alpha` |
+| `beta`  | 機能はそろった。不具合を探してほしいとき         | `beta`          | `npm i -D soroe@beta`  |
+| `rc`    | このまま正式版にするつもり。最後の確認           | `rc`            | `npm i -D soroe@rc`    |
+| 正式版  | ふだん使う版                                     | `latest`        | `npm i -D soroe`       |
 
 ```sh
-mise run release:version -- beta          # 0.0.1 → 0.0.2-beta.0 → 0.0.2-beta.1 …
-mise run release:version -- rc            # 0.0.2-beta.1 → 0.0.2-rc.0
+mise run release:version -- alpha         # 0.0.1 → 0.0.2-alpha.0 → 0.0.2-alpha.1 …
+mise run release:version -- beta          # 0.0.2-alpha.1 → 0.0.2-beta.0
+mise run release:version -- rc            # 0.0.2-beta.0 → 0.0.2-rc.0
 mise run release:version -- patch         # 0.0.2-rc.0 → 0.0.2（正式版）
-mise run release:version -- 0.1.0-beta.0  # 段を飛ばすときは版を指定する
+mise run release:version -- 0.1.0-beta.0  # 段を飛ばすときや、次のマイナーの beta を始めるときは版を指定する
 ```
 
-- npm には dist-tag `next` で出す（Storybook と同じ）。`npm i soroe` の `latest` は動かず、試す人は `npm i soroe@next` で入れる
-- GitHub のリリースもプレリリースになる
+- 同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.0.2-beta.1`）
+- プレリリースは `latest` を動かさない。`npm i soroe` の人は正式版のまま
+- dist-tag は段ごとに最後に出した版を指す（`soroe@beta` は最新の beta。正式版を出しても前の beta を指したまま）
+- GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 
 書き換わった `package.json`（全パッケージ）と `bun.lock` を PR にして main に入れる。版の変更は単独の PR にしなくてよい。

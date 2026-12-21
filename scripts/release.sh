@@ -33,9 +33,10 @@ field() { jq -r ".$2" "$1/package.json"; }
 # 出してよい版の形。x.y.z か、プレリリースの x.y.z-alpha.N / -beta.N / -rc.N
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'
 
-# npm の dist-tag。プレリリースは Storybook と同じく next に出す（npm i soroe の latest は動かさない）
+# npm の dist-tag。プレリリースはその段の名前（alpha・beta・rc）に出し、npm i soroe の latest は動かさない。
+# 使う人は npm i soroe@beta のように段を選んで入れる
 dist_tag() {
-  if [[ $1 == *-* ]]; then echo next; else echo latest; fi
+  if [[ $1 =~ -(alpha|beta|rc)\. ]]; then echo "${BASH_REMATCH[1]}"; else echo latest; fi
 }
 
 # レジストリにその版のメタデータを直接引いて、HTTP の状態だけを返す。
@@ -142,7 +143,7 @@ publish() {
     fi
     # --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
     # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
-    # --tag: プレリリースは next、それ以外は latest（npm はプレリリースに --tag を求める）
+    # --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
     (cd "$dir" && npm publish --access public --provenance --ignore-scripts --tag "$(dist_tag "$(field "$dir" version)")")
   done
 }
