@@ -65,6 +65,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@vueless/storybook-dark-mode': 'web-catalog/addons/dark-mode',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
+  '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
   '@storybook/addon-actions': 'builtin',
   '@storybook/addon-backgrounds': 'builtin',

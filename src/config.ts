@@ -1,6 +1,7 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
+import { coverageOptions, type CoverageFilter } from './coverage/report';
 import type {
   AddonEntry,
   Features,
@@ -72,6 +73,8 @@ export type ResolvedConfig = {
   addons: ResolvedAddon[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
+  /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
+  coverage: CoverageFilter;
   /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
   visual: VisualSettings;
   /** Baseline folder, without the platform folder. */
@@ -194,6 +197,7 @@ export async function loadConfig(
       user.managerMode ?? 'light',
     ),
     refs: toRefs(user.refs),
+    coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
