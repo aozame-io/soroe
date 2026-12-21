@@ -21,6 +21,7 @@
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
+- **版の数字が飛んだり戻ったりしても落ちる**。前の版から 1 段だけ進んだ版しか通さない（例: 0.0.1 の次は 0.0.2 か 0.0.2-alpha.0 / -beta.0 / -rc.0。0.0.3・0.2.0・2.0.0・0.0.2-beta.1 は落ちる。0.0.2-beta.1 の次は -beta.2・-rc.0・0.0.2）。比べる相手は、`mise run check` と PR では main の版、Release では npm に出ている一番新しい版。まだ何も出ていないときは 0.0.1 だけ
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
 - `private: true` のパッケージは対象外

@@ -186,9 +186,14 @@ run = [
 ]
 
 [tasks."lint:deps"]
-description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）、本体と packages/* の version が同じか確かめる"
+description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）、本体と packages/* の version が同じか、main の版から数字を飛ばさずに進んでいるか確かめる"
 depends = ["setup"]
-run = ["bunx syncpack lint", "bun dedupe --check", "scripts/release.sh check"]
+run = [
+  "bunx syncpack lint",
+  "bun dedupe --check",
+  "scripts/release.sh check",
+  "scripts/release.sh step-main",
+]
 
 [tasks."lint:actions"]
 description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"

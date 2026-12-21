@@ -4,7 +4,9 @@
 # 中身は scripts/release.sh（check / plan / publish / release）。
 #
 # 流れ（どれかが落ちたら後ろは走らない）:
-#   1. version: 版がそろっているかと、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる
+#   1. version: 版がそろっているか、npm に出ている一番新しい版から数字を飛ばさずに 1 段だけ進んでいるか
+#      （0.0.1 の次に 0.0.3・0.2.0 などは落とす）、本体の版が npm にまだ無いかを見る。あれば何もせずに終わる。
+#      マージは止められないので、版がおかしければここで落として npm には何も出さない（publish の直前にも同じ確認をする）
 #   2. ci: CI（ci.yml）を丸ごと回す。落ちた版は出さない
 #   3. publish: 環境 npm で、全パッケージを npm に公開する（Trusted Publishing。トークンを置かない）。
 #      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/soroe/v/0.0.2）。

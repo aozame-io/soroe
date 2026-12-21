@@ -7,6 +7,8 @@
 #                                              （alpha・beta・rc はその段のプレリリース。例: 0.0.1 → beta → 0.0.2-beta.0 → beta → 0.0.2-beta.1
 #                                              → rc → 0.0.2-rc.0 → patch → 0.0.2）
 #   scripts/release.sh check                   全パッケージの version が本体と同じか確かめる（lint:deps）
+#   scripts/release.sh step <前の版>           本体の version が前の版から正しく 1 段だけ進んだか確かめる（数字が飛んだら落とす）
+#   scripts/release.sh step-main               origin/main の版と比べて step する（lint:deps。origin/main が無ければ飛ばす）
 #   scripts/release.sh plan                    本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
 #   scripts/release.sh publish                 まだ出ていないパッケージを npm に出す。本体が先
 #   scripts/release.sh retag                   正式版を出したら、それより古い版を指す alpha・beta・rc の dist-tag をその版に寄せる
@@ -73,6 +75,78 @@ check() {
   return "$ok"
 }
 
+# 版を (x y z 段 N) に分ける。段は alpha=0・beta=1・rc=2・正式版=3（同じ x.y.z ならこの順に新しい）
+parse() {
+  local v=$1 core pre stage=3 n=0
+  core=${v%%-*}
+  if [[ $v == *-* ]]; then
+    pre=${v#*-}
+    case ${pre%%.*} in alpha) stage=0 ;; beta) stage=1 ;; rc) stage=2 ;; esac
+    n=${pre##*.}
+  fi
+  echo "${core//./ } $stage $n"
+}
+
+# 前の版から次に出してよい版か。版を飛ばさず、戻らず、1 段だけ進むものだけを通す。
+#   正式版 x.y.z の次: x.y.(z+1)、またはそのプレリリースの .0（x.y.(z+1)-alpha.0 / -beta.0 / -rc.0）。
+#     一般公開（PUBLIC_RELEASE=true）のあとは x.(y+1).0・(x+1).0.0 とそのプレリリースの .0 も
+#   プレリリース x.y.z-段.N の次: 同じ段の N+1、後ろの段の .0（alpha → beta / rc、beta → rc）、正式版 x.y.z
+valid_step() {
+  local prev=$1 next=$2 px py pz ps pn nx ny nz ns nn
+  read -r px py pz ps pn <<<"$(parse "$prev")"
+  read -r nx ny nz ns nn <<<"$(parse "$next")"
+  if ((ps < 3)); then
+    # プレリリースから: x.y.z は変えない
+    ((nx == px && ny == py && nz == pz)) || return 1
+    ((ns == 3)) && return 0
+    ((ns == ps && nn == pn + 1)) && return 0
+    ((ns > ps && nn == 0)) && return 0
+    return 1
+  fi
+  # 正式版から: 次の x.y.z のどれかで、プレリリースなら .0 から
+  ((ns == 3 || nn == 0)) || return 1
+  ((nx == px && ny == py && nz == pz + 1)) && return 0
+  if [[ $PUBLIC_RELEASE == true ]]; then
+    ((nx == px && ny == py + 1 && nz == 0)) && return 0
+    ((nx == px + 1 && ny == 0 && nz == 0)) && return 0
+  fi
+  return 1
+}
+
+# npm に出ている本体の版のうち一番新しいもの。まだ 1 つも無ければ空
+latest_published() {
+  local name versions v best="" bx by bz bs bn x y z st n
+  name=$(field . name)
+  versions=$(curl -fsS "https://registry.npmjs.org/${name//\//%2f}" 2>/dev/null | jq -r '.versions // {} | keys[]') || versions=""
+  while IFS= read -r v; do
+    [[ $v =~ $VERSION_RE ]] || continue
+    read -r x y z st n <<<"$(parse "$v")"
+    if [[ -z $best ]] || ((x > bx || (x == bx && (y > by || (y == by && (z > bz || (z == bz && (st > bs || (st == bs && n > bn))))))))); then
+      best=$v
+      read -r bx by bz bs bn <<<"$(parse "$v")"
+    fi
+  done <<<"$versions"
+  echo "$best"
+}
+
+step() {
+  local prev=$1 next
+  next=$(field . version)
+  if [[ -z $prev ]]; then
+    # まだ何も出ていない: 最初の版は 0.0.1 だけ
+    if [[ $next != 0.0.1 ]]; then
+      echo "::error file=package.json::最初の版は 0.0.1（いま: $next）" >&2
+      return 1
+    fi
+    return 0
+  fi
+  [[ $next == "$prev" ]] && return 0
+  if ! valid_step "$prev" "$next"; then
+    echo "::error file=package.json::$prev の次に $next は出せない（数字が飛んでいるか、戻っている）。mise run release:version -- <patch|alpha|beta|rc> で上げる" >&2
+    return 1
+  fi
+}
+
 version() {
   local bump=${1:?上げ方（patch / beta / x.y.z など）を渡す} current next dir args
   current=$(field . version)
@@ -102,6 +176,8 @@ version() {
 plan() {
   local version status publish
   check
+  # npm に出ている一番新しい版から、正しく 1 段だけ進んでいるか（まだ何も無ければ 0.0.1 だけ）
+  step "$(latest_published)"
   version=$(field . version)
   status=$(registry_status .)
   case $status in
@@ -126,6 +202,8 @@ plan() {
 publish() {
   local dir path missing dirs=()
   check
+  # 公開の直前にもう一度、npm に出ている一番新しい版から数字を飛ばさずに進んでいるかを見る（飛んでいたら何も出さない）
+  step "$(latest_published)"
   # 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）。
   # npm は files に書いたパスが無くても黙って飛ばすため
   missing=0
@@ -228,12 +306,20 @@ release() {
 case ${1:-} in
 version) version "${2:-}" ;;
 check) check ;;
+step) step "${2-}" ;;
+step-main)
+  if base=$(git show origin/main:package.json 2>/dev/null | jq -r .version) && [[ -n $base ]]; then
+    step "$base"
+  else
+    echo "origin/main が無いので版の進み方は見ない"
+  fi
+  ;;
 plan) plan ;;
 publish) publish ;;
 retag) retag ;;
 release) release ;;
 *)
-  echo "使い方: $0 version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | plan | publish | retag | release" >&2
+  echo "使い方: $0 version <patch|minor|major|alpha|beta|rc|x.y.z[-beta.N]> | check | step <前の版> | plan | publish | retag | release" >&2
   exit 2
   ;;
 esac

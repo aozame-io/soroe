@@ -3,6 +3,7 @@
 #
 #   1. version: PR をマージすると公開されるか（version を変える、またはその版がまだ npm に無い）を見て、ラベルを付け直す。
 #      正式版に上げるなら `release`、プレリリースなら `prerelease`、変えないならどちらも外す
+#      版を変えるなら、前の版から数字を飛ばさずに 1 段だけ進んでいるかも確かめて、飛んでいたら落とす
 #   2. approval（チェック名「リリースの承認」）: 正式版に上げる PR のときだけ、環境 release-approval で動く。
 #      環境の Required reviewers（あおき）が Actions の画面で Approve するまで待ち、承認されたら通る。
 #      それ以外の PR ではスキップ（スキップは必須チェックとして通る扱い）
@@ -38,6 +39,10 @@ jobs:
     outputs:
       release: ${{ steps.check.outputs.release }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +66,10 @@ jobs:
             kind=prerelease
           else
             kind=release
+          fi
+          # 版を飛ばしたり戻したりしていないか（0.0.1 → 0.0.3 や 0.2.0 などは落とす）。落ちたらマージしない
+          if [[ $head != "$base" ]]; then
+            scripts/release.sh step "$base"
           fi
           case $kind in
             release) echo "version: $base → $head（正式版。マージには承認が要る）" | tee -a "$GITHUB_STEP_SUMMARY" ;;
