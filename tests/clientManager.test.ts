@@ -6,10 +6,15 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../src/types';
-import { deliver, fakeWindow, flush, jsonFetch, setupDom } from './dom';
+import { deliver, fakeWindow, flush, setupDom } from './dom';
 
+const REFS = [
+  { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },
+  { id: 'broken', title: 'Broken', url: 'https://broken.example', expanded: false },
+  { title: 'no id' },
+];
 setupDom(
-  '<div id="app"></div><script type="application/json" id="wc-config">{"title":"My Catalog","dev":true,"version":"0.0.1"}</script>',
+  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.1', refs: REFS })}</script>`,
 );
 
 const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): IndexEntry => {
@@ -38,6 +43,27 @@ const indexOf = (entries: IndexEntry[]) => ({
   entries: Object.fromEntries(entries.map((e) => [e.id, e])),
 });
 
+/** Another catalog composed in through `refs` (a Storybook 7+ index). */
+const REF_INDEX = {
+  v: 5,
+  entries: {
+    'card--basic': { id: 'card--basic', title: 'Card', name: 'Basic', type: 'story', tags: [] },
+    'card--docs': { id: 'card--docs', title: 'Card', name: 'Docs', type: 'docs' },
+    broken: { id: 'broken' },
+  },
+};
+let localIndex: unknown = indexOf(ENTRIES);
+const routedFetch = Object.assign(
+  async (input: string | URL | Request): Promise<Response> => {
+    const url = String(input);
+    if (url === 'https://design.example/index.json') return Response.json(REF_INDEX);
+    if (url === 'https://broken.example/index.json') throw new TypeError('network down');
+    if (url.startsWith('https://broken.example/')) return new Response('', { status: 404 });
+    return Response.json(localIndex);
+  },
+  { preconnect: () => undefined },
+);
+
 const preview = fakeWindow();
 type Socket = { listeners: Map<string, (ev: { data: unknown }) => void>; url: string };
 const sockets: Socket[] = [];
@@ -65,7 +91,7 @@ const lastPost = (): Record<string, unknown> =>
 const postsOf = (type: string): Record<string, unknown>[] =>
   (preview.posted as Record<string, unknown>[]).filter((m) => m['type'] === type);
 const fromPreview = (data: Record<string, unknown>): void => deliver(data, preview.win);
-const tool = (title: string): HTMLElement => $(`.wc-toolbar [title="${title}"]`);
+const tool = (title: string): HTMLElement => $(`.wc-toolbar [title^="${title}"]`);
 const tab = (label: string): HTMLElement => {
   const found = $$('.wc-tab').find((t) => t.textContent.startsWith(label));
   if (found === undefined) throw new Error(`no tab ${label}`);
@@ -127,10 +153,19 @@ const ARGS = {
 };
 
 beforeAll(async () => {
-  localStorage.setItem('wc:theme', '{broken json');
+  localStorage.setItem('wc:panelTab', '{broken json');
   localStorage.setItem('wc:panelH', '"240px"');
+  localStorage.setItem('wc:panelW', '"300px"');
   localStorage.setItem('wc:expanded', '["Components"]');
-  globalThis.fetch = jsonFetch(indexOf(ENTRIES));
+  globalThis.fetch = routedFetch;
+  spyOn(console, 'warn').mockImplementation(() => undefined);
+  // happy-dom never loads iframe pages and logs each attempt; the tests stand in for the preview.
+  const logError = console.error.bind(console);
+  spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    if (args[0] instanceof Error && args[0].message.includes('Iframe page loading is disabled'))
+      return;
+    logError(...args);
+  });
   Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', {
     configurable: true,
     get: () => preview.win,
@@ -167,7 +202,7 @@ beforeAll(async () => {
   history.replaceState(
     null,
     '',
-    '/?path=/story/components-button--secondary&globals={"grid":true}',
+    '/?path=/story/components-button--secondary&globals={"outline":true}',
   );
   await import('../src/client/manager/main');
   await flush();
@@ -204,14 +239,14 @@ describe('manager', () => {
       type: 'selectStory',
       id: 'components-button--secondary',
       viewMode: 'story',
-      globals: { theme: 'light', grid: true },
+      globals: { theme: 'light', outline: true },
     });
     const theme = $('select[aria-label="Theme"]', 'select');
     expect([...theme.options].map((o) => o.textContent)).toEqual(['Theme: light', 'Theme: Dark']);
     theme.value = '"dark"';
     change(theme);
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
-    expect(decodeURIComponent(location.search)).toContain('globals={"theme":"dark","grid":true}');
+    expect(decodeURIComponent(location.search)).toContain('globals={"theme":"dark","outline":true}');
     expect($('select[aria-label="locale"]')).toBeDefined();
   });
 
@@ -245,7 +280,9 @@ describe('manager', () => {
       args: { ...ARGS, label: 'Changed' },
       initialArgs: ARGS,
       argTypes: ARG_TYPES,
-      parameters: { backgrounds: { values: [{ name: 'brand', value: '#123456' }, { bad: 1 }] } },
+      parameters: {
+        backgrounds: { options: { brand: { name: 'Brand', value: '#123456' }, bad: { x: 1 } } },
+      },
       storyGlobals: {},
       source: '<Button />',
     });
@@ -431,8 +468,30 @@ describe('manager', () => {
     });
     expect($('.wc-play > .wc-error').textContent).toBe('outside a step');
     expect(tab('Interactions').querySelector('.wc-dot.is-failed')).not.toBeNull();
-    $('.wc-play .wc-btn').click();
+    $('.wc-play-head > .wc-btn:not(.wc-play-ctl)').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
+    // The step debugger: paused in the middle, every control and every step can be used.
+    fromPreview({
+      type: 'playStatus',
+      id: 'x',
+      status: 'paused',
+      steps: [
+        { label: 'click', status: 'passed', ms: 1 },
+        { label: 'nested', status: 'pending', depth: 1 },
+      ],
+    });
+    for (const label of ['Go to start', 'Go back', 'Go forward', 'Go to end']) {
+      const button = $(`.wc-play-ctl[title="${label}"]`, 'button');
+      expect(button.disabled).toBe(false);
+      button.click();
+    }
+    expect(postsOf('playControl').map((m) => m['action'])).toEqual(['start', 'back', 'next', 'end']);
+    $$('.wc-play li')[1]?.click();
+    expect(lastPost()).toMatchObject({ type: 'playControl', action: 'goto', index: 1 });
+    expect($$('.wc-play li')[1]?.getAttribute('style')).toBe('padding-left:16px');
+    // While it runs, steps cannot be jumped to.
+    fromPreview({ type: 'playStatus', id: 'x', status: 'running', steps: [{ label: 'a', status: 'pending' }] });
+    expect($('.wc-play li').title).toBe('');
   });
 
   test('Accessibility tab: turns checks on, sorts by impact, modes', () => {
@@ -514,7 +573,7 @@ describe('manager', () => {
       id: 'components-button--secondary',
       args: ARGS,
       initialArgs: ARGS,
-      parameters: { backgrounds: { values: [{ name: 'brand', value: '#123456' }] } },
+      parameters: { backgrounds: { options: { brand: { name: 'Brand', value: '#123456' } } } },
       storyGlobals: {},
     };
     fromPreview({ ...prepared, argTypes: {} });
@@ -524,7 +583,7 @@ describe('manager', () => {
     fromPreview({
       ...prepared,
       argTypes: ARG_TYPES,
-      storyGlobals: { backgrounds: 'brand', grid: true, theme: 'dark' },
+      storyGlobals: { backgrounds: 'brand', outline: true, viewport: 'tablet', theme: 'dark' },
     });
     expect($('select[aria-label="Background"]', 'select').disabled).toBe(true);
     expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
@@ -532,6 +591,16 @@ describe('manager', () => {
       true,
     );
     expect($('select[aria-label="Theme"]', 'select').disabled).toBe(true);
+    expect($('select[aria-label="Viewport"]', 'select').disabled).toBe(true);
+    expect($('.wc-iframe').style.width).toBe('834px');
+    // Addons a story switches off leave the toolbar.
+    fromPreview({
+      ...prepared,
+      argTypes: ARG_TYPES,
+      parameters: { backgrounds: { disable: true }, viewport: { disable: true } },
+    });
+    expect(() => $('select[aria-label="Background"]')).toThrow();
+    expect(() => $('select[aria-label="Viewport"]')).toThrow();
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
     expect($('select[aria-label="Background"]', 'select').disabled).toBe(false);
     fromPreview({ type: 'docsRendered', id: 'components-button--docs' });
@@ -551,17 +620,20 @@ describe('manager', () => {
     expect([...bg.options].map((o) => o.value)).toEqual(['', 'brand']);
     bg.value = 'brand';
     change(bg);
-    expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { backgrounds: 'brand' } });
+    expect(lastPost()).toMatchObject({
+      type: 'setGlobals',
+      globals: { backgrounds: { value: 'brand', grid: false } },
+    });
     expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
     const bg2 = $('select[aria-label="Background"]', 'select');
     bg2.value = '';
     change(bg2);
-    expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: {} });
+    expect(lastPost()).toMatchObject({ globals: { backgrounds: { grid: false } } });
 
-    tool('Toggle grid').click();
-    expect(lastPost()).toMatchObject({ globals: { grid: false } });
-    tool('Toggle outlines').click();
-    expect(lastPost()).toMatchObject({ globals: { outline: true } });
+    tool('Apply a grid').click();
+    expect(lastPost()).toMatchObject({ globals: { backgrounds: { grid: true } } });
+    tool('Apply outlines').click();
+    expect(lastPost()).toMatchObject({ globals: { outline: false } });
 
     const vp = $('select[aria-label="Viewport"]', 'select');
     vp.value = 'mobile1';
@@ -574,14 +646,16 @@ describe('manager', () => {
     tool('Rotate viewport').click();
     expect(iframe.style.width).toBe('568px');
     tool('Rotate viewport').click();
+    expect(lastPost()).toMatchObject({ globals: { viewport: { value: 'mobile1', isRotated: false } } });
     const vp2 = $('select[aria-label="Viewport"]', 'select');
-    vp2.value = 'responsive';
+    vp2.value = '';
     change(vp2);
     expect(iframe.style.width).toBe('100%');
+    expect(() => tool('Rotate viewport')).toThrow();
   });
 
   test('toolbar: reload, open, copy link, theme, panel, sidebar, fullscreen', async () => {
-    tool('Remount story').click();
+    tool('Remount component').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     tool('Open canvas in new tab').click();
     expect(opened.at(-1)).toStartWith('iframe.html?id=components-button--secondary&viewMode=story');
@@ -590,22 +664,20 @@ describe('manager', () => {
     await flush();
     expect(copied.at(-1)).toBe(location.href);
 
-    const { theme } = document.documentElement.dataset;
-    tool('Toggle theme').click();
-    expect(document.documentElement.dataset['theme']).not.toBe(theme);
-    tool('Toggle theme').click();
-    expect(document.documentElement.dataset['theme']).toBe(theme);
+    // Like Storybook, the UI follows the OS color scheme (happy-dom reports light).
+    expect(document.documentElement.dataset['theme']).toBe('light');
 
     const app = $('#app');
-    tool('Toggle addons panel [A]').click();
+    expect(tool('Toggle addons panel').title).toBe('Toggle addons panel [Alt A]');
+    tool('Toggle addons panel').click();
     expect(app.classList.contains('no-panel')).toBe(true);
-    tool('Toggle addons panel [A]').click();
-    tool('Toggle sidebar [S]').click();
+    tool('Toggle addons panel').click();
+    tool('Toggle sidebar').click();
     expect(app.classList.contains('no-sidebar')).toBe(true);
-    tool('Toggle sidebar [S]').click();
-    tool('Fullscreen [F]').click();
+    tool('Toggle sidebar').click();
+    tool('Go full screen').click();
     expect(app.classList.contains('no-sidebar')).toBe(true);
-    tool('Fullscreen [F]').click();
+    tool('Go full screen').click();
     expect(app.classList.contains('no-sidebar')).toBe(false);
   });
 
@@ -615,7 +687,7 @@ describe('manager', () => {
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
     expect(decodeURIComponent(location.search)).toBe(
-      '?path=/story/components-button--primary&globals={"theme":"dark","outline":true}',
+      '?path=/story/components-button--primary&globals={"theme":"dark","backgrounds":{"grid":true},"viewport":{"isRotated":false}}',
     );
 
     const before = preview.posted.length;
@@ -655,41 +727,88 @@ describe('manager', () => {
       'Button',
       'Badge',
       'Intro',
+      'Design',
+      'Card',
     ]);
   });
 
-  test('keyboard shortcuts, also forwarded from the preview', () => {
+  test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', () => {
     const selected = (): string | undefined => $('.wc-leaf.is-selected').dataset['id'];
-    key('j');
-    const afterJ = selected();
-    key('k');
+    const start = selected();
+    key('ArrowRight', { altKey: true });
+    expect(selected()).not.toBe(start);
+    key('ArrowLeft', { altKey: true });
+    expect(selected()).toBe(start);
     key('ArrowDown', { altKey: true });
-    expect(selected()).toBe(afterJ);
+    expect(selected()).toBe('intro--welcome');
     key('ArrowUp', { altKey: true });
-    key('/');
+    expect(selected()).toBe('components-badge--success');
+
+    key('k', { code: 'KeyK', metaKey: true });
     expect(document.activeElement).toBe($('.wc-search'));
-    key('q', {}, $('.wc-search'));
+    // Typing in the search box is not a shortcut, but ⌘K / Ctrl+K still is.
+    key('s', { code: 'KeyS', altKey: true }, $('.wc-search'));
+    key('k', { code: 'KeyK', ctrlKey: true }, $('.wc-search'));
     $('.wc-search', 'input').blur();
-    key('k', { metaKey: true });
-    expect(document.activeElement).toBe($('.wc-search'));
-    $('.wc-search', 'input').blur();
-    key('x', { ctrlKey: true });
     key('z');
+
     const app = $('#app');
-    key('s');
+    const toggles = (code: string, cls: string): void => {
+      key('x', { code, altKey: true });
+      expect(app.classList.contains(cls)).toBe(true);
+      key('x', { code, altKey: true });
+      expect(app.classList.contains(cls)).toBe(false);
+    };
+    toggles('KeyA', 'no-panel');
+    toggles('KeyT', 'no-toolbar');
+    toggles('KeyD', 'panel-right');
+    // macOS reports Alt+S as "ß": the physical key decides.
+    key('ß', { code: 'KeyS', altKey: true });
     expect(app.classList.contains('no-sidebar')).toBe(true);
-    fromPreview({ type: 'shortcut', key: 's', shift: false, alt: false, meta: false });
+    fromPreview({ type: 'shortcut', key: 'ß', code: 'KeyS', shift: false, alt: true, meta: false });
     expect(app.classList.contains('no-sidebar')).toBe(false);
-    key('a');
-    key('a');
-    key('f');
-    key('f');
+    // ⌘K with the sidebar hidden opens it first.
+    key('ß', { code: 'KeyS', altKey: true });
+    key('k', { code: 'KeyK', metaKey: true });
+    expect(app.classList.contains('no-sidebar')).toBe(false);
+    $('.wc-search', 'input').blur();
+
+    key('ƒ', { code: 'KeyF', altKey: true });
+    expect(app.classList.contains('no-sidebar')).toBe(true);
+    key('Escape');
+    expect(app.classList.contains('no-sidebar')).toBe(false);
+    key('Escape');
+
+    key('1', { code: 'Digit1' });
+    expect(document.activeElement?.classList.contains('wc-node')).toBe(true);
+    key('2', { code: 'Digit2' });
+    key('3', { code: 'Digit3' });
+
+    key('ArrowUp', { metaKey: true, shiftKey: true });
+    expect($$('.wc-branch').map((b) => b.textContent)).not.toContain('Card');
+    key('ArrowDown', { ctrlKey: true, shiftKey: true });
+    expect($$('.wc-branch').map((b) => b.textContent)).toContain('Card');
+
+    key('r', { code: 'KeyR', altKey: true });
+    expect(lastPost()).toMatchObject({ type: 'rerun' });
+    key('i', { code: 'KeyI', altKey: true, shiftKey: true });
+    expect(opened.at(-1)).toStartWith('iframe.html?id=');
+    key('l', { code: 'KeyL', altKey: true, shiftKey: true });
+
     const div = document.createElement('div');
     div.contentEditable = 'true';
     document.body.append(div);
-    key('s', {}, div);
+    key('ß', { code: 'KeyS', altKey: true }, div);
     expect(app.classList.contains('no-sidebar')).toBe(false);
     div.remove();
+  });
+
+  test('shortcut labels follow the platform', async () => {
+    const { shortcutLabel } = await import('../src/client/manager/shortcuts');
+    expect(shortcutLabel('search', true)).toBe('⌘ K');
+    expect(shortcutLabel('openInIsolation', true)).toBe('⌥ ⇧ I');
+    expect(shortcutLabel('prevStory', false)).toBe('Alt ←');
+    expect(shortcutLabel('collapseAll', false)).toBe('Ctrl ⇧ ↑');
   });
 
   test('docs entries switch the canvas to docs mode', () => {
@@ -705,7 +824,7 @@ describe('manager', () => {
     tool('Open canvas in new tab').click();
     // The standalone canvas keeps `false` globals; the manager URL drops them.
     expect(decodeURIComponent(opened.at(-1) ?? '')).toBe(
-      'iframe.html?id=intro--welcome&viewMode=docs&globals={"theme":"dark","grid":false,"outline":true}',
+      'iframe.html?id=intro--welcome&viewMode=docs&globals={"theme":"dark","outline":false,"backgrounds":{"grid":true},"viewport":{"isRotated":false}}',
     );
     fromPreview({ type: 'navigate', id: 'does-not--exist' });
     expect(document.title).toContain('Welcome');
@@ -729,6 +848,13 @@ describe('manager', () => {
     resizer.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
     expect($('.wc-iframe').style.pointerEvents).toBe('');
     expect(localStorage.getItem('wc:panelH')).toMatch(/px"$/u);
+    // With the panel on the right, the resizer sets its width.
+    key('x', { code: 'KeyD', altKey: true });
+    resizer.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true }));
+    resizer.dispatchEvent(new PointerEvent('pointermove', { clientX: 100, bubbles: true }));
+    resizer.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    expect(localStorage.getItem('wc:panelW')).toMatch(/px"$/u);
+    key('x', { code: 'KeyD', altKey: true });
   });
 
   test('dev server: index errors, MDX reloads, index changes', async () => {
@@ -746,16 +872,47 @@ describe('manager', () => {
     expect($('.wc-banner').hidden).toBe(true);
     expect(preview.reloads).toBe(1);
     // The selected story was removed: the first remaining story is selected instead.
-    globalThis.fetch = jsonFetch(indexOf(ENTRIES.filter((e) => e.name !== 'Primary')));
+    localIndex = indexOf(ENTRIES.filter((e) => e.name !== 'Primary'));
     await send({ type: 'update', files: ['x.stories.ts'], indexChanged: true });
     expect(document.title).toContain('Secondary');
-    globalThis.fetch = jsonFetch(indexOf([...ENTRIES, entry('New', 'One')]));
+    localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
     await send({ type: 'update', indexChanged: true });
     expect($$('.wc-branch').map((b) => b.textContent)).toContain('New');
     // Reconnects after the socket closes.
     socket?.listeners.get('close')?.({ data: undefined });
     await flush(1100);
     expect(sockets).toHaveLength(2);
+  });
+
+  test('composed catalogs (refs): sidebar, canvas and panel', async () => {
+    const branches = (): string[] => $$('.wc-branch').map((b) => b.textContent);
+    // A ref that fails to load is left out; an expanded one is open.
+    expect(branches()).toContain('Design');
+    expect(branches()).not.toContain('Broken');
+    // "Expand all" above opened the ref's components too.
+    $('.wc-leaf[data-id="design_card--basic"]').click();
+    const iframe = $('.wc-iframe', 'iframe');
+    expect(iframe.src).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
+    expect($('.wc-panel-body a').getAttribute('href')).toBe(
+      'https://design.example/?path=%2Fstory%2Fcard--basic',
+    );
+    expect($('.wc-panel-body').textContent).toContain('This story comes from “Design”');
+    // Messages from the other catalog's canvas are not ours.
+    fromPreview({ type: 'navigate', id: 'intro--welcome' });
+    expect(document.title).toContain('Basic');
+    tool('Open canvas in new tab').click();
+    expect(opened.at(-1)).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
+    $('.wc-leaf[data-id="design_card--docs"]').click();
+    expect($('.wc-panel-body').textContent).toContain('This page comes from');
+
+    // Back to a local story: our preview is loaded again and asked once it is ready.
+    history.pushState(null, '', '?path=/story/components-button--secondary');
+    globalThis.dispatchEvent(new PopStateEvent('popstate'));
+    expect(iframe.src).toEndWith('iframe.html');
+    const before = postsOf('selectStory').length;
+    fromPreview({ type: 'previewReady', globalTypes: {}, initialGlobals: {} });
+    expect(postsOf('selectStory')).toHaveLength(before + 1);
+    await flush();
   });
 
   test('a failing clipboard says so', async () => {
@@ -768,7 +925,7 @@ describe('manager', () => {
   });
 
   test('state: storage failures and backgrounds', async () => {
-    const { backgroundsOf, store } = await import('../src/client/manager/state');
+    const { store } = await import('../src/client/manager/state');
     const setItem = spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota');
     });
@@ -776,7 +933,6 @@ describe('manager', () => {
     setItem.mockRestore();
     localStorage.setItem('wc:bad', '{not json');
     expect(store.get('bad')).toBeUndefined();
-    expect(backgroundsOf({}).map((b) => b.name)).toEqual(['light', 'dark', 'gray']);
   });
 
   test('dom helpers', async () => {

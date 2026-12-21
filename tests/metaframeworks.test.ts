@@ -1,3 +1,4 @@
+import type { PluginBuilder } from 'bun';
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -23,7 +24,7 @@ import {
   srcDirOf,
 } from '../src/frameworks/nuxt/autoImports';
 import { sveltekit } from '../src/frameworks/sveltekit';
-import { compileCssModule } from '../src/plugins/cssModules';
+import { compileCssModule, setupCssModules } from '../src/plugins/cssModules';
 import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
@@ -113,6 +114,23 @@ describe('next.js', () => {
     );
     expect(code).toMatch(/header: "header_[\w-]+"/u);
     expect(code).toContain('data-css-module');
+  });
+
+  test('the CSS Modules loader is registered only for the dev server', async () => {
+    const loaders: ((a: { path: string }) => Promise<{ contents: string }>)[] = [];
+    const builder = (config: object): PluginBuilder =>
+      ({
+        config,
+        onLoad: (_: unknown, fn: (a: { path: string }) => Promise<{ contents: string }>) => {
+          loaders.push(fn);
+        },
+      }) as unknown as PluginBuilder;
+    setupCssModules(builder({ entrypoints: ['a.ts'] }));
+    expect(loaders).toHaveLength(0);
+    setupCssModules(builder({}));
+    const [load] = loaders;
+    const out = await load?.({ path: join(examples, 'nextjs/src/components/SiteHeader.module.css') });
+    expect(out?.contents).toContain('data-css-module');
   });
 });
 

@@ -136,6 +136,7 @@ type Runtime = {
   };
 };
 let runtime: Runtime;
+let failUnmount = false;
 let hot: Preview;
 
 beforeAll(async () => {
@@ -153,7 +154,14 @@ beforeAll(async () => {
   const vanilla = await import('../src/renderers/vanilla');
   const { start } = await import('../src/client/preview/runtime');
   hot = await start({
-    renderer: vanilla,
+    // A renderer whose unmount can be made to fail, to see message handler failures logged.
+    renderer: {
+      ...vanilla,
+      unmount: (el) => {
+        if (failUnmount) throw new Error('unmount broke');
+        vanilla.unmount(el);
+      },
+    },
     preview: {
       globalTypes: {
         theme: { defaultValue: 'light', toolbar: { items: ['light', 'dark'] } },
@@ -218,14 +226,17 @@ describe('preview runtime', () => {
     await flush();
     expect(root().textContent).toBe('Hi');
 
-    deliver({ type: 'setGlobals', globals: { backgrounds: 'dark', outline: true, grid: true } });
+    deliver({
+      type: 'setGlobals',
+      globals: { backgrounds: { value: 'dark', grid: true }, outline: true },
+    });
     await flush();
-    expect(document.body.style.background).toContain('#000');
+    expect(document.body.style.background).toContain('#333');
     expect(document.body.classList.contains('wc-outline')).toBe(true);
     expect(document.body.classList.contains('wc-grid')).toBe(true);
     deliver({
       type: 'setGlobals',
-      globals: { backgrounds: undefined, outline: false, grid: false },
+      globals: { backgrounds: undefined, outline: false },
     });
     await flush();
 
@@ -347,6 +358,27 @@ describe('preview runtime', () => {
     await flush();
   }, 15_000);
 
+  test('the interactions debugger replays and pauses; handler failures are logged', async () => {
+    posts = [];
+    deliver({ type: 'selectStory', id: 'button--played', viewMode: 'story' });
+    await flush();
+    deliver({ type: 'playControl', action: 'start' });
+    await flush();
+    expect(posted('playStatus').at(-1)).toMatchObject({ status: 'paused' });
+    deliver({ type: 'playControl', action: 'next' });
+    await flush();
+    deliver({ type: 'playControl', action: 'end' });
+    await flush();
+    expect(posted('playStatus').at(-1)).toMatchObject({ status: 'passed' });
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined);
+    failUnmount = true;
+    deliver({ type: 'playControl', action: 'goto', index: 0 });
+    await flush();
+    failUnmount = false;
+    expect(errors).toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
   test('keyboard shortcuts are forwarded unless the user is typing', () => {
     posts = [];
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));
@@ -355,7 +387,15 @@ describe('preview runtime', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', bubbles: true }));
     input.remove();
     expect(posted('shortcut')).toEqual([
-      { 'web-catalog': true, type: 'shortcut', key: 'f', shift: false, alt: false, meta: false },
+      {
+        'web-catalog': true,
+        type: 'shortcut',
+        key: 'f',
+        code: '',
+        shift: false,
+        alt: false,
+        meta: false,
+      },
     ] as unknown as ToManager[]);
   });
 

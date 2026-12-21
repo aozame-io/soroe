@@ -5,7 +5,7 @@ import { listenToManager, send } from '../src/client/channel';
 import { createActions } from '../src/client/preview/actions';
 import { mustFind } from '../src/client/preview/dom';
 import { createLoader, fetchIndex } from '../src/client/preview/loader';
-import { runPlay } from '../src/client/preview/play';
+import { createPlaySession, runPlay } from '../src/client/preview/play';
 import { parseJsonParam, sourceFor } from '../src/client/preview/previewAnnotations';
 import { serializable, serializeArgTypes } from '../src/client/serialize';
 import { prepareStory } from '../src/compose';
@@ -16,7 +16,7 @@ import {
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
 import type { IndexEntry, RendererModule, StoryContext } from '../src/types';
-import { jsonFetch, ORIGIN, setupDom } from './dom';
+import { flush, jsonFetch, ORIGIN, setupDom } from './dom';
 
 setupDom();
 
@@ -220,7 +220,7 @@ describe('play', () => {
       (status, steps, error) => {
         reports.push([status, steps.length, error]);
       },
-    );
+    ).done;
     expect(reports.at(-1)).toEqual(['failed', 2, 'nope']);
     await runPlay(
       () => Promise.reject(new Error('plain')),
@@ -228,7 +228,7 @@ describe('play', () => {
       (status, _steps, error) => {
         reports.push([status, 0, error]);
       },
-    );
+    ).done;
     expect(reports.at(-1)).toEqual(['failed', 0, 'plain']);
     await runPlay(
       () => {
@@ -239,7 +239,85 @@ describe('play', () => {
       (status, _steps, error) => {
         reports.push([status, 0, error]);
       },
-    );
+    ).done;
     expect(reports.at(-1)).toEqual(['failed', 0, 'text']);
+  });
+
+  const threeSteps = async ({ step }: StoryContext): Promise<void> => {
+    await step('one', () => undefined);
+    await step('two', async () => {
+      await step('nested', () => undefined);
+    });
+    await step('three', () => undefined);
+  };
+
+  test('pauses before an interaction, steps forward and runs to the end', async () => {
+    const statuses: string[] = [];
+    const run = runPlay(
+      threeSteps,
+      ctx(document.body),
+      (status, steps) => {
+        statuses.push(`${status}:${String(steps.length)}`);
+      },
+      { pauseAt: 1, expected: [{ label: 'x', status: 'passed' }, { label: 'y', status: 'passed', depth: 1 }, { label: 'z', status: 'passed' }] },
+    );
+    await flush();
+    // Paused after "one": the rest of the previous run is shown as pending.
+    expect(statuses.at(-1)).toBe('paused:3');
+    expect(run.position).toBe(1);
+    run.next();
+    await flush();
+    expect(run.position).toBe(2);
+    run.end();
+    await run.done;
+    expect(statuses.at(-1)).toBe('passed:4');
+  });
+
+  test('a cancelled run reports nothing more', async () => {
+    const statuses: string[] = [];
+    const run = runPlay(threeSteps, ctx(document.body), (status) => statuses.push(status), {
+      pauseAt: 0,
+    });
+    await flush();
+    run.cancel();
+    await run.done;
+    expect(statuses).toEqual(['running', 'paused']);
+  });
+
+  test('a session remembers the last run and maps debugger actions', async () => {
+    const session = createPlaySession();
+    expect(session.control('next')).toBeUndefined();
+    const posts: unknown[] = [];
+    await session.start('s', threeSteps, ctx(document.body), (m) => posts.push(m));
+    expect(posts.at(-1)).toMatchObject({ type: 'playStatus', id: 's', status: 'passed' });
+    const paused = session.start('s', threeSteps, ctx(document.body), (m) => posts.push(m), 2);
+    await flush();
+    expect(posts.at(-1)).toMatchObject({ status: 'paused' });
+    expect(session.control('next')).toBeUndefined();
+    await flush();
+    expect(session.control('back')).toBe(2);
+    await paused;
+    const again = session.start('s', threeSteps, ctx(document.body), (m) => posts.push(m), 1);
+    await flush();
+    expect(session.control('goto', -3)).toBe(0);
+    await again;
+    const failing = session.start(
+      'f',
+      () => Promise.reject(new Error('boom')),
+      ctx(document.body),
+      (m) => posts.push(m),
+    );
+    await failing;
+    expect(posts.at(-1)).toMatchObject({ status: 'failed', error: 'boom' });
+    const last = session.start('s', threeSteps, ctx(document.body), (m) => posts.push(m), 0);
+    await flush();
+    expect(session.control('start')).toBe(0);
+    await last;
+    const ended = session.start('s', threeSteps, ctx(document.body), (m) => posts.push(m), 0);
+    await flush();
+    session.control('end');
+    await ended;
+    expect(posts.at(-1)).toMatchObject({ status: 'passed' });
+    session.cancel();
   });
 });
