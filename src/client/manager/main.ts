@@ -28,8 +28,10 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { registerSettings } from './settings';
 import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
+import { treeStatuses } from './sidebarStatus';
 import { ancestorKeys, buildTree, filterEntries, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
+import { internal_fullStatusStore as fullStatusStore } from './statusApi';
 import { sidebarIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
 import { renderToolbar } from './toolbar';
@@ -96,11 +98,13 @@ const app: App = {
   },
   renderSidebar: () => {
     renderTagFilter();
+    const tree = buildTree(sidebarIndex());
     sidebarBody.replaceChildren(
       renderTree({
         options: getConfig().sidebar,
         plainGroups: refTitles(),
-        tree: buildTree(sidebarIndex()),
+        tree,
+        statuses: treeStatuses(tree, fullStatusStore.getAll()),
         selectedId: state.selectedId,
         expanded: state.expanded,
         matches: filterEntries(sidebarIndex(), state.query),
