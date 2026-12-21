@@ -17,6 +17,7 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 
 | Tool                        | Same as                                 | Arguments                                                                           |
 | --------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `stories-preview`           | `soroe tools stories preview`           | `stories` (array, required)                                                         |
 | `stories-changed`           | `soroe tools stories changed`           | `since` (string)                                                                    |
 | `stories-find-by-component` | `soroe tools stories find-by-component` | `componentPaths` (array, required), `maxDistance` (integer)                         |
 | `test-run`                  | `soroe tools test run`                  | `files` (array), `stories` (array), `changed` (boolean or string), `a11y` (boolean) |
@@ -29,6 +30,8 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 
 `inspect-screenshot` answers with the image as MCP image content, next to the text.
 
+`stories-preview` links point at the address the agent reached `/mcp` on.
+
 The answers are the same text as the [agent tools](./tools.md) print, with tools named the MCP way
 (`docs-show` instead of `bunx soroe tools docs show`); the docs tools answer the same as
 `@storybook/mcp` for the same catalog. They read the catalog as it is: after you save a file, the next call sees the
@@ -38,6 +41,5 @@ use only documented props.
 The endpoint speaks MCP's Streamable HTTP transport: JSON-RPC requests as `POST`, answered with JSON
 (no server-sent events, no sessions).
 
-**Not yet supported:** the MCP tools that need a running preview (`stories-preview`,
-`review-create`); `/mcp` in a static build or `soroe preview` (serve the build's
+**Not yet supported:** `review-create`; `/mcp` in a static build or `soroe preview` (serve the build's
 [manifests](./manifests.md) to `@storybook/mcp` instead).
