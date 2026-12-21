@@ -31,11 +31,22 @@ function backgroundValue(globals: Globals, parameters: Parameters): string {
   return (isRecord(match) ? stringOr(match['value']) : undefined) ?? name;
 }
 
+let features: Record<string, boolean> = {};
+
+/** `features` from the config: `backgrounds: false` / `outline: false` turn those globals off. */
+export function setFeatures(next: Record<string, boolean>): void {
+  features = next;
+}
+
 /** Built-in globals: `backgrounds`, `outline`, `grid`. */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
-  document.body.style.background = backgroundValue(globals, parameters);
-  document.body.classList.toggle('wc-outline', globals['outline'] === true);
-  document.body.classList.toggle('wc-grid', globals['grid'] === true);
+  const backgrounds = features['backgrounds'] !== false;
+  document.body.style.background = backgrounds ? backgroundValue(globals, parameters) : '';
+  document.body.classList.toggle(
+    'wc-outline',
+    features['outline'] !== false && globals['outline'] === true,
+  );
+  document.body.classList.toggle('wc-grid', backgrounds && globals['grid'] === true);
 }
 
 export function setLayout(layout: unknown): void {

@@ -36,7 +36,7 @@ export default defineConfig({
     './addons/notes/index.ts',
     { id: 'tokens', manager: './addons/tokens/manager.ts' }, // その場で書いた定義
   ],
-  disableAddons: ['design'], // 組み込みを切る
+  features: { measure: false, outline: false }, // 組み込みを切る（Storybook の features）
 });
 ```
 
@@ -211,5 +211,5 @@ Storybook と同じ形の入口として `addons.register(id, api => …)`・`ad
 - `types` は `PANEL` と `TOOL` だけ（`TAB`・`TOOLEXTRA`・ページは無い。道具は `area: 'end'` で右側に置ける）
 - 登録は main.ts のプリセット（`managerEntries` / `previewAnnotations`）ではなく、`defineAddon` の `manager` / `preview`
 - preview 側の `onStoryRendered` などのフックはこちら独自（Storybook ではデコレーターの中で行う）
-- 組み込みの essentials（Controls など）は切れない。measure など上の 5 つは `disableAddons` で切れる（Storybook は main.ts の `features`）
+- 組み込み機能は Storybook と同じ `features`（actions・backgrounds・controls・interactions・measure・outline・toolbars・viewport）で切る。themes・pseudo-states・links・design は `addons` に書いたときだけ入る
 - import 先が違う（`storybook/manager-api` → `web-catalog/manager`、`storybook/theming` → `web-catalog/theming` など）

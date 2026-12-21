@@ -7,6 +7,7 @@
  * Plain HTML works too: `<a data-wc-title="Inputs/Button" data-wc-story="Second">` (Storybook's
  * `data-sb-kind` / `data-sb-story` are understood as well).
  */
+import { defineAddon } from '../../addon';
 import { toId } from '../../csf';
 import { indexEntries, navigate } from '../../previewApi';
 import { resolveStoryId } from '../../storyLinks';
@@ -37,3 +38,6 @@ export function hrefTo(title: string, name: string): Promise<string> {
 export const withLinks: Decorator = (Story) => Story();
 
 export { navigate } from '../../previewApi';
+
+/** Addon definition (`addons: ['web-catalog/addons/links']`): makes the link attributes clickable. */
+export default defineAddon({ id: 'links', preview: './setup.ts' });

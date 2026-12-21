@@ -105,9 +105,10 @@ export default defineConfig({
   staticDir: 'public',
   outDir: 'catalog-static',
   port: 6006,
-  // アドオン（docs/ADDONS.md）。組み込みは disableAddons で切れる
-  addons: ['./addons/notes/index.ts'],
-  disableAddons: [],
+  // アドオン（docs/ADDONS.md）。themes などは使うものだけ足す（Storybook と同じ opt-in）
+  addons: ['web-catalog/addons/themes', './addons/notes/index.ts'],
+  // 組み込み機能を切る（Storybook の main.ts の features と同じ名前）
+  features: { measure: false },
 });
 ```
 
