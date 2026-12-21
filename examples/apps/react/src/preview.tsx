@@ -14,7 +14,8 @@ export const globalTypes = {
   },
 };
 export const initialGlobals = { theme: 'light' };
-export const parameters = { layout: 'centered' };
+// An accessibility violation fails the story in `soroe test` (and in Storybook's test runner)
+export const parameters = { layout: 'centered', a11y: { test: 'error' } };
 
 export const decorators = [
   (Story: () => React.ReactNode, { globals }: { globals: Record<string, unknown> }) => (

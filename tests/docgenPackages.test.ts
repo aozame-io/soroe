@@ -196,7 +196,9 @@ describe('story files with package components', () => {
     expect(await ask('spec=%40acme%2Fui&name=Nope')).toBeNull();
     // the dev modules queued their package components to be read while the server is idle
     expect(pendingPrewarm()).toBeGreaterThan(0);
-    await Bun.sleep(1100);
+    // the queue starts after 1 s of quiet; poll instead of sleeping a fixed time (slow CI runners)
+    // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+    for (let i = 0; i < 100 && pendingPrewarm() > 0; i += 1) await Bun.sleep(50);
     expect(pendingPrewarm()).toBe(0);
     const localCode = await Bun.file(dev.get(files[1] ?? '') ?? '').text();
     expect(localCode).toMatch(/"Local".*, true\]/u);

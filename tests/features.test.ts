@@ -57,6 +57,39 @@ describe('storySort', () => {
     ]);
   });
 
+  test('names missing from an order without "*" go after the listed ones', () => {
+    const sorted = sortEntries(entries, { order: ['Patterns'] });
+    expect(names(sorted)).toEqual([
+      'Patterns/Login:Empty',
+      'Components/Badge:Zeta',
+      'Components/Badge:Alpha',
+      'Components/Button:Docs',
+      'Components/Button:Primary',
+      'Intro:Welcome',
+    ]);
+  });
+
+  test('a title that is the start of another comes first', () => {
+    const nested = [entry('Forms/Input', 'Basic'), entry('Forms', 'Input')];
+    expect(names(sortEntries(nested))).toEqual(['Forms:Input', 'Forms/Input:Basic']);
+    expect(names(sortEntries(nested.toReversed()))).toEqual(['Forms:Input', 'Forms/Input:Basic']);
+    // a story of the parent and a child component differ one level below the title: by name
+    const parent = [entry('Forms/Zed', 'Basic'), entry('Forms', 'Alpha')];
+    expect(names(sortEntries(parent))).toEqual(['Forms:Alpha', 'Forms/Zed:Basic']);
+  });
+
+  test('stories of one component keep file order unless alphabetical', () => {
+    const badge = entries.filter((e) => e.title === 'Components/Badge');
+    expect(names(sortEntries(badge, { method: 'alphabetical' }))).toEqual([
+      'Components/Badge:Alpha',
+      'Components/Badge:Zeta',
+    ]);
+    expect(names(sortEntries(badge, { method: 'configure' }))).toEqual([
+      'Components/Badge:Zeta',
+      'Components/Badge:Alpha',
+    ]);
+  });
+
   test('a compare function', () => {
     const sorted = sortEntries(entries, (a, b) => b.title.localeCompare(a.title));
     expect(sorted[0]?.title).toBe('Patterns/Login');
@@ -70,11 +103,20 @@ describe('argTypes if / mapping', () => {
     expect(includeConditionalArg({ if: { arg: 'outlined' } }, args, {})).toBe(true);
     expect(includeConditionalArg({ if: { arg: 'outlined', truthy: false } }, args, {})).toBe(false);
     expect(includeConditionalArg({ if: { arg: 'size', eq: 'lg' } }, args, {})).toBe(true);
+    expect(includeConditionalArg({ if: { arg: 'size', eq: 'sm' } }, args, {})).toBe(false);
     expect(includeConditionalArg({ if: { arg: 'size', neq: 'lg' } }, args, {})).toBe(false);
+    expect(includeConditionalArg({ if: { arg: 'size', neq: 'sm' } }, args, {})).toBe(true);
+    // eq / neq compare by value, so a falsy match still counts
+    expect(
+      includeConditionalArg({ if: { arg: 'outlined', eq: false } }, { outlined: false }, {}),
+    ).toBe(true);
     expect(includeConditionalArg({ if: { arg: 'label', exists: true } }, args, {})).toBe(false);
     expect(
       includeConditionalArg({ if: { global: 'theme', eq: 'dark' } }, args, { theme: 'dark' }),
     ).toBe(true);
+    expect(
+      includeConditionalArg({ if: { global: 'theme', eq: 'dark' } }, args, { theme: 'light' }),
+    ).toBe(false);
   });
 
   test('mapping replaces option keys (also inside arrays)', () => {

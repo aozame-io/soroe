@@ -65,6 +65,9 @@ test.describe('manager', () => {
     test('shows an empty state when nothing matches', async ({ catalog }) => {
       await catalog.search().fill('no-such-story-xyz');
       await expect(catalog.page.locator('.soroe-sidebar a[data-id]')).toHaveCount(0);
+      await expect(catalog.page.locator('.soroe-sidebar .soroe-empty')).toHaveText(
+        'No stories match your search.',
+      );
     });
 
     test('opens the first match with Enter and clears with Escape', async ({ catalog }) => {
@@ -72,6 +75,11 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await catalog.search().press('Enter');
       await expect(catalog.page).toHaveURL(/path=\/story\/patterns-loginform--invalid-submit/u);
+      // the story's play function types into the preview; let it finish, or it takes the focus
+      // from the search box between the fill and the Escape below
+      await expect(
+        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-dot'),
+      ).toHaveClass(/is-passed/u);
       await catalog.search().fill('login');
       await catalog.search().press('Escape');
       await expect(catalog.search()).toHaveValue('');

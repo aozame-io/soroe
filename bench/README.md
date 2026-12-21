@@ -17,6 +17,7 @@ see `lib/common.ts`), installs its own pinned dependencies under `$WORK`, and wr
 | `mdx.ts`, `mdx-install.ts` | MDX compilers                                                                               |
 | `aot.ts`, `prebuilt.ts`    | Bun AOT executables, prebuilt JS                                                            |
 | `profile/`                 | where soroe's own JS spends time                                                            |
+| `mutation/`                | how many planted bugs the unit tests catch (mutation sample, see docs/TEST-QUALITY.md)      |
 
 ## run.ts: soroe vs Storybook (React + Vite)
 

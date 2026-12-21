@@ -15,7 +15,8 @@ export const globalTypes = {
   },
 };
 export const initialGlobals = { theme: 'light' };
-export const parameters = { layout: 'centered' };
+// An accessibility violation fails the story in `soroe test` (and in Storybook's test runner)
+export const parameters = { layout: 'centered', a11y: { test: 'error' } };
 
 // The usual Svelte decorator: a wrapper component that renders the story as its children.
 export const decorators = [
