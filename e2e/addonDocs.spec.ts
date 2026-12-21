@@ -3,12 +3,18 @@ import { expect, test } from './fixtures';
 
 test.describe('addon-docs', () => {
   test('should render an autodocs page with every story', async ({ catalog }) => {
-    await catalog.open('react', 'path=/docs/components-badge--docs');
+    await catalog.open('vanilla', 'path=/docs/html-alert--docs');
     const docs = catalog.docsRoot();
-    await expect(docs.getByRole('heading', { level: 1 })).toHaveText('Badge');
-    await expect(docs.getByRole('heading', { name: 'Success' })).toBeVisible();
-    await expect(docs.getByRole('heading', { name: 'Square' })).toBeVisible();
-    await expect(docs).toContainText('v1.2.0');
+    await expect(docs.getByRole('heading', { level: 1 })).toHaveText('Alert');
+    await expect(docs.getByRole('heading', { name: 'Error' })).toBeVisible();
+    await expect(docs.getByRole('heading', { name: 'As Dom Node' })).toBeVisible();
+    await expect(docs).toContainText('Something went wrong.');
+  });
+
+  test('should add autodocs only to components tagged "autodocs"', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-badge--info');
+    await expect(catalog.sidebarItem('components-badge--info')).toBeVisible();
+    await expect(catalog.sidebarItem('components-badge--docs')).toHaveCount(0);
   });
 
   test('should render an MDX page attached to a component', async ({ catalog }) => {
@@ -35,7 +41,7 @@ test.describe('addon-docs', () => {
   });
 
   test('should hide story-only tools and the addons panel on docs pages', async ({ catalog }) => {
-    await catalog.open('react', 'path=/docs/components-badge--docs');
+    await catalog.open('react', 'path=/docs/guides-status-badges--docs');
     await expect(catalog.tool('Zoom in')).toHaveCount(0);
     await expect(catalog.toolSelect('Viewport')).toHaveCount(0);
     await expect(catalog.toolSelect('Background')).toBeVisible();

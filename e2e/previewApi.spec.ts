@@ -10,8 +10,8 @@ test.describe('preview-api', () => {
   });
 
   test('should open a docs page from a direct link', async ({ catalog }) => {
-    await catalog.open('react', 'path=/docs/components-badge--docs');
-    await expect(catalog.sidebarItem('components-badge--docs')).toHaveClass(/is-selected/u);
+    await catalog.open('react', 'path=/docs/components-button--docs');
+    await expect(catalog.sidebarItem('components-button--docs')).toHaveClass(/is-selected/u);
     await expect(catalog.docsRoot()).toBeVisible();
   });
 
