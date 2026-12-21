@@ -43,6 +43,8 @@ export function createController(o: ControllerOptions) {
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
   let token = 0;
+  // axe runs only when the manager's Accessibility tab is open, or for `web-catalog test`.
+  let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
   let hooksCleanup: (() => Promise<void>) | undefined;
 
@@ -89,12 +91,26 @@ export function createController(o: ControllerOptions) {
         onNavigate: (id) => post({ type: 'navigate', id }),
       });
     } else if (entry.html === undefined) {
-      const mod = await load(entry.importPath);
+      // Every CSF file with this title contributes stories to the page (the first one owns the meta).
+      const paths = [
+        entry.importPath,
+        ...Object.values(index.entries)
+          .filter(
+            (e) =>
+              e.title === entry.title && e.importPath !== entry.importPath && e.type === 'story',
+          )
+          .map((e) => e.importPath),
+      ];
+      const unique = [...new Set(paths)];
+      const loaded = await Promise.all(unique.map((p) => load(p)));
       if (mine !== token) return;
+      const modules = new Map(unique.map((p, i) => [p, loaded[i] ?? {}]));
+      const mod = modules.get(entry.importPath) ?? {};
       const meta = isRecord(mod['default']) ? mod['default'] : {};
       applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
       docsCleanup = await renderDocs({
         mod,
+        modules,
         entry,
         index,
         preview,
@@ -165,7 +181,12 @@ export function createController(o: ControllerOptions) {
 
   async function reportA11y(mine: number, prepared: PreparedStory): Promise<void> {
     const mode = a11yMode(prepared.parameters);
-    if (mode === 'off' || mine !== token) return;
+    if (mine !== token) return;
+    if (mode === 'off') {
+      post({ type: 'a11yResults', id: prepared.id, mode, violations: [] });
+      return;
+    }
+    if (!a11yEnabled) return;
     const violations = await checkA11y(root, prepared.parameters);
     if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, violations });
   }
@@ -251,6 +272,15 @@ export function createController(o: ControllerOptions) {
     },
     async rerun(): Promise<void> {
       if (current !== undefined) await select(current.entry.id, 'story', current.args);
+    },
+    /** Turn checks on (and check the story on screen) or off. */
+    async setA11y(enabled: boolean): Promise<void> {
+      a11yEnabled = enabled;
+      if (enabled && current !== undefined && docsId === undefined)
+        await reportA11y(token, current.prepared);
+    },
+    a11yOn(): void {
+      a11yEnabled = true;
     },
     get current(): Current | undefined {
       return current;
