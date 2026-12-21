@@ -1,32 +1,49 @@
 /** CSF helpers shared by the server (indexer) and the browser (preview). */
 
+// `sanitize`, `toId` and `storyNameFromExport` are ports of Storybook's `storybook/internal/csf`
+// (MIT, see THIRD_PARTY_NOTICES.md), kept behaviour-for-behaviour identical so story ids and
+// `?path=/story/<id>` URLs match Storybook. Storybook's regexes have no `u` flag; ours do (lint), so
+// letter classes are spelled `[A-Za-z]` instead of using `i`: with `u`, `i` would also match `ſ`/`K`.
+
 export function sanitize(input: string): string {
   return input
     .toLowerCase()
-    .replaceAll(/[\s’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, '-')
+    .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, '-')
     .replaceAll(/-+/gu, '-')
     .replace(/^-+/u, '')
     .replace(/-+$/u, '');
 }
 
-export function toId(kind: string, name: string): string {
-  const k = sanitize(kind);
-  const n = sanitize(name);
-  if (k === '' || n === '') throw new Error(`Invalid story id for kind="${kind}" name="${name}"`);
-  return `${k}--${n}`;
+function sanitizeSafe(input: string, part: 'kind' | 'name'): string {
+  const sanitized = sanitize(input);
+  if (sanitized === '') {
+    throw new Error(`Invalid ${part} '${input}', must include alphanumeric characters`);
+  }
+  return sanitized;
 }
 
-// The word rules of lodash's `startCase`, which Storybook uses for names (and therefore ids).
-const WORDS =
-  /\p{Lu}?\p{Ll}+(?=[^\p{L}]|\p{Lu}|$)|\p{Lu}+(?=[^\p{L}\d]|\p{Lu}\p{Ll}|$)|\p{Lu}?\p{Ll}+|\p{Lu}+|\d+/gu;
+/** `toId('Example/Button', 'Primary')` -> `example-button--primary`. An empty name gives the kind id alone. */
+export function toId(kind: string, name?: string): string {
+  const k = sanitizeSafe(kind, 'kind');
+  return name === undefined || name === '' ? k : `${k}--${sanitizeSafe(name, 'name')}`;
+}
 
 /**
- * Same as Storybook (`startCase`): `PrimaryButton` -> `Primary Button`, `Format12H` -> `Format 12 H`,
- * `snake_case` -> `Snake Case`.
+ * Storybook's `toStartCaseStr`: `PrimaryButton` -> `Primary Button`, `Format12H` -> `Format 12 H`,
+ * `snake_case` -> `Snake Case`. Non-ASCII letters are kept as they are (`通常` -> `通常`).
  */
 export function storyNameFromExport(key: string): string {
-  const words = key.replaceAll(/['’]/gu, '').match(WORDS) ?? [];
-  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return key
+    .replaceAll('_', ' ')
+    .replaceAll('-', ' ')
+    .replaceAll('.', ' ')
+    .replaceAll(/([^\n])([A-Z])([a-z])/gu, '$1 $2$3')
+    .replaceAll(/([a-z])([A-Z])/gu, '$1 $2')
+    .replaceAll(/([A-Za-z])(\d)/gu, '$1 $2')
+    .replaceAll(/(\d)([A-Za-z])/gu, '$1 $2')
+    .replaceAll(/(\s|^)(\w)/gu, (_match, space: string, c: string) => `${space}${c.toUpperCase()}`)
+    .replaceAll(/ +/gu, ' ')
+    .trim();
 }
 
 type StoryFilter = string[] | RegExp | undefined;

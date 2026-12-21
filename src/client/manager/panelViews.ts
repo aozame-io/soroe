@@ -1,5 +1,6 @@
 /** Contents of the Actions, Interactions and Code tabs. */
 import { isRecord } from '../../guards';
+import type { PlayStatus } from '../channel';
 import { highlightInto } from '../highlight';
 import type { App } from './app';
 import { h, icon } from './dom';
@@ -68,7 +69,41 @@ export function actionsView(app: App): HTMLElement {
   );
 }
 
-const STATUS_LABEL = { running: 'Running…', passed: 'Pass', failed: 'Fail' } as const;
+const STATUS_LABEL = {
+  running: 'Running…',
+  paused: 'Paused',
+  passed: 'Pass',
+  failed: 'Fail',
+} as const;
+
+type PlayAction = 'start' | 'back' | 'next' | 'end';
+
+/** Storybook's debugger controls: go to start, back, forward, go to end. */
+function debuggerControls(app: App, status: PlayStatus, position: number): HTMLElement {
+  const finished = status === 'passed' || status === 'failed';
+  const canRewind = (status === 'paused' || finished) && position > 0;
+  const canForward = status === 'paused';
+  const button = (action: PlayAction, label: string, text: string, enabled: boolean) =>
+    h(
+      'button',
+      {
+        class: 'wc-btn wc-play-ctl',
+        title: label,
+        'aria-label': label,
+        disabled: !enabled,
+        onClick: () => app.post({ type: 'playControl', action }),
+      },
+      text,
+    );
+  return h(
+    'div',
+    { class: 'wc-play-controls', role: 'group', 'aria-label': 'Debugger' },
+    button('start', 'Go to start', '⏮', canRewind),
+    button('back', 'Go back', '◀', canRewind),
+    button('next', 'Go forward', '▶', canForward),
+    button('end', 'Go to end', '⏭', canForward),
+  );
+}
 
 export function interactionsView(app: App): HTMLElement {
   const { play } = state;
@@ -81,12 +116,21 @@ export function interactionsView(app: App): HTMLElement {
       ' function.',
     );
   }
-  const steps = play.steps.map((s) =>
+  const position = play.steps.filter((s) => s.status !== 'pending').length;
+  const jumpable = play.status !== 'running';
+  const steps = play.steps.map((s, index) =>
     h(
       'li',
-      { class: `is-${s.status}` },
+      {
+        class: `is-${s.status} ${jumpable ? 'is-jumpable' : ''}`,
+        style: `padding-left:${String((s.depth ?? 0) * 16)}px`,
+        title: jumpable ? 'Go to this interaction' : undefined,
+        onClick: jumpable
+          ? () => app.post({ type: 'playControl', action: 'goto', index })
+          : undefined,
+      },
       h('span', { class: `wc-dot is-${s.status}` }),
-      s.label,
+      h('code', null, s.label),
       s.ms === undefined ? null : h('span', { class: 'wc-muted' }, ` ${s.ms} ms`),
       s.error === undefined ? null : h('pre', { class: 'wc-error' }, s.error),
     ),
@@ -95,15 +139,20 @@ export function interactionsView(app: App): HTMLElement {
   return h(
     'div',
     { class: 'wc-play' },
-    h('div', { class: `wc-play-status is-${play.status}` }, STATUS_LABEL[play.status]),
+    h(
+      'div',
+      { class: 'wc-play-head' },
+      h('div', { class: `wc-play-status is-${play.status}` }, STATUS_LABEL[play.status]),
+      debuggerControls(app, play.status, position),
+      h(
+        'button',
+        { class: 'wc-btn', onClick: () => app.post({ type: 'rerun' }) },
+        icon('reload', 14),
+        'Rerun',
+      ),
+    ),
     h('ol', null, steps),
     unattributed ? h('pre', { class: 'wc-error' }, play.error) : null,
-    h(
-      'button',
-      { class: 'wc-btn', onClick: () => app.post({ type: 'rerun' }) },
-      icon('reload', 14),
-      'Rerun',
-    ),
   );
 }
 

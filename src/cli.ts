@@ -3,12 +3,14 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { BuildError, VERSION } from './builder';
-import { loadConfig } from './config';
+import { bunfigPlugins, loadConfig } from './config';
 import { buildIndex } from './indexer';
 import { init } from './init';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV, serveBunfig } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
+import { MISSING_MODES } from './visual';
+import type { ScreenshotOptions } from './visualRunner';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -21,6 +23,7 @@ ${log.bold('Commands')}
   build        Build a static catalog into --out (default: catalog-static)
   preview      Serve a built static catalog
   test [text]  Render every story in headless Chrome and run play / a11y checks
+               (--visual also compares screenshots with the baselines)
   index        Print the story index as JSON
   init         Create a config, preview file and an example story
 
@@ -29,9 +32,14 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
-  --renderer <name>  react | vanilla | hono | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
+  --visual           test: screenshot every story and compare with its baseline
+  -u, --update       test: write the screenshots as the new baselines (implies --visual)
+  --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
+  --report <dir>     test: visual report folder (default: catalog-visual-report)
+  --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
   -h, --help         Show help
   -v, --version      Show version
 `;
@@ -40,6 +48,7 @@ type Options = {
   cwd: string;
   positionals: string[];
   browser: string | undefined;
+  screenshots: ScreenshotOptions | undefined;
   host: string | undefined;
   open: boolean;
   overrides: {
@@ -72,11 +81,13 @@ async function restartWithMocks(o: Options): Promise<number | undefined> {
   if (process.env[MOCKS_ENV] !== undefined) return undefined;
   const config = await loadConfig(o.cwd, o.overrides);
   if (config.mocks.length === 0) return undefined;
-  const userBunfig = Bun.file(resolve('bunfig.toml'));
+  const userBunfig = Bun.file(join(o.cwd, 'bunfig.toml'));
   const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
   const bunfig = join(config.cacheDir, 'bunfig.toml');
   await Bun.write(bunfig, serveBunfig(text));
-  const child = Bun.spawn([process.execPath, `--config=${bunfig}`, ...process.argv.slice(1)], {
+  const args = [`--config=${bunfig}`, ...process.argv.slice(1), '--cwd', o.cwd];
+  const child = Bun.spawn([process.execPath, ...args], {
+    cwd: o.cwd,
     stdio: ['inherit', 'inherit', 'inherit'],
     env: { ...process.env, [MOCKS_ENV]: encodeMocks(config.mocks, config.cacheDir) },
   });
@@ -84,7 +95,34 @@ async function restartWithMocks(o: Options): Promise<number | undefined> {
   return child.exited;
 }
 
+/** Set on the re-executed dev process so it never re-executes again. */
+const DEV_CHILD = 'WEB_CATALOG_DEV_CHILD';
+
+/**
+ * Bun's dev server takes bundler plugins (Tailwind, .vue, ...) only from the bunfig.toml
+ * of the process's working directory. When `--cwd` points elsewhere and the project
+ * lists plugins, run the dev server again from the project directory.
+ */
+async function devFromProjectDir(o: Options): Promise<boolean> {
+  if (process.env[DEV_CHILD] !== undefined || resolve(process.cwd()) === o.cwd) return false;
+  const plugins = await bunfigPlugins(o.cwd);
+  if (plugins.length === 0) return false;
+  const child = Bun.spawn([process.execPath, ...process.argv.slice(1), '--cwd', o.cwd], {
+    cwd: o.cwd,
+    env: { ...process.env, [DEV_CHILD]: '1' },
+    stdio: ['inherit', 'inherit', 'inherit'],
+  });
+  const forward = (signal: NodeJS.Signals) => () => {
+    child.kill(signal);
+  };
+  process.on('SIGINT', forward('SIGINT'));
+  process.on('SIGTERM', forward('SIGTERM'));
+  const code = await child.exited;
+  return process.exit(code);
+}
+
 async function dev(o: Options): Promise<void> {
+  if (await devFromProjectDir(o)) return;
   const exitCode = await restartWithMocks(o);
   if (exitCode !== undefined) process.exit(exitCode);
   const { startDevServer } = await import('./server');
@@ -132,6 +170,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
+      screenshots: o.screenshots,
       ...o.overrides,
     });
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
@@ -140,6 +179,25 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
     if (failed > 0) process.exit(1);
   },
 };
+
+function screenshotOptions(values: {
+  visual: boolean;
+  update: boolean;
+  snapshots?: string | undefined;
+  report?: string | undefined;
+  missing?: string | undefined;
+}): ScreenshotOptions | undefined {
+  if (!values.visual && !values.update) return undefined;
+  const missing = MISSING_MODES.find((m) => m === values.missing);
+  if (values.missing !== undefined && missing === undefined)
+    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
+  return {
+    update: values.update,
+    dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
+    reportDir: values.report === undefined ? undefined : resolve(values.report),
+    missing,
+  };
+}
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -152,6 +210,11 @@ async function main(): Promise<void> {
       out: { type: 'string', short: 'o' },
       renderer: { type: 'string' },
       browser: { type: 'string' },
+      visual: { type: 'boolean', default: false },
+      update: { type: 'boolean', short: 'u', default: false },
+      snapshots: { type: 'string' },
+      report: { type: 'string' },
+      missing: { type: 'string' },
       open: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
@@ -174,6 +237,7 @@ async function main(): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
+    screenshots: screenshotOptions(values),
     host: values.host,
     open: values.open,
     overrides: {

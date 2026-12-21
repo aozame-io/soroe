@@ -54,6 +54,22 @@ test('serveDir serves files and refuses paths outside the root', async () => {
   }
 });
 
+test('bunfig.toml plugins are used by the static build (Tailwind CSS v4)', async () => {
+  const cwd = join(import.meta.dir, '../examples/tailwind');
+  const tailwindOut = join(outDir, 'tailwind');
+  const res = await buildStatic({ cwd, outDir: tailwindOut, quiet: true });
+  const css = await Promise.all(
+    res.files.filter((f) => f.endsWith('.css')).map((f) => Bun.file(join(tailwindOut, f)).text()),
+  );
+  const all = css.join('\n');
+  // utilities used in stories, the theme added with @theme and classes written in MDX
+  expect(all).toContain('.bg-brand-500');
+  expect(all).toContain('--color-brand-500');
+  expect(all).toContain('.bg-brand-50');
+  // nothing is left for the browser to process
+  expect(all).not.toContain('@import "tailwindcss"');
+});
+
 test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
   const root = join(import.meta.dir, '../examples/react');
   const copy = join(root, 'node_modules/.cache/web-catalog/renderers/react.tsx');

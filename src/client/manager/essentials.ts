@@ -6,13 +6,14 @@
 import type { App } from './app';
 import { isChanged, renderControls, visibleRows } from './controls';
 import { h } from './dom';
-import { setViewport, setZoom } from './layout';
+import { backgroundTools, outlineTool, toggleOutline, viewportTools } from './essentialTools';
+import { setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
-import { backgroundsOf, feature, globalOf, LOCKED, state, VIEWPORTS } from './state';
+import { feature, state } from './state';
 import { panelBody } from './ui';
-import { toolButton, toolSelect } from './widgets';
+import { toolButton } from './widgets';
 
 /** While the user is typing in a control, only refresh the "changed" markers instead of re-rendering. */
 function markChanged(): void {
@@ -53,57 +54,6 @@ function controlsView(app: App, el: HTMLElement): Element | null {
 
 const isStory = (ctx: ManagerContext): boolean => ctx.viewMode !== 'docs';
 
-function backgroundTool(app: App): HTMLElement {
-  const bgs = backgroundsOf(state.parameters);
-  const { value: current, locked } = globalOf('backgrounds');
-  const swatch =
-    bgs.find((b) => b.name === current)?.value ??
-    (typeof current === 'string' ? current : 'transparent');
-  return toolSelect({
-    label: locked ? LOCKED : 'Background',
-    disabled: locked,
-    prefix: h('span', { class: 'wc-swatch-dot', style: `background:${swatch}` }),
-    items: [
-      { value: '', title: 'Background' },
-      ...bgs.map((b) => ({ value: b.name, title: b.name })),
-    ],
-    value: typeof current === 'string' ? current : '',
-    onChange: (v) => {
-      app.setGlobals({ backgrounds: v === '' ? undefined : v });
-    },
-  });
-}
-
-function toggleGlobal(app: App, key: 'grid' | 'outline', title: string): HTMLElement {
-  const { value, locked } = globalOf(key);
-  const on = value === true;
-  return toolButton(key, locked ? LOCKED : title, () => app.setGlobals({ [key]: !on }), on, locked);
-}
-
-function viewportTools(app: App): (HTMLElement | null)[] {
-  const select = toolSelect({
-    label: 'Viewport',
-    items: Object.entries(VIEWPORTS).map(([k, v]) => ({
-      value: k,
-      title: v.size === undefined ? v.name : `${v.name} ${v.size.w}×${v.size.h}`,
-    })),
-    value: state.viewport,
-    onChange: (v) => {
-      setViewport(app, v);
-    },
-  });
-  const rotate =
-    state.viewport === 'responsive'
-      ? null
-      : toolButton(
-          'rotate',
-          'Rotate viewport',
-          () => setViewport(app, state.viewport, !state.rotated),
-          state.rotated,
-        );
-  return [select, rotate];
-}
-
 function registerPanels(app: App): void {
   if (feature('controls')) {
     addPanel({
@@ -129,7 +79,7 @@ function registerPanels(app: App): void {
       title: 'Interactions',
       order: 30,
       badge: () => state.play?.steps.length ?? 0,
-      status: () => state.play?.status,
+      status: () => (state.play?.status === 'paused' ? 'running' : state.play?.status),
       render: () => interactionsView(app),
     });
   }
@@ -156,28 +106,21 @@ function registerTools(app: App): void {
     ],
   });
   // As in Storybook, the grid belongs to the backgrounds feature.
-  if (feature('backgrounds')) {
-    addTool({ id: 'storybook/background', order: 20, render: () => backgroundTool(app) });
-    addTool({
-      id: 'storybook/background/grid',
-      order: 30,
-      render: () => toggleGlobal(app, 'grid', 'Toggle grid'),
-    });
-  }
+  if (feature('backgrounds'))
+    addTool({ id: 'storybook/background', order: 20, render: () => backgroundTools(app) });
   if (feature('outline')) {
     addShortcut({
       id: 'storybook/outline-outline',
       label: 'Toggle Outline',
       keys: ['alt', 'O'],
       run: () => {
-        if (!globalOf('outline').locked)
-          app.setGlobals({ outline: globalOf('outline').value !== true });
+        toggleOutline(app);
       },
     });
     addTool({
       id: 'storybook/outline',
       order: 40,
-      render: () => toggleGlobal(app, 'outline', 'Apply outlines to the preview [alt O]'),
+      render: () => outlineTool(app, 'Apply outlines to the preview [alt O]'),
     });
   }
   if (feature('viewport'))

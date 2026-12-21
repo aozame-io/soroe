@@ -16,12 +16,13 @@ const preview: Preview = {
       locales: { en: 'English', ja: '日本語', ar: 'العربية' },
       defaultLocale: 'en',
     },
+    // Same shape as Storybook 9: options keyed by id, selected via `globals.backgrounds.value`.
     backgrounds: {
-      values: [
-        { name: 'light', value: '#ffffff' },
-        { name: 'dark', value: '#16161d' },
-        { name: 'brand', value: '#eef0ff' },
-      ],
+      options: {
+        light: { name: 'Light', value: '#ffffff' },
+        dark: { name: 'Dark', value: '#16161d' },
+        brand: { name: 'Brand', value: '#eef0ff' },
+      },
     },
   },
   decorators: [

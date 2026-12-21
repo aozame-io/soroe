@@ -1,101 +1,92 @@
-/**
- * Keyboard shortcuts with Storybook's defaults (`Alt+F` fullscreen, `Alt+A` panel, `Alt+S`
- * sidebar, `Alt+T` toolbar, `Ctrl/⌘+K` search, `Alt+←/→` story, `Alt+↑/↓` component, `Alt+R`
- * remount, `1`/`2`/`3` focus). Addons add theirs with `api.setAddonShortcut`.
- */
+/** Storybook's default keyboard shortcuts, bound to manager actions. */
+import type { IndexEntry } from '../../types';
 import type { App } from './app';
-import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
-import { panelPosition, setPanelPosition } from './managerLayout';
-import { addShortcut, findShortcut, getConfig, setConfig } from './registry';
-import { controlOrMetaKey, type KeyEventLike } from './shortcut';
-import { filterEntries, leafOrder } from './sidebar';
-import { state } from './state';
-import { iframe, panelBody, search, sidebarBody } from './ui';
+import {
+  exitFullscreen,
+  toggleFullscreen,
+  togglePanel,
+  togglePanelPosition,
+  toggleSidebar,
+  toggleToolbar,
+} from './layout';
+import { findShortcut, getConfig } from './registry';
+import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
+import { branchKeys, filterEntries, leafOrder } from './sidebar';
+import { state, store } from './state';
+import { copy, iframe, panelBody, search, sidebarBody } from './ui';
+import { iframeUrl } from './url';
 
-function leaves(): ReturnType<typeof leafOrder> {
+function visibleLeaves(): IndexEntry[] {
   const matches = filterEntries(state.index, state.query);
   return leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
 }
 
+/** Alt+←/→: previous / next story in sidebar order. */
 function stepStory(app: App, delta: number): void {
-  const list = leaves();
-  const i = list.findIndex((e) => e.id === state.selectedId);
-  const next = list.at((i + delta) % list.length);
+  const leaves = visibleLeaves();
+  const i = leaves.findIndex((e) => e.id === state.selectedId);
+  const next = leaves.at((i + delta) % leaves.length);
   if (next !== undefined) app.select(next.id);
 }
 
+/** Alt+↑/↓: first entry of the previous / next component. */
 function stepComponent(app: App, delta: number): void {
-  const list = leaves();
-  const titles = [...new Set(list.map((e) => e.title))];
-  const current = list.find((e) => e.id === state.selectedId)?.title;
-  const title = titles.at((titles.indexOf(current ?? '') + delta) % titles.length);
-  const next = list.find((e) => e.title === title);
+  const firsts = visibleLeaves().filter((e, i, all) => all[i - 1]?.title !== e.title);
+  const current =
+    state.selectedId === undefined ? undefined : state.index.entries[state.selectedId];
+  const i = firsts.findIndex((e) => e.title === current?.title);
+  const next = firsts.at((i + delta) % firsts.length);
   if (next !== undefined) app.select(next.id);
 }
 
-function focus(el: HTMLElement | null | undefined): void {
-  el?.focus();
+function setExpanded(app: App, keys: string[]): void {
+  state.expanded = new Set(keys);
+  store.set('expanded', keys);
+  app.renderSidebar();
 }
 
-/** Registers the core shortcuts (Storybook's `defaultShortcuts` that apply to this UI). */
-export function registerCoreShortcuts(app: App): void {
-  const core: [string, string, string[], () => void][] = [
-    ['fullScreen', 'Go full screen', ['alt', 'F'], () => toggleFullscreen(app)],
-    ['togglePanel', 'Toggle addons', ['alt', 'A'], () => togglePanel(app)],
-    ['toggleNav', 'Toggle sidebar', ['alt', 'S'], () => toggleSidebar(app)],
-    [
-      'panelPosition',
-      'Change addons orientation',
-      ['alt', 'D'],
-      () => {
-        setPanelPosition(panelPosition() === 'right' ? 'bottom' : 'right');
-      },
-    ],
-    [
-      'toolbar',
-      'Toggle canvas toolbar',
-      ['alt', 'T'],
-      () => {
-        setConfig({ showToolbar: getConfig().showToolbar === false });
-      },
-    ],
-    [
-      'search',
-      'Focus search',
-      [controlOrMetaKey(), 'K'],
-      () => {
-        search.focus();
-        search.select();
-      },
-    ],
-    [
-      'focusNav',
-      'Focus sidebar',
-      ['1'],
-      () => focus(sidebarBody.querySelector<HTMLElement>('.is-selected') ?? search),
-    ],
-    ['focusIframe', 'Focus canvas', ['2'], () => iframe.contentWindow?.focus()],
-    [
-      'focusPanel',
-      'Focus addons',
-      ['3'],
-      () => focus(panelBody.querySelector<HTMLElement>('button, input, select, a')),
-    ],
-    ['prevComponent', 'Previous component', ['alt', 'ArrowUp'], () => stepComponent(app, -1)],
-    ['nextComponent', 'Next component', ['alt', 'ArrowDown'], () => stepComponent(app, 1)],
-    ['prevStory', 'Previous story', ['alt', 'ArrowLeft'], () => stepStory(app, -1)],
-    ['nextStory', 'Next story', ['alt', 'ArrowRight'], () => stepStory(app, 1)],
-    ['remount', 'Remount component', ['alt', 'R'], () => app.post({ type: 'rerun' })],
-  ];
-  for (const [id, label, keys, run] of core) addShortcut({ id, label, keys, run });
+// ---------- keyboard (Storybook's default shortcuts) ----------
+function actions(app: App): Record<ShortcutAction, () => void> {
+  return {
+    fullScreen: () => toggleFullscreen(app),
+    togglePanel: () => togglePanel(app),
+    panelPosition: () => togglePanelPosition(app),
+    toggleNav: () => toggleSidebar(app),
+    toolbar: () => toggleToolbar(app),
+    search: () => {
+      if (!state.sidebarOpen) toggleSidebar(app);
+      search.focus();
+      search.select();
+    },
+    focusNav: () => sidebarBody.querySelector<HTMLElement>('.is-selected, .wc-node')?.focus(),
+    focusIframe: () => iframe.focus(),
+    focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
+    prevComponent: () => stepComponent(app, -1),
+    nextComponent: () => stepComponent(app, 1),
+    prevStory: () => stepStory(app, -1),
+    nextStory: () => stepStory(app, 1),
+    collapseAll: () => setExpanded(app, []),
+    expandAll: () => setExpanded(app, branchKeys(state.index)),
+    remount: () => app.post({ type: 'rerun' }),
+    openInIsolation: () => {
+      globalThis.open(iframeUrl(), '_blank');
+    },
+    copyStoryLink: () => void copy(location.href, 'Link copied'),
+    escape: () => exitFullscreen(app),
+  };
 }
 
-/** Runs the shortcut the event triggers. Returns true when one ran. */
-export function handleShortcut(e: KeyEventLike): boolean {
+/** Runs the core action (Storybook's defaults) or an addon's `setAddonShortcut` for the combo. */
+export function handleShortcut(app: App, combo: KeyCombo): boolean {
   if (getConfig().enableShortcuts === false) return false;
-  const shortcut = findShortcut(e);
-  shortcut?.run();
-  return shortcut !== undefined;
+  const action = matchShortcut(combo);
+  if (action !== undefined) {
+    actions(app)[action]();
+    return true;
+  }
+  const addon = findShortcut(combo);
+  addon?.run();
+  return addon !== undefined;
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -103,9 +94,17 @@ function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-export function listenToKeyboard(): void {
+export function installKeyboard(app: App): void {
   document.addEventListener('keydown', (e) => {
-    if (isTyping(e.target)) return;
-    if (handleShortcut(e)) e.preventDefault();
+    const combo = {
+      key: e.key,
+      code: e.code,
+      alt: e.altKey,
+      shift: e.shiftKey,
+      meta: e.metaKey || e.ctrlKey,
+    };
+    // ⌘K still works from inside the search box; everything else waits until typing stops.
+    if (isTyping(e.target) && matchShortcut(combo) !== 'search') return;
+    if (handleShortcut(app, combo)) e.preventDefault();
   });
 }

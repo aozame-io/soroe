@@ -85,8 +85,6 @@ const ICONS = {
   expand: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
   panel: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 10h12"/>',
   sidebar: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12"/>',
-  moon: '<path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5Z"/>',
-  sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',

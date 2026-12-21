@@ -24,39 +24,38 @@ import {
 
 const key = (
   k: string,
-  mods: Partial<Record<'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey', boolean>> = {},
+  mods: Partial<Record<'alt' | 'meta' | 'shift', boolean>> = {},
   code?: string,
 ) => ({
   key: k,
   code,
-  altKey: false,
-  ctrlKey: false,
-  metaKey: false,
-  shiftKey: false,
+  alt: false,
+  meta: false,
+  shift: false,
   ...mods,
 });
 
 describe('shortcuts (Storybook key collections)', () => {
   test('modifiers must match exactly; letters ignore case', () => {
-    expect(matchShortcut(key('f', { altKey: true }), ['alt', 'F'])).toBe(true);
+    expect(matchShortcut(key('f', { alt: true }), ['alt', 'F'])).toBe(true);
     expect(matchShortcut(key('f'), ['alt', 'F'])).toBe(false);
     expect(matchShortcut(key('m'), ['M'])).toBe(true);
-    expect(matchShortcut(key('m', { ctrlKey: true }), ['M'])).toBe(false);
-    expect(matchShortcut(key('ArrowUp', { altKey: true }), ['alt', 'ArrowUp'])).toBe(true);
+    expect(matchShortcut(key('m', { meta: true }), ['M'])).toBe(false);
+    expect(matchShortcut(key('ArrowUp', { alt: true }), ['alt', 'ArrowUp'])).toBe(true);
     expect(matchShortcut(key(' '), ['space'])).toBe(true);
     expect(matchShortcut(key('x'), [])).toBe(false);
   });
 
   test('Alt+letter on macOS types another character: the physical key still matches', () => {
-    expect(matchShortcut(key('ƒ', { altKey: true }, 'KeyF'), ['alt', 'F'])).toBe(true);
-    expect(matchShortcut(key('¡', { altKey: true }, 'Digit1'), ['alt', '1'])).toBe(true);
+    expect(matchShortcut(key('ƒ', { alt: true }, 'KeyF'), ['alt', 'F'])).toBe(true);
+    expect(matchShortcut(key('¡', { alt: true }, 'Digit1'), ['alt', '1'])).toBe(true);
   });
 
   test('a symbol ignores the Shift it needs unless the shortcut names it', () => {
-    expect(matchShortcut(key('?', { shiftKey: true }), ['?'])).toBe(true);
-    expect(
-      matchShortcut(key(',', { shiftKey: true, ctrlKey: true }), ['control', 'shift', ',']),
-    ).toBe(true);
+    expect(matchShortcut(key('?', { shift: true }), ['?'])).toBe(true);
+    expect(matchShortcut(key(',', { shift: true, meta: true }), ['control', 'shift', ','])).toBe(
+      true,
+    );
   });
 
   test('labels', () => {
@@ -244,6 +243,6 @@ describe('addons.register / addons.add (Storybook shape)', () => {
   });
 
   test('registered shortcuts are found by key event', () => {
-    expect(findShortcut(key('q', { altKey: true, shiftKey: true }))).toBeUndefined();
+    expect(findShortcut(key('q', { alt: true, shift: true }))).toBeUndefined();
   });
 });

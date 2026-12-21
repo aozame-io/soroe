@@ -44,24 +44,6 @@ function readConfig(): ManagerConfig {
 
 export const config = readConfig();
 
-export type Viewport = { name: string; size?: { w: number; h: number } };
-
-export const VIEWPORTS: Record<string, Viewport> = {
-  responsive: { name: 'Responsive' },
-  mobile1: { name: 'Small mobile', size: { w: 320, h: 568 } },
-  mobile2: { name: 'Large mobile', size: { w: 414, h: 896 } },
-  tablet: { name: 'Tablet', size: { w: 834, h: 1112 } },
-  desktop: { name: 'Desktop', size: { w: 1280, h: 800 } },
-};
-
-export type Background = { name: string; value: string };
-
-const DEFAULT_BACKGROUNDS: Background[] = [
-  { name: 'light', value: '#ffffff' },
-  { name: 'dark', value: '#1b1c1f' },
-  { name: 'gray', value: '#f3f4f6' },
-];
-
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
 
 /** localStorage wrapper. Values are read back as `unknown` and narrowed by the caller. */
@@ -82,6 +64,10 @@ export const store = {
     }
   },
 };
+
+function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
+  return options.find((o) => o === value) ?? fallback;
+}
 
 function storedBoolean(k: string, fallback: boolean): boolean {
   const v = store.get(k);
@@ -114,9 +100,9 @@ export type State = {
   activePanel: string | undefined;
   panelOpen: boolean;
   sidebarOpen: boolean;
+  toolbarOpen: boolean;
+  panelPosition: 'bottom' | 'right';
   fullscreen: boolean;
-  viewport: string;
-  rotated: boolean;
   zoom: number;
   previewReady: boolean;
   urlArgs: Args | undefined;
@@ -147,9 +133,9 @@ export const state: State = {
   activePanel: undefined,
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
+  toolbarOpen: storedBoolean('toolbarOpen', true),
+  panelPosition: oneOf(store.get('panelPosition'), ['bottom', 'right'], 'bottom'),
   fullscreen: false,
-  viewport: stringOr(store.get('viewport'), 'responsive'),
-  rotated: storedBoolean('rotated', false),
   zoom: 1,
   previewReady: false,
   urlArgs: undefined,
@@ -172,17 +158,6 @@ export function diffArgs(): Args {
       ([k, v]) =>
         !(isRecord(v) && '__fn' in v) && JSON.stringify(v) !== JSON.stringify(state.initialArgs[k]),
     ),
-  );
-}
-
-export function backgroundsOf(parameters: Record<string, unknown>): Background[] {
-  const bg = parameters['backgrounds'];
-  const values = isRecord(bg) ? bg['values'] : undefined;
-  if (!Array.isArray(values)) return DEFAULT_BACKGROUNDS;
-  return values.flatMap((v: unknown) =>
-    isRecord(v) && typeof v['name'] === 'string' && typeof v['value'] === 'string'
-      ? [{ name: v['name'], value: v['value'] }]
-      : [],
   );
 }
 

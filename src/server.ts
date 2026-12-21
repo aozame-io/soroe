@@ -11,6 +11,8 @@ import {
   writePreviewEntry,
 } from './builder';
 import { loadConfig, type UserConfig } from './config';
+import { RENDER_ENDPOINT } from './frameworks/astro/key';
+import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
@@ -47,6 +49,12 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
     log.warn('module mocks are ignored by this dev server: start it with `web-catalog dev`');
   }
+  // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
+  if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
+    log.warn(
+      `bunfig.toml plugins of ${config.root} are only used when web-catalog starts there (run it from that directory)`,
+    );
+  }
 
   const first = await buildIndex(config);
   let indexJson = JSON.stringify(first.index);
@@ -78,10 +86,17 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             headers: { 'content-type': 'text/javascript; charset=utf-8' },
           }),
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
+        // Astro projects: the preview asks the server for the HTML of `.astro` components
+        [RENDER_ENDPOINT]: astroHandler(() => config),
+        // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;
           return new Response(indexJson, {
-            headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+            headers: {
+              'content-type': 'application/json',
+              'cache-control': 'no-store',
+              'access-control-allow-origin': '*',
+            },
           });
         },
       },

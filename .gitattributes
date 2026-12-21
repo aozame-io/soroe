@@ -1,6 +1,5 @@
-# 改行は LF にそろえる（Windows で clone しても husky のフックが動くように）
+# 改行は LF にそろえる（Windows で clone しても sh で読むフックの rc が動くように）
 * text=auto eol=lf
-.husky/** text eol=lf
 
 *.png binary
 *.woff2 binary

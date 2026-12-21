@@ -950,8 +950,20 @@
     },
     {
       // 端末で動く CLI。Node の標準モジュールと標準出力・終了コードを使ってよい。
-      "files": ["src/cli.ts", "src/log.ts", "src/runner.ts"],
+      "files": ["src/cli.ts", "src/log.ts", "src/runner.ts", "src/visualRunner.ts"],
       "rules": {
+        "no-console": "off",
+        "unicorn/no-process-exit": "off"
+      }
+    },
+    {
+      // bin/ は npm / pnpm / yarn で入れた人の手元で **Node が** 最初に動かす起動シム（bun を探して本体を起こす）。
+      // Node の ESM は拡張子を省けないので `./findBun.js` と書く。起動の一瞬だけ動くので同期 API でよい。
+      // 見つからなければ標準エラーに案内を出して終了コードで返す
+      "files": ["bin/**"],
+      "rules": {
+        "no-restricted-imports": "off",
+        "node/no-sync": "off",
         "no-console": "off",
         "unicorn/no-process-exit": "off"
       }

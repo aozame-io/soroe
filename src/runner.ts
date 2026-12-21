@@ -13,7 +13,16 @@ import { isRecord } from './guards';
 import { log } from './log';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
+import { withTimeout } from './timeout';
 import type { IndexEntry } from './types';
+import { isVisualFailure, type VisualResult } from './visual';
+import {
+  checkVisual,
+  finishVisual,
+  prepareVisual,
+  reportVisual,
+  type ScreenshotOptions,
+} from './visualRunner';
 
 export type TestOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -23,6 +32,8 @@ export type TestOptions = Partial<UserConfig> & {
   browser?: string | undefined;
   /** Milliseconds per story before it counts as failed. */
   timeout?: number | undefined;
+  /** Take a screenshot of every story and compare it with its baseline (visual tests). */
+  screenshots?: ScreenshotOptions | undefined;
 };
 
 export type TestSummary = {
@@ -30,6 +41,8 @@ export type TestSummary = {
   failed: number;
   skipped: number;
   results: StoryResult[];
+  /** Only with `screenshots`. */
+  visual?: { results: VisualResult[]; report: string } | undefined;
 };
 
 /** Stories to run: `!test` opts a story (or a whole file via meta tags) out. */
@@ -61,18 +74,6 @@ function backend(browser: string | undefined): Bun.WebView.Backend {
   return path === undefined || path === ''
     ? { type: 'chrome', url: false, argv }
     : { type: 'chrome', url: false, path, argv };
-}
-
-async function withTimeout<T>(task: Promise<T>, ms: number, what: string): Promise<T> {
-  const timer = Promise.withResolvers<never>();
-  const id = setTimeout(() => {
-    timer.reject(new Error(`${what} timed out after ${String(ms)} ms`));
-  }, ms);
-  try {
-    return await Promise.race([task, timer.promise]);
-  } finally {
-    clearTimeout(id);
-  }
 }
 
 async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
@@ -127,7 +128,11 @@ async function runOne(view: Bun.WebView, entry: IndexEntry, timeout: number): Pr
 }
 
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
-  const { filter, browser, timeout = 15_000, ...buildOptions } = opts;
+  const { filter, browser, timeout = 15_000, screenshots, ...buildOptions } = opts;
+  const visualRun =
+    screenshots === undefined
+      ? undefined
+      : await prepareVisual(opts.cwd, buildOptions, screenshots, timeout);
   const outDir = await mkdtemp(join(tmpdir(), 'web-catalog-test-'));
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
   let view: Bun.WebView | undefined;
@@ -141,14 +146,32 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
 
     log.info(`testing ${log.bold(String(run.length))} stories`);
     const results: StoryResult[] = [];
+    const visual: VisualResult[] = [];
     for (const entry of run) {
       // oxlint-disable-next-line no-await-in-loop -- 1つのプレビューを使い回すのでストーリーは順番に実行する
-      const result = await runOne(view, entry, timeout);
+      let result = await runOne(view, entry, timeout);
+      const shots =
+        visualRun === undefined || result.status === 'failed'
+          ? []
+          : // oxlint-disable-next-line no-await-in-loop -- 同上
+            await checkVisual(view, entry, visualRun);
+      const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
+      if (visualFailures > 0) {
+        const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
+        result = { ...result, status: 'failed', error };
+      }
       report(entry, result);
+      reportVisual(shots);
       results.push(result);
+      visual.push(...shots);
     }
     const failed = results.filter((r) => r.status === 'failed').length;
-    return { passed: results.length - failed, failed, skipped, results };
+    const summary: TestSummary = { passed: results.length - failed, failed, skipped, results };
+    if (visualRun === undefined) return summary;
+    return {
+      ...summary,
+      visual: { results: visual, report: await finishVisual(visualRun, visual) },
+    };
   } finally {
     view?.close();
     await server.current?.stop(true);

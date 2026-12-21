@@ -14,6 +14,7 @@
   --radius: 6px;
   --sidebar-w: 260px;
   --panel-h: 280px;
+  --panel-w: 400px;
   --toolbar-h: 40px;
   --font:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
@@ -278,11 +279,6 @@ kbd {
   grid-template-rows: var(--toolbar-h) 1fr 0 0;
 }
 
-#app.panel-right .wc-main {
-  grid-template-rows: var(--toolbar-h) 1fr;
-  grid-template-columns: minmax(0, 1fr) 5px var(--panel-w, 400px);
-}
-
 #app.is-page .wc-main {
   display: none;
 }
@@ -519,6 +515,10 @@ kbd {
   padding: 24px;
   color: var(--muted);
   text-align: center;
+}
+
+.wc-empty a {
+  color: var(--accent);
 }
 
 .wc-empty code {
@@ -877,9 +877,39 @@ input[type="range"].wc-input {
   background: #fde8eb;
 }
 
-.wc-play-status.is-running {
+.wc-play-status.is-running,
+.wc-play-status.is-paused {
   color: var(--warn);
   background: #fff4d6;
+}
+
+.wc-play-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.wc-play-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.wc-play-ctl:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.wc-play li.is-jumpable {
+  cursor: pointer;
+}
+
+.wc-play li.is-jumpable:hover {
+  background: var(--hover, rgb(127 127 127 / 8%));
+}
+
+.wc-play li.is-pending {
+  opacity: 0.45;
 }
 
 .wc-dot {
@@ -1096,6 +1126,38 @@ input[type="range"].wc-input {
   display: none;
 }
 
+/* Alt+T hides the toolbar, Alt+D moves the addon panel to the right (as in Storybook) */
+#app.no-toolbar {
+  --toolbar-h: 0px;
+}
+
+#app.no-toolbar .wc-toolbar {
+  visibility: hidden;
+  overflow: hidden;
+}
+
+#app.panel-right .wc-main {
+  grid-template-rows: var(--toolbar-h) 1fr;
+  grid-template-columns: 1fr 5px var(--panel-w);
+}
+
+#app.panel-right.no-panel .wc-main {
+  grid-template-columns: 1fr 0 0;
+}
+
+#app.panel-right .wc-toolbar {
+  grid-column: 1 / -1;
+}
+
+#app.panel-right .wc-resizer {
+  cursor: col-resize;
+}
+
+#app.panel-right .wc-panel {
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+
 .wc-a11y-list {
   padding: 0;
   margin: 0;
@@ -1199,19 +1261,6 @@ input[type="range"].wc-input {
   overflow-wrap: anywhere;
 }
 
-/* addons.setConfig({ showToolbar: false }) */
-#app.no-toolbar .wc-main {
-  grid-template-rows: 0 1fr 5px var(--panel-h);
-}
-
-#app.no-toolbar .wc-toolbar {
-  display: none;
-}
-
-#app.no-toolbar.no-panel .wc-main {
-  grid-template-rows: 0 1fr 0 0;
-}
-
 /* addon pages (types.experimental_PAGE) */
 .wc-page {
   display: none;
@@ -1224,34 +1273,4 @@ input[type="range"].wc-input {
 
 #app.is-page .wc-page {
   display: block;
-}
-
-/* addons.setConfig({ panelPosition: 'right' }) or Alt+D */
-#app.panel-right .wc-toolbar {
-  grid-row: 1;
-  grid-column: 1;
-}
-
-#app.panel-right .wc-canvas-area {
-  grid-row: 2;
-  grid-column: 1;
-}
-
-#app.panel-right .wc-resizer {
-  grid-row: 1 / 3;
-  grid-column: 2;
-  cursor: col-resize;
-}
-
-#app.panel-right .wc-panel {
-  grid-row: 1 / 3;
-  grid-column: 3;
-}
-
-#app.panel-right.no-panel .wc-main {
-  grid-template-columns: minmax(0, 1fr) 0 0;
-}
-
-#app.panel-right.no-toolbar .wc-main {
-  grid-template-rows: 0 1fr;
 }

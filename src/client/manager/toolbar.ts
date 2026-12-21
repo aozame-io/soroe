@@ -4,6 +4,7 @@ import type { App } from './app';
 import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { getConfig, visibleTools, type ManagerContext } from './registry';
+import { shortcutLabel } from './shortcuts';
 import { feature, globalOf, LOCKED, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
@@ -65,7 +66,12 @@ export function renderToolbar(app: App): void {
   const items: Item[] = [
     core(
       'sidebar',
-      toolButton('sidebar', 'Toggle sidebar [alt S]', () => toggleSidebar(app), state.sidebarOpen),
+      toolButton(
+        'sidebar',
+        `Toggle sidebar [${shortcutLabel('toggleNav')}]`,
+        () => toggleSidebar(app),
+        state.sidebarOpen,
+      ),
     ),
     core('sidebar', toolSeparator()),
     ...tools(ctx, 'start'),
@@ -82,11 +88,18 @@ export function renderToolbar(app: App): void {
     ...tools(ctx, 'end'),
     core(
       'remount',
-      toolButton('reload', 'Remount component [alt R]', () => app.post({ type: 'rerun' })),
+      toolButton('reload', `Remount component [${shortcutLabel('remount')}]`, () =>
+        app.post({ type: 'rerun' }),
+      ),
     ),
     core(
       'fullscreen',
-      toolButton('expand', 'Go full screen [alt F]', () => toggleFullscreen(app), state.fullscreen),
+      toolButton(
+        'expand',
+        `Go full screen [${shortcutLabel('fullScreen')}]`,
+        () => toggleFullscreen(app),
+        state.fullscreen,
+      ),
     ),
     core(
       'eject',
@@ -101,7 +114,12 @@ export function renderToolbar(app: App): void {
     story
       ? core(
           'addons',
-          toolButton('panel', 'Toggle addons [alt A]', () => togglePanel(app), state.panelOpen),
+          toolButton(
+            'panel',
+            `Toggle addons panel [${shortcutLabel('togglePanel')}]`,
+            () => togglePanel(app),
+            state.panelOpen,
+          ),
         )
       : null,
   ];

@@ -1,6 +1,7 @@
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { isRecord, stringArray } from '../../guards';
+import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { fetchIndex } from '../preview/loader';
@@ -8,12 +9,20 @@ import { startAddons } from './api';
 import type { App } from './app';
 import { managerContext } from './context';
 import { debounce, h } from './dom';
-import { handleShortcut, listenToKeyboard, registerCoreShortcuts } from './keyboard';
+import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { applyManagerConfig, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import {
+  isShowingRef,
+  loadRefs,
+  pointCanvas,
+  refEntryOf,
+  refIndexEntries,
+  renderRefPanel,
+} from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { config, state, store } from './state';
@@ -48,7 +57,8 @@ const app: App = {
     state.selectedId = id;
     state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
     document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
-    if (state.previewReady) requestSelected(app, false);
+    // A composed (ref) entry is shown by the other catalog's own iframe
+    if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
     syncUrl(!push);
     if (changed) dispatchEvent(STORY_CHANGED, [id]);
     app.renderSidebar();
@@ -61,6 +71,7 @@ const app: App = {
     state.globals = { ...state.globals, ...patch };
     app.post({ type: 'setGlobals', globals: patch });
     syncUrl();
+    applyViewport();
     app.renderToolbar();
     const { globals, storyGlobals, userGlobals } = managerContext();
     dispatchEvent(GLOBALS_UPDATED, [{ globals, storyGlobals, userGlobals }]);
@@ -82,7 +93,11 @@ const app: App = {
       }),
     );
   },
-  renderPanel: () => renderPanel(app),
+  renderPanel: () => {
+    renderPanel(app);
+    const ref = refEntryOf(state.selectedId);
+    if (ref !== undefined) renderRefPanel(ref);
+  },
   renderToolbar: () => renderToolbar(app),
   context: managerContext,
 };
@@ -92,7 +107,7 @@ function firstStoryId(): string | undefined {
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
-listenToKeyboard();
+installKeyboard(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
@@ -126,15 +141,15 @@ listenToResizer();
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
-  if (ev.source !== iframe.contentWindow) return;
+  if (ev.source !== iframe.contentWindow || isShowingRef()) return;
   handlePreviewMessage(app, msg, (s) => {
-    handleShortcut(s);
+    handleShortcut(app, s);
   });
 });
 
 // ---------- index & live reload ----------
 async function loadIndex(): Promise<void> {
-  state.index = await fetchIndex('index.json');
+  state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
 }
 
 async function onDevMessage(raw: unknown): Promise<void> {
@@ -182,7 +197,6 @@ function connectDevServer(): void {
 }
 
 export async function boot(): Promise<void> {
-  registerCoreShortcuts(app);
   startAddons(app);
   applyTheme();
   watchSystemTheme();
@@ -196,6 +210,7 @@ export async function boot(): Promise<void> {
   });
   readUrl();
   renderPage();
+  await loadRefs();
   await loadIndex();
   if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
     state.selectedId = firstStoryId();
