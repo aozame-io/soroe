@@ -4,6 +4,7 @@ import { mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
+import { explainMissing } from '../bin/explainMissing';
 import {
   atLeast,
   findBun,
@@ -197,6 +198,52 @@ describe('findBun', () => {
 
   test('returns undefined when nothing usable exists', () => {
     expect(findBun(probe(), options)).toBeUndefined();
+  });
+});
+
+describe('explainMissing', () => {
+  test('optional dependencies left out: how to reinstall with each package manager', () => {
+    const text = explainMissing(probe(), options);
+    expect(text).toContain('bun 1.5.0 以上が見つかりませんでした');
+    expect(text).toContain('@oven/bun-linux-x64（optionalDependencies）が入っていません');
+    expect(text).toContain('--omit=optional');
+    expect(text).toContain('--ignore-optional');
+    expect(text).toContain('ロックファイル');
+    expect(text).toContain('WEB_CATALOG_BUN');
+    expect(text).not.toContain('postinstall');
+  });
+
+  test('an old bun on PATH is named with its version', () => {
+    const text = explainMissing(
+      probe({ which: () => '/usr/bin/bun', versionOf: () => '1.4.4' }),
+      options,
+    );
+    expect(text).toContain('/usr/bin/bun）は 1.4.4');
+    expect(text).toContain('bun upgrade');
+  });
+
+  test('a blocked bun postinstall points to pnpm approve-builds', () => {
+    const bunPkg = '/app/node_modules/bun/package.json';
+    const text = explainMissing(
+      probe(
+        fileSystem(
+          { '/app/node_modules/bun/bin/bun.exe': 450 },
+          { [`${from} bun/package.json`]: bunPkg },
+        ),
+      ),
+      options,
+    );
+    expect(text).toContain('pnpm approve-builds');
+    expect(text).toContain('--allow-build=bun');
+  });
+
+  test('an unsupported platform says so instead of suggesting a reinstall', () => {
+    const text = explainMissing(
+      probe({ platform: 'linux', arch: 'ia32', isMusl: () => true }),
+      options,
+    );
+    expect(text).toContain('linux-ia32-musl');
+    expect(text).not.toContain('optionalDependencies');
   });
 });
 

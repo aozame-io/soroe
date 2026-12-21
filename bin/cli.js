@@ -13,6 +13,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { explainMissing } from './explainMissing.js';
 import { findBun, minBunVersion, systemProbe } from './findBun.js';
 
 // yarn 2 以降の PnP（node_modules を作らない入れ方）では、web-catalog 自身も使う側の部品も zip の中にあり、
@@ -42,17 +43,7 @@ const probe = systemProbe((command, args) => {
 const found = findBun(probe, { from: fileURLToPath(pkgUrl), minVersion });
 
 if (!found) {
-  console.error(
-    [
-      `web-catalog: bun ${minVersion} 以上が見つかりませんでした。`,
-      '',
-      '  依存の @oven/bun-<OS>-<CPU>（optionalDependencies）が入っていない可能性があります。',
-      '  --no-optional / --omit=optional を付けずに入れ直すか、bun を入れて PATH に置いてください。',
-      '  別の OS で作ったロックファイルから入れた場合は、この OS 用が抜けていることがあります（入れ直してください）。',
-      '    https://bun.com/docs/installation',
-      '  bun の場所を直接指定するなら WEB_CATALOG_BUN=/path/to/bun',
-    ].join('\n'),
-  );
+  console.error(explainMissing(probe, { from: fileURLToPath(pkgUrl), minVersion }));
   process.exit(1);
 }
 
@@ -75,6 +66,8 @@ for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
 
 child.on('error', (error) => {
   console.error(`web-catalog: bun を起動できませんでした（${found.path}）: ${error.message}`);
+  if (found.source === 'env')
+    console.error('  環境変数 WEB_CATALOG_BUN の指すパスを確かめてください。');
   process.exit(1);
 });
 

@@ -42,7 +42,8 @@ yarn add -D web-catalog && yarn web-catalog dev
 ```
 
 - 使う bun の順番: 環境変数 `WEB_CATALOG_BUN`（パス）→ bun で起動されたならその bun → PATH の bun（`engines.bun` 以上のとき）→ 依存の `@oven/bun-*` → 自分で入れた `bun` パッケージ。`WEB_CATALOG_DEBUG=1` でどれを使ったかを出す
-- ライフサイクルスクリプト（postinstall）は無いので、pnpm でビルドの承認を求められることはない
+- ライフサイクルスクリプト（postinstall）は無いので、pnpm でビルドの承認を求められることはない。自分で `bun` パッケージも入れていて pnpm にそのビルドを止められた場合は、`pnpm approve-builds`（または `--allow-build=bun`）で許可する
+- bun が見つからないときは、当てはまる原因（optional の省略・古い bun・止められた postinstall・未対応の OS / CPU）と直し方を出して終了する
 - Yarn 2 以降の Plug'n'Play では動かない（bun が zip の中を読めない）。`.yarnrc.yml` に `nodeLinker: node-modules` を書く
 - `--omit=optional` / `--no-optional` を付けると bun が入らない。別の OS で作った npm のロックファイルからだと、この OS 用が抜けることがある（入れ直す）
 

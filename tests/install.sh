@@ -49,6 +49,9 @@ if PATH="$clean_path" command -v bun >/dev/null; then
   exit 1
 fi
 
+# NODE_PATH があると、プロジェクトの外（グローバル）に入った bun パッケージまで見えてしまう
+unset NODE_PATH
+
 # --- tarball -----------------------------------------------------------------------
 # --ignore-scripts: prepare（husky）は開発用なので走らせない
 tarball=$(cd "$root" && npm pack --ignore-scripts --silent --pack-destination "$work")
@@ -157,3 +160,22 @@ if [[ -n $real_bun ]]; then
     echo "ok: PATH の bun"
   fi
 fi
+
+# --- bun が入らなかったときに直し方を出す ---------------------------------------------
+echo
+echo "=== optional を省いたときの案内 ==="
+(
+  project="$work/project-omit-optional"
+  mkdir -p "$project"
+  cd "$project"
+  export PATH="$clean_path"
+  echo '{ "name": "install-check", "version": "0.0.0", "private": true }' >package.json
+  npm install --no-audit --no-fund --omit=optional "$tarball"
+  if node_modules/.bin/web-catalog --version 2>"$project/omit.log"; then
+    echo "bun が無いのに動いてしまいました" >&2
+    exit 1
+  fi
+  cat "$project/omit.log"
+  grep -q -- '--omit=optional' "$project/omit.log"
+)
+echo "ok: optional を省いたときの案内"

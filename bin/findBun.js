@@ -24,7 +24,7 @@ import { delimiter, dirname, join } from 'node:path';
  * postinstall が走る前の `bun/bin/bun.exe` は「postinstall が走っていない」と言うだけの
  * 数百バイトのシェルスクリプト。本物の実行ファイルは数十 MB あるので、大きさで見分ける。
  */
-const STUB_MAX_BYTES = 64 * 1024;
+export const STUB_MAX_BYTES = 64 * 1024;
 
 /**
  * @typedef {object} Found
