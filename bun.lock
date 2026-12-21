@@ -40,13 +40,10 @@
         "syncpack": "15.6.0",
         "tailwindcss": "4.3.5",
         "vue": "3.5.48",
-      },
-      "optionalDependencies": {
-        "satteri": "0.11.7",
+        "web-catalog-addon-mdx": "workspace:*",
       },
       "peerDependencies": {
         "@astrojs/compiler": ">=4",
-        "@mdx-js/mdx": ">=3",
         "@oven/bun-darwin-aarch64": ">=1.5.0",
         "@oven/bun-darwin-x64": ">=1.5.0",
         "@oven/bun-darwin-x64-baseline": ">=1.5.0",
@@ -75,7 +72,6 @@
       },
       "optionalPeers": [
         "@astrojs/compiler",
-        "@mdx-js/mdx",
         "@oven/bun-darwin-aarch64",
         "@oven/bun-darwin-x64",
         "@oven/bun-darwin-x64-baseline",
@@ -101,6 +97,24 @@
         "react-dom",
         "svelte",
         "vue",
+      ],
+    },
+    "packages/addon-mdx": {
+      "name": "web-catalog-addon-mdx",
+      "version": "0.0.1",
+      "dependencies": {
+        "satteri": "^0.11.7",
+      },
+      "devDependencies": {
+        "@mdx-js/mdx": "3.1.1",
+      },
+      "peerDependencies": {
+        "@mdx-js/mdx": ">=3",
+        "web-catalog": ">=0.0.1",
+      },
+      "optionalPeers": [
+        "@mdx-js/mdx",
+        "web-catalog",
       ],
     },
   },
@@ -1261,6 +1275,8 @@
     "vue": ["vue@3.5.48", "", { "dependencies": { "@vue/compiler-dom": "3.5.48", "@vue/compiler-sfc": "3.5.48", "@vue/runtime-dom": "3.5.48", "@vue/server-renderer": "3.5.48", "@vue/shared": "3.5.48" }, "peerDependencies": { "typescript": "*" }, "optionalPeers": ["typescript"] }, "sha512-gKZNTRN5XnjUZsCxzP8FmJPh2CjeyQhigwnmCFugna0DrXhPFm6MQJvq2VBaE5sFcargITTOkpExdhUXzn6SOQ=="],
 
     "walk-up-path": ["walk-up-path@4.0.0", "", {}, "sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A=="],
+
+    "web-catalog-addon-mdx": ["web-catalog-addon-mdx@workspace:packages/addon-mdx"],
 
     "whatwg-mimetype": ["whatwg-mimetype@3.0.0", "", {}, "sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q=="],
 

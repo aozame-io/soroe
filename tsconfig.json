@@ -49,6 +49,7 @@
     "src",
     "tests",
     "scripts",
+    "packages",
     "examples",
     "e2e",
     "types",

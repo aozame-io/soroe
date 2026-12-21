@@ -1,11 +1,23 @@
 # MDX
 
 MDX files mix Markdown with components. Use them to write a component page by hand, or standalone
-pages such as an introduction or usage guidelines. Nothing to install: web-catalog compiles MDX
-with `satteri`, a compiler written in Rust that comes with it (as an optional dependency, loaded
-only when the project has `.mdx` files).
+pages such as an introduction or usage guidelines. MDX comes with the MDX addon,
+`web-catalog-addon-mdx`, as it does with Storybook's docs addon:
 
-`@mdx-js/mdx` is used instead when satteri could not be installed on your platform, or when
+```sh
+bun add -d web-catalog-addon-mdx
+```
+
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  addons: ['web-catalog-addon-mdx'],
+});
+```
+
+Without the addon, `.mdx` files are left out of the catalog (with a warning). The addon compiles
+pages with `satteri`, an MDX compiler written in Rust, and with `@mdx-js/mdx` when
 [remark / rehype plugins](#remark-and-rehype-plugins) are configured. Both render the same pages;
 satteri is much faster (measured on 4 cores, Bun 1.5.0):
 
@@ -15,9 +27,6 @@ satteri is much faster (measured on 4 cores, Bun 1.5.0):
 | `build` with 2 MDX pages            | 193 ms                      | 136 ms                    |
 | dev server start with 200 MDX pages | 1.61 s                      | 0.17 s                    |
 | install (npm, empty cache)          | 2.9 s, 104 packages, 9.9 MB | 1.0 s, 3 packages, 5.0 MB |
-
-To leave satteri out (a project without MDX that wants the smallest install), install with
-`npm install --omit=optional` or `pnpm install --no-optional`.
 
 By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it with `docs` in
 `web-catalog.config.ts`.
@@ -98,16 +107,21 @@ framework, so pass content to your components through props.
 
 ## remark and rehype plugins
 
-Pass plugins the same way as Storybook's docs addon, with `mdxPluginOptions` at the top level of
-`web-catalog.config.ts`. satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install
-it (`bun add -d @mdx-js/mdx remark-gfm`):
+Pass plugins as you would to Storybook's docs addon, with `mdxPluginOptions` in the addon's options.
+satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install it
+(`bun add -d @mdx-js/mdx remark-gfm`):
 
 ```ts nocheck
 import remarkGfm from 'remark-gfm';
 import { defineConfig } from 'web-catalog';
 
 export default defineConfig({
-  mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+  addons: [
+    {
+      name: 'web-catalog-addon-mdx',
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+  ],
 });
 ```
 

@@ -23,6 +23,11 @@ export type ResolvedAddon = {
   managerEntries: string[];
   /** Modules whose exports (decorators, parameters, …) are added to the preview. */
   previewAnnotations: string[];
+  /**
+   * The preset's `mdxCompiler(options)` (the MDX addon): creates the MDX → JS compiler. Called only
+   * when the project has `.mdx` files.
+   */
+  mdxCompiler?: (() => Promise<unknown>) | undefined;
 };
 
 /**
@@ -137,9 +142,16 @@ async function applyPreset(
         isAbsolute(p) ? p : ((await tryResolve(specifier(p, from), from)) ?? p),
       ),
     );
+  const mdx = preset['mdxCompiler'];
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
+    ...(typeof mdx === 'function'
+      ? {
+          mdxCompiler: (): Promise<unknown> =>
+            Promise.resolve(Reflect.apply(mdx, preset, [options])),
+        }
+      : {}),
   };
 }
 
@@ -171,6 +183,7 @@ async function load(
         ? { managerEntries: [], previewAnnotations: [] }
         : await applyPreset(preset, options);
     return {
+      ...fromPreset,
       id: name,
       managerEntries: [...(manager === undefined ? [] : [manager]), ...fromPreset.managerEntries],
       previewAnnotations: [

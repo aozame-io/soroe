@@ -91,16 +91,16 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## Docs
 
-| Storybook の機能                                                                                         | 状態 | メモ                                              |
-| -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
-| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                   |
-| MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | 設定の最上位に書く。このときは @mdx-js/mdx で変換 |
-| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                 |
-| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                |
-| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                   |
-| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                   |
-| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                       |
-| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない） |
+| Storybook の機能                                                                                         | 状態 | メモ                                                         |
+| -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------ |
+| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                              |
+| MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | MDX アドオンの options に書く。このときは @mdx-js/mdx で変換 |
+| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                            |
+| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                           |
+| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                              |
+| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                              |
+| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                                  |
+| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない）            |
 
 ## テスト
 

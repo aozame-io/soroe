@@ -5,4 +5,5 @@ export default defineConfig({
   renderer: 'react',
   stories: ['src/**/*.stories.tsx'],
   docs: ['docs/**/*.mdx'],
+  addons: ['web-catalog-addon-mdx'],
 });
