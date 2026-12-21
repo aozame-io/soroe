@@ -1,5 +1,6 @@
 /** Static layout of the manager. Built once; the render functions only replace the contents. */
 import { h, icon, mustFind } from './dom';
+import { shortcutLabel } from './shortcuts';
 import { config } from './state';
 
 export const app = mustFind('#app');
@@ -46,7 +47,13 @@ app.append(
         h('span', null, config.title),
       ),
     ),
-    h('div', { class: 'wc-search-wrap' }, icon('search', 14), search, h('kbd', null, '/')),
+    h(
+      'div',
+      { class: 'wc-search-wrap' },
+      icon('search', 14),
+      search,
+      h('kbd', null, shortcutLabel('search')),
+    ),
     sidebarBody,
   ),
   main,

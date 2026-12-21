@@ -1,6 +1,6 @@
-/** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
-import { isRecord, stringOr } from '../../guards';
 import type { Globals, Parameters } from '../../types';
+/** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
+import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
   const el = parent.querySelector<HTMLElement>(selector);
@@ -20,21 +20,13 @@ export function showError(errorEl: HTMLElement, e: unknown): Error {
   return err;
 }
 
-function backgroundValue(globals: Globals, parameters: Parameters): string {
-  const param = isRecord(parameters['backgrounds']) ? parameters['backgrounds'] : {};
-  if (param['disable'] === true) return '';
-  const name = stringOr(globals['backgrounds']) ?? stringOr(param['default']);
-  if (name === undefined) return '';
-  const values = Array.isArray(param['values']) ? param['values'] : [];
-  const match: unknown = values.find((v: unknown) => isRecord(v) && v['name'] === name);
-  return (isRecord(match) ? stringOr(match['value']) : undefined) ?? name;
-}
-
-/** Built-in globals: `backgrounds`, `outline`, `grid`. */
+/** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`) and `outline`. */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
-  document.body.style.background = backgroundValue(globals, parameters);
+  document.body.style.background = backgroundColor(globals, parameters) ?? '';
   document.body.classList.toggle('wc-outline', globals['outline'] === true);
-  document.body.classList.toggle('wc-grid', globals['grid'] === true);
+  const grid = backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
+  document.body.classList.toggle('wc-grid', grid);
+  document.body.style.setProperty('--wc-grid-size', `${String(gridCellSize(parameters))}px`);
 }
 
 export function setLayout(layout: unknown): void {
