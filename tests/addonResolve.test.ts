@@ -54,6 +54,7 @@ describe('addon resolution', () => {
         '@storybook/addon-links',
         '@storybook/addon-designs',
         'storybook-addon-tag-badges',
+        '@vueless/storybook-dark-mode',
         '@chromatic-com/storybook',
         '@storybook/addon-webpack5-compiler-swc',
         // Listed twice (under both names): loaded once.
@@ -68,6 +69,7 @@ describe('addon resolution', () => {
       ['web-catalog/addons/links', []],
       ['web-catalog/addons/design', [join(src, 'design/manager.ts')]],
       ['web-catalog/addons/tag-badges', [join(src, 'tagBadges/manager.ts')]],
+      ['web-catalog/addons/dark-mode', [join(src, 'darkMode/manager.ts')]],
       ['web-catalog/addons/themes', [join(src, 'themes/manager.ts')]],
     ]);
     const warned = warn.mock.calls.map((c) => String(c[0]));
