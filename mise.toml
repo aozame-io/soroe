@@ -84,6 +84,31 @@ description = "例（Lit）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/lit"
 
+# メタフレームワークの例。どれもプラグインを例の bunfig.toml に書いているので、例のディレクトリで起動する
+[tasks."dev:nextjs"]
+description = "例（Next.js のアプリの部品。next/* のモック・CSS Modules・Tailwind）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nextjs"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:astro"]
+description = "例（Astro の .astro と React のアイランド）のカタログを開く"
+depends = ["setup"]
+dir = "examples/astro"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:nuxt"]
+description = "例（Nuxt の部品。自動インポート・useFetch のモック）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nuxt"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:sveltekit"]
+description = "例（SvelteKit の部品。$app/* のモック・$lib）のカタログを開く"
+depends = ["setup"]
+dir = "examples/sveltekit"
+run = "bun ../../src/cli.ts dev"
+
 [tasks.build]
 description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
 depends = ["setup"]
@@ -162,11 +187,15 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。TypeScript 本体は入れていない）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
   "bun check --no-script -p examples/preact",
+  "bun check --no-script -p examples/nextjs",
+  "bun check --no-script -p examples/astro",
+  "bun check --no-script -p examples/nuxt",
+  "bun check --no-script -p examples/sveltekit",
 ]
 
 # --- テスト --------------------------------------------------------------------
@@ -199,6 +228,10 @@ run = [
   "bun src/cli.ts test --cwd examples/vue",
   "bun src/cli.ts test --cwd examples/svelte",
   "bun src/cli.ts test --cwd examples/lit",
+  "bun src/cli.ts test --cwd examples/nextjs",
+  "bun src/cli.ts test --cwd examples/astro",
+  "bun src/cli.ts test --cwd examples/nuxt",
+  "bun src/cli.ts test --cwd examples/sveltekit",
 ]
 
 # --- 依存・シークレット --------------------------------------------------------
