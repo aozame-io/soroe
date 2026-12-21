@@ -79,9 +79,16 @@ describe('csf', () => {
     expect(isExportStory('Secondary', { includeStories: /^P/u })).toBe(false);
   });
 
-  test('autoTitle', () => {
-    expect(autoTitle('src/components/Button/Button.stories.tsx')).toBe('Components/Button');
-    expect(autoTitle('./src/forms/input.stories.ts')).toBe('Forms/Input');
-    expect(autoTitle('stories/Intro.stories.js', '')).toBe('Stories/Intro');
+  test('autoTitle keeps the case and dedupes like Storybook', () => {
+    expect(autoTitle('src/components/Button/Button.stories.tsx')).toBe('components/Button');
+    // the folder and the file differ only in case: one segment, named after the file
+    expect(autoTitle('src/components/button/Button.stories.tsx')).toBe('components/Button');
+    expect(autoTitle('./src/forms/input.stories.ts')).toBe('forms/input');
+    expect(autoTitle('stories/Intro.stories.js', '')).toBe('stories/Intro');
+    expect(autoTitle('src/atoms/button/index.stories.tsx')).toBe('atoms/button');
+    expect(autoTitle('src/atoms/button/stories.tsx')).toBe('atoms/button');
+    expect(autoTitle('src/atoms/Button.story.jsx')).toBe('atoms/Button');
+    expect(autoTitle('src/docs/Intro.mdx')).toBe('docs/Intro');
+    expect(autoTitle('src/MyComponent.stories.tsx')).toBe('MyComponent');
   });
 });

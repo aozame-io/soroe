@@ -90,6 +90,27 @@ export function matchStringArray(src: string, key: string): string[] {
   return [...raw.matchAll(STRINGS)].flatMap((m) => m.groups?.['s'] ?? []);
 }
 
+const REGEXP_LITERAL = /^\/(?<body>(?:\\.|\[(?:\\.|[^\]])*\]|[^/\\\n])+)\/(?<flags>[dgimsuvy]*)$/u;
+
+/**
+ * `includeStories` / `excludeStories` of the meta: a string array or a RegExp literal, the two forms
+ * Storybook reads statically. `undefined` when the key is missing or written another way.
+ */
+export function matchStoryFilter(src: string, key: string): string[] | RegExp | undefined {
+  const raw = topLevelProps(src).get(key);
+  if (raw === undefined) return undefined;
+  const literal = REGEXP_LITERAL.exec(raw)?.groups;
+  if (literal !== undefined) {
+    try {
+      return new RegExp(literal['body'] ?? '', literal['flags']);
+    } catch {
+      return undefined;
+    }
+  }
+  const strings = matchStringArray(src, key);
+  return strings.length > 0 ? strings : undefined;
+}
+
 const DEFAULT_REF = /export\s+default\s+(?<name>[A-Za-z_$][\w$]*)/u;
 const STORY_CALL = /[=]\s*(?<name>[A-Za-z_$][\w$]*)\.story\(/u;
 

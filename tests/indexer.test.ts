@@ -91,13 +91,29 @@ describe('analyzeCsf', () => {
     ]);
   });
 
+  test('includeStories / excludeStories as RegExp literals, as in Storybook', () => {
+    const names = (meta: string): string[] =>
+      analyzeCsf(
+        `export default { ${meta} };\nexport const mockData = {};\nexport const Primary = {};\nexport const Secondary = {};`,
+        'x.stories.ts',
+        'src/x.stories.ts',
+      ).stories.map((s) => s.exportName);
+    expect(names('excludeStories: /.*Data$/')).toEqual(['Primary', 'Secondary']);
+    expect(names('includeStories: /^[A-Z]/u')).toEqual(['Primary', 'Secondary']);
+    expect(names('includeStories: /^p/i, excludeStories: ["mockData"]')).toEqual(['Primary']);
+    expect(names('includeStories: ["Secondary"]')).toEqual(['Secondary']);
+    // anything else (a variable, an invalid pattern) filters nothing
+    expect(names('excludeStories: pattern')).toEqual(['mockData', 'Primary', 'Secondary']);
+    expect(names('excludeStories: /(/')).toEqual(['mockData', 'Primary', 'Secondary']);
+  });
+
   test('falls back to path-based title', () => {
     const i = analyzeCsf(
       'export default {}; export const A = {};',
       'x.stories.ts',
       'src/widgets/Card.stories.ts',
     );
-    expect(i.title).toBe('Widgets/Card');
+    expect(i.title).toBe('widgets/Card');
   });
 
   test('export default object literal', () => {

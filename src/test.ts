@@ -33,17 +33,11 @@ import {
   type queries,
   userEvent as baseUserEvent,
   type UserEvent,
-  clearAllMocks,
-  fn as vitestFn,
-  isMockFunction,
-  resetAllMocks,
-  restoreAllMocks,
   type MaybeMocked,
-  type Mock,
-  type Procedure,
 } from '#vendor/testing.js';
 
 import { callLabel, instantInteraction, interaction, registerTestApi } from './instrument';
+import { clearAllMocks, isMockFunction, resetAllMocks, restoreAllMocks } from './spy';
 import type { Parameters as StoryParameters } from './types';
 
 export { expect } from './testExpect';
@@ -221,27 +215,17 @@ export { userEvent as uninstrumentedUserEvent, type UserEvent } from '#vendor/te
 
 // ---------- spies ----------
 
-/**
- * A spy, as in storybook/test. Without a type argument it is typed `(...args: unknown[]) => void`
- * (what an arg like `onClick: fn()` is), so it fits any callback prop.
- */
-export function fn<T extends Procedure = (...args: unknown[]) => void>(
-  implementation?: T,
-): Mock<T> {
-  return implementation === undefined ? vitestFn<T>() : vitestFn(implementation);
-}
-
+// The registry of src/spy.ts resets them between stories (Vitest's own helpers no longer see `fn()`).
 export {
   clearAllMocks,
+  fn,
   isMockFunction,
+  type Mock,
   resetAllMocks,
   restoreAllMocks,
   spyOn,
-  type Mock,
-  type MockInstance,
-  type Mocked,
-  type MockedFunction,
-} from '#vendor/testing.js';
+} from './spy';
+export type { MockInstance, Mocked, MockedFunction } from '#vendor/testing.js';
 
 /** Type helper, as in `storybook/test` (`mocked(fn).mockReturnValue(...)`). */
 export function mocked<T>(item: T): MaybeMocked<T> {

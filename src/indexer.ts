@@ -21,6 +21,7 @@ import {
   findStoryTests,
   jsDocBefore,
   matchString,
+  matchStoryFilter,
   matchStringArray,
   metaPosition,
   storyHasPlay,
@@ -73,8 +74,6 @@ export type CsfFileInfo = {
   tags: string[];
 };
 
-const nonEmpty = (xs: string[]): string[] | undefined => (xs.length > 0 ? xs : undefined);
-
 /**
  * Statically analyse a CSF file without executing it. Uses Bun's native
  * transpiler for the export list and light-weight pattern matching for meta.
@@ -88,8 +87,8 @@ export function analyzeCsf(
   const { exports } = transpilerFor(file).scan(code);
   const metaSrc = extractMetaSource(code) ?? '{}';
   const metaFilter = {
-    includeStories: nonEmpty(matchStringArray(metaSrc, 'includeStories')),
-    excludeStories: nonEmpty(matchStringArray(metaSrc, 'excludeStories')),
+    includeStories: matchStoryFilter(metaSrc, 'includeStories'),
+    excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),
   };
   const tests = findStoryTests(code);
   const stories = exports
