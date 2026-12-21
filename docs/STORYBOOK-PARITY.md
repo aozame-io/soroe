@@ -16,13 +16,13 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）           | ✅   |                                                        |
 | CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`（型だけ）                  | 🟡   | `subcomponents` の ArgTypes をタブで並べる表示が無い   |
 | `beforeEach`（preview・meta・story）、片付け関数を返す                                                 | ✅   |                                                        |
-| `afterEach`（preview・meta・story）                                                                    | ❌   | play の後に走る。Storybook 9 から                      |
-| `beforeAll`（preview）                                                                                 | ❌   | 最初の描画の前に 1 回だけ。片付け関数を返せる          |
-| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                         | ❌   | 描画の前にモックを準備する書き方                       |
+| `afterEach`（preview・meta・story）                                                                    | ✅   | play の後に走る。Storybook 9 から                      |
+| `beforeAll`（preview）                                                                                 | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる          |
+| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                         | ✅   | 描画の前にモックを準備する書き方                       |
 | meta / story の `globals`、preview の `initialGlobals`                                                 | ✅   |                                                        |
 | CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`） | ❌   | Storybook 10 で入り、11 の「型安全なストーリー」の中心 |
 | `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                     | ❌   | サイドバーではストーリーの子として出る                 |
-| 自動のタグ `play-fn`                                                                                   | ❌   | play があるストーリーに付く                            |
+| 自動のタグ `play-fn`                                                                                   | ✅   | play があるストーリーに付く                            |
 | 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                        | ✅   |                                                        |
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
@@ -123,7 +123,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 埋める順番
 
-1. **play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ
+1. ~~**play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ~~（済み）
 2. **CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）
 3. **画面**: タグの絞り込みと `tags` の設定、URL の `full` / `nav` / `panel` / `toolbar`、`layoutCustomisations`、
    ショートカットと About のページ、F6、エディタで開く

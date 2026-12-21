@@ -2,7 +2,8 @@
  * Preview runtime: runs inside the iframe, loads CSF modules lazily,
  * composes stories and mounts them with the configured renderer.
  */
-import { storiesOf, type CsfModule } from '../../compose';
+import { readAnnotations } from '../../annotations';
+import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
 import { isRecord } from '../../guards';
 import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
@@ -74,6 +75,13 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     recorder.record(msg);
     if (embedded) send(globalThis.parent, msg);
   };
+  // Storybook's `beforeAll`: once, before the first story renders. A failure is logged and the
+  // catalog still starts, so the story that depends on it shows its own error.
+  try {
+    await runBeforeAll(readAnnotations(preview).beforeAll);
+  } catch (error) {
+    console.error('[web-catalog] Error in beforeAll hook:', error);
+  }
   const index = await fetchIndex();
   const loader = createLoader(options.importers);
   // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.

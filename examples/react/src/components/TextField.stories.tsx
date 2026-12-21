@@ -41,3 +41,19 @@ export const Typing: Story = {
     });
   },
 };
+
+/**
+ * `mount` in play: the setup before `mount()` runs first (here, a default value), then the field is
+ * rendered. `afterEach` checks what play left behind.
+ */
+export const Prefilled: Story = {
+  args: { label: 'Nickname', placeholder: '' },
+  play: async ({ mount, args }) => {
+    args.defaultValue = 'web';
+    const canvas = await mount();
+    await expect(canvas.getByLabelText('Nickname')).toHaveValue('web');
+  },
+  afterEach: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('input')).toHaveValue('web');
+  },
+};

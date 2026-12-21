@@ -10,7 +10,9 @@ package with its license. axe-core is MPL-2.0; its source is at <https://github.
 ## Storybook
 
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
-`storybook/internal/csf` so that story ids match Storybook.
+`storybook/internal/csf` so that story ids match Storybook. `src/mountUtils.ts` (`getUsedProps`,
+`mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
+functions that destructure `mount` are detected the same way.
 Source: <https://github.com/storybookjs/storybook>
 
 ```text
