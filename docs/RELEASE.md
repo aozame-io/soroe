@@ -28,11 +28,12 @@
 ## 版の上げ方
 
 一般公開（0.1.0）までは、パッチだけを上げる（0.0.1 → 0.0.2 → …。理由は [PLAN.md](PLAN.md) の「バージョン」）。
+0.0.x 以外（0.1.0 や 0.1.0-beta.0 など）は `mise run check` と Release が止める。一般公開を決めたら、`scripts/release.sh` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
 mise run release:version -- patch   # 全パッケージの version と bun.lock を一緒に書き換える（タグは Actions が打つ）
-mise run release:version -- 0.1.0   # 版を指定するとき
+mise run release:version -- 0.0.5   # 版を指定するとき
 ```
 
 ### プレリリース（alpha・beta・rc）
@@ -51,7 +52,7 @@ mise run release:version -- alpha         # 0.0.1 → 0.0.2-alpha.0 → 0.0.2-al
 mise run release:version -- beta          # 0.0.2-alpha.1 → 0.0.2-beta.0
 mise run release:version -- rc            # 0.0.2-beta.0 → 0.0.2-rc.0
 mise run release:version -- patch         # 0.0.2-rc.0 → 0.0.2（正式版）
-mise run release:version -- 0.1.0-beta.0  # 段を飛ばすときや、次のマイナーの beta を始めるときは版を指定する
+mise run release:version -- 0.0.3-rc.0    # 段を飛ばすときは版を指定する（0.1.0 系は一般公開まで出せない）
 ```
 
 - 同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.0.2-beta.1`）

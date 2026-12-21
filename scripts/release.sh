@@ -31,6 +31,10 @@ packages() {
 
 field() { jq -r ".$2" "$1/package.json"; }
 
+# 一般公開（0.1.0）をしたか。それまでは 0.0.x（とそのプレリリース）しか出させない（docs/PLAN.md の「バージョン」）。
+# 0.1.0 を出すと決めたときに、ここを true にする PR を版上げと一緒に出す
+PUBLIC_RELEASE=false
+
 # 出してよい版の形。x.y.z か、プレリリースの x.y.z-alpha.N / -beta.N / -rc.N
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'
 
@@ -54,6 +58,10 @@ check() {
   # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリースは alpha・beta・rc だけ
   if [[ ! $version =~ $VERSION_RE ]]; then
     echo "::error file=package.json::version は x.y.z か x.y.z-(alpha|beta|rc).N の形にする（いま: $version）" >&2
+    return 1
+  fi
+  if [[ $PUBLIC_RELEASE != true && $version != 0.0.* ]]; then
+    echo "::error file=package.json::一般公開までは 0.0.x だけを出す（いま: $version）。0.1.0 を出すと決めたら scripts/release.sh の PUBLIC_RELEASE を true にする" >&2
     return 1
   fi
   while IFS= read -r dir; do
