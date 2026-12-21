@@ -113,7 +113,7 @@
       "name": "@soroe/addon-a11y",
       "version": "0.0.1",
       "dependencies": {
-        "axe-core": "^4.14.1",
+        "axe-core": "^4.2.0",
       },
       "peerDependencies": {
         "soroe": ">=0.0.1",

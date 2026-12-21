@@ -20,6 +20,8 @@ export const EMPTY_STORY =
 
 const HIDDEN_TAGS = new Set(['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE', 'NOSCRIPT']);
 const shows = (el: Element): boolean => !HIDDEN_TAGS.has(el.tagName);
+/** What soroe itself adds to <body>: highlights, and the scripts of HTML-string stories (simulatePageLoad). */
+const OWN_IDS = /^(?:storybook-highlights|scripts-root$)/u;
 
 /**
  * Whether the page shows nothing from the story: the story root has no element and no text, and
@@ -30,7 +32,7 @@ export function pageIsEmpty(doc: Document, initial: ReadonlySet<Element>): boole
   if (root === null) return false;
   if ([...root.querySelectorAll('*')].some(shows) || root.textContent.trim() !== '') return false;
   return ![...doc.body.children].some(
-    (el) => !initial.has(el) && shows(el) && !el.id.startsWith('storybook-highlights'),
+    (el) => !initial.has(el) && shows(el) && !OWN_IDS.test(el.id),
   );
 }
 

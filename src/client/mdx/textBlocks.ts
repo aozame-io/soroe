@@ -67,3 +67,40 @@ export const Markdown = block((props: { children?: unknown }): Node => {
   scope.pending(renderMarkdown(out, props.children, scope.slugger));
   return out;
 });
+
+type HeaderMdxProps = { as?: string; id?: string; children?: unknown };
+
+/** Storybook's MDX heading (`<HeaderMdx as="h2" id="...">`): the heading with a link to itself. */
+export const HeaderMdx = block((props: HeaderMdxProps): Node => {
+  const node = document.createElement(props.as ?? 'h1');
+  const { id } = props;
+  if (id !== undefined) {
+    node.id = id;
+    const link = document.createElement('a');
+    link.className = 'sbdocs-anchor';
+    link.href = `#${id}`;
+    link.target = '_self';
+    link.tabIndex = -1;
+    link.setAttribute('aria-hidden', 'true');
+    node.append(link);
+  }
+  append(node, props.children);
+  return node;
+});
+
+/** Storybook's MDX link: `#id` scrolls on the page, anything else is a plain link. */
+export const AnchorMdx = block((props: { href?: string; children?: unknown }): Node => {
+  const link = document.createElement('a');
+  const { href } = props;
+  if (href !== undefined) link.href = href;
+  if (href?.startsWith('#') === true) {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document
+        .querySelector(`#${CSS.escape(href.slice(1))}`)
+        ?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  append(link, props.children);
+  return link;
+});

@@ -3,6 +3,7 @@
  * or a function `(el) => void | cleanup` for imperative mounting
  * (works for Web Components, Lit `html` via `render`, Svelte/Vue mount APIs...).
  */
+import { simulatePageLoad } from '../simulatePageLoad';
 import type { Args, RenderResult, RendererModule } from '../types';
 
 type MountFn = (el: HTMLElement) => unknown;
@@ -28,6 +29,8 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
   if (result === null || result === undefined || result === false) return;
   if (typeof result === 'string') {
     el.innerHTML = result;
+    // As Storybook's HTML renderer: the story's <script> tags run, then DOMContentLoaded fires
+    simulatePageLoad(el);
   } else if (result instanceof Node) {
     el.append(result);
   } else if (isMountFn(result)) {

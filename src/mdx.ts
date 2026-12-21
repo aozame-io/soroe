@@ -88,17 +88,21 @@ function lookupOf(stories: IndexEntry[]): StoryLookup {
   return created;
 }
 
+/** What an attached MDX page takes from its CSF file's meta. */
+export type MetaFacts = { tags: readonly string[]; description?: string | undefined };
+
 /** Index entry for an MDX page. Attached pages (`<Meta of={Stories} />`) replace that component's autodocs. */
 export async function indexMdx(
   file: string,
   config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
-  tags: { projectTags: readonly string[]; metaTags: ReadonlyMap<string, readonly string[]> },
+  files: { projectTags: readonly string[]; metas: ReadonlyMap<string, MetaFacts> },
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
   const { storyOf, byId } = lookupOf(stories);
   const owner = info.attached === undefined ? undefined : storyOf.get(info.attached);
+  const meta = info.attached === undefined ? undefined : files.metas.get(info.attached);
   const name = info.name ?? 'Docs';
   const base = {
     name,
@@ -107,8 +111,8 @@ export async function indexMdx(
     type: 'docs' as const,
     // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(
-      ...tags.projectTags,
-      ...(info.attached === undefined ? [] : (tags.metaTags.get(info.attached) ?? [])),
+      ...files.projectTags,
+      ...(meta?.tags ?? []),
       info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
     ),
     storiesImports: info.csfImports,
@@ -120,7 +124,8 @@ export async function indexMdx(
       ...base,
       id: `${kind}--${sanitize(name)}`,
       title: owner.title,
-      description: docs?.description,
+      // The meta's JSDoc, as Storybook's csf-plugin hands it to `<Description />`
+      description: docs?.description ?? meta?.description,
     };
   }
   const title =
@@ -178,9 +183,10 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
 /** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
 const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
-/** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
 /** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
 const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
+
+/** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
 
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
   const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
