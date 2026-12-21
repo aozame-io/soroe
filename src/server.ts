@@ -5,6 +5,8 @@ import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
 
 import { buildManager, managerHtml, writeDevIframeHtml, writePreviewEntry } from './builder';
 import { loadConfig, type UserConfig } from './config';
+import { RENDER_ENDPOINT } from './frameworks/astro/key';
+import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
@@ -73,6 +75,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             headers: { 'content-type': 'text/javascript; charset=utf-8' },
           }),
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
+        // Astro projects: the preview asks the server for the HTML of `.astro` components
+        [RENDER_ENDPOINT]: astroHandler(() => config),
         '/index.json': async () => {
           await pending?.promise;
           return new Response(indexJson, {

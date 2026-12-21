@@ -19,6 +19,22 @@
     "./plugins/vue": "./src/plugins/vue.ts",
     "./plugins/svelte": "./src/plugins/svelte.ts",
     "./blocks": "./src/client/mdx/blocks.ts",
+    "./nextjs": "./src/frameworks/nextjs/index.ts",
+    "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
+    "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",
+    "./nextjs/navigation": "./src/frameworks/nextjs/mocks/navigation.ts",
+    "./nextjs/router": "./src/frameworks/nextjs/mocks/router.ts",
+    "./nextjs/headers": "./src/frameworks/nextjs/mocks/headers.ts",
+    "./nextjs/cache": "./src/frameworks/nextjs/mocks/cache.ts",
+    "./astro": "./src/frameworks/astro/index.ts",
+    "./astro/plugin": "./src/frameworks/astro/plugin.ts",
+    "./plugins/css-modules": "./src/plugins/cssModules.ts",
+    "./nuxt": "./src/frameworks/nuxt/index.ts",
+    "./nuxt/plugin": "./src/frameworks/nuxt/plugin.ts",
+    "./nuxt/app": "./src/frameworks/nuxt/mocks/app.ts",
+    "./sveltekit": "./src/frameworks/sveltekit/index.ts",
+    "./sveltekit/plugin": "./src/frameworks/sveltekit/plugin.ts",
+    "./sveltekit/navigation": "./src/frameworks/sveltekit/mocks/navigation.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -42,7 +58,9 @@
     "@vue/compiler-sfc": ">=3.4",
     "svelte": ">=5",
     "lit": ">=3",
-    "@mdx-js/mdx": ">=3"
+    "@mdx-js/mdx": ">=3",
+    "astro": ">=7",
+    "@astrojs/compiler": ">=4"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -71,14 +89,24 @@
     },
     "@mdx-js/mdx": {
       "optional": true
+    },
+    "astro": {
+      "optional": true
+    },
+    "@astrojs/compiler": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@astrojs/compiler": "4.0.0",
+    "@astrojs/react": "7.1.10",
     "@mdx-js/mdx": "3.1.1",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vue/compiler-sfc": "3.5.48",
+    "astro": "7.5.2",
+    "bun-plugin-tailwind": "0.1.2",
     "hono": "5.0.3",
     "husky": "9.1.7",
     "knip": "6.57.0",
@@ -91,6 +119,7 @@
     "stylelint-config-standard": "41.1.0",
     "svelte": "5.63.0",
     "syncpack": "15.6.0",
+    "tailwindcss": "4.3.5",
     "vue": "3.5.48"
   },
   "dependencies": {

@@ -15,7 +15,7 @@
 import { basename } from 'node:path';
 
 import type { BindingMetadata } from '@vue/compiler-sfc';
-import type { BunPlugin } from 'bun';
+import type { BunPlugin, PluginBuilder } from 'bun';
 
 const STYLE_NAMESPACE = 'web-catalog-vue-style';
 const STYLE_PREFIX = 'vue-style:';
@@ -25,10 +25,14 @@ function scopeId(path: string): string {
   return Bun.hash(path).toString(36).slice(0, 8);
 }
 
-async function compileSfc(path: string): Promise<{ code: string; ts: boolean }> {
+/** Compiles one SFC. `source` lets a wrapping plugin (Nuxt's auto-imports) change it first. */
+export async function compileSfc(
+  path: string,
+  source?: string,
+): Promise<{ code: string; ts: boolean }> {
   const { compileScript, compileTemplate, parse } = await import('@vue/compiler-sfc');
-  const source = await Bun.file(path).text();
-  const { descriptor, errors } = parse(source, { filename: path });
+  const text = source ?? (await Bun.file(path).text());
+  const { descriptor, errors } = parse(text, { filename: path });
   if (errors.length > 0) throw new AggregateError(errors, `vue plugin: cannot parse ${path}`);
 
   const id = scopeId(path);
@@ -99,22 +103,32 @@ async function compileSfcStyle(path: string, index: number): Promise<string> {
   return result.code;
 }
 
+/** Registers the `.vue` loader; `transform` may rewrite each file's source before compiling. */
+export function setupVue(
+  build: PluginBuilder,
+  transform?: (source: string, path: string) => string | Promise<string>,
+): void {
+  build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
+    const raw = await Bun.file(path).text();
+    const { code, ts } = await compileSfc(
+      path,
+      transform === undefined ? raw : await transform(raw, path),
+    );
+    return { contents: code, loader: ts ? 'ts' : 'js' };
+  });
+  build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
+    path: path.slice(STYLE_PREFIX.length),
+    namespace: STYLE_NAMESPACE,
+  }));
+  build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
+    const [file = '', index = '0'] = path.split('?');
+    return { contents: await compileSfcStyle(file, Number(index)), loader: 'css' };
+  });
+}
+
 const vuePlugin: BunPlugin = {
   name: 'web-catalog:vue',
-  setup(build) {
-    build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
-      const { code, ts } = await compileSfc(path);
-      return { contents: code, loader: ts ? 'ts' : 'js' };
-    });
-    build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
-      path: path.slice(STYLE_PREFIX.length),
-      namespace: STYLE_NAMESPACE,
-    }));
-    build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
-      const [file = '', index = '0'] = path.split('?');
-      return { contents: await compileSfcStyle(file, Number(index)), loader: 'css' };
-    });
-  },
+  setup: (build) => setupVue(build),
 };
 
 export default vuePlugin;

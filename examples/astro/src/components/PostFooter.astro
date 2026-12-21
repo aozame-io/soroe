@@ -1,0 +1,16 @@
+---
+import { LikeButton } from './LikeButton';
+
+type Props = {
+  likes: number;
+};
+const { likes } = Astro.props;
+---
+<footer class="post-footer">
+  <span>この記事は役に立ちましたか？</span>
+  <!-- ページでは client:visible で動くアイランド。カタログでは @astrojs/react がサーバーで描いた HTML になる -->
+  <LikeButton client:visible initial={likes} />
+</footer>
+<style>
+  .post-footer { display: flex; gap: 12px; align-items: center; font-family: system-ui, sans-serif; }
+</style>

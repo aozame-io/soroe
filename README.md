@@ -130,6 +130,26 @@ plugins = ["web-catalog/plugins/svelte"]
 
 > **bunfig.toml のプラグインについて**: Bun の dev サーバーは「起動したディレクトリ」の `bunfig.toml` を読む。`--cwd` で別のディレクトリを指すとプラグインが効かない（そのときは警告を出す）。プロジェクトのディレクトリで `web-catalog dev` を起動すること。
 
+### Next.js・Astro・Nuxt・SvelteKit
+
+メタフレームワークのプロジェクトは、設定のプリセットと bunfig.toml のプラグインを 1 つずつ足す。`next/link`・`next/navigation`・`$app/navigation`・`useFetch` などはモックに差し替わり、呼び出しは Actions に出る。`.astro` は Astro の Container API でサーバー側で描く。
+
+```ts
+// web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+import { nextjs } from 'web-catalog/nextjs'; // astro / nuxt / sveltekit も同じ形
+
+export default defineConfig({ ...nextjs(), title: 'Acme Store' });
+```
+
+```toml
+# bunfig.toml
+[serve.static]
+plugins = ["web-catalog/nextjs/plugin"]
+```
+
+使い方・parameters・できないことは [docs/FRAMEWORKS.md](docs/FRAMEWORKS.md)。
+
 ## 設定
 
 `web-catalog.config.ts`（省略可）:
