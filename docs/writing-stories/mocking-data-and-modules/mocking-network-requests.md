@@ -1,16 +1,16 @@
 # Mocking network requests
 
 For components that fetch their own data, answer the requests in the story instead of changing the
-component. Soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
-[msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon), the same packages a Storybook
-project uses, so an existing MSW setup moves over unchanged.
+component. Soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW, 2.8 or later, or 3), through
+a bundled addon with the same API as
+[msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon).
 
 ## Set up MSW
 
-Install both packages and put MSW's service worker script into your static folder:
+Install MSW and put MSW's service worker script into your static folder:
 
 ```sh
-bun add -d msw msw-storybook-addon
+bun add -d msw
 bunx msw init public
 ```
 
@@ -22,7 +22,7 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({
   // mockServiceWorker.js must be served from the site root
   staticDirs: ['public'],
-  addons: ['msw-storybook-addon'],
+  addons: ['@soroe/soroe/addons/msw'],
 });
 ```
 
@@ -30,20 +30,37 @@ Then start the worker from the preview file with the addon's loader:
 
 ```ts file=.soroe/preview.ts
 import type { Preview } from '@soroe/soroe';
-import { mswLoader } from 'msw-storybook-addon/csf3';
+import { mswLoader } from '@soroe/soroe/addons/msw/csf3';
 
 const preview: Preview = { loaders: [mswLoader()] };
 export default preview;
 ```
 
 With [CSF Factories](../csf-factories.md), use the addon's default export (`addonMsw()`) in
-`definePreview({ addons: [...] })` instead. It imports `storybook/internal/csf`, so also add the
-compatibility plugin to your `bunfig.toml`:
+`definePreview({ addons: [...] })` instead:
 
-```toml
-[serve.static]
-plugins = ["@soroe/soroe/storybook-compat"]
+```ts nocheck
+import { definePreview } from '@soroe/soroe';
+import addonMsw from '@soroe/soroe/addons/msw';
+
+export default definePreview({ addons: [addonMsw()] });
 ```
+
+Stories then add handlers in `beforeEach({ msw }) { msw.use(...) }`, which works next to `mswLoader()`
+too.
+
+### Coming from msw-storybook-addon
+
+Replace `msw-storybook-addon` with `@soroe/soroe/addons/msw` in your imports (`/csf3`, `/preview` and
+`/types` exist here too) and remove the package. It lists `storybook` as a required peer dependency,
+so package managers install all of Storybook with it. The name in the `addons` list can stay.
+
+- To keep the imports as they are, add the [compatibility plugin](../../migration.md#6-run-both-side-by-side)
+  to `bunfig.toml`: it points them at the bundled addon. TypeScript does not read `bunfig.toml`, so
+  type checks of those files still need the package or a `paths` entry in tsconfig.json.
+- The package needs MSW 2, the bundled addon also takes MSW 3.
+- While the package is installed, for example because Storybook runs side by side, Soroe uses it as
+  it is. Its `addonMsw()` needs the compatibility plugin, because it imports `storybook/internal/csf`.
 
 ## Write handlers
 
@@ -152,5 +169,8 @@ await mock.module('msw/browser', async () => {
 [test]
 preload = ["./happydom.ts", "./msw-node.ts"]
 ```
+
+This needs MSW 2 (`bun add -d msw@2`): the Node interceptors of MSW 3 do not see Bun's `fetch` yet
+(tried with MSW 3.0.13 and Bun 1.5.0). In the catalog both versions work.
 
 `soroe test` runs in a real browser, so it uses the service worker like the catalog does.

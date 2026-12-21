@@ -136,7 +136,7 @@ async function main(): Promise<number> {
       await Bun.write(target, s.body);
     }
     // What `bunx msw init public` does in the docs: MSW's service worker in the static folder
-    if (snippets.some((s) => s.body.includes('msw-storybook-addon'))) {
+    if (snippets.some((s) => s.body.includes('@soroe/soroe/addons/msw'))) {
       await cp(
         join(ROOT, 'node_modules/msw/lib/mockServiceWorker.js'),
         join(dir, 'public/mockServiceWorker.js'),

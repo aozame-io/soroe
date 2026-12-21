@@ -110,6 +110,15 @@ describe('addon resolution', () => {
     expect(fallback?.id).toBe('@soroe/soroe/addons/links');
   });
 
+  test('msw-storybook-addon: the installed package, or else the bundled addon', async () => {
+    const repo = join(import.meta.dir, '..');
+    const [, real] = await resolveAddons(repo, ['msw-storybook-addon'], {});
+    expect(real?.id).toBe('msw-storybook-addon');
+    const [, own] = await resolveAddons(tmp, ['msw-storybook-addon'], {});
+    expect(own?.id).toBe('@soroe/soroe/addons/msw');
+    expect(own?.previewAnnotations).toEqual([join(repo, 'src/addons/msw/preview.ts')]);
+  });
+
   test('a local folder with manager / preview files, and a preset with options', async () => {
     const dir = join(tmp, 'my-addon');
     await mkdir(dir, { recursive: true });

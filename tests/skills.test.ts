@@ -68,7 +68,7 @@ describe('skill texts', () => {
     expect(text).toContain('| Addons | `@soroe/addon-a11y` |');
     expect(text).toContain('Edit `.soroe/preview.ts`');
     expect(text).toContain('`*.stories.tsx`');
-    expect(text).toContain('bun add -d msw msw-storybook-addon');
+    expect(text).toContain('`bun add -d msw`');
     const js = skillText('setup', {
       ...base,
       previewFile: undefined,
@@ -81,7 +81,7 @@ describe('skill texts', () => {
     expect(js).toContain('create `.soroe/preview.js`');
     expect(js).toContain('`*.stories.js`');
     expect(js).toContain('| Addons | none |');
-    expect(js).toContain('`msw-storybook-addon` is installed already');
+    expect(js).toContain('MSW is set up already');
     expect(js).toContain('(`pnpm add -D <package>`)');
     expect(skillText('setup', { ...base, typescript: false })).toContain('`*.stories.jsx`');
     expect(skillText('setup', { ...base, renderer: 'lit' })).toContain('`*.stories.ts`');
@@ -104,8 +104,12 @@ describe('skill texts', () => {
       packageManager: 'yarn',
       ...facts,
     });
+    const bundled = { ...facts, addons: ['@soroe/soroe/addons/msw'] };
+    const withAddon = await skillInputs(join(work, 'nothing'), undefined, bundled);
+    expect(withAddon.msw).toBe(true);
     const none = await skillInputs(join(work, 'nothing'), undefined, facts);
     expect(none.previewFile).toBeUndefined();
+    expect(none.msw).toBe(false);
     expect(none.packageManager).toBe('bun');
     const missing = await skillInputs(
       join(work, 'nothing'),

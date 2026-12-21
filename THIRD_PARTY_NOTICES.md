@@ -28,6 +28,13 @@ unchanged. Source: <https://github.com/hipstersmoothie/storybook-dark-mode>, MIT
 their configuration works unchanged. Sources: <https://github.com/stevensacks/storybook-react-i18next>
 and <https://github.com/stevensacks/storybook-i18n>, MIT License, Copyright (c) 2021 and 2023 Storybook contributors.
 
+## msw-storybook-addon
+
+`src/addons/msw/` is ported from `msw-storybook-addon` 3.0.4 and changed for Soroe (Soroe's types and
+preview API instead of Storybook's), so that its setup works without installing Storybook. Source:
+<https://github.com/mswjs/msw-storybook-addon>, MIT License, Copyright (c) 2026–present Artem
+Zakharchenko.
+
 ## storybook-addon-remix-react-router
 
 `src/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from

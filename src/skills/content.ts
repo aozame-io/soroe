@@ -36,7 +36,7 @@ export type SkillInputs = {
   /** The preview file uses `definePreview` (CSF Factories). */
   csfFactories: boolean;
   typescript: boolean;
-  /** `msw-storybook-addon` is a dependency of the project. */
+  /** The project has the msw addon: the bundled one, or `msw-storybook-addon` installed. */
   msw: boolean;
   /** Name the tools of the dev server's `/mcp` endpoint instead of commands (`--mcp`). */
   mcp: boolean;
@@ -86,7 +86,7 @@ function writeStories(inputs: SkillInputs): string {
       ? 'Import the types `Meta` and `StoryObj` from `@soroe/soroe`, end the meta with `satisfies Meta<typeof Button>`, and type stories as `StoryObj<typeof meta>`.'
       : 'Export the meta as the default export and each story as a named export.';
   const network = inputs.msw
-    ? `Every story of a component that fetches gets its requests mocked with MSW (\`msw-storybook-addon\` is installed): give the story \`beforeEach({ msw }) { msw.use(http.get('/api/users', () => HttpResponse.json([...]))) }\`. Never call a real service, and never fake one with a module mock or a replaced \`fetch\`.`
+    ? `Every story of a component that fetches gets its requests mocked with MSW (the project has its addon): give the story \`beforeEach({ msw }) { msw.use(http.get('/api/users', () => HttpResponse.json([...]))) }\`. Never call a real service, and never fake one with a module mock or a replaced \`fetch\`.`
     : 'A story never calls a real service. This project has no MSW setup: do not add it or any other dependency, and do not replace `fetch`; give the component its data through props or args instead, or ask how the project wants network calls mocked.';
   return `# Write the component and its stories
 
@@ -160,6 +160,8 @@ export type ProjectFacts = {
   mcp: boolean;
 };
 
+const MSW_ADDON = '@soroe/soroe/addons/msw';
+
 /** What the skills need to know, read from the project. */
 export async function skillInputs(
   root: string,
@@ -179,7 +181,10 @@ export async function skillInputs(
     previewFile: preview === undefined ? undefined : relative(root, preview),
     csfFactories: /\bdefinePreview\s*\(/u.test(source),
     typescript: preview === undefined ? true : /\.[cm]?tsx?$/u.test(preview),
-    msw: pkg.includes('"msw-storybook-addon"'),
+    msw:
+      facts.addons.includes(MSW_ADDON) ||
+      source.includes(MSW_ADDON) ||
+      pkg.includes('"msw-storybook-addon"'),
     packageManager: await packageManager(root),
     ...facts,
   };

@@ -1,4 +1,4 @@
-// API mocks for the stories, written with msw and answered by msw-storybook-addon
+// API mocks for the stories, written with msw and answered by soroe's msw addon
 // (the same setup as in Storybook: `parameters.msw` and `mswLoader()` in the preview).
 import { delay, http, HttpResponse } from 'msw';
 

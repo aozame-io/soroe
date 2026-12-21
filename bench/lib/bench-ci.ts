@@ -90,8 +90,8 @@ writeFileSync(
         react: dev.react,
         'react-dom': dev['react-dom'],
         '@mdx-js/mdx': dev['@mdx-js/mdx'],
-        // the example mocks its API with the real msw-storybook-addon
-        ...(dev.msw ? { msw: dev.msw, 'msw-storybook-addon': dev['msw-storybook-addon'] } : {}),
+        // the example mocks its API with the bundled msw addon, which needs only msw
+        ...(dev.msw ? { msw: dev.msw } : {}),
       },
     },
     null,
