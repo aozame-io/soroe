@@ -7,7 +7,7 @@
  * cross-site page cannot send `content-type: application/json` without a CORS preflight, which
  * this endpoint never allows.
  */
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { isRecord } from './guards';
 
@@ -32,12 +32,59 @@ function sameOrigin(req: Request): boolean {
   return origin === null || origin === new URL(req.url).origin;
 }
 
+/** GUI editors `Bun.openInEditor` finds on the PATH by itself. */
+const KNOWN_EDITORS = [
+  'code',
+  'code-insiders',
+  'codium',
+  'cursor',
+  'subl',
+  'atom',
+  'mate',
+  'idea',
+  'webstorm',
+];
+
+export const NO_EDITOR =
+  'No editor found. Set $VISUAL or $EDITOR, or `[debug] editor` in bunfig.toml.';
+
+export type EditorLookup = {
+  env: Record<string, string | undefined>;
+  which: (bin: string) => string | null;
+};
+
+const defaultLookup: EditorLookup = { env: process.env, which: (bin) => Bun.which(bin) };
+
+async function bunfigEditor(root: string): Promise<boolean> {
+  try {
+    const parsed: unknown = Bun.TOML.parse(await Bun.file(join(root, 'bunfig.toml')).text());
+    const debug = isRecord(parsed) ? parsed['debug'] : undefined;
+    return isRecord(debug) && typeof debug['editor'] === 'string' && debug['editor'] !== '';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether `Bun.openInEditor` has an editor to open. It does nothing, without an error, when it
+ * finds none, so the catalog checks first and tells the user how to set one.
+ */
+export async function hasEditor(
+  root: string,
+  lookup: EditorLookup = defaultLookup,
+): Promise<boolean> {
+  if ((lookup.env['VISUAL'] ?? '') !== '' || (lookup.env['EDITOR'] ?? '') !== '') return true;
+  if (await bunfigEditor(root)) return true;
+  return KNOWN_EDITORS.some((bin) => lookup.which(bin) !== null);
+}
+
 const reply = (payload: Partial<Payload>, error: string | null, status = 200): Response =>
   Response.json({ ...payload, error }, { status });
 
 export function openInEditorHandler(
   root: () => string,
   open: typeof Bun.openInEditor = Bun.openInEditor,
+  lookup: EditorLookup = defaultLookup,
 ): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return reply({}, 'Use POST', 405);
@@ -51,6 +98,7 @@ export function openInEditorHandler(
       return reply(payload, 'The file is outside the project', 403);
     if (!(await Bun.file(path).exists()))
       return reply(payload, `No such file: ${payload.file}`, 404);
+    if (!(await hasEditor(root(), lookup))) return reply(payload, NO_EDITOR, 500);
     try {
       open(path, {
         ...(payload.line === undefined ? {} : { line: payload.line }),

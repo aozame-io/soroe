@@ -92,5 +92,6 @@ test.describe('settings', () => {
       file: './src/components/Button.stories.tsx',
     });
     expect(res.status()).toBe(200);
+    expect(await res.json()).toMatchObject({ error: null });
   });
 });

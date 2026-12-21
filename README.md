@@ -597,7 +597,7 @@ globals: { backgrounds: { value: 'dark', grid: true }, viewport: { value: 'mobil
 
 ブランドの横の歯車のメニューから About・Keyboard shortcuts のページ（`?path=/settings/about` / `?path=/settings/shortcuts`）とレイアウトの切り替えを開ける。ショートカットのページでは欄をクリックして新しいキーを押すと変えられる（`Backspace` で既定に戻す、ほかの操作と同じキーは受け付けない。localStorage に残る）。`F6` / `⇧ F6` は Storybook と同じく変えられない。
 
-「エディタで開く」（ツールバーの鉛筆か `⌥ ⇧ E`）は dev サーバーだけで、ストーリーのファイルを `Bun.openInEditor` で開く。エディタは `$VISUAL` / `$EDITOR`、または bunfig.toml の `[debug] editor` で決まる。
+「エディタで開く」（ツールバーの鉛筆か `⌥ ⇧ E`）は dev サーバーだけで、ストーリーのファイルを `Bun.openInEditor` で開く。エディタは `$VISUAL` / `$EDITOR`、または bunfig.toml の `[debug] editor` で決まる（どれも無ければ PATH の VS Code・Cursor・Sublime Text など）。見つからないときは何もせずに終わらず、設定のしかたを通知で出す。
 
 Interactions タブは Storybook と同じくステップ実行できる。⏮（最初へ）・◀（1 つ戻る）・▶（1 つ進む）・⏭（最後まで）、行のクリックでそこまで巻き戻す。戻るときはストーリーをマウントし直し、手前までの操作を流し直してから止まる。`step()` と `type` / `waitFor` / `sleep` が 1 つの操作として並ぶ（`step` の中の操作は字下げされる）。
 

@@ -57,23 +57,23 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 画面（manager）
 
-| Storybook の機能                                                                                                              | 状態 | メモ                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------- |
-| サイドバー（検索・開閉・選んだものを含むコンポーネントも閉じる）・ルート・`storySort`                                         | ✅   |                                                                            |
-| サイドバーのタグの絞り込み（含める / 除く、既定の選択）                                                                       | ❌   |                                                                            |
-| `addons.setConfig`（`navSize`・`panelPosition`・`showToolbar`・`enableShortcuts`・`selectedPanel`・`sidebar.showRoots` など） | ✅   |                                                                            |
-| `layoutCustomisations`（`showSidebar` / `showToolbar` を関数で決める）・`toolbar.<id>.hidden`                                 | ❌   |                                                                            |
-| URL の `full=1`・`nav=0`・`panel=0\|right\|bottom`・`toolbar=0`・`shortcuts=0`・`addonPanel=`                                 | ❌   | 埋め込みでよく使う                                                         |
-| 既定のキーボードショートカット                                                                                                | ✅   |                                                                            |
-| Keyboard shortcuts のページ（一覧と変更）・About のページ・サイドバーのメニュー                                               | ✅   | What's new・オンボーディングは無し。About は版とドキュメントへのリンクだけ |
-| F6 / Shift+F6 のランドマーク移動                                                                                              | ✅   |                                                                            |
-| エディタで開く（Open in editor）                                                                                              | ✅   | dev だけ。`Bun.openInEditor` を使う。サイドバーの右クリックメニューは無い  |
-| OS に従うライト / ダーク、`storybook/theming` の `create`                                                                     | ✅   |                                                                            |
-| Change detection（git の差分からサイドバーに new / modified を出す、Review ボタン）                                           | ❌   | dev だけ。Storybook でもまだ preview                                       |
-| 状態の API（`experimental_getStatusStore`、サイドバーの状態アイコン）                                                         | ❌   | Change detection とテストの結果が使う                                      |
-| Controls から新しいストーリーを保存・上書き（`disableSaveFromUI`）                                                            | ❌   | dev だけ。ファイルを書き換える                                             |
-| サイドバーから新しいストーリーのファイルを作る                                                                                | ❌   | dev だけ                                                                   |
-| テストのウィジェット（サイドバー下で Vitest を回す・カバレッジ）                                                              | ➖   | Vitest アドオンの UI。`web-catalog test` と `web-catalog/vitest` がある    |
+| Storybook の機能                                                                                                              | 状態 | メモ                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
+| サイドバー（検索・開閉・選んだものを含むコンポーネントも閉じる）・ルート・`storySort`                                         | ✅   |                                                                                                       |
+| サイドバーのタグの絞り込み（含める / 除く、既定の選択）                                                                       | ❌   |                                                                                                       |
+| `addons.setConfig`（`navSize`・`panelPosition`・`showToolbar`・`enableShortcuts`・`selectedPanel`・`sidebar.showRoots` など） | ✅   |                                                                                                       |
+| `layoutCustomisations`（`showSidebar` / `showToolbar` を関数で決める）・`toolbar.<id>.hidden`                                 | ❌   |                                                                                                       |
+| URL の `full=1`・`nav=0`・`panel=0\|right\|bottom`・`toolbar=0`・`shortcuts=0`・`addonPanel=`                                 | ❌   | 埋め込みでよく使う                                                                                    |
+| 既定のキーボードショートカット                                                                                                | ✅   |                                                                                                       |
+| Keyboard shortcuts のページ（一覧と変更）・About のページ・サイドバーのメニュー                                               | ✅   | What's new・オンボーディングは無し。About は版とドキュメントへのリンクだけ                            |
+| F6 / Shift+F6 のランドマーク移動                                                                                              | ✅   |                                                                                                       |
+| エディタで開く（Open in editor）                                                                                              | ✅   | dev だけ。`Bun.openInEditor` を使う（エディタが無いときは通知）。サイドバーの右クリックメニューは無い |
+| OS に従うライト / ダーク、`storybook/theming` の `create`                                                                     | ✅   |                                                                                                       |
+| Change detection（git の差分からサイドバーに new / modified を出す、Review ボタン）                                           | ❌   | dev だけ。Storybook でもまだ preview                                                                  |
+| 状態の API（`experimental_getStatusStore`、サイドバーの状態アイコン）                                                         | ❌   | Change detection とテストの結果が使う                                                                 |
+| Controls から新しいストーリーを保存・上書き（`disableSaveFromUI`）                                                            | ❌   | dev だけ。ファイルを書き換える                                                                        |
+| サイドバーから新しいストーリーのファイルを作る                                                                                | ❌   | dev だけ                                                                                              |
+| テストのウィジェット（サイドバー下で Vitest を回す・カバレッジ）                                                              | ➖   | Vitest アドオンの UI。`web-catalog test` と `web-catalog/vitest` がある                               |
 
 ## 組み込みの機能（essentials）
 
