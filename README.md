@@ -125,6 +125,9 @@ export const Primary: Story = { args: { variant: 'primary' } };
 - `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
 - `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
 - `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
+- `afterEach`（story・meta・preview の順）は play の後に走る。play が無くても描画の後に走る。中の `expect` も Interactions に並び、失敗するとストーリーが失敗になる
+- preview の `beforeAll` は最初のストーリーを描く前に 1 回だけ走る（`web-catalog/vitest`・`web-catalog/bun-test` でも preview ごとに 1 回）
+- play の引数から `mount` を取り出すと、play が `await mount()` を呼ぶまで描画しない（描画の前に args やモックを整えられる）。`mount(<Other />)` はストーリーの代わりに渡したものを decorators の中で描く。meta の `play` は play の無いストーリーに使われ、play のあるストーリーには `play-fn` タグが付く
 
 ### play 関数
 

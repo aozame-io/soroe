@@ -2,6 +2,7 @@
 import {
   createContext,
   prepareStory,
+  runAfterEach,
   runBeforeEach,
   withLoaders,
   type CsfModule,
@@ -9,6 +10,7 @@ import {
 } from '../../compose';
 import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
+import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
@@ -116,10 +118,6 @@ export function createController(o: ControllerOptions) {
     post({ type: 'docsRendered', id: entry.id });
   }
 
-  async function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> {
-    post(await storyMessage(c, type, renderer));
-  }
-
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
     const c = current;
     if (c === undefined) return;
@@ -134,21 +132,35 @@ export function createController(o: ControllerOptions) {
       const fullContext = await withLoaders(prepared, context);
       await beforeEachCleanup.run();
       beforeEachCleanup.set(await runBeforeEach(prepared, fullContext));
-      await renderer.render(() => prepared.unboundStoryFn(fullContext), root, fullContext);
       if (mine !== token) return;
-      runEffects();
-      errorEl.hidden = true;
-      post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
-      await storyRendered(fullContext);
-      if (mine !== token) return;
+      const play = withPlay ? prepared.play : undefined;
+      const mounter = createMounter(
+        prepared,
+        fullContext,
+        async (storyFn) => {
+          await renderer.render(storyFn, root, fullContext);
+          if (mine !== token) return;
+          runEffects();
+          errorEl.hidden = true;
+          post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
+          await storyRendered(fullContext);
+        },
+        root,
+      );
+      // A play that destructures `mount` renders the story itself, after its own setup.
+      if (play === undefined || !prepared.usesMount) await mounter.renderStory();
       let failed = false;
-      if (withPlay && prepared.play !== undefined) {
+      if (play === undefined) await runAfterEach(prepared, fullContext);
+      else if (mine === token) {
         const send = (msg: ToManager) => {
           if (msg.type === 'playStatus') failed = msg.status === 'failed';
           if (mine === token) post(msg);
         };
-        await plays.start(prepared.id, prepared.play, fullContext, send, pauseAt);
-        if (mine !== token) return;
+        const ctx = prepared.usesMount ? { ...fullContext, mount: mounter.mount } : fullContext;
+        await plays.start(prepared.id, play, ctx, send, pauseAt, async () => {
+          if (!mounter.mounted) throw new NoStoryMountedError();
+          await runAfterEach(prepared, fullContext);
+        });
       }
       if (mine !== token) return;
       await storyFinished(fullContext, failed);
@@ -194,7 +206,7 @@ export function createController(o: ControllerOptions) {
     };
     current = c;
     setLayout(prepared.parameters['layout']);
-    await announce(c, 'storyPrepared');
+    post(await storyMessage(c, 'storyPrepared', renderer));
     if (mine !== token) return;
     await render(mine, true);
   }
@@ -234,7 +246,7 @@ export function createController(o: ControllerOptions) {
       current.args = Object.fromEntries(
         Object.entries(next).filter(([k]) => !(k in patch) || patch[k] !== undefined),
       );
-      await announce(current, 'argsUpdated');
+      post(await storyMessage(current, 'argsUpdated', renderer));
       await rerender();
     },
     async resetArgs(keys?: string[]): Promise<void> {
@@ -244,7 +256,7 @@ export function createController(o: ControllerOptions) {
         keys === undefined
           ? { ...init }
           : { ...current.args, ...Object.fromEntries(keys.map((k) => [k, init[k]])) };
-      await announce(current, 'argsUpdated');
+      post(await storyMessage(current, 'argsUpdated', renderer));
       await rerender();
     },
     async setGlobals(patch: Globals): Promise<void> {

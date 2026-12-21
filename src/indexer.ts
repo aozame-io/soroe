@@ -21,6 +21,8 @@ import {
   matchString,
   matchStringArray,
   metaPosition,
+  storyHasPlay,
+  topLevelProps,
 } from './csfSource';
 import { indexMdx, isMdx } from './mdx';
 import { sortEntries } from './storySort';
@@ -95,7 +97,11 @@ export function analyzeCsf(
         name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
         source,
         description: jsDocBefore(code, exportPosition(code, exportName)),
-        tags: findStoryTags(code, exportName),
+        // Storybook adds `play-fn` to stories with a play function (the meta's counts for all).
+        tags: [
+          ...findStoryTags(code, exportName),
+          ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
+        ],
       };
     });
   const title = matchString(metaSrc, 'title');
@@ -103,7 +109,10 @@ export function analyzeCsf(
     title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
     metaId: matchString(metaSrc, 'id'),
     stories,
-    tags: matchStringArray(metaSrc, 'tags'),
+    tags: [
+      ...matchStringArray(metaSrc, 'tags'),
+      ...(topLevelProps(metaSrc).has('play') ? ['play-fn'] : []),
+    ],
     description: jsDocBefore(code, metaPosition(code)),
   };
 }

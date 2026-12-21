@@ -1,3 +1,4 @@
+import { readAnnotations } from './annotations';
 /**
  * Stories as tests, independent of the test framework: every story of a CSF module becomes one
  * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
@@ -11,6 +12,8 @@ import { initialGlobalsOf } from './client/preview/previewAnnotations';
 import {
   createContext,
   prepareStory,
+  runAfterEach,
+  runBeforeAll,
   runBeforeEach,
   storiesOf,
   withLoaders,
@@ -20,6 +23,7 @@ import {
 import { fn, isMock } from './fn';
 import { isRecord } from './guards';
 import { playExtras } from './instrument';
+import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
 import type { Args, Globals, RendererModule } from './types';
 
 /** Which stories become tests, by tag. A story is tested unless it has `!test`. */
@@ -100,12 +104,14 @@ class StepError extends Error {
 async function runPlayFunction(
   prepared: PreparedStory,
   context: ReturnType<typeof createContext>,
+  mount: Mount,
 ): Promise<void> {
   if (prepared.play === undefined) return;
   const steps: string[] = [];
   await prepared.play({
     ...context,
     ...(await playExtras(context.canvasElement)),
+    mount: prepared.usesMount ? mount : mountNotDestructured,
     step: async (label, run) => {
       steps.push(label);
       try {
@@ -134,6 +140,18 @@ async function checkAccessibility(prepared: PreparedStory, root: HTMLElement): P
   throw new Error(`accessibility violations:\n${lines.join('\n')}`);
 }
 
+/** The preview's `beforeAll`, run once per preview object before its first story (as the Vitest addon does). */
+const beforeAllRuns = new WeakMap<object, Promise<unknown>>();
+function beforeAllOnce(preview: unknown): Promise<unknown> {
+  if (typeof preview !== 'object' || preview === null) return Promise.resolve();
+  let run = beforeAllRuns.get(preview);
+  if (run === undefined) {
+    run = runBeforeAll(readAnnotations(preview).beforeAll);
+    beforeAllRuns.set(preview, run);
+  }
+  return run;
+}
+
 /** Renders one story into a fresh element in `document.body`, runs play and a11y, then cleans up. */
 export async function runStory(
   prepared: PreparedStory,
@@ -141,6 +159,7 @@ export async function runStory(
   globals: Globals = initialGlobalsOf(toPreview(options.preview)),
 ): Promise<void> {
   const renderer = toRenderer(options.renderer);
+  await beforeAllOnce(toPreview(options.preview));
   const root = document.createElement('div');
   root.id = 'storybook-root';
   document.body.append(root);
@@ -150,8 +169,17 @@ export async function runStory(
   try {
     const context = await withLoaders(prepared, createContext(prepared, args, globals, root));
     cleanupHooks = await runBeforeEach(prepared, context);
-    await renderer.render(() => prepared.unboundStoryFn(context), root, context);
-    await runPlayFunction(prepared, context);
+    const mounter = createMounter(
+      prepared,
+      context,
+      (storyFn) => renderer.render(storyFn, root, context),
+      root,
+    );
+    const playing = prepared.play !== undefined;
+    if (!(playing && prepared.usesMount)) await mounter.renderStory();
+    await runPlayFunction(prepared, context, mounter.mount);
+    if (!mounter.mounted) throw new NoStoryMountedError();
+    await runAfterEach(prepared, context);
     if (options.a11y !== false) await checkAccessibility(prepared, root);
   } finally {
     await cleanupHooks?.();

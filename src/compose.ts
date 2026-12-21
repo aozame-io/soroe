@@ -8,10 +8,13 @@ import { inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
 import { isPlainObject, isRecord } from './guards';
+import { mountDestructured } from './mountUtils';
 import { withHooks } from './previewHooks';
 import type {
+  AfterEach,
   ArgTypes,
   Args,
+  BeforeAll,
   BeforeEach,
   Decorator,
   Globals,
@@ -41,9 +44,16 @@ export type PreparedStory = {
   tags: string[];
   /** Renders the story with all decorators applied. */
   unboundStoryFn: (context: StoryContext) => RenderResult;
+  /** The same decorators around another render function (`mount(ui)` renders `ui` this way). */
+  decorate: (render: StoryFn) => (context: StoryContext) => RenderResult;
   loaders: LoaderFunction[];
   beforeEach: BeforeEach[];
+  /** Preview → meta → story order; run reversed (story first), as in Storybook. */
+  afterEach: AfterEach[];
+  /** The story's `play`, or the meta's when the story has none. */
   play?: PlayFunction | undefined;
+  /** `play` destructures `mount`: the story is rendered when `play` calls it, not before. */
+  usesMount: boolean;
 };
 
 export function deepMerge(...objs: Record<string, unknown>[]): Record<string, unknown> {
@@ -148,6 +158,8 @@ export function prepareStory(
     preview.render ??
     fallbackRender(exportName, meta.component, options);
 
+  const decorators = [...story.decorators, ...meta.decorators, ...preview.decorators];
+  const play = story.play ?? meta.play;
   return {
     id: toId(meta.id ?? title, storyNameFromExport(exportName)),
     name: story.name ?? storyNameFromExport(exportName),
@@ -159,14 +171,13 @@ export function prepareStory(
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
-    unboundStoryFn: decorateStory(
-      render,
-      [...story.decorators, ...meta.decorators, ...preview.decorators],
-      options.decorated,
-    ),
+    unboundStoryFn: decorateStory(render, decorators, options.decorated),
+    decorate: (other) => decorateStory(other, decorators, options.decorated),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
-    play: story.play,
+    afterEach: layers.flatMap((l) => l.afterEach),
+    play,
+    usesMount: mountDestructured(play),
   };
 }
 
@@ -228,6 +239,34 @@ export async function runBeforeEach(
   }
   return async () => {
     for (const cleanup of cleanups.toReversed()) {
+      // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
+      await cleanup();
+    }
+  };
+}
+
+/** Runs `afterEach` hooks story → meta → preview (the reverse of `beforeEach`), one at a time. */
+export async function runAfterEach(prepared: PreparedStory, context: StoryContext): Promise<void> {
+  for (const hook of prepared.afterEach.toReversed()) {
+    // oxlint-disable-next-line no-await-in-loop -- Storybook と同じく 1 つずつ順に待つ
+    await hook(context);
+  }
+}
+
+/**
+ * Runs the preview's `beforeAll` hooks in order and returns one cleanup that calls theirs in
+ * reverse order (Storybook's `composeBeforeAllHooks`).
+ */
+export async function runBeforeAll(hooks: readonly BeforeAll[]): Promise<() => Promise<void>> {
+  const cleanups: (() => unknown)[] = [];
+  for (const hook of hooks) {
+    // oxlint-disable-next-line no-await-in-loop -- 前の beforeAll が整えたものを次が使えるよう、順番に待つ
+    const cleanup: unknown = await hook();
+    if (typeof cleanup === 'function')
+      cleanups.unshift(() => Reflect.apply(cleanup, undefined, []));
+  }
+  return async () => {
+    for (const cleanup of cleanups) {
       // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
       await cleanup();
     }

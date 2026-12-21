@@ -173,3 +173,9 @@ export function findStoryName(code: string, exportName: string): string | undefi
 export function findStoryTags(code: string, exportName: string): string[] {
   return matchStringArray(storyObject(code, exportName) ?? '{}', 'tags');
 }
+
+/** `play` on a story object or assigned later (`Primary.play = …`): the story gets the `play-fn` tag. */
+export function storyHasPlay(code: string, exportName: string): boolean {
+  if (new RegExp(String.raw`\b${exportName}\.play\s*=`, 'u').test(code)) return true;
+  return topLevelProps(storyObject(code, exportName) ?? '{}').has('play');
+}

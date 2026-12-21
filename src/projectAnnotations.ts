@@ -2,7 +2,8 @@
  * Merges several preview-level annotation objects (addon previews, then the user's preview)
  * into one, the way Storybook composes project annotations:
  *
- * - decorators / loaders / beforeEach / tags: concatenated in order (later decorators wrap earlier ones)
+ * - decorators / loaders / beforeEach / afterEach / tags: concatenated in order (later decorators wrap earlier ones)
+ * - beforeAll: one hook that runs each layer's in order (cleanups in reverse)
  * - parameters: deep-merged, later wins
  * - args / argTypes / globalTypes / initialGlobals: shallow-merged, later wins
  * - render: the last one that defines it
@@ -11,7 +12,7 @@
  */
 import { readAnnotations } from './annotations';
 import { globalTypesOf } from './client/preview/previewAnnotations';
-import { deepMerge } from './compose';
+import { deepMerge, runBeforeAll } from './compose';
 import { isRecord } from './guards';
 import type { Preview } from './types';
 
@@ -26,6 +27,7 @@ function initialGlobals(raw: unknown): Record<string, unknown> {
 export function composeProjectAnnotations(list: readonly unknown[]): Preview {
   const layers = list.map((raw) => ({ raw, a: readAnnotations(raw) }));
   const render = layers.findLast((l) => l.a.render !== undefined)?.a.render;
+  const beforeAll = layers.flatMap((l) => l.a.beforeAll);
   return {
     args: merge(layers.map((l) => l.a.args)),
     argTypes: merge(layers.map((l) => l.a.argTypes)),
@@ -33,9 +35,11 @@ export function composeProjectAnnotations(list: readonly unknown[]): Preview {
     decorators: layers.flatMap((l) => l.a.decorators),
     loaders: layers.flatMap((l) => l.a.loaders),
     beforeEach: layers.flatMap((l) => l.a.beforeEach),
+    afterEach: layers.flatMap((l) => l.a.afterEach),
     tags: [...new Set(layers.flatMap((l) => l.a.tags))],
     globalTypes: merge(layers.map((l) => globalTypesOf(l.raw))),
     initialGlobals: merge(layers.map((l) => initialGlobals(l.raw))),
     ...(render === undefined ? {} : { render }),
+    ...(beforeAll.length === 0 ? {} : { beforeAll: () => runBeforeAll(beforeAll) }),
   };
 }
