@@ -303,6 +303,61 @@ import * as ButtonStories from './Button.stories';
 - 自分のコンポーネント（React / hono）もそのまま書ける。ただし子要素はマークダウン（DOM）になるので、子を受け取るコンポーネントは props で渡す
 - dev では保存するとそのページだけ変換し直して再描画する
 
+## ストーリーを Vitest / bun test で回す
+
+ストーリー 1 つが 1 つのテストになる（Storybook の Vitest アドオンに当たる）。描画 → `play` → `parameters.a11y.test: 'error'` なら axe のチェック、の順に回す。レンダラー・preview・`stories` の glob は `web-catalog.config.*` から読むので、カタログと同じ描画になる。`!test` のタグがついたストーリーは外れる。
+
+**Vitest**（`bunx --bun vitest` で動かす。web-catalog は TypeScript のまま配っていて、設定を Bun で読むため）:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from 'vitest/config';
+import { webCatalogTest } from 'web-catalog/vitest';
+
+export default defineConfig({
+  plugins: [webCatalogTest({ tags: { skip: ['wip'] } })],
+  test: { environment: 'happy-dom' },
+});
+```
+
+`test.include` はカタログの `stories` の glob になり、各ストーリーファイルの末尾にテストの登録が足される。結果は `src/Button.stories.tsx > Components/Button > Primary` のように出る。
+
+**bun test**（Vitest を入れずに済む。DOM は happy-dom を preload する）:
+
+```toml
+# bunfig.toml
+[test]
+preload = ["./happydom.ts"] # import { GlobalRegistrator } from '@happy-dom/global-registrator'; GlobalRegistrator.register();
+```
+
+```ts
+// stories.test.ts
+import { testAllStories } from 'web-catalog/bun-test';
+
+await testAllStories(); // カタログの全ストーリー。1 ファイルだけなら testStories(await import('./Button.stories'))
+```
+
+タグの絞り込みはどちらも `tags: { include, exclude, skip }`。a11y のチェックを止めるなら `a11y: false`。
+
+## ほかのカタログを束ねる（composition）
+
+別の web-catalog や Storybook の静的ビルドを、サイドバーにそのまま並べられる（Storybook の `refs` と同じ）。
+
+```ts
+export default defineConfig({
+  refs: {
+    design: { title: 'Design system', url: 'https://design.example.com' },
+    legacy: { title: 'Legacy', url: 'https://legacy.example.com/storybook', expanded: false },
+    old: false, // 一時的に外す
+  },
+});
+```
+
+- 相手の `index.json`（Storybook 7 以降）か `stories.json`（Storybook 6）を読む。相手のサーバーが CORS を許している必要がある。web-catalog の dev サーバーと `preview` コマンドは `index.json` を他のオリジンにも返す
+- ストーリーの id は `<ref>_<id>`（Storybook と同じ）なので、`?path=/story/design_button--primary` のリンクもそのまま使える
+- キャンバスには相手の `iframe.html` を出す。Controls などのパネルは相手のカタログで使う（パネルからリンクで開ける）
+- 読めなかった ref はサイドバーから外し、ブラウザのコンソールに警告を出す
+
 ## 単体テストでストーリーを使う
 
 ```ts

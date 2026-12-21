@@ -242,6 +242,18 @@ run = [
   "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
+[tasks."test:examples"]
+description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
+depends = ["setup"]
+# 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
+dir = "examples"
+run = [
+  "cd react && bun test",
+  "cd vanilla && bun test",
+  "cd hono && bun test",
+  "cd tailwind && bun test",
+]
+
 [tasks."test:visual"]
 description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
 depends = ["setup"]
@@ -316,6 +328,7 @@ depends = [
   "lint:actions",
   "typecheck",
   "test:coverage",
+  "test:examples",
 ]
 
 [tasks."check:push"]

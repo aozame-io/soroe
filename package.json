@@ -12,6 +12,8 @@
     "./react": "./src/renderers/react.tsx",
     "./vanilla": "./src/renderers/vanilla.ts",
     "./hono": "./src/renderers/hono.tsx",
+    "./bun-test": "./src/bunTest.ts",
+    "./vitest": "./src/vitest.ts",
     "./preact": "./src/renderers/preact.tsx",
     "./vue": "./src/renderers/vue.ts",
     "./svelte": "./src/renderers/svelte.ts",
@@ -100,6 +102,7 @@
     }
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
     "@astrojs/compiler": "4.0.0",
     "@astrojs/react": "7.1.10",
     "@mdx-js/mdx": "3.1.1",

@@ -77,10 +77,15 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
         // Astro projects: the preview asks the server for the HTML of `.astro` components
         [RENDER_ENDPOINT]: astroHandler(() => config),
+        // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;
           return new Response(indexJson, {
-            headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+            headers: {
+              'content-type': 'application/json',
+              'cache-control': 'no-store',
+              'access-control-allow-origin': '*',
+            },
           });
         },
       },

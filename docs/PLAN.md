@@ -56,6 +56,8 @@ web-catalog dev / build
 | .astro の描画           | サーバー（Astro の Container API）で HTML にし、`<wc-astro>` が受け取る。静的ビルドは最初の args だけ前もって描く                                                                              | `.astro` はブラウザーでは動かない。hydration と `<script>` は再現しない（アイランドは部品のストーリーで確かめる）                                                                      |
 | CSS Modules             | dev だけプラグインで自前に変換する（`plugins/css-modules`）                                                                                                                                    | Bun 1.5.0 の dev サーバーは HMR のときに CSS Modules の default import を落とす。Bun が直ったら外す                                                                                    |
 | フレームワークを 1 つに | Next.js などのプラグインは、web-catalog 自身のファイル（レンダラー・モック）が名前で読む react・vue・svelte などをプロジェクトから解決する                                                     | リンクで入れたとき、組み込みレンダラーのコピーだけでは next/link などのモックが web-catalog 側の React を読んで 2 つになる。プラグインで解決し直せば、レンダラーもモックもまとめて揃う |
+| Vitest 連携             | Vite のプラグイン（`web-catalog/vitest`）が stories ファイルの末尾にテストの登録を足す。描画は `src/storyTest.ts` に寄せ、bun test（`web-catalog/bun-test`）と共有                             | ファイルを書き換えずに Storybook の Vitest アドオンと同じ使い心地にできる。テストの枠組みに依存するのは `describe` / `test` だけ                                                       |
+| Composition             | 相手の `index.json` を manager で読み、id を `<ref>_<id>`・タイトルを ref の名前の下に入れて自分の index に混ぜる。キャンバスは相手の `iframe.html`                                            | サイドバー・検索・キー操作・URL がそのまま使える。相手は別のアプリなので、パネル（postMessage）は相手のカタログに任せる                                                                |
 | MDX の変換              | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                                                                                | 下の「MDX の計測」を参照                                                                                                                                                               |
 | CSS の前処理            | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`                                                            | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動したフォルダの bunfig からしか読まないので、`--cwd` が別なら dev をそのフォルダで起動し直す          |
 | MDX の描画              | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                                                                            | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                             |
@@ -89,6 +91,8 @@ web-catalog dev / build
 - 静的ビルド、`preview` コマンド、`init` コマンド
 - ポータブルストーリー（`composeStories`）で単体テストに使う
 - Next.js・Astro・Nuxt・SvelteKit（モック・エイリアス・環境変数・CSS Modules・Tailwind v4）
+- ストーリーを Vitest（`web-catalog/vitest`）と bun test（`web-catalog/bun-test`）のテストとして回す
+- Composition（`refs`）: 別の web-catalog / Storybook の静的ビルドをサイドバーに並べる
 
 ## Storybook との対応
 
@@ -105,8 +109,9 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                                   |
 | ポータブルストーリー（composeStories）                                               | ある                                                                             |
 | 静的ビルド・HMR                                                                      | ある                                                                             |
-| Vitest アドオン（ストーリーを Vitest で回す）                                        | 無い。`composeStories` で bun test から呼べる                                    |
-| Composition（別の Storybook を束ねる）、アドオン API                                 | 無い                                                                             |
+| Vitest アドオン（ストーリーを Vitest で回す）                                        | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）               |
+| Composition（別の Storybook を束ねる）                                               | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                 |
+| アドオン API                                                                         | 無い                                                                             |
 | Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）       |
 | Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                       |
 | Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                          |
@@ -119,5 +124,4 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 1. **E2E を CI に入れる**: いまは手元の Playwright で確かめている（Controls・Actions・play・Docs・MDX・HMR・状態の保持・7 つのレンダラー）。`web-catalog test` は CI で回している
 2. **Solid のレンダラー**: Solid 2 の JSX 変換が安定したら、Vue・Svelte と同じくプラグインつきで足す
 3. **大きなリポジトリでの計測**: ストーリーが数千のとき、インデクサが重ければ Rust（napi）に差し替える。MDX は上の計測の目安で mdxjs-rs に替える
-4. **Composition**: 別のカタログの index.json を読んでサイドバーに並べる
-5. **npm への公開**: いまは TypeScript のまま Bun で動かす前提。Node でも使うなら束ねたものを出す
+4. **npm への公開**: いまは TypeScript のまま Bun で動かす前提。Node でも使うなら束ねたものを出す

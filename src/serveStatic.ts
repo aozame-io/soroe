@@ -13,9 +13,11 @@ export function serveDir(
       if (full !== root && !full.startsWith(root + sep))
         return new Response('Forbidden', { status: 403 });
       const file = Bun.file(full);
-      return (await file.exists())
-        ? new Response(file)
-        : new Response('Not found', { status: 404 });
+      if (!(await file.exists())) return new Response('Not found', { status: 404 });
+      // The index may be read by another catalog that composes this one (`refs`)
+      return path.endsWith('.json')
+        ? new Response(file, { headers: { 'access-control-allow-origin': '*' } })
+        : new Response(file);
     },
   });
 }

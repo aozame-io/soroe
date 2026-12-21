@@ -2,6 +2,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
@@ -32,6 +33,8 @@ export type ResolvedConfig = {
   port: number;
   titlePrefix: string;
   storySort?: StorySort | undefined;
+  /** Composed catalogs (validated `refs`). */
+  refs: Ref[];
   /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
   visual: VisualSettings;
   /** Baseline folder, without the platform folder. */
@@ -90,6 +93,9 @@ function toUserConfig(value: unknown): UserConfig {
     titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
+    refs: isRecord(value['refs'])
+      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
+      : undefined,
     visual: toVisualConfig(value['visual']),
   };
 }
@@ -159,6 +165,7 @@ export async function loadConfig(
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
+    refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
