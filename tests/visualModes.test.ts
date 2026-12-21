@@ -11,6 +11,9 @@ import { join } from 'node:path';
 import { runTests, type TestOptions } from '../src/runner';
 import type { VisualResult } from '../src/visual';
 import { stableShot } from '../src/visualCapture';
+import { warmChrome } from './chrome';
+
+warmChrome();
 
 const out: string[] = [];
 const statuses = (results: VisualResult[] | undefined): Record<string, string> =>

@@ -9,6 +9,9 @@ import { join } from 'node:path';
 
 import { cli } from '../src/cli';
 import { runTests } from '../src/runner';
+import { warmChrome } from './chrome';
+
+warmChrome();
 
 let dir: string;
 const out: string[] = [];
