@@ -2,11 +2,12 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
-import { BuildError, buildManager, bundlePreview, managerHtml, writePreviewHtml } from './builder';
-import { loadConfig, type UserConfig } from './config';
+import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { loadConfig, type ConfigOverrides } from './config';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { managerHtml } from './managerHtml';
 import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
@@ -18,7 +19,7 @@ export type BuildResult = {
 };
 
 /** Build a fully static catalog (deployable to any static host). */
-export type BuildOptions = Partial<UserConfig> & {
+export type BuildOptions = ConfigOverrides & {
   cwd?: string | undefined;
   quiet?: boolean | undefined;
   /** `--stats-json [dir]`: writes Bun's metafile of the preview as `preview-stats.json` (`true`: into the output). */

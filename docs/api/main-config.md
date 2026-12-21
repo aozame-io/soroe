@@ -21,29 +21,33 @@ export default defineConfig({
 });
 ```
 
-| Option        | Type and default                                                                                                                             | See                                                                               |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `title`       | `string`. Shown at the top of the sidebar                                                                                                    | [Theming](../configure/theming.md) for a logo                                     |
-| `stories`     | Globs or `{ directory, files, titlePrefix }`. Default `['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}']` | [Writing stories](../writing-stories/index.md)                                    |
-| `docs`        | Globs. Default `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`                                                                  | [Writing docs](../writing-docs/index.md)                                          |
-| `renderer`    | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` or a module path. Default: detected from `package.json`           | [Frameworks](../get-started/frameworks/index.md)                                  |
-| `preview`     | Path of the preview file. Default `.web-catalog/preview.ts(x)` or `catalog.preview.ts(x)`                                                    | [Preview](./preview.md)                                                           |
-| `manager`     | Path of the manager file. Default `.web-catalog/manager.ts(x)`                                                                               | [Features and behavior](../configure/features-and-behavior.md)                    |
-| `storySort`   | `{ order, method }` or a compare function                                                                                                    | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
-| `addons`      | Package names, paths, or `{ name, options }`                                                                                                 | [Addons](../addons/index.md)                                                      |
-| `typescript`  | `{ reactDocgen: false }` turns docgen off                                                                                                    | [Docgen](../writing-docs/autodocs.md#docgen)                                      |
-| `features`    | `{ actions, backgrounds, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default                   | [Essentials](../essentials/index.md)                                              |
-| `tags`        | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                              | [Tags](../writing-stories/tags.md)                                                |
-| `managerMode` | `'light'` (default) or `'react'`                                                                                                             | [Storybook addons](../addons/storybook-addons.md)                                 |
-| `refs`        | `{ [id]: { title, url, expanded? } \| false }`                                                                                               | [Composition](../sharing/composition.md)                                          |
-| `mocks`       | Module paths or package names, or `{ path, spy }`                                                                                            | [Mocking modules](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
-| `staticDirs`  | Folders served and copied to the build: `'public'` or `{ from, to }`. Default `['public']` if it exists                                      | [Assets](../configure/images-and-assets.md)                                       |
-| `previewHead` | HTML added to the canvas page's `<head>`                                                                                                     | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
-| `define`      | `{ [expression]: code }`, replaced at build time                                                                                             | [Environment variables](../configure/environment-variables.md)                    |
-| `port`        | Dev and preview server port. Default `6006`                                                                                                  | [CLI](./cli.md)                                                                   |
-| `outDir`      | Build output folder. Default `catalog-static`                                                                                                | [Publish](../sharing/publish.md)                                                  |
-| `logLevel`    | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`. Default `'info'`; `--loglevel` / `--quiet` win                              | [CLI](./cli.md)                                                                   |
-| `visual`      | Default `parameters.visual`, plus `dir` and `reportDir`                                                                                      | [Visual tests](../writing-tests/visual-testing.md)                                |
+| Option        | Type and default                                                                                                                                      | See                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `title`       | `string`. Shown at the top of the sidebar                                                                                                             | [Theming](../configure/theming.md) for a logo                                     |
+| `stories`     | Globs or `{ directory, files, titlePrefix }`. Default `['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}']`          | [Writing stories](../writing-stories/index.md)                                    |
+| `docs`        | Globs. Default `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`. Or Storybook's `{ defaultName, docsMode }` (with the default globs)      | [Writing docs](../writing-docs/index.md)                                          |
+| `renderer`    | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` or a module path. Default: detected from `package.json`                    | [Frameworks](../get-started/frameworks/index.md)                                  |
+| `preview`     | Path of the preview file. Default `.web-catalog/preview.ts(x)` or `catalog.preview.ts(x)`                                                             | [Preview](./preview.md)                                                           |
+| `manager`     | Path of the manager file. Default `.web-catalog/manager.ts(x)`                                                                                        | [Features and behavior](../configure/features-and-behavior.md)                    |
+| `storySort`   | `{ order, method }` or a compare function                                                                                                             | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
+| `addons`      | Package names, paths, or `{ name, options }`                                                                                                          | [Addons](../addons/index.md)                                                      |
+| `typescript`  | `{ reactDocgen: false }` turns docgen off                                                                                                             | [Docgen](../writing-docs/autodocs.md#docgen)                                      |
+| `features`    | `{ actions, backgrounds, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default                            | [Essentials](../essentials/index.md)                                              |
+| `tags`        | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                       | [Tags](../writing-stories/tags.md)                                                |
+| `managerMode` | `'light'` (default) or `'react'`                                                                                                                      | [Storybook addons](../addons/storybook-addons.md)                                 |
+| `refs`        | `{ [id]: { title, url, expanded? } \| false }`                                                                                                        | [Composition](../sharing/composition.md)                                          |
+| `mocks`       | Module paths or package names, or `{ path, spy }`                                                                                                     | [Mocking modules](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
+| `staticDirs`  | Folders served and copied to the build: `'public'` or `{ from, to }`. Default `['public']` if it exists                                               | [Assets](../configure/images-and-assets.md)                                       |
+| `previewHead` | HTML added to the canvas page's `<head>`, or a function `(head) => html`                                                                              | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
+| `previewBody` | HTML added at the start of the canvas page's `<body>`, or a function                                                                                  | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
+| `managerHead` | HTML added to the catalog UI's `<head>`, or a function                                                                                                | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
+| `env`         | `{ NAME: value }` or `(env) => env`: read in stories as `process.env.NAME`. `STORYBOOK_*` variables are passed already                                | [Environment variables](../configure/environment-variables.md)                    |
+| `define`      | `{ [expression]: code }`, replaced at build time                                                                                                      | [Environment variables](../configure/environment-variables.md)                    |
+| `port`        | Dev and preview server port. Default `6006`                                                                                                           | [CLI](./cli.md)                                                                   |
+| `outDir`      | Build output folder. Default `catalog-static`                                                                                                         | [Publish](../sharing/publish.md)                                                  |
+| `logLevel`    | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`. Default `'info'`; `--loglevel` / `--quiet` win                                       | [CLI](./cli.md)                                                                   |
+| `build`       | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`: what `build --test` leaves out (the first three default to `true`) | [CLI](./cli.md)                                                                   |
+| `visual`      | Default `parameters.visual`, plus `dir` and `reportDir`                                                                                               | [Visual tests](../writing-tests/visual-testing.md)                                |
 
 Framework presets (`nextjs()`, `nuxt()`, `sveltekit()`, `astro()`) return a partial config to spread
 into yours.
@@ -55,11 +59,12 @@ into yours.
 | `stories` (including `{ directory, files, titlePrefix }` objects) | `stories`                                                                |
 | `framework`                                                       | `renderer`, or a framework preset                                        |
 | `staticDirs`                                                      | `staticDirs`                                                             |
-| `previewHead`                                                     | `previewHead`                                                            |
-| `env`                                                             | `define`                                                                 |
+| `previewHead`, `previewBody`, `managerHead`                       | The same                                                                 |
+| `docs` (`defaultName`, `docsMode`), `build.test`, `logLevel`      | The same                                                                 |
+| `env`                                                             | `env` (and `define` for other expressions)                               |
 | `typescript.reactDocgen: false`                                   | `typescript.reactDocgen: false` (other `typescript` options are ignored) |
 | `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder`       | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |
 | `core.disableTelemetry`                                           | Not needed: nothing is collected                                         |
 
-**Not yet supported:** `previewBody`, `managerHead`, `docs.defaultName`, `docs.docsMode`,
-`indexers`, `build.test`, and `security` options.
+**Not yet supported:** `indexers` and the `security` options. Addon presets do not add to
+`previewHead`, `previewBody` or `managerHead` (the functions get the empty string).

@@ -3,25 +3,20 @@ import { join, relative, resolve, sep } from 'node:path';
 import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
-import {
-  buildManager,
-  invalidateManager,
-  managerHtml,
-  writeDevIframeHtml,
-  writePreviewEntry,
-} from './builder';
-import { loadConfig, type UserConfig } from './config';
+import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { loadConfig, type ConfigOverrides } from './config';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { managerHtml } from './managerHtml';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { staticFile } from './staticDirs';
 import { watchProject } from './watchProject';
 
-export type DevServerOptions = Partial<UserConfig> & {
+export type DevServerOptions = ConfigOverrides & {
   cwd?: string | undefined;
   host?: string | undefined;
   /** `--exact-port`: fail when the port is taken instead of trying the next ones. */

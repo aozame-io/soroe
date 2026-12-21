@@ -1,7 +1,14 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
-import type { Features, RendererName, TagsOptions, UserConfig } from './define';
+import type {
+  AddonEntry,
+  Features,
+  RendererName,
+  TagsOptions,
+  TestBuildOptions,
+  UserConfig,
+} from './define';
 import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
@@ -10,7 +17,7 @@ import { toRefs, type Ref } from './refs';
 import { resolveStaticDirs, type StaticDir } from './staticDirs';
 import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
-import { toUserConfig } from './userConfig';
+import { envDefines, resolveHtml, toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
@@ -23,6 +30,14 @@ export type ResolvedConfig = {
   manager?: string | undefined;
   staticDirs: StaticDir[];
   previewHead: string;
+  previewBody: string;
+  managerHead: string;
+  /** Storybook's `docs.defaultName`: name of generated and unnamed MDX docs pages. */
+  docsDefaultName: string;
+  /** Storybook's `docs.docsMode` (or `--docs`): only docs in the sidebar. */
+  docsMode: boolean;
+  /** `build --test`: the docs pages left out (Storybook's `build.test`). */
+  testBuild: { disableMDXEntries: boolean; disableAutoDocs: boolean } | undefined;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
@@ -85,6 +100,8 @@ const PREVIEW_FILES = [
   'catalog.preview.tsx',
 ];
 
+const DEFAULT_DOCS = ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
+
 const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: ownPath('#internal/renderers/react'),
   vanilla: ownPath('#internal/renderers/vanilla'),
@@ -107,9 +124,15 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
+/** Command-line settings on top of the config: `--docs` and `build --test`. */
+export type ConfigOverrides = Partial<UserConfig> & {
+  docsMode?: boolean | undefined;
+  test?: boolean | undefined;
+};
+
 export async function loadConfig(
   rootArg = process.cwd(),
-  overrides: Partial<UserConfig> = {},
+  { docsMode, test, ...overrides }: ConfigOverrides = {},
 ): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
   const configFile = await firstExisting(root, CONFIG_FILES);
@@ -129,7 +152,8 @@ export async function loadConfig(
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDirs = await resolveStaticDirs(user.staticDirs, root);
   const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
-  const docs = user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
+  const docsOptions = Array.isArray(user.docs) ? {} : (user.docs ?? {});
+  const docs = Array.isArray(user.docs) ? user.docs : DEFAULT_DOCS;
 
   return {
     root,
@@ -146,17 +170,26 @@ export async function loadConfig(
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',
     port: user.port ?? 6006,
-    previewHead: user.previewHead ?? '',
-    define: user.define ?? {},
+    previewHead: resolveHtml(user.previewHead),
+    previewBody: resolveHtml(user.previewBody),
+    managerHead: resolveHtml(user.managerHead),
+    docsDefaultName: docsOptions.defaultName ?? 'Docs',
+    docsMode: docsMode ?? docsOptions.docsMode === true,
+    testBuild: test === true ? testBuild(user.build?.test) : undefined,
+    define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
     tags: user.tags ?? {},
-    docgen: user.typescript?.reactDocgen !== false,
+    docgen:
+      user.typescript?.reactDocgen !== false &&
+      !(test === true && (user.build?.test?.disableDocgen ?? true)),
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(
       root,
-      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
+      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])].filter(
+        (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
+      ),
       user.features ?? {},
       user.managerMode ?? 'light',
     ),
@@ -168,6 +201,15 @@ export async function loadConfig(
     logLevel: user.logLevel,
   };
 }
+
+function testBuild(o: TestBuildOptions | undefined): ResolvedConfig['testBuild'] {
+  return {
+    disableMDXEntries: o?.disableMDXEntries ?? true,
+    disableAutoDocs: o?.disableAutoDocs ?? true,
+  };
+}
+
+const addonName = (a: AddonEntry): string => (typeof a === 'string' ? a : a.name);
 
 function resolveRenderer(name: string, abs: (p: string) => string): string {
   if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];

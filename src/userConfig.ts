@@ -1,6 +1,7 @@
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 import { toAddons, toFeatures } from './addonResolve';
-import type { UserConfig, VisualConfig } from './define';
+import type { HtmlOption, UserConfig, VisualConfig } from './define';
+import { publicEnv } from './frameworks/env';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { isLogLevel } from './log';
 import { toMockSpecs } from './mocking/modules';
@@ -15,7 +16,7 @@ export function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
   return {
     stories: toStoriesEntries(value['stories']),
-    docs: stringArray(value['docs']),
+    docs: toDocs(value['docs']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
     manager: stringOr(value['manager']),
@@ -23,7 +24,10 @@ export function toUserConfig(value: unknown): UserConfig {
     outDir: stringOr(value['outDir']),
     title: stringOr(value['title']),
     port: typeof value['port'] === 'number' ? value['port'] : undefined,
-    previewHead: stringOr(value['previewHead']),
+    previewHead: toHtmlOption(value['previewHead']),
+    previewBody: toHtmlOption(value['previewBody']),
+    managerHead: toHtmlOption(value['managerHead']),
+    env: toEnv(value['env']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
@@ -44,6 +48,7 @@ export function toUserConfig(value: unknown): UserConfig {
       : undefined,
     visual: toVisualConfig(value['visual']),
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
+    build: toBuild(value['build']),
   };
 }
 
@@ -69,5 +74,62 @@ function toStorySort(value: unknown): StorySort | undefined {
   return {
     ...(isOrder(order) ? { order } : {}),
     ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
+  };
+}
+
+function toHtmlOption(value: unknown): HtmlOption | undefined {
+  if (typeof value !== 'function') return stringOr(value);
+  return (html) => String(Reflect.apply(value, undefined, [html]));
+}
+
+function toEnv(value: unknown): UserConfig['env'] {
+  if (typeof value !== 'function') return stringRecord(value);
+  return (env) => stringRecord(Reflect.apply(value, undefined, [env])) ?? {};
+}
+
+function toDocs(value: unknown): UserConfig['docs'] {
+  if (Array.isArray(value)) return stringArray(value);
+  if (!isRecord(value)) return undefined;
+  return {
+    defaultName: stringOr(value['defaultName']),
+    docsMode: typeof value['docsMode'] === 'boolean' ? value['docsMode'] : undefined,
+  };
+}
+
+/** Runs a `previewHead` / `previewBody` / `managerHead` option on the HTML so far. */
+export function resolveHtml(option: HtmlOption | undefined, html = ''): string {
+  if (option === undefined) return html;
+  return typeof option === 'function' ? option(html) : option;
+}
+
+/**
+ * `define` entries for Storybook's `env`: the `STORYBOOK_*` variables (shell and `.env` files),
+ * then the `env` option, each as `process.env.NAME`.
+ */
+export function envDefines(root: string, option: UserConfig['env']): Record<string, string> {
+  const base = Object.fromEntries(
+    Object.entries(publicEnv(root, 'STORYBOOK_', (k) => k)).map(([k, v]) => [
+      k,
+      String(JSON.parse(v)),
+    ]),
+  );
+  const env = typeof option === 'function' ? option(base) : { ...base, ...option };
+  return Object.fromEntries(
+    Object.entries(env).map(([k, v]) => [`process.env.${k}`, JSON.stringify(v)]),
+  );
+}
+
+function toBuild(value: unknown): UserConfig['build'] {
+  const test = isRecord(value) ? value['test'] : undefined;
+  if (!isRecord(test)) return undefined;
+  const flag = (key: string): boolean | undefined =>
+    typeof test[key] === 'boolean' ? test[key] : undefined;
+  return {
+    test: {
+      disableMDXEntries: flag('disableMDXEntries'),
+      disableAutoDocs: flag('disableAutoDocs'),
+      disableDocgen: flag('disableDocgen'),
+      disabledAddons: stringArray(test['disabledAddons']),
+    },
   };
 }

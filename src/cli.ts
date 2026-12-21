@@ -34,6 +34,8 @@ type Options = {
     port?: number | undefined;
     renderer?: string | undefined;
     outDir?: string | undefined;
+    docsMode?: boolean | undefined;
+    test?: boolean | undefined;
   };
 };
 
@@ -204,6 +206,8 @@ async function main(args: string[]): Promise<void> {
       'ssl-key': { type: 'string' },
       'ssl-ca': { type: 'string' },
       ci: { type: 'boolean', default: false },
+      docs: { type: 'boolean', default: false },
+      test: { type: 'boolean', default: false },
       'smoke-test': { type: 'boolean', default: false },
       'stats-json': { type: 'string' },
       loglevel: { type: 'string' },
@@ -247,6 +251,8 @@ async function main(args: string[]): Promise<void> {
       port: values.port === undefined ? undefined : Number(values.port),
       renderer: values.renderer,
       outDir: values.out,
+      docsMode: values.docs ? true : undefined,
+      test: values.test,
     },
   });
 }

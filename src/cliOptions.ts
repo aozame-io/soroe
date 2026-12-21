@@ -34,6 +34,8 @@ ${log.bold('Options')}
   --exact-port       dev / preview: fail when the port is taken (default: try the next ones)
   --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
   --ci               No browser opening (CI mode)
+  --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
+  --test             build: leave docs pages out, for test runs (build.test)
   --smoke-test       dev: exit after a successful start (code 1 if the index has errors)
   --stats-json [dir] build: write Bun's bundle metafile as preview-stats.json (default: --out)
   --loglevel <level> trace | debug | info | warn | error | silent (default: info)

@@ -8,7 +8,7 @@ import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
 import { DOCGEN_IMPORT, docgenImporter } from './docgen/sidecar';
 import { isRecord, stringOr } from './guards';
-import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
+import { devDefines, devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
@@ -159,7 +159,14 @@ export async function bundlePreview(
   const page = files.get('iframe.html');
   if (page === undefined) throw new BuildError(['Bun did not emit iframe.html']);
   files.delete('iframe.html');
-  const html = finishIframeHtml(await page.text(), files, result.metafile, config.previewHead);
+  const { previewHead, previewBody } = config;
+  const html = finishIframeHtml(
+    await page.text(),
+    files,
+    result.metafile,
+    previewHead,
+    previewBody,
+  );
   return { files, html, metafile: result.metafile };
 }
 
@@ -234,30 +241,6 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
   return built;
 }
 
-export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: ManagerBundle): string {
-  const cfg = JSON.stringify({
-    title: config.title,
-    dev,
-    version: VERSION,
-    features: config.features,
-    tags: config.tags,
-    refs: config.refs,
-  }).replaceAll('<', String.raw`\u003c`);
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(config.title)}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./${bundle.css}">
-<script type="application/json" id="wc-config">${cfg}</script>
-<script type="module" src="./${bundle.js}"></script>
-</head>
-<body><div id="app"></div></body>
-</html>`;
-}
-
 /**
  * Dev-only HTML entry for Bun's full-stack dev server (`Bun.serve` HTML routes).
  * Bun bundles it on demand, watches every imported file and pushes HMR updates,
@@ -272,7 +255,12 @@ export async function writeDevIframeHtml(
   const file = join(config.cacheDir, 'iframe.html');
   await writeIfChanged(
     file,
-    iframeHtml(rel(PREVIEW_CSS), rel(entry), devPreviewHead(config.previewHead)),
+    iframeHtml(
+      rel(PREVIEW_CSS),
+      rel(entry),
+      devDefines(config.define) + devPreviewHead(config.previewHead),
+      devPreviewHead(config.previewBody),
+    ),
   );
   return file;
 }
@@ -292,8 +280,4 @@ function formatLog(l: BuildMessage | ResolveMessage): string {
     ? `${l.position.file}:${l.position.line}:${l.position.column}\n  ${l.position.lineText}\n`
     : '';
   return `${pos}${l.message}`;
-}
-
-function escapeHtml(s: string): string {
-  return s.replaceAll(/[&<>"']/gu, (c) => `&#${c.codePointAt(0) ?? 0};`);
 }
