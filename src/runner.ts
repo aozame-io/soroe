@@ -4,7 +4,7 @@
  * and accessibility violations (when `parameters.a11y.test` is 'error').
  */
 import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { StoryResult } from './client/preview/recorder';
@@ -34,6 +34,8 @@ export type TestOptions = Partial<UserConfig> & {
   timeout?: number | undefined;
   /** Take a screenshot of every story and compare it with its baseline (visual tests). */
   screenshots?: ScreenshotOptions | undefined;
+  /** Browser pages that run stories at the same time (Storybook test-runner's `--maxWorkers`). */
+  maxWorkers?: number | undefined;
 };
 
 export type TestSummary = {
@@ -127,44 +129,76 @@ async function runOne(view: Bun.WebView, entry: IndexEntry, timeout: number): Pr
   }
 }
 
+/** Like Storybook's test-runner (Jest): one fewer than the CPUs, at least one. */
+function defaultWorkers(): number {
+  return Math.max(1, availableParallelism() - 1);
+}
+
+async function openView(
+  url: string,
+  browser: string | undefined,
+  timeout: number,
+): Promise<Bun.WebView> {
+  const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+  await view.navigate(url);
+  await waitForRuntime(view, timeout);
+  return view;
+}
+
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
-  const { filter, browser, timeout = 15_000, screenshots, ...buildOptions } = opts;
+  const { filter, browser, timeout = 15_000, screenshots, maxWorkers, ...buildOptions } = opts;
   const visualRun =
     screenshots === undefined
       ? undefined
       : await prepareVisual(opts.cwd, buildOptions, screenshots, timeout);
   const outDir = await mkdtemp(join(tmpdir(), 'web-catalog-test-'));
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
-  let view: Bun.WebView | undefined;
+  const views: Bun.WebView[] = [];
   try {
     const { index } = await buildStatic({ ...buildOptions, outDir, quiet: true });
     const { run, skipped } = selectStories(Object.values(index.entries), filter);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
-    view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
-    await view.navigate(`${serverUrl(server.current)}iframe.html`);
-    await waitForRuntime(view, timeout);
+    const url = `${serverUrl(server.current)}iframe.html`;
+    const count = Math.max(1, Math.min(maxWorkers ?? defaultWorkers(), run.length));
+    views.push(
+      ...(await Promise.all(Array.from({ length: count }, () => openView(url, browser, timeout)))),
+    );
 
     log.info(`testing ${log.bold(String(run.length))} stories`);
-    const results: StoryResult[] = [];
-    const visual: VisualResult[] = [];
-    for (const entry of run) {
-      // oxlint-disable-next-line no-await-in-loop -- 1つのプレビューを使い回すのでストーリーは順番に実行する
-      let result = await runOne(view, entry, timeout);
-      const shots =
-        visualRun === undefined || result.status === 'failed'
-          ? []
-          : // oxlint-disable-next-line no-await-in-loop -- 同上
-            await checkVisual(view, entry, visualRun);
-      const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
-      if (visualFailures > 0) {
-        const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
-        result = { ...result, status: 'failed', error };
+    const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[] }[] = [];
+    let reported = 0;
+    // Results are printed in index order, whichever page finished first.
+    const flush = (): void => {
+      for (let next = done[reported]; next !== undefined; next = done[reported]) {
+        report(next.entry, next.result);
+        reportVisual(next.shots);
+        reported += 1;
       }
-      report(entry, result);
-      reportVisual(shots);
-      results.push(result);
-      visual.push(...shots);
-    }
+    };
+    let cursor = 0;
+    // Each page runs one story at a time (mocks and globals are page-wide); the pages share the queue.
+    const work = async (view: Bun.WebView): Promise<void> => {
+      for (let i = cursor, entry = run[i]; entry !== undefined; i = cursor, entry = run[i]) {
+        cursor += 1;
+        // oxlint-disable-next-line no-await-in-loop -- 1つのページではストーリーを順番に実行する
+        let result = await runOne(view, entry, timeout);
+        const shots =
+          visualRun === undefined || result.status === 'failed'
+            ? []
+            : // oxlint-disable-next-line no-await-in-loop -- 同上
+              await checkVisual(view, entry, visualRun);
+        const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
+        if (visualFailures > 0) {
+          const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
+          result = { ...result, status: 'failed', error };
+        }
+        done[i] = { entry, result, shots };
+        flush();
+      }
+    };
+    await Promise.all(views.map((view) => work(view)));
+    const results = done.map((d) => d.result);
+    const visual = done.flatMap((d) => d.shots);
     const failed = results.filter((r) => r.status === 'failed').length;
     const summary: TestSummary = { passed: results.length - failed, failed, skipped, results };
     if (visualRun === undefined) return summary;
@@ -173,7 +207,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       visual: { results: visual, report: await finishVisual(visualRun, visual) },
     };
   } finally {
-    view?.close();
+    for (const view of views) view.close();
     await server.current?.stop(true);
     await rm(outDir, { recursive: true, force: true });
   }

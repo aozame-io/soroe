@@ -74,6 +74,12 @@ export function action<A extends unknown[], R>(
   return spy;
 }
 
+/** Shows the calls of `spy` in the Actions panel too, like those of `action()` spies. */
+export function reported<M extends MockInstance>(spy: M): M {
+  spies.add(spy);
+  return spy;
+}
+
 // Reported on every call, also when a story gave the spy another implementation (`mockImplementation`)
 onMockCall((mock, args) => {
   if (spies.has(mock)) reportAction(mock.getMockName(), args);

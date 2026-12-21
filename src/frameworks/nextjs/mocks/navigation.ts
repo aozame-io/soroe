@@ -1,15 +1,85 @@
+import { fn, type MockInstance } from '../../../spy';
 /**
- * `next/navigation` for the catalog. Set the current route per story:
+ * `next/navigation` for the catalog, and `web-catalog/nextjs/navigation.mock` (Storybook's
+ * `@storybook/nextjs-vite/navigation.mock`). Like Storybook, it works for stories with
+ * `parameters.nextjs.appDirectory: true`; the route comes from `parameters.nextjs.navigation`:
  *
  * ```ts
- * parameters: { nextjs: { navigation: { pathname: '/blog/hello', query: { tab: 'a' }, segments: [['slug', 'hello']] } } }
+ * parameters: { nextjs: { appDirectory: true, navigation: { pathname: '/blog/hello', query: { tab: 'a' }, segments: [['slug', 'hello']] } } }
  * ```
  *
- * `useRouter()` calls (`push`, `replace`, `back`...) are spies: they show up in the Actions
- * panel and can be asserted in `play` through `getRouter()`.
+ * The router of `useRouter()` is made of named spies (`getRouter().push`), set up again before
+ * every story (./preview.ts calls `createNavigation`). `redirect`, `notFound`... are spies too.
  */
-import { reportAction } from '../../shared';
-import { appRouter, navigationParams } from './state';
+import { action } from '../../shared';
+import { NextjsRouterMocksNotAvailableError, queryEntries, toQuery, type Query } from './state';
+
+type Segment = string | [string, string];
+type Route = { pathname: string; query: Query; segments: Segment[] };
+
+const name = (method: string): string => `next/navigation::useRouter().${method}`;
+
+const navigationAPI = {
+  push: action<[href: string, options?: { scroll?: boolean }]>(name('push')),
+  replace: action<[href: string, options?: { scroll?: boolean }]>(name('replace')),
+  forward: action<[]>(name('forward')),
+  back: action<[]>(name('back')),
+  prefetch: action<[href: string, options?: unknown]>(name('prefetch')),
+  refresh: action<[]>(name('refresh')),
+};
+
+export type AppRouterInstance = typeof navigationAPI;
+
+const state: { route: Route | undefined } = { route: undefined };
+
+function segmentsOf(value: unknown): Segment[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((s): Segment[] => {
+    if (typeof s === 'string') return [s];
+    return Array.isArray(s) && s.length === 2 ? [[String(s[0]), String(s[1])]] : [];
+  });
+}
+
+/**
+ * Sets up the App Router for a story (Storybook's `createNavigation`): `overrides` give the router
+ * methods an implementation (`parameters.nextjs.router`), `navigation` is the route
+ * (`parameters.nextjs.navigation`). Used internally, before every story.
+ */
+export function createNavigation(
+  overrides: Record<string, unknown> = {},
+  navigation: Record<string, unknown> = {},
+): AppRouterInstance {
+  const spies: Record<string, MockInstance> = navigationAPI;
+  for (const [key, spy] of Object.entries(spies)) {
+    const impl = overrides[key];
+    if (typeof impl === 'function') {
+      spy.mockImplementation((...args: unknown[]): unknown => Reflect.apply(impl, undefined, args));
+    }
+  }
+  const { pathname } = navigation;
+  state.route = {
+    pathname: typeof pathname === 'string' ? pathname : '/',
+    query: toQuery(navigation['query']),
+    segments: segmentsOf(navigation['segments']),
+  };
+  return navigationAPI;
+}
+
+/** Stories without `appDirectory`: the App Router is not mounted. Used internally. */
+export function unmountNavigation(): void {
+  state.route = undefined;
+}
+
+/** The router that `useRouter()` returns, for `play` and `beforeEach` (`getRouter().push`). */
+export function getRouter(): AppRouterInstance {
+  if (state.route === undefined) throw new NextjsRouterMocksNotAvailableError('next/navigation');
+  return navigationAPI;
+}
+
+/** The App Router when the story has one (`appDirectory`), else `undefined`. Used internally. */
+export function mountedAppRouter(): AppRouterInstance | undefined {
+  return state.route === undefined ? undefined : navigationAPI;
+}
 
 /** Same API as `URLSearchParams`, but mutating it throws (like Next.js). */
 export class ReadonlyURLSearchParams extends URLSearchParams {
@@ -30,71 +100,92 @@ export class ReadonlyURLSearchParams extends URLSearchParams {
   }
 }
 
-export function useRouter(): typeof appRouter {
-  return appRouter;
+const hook = <T extends (...args: never[]) => unknown>(hookName: string, impl: T) =>
+  fn(impl).mockName(`next/navigation::${hookName}`);
+
+/**
+ * What a hook returns outside the App Router: like Next.js it reads no context and returns `null`,
+ * which Next.js's types leave out.
+ */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- 戻り値の型は呼ぶ側のフックの型（Next.js と同じ）
+function noContext<T>(): T {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Next.js も型に無い null を返す
+  return null as T;
 }
 
-/** The router that `useRouter()` returns, for assertions in `play` (`getRouter().push.mock.calls`). */
-export function getRouter(): typeof appRouter {
-  return appRouter;
+// Like Next.js outside the App Router: useRouter throws, the other hooks return null
+export const useRouter = hook('useRouter', (): AppRouterInstance => {
+  if (state.route === undefined) throw new Error('invariant expected app router to be mounted');
+  return navigationAPI;
+});
+export const usePathname = hook(
+  'usePathname',
+  (): string => state.route?.pathname ?? noContext<string>(),
+);
+export const useSearchParams = hook('useSearchParams', (): ReadonlyURLSearchParams =>
+  state.route === undefined
+    ? noContext<ReadonlyURLSearchParams>()
+    : new ReadonlyURLSearchParams(queryEntries(state.route.query)),
+);
+/** Dynamic route params: the `[key, value]` pairs of `segments`. */
+export const useParams = hook('useParams', (): Record<string, string | string[]> =>
+  state.route === undefined
+    ? noContext<Record<string, string | string[]>>()
+    : Object.fromEntries(state.route.segments.filter((s) => Array.isArray(s))),
+);
+export const useSelectedLayoutSegments = hook('useSelectedLayoutSegments', (): string[] =>
+  state.route === undefined
+    ? noContext<string[]>()
+    : state.route.segments.map((s) => (Array.isArray(s) ? s[1] : s)),
+);
+export const useSelectedLayoutSegment = hook('useSelectedLayoutSegment', (): string | null =>
+  state.route === undefined ? null : (useSelectedLayoutSegments()[0] ?? null),
+);
+export const useServerInsertedHTML = hook('useServerInsertedHTML', (_callback: () => unknown) => {
+  // Nothing is rendered on a server in the catalog
+});
+
+export const RedirectType = { push: 'push', replace: 'replace' } as const;
+type RedirectKind = (typeof RedirectType)[keyof typeof RedirectType];
+
+/** The errors Next.js throws for its control flow: the message and `digest` Next.js gives them. */
+function nextError(digest: string): Error & { digest: string } {
+  return Object.assign(new Error(digest.split(';')[0]), { digest });
 }
 
-export function usePathname(): string {
-  return navigationParams('navigation').pathname;
-}
+/** Thrown like Next.js (`digest` `NEXT_REDIRECT;<type>;<url>;303;`, as in Storybook's mock). */
+export const redirect = action(
+  'next/navigation::redirect',
+  (url: string, type: RedirectKind = RedirectType.push): never => {
+    throw nextError(`NEXT_REDIRECT;${type};${url};303;`);
+  },
+);
 
-export function useSearchParams(): ReadonlyURLSearchParams {
-  const { query } = navigationParams('navigation');
-  return new ReadonlyURLSearchParams(
-    Object.entries(query).flatMap(([k, v]): [string, string][] =>
-      Array.isArray(v) ? v.map((x): [string, string] => [k, x]) : [[k, v]],
-    ),
+export const permanentRedirect = hook(
+  'permanentRedirect',
+  (url: string, type: RedirectKind = RedirectType.push): never => {
+    throw nextError(`NEXT_REDIRECT;${type};${url};303;`);
+  },
+);
+
+const fallback = (status: number) => (): never => {
+  throw nextError(`NEXT_HTTP_ERROR_FALLBACK;${String(status)}`);
+};
+export const notFound = hook('notFound', fallback(404));
+export const forbidden = hook('forbidden', fallback(403));
+export const unauthorized = hook('unauthorized', fallback(401));
+
+/** Whether `error` is one of Next.js's control-flow errors (redirect, notFound...). */
+export function isNextRouterError(error: unknown): error is Error & { digest: string } {
+  if (typeof error !== 'object' || error === null || !('digest' in error)) return false;
+  const { digest } = error;
+  return (
+    typeof digest === 'string' &&
+    (digest.startsWith('NEXT_REDIRECT;') || digest.startsWith('NEXT_HTTP_ERROR_FALLBACK;'))
   );
 }
 
-/** Dynamic route params: the `[key, value]` pairs of `segments`. */
-export function useParams(): Record<string, string | string[]> {
-  const pairs = navigationParams('navigation').segments.filter((s) => Array.isArray(s));
-  return Object.fromEntries(pairs);
-}
-
-export function useSelectedLayoutSegments(): string[] {
-  return navigationParams('navigation').segments.map((s) => (Array.isArray(s) ? s[1] : s));
-}
-
-export function useSelectedLayoutSegment(): string | null {
-  return useSelectedLayoutSegments()[0] ?? null;
-}
-
-export const RedirectType = { push: 'push', replace: 'replace' } as const;
-
-/** Throws like Next.js (the story shows the error); the call is logged in Actions. */
-export function redirect(url: string, type: 'push' | 'replace' = 'replace'): never {
-  reportAction('nextNavigation.redirect', [url, type]);
-  throw new Error(`NEXT_REDIRECT;${type};${url}`);
-}
-
-export function permanentRedirect(url: string, type: 'push' | 'replace' = 'replace'): never {
-  reportAction('nextNavigation.permanentRedirect', [url, type]);
-  throw new Error(`NEXT_REDIRECT;${type};${url};308`);
-}
-
-export function notFound(): never {
-  reportAction('nextNavigation.notFound', []);
-  throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
-}
-
-export function forbidden(): never {
-  reportAction('nextNavigation.forbidden', []);
-  throw new Error('NEXT_HTTP_ERROR_FALLBACK;403');
-}
-
-export function unauthorized(): never {
-  reportAction('nextNavigation.unauthorized', []);
-  throw new Error('NEXT_HTTP_ERROR_FALLBACK;401');
-}
-
-/** Next.js rethrows its own control-flow errors; the catalog has none to rethrow. */
-export function unstable_rethrow(_error: unknown): void {
-  // Nothing to do in the catalog.
+/** Next.js rethrows its own control-flow errors so a `catch` doesn't swallow them. */
+export function unstable_rethrow(error: unknown): void {
+  if (isNextRouterError(error)) throw error;
 }

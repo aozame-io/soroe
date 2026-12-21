@@ -41,6 +41,10 @@ describe('bunDist.json', () => {
       expect(pkg).toHaveProperty(['engines', 'bun'], `>=${dist.version}`);
       expect(pkg).toHaveProperty(['peerDependenciesMeta', name, 'optional'], true);
     }
-    expect(pkg).not.toHaveProperty('optionalDependencies');
+    // npm installs optionalDependencies by default: no bun package may be one (80 MB)
+    const optional = Object.keys(
+      (pkg as { optionalDependencies?: object }).optionalDependencies ?? {},
+    );
+    expect(optional.filter((name) => name.startsWith('@oven/'))).toEqual([]);
   });
 });
