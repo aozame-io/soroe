@@ -186,12 +186,32 @@ describe('design parameters', () => {
 });
 
 describe('addon resolution', () => {
-  test('built-ins are on by default and can be disabled', async () => {
-    const all = await resolveAddons(tmp, [], []);
+  test('core addons are on unless a feature turns them off', async () => {
+    const all = await resolveAddons(tmp, [], {});
     expect(all.map((a) => a.id)).toEqual(BUILTIN_ADDONS.map((a) => a.id));
-    const some = await resolveAddons(tmp, [], ['measure', 'design']);
-    expect(some.map((a) => a.id)).not.toContain('measure');
-    expect(some.map((a) => a.id)).not.toContain('design');
+    expect(await resolveAddons(tmp, [], { measure: false })).toEqual([]);
+  });
+
+  test('the optional addons are registered by package path, as in Storybook', async () => {
+    const root = join(import.meta.dir, '../examples/react');
+    const addons = await resolveAddons(
+      root,
+      [
+        'web-catalog/addons/themes',
+        'web-catalog/addons/pseudo-states',
+        'web-catalog/addons/links',
+        'web-catalog/addons/design',
+      ],
+      {},
+    );
+    const src = join(import.meta.dir, '../src/addons');
+    expect(addons.map((a) => [a.id, a.manager, a.preview])).toEqual([
+      ['measure', join(src, 'measure/manager.ts'), join(src, 'measure/preview.ts')],
+      ['themes', join(src, 'themes/manager.ts'), undefined],
+      ['pseudo-states', join(src, 'pseudoStates/manager.ts'), join(src, 'pseudoStates/preview.ts')],
+      ['links', undefined, join(src, 'links/setup.ts')],
+      ['design', join(src, 'design/manager.ts'), undefined],
+    ]);
   });
 
   test('a definition module, an inline definition, and replacing a built-in', async () => {
@@ -204,7 +224,7 @@ describe('addon resolution', () => {
     const addons = await resolveAddons(
       tmp,
       ['./my-addon/index.ts', { id: 'measure', preview: './custom-measure.ts' }],
-      [],
+      {},
     );
     const mine = addons.find((a) => a.id === 'mine');
     expect(mine?.manager).toBe(join(dir, 'manager.ts'));
@@ -221,19 +241,18 @@ describe('addon resolution', () => {
 
   test('a module without a valid definition is an error', async () => {
     await Bun.write(join(tmp, 'bad.ts'), 'export default { id: "" };');
-    await expect(resolveAddons(tmp, ['./bad.ts'], [])).rejects.toThrow(/must default-export/u);
+    await expect(resolveAddons(tmp, ['./bad.ts'], {})).rejects.toThrow(/must default-export/u);
     expect(toAddonDefinition({ id: 'x' })).toBeUndefined();
   });
 
-  test('loadConfig reads addons and disableAddons from the config file', async () => {
+  test('loadConfig reads addons and features from the config file', async () => {
     const root = join(tmp, 'project');
     await Bun.write(
       join(root, 'web-catalog.config.ts'),
-      "export default { addons: [{ id: 'x', preview: './x.ts' }, 42], disableAddons: ['links'] };",
+      "export default { addons: [{ id: 'x', preview: './x.ts' }, 42], features: { measure: false, outline: 'no' } };",
     );
     const config = await loadConfig(root);
-    const ids = config.addons.map((a) => a.id);
-    expect(ids).toContain('x');
-    expect(ids).not.toContain('links');
+    expect(config.addons.map((a) => a.id)).toEqual(['x']);
+    expect(config.features).toEqual({ measure: false });
   });
 });

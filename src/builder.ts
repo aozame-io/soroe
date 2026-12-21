@@ -71,7 +71,7 @@ export async function writePreviewEntry(
       }),
     )),
     '};',
-    'start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons });',
+    `start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
     '',
   ];
   const entry = join(config.cacheDir, 'preview.ts');
@@ -181,10 +181,12 @@ export function buildManager(config: ResolvedConfig): Promise<string> {
 
 export async function managerHtml(config: ResolvedConfig, dev: boolean): Promise<string> {
   const css = await Bun.file(join(CLIENT, 'manager/styles.css')).text();
-  const cfg = JSON.stringify({ title: config.title, dev, version: VERSION }).replaceAll(
-    '<',
-    String.raw`\u003c`,
-  );
+  const cfg = JSON.stringify({
+    title: config.title,
+    dev,
+    version: VERSION,
+    features: config.features,
+  }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>
 <html lang="en">
 <head>

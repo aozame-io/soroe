@@ -8,8 +8,8 @@ import { h } from './dom';
 import { setViewport, setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
-import { register, type ManagerContext } from './registry';
-import { backgroundsOf, globalOf, LOCKED, state, VIEWPORTS } from './state';
+import { register, type ManagerApi, type ManagerContext } from './registry';
+import { backgroundsOf, feature, globalOf, LOCKED, state, VIEWPORTS } from './state';
 import { panelBody } from './ui';
 import { toolButton, toolSelect } from './widgets';
 
@@ -103,8 +103,8 @@ function viewportTools(app: App): (HTMLElement | null)[] {
   return [select, rotate];
 }
 
-export function registerEssentials(app: App): void {
-  register('essentials', (api) => {
+function registerPanels(api: ManagerApi, app: App): void {
+  if (feature('controls')) {
     api.addPanel({
       id: 'controls',
       title: 'Controls',
@@ -112,6 +112,8 @@ export function registerEssentials(app: App): void {
       badge: (ctx) => Object.keys(ctx.argTypes).length,
       render: (_ctx, el) => controlsView(app, el),
     });
+  }
+  if (feature('actions')) {
     api.addPanel({
       id: 'actions',
       title: 'Actions',
@@ -119,6 +121,8 @@ export function registerEssentials(app: App): void {
       badge: () => state.actions.length,
       render: () => actionsView(app),
     });
+  }
+  if (feature('interactions')) {
     api.addPanel({
       id: 'interactions',
       title: 'Interactions',
@@ -127,33 +131,49 @@ export function registerEssentials(app: App): void {
       status: () => state.play?.status,
       render: () => interactionsView(app),
     });
-    api.addPanel({
-      id: 'a11y',
-      title: 'Accessibility',
-      order: 40,
-      badge: () => state.a11y?.violations.length ?? 0,
-      render: () => a11yView(app),
-    });
-    api.addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
+  }
+  api.addPanel({
+    id: 'a11y',
+    title: 'Accessibility',
+    order: 40,
+    badge: () => state.a11y?.violations.length ?? 0,
+    render: () => a11yView(app),
+  });
+  api.addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
+}
 
-    api.addTool({
-      id: 'zoom',
-      order: 10,
-      match: isStory,
-      render: () => [
-        toolButton('zoomIn', 'Zoom in', () => setZoom(state.zoom * 1.25)),
-        toolButton('zoomOut', 'Zoom out', () => setZoom(state.zoom / 1.25)),
-        toolButton('zoomReset', 'Reset zoom', () => setZoom(1)),
-        h('span', { class: 'wc-sep' }),
-      ],
-    });
+function registerTools(api: ManagerApi, app: App): void {
+  api.addTool({
+    id: 'zoom',
+    order: 10,
+    match: isStory,
+    render: () => [
+      toolButton('zoomIn', 'Zoom in', () => setZoom(state.zoom * 1.25)),
+      toolButton('zoomOut', 'Zoom out', () => setZoom(state.zoom / 1.25)),
+      toolButton('zoomReset', 'Reset zoom', () => setZoom(1)),
+      h('span', { class: 'wc-sep' }),
+    ],
+  });
+  // As in Storybook, the grid belongs to the backgrounds feature.
+  if (feature('backgrounds')) {
     api.addTool({ id: 'backgrounds', order: 20, render: () => backgroundTool(app) });
     api.addTool({ id: 'grid', order: 30, render: () => toggleGlobal(app, 'grid', 'Toggle grid') });
+  }
+  if (feature('outline')) {
     api.addTool({
       id: 'outline',
       order: 40,
       render: () => toggleGlobal(app, 'outline', 'Toggle outlines'),
     });
+  }
+  if (feature('viewport'))
     api.addTool({ id: 'viewport', order: 50, match: isStory, render: () => viewportTools(app) });
+}
+
+/** Core panels and tools; `features: { controls: false, … }` in the config leaves one out. */
+export function registerEssentials(app: App): void {
+  register('essentials', (api) => {
+    registerPanels(api, app);
+    registerTools(api, app);
   });
 }

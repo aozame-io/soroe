@@ -13,7 +13,10 @@
  * `parameters.themes = { themeOverride: 'dark' }` pins a theme, `{ disable: true }` skips it.
  *
  * Do not also declare a `theme` entry in `globalTypes`, or two pickers will drive the same global.
+ *
+ * Register it in the config (`addons: ['web-catalog/addons/themes']`) to get the toolbar picker.
  */
+import { defineAddon } from '../../addon';
 import { emit } from '../../client/preview/hub';
 import { isRecord, stringOr } from '../../guards';
 import type { Decorator, RenderResult, StoryContext } from '../../types';
@@ -118,3 +121,6 @@ export function withThemeByDataAttribute(o: {
     },
   });
 }
+
+/** Addon definition (`addons: ['web-catalog/addons/themes']`): the toolbar picker. */
+export default defineAddon({ id: 'themes', manager: './manager.ts' });

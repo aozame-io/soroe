@@ -40,13 +40,33 @@ export type UserConfig = {
    */
   mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
   /**
-   * Extra addons: a module specifier / path whose default export is an `AddonDefinition`,
-   * or the definition itself. Relative paths are resolved from the project root.
+   * Addons, like Storybook's `addons` in main.ts: a module specifier / path whose default export
+   * is an `AddonDefinition` (e.g. `'web-catalog/addons/themes'`), or the definition itself.
+   * Relative paths are resolved from the project root.
    */
   addons?: (string | AddonDefinition)[] | undefined;
-  /** Ids of built-in addons to turn off: `measure`, `pseudo-states`, `themes`, `links`, `design`, `msw`, `i18n`. */
-  disableAddons?: string[] | undefined;
+  /**
+   * Turn built-in features off, like Storybook's `features` in main.ts:
+   * `{ backgrounds: false, measure: false, outline: false, viewport: false, controls: false,
+   * actions: false, interactions: false, toolbars: false }`. Everything is on by default.
+   */
+  features?: Features | undefined;
 };
+
+/** Built-in features (Storybook's core addons). `false` turns one off. */
+export type Features = Partial<
+  Record<
+    | 'actions'
+    | 'backgrounds'
+    | 'controls'
+    | 'interactions'
+    | 'measure'
+    | 'outline'
+    | 'toolbars'
+    | 'viewport',
+    boolean
+  >
+>;
 
 export function defineConfig(config: UserConfig): UserConfig {
   return config;

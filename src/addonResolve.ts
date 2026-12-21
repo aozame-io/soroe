@@ -13,26 +13,16 @@ export type ResolvedAddon = {
 
 const ADDONS = resolve(import.meta.dir, 'addons');
 
-/** Built-in addons, on unless listed in `disableAddons`. Controls, Actions, etc. are part of the core UI. */
+/**
+ * Addons that are part of the core, like Storybook's measure: on unless `features` turns them off.
+ * The optional ones (themes, pseudo-states, links, design, msw, i18n) are listed in `addons` by the user,
+ * e.g. `'web-catalog/addons/themes'`, as with Storybook's addon packages.
+ */
 export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   {
     id: 'measure',
     manager: join(ADDONS, 'measure/manager.ts'),
     preview: join(ADDONS, 'measure/preview.ts'),
-  },
-  {
-    id: 'pseudo-states',
-    manager: join(ADDONS, 'pseudoStates/manager.ts'),
-    preview: join(ADDONS, 'pseudoStates/preview.ts'),
-  },
-  { id: 'themes', manager: join(ADDONS, 'themes/manager.ts') },
-  { id: 'links', preview: join(ADDONS, 'links/setup.ts') },
-  { id: 'design', manager: join(ADDONS, 'design/manager.ts') },
-  { id: 'msw', manager: join(ADDONS, 'msw/manager.ts'), preview: join(ADDONS, 'msw/preview.ts') },
-  {
-    id: 'i18n',
-    manager: join(ADDONS, 'i18n/manager.ts'),
-    preview: join(ADDONS, 'i18n/preview.ts'),
   },
 ];
 
@@ -78,11 +68,11 @@ async function load(entry: string | AddonDefinition, root: string): Promise<Reso
   };
 }
 
-/** Built-ins (minus disabled ones) first, then the user's addons in config order. A later id replaces an earlier one. */
+/** Core addons (minus features turned off) first, then the user's addons in config order. A later id replaces an earlier one. */
 export async function resolveAddons(
   root: string,
   entries: readonly (string | AddonDefinition)[],
-  disabled: readonly string[],
+  features: Readonly<Record<string, boolean | undefined>>,
 ): Promise<ResolvedAddon[]> {
   const user = await Promise.all(entries.map((e) => load(e, root)));
   const byId = new Map<string, ResolvedAddon>();
@@ -90,5 +80,6 @@ export async function resolveAddons(
     byId.delete(a.id);
     byId.set(a.id, a);
   }
-  return [...byId.values()].filter((a) => !disabled.includes(a.id));
+  const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
+  return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
 }

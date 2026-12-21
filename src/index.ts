@@ -14,4 +14,3 @@ export { sanitize, toId, storyNameFromExport } from './csf';
 export { assert, find, sleep, type, waitFor, type WaitForOptions } from './testing';
 export { defineAddon, definePreviewAddon, type AddonDefinition } from './addon';
 export type { PreviewAddon, PreviewApi } from './previewApi';
-export type { I18nParameters } from './addons/i18n/shared';

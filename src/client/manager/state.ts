@@ -10,7 +10,13 @@ import type {
   ViewMode,
 } from '../channel';
 
-type ManagerConfig = { title: string; dev: boolean; version: string };
+type ManagerConfig = {
+  title: string;
+  dev: boolean;
+  version: string;
+  /** `features` from the config: `false` turns a built-in feature off. */
+  features: Record<string, boolean>;
+};
 
 /** Written by the server into `<script type="application/json" id="wc-config">`. */
 function readConfig(): ManagerConfig {
@@ -26,6 +32,13 @@ function readConfig(): ManagerConfig {
     title: stringOr(c['title'], 'Web Catalog'),
     dev: c['dev'] === true,
     version: stringOr(c['version'], ''),
+    features: isRecord(c['features'])
+      ? Object.fromEntries(
+          Object.entries(c['features']).filter(
+            (e): e is [string, boolean] => typeof e[1] === 'boolean',
+          ),
+        )
+      : {},
   };
 }
 
@@ -168,4 +181,9 @@ export function backgroundsOf(parameters: Record<string, unknown>): Background[]
       ? [{ name: v['name'], value: v['value'] }]
       : [],
   );
+}
+
+/** Whether a built-in feature is on (Storybook's `features` in main.ts; everything defaults to on). */
+export function feature(name: string): boolean {
+  return config.features[name] !== false;
 }

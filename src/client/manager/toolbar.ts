@@ -4,7 +4,7 @@ import type { App } from './app';
 import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { visibleTools, type ManagerContext } from './registry';
-import { globalOf, LOCKED, state } from './state';
+import { feature, globalOf, LOCKED, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 import { toolButton, toolSeparator } from './widgets';
@@ -61,7 +61,9 @@ export function renderToolbar(app: App): void {
     toolButton('sidebar', 'Toggle sidebar [S]', () => toggleSidebar(app), state.sidebarOpen),
     toolSeparator(),
     ...tools(ctx, 'start'),
-    ...Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g)),
+    ...(feature('toolbars')
+      ? Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g))
+      : []),
     h('span', { class: 'wc-spacer' }),
     story && state.renderMs !== undefined
       ? h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`)

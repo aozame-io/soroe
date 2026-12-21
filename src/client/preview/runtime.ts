@@ -10,6 +10,7 @@ import type { Args, RendererModule } from '../../types';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
+import { setFeatures } from './dom';
 import { dispatch, hub, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
@@ -20,6 +21,8 @@ export type PreviewOptions = {
   preview: unknown;
   /** Default exports of the addons' preview halves, in config order. */
   addons?: unknown[];
+  /** `features` from the config. */
+  features?: Record<string, boolean>;
   importers: Record<string, () => Promise<CsfModule>>;
 };
 
@@ -51,6 +54,7 @@ function setupOf(addon: unknown): PreviewAddon['setup'] {
 export async function start(options: PreviewOptions): Promise<void> {
   const { renderer } = options;
   const addons = options.addons ?? [];
+  setFeatures(options.features ?? {});
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;

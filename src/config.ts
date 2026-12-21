@@ -3,7 +3,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 
 import type { AddonDefinition } from './addon';
 import { resolveAddons, toAddonDefinition, type ResolvedAddon } from './addonResolve';
-import type { RendererName, UserConfig } from './define';
+import type { Features, RendererName, UserConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -33,6 +33,8 @@ export type ResolvedConfig = {
   storySort?: StorySort | undefined;
   /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
   mocks: MockEntry[];
+  /** Built-in features turned off with `false` (Storybook's `features`). */
+  features: Features;
   /** Enabled addons (built-ins first), with absolute module paths. */
   addons: ResolvedAddon[];
 };
@@ -99,8 +101,13 @@ function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
-    disableAddons: stringArray(value['disableAddons']),
+    features: toFeatures(value['features']),
   };
+}
+
+function toFeatures(value: unknown): Features | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
 }
 
 function toAddons(value: unknown): (string | AddonDefinition)[] | undefined {
@@ -169,7 +176,8 @@ export async function loadConfig(
     define: user.define ?? {},
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
-    addons: await resolveAddons(root, user.addons ?? [], user.disableAddons ?? []),
+    features: user.features ?? {},
+    addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }

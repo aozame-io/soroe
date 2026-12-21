@@ -20,6 +20,10 @@
     "./addons/themes": "./src/addons/themes/index.ts",
     "./addons/themes/react": "./src/addons/themes/react.ts",
     "./addons/links": "./src/addons/links/index.ts",
+    "./addons/pseudo-states": "./src/addons/pseudoStates/index.ts",
+    "./addons/design": "./src/addons/design/index.ts",
+    "./addons/msw": "./src/addons/msw/index.ts",
+    "./addons/i18n": "./src/addons/i18n/index.ts",
     "./package.json": "./package.json"
   },
   "files": [

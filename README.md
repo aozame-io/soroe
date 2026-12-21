@@ -105,9 +105,10 @@ export default defineConfig({
   staticDir: 'public',
   outDir: 'catalog-static',
   port: 6006,
-  // アドオン（docs/ADDONS.md）。組み込みは disableAddons で切れる
-  addons: ['./addons/notes/index.ts'],
-  disableAddons: [],
+  // アドオン（docs/ADDONS.md）。themes などは使うものだけ足す（Storybook と同じ opt-in）
+  addons: ['web-catalog/addons/themes', './addons/notes/index.ts'],
+  // 組み込み機能を切る（Storybook の main.ts の features と同じ名前）
+  features: { measure: false },
 });
 ```
 
@@ -197,7 +198,7 @@ export const Loading: Story = {
 
 - `http.get/post/put/patch/delete/head/options/all`（`:param`・`*`・正規表現・絶対 URL）、`graphql.query/mutation/operation`、`HttpResponse.json/text/html/xml/error`、`delay`、`passthrough`、`{ once: true }`
 - handler はストーリーの loaders より前に効くので、loaders の中の fetch もモックされる
-- 受けたリクエストは **Network** パネルに出る（組み込みアドオン `msw`）
+- 設定の `addons` に `'web-catalog/addons/msw'` を書くと有効になる（Storybook の msw-storybook-addon と同じく opt-in）。受けたリクエストは **Network** パネルに出る
 
 ## モジュールのモック（`sb.mock` 相当）
 
@@ -229,7 +230,7 @@ parameters: {
 },
 ```
 
-ツールバーに Locale が出て、ストーリーは `globals.locale` で受け取る。キャンバスの `<html lang dir>` も合わせて変わる（`ar`・`he` などは `rtl`。`parameters.i18n.dir` で固定もできる）。`initialGlobals: { locale, locales }`（よくある i18n アドオンの書き方）も読む。
+設定の `addons` に `'web-catalog/addons/i18n'` を書くと、ツールバーに Locale が出て、ストーリーは `globals.locale` で受け取る。キャンバスの `<html lang dir>` も合わせて変わる（`ar`・`he` などは `rtl`。`parameters.i18n.dir` で固定もできる）。`initialGlobals: { locale, locales }`（よくある i18n アドオンの書き方）も読む。
 
 ## ソースの表示
 
