@@ -26,9 +26,10 @@ const ENV_NAMESPACE = 'web-catalog-sveltekit-env';
 
 const APP: Record<string, string> = {
   '$app/navigation': 'navigation',
-  '$app/stores': 'stores',
+  '$app/stores': 'stores.svelte.ts',
   '$app/state': 'state.svelte.ts',
   '$app/environment': 'environment',
+  '$app/env': 'environment',
   '$app/paths': 'paths',
   '$app/forms': 'forms',
 };

@@ -47,7 +47,7 @@ export default {
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
     // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
-    'src/frameworks/*/renderer.{ts,tsx}',
+    'src/frameworks/*/{renderer,preset,preview}.{ts,tsx}',
     'src/frameworks/astro/renderers/*.{ts,tsx}',
     'src/frameworks/*/mocks/*.{ts,tsx}',
     // Nuxt は composables・utils・components を import なしで使う（自動インポート）。

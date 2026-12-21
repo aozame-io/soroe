@@ -151,14 +151,19 @@ async function main(): Promise<number> {
         compilerOptions: {
           noUnusedLocals: false,
           // next is not installed here: its modules are typed by the mocks the Next.js plugin swaps in
-          paths: Object.fromEntries(
-            ['link', 'navigation', 'image', 'headers'].map((m) => [
-              `next/${m}`,
-              [
-                `../../src/frameworks/nextjs/mocks/${m}${m === 'link' || m === 'image' ? '.tsx' : '.ts'}`,
-              ],
-            ]),
-          ),
+          paths: {
+            ...Object.fromEntries(
+              ['link', 'navigation', 'image', 'headers'].map((m) => [
+                `next/${m}`,
+                [
+                  `../../src/frameworks/nextjs/mocks/${m}${m === 'link' || m === 'image' ? '.tsx' : '.ts'}`,
+                ],
+              ]),
+            ),
+            // SvelteKit の .svelte-kit/tsconfig.json が持つもの（@sveltejs/kit は入れていない）
+            '$app/state': ['../../src/frameworks/sveltekit/mocks/state.svelte.ts'],
+            '$app/navigation': ['../../src/frameworks/sveltekit/mocks/navigation.ts'],
+          },
         },
         include: ['**/*', '*/.web-catalog/*'],
         exclude: ['node_modules', '**/catalog-static', '**/mockServiceWorker.js'],

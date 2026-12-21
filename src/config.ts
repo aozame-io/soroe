@@ -135,6 +135,7 @@ function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
+    framework: toAddons([value['framework']])?.[0],
     features: toFeatures(value['features']),
     tags: toTagsOptions(value['tags']),
     managerMode:
@@ -234,7 +235,11 @@ export async function loadConfig(
     features: user.features ?? {},
     tags: user.tags ?? {},
     managerMode: user.managerMode ?? 'light',
-    addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
+    addons: await resolveAddons(
+      root,
+      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
+      user.features ?? {},
+    ),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),

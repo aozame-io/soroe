@@ -17,7 +17,7 @@ import {
   spyOn as vitestSpyOn,
 } from '#vendor/spy.js';
 
-export { isMockFunction } from '#vendor/spy.js';
+export { isMockFunction, type MockInstance } from '#vendor/spy.js';
 
 /**
  * The mock of a function, as `fn()` returns it (the shape Storybook's `storybook/test` keeps:
@@ -45,6 +45,63 @@ function mocks(): Set<MockInstance> {
 /** What a spy without a type argument is typed as (an arg like `onClick: fn()`): fits any callback. */
 type AnyCallback = (...args: unknown[]) => void;
 
+type Listener = (mock: MockInstance, args: unknown[]) => void;
+const listeners = new Set<Listener>();
+const watched = new WeakSet<MockInstance>();
+
+/**
+ * Calls `listener` on every call of every spy (before its implementation runs), as `onMockCall` of
+ * Storybook: the framework mocks report their calls to the Actions panel this way, whatever
+ * implementation a story gives them. Returns a function that stops it.
+ */
+export function onMockCall(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/**
+ * @vitest/spy records a call by pushing to `mock.mock.calls` (with `Array.prototype.push`, so not
+ * through the array's own `push`) and replaces the array on `mockClear()`. Every calls array is
+ * wrapped in a Proxy that sees a new index being set; the mock itself stays the same function.
+ */
+function watch<M extends MockInstance>(mock: M): M {
+  if (watched.has(mock)) return mock;
+  watched.add(mock);
+  const state = mock.mock;
+  const wrap = (calls: unknown[][]): unknown[][] =>
+    new Proxy(calls, {
+      set(target, key, value: unknown, receiver): boolean {
+        const added = typeof key === 'string' && /^\d+$/u.test(key) && Number(key) >= target.length;
+        const ok = Reflect.set(target, key, value, receiver);
+        if (added && Array.isArray(value)) notify(mock, value);
+        return ok;
+      },
+    });
+  let calls = wrap(state.calls);
+  Object.defineProperty(state, 'calls', {
+    configurable: true,
+    enumerable: true,
+    get: () => calls,
+    set: (next: unknown[][]) => {
+      calls = wrap(next);
+    },
+  });
+  return mock;
+}
+
+function notify(mock: MockInstance, args: unknown[]): void {
+  for (const listener of listeners) {
+    // A failing listener must not break the call of the component that called the spy
+    try {
+      listener(mock, args);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
 /** Creates a spy, as `fn()` of `storybook/test`. Without an implementation it returns `undefined`. */
 export function fn<T extends Procedure = AnyCallback>(implementation?: T): Mock<T>;
 export function fn<T extends Constructable>(implementation: T): VitestMock<T>;
@@ -61,7 +118,7 @@ export function fn(implementation?: Procedure | Constructable): unknown {
     mock.mockName(implementation.name);
   }
   mocks().add(mock);
-  return mock;
+  return watch(mock);
 }
 
 /** `spyOn(object, 'method')`, registered so that it is restored after the story. */
@@ -69,7 +126,7 @@ function registeredSpyOn(...args: unknown[]): MockInstance {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- spyOn の多重定義をそのまま通すだけ（Storybook の spy.ts と同じ）
   const mock = Reflect.apply(vitestSpyOn, undefined, args) as MockInstance;
   mocks().add(mock);
-  return mock;
+  return watch(mock);
 }
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 型は Vitest の spyOn のまま（中身は登録を足しただけ）
 export const spyOn = registeredSpyOn as typeof vitestSpyOn;
