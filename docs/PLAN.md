@@ -85,7 +85,7 @@ Chromatic との連携は入れない（決定済み）。
 | Storybook の機能                                                                     | ここでは                                                      |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                          |
-| beforeEach、argTypes の if / mapping、storySort                                      | ある                                                          |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                          |
 | Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                          |
 | Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える） |
 | test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                |
