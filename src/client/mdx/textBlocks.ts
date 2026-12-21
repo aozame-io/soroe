@@ -1,0 +1,69 @@
+/** Doc blocks for text: Heading, Subheading, Anchor and Markdown, as in Storybook. */
+import { dedent, highlightInto } from '../highlight';
+import { toError } from '../preview/dom';
+import { append, block } from './jsx-runtime';
+import { activeScope } from './scope';
+import { slugHeadings, type Slugger } from './slugs';
+
+type HeadingProps = { children?: unknown; disableAnchor?: boolean };
+
+function heading(tag: 'h2' | 'h3', props: HeadingProps): HTMLElement {
+  const node = document.createElement(tag);
+  append(node, props.children);
+  if (props.disableAnchor !== true && typeof props.children === 'string')
+    node.id = activeScope().slugger.slug(props.children);
+  return node;
+}
+
+/** An `<h2>` with an id from its text (the table of contents and links use it). */
+export const Heading = block((props: HeadingProps): Node => heading('h2', props));
+
+/** An `<h3>` with an id from its text. */
+export const Subheading = block((props: HeadingProps): Node => heading('h3', props));
+
+/** The id Storybook gives the anchor of a story on a docs page. */
+export const anchorBlockIdFromId = (storyId: string): string => `anchor--${storyId}`;
+
+/** Wraps its children in the element a link to the story (`#anchor--<id>`) scrolls to. */
+export const Anchor = block((props: { storyId: string; children?: unknown }): Node => {
+  const node = document.createElement('div');
+  node.id = anchorBlockIdFromId(props.storyId);
+  node.className = 'sb-anchor';
+  append(node, props.children);
+  return node;
+});
+
+const NOT_A_STRING = `The Markdown block only accepts children as a single string. Wrap the text in a template string:
+
+<Markdown>
+{\`
+  # Some heading
+  A paragraph
+\`}
+</Markdown>`;
+
+async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugger): Promise<void> {
+  try {
+    const { Marked } = await import('#vendor/markdown.js');
+    // Markdown written by the project itself, as in an MDX page (Storybook renders its HTML too)
+    target.innerHTML = await new Marked({ gfm: true }).parse(dedent(text));
+    for (const code of target.querySelectorAll<HTMLElement>('pre > code')) {
+      highlightInto(code, code.textContent);
+    }
+    slugHeadings(target, slugger);
+  } catch (error) {
+    target.textContent = toError(error).message;
+    target.className = 'wc-docs-error';
+  }
+}
+
+/** Renders a Markdown string (for example a README imported as text). */
+export const Markdown = block((props: { children?: unknown }): Node => {
+  const out = document.createElement('div');
+  out.className = 'wc-markdown-block';
+  if (props.children === undefined || props.children === '') return out;
+  if (typeof props.children !== 'string') throw new TypeError(NOT_A_STRING);
+  const scope = activeScope();
+  scope.pending(renderMarkdown(out, props.children, scope.slugger));
+  return out;
+});

@@ -3,6 +3,7 @@
  * so the JSX runtime and the doc blocks find their page here instead of through props.
  */
 import type { IndexEntry } from '../../types';
+import type { Slugger } from './slugs';
 
 export type Resolved =
   | { kind: 'story'; entry: IndexEntry }
@@ -19,6 +20,10 @@ export type MdxScope = {
   source: (entry: IndexEntry) => string | undefined;
   /** User components are mounted with the project's renderer once the page is in the DOM. */
   mountComponent: (el: HTMLElement, render: () => unknown) => void;
+  /** Heading ids of this page. */
+  slugger: Slugger;
+  /** Work a block finishes after the render (the page waits for it before its table of contents). */
+  pending: (work: Promise<void>) => void;
 };
 
 let current: MdxScope | undefined;
