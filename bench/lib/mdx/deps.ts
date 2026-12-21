@@ -1,4 +1,4 @@
-/** Where mdx.sh installed the compilers (fixtures/mdx → $WORK/mdx). */
+/** Where mdx.ts installed the compilers (fixtures/mdx → $WORK/mdx). */
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 

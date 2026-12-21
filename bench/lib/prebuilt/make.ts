@@ -12,7 +12,7 @@ const tracked = Bun.spawnSync(['git', 'ls-files'], { cwd: wc })
   .stdout.toString()
   .trim()
   .split('\n');
-// examples/react too: ci.sh builds the user's project from it (not part of the package)
+// examples/react too: ci.ts builds the user's project from it (not part of the package)
 for (const f of tracked)
   if (
     /^(bin|src|examples\/react)\/|^(package\.json|README\.md|THIRD_PARTY_NOTICES\.md|tsconfig\.json)$/.test(

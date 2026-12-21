@@ -1,7 +1,7 @@
 # 版を上げて main に入れたら、npm に公開して GitHub のリリースを作る。
 # 本体（soroe）と packages/*（@soroe/*）は同じ版でそろえて毎回一緒に出す（変わっていないパッケージも）。
 # 版の元は本体の package.json の version。上げるときは `mise run release:version -- patch`。
-# 中身は scripts/release.sh（check / plan / publish / release）。
+# 中身は scripts/release.ts（check / plan / publish / release）。
 #
 # 流れ（どれかが落ちたら後ろは走らない）:
 #   1. version: 版がそろっているか、npm に出ている一番新しい版から数字を飛ばさずに 1 段だけ進んでいるか
@@ -52,8 +52,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - &bun
+        name: bun（scripts/release.ts を動かすだけ。依存は入れない）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        env:
+          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
+          SKIP_DEPS: '1'
+        with:
+          version: 2026.12.13
+          install_args: bun
+          # 公開の流れではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
+          cache: false
       - id: plan
-        run: scripts/release.sh plan
+        run: bun scripts/release.ts plan
 
   ci:
     name: CI
@@ -110,9 +121,9 @@ jobs:
             printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
             export NPM_CONFIG_USERCONFIG=$npmrc
           fi
-          scripts/release.sh publish
+          bun scripts/release.ts publish
           # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が古い beta を入れないように）
-          scripts/release.sh retag
+          bun scripts/release.ts retag
 
   release:
     name: タグと GitHub のリリース
@@ -126,9 +137,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - *bun
       - name: タグと GitHub のリリース
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         # 全パッケージが npm に出ていて、タグ・リリースがまだ無いときだけ作る
-        run: scripts/release.sh release
+        run: bun scripts/release.ts release

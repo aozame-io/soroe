@@ -43,6 +43,15 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: bun（scripts/release.ts を動かすだけ。依存は入れない）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        env:
+          # mise.toml の postinstall（bun install など）を飛ばす。scripts/release.ts は依存を使わない
+          SKIP_DEPS: '1'
+        with:
+          version: 2026.12.13
+          install_args: bun
+          cache: true
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,7 +78,7 @@ jobs:
           fi
           # 版を飛ばしたり戻したりしていないか（0.0.1 → 0.0.3 や 0.2.0 などは落とす）。落ちたらマージしない
           if [[ $head != "$base" ]]; then
-            scripts/release.sh step "$base"
+            bun scripts/release.ts step "$base"
           fi
           case $kind in
             release) echo "version: $base → $head（正式版。マージには承認が要る）" | tee -a "$GITHUB_STEP_SUMMARY" ;;

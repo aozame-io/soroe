@@ -1,4 +1,4 @@
-// Writes PREBUILT.md from the prebuilt.sh results.
+// Writes PREBUILT.md from the prebuilt.ts results.
 // usage: bun report.ts <results-dir> <out.md> <fixture...>
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +15,7 @@ let md = `# Prebuilt JS vs .ts sources, running on Bun\n\nSame soroe commit pack
 const ts = read('ci-ts/ci.json');
 const js = read('ci-js/ci.json');
 if (ts && js) {
-  md += `\n## In a user's project (ci.sh: React example, ${ts.runs} runs)\n\ntarball: ts ${(ts.tarballBytes / 1e3).toFixed(0)} KB, js ${(js.tarballBytes / 1e3).toFixed(0)} KB\n\n| PM | form | cold install | warm install | --version | build |\n|---|---|---|---|---|---|\n`;
+  md += `\n## In a user's project (ci.ts: React example, ${ts.runs} runs)\n\ntarball: ts ${(ts.tarballBytes / 1e3).toFixed(0)} KB, js ${(js.tarballBytes / 1e3).toFixed(0)} KB\n\n| PM | form | cold install | warm install | --version | build |\n|---|---|---|---|---|---|\n`;
   for (const pm of Object.keys(ts.results).filter((k) => k !== 'test')) {
     const a = ts.results[pm];
     const b = js.results[pm];

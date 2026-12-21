@@ -9,8 +9,8 @@ unchanged re-build. Projects from `../oss/` and `../scale/`; Storybook times fro
 
 ```sh
 export PATH=<mise bun 1.5 dir>:$PATH
-bash ../oss/setup.sh && WORK=/tmp/wc-bench-work bash ../lib/setup.sh && WORK=/tmp/wc-bench-work bash ../scale/setup.sh 10000 50000
-bash run.sh ark-vue=/tmp/wc-oss-work/ark/packages/vue mantine=/tmp/wc-bench-work/fixtures/mantine ...
+bun ../oss/setup.ts && WORK=/tmp/wc-bench-work bun ../lib/setup.ts && WORK=/tmp/wc-bench-work bun ../scale/setup.ts 10000 50000
+bun run.ts ark-vue=/tmp/wc-oss-work/ark/packages/vue mantine=/tmp/wc-bench-work/fixtures/mantine ...
 bun --cpu-prof --cpu-prof-dir=/tmp/p <soroe>/src/cli.ts build && bun cpuprofile.ts /tmp/p/*.cpuprofile  # where JS time goes
 ```
 
