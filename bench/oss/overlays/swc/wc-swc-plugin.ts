@@ -48,13 +48,6 @@ export default {
   setup(build) {
     // Module aliases: the tsconfig `paths` (Bun reads them natively). Resolving them in a plugin
     // would lose each file's tsconfig (experimentalDecorators) in Bun 1.5.
-    // migration guide: Storybook's preview hooks come from soroe/preview-api
-    // (the migration guide's import rewrite, for the project's own files)
-    build.onResolve({ filter: /^storybook\/(preview-api|test|actions)$/ }, ({ path, importer }) =>
-      importer.includes('/node_modules/')
-        ? undefined
-        : { path: Bun.resolveSync(path.replace(/^storybook\//, 'soroe/'), here) },
-    );
     build.onLoad({ filter: /\.css$/ }, async ({ path }) => {
       // Only the project's CSS, as the Vite plugin's include globs
       if (path.includes('/node_modules/') || !path.startsWith(resolve(here, '..')))

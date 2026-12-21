@@ -38,7 +38,19 @@ export type DocsOptions = {
   modules?: Map<string, CsfModule> | undefined;
 };
 
-type DocsParams = { description?: unknown; source?: unknown; disable?: unknown };
+type DocsParams = {
+  description?: unknown;
+  source?: unknown;
+  disable?: unknown;
+  subtitle?: unknown;
+  canvas?: unknown;
+};
+
+/** `docs.canvas.sourceState` as Storybook: `'hidden'` (default), `'shown'` or `'none'`. */
+export function sourceShown(state: unknown): boolean | 'open' {
+  if (state === 'none') return false;
+  return state === 'shown' ? 'open' : true;
+}
 
 function docsParams(parameters: Record<string, unknown>): DocsParams {
   const { docs } = parameters;
@@ -62,35 +74,89 @@ function description(
   return fallback === undefined ? null : rendered(fallback);
 }
 
+/** The component's description: `docs.description.component`, the meta's JSDoc, else docgen's. */
+export function componentDescription(
+  parameters: Record<string, unknown>,
+  component: unknown,
+  jsdoc: string | undefined,
+): HTMLElement | null {
+  const fromDocgen = docgenDescription(component);
+  return (
+    description(docsParams(parameters), 'component', jsdoc) ??
+    (fromDocgen === undefined ? null : markdownish(fromDocgen))
+  );
+}
+
+/** Storybook's `<Subtitle />`: `parameters.componentSubtitle`, else `docs.subtitle`. */
+export const subtitleOf = (parameters: Record<string, unknown>): string | undefined =>
+  stringOr(parameters['componentSubtitle']) ?? stringOr(docsParams(parameters).subtitle);
+
 function header(o: DocsOptions): HTMLElement {
   const parts = o.entry.title.split('/');
   const meta = csfMeta(o.mod);
-  const params = {
-    ...docsParams(readAnnotations(o.preview).parameters),
-    ...docsParams(readAnnotations(meta).parameters),
-  };
+  const own = readAnnotations(o.preview).parameters;
+  const metas = readAnnotations(meta).parameters;
+  const parameters = { ...own, ...metas, docs: { ...docsParams(own), ...docsParams(metas) } };
+  const subtitle = subtitleOf(parameters);
   // As Storybook: the meta's JSDoc, else the component's own (docgen)
-  const fromDocgen = docgenDescription(
-    (isRecord(meta) ? meta['component'] : undefined) ?? inferredComponent(meta),
-  );
+  const component = (isRecord(meta) ? meta['component'] : undefined) ?? inferredComponent(meta);
   return h(
     'header',
     {},
     h('p', { class: 'soroe-docs-kicker' }, parts.slice(0, -1).join(' / ')),
     h('h1', {}, parts.at(-1) ?? o.entry.title),
-    description(params, 'component', o.entry.description) ??
-      (fromDocgen === undefined ? null : markdownish(fromDocgen)),
+    subtitle === undefined ? null : h('p', { class: 'soroe-docs-subtitle' }, subtitle),
+    componentDescription(parameters, component, o.entry.description),
   );
 }
 
 export type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
 
+/** A button under a story (Storybook's `<Canvas additionalActions>`). */
+export type CanvasAction = { title: string; onClick: () => void };
+
+/**
+ * What a story section shows besides the story: its heading, "Show code" (`'open'`: already open)
+ * and extra buttons.
+ */
+export type SectionShow = {
+  heading?: boolean;
+  source?: boolean | 'open';
+  actions?: readonly CanvasAction[];
+};
+
+/** A "Copy" button for code (Storybook's source blocks have one). */
+export function copyButton(code: string, label = 'Copy'): HTMLButtonElement {
+  const button = h('button', { type: 'button', class: 'soroe-docs-copy' }, label);
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = 'Copied';
+    } catch {
+      // No clipboard (an insecure page, or permission denied): nothing to show
+    }
+  };
+  button.addEventListener('click', () => {
+    void copy();
+  });
+  return button;
+}
+
+function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
+  if (actions === undefined || actions.length === 0) return null;
+  const bar = h('div', { class: 'soroe-docs-actions' });
+  for (const a of actions) {
+    const button = h('button', { type: 'button' }, a.title);
+    button.addEventListener('click', () => {
+      a.onClick();
+    });
+    bar.append(button);
+  }
+  return bar;
+}
+
 /** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
-export function section(
-  o: DocsOptions,
-  s: IndexEntry,
-  show: { heading?: boolean; source?: boolean } = {},
-): Section {
+export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): Section {
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
@@ -118,8 +184,11 @@ export function section(
       : h('div', { class: 'soroe-docs-story-head' }, h('h3', {}, s.name), open),
     show.heading === false ? null : description(params, 'story', s.description),
     h('div', { class: 'soroe-docs-canvas', 'data-layout': layout }, mount),
+    actionBar(show.actions),
   );
-  if (show.source !== false) void appendSource(el, o, s, prepared);
+  const source =
+    show.source ?? sourceShown(isRecord(params.canvas) ? params.canvas['sourceState'] : undefined);
+  if (source !== false) void appendSource(el, o, s, prepared, source === 'open');
   return { el, mount, prepared };
 }
 
@@ -129,18 +198,20 @@ async function appendSource(
   o: DocsOptions,
   s: IndexEntry,
   prepared: PreparedStory,
+  open: boolean,
 ): Promise<void> {
   try {
     const info = await sourceFor(prepared, s, prepared.initialArgs, o.renderer);
     if (info === undefined || info.code === '') return;
-    el.append(
-      h(
-        'details',
-        { class: 'soroe-docs-source' },
-        h('summary', {}, 'Show code'),
-        h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
-      ),
+    const details = h(
+      'details',
+      { class: 'soroe-docs-source' },
+      h('summary', {}, 'Show code'),
+      copyButton(info.code),
+      h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
     );
+    details.open = open;
+    el.append(details);
   } catch (error) {
     console.error(error);
   }
