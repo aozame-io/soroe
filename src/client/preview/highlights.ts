@@ -20,11 +20,10 @@ import {
   mapBoxes,
   mapElements,
   MAX_Z_INDEX,
-  MIN_TOUCH_AREA_SIZE,
   normalizeOptions,
   type Point,
 } from './highlightBoxes';
-import { MENU_ID, renderMenu } from './highlightMenu';
+import { MENU_ID, renderMenu, showPopover } from './highlightMenu';
 import { emit, on, onStory, renderedContext } from './hub';
 
 const ROOT_ID = 'storybook-highlights-root';
@@ -100,6 +99,16 @@ export function installHighlights(doc: Document = document): () => void {
             ? list.some((b) => b.element === box.element)
             : isFocused;
       el.removeAttribute('style');
+      // Reset what the popover's UA styles add before the highlight's own styles.
+      setStyles(el, {
+        animation: 'none',
+        background: 'transparent',
+        border: 'none',
+        outline: 'none',
+        'outline-offset': '0px',
+        overflow: 'visible',
+        inset: 'auto',
+      });
       setStyles(el, { ...box.styles, ...(isHovered ? box.hoverStyles : {}) });
       if (isFocused) setStyles(el, box.focusStyles);
       setStyles(el, {
@@ -114,9 +123,8 @@ export function installHighlights(doc: Document = document): () => void {
         padding: '0',
         cursor: box.menu !== undefined && isHovered ? 'pointer' : 'default',
         'pointer-events': box.menu === undefined ? 'none' : 'auto',
-        'min-width': `${String(MIN_TOUCH_AREA_SIZE)}px`,
-        'min-height': `${String(MIN_TOUCH_AREA_SIZE)}px`,
       });
+      showPopover(el);
     }
   }
 
@@ -152,6 +160,7 @@ export function installHighlights(doc: Document = document): () => void {
     for (const box of boxes)
       if (!boxEls.has(box.element)) {
         const el = doc.createElement('div');
+        el.setAttribute('popover', 'manual');
         el.dataset['highlightId'] = box.id;
         rootEl().append(el);
         boxEls.set(box.element, el);

@@ -24,7 +24,7 @@ export type Box = Highlight & {
 export type Point = { x: number; y: number };
 
 /** Hit areas are at least this big, so tiny elements can still be clicked (as in Storybook). */
-export const MIN_TOUCH_AREA_SIZE = 28;
+const MIN_TOUCH_AREA_SIZE = 28;
 export const MAX_Z_INDEX = 2_147_483_647;
 const DEFAULT_STYLES = { outline: '2px dashed #029cfd' };
 

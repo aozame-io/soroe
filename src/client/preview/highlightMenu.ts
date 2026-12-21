@@ -12,7 +12,7 @@ const ICONS: Record<HighlightIcon, string> = {
 };
 
 const MENU_CSS = `
-#${MENU_ID}{position:absolute;z-index:${String(MAX_Z_INDEX)};width:300px;margin:15px 0 0;padding:0;transform:translateX(-50%);font:12px system-ui,sans-serif;background:#fff;color:#2e3438;border-radius:6px;box-shadow:0 2px 5px rgb(0 0 0/5%),0 5px 15px rgb(0 0 0/10%)}
+#${MENU_ID}{position:absolute;z-index:${String(MAX_Z_INDEX)};inset:auto;width:300px;height:auto;overflow:visible;margin:15px 0 0;padding:0;border:none;transform:translateX(-50%);font:12px system-ui,sans-serif;background:#fff;color:#2e3438;border-radius:6px;box-shadow:0 2px 5px rgb(0 0 0/5%),0 5px 15px rgb(0 0 0/10%)}
 #${MENU_ID} ul{list-style:none;margin:0;padding:0}
 #${MENU_ID}>ul{max-height:300px;overflow-y:auto;padding:4px 0}
 #${MENU_ID} li{padding:0 4px;margin:0}
@@ -27,6 +27,17 @@ const MENU_CSS = `
 #${MENU_ID} .menu-item-content{display:flex;flex-direction:column;flex-grow:1}`;
 
 type Child = Node | string | null;
+
+const popoverSupported = (): boolean => Object.hasOwn(HTMLElement.prototype, 'showPopover');
+
+/** Puts the element in the top layer, above the story's own z-indexes and popovers (as Storybook). */
+export function showPopover(target: HTMLElement): void {
+  if (popoverSupported() && !target.matches(':popover-open')) target.showPopover();
+}
+
+function hidePopover(target: HTMLElement): void {
+  if (popoverSupported() && target.matches(':popover-open')) target.hidePopover();
+}
 
 function el(tag: string, props: Record<string, string> = {}, children: Child[] = []): HTMLElement {
   const node = document.createElement(tag);
@@ -117,11 +128,12 @@ export function renderMenu(
 ): void {
   let menu = root.querySelector<HTMLElement>(`#${MENU_ID}`);
   if (menu === null) {
-    menu = el('div', { id: MENU_ID, role: 'menu' });
+    menu = el('div', { id: MENU_ID, role: 'menu', popover: 'manual' });
     root.append(el('style', {}, [MENU_CSS]), menu);
   }
   menu.replaceChildren();
   if (open === undefined || open.targets.length === 0) {
+    hidePopover(menu);
     menu.style.display = 'none';
     return;
   }
@@ -150,4 +162,7 @@ export function renderMenu(
   menu.style.display = 'block';
   menu.style.left = `${String(fixed ? open.point.x - window.scrollX : open.point.x)}px`;
   menu.style.top = `${String(fixed ? open.point.y - window.scrollY : open.point.y)}px`;
+  // Re-open so the menu stays above highlight boxes opened after it.
+  hidePopover(menu);
+  showPopover(menu);
 }

@@ -47,6 +47,7 @@ test.describe('addon-a11y', () => {
     await boxes.first().click();
     const menu = catalog.preview().locator('#storybook-highlights-menu');
     await expect(menu).toBeVisible();
+    expect(await menu.evaluate((m) => m.matches(':popover-open'))).toBe(true);
     await menu.getByRole('button', { name: 'Learn how to resolve this violation' }).first().click();
     await expect(catalog.panelContent().locator('li.is-selected')).toHaveCount(1);
     await catalog.panelContent().getByRole('button', { name: 'Jump to element' }).first().click();
