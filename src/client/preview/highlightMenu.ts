@@ -1,0 +1,153 @@
+/** The menu the highlight overlay opens when a highlighted element with a `menu` is clicked. */
+import type { HighlightIcon, HighlightMenuItem } from '../../highlightApi';
+import { type Box, MAX_Z_INDEX, menuFor } from './highlightBoxes';
+
+export const MENU_ID = 'storybook-highlights-menu';
+
+const ICONS: Record<HighlightIcon, string> = {
+  chevronLeft: 'M9 2 4 7l5 5',
+  chevronRight: 'M5 2l5 5-5 5',
+  info: 'M7 6.5v4M7 4v.01M13 7A6 6 0 1 1 1 7a6 6 0 0 1 12 0Z',
+  shareAlt: 'M8 2h4v4M12 2 6 8M10 9v3H2V4h3',
+};
+
+const MENU_CSS = `
+#${MENU_ID}{position:absolute;z-index:${String(MAX_Z_INDEX)};width:300px;margin:15px 0 0;padding:0;transform:translateX(-50%);font:12px system-ui,sans-serif;background:#fff;color:#2e3438;border-radius:6px;box-shadow:0 2px 5px rgb(0 0 0/5%),0 5px 15px rgb(0 0 0/10%)}
+#${MENU_ID} ul{list-style:none;margin:0;padding:0}
+#${MENU_ID}>ul{max-height:300px;overflow-y:auto;padding:4px 0}
+#${MENU_ID} li{padding:0 4px;margin:0}
+#${MENU_ID} li>:not(ul){display:flex;align-items:center;gap:8px;padding:8px;margin:0;border-radius:4px}
+#${MENU_ID} button{width:100%;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+#${MENU_ID} button:hover{background:rgb(2 156 253/7%);color:#029cfd}
+#${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:16px}
+#${MENU_ID} svg{flex-shrink:0;color:#73828c}
+#${MENU_ID} .menu-list{border-top:1px solid rgb(38 85 115/15%)}
+#${MENU_ID} .menu-list>li:not(:last-child){padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgb(38 85 115/15%)}
+#${MENU_ID} .menu-items,#${MENU_ID} .menu-items li{padding:0}
+#${MENU_ID} .menu-item-content{display:flex;flex-direction:column;flex-grow:1}`;
+
+type Child = Node | string | null;
+
+function el(tag: string, props: Record<string, string> = {}, children: Child[] = []): HTMLElement {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+  node.append(...children.filter((c) => c !== null));
+  return node;
+}
+
+function iconOf(name: HighlightIcon | undefined): SVGElement | null {
+  if (name === undefined) return null;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '14');
+  svg.setAttribute('height', '14');
+  svg.setAttribute('viewBox', '0 0 14 14');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+function button(children: Child[], onClick: () => void, cls = ''): HTMLElement {
+  const b = el(
+    'button',
+    cls === '' ? { type: 'button' } : { type: 'button', class: cls },
+    children,
+  );
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onClick();
+  });
+  return b;
+}
+
+export type MenuActions = {
+  select: (box: Box | undefined) => void;
+  focus: (box: Box | undefined) => void;
+  click: (box: Box, item: HighlightMenuItem) => void;
+};
+
+function elementList(list: Box[], selected: Box | undefined, actions: MenuActions): HTMLElement {
+  return el(
+    'ul',
+    { class: 'element-list' },
+    list.map((box) => {
+      const code = el('code', {}, [box.element.outerHTML]);
+      if (selected !== undefined)
+        return el('li', { class: 'selected' }, [
+          button([iconOf('chevronLeft'), code], () => actions.select(undefined)),
+        ]);
+      if (list.length > 1 && menuFor(box).length > 0) {
+        const li = el('li', { class: 'selectable' }, [
+          button([code, iconOf('chevronRight')], () => actions.select(box)),
+        ]);
+        li.addEventListener('mouseenter', () => actions.focus(box));
+        li.addEventListener('mouseleave', () => actions.focus(undefined));
+        return li;
+      }
+      return el('li', {}, [el('div', {}, [code])]);
+    }),
+  );
+}
+
+function menuItem(box: Box, item: HighlightMenuItem, actions: MenuActions): HTMLElement {
+  const content = [
+    iconOf(item.iconLeft),
+    el('div', { class: 'menu-item-content' }, [
+      el(item.description === undefined ? 'span' : 'strong', {}, [item.title]),
+      item.description === undefined ? null : el('span', {}, [item.description]),
+    ]),
+    iconOf(item.iconRight),
+  ];
+  return el('li', {}, [
+    item.clickable === true
+      ? button(content, () => actions.click(box, item), 'menu-item')
+      : el('div', { class: 'menu-item' }, content),
+  ]);
+}
+
+/** Fills the menu for the clicked boxes; `undefined` when nothing is open. */
+export function renderMenu(
+  root: HTMLElement,
+  open: { point: { x: number; y: number }; targets: Box[]; selected: Box | undefined } | undefined,
+  actions: MenuActions,
+): void {
+  let menu = root.querySelector<HTMLElement>(`#${MENU_ID}`);
+  if (menu === null) {
+    menu = el('div', { id: MENU_ID, role: 'menu' });
+    root.append(el('style', {}, [MENU_CSS]), menu);
+  }
+  menu.replaceChildren();
+  if (open === undefined || open.targets.length === 0) {
+    menu.style.display = 'none';
+    return;
+  }
+  const list = open.selected === undefined ? open.targets : [open.selected];
+  menu.append(elementList(list, open.selected, actions));
+  const [single] = list.length === 1 ? list : [];
+  const groups = single === undefined ? [] : menuFor(single);
+  if (single !== undefined && groups.length > 0)
+    menu.append(
+      el(
+        'ul',
+        { class: 'menu-list' },
+        groups.map((group) =>
+          el('li', {}, [
+            el(
+              'ul',
+              { class: 'menu-items' },
+              group.map((item) => menuItem(single, item, actions)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  const fixed = list[0]?.fixed === true;
+  menu.style.position = fixed ? 'fixed' : 'absolute';
+  menu.style.display = 'block';
+  menu.style.left = `${String(fixed ? open.point.x - window.scrollX : open.point.x)}px`;
+  menu.style.top = `${String(fixed ? open.point.y - window.scrollY : open.point.y)}px`;
+}

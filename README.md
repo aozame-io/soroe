@@ -122,6 +122,18 @@ export const Primary: Story = { args: { variant: 'primary' } };
 - `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
 - Docs ページは Storybook と同じく `tags: ['autodocs']` を付けたコンポーネントにだけ作る（meta・story か、preview の `tags` で全部に。`'!autodocs'` で外す）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
+- Docs ページには Storybook と同じく、テスト・`mount` を使うストーリー・`parameters.docs.disable`・`tags.hideFromAutodocs` のタグが付いたものを出さない。どれかに `autodocs` が付いていれば、それが付いたストーリーだけを出す
+- サイドバーには `dev` タグのあるものだけが出る（`'!dev'` で隠す）。検索欄の横のボタンでタグの絞り込み（含める / 除く）ができ、選択は URL の `tags=` に残る。設定の `tags` で既定の選択や隠し方を決められる
+
+```ts
+export default defineConfig({
+  tags: {
+    experimental: { defaultFilterSelection: 'exclude' }, // 最初は除いておく
+    internal: { hideFromSidebar: true, hideFromAutodocs: true },
+  },
+});
+```
+
 - `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
 - `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
 - `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
@@ -155,6 +167,41 @@ export const ValidSubmit: Story = {
 - 前からの `find` / `type` / `waitFor` / `assert` / `sleep`（`web-catalog` から）も互換のため残している
 
 結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
+
+### CSF Factories（`definePreview`）
+
+Storybook の CSF 4 と同じ書き方もできる。preview を `definePreview` で作り、`preview.meta()` → `meta.story()` で
+ストーリーを作る（default export は要らない）。型は部品の props と preview から付く。
+
+```ts
+// .web-catalog/preview.ts
+import { definePreview } from 'web-catalog';
+
+export default definePreview({ parameters: { layout: 'centered' } });
+```
+
+```ts
+// Button.stories.ts
+import { expect } from 'web-catalog/test';
+
+import preview from '../.web-catalog/preview';
+import { Button } from './Button';
+
+const meta = preview.meta({ component: Button, args: { label: 'Save' } });
+
+export const Primary = meta.story({ args: { primary: true } });
+export const Large = Primary.extend({ args: { size: 'large' } }); // Primary の args などを引き継ぐ
+
+// .test() はストーリーの下にテストとして並ぶ（サイドバー・web-catalog test・vitest / bun test）
+Primary.test('renders the label', async ({ canvas }) => {
+  await expect(canvas.getByRole('button')).toHaveTextContent('Save');
+});
+```
+
+- `definePreview({ addons: [...] })` にアドオンの preview を渡すと、その注釈が先に合成される
+- `.extend()` の混ぜ方は Storybook と同じ（args は浅く、parameters は深く（配列は置き換え）、decorators・tags などはつなぐ）
+- `.test()` は index に `<story id>:<名前>`・`subtype: 'test'`・タグ `test-fn` で入り、Docs には出ない
+- `<Story>.composed` で合成後の args・parameters などを読める。`<Story>.run()` はまだ無い（ポータブルストーリーは `composeStories` を使う）
 
 ### hono/jsx
 
@@ -281,7 +328,27 @@ parameters: {
 },
 ```
 
-違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
+違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。タブの目のボタンで違反のある要素をストーリーの上に囲んで示し（クリックすると直し方のメニュー）、「Jump to element」でその要素までスクロールする。ツールバーの色覚フィルター（`globals.vision`: `blurred`・`reducedContrast`・`deuteranopia`・`protanopia`・`tritanopia`・`achromatopsia`・`grayscale` など）で、見え方の違いを試せる。
+
+### Highlight
+
+Storybook の `storybook/highlight` と同じイベントで、ストーリーの要素を囲める（`web-catalog/highlight`）。互換モードでは `storybook/highlight` の import もそのまま動く。
+
+```ts
+import { HIGHLIGHT, REMOVE_HIGHLIGHT, SCROLL_INTO_VIEW } from 'web-catalog/highlight';
+import { addons } from 'web-catalog/preview-api';
+
+const channel = addons.getChannel();
+channel.emit(HIGHLIGHT, {
+  id: 'my-addon/buttons',
+  selectors: ['button'],
+  styles: { outline: '2px solid orange' },
+});
+channel.emit(SCROLL_INTO_VIEW, '#submit');
+channel.emit(REMOVE_HIGHLIGHT, 'my-addon/buttons');
+```
+
+`priority`・`hoverStyles`・`focusStyles`・`keyframes`・`menu`（`clickable` な項目は `HIGHLIGHT_MENU_CLICK` を送る）も Storybook と同じ。別のストーリーに移ると消える。`parameters.highlight.disable` で止め、設定の `features: { highlight: false }` で全体を切る。
 
 ## ビジュアルリグレッションテスト
 
@@ -539,6 +606,8 @@ Primary.args; // 合成した args
 - 画面のライト / ダークは OS に従う。`.web-catalog/manager.ts` の `addons.setConfig({ theme: create({ … }) })` で配色やロゴを変えられる（Storybook と同じ）
 - アドオン: Storybook と同じ `addons.register` / `addons.add` / `useGlobals` などで書ける（[docs/ADDONS.md](docs/ADDONS.md)）。計測（`M`）は組み込み。疑似状態・テーマ切り替え・ストーリー間のリンク・デザインの埋め込みは `addons` に書いて入れる
 - 変えた args と globals は URL に残る（そのまま共有できる）
+- 埋め込み向けに、Storybook と同じ URL のパラメーターで開いたときの見た目を決められる: `full=1`（全画面）・`nav=0`（サイドバーを隠す）・`panel=0` / `right` / `bottom`・`addonPanel=<パネルの id>`・`shortcuts=false`。保存はされず、アドレスからも消える。それ以外のパラメーター（`?theme=dark` など）は URL に残り、preview の `iframe.html` にも付く
+- `addons.setConfig({ layoutCustomisations: { showSidebar(state, defaultValue) { … } } })` でストーリーごとにサイドバー・ツールバー（`showToolbar`）・パネル（`showPanel`）を出し分けられる（Storybook と同じ。`undefined` を返すと利用者の選んだまま）
 - ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
 
 背景とビューポートは Storybook 9 と同じ形で書く（`.web-catalog/preview.ts` やストーリーの `parameters` / `globals`）:
@@ -567,7 +636,13 @@ globals: { backgrounds: { value: 'dark', grid: true }, viewport: { value: 'mobil
 | `⌥ T`           | ツールバーの表示                             | `⌥ R`             | ストーリーを再マウント     |
 | `⌥ F`           | 全画面（`Esc` で戻る）                       | `⌥ ⇧ I`           | キャンバスを新しいタブで   |
 | `⌘ K`           | 検索                                         | `⌥ ⇧ L`           | ストーリーのリンクをコピー |
-| `1` / `2` / `3` | サイドバー / キャンバス / パネルへフォーカス |                   |                            |
+| `1` / `2` / `3` | サイドバー / キャンバス / パネルへフォーカス | `⌥ ⇧ E`           | エディタで開く（dev だけ） |
+| `⌘ ,`           | About のページ                               | `⌘ ⇧ ,`           | ショートカットのページ     |
+| `F6` / `⇧ F6`   | サイドバー・キャンバス・パネルを順に移る     |                   |                            |
+
+ブランドの横の歯車のメニューから About・Keyboard shortcuts のページ（`?path=/settings/about` / `?path=/settings/shortcuts`）とレイアウトの切り替えを開ける。ショートカットのページでは欄をクリックして新しいキーを押すと変えられる（`Backspace` で既定に戻す、ほかの操作と同じキーは受け付けない。localStorage に残る）。`F6` / `⇧ F6` は Storybook と同じく変えられない。
+
+「エディタで開く」（ツールバーの鉛筆か `⌥ ⇧ E`）は dev サーバーだけで、ストーリーのファイルを `Bun.openInEditor` で開く。エディタは `$VISUAL` / `$EDITOR`、または bunfig.toml の `[debug] editor` で決まる（どれも無ければ PATH の VS Code・Cursor・Sublime Text など）。見つからないときは何もせずに終わらず、設定のしかたを通知で出す。
 
 Interactions タブは Storybook と同じくステップ実行できる。⏮（最初へ）・◀（1 つ戻る）・▶（1 つ進む）・⏭（最後まで）、行のクリックでそこまで巻き戻す。戻るときはストーリーをマウントし直し、手前までの操作を流し直してから止まる。`step()` と `type` / `waitFor` / `sleep` が 1 つの操作として並ぶ（`step` の中の操作は字下げされる）。
 

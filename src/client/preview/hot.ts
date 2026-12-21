@@ -11,13 +11,15 @@ export const HOT_HOOK = 'web-catalog.hot';
 type Apply = (updated: Record<string, unknown>) => void;
 
 /**
- * `files` maps each story file as Bun names it (absolute path) to its key in the index
- * (`./src/Button.stories.ts`). Returns the function both accepts call with a file and its new module.
+ * `stories` pairs each story file as Bun names it (absolute path) with its key in the index
+ * (`./src/Button.stories.ts`). The story files' own accept calls the hook with a file and its new
+ * module; the returned function takes the entry's accept, with the modules in `stories` order.
  */
 export function hotUpdates(
-  files: Record<string, string>,
+  stories: [file: string, key: string][],
   apply: Apply,
-): (file: string, mod: unknown) => void {
+): (mods: unknown[]) => void {
+  const files = Object.fromEntries(stories);
   const entries = Object.entries(files);
   // The path in the story file's accept is Bun's, which may name the folder another way (symlinks).
   const keyOf = (file: string): string | undefined =>
@@ -37,5 +39,7 @@ export function hotUpdates(
     pending[key] = mod;
   };
   Reflect.set(globalThis, Symbol.for(HOT_HOOK), add);
-  return add;
+  return (mods) => {
+    for (const [i, mod] of mods.entries()) add(stories[i]?.[0] ?? '', mod);
+  };
 }

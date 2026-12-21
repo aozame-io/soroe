@@ -1,111 +1,182 @@
 /**
- * Keyboard shortcuts, with Storybook's default bindings (Storybook 9+).
+ * Keyboard shortcuts, with Storybook's default bindings (Storybook 11) as key collections. The user
+ * can rebind them on the shortcuts page (`?path=/settings/shortcuts`); the bindings are kept in
+ * localStorage, like Storybook's.
  *
- * Letters are read from `KeyboardEvent.code` so Alt+S works on macOS too, where `key` is "ß".
  * Ctrl and ⌘ count as the same modifier ("meta"), as Storybook binds both.
  */
+import { isRecord, stringArray } from '../../guards';
+import {
+  type KeyCollection,
+  type KeyEventLike,
+  matchShortcut as matches,
+  PUNCTUATION,
+} from './shortcut';
+import { store } from './store';
 
-const ACTIONS = [
-  'fullScreen',
-  'togglePanel',
-  'panelPosition',
-  'toggleNav',
-  'toolbar',
-  'search',
-  'focusNav',
-  'focusIframe',
-  'focusPanel',
-  'prevComponent',
-  'nextComponent',
-  'prevStory',
-  'nextStory',
-  'collapseAll',
-  'expandAll',
-  'remount',
-  'openInIsolation',
-  'copyStoryLink',
-  'escape',
-] as const;
+const DEFAULT_SHORTCUTS = {
+  fullScreen: ['alt', 'F'],
+  togglePanel: ['alt', 'A'],
+  panelPosition: ['alt', 'D'],
+  toggleNav: ['alt', 'S'],
+  toolbar: ['alt', 'T'],
+  search: ['meta', 'K'],
+  focusNav: ['1'],
+  focusIframe: ['2'],
+  focusPanel: ['3'],
+  prevComponent: ['alt', 'ArrowUp'],
+  nextComponent: ['alt', 'ArrowDown'],
+  prevStory: ['alt', 'ArrowLeft'],
+  nextStory: ['alt', 'ArrowRight'],
+  shortcutsPage: ['meta', 'shift', ','],
+  aboutPage: ['meta', ','],
+  collapseAll: ['meta', 'shift', 'ArrowUp'],
+  expandAll: ['meta', 'shift', 'ArrowDown'],
+  remount: ['alt', 'R'],
+  openInEditor: ['alt', 'shift', 'E'],
+  openInIsolation: ['alt', 'shift', 'I'],
+  copyStoryLink: ['alt', 'shift', 'L'],
+  goToPreviousLandmark: ['shift', 'F6'],
+  goToNextLandmark: ['F6'],
+  escape: ['escape'],
+} satisfies Record<string, KeyCollection>;
 
-export type ShortcutAction = (typeof ACTIONS)[number];
+export type ShortcutAction = keyof typeof DEFAULT_SHORTCUTS;
 
-const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
-  fullScreen: 'alt+F',
-  togglePanel: 'alt+A',
-  panelPosition: 'alt+D',
-  toggleNav: 'alt+S',
-  toolbar: 'alt+T',
-  search: 'meta+K',
-  focusNav: '1',
-  focusIframe: '2',
-  focusPanel: '3',
-  prevComponent: 'alt+ArrowUp',
-  nextComponent: 'alt+ArrowDown',
-  prevStory: 'alt+ArrowLeft',
-  nextStory: 'alt+ArrowRight',
-  collapseAll: 'meta+shift+ArrowUp',
-  expandAll: 'meta+shift+ArrowDown',
-  remount: 'alt+R',
-  openInIsolation: 'alt+shift+I',
-  copyStoryLink: 'alt+shift+L',
-  escape: 'Escape',
+export type KeyCombo = KeyEventLike;
+
+const ACTIONS = Object.keys(DEFAULT_SHORTCUTS).filter(
+  (k): k is ShortcutAction => k in DEFAULT_SHORTCUTS,
+);
+
+/** Names on the shortcuts page, as Storybook's. Actions without one are not listed there. */
+export const SHORTCUT_LABELS: Partial<Record<ShortcutAction, string>> = {
+  fullScreen: 'Go full screen',
+  togglePanel: 'Toggle addons',
+  panelPosition: 'Toggle addons orientation',
+  toggleNav: 'Toggle sidebar',
+  toolbar: 'Toggle toolbar',
+  search: 'Focus search',
+  focusNav: 'Focus sidebar',
+  focusIframe: 'Focus preview area',
+  focusPanel: 'Focus addons',
+  prevComponent: 'Previous component or page',
+  nextComponent: 'Next component or page',
+  prevStory: 'Previous story',
+  nextStory: 'Next story',
+  shortcutsPage: 'Go to shortcuts page',
+  aboutPage: 'Go to about page',
+  collapseAll: 'Collapse all items on sidebar',
+  expandAll: 'Expand all items on sidebar',
+  remount: 'Reload story',
+  openInEditor: 'Open story in editor',
+  openInIsolation: 'Open story in isolation',
+  copyStoryLink: 'Copy story link to clipboard',
+  goToPreviousLandmark: 'Go to previous landmark',
+  goToNextLandmark: 'Go to next landmark',
 };
 
-export type KeyCombo = {
-  key: string;
-  code?: string | undefined;
-  shift: boolean;
-  alt: boolean;
-  meta: boolean;
-};
+/** F6 / Shift+F6 cannot be rebound (Storybook's are hard-coded too). */
+export const FIXED_SHORTCUTS = new Set<string>(['goToPreviousLandmark', 'goToNextLandmark']);
 
-const LETTER = /^Key(?<k>[A-Z])$/u;
-const DIGIT = /^Digit(?<k>\d)$/u;
+const STORE_KEY = 'shortcuts';
 
-/** The physical key name: `K`, `1`, `ArrowUp`, `Escape`... */
-function keyName(c: KeyCombo): string {
-  const code = c.code ?? '';
-  const named = LETTER.exec(code)?.groups?.['k'] ?? DIGIT.exec(code)?.groups?.['k'];
-  if (named !== undefined) return named;
-  return c.key.length === 1 ? c.key.toUpperCase() : c.key;
+/** The user's bindings by action (core) or `<addon>-<action>` (addon shortcuts). */
+function overrides(): Record<string, KeyCollection> {
+  const raw = store.get(STORE_KEY);
+  if (!isRecord(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw).flatMap(([k, v]) => {
+      const keys = stringArray(v);
+      return keys === undefined || keys.length === 0 ? [] : [[k, keys]];
+    }),
+  );
 }
 
-/** Normalized "meta+shift+alt+KEY" form of a combo; the bindings above are parsed into the same form. */
-function comboString(c: KeyCombo): string {
-  const mods = [c.meta ? 'meta' : '', c.shift ? 'shift' : '', c.alt ? 'alt' : ''];
-  return [...mods.filter((m) => m !== ''), keyName(c)].join('+');
+/** The current binding of a core action or an addon shortcut (`defaults` when unchanged). */
+export function keysOf(id: string, defaults?: KeyCollection): KeyCollection {
+  const fallback = (DEFAULT_SHORTCUTS as Record<string, KeyCollection | undefined>)[id];
+  return overrides()[id] ?? defaults ?? fallback ?? [];
 }
 
-function normalize(binding: string): string {
-  const parts = binding.split('+');
-  const key = parts.at(-1) ?? '';
-  return comboString({
-    key,
-    code: undefined,
-    meta: parts.includes('meta'),
-    shift: parts.includes('shift'),
-    alt: parts.includes('alt'),
-  });
+export function setShortcut(id: string, keys: KeyCollection): void {
+  store.set(STORE_KEY, { ...overrides(), [id]: keys });
 }
 
-const BY_COMBO = new Map(ACTIONS.map((action) => [normalize(DEFAULT_SHORTCUTS[action]), action]));
+export function restoreShortcut(id: string): void {
+  store.set(STORE_KEY, Object.fromEntries(Object.entries(overrides()).filter(([k]) => k !== id)));
+}
 
+export function restoreAllShortcuts(): void {
+  store.set(STORE_KEY, {});
+}
+
+/** Every core binding, as `api.getShortcutKeys()` returns them. */
+export function shortcutKeys(): Record<ShortcutAction, KeyCollection> {
+  const result: Record<ShortcutAction, KeyCollection> = { ...DEFAULT_SHORTCUTS };
+  for (const action of ACTIONS) result[action] = keysOf(action);
+  return result;
+}
+
+/**
+ * The core action for a key press. A symbol key ignores the Shift it needs (`⌘ ,` also matches
+ * `⌘ ⇧ ,`), so an action whose Shift matches exactly wins.
+ */
 export function matchShortcut(c: KeyCombo): ShortcutAction | undefined {
-  return BY_COMBO.get(comboString(c));
+  const hits = ACTIONS.filter((a) => matches(c, keysOf(a)));
+  return hits.find((a) => keysOf(a).includes('shift') === c.shift) ?? hits[0];
 }
 
-/** Label for tooltips, like Storybook's: `⌥ S`, `⌘ K` (Ctrl off macOS). */
-export function shortcutLabel(
-  action: ShortcutAction,
-  mac = /Mac|iP/u.test(navigator.platform),
-): string {
-  return DEFAULT_SHORTCUTS[action]
-    .split('+')
-    .map((p) => {
-      if (p === 'alt') return mac ? '⌥' : 'Alt';
-      if (p === 'shift') return '⇧';
-      if (p === 'meta') return mac ? '⌘' : 'Ctrl';
-      return { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[p] ?? p;
-    })
-    .join(' ');
+const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
+
+/** The key collection a key press stands for, or `undefined` for a bare modifier. */
+export function eventToShortcut(c: KeyCombo): KeyCollection | undefined {
+  if (MODIFIER_KEYS.has(c.key)) return undefined;
+  const code = c.code ?? '';
+  const named: Record<string, string> = { ' ': 'space', Escape: 'escape' };
+  const key =
+    /^Key(?<k>[A-Z])$/u.exec(code)?.groups?.['k'] ??
+    /^Digit(?<k>\d)$/u.exec(code)?.groups?.['k'] ??
+    PUNCTUATION[code] ??
+    named[c.key] ??
+    (c.key.length === 1 ? c.key.toUpperCase() : c.key);
+  const mods = [c.meta ? 'meta' : '', c.shift ? 'shift' : '', c.alt ? 'alt' : ''];
+  return [...mods.filter((m) => m !== ''), key];
+}
+
+const normalizedKeys = (k: KeyCollection): string =>
+  [
+    ...k
+      .slice(0, -1)
+      .map((m) => (m === 'control' ? 'meta' : m))
+      .toSorted(),
+    k.at(-1),
+  ].join('+');
+
+/** Whether two bindings are the same keys (modifier order does not matter). */
+export function sameKeys(a: KeyCollection, b: KeyCollection): boolean {
+  return normalizedKeys(a) === normalizedKeys(b);
+}
+
+const isMac = (): boolean => /Mac|iP/u.test(navigator.platform);
+
+/** Label like Storybook's: `⌥ S`, `⌘ K` (Ctrl off macOS). */
+export function keysLabel(keys: KeyCollection, mac = isMac()): string {
+  const names: Record<string, string> = {
+    alt: mac ? '⌥' : 'Alt',
+    shift: '⇧',
+    meta: mac ? '⌘' : 'Ctrl',
+    control: mac ? '⌃' : 'Ctrl',
+    escape: 'Esc',
+    space: 'Space',
+    ArrowUp: '↑',
+    ArrowDown: '↓',
+    ArrowLeft: '←',
+    ArrowRight: '→',
+  };
+  return keys.map((p) => names[p] ?? p).join(' ');
+}
+
+export function shortcutLabel(action: ShortcutAction, mac = isMac()): string {
+  return keysLabel(keysOf(action), mac);
 }

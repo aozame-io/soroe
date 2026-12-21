@@ -1,3 +1,4 @@
+import { readAnnotations } from '../../annotations';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
@@ -8,7 +9,7 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
-import { isRecord } from '../../guards';
+import { csfMeta, storyExportFor } from '../../factoryTags';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
@@ -98,8 +99,8 @@ export function createController(o: ControllerOptions) {
       const modules = await loadTitleModules(index, entry, load);
       if (mine !== token) return;
       const mod = modules.get(entry.importPath) ?? {};
-      const meta = isRecord(mod['default']) ? mod['default'] : {};
-      applyGlobals(globals, isRecord(meta['parameters']) ? meta['parameters'] : {});
+      const meta = csfMeta(mod);
+      applyGlobals(globals, readAnnotations(meta).parameters);
       applyDocsTheme(docsRoot, preview, meta);
       docsCleanup = await renderDocs({
         mod,
@@ -190,8 +191,8 @@ export function createController(o: ControllerOptions) {
     root.hidden = false;
     const prepared = prepareStory(
       entry.exportName,
-      mod[entry.exportName],
-      mod['default'],
+      storyExportFor(mod, entry),
+      csfMeta(mod),
       preview,
       entry.title,
       {

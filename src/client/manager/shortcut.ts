@@ -22,12 +22,28 @@ export function controlOrMetaKey(): 'meta' | 'control' {
   return isMac() ? 'meta' : 'control';
 }
 
+/** Punctuation keys by `KeyboardEvent.code`: Shift+, types `<`, but the shortcut is `⇧ ,`. */
+export const PUNCTUATION: Record<string, string> = {
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Semicolon: ';',
+  Quote: "'",
+  BracketLeft: '[',
+  BracketRight: ']',
+  Backslash: '\\',
+  Minus: '-',
+  Equal: '=',
+  Backquote: '`',
+};
+
 /** The keys an event can stand for: `e.key`, and the physical key (Alt+F types `ƒ` on macOS). */
 function eventKeys(e: KeyEventLike): string[] {
   const named: Record<string, string> = { ' ': 'space', Escape: 'escape' };
   const keys = [named[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : e.key)];
   const code = e.code ?? '';
-  const physical = /^Key([A-Z])$/u.exec(code)?.[1] ?? /^Digit(\d)$/u.exec(code)?.[1];
+  const physical =
+    /^Key([A-Z])$/u.exec(code)?.[1] ?? /^Digit(\d)$/u.exec(code)?.[1] ?? PUNCTUATION[code];
   if (physical !== undefined) keys.push(physical);
   return keys;
 }

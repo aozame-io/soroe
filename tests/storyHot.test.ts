@@ -71,16 +71,20 @@ describe('story files accept their own hot updates', () => {
 describe('the preview collects the hot modules of one update', () => {
   test('both accepts of one save make one update; unknown files and empty modules are skipped', async () => {
     const applied: Record<string, unknown>[] = [];
-    const hot = hotUpdates({ '/p/src/A.stories.ts': './src/A.stories.ts' }, (u) => {
+    const accepted = hotUpdates([['/p/src/A.stories.ts', './src/A.stories.ts']], (u) => {
       applied.push(u);
     });
-    hot('/p/src/A.stories.ts', { a: 1 });
+    // The entry's accept: modules in the order of its list (one more than it lists is ignored).
+    accepted([{ a: 1 }, { z: 1 }]);
     // The story file's own accept may name the folder through its real path.
     const viaHook: unknown = Reflect.get(globalThis, Symbol.for(HOT_HOOK));
     if (typeof viaHook !== 'function') throw new Error('no hook');
-    Reflect.apply(viaHook, undefined, ['/private/p/src/A.stories.ts', { a: 2 }]);
+    const hot = (file: string, mod: unknown): void => {
+      Reflect.apply(viaHook, undefined, [file, mod]);
+    };
+    hot('/private/p/src/A.stories.ts', { a: 2 });
     hot('/p/src/B.stories.ts', { b: 1 });
-    hot('/p/src/A.stories.ts', undefined);
+    accepted([undefined]);
     await Promise.resolve();
     expect(applied).toEqual([{ './src/A.stories.ts': { a: 2 } }]);
     hot('/p/src/A.stories.ts', { a: 3 });

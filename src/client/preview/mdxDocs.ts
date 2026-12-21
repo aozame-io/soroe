@@ -1,5 +1,6 @@
 /** Renders an MDX docs page: compiled MDX content + doc blocks, with stories mounted by the renderer. */
 import type { CsfModule } from '../../compose';
+import { csfMeta } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
 import { append } from '../mdx/jsx-runtime';
@@ -33,10 +34,10 @@ function resolver(files: CsfFile[]) {
   const toResolved = (f: CsfFile): Resolved => ({ kind: 'csf', ...f });
   return (of: unknown): Resolved | undefined => {
     for (const f of files) {
-      const meta = f.mod['default'];
+      const meta = csfMeta(f.mod);
       // A bundler may hand the page its own namespace object for the same module: compare the meta.
       const sameModule =
-        of === f.mod || (isRecord(of) && meta !== undefined && of['default'] === meta);
+        of === f.mod || (isRecord(of) && meta !== undefined && csfMeta(of) === meta);
       if (sameModule || of === meta) return toResolved(f);
       const story = f.stories.find((s) => f.mod[s.exportName] === of);
       if (story !== undefined && of !== undefined) return { kind: 'story', entry: story };

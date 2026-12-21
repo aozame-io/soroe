@@ -21,7 +21,7 @@ const entry = (title: string, name: string): IndexEntry => ({
   exportName: name,
   importPath: `./${title}.stories.ts`,
   type: 'story',
-  tags: [],
+  tags: ['dev'],
 });
 const ENTRIES = [
   entry('Button', 'Primary'),

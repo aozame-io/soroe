@@ -59,6 +59,13 @@ function fakeApi(): { api: API; globals: Record<string, unknown>; args: Record<s
     resetStoryArgs: () => undefined,
     navigate: unsupported,
     selectStory: unsupported,
+    getShortcutKeys: () => ({}),
+    getIsFullscreen: () => false,
+    getIsPanelShown: () => true,
+    getIsNavShown: () => true,
+    openInEditor: unsupported,
+    changeSettingsTab: unsupported,
+    closeSettings: unsupported,
     emit: (event, ...a) => {
       dispatchEvent(event, a);
     },

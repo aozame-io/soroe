@@ -1,0 +1,127 @@
+/**
+ * The keyboard shortcuts page (`?path=/settings/shortcuts`), as Storybook's: focus a field, press
+ * the new keys, leave the field to save. Backspace restores the default; a binding another command
+ * already has is refused.
+ */
+import { h } from './dom';
+import { registry } from './registry';
+import type { KeyCollection } from './shortcut';
+import {
+  eventToShortcut,
+  FIXED_SHORTCUTS,
+  keysLabel,
+  keysOf,
+  restoreAllShortcuts,
+  restoreShortcut,
+  sameKeys,
+  setShortcut,
+  SHORTCUT_LABELS,
+} from './shortcuts';
+
+type Command = { id: string; label: string; defaults?: KeyCollection | undefined };
+
+/** Core commands, then the shortcuts addons registered with `api.setAddonShortcut`. */
+function commands(): Command[] {
+  const core = Object.entries(SHORTCUT_LABELS).map(([id, label]) => ({ id, label }));
+  const addons = [...registry().shortcuts.values()].map((s) => ({
+    id: s.id,
+    label: s.label,
+    defaults: s.keys,
+  }));
+  return [...core, ...addons];
+}
+
+function row(command: Command, all: Command[]): HTMLElement {
+  const fixed = FIXED_SHORTCUTS.has(command.id);
+  const current = (): KeyCollection => keysOf(command.id, command.defaults);
+  let pending: KeyCollection | undefined;
+  const mark = h('span', { class: 'wc-shortcut-mark', 'aria-hidden': 'true' });
+  const input = h('input', {
+    class: 'wc-shortcut-input',
+    'aria-label': command.label,
+    'aria-disabled': fixed ? 'true' : null,
+    title: fixed ? 'This shortcut cannot be changed.' : null,
+    value: keysLabel(current()),
+    placeholder: 'Type keys',
+    spellcheck: 'false',
+    readonly: true,
+  });
+  const show = (state: 'valid' | 'error' | ''): void => {
+    input.classList.toggle('is-error', state === 'error');
+    input.setAttribute('aria-invalid', String(state === 'error'));
+    mark.textContent = state === 'valid' ? '✓' : '';
+  };
+  if (!fixed) {
+    input.addEventListener('focus', () => {
+      pending = undefined;
+      input.value = '';
+      show('');
+    });
+    input.addEventListener('keydown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Backspace') {
+        restoreShortcut(command.id);
+        input.blur();
+        return;
+      }
+      const keys = eventToShortcut({
+        key: e.key,
+        code: e.code,
+        alt: e.altKey,
+        shift: e.shiftKey,
+        meta: e.metaKey || e.ctrlKey,
+      });
+      if (keys === undefined) return;
+      const taken = all.some(
+        (c) => c.id !== command.id && sameKeys(keysOf(c.id, c.defaults), keys),
+      );
+      pending = taken ? undefined : keys;
+      input.value = keysLabel(keys);
+      show(taken ? 'error' : '');
+    });
+    input.addEventListener('blur', () => {
+      if (pending !== undefined) setShortcut(command.id, pending);
+      const saved = pending !== undefined;
+      pending = undefined;
+      input.value = keysLabel(current());
+      show(saved ? 'valid' : '');
+    });
+  }
+  return h('div', { class: 'wc-shortcut-row' }, h('span', null, command.label), input, mark);
+}
+
+export function renderShortcutsPage(): Node {
+  const root = h('div', { class: 'wc-shortcuts' });
+  const render = (): void => {
+    const all = commands();
+    root.replaceChildren(
+      h('h1', null, 'Keyboard shortcuts'),
+      h(
+        'div',
+        { class: 'wc-shortcut-grid' },
+        h(
+          'div',
+          { class: 'wc-shortcut-row wc-shortcut-head' },
+          h('span', null, 'Commands'),
+          h('span', null, 'Shortcut'),
+        ),
+        all.map((c) => row(c, all)),
+      ),
+      h(
+        'button',
+        {
+          class: 'wc-btn',
+          id: 'restoreDefaultsHotkeys',
+          onClick: () => {
+            restoreAllShortcuts();
+            render();
+          },
+        },
+        'Restore defaults',
+      ),
+    );
+  };
+  render();
+  return root;
+}

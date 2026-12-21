@@ -95,7 +95,7 @@ web-catalog dev / build
 
 ## できていること
 
-- CSF3: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
+- CSF3 と CSF Factories（`definePreview` → `meta.story`、`.extend`・`.test`）: meta / story / args / argTypes / decorators / loaders / play / parameters / tags / includeStories / excludeStories / CSF2 の関数ストーリー
 - Controls（型からの推測、`table.category`、リセット）、Actions、Interactions（段ごとの結果とステップ実行）、Code（ソースの断片）
 - Docs ページ（自動）と Markdown の単独ページ、JSDoc の説明
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
@@ -123,7 +123,7 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                    | ある                                                                                                                                                                            |
 | beforeEach・afterEach・beforeAll・mount、argTypes の if / mapping、storySort、globals | ある                                                                                                                                                                            |
 | Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals）  | ある（背景・ビューポートは Storybook 9 の形、Interactions はステップ実行つき）                                                                                                  |
-| 既定のキーボードショートカット                                                        | ある（about / shortcuts のページ、F6 のランドマーク移動、エディタで開く は無い）                                                                                                |
+| 既定のキーボードショートカット                                                        | ある（about / shortcuts のページ、ショートカットの変更、F6 のランドマーク移動、エディタで開く も）                                                                              |
 | URL の args / globals の書き方                                                        | ある（Storybook と同じ `key:value;` 形式。`!null`・`!hex()`・`!date()` なども）                                                                                                 |
 | index.json                                                                            | ある（`v: 5`、story の `subtype`、docs の `storiesImports`、タグは既定の `dev`・`test`・`manifest` と preview の `tags` を足す。Docs ページは `autodocs` タグが付いたときだけ） |
 | サイドバーの開閉                                                                      | ある（選んだストーリーを含むコンポーネントも閉じられる）                                                                                                                        |

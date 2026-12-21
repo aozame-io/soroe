@@ -4,6 +4,8 @@ import { buildArgsParam, parseArgsParam } from '../../urlArgs';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
 import { state } from './state';
+import { readTagsParam, tagsParam } from './tagFilter';
+import { customParams } from './urlParams';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
 
@@ -38,11 +40,20 @@ function globalsParam(): string {
 export function syncUrl(replace = true): void {
   const path =
     state.page ?? (state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`);
-  const url = `?${query([
-    ['path', encodePath(path)],
-    ['args', argsParam()],
-    ['globals', globalsParam()],
-  ])}`;
+  const tags = tagsParam();
+  // Custom parameters stay (Storybook keeps them); the layout ones only set the start.
+  const url = `?${[
+    query([
+      ['path', encodePath(path)],
+      ['args', argsParam()],
+      ['globals', globalsParam()],
+    ]),
+    // `tags=` stays even when empty: it means "no filters" rather than the default selection
+    ...(tags === undefined
+      ? []
+      : [`tags=${encodeURIComponent(tags).replaceAll('%3B', ';').replaceAll('%24', '$')}`]),
+    ...customParams(location.search),
+  ].join('&')}`;
   if (url === location.search) return;
   if (replace) history.replaceState(null, '', url);
   else history.pushState(null, '', url);
@@ -62,6 +73,7 @@ export function readUrl(): void {
   state.urlArgs = Object.keys(args).length > 0 ? args : undefined;
   pendingUrlArgs = state.urlArgs !== undefined;
   state.globals = { ...state.globals, ...parseArgsParam(params.get('globals')) };
+  readTagsParam(location.search);
 }
 
 /** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */

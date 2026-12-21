@@ -9,6 +9,7 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { docsStories } from '../../docsStories';
+import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
@@ -38,6 +39,9 @@ function docsParams(parameters: Record<string, unknown>): DocsParams {
   return isRecord(docs) ? docs : {};
 }
 
+const docsDisabled = (parameters: Record<string, unknown>): boolean =>
+  docsParams(parameters).disable === true;
+
 function descriptionOf(params: DocsParams, key: 'component' | 'story'): string | undefined {
   return isRecord(params.description) ? stringOr(params.description[key]) : undefined;
 }
@@ -56,7 +60,7 @@ function header(o: DocsOptions): HTMLElement {
   const parts = o.entry.title.split('/');
   const params = {
     ...docsParams(readAnnotations(o.preview).parameters),
-    ...docsParams(readAnnotations(o.mod['default']).parameters),
+    ...docsParams(readAnnotations(csfMeta(o.mod)).parameters),
   };
   return h(
     'header',
@@ -78,7 +82,7 @@ export function section(
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
-    o.mod['default'],
+    csfMeta(o.mod),
     o.preview,
     o.entry.title,
     {
@@ -185,7 +189,10 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   const sections = docsStories(o.index, o.entry)
     .filter((e) => modules.has(e.importPath))
     .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
-    .filter((s) => s !== undefined);
+    // Storybook leaves out stories that mount in their play function (play does not run here)
+    // and those with `parameters.docs.disable`
+    .filter((s) => s !== undefined)
+    .filter((s) => !s.prepared.usesMount && !docsDisabled(s.prepared.parameters));
 
   sections.forEach((s, i) => {
     if (i === 0) page.append(h('h2', {}, 'Primary'));

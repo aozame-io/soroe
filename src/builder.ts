@@ -88,17 +88,14 @@ export async function writePreviewEntry(
       ([rel, target]) => `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(target)}),`,
     ),
     '};',
-    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
+    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
     // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
     // reloading the page, which would download and re-run every dependency (most of a second with big UI libraries).
     // A story file that changed comes through this accept; one whose imports changed, through its
     // own (src/storyHot.ts). The call has to name its modules literally; production builds drop it.
     'if (import.meta.hot) {',
-    `  const files = ${JSON.stringify(targets.map(([, target]) => target))};`,
-    `  const hot = hotUpdates(${JSON.stringify(Object.fromEntries(targets.map(([rel, target]) => [target, rel])))}, (updated) => void preview.then((p) => p.hotUpdate(updated)));`,
-    `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, (mods) => {`,
-    '    for (const [i, mod] of mods.entries()) hot(files[i], mod);',
-    '  });',
+    `  const hot = hotUpdates(${JSON.stringify(targets.map(([rel, target]) => [target, rel]))}, (updated) => void preview.then((p) => p.hotUpdate(updated)));`,
+    `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, hot);`,
     // Preact / hono/jsx components get Bun's React Fast Refresh too: re-render on its updates.
     '  if (!__renderer.fastRefresh) bridgeFastRefresh(() => void preview.then((p) => p.hotUpdate({})));',
     '}',
@@ -242,6 +239,7 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
     dev,
     version: VERSION,
     features: config.features,
+    tags: config.tags,
     refs: config.refs,
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>
