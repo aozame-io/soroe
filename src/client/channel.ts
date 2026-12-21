@@ -12,6 +12,8 @@ export type ToPreview =
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
   | { type: 'rerun' }
+  /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
+  | { type: 'setA11y'; enabled: boolean }
   | AddonEvent;
 
 /** Free-form event between addon halves (manager ⇄ preview). */
@@ -66,6 +68,7 @@ const TO_PREVIEW = new Set([
   'setGlobals',
   'rerun',
   'addonEvent',
+  'setA11y',
 ]);
 const TO_MANAGER = new Set([
   'previewReady',

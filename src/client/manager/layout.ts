@@ -63,6 +63,24 @@ export function applyLayout(app: App): void {
     !state.panelOpen || state.fullscreen || state.viewMode === 'docs',
   );
   app.renderToolbar();
+  syncA11y(app);
+}
+
+let sentA11y: boolean | undefined;
+
+/**
+ * Tells the preview whether to run axe: only while the Accessibility tab is visible, so the
+ * ~680 KB axe-core chunk is not downloaded for a plain visit. `force` re-sends to a new preview.
+ */
+export function syncA11y(app: App, force = false): void {
+  const enabled =
+    state.panelOpen &&
+    !state.fullscreen &&
+    state.viewMode === 'story' &&
+    state.activePanel === 'a11y';
+  if (!force && enabled === sentA11y) return;
+  sentA11y = enabled;
+  app.post({ type: 'setA11y', enabled });
 }
 
 export function toggleSidebar(app: App): void {

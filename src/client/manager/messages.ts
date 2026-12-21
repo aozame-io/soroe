@@ -1,6 +1,7 @@
 /** Handles messages coming from the preview iframe. */
 import type { ToManager } from '../channel';
 import type { App } from './app';
+import { syncA11y } from './layout';
 import { dispatchAddonEvent } from './registry';
 import { diffArgs, state } from './state';
 import { syncUrl } from './url';
@@ -40,6 +41,7 @@ export function handlePreviewMessage(
   switch (msg.type) {
     case 'previewReady': {
       state.previewReady = true;
+      syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
       state.globals = { ...msg.initialGlobals, ...state.globals };
       app.renderToolbar();

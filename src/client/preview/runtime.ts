@@ -10,7 +10,7 @@ import type { Args, RendererModule } from '../../types';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
-import { dispatch, hub } from './hub';
+import { dispatch, hub, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
 import { createRecorder } from './recorder';
@@ -86,7 +86,7 @@ export async function start(options: PreviewOptions): Promise<void> {
       else post({ type: 'navigate', id });
     },
     rerender: () => void run(() => controller.rerender()),
-    context: () => controller.context,
+    context: renderedContext,
     entries: () => entries,
   };
   for (const addon of addons) {
@@ -121,6 +121,10 @@ export async function start(options: PreviewOptions): Promise<void> {
       }
       case 'addonEvent': {
         dispatch(msg.event, msg.payload);
+        break;
+      }
+      case 'setA11y': {
+        void run(() => controller.setA11y(msg.enabled));
         break;
       }
       default: {
@@ -165,6 +169,7 @@ export async function start(options: PreviewOptions): Promise<void> {
       serializable,
       /** Render one story (loaders, beforeEach, play, a11y) and report what happened. */
       test: async (storyId: string) => {
+        controller.a11yOn();
         recorder.reset(storyId);
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);

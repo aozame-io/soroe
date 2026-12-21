@@ -36,6 +36,7 @@ export function renderPanel(app: App): void {
   const panels = visiblePanels(ctx);
   const active = panels.find((p) => p.id === state.panelTab) ?? panels[0];
   panelTabs.replaceChildren(...panels.map((p) => tabButton(app, p, p === active)));
+  state.activePanel = active?.id;
   applyLayout(app);
   if (active === undefined) {
     panelBody.replaceChildren();

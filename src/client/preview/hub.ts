@@ -105,3 +105,23 @@ export function runDocsHooks(entry: IndexEntry): void {
     }
   }
 }
+
+// Context of the last successful render: what the `cleanup` hooks receive later.
+let rendered: StoryContext | undefined;
+
+export function renderedContext(): StoryContext | undefined {
+  return rendered;
+}
+
+/** Remembers the rendered story and runs the `rendered` hooks. */
+export async function storyRendered(context: StoryContext): Promise<void> {
+  rendered = context;
+  await runStoryHooks('rendered', context);
+}
+
+/** Runs the `cleanup` hooks for the story rendered last, once. */
+export async function cleanupRendered(): Promise<void> {
+  const context = rendered;
+  rendered = undefined;
+  if (context !== undefined) await runStoryHooks('cleanup', context);
+}
