@@ -19,6 +19,7 @@ import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from 
 
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
 export { experimental_getStatusStore } from './client/preview/statuses';
+export { makeDecorator, type MakeDecoratorOptions } from './makeDecorator';
 export {
   useArgs,
   useCallback,

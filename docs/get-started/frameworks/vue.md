@@ -23,7 +23,9 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 }
 ```
 
-`<script setup>`, `<script lang="ts">`, the Options API and `<style scoped>` work. Style languages
+`<script setup>`, `<script lang="ts">`, the Options API and `<style scoped>` work.
+`defineProps<Props>()` can use types imported from other files, including `extends` of types from
+packages when `typescript` is installed in the project, as with `@vitejs/plugin-vue`. Style languages
 such as `<style lang="scss">` do not.
 
 ```vue file=src/components/AppButton.vue

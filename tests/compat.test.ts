@@ -39,8 +39,9 @@ describe('import paths', () => {
         "import { STORY_CHANGED } from 'storybook/internal/core-events';",
         "import { definePreviewAddon } from 'storybook/internal/csf';",
         "import { useEffect } from '@storybook/preview-api';",
+        "import { expect as expect2 } from 'storybook/test';",
         "import * as types2 from 'storybook/internal/types';",
-        'console.log(addons, types, useGlobals, styled, themes, IconButton, Select, STORY_CHANGED, definePreviewAddon, useEffect, types2);',
+        'console.log(addons, types, useGlobals, styled, themes, IconButton, Select, STORY_CHANGED, definePreviewAddon, useEffect, types2, expect2);',
       ].join('\n'),
       storybookCompat(root),
     );
@@ -68,10 +69,35 @@ describe('import paths', () => {
     expect(empty.STORYBOOK_TYPES_ONLY).toBe(true);
   });
 
-  test('light mode: a Storybook import fails with a hint', async () => {
-    const res = await bundle("import 'storybook/manager-api';", lightModeGuard());
+  test('light mode: a Storybook React module fails with a hint', async () => {
+    const res = await bundle("import 'storybook/internal/components';", lightModeGuard());
     expect(res.success).toBe(false);
     expect(res.logs.map(String).join('\n')).toContain("managerMode: 'react'");
+  });
+
+  test("light mode: the project's own manager file may set the config and theme as in Storybook", async () => {
+    const res = await bundle(
+      [
+        "import { addons } from 'storybook/manager-api';",
+        "import { themes } from 'storybook/theming';",
+        'addons.setConfig({ enableShortcuts: false, theme: themes.light });',
+      ].join('\n'),
+      lightModeGuard(),
+    );
+    expect(res.logs.map(String)).toEqual([]);
+    expect(res.success).toBe(true);
+  });
+
+  test('light mode: the same modules imported from a package (a React addon) fail with the hint', async () => {
+    let hook: ((args: { path: string; importer: string }) => unknown) | undefined;
+    await lightModeGuard().setup({
+      onResolve: (_options: unknown, fn: typeof hook) => {
+        hook = fn;
+      },
+    } as never);
+    expect(() =>
+      hook?.({ path: 'storybook/manager-api', importer: '/p/node_modules/addon/manager.js' }),
+    ).toThrow("managerMode: 'react'");
   });
 });
 

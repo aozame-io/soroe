@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -13,6 +13,26 @@ import { entryIds, readJson } from './helpers';
 const examples = join(import.meta.dir, '../examples');
 const outRoot = await mkdtemp(join(tmpdir(), 'wc-frameworks-'));
 afterAll(() => rm(outRoot, { recursive: true, force: true }));
+
+// First in this file: once a project's typescript is registered, the compiler keeps it.
+describe('vue without typescript installed', () => {
+  test('defineProps<T>() still reads types imported from relative files', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'wc-vue-nots-'));
+    await Bun.write(
+      join(dir, 'props.ts'),
+      'export interface Props { label: string; count?: number }\n',
+    );
+    await Bun.write(
+      join(dir, 'Badge.vue'),
+      '<script setup lang="ts">\nimport type { Props } from \'./props\';\ndefineProps<Props>();\n</script>\n<template><b>{{ label }}</b></template>\n',
+    );
+    const { compileSfc } = await import('../src/plugins/vue');
+    const { code } = await compileSfc(join(dir, 'Badge.vue'));
+    await rm(dir, { recursive: true, force: true });
+    expect(code).toMatch(/\blabel: \{ type:/u);
+    expect(code).toMatch(/\bcount: \{ type:/u);
+  });
+});
 
 describe('bunfig.toml plugins', () => {
   test('reads [serve.static] plugins relative to the project', async () => {
@@ -81,6 +101,71 @@ describe('framework examples build', () => {
       res.files.filter((f) => f.endsWith('.js')).map(async (f) => Bun.file(join(outDir, f)).text()),
     );
     expect(js.join('\n')).toContain('CDATA');
+  });
+
+  test('React stories use the automatic JSX runtime even with `"jsx": "react"` in tsconfig', async () => {
+    // Outside node_modules: Bun ignores the tsconfig of folders inside it
+    const dir = await mkdtemp(join(outRoot, 'classic-jsx-'));
+    try {
+      await Bun.write(join(dir, 'tsconfig.json'), '{ "compilerOptions": { "jsx": "react" } }\n');
+      await mkdir(join(dir, 'node_modules'));
+      await Promise.all(
+        ['react', 'react-dom'].map(async (pkg) =>
+          symlink(join(import.meta.dir, '../node_modules', pkg), join(dir, 'node_modules', pkg)),
+        ),
+      );
+      await Bun.write(
+        join(dir, 'src/A.stories.tsx'),
+        "export default { title: 'A' };\nexport const B = { render: () => <b>no React import</b> };\n",
+      );
+      await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'react' };\n");
+      const outDir = join(dir, 'out');
+      // As the CLI runs: Bun's bundler also reads the tsconfig of the working folder
+      const cwd = process.cwd();
+      process.chdir(dir);
+      const res = await buildStatic({ cwd: dir, outDir, quiet: true }).finally(() => {
+        process.chdir(cwd);
+      });
+      const js = await Promise.all(
+        res.files
+          .filter((f) => f.endsWith('.js'))
+          .map(async (f) => Bun.file(join(outDir, f)).text()),
+      );
+      const story = js.find((code) => code.includes('no React import')) ?? '';
+      expect(story).not.toContain('React.createElement');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('defineProps<T>() reads types imported from other files and packages, as @vitejs/plugin-vue does', async () => {
+    // Inside the repository, so that typescript resolves from its node_modules as in a project
+    const cache = join(import.meta.dir, '../node_modules/.cache');
+    await mkdir(cache, { recursive: true });
+    const dir = await mkdtemp(join(cache, 'wc-vue-types-'));
+    // A package type (`extends` across files) resolves with the project's typescript
+    await Bun.write(
+      join(dir, 'node_modules/@acme/types/package.json'),
+      JSON.stringify({ name: '@acme/types', types: './index.d.ts' }),
+    );
+    await Bun.write(
+      join(dir, 'node_modules/@acme/types/index.d.ts'),
+      'export interface TriggerProps { value: string; disabled?: boolean }\n',
+    );
+    await Bun.write(
+      join(dir, 'base.ts'),
+      "import type { TriggerProps } from '@acme/types';\nexport interface Polymorphic { asChild?: boolean }\nexport interface Base extends TriggerProps, Polymorphic {}\n",
+    );
+    const file = join(dir, 'Tab.vue');
+    await Bun.write(
+      file,
+      '<script setup lang="ts">\nimport type { Base } from \'./base.ts\';\ninterface Props extends Base { label: string }\ndefineProps<Props>();\n</script>\n<template><button>{{ label }}</button></template>\n',
+    );
+    const { compileSfc } = await import('../src/plugins/vue');
+    const { code } = await compileSfc(file);
+    await rm(dir, { recursive: true, force: true });
+    for (const prop of ['label', 'value', 'disabled', 'asChild'])
+      expect(code).toMatch(new RegExp(`\\b${prop}: \\{ type:`, 'u'));
   });
 });
 

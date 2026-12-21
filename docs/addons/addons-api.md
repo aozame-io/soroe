@@ -113,6 +113,9 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 - **Hooks**, for decorators and render functions: `useArgs`, `useGlobals`, `useParameter`,
   `useStoryContext`, `useChannel`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `useState`,
   `useReducer`.
+- **`makeDecorator({ name, parameterName, wrapper, skipIfNoParametersOrOptions })`**, as in Storybook:
+  `withX` works as a decorator (reading `parameters[parameterName]`, skipped by `disable: true`) and
+  `withX(options)` returns one.
 - **Channel**: `addons.getChannel()` with `emit`, `on`, `off` and `once`. Events reach both the manager
   and the preview. Payloads must be structured-cloneable (no functions or DOM nodes).
 - To apply an addon's preview in portable stories, pass it to `setProjectAnnotations([addonPreview, preview])`.
@@ -125,7 +128,8 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 
 `soroe/core-events` exports Storybook's event names, with the same values: `STORY_CHANGED`,
 `STORY_PREPARED`, `STORY_RENDERED`, `STORY_FINISHED`, `STORY_ERRORED`, `DOCS_RENDERED`,
-`STORY_ARGS_UPDATED`, `GLOBALS_UPDATED`, `UPDATE_STORY_ARGS`, `RESET_STORY_ARGS`, `UPDATE_GLOBALS`,
+`STORY_ARGS_UPDATED`, `GLOBALS_UPDATED`, `SET_GLOBALS` (once, when the preview is ready, with
+`{ globals, globalTypes }`), `UPDATE_STORY_ARGS`, `RESET_STORY_ARGS`, `UPDATE_GLOBALS`,
 `FORCE_RE_RENDER`, `FORCE_REMOUNT`, `SELECT_STORY`, `SHARED_STATE_CHANGED`, `SHARED_STATE_SET`.
 
 Prefix your own events with your addon's id (`acme/notes/highlight`).

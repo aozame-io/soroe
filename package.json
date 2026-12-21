@@ -57,6 +57,7 @@
     "./addons/design": "./src/addons/design/index.ts",
     "./addons/design/manager": "./src/addons/design/manager.ts",
     "./test": "./src/test.ts",
+    "./actions": "./src/actions.ts",
     "./nextjs": "./src/frameworks/nextjs/index.ts",
     "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
     "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",

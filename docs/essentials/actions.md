@@ -61,3 +61,21 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
+
+## `action()`
+
+A handler that is not an arg can log to the panel too, as with Storybook's `storybook/actions`:
+
+```tsx file=src/components/DropZone.stories.tsx
+import type { StoryObj } from 'soroe';
+import { action } from 'soroe/actions';
+
+export default { title: 'DropZone' };
+
+export const Default: StoryObj = {
+  render: () => <div onDragOver={action('dragover')}>Drop here</div>,
+};
+```
+
+`actions('onOpen', 'onClose')` returns one per name. With the `soroe/storybook-compat` plugin,
+`storybook/actions` imports resolve here.

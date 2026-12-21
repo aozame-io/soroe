@@ -42,6 +42,9 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.ts
 </button>
 ```
 
+As with `vite-plugin-svelte`, packages are resolved through their `svelte` export condition first,
+so component libraries that publish only that condition (`"svelte": "./dist/index.js"`) work.
+
 Declare `.svelte` imports for TypeScript once:
 
 ```ts file=src/env.d.ts

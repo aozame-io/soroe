@@ -80,6 +80,16 @@ export type StoryContext<TArgs = Args> = {
   canvasElement: HTMLElement;
   /** Merged results of every loader, available after loaders ran. */
   loaded?: Record<string, any> | undefined;
+  /** As in Storybook: the meta's `component` (renderers such as the web components one render it). */
+  component?: unknown;
+  /** Story id without the story part (`components-button`). */
+  componentId?: string;
+  /** The title (Storybook's older name). */
+  kind?: string;
+  /** The story's name (Storybook's older name). */
+  story?: string;
+  tags?: string[];
+  initialArgs?: TArgs;
 };
 
 /** What a renderer can mount. React element, DOM node, HTML string, ... */

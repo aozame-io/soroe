@@ -1,5 +1,6 @@
 import {
   DOCS_RENDERED,
+  SET_GLOBALS,
   STORY_ARGS_UPDATED,
   STORY_ERRORED,
   STORY_PREPARED,
@@ -54,6 +55,7 @@ export function handlePreviewMessage(
       state.globals = { ...msg.initialGlobals, ...state.globals };
       applyViewport();
       app.renderToolbar();
+      dispatchEvent(SET_GLOBALS, [{ globals: state.globals, globalTypes: msg.globalTypes }]);
       requestSelected(app, true);
       break;
     }

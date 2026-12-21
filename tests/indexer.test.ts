@@ -134,6 +134,28 @@ describe('analyzeCsf', () => {
     expect(extractStorySource(csf, 'Legacy')).toContain('return <Button {...args} />;');
   });
 
+  test("comments in the meta (with an apostrophe: it's) do not hide the keys after them", () => {
+    const i = analyzeCsf(
+      [
+        'const meta: Meta = {',
+        "  title: 'Handle',",
+        "  // `color` is bound as an attribute: it's not reflected",
+        '  render: (args) => html`<x-handle></x-handle>`,',
+        "  /* the helper isn't a story */",
+        "  excludeStories: ['anchoredHandle'],",
+        "  tags: ['migrated'],",
+        '};',
+        'export default meta;',
+        'export const anchoredHandle = () => null;',
+        'export const Playground = {};',
+      ].join('\n'),
+      'x.stories.ts',
+      'src/x.stories.ts',
+    );
+    expect(i.stories.map((s) => s.exportName)).toEqual(['Playground']);
+    expect(i.tags).toEqual(['migrated']);
+  });
+
   test('topLevelProps ignores nested keys', () => {
     const props = topLevelProps(`{ a: 'x', nested: { title: 'no' }, list: ['p', "q"] }`);
     expect([...props.keys()]).toEqual(['a', 'nested', 'list']);

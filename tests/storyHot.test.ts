@@ -137,4 +137,10 @@ describe('the bunfig of the dev server', () => {
       /^\[serve\.static\]\nplugins = \[[^\]]+\]\n$/u,
     );
   });
+
+  test('React: the automatic JSX runtime, unless the project bunfig sets jsx itself', () => {
+    expect(serveBunfig('', root, false, true)).toMatch(/^jsx = "react-jsx"\n\n\[serve\.static\]/u);
+    expect(serveBunfig('jsx = "react"\n', root, false, true)).not.toContain('react-jsx');
+    expect(serveBunfig('', root, false, false)).not.toContain('jsx');
+  });
 });

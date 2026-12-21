@@ -11,8 +11,8 @@ import { dirname, join, relative } from 'node:path';
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
-import { ownDir } from './ownPaths';
-import { type TitleSpec, titleFor } from './storiesSpec';
+import { ownDir, ownPath } from './ownPaths';
+import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -41,7 +41,9 @@ async function resolveImport(
 ): Promise<string | undefined> {
   if (!spec.startsWith('.')) return undefined;
   try {
-    return `./${relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/')}`;
+    return importPathOf(
+      relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/'),
+    );
   } catch {
     return undefined;
   }
@@ -101,7 +103,7 @@ export async function indexMdx(
   const base = {
     name,
     exportName: '',
-    importPath: `./${rel}`,
+    importPath: importPathOf(rel),
     type: 'docs' as const,
     // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(
@@ -121,7 +123,10 @@ export async function indexMdx(
       description: docs?.description,
     };
   }
-  const title = info.title ?? titleFor(rel, config.titleSpecs);
+  const title =
+    info.title === undefined
+      ? titleFor(rel, config.titleSpecs)
+      : prefixedTitle(rel, config.titleSpecs, info.title);
   return { ...base, id: toId(title, name), title };
 }
 
@@ -170,15 +175,25 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
   };
 }
 
-const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
+/** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
+const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
 /** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
+/** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
+const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
+
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
   const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
   const resolved = new Map(
     await Promise.all(
       specs.map(
-        async (spec) => [spec, await Bun.resolve(spec, fromDir).catch(() => spec)] as const,
+        async (spec) =>
+          [
+            spec,
+            STORYBOOK_BLOCKS.has(spec)
+              ? ownPath('#internal/client/mdx/blocks')
+              : await Bun.resolve(spec, fromDir).catch(() => spec),
+          ] as const,
       ),
     ),
   );

@@ -148,7 +148,9 @@ describe('main.ts options', () => {
 describe('preview page helpers', () => {
   test('previewBody goes first in <body>', () => {
     const html = iframeHtml('a.css', 'a.js', '', '<b>first</b>');
-    expect(html).toContain('<body data-layout="padded">\n<b>first</b><div id="storybook-root">');
+    expect(html).toContain(
+      '<body class="sb-show-main sb-main-padded" data-layout="padded">\n<b>first</b><div id="storybook-root">',
+    );
     const built = finishIframeHtml(
       iframeHtml('a.css', 'a.js', ''),
       new Map(),
@@ -156,7 +158,9 @@ describe('preview page helpers', () => {
       '',
       '<i>x</i>',
     );
-    expect(built).toContain('<body data-layout="padded">\n<i>x</i><div id="storybook-root">');
+    expect(built).toContain(
+      '<body class="sb-show-main sb-main-padded" data-layout="padded">\n<i>x</i><div id="storybook-root">',
+    );
   });
 
   test('dev defines: process.env names and plain globals at run time', () => {
