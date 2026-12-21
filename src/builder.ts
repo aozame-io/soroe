@@ -15,6 +15,7 @@ import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
 const REFRESH = ownPath('#internal/client/preview/refresh');
+const HOT = ownPath('#internal/client/preview/hot');
 const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
 export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
 
@@ -77,6 +78,7 @@ export async function writePreviewEntry(
       : `import * as __preview from ${JSON.stringify(config.preview)};`,
     `import { start } from ${JSON.stringify(RUNTIME)};`,
     `import { bridgeFastRefresh } from ${JSON.stringify(REFRESH)};`,
+    `import { hotUpdates } from ${JSON.stringify(HOT)};`,
     ...addonPreviews(config).map((p, i) => `import * as __addon${i} from ${JSON.stringify(p)};`),
     `const addons = [${addonPreviews(config)
       .map((_, i) => `__addon${i}.default ?? __addon${i}`)
@@ -89,13 +91,13 @@ export async function writePreviewEntry(
     `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
     // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
     // reloading the page, which would download and re-run every dependency (most of a second with big UI libraries).
-    // The call has to name its modules literally; production builds drop it.
+    // A story file that changed comes through this accept; one whose imports changed, through its
+    // own (src/storyHot.ts). The call has to name its modules literally; production builds drop it.
     'if (import.meta.hot) {',
-    `  const paths = ${JSON.stringify(targets.map(([rel]) => rel))};`,
+    `  const files = ${JSON.stringify(targets.map(([, target]) => target))};`,
+    `  const hot = hotUpdates(${JSON.stringify(Object.fromEntries(targets.map(([rel, target]) => [target, rel])))}, (updated) => void preview.then((p) => p.hotUpdate(updated)));`,
     `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, (mods) => {`,
-    '    const updated = {};',
-    '    for (const [i, mod] of mods.entries()) if (mod !== undefined) updated[paths[i]] = mod;',
-    '    void preview.then((p) => p.hotUpdate(updated));',
+    '    for (const [i, mod] of mods.entries()) hot(files[i], mod);',
     '  });',
     // Preact / hono/jsx components get Bun's React Fast Refresh too: re-render on its updates.
     '  if (!__renderer.fastRefresh) bridgeFastRefresh(() => void preview.then((p) => p.hotUpdate({})));',

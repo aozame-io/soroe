@@ -3,12 +3,13 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { BuildError, VERSION } from './builder';
-import { bunfigPlugins, loadConfig } from './config';
+import { loadConfig } from './config';
+import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
 import { init } from './init';
 import { initAddon } from './initAddon';
 import { log } from './log';
-import { encodeMocks, MOCKS_ENV, serveBunfig } from './mocking/modules';
+import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
 import { MISSING_MODES } from './visual';
 import type { ScreenshotOptions } from './visualRunner';
@@ -77,57 +78,39 @@ function openBrowser(url: string): void {
 }
 
 /**
- * Bun's dev server reads bundler plugins only from bunfig, so with module mocks `dev` runs itself
- * again with a generated bunfig (and the resolved mock list in the environment).
+ * Bun's dev server reads bundler plugins only from the bunfig loaded when the process starts, and
+ * resolves them from the bunfig's folder. So `dev` runs itself again, in the project folder, with
+ * a generated bunfig: the project's own plugins plus ours (hot story updates, module mocks).
  */
-async function restartWithMocks(o: Options): Promise<number | undefined> {
-  if (process.env[MOCKS_ENV] !== undefined) return undefined;
+async function restartWithPlugins(o: Options): Promise<number | undefined> {
+  if (process.env[STORIES_ENV] !== undefined) return undefined;
   const config = await loadConfig(o.cwd, o.overrides);
-  if (config.mocks.length === 0) return undefined;
   const userBunfig = Bun.file(join(o.cwd, 'bunfig.toml'));
   const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
   const bunfig = join(config.cacheDir, 'bunfig.toml');
-  await Bun.write(bunfig, serveBunfig(text));
+  const code = serveBunfig(text, o.cwd, config.mocks.length > 0);
+  const prev = await Bun.file(bunfig)
+    .text()
+    .catch(() => '');
+  if (prev !== code) await Bun.write(bunfig, code);
   const args = [`--config=${bunfig}`, ...process.argv.slice(1), '--cwd', o.cwd];
+  const env: Record<string, string | undefined> = {
+    ...process.env,
+    [STORIES_ENV]: encodeStories(config.root, config.stories),
+  };
+  if (config.mocks.length > 0) env[MOCKS_ENV] = encodeMocks(config.mocks, config.cacheDir);
   const child = Bun.spawn([process.execPath, ...args], {
     cwd: o.cwd,
     stdio: ['inherit', 'inherit', 'inherit'],
-    env: { ...process.env, [MOCKS_ENV]: encodeMocks(config.mocks, config.cacheDir) },
+    env,
   });
   for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => child.kill(signal));
   return child.exited;
 }
 
-/** Set on the re-executed dev process so it never re-executes again. */
-const DEV_CHILD = 'WEB_CATALOG_DEV_CHILD';
-
-/**
- * Bun's dev server takes bundler plugins (Tailwind, .vue, ...) only from the bunfig.toml
- * of the process's working directory. When `--cwd` points elsewhere and the project
- * lists plugins, run the dev server again from the project directory.
- */
-async function devFromProjectDir(o: Options): Promise<boolean> {
-  if (process.env[DEV_CHILD] !== undefined || resolve(process.cwd()) === o.cwd) return false;
-  const plugins = await bunfigPlugins(o.cwd);
-  if (plugins.length === 0) return false;
-  const child = Bun.spawn([process.execPath, ...process.argv.slice(1), '--cwd', o.cwd], {
-    cwd: o.cwd,
-    env: { ...process.env, [DEV_CHILD]: '1' },
-    stdio: ['inherit', 'inherit', 'inherit'],
-  });
-  const forward = (signal: NodeJS.Signals) => () => {
-    child.kill(signal);
-  };
-  process.on('SIGINT', forward('SIGINT'));
-  process.on('SIGTERM', forward('SIGTERM'));
-  const code = await child.exited;
-  return process.exit(code);
-}
-
 async function dev(o: Options): Promise<void> {
-  if (await devFromProjectDir(o)) return;
-  const exitCode = await restartWithMocks(o);
-  if (exitCode !== undefined) process.exit(exitCode);
+  const exitCode = await restartWithPlugins(o);
+  if (exitCode !== undefined) return process.exit(exitCode);
   const { startDevServer } = await import('./server');
   const srv = await startDevServer({ cwd: o.cwd, host: o.host, ...o.overrides });
   if (o.open) openBrowser(srv.url);
