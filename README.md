@@ -6,6 +6,7 @@ Bun だけで動く、軽くて速い UI コンポーネントのカタログ。
 - **Bun ネイティブ**: dev サーバーは `Bun.serve` の HTML ルート（HMR とエラーオーバーレイつき）、ビルドは `Bun.build`、ストーリーの一覧は `Bun.Transpiler.scan` で実行せずに読む。Markdown は Bun 組み込みのパーサー（`Bun.markdown`）
 - **レンダラー**: React 18/19、Preact、Vue 3（単一ファイルコンポーネント）、Svelte 5（runes）、Lit、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
 - **依存ゼロの実行時**: manager の画面はフレームワークを使わず、配る JS は manager と preview だけ
+- **入れても依存が増えない**: `web-catalog/test` が使う Testing Library・Vitest の expect / spy・chai と、A11y の axe-core は、Storybook の `storybook/test` と同じくパッケージの中に同梱してある（`vendor/`。npm で入れたときの node_modules が約 13 MB・35 パッケージ減る）
 
 例（React・15 ストーリー）の静的ビルドは、4 コアのクラウド環境で約 55〜65 ms（`web-catalog build` が表示する値、5 回の中央値付近。マシンで変わる）。出力は約 980 KB で、うち約 680 KB は a11y チェック用の axe-core。これは別ファイルに分かれていて、チェックが動くときだけ読み込まれる（`parameters.a11y.test: 'off'` なら読まない）。
 
@@ -56,7 +57,9 @@ catalog-static/
 
 ### npm / pnpm / yarn で入れる
 
-手元に bun が無くても動く。bun の実行ファイル（`@oven/bun-<OS>-<CPU>`）を依存（optionalDependencies）として持っていて、パッケージマネージャーが OS・CPU に合う 1 つだけを入れる。`web-catalog` コマンドは Node で動く小さな起動シムで、bun を見つけて本体をその bun で動かす。
+手元に bun が無くても動く。`web-catalog` コマンドは Node で動く小さな起動シムで、bun を見つけて本体をその bun で動かす。bun がどこにも無ければ、初回に 1 回だけ OS・CPU に合う bun の実行ファイル（npm の `@oven/bun-<OS>-<CPU>`）を `npm pack` で取ってきて、手元のキャッシュに置く。
+
+bun の実行ファイル（圧縮して約 80 MB）は任意（optional）の peer 依存として package.json に版だけ書いてあり、どのパッケージマネージャーも自動では入れない。ふつうの依存にすると、bun がもう居る人（bun install・setup-bun 済みの CI）も含めて全員が毎回落とすことになるため。取ってくる版と sha512 はパッケージに固定してあり（`bin/bunDist.json`）、合わなければ使わずに止まる。
 
 ```sh
 npm i -D web-catalog    && npx web-catalog dev
@@ -64,11 +67,35 @@ pnpm add -D web-catalog && pnpm exec web-catalog dev
 yarn add -D web-catalog && yarn web-catalog dev
 ```
 
-- 使う bun の順番: 環境変数 `WEB_CATALOG_BUN`（パス）→ bun で起動されたならその bun → PATH の bun（`engines.bun` 以上のとき）→ 依存の `@oven/bun-*` → 自分で入れた `bun` パッケージ。`WEB_CATALOG_DEBUG=1` でどれを使ったかを出す
+- 使う bun の順番: 環境変数 `WEB_CATALOG_BUN`（パス）→ bun で起動されたならその bun → PATH の bun（`engines.bun` 以上のとき）→ 自分で依存に入れた `@oven/bun-*` → 自分で入れた `bun` パッケージ → キャッシュに取ってきた bun（無ければ取ってくる）。`WEB_CATALOG_DEBUG=1` でどれを使ったかを出す
+- キャッシュの場所: `WEB_CATALOG_CACHE_DIR`、無ければ `~/.cache/web-catalog`（`XDG_CACHE_HOME`）・`~/Library/Caches/web-catalog`（macOS）・`%LOCALAPPDATA%\web-catalog`（Windows）。取ってくるのは npm なので、`.npmrc` のレジストリ・プロキシ・認証がそのまま効く
+- ネットワークに出られない環境では、bun を PATH に置くか、`npm i -D @oven/bun-<OS>-<CPU>@<bun の版>` で依存に入れておく
 - ライフサイクルスクリプト（postinstall）は無いので、pnpm でビルドの承認を求められることはない。自分で `bun` パッケージも入れていて pnpm にそのビルドを止められた場合は、`pnpm approve-builds`（または `--allow-build=bun`）で許可する
-- bun が見つからないときは、当てはまる原因（optional の省略・古い bun・止められた postinstall・未対応の OS / CPU）と直し方を出して終了する
+- bun が見つからず取ってこられもしないときは、当てはまる原因（取得の失敗・古い bun・止められた postinstall・未対応の OS / CPU）と直し方を出して終了する
 - Yarn 2 以降の Plug'n'Play では動かない（bun が zip の中を読めない）。`.yarnrc.yml` に `nodeLinker: node-modules` を書く
-- `--omit=optional` / `--no-optional` を付けると bun が入らない。別の OS で作った npm のロックファイルからだと、この OS 用が抜けることがある（入れ直す）
+
+### CI で使う
+
+CI でいちばん時間を食うのは bun の実行ファイルの取得（ビルドそのものは小さなカタログで 0.3 秒ほど）。次のどちらかにすると、2 回目以降は何も落とさない。
+
+```yaml
+# 1. bun を用意する（いちばん速い。web-catalog は PATH の bun をそのまま使う）
+- uses: oven-sh/setup-bun@v2
+  with: { bun-version: 1.5.0 }
+- run: bun install --frozen-lockfile # npm ci / pnpm install でもよい
+- run: bunx web-catalog build
+
+# 2. Node だけの CI なら、取ってきた bun の置き場所をキャッシュする
+- uses: actions/cache@v4
+  with:
+    path: ~/.cache/web-catalog
+    key: web-catalog-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+    restore-keys: web-catalog-bun-${{ runner.os }}-${{ runner.arch }}-
+- run: npm ci
+- run: npx web-catalog build
+```
+
+`web-catalog test` は Chrome を使う。GitHub Actions の ubuntu / macOS / Windows のランナーには Chrome が最初から入っていて Bun が自動で見つけるので、ブラウザーを落とす段は要らない（Playwright の `install` も不要）。別の Chrome を使うなら `BUN_CHROME_PATH` か `--browser`。
 
 ## ストーリーを書く
 

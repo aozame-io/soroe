@@ -5,7 +5,7 @@
  *
  * web-catalog 本体（src/cli.ts）は Bun で動く。npm / pnpm / yarn で入れた人の手元では
  * このファイルが Node で起動されるので、bun を探して（./findBun.js）本体をその bun で起こし直す。
- * bun はパッケージの依存に入れてあるので、手元に bun を入れていなくても動く。
+ * 手元に bun が無ければ、初回に 1 回だけ取ってきてキャッシュに置く（./fetchBun.js）ので、bun を入れていなくても動く。
  *
  * `WEB_CATALOG_DEBUG=1` で、どの bun を使ったかを標準エラーに出す。
  */
@@ -14,7 +14,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { explainMissing } from './explainMissing.js';
-import { findBun, minBunVersion, systemProbe } from './findBun.js';
+import { fetchBun, readDist, systemFetchEnv } from './fetchBun.js';
+import { findBun, minBunVersion, platformPackages, systemProbe } from './findBun.js';
 
 // yarn 2 以降の PnP（node_modules を作らない入れ方）では、web-catalog 自身も使う側の部品も zip の中にあり、
 // bun はそれを読めない。黙って分かりにくい失敗をさせず、ここで止めて直し方を出す
@@ -40,12 +41,32 @@ const probe = systemProbe((command, args) => {
   const res = spawnSync(command, args, { encoding: 'utf8', windowsHide: true });
   return { status: res.status, stdout: res.stdout };
 });
-const found = findBun(probe, { from: fileURLToPath(pkgUrl), minVersion });
+/** @type {import('./findBun.js').Found | undefined} */
+let located = findBun(probe, { from: fileURLToPath(pkgUrl), minVersion });
 
-if (!found) {
-  console.error(explainMissing(probe, { from: fileURLToPath(pkgUrl), minVersion }));
-  process.exit(1);
+if (!located) {
+  try {
+    const io = systemFetchEnv((command, args, cwd) => {
+      // Windows の npm は npm.cmd（シェル経由でしか起こせない）。引数は固定の文字列だけ
+      const res = spawnSync(command, args, {
+        cwd,
+        encoding: 'utf8',
+        windowsHide: true,
+        shell: process.platform === 'win32',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      return { status: res.status, stdout: res.stdout, stderr: res.stderr };
+    });
+    located = fetchBun(io, {
+      dist: readDist(),
+      names: platformPackages(probe.platform, probe.arch, probe.isMusl()),
+    });
+  } catch (error) {
+    console.error(explainMissing(probe, { from: fileURLToPath(pkgUrl), minVersion }, error));
+    process.exit(1);
+  }
 }
+const found = located;
 
 if ((process.env['WEB_CATALOG_DEBUG'] ?? '') !== '') {
   console.error(`web-catalog: using bun from ${found.source}: ${found.path}`);

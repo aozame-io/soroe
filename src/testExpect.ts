@@ -1,17 +1,18 @@
 /** `expect` of `web-catalog/test`: Vitest's expect + jest-dom matchers, built like Storybook's. */
-// oxlint-disable-next-line import/no-namespace -- jest-dom の matcher をまとめて expect.extend に渡す（名前の一覧を持たない）
-import * as jestDomMatchers from '@testing-library/jest-dom/matchers';
 import {
+  chaiExpect,
+  chaiUse,
   customMatchers,
   getState,
   JestAsymmetricMatchers,
   JestChaiExpect,
   JestExtend,
+  jestDomMatchers,
   setState,
   type Assertion,
   type ExpectStatic,
-} from '@vitest/expect';
-import { expect as chaiExpect, use as chaiUse } from 'chai';
+  type TestingLibraryMatchers,
+} from '#vendor/testing.js';
 
 import { callLabel, describeValue, instantInteraction } from './instrument';
 
@@ -93,11 +94,11 @@ export const expect: Expect = Object.assign(
   baseExpect,
 );
 
-declare module '@vitest/expect' {
+declare module '#vendor/testing.js' {
   // jest-dom matchers (toBeInTheDocument, toHaveTextContent...), as in storybook/test.
   // oxlint-disable-next-line typescript/consistent-type-definitions -- 既存の interface に足すには interface が要る
   interface Assertion<
     R extends void | Promise<void> = void,
     T = unknown,
-  > extends jestDomMatchers.TestingLibraryMatchers<T, R> {}
+  > extends TestingLibraryMatchers<T, R> {}
 }

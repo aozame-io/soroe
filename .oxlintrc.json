@@ -982,6 +982,27 @@
       }
     },
     {
+      // web-catalog 自身のファイルを `import.meta.dir` / `import.meta.url` からパスで組み立てるのを禁止する。
+      // 置き場所や形（.ts / .js）を package.json の `imports` だけで決められるよう、src/ownPaths.ts に一元化する。
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "MemberExpression[object.type='MetaProperty'][property.name=/^(dir|dirname|filename|path|url)$/]",
+            "message": "自前のファイルは ownPath('#internal/...')（src/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"
+          }
+        ]
+      }
+    },
+    {
+      // パスの解決を一手に引き受けるファイルなので、上の禁止を外す。
+      "files": ["src/ownPaths.ts"],
+      "rules": {
+        "no-restricted-syntax": "off"
+      }
+    },
+    {
       // レンダラーはアプリの部品ではなく、ストーリーを描画するための仕組み。
       // 内部用のラッパー部品と render/unmount を同じファイルから出すので、Fast Refresh の規則は当てない。
       "files": ["src/renderers/**"],

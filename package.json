@@ -61,9 +61,16 @@
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
     "./package.json": "./package.json"
   },
+  "//imports": "web-catalog の中だけで使う別名（外からは import できない）。自前のファイルをパスで指すときは必ず src/ownPaths.ts の ownPath('#internal/...') を通す。置き場所や形（.ts か .js か）を変えるときはここだけ書き換える",
+  "imports": {
+    "#internal/*": "./src/*",
+    "#package.json": "./package.json",
+    "#vendor/*": "./vendor/*"
+  },
   "files": [
     "bin",
     "src",
+    "vendor",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -71,10 +78,7 @@
     "bun": ">=1.5.0"
   },
   "packageManager": "bun@1.5.0",
-  "scripts": {
-    "prepare": "lefthook install"
-  },
-  "//scripts": "bun install のあとに lefthook が lefthook.yml のフックを .git/hooks に張る。ほかのタスクは mise.toml に置く。",
+  "//peerDependencies": "@oven/bun-* は bun の実行ファイル。任意（optional）の peer なので、npm・pnpm・yarn・bun のどれも自動では入れない（bun で入れる人や setup-bun 済みの CI が 80 MB を落とさずに済む）。bun が無ければ bin/fetchBun.js が初回に 1 回だけ取ってくる。ネットワークに出られない環境では使う側が自分で入れておけば bin/findBun.js がそれを使う。範囲は engines.bun と同じ（使う側が新しい版を入れても警告にならない）。取ってくるときの版と sha512 だけは bin/bunDist.json に固定する（tests/bunDist.test.ts）",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
@@ -86,7 +90,23 @@
     "lit": ">=3",
     "@mdx-js/mdx": ">=3",
     "astro": ">=7",
-    "@astrojs/compiler": ">=4"
+    "@astrojs/compiler": ">=4",
+    "@oven/bun-darwin-aarch64": ">=1.5.0",
+    "@oven/bun-darwin-x64": ">=1.5.0",
+    "@oven/bun-darwin-x64-baseline": ">=1.5.0",
+    "@oven/bun-freebsd-aarch64": ">=1.5.0",
+    "@oven/bun-freebsd-x64": ">=1.5.0",
+    "@oven/bun-linux-aarch64": ">=1.5.0",
+    "@oven/bun-linux-aarch64-android": ">=1.5.0",
+    "@oven/bun-linux-aarch64-musl": ">=1.5.0",
+    "@oven/bun-linux-x64": ">=1.5.0",
+    "@oven/bun-linux-x64-android": ">=1.5.0",
+    "@oven/bun-linux-x64-baseline": ">=1.5.0",
+    "@oven/bun-linux-x64-musl": ">=1.5.0",
+    "@oven/bun-linux-x64-musl-baseline": ">=1.5.0",
+    "@oven/bun-windows-aarch64": ">=1.5.0",
+    "@oven/bun-windows-x64": ">=1.5.0",
+    "@oven/bun-windows-x64-baseline": ">=1.5.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -121,23 +141,79 @@
     },
     "@astrojs/compiler": {
       "optional": true
+    },
+    "@oven/bun-darwin-aarch64": {
+      "optional": true
+    },
+    "@oven/bun-darwin-x64": {
+      "optional": true
+    },
+    "@oven/bun-darwin-x64-baseline": {
+      "optional": true
+    },
+    "@oven/bun-freebsd-aarch64": {
+      "optional": true
+    },
+    "@oven/bun-freebsd-x64": {
+      "optional": true
+    },
+    "@oven/bun-linux-aarch64": {
+      "optional": true
+    },
+    "@oven/bun-linux-aarch64-android": {
+      "optional": true
+    },
+    "@oven/bun-linux-aarch64-musl": {
+      "optional": true
+    },
+    "@oven/bun-linux-x64": {
+      "optional": true
+    },
+    "@oven/bun-linux-x64-android": {
+      "optional": true
+    },
+    "@oven/bun-linux-x64-baseline": {
+      "optional": true
+    },
+    "@oven/bun-linux-x64-musl": {
+      "optional": true
+    },
+    "@oven/bun-linux-x64-musl-baseline": {
+      "optional": true
+    },
+    "@oven/bun-windows-aarch64": {
+      "optional": true
+    },
+    "@oven/bun-windows-x64": {
+      "optional": true
+    },
+    "@oven/bun-windows-x64-baseline": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "@happy-dom/global-registrator": "21.0.4",
     "@astrojs/compiler": "4.0.0",
     "@astrojs/react": "7.1.10",
+    "@happy-dom/global-registrator": "21.0.4",
     "@mdx-js/mdx": "3.1.1",
     "@playwright/test": "1.66.1",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.15",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@vitest/expect": "5.1.2",
+    "@vitest/spy": "5.1.2",
     "@vue/compiler-sfc": "3.5.48",
     "astro": "7.5.2",
+    "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
+    "chai": "6.3.0",
+    "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
-    "lefthook": "2.3.3",
     "knip": "6.57.0",
+    "lefthook": "2.3.3",
     "lit": "3.3.3",
     "preact": "11.3.0",
     "react": "19.3.1",
@@ -150,31 +226,7 @@
     "tailwindcss": "4.3.5",
     "vue": "3.5.48"
   },
-  "dependencies": {
-    "@testing-library/dom": "10.4.2",
-    "@testing-library/jest-dom": "8.0.0",
-    "@testing-library/user-event": "14.6.15",
-    "@vitest/expect": "5.1.2",
-    "@vitest/spy": "5.1.2",
-    "axe-core": "4.14.1",
-    "chai": "6.3.0"
-  },
   "overrides": {
     "css-what": "8.1.0"
-  },
-  "//optionalDependencies": "bun の実行ファイル。npm / pnpm / yarn が OS・CPU・libc に合う 1 つだけを入れる。bin/cli.js がここから bun を拾うので、手元に bun が無くても動く。bun パッケージではなくこちらを直接持つのは、ライフサイクルスクリプト（postinstall）が無く、pnpm の既定で止められたり承認を求められたりしないため。版は mise.toml の bun と揃える（.syncpackrc.ts）",
-  "optionalDependencies": {
-    "@oven/bun-darwin-aarch64": "1.5.0",
-    "@oven/bun-darwin-x64": "1.5.0",
-    "@oven/bun-freebsd-aarch64": "1.5.0",
-    "@oven/bun-freebsd-x64": "1.5.0",
-    "@oven/bun-linux-aarch64": "1.5.0",
-    "@oven/bun-linux-aarch64-android": "1.5.0",
-    "@oven/bun-linux-aarch64-musl": "1.5.0",
-    "@oven/bun-linux-x64": "1.5.0",
-    "@oven/bun-linux-x64-android": "1.5.0",
-    "@oven/bun-linux-x64-musl": "1.5.0",
-    "@oven/bun-windows-aarch64": "1.5.0",
-    "@oven/bun-windows-x64": "1.5.0"
   }
 }

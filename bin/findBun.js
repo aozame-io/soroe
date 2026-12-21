@@ -8,13 +8,14 @@
  *
  * 探す順番（最初に見つかったものを使う）:
  *   1. 環境変数 `WEB_CATALOG_BUN` に書かれたパス（明示の指定がいちばん強い）
- *   2. いま動いているのが bun なら、その bun 自身
+ *   2. いま動いているのが bun なら、その bun 自身（必要な版以上のときだけ）
  *   3. PATH の `bun`（必要な版以上のときだけ。手元に入れた bun があればそれを使う。
  *      npm などの `exec` / `run` では依存の bun（node_modules/.bin）もここで見つかる）
- *   4. 依存として入った `@oven/bun-<OS>-<CPU>`（package.json の optionalDependencies。
+ *   4. 使う側が依存に入れた `@oven/bun-<OS>-<CPU>`（オフラインの CI などで、取ってくる代わりに入れておける。
  *      パッケージマネージャーが手元の OS・CPU・libc に合う 1 つだけを入れる）
  *   5. 使う側が自分で入れた npm の `bun` パッケージ（postinstall が走っていれば `bun/bin/bun.exe`、
  *      走っていなければ（pnpm の既定・`--ignore-scripts`）その隣の `@oven/bun-<OS>-<CPU>`）
+ * どれも無ければ bin/cli.js が ./fetchBun.js で 1 回だけ取ってきて、手元のキャッシュに置く。
  */
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -29,7 +30,7 @@ export const STUB_MAX_BYTES = 64 * 1024;
 /**
  * @typedef {object} Found
  * @property {string} path 実行ファイルのパス
- * @property {'env' | 'self' | 'path' | 'package'} source どこで見つけたか（WEB_CATALOG_DEBUG で出す）
+ * @property {'env' | 'self' | 'path' | 'package' | 'cache' | 'download'} source どこで見つけたか（WEB_CATALOG_DEBUG で出す）
  */
 
 /**
@@ -39,6 +40,7 @@ export const STUB_MAX_BYTES = 64 * 1024;
  * @property {string} arch `process.arch`
  * @property {() => boolean} isMusl Linux の C ライブラリが musl か
  * @property {string | undefined} selfBun いま動いているのが bun なら、その実行ファイル
+ * @property {string | undefined} selfVersion いま動いているのが bun なら、その版
  * @property {(name: string) => string | undefined} which PATH から実行ファイルを探す（実体のパス。無ければ undefined）
  * @property {(command: string) => string | undefined} versionOf `<command> --version` の出力（動かなければ undefined）
  * @property {(from: string, request: string) => string | undefined} resolve `from` から見た require.resolve（無ければ undefined）
@@ -77,8 +79,8 @@ export function atLeast(version, min) {
 
 /**
  * この OS と CPU で使える `@oven/bun-*` パッケージの名前。先に書いたものから試す。
- * 名前の付け方は `bun` パッケージの install.js と同じ。baseline（AVX2 の無い CPU 向け）は
- * optionalDependencies に入っていないが、自分で入れた人のために後ろに並べておく。
+ * 名前の付け方は `bun` パッケージの install.js と同じ。baseline（AVX2 の無い CPU 向け）は後ろに並べる
+ * （./fetchBun.js は AVX2 が無いときだけ baseline を先に取る）。
  *
  * @param {string} platform `process.platform`
  * @param {string} arch `process.arch`
@@ -145,7 +147,7 @@ function fromPlatformPackage(probe, base) {
  * @returns {string | undefined}
  */
 function fromPackage(probe, from) {
-  // 4. web-catalog 自身の optionalDependencies
+  // 4. 使う側が依存に入れた @oven/bun-*（web-catalog の隣に置かれる）
   const own = fromPlatformPackage(probe, from);
   if (own !== undefined) return own;
   // 5. 使う側が入れた bun パッケージ
@@ -166,7 +168,9 @@ function fromPackage(probe, from) {
 export function findBun(probe, { from, minVersion }) {
   const explicit = probe.env['WEB_CATALOG_BUN'];
   if (explicit !== undefined && explicit !== '') return { path: explicit, source: 'env' };
-  if (probe.selfBun !== undefined) return { path: probe.selfBun, source: 'self' };
+  // 古い bun（bunx など）で起こされたときは使わず、下の候補を探す
+  if (probe.selfBun !== undefined && atLeast(probe.selfVersion ?? '', minVersion))
+    return { path: probe.selfBun, source: 'self' };
   const onPath = probe.which('bun');
   if (onPath !== undefined) {
     // pnpm で postinstall が走っていないと node_modules/.bin/bun は「動かない」と言うだけなので、版を聞けない
@@ -219,6 +223,7 @@ export function systemProbe(run) {
       return undefined;
     },
     selfBun: 'bun' in process.versions ? process.execPath : undefined,
+    selfVersion: process.versions.bun,
     versionOf: (command) => {
       try {
         const res = run(command, ['--version']);

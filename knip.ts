@@ -41,6 +41,8 @@ export default {
     'examples/**/__mocks__/*.{ts,tsx}',
     // mise の test:coverage タスクから直接実行する
     'scripts/*.ts',
+    // scripts/vendor.ts が vendor/ に束ねる入口（パスで渡す）。同梱するライブラリはここからだけ読む
+    'scripts/vendor/*.ts',
     // 試験が一時プロジェクトの入口から絶対パスで読む
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
@@ -61,6 +63,10 @@ export default {
   // 例の bunfig.toml に書く Tailwind のプラグインと、
   // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
   ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react'],
+  // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
+  // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
+  // （使われているかは tests/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
+  ignoreIssues: { 'package.json': ['subpaths'] },
   // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する
   ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components'],
   // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）

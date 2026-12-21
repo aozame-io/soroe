@@ -1,0 +1,14 @@
+{
+  // dts-bundle-generator が読む設定（scripts/vendor.ts）。同梱する型を集めるだけなので最小限にする
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": ["testing.types.ts"]
+}

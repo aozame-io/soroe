@@ -1,18 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 
 import { explainMissing } from '../bin/explainMissing';
-import {
-  atLeast,
-  findBun,
-  minBunVersion,
-  parseVersion,
-  platformPackages,
-  systemProbe,
-} from '../bin/findBun';
+import { atLeast, findBun, minBunVersion, parseVersion, platformPackages } from '../bin/findBun';
 
 type Probe = Parameters<typeof findBun>[0];
 
@@ -28,6 +18,7 @@ function probe(overrides: Partial<Probe> = {}): Probe {
     arch: 'x64',
     isMusl: () => false,
     selfBun: undefined,
+    selfVersion: undefined,
     which: () => undefined,
     versionOf: () => undefined,
     resolve: () => undefined,
@@ -100,11 +91,25 @@ describe('findBun', () => {
     expect(found).toEqual({ path: '/opt/bun', source: 'env' });
   });
 
-  test('reuses the running bun', () => {
-    expect(findBun(probe({ selfBun: '/self/bun' }), options)).toEqual({
-      path: '/self/bun',
-      source: 'self',
-    });
+  test('reuses the running bun when it is new enough, any version from engines.bun up', () => {
+    for (const version of ['1.5.0', '1.5.7', '1.9.0', '2.0.0'])
+      expect(findBun(probe({ selfBun: '/self/bun', selfVersion: version }), options)).toEqual({
+        path: '/self/bun',
+        source: 'self',
+      });
+  });
+
+  test('an old running bun (bunx with bun 1.4) is skipped for the next candidate', () => {
+    const found = findBun(
+      probe({
+        selfBun: '/old/bun',
+        selfVersion: '1.4.4',
+        which: () => '/usr/bin/bun',
+        versionOf: () => '1.6.1',
+      }),
+      options,
+    );
+    expect(found).toEqual({ path: '/usr/bin/bun', source: 'path' });
   });
 
   test('prefers bun on PATH when it is new enough', () => {
@@ -202,15 +207,17 @@ describe('findBun', () => {
 });
 
 describe('explainMissing', () => {
-  test('optional dependencies left out: how to reinstall with each package manager', () => {
-    const text = explainMissing(probe(), options);
+  test('a failed download: the reason and how to provide bun without the network', () => {
+    const text = explainMissing(probe(), options, new Error('npm pack に失敗しました\nE403'));
     expect(text).toContain('bun 1.5.0 以上が見つかりませんでした');
-    expect(text).toContain('@oven/bun-linux-x64（optionalDependencies）が入っていません');
-    expect(text).toContain('--omit=optional');
-    expect(text).toContain('--ignore-optional');
-    expect(text).toContain('ロックファイル');
+    expect(text).toContain('bun を取ってこられませんでした');
+    expect(text).toContain('    npm pack に失敗しました\n    E403');
+    expect(text).toContain('npm i -D @oven/bun-linux-x64@1.5.0');
+    expect(text).toContain('WEB_CATALOG_CACHE_DIR');
     expect(text).toContain('WEB_CATALOG_BUN');
     expect(text).not.toContain('postinstall');
+    expect(explainMissing(probe(), options, 'offline')).toContain('    offline');
+    expect(explainMissing(probe(), options)).not.toContain('    undefined');
   });
 
   test('an old bun on PATH is named with its version', () => {
@@ -243,51 +250,6 @@ describe('explainMissing', () => {
       options,
     );
     expect(text).toContain('linux-ia32-musl');
-    expect(text).not.toContain('optionalDependencies');
-  });
-});
-
-describe('systemProbe', () => {
-  const real = systemProbe((command, args) => {
-    const res = spawnSync(command, args, { encoding: 'utf8' });
-    return { status: res.status, stdout: res.stdout };
-  });
-
-  test('talks to the real machine', () => {
-    expect(real.selfBun).toBe(process.execPath);
-    expect(typeof real.isMusl()).toBe('boolean');
-    expect(real.versionOf(process.execPath)).toBe(Bun.version);
-    expect(real.versionOf('web-catalog-no-such-command')).toBeUndefined();
-    expect(real.which('web-catalog-no-such-command')).toBeUndefined();
-    expect(real.resolve(import.meta.path, './helpers')).toBe(join(import.meta.dir, 'helpers.ts'));
-    expect(real.resolve(import.meta.path, 'no-such-package')).toBeUndefined();
-    expect(real.sizeOf(import.meta.path)).toBeGreaterThan(0);
-    expect(real.sizeOf('/no/such/file')).toBeUndefined();
-  });
-
-  test('which finds the real file on PATH and skips directories without it', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'wc-which-'));
-    try {
-      await writeFile(join(dir, 'fake-bun'), '');
-      await symlink(join(dir, 'fake-bun'), join(dir, 'linked-bun'));
-      const saved = process.env['PATH'];
-      process.env['PATH'] = ['', '/no/such/dir', dir].join(delimiter);
-      try {
-        expect(real.which('linked-bun')).toBe(await realpath(join(dir, 'fake-bun')));
-      } finally {
-        process.env['PATH'] = saved;
-      }
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
-  });
-
-  test('a failing command is treated as missing', () => {
-    const failing = systemProbe(() => ({ status: 1, stdout: '' }));
-    expect(failing.versionOf('bun')).toBeUndefined();
-    const throwing = systemProbe(() => {
-      throw new Error('ENOENT');
-    });
-    expect(throwing.versionOf('bun')).toBeUndefined();
+    expect(text).not.toContain('取ってこられませんでした');
   });
 });

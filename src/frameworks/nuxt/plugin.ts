@@ -9,10 +9,10 @@
  * plugins = ["web-catalog/nuxt/plugin"]
  * ```
  */
-import { resolve } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { ownPath } from '../../ownPaths';
 import { setupVue } from '../../plugins/vue';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
@@ -25,7 +25,6 @@ import {
   type ImportTable,
 } from './autoImports';
 
-const MOCKS = resolve(import.meta.dir, 'mocks');
 const COMPONENTS_NAMESPACE = 'web-catalog-nuxt-components';
 
 let cached: { at: number; table: Promise<ImportTable> } | undefined;
@@ -56,7 +55,7 @@ const nuxtPlugin: BunPlugin = {
       };
     });
     build.onResolve({ filter: /^#(?:imports|app)(?:\/.*)?$/u }, () => ({
-      path: resolve(MOCKS, 'app.ts'),
+      path: ownPath('#internal/frameworks/nuxt/mocks/app'),
     }));
     build.onResolve({ filter: /^#components$/u }, () => ({
       path: 'components',

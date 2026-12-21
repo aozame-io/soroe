@@ -16,26 +16,26 @@ import { dirname, resolve } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { ownPath } from '../../ownPaths';
 import { setupCssModules } from '../../plugins/cssModules';
 import { setupSingleCopy } from '../singleCopy';
 
-const MOCKS = resolve(import.meta.dir, 'mocks');
-
+/** `next/*` module → its stand-in in `./mocks`. */
 const MODULES: Record<string, string> = {
-  'next/image': 'image.tsx',
-  'next/legacy/image': 'image.tsx',
-  'next/link': 'link.tsx',
-  'next/navigation': 'navigation.ts',
-  'next/router': 'router.ts',
-  'next/compat/router': 'router.ts',
-  'next/head': 'head.tsx',
-  'next/script': 'script.tsx',
-  'next/dynamic': 'dynamic.tsx',
-  'next/headers': 'headers.ts',
-  'next/cache': 'cache.ts',
-  'next/form': 'form.tsx',
-  'server-only': 'empty.ts',
-  'client-only': 'empty.ts',
+  'next/image': 'image',
+  'next/legacy/image': 'image',
+  'next/link': 'link',
+  'next/navigation': 'navigation',
+  'next/router': 'router',
+  'next/compat/router': 'router',
+  'next/head': 'head',
+  'next/script': 'script',
+  'next/dynamic': 'dynamic',
+  'next/headers': 'headers',
+  'next/cache': 'cache',
+  'next/form': 'form',
+  'server-only': 'empty',
+  'client-only': 'empty',
 };
 
 const FONT_NAMESPACE = 'web-catalog-next-font';
@@ -72,7 +72,8 @@ export function familyOf(exportName: string): string {
   return exportName.replaceAll('_', ' ');
 }
 
-const fontModule = JSON.stringify(resolve(MOCKS, 'font.ts'));
+const mock = (name: string): string => ownPath(`#internal/frameworks/nextjs/mocks/${name}`);
+const fontModule = JSON.stringify(mock('font'));
 
 function googleModule(source: string): string {
   const load = process.env['WEB_CATALOG_GOOGLE_FONTS'] !== 'off';
@@ -103,7 +104,7 @@ const nextPlugin: BunPlugin = {
     const names = Object.keys(MODULES).map((m) => m.replaceAll('/', String.raw`\/`));
     const filter = new RegExp(`^(?:${names.join('|')})(?:\\.js)?$`, 'u');
     build.onResolve({ filter }, ({ path }) => ({
-      path: resolve(MOCKS, MODULES[path.replace(/\.js$/u, '')] ?? 'empty.ts'),
+      path: mock(MODULES[path.replace(/\.js$/u, '')] ?? 'empty'),
     }));
     // The exports of `next/font/google` depend on the importing file, so the module is generated per importer
     build.onResolve({ filter: /^next\/font\/(?:google|local)$/u }, ({ path, importer }) => ({

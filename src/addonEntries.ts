@@ -1,11 +1,12 @@
 /** Module lists of the generated manager / preview entries, from the resolved addons. */
 import { mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 import type { ResolvedConfig } from './config';
+import { ownPath } from './ownPaths';
 
-const MANAGER_MAIN = resolve(import.meta.dir, 'client/manager/main.ts');
-const MANAGER_CSS = resolve(import.meta.dir, 'client/manager/styles.css');
+const MANAGER_MAIN = ownPath('#internal/client/manager/main');
+const MANAGER_CSS = ownPath('#internal/client/manager/styles.css');
 
 export function addonPreviews(config: ResolvedConfig): string[] {
   return config.addons.flatMap((a) => a.previewAnnotations);

@@ -31,9 +31,8 @@ import {
   within as domWithin,
   type BoundFunctions,
   type queries,
-} from '@testing-library/dom';
-import { userEvent as baseUserEvent, type UserEvent } from '@testing-library/user-event';
-import {
+  userEvent as baseUserEvent,
+  type UserEvent,
   clearAllMocks,
   fn as vitestFn,
   isMockFunction,
@@ -42,7 +41,7 @@ import {
   type MaybeMocked,
   type Mock,
   type Procedure,
-} from '@vitest/spy';
+} from '#vendor/testing.js';
 
 import { callLabel, instantInteraction, interaction, registerTestApi } from './instrument';
 import type { Parameters as StoryParameters } from './types';
@@ -191,7 +190,7 @@ export {
   queryByText,
   queryByTitle,
   queryHelpers,
-} from '@testing-library/dom';
+} from '#vendor/testing.js';
 
 // ---------- userEvent ----------
 
@@ -218,7 +217,7 @@ function instrumentUserEvent<U extends object>(target: U): U {
 }
 
 export const userEvent = instrumentUserEvent(baseUserEvent);
-export { userEvent as uninstrumentedUserEvent, type UserEvent } from '@testing-library/user-event';
+export { userEvent as uninstrumentedUserEvent, type UserEvent } from '#vendor/testing.js';
 
 // ---------- spies ----------
 
@@ -242,7 +241,7 @@ export {
   type MockInstance,
   type Mocked,
   type MockedFunction,
-} from '@vitest/spy';
+} from '#vendor/testing.js';
 
 /** Type helper, as in `storybook/test` (`mocked(fn).mockReturnValue(...)`). */
 export function mocked<T>(item: T): MaybeMocked<T> {
