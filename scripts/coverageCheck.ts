@@ -2,7 +2,7 @@
  * Second half of `mise run test:coverage`: checks `coverage/lcov.info` that `bun test --coverage` wrote.
  *
  * `bun test` only counts files that some test imported, so a source file that no test loads would
- * silently drop out of the numbers. This script lists every file under src/ and bin/ that has runtime code
+ * silently drop out of the numbers. This script lists every file under src/, bin/ and the src/ of each workspace package (packages/) that has runtime code
  * (type-only files are skipped) and fails when one of them is missing from the report. It also prints
  * the totals and, on GitHub Actions, writes them to the job summary.
  *
@@ -50,7 +50,7 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
 const NOT_COUNTED = new Set(['bin/cli.js']);
 
 async function sourceFiles(): Promise<string[]> {
-  const scans = ['src/**/*.{ts,tsx}', 'bin/**/*.js'].map((p) =>
+  const scans = ['src/**/*.{ts,tsx}', 'bin/**/*.js', 'packages/*/src/**/*.js'].map((p) =>
     Array.fromAsync(new Bun.Glob(p).scan('.')),
   );
   const found = await Promise.all(scans);
@@ -89,7 +89,7 @@ const lines = pct(sum('linesHit'), sum('lines'));
 const fns = pct(sum('fnsHit'), sum('fns'));
 
 const summary = [
-  `### Coverage (src/ and bin/, ${String(sources.length)} files)`,
+  `### Coverage (src/, bin/ and packages/, ${String(sources.length)} files)`,
   '',
   '| | covered | minimum |',
   '| --- | --- | --- |',

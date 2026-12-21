@@ -53,6 +53,10 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
+If you use `eslint-plugin-storybook`, switch to
+[`eslint-plugin-web-catalog`](./configure/integration/eslint-plugin.md): the same rules under `web-catalog/`.
+Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that are left.
+
 ## 4. Addons
 
 The `addons` list can stay as it is: the names below are understood without installing the packages
