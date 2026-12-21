@@ -5,7 +5,7 @@ Loaders are async functions that run before a story renders. What they return is
 fetched or computed asynchronously before the first render.
 
 ```tsx file=src/components/UserList.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { UserList, type User } from './UserList';
 

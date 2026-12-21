@@ -1,17 +1,26 @@
 {
-  "name": "eslint-plugin-web-catalog",
+  "name": "@soroe/eslint-plugin",
   "version": "0.0.1",
-  "description": "Lint rules for web-catalog story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
+  "description": "Lint rules for Soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
   "keywords": [
     "eslint",
     "eslintplugin",
     "eslint-plugin",
     "oxlint",
     "csf",
-    "web-catalog"
+    "soroe"
   ],
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": {
+    "url": "https://github.com/aozame-io/soroe/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/eslint-plugin"
+  },
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -23,6 +32,9 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20.19"
   },

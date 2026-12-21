@@ -10,7 +10,7 @@ const red = c(31);
 const green = c(32);
 const cyan = c(36);
 const magenta = c(35);
-const tag = magenta('◆ web-catalog');
+const tag = magenta('◆ soroe');
 
 /** Storybook's `--loglevel` values, most to least verbose. */
 export const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'silent'] as const;

@@ -1,11 +1,19 @@
 {
-  "name": "web-catalog",
+  "name": "soroe",
   "version": "0.0.1",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": {
+    "url": "https://github.com/aozame-io/soroe/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git"
+  },
   "bin": {
-    "web-catalog": "./bin/cli.js"
+    "soroe": "./bin/cli.js"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -72,7 +80,7 @@
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
     "./package.json": "./package.json"
   },
-  "//imports": "web-catalog の中だけで使う別名（外からは import できない）。自前のファイルをパスで指すときは必ず src/ownPaths.ts の ownPath('#internal/...') を通す。置き場所や形（.ts か .js か）を変えるときはここだけ書き換える",
+  "//imports": "soroe の中だけで使う別名（外からは import できない）。自前のファイルをパスで指すときは必ず src/ownPaths.ts の ownPath('#internal/...') を通す。置き場所や形（.ts か .js か）を変えるときはここだけ書き換える",
   "imports": {
     "#internal/*": "./src/*",
     "#package.json": "./package.json",
@@ -85,7 +93,7 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（eslint-plugin-web-catalog・web-catalog-addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
   "workspaces": [
     "packages/*"
   ],
@@ -254,7 +262,7 @@
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
     "vue": "3.5.48",
-    "web-catalog-addon-mdx": "workspace:*"
+    "@soroe/addon-mdx": "workspace:*"
   },
   "overrides": {
     "css-what": "8.1.0"

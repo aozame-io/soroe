@@ -12,7 +12,7 @@ describe('manager state', () => {
   test('a broken config falls back to the defaults', async () => {
     const { config }: typeof StateModule = await import('../src/client/manager/state');
     expect(config).toEqual({
-      title: 'Web Catalog',
+      title: 'Soroe',
       dev: false,
       version: '',
       features: {},

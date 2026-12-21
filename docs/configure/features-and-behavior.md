@@ -1,10 +1,10 @@
 # Features and behavior
 
-The catalog UI is configured with `addons.setConfig()` in `.web-catalog/manager.ts`. The option names
+The catalog UI is configured with `addons.setConfig()` in `.soroe/manager.ts`. The option names
 are Storybook's.
 
-```ts file=.web-catalog/manager.ts
-import { addons } from 'web-catalog/manager';
+```ts file=.soroe/manager.ts
+import { addons } from 'soroe/manager';
 
 addons.setConfig({
   navSize: 260,
@@ -45,8 +45,8 @@ Toolbar ids: `sidebar`, `remount`, `zoom`, `storybook/background`, `storybook/ou
 `layoutCustomisations` decides whether the sidebar, toolbar and panel are shown, based on the current
 state. Return `undefined` to keep what the user chose:
 
-```ts file=.web-catalog/manager.ts project=custom
-import { addons } from 'web-catalog/manager';
+```ts file=.soroe/manager.ts project=custom
+import { addons } from 'soroe/manager';
 
 addons.setConfig({
   layoutCustomisations: {
@@ -58,7 +58,7 @@ addons.setConfig({
 
 ## Turning features off
 
-Built-in tools and panels are turned off in `web-catalog.config.ts`, with `features`
+Built-in tools and panels are turned off in `soroe.config.ts`, with `features`
 ([Essentials](../essentials/index.md)).
 
 ## Not yet supported

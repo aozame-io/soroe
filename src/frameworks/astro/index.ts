@@ -2,14 +2,14 @@
  * Config preset for Astro projects:
  *
  * ```ts
- * // web-catalog.config.ts
- * import { defineConfig } from 'web-catalog';
- * import { astro } from 'web-catalog/astro';
+ * // soroe.config.ts
+ * import { defineConfig } from 'soroe';
+ * import { astro } from 'soroe/astro';
  *
  * export default defineConfig({ ...astro({ islands: 'react' }), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`web-catalog/astro/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`soroe/astro/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

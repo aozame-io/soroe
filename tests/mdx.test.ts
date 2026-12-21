@@ -146,7 +146,7 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
   const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-stories-'));
   try {
     await Bun.write(
-      join(dir, 'web-catalog.config.ts'),
+      join(dir, 'soroe.config.ts'),
       "export default { stories: [{ directory: 'components', titlePrefix: 'Components' }], preview: 'preview.ts' };\n",
     );
     await Bun.write(join(dir, 'preview.ts'), "export default { tags: ['!dev'] };\n");
@@ -177,7 +177,7 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
   }
 });
 
-test("pages written for Storybook import its doc blocks modules: they get web-catalog's blocks", async () => {
+test("pages written for Storybook import its doc blocks modules: they get soroe's blocks", async () => {
   const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-sbblocks-'));
   try {
     const file = join(dir, 'intro.mdx');

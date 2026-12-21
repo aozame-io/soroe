@@ -1,6 +1,6 @@
-# web-catalog documentation
+# Soroe documentation
 
-web-catalog is a Bun-native workshop for building, documenting and testing UI components in isolation.
+Soroe is a Bun-native workshop for building, documenting and testing UI components in isolation.
 It reads Component Story Format files, so stories written for Storybook work with few or no changes.
 
 ## Get started

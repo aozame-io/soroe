@@ -1,5 +1,5 @@
 /**
- * Settings of the visual tests: `visual` in web-catalog.config (defaults for every story)
+ * Settings of the visual tests: `visual` in soroe.config (defaults for every story)
  * and `parameters.visual` on a meta / story (overrides). Both are read without trusting their shape.
  *
  * Keys that Chromatic's `parameters.chromatic` also has use Chromatic's names (`modes`,

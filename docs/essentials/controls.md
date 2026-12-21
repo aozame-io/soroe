@@ -19,7 +19,7 @@ Each arg gets a control based on its value:
 | function (`fn()` spies)        | none (logged in Actions)                      |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
-Like Storybook, web-catalog also reads the props of the meta's `component` (docgen), so a prop with
+Like Storybook, Soroe also reads the props of the meta's `component` (docgen), so a prop with
 no value in `args` still gets a control from its type: a union of string literals such as
 `'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), `boolean` a toggle,
 `number` and `string` inputs, objects and arrays the JSON editor, and functions none. See
@@ -28,7 +28,7 @@ no value in `args` still gets a control from its type: a union of string literal
 ## Choosing controls with argTypes
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -66,7 +66,7 @@ The full list of `argTypes` fields is in the [ArgTypes reference](../api/arg-typ
 `parameters.controls` changes how the panel looks for a story, a component or the whole catalog:
 
 ```tsx file=src/components/ConfiguredControls.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

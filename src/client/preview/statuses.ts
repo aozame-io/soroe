@@ -1,6 +1,6 @@
 /**
  * The preview's copy of the status store (`experimental_getStatusStore` from
- * `web-catalog/preview-api`). It asks the manager for its statuses when first used, sends every
+ * `soroe/preview-api`). It asks the manager for its statuses when first used, sends every
  * change to the manager, and takes the manager's changes.
  */
 import {
@@ -16,7 +16,7 @@ import { emit, on } from './hub';
 
 type PreviewStatuses = ReturnType<typeof createStatusStore>;
 
-const KEY = Symbol.for('web-catalog.preview.statuses');
+const KEY = Symbol.for('soroe.preview.statuses');
 
 function create(): PreviewStatuses {
   const shared = createSharedStatuses();

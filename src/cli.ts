@@ -115,7 +115,7 @@ async function servePreview(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
   const root = config.outDir;
   if (!(await Bun.file(resolve(root, 'index.html')).exists())) {
-    throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
+    throw new Error(`No build found in ${root}. Run "soroe build" first.`);
   }
   const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost', tls: o.tls });
   const url = serverUrl(server);

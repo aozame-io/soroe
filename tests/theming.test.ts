@@ -42,18 +42,18 @@ describe('theming', () => {
 });
 
 describe('manager file', () => {
-  test('.web-catalog/manager.ts is found and bundled into the manager', async () => {
+  test('.soroe/manager.ts is found and bundled into the manager', async () => {
     const root = join(tmp, 'project');
     await Bun.write(
       join(root, 'src/A.stories.ts'),
       "export default { title: 'A' };\nexport const One = { render: () => 'x' };\n",
     );
     await Bun.write(
-      join(root, '.web-catalog/manager.ts'),
+      join(root, '.soroe/manager.ts'),
       "globalThis.__wcManagerMarker = 'manager-file-ran';\n",
     );
     const config = await loadConfig(root);
-    expect(config.manager).toBe(join(root, '.web-catalog/manager.ts'));
+    expect(config.manager).toBe(join(root, '.soroe/manager.ts'));
     const outDir = join(tmp, 'out');
     await buildStatic({ cwd: root, outDir, quiet: true, renderer: 'vanilla' });
     const page = await Bun.file(join(outDir, 'index.html')).text();

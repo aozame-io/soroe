@@ -139,7 +139,7 @@ describe('createMounter', () => {
   });
 });
 
-describe('story tests (web-catalog/vitest, web-catalog/bun-test)', () => {
+describe('story tests (soroe/vitest, soroe/bun-test)', () => {
   const renderer = vanilla;
 
   test('beforeAll runs once per preview; mount and afterEach', async () => {

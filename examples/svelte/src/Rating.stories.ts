@@ -1,4 +1,4 @@
-import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'soroe';
 
 import Rating from './Rating.svelte';
 

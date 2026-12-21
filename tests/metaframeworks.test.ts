@@ -155,7 +155,7 @@ describe('astro', () => {
     expect(a).toEqual({ id: 'src/A.astro', props: { a: 'x', b: 1 }, slots: { default: '<p>' } });
     expect(requestKey(a)).toBe(requestKey(b));
     expect(requestKey(a)).toMatch(/^[0-9a-f]{8}$/u);
-    expect(isAstroStub({ __webCatalogAstro: true, id: 'x', name: 'X' })).toBe(true);
+    expect(isAstroStub({ __soroeAstro: true, id: 'x', name: 'X' })).toBe(true);
     expect(isAstroStub({ id: 'x' })).toBe(false);
   });
 
@@ -278,10 +278,7 @@ describe('sveltekit', () => {
         join(dir, 'bunfig.toml'),
         '[serve.static]\nplugins = ["../../../src/frameworks/sveltekit/plugin.ts"]\n',
       );
-      await Bun.write(
-        join(dir, 'web-catalog.config.ts'),
-        "export default { renderer: 'svelte' };\n",
-      );
+      await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'svelte' };\n");
       await expect(
         buildStatic({ cwd: dir, outDir: join(dir, 'out'), quiet: true }),
       ).rejects.toThrow('server-only');

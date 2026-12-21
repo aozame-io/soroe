@@ -1,5 +1,5 @@
 /**
- * `web-catalog test` against a real headless Chrome (Bun.WebView). Chrome comes from BUN_CHROME_PATH
+ * `soroe test` against a real headless Chrome (Bun.WebView). Chrome comes from BUN_CHROME_PATH
  * or Bun's auto-detection, the same as for `mise run test:stories`.
  */
 import { afterAll, afterEach, beforeAll, expect, spyOn, test } from 'bun:test';

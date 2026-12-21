@@ -1,6 +1,6 @@
-import { expect, fn } from 'web-catalog/test';
+import { expect, fn } from 'soroe/test';
 
-import preview from '../.web-catalog/preview';
+import preview from '../.soroe/preview';
 import './CounterButton';
 
 type Args = { label: string; count: number; step: number; onChange: (e: Event) => unknown };

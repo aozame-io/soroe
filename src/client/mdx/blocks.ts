@@ -1,6 +1,6 @@
 import type { IndexEntry } from '../../types';
 /**
- * Doc blocks for MDX pages, named like Storybook's (`import { Meta, Canvas } from 'web-catalog/blocks'`).
+ * Doc blocks for MDX pages, named like Storybook's (`import { Meta, Canvas } from 'soroe/blocks'`).
  *
  * ```mdx
  * import * as ButtonStories from './Button.stories';

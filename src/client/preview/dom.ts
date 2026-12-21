@@ -8,7 +8,7 @@ import { applyVision } from './vision';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
   const el = parent.querySelector<HTMLElement>(selector);
-  if (el === null) throw new Error(`web-catalog: ${selector} is missing from iframe.html`);
+  if (el === null) throw new Error(`soroe: ${selector} is missing from iframe.html`);
   return el;
 }
 
@@ -95,7 +95,7 @@ function docsThemeOf(value: unknown): unknown {
 }
 
 /**
- * `parameters.docs.theme` (a theme from `web-catalog/theming`) colors docs pages. Like Storybook,
+ * `parameters.docs.theme` (a theme from `soroe/theming`) colors docs pages. Like Storybook,
  * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
  */
 export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {

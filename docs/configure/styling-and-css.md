@@ -7,8 +7,8 @@ Stories render inside the canvas iframe, so they need the same global styles you
 Import global stylesheets in the preview file. Component files can import their own CSS too; Bun
 bundles it, and in static builds each story file's CSS is split out and loaded with it.
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 import '../src/global.css';
 
@@ -42,8 +42,8 @@ plugins = ["bun-plugin-tailwind"]
 @import 'tailwindcss';
 ```
 
-```tsx file=.web-catalog/preview.tsx project=tailwind
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx project=tailwind
+import type { Preview } from 'soroe';
 
 import '../src/app.css';
 
@@ -52,7 +52,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Pill.stories.tsx project=tailwind
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 function Pill({ label }: { label: string }) {
   return <span className="rounded-full bg-indigo-100 px-3 py-1 text-indigo-900">{label}</span>;

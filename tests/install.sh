@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# npm / pnpm / yarn で web-catalog を入れて、**手元に bun が無い状態で** 動くかを確かめる
+# npm / pnpm / yarn で soroe を入れて、**手元に bun が無い状態で** 動くかを確かめる
 # （`mise run test:install`）。
 #
 #   tests/install.sh [パッケージマネージャー@版 ...]   既定は下の DEFAULT_MANAGERS
@@ -53,7 +53,7 @@ fi
 unset NODE_PATH
 
 # 取ってきた bun の置き場所。パッケージマネージャーをまたいで共有し、最初の 1 回だけ落とす
-export WEB_CATALOG_CACHE_DIR="$work/bun-cache"
+export SOROE_CACHE_DIR="$work/bun-cache"
 first_fetch=1
 
 # --- tarball -----------------------------------------------------------------------
@@ -90,7 +90,7 @@ check() {
       npm install --no-audit --no-fund "$tarball" "$addon" 2>&1 | tee "$project/npm.log"
       # インストールスクリプトが無いこと（npm 11 は承認されていないものを警告する）
       if grep -q 'install-scripts' "$project/npm.log"; then
-        echo "web-catalog にインストールスクリプトがあります" >&2
+        echo "soroe にインストールスクリプトがあります" >&2
         exit 1
       fi
       ;;
@@ -100,9 +100,9 @@ check() {
     yarn)
       # yarn 2 以降は既定が PnP（node_modules を作らない）。それもそのまま試す
       touch yarn.lock
-      "${pm[@]}" add "web-catalog@file:$tarball" "web-catalog-addon-mdx@file:$addon"
+      "${pm[@]}" add "soroe@file:$tarball" "@soroe/addon-mdx@file:$addon"
       if [[ $manager != yarn@1.* ]]; then
-        if "${pm[@]}" web-catalog --version 2>"$project/pnp.log"; then
+        if "${pm[@]}" soroe --version 2>"$project/pnp.log"; then
           echo "PnP なのに止まりませんでした" >&2
           exit 1
         fi
@@ -114,13 +114,13 @@ check() {
       ;;
     esac
 
-    local run=("${pm[@]}" exec web-catalog)
+    local run=("${pm[@]}" exec soroe)
     if [[ $name == npm ]]; then
-      run=(npx --no-install web-catalog)
+      run=(npx --no-install soroe)
     elif [[ $name == yarn ]]; then
       # yarn の run は node の置き場所を PATH に足す。そこに bun が並ぶ手元（npm -g で入れたなど）
       # では依存の bun を確かめられないので、.bin を直接起こす
-      run=(node_modules/.bin/web-catalog)
+      run=(node_modules/.bin/soroe)
     fi
 
     if [[ -n $(find node_modules -maxdepth 4 -path '*@oven/bun-*' -print -quit) ]]; then
@@ -128,21 +128,21 @@ check() {
       exit 1
     fi
     local log="$project/debug.log"
-    WEB_CATALOG_DEBUG=1 "${run[@]}" --version 2>"$log"
+    SOROE_DEBUG=1 "${run[@]}" --version 2>"$log"
     cat "$log"
     if [[ $first_fetch == 1 ]]; then
-      grep -q "using bun from download: $WEB_CATALOG_CACHE_DIR/" "$log"
+      grep -q "using bun from download: $SOROE_CACHE_DIR/" "$log"
     else
-      grep -q "using bun from cache: $WEB_CATALOG_CACHE_DIR/" "$log"
+      grep -q "using bun from cache: $SOROE_CACHE_DIR/" "$log"
     fi
 
     "${run[@]}" init
     # MDX の docs ページ: アドオンを足し、その依存の satteri（OS 別バイナリ）だけで変換できるか（@mdx-js/mdx は入れない）
-    sed -i.bak "s|^export default defineConfig({|export default defineConfig({ addons: ['web-catalog-addon-mdx'],|" web-catalog.config.ts
-    grep -q "web-catalog-addon-mdx" web-catalog.config.ts
+    sed -i.bak "s|^export default defineConfig({|export default defineConfig({ addons: ['@soroe/addon-mdx'],|" soroe.config.ts
+    grep -q "@soroe/addon-mdx" soroe.config.ts
     mkdir -p docs
     printf '%s\n' \
-      "import { Canvas, Meta } from 'web-catalog/blocks';" \
+      "import { Canvas, Meta } from 'soroe/blocks';" \
       "import * as ExampleStories from '../src/stories/Example.stories';" \
       '' \
       '<Meta title="Guides/Intro" />' \
@@ -175,7 +175,7 @@ if [[ -n $real_bun ]]; then
       cd "$project"
       PATH="$(dirname "$real_bun"):$clean_path"
       export PATH
-      WEB_CATALOG_DEBUG=1 node_modules/.bin/web-catalog --version 2>&1 | tee "$project/path.log"
+      SOROE_DEBUG=1 node_modules/.bin/soroe --version 2>&1 | tee "$project/path.log"
       grep -q "using bun from path: $(realpath "$real_bun")" "$project/path.log"
     )
     echo "ok: PATH の bun"
@@ -191,8 +191,8 @@ echo "=== 取ってこられないときの案内 ==="
   cd "$project"
   export PATH="$clean_path"
   # 空のキャッシュと、つながらないレジストリ（ネットワークに出られない CI の代わり）
-  export WEB_CATALOG_CACHE_DIR="$work/empty-cache" npm_config_registry=http://127.0.0.1:9/ npm_config_fetch_retries=0
-  if node_modules/.bin/web-catalog --version 2>"$project/offline.log"; then
+  export SOROE_CACHE_DIR="$work/empty-cache" npm_config_registry=http://127.0.0.1:9/ npm_config_fetch_retries=0
+  if node_modules/.bin/soroe --version 2>"$project/offline.log"; then
     echo "bun が無いのに動いてしまいました" >&2
     exit 1
   fi
@@ -209,17 +209,17 @@ echo "=== 依存に入れた @oven/bun-* を使う ==="
   project=$(find "$work" -maxdepth 1 -name 'project-npm*' | head -n 1)
   [[ -n $project ]] || exit 0
   cd "$project"
-  export PATH="$clean_path" WEB_CATALOG_CACHE_DIR="$work/empty-cache"
+  export PATH="$clean_path" SOROE_CACHE_DIR="$work/empty-cache"
   name=$(node --input-type=module -e "
     import { platformPackages, systemProbe } from '$root/bin/findBun.js';
     const p = systemProbe(() => ({ status: 1, stdout: '' }));
     console.log(platformPackages(p.platform, p.arch, p.isMusl())[0]);")
   version=$(node -p "require('$root/bin/bunDist.json').version")
   npm install --no-audit --no-fund -D "$name@$version"
-  WEB_CATALOG_DEBUG=1 node_modules/.bin/web-catalog --version 2>"$project/peer.log"
+  SOROE_DEBUG=1 node_modules/.bin/soroe --version 2>"$project/peer.log"
   cat "$project/peer.log"
   grep -q "using bun from package: $(pwd -P)/node_modules/$name/" "$project/peer.log"
-  if [[ -e $WEB_CATALOG_CACHE_DIR/bun-$version ]]; then
+  if [[ -e $SOROE_CACHE_DIR/bun-$version ]]; then
     echo "依存の bun があるのに取ってきました" >&2
     exit 1
   fi

@@ -37,7 +37,7 @@ test("kit.alias in SvelteKit's `'dir/*'` form, and packages that export only the
       join(dir, 'bunfig.toml'),
       '[serve.static]\nplugins = ["../../../src/frameworks/sveltekit/plugin.ts"]\n',
     );
-    await Bun.write(join(dir, 'web-catalog.config.ts'), "export default { renderer: 'svelte' };\n");
+    await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'svelte' };\n");
     const outDir = join(dir, 'out');
     const res = await buildStatic({ cwd: dir, outDir, quiet: true });
     const js = await Promise.all(

@@ -1,4 +1,4 @@
-import { fn, type Meta, type StoryObj } from 'web-catalog';
+import { fn, type Meta, type StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

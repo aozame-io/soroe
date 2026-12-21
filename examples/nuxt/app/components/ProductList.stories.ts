@@ -1,4 +1,4 @@
-import { assert, find, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { assert, find, waitFor, type Meta, type StoryObj } from 'soroe';
 
 import { formatYen } from '~/utils/price';
 

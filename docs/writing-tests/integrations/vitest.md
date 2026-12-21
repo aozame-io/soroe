@@ -2,7 +2,7 @@
 
 Run every story as a test case together with your unit tests. Each story is rendered, its play
 function and `.test()`s run, and with `parameters.a11y.test: 'error'` the accessibility check too. The
-renderer, preview file and `stories` globs come from `web-catalog.config.ts`, so stories render the same
+renderer, preview file and `stories` globs come from `soroe.config.ts`, so stories render the same
 way as in the catalog. Stories tagged `!test` are left out.
 
 ## Vitest
@@ -10,16 +10,16 @@ way as in the catalog. Stories tagged `!test` are left out.
 Add the plugin to `vitest.config.ts`:
 
 ```ts nocheck
+import { soroeTest } from 'soroe/vitest';
 import { defineConfig } from 'vitest/config';
-import { webCatalogTest } from 'web-catalog/vitest';
 
 export default defineConfig({
-  plugins: [webCatalogTest({ tags: { skip: ['wip'] } })],
+  plugins: [soroeTest({ tags: { skip: ['wip'] } })],
   test: { environment: 'happy-dom' },
 });
 ```
 
-Run Vitest with Bun (`bunx --bun vitest`): web-catalog is distributed as TypeScript, which the config
+Run Vitest with Bun (`bunx --bun vitest`): Soroe is distributed as TypeScript, which the config
 loader needs Bun to read. The plugin sets `test.include` to your stories and registers the tests at
 the end of each stories file, without changing the file. Results read like
 `src/Button.stories.tsx > Components/Button > Primary`.
@@ -41,7 +41,7 @@ GlobalRegistrator.register({ url: 'http://localhost:6006/' });
 ```
 
 ```ts file=stories.test.ts
-import { testAllStories } from 'web-catalog/bun-test';
+import { testAllStories } from 'soroe/bun-test';
 
 await testAllStories({ tags: { exclude: ['experimental'] } });
 ```

@@ -1,8 +1,8 @@
 /**
- * `web-catalog/manager`: the API for the manager half of an addon, with the same names as
+ * `soroe/manager`: the API for the manager half of an addon, with the same names as
  * Storybook's `storybook/manager-api`.
  *
- *   import { addons, types, useParameter, h } from 'web-catalog/manager';
+ *   import { addons, types, useParameter, h } from 'soroe/manager';
  *
  *   addons.register('acme/notes', () => {
  *     addons.add('acme/notes/panel', {

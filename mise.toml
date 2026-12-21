@@ -237,7 +237,7 @@ depends = ["setup"]
 run = ["bun test --isolate --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
-description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"
+description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
@@ -272,7 +272,7 @@ run = [
 ]
 
 [tasks."test:examples"]
-description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
+description = "例のカタログの全ストーリーを bun test で回す（soroe/bun-test。happy-dom の上で描画・play・a11y）"
 depends = ["setup"]
 # 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
 dir = "examples"

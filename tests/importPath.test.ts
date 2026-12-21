@@ -13,7 +13,7 @@ test("stories outside the project get Storybook's importPath (`../lib/...`) and 
   try {
     const app = join(dir, 'app');
     await Bun.write(
-      join(app, 'web-catalog.config.ts'),
+      join(app, 'soroe.config.ts'),
       "export default { stories: [{ directory: '../lib', titlePrefix: 'Lib' }] };\n",
     );
     await Bun.write(

@@ -55,7 +55,7 @@ export function renderPanel(app: App): void {
       out instanceof Node && out.parentNode === panelBody && panelBody.childNodes.length === 1;
     if (!kept) panelBody.replaceChildren(out ?? '');
   } catch (error) {
-    console.error(`[web-catalog] panel "${active.id}" failed to render`, error);
+    console.error(`[soroe] panel "${active.id}" failed to render`, error);
     panelBody.replaceChildren(h('pre', { class: 'wc-error' }, String(error)));
   }
 }

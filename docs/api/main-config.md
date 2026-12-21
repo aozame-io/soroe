@@ -1,10 +1,10 @@
 # Main config
 
-`web-catalog.config.ts` (or `.js`) at the project root. Wrap the object in `defineConfig` for types.
+`soroe.config.ts` (or `.js`) at the project root. Wrap the object in `defineConfig` for types.
 Every option is optional.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   title: 'Acme UI',
@@ -12,7 +12,7 @@ export default defineConfig({
   docs: ['src/**/*.mdx', 'docs/**/*.md'],
   renderer: 'react',
   storySort: { order: ['Introduction', 'Components', '*'] },
-  addons: ['web-catalog/addons/themes'],
+  addons: ['soroe/addons/themes'],
   features: { measure: false },
   tags: { experimental: { defaultFilterSelection: 'exclude' } },
   port: 6006,
@@ -27,8 +27,8 @@ export default defineConfig({
 | `stories`     | Globs or `{ directory, files, titlePrefix }`. Default `['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}']`          | [Writing stories](../writing-stories/index.md)                                    |
 | `docs`        | Globs. Default `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`. Or Storybook's `{ defaultName, docsMode }` (with the default globs)      | [Writing docs](../writing-docs/index.md)                                          |
 | `renderer`    | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` or a module path. Default: detected from `package.json`                    | [Frameworks](../get-started/frameworks/index.md)                                  |
-| `preview`     | Path of the preview file. Default `.web-catalog/preview.ts(x)` or `catalog.preview.ts(x)`                                                             | [Preview](./preview.md)                                                           |
-| `manager`     | Path of the manager file. Default `.web-catalog/manager.ts(x)`                                                                                        | [Features and behavior](../configure/features-and-behavior.md)                    |
+| `preview`     | Path of the preview file. Default `.soroe/preview.ts(x)` or `catalog.preview.ts(x)`                                                                   | [Preview](./preview.md)                                                           |
+| `manager`     | Path of the manager file. Default `.soroe/manager.ts(x)`                                                                                              | [Features and behavior](../configure/features-and-behavior.md)                    |
 | `storySort`   | `{ order, method }` or a compare function                                                                                                             | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
 | `addons`      | Package names, paths, or `{ name, options }`                                                                                                          | [Addons](../addons/index.md)                                                      |
 | `typescript`  | `{ reactDocgen: false }` turns docgen off                                                                                                             | [Docgen](../writing-docs/autodocs.md#docgen)                                      |
@@ -54,7 +54,7 @@ into yours.
 
 ## Compared with Storybook's `main.ts`
 
-| Storybook                                                         | web-catalog                                                              |
+| Storybook                                                         | Soroe                                                                    |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `stories` (including `{ directory, files, titlePrefix }` objects) | `stories`                                                                |
 | `framework`                                                       | `renderer`, or a framework preset                                        |

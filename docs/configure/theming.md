@@ -1,11 +1,11 @@
 # Theming
 
 The catalog UI follows the operating system's light or dark setting. To brand it, or to always use one
-scheme, give it a theme in `.web-catalog/manager.ts`:
+scheme, give it a theme in `.soroe/manager.ts`:
 
-```ts file=.web-catalog/manager.ts
-import { addons } from 'web-catalog/manager';
-import { create } from 'web-catalog/theming';
+```ts file=.soroe/manager.ts
+import { addons } from 'soroe/manager';
+import { create } from 'soroe/theming';
 
 addons.setConfig({
   theme: create({
@@ -35,16 +35,16 @@ pass. The variable names are Storybook's:
 | `inputBg`, `inputBorder`, `inputTextColor`, `inputBorderRadius`                            | Form fields                                 |
 | `brandTitle`, `brandUrl`, `brandImage`, `brandTarget`                                      | The title or logo at the top of the sidebar |
 
-`themes.light` and `themes.dark` from `web-catalog/theming` are the two complete base themes, and
+`themes.light` and `themes.dark` from `soroe/theming` are the two complete base themes, and
 `themes.normal` follows the operating system (the default).
 
 ## Docs pages
 
 Docs pages are light by default. Give them a theme with `parameters.docs.theme`:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
-import { themes } from 'web-catalog/theming';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
+import { themes } from 'soroe/theming';
 
 const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 

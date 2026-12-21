@@ -3,7 +3,7 @@
 ## Do I need Bun?
 
 The catalog runs on Bun 1.5.0 or later, but you do not have to install it: with npm, pnpm or Yarn, the
-`web-catalog` command uses a Bun it finds or downloads one once ([Install](./get-started/install.md#without-bun)).
+`soroe` command uses a Bun it finds or downloads one once ([Install](./get-started/install.md#without-bun)).
 
 ## Why is it fast?
 
@@ -35,10 +35,10 @@ must be a plain string, not a computed value.
 
 ## A Vue or Svelte file does not compile
 
-Add the plugin to the `bunfig.toml` in your project folder: `web-catalog/plugins/vue` or
-`web-catalog/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
+Add the plugin to the `bunfig.toml` in your project folder: `soroe/plugins/vue` or
+`soroe/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
 
-## Does web-catalog collect telemetry?
+## Does Soroe collect telemetry?
 
 No. Nothing is sent anywhere.
 

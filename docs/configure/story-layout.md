@@ -11,7 +11,7 @@
 | `'fullscreen'`       | No padding: for pages, headers and full-width layouts |
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

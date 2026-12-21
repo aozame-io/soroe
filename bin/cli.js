@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * `web-catalog` コマンドの入口（package.json の bin）。
+ * `soroe` コマンドの入口（package.json の bin）。
  *
- * web-catalog 本体（src/cli.ts）は Bun で動く。npm / pnpm / yarn で入れた人の手元では
+ * soroe 本体（src/cli.ts）は Bun で動く。npm / pnpm / yarn で入れた人の手元では
  * このファイルが Node で起動されるので、bun を探して（./findBun.js）本体をその bun で起こし直す。
  * 手元に bun が無ければ、初回に 1 回だけ取ってきてキャッシュに置く（./fetchBun.js）ので、bun を入れていなくても動く。
  *
- * `WEB_CATALOG_DEBUG=1` で、どの bun を使ったかを標準エラーに出す。
+ * `SOROE_DEBUG=1` で、どの bun を使ったかを標準エラーに出す。
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -17,12 +17,12 @@ import { explainMissing } from './explainMissing.js';
 import { fetchBun, readDist, systemFetchEnv } from './fetchBun.js';
 import { findBun, minBunVersion, platformPackages, systemProbe } from './findBun.js';
 
-// yarn 2 以降の PnP（node_modules を作らない入れ方）では、web-catalog 自身も使う側の部品も zip の中にあり、
+// yarn 2 以降の PnP（node_modules を作らない入れ方）では、soroe 自身も使う側の部品も zip の中にあり、
 // bun はそれを読めない。黙って分かりにくい失敗をさせず、ここで止めて直し方を出す
 if ('pnp' in process.versions) {
   console.error(
     [
-      "web-catalog: Yarn の Plug'n'Play（PnP）では動きません。bun が zip の中のファイルを読めないためです。",
+      "soroe: Yarn の Plug'n'Play（PnP）では動きません。bun が zip の中のファイルを読めないためです。",
       '',
       '  .yarnrc.yml に次の 1 行を書いて、yarn install し直してください。',
       '    nodeLinker: node-modules',
@@ -68,8 +68,8 @@ if (!located) {
 }
 const found = located;
 
-if ((process.env['WEB_CATALOG_DEBUG'] ?? '') !== '') {
-  console.error(`web-catalog: using bun from ${found.source}: ${found.path}`);
+if ((process.env['SOROE_DEBUG'] ?? '') !== '') {
+  console.error(`soroe: using bun from ${found.source}: ${found.path}`);
 }
 
 const child = spawn(found.path, [cli, ...process.argv.slice(2)], {
@@ -86,9 +86,8 @@ for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
 }
 
 child.on('error', (error) => {
-  console.error(`web-catalog: bun を起動できませんでした（${found.path}）: ${error.message}`);
-  if (found.source === 'env')
-    console.error('  環境変数 WEB_CATALOG_BUN の指すパスを確かめてください。');
+  console.error(`soroe: bun を起動できませんでした（${found.path}）: ${error.message}`);
+  if (found.source === 'env') console.error('  環境変数 SOROE_BUN の指すパスを確かめてください。');
   process.exit(1);
 });
 

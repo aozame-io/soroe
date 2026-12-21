@@ -1,6 +1,6 @@
 /**
- * Type-checks a small project that uses web-catalog from outside this repository (its own
- * tsconfig, `web-catalog` from node_modules), so that the repository's own settings and paths
+ * Type-checks a small project that uses soroe from outside this repository (its own
+ * tsconfig, `soroe` from node_modules), so that the repository's own settings and paths
  * don't hide errors users would see. Third-party code written for Storybook must fit our types,
  * e.g. msw-storybook-addon's `mswLoader()` (typed with Storybook's `StoryContext`) in `loaders`.
  */
@@ -26,7 +26,7 @@ async function project(files: Record<string, string>): Promise<void> {
       symlink(join(repo, 'node_modules', name), join(modules, name)).catch(() => undefined),
     ),
   );
-  await symlink(repo, join(modules, 'web-catalog')).catch(() => undefined);
+  await symlink(repo, join(modules, 'soroe')).catch(() => undefined);
   const tsconfig = {
     compilerOptions: {
       strict: true,
@@ -39,7 +39,7 @@ async function project(files: Record<string, string>): Promise<void> {
       skipLibCheck: true,
       types: ['bun'],
     },
-    include: ['.web-catalog/**/*.ts', '*.ts'],
+    include: ['.soroe/**/*.ts', '*.ts'],
     exclude: ['node_modules'],
   };
   await writeFile(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
@@ -62,8 +62,8 @@ function check(): { ok: boolean; out: string } {
 describe('types in a project of its own', () => {
   test('Storybook-typed loaders and hooks (msw-storybook-addon) fit Preview and Meta', async () => {
     await project({
-      '.web-catalog/preview.ts': `
-import type { Preview } from 'web-catalog';
+      '.soroe/preview.ts': `
+import type { Preview } from 'soroe';
 import { mswLoader } from 'msw-storybook-addon/csf3';
 import type { AfterEach, BeforeEach } from 'storybook/internal/types';
 
@@ -85,7 +85,7 @@ export default preview;
 
   test('the check does catch errors (it is not vacuous)', async () => {
     await project({
-      'bad.ts': `import type { Preview } from 'web-catalog';\nexport const p: Preview = { loaders: [1] };\n`,
+      'bad.ts': `import type { Preview } from 'soroe';\nexport const p: Preview = { loaders: [1] };\n`,
     });
     const { ok } = check();
     expect(ok).toBe(false);

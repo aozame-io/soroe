@@ -160,6 +160,6 @@ export function isAppModule(root: string, path: string): boolean {
     path.startsWith(src + sep) &&
     !path.includes(`${sep}node_modules${sep}`) &&
     !/\.(?:stories|test|spec)\.[jt]sx?$/u.test(path) &&
-    basename(dirname(path)) !== '.web-catalog'
+    basename(dirname(path)) !== '.soroe'
   );
 }

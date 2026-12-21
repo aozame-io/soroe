@@ -61,7 +61,7 @@ describe('import paths', () => {
 
   test('the bunfig plugin, csf and types-only modules', async () => {
     const plugin = await import('../src/compat/bunPlugin');
-    expect(plugin.default.name).toBe('web-catalog-storybook-compat');
+    expect(plugin.default.name).toBe('soroe-storybook-compat');
     const csf = await import('../src/compat/csf');
     expect(csf.toId('A', 'B')).toBe('a--b');
     expect(csf.definePreviewAddon({})).toEqual({});

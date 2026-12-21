@@ -1,10 +1,10 @@
 # Autodocs
 
-Add the `autodocs` tag to a component's stories and web-catalog generates a docs page for it. The page
+Add the `autodocs` tag to a component's stories and Soroe generates a docs page for it. The page
 is listed first under the component in the sidebar, named "Docs".
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -57,7 +57,7 @@ A story is left out of the page when it:
 - is a test (written with `.test()`);
 - uses `mount` in its play function (it needs the play function to render);
 - has `parameters.docs.disable: true`;
-- has a tag configured with `hideFromAutodocs` in `web-catalog.config.ts`.
+- has a tag configured with `hideFromAutodocs` in `soroe.config.ts`.
 
 If some stories of the file carry the `autodocs` tag themselves, only those are shown.
 
@@ -106,22 +106,22 @@ conditional types are shown by name rather than expanded (`ClassNames<ButtonFact
 shows `Partial<Record<…>>`), and a project component's props from packages (for example
 `React.ButtonHTMLAttributes`) are left out. The
 dev server reads docgen when it starts; restart it to see changed prop types in the table. Turn
-docgen off with `typescript: { reactDocgen: false }` in `web-catalog.config.ts`, as in Storybook's
+docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in Storybook's
 `main.ts`.
 
 ## Customizing the page
 
-| Parameter                    | Effect                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `docs.description.component` | Replaces the component description                                     |
-| `docs.description.story`     | Replaces a story's description                                         |
-| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                    |
-| `docs.canvas.sourceState`    | `'shown'` opens "Show code" by default, `'hidden'` removes it          |
-| `docs.theme`                 | The page's theme, for example `themes.dark` from `web-catalog/theming` |
-| `docs.disable`               | Leaves the story off the page                                          |
-| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                     |
-| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                  |
-| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))    |
+| Parameter                    | Effect                                                              |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `docs.description.component` | Replaces the component description                                  |
+| `docs.description.story`     | Replaces a story's description                                      |
+| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                 |
+| `docs.canvas.sourceState`    | `'shown'` opens "Show code" by default, `'hidden'` removes it       |
+| `docs.theme`                 | The page's theme, for example `themes.dark` from `soroe/theming`    |
+| `docs.disable`               | Leaves the story off the page                                       |
+| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                  |
+| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen               |
+| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md)) |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.

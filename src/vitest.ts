@@ -3,18 +3,18 @@
  *
  *   // vitest.config.ts
  *   import { defineConfig } from 'vitest/config';
- *   import { webCatalogTest } from 'web-catalog/vitest';
+ *   import { soroeTest } from 'soroe/vitest';
  *
  *   export default defineConfig({
- *     plugins: [webCatalogTest()],
+ *     plugins: [soroeTest()],
  *     test: { environment: 'happy-dom' }, // or browser mode
  *   });
  *
- * Run it with `bunx --bun vitest` (web-catalog ships TypeScript and reads its config with Bun).
+ * Run it with `bunx --bun vitest` (soroe ships TypeScript and reads its config with Bun).
  *
  * The plugin points `test.include` at the catalog's `stories` globs and appends a few lines to
  * each stories file that register one test per story. Renderer and preview file come from
- * `web-catalog.config.*`, so a story renders the same way as in the catalog.
+ * `soroe.config.*`, so a story renders the same way as in the catalog.
  */
 import { basename, join, relative, resolve } from 'node:path';
 
@@ -24,8 +24,8 @@ import { ownPath } from './ownPaths';
 import { titleFor } from './storiesSpec';
 import type { TagFilter } from './storyTest';
 
-export type WebCatalogTestOptions = {
-  /** Folder with `web-catalog.config.*`. Default: Vite's `root`, else the current directory. */
+export type SoroeTestOptions = {
+  /** Folder with `soroe.config.*`. Default: Vite's `root`, else the current directory. */
   cwd?: string | undefined;
   /** Which stories become tests. A story with the `!test` tag never does. */
   tags?: TagFilter | undefined;
@@ -33,8 +33,8 @@ export type WebCatalogTestOptions = {
   a11y?: boolean | undefined;
 };
 
-/** The subset of Vite's `Plugin` this plugin uses (vite is not a dependency of web-catalog). */
-export type WebCatalogVitePlugin = {
+/** The subset of Vite's `Plugin` this plugin uses (vite is not a dependency of soroe). */
+export type SoroeVitePlugin = {
   name: string;
   enforce: 'post';
   config: (user: unknown) => Promise<{ test: { include: string[] } }>;
@@ -60,7 +60,7 @@ function matcher(config: ResolvedConfig): (file: string) => boolean {
 export function storyTestFooter(
   file: string,
   config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titleSpecs'>,
-  options: Pick<WebCatalogTestOptions, 'tags' | 'a11y'> = {},
+  options: Pick<SoroeTestOptions, 'tags' | 'a11y'> = {},
 ): string {
   const settings = {
     title: titleFor(relative(config.root, file), config.titleSpecs),
@@ -69,7 +69,7 @@ export function storyTestFooter(
   };
   return [
     '',
-    '// ---- web-catalog: one Vitest test per story ----',
+    '// ---- soroe: one Vitest test per story ----',
     `import { describe as __wcDescribe, test as __wcTest } from 'vitest';`,
     `import { registerStoryTests as __wcRegister } from ${json(RUNTIME)};`,
     `import * as __wcRenderer from ${json(config.rendererPath)};`,
@@ -82,11 +82,11 @@ export function storyTestFooter(
   ].join('\n');
 }
 
-export function webCatalogTest(options: WebCatalogTestOptions = {}): WebCatalogVitePlugin {
+export function soroeTest(options: SoroeTestOptions = {}): SoroeVitePlugin {
   let config: ResolvedConfig | undefined;
   let isStoryFile: (file: string) => boolean = noStoryFiles;
   return {
-    name: 'web-catalog:test',
+    name: 'soroe:test',
     // After other plugins (JSX, TypeScript) so the footer is appended to plain JavaScript.
     enforce: 'post',
     async config(user) {

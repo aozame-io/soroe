@@ -1,7 +1,7 @@
 /**
  * Writes vendor/ (`mise run vendor`; `mise install` runs it after `bun install`): the libraries
- * that web-catalog runs in the preview, bundled into its own files so that installing
- * web-catalog installs no dependencies, as Storybook does for `storybook/test`.
+ * that soroe runs in the preview, bundled into its own files so that installing
+ * soroe installs no dependencies, as Storybook does for `storybook/test`.
  *
  * - vendor/testing.js + .d.ts: Testing Library, user-event, jest-dom, Vitest's expect / spy and
  *   chai (entries: scripts/vendor/testing.ts and testing.types.ts). Not minified; the users'
@@ -30,7 +30,7 @@ const AXE_ENTRY = 'scripts/vendor/axe.ts';
 const SPY_ENTRY = 'scripts/vendor/spy.ts';
 const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
-const STAMP = 'node_modules/.cache/web-catalog-vendor.stamp';
+const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
 /** Packages whose types are inlined into vendor/testing.d.ts (the rest of their graph too). */
 const TYPE_PACKAGES = [

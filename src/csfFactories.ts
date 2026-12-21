@@ -1,7 +1,7 @@
 /**
  * CSF Factories (Storybook's CSF 4): `definePreview` → `preview.meta()` → `meta.story()`, with
  * `<Story>.extend()` and `<Story>.test()`. The objects only carry the annotations (`input`); the
- * rest of web-catalog reads `input` through `unwrapFactory`, so factories and plain CSF 3 objects
+ * rest of soroe reads `input` through `unwrapFactory`, so factories and plain CSF 3 objects
  * go down the same path. Browser-safe: used in the preview and in unit tests.
  */
 import { deepMerge, type PreparedStory, prepareStory } from './compose';

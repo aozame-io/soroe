@@ -1,7 +1,7 @@
 /**
- * `web-catalog/addons/links`: link stories to each other.
+ * `soroe/addons/links`: link stories to each other.
  *
- *   import { linkTo } from 'web-catalog/addons/links';
+ *   import { linkTo } from 'soroe/addons/links';
  *   export const First = { args: { onClick: linkTo('Inputs/Button', 'Second') } };
  *
  * Plain HTML works too: `<a data-wc-title="Inputs/Button" data-wc-story="Second">` (Storybook's

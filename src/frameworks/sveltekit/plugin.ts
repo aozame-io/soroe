@@ -1,13 +1,13 @@
 /**
  * Bun bundler plugin for SvelteKit projects: compiles `.svelte` / `.svelte.ts` (like
- * `web-catalog/plugins/svelte`), resolves `$lib` (and `kit.alias` of svelte.config.js),
+ * `soroe/plugins/svelte`), resolves `$lib` (and `kit.alias` of svelte.config.js),
  * swaps `$app/*` for browser mocks and inlines `$env/static/public` / `$env/dynamic/public`
  * from the project's .env files.
  *
  * ```toml
- * # bunfig.toml of the SvelteKit project (run web-catalog from that directory)
+ * # bunfig.toml of the SvelteKit project (run soroe from that directory)
  * [serve.static]
- * plugins = ["web-catalog/sveltekit/plugin"]
+ * plugins = ["soroe/sveltekit/plugin"]
  * ```
  */
 import { existsSync } from 'node:fs';
@@ -22,7 +22,7 @@ import { publicEnv } from '../env';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
 
-const ENV_NAMESPACE = 'web-catalog-sveltekit-env';
+const ENV_NAMESPACE = 'soroe-sveltekit-env';
 
 const APP: Record<string, string> = {
   '$app/navigation': 'navigation',
@@ -82,7 +82,7 @@ function envModule(root: string, dynamic: boolean): string {
 }
 
 const svelteKitPlugin: BunPlugin = {
-  name: 'web-catalog:sveltekit',
+  name: 'soroe:sveltekit',
   setup(build) {
     setupSingleCopy(build);
     const root = pluginRoot(build);

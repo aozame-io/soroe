@@ -69,7 +69,7 @@ export function fakeWindow(): { win: Window; posted: unknown[]; reloads: number 
 /** Delivers a channel message to this window as if `source` had posted it. */
 export function deliver(data: Record<string, unknown>, source: unknown = null): void {
   const ev = new MessageEvent('message', {
-    data: { 'web-catalog': true, ...data },
+    data: { soroe: true, ...data },
     origin: ORIGIN,
     source: source as MessageEventSource | null,
   });

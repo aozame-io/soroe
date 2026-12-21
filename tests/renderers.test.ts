@@ -31,7 +31,7 @@ describe('a11y', () => {
     el.remove();
   }, 15_000);
 
-  test("Storybook's config, options (runOnly) and context, outside web-catalog's own elements", async () => {
+  test("Storybook's config, options (runOnly) and context, outside soroe's own elements", async () => {
     const el = document.createElement('div');
     el.innerHTML = '<img src="x.png"><div id="skip"><img src="y.png"></div>';
     document.body.append(el);

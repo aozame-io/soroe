@@ -11,10 +11,10 @@ export default defineRule(
   {
     type: 'suggestion',
     schema: [],
-    docs: { description: 'Use expect from `web-catalog/test`' },
+    docs: { description: 'Use expect from `soroe/test`' },
     messages: {
       useExpectFromStorybook:
-        'Do not use global expect directly in the story. You should import it from `web-catalog/test` instead.',
+        'Do not use global expect directly in the story. You should import it from `soroe/test` instead.',
     },
   },
   (context) => {

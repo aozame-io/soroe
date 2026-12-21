@@ -21,7 +21,7 @@ import {
 } from '../src/storyTest';
 import { assert } from '../src/testing';
 import type { PlayFunction } from '../src/types';
-import { storyTestFooter, webCatalogTest } from '../src/vitest';
+import { storyTestFooter, soroeTest } from '../src/vitest';
 
 // Rendering stories needs a DOM. happy-dom replaces globals such as fetch and Response,
 // so it is registered only while this file runs.
@@ -178,7 +178,7 @@ describe('runStory', () => {
 describe('vitest plugin', () => {
   test('points test.include at the stories globs and appends the footer to stories files', async () => {
     const root = join(examples, 'react');
-    const plugin = webCatalogTest({ cwd: root, tags: { skip: ['wip'] } });
+    const plugin = soroeTest({ cwd: root, tags: { skip: ['wip'] } });
     expect(plugin.transform('x', join(root, 'src/components/Button.stories.tsx'))).toBeUndefined();
     const { test: settings } = await plugin.config({ root: examples });
     expect(settings.include).toEqual(['react/src/**/*.stories.{ts,tsx}']);
@@ -196,7 +196,7 @@ describe('vitest plugin', () => {
   });
 
   test('uses the current directory when vite has no root, and works without a preview file', async () => {
-    const plugin = webCatalogTest();
+    const plugin = soroeTest();
     const { test: settings } = await plugin.config(undefined);
     expect(settings.include.length).toBeGreaterThan(0);
     const config = await loadConfig(join(examples, 'lit'));

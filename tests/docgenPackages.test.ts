@@ -178,13 +178,13 @@ describe('story files with package components', () => {
     // dev: the page asks the dev server for package docgen when it opens the story
     const devCode = await Bun.file(dev.get(files[0] ?? '') ?? '').text();
     expect(devCode).toContain(
-      'await fetch("/__web-catalog/docgen?spec=%40acme%2Fui&name=Button&from=src")',
+      'await fetch("/__soroe/docgen?spec=%40acme%2Fui&name=Button&from=src")',
     );
     expect(devCode).toContain('[[null, "Button", p0, true]]');
     expect(devCode).toContain('name=Radio&from=src&member=Group');
     const handler = packageDocgenHandler(() => root);
     const ask = async (query: string): Promise<unknown> =>
-      handler(new Request(`http://x/__web-catalog/docgen?${query}`)).json();
+      handler(new Request(`http://x/__soroe/docgen?${query}`)).json();
     expect(await ask('spec=%40acme%2Fui&name=Button&from=src')).toMatchObject({
       displayName: 'Button',
     });

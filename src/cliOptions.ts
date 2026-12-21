@@ -7,10 +7,10 @@ import { VERSION } from './builder';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from './log';
 
 export const HELP = `
-${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
+${log.bold('soroe')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
 
 ${log.bold('Usage')}
-  web-catalog <command> [options]
+  soroe <command> [options]
 
 ${log.bold('Commands')}
   dev          Start the dev server with live reload (default)

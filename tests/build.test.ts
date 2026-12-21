@@ -126,7 +126,7 @@ test('bunfig.toml plugins are used by the static build (Tailwind CSS v4)', async
 
 test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
   const root = join(import.meta.dir, '../examples/react');
-  const copy = join(root, 'node_modules/.cache/web-catalog/renderers/react.tsx');
+  const copy = join(root, 'node_modules/.cache/soroe/renderers/react.tsx');
   const { writePreviewEntry } = await import('../src/builder');
   const { loadConfig } = await import('../src/config');
   const entry = await writePreviewEntry(await loadConfig(root), []);

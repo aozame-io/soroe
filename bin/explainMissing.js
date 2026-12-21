@@ -18,7 +18,7 @@ import { platformPackages, STUB_MAX_BYTES } from './findBun.js';
  * @returns {string}
  */
 export function explainMissing(probe, { from, minVersion }, fetchError) {
-  const lines = [`web-catalog: bun ${minVersion} 以上が見つかりませんでした。`, ''];
+  const lines = [`soroe: bun ${minVersion} 以上が見つかりませんでした。`, ''];
   const target = `${probe.platform}-${probe.arch}${probe.platform === 'linux' && probe.isMusl() ? '-musl' : ''}`;
   const packages = platformPackages(probe.platform, probe.arch, probe.isMusl());
 
@@ -62,14 +62,14 @@ export function explainMissing(probe, { from, minVersion }, fetchError) {
       ...(reason === '' ? [] : reason.split('\n').map((l) => `    ${l}`)),
       '    ネットワークに出られない CI などでは、どれか 1 つで先に用意してください:',
       `      依存に入れる:   npm i -D ${packages[0] ?? ''}@${minVersion}（${packages[0] ?? ''} は今の OS・CPU 用）`,
-      '      キャッシュを置く: WEB_CATALOG_CACHE_DIR に、取ってきた bun を置いたディレクトリを指定',
+      '      キャッシュを置く: SOROE_CACHE_DIR に、取ってきた bun を置いたディレクトリを指定',
       '',
     );
   }
 
   lines.push(
     '■ 自分で bun を入れて PATH に置いても動きます: https://bun.com/docs/installation',
-    '    bun の場所を直接指定するなら WEB_CATALOG_BUN=/path/to/bun',
+    '    bun の場所を直接指定するなら SOROE_BUN=/path/to/bun',
   );
   return lines.join('\n');
 }

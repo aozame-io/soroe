@@ -1,19 +1,19 @@
-# eslint-plugin-web-catalog
+# @soroe/eslint-plugin
 
-Lint rules for [web-catalog](https://github.com/knowlege-camp/web-catalog) story files: the rules and
-configs of `eslint-plugin-storybook`, under `web-catalog/`, for ESLint, oxlint and `bun lint`. No
+Lint rules for [Soroe](https://github.com/aozame-io/soroe) story files: the rules and
+configs of `eslint-plugin-storybook`, under `@soroe/`, for ESLint, oxlint and `bun lint`. No
 dependencies.
 
 ```js
 // eslint.config.js
-import webCatalog from 'eslint-plugin-web-catalog';
+import soroe from '@soroe/eslint-plugin';
 
-export default [...webCatalog.configs['flat/recommended']];
+export default [...soroe.configs['flat/recommended']];
 ```
 
 Configs: `flat/recommended`, `flat/csf`, `flat/csf-strict`, `flat/addon-interactions` (and the same
 names without `flat/` for `.eslintrc`). For oxlint and `bun lint`, list the package in `jsPlugins`.
 
-Rules, options and the oxlint setup: [docs/configure/integration/eslint-plugin.md](https://github.com/knowlege-camp/web-catalog/blob/main/docs/configure/integration/eslint-plugin.md).
+Rules, options and the oxlint setup: [docs/configure/integration/eslint-plugin.md](https://github.com/aozame-io/soroe/blob/main/docs/configure/integration/eslint-plugin.md).
 
 MIT

@@ -10,7 +10,7 @@ import { toTitleSpec } from '../src/storiesSpec';
 
 const csf = `
 import { Button } from './Button';
-import { fn } from 'web-catalog';
+import { fn } from 'soroe';
 
 const meta = {
   title: 'Inputs/Button',
@@ -271,7 +271,7 @@ test('docs pages come from the autodocs tag, as in Storybook (preview, meta or s
     );
     expect(await docsIds()).toEqual(['c--docs']);
     await Bun.write(
-      join(root, '.web-catalog/preview.ts'),
+      join(root, '.soroe/preview.ts'),
       "const preview = { tags: ['autodocs'] };\nexport default preview;",
     );
     expect(await docsIds()).toEqual(['a--docs', 'c--docs']);

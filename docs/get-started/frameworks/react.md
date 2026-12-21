@@ -1,17 +1,17 @@
 # React
 
-React 18 and 19 are supported. Install `react` and `react-dom` in your project; web-catalog uses
+React 18 and 19 are supported. Install `react` and `react-dom` in your project; Soroe uses
 your copies.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'react' });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 
 import { Button } from './Button';
 
@@ -46,5 +46,5 @@ export const InAToolbar: Story = {
 
 ## Portable stories
 
-For unit tests outside the catalog, `web-catalog/react` exports the React `defaultRender` that
+For unit tests outside the catalog, `soroe/react` exports the React `defaultRender` that
 [`composeStories`](../../api/portable-stories.md) needs.

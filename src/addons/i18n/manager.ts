@@ -12,7 +12,7 @@ import {
 } from '../../manager';
 import { i18nConfigOf, LOCALE_CHANGED, LOCALE_GLOBAL } from './shared';
 
-const ADDON_ID = 'web-catalog/i18n';
+const ADDON_ID = 'soroe/i18n';
 
 function LocaleTool(): HTMLElement | null {
   const [globals, updateGlobals, storyGlobals] = useGlobals();

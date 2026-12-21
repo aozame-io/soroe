@@ -3,9 +3,9 @@
  * axe-core is loaded on first use, so catalogs that turn the check off never download it.
  *
  * `parameters.a11y`:
- * - `test`: 'todo' (default) reports violations, 'error' also fails the story in `web-catalog test`, 'off' skips the check
+ * - `test`: 'todo' (default) reports violations, 'error' also fails the story in `soroe test`, 'off' skips the check
  * - `config` (`axe.configure()`), `options` (`axe.run()`, e.g. `runOnly`) and `context` (what to
- *   check: the page minus web-catalog's own elements by default), as in Storybook's a11y addon
+ *   check: the page minus soroe's own elements by default), as in Storybook's a11y addon
  * - `rules`: `{ 'color-contrast': { enabled: false } }` to switch individual axe rules off
  */
 import type { ContextProp, ContextSpec, RunOptions, Spec } from '#vendor/axe.js';
@@ -28,10 +28,10 @@ export function a11yMode(parameters: Record<string, unknown>): A11yMode {
 
 /** Rules Storybook's a11y addon turns off: a story is not a whole page. */
 const DISABLED_RULES: NonNullable<Spec['rules']> = [{ id: 'region', enabled: false }];
-/** web-catalog's own elements, which Storybook leaves out of the check too. */
+/** soroe's own elements, which Storybook leaves out of the check too. */
 const OWN_ELEMENTS = ['#docs-root', '#error-display', '#storybook-highlights-root'];
 
-/** `rules: { id: { enabled } }` (web-catalog's shorthand) as axe run options. */
+/** `rules: { id: { enabled } }` (soroe's shorthand) as axe run options. */
 function ruleSwitches(rules: unknown): NonNullable<RunOptions['rules']> {
   if (!isRecord(rules)) return {};
   return Object.fromEntries(

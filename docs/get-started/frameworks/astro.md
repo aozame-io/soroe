@@ -1,19 +1,19 @@
 # Astro
 
-`.astro` components cannot run in a browser, so web-catalog renders them on the server with Astro's
+`.astro` components cannot run in a browser, so Soroe renders them on the server with Astro's
 Container API and places the HTML on the canvas. Framework components used as islands (React, Preact
 or Vue) get ordinary stories with the matching renderer.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
-import { astro } from 'web-catalog/astro';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
+import { astro } from 'soroe/astro';
 
 export default defineConfig({ ...astro({ islands: 'react', root: import.meta.dir }) });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["web-catalog/astro/plugin"]
+plugins = ["soroe/astro/plugin"]
 ```
 
 Install `astro` and `@astrojs/compiler` in the project. Declare `.astro` imports for TypeScript:
@@ -39,8 +39,8 @@ const { title, tone = 'info' } = Astro.props;
 Args become props. The `slots` arg maps slot names to HTML:
 
 ```ts file=src/components/Callout.stories.ts
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, waitFor } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, waitFor } from 'soroe/test';
 
 import Callout from './Callout.astro';
 

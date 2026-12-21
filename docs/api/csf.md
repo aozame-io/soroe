@@ -1,7 +1,7 @@
 # CSF
 
 Fields of the default export (meta) and of story objects. Types: `Meta`, `StoryObj` and `Story` from
-`web-catalog`.
+`soroe`.
 
 ## Meta
 

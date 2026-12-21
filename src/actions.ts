@@ -1,5 +1,5 @@
 /**
- * `web-catalog/actions`: Storybook's `storybook/actions`. `action(name)` is a handler whose calls
+ * `soroe/actions`: Storybook's `storybook/actions`. `action(name)` is a handler whose calls
  * show up in the Actions panel (a `fn()` spy, so `play` can assert it too).
  */
 import { action as named } from './frameworks/shared';

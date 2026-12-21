@@ -1,14 +1,14 @@
 # Visual tests
 
 Visual tests catch changes in appearance that functional tests miss: a broken layout, a wrong color, a
-missing icon. `web-catalog test --visual` takes a screenshot of every story after its play function and
+missing icon. `soroe test --visual` takes a screenshot of every story after its play function and
 accessibility check, and compares it pixel by pixel with an approved baseline image. Everything runs
 locally or in your CI: no external service, and no extra dependencies (the PNG codec and the image
 comparison are built in).
 
 ```sh
-bunx web-catalog test --visual   # compare; a missing baseline is created locally and fails on CI
-bunx web-catalog test -u         # accept the current look: rewrite the baselines, then commit them
+bunx soroe test --visual   # compare; a missing baseline is created locally and fails on CI
+bunx soroe test -u         # accept the current look: rewrite the baselines, then commit them
 ```
 
 Stories run in several browser pages at once, one fewer than the CPUs (as Storybook's test-runner
@@ -18,7 +18,7 @@ does). Change it with `--maxWorkers <n>`.
 
 Baselines are stored in `__visual__/<platform>/<story id>.png`. Fonts and anti-aliasing differ between
 operating systems, so each platform has its own folder: commit the baselines made on the same OS as
-your CI runs on. Change the folder with `visual.dir` in `web-catalog.config.ts`, or point a single run
+your CI runs on. Change the folder with `visual.dir` in `soroe.config.ts`, or point a single run
 elsewhere with `--snapshots <dir>`.
 
 When a story has no baseline yet, `--missing` decides what happens: `write` (create it), `fail` or
@@ -50,10 +50,10 @@ differences is also added to the job summary. Change the folder with `--report` 
 ## Settings per story
 
 `parameters.visual` (on a story, a meta or the preview) tunes the capture. The `visual` option of
-`web-catalog.config.ts` sets project-wide defaults with the same keys.
+`soroe.config.ts` sets project-wide defaults with the same keys.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -118,7 +118,7 @@ again (loaders, play function and all) for each one. Modes set on the preview or
 and merged by name, so a story can turn one off with `disable: true`.
 
 ```tsx file=src/components/Button.stories.tsx project=modes
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -153,11 +153,11 @@ When a story has modes, `viewports` is not used: give a mode a `viewport` instea
 
 ## Stable data: `isVisualTest()`
 
-`isVisualTest()` is `true` while `web-catalog test --visual` renders the story. Use it to replace data
+`isVisualTest()` is `true` while `soroe test --visual` renders the story. Use it to replace data
 that changes from run to run.
 
 ```ts file=src/clock.ts
-import { isVisualTest } from 'web-catalog';
+import { isVisualTest } from 'soroe';
 
 export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z') : new Date());
 ```
@@ -188,5 +188,5 @@ official Playwright image, which ships Chromium with its fonts:
 
 ```sh
 docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-noble \
-  sh -c 'npx web-catalog test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
+  sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```

@@ -31,7 +31,7 @@ function items(app: App): Item[][] {
     .map((s) => ({ title: s.label, run: s.run, keys: shortcuts ? keysLabel(s.keys) : undefined }));
   return [
     [
-      { title: 'About web-catalog', run: run.aboutPage },
+      { title: 'About soroe', run: run.aboutPage },
       ...(shortcuts ? [item('Keyboard shortcuts', 'shortcutsPage')] : []),
     ],
     [

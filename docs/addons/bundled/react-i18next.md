@@ -5,15 +5,15 @@ instance, and switches its language with the toolbar's **Locale** menu. It does 
 addon `storybook-react-i18next` does, with the same settings, and lists under that name too. It needs
 `i18next` and `react-i18next` in your project.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/react-i18next'] });
+export default defineConfig({ addons: ['soroe/addons/react-i18next'] });
 ```
 
 Set up i18next for the catalog in a file of its own:
 
-```ts file=.web-catalog/i18next.ts
+```ts file=.soroe/i18next.ts
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -34,8 +34,8 @@ export default i18n;
 Then give the preview the instance in `parameters.i18n`, and the locales in `initialGlobals`
 (`locale` is the first one, `locales` maps each id to the label of the menu):
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 import i18n from './i18next';
 
@@ -54,7 +54,7 @@ Components use `useTranslation()` as in your app:
 
 ```tsx file=src/Hello.stories.tsx
 import { useTranslation } from 'react-i18next';
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 function Hello() {
   const { t } = useTranslation();
@@ -70,4 +70,4 @@ export const InJapanese: StoryObj<typeof meta> = { globals: { locale: 'ja' } };
 
 The addon includes the [i18n addon](./i18n.md), so `<html lang dir>` follow the locale and a story
 can set `parameters.locale`; don't list both. With CSF Next, register it in `definePreview` as
-`addons: [i18nAddon()]`, with `i18nAddon` imported from `web-catalog/addons/react-i18next`.
+`addons: [i18nAddon()]`, with `i18nAddon` imported from `soroe/addons/react-i18next`.

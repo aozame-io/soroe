@@ -88,7 +88,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   try {
     await runBeforeAll(readAnnotations(preview).beforeAll);
   } catch (error) {
-    console.error('[web-catalog] Error in beforeAll hook:', error);
+    console.error('[soroe] Error in beforeAll hook:', error);
   }
   const index = await fetchIndex();
   const loader = createLoader(options.importers);
@@ -120,7 +120,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     },
     navigate: (target) => {
       const id = resolveStoryId(entries, target);
-      if (id === undefined) console.warn('[web-catalog] no story matches', target);
+      if (id === undefined) console.warn('[soroe] no story matches', target);
       else post({ type: 'navigate', id });
     },
     rerender: () => void run(() => controller.rerender()),
@@ -132,7 +132,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     try {
       setupOf(addon)?.(previewApi);
     } catch (error) {
-      console.error('[web-catalog] addon setup failed', error);
+      console.error('[soroe] addon setup failed', error);
     }
   }
 
@@ -208,7 +208,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const modeKeys = new Set<string>();
   let testGlobals: Record<string, unknown> = globals;
   Object.assign(globalThis, {
-    __WEB_CATALOG__: {
+    __SOROE__: {
       index,
       controller,
       storiesOf,
@@ -229,7 +229,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         return recorder.result(storyId);
       },
       /**
-       * For `web-catalog test --visual`: `parameters.visual` of the story on screen. The
+       * For `soroe test --visual`: `parameters.visual` of the story on screen. The
        * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
        */
       visualParameters: () => {

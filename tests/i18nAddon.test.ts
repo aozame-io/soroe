@@ -49,7 +49,7 @@ describe('manager: Locale tool', () => {
   const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as ManagerContext;
   const render = (): Node | (Node | null)[] | null =>
     visibleTools(ctx, 'start')
-      .find((t) => t.id === 'web-catalog/i18n/tool')
+      .find((t) => t.id === 'soroe/i18n/tool')
       ?.render(ctx) ?? null;
   const select = (): HTMLSelectElement => {
     const el = render();

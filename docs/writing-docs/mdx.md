@@ -2,17 +2,17 @@
 
 MDX files mix Markdown with components. Use them to write a component page by hand, or standalone
 pages such as an introduction or usage guidelines. MDX comes with the MDX addon,
-`web-catalog-addon-mdx`, as it does with Storybook's docs addon:
+`@soroe/addon-mdx`, as it does with Storybook's docs addon:
 
 ```sh
-bun add -d web-catalog-addon-mdx
+bun add -d @soroe/addon-mdx
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
-  addons: ['web-catalog-addon-mdx'],
+  addons: ['@soroe/addon-mdx'],
 });
 ```
 
@@ -30,12 +30,12 @@ satteri is much faster (measured on 4 cores, Bun 1.5.0):
 | install (npm, empty cache)          | 2.9 s, 104 packages, 9.9 MB | 1.0 s, 3 packages, 5.0 MB |
 
 By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it with `docs` in
-`web-catalog.config.ts`.
+`soroe.config.ts`.
 
 ## A component page
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -49,7 +49,7 @@ export const Disabled: Story = { args: { disabled: true } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'web-catalog/blocks';
+import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -80,7 +80,7 @@ replaces the generated Autodocs page. The [doc blocks](./doc-blocks.md) then ref
 Give the page its own title instead:
 
 ```mdx file=src/Introduction.mdx
-import { Meta } from 'web-catalog/blocks';
+import { Meta } from 'soroe/blocks';
 
 <Meta title="Introduction" />
 
@@ -94,7 +94,7 @@ Components for Acme's products. Start with the **Components** section in the sid
 MDX can import and render your components (React or hono/jsx):
 
 ```mdx file=src/Colors.mdx
-import { Meta } from 'web-catalog/blocks';
+import { Meta } from 'soroe/blocks';
 
 import { Button } from './components/Button';
 
@@ -114,12 +114,12 @@ satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install it
 
 ```ts nocheck
 import remarkGfm from 'remark-gfm';
-import { defineConfig } from 'web-catalog';
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   addons: [
     {
-      name: 'web-catalog-addon-mdx',
+      name: '@soroe/addon-mdx',
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
   ],
@@ -129,5 +129,5 @@ export default defineConfig({
 ## Notes
 
 - On the dev server, saving an MDX file recompiles that page alone and re-renders it.
-- MDX pages work with every renderer: the page itself is rendered by web-catalog, and stories inside it
+- MDX pages work with every renderer: the page itself is rendered by Soroe, and stories inside it
   use your renderer.

@@ -1,4 +1,4 @@
-/** `expect` of `web-catalog/test`: Vitest's expect + jest-dom matchers, built like Storybook's. */
+/** `expect` of `soroe/test`: Vitest's expect + jest-dom matchers, built like Storybook's. */
 import {
   chaiExpect,
   chaiUse,

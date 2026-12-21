@@ -1,8 +1,8 @@
 /**
- * `web-catalog/core-events`: channel event names, with the same names and values as Storybook's
+ * `soroe/core-events`: channel event names, with the same names and values as Storybook's
  * `storybook/internal/core-events`, so that addon code listening to them reads the same.
  *
- *   import { STORY_CHANGED } from 'web-catalog/core-events';
+ *   import { STORY_CHANGED } from 'soroe/core-events';
  *   addons.getChannel().on(STORY_CHANGED, (storyId) => { … });
  *
  * Only the events listed here are sent or handled. Browser-safe.

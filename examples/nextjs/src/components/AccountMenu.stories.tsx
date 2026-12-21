@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { cookies } from 'web-catalog/nextjs/headers.mock';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { cookies } from 'soroe/nextjs/headers.mock';
+import { expect } from 'soroe/test';
 
 import { AccountMenu } from './AccountMenu';
 

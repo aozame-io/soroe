@@ -27,7 +27,7 @@ export function getMetaObject(context, node) {
   return object.type === 'ObjectExpression' ? object : null;
 }
 
-/** `.storybook/preview`, `.web-catalog/preview.ts`, `../catalog.preview`… */
+/** `.storybook/preview`, `.soroe/preview.ts`, `../catalog.preview`… */
 const PREVIEW_PATH = /\/(?:catalog\.)?preview(?:\.(?:[cm]?js|jsx|[cm]?ts|tsx))?$/u;
 
 /**
@@ -146,7 +146,7 @@ export function namedExportIds(node) {
 /** @typedef {{ includeStories?: string[] | RegExp, excludeStories?: string[] | RegExp }} StoryFilters */
 
 /**
- * `includeStories` / `excludeStories` as web-catalog's indexer reads them: an array of strings or a
+ * `includeStories` / `excludeStories` as soroe's indexer reads them: an array of strings or a
  * regular expression literal. Anything else is ignored there, so it is ignored here too.
  * @param {TSESTree.ObjectExpression | null | undefined} meta
  * @returns {StoryFilters}
@@ -176,7 +176,7 @@ function matches(filter, key) {
 }
 
 /**
- * Whether a named export is a story, as web-catalog's indexer decides (`__`-prefixed names never are).
+ * Whether a named export is a story, as soroe's indexer decides (`__`-prefixed names never are).
  * @param {string} key
  * @param {StoryFilters} filters
  */
@@ -187,7 +187,7 @@ export function isExportStory(key, filters) {
 }
 
 /**
- * The name the sidebar shows for an export: `PrimaryButton` -> `Primary Button`. Same as web-catalog.
+ * The name the sidebar shows for an export: `PrimaryButton` -> `Primary Button`. Same as soroe.
  * @param {string} key
  */
 export function storyNameFromExport(key) {

@@ -19,7 +19,7 @@ Fields every type accepts:
 A panel's `title` can be a function returning DOM, to show a count or a badge.
 
 ```ts file=addons/inspector/manager.ts
-import { addons, h, toolButton, types, useStorybookApi } from 'web-catalog/manager';
+import { addons, h, toolButton, types, useStorybookApi } from 'soroe/manager';
 
 function CopyIdTool(): HTMLElement {
   const api = useStorybookApi();
@@ -43,8 +43,8 @@ addons.register('acme/inspector', () => {
 });
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ addons: ['./addons/inspector'] });
 ```

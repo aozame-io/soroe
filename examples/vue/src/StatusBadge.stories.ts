@@ -1,5 +1,5 @@
+import type { Meta, StoryObj } from 'soroe';
 import { h } from 'vue';
-import type { Meta, StoryObj } from 'web-catalog';
 
 import CardFrame from './CardFrame.vue';
 import StatusBadge from './StatusBadge.vue';

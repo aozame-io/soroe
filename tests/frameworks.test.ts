@@ -118,10 +118,7 @@ describe('framework examples build', () => {
         join(dir, 'src/A.stories.tsx'),
         "export default { title: 'A' };\nexport const B = { render: () => <b>no React import</b> };\n",
       );
-      await Bun.write(
-        join(dir, 'web-catalog.config.ts'),
-        "export default { renderer: 'react' };\n",
-      );
+      await Bun.write(join(dir, 'soroe.config.ts'), "export default { renderer: 'react' };\n");
       const outDir = join(dir, 'out');
       // As the CLI runs: Bun's bundler also reads the tsconfig of the working folder
       const cwd = process.cwd();
@@ -204,11 +201,11 @@ describe('framework renderers are bundled from the project', () => {
     ['lit', 'lit.ts', "from 'lit'"],
   ])('%s', async (name, file, framework) => {
     const root = join(examples, name);
-    const copy = join(root, 'node_modules/.cache/web-catalog/renderers', file);
+    const copy = join(root, 'node_modules/.cache/soroe/renderers', file);
     const entry = await writePreviewEntry(await loadConfig(root), []);
     expect(await Bun.file(entry).text()).toContain(copy);
     const code = await Bun.file(copy).text();
-    // The framework resolves from the project (the copy its components use); web-catalog's own files by path
+    // The framework resolves from the project (the copy its components use); soroe's own files by path
     expect(code).toContain(framework);
     expect(code).not.toMatch(/from '\.\.?\//u);
   });

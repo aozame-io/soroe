@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { orders } from '../../../shared/data';
 import { tablePages, tableSorts } from '../../../shared/plays';

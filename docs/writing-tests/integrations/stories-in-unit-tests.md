@@ -8,10 +8,10 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { composeStories, setProjectAnnotations } from 'web-catalog';
-import { defaultRender } from 'web-catalog/react';
+import { composeStories, setProjectAnnotations } from 'soroe';
+import { defaultRender } from 'soroe/react';
 
-import preview from '../../.web-catalog/preview';
+import preview from '../../.soroe/preview';
 import * as stories from './Button.stories';
 
 // Tell React that this is a test environment, so act() works without warnings
@@ -47,7 +47,7 @@ test('args can be overridden', () => {
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -59,8 +59,8 @@ export const Primary: Story = { args: { primary: true } };
 export const Disabled: Story = { args: { disabled: true } };
 ```
 
-```ts file=.web-catalog/preview.ts
-import type { Preview } from 'web-catalog';
+```ts file=.soroe/preview.ts
+import type { Preview } from 'soroe';
 
 const preview: Preview = { parameters: { layout: 'centered' } };
 
@@ -72,7 +72,7 @@ Each composed story is a function that takes extra args and returns what the ren
 and `play`. `composeStory(story, meta)` composes a single one.
 
 - `defaultRender` is needed for stories without a `render` function. Each renderer exports one
-  (`web-catalog/react`, `web-catalog/vue`...).
+  (`soroe/react`, `soroe/vue`...).
 - Pass addon preview modules too, if stories depend on them:
   `setProjectAnnotations([addonPreview, preview])`.
 - `Primary.play({ canvasElement })` runs the play function against the element you mounted into.

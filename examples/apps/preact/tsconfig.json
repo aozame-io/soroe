@@ -4,6 +4,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src", ".web-catalog", "*.ts", "../shared", "../../../types"],
+  "include": ["src", ".soroe", "*.ts", "../shared", "../../../types"],
   "exclude": ["../shared/public"]
 }

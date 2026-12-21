@@ -2,14 +2,14 @@
  * Config preset for Nuxt projects:
  *
  * ```ts
- * // web-catalog.config.ts
- * import { defineConfig } from 'web-catalog';
- * import { nuxt } from 'web-catalog/nuxt';
+ * // soroe.config.ts
+ * import { defineConfig } from 'soroe';
+ * import { nuxt } from 'soroe/nuxt';
  *
  * export default defineConfig({ ...nuxt(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`web-catalog/nuxt/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`soroe/nuxt/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

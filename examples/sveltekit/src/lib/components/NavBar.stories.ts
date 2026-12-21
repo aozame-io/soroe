@@ -1,6 +1,6 @@
 import { page } from '$app/state';
 import NavBar from '$ui/NavBar.svelte';
-import { assert, find, type Meta, type StoryObj } from 'web-catalog';
+import { assert, find, type Meta, type StoryObj } from 'soroe';
 
 /** `$app/state` の `page` は beforeEach で書く（Storybook 11 と同じ。`$ui` は svelte.config.js の kit.alias）。 */
 const meta = {

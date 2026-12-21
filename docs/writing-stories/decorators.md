@@ -7,7 +7,7 @@ context, and returns what to render instead.
 ## Wrapping a story
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -38,8 +38,8 @@ renderer understands (an HTML string, a Vue component with `<story />`, a Svelte
 The second argument is the story context: `args`, `globals`, `parameters`, `title`, `name`,
 `viewMode` and more. A common use is a theme switch driven by a toolbar global:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   globalTypes: {
@@ -89,7 +89,7 @@ export const useTheme = () => useContext(ThemeContext);
 ```
 
 ```tsx file=src/components/ThemedLabel.stories.tsx project=provider
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { ThemeProvider, useTheme } from '../theme';
 
@@ -125,4 +125,4 @@ ones you write yourself.
 
 Decorators may use the hooks of their framework (with React, a decorator is rendered as a component).
 Framework-independent hooks such as `useArgs`, `useGlobals`, `useParameter`, `useEffect` and
-`useChannel` are available from `web-catalog/preview-api` (see [Addons API](../addons/addons-api.md#preview)).
+`useChannel` are available from `soroe/preview-api` (see [Addons API](../addons/addons-api.md#preview)).

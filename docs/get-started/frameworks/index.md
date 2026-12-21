@@ -1,6 +1,6 @@
 # Frameworks
 
-A **renderer** turns what a story returns into DOM on the canvas. web-catalog ships one for each of
+A **renderer** turns what a story returns into DOM on the canvas. Soroe ships one for each of
 these libraries, and re-renders with new args without remounting, so a component keeps its state
 when you change a control.
 
@@ -15,11 +15,11 @@ when you change a control.
 | No framework  | `vanilla`  | HTML strings, DOM nodes, Web Components, mount functions | [HTML & Web Components](./html.md) |
 
 `init` and the dev server pick the renderer from your `package.json` (React, then Preact, Vue,
-Svelte, Lit and hono). Set it explicitly in `web-catalog.config.ts` when a project has more than
+Svelte, Lit and hono). Set it explicitly in `soroe.config.ts` when a project has more than
 one of them:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'react' });
 ```
@@ -30,12 +30,12 @@ For components written for an application framework, a preset adds the renderer,
 (router, headers, images...) and the path aliases that framework uses. The framework itself is not
 started.
 
-| Framework | Preset                  | Page                        |
-| --------- | ----------------------- | --------------------------- |
-| Next.js   | `web-catalog/nextjs`    | [Next.js](./nextjs.md)      |
-| Nuxt      | `web-catalog/nuxt`      | [Nuxt](./nuxt.md)           |
-| SvelteKit | `web-catalog/sveltekit` | [SvelteKit](./sveltekit.md) |
-| Astro     | `web-catalog/astro`     | [Astro](./astro.md)         |
+| Framework | Preset            | Page                        |
+| --------- | ----------------- | --------------------------- |
+| Next.js   | `soroe/nextjs`    | [Next.js](./nextjs.md)      |
+| Nuxt      | `soroe/nuxt`      | [Nuxt](./nuxt.md)           |
+| SvelteKit | `soroe/sveltekit` | [SvelteKit](./sveltekit.md) |
+| Astro     | `soroe/astro`     | [Astro](./astro.md)         |
 
 ## Your own renderer
 

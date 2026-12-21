@@ -1,5 +1,5 @@
 /**
- * `web-catalog test --coverage`: which files count, and the reports (lcov, Istanbul JSON for
+ * `soroe test --coverage`: which files count, and the reports (lcov, Istanbul JSON for
  * `nyc report` and other tools, and a table on the terminal).
  */
 import { mkdir } from 'node:fs/promises';
@@ -31,7 +31,7 @@ const DEFAULT_EXCLUDE = [
   '**/*.{test,spec}.*',
   '**/__tests__/**',
   '**/__mocks__/**',
-  '**/.web-catalog/**',
+  '**/.soroe/**',
   '**/.storybook/**',
   '**/coverage/**',
 ];

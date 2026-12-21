@@ -54,7 +54,7 @@ async function fetchRefIndex(ref: Ref): Promise<unknown> {
       // Network / CORS / JSON error: try the next format, then give up on this ref.
     }
   }
-  console.warn(`[web-catalog] could not load the index of ref "${ref.id}" from ${ref.url}`);
+  console.warn(`[soroe] could not load the index of ref "${ref.id}" from ${ref.url}`);
   return undefined;
 }
 

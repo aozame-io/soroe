@@ -52,12 +52,12 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
-    log.warn('module mocks are ignored by this dev server: start it with `web-catalog dev`');
+    log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');
   }
   // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
   if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
     log.warn(
-      `bunfig.toml plugins of ${config.root} are only used when web-catalog starts there (run it from that directory)`,
+      `bunfig.toml plugins of ${config.root} are only used when soroe starts there (run it from that directory)`,
     );
   }
 
@@ -108,7 +108,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       },
       fetch(req, srv) {
         const url = new URL(req.url);
-        if (url.pathname === '/__web-catalog/ws') {
+        if (url.pathname === '/__soroe/ws') {
           return srv.upgrade(req, { data: undefined })
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
@@ -292,6 +292,6 @@ const TEMP_FILE = /~$|\.swp$|\.tmp$/u;
 function isIgnored(root: string, ignored: string[], filename: string): boolean {
   const full = join(root, filename);
   if (ignored.some((dir) => full === dir || full.startsWith(dir + sep))) return true;
-  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.web-catalog')) return true;
+  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.soroe')) return true;
   return TEMP_FILE.test(full);
 }

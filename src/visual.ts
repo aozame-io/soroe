@@ -1,5 +1,5 @@
 /**
- * Baselines and reports of the visual tests (`web-catalog test --visual`).
+ * Baselines and reports of the visual tests (`soroe test --visual`).
  *
  * Baselines are plain PNG files under `<dir>/<platform>/`, meant to be committed. The platform is
  * part of the path because fonts and anti-aliasing differ between macOS, Linux and Windows:

@@ -1,6 +1,6 @@
 // Ported from storybook-addon-remix-react-router 8.0.0, Apache-2.0, Copyright (c) 2023-Present
-// Jonathan MASSUCHETTI (src/addons/reactRouter/LICENSE). Changed for web-catalog: stricter types,
-// and web-catalog's preview API instead of Storybook's.
+// Jonathan MASSUCHETTI (src/addons/reactRouter/LICENSE). Changed for soroe: stricter types,
+// and soroe's preview API instead of Storybook's.
 export const ADDON_ID = 'storybook/react-router-v6';
 export const PANEL_ID = `${ADDON_ID}/panel`;
 export const PARAM_KEY = `reactRouter`;

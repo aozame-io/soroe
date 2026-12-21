@@ -1,5 +1,5 @@
 /**
- * The visual part of `web-catalog test --visual`: per story, screenshot every mode / viewport
+ * The visual part of `soroe test --visual`: per story, screenshot every mode / viewport
  * through the Chrome DevTools Protocol and check it against the baseline (see ./visual.ts).
  */
 import { appendFile } from 'node:fs/promises';
@@ -61,7 +61,7 @@ async function renderMode(
 ): Promise<void> {
   const raw: unknown = await withTimeout(
     view.evaluate(
-      `globalThis.__WEB_CATALOG__.test(${JSON.stringify(entry.id)}, ${JSON.stringify(globals)})`,
+      `globalThis.__SOROE__.test(${JSON.stringify(entry.id)}, ${JSON.stringify(globals)})`,
     ),
     timeout,
     entry.id,
@@ -78,7 +78,7 @@ export async function checkVisual(
   entry: IndexEntry,
   run: VisualRun,
 ): Promise<VisualResult[]> {
-  const fromStory: unknown = await view.evaluate('globalThis.__WEB_CATALOG__.visualParameters()');
+  const fromStory: unknown = await view.evaluate('globalThis.__SOROE__.visualParameters()');
   const layers = isRecord(fromStory) ? fromStory : {};
   const settings = mergeVisualSettings(
     run.defaults,
@@ -125,7 +125,7 @@ export async function checkVisual(
       }
     }
   } finally {
-    await view.evaluate('globalThis.__WEB_CATALOG__.endCapture()');
+    await view.evaluate('globalThis.__SOROE__.endCapture()');
     await setViewport(view, DEFAULT_VIEWPORT);
     if (media) await setMedia(view, {});
   }

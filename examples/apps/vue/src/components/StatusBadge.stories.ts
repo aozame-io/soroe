@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import StatusBadge from './StatusBadge.vue';
 

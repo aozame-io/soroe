@@ -19,7 +19,7 @@ export default defineRule(
     messages: {
       shouldHaveStoryExport: 'The file should have at least one story export',
       shouldHaveStoryExportWithFilters:
-        'The file should have at least one story export. Make sure the includeStories/excludeStories you defined are correct, otherwise web-catalog will not use any stories for this file.',
+        'The file should have at least one story export. Make sure the includeStories/excludeStories you defined are correct, otherwise soroe will not use any stories for this file.',
     },
     schema: [],
   },

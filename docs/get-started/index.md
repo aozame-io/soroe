@@ -1,7 +1,7 @@
 # Get started
 
-web-catalog is a workshop for building and reviewing UI components on their own, outside your app.
-You describe each interesting state of a component as a **story**, and web-catalog gives you a
+Soroe is a workshop for building and reviewing UI components on their own, outside your app.
+You describe each interesting state of a component as a **story**, and Soroe gives you a
 browsable catalog of them: a sidebar of every component, a canvas that renders the selected story,
 and panels to change its inputs, watch its events, run its interaction tests and check its
 accessibility.
@@ -15,7 +15,7 @@ stories work without changes (see [Migrate from Storybook](../migration.md)).
 
 | Page                                  | What you learn                                                     |
 | ------------------------------------- | ------------------------------------------------------------------ |
-| [Install](./install.md)               | Add web-catalog to a project and start the dev server              |
+| [Install](./install.md)               | Add Soroe to a project and start the dev server                    |
 | [What's a story?](./whats-a-story.md) | Write your first stories and see how args turn into renders        |
 | [Browse stories](./browse-stories.md) | Find your way around the catalog: sidebar, canvas, toolbar, panels |
 | [Frameworks](./frameworks.md)         | Set up React, Preact, Vue, Svelte, Lit, hono/jsx or plain HTML     |
@@ -26,9 +26,9 @@ After that, [Writing stories](../writing-stories/index.md) covers the story form
 
 ## What you need
 
-- Bun 1.5.0 or later. You can also install web-catalog with npm, pnpm or Yarn: when no suitable Bun
-  is found, the `web-catalog` command downloads one the first time it runs (see
+- Bun 1.5.0 or later. You can also install Soroe with npm, pnpm or Yarn: when no suitable Bun
+  is found, the `soroe` command downloads one the first time it runs (see
   [Install](./install.md#without-bun)).
 - One of the supported UI libraries, or none at all (plain HTML strings, DOM nodes and Web Components
   work too).
-- Chrome or Chromium, only for `web-catalog test` (rendering every story headlessly).
+- Chrome or Chromium, only for `soroe test` (rendering every story headlessly).

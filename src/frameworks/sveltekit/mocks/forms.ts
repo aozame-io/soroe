@@ -1,5 +1,5 @@
 /**
- * `$app/forms` (and `web-catalog/sveltekit/forms.mock`), as Storybook's SvelteKit framework mocks it
+ * `$app/forms` (and `soroe/sveltekit/forms.mock`), as Storybook's SvelteKit framework mocks it
  * (src/mocks/app/forms.ts): `use:enhance` runs SvelteKit's submit flow, with `formAction` in place
  * of the request to the server. Set the result in `beforeEach`:
  * `formAction.mockResolvedValue({ type: 'failure', status: 400, data: { error: 'Invalid email' } })`.

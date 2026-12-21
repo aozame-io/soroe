@@ -1,2 +1,2 @@
-/** `web-catalog/addons/design`: register with `addons: ['web-catalog/addons/design']` (loads `./manager`). */
+/** `soroe/addons/design`: register with `addons: ['soroe/addons/design']` (loads `./manager`). */
 export type { DesignSpec } from './spec';

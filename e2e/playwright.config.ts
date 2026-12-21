@@ -4,7 +4,7 @@
  * - プロジェクトは `dev` と `build` の 2 本。同じ spec を、dev サーバーと静的ビルドの配信の両方に当てる。
  *   片方だけ回すときは `E2E_MODE=dev` / `E2E_MODE=build`（立てるサーバーも減る）。
  * - Chrome は Playwright が入れたもの。別の Chromium を使うときは BUN_CHROME_PATH
- *   （`web-catalog test` と同じ変数）にパスを入れる。
+ *   （`soroe test` と同じ変数）にパスを入れる。
  */
 import { defineConfig, devices } from '@playwright/test';
 

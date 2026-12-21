@@ -10,7 +10,7 @@
  *
  * So in dev every story file accepts its own updates, as Storybook's Vite builder does: Bun then
  * runs the story file again with the new component and hands the new module to the preview, which
- * renders it in place. The plugin is added to the bunfig that `web-catalog dev` starts the server
+ * renders it in place. The plugin is added to the bunfig that `soroe dev` starts the server
  * with (`servePlugin.ts`), after the project's own plugins: a plugin that compiles story files
  * itself (Nuxt's auto-imports) calls {@link hotStory} on its output instead.
  */
@@ -90,7 +90,7 @@ export function storyHotPlugin(root: string, globs: string[], hot = true): BunPl
     return patterns.some((p) => p.match(rel));
   };
   return {
-    name: 'web-catalog:story-hot',
+    name: 'soroe:story-hot',
     setup(build) {
       build.onLoad({ filter: storyFilter(globs) }, async ({ path }) => {
         const ext = /\.[cm]?(?<ext>[jt]sx?)$/u.exec(path)?.groups?.['ext'];

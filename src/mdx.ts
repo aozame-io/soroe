@@ -1,6 +1,6 @@
 /**
  * MDX docs pages (`*.mdx`). Read statically for the index, and compiled by the MDX addon
- * (`web-catalog-addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
+ * (`@soroe/addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
  * so that both the dev server and `build` import plain JS. Without the addon, `.mdx` files are left
  * out of the catalog with a warning, as Storybook does without its docs addon.
  */
@@ -179,7 +179,7 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
 const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
 /** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
-/** Storybook's doc blocks modules, which pages written for Storybook import: web-catalog's blocks. */
+/** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
 const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
 
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
@@ -210,7 +210,7 @@ async function resolveBareImports(code: string, fromDir: string): Promise<string
 function mdxDir(root: string, cacheDir: string): string {
   const inNodeModules = cacheDir.split(/[\\/]/u).includes('node_modules');
   return inNodeModules
-    ? join(tmpdir(), 'web-catalog-mdx', Bun.hash(root).toString(36))
+    ? join(tmpdir(), 'soroe-mdx', Bun.hash(root).toString(36))
     : join(cacheDir, 'mdx');
 }
 
@@ -223,7 +223,7 @@ export async function compileMdx(
   const addon = mdxAddon(config.addons);
   if (addon === undefined) {
     throw new Error(
-      `${relative(root, file)}: MDX pages need the MDX addon. Install it with "bun add -d ${MDX_ADDON}" and add '${MDX_ADDON}' to addons in web-catalog.config.ts.`,
+      `${relative(root, file)}: MDX pages need the MDX addon. Install it with "bun add -d ${MDX_ADDON}" and add '${MDX_ADDON}' to addons in soroe.config.ts.`,
     );
   }
   const source = await Bun.file(file).text();

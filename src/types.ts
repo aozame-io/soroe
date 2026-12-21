@@ -124,7 +124,7 @@ export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknow
  * What loaders and `beforeEach` / `afterEach` hooks are typed with. Checked bivariantly (a method's
  * parameter) and without a required `argTypes`, like Storybook's `StoryContext`, so that loaders and
  * hooks typed with Storybook's types (e.g. `mswLoader()` of msw-storybook-addon) fit: the context
- * web-catalog passes has the fields they read, not every field of Storybook's type.
+ * soroe passes has the fields they read, not every field of Storybook's type.
  */
 export type HookContext<TArgs = Args> = Omit<StoryContext<TArgs>, 'argTypes'> &
   Partial<Pick<StoryContext<TArgs>, 'argTypes'>>;
