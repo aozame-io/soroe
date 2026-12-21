@@ -6,6 +6,7 @@ Bun だけで動く、軽くて速い UI コンポーネントのカタログ。
 - **Bun ネイティブ**: dev サーバーは `Bun.serve` の HTML ルート（HMR とエラーオーバーレイつき）、ビルドは `Bun.build`、ストーリーの一覧は `Bun.Transpiler.scan` で実行せずに読む。Markdown は Bun 組み込みのパーサー（`Bun.markdown`）
 - **レンダラー**: React 18/19、Preact、Vue 3（単一ファイルコンポーネント）、Svelte 5（runes）、Lit、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
 - **依存ゼロの実行時**: manager の画面はフレームワークを使わず、配る JS は manager と preview だけ
+- **入れても依存が増えない**: `web-catalog/test` が使う Testing Library・Vitest の expect / spy・chai と、A11y の axe-core は、Storybook の `storybook/test` と同じくパッケージの中に同梱してある（`vendor/`。npm で入れたときの node_modules が約 13 MB・35 パッケージ減る）
 
 例（React・15 ストーリー）の静的ビルドは、4 コアのクラウド環境で約 55〜65 ms（`web-catalog build` が表示する値、5 回の中央値付近。マシンで変わる）。出力は約 980 KB で、うち約 680 KB は a11y チェック用の axe-core。これは別ファイルに分かれていて、チェックが動くときだけ読み込まれる（`parameters.a11y.test: 'off'` なら読まない）。
 

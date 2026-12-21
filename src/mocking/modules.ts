@@ -12,11 +12,12 @@
  * the preview file, which are read statically (never executed), as in Storybook.
  */
 import { mkdir } from 'node:fs/promises';
-import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join } from 'node:path';
 
 import type { BunPlugin, JavaScriptLoader } from 'bun';
 
 import { isRecord } from '../guards';
+import { ownPath } from '../ownPaths';
 
 export type MockSpec = string | { path: string; spy?: boolean | undefined };
 
@@ -30,7 +31,7 @@ export type MockEntry = {
   spy: boolean;
 };
 
-const RUNTIME = resolve(import.meta.dir, 'runtime.ts');
+const RUNTIME = ownPath('#internal/mocking/runtime');
 const EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
 /** `sb.mock(import('../lib/session'))`, `sb.mock('../lib/session', { spy: true })`. */
@@ -252,7 +253,7 @@ export function decodeMocks(json: string | undefined): { entries: MockEntry[]; c
   return { entries, cacheDir: typeof data['cacheDir'] === 'string' ? data['cacheDir'] : '' };
 }
 
-const SERVE_PLUGIN = resolve(import.meta.dir, 'servePlugin.ts');
+const SERVE_PLUGIN = ownPath('#internal/mocking/servePlugin');
 
 /**
  * bunfig for the restarted dev server: the user's own bunfig (if any) plus our plugin under

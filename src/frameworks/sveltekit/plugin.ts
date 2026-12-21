@@ -16,21 +16,21 @@ import { isAbsolute, join, resolve } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { isRecord } from '../../guards';
+import { ownPath } from '../../ownPaths';
 import { setupSvelte } from '../../plugins/svelte';
 import { publicEnv } from '../env';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
 
-const MOCKS = resolve(import.meta.dir, 'mocks');
 const ENV_NAMESPACE = 'web-catalog-sveltekit-env';
 
 const APP: Record<string, string> = {
-  '$app/navigation': 'navigation.ts',
-  '$app/stores': 'stores.ts',
+  '$app/navigation': 'navigation',
+  '$app/stores': 'stores',
   '$app/state': 'state.svelte.ts',
-  '$app/environment': 'environment.ts',
-  '$app/paths': 'paths.ts',
-  '$app/forms': 'forms.ts',
+  '$app/environment': 'environment',
+  '$app/paths': 'paths',
+  '$app/forms': 'forms',
 };
 
 /** `kit.alias` and `kit.files.lib` of svelte.config.js, when it can be imported here. */
@@ -85,7 +85,7 @@ const svelteKitPlugin: BunPlugin = {
     build.onResolve({ filter: /^\$app\/\w+$/u }, ({ path }) => {
       const file = APP[path];
       if (file === undefined) throw new Error(`sveltekit: ${path} is not available in the catalog`);
-      return { path: resolve(MOCKS, file) };
+      return { path: ownPath(`#internal/frameworks/sveltekit/mocks/${file}`) };
     });
     build.onResolve({ filter: /^\$env\/(?:static|dynamic)\/(?:public|private)$/u }, ({ path }) => {
       if (path.endsWith('private'))

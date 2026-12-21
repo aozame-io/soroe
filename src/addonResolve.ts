@@ -8,11 +8,12 @@
  *   are loaded when they exist, and `<name>/preset` is applied when it exists.
  * - `{ name, options }`: the same, with `options` handed to the preset.
  */
-import { basename, extname, isAbsolute, join, resolve } from 'node:path';
+import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { AddonEntry } from './define';
 import { isRecord, stringArray } from './guards';
+import { ownPath } from './ownPaths';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -23,8 +24,6 @@ export type ResolvedAddon = {
   previewAnnotations: string[];
 };
 
-const ADDONS = resolve(import.meta.dir, 'addons');
-
 /**
  * Addons that are part of the core, like Storybook's measure: on unless `features` turns them off.
  * The optional ones (themes, pseudo-states, links, design, msw, i18n) are listed in `addons` by the user,
@@ -33,8 +32,8 @@ const ADDONS = resolve(import.meta.dir, 'addons');
 export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   {
     id: 'measure',
-    managerEntries: [join(ADDONS, 'measure/manager.ts')],
-    previewAnnotations: [join(ADDONS, 'measure/preview.ts')],
+    managerEntries: [ownPath('#internal/addons/measure/manager')],
+    previewAnnotations: [ownPath('#internal/addons/measure/preview')],
   },
 ];
 

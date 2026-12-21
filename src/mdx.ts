@@ -10,9 +10,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { autoTitle, combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { isRecord } from './guards';
+import { ownDir } from './ownPaths';
 import type { IndexEntry } from './types';
 
-const JSX_SOURCE = join(import.meta.dir, 'client/mdx');
+/** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
+const JSX_SOURCE = ownDir('#internal/client/mdx/jsx-runtime');
 const NAMESPACE_IMPORT =
   /import\s+\*\s+as\s+(?<name>[\w$]+)\s+from\s+(?<q>['"])(?<spec>[^'"]+)\k<q>/gu;
 const META = /<Meta\b(?<attrs>[^>]*?)\/?>/u;

@@ -5,6 +5,7 @@ import { resolveAddons, type ResolvedAddon } from './addonResolve';
 import type { AddonEntry, Features, RendererName, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
+import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
@@ -75,13 +76,13 @@ const PREVIEW_FILES = [
 ];
 
 const BUILTIN_RENDERERS: Record<RendererName, string> = {
-  react: resolve(import.meta.dir, 'renderers/react.tsx'),
-  vanilla: resolve(import.meta.dir, 'renderers/vanilla.ts'),
-  hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
-  preact: resolve(import.meta.dir, 'renderers/preact.tsx'),
-  vue: resolve(import.meta.dir, 'renderers/vue.ts'),
-  svelte: resolve(import.meta.dir, 'renderers/svelte.ts'),
-  lit: resolve(import.meta.dir, 'renderers/lit.ts'),
+  react: ownPath('#internal/renderers/react'),
+  vanilla: ownPath('#internal/renderers/vanilla'),
+  hono: ownPath('#internal/renderers/hono'),
+  preact: ownPath('#internal/renderers/preact'),
+  vue: ownPath('#internal/renderers/vue'),
+  svelte: ownPath('#internal/renderers/svelte'),
+  lit: ownPath('#internal/renderers/lit'),
 };
 
 function isBuiltinRenderer(name: string): name is RendererName {

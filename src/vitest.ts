@@ -21,6 +21,7 @@ import { basename, join, relative, resolve } from 'node:path';
 import { loadConfig, type ResolvedConfig } from './config';
 import { autoTitle } from './csf';
 import { isRecord } from './guards';
+import { ownPath } from './ownPaths';
 import type { TagFilter } from './storyTest';
 
 export type WebCatalogTestOptions = {
@@ -40,7 +41,7 @@ export type WebCatalogVitePlugin = {
   transform: (code: string, id: string) => { code: string; map: null } | undefined;
 };
 
-const RUNTIME = resolve(import.meta.dir, 'storyTest.ts');
+const RUNTIME = ownPath('#internal/storyTest');
 
 const json = (v: string | object): string => JSON.stringify(v);
 const noStoryFiles = (): boolean => false;

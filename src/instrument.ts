@@ -1,5 +1,4 @@
-import type { BoundFunctions, queries } from '@testing-library/dom';
-import type { UserEvent } from '@testing-library/user-event';
+import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
 /**
  * The hook that lets the Interactions panel list (and the debugger pause) what a `play` function

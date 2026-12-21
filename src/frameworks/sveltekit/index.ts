@@ -11,13 +11,12 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`web-catalog/sveltekit/plugin`).
  */
-import { resolve } from 'node:path';
-
 import type { UserConfig } from '../../define';
+import { ownPath } from '../../ownPaths';
 
 export function sveltekit(): UserConfig {
   return {
-    renderer: resolve(import.meta.dir, 'renderer.ts'),
+    renderer: ownPath('#internal/frameworks/sveltekit/renderer'),
     stories: ['src/**/*.stories.{ts,js}'],
     docs: ['src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     // `src/lib/components/Button.svelte` → `components/Button`

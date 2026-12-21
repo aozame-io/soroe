@@ -12,10 +12,11 @@ import type { loadRenderers as LoadRenderersFn } from 'astro/virtual-modules/con
 import type { ResolvedConfig } from '../../config';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
+import { ownPath } from '../../ownPaths';
 import { requestKey, STATIC_DIR, toRequest, type AstroRequest, type AstroResult } from './key';
 import { astroId } from './plugin';
 
-const PLUGIN = resolve(import.meta.dir, 'plugin.ts');
+const PLUGIN = ownPath('#internal/frameworks/astro/plugin');
 const FILE = Symbol.for('web-catalog.astro.file');
 
 /** True when the project's bunfig.toml lists `web-catalog/astro/plugin`. */
@@ -35,7 +36,7 @@ function register(): void {
     name: 'web-catalog:astro-server',
     setup(build) {
       build.onResolve({ filter: /^astro:assets$/u }, () => ({
-        path: resolve(import.meta.dir, 'mocks/assets.ts'),
+        path: ownPath('#internal/frameworks/astro/mocks/assets'),
       }));
       build.onLoad({ filter: /\.astro$/u }, async ({ path }) => {
         const { transform } = await import('@astrojs/compiler');

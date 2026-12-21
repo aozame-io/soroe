@@ -11,9 +11,8 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`web-catalog/nextjs/plugin`).
  */
-import { resolve } from 'node:path';
-
 import type { UserConfig } from '../../define';
+import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
 
 export type NextjsOptions = {
@@ -24,7 +23,7 @@ export type NextjsOptions = {
 export function nextjs(options: NextjsOptions = {}): UserConfig {
   const root = options.root ?? process.cwd();
   return {
-    renderer: resolve(import.meta.dir, 'renderer.tsx'),
+    renderer: ownPath('#internal/frameworks/nextjs/renderer'),
     stories: ['{app,src,components,ui}/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['{app,src,components,ui,docs}/**/*.mdx', 'docs/**/*.md'],
     // `web-catalog build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml
