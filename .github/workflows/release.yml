@@ -101,16 +101,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: mise（node だけ。npm 11.5.1 以上が要る）
+      - name: mise（node と bun、依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.13
-          install_args: node
+          # node は npm 11.5.1 以上のため（Trusted Publishing）。bun は mise の postinstall が依存を入れ、
+          # 同梱物（package.json の files にある生成物）を書き出すため
+          install_args: node bun
           # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
-        env:
-          # 依存は要らない（TypeScript のまま出すのでビルドが無い）。mise の postinstall の bun install を飛ばす
-          SKIP_DEPS: '1'
+      - name: 公開物がそろっているか
+        # npm は files に書いたパスが無くても黙って飛ばすので、欠けた tarball を出さないようにここで止める
+        run: |
+          missing=0
+          while IFS= read -r path; do
+            if [[ ! -e $path ]]; then
+              echo "::error file=package.json::files の $path が無い（生成物なら mise の postinstall で作られるはず）"
+              missing=1
+            fi
+          done < <(jq -r '.files[]' package.json)
+          exit "$missing"
       - name: npm に公開
         if: needs.version.outputs.publish == 'true'
         env:
