@@ -1,0 +1,60 @@
+/**
+ * The dev server's review endpoints: the manager reads the review and takes or dismisses it, and
+ * `soroe tools review create` publishes one. Every change is pushed to the open managers.
+ */
+import type { StoryIndex } from '../types';
+import {
+  createReviewStore,
+  isReview,
+  reviewProblems,
+  unknownStoryIds,
+  type ReviewState,
+} from './store';
+
+export const REVIEW_ENDPOINT = '/__soroe/review';
+
+export type ReviewMessage = { type: 'review'; review: ReviewState };
+
+const json = (body: unknown, status = 200): Response =>
+  Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
+
+export function reviewRoutes(
+  index: () => Promise<StoryIndex>,
+  broadcast: (msg: ReviewMessage) => void,
+) {
+  const store = createReviewStore();
+  const changed = (): Response => {
+    const review = store.state();
+    broadcast({ type: 'review', review });
+    return json(review);
+  };
+  return {
+    state: store.state,
+    async respond(req: Request, pathname: string): Promise<Response | undefined> {
+      if (pathname === REVIEW_ENDPOINT) {
+        if (req.method === 'GET') return json(store.state());
+        if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+        const body: unknown = await req.json().catch(() => undefined);
+        if (!isReview(body)) return json({ problems: reviewProblems(body) }, 400);
+        const unknownIds = unknownStoryIds(body, await index());
+        if (unknownIds.length > 0) return json({ unknownIds }, 422);
+        store.publish(body);
+        return changed();
+      }
+      if (req.method !== 'POST') return undefined;
+      if (pathname === `${REVIEW_ENDPOINT}/accept`) {
+        store.accept();
+        return changed();
+      }
+      if (pathname === `${REVIEW_ENDPOINT}/dismiss`) {
+        store.dismiss();
+        return changed();
+      }
+      return undefined;
+    },
+    /** Project files changed now. */
+    filesChanged(): void {
+      if (store.markStale(Date.now())) broadcast({ type: 'review', review: store.state() });
+    },
+  };
+}

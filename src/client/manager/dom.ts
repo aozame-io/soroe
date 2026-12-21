@@ -88,6 +88,7 @@ const ICONS = {
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
+  back: '<path d="m10 4-4 4 4 4"/>',
   folder: '<path d="M2 4.5V12.5h12V5.5H8L6.5 4H2Z"/>',
   component: '<path d="M8 1.5 14 5v6l-6 3.5L2 11V5Z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/>',
   story: '<path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3"/>',

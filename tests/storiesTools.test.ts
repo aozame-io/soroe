@@ -160,6 +160,10 @@ describe('stories changed', () => {
         'Changed config files, which can affect every story: `.soroe/preview.ts`.',
       );
       expect(out).toContain('`src/orphan.tsx`');
+      // the closing note points at reviews, including the stories of the unreachable files
+      expect(out).toContain(
+        '\n\nNext: when the user (or the agent instructions of the project) asked for a review, or the user asked to see the stories of the change, call **bunx soroe tools review create** curating these story IDs and any you found for the files listed above.',
+      );
       const json = await tools('stories', 'changed', '--json');
       const data: unknown = JSON.parse(json.out);
       expect(pick(data, 'counts')).toEqual({ new: 1, modified: 2, affected: 1 });
@@ -178,6 +182,7 @@ describe('stories changed', () => {
     expect(out).toStartWith(
       'Detected 3 changed stories since `main` (0 new, 2 modified, 1 related).',
     );
+    expect(out).toContain('curating these story IDs. A review shows');
     const bad = await tools('stories', 'changed', '--since', 'nope');
     expect(bad.code).toBe(1);
     expect(bad.out).toBe('`nope` is not a git ref (a branch, tag or commit) in this repository.');

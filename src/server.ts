@@ -1,6 +1,6 @@
 import { join, relative, resolve } from 'node:path';
 
-import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
+import type { Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
 import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
@@ -8,13 +8,14 @@ import { loadConfig, type ConfigOverrides } from './config';
 import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
-import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { managerHtml } from './managerHtml';
 import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
+import { reviewRoutes, type ReviewMessage } from './review/routes';
+import { html, htmlBundle, listen } from './serverParts';
 import { staticFile } from './staticDirs';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
@@ -41,7 +42,8 @@ export type DevServer = {
 type ReloadMessage =
   | { type: 'index'; indexChanged: boolean; files: string[] }
   | { type: 'error'; errors: string[] }
-  | { type: 'reload' };
+  | { type: 'reload' }
+  | ReviewMessage;
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -79,6 +81,11 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const data = JSON.stringify(msg);
     for (const ws of sockets) ws.send(data);
   };
+  // the curated review of `soroe tools review create`, shown on the manager's review page
+  const review = reviewRoutes(async () => {
+    await pending?.promise;
+    return index;
+  }, broadcast);
 
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
@@ -117,6 +124,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
+        const reviewed = await review.respond(req, url.pathname);
+        if (reviewed !== undefined) return reviewed;
         // Storybook 11's manifests and MCP endpoint (`/mcp`) for AI agents
         const manifest = await manifests.respond(req, url.pathname);
         if (manifest !== undefined) return manifest;
@@ -159,6 +168,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const flush = async (): Promise<void> => {
     const batch = [...changed];
     manifests.invalidate();
+    review.filesChanged();
     changed = new Set();
     const managerFiles = new Set([
       config.manager,
@@ -258,40 +268,4 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       await server.stop(true);
     },
   };
-}
-
-function listen(
-  serve: (port: number) => Server<undefined>,
-  base: number,
-  exact: boolean,
-): Server<undefined> {
-  const attempt = (port: number): Server<undefined> => {
-    try {
-      return serve(port);
-    } catch (error) {
-      const inUse = isRecord(error) && error['code'] === 'EADDRINUSE';
-      if (inUse && exact)
-        throw new Error(`Port ${String(base)} is not available (--exact-port)`, { cause: error });
-      if (!inUse || port - base >= 20) throw error;
-      return attempt(port + 1);
-    }
-  };
-  return attempt(base);
-}
-
-function html(body: string): Response {
-  return new Response(body, {
-    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
-  });
-}
-
-/** Bun's HTML import: `import page from './x.html'` yields an HTMLBundle with an `index` path. */
-function isHtmlBundle(value: unknown): value is HTMLBundle {
-  return isRecord(value) && typeof value['index'] === 'string';
-}
-
-function htmlBundle(mod: unknown): HTMLBundle {
-  const bundle = isRecord(mod) ? mod['default'] : undefined;
-  if (isHtmlBundle(bundle)) return bundle;
-  throw new Error('Expected an HTML bundle from the generated iframe.html');
 }

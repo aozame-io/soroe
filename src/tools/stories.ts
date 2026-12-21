@@ -246,7 +246,10 @@ export const storiesToolset: Toolset = {
           const list = stories.filter((s) => s.status === status);
           if (list.length > 0) parts.push(`${heading}:\n${list.map(storyLine).join('\n')}`);
         }
-        return { ok: true, markdown: `${parts.join('\n\n')}${note}`, data };
+        const gap =
+          shownUnreachable.length > 0 ? ' and any you found for the files listed above' : '';
+        const next = `\n\nNext: when the user (or the agent instructions of the project) asked for a review, or the user asked to see the stories of the change, call **${ctx.ref('review', 'create')}** curating these story IDs${gap}. A review shows the stories as they are when it is created, so an edit after it needs a new review; individual preview URLs do not replace it. A change with no visible effect, such as to a callback, tests or types, gets no review: say that nothing visible changed. This list covers your edits so far.`;
+        return { ok: true, markdown: `${parts.join('\n\n')}${note}${next}`, data };
       },
     },
     {

@@ -12,7 +12,7 @@ bunx soroe tools test run --changed                           # test the stories
 ```
 
 The tools read your stories directly (the same data as the [manifests](./manifests.md)), so no dev
-server needs to run. `test run` builds the catalog and renders the stories in headless Chrome, like
+server needs to run, except `stories preview` and `review create`, which talk to `bunx soroe dev`. `test run` builds the catalog and renders the stories in headless Chrome, like
 [`soroe test`](../writing-tests/index.md).
 
 ## Testing stories
@@ -59,8 +59,32 @@ Accessibility: 1 story checked, no violations. Stories with a failing component 
 | `stories changed`           | `--since <ref>` to add what the branch committed since it forked from that ref        | The stories that git changes make new, modified or related, plus changed config files and changed files no story reaches                                                                                                                             |
 | `docs show-story`           | `--storyId <id>`, or `--componentId <id> --storyName <name>`                          | The code of one story, with the component's import                                                                                                                                                                                                   |
 | `test run`                  | Story files (bare words or `--files`), `--stories`, `--changed [ref]`, `--a11y false` | The stories' test results and accessibility violations, as above                                                                                                                                                                                     |
+| `review create`             | `--title`, `--description`, `--collections`, `--changedFiles` (all required)          | Puts a review on the dev server's review page, see below, and the lines the agent ends its answer with                                                                                                                                               |
 
 An id that does not exist prints the closest ids and exits with code 1.
+
+## Reviewing a change
+
+`review create` puts a curated review on the dev server's review page (`?path=/review/`): groups of
+stories, each with a title and why it matters, shown as live previews. An agent calls it after a
+visual change (starting from `stories changed`) or when you ask to see some stories, and ends its
+answer with a link to the page.
+
+```sh
+bunx soroe tools review create --input '{
+  "title": "Primary button color",
+  "description": "New **primary** color for `Button`.",
+  "changedFiles": ["src/Button.tsx"],
+  "collections": [
+    { "title": "Buttons", "rationale": "The changed component.", "storyIds": ["components-button--primary"] }
+  ]
+}'
+```
+
+On the page, a click on a story opens it with a bar to step through the review, go back to it or
+leave it. The dev server keeps the review in memory: a newer one waits behind an **Update** banner,
+and one made before files changed says it may be stale, with a prompt to copy for a fresh one. A
+story id that is not a story of the index (a docs page, or a guess) is refused, and nothing changes.
 
 ## Inspecting a story
 
@@ -85,27 +109,28 @@ bunx soroe tools inspect screenshot --storyId components-button--primary --viewp
 
 ## Options
 
-| Option                | What it does                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `--cwd <path>`        | Project directory of the catalog (default: the current directory)                          |
-| `-p, --port <number>` | Port of the running dev server, for `stories preview` links (default: the config's `port`) |
-| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it                   |
-| `--json`              | Prints the result's data as JSON instead of Markdown                                       |
-| `-o, --output <path>` | Writes the result to a file instead of stdout                                              |
-| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments                       |
+| Option                | What it does                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--cwd <path>`        | Project directory of the catalog (default: the current directory)                                        |
+| `-p, --port <number>` | Port of the running dev server, for `stories preview` and `review create` (default: the config's `port`) |
+| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it                                 |
+| `--json`              | Prints the result's data as JSON instead of Markdown                                                     |
+| `-o, --output <path>` | Writes the result to a file instead of stdout                                                            |
+| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments                                     |
 
 Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
 arguments that take a string (`--id 123` is the id `"123"`).
 
-**Not yet supported:** `review create`. The dev server's [MCP endpoint](./mcp.md) has the
-same tools. The [agent skills](./skills.md)
-tell agents when to run these tools. Composed catalogs (`refs`) are not listed.
+The dev server's [MCP endpoint](./mcp.md) has the same tools. The [agent skills](./skills.md)
+tell agents when to run these tools.
+
+**Not yet supported:** composed catalogs (`refs`) are not listed.
 
 **Differs from Storybook:** there are no `--attach` or `--config-dir` options: the tools
 always read the project in `--cwd` themselves (`--port` only says where the dev server runs).
-`stories preview` does not add Storybook's note about reviews. The `stories` tools follow the static imports of the
-story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph; `stories
-changed` does not print Storybook's closing note about reviews, which soroe does not have yet.
+The `stories` tools follow the static imports of the
+story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph. The
+review lives in the dev server's memory, so restarting `soroe dev` clears it.
 `test run` runs the stories with soroe's own runner (headless Chrome) instead of Vitest, so it
 has no coverage summary or unhandled-error section, and its accessibility violations show axe's
 `help` text and the violation's impact, without the per-element message.

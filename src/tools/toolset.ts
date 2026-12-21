@@ -44,7 +44,7 @@ export type ToolContext = {
   call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
   /** Where the call comes from: the `soroe tools` command or the dev server's MCP endpoint. */
   transport: 'cli' | 'mcp';
-  /** Where the dev server runs (`http://127.0.0.1:6006`); by default, the config's port. */
+  /** Where the dev server runs (`http://localhost:6006`, where `soroe dev` listens); by default, the config's port. */
   origin?: string | undefined;
 };
 
@@ -56,6 +56,8 @@ export type Tool = {
   args: Record<string, ArgSpec>;
   /** The array argument that bare words on the command line go to (`test run Button.stories`). */
   positional?: string | undefined;
+  /** It talks to the running dev server (the CLI help says so). */
+  devServer?: true | undefined;
   run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
 };
 

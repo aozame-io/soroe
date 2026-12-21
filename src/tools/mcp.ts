@@ -8,6 +8,7 @@ import { VERSION } from '../builder';
 import { isRecord } from '../guards';
 import { docsToolset } from './docs';
 import { inspectToolset } from './inspect';
+import { reviewToolset } from './review';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
@@ -17,7 +18,13 @@ type Sources = Pick<ToolContext, 'catalog' | 'project'>;
 /** The sources, and where the client reached the dev server (for links). */
 type Served = Sources & { origin: string };
 
-const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset, inspectToolset];
+const TOOLSETS: Toolset[] = [
+  storiesToolset,
+  reviewToolset,
+  testToolset,
+  docsToolset,
+  inspectToolset,
+];
 /** Protocol versions this endpoint speaks; the newest is offered when the client's is unknown. */
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
