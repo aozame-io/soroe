@@ -10,7 +10,7 @@ import {
   toggleSidebar,
   toggleTheme,
 } from './layout';
-import { backgroundsOf, state, VIEWPORTS } from './state';
+import { backgroundsOf, globalOf, state, VIEWPORTS } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 
@@ -21,6 +21,7 @@ function toolButton(
   title: string,
   onClick: () => void,
   active = false,
+  disabled = false,
 ): HTMLElement {
   return h(
     'button',
@@ -29,28 +30,32 @@ function toolButton(
       title,
       'aria-label': title,
       'aria-pressed': String(active),
+      disabled,
       onClick,
     },
     icon(name),
   );
 }
 
+const LOCKED = 'Set by this story (globals)';
+
 const sep = (): HTMLElement => h('span', { class: 'wc-sep' });
 
 function backgroundPicker(app: App): HTMLElement {
   const bgs = backgroundsOf(state.parameters);
-  const current: unknown = state.globals['backgrounds'];
+  const { value: current, locked } = globalOf('backgrounds');
   const swatch =
     bgs.find((b) => b.name === current)?.value ??
     (typeof current === 'string' ? current : 'transparent');
   return h(
     'label',
-    { class: 'wc-select', title: 'Background' },
+    { class: 'wc-select', title: locked ? LOCKED : 'Background' },
     h('span', { class: 'wc-swatch-dot', style: `background:${swatch}` }),
     h(
       'select',
       {
         'aria-label': 'Background',
+        disabled: locked,
         onChange: (e) => {
           const v = valueOf(e);
           app.setGlobals({ backgrounds: v === '' ? undefined : v });
@@ -63,8 +68,9 @@ function backgroundPicker(app: App): HTMLElement {
 }
 
 function toggleGlobal(app: App, key: 'grid' | 'outline', title: string): HTMLElement {
-  const on = state.globals[key] === true;
-  return toolButton(key, title, () => app.setGlobals({ [key]: !on }), on);
+  const { value, locked } = globalOf(key);
+  const on = value === true;
+  return toolButton(key, locked ? LOCKED : title, () => app.setGlobals({ [key]: !on }), on, locked);
 }
 
 function viewportPicker(app: App): Item[] {
@@ -99,13 +105,15 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   const tb = g.toolbar;
   if (tb === undefined) return null;
   const prefix = tb.title === undefined ? '' : `${tb.title}: `;
+  const { value: current, locked } = globalOf(key);
   return h(
     'label',
-    { class: 'wc-select', title: g.description ?? key },
+    { class: 'wc-select', title: locked ? LOCKED : (g.description ?? key) },
     h(
       'select',
       {
         'aria-label': tb.title ?? key,
+        disabled: locked,
         onChange: (e) => {
           const value: unknown = JSON.parse(valueOf(e));
           app.setGlobals({ [key]: value });
@@ -113,7 +121,7 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
       },
       tb.items.map((it) => {
         const item = typeof it === 'string' ? { value: it, title: it } : it;
-        const selected = Object.is(state.globals[key], item.value);
+        const selected = Object.is(current, item.value);
         return h(
           'option',
           { value: JSON.stringify(item.value), selected },
