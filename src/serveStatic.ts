@@ -14,7 +14,10 @@ export function serveDir(
         return new Response('Forbidden', { status: 403 });
       const file = Bun.file(full);
       if (!(await file.exists())) return new Response('Not found', { status: 404 });
-      return new Response(file, { headers: { 'cache-control': cacheControl(path) } });
+      const headers: Record<string, string> = { 'cache-control': cacheControl(path) };
+      // The index may be read by another catalog that composes this one (`refs`)
+      if (path.endsWith('.json')) headers['access-control-allow-origin'] = '*';
+      return new Response(file, { headers });
     },
   });
 }

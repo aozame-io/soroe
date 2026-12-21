@@ -155,3 +155,17 @@ export function leafOrder(index: StoryIndex): IndexEntry[] {
   walk(buildTree(index));
   return out;
 }
+
+/** Keys of every group / component node, for "expand all". */
+export function branchKeys(index: StoryIndex): string[] {
+  const out: string[] = [];
+  const walk = (nodes: TreeNode[]): void => {
+    for (const n of nodes) {
+      if (n.id !== undefined) continue;
+      out.push(n.key);
+      walk(n.children);
+    }
+  };
+  walk(buildTree(index));
+  return out;
+}

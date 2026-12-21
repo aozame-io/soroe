@@ -1,0 +1,4 @@
+# .astro をサーバー（Astro の Container API）で描画するプラグイン。dev サーバーも build もここを読む。
+# 利用者のプロジェクトでは "web-catalog/astro/plugin" と書く。
+[serve.static]
+plugins = ["../../src/frameworks/astro/plugin.ts"]

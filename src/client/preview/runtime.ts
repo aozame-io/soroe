@@ -3,13 +3,14 @@
  * composes stories and mounts them with the configured renderer.
  */
 import { storiesOf, type CsfModule } from '../../compose';
-import type { Args, RendererModule } from '../../types';
+import type { Args, RendererModule, StoryIndex } from '../../types';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
 import { createRecorder } from './recorder';
+import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
   renderer: RendererModule;
@@ -32,7 +33,15 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
 }
 
-export async function start(options: PreviewOptions): Promise<void> {
+export type Preview = {
+  /** Called by the generated entry when Bun's dev server hot-updates story modules. */
+  hotUpdate: (updated: Record<string, CsfModule>) => Promise<void>;
+};
+
+const entriesOf = (index: StoryIndex, paths: Set<string>): string =>
+  JSON.stringify(Object.values(index.entries).filter((e) => paths.has(e.importPath)));
+
+export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer, preview } = options;
   const embedded = globalThis.parent !== globalThis.window;
   const recorder = createRecorder();
@@ -41,10 +50,17 @@ export async function start(options: PreviewOptions): Promise<void> {
     if (embedded) send(globalThis.parent, msg);
   };
   const index = await fetchIndex();
+  const loader = createLoader(options.importers);
+  // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.
+  const refresh = (): Promise<void> => {
+    if (!embedded) return controller.refresh();
+    post({ type: 'storiesUpdated' });
+    return Promise.resolve();
+  };
   const globals = {
     backgrounds: undefined,
     outline: undefined,
-    grid: undefined,
+    viewport: undefined,
     ...initialGlobalsOf(preview),
   };
   const controller = createController({
@@ -52,7 +68,7 @@ export async function start(options: PreviewOptions): Promise<void> {
     renderer,
     preview,
     globals,
-    load: createLoader(options.importers),
+    load: loader.load,
     post,
   });
 
@@ -78,6 +94,10 @@ export async function start(options: PreviewOptions): Promise<void> {
         void run(() => controller.rerun());
         break;
       }
+      case 'playControl': {
+        void run(() => controller.playControl(msg.action, msg.index));
+        break;
+      }
       case 'setA11y': {
         void run(() => controller.setA11y(msg.enabled));
         break;
@@ -94,6 +114,7 @@ export async function start(options: PreviewOptions): Promise<void> {
     post({
       type: 'shortcut',
       key: e.key,
+      code: e.code,
       shift: e.shiftKey,
       alt: e.altKey,
       meta: e.metaKey || e.ctrlKey,
@@ -129,6 +150,23 @@ export async function start(options: PreviewOptions): Promise<void> {
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);
       },
+      /** For `web-catalog test --visual`: `parameters.visual` of the story on screen. */
+      visualParameters: () => serializable(controller.current?.prepared.parameters['visual']),
+      prepareCapture,
+      endCapture,
     },
   });
+
+  return {
+    async hotUpdate(updated) {
+      const paths = new Set(Object.keys(updated));
+      for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
+      // Render the new code right away; the index (names, source snippets) follows from the server.
+      const before = entriesOf(index, paths);
+      await refresh();
+      const next = await fetchIndex();
+      index.entries = next.entries;
+      if (entriesOf(index, paths) !== before) await refresh();
+    },
+  };
 }

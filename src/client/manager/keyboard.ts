@@ -1,0 +1,103 @@
+/** Storybook's default keyboard shortcuts, bound to manager actions. */
+import type { IndexEntry } from '../../types';
+import type { App } from './app';
+import {
+  exitFullscreen,
+  toggleFullscreen,
+  togglePanel,
+  togglePanelPosition,
+  toggleSidebar,
+  toggleToolbar,
+} from './layout';
+import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
+import { branchKeys, filterEntries, leafOrder } from './sidebar';
+import { state, store } from './state';
+import { copy, iframe, panelBody, search, sidebarBody } from './ui';
+import { iframeUrl } from './url';
+
+function visibleLeaves(): IndexEntry[] {
+  const matches = filterEntries(state.index, state.query);
+  return leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
+}
+
+/** Alt+←/→: previous / next story in sidebar order. */
+function stepStory(app: App, delta: number): void {
+  const leaves = visibleLeaves();
+  const i = leaves.findIndex((e) => e.id === state.selectedId);
+  const next = leaves.at((i + delta) % leaves.length);
+  if (next !== undefined) app.select(next.id);
+}
+
+/** Alt+↑/↓: first entry of the previous / next component. */
+function stepComponent(app: App, delta: number): void {
+  const firsts = visibleLeaves().filter((e, i, all) => all[i - 1]?.title !== e.title);
+  const current =
+    state.selectedId === undefined ? undefined : state.index.entries[state.selectedId];
+  const i = firsts.findIndex((e) => e.title === current?.title);
+  const next = firsts.at((i + delta) % firsts.length);
+  if (next !== undefined) app.select(next.id);
+}
+
+function setExpanded(app: App, keys: string[]): void {
+  state.expanded = new Set(keys);
+  store.set('expanded', keys);
+  app.renderSidebar();
+}
+
+// ---------- keyboard (Storybook's default shortcuts) ----------
+function actions(app: App): Record<ShortcutAction, () => void> {
+  return {
+    fullScreen: () => toggleFullscreen(app),
+    togglePanel: () => togglePanel(app),
+    panelPosition: () => togglePanelPosition(app),
+    toggleNav: () => toggleSidebar(app),
+    toolbar: () => toggleToolbar(app),
+    search: () => {
+      if (!state.sidebarOpen) toggleSidebar(app);
+      search.focus();
+      search.select();
+    },
+    focusNav: () => sidebarBody.querySelector<HTMLElement>('.is-selected, .wc-node')?.focus(),
+    focusIframe: () => iframe.focus(),
+    focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
+    prevComponent: () => stepComponent(app, -1),
+    nextComponent: () => stepComponent(app, 1),
+    prevStory: () => stepStory(app, -1),
+    nextStory: () => stepStory(app, 1),
+    collapseAll: () => setExpanded(app, []),
+    expandAll: () => setExpanded(app, branchKeys(state.index)),
+    remount: () => app.post({ type: 'rerun' }),
+    openInIsolation: () => {
+      globalThis.open(iframeUrl(), '_blank');
+    },
+    copyStoryLink: () => void copy(location.href, 'Link copied'),
+    escape: () => exitFullscreen(app),
+  };
+}
+
+export function handleShortcut(app: App, combo: KeyCombo): boolean {
+  const action = matchShortcut(combo);
+  if (action === undefined) return false;
+  actions(app)[action]();
+  return true;
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+
+export function installKeyboard(app: App): void {
+  document.addEventListener('keydown', (e) => {
+    const combo = {
+      key: e.key,
+      code: e.code,
+      alt: e.altKey,
+      shift: e.shiftKey,
+      meta: e.metaKey || e.ctrlKey,
+    };
+    // ⌘K still works from inside the search box; everything else waits until typing stops.
+    if (isTyping(e.target) && matchShortcut(combo) !== 'search') return;
+    if (handleShortcut(app, combo)) e.preventDefault();
+  });
+}

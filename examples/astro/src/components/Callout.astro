@@ -1,0 +1,28 @@
+---
+type Props = {
+  /** 見出し */
+  title: string;
+  tone?: 'info' | 'warning' | 'danger';
+};
+const { title, tone = 'info' } = Astro.props;
+const icons = { info: 'ℹ️', warning: '⚠️', danger: '⛔' };
+---
+<aside class={`callout ${tone}`} role="note">
+  <p class="title"><span aria-hidden="true">{icons[tone]}</span> {title}</p>
+  <div class="body"><slot>本文がありません</slot></div>
+  {Astro.slots.has('footer') && <footer><slot name="footer" /></footer>}
+</aside>
+<style>
+  .callout {
+    max-width: 32rem;
+    padding: 12px 16px;
+    border-left: 4px solid #3e63dd;
+    border-radius: 6px;
+    background: #f0f4ff;
+    font-family: system-ui, sans-serif;
+  }
+  .warning { border-color: #b45309; background: #fff8eb; }
+  .danger { border-color: #b91c1c; background: #fff1f1; }
+  .title { margin: 0 0 4px; font-weight: 700; }
+  footer { margin-top: 8px; font-size: 0.85rem; color: #4b5563; }
+</style>

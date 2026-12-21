@@ -3,6 +3,7 @@ import { dirname, join, relative } from 'node:path';
 
 import { BuildError, buildManager, buildPreview, managerHtml } from './builder';
 import { loadConfig, type UserConfig } from './config';
+import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import type { StoryIndex } from './types';
@@ -24,9 +25,10 @@ export async function buildStatic(
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
 
-  const [preview, manager] = await Promise.all([
+  const [preview, manager, astro] = await Promise.all([
     buildPreview(config, files, 'production'),
     buildManager(),
+    prerenderAstro(config, files),
   ]);
 
   await rm(config.outDir, { recursive: true, force: true });
@@ -46,6 +48,7 @@ export async function buildStatic(
     write('iframe.html', preview.html),
     write('index.json', JSON.stringify(index)),
     ...[...manager.files, ...preview.files].map(([path, blob]) => write(path, blob)),
+    ...[...astro].map(([path, json]) => write(path, json)),
   ]);
 
   const ms = Math.round(performance.now() - t0);

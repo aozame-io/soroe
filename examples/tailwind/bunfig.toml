@@ -2,3 +2,8 @@
 # `web-catalog build` もここを読む。Bun で Tailwind を使うプロジェクトの bunfig そのまま。
 [serve.static]
 plugins = ["bun-plugin-tailwind"]
+
+# `bun test` in this folder renders every story of the catalog (stories.test.ts).
+# bun test has no DOM, so happy-dom is registered before the tests.
+[test]
+preload = ["../happydom.ts"]

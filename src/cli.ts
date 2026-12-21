@@ -8,6 +8,8 @@ import { buildIndex } from './indexer';
 import { init } from './init';
 import { log } from './log';
 import { serveDir, serverUrl } from './serveStatic';
+import { MISSING_MODES } from './visual';
+import type { ScreenshotOptions } from './visualRunner';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -20,6 +22,7 @@ ${log.bold('Commands')}
   build        Build a static catalog into --out (default: catalog-static)
   preview      Serve a built static catalog
   test [text]  Render every story in headless Chrome and run play / a11y checks
+               (--visual also compares screenshots with the baselines)
   index        Print the story index as JSON
   init         Create a config, preview file and an example story
 
@@ -28,9 +31,14 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
-  --renderer <name>  react | vanilla | hono | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
+  --visual           test: screenshot every story and compare with its baseline
+  -u, --update       test: write the screenshots as the new baselines (implies --visual)
+  --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
+  --report <dir>     test: visual report folder (default: catalog-visual-report)
+  --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
   -h, --help         Show help
   -v, --version      Show version
 `;
@@ -39,6 +47,7 @@ type Options = {
   cwd: string;
   positionals: string[];
   browser: string | undefined;
+  screenshots: ScreenshotOptions | undefined;
   host: string | undefined;
   open: boolean;
   overrides: {
@@ -136,6 +145,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       cwd: o.cwd,
       filter: o.positionals[1],
       browser: o.browser,
+      screenshots: o.screenshots,
       ...o.overrides,
     });
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
@@ -144,6 +154,25 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
     if (failed > 0) process.exit(1);
   },
 };
+
+function screenshotOptions(values: {
+  visual: boolean;
+  update: boolean;
+  snapshots?: string | undefined;
+  report?: string | undefined;
+  missing?: string | undefined;
+}): ScreenshotOptions | undefined {
+  if (!values.visual && !values.update) return undefined;
+  const missing = MISSING_MODES.find((m) => m === values.missing);
+  if (values.missing !== undefined && missing === undefined)
+    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
+  return {
+    update: values.update,
+    dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
+    reportDir: values.report === undefined ? undefined : resolve(values.report),
+    missing,
+  };
+}
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -156,6 +185,11 @@ async function main(): Promise<void> {
       out: { type: 'string', short: 'o' },
       renderer: { type: 'string' },
       browser: { type: 'string' },
+      visual: { type: 'boolean', default: false },
+      update: { type: 'boolean', short: 'u', default: false },
+      snapshots: { type: 'string' },
+      report: { type: 'string' },
+      missing: { type: 'string' },
       open: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
@@ -178,6 +212,7 @@ async function main(): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
+    screenshots: screenshotOptions(values),
     host: values.host,
     open: values.open,
     overrides: {

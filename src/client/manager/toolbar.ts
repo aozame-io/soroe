@@ -1,16 +1,18 @@
 /** Toolbar above the canvas: zoom, backgrounds, grid/outline, viewport, user globals, utilities. */
 import type { GlobalType } from '../../types';
+import {
+  backgroundGlobal,
+  backgroundOptions,
+  backgroundsDisabled,
+  viewportDisabled,
+  viewportGlobal,
+  viewportOptions,
+} from '../addons';
 import type { App } from './app';
 import { h, icon, valueOf, type IconName } from './dom';
-import {
-  setViewport,
-  setZoom,
-  toggleFullscreen,
-  togglePanel,
-  toggleSidebar,
-  toggleTheme,
-} from './layout';
-import { backgroundsOf, globalOf, state, VIEWPORTS } from './state';
+import { setZoom, toggleFullscreen, togglePanel, toggleSidebar } from './layout';
+import { shortcutLabel } from './shortcuts';
+import { globalOf, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 
@@ -41,15 +43,20 @@ const LOCKED = 'Set by this story (globals)';
 
 const sep = (): HTMLElement => h('span', { class: 'wc-sep' });
 
-function backgroundPicker(app: App): HTMLElement {
-  const bgs = backgroundsOf(state.parameters);
-  const { value: current, locked } = globalOf('backgrounds');
+/** `globals.backgrounds = { value, grid }`, options from `parameters.backgrounds.options`. */
+function backgroundTools(app: App): Item[] {
+  if (backgroundsDisabled(state.parameters)) return [];
+  const options = backgroundOptions(state.parameters);
+  const { value: raw, locked } = globalOf('backgrounds');
+  const current = backgroundGlobal({ backgrounds: raw });
+  const set = (patch: { value?: string | undefined; grid?: boolean }): void => {
+    app.setGlobals({ backgrounds: { ...current, ...patch } });
+  };
   const swatch =
-    bgs.find((b) => b.name === current)?.value ??
-    (typeof current === 'string' ? current : 'transparent');
-  return h(
+    current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
+  const picker = h(
     'label',
-    { class: 'wc-select', title: locked ? LOCKED : 'Background' },
+    { class: 'wc-select', title: locked ? LOCKED : 'Change the background of the preview' },
     h('span', { class: 'wc-swatch-dot', style: `background:${swatch}` }),
     h(
       'select',
@@ -58,45 +65,73 @@ function backgroundPicker(app: App): HTMLElement {
         disabled: locked,
         onChange: (e) => {
           const v = valueOf(e);
-          app.setGlobals({ backgrounds: v === '' ? undefined : v });
+          set({ value: v === '' ? undefined : v });
         },
       },
       h('option', { value: '' }, 'Background'),
-      bgs.map((b) => h('option', { value: b.name, selected: current === b.name }, b.name)),
+      Object.entries(options).map(([key, b]) =>
+        h('option', { value: key, selected: current.value === key }, b.name),
+      ),
     ),
   );
+  const grid = toolButton(
+    'grid',
+    locked ? LOCKED : 'Apply a grid to the preview',
+    () => set({ grid: !current.grid }),
+    current.grid,
+    locked,
+  );
+  return [picker, grid];
 }
 
-function toggleGlobal(app: App, key: 'grid' | 'outline', title: string): HTMLElement {
-  const { value, locked } = globalOf(key);
+function outlineTool(app: App): HTMLElement {
+  const { value, locked } = globalOf('outline');
   const on = value === true;
-  return toolButton(key, locked ? LOCKED : title, () => app.setGlobals({ [key]: !on }), on, locked);
+  const title = locked ? LOCKED : 'Apply outlines to the preview';
+  return toolButton('outline', title, () => app.setGlobals({ outline: !on }), on, locked);
 }
 
-function viewportPicker(app: App): Item[] {
+/** `globals.viewport = { value, isRotated }`, options from `parameters.viewport.options`. */
+function viewportTools(app: App): Item[] {
+  if (viewportDisabled(state.parameters)) return [];
+  const options = viewportOptions(state.parameters);
+  const { value: raw, locked } = globalOf('viewport');
+  const current = viewportGlobal({ viewport: raw });
+  const set = (patch: { value?: string | undefined; isRotated?: boolean }): void => {
+    app.setGlobals({ viewport: { ...current, ...patch } });
+  };
   const select = h(
     'label',
-    { class: 'wc-select', title: 'Viewport' },
+    { class: 'wc-select', title: locked ? LOCKED : 'Change the size of the preview' },
     h(
       'select',
-      { 'aria-label': 'Viewport', onChange: (e) => setViewport(app, valueOf(e)) },
-      Object.entries(VIEWPORTS).map(([k, v]) =>
+      {
+        'aria-label': 'Viewport',
+        disabled: locked,
+        onChange: (e) => {
+          const v = valueOf(e);
+          set({ value: v === '' ? undefined : v });
+        },
+      },
+      h('option', { value: '', selected: current.value === undefined }, 'Reset viewport'),
+      Object.entries(options).map(([key, v]) =>
         h(
           'option',
-          { value: k, selected: state.viewport === k },
-          v.size === undefined ? v.name : `${v.name} ${v.size.w}×${v.size.h}`,
+          { value: key, selected: current.value === key },
+          `${v.name} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
         ),
       ),
     ),
   );
   const rotate =
-    state.viewport === 'responsive'
+    current.value === undefined
       ? null
       : toolButton(
           'rotate',
-          'Rotate viewport',
-          () => setViewport(app, state.viewport, !state.rotated),
-          state.rotated,
+          locked ? LOCKED : 'Rotate viewport',
+          () => set({ isRotated: !current.isRotated }),
+          current.isRotated,
+          locked,
         );
   return [select, rotate];
 }
@@ -135,7 +170,12 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
 export function renderToolbar(app: App): void {
   const story = state.viewMode !== 'docs';
   const items: Item[] = [
-    toolButton('sidebar', 'Toggle sidebar [S]', () => toggleSidebar(app), state.sidebarOpen),
+    toolButton(
+      'sidebar',
+      `Toggle sidebar [${shortcutLabel('toggleNav')}]`,
+      () => toggleSidebar(app),
+      state.sidebarOpen,
+    ),
     sep(),
     ...(story
       ? [
@@ -145,24 +185,34 @@ export function renderToolbar(app: App): void {
           sep(),
         ]
       : []),
-    backgroundPicker(app),
-    toggleGlobal(app, 'grid', 'Toggle grid'),
-    toggleGlobal(app, 'outline', 'Toggle outlines'),
-    ...(story ? viewportPicker(app) : []),
+    ...backgroundTools(app),
+    outlineTool(app),
+    ...(story ? viewportTools(app) : []),
     ...Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g)),
     h('span', { class: 'wc-spacer' }),
     story && state.renderMs !== undefined
       ? h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`)
       : null,
-    toolButton('reload', 'Remount story', () => app.post({ type: 'rerun' })),
-    toolButton('expand', 'Fullscreen [F]', () => toggleFullscreen(app), state.fullscreen),
+    toolButton('reload', `Remount component [${shortcutLabel('remount')}]`, () =>
+      app.post({ type: 'rerun' }),
+    ),
+    toolButton(
+      'expand',
+      `Go full screen [${shortcutLabel('fullScreen')}]`,
+      () => toggleFullscreen(app),
+      state.fullscreen,
+    ),
     toolButton('external', 'Open canvas in new tab', () => {
       globalThis.open(iframeUrl(), '_blank');
     }),
     toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
-    toolButton(state.theme === 'dark' ? 'sun' : 'moon', 'Toggle theme', () => toggleTheme(app)),
     story
-      ? toolButton('panel', 'Toggle addons panel [A]', () => togglePanel(app), state.panelOpen)
+      ? toolButton(
+          'panel',
+          `Toggle addons panel [${shortcutLabel('togglePanel')}]`,
+          () => togglePanel(app),
+          state.panelOpen,
+        )
       : null,
   ];
   toolbar.replaceChildren(...items.filter((x) => x !== null));

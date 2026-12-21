@@ -14,6 +14,7 @@
   --radius: 6px;
   --sidebar-w: 260px;
   --panel-h: 280px;
+  --panel-w: 400px;
   --toolbar-h: 40px;
   --font:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
@@ -483,6 +484,10 @@ kbd {
   text-align: center;
 }
 
+.wc-empty a {
+  color: var(--accent);
+}
+
 .wc-empty code {
   padding: 1px 4px;
   background: var(--surface-2);
@@ -838,9 +843,39 @@ input[type="range"].wc-input {
   background: #fde8eb;
 }
 
-.wc-play-status.is-running {
+.wc-play-status.is-running,
+.wc-play-status.is-paused {
   color: var(--warn);
   background: #fff4d6;
+}
+
+.wc-play-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.wc-play-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.wc-play-ctl:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.wc-play li.is-jumpable {
+  cursor: pointer;
+}
+
+.wc-play li.is-jumpable:hover {
+  background: var(--hover, rgb(127 127 127 / 8%));
+}
+
+.wc-play li.is-pending {
+  opacity: 0.45;
 }
 
 .wc-dot {
@@ -930,6 +965,38 @@ input[type="range"].wc-input {
 #app.no-panel .wc-panel,
 #app.no-panel .wc-resizer {
   display: none;
+}
+
+/* Alt+T hides the toolbar, Alt+D moves the addon panel to the right (as in Storybook) */
+#app.no-toolbar {
+  --toolbar-h: 0px;
+}
+
+#app.no-toolbar .wc-toolbar {
+  visibility: hidden;
+  overflow: hidden;
+}
+
+#app.panel-right .wc-main {
+  grid-template-rows: var(--toolbar-h) 1fr;
+  grid-template-columns: 1fr 5px var(--panel-w);
+}
+
+#app.panel-right.no-panel .wc-main {
+  grid-template-columns: 1fr 0 0;
+}
+
+#app.panel-right .wc-toolbar {
+  grid-column: 1 / -1;
+}
+
+#app.panel-right .wc-resizer {
+  cursor: col-resize;
+}
+
+#app.panel-right .wc-panel {
+  border-top: 0;
+  border-left: 1px solid var(--border);
 }
 
 .wc-a11y-list {

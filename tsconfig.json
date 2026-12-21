@@ -39,9 +39,18 @@
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
     "paths": {
-      "web-catalog": ["./src/index.ts"]
+      "web-catalog": ["./src/index.ts"],
+      "web-catalog/bun-test": ["./src/bunTest.ts"],
+      "web-catalog/vitest": ["./src/vitest.ts"]
     }
   },
   "include": ["bin", "src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
-  "exclude": ["examples/hono"]
+  "exclude": [
+    "examples/hono",
+    "examples/preact",
+    "examples/nextjs",
+    "examples/astro",
+    "examples/nuxt",
+    "examples/sveltekit"
+  ]
 }

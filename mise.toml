@@ -62,6 +62,55 @@ description = "例（hono/jsx）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/hono"
 
+[tasks."dev:preact"]
+description = "例（Preact）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/preact"
+
+# Vue と Svelte はプラグイン（.vue / .svelte の変換）を例の bunfig.toml に書いている。
+# Bun の dev サーバーは「起動したディレクトリ」の bunfig.toml を読むので、例のディレクトリで起動する。
+[tasks."dev:vue"]
+description = "例（Vue の単一ファイルコンポーネント）のカタログを開く"
+depends = ["setup"]
+dir = "examples/vue"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:svelte"]
+description = "例（Svelte 5）のカタログを開く"
+depends = ["setup"]
+dir = "examples/svelte"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:lit"]
+description = "例（Lit）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/lit"
+
+# メタフレームワークの例。どれもプラグインを例の bunfig.toml に書いているので、例のディレクトリで起動する
+[tasks."dev:nextjs"]
+description = "例（Next.js のアプリの部品。next/* のモック・CSS Modules・Tailwind）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nextjs"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:astro"]
+description = "例（Astro の .astro と React のアイランド）のカタログを開く"
+depends = ["setup"]
+dir = "examples/astro"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:nuxt"]
+description = "例（Nuxt の部品。自動インポート・useFetch のモック）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nuxt"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:sveltekit"]
+description = "例（SvelteKit の部品。$app/* のモック・$lib）のカタログを開く"
+depends = ["setup"]
+dir = "examples/sveltekit"
+run = "bun ../../src/cli.ts dev"
+
 [tasks."dev:tailwind"]
 description = "例（React + Tailwind CSS v4。bunfig.toml の bun-plugin-tailwind で CSS を作る）のカタログを開く"
 depends = ["setup"]
@@ -145,8 +194,16 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。TypeScript 本体は入れていない）"
 depends = ["setup"]
-# hono/jsx の例は JSX の変換先が違うので、tsconfig を分けて別に見る
-run = ["bun check --no-script -p .", "bun check --no-script -p examples/hono"]
+# hono/jsx と Preact の例は JSX の変換先が違い、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+run = [
+  "bun check --no-script -p .",
+  "bun check --no-script -p examples/hono",
+  "bun check --no-script -p examples/preact",
+  "bun check --no-script -p examples/nextjs",
+  "bun check --no-script -p examples/astro",
+  "bun check --no-script -p examples/nuxt",
+  "bun check --no-script -p examples/sveltekit",
+]
 
 # --- テスト --------------------------------------------------------------------
 
@@ -174,8 +231,55 @@ run = [
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",
   "bun src/cli.ts test --cwd examples/vanilla",
+  "bun src/cli.ts test --cwd examples/preact",
+  "bun src/cli.ts test --cwd examples/vue",
+  "bun src/cli.ts test --cwd examples/svelte",
+  "bun src/cli.ts test --cwd examples/lit",
+  "bun src/cli.ts test --cwd examples/nextjs",
+  "bun src/cli.ts test --cwd examples/astro",
+  "bun src/cli.ts test --cwd examples/nuxt",
+  "bun src/cli.ts test --cwd examples/sveltekit",
   "bun src/cli.ts test --cwd examples/tailwind",
 ]
+
+[tasks."test:examples"]
+description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
+depends = ["setup"]
+# 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
+dir = "examples"
+run = [
+  "cd react && bun test",
+  "cd vanilla && bun test",
+  "cd hono && bun test",
+  "cd tailwind && bun test",
+]
+
+[tasks."test:visual"]
+description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
+depends = ["setup"]
+# 差分は examples/*/catalog-visual-report/index.html。このリポジトリでは基準画像をコミットしない
+# （OS とフォントで画素が変わるため。CI は test:visual:base で PR の base と比べる）
+run = [
+  "bun src/cli.ts test --visual --cwd examples/react",
+  "bun src/cli.ts test --visual --cwd examples/hono",
+  "bun src/cli.ts test --visual --cwd examples/vanilla",
+  "bun src/cli.ts test --visual --cwd examples/tailwind",
+]
+
+[tasks."test:visual:update"]
+description = "手元の基準画像をいまの見た目で撮り直す（変える前に 1 回回しておくと、変えた後の test:visual が差分を出す）"
+depends = ["setup"]
+run = [
+  "bun src/cli.ts test --update --cwd examples/react",
+  "bun src/cli.ts test --update --cwd examples/hono",
+  "bun src/cli.ts test --update --cwd examples/vanilla",
+  "bun src/cli.ts test --update --cwd examples/tailwind",
+]
+
+[tasks."test:visual:base"]
+description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
+depends = ["setup"]
+run = "scripts/visual-against-base.sh"
 
 [tasks."test:install"]
 description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
@@ -224,6 +328,7 @@ depends = [
   "lint:actions",
   "typecheck",
   "test:coverage",
+  "test:examples",
 ]
 
 [tasks."check:push"]
