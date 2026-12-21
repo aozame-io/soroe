@@ -47,11 +47,21 @@ function fromProject(spec: string, root: string): string {
   }
 }
 
+/** A top-level `jsx = ...` (before any table) in the project's bunfig. */
+const TOP_JSX = /^jsx\s*=/mu;
+
 /**
  * bunfig for the dev server: the project's bunfig (`userBunfig`, may be empty) with our plugins
- * around the project's own ones, which keep working (Tailwind, `.vue`, ...).
+ * around the project's own ones, which keep working (Tailwind, `.vue`, ...). With
+ * `automaticJsx` (React), JSX uses the automatic runtime even where tsconfig says `"jsx": "react"`,
+ * as with Storybook's React builders; the import source still comes from tsconfig or a pragma.
  */
-export function serveBunfig(userBunfig: string, root: string, mocks: boolean): string {
+export function serveBunfig(
+  userBunfig: string,
+  root: string,
+  mocks: boolean,
+  automaticJsx = false,
+): string {
   const ownPlugins = (section: string): string[] => {
     const list = PLUGINS.exec(section)?.groups?.['list'] ?? '';
     return [...list.matchAll(QUOTED)].map((m) =>
@@ -73,5 +83,6 @@ export function serveBunfig(userBunfig: string, root: string, mocks: boolean): s
   const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;
   const kept = body.replace(PLUGINS, '').trim();
   const section = ['[serve.static]', line, ...(kept === '' ? [] : [kept])].join('\n');
-  return `${[before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
+  const jsx = automaticJsx && !TOP_JSX.test(before) ? 'jsx = "react-jsx"' : '';
+  return `${[jsx, before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
 }

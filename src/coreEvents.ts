@@ -24,6 +24,8 @@ export const DOCS_RENDERED = 'docsRendered';
 export const STORY_ARGS_UPDATED = 'storyArgsUpdated';
 /** Manager: globals changed. Payload: `{ globals, storyGlobals, userGlobals }`. */
 export const GLOBALS_UPDATED = 'globalsUpdated';
+/** Manager: the preview is ready, with the project's globals. Payload: `{ globals, globalTypes }`. */
+export const SET_GLOBALS = 'setGlobals';
 
 /** Emit to change args: `{ storyId, updatedArgs }`. */
 export const UPDATE_STORY_ARGS = 'updateStoryArgs';

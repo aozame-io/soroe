@@ -45,8 +45,17 @@ export function applyGlobals(globals: Globals, parameters: Parameters = {}): voi
   applyVision(globals['vision']);
 }
 
+const LAYOUTS = ['centered', 'fullscreen', 'padded'];
+
+/**
+ * `parameters.layout` → Storybook's body classes (`sb-main-padded`...), which projects' CSS may
+ * target too. Docs pages are fullscreen; `'none'` (or an unknown name) leaves the body unstyled.
+ */
 export function setLayout(layout: unknown): void {
-  document.body.dataset['layout'] = typeof layout === 'string' ? layout : 'padded';
+  const name = typeof layout === 'string' ? layout : 'padded';
+  document.body.dataset['layout'] = name;
+  const applied = name === 'docs' ? 'fullscreen' : name;
+  for (const l of LAYOUTS) document.body.classList.toggle(`sb-main-${l}`, l === applied);
 }
 
 const DOCS_VARS = [

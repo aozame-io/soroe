@@ -158,6 +158,30 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 | カタログ自体をオフラインで開く・インストールする（PWA 化）                                                                                                   | ➖   | Storybook に無い                                                                                                                                                                                                                                                                                                                   |
 | SvelteKit の `$app/service-worker`                                                                                                                           | ➖   | Storybook も対応しない                                                                                                                                                                                                                                                                                                             |
 
+## 実際のプロジェクトでの互換
+
+公開されている Storybook のプロジェクト 7 つ（React 4・Vue・Svelte（SvelteKit）・Web Components）を、`.storybook/main.ts` をほぼそのまま写した設定で動かして見つけた違い。
+
+| Storybook の挙動                                                                                                              | 状態 | メモ                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| `parameters.layout` を `<body>` のクラス（`sb-main-padded` など）で付ける。プロジェクトの `#storybook-root` の CSS が上に効く | ✅   | 前は `#storybook-root` に詳細度の高い padding を付けていて、プロジェクトの CSS が負けた。ページに既定のフォントも付けない |
+| React のフレームワークは tsconfig が `"jsx": "react"` でも自動 JSX ランタイム                                                 | ✅   | `import React` の無いファイルが動く。`jsxImportSource` とプラグマはそのまま                                               |
+| Vue の `defineProps<Props>()` が別ファイル・パッケージの型（`extends`）を読む                                                 | ✅   | `typescript` が入っていれば `@vitejs/plugin-vue` と同じ                                                                   |
+| Svelte のパッケージを `svelte` の export 条件で解決する                                                                       | ✅   | `svelte` の条件しか無いライブラリ                                                                                         |
+| SvelteKit の `kit.alias` の `'name/*': 'path/*'`                                                                              | ✅   |                                                                                                                           |
+| `stories` に入れた MDX（CSF と同じ glob）                                                                                     | ✅   | 前は CSF として読んで失敗した                                                                                             |
+| `titlePrefix` をファイルに書いたタイトル（`title`・MDX の `<Meta title>`）にも付ける                                          | ✅   |                                                                                                                           |
+| MDX のページのタグ（preview の `tags`、`<Meta of>` の CSF の meta の `tags`）                                                 | ✅   |                                                                                                                           |
+| meta のコメントに `'` があっても `excludeStories` などを読む                                                                  | ✅   |                                                                                                                           |
+| MDX の本文の「from」を import と取り違えない                                                                                  | ✅   | 前は本文に `` from `<x>` `` があるとビルドが壊れた                                                                        |
+| ライトモードで `.storybook/manager.ts` の `addons.setConfig`・`themes`（`storybook/manager-api`・`storybook/theming`）        | ✅   | プロジェクトのファイルからだけ。React のアドオン（パッケージ）は今までどおり `managerMode: 'react'` を案内                |
+| `storybook/test` の import（`web-catalog/storybook-compat` で `web-catalog/test` に）                                         | ✅   |                                                                                                                           |
+| `SET_GLOBALS` イベント                                                                                                        | ✅   | preview の準備ができたとき 1 回                                                                                           |
+| PostCSS の設定（`.postcssrc`・`postcss.config.*`）を読む                                                                      | ❌   | Vite の builder は自動で読む。Tailwind v4 は `bun-plugin-tailwind` で代わりになる                                         |
+| React の `framework.options.strictMode`                                                                                       | ❌   |                                                                                                                           |
+| `experimental_indexers`（`.test.ts`・`.vrt.ts` をストーリーとして読む）                                                       | ❌   | `indexers` と同じ                                                                                                         |
+| 壊れた CSS（`,` だけの行など）を通す                                                                                          | ➖   | Bun の CSS パーサーはエラーにする。webpack / Vite は通す                                                                  |
+
 ## 埋める順番
 
 1. ~~**play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ~~（済み）

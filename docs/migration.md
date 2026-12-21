@@ -20,20 +20,21 @@ export default defineConfig({
 });
 ```
 
-Write `stories` as Bun globs (`{ts,tsx}` instead of `@(ts|tsx)`). MDX files can stay in `stories`
-or move to `docs`. For a meta-framework, spread its
-preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/index.md)).
+Copy `stories` as it is, without the leading `../` (paths are relative to the project root, not
+to `.storybook`): `@(ts|tsx)`, `!(*.internal)` and `{ directory, files, titlePrefix }` entries work
+as in Storybook, and MDX files can stay in `stories` or move to `docs`. For a meta-framework, spread
+its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/index.md)).
 
 ## 2. Move the config files
 
-| Storybook                      | web-catalog                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `web-catalog.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))   |
-| `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                  |
-| `.storybook/manager.ts`        | `.web-catalog/manager.ts`                                                                   |
-| `.storybook/preview-head.html` | `previewHead` in the config                                                                 |
-| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                      |
-| `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)) |
+| Storybook                      | web-catalog                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`           | `web-catalog.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))                                  |
+| `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                                                 |
+| `.storybook/manager.ts`        | `.web-catalog/manager.ts`. One that only calls `addons.setConfig` (with `themes` from `storybook/theming`) works unchanged |
+| `.storybook/preview-head.html` | `previewHead` in the config                                                                                                |
+| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                                                     |
+| `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml))                                |
 
 ## 3. Rewrite imports
 
@@ -83,5 +84,14 @@ Features that are not available yet are listed at the end of each page, and all 
 ## 6. Run both side by side
 
 Nothing in your stories has to change to stay compatible with Storybook, apart from the import paths.
-While migrating, you can keep both tools working on the same files by mapping the imports with your
-bundler or by keeping Storybook's imports in a few files until you switch.
+While migrating, you can keep both tools working on the same files: type-only imports
+(`import type { Meta } from '@storybook/react-vite'`) need nothing, and the compatibility plugin maps
+`storybook/test`, `storybook/preview-api` and the other Storybook modules to web-catalog's:
+
+```toml file=bunfig.toml
+[serve.static]
+plugins = ["web-catalog/storybook-compat"]
+```
+
+Aliases from `viteFinal` / `webpackFinal` (`resolve.alias`) become a small Bun plugin in the same
+list, or `paths` in tsconfig.json.

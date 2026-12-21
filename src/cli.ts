@@ -88,7 +88,7 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
   const userBunfig = Bun.file(join(o.cwd, 'bunfig.toml'));
   const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
   const bunfig = join(config.cacheDir, 'bunfig.toml');
-  const code = serveBunfig(text, o.cwd, config.mocks.length > 0);
+  const code = serveBunfig(text, o.cwd, config.mocks.length > 0, config.renderer === 'react');
   const prev = await Bun.file(bunfig)
     .text()
     .catch(() => '');

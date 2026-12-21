@@ -282,6 +282,12 @@ describe('addons in the manager', () => {
     api.emit('acme/ping', 5);
     expect(channelSeen).toEqual([5]);
 
+    // Sent once when the preview became ready, as Storybook's preview does
+    const [ready] = (channel.last('setGlobals') ?? []) as [
+      { globals: Record<string, unknown>; globalTypes: unknown }?,
+    ];
+    expect(ready?.globals['theme']).toBe('light');
+    expect(ready?.globalTypes).toEqual({});
     channel.emit('updateGlobals', { globals: { theme: 'dark' } });
     expect(api.getGlobals()['theme']).toBe('dark');
     channel.emit('updateStoryArgs', { storyId: 'button--primary', updatedArgs: { label: 'Yo' } });

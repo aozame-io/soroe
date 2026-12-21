@@ -35,6 +35,9 @@ export const InAToolbar: Story = {
 };
 ```
 
+- JSX uses React's automatic runtime, as in Storybook's React builders: files need no
+  `import React`, even when tsconfig says `"jsx": "react"`. `jsxImportSource` in tsconfig or a
+  `/** @jsxImportSource ... */` pragma is still followed.
 - Hooks work in `render` functions and decorators.
 - Saving a component file applies React Fast Refresh: the story updates and keeps its state.
 - Async server components can be rendered when they are the story's `component` (see

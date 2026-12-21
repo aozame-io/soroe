@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { isRecord } from './guards';
 import { ownDir } from './ownPaths';
-import { type TitleSpec, titleFor } from './storiesSpec';
+import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -72,6 +72,7 @@ export async function indexMdx(
   file: string,
   config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
+  tags?: { projectTags: readonly string[]; metaTags: ReadonlyMap<string, readonly string[]> },
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
@@ -82,8 +83,10 @@ export async function indexMdx(
     exportName: '',
     importPath: `./${rel}`,
     type: 'docs' as const,
+    // As in Storybook: the project's tags, then the attached CSF file's meta tags
     tags: combineTags(
-      ...DEFAULT_TAGS,
+      ...(tags?.projectTags ?? DEFAULT_TAGS),
+      ...(owner === undefined ? [] : (tags?.metaTags.get(owner.importPath) ?? [])),
       info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
     ),
     storiesImports: info.csfImports,
@@ -98,7 +101,10 @@ export async function indexMdx(
       description: docs?.description,
     };
   }
-  const title = info.title ?? titleFor(rel, config.titleSpecs);
+  const title =
+    info.title === undefined
+      ? titleFor(rel, config.titleSpecs)
+      : prefixedTitle(rel, config.titleSpecs, info.title);
   return { ...base, id: toId(title, name), title };
 }
 
@@ -220,7 +226,8 @@ async function firstCompiler(
   return firstCompiler(rest, load, options, hint, errors);
 }
 
-const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
+/** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
+const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
 /** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {

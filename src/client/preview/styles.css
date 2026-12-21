@@ -1,39 +1,39 @@
-html,
-body {
-  min-height: 100%;
-  margin: 0;
-}
-
-body {
-  font-family:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-}
-
+/*
+ * Layouts as in Storybook's preview page: the classes go on <body>, so a project's own
+ * `#storybook-root` rules (padding, flex...) apply on top, as they do there. The page has no font
+ * of its own either: stories get the browser default unless the project sets one.
+ */
 #storybook-root[hidden],
 #docs-root[hidden],
 #error-display[hidden] {
   display: none !important;
 }
 
-body[data-layout="padded"] #storybook-root {
-  padding: 1rem;
-}
-
-body[data-layout="centered"] {
-  min-height: 100vh;
-}
-
-body[data-layout="centered"] #storybook-root {
-  box-sizing: border-box;
+.sb-show-main.sb-main-centered {
   display: flex;
   align-items: center;
-  justify-content: center;
   min-height: 100vh;
-  padding: 1rem;
+  margin: 0;
 }
 
-body[data-layout="fullscreen"] #storybook-root {
+.sb-show-main.sb-main-centered #storybook-root {
+  box-sizing: border-box;
+  max-height: 100%;
+  padding: 1rem;
+  margin: auto;
+}
+
+.sb-show-main.sb-main-fullscreen {
+  display: block;
   padding: 0;
+  margin: 0;
+}
+
+.sb-show-main.sb-main-padded {
+  box-sizing: border-box;
+  display: block;
+  padding: 1rem;
+  margin: 0;
 }
 
 body.wc-outline #storybook-root * {
@@ -69,15 +69,17 @@ body.wc-grid {
 
 /* Docs colors. `parameters.docs.theme` overrides them inline on #docs-root (light by default, as in Storybook). */
 #docs-root {
+  min-height: 100vh;
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  background: var(--docs-bg, transparent);
+
   --docs-text: #1d2330;
   --docs-muted: #6b7380;
   --docs-border: #e3e6ea;
   --docs-accent: #5b5bd6;
   --docs-content-bg: #fff;
   --docs-hover-bg: #f6f7f9;
-
-  min-height: 100vh;
-  background: var(--docs-bg, transparent);
 }
 
 .wc-docs {

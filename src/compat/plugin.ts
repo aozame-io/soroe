@@ -25,6 +25,8 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/types': '#internal/compat/empty',
   'storybook/internal/csf': '#internal/compat/csf',
   '@storybook/csf': '#internal/compat/csf',
+  'storybook/test': '#internal/test',
+  '@storybook/test': '#internal/test',
   'storybook/preview-api': '#internal/previewApi',
   'storybook/internal/preview-api': '#internal/previewApi',
   '@storybook/preview-api': '#internal/previewApi',
@@ -33,12 +35,27 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
 const escape = (s: string): string => s.replaceAll(/[/.]/gu, String.raw`\$&`);
 const FILTER = new RegExp(`^(?:${Object.keys(STORYBOOK_MODULES).map(escape).join('|')})$`, 'u');
 
-/** Light mode: a Storybook import fails with a hint instead of "could not resolve". */
+/**
+ * In light mode, the project's own manager file may use the two modules a typical
+ * `.storybook/manager.ts` needs (`addons.setConfig({ theme: themes.dark })`): they resolve to
+ * web-catalog's light versions, which have the same names. Any other Storybook module, and these
+ * two imported from a package (a React addon), fail with a hint instead of "could not resolve".
+ */
+const LIGHT_MODULES: Readonly<Record<string, OwnModule>> = {
+  'storybook/manager-api': '#internal/manager',
+  '@storybook/manager-api': '#internal/manager',
+  'storybook/theming': '#internal/theming',
+  '@storybook/theming': '#internal/theming',
+};
+
 export function lightModeGuard(): BunPlugin {
   return {
     name: 'web-catalog-light-manager',
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => {
+        const light = LIGHT_MODULES[args.path];
+        if (light !== undefined && !/[/\\]node_modules[/\\]/u.test(args.importer))
+          return { path: ownPath(light) };
         throw new Error(
           `${args.importer} imports ${args.path}, a Storybook React addon module. Set managerMode: 'react' in web-catalog.config.ts to use React addons.`,
         );

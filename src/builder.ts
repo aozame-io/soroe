@@ -139,6 +139,8 @@ export async function bundlePreview(
     ],
     target: 'browser',
     format: 'esm',
+    // Storybook's React builders use the automatic JSX runtime whatever tsconfig says (`"jsx": "react"`)
+    ...(config.renderer === 'react' ? { jsx: { runtime: 'automatic' as const } } : {}),
     splitting: true,
     minify: mode === 'production',
     sourcemap: mode === 'production' ? 'none' : 'inline',

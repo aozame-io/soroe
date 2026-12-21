@@ -15,7 +15,7 @@ export function iframeHtml(styles: string, script: string, head: string): string
 <link rel="stylesheet" href="${styles}">
 ${head}
 </head>
-<body data-layout="padded">
+<body class="sb-show-main sb-main-padded" data-layout="padded">
 <div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
 <div id="error-display" hidden><h1>Failed to render story</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>
