@@ -131,8 +131,8 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 | Storybook の機能                                                                                                                  | 状態 | メモ                                                                                                                                               |
 | --------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Next.js: `next/navigation`・`next/router` のモックと `parameters.nextjs.navigation` / `router`                                    | ✅   |                                                                                                                                                    |
-| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | ❌   | 今は `next/navigation` を常に App Router として扱う                                                                                                |
-| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | 🟡   | `web-catalog/nextjs/navigation` などはあるが、`headers` / `cookies` を parameters で渡す独自の形。Storybook の `headers().set()` の形に揃える      |
+| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | 🟡   | `appDirectory` は Storybook と同じ（false なら Pages Router、true なら App Router だけ）。`image` は未対応                                         |
+| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | ✅   | `web-catalog/nextjs/*.mock`。ストーリーごとにローダーで作り直し、`beforeEach` で書き込める                                                         |
 | Next.js: `next/image`（ローカル・リモート）・画像の静的インポート（`logo.src`）                                                   | 🟡   | 静的インポートが無い                                                                                                                               |
 | Next.js: `next/font/google`・`next/font/local`・テストでのフォントのモック                                                        | 🟡   | Google Fonts は `<link>` を入れるだけ（Storybook はビルドのときに取ってくる）                                                                      |
 | Next.js: `next/head`・`next/script`・`next/dynamic`・Runtime config（`getConfig`）                                                | 🟡   | `getConfig` が無い                                                                                                                                 |
@@ -168,7 +168,7 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、~~`subcomponents`、
    `parameters.controls` の `include` などの表示の設定~~（済み）
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `web-catalog/msw` を外す~~（済み）
-7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、Next.js の `*.mock`・`appDirectory`・RSC の Suspense・画像の静的インポート
+7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、Next.js の RSC の Suspense・画像の静的インポート
 8. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
    `previewBody`・`managerHead`・`env`・`docs.defaultName`
 9. **Change detection** と状態の API

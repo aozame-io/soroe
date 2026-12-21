@@ -37,19 +37,19 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | web-catalog                     |
-| ---------------------------------------------------------------------------- | ------------------------------- |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                   |
-| `storybook/test`                                                             | `web-catalog/test`              |
-| `storybook/preview-api`                                                      | `web-catalog/preview-api`       |
-| `storybook/manager-api`                                                      | `web-catalog/manager`           |
-| `storybook/theming`                                                          | `web-catalog/theming`           |
-| `storybook/highlight`                                                        | `web-catalog/highlight`         |
-| `storybook/internal/core-events`                                             | `web-catalog/core-events`       |
-| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`            |
-| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`     |
-| `@storybook/addon-links`                                                     | `web-catalog/addons/links`      |
-| `@storybook/nextjs/navigation` and similar mocks                             | `web-catalog/nextjs/navigation` |
+| Storybook                                                                    | web-catalog                          |
+| ---------------------------------------------------------------------------- | ------------------------------------ |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                        |
+| `storybook/test`                                                             | `web-catalog/test`                   |
+| `storybook/preview-api`                                                      | `web-catalog/preview-api`            |
+| `storybook/manager-api`                                                      | `web-catalog/manager`                |
+| `storybook/theming`                                                          | `web-catalog/theming`                |
+| `storybook/highlight`                                                        | `web-catalog/highlight`              |
+| `storybook/internal/core-events`                                             | `web-catalog/core-events`            |
+| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                 |
+| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`          |
+| `@storybook/addon-links`                                                     | `web-catalog/addons/links`           |
+| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock` |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
