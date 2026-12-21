@@ -1,0 +1,89 @@
+/** The CLI's help text and the parsing of its options that need more than `parseArgs`. */
+import { resolve } from 'node:path';
+
+import type { TLSOptions } from 'bun';
+
+import { VERSION } from './builder';
+import { isLogLevel, log, LOG_LEVELS, setLogLevel } from './log';
+
+export const HELP = `
+${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
+
+${log.bold('Usage')}
+  web-catalog <command> [options]
+
+${log.bold('Commands')}
+  dev          Start the dev server with live reload (default)
+  build        Build a static catalog into --out (default: catalog-static)
+  preview      Serve a built static catalog
+  test [text]  Render every story in headless Chrome and run play / a11y checks
+               (--visual also compares screenshots with the baselines)
+  index        Print the story index as JSON
+  init         Create a config, preview file and an example story
+  init addon [name]
+               Create a local addon in addons/<name>/ (manager + preview)
+
+${log.bold('Options')}
+  --cwd <dir>        Project root (default: current directory)
+  -p, --port <n>     Port for dev/preview (default: 6006)
+  --host <host>      Hostname to bind (default: localhost)
+  -o, --out <dir>    Output directory for build
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
+  --open             Open the browser after start
+  --initial-path <p> dev: the page --open shows first (e.g. /docs/intro--docs)
+  --exact-port       dev / preview: fail when the port is taken (default: try the next ones)
+  --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
+  --ci               No browser opening (CI mode)
+  --smoke-test       dev: exit after a successful start (code 1 if the index has errors)
+  --stats-json [dir] build: write Bun's bundle metafile as preview-stats.json (default: --out)
+  --loglevel <level> trace | debug | info | warn | error | silent (default: info)
+  --quiet            Print warnings and errors only (same as --loglevel warn)
+  --debug            Print debug output (same as --loglevel debug)
+  --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
+  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1)
+  --visual           test: screenshot every story and compare with its baseline
+  -u, --update       test: write the screenshots as the new baselines (implies --visual)
+  --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
+  --report <dir>     test: visual report folder (default: catalog-visual-report)
+  --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
+  -h, --help         Show help
+  -v, --version      Show version
+`;
+
+/** `--stats-json` with no value (Storybook's `[dir]`): an empty value, which means "the output". */
+export function optionalValue(args: string[], flag: string): string[] {
+  return args.flatMap((a, i) => {
+    const next = args[i + 1];
+    return a === flag && (next === undefined || next.startsWith('-')) ? [a, ''] : [a];
+  });
+}
+
+export function applyLogLevel(values: {
+  loglevel?: string | undefined;
+  quiet: boolean;
+  debug: boolean;
+}): void {
+  if (values.loglevel !== undefined) {
+    if (!isLogLevel(values.loglevel))
+      throw new Error(`--loglevel must be one of ${LOG_LEVELS.join(', ')}`);
+    setLogLevel(values.loglevel);
+  } else if (values.debug) setLogLevel('debug');
+  else if (values.quiet) setLogLevel('warn');
+}
+
+export function tlsOptions(values: {
+  'ssl-cert'?: string | undefined;
+  'ssl-key'?: string | undefined;
+  'ssl-ca'?: string | undefined;
+}): TLSOptions {
+  const cert = values['ssl-cert'];
+  const key = values['ssl-key'];
+  if (cert === undefined || key === undefined)
+    throw new Error('--https needs --ssl-cert and --ssl-key');
+  const ca = values['ssl-ca'];
+  return {
+    cert: Bun.file(resolve(cert)),
+    key: Bun.file(resolve(key)),
+    ...(ca === undefined ? {} : { ca: Bun.file(resolve(ca)) }),
+  };
+}

@@ -1,12 +1,16 @@
 import { resolve, sep } from 'node:path';
 
+import type { TLSOptions } from 'bun';
+
 /** Serve a built catalog directory. Paths outside `root` are refused. */
 export function serveDir(
   root: string,
-  options: { port: number; hostname: string },
+  options: { port: number; hostname: string; tls?: TLSOptions | undefined },
 ): ReturnType<typeof Bun.serve> {
+  const { tls, ...rest } = options;
   return Bun.serve({
-    ...options,
+    ...rest,
+    ...(tls === undefined ? {} : { tls }),
     async fetch(req) {
       const path = decodeURIComponent(new URL(req.url).pathname);
       const full = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);
@@ -31,5 +35,6 @@ function cacheControl(path: string): string {
 }
 
 export function serverUrl(server: ReturnType<typeof Bun.serve>): string {
-  return `http://${server.hostname ?? 'localhost'}:${String(server.port)}/`;
+  const proto = server.protocol ?? 'http';
+  return `${proto}://${server.hostname ?? 'localhost'}:${String(server.port)}/`;
 }

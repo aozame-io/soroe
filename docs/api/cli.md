@@ -16,23 +16,32 @@ Run it with `bunx web-catalog`, `npx web-catalog`, `pnpm exec web-catalog` or `y
 | `init`              | Writes a config, a preview file and an example story                                                                                 |
 | `init addon [name]` | Writes a local addon into `addons/<name>/`                                                                                           |
 
-| Option              | Applies to       | Meaning                                                                              |
-| ------------------- | ---------------- | ------------------------------------------------------------------------------------ |
-| `--cwd <dir>`       | all              | Project root (default: the current directory)                                        |
-| `-p, --port <n>`    | `dev`, `preview` | Port (default 6006, or `port` in the config)                                         |
-| `--host <host>`     | `dev`, `preview` | Host name to listen on (default `localhost`)                                         |
-| `-o, --out <dir>`   | `build`          | Output folder                                                                        |
-| `--renderer <name>` | all              | Overrides `renderer`                                                                 |
-| `--open`            | `dev`, `preview` | Opens a browser                                                                      |
-| `--browser <path>`  | `test`           | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                  |
-| `--maxWorkers <n>`  | `test`           | Browser pages that run stories at the same time (default: number of CPUs minus one)  |
-| `--visual`          | `test`           | Also compare screenshots with the baselines                                          |
-| `-u, --update`      | `test`           | Write screenshots as the new baselines (implies `--visual`)                          |
-| `--snapshots <dir>` | `test`           | Baseline folder, used as is                                                          |
-| `--report <dir>`    | `test`           | Visual report folder (default `catalog-visual-report`)                               |
-| `--missing <mode>`  | `test`           | No baseline yet: `write`, `fail` or `skip` (default `fail` on CI, `write` elsewhere) |
-| `-h, --help`        |                  | Shows help                                                                           |
-| `-v, --version`     |                  | Shows the version                                                                    |
+| Option                  | Applies to       | Meaning                                                                                          |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
+| `--cwd <dir>`           | all              | Project root (default: the current directory)                                                    |
+| `-p, --port <n>`        | `dev`, `preview` | Port (default 6006, or `port` in the config)                                                     |
+| `--host <host>`         | `dev`, `preview` | Host name to listen on (default `localhost`)                                                     |
+| `-o, --out <dir>`       | `build`          | Output folder                                                                                    |
+| `--renderer <name>`     | all              | Overrides `renderer`                                                                             |
+| `--open`                | `dev`, `preview` | Opens a browser                                                                                  |
+| `--initial-path <path>` | `dev`, `preview` | The page `--open` shows first, for example `/docs/intro--docs`                                   |
+| `--exact-port`          | `dev`            | Fails when the port is taken (by default the next free port is used)                             |
+| `--https`               | `dev`, `preview` | Serves over HTTPS, with `--ssl-cert <file>` and `--ssl-key <file>` (and `--ssl-ca <file>`)       |
+| `--ci`                  | `dev`, `preview` | CI mode: never opens a browser                                                                   |
+| `--smoke-test`          | `dev`            | Exits once the server has started: 0, or 1 when stories failed to index                          |
+| `--stats-json [dir]`    | `build`          | Writes Bun's bundle metafile of the preview as `preview-stats.json` (default: the output folder) |
+| `--loglevel <level>`    | all              | `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. Also `logLevel` in the config   |
+| `--quiet`               | all              | Only warnings and errors (`--loglevel warn`); `dev` still prints its address                     |
+| `--debug`               | all              | More output (`--loglevel debug`)                                                                 |
+| `--browser <path>`      | `test`           | Chrome or Chromium to use (default: `BUN_CHROME_PATH` or detection)                              |
+| `--maxWorkers <n>`      | `test`           | Browser pages that run stories at the same time (default: number of CPUs minus one)              |
+| `--visual`              | `test`           | Also compare screenshots with the baselines                                                      |
+| `-u, --update`          | `test`           | Write screenshots as the new baselines (implies `--visual`)                                      |
+| `--snapshots <dir>`     | `test`           | Baseline folder, used as is                                                                      |
+| `--report <dir>`        | `test`           | Visual report folder (default `catalog-visual-report`)                                           |
+| `--missing <mode>`      | `test`           | No baseline yet: `write`, `fail` or `skip` (default `fail` on CI, `write` elsewhere)             |
+| `-h, --help`            |                  | Shows help                                                                                       |
+| `-v, --version`         |                  | Shows the version                                                                                |
 
 ## Environment variables
 
@@ -47,6 +56,7 @@ Run it with `bunx web-catalog`, `npx web-catalog`, `pnpm exec web-catalog` or `y
 
 ## Not yet supported
 
-Storybook's `--exact-port`, `--initial-path`, `--smoke-test`, `--ci`, `--quiet`, `--loglevel`, `--docs`,
-`--test`, `--preview-url` and `--stats-json`. Commands that upgrade or repair a Storybook installation
+Storybook's `--docs`, `--test`, `--preview-only` and `-c, --config-dir` (the config is always
+`web-catalog.config.*` in `--cwd`). `-h` is help here, not `--host`. `--no-open` is accepted and
+ignored, as in Storybook 11. Commands that upgrade or repair a Storybook installation
 (`upgrade`, `migrate`, `automigrate`, `doctor`, `add`, `remove`, `info`) have no equivalent.

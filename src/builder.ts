@@ -29,8 +29,9 @@ const HASHED = 'assets/[name]-[hash].[ext]';
 export type BuiltFiles = {
   /** URL path (no leading slash) -> artifact, `iframe.html` excluded */
   files: Map<string, Blob>;
-  /** The finished `iframe.html` */
+  /** The finished `iframe.html`; `metafile` is Bun's, for `build --stats-json` */
   html: string;
+  metafile?: unknown;
 };
 
 const RENDERERS = ownDir('#internal/renderers/vanilla');
@@ -158,8 +159,8 @@ export async function bundlePreview(
   const page = files.get('iframe.html');
   if (page === undefined) throw new BuildError(['Bun did not emit iframe.html']);
   files.delete('iframe.html');
-  const html = await page.text();
-  return { files, html: finishIframeHtml(html, files, result.metafile, config.previewHead) };
+  const html = finishIframeHtml(await page.text(), files, result.metafile, config.previewHead);
+  return { files, html, metafile: result.metafile };
 }
 
 async function writeIfChanged(file: string, data: string): Promise<void> {

@@ -1,6 +1,6 @@
 import { join, relative, resolve, sep } from 'node:path';
 
-import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
+import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
 import {
@@ -24,12 +24,18 @@ import { watchProject } from './watchProject';
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
   host?: string | undefined;
+  /** `--exact-port`: fail when the port is taken instead of trying the next ones. */
+  exactPort?: boolean | undefined;
+  /** `--https` with `--ssl-cert` / `--ssl-key` (/ `--ssl-ca`). */
+  tls?: TLSOptions | undefined;
 };
 
 export type DevServer = {
   url: string;
   server: Server<undefined>;
   close: () => Promise<void>;
+  /** Problems of the first index (`--smoke-test` fails on them). */
+  errors: string[];
   /** Resolves after the next index rebuild finishes (handy in tests). */
   rebuild: () => Promise<void>;
 };
@@ -46,7 +52,7 @@ type ReloadMessage =
  * - this process only keeps the story index fresh and tells the manager about it.
  */
 export async function startDevServer(opts: DevServerOptions = {}): Promise<DevServer> {
-  const { cwd, host, ...overrides } = opts;
+  const { cwd, host, exactPort, tls, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
@@ -79,6 +85,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     Bun.serve({
       port,
       hostname,
+      ...(tls === undefined ? {} : { tls }),
       development: { hmr: true, console: true },
       routes: {
         '/iframe.html': iframe,
@@ -130,7 +137,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       },
     });
 
-  const server = listen(serve, config.port);
+  const server = listen(serve, config.port, exactPort === true);
 
   // ---- watch: keep the index (and the list of lazy story importers) in sync ----
   const ignored = [
@@ -225,13 +232,14 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     },
   );
 
-  const url = `http://${hostname}:${server.port}/`;
+  const url = `${tls === undefined ? 'http' : 'https'}://${hostname}:${String(server.port)}/`;
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   log.ready(url, Math.round(performance.now() - t0), count, files.length);
 
   return {
     url,
     server,
+    errors: first.errors,
     rebuild: async () => {
       const next = Promise.withResolvers<undefined>();
       waiters.push(() => next.resolve(undefined));
@@ -245,12 +253,19 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   };
 }
 
-function listen(serve: (port: number) => Server<undefined>, base: number): Server<undefined> {
+function listen(
+  serve: (port: number) => Server<undefined>,
+  base: number,
+  exact: boolean,
+): Server<undefined> {
   const attempt = (port: number): Server<undefined> => {
     try {
       return serve(port);
     } catch (error) {
-      if (!isRecord(error) || error['code'] !== 'EADDRINUSE' || port - base >= 20) throw error;
+      const inUse = isRecord(error) && error['code'] === 'EADDRINUSE';
+      if (inUse && exact)
+        throw new Error(`Port ${String(base)} is not available (--exact-port)`, { cause: error });
+      if (!inUse || port - base >= 20) throw error;
       return attempt(port + 1);
     }
   };

@@ -1,4 +1,5 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
+import type { LogLevel } from './log';
 import type { RefConfig } from './refs';
 import type { StaticDirEntry } from './staticDirs';
 import type { StorySort } from './storySort';
@@ -101,6 +102,8 @@ export type UserConfig = {
   refs?: Record<string, RefConfig | false> | undefined;
   /** Visual tests (`web-catalog test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
+  /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
+  logLevel?: LogLevel | undefined;
 };
 
 export type VisualConfig = VisualSettings & {

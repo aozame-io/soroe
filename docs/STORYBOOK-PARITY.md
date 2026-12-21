@@ -40,7 +40,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                                                                                                                   |
 | `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                                                                                                                        |
 | `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                                                                                                                   |
-| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                                                                                                                      |
+| `logLevel`・`core.disableTelemetry`                                                              | ✅   | テレメトリは元から送らない                                                                                                                                        |
 | `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）                                                                                                          |
 | `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                                                                                                                   |
 | `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                                                                                                                 |
@@ -49,15 +49,16 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## CLI
 
-| Storybook の機能                                                                   | 状態 | メモ                                 |
-| ---------------------------------------------------------------------------------- | ---- | ------------------------------------ |
-| `dev`・`build`・`index`（`storybook index`）・`init`                               | ✅   |                                      |
-| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`           | ✅   |                                      |
-| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci` | ❌   |                                      |
-| `--quiet`・`--loglevel`                                                            | ❌   |                                      |
-| `--docs`（Docs だけのモード）                                                      | ❌   |                                      |
-| `--test`（ビルドを軽くする）・`--preview-url`・`--stats-json`                      | ❌   |                                      |
-| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`             | ➖   | Storybook 本体の版上げ用。対象が無い |
+| Storybook の機能                                                                                           | 状態 | メモ                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `dev`・`build`・`index`（`storybook index`）・`init`                                                       | ✅   |                                                            |
+| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`                                   | ✅   |                                                            |
+| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci`・`--https`（`--ssl-*`） | ✅   |                                                            |
+| `--quiet`・`--loglevel`・`--debug`                                                                         | ✅   |                                                            |
+| `--docs`（Docs だけのモード）                                                                              | ❌   |                                                            |
+| `--stats-json`                                                                                             | ✅   | build だけ。Bun の metafile を `preview-stats.json` に書く |
+| `--test`（ビルドを軽くする）・`--preview-only`・`-c` / `--config-dir`                                      | ❌   | `--preview-url` は Storybook 11 に無い                     |
+| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`                                     | ➖   | Storybook 本体の版上げ用。対象が無い                       |
 
 ## 画面（manager）
 
@@ -194,7 +195,7 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
    `parameters.controls` の `include` などの表示の設定~~（済み）
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `web-catalog/msw` を外す~~（済み）
 7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、~~Next.js の RSC・画像の静的インポート~~（済み）
-8. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
+8. **CLI と設定**: `--docs`・`--test`（`build.test`）、
    `previewBody`・`managerHead`・`env`・`docs.defaultName`
 9. **Change detection** と状態の API
 10. **Manifests**

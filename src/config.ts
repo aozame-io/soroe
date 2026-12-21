@@ -1,15 +1,16 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import { resolveAddons, toAddons, toFeatures, type ResolvedAddon } from './addonResolve';
-import type { Features, RendererName, TagsOptions, UserConfig, VisualConfig } from './define';
-import { isRecord, stringArray, stringOr, stringRecord } from './guards';
-import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
+import { resolveAddons, type ResolvedAddon } from './addonResolve';
+import type { Features, RendererName, TagsOptions, UserConfig } from './define';
+import { isRecord, stringArray } from './guards';
+import { setLogLevel, type LogLevel } from './log';
+import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
-import { resolveStaticDirs, toStaticDirEntries, type StaticDir } from './staticDirs';
-import { DEFAULT_STORIES, type TitleSpec, toStoriesEntries, toTitleSpec } from './storiesSpec';
-import type { StorySort, StorySortOrder } from './storySort';
-import { toTagsOptions } from './tagsOptions';
+import { resolveStaticDirs, type StaticDir } from './staticDirs';
+import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
+import type { StorySort } from './storySort';
+import { toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
@@ -61,6 +62,8 @@ export type ResolvedConfig = {
   /** Baseline folder, without the platform folder. */
   visualDir: string;
   visualReportDir: string;
+  /** Config `logLevel` (the CLI's `--loglevel` / `--quiet` win). */
+  logLevel: LogLevel | undefined;
 };
 
 const CONFIG_FILES = [
@@ -104,67 +107,6 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-/** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
-function toUserConfig(value: unknown): UserConfig {
-  if (!isRecord(value)) return {};
-  return {
-    stories: toStoriesEntries(value['stories']),
-    docs: stringArray(value['docs']),
-    renderer: stringOr(value['renderer']),
-    preview: stringOr(value['preview']),
-    manager: stringOr(value['manager']),
-    staticDirs: toStaticDirEntries(value['staticDirs']),
-    outDir: stringOr(value['outDir']),
-    title: stringOr(value['title']),
-    port: typeof value['port'] === 'number' ? value['port'] : undefined,
-    previewHead: stringOr(value['previewHead']),
-    define: stringRecord(value['define']),
-    storySort: toStorySort(value['storySort']),
-    mocks: toMockSpecs(value['mocks']),
-    addons: toAddons(value['addons']),
-    framework: toAddons([value['framework']])?.[0],
-    features: toFeatures(value['features']),
-    tags: toTagsOptions(value['tags']),
-    typescript:
-      isRecord(value['typescript']) && value['typescript']['reactDocgen'] === false
-        ? { reactDocgen: false }
-        : undefined,
-    managerMode:
-      value['managerMode'] === 'react' || value['managerMode'] === 'light'
-        ? value['managerMode']
-        : undefined,
-    refs: isRecord(value['refs'])
-      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
-      : undefined,
-    visual: toVisualConfig(value['visual']),
-  };
-}
-
-function toVisualConfig(value: unknown): VisualConfig | undefined {
-  if (value === undefined) return undefined;
-  const dir = isRecord(value) ? stringOr(value['dir']) : undefined;
-  const reportDir = isRecord(value) ? stringOr(value['reportDir']) : undefined;
-  return {
-    ...toVisualSettings(value),
-    ...(dir === undefined ? {} : { dir }),
-    ...(reportDir === undefined ? {} : { reportDir }),
-  };
-}
-
-function isOrder(value: unknown): value is StorySortOrder {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string' || isOrder(v));
-}
-
-function toStorySort(value: unknown): StorySort | undefined {
-  if (typeof value === 'function') return (a, b) => Number(Reflect.apply(value, undefined, [a, b]));
-  if (!isRecord(value)) return undefined;
-  const { order, method } = value;
-  return {
-    ...(isOrder(order) ? { order } : {}),
-    ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
-  };
-}
-
 export async function loadConfig(
   rootArg = process.cwd(),
   overrides: Partial<UserConfig> = {},
@@ -176,6 +118,7 @@ export async function loadConfig(
     configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
   const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
   const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
+  if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
   const preview =
@@ -222,6 +165,7 @@ export async function loadConfig(
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
+    logLevel: user.logLevel,
   };
 }
 

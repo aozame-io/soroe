@@ -42,6 +42,7 @@ export default defineConfig({
 | `define`      | `{ [expression]: code }`, replaced at build time                                                                                             | [Environment variables](../configure/environment-variables.md)                    |
 | `port`        | Dev and preview server port. Default `6006`                                                                                                  | [CLI](./cli.md)                                                                   |
 | `outDir`      | Build output folder. Default `catalog-static`                                                                                                | [Publish](../sharing/publish.md)                                                  |
+| `logLevel`    | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`. Default `'info'`; `--loglevel` / `--quiet` win                              | [CLI](./cli.md)                                                                   |
 | `visual`      | Default `parameters.visual`, plus `dir` and `reportDir`                                                                                      | [Visual tests](../writing-tests/visual-testing.md)                                |
 
 Framework presets (`nextjs()`, `nuxt()`, `sveltekit()`, `astro()`) return a partial config to spread
@@ -60,5 +61,5 @@ into yours.
 | `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder`       | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |
 | `core.disableTelemetry`                                           | Not needed: nothing is collected                                         |
 
-**Not yet supported:** `previewBody`, `managerHead`, `docs.defaultName`, `docs.docsMode`, `logLevel`,
+**Not yet supported:** `previewBody`, `managerHead`, `docs.defaultName`, `docs.docsMode`,
 `indexers`, `build.test`, and `security` options.

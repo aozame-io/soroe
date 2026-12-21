@@ -2,7 +2,10 @@
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import type { TLSOptions } from 'bun';
+
 import { BuildError, VERSION } from './builder';
+import { applyLogLevel, HELP, optionalValue, tlsOptions } from './cliOptions';
 import { loadConfig } from './config';
 import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
@@ -14,44 +17,14 @@ import { serveDir, serverUrl } from './serveStatic';
 import { MISSING_MODES } from './visual';
 import type { ScreenshotOptions } from './visualRunner';
 
-const HELP = `
-${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
-
-${log.bold('Usage')}
-  web-catalog <command> [options]
-
-${log.bold('Commands')}
-  dev          Start the dev server with live reload (default)
-  build        Build a static catalog into --out (default: catalog-static)
-  preview      Serve a built static catalog
-  test [text]  Render every story in headless Chrome and run play / a11y checks
-               (--visual also compares screenshots with the baselines)
-  index        Print the story index as JSON
-  init         Create a config, preview file and an example story
-  init addon [name]
-               Create a local addon in addons/<name>/ (manager + preview)
-
-${log.bold('Options')}
-  --cwd <dir>        Project root (default: current directory)
-  -p, --port <n>     Port for dev/preview (default: 6006)
-  --host <host>      Hostname to bind (default: localhost)
-  -o, --out <dir>    Output directory for build
-  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
-  --open             Open the browser after start
-  --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
-  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1)
-  --visual           test: screenshot every story and compare with its baseline
-  -u, --update       test: write the screenshots as the new baselines (implies --visual)
-  --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
-  --report <dir>     test: visual report folder (default: catalog-visual-report)
-  --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
-  -h, --help         Show help
-  -v, --version      Show version
-`;
-
 type Options = {
   cwd: string;
   positionals: string[];
+  exactPort: boolean;
+  initialPath: string | undefined;
+  smokeTest: boolean;
+  statsJson: string | boolean | undefined;
+  tls: TLSOptions | undefined;
   browser: string | undefined;
   maxWorkers: number | undefined;
   screenshots: ScreenshotOptions | undefined;
@@ -114,8 +87,19 @@ async function dev(o: Options): Promise<void> {
   const exitCode = await restartWithPlugins(o);
   if (exitCode !== undefined) return process.exit(exitCode);
   const { startDevServer } = await import('./server');
-  const srv = await startDevServer({ cwd: o.cwd, host: o.host, ...o.overrides });
-  if (o.open) openBrowser(srv.url);
+  const srv = await startDevServer({
+    cwd: o.cwd,
+    host: o.host,
+    exactPort: o.exactPort,
+    tls: o.tls,
+    ...o.overrides,
+  });
+  if (o.smokeTest) {
+    await srv.close();
+    if (srv.errors.length > 0) log.error(srv.errors.join('\n'));
+    return process.exit(srv.errors.length > 0 ? 1 : 0);
+  }
+  if (o.open) openBrowser(withInitialPath(srv.url, o.initialPath));
   const stop = async (): Promise<void> => {
     await srv.close();
     process.exit(0);
@@ -130,10 +114,16 @@ async function servePreview(o: Options): Promise<void> {
   if (!(await Bun.file(resolve(root, 'index.html')).exists())) {
     throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
   }
-  const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost' });
+  const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost', tls: o.tls });
   const url = serverUrl(server);
   log.info(`serving ${root} at ${log.bold(url)}`);
-  if (o.open) openBrowser(url);
+  if (o.open) openBrowser(withInitialPath(url, o.initialPath));
+}
+
+/** Storybook's `--initial-path`: the manager's `?path=`. */
+export function withInitialPath(url: string, path: string | undefined): string {
+  if (path === undefined || path === '') return url;
+  return `${url}?path=${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 async function printIndex(o: Options): Promise<void> {
@@ -147,7 +137,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   dev,
   build: async (o) => {
     const { buildStatic } = await import('./static');
-    await buildStatic({ cwd: o.cwd, ...o.overrides });
+    await buildStatic({ cwd: o.cwd, statsJson: o.statsJson, ...o.overrides });
   },
   preview: servePreview,
   index: printIndex,
@@ -190,7 +180,7 @@ function screenshotOptions(values: {
 
 async function main(args: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
-    args,
+    args: optionalValue(args, '--stats-json'),
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -206,6 +196,19 @@ async function main(args: string[]): Promise<void> {
       report: { type: 'string' },
       missing: { type: 'string' },
       open: { type: 'boolean', default: false },
+      'no-open': { type: 'boolean', default: false },
+      'initial-path': { type: 'string' },
+      'exact-port': { type: 'boolean', default: false },
+      https: { type: 'boolean', default: false },
+      'ssl-cert': { type: 'string' },
+      'ssl-key': { type: 'string' },
+      'ssl-ca': { type: 'string' },
+      ci: { type: 'boolean', default: false },
+      'smoke-test': { type: 'boolean', default: false },
+      'stats-json': { type: 'string' },
+      loglevel: { type: 'string' },
+      quiet: { type: 'boolean', default: false },
+      debug: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
     },
@@ -214,6 +217,9 @@ async function main(args: string[]): Promise<void> {
     console.log(HELP);
     return;
   }
+  applyLogLevel(values);
+  if (values['no-open'])
+    log.warn('--no-open is deprecated and ignored: the browser opens only with --open');
   if (values.version) {
     console.log(VERSION);
     return;
@@ -231,7 +237,12 @@ async function main(args: string[]): Promise<void> {
     maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
     screenshots: screenshotOptions(values),
     host: values.host,
-    open: values.open,
+    open: values.open && !values.ci && !values['smoke-test'],
+    exactPort: values['exact-port'],
+    initialPath: values['initial-path'],
+    smokeTest: values['smoke-test'],
+    statsJson: values['stats-json'] === '' ? true : values['stats-json'],
+    tls: values.https ? tlsOptions(values) : undefined,
     overrides: {
       port: values.port === undefined ? undefined : Number(values.port),
       renderer: values.renderer,
