@@ -1,4 +1,5 @@
 import { i18nConfigOf } from '../../addons/i18n/shared';
+import { unwrapFactory } from '../../factoryTags';
 /** Reads the user's preview file (global decorators, parameters, toolbar globals) without trusting its shape. */
 import { isRecord } from '../../guards';
 import type { Globals, GlobalType } from '../../types';
@@ -10,14 +11,16 @@ function isGlobalType(v: unknown): v is GlobalType {
   );
 }
 
-export function globalTypesOf(preview: unknown): Record<string, GlobalType> {
+export function globalTypesOf(value: unknown): Record<string, GlobalType> {
+  const preview = unwrapFactory(value);
   const raw = isRecord(preview) && isRecord(preview['globalTypes']) ? preview['globalTypes'] : {};
   return Object.fromEntries(
     Object.entries(raw).filter((entry): entry is [string, GlobalType] => isGlobalType(entry[1])),
   );
 }
 
-export function initialGlobalsOf(preview: unknown): Globals {
+export function initialGlobalsOf(value: unknown): Globals {
+  const preview = unwrapFactory(value);
   const defaults = Object.fromEntries(
     Object.entries(globalTypesOf(preview))
       .filter(([, g]) => g.defaultValue !== undefined)

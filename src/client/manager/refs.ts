@@ -18,6 +18,7 @@ import type { IndexEntry } from '../../types';
 import { h } from './dom';
 import { state } from './state';
 import { iframe, panelBody } from './ui';
+import { previewSrc } from './urlParams';
 
 function readRefs(): Ref[] {
   const raw = document.querySelector('#wc-config')?.textContent ?? '';
@@ -104,7 +105,7 @@ export function pointCanvas(id: string | undefined): boolean {
   }
   if (showingRef) {
     // Our preview reloads and says `previewReady`, which selects the story again.
-    iframe.src = 'iframe.html';
+    iframe.src = previewSrc(location.search);
     state.previewReady = false;
     showingRef = false;
   }

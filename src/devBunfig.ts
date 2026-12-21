@@ -1,0 +1,77 @@
+/**
+ * The bunfig `web-catalog dev` starts Bun's dev server with.
+ *
+ * Bun's dev server takes bundler plugins only from bunfig (`[serve.static] plugins`), read once
+ * when the process starts. `web-catalog dev` therefore runs itself again with a generated bunfig:
+ * the project's own bunfig plus web-catalog's dev plugins (module mocks first, so they see imports
+ * before other resolvers; hot story updates last, see storyHot.ts). The settings the plugins need
+ * travel in environment variables.
+ */
+import { isAbsolute, resolve } from 'node:path';
+
+import { isRecord } from './guards';
+import { ownPath } from './ownPaths';
+
+/** Set on the dev server process started with the generated bunfig: the story globs for storyHot.ts. */
+export const STORIES_ENV = 'WEB_CATALOG_STORIES';
+
+export function encodeStories(root: string, globs: string[]): string {
+  return JSON.stringify({ root, globs });
+}
+
+export function decodeStories(json: string | undefined): { root: string; globs: string[] } {
+  const parsed: unknown = json === undefined || json === '' ? {} : JSON.parse(json);
+  const data = isRecord(parsed) ? parsed : {};
+  const globs = Array.isArray(data['globs'])
+    ? data['globs'].filter((g): g is string => typeof g === 'string')
+    : [];
+  return { root: typeof data['root'] === 'string' ? data['root'] : process.cwd(), globs };
+}
+
+const QUOTED = /"(?<dq>(?:[^"\\]|\\.)*)"|'(?<sq>[^']*)'/gu;
+const SECTION = /^\[serve\.static\][^\S\n]*$/mu;
+const PLUGINS = /^plugins\s*=\s*\[(?<list>[^\]]*)\]/mu;
+
+/**
+ * A plugin of the project's bunfig, as the generated bunfig (in the cache folder) must name it.
+ * Bun resolves them from the folder of the bunfig, so each is resolved from the project first.
+ */
+function fromProject(spec: string, root: string): string {
+  if (isAbsolute(spec)) return spec;
+  if (spec.startsWith('./') || spec.startsWith('../')) return resolve(root, spec);
+  try {
+    // oxlint-disable-next-line node/no-sync -- 起動の前に 1 回だけ
+    return Bun.resolveSync(spec, root);
+  } catch {
+    return spec;
+  }
+}
+
+/**
+ * bunfig for the dev server: the project's bunfig (`userBunfig`, may be empty) with our plugins
+ * around the project's own ones, which keep working (Tailwind, `.vue`, ...).
+ */
+export function serveBunfig(userBunfig: string, root: string, mocks: boolean): string {
+  const ownPlugins = (section: string): string[] => {
+    const list = PLUGINS.exec(section)?.groups?.['list'] ?? '';
+    return [...list.matchAll(QUOTED)].map((m) =>
+      fromProject(m.groups?.['dq'] ?? m.groups?.['sq'] ?? '', root),
+    );
+  };
+  const start = SECTION.exec(userBunfig);
+  const before = start === null ? userBunfig : userBunfig.slice(0, start.index);
+  const rest = start === null ? '' : userBunfig.slice(start.index + start[0].length);
+  // The section runs up to the next table header.
+  const next = /^\[/mu.exec(rest);
+  const body = next === null ? rest : rest.slice(0, next.index);
+  const after = next === null ? '' : rest.slice(next.index);
+  const plugins = [
+    ...(mocks ? [ownPath('#internal/mocking/servePlugin')] : []),
+    ...ownPlugins(body),
+    ownPath('#internal/storyHotPlugin'),
+  ];
+  const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;
+  const kept = body.replace(PLUGINS, '').trim();
+  const section = ['[serve.static]', line, ...(kept === '' ? [] : [kept])].join('\n');
+  return `${[before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
+}

@@ -1,0 +1,48 @@
+# Frameworks
+
+A **renderer** turns what a story returns into DOM on the canvas. web-catalog ships one for each of
+these libraries, and re-renders with new args without remounting, so a component keeps its state
+when you change a control.
+
+| Renderer      | `renderer` | Story files return                                       | Page                               |
+| ------------- | ---------- | -------------------------------------------------------- | ---------------------------------- |
+| React 18 / 19 | `react`    | React elements                                           | [React](./react.md)                |
+| Preact 10+    | `preact`   | Preact elements                                          | [Preact](./preact.md)              |
+| Vue 3         | `vue`      | components, VNodes or `{ components, template }` objects | [Vue](./vue.md)                    |
+| Svelte 5      | `svelte`   | components or `{ Component, props }`                     | [Svelte](./svelte.md)              |
+| Lit 3         | `lit`      | `html` templates, or a tag name as `component`           | [Lit](./lit.md)                    |
+| hono/jsx      | `hono`     | `hono/jsx/dom` elements                                  | [hono/jsx](./hono.md)              |
+| No framework  | `vanilla`  | HTML strings, DOM nodes, Web Components, mount functions | [HTML & Web Components](./html.md) |
+
+`init` and the dev server pick the renderer from your `package.json` (React, then Preact, Vue,
+Svelte, Lit and hono). Set it explicitly in `web-catalog.config.ts` when a project has more than
+one of them:
+
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({ renderer: 'react' });
+```
+
+## Meta-frameworks
+
+For components written for an application framework, a preset adds the renderer, the module mocks
+(router, headers, images...) and the path aliases that framework uses. The framework itself is not
+started.
+
+| Framework | Preset                  | Page                        |
+| --------- | ----------------------- | --------------------------- |
+| Next.js   | `web-catalog/nextjs`    | [Next.js](./nextjs.md)      |
+| Nuxt      | `web-catalog/nuxt`      | [Nuxt](./nuxt.md)           |
+| SvelteKit | `web-catalog/sveltekit` | [SvelteKit](./sveltekit.md) |
+| Astro     | `web-catalog/astro`     | [Astro](./astro.md)         |
+
+## Your own renderer
+
+`renderer` also accepts a path to a module that implements the renderer interface. See the
+[renderer API](../../api/renderer.md).
+
+## Not supported yet
+
+Angular, Solid, Ember and React Native are not supported. There is no compiler for Solid 2 JSX
+that runs as a Bun plugin yet.

@@ -9,7 +9,7 @@ export default defineConfig({
     'web-catalog/addons/pseudo-states',
     'web-catalog/addons/links',
     'web-catalog/addons/design',
-    'web-catalog/addons/msw',
+    'msw-storybook-addon',
     'web-catalog/addons/i18n',
   ],
   storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },

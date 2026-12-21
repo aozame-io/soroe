@@ -14,6 +14,7 @@ import type { BunPlugin } from 'bun';
 
 import { ownPath } from '../../ownPaths';
 import { setupVue } from '../../plugins/vue';
+import { hotStory } from '../../storyHot';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
 import {
@@ -39,17 +40,19 @@ function table(root: string): Promise<ImportTable> {
 const nuxtPlugin: BunPlugin = {
   name: 'web-catalog:nuxt',
   setup(build) {
-    setupSingleCopy(build);
     const root = pluginRoot(build);
     const src = srcDirOf(root);
+    // First: its `vue` resolver (Vue's full build) has to win over the single-copy one.
     setupVue(build, async (source, path) =>
       isAppModule(root, path) ? injectIntoSfc(source, await table(root), path) : source,
     );
+    setupSingleCopy(build);
     build.onLoad({ filter: /\.[cm]?[jt]s$/u }, async ({ path }) => {
       if (!isAppModule(root, path)) return undefined;
       const code = await Bun.file(path).text();
       return {
-        contents: injectIntoModule(code, await table(root), path),
+        // Story files are loaded here, not by the dev server's story plugin (it comes after this one).
+        contents: hotStory(injectIntoModule(code, await table(root), path), path),
         loader: path.endsWith('js') ? 'js' : 'ts',
       };
     });

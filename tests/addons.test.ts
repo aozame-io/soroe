@@ -284,11 +284,15 @@ describe('addon resolution', () => {
     const root = join(tmp, 'project');
     await Bun.write(
       join(root, 'web-catalog.config.ts'),
-      "export default { addons: [{ name: './x', options: { a: 1 } }, 42], features: { measure: false, outline: 'no' } };",
+      "export default { addons: [{ name: './x', options: { a: 1 } }, 42], features: { measure: false, outline: 'no' }, tags: { beta: { defaultFilterSelection: 'exclude', hideFromSidebar: 'yes' }, internal: { hideFromAutodocs: true, defaultFilterSelection: 'maybe' }, junk: 1 } };",
     );
     await Bun.write(join(root, 'x/preview.ts'), 'export {};');
     const config = await loadConfig(root);
     expect(config.addons.map((a) => a.id)).toEqual(['./x']);
     expect(config.features).toEqual({ measure: false });
+    expect(config.tags).toEqual({
+      beta: { defaultFilterSelection: 'exclude' },
+      internal: { hideFromAutodocs: true },
+    });
   });
 });

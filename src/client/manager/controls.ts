@@ -1,10 +1,19 @@
 /** The Controls panel: one row per arg, grouped by `table.category`. */
-import { includeConditionalArg } from '../../argTypes';
-import type { ArgType, Args, Globals } from '../../types';
+import {
+  type ArgTypesSort,
+  includeConditionalArg,
+  isRequired,
+  sortArgTypes,
+  toSort,
+} from '../../argTypes';
+import { isRecord } from '../../guards';
+import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { controlFor } from './controlInputs';
 import { h, icon } from './dom';
 
 export type ControlsProps = {
+  /** `parameters.controls`: `expanded`, `sort` and `presetColors` are read here. */
+  options?: unknown;
   args: Args;
   initialArgs: Args;
   argTypes: Record<string, ArgType>;
@@ -38,10 +47,10 @@ function resetButton(title: string, onClick: () => void): HTMLElement {
   return h('button', { class: 'wc-icon-btn', title, onClick }, icon('reset'));
 }
 
-function row(p: ControlsProps, key: string, at: ArgType): HTMLElement {
+function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTMLElement {
   const value: unknown = p.args[key];
   const changed = isChanged(value, p.initialArgs[key]);
-  const required = typeof at.type === 'object' && at.type.required === true;
+  const required = isRequired(at);
   const type = typeSummary(at);
   return h(
     'tr',
@@ -52,12 +61,23 @@ function row(p: ControlsProps, key: string, at: ArgType): HTMLElement {
       h('span', null, key),
       required ? h('span', { class: 'wc-required', title: 'Required' }, '*') : null,
     ),
-    h(
-      'td',
-      { class: 'wc-col-desc' },
-      at.description ?? '',
-      type === '' ? null : h('div', { class: 'wc-type' }, h('code', null, type)),
-    ),
+    expanded
+      ? h(
+          'td',
+          { class: 'wc-col-desc' },
+          at.description ?? '',
+          type === '' ? null : h('div', { class: 'wc-type' }, h('code', null, type)),
+        )
+      : null,
+    expanded
+      ? h(
+          'td',
+          { class: 'wc-col-default' },
+          at.table?.defaultValue?.summary === undefined
+            ? '-'
+            : h('code', null, at.table.defaultValue.summary),
+        )
+      : null,
     h(
       'td',
       { class: 'wc-col-control' },
@@ -81,6 +101,29 @@ export function visibleRows(
   );
 }
 
+function controlsOptions(options: unknown): {
+  expanded: boolean;
+  sort: ArgTypesSort;
+  presetColors: ControlConfig['presetColors'];
+} {
+  const o = isRecord(options) ? options : {};
+  return {
+    expanded: o['expanded'] === true,
+    sort: toSort(o['sort']),
+    presetColors: Array.isArray(o['presetColors'])
+      ? (o['presetColors'] as ControlConfig['presetColors'])
+      : undefined,
+  };
+}
+
+/** `parameters.controls.presetColors` for color controls that don't set their own. */
+function withPresetColors(at: ArgType, presetColors: ControlConfig['presetColors']): ArgType {
+  const { control } = at;
+  if (presetColors === undefined || typeof control !== 'object' || control.type !== 'color')
+    return at;
+  return control.presetColors === undefined ? { ...at, control: { ...control, presetColors } } : at;
+}
+
 export function renderControls(p: ControlsProps): HTMLElement {
   const rows = visibleRows(p);
   if (rows.length === 0) {
@@ -92,11 +135,15 @@ export function renderControls(p: ControlsProps): HTMLElement {
       ' to get interactive controls.',
     );
   }
+  const { expanded: wantExpanded, sort, presetColors } = controlsOptions(p.options);
+  // As in Storybook, the panel is compact (name and control) unless `expanded` or nothing has a control.
+  const expanded = wantExpanded || rows.every(([, at]) => at.control === false);
   const head = h(
     'tr',
     null,
     h('th', null, 'Name'),
-    h('th', null, 'Description'),
+    expanded ? h('th', null, 'Description') : null,
+    expanded ? h('th', null, 'Default') : null,
     h('th', null, 'Control'),
     h(
       'th',
@@ -106,13 +153,20 @@ export function renderControls(p: ControlsProps): HTMLElement {
   );
   const table = h(
     'table',
-    { class: 'wc-controls', 'data-rows': rows.map(([k]) => k).join(',') },
+    {
+      class: expanded ? 'wc-controls is-expanded' : 'wc-controls',
+      'data-rows': rows.map(([k]) => k).join(','),
+    },
     h('thead', null, head),
   );
-  for (const [cat, items] of groupByCategory(rows)) {
+  for (const [cat, items] of groupByCategory(sortArgTypes(rows, sort))) {
     const body = h('tbody');
-    if (cat !== '') body.append(h('tr', { class: 'wc-category' }, h('td', { colspan: '4' }, cat)));
-    for (const [key, at] of items) body.append(row(p, key, at));
+    if (cat !== '')
+      body.append(
+        h('tr', { class: 'wc-category' }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
+      );
+    for (const [key, at] of items)
+      body.append(row(p, key, withPresetColors(at, presetColors), expanded));
     table.append(body);
   }
   return table;

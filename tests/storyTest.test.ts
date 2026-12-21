@@ -35,6 +35,8 @@ type PlayContext = Parameters<PlayFunction>[0];
 const examples = join(import.meta.dir, '../examples');
 
 // The bun-test entry registers real bun tests: the example catalogs' stories run as part of this suite.
+// react の例の preview は msw-storybook-addon を使う（happy-dom には Service Worker が無い）
+await import('../examples/mswNode');
 await testAllStories({ cwd: join(examples, 'react'), filter: 'Badge' });
 await testStories(AlertStories, { cwd: join(examples, 'vanilla') });
 
@@ -186,7 +188,7 @@ describe('vitest plugin', () => {
     );
     expect(out?.code).toStartWith('const a = 1;\n');
     expect(out?.code).toContain(`import * as __wcSelf from "./Button.stories.tsx";`);
-    expect(out?.code).toContain('"title":"Components/Button"');
+    expect(out?.code).toContain('"title":"components/Button"');
     expect(out?.code).toContain('"skip":["wip"]');
     expect(plugin.transform('x', join(root, 'src/components/Button.tsx'))).toBeUndefined();
     expect(plugin.transform('x', join(root, 'node_modules/x/a.stories.tsx'))).toBeUndefined();
@@ -197,9 +199,9 @@ describe('vitest plugin', () => {
     const plugin = webCatalogTest();
     const { test: settings } = await plugin.config(undefined);
     expect(settings.include.length).toBeGreaterThan(0);
-    const config = await loadConfig(join(examples, 'vanilla'));
-    const footer = storyTestFooter(join(config.root, 'src/Alert.stories.ts'), config);
+    const config = await loadConfig(join(examples, 'lit'));
+    const footer = storyTestFooter(join(config.root, 'src/TagInput.stories.ts'), config);
     expect(footer).toContain('const __wcPreview = undefined;');
-    expect(footer).toContain('"title":"Alert"');
+    expect(footer).toContain('"title":"TagInput"');
   });
 });

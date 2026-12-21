@@ -1,13 +1,21 @@
-import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
-import type { AddonEntry, Features, RendererName, UserConfig, VisualConfig } from './define';
+import type {
+  AddonEntry,
+  Features,
+  RendererName,
+  TagsOptions,
+  UserConfig,
+  VisualConfig,
+} from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
+import { resolveStaticDirs, toStaticDirEntries, type StaticDir } from './staticDirs';
 import type { StorySort, StorySortOrder } from './storySort';
+import { toTagsOptions } from './tagsOptions';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
@@ -18,7 +26,7 @@ export type ResolvedConfig = {
   preview?: string | undefined;
   /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
   manager?: string | undefined;
-  staticDir?: string | undefined;
+  staticDirs: StaticDir[];
   previewHead: string;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
@@ -33,6 +41,8 @@ export type ResolvedConfig = {
   cacheDir: string;
   stories: string[];
   docs: string[];
+  /** `mdxPluginOptions.mdxCompileOptions` (empty: none, satteri may compile). */
+  mdxCompileOptions: Record<string, unknown>;
   renderer: string;
   outDir: string;
   title: string;
@@ -43,6 +53,8 @@ export type ResolvedConfig = {
   mocks: MockEntry[];
   /** Built-in features turned off with `false` (Storybook's `features`). */
   features: Features;
+  /** Storybook's `tags` options (filter defaults, hidden tags). */
+  tags: TagsOptions;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
@@ -97,11 +109,10 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-/** `Bun.file(dir).exists()` is false for directories, so folders are looked up with `stat`. */
-async function existingDir(root: string, name: string): Promise<string | undefined> {
-  const dir = join(root, name);
-  const info = await stat(dir).catch(() => undefined);
-  return info?.isDirectory() === true ? dir : undefined;
+function toMdxPluginOptions(value: unknown): UserConfig['mdxPluginOptions'] {
+  if (!isRecord(value)) return undefined;
+  const options = value['mdxCompileOptions'];
+  return { mdxCompileOptions: isRecord(options) ? options : undefined };
 }
 
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
@@ -110,10 +121,11 @@ function toUserConfig(value: unknown): UserConfig {
   return {
     stories: stringArray(value['stories']),
     docs: stringArray(value['docs']),
+    mdxPluginOptions: toMdxPluginOptions(value['mdxPluginOptions']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
     manager: stringOr(value['manager']),
-    staticDir: stringOr(value['staticDir']),
+    staticDirs: toStaticDirEntries(value['staticDirs']),
     outDir: stringOr(value['outDir']),
     title: stringOr(value['title']),
     port: typeof value['port'] === 'number' ? value['port'] : undefined,
@@ -123,7 +135,9 @@ function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
+    framework: toAddons([value['framework']])?.[0],
     features: toFeatures(value['features']),
+    tags: toTagsOptions(value['tags']),
     managerMode:
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
@@ -193,8 +207,7 @@ export async function loadConfig(
     user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
-  const staticDir =
-    user.staticDir === undefined ? await existingDir(root, 'public') : abs(user.staticDir);
+  const staticDirs = await resolveStaticDirs(user.staticDirs, root);
 
   return {
     root,
@@ -204,12 +217,13 @@ export async function loadConfig(
       'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
     ],
     docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
+    mdxCompileOptions: user.mdxPluginOptions?.mdxCompileOptions ?? {},
     renderer: rendererName,
     rendererPath,
     plugins: await bunfigPlugins(root),
     preview,
     manager,
-    staticDir,
+    staticDirs,
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',
     port: user.port ?? 6006,
@@ -219,8 +233,13 @@ export async function loadConfig(
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
+    tags: user.tags ?? {},
     managerMode: user.managerMode ?? 'light',
-    addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
+    addons: await resolveAddons(
+      root,
+      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
+      user.features ?? {},
+    ),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),

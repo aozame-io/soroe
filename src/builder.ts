@@ -14,6 +14,8 @@ import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
+const REFRESH = ownPath('#internal/client/preview/refresh');
+const HOT = ownPath('#internal/client/preview/hot');
 const pkg: unknown = await Bun.file(PACKAGE_JSON).json();
 export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0') : '0.0.0';
 
@@ -51,10 +53,7 @@ async function localRenderer(config: ResolvedConfig): Promise<string> {
     (_m, head: string, q: string, spec: string) => `${head}${q}${resolve(RENDERERS, spec)}${q}`,
   );
   const target = join(config.cacheDir, 'renderers', basename(config.rendererPath));
-  const prev = await Bun.file(target)
-    .text()
-    .catch(() => '');
-  if (prev !== code) await Bun.write(target, code);
+  await writeIfChanged(target, code);
   return target;
 }
 
@@ -68,7 +67,7 @@ export async function writePreviewEntry(
     storyFiles.map(async (f): Promise<[string, string]> => [
       `./${f.slice(config.root.length + 1).replaceAll('\\', '/')}`,
       // MDX pages are compiled to JS in the cache dir first (only when the project has any).
-      isMdx(f) ? await compileMdx(f, config.root, config.cacheDir) : f,
+      isMdx(f) ? await compileMdx(f, config.root, config.cacheDir, config.mdxCompileOptions) : f,
     ]),
   );
   const lines = [
@@ -78,6 +77,8 @@ export async function writePreviewEntry(
       ? 'const __preview = {};'
       : `import * as __preview from ${JSON.stringify(config.preview)};`,
     `import { start } from ${JSON.stringify(RUNTIME)};`,
+    `import { bridgeFastRefresh } from ${JSON.stringify(REFRESH)};`,
+    `import { hotUpdates } from ${JSON.stringify(HOT)};`,
     ...addonPreviews(config).map((p, i) => `import * as __addon${i} from ${JSON.stringify(p)};`),
     `const addons = [${addonPreviews(config)
       .map((_, i) => `__addon${i}.default ?? __addon${i}`)
@@ -87,47 +88,49 @@ export async function writePreviewEntry(
       ([rel, target]) => `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(target)}),`,
     ),
     '};',
-    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
+    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
     // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
     // reloading the page, which would download and re-run every dependency (most of a second with big UI libraries).
-    // The call has to name its modules literally; production builds drop it.
+    // A story file that changed comes through this accept; one whose imports changed, through its
+    // own (src/storyHot.ts). The call has to name its modules literally; production builds drop it.
     'if (import.meta.hot) {',
-    `  const paths = ${JSON.stringify(targets.map(([rel]) => rel))};`,
-    `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, (mods) => {`,
-    '    const updated = {};',
-    '    for (const [i, mod] of mods.entries()) if (mod !== undefined) updated[paths[i]] = mod;',
-    '    void preview.then((p) => p.hotUpdate(updated));',
-    '  });',
+    `  const hot = hotUpdates(${JSON.stringify(targets.map(([rel, target]) => [target, rel]))}, (updated) => void preview.then((p) => p.hotUpdate(updated)));`,
+    `  import.meta.hot.accept(${JSON.stringify(targets.map(([, target]) => target))}, hot);`,
+    // Preact / hono/jsx components get Bun's React Fast Refresh too: re-render on its updates.
+    '  if (!__renderer.fastRefresh) bridgeFastRefresh(() => void preview.then((p) => p.hotUpdate({})));',
     '}',
     '',
   ];
   const entry = join(config.cacheDir, 'preview.ts');
-  const code = lines.join('\n');
-  // Avoid touching the file when nothing changed (keeps watchers quiet).
-  const prev = await Bun.file(entry)
-    .text()
-    .catch(() => '');
-  if (prev !== code) await Bun.write(entry, code);
+  await writeIfChanged(entry, lines.join('\n'));
   return entry;
 }
 
-/**
- * Production preview build. The page itself goes through Bun's HTML bundler (the same path the dev
- * server takes), so Bun hashes the entry script, merges the preview's base styles with the CSS the
- * preview imports into one minified stylesheet and links both from `iframe.html`.
- */
-export async function buildPreview(
+/** Writes the production preview's entry and `static/iframe.html`; returns the page's path. */
+export async function writePreviewHtml(
   config: ResolvedConfig,
   storyFiles: string[],
-  mode: Mode,
-): Promise<BuiltFiles> {
+): Promise<string> {
   const entry = await writePreviewEntry(config, storyFiles);
   // In its own folder, so a dev server running on the same project never sees it change.
   const source = join(config.cacheDir, 'static', 'iframe.html');
   const rel = (p: string) => relative(dirname(source), p).replaceAll('\\', '/');
-  // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDir`, which the bundler
+  // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDirs`, which the bundler
   // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
   await writeIfChanged(source, iframeHtml(rel(PREVIEW_CSS), rel(entry), ''));
+  return source;
+}
+
+/**
+ * Production preview build of the page `writePreviewHtml` wrote. It goes through Bun's HTML bundler
+ * (the same path the dev server takes), so Bun hashes the entry script, merges the preview's base
+ * styles with the CSS the preview imports into one minified stylesheet and links both from it.
+ */
+export async function bundlePreview(
+  config: ResolvedConfig,
+  source: string,
+  mode: Mode,
+): Promise<BuiltFiles> {
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [
@@ -236,6 +239,7 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
     dev,
     version: VERSION,
     features: config.features,
+    tags: config.tags,
     refs: config.refs,
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>

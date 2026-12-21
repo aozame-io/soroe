@@ -1,11 +1,13 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
-import { BuildError, buildManager, buildPreview, managerHtml } from './builder';
+import { writeManagerEntry } from './addonEntries';
+import { BuildError, buildManager, bundlePreview, managerHtml, writePreviewHtml } from './builder';
 import { loadConfig, type UserConfig } from './config';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
 export type BuildResult = {
@@ -25,16 +27,20 @@ export async function buildStatic(
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
 
+  // Bun caches directory listings for the whole process, and both bundles look into the cache dir.
+  // Every generated file has to exist before either bundle starts: otherwise the one that starts
+  // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
+  const page = await writePreviewHtml(config, files);
+  await writeManagerEntry(config);
   const [preview, manager, astro] = await Promise.all([
-    buildPreview(config, files, 'production'),
+    bundlePreview(config, page, 'production'),
     buildManager(config),
     prerenderAstro(config, files),
   ]);
 
   await rm(config.outDir, { recursive: true, force: true });
   await mkdir(config.outDir, { recursive: true });
-  if (config.staticDir !== undefined)
-    await cp(config.staticDir, config.outDir, { recursive: true });
+  await copyStaticDirs(config.staticDirs, config.outDir);
 
   const written: string[] = [];
   const write = async (path: string, data: Blob | string): Promise<void> => {

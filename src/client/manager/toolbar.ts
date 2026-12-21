@@ -3,6 +3,7 @@ import type { GlobalType } from '../../types';
 import type { App } from './app';
 import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
+import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { getConfig, visibleTools, type ManagerContext } from './registry';
 import { shortcutLabel } from './shortcuts';
 import { feature, globalOf, LOCKED, state } from './state';
@@ -111,6 +112,16 @@ export function renderToolbar(app: App): void {
       'copy',
       toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
     ),
+    selectedFile() === undefined
+      ? null
+      : core(
+          'open-in-editor',
+          toolButton(
+            'editor',
+            `Open in editor [${shortcutLabel('openInEditor')}]`,
+            openSelectedInEditor,
+          ),
+        ),
     story
       ? core(
           'addons',

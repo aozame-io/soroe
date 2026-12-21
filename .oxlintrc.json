@@ -37,7 +37,9 @@
     "e2e/.hmr",
     "e2e/.out",
     "test-results",
-    "playwright-report"
+    "playwright-report",
+    // msw の生成物（npx msw init）。手で直さない
+    "**/mockServiceWorker.js"
   ],
   "rules": {
     // CSS の副作用 import は代入できない。
@@ -948,6 +950,11 @@
         "react/only-export-components": "off",
         "import/no-unassigned-import": "off"
       }
+    },
+    {
+      // Lit の部品は import した時点で customElements.define で自分を登録する（タグ名で使うので名前は受け取らない）
+      "files": ["examples/apps/lit/src/components/*.ts"],
+      "rules": { "import/no-unassigned-import": "off" }
     },
     {
       // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。

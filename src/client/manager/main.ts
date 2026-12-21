@@ -11,7 +11,7 @@ import { managerContext } from './context';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
-import { applyManagerConfig, listenToResizer } from './managerLayout';
+import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
@@ -25,11 +25,16 @@ import {
   renderRefPanel,
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
+import { registerSettings } from './settings';
 import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
+import { installSidebarMenu } from './sidebarMenu';
 import { config, state, store } from './state';
+import { sidebarIndex } from './tagFilter';
+import { installTagFilter } from './tagFilterPanel';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
+import { layoutParams } from './urlParams';
 
 function resetStoryState(): void {
   urlArgsApplied();
@@ -71,6 +76,7 @@ const app: App = {
     // A composed (ref) entry is shown by the other catalog's own iframe
     if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
     syncUrl(!push);
+    applyLayout(app);
     if (changed) dispatchEvent(STORY_CHANGED, [id]);
     app.renderSidebar();
     app.renderPanel();
@@ -88,14 +94,15 @@ const app: App = {
     dispatchEvent(GLOBALS_UPDATED, [{ globals, storyGlobals, userGlobals }]);
   },
   renderSidebar: () => {
+    renderTagFilter();
     sidebarBody.replaceChildren(
       renderTree({
         options: getConfig().sidebar,
         plainGroups: refTitles(),
-        tree: buildTree(state.index),
+        tree: buildTree(sidebarIndex()),
         selectedId: state.selectedId,
         expanded: state.expanded,
-        matches: filterEntries(state.index, state.query),
+        matches: filterEntries(sidebarIndex(), state.query),
         onSelect: (id) => app.select(id),
         onToggle: (key) => {
           if (!state.expanded.delete(key)) state.expanded.add(key);
@@ -115,11 +122,16 @@ const app: App = {
 };
 
 function firstStoryId(): string | undefined {
-  const leaves = leafOrder(state.index);
+  const visible = leafOrder(sidebarIndex());
+  // everything filtered out: still open something
+  const leaves = visible.length > 0 ? visible : leafOrder(state.index);
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
 installKeyboard(app);
+installSidebarMenu(app);
+const renderTagFilter = installTagFilter(app);
+registerSettings(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
@@ -224,6 +236,7 @@ export async function boot(): Promise<void> {
     app.renderPanel();
   });
   readUrl();
+  applyUrlLayout(layoutParams(location.search));
   renderPage();
   await loadRefs();
   await loadIndex();

@@ -1,6 +1,7 @@
 /** Storybook's default keyboard shortcuts, bound to manager actions. */
 import type { IndexEntry } from '../../types';
 import type { App } from './app';
+import { moveLandmark } from './landmarks';
 import {
   exitFullscreen,
   toggleFullscreen,
@@ -9,16 +10,20 @@ import {
   toggleSidebar,
   toggleToolbar,
 } from './layout';
+import { openSelectedInEditor } from './openInEditor';
 import { findShortcut, getConfig } from './registry';
+import { closeSettings, isSettings, openSettings } from './settings';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebar';
 import { state, store } from './state';
+import { sidebarIndex } from './tagFilter';
 import { copy, iframe, panelBody, search, sidebarBody } from './ui';
 import { iframeUrl } from './url';
 
 function visibleLeaves(): IndexEntry[] {
-  const matches = filterEntries(state.index, state.query);
-  return leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
+  const index = sidebarIndex();
+  const matches = filterEntries(index, state.query);
+  return leafOrder(index).filter((e) => matches === null || matches.has(e.id));
 }
 
 /** Alt+←/→: previous / next story in sidebar order. */
@@ -46,7 +51,7 @@ function setExpanded(app: App, keys: string[]): void {
 }
 
 // ---------- keyboard (Storybook's default shortcuts) ----------
-function actions(app: App): Record<ShortcutAction, () => void> {
+export function actions(app: App): Record<ShortcutAction, () => void> {
   return {
     fullScreen: () => toggleFullscreen(app),
     togglePanel: () => togglePanel(app),
@@ -72,7 +77,15 @@ function actions(app: App): Record<ShortcutAction, () => void> {
       globalThis.open(iframeUrl(), '_blank');
     },
     copyStoryLink: () => void copy(location.href, 'Link copied'),
-    escape: () => exitFullscreen(app),
+    shortcutsPage: () => openSettings(app, 'shortcuts'),
+    aboutPage: () => openSettings(app, 'about'),
+    openInEditor: openSelectedInEditor,
+    goToPreviousLandmark: () => moveLandmark(-1),
+    goToNextLandmark: () => moveLandmark(1),
+    escape: () => {
+      if (isSettings(state.page)) closeSettings(app);
+      else exitFullscreen(app);
+    },
   };
 }
 

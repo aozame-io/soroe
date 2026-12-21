@@ -13,7 +13,6 @@ import {
   resolveMocks,
   runtimeMockPlugin,
   scanSbMocks,
-  serveBunfig,
 } from '../src/mocking/modules';
 import { automock, resetModuleMocks } from '../src/mocking/runtime';
 import { sb } from '../src/sb';
@@ -177,13 +176,5 @@ describe('module mocks', () => {
     expect(target).toStartWith(join(root, 'node_modules/.cache/mocks/'));
     expect(onResolve({ path: './lib/missing/session', importer })).toBeUndefined();
     expect(onResolve({ path: './lib/session', importer: '' })).toBeUndefined();
-  });
-
-  test('serveBunfig adds the plugin without dropping the user bunfig', () => {
-    expect(serveBunfig('')).toMatch(/^\s*\[serve\.static\]\nplugins = \[".*servePlugin\.ts"\]\n$/u);
-    expect(serveBunfig('[serve.static]\nplugins = ["bun-plugin-tailwind"]\n')).toMatch(
-      /plugins = \[".*servePlugin\.ts", "bun-plugin-tailwind"\]/u,
-    );
-    expect(serveBunfig('[install]\nexact = true\n\n[serve.static]\n')).toContain('exact = true');
   });
 });

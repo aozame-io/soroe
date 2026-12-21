@@ -17,4 +17,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Info: Story = {};
 export const Success: Story = { args: { tone: 'success', text: 'Paid' } };
-export const Square: Story = { args: { pill: false, text: 'v1.2.0', tone: 'neutral' } };
+// `beta` shows up in the sidebar's tag filter
+export const Square: Story = {
+  args: { pill: false, text: 'v1.2.0', tone: 'neutral' },
+  tags: ['beta'],
+};

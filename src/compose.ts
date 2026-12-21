@@ -4,16 +4,22 @@
  * (portable stories for unit tests), so it must stay DOM-free.
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
-import { inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argTypes';
+import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
+import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
+import { mountDestructured } from './mountUtils';
 import { withHooks } from './previewHooks';
 import type {
+  AfterEach,
   ArgTypes,
   Args,
+  BeforeAll,
   BeforeEach,
   Decorator,
   Globals,
+  RendererModule,
   LoaderFunction,
   Parameters,
   PlayFunction,
@@ -39,9 +45,16 @@ export type PreparedStory = {
   tags: string[];
   /** Renders the story with all decorators applied. */
   unboundStoryFn: (context: StoryContext) => RenderResult;
+  /** The same decorators around another render function (`mount(ui)` renders `ui` this way). */
+  decorate: (render: StoryFn) => (context: StoryContext) => RenderResult;
   loaders: LoaderFunction[];
   beforeEach: BeforeEach[];
+  /** Preview → meta → story order; run reversed (story first), as in Storybook. */
+  afterEach: AfterEach[];
+  /** The story's `play`, or the meta's when the story has none. */
   play?: PlayFunction | undefined;
+  /** `play` destructures `mount`: the story is rendered when `play` calls it, not before. */
+  usesMount: boolean;
 };
 
 export function deepMerge(...objs: Record<string, unknown>[]): Record<string, unknown> {
@@ -63,11 +76,12 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
 export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
+  decorated?: RendererModule['decorated'],
 ): (context: StoryContext) => RenderResult {
   const base = (context: StoryContext): RenderResult =>
     withHooks('render', context, () => storyFn(context.args, context));
   return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
-    const ref: { current?: StoryContext } = {};
+    const ref: { current?: StoryContext; last?: RenderResult } = {};
     const Story = (update?: { args?: Args }) => {
       const ctx = ref.current;
       if (ctx === undefined) throw new Error('Story() was called outside of a decorator render');
@@ -75,22 +89,35 @@ export function decorateStory(
         update !== undefined && Object.keys(update).length > 0
           ? { ...ctx, ...update, args: { ...ctx.args, ...update.args } }
           : ctx;
-      return inner(merged);
+      ref.last = inner(merged);
+      return ref.last;
     };
     return (context) => {
       ref.current = context;
-      return withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      ref.last = undefined;
+      const result = withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      // A decorator that returns `Story()` as is needs no wrapping.
+      return decorated === undefined || result === ref.last
+        ? result
+        : decorated(result, () => Story());
     };
   }, base);
 }
 
 export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
+  decorated?: RendererModule['decorated'];
 };
 
 function toRegex(v: unknown): RegExp | undefined {
   if (v instanceof RegExp) return v;
   return typeof v === 'string' ? new RegExp(v, 'u') : undefined;
+}
+
+/** `parameters.controls.include` / `exclude`: a RegExp or a list of arg names. */
+function descriptor(v: unknown): RegExp | string[] | undefined {
+  if (v instanceof RegExp) return v;
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : undefined;
 }
 
 function fallbackRender(exportName: string, component: unknown, options: PrepareOptions): StoryFn {
@@ -105,7 +132,7 @@ function fallbackRender(exportName: string, component: unknown, options: Prepare
         `Story "${exportName}" has no render function and meta has no \`component\`.`,
       );
     }
-    return options.defaultRender(component, args);
+    return options.defaultRender(latestComponent(component), args);
   };
 }
 
@@ -131,13 +158,22 @@ export function prepareStory(
       (entry): entry is [string, Record<string, unknown>] => isRecord(entry[1]),
     ),
   );
-  const argTypes = inferControls(explicit, initialArgs, toRegex(actions['argTypesRegex']));
+  const controls = isRecord(parameters['controls']) ? parameters['controls'] : {};
+  const matchers = isRecord(controls['matchers']) ? controls['matchers'] : {};
+  const argTypes = inferControls(
+    filterArgTypes(explicit, descriptor(controls['include']), descriptor(controls['exclude'])),
+    initialArgs,
+    toRegex(actions['argTypesRegex']),
+    { color: toRegex(matchers['color']), date: toRegex(matchers['date']) },
+  );
   const render =
     story.render ??
     meta.render ??
     preview.render ??
     fallbackRender(exportName, meta.component, options);
 
+  const decorators = [...story.decorators, ...meta.decorators, ...preview.decorators];
+  const play = story.play ?? meta.play;
   return {
     id: toId(meta.id ?? title, storyNameFromExport(exportName)),
     name: story.name ?? storyNameFromExport(exportName),
@@ -149,20 +185,19 @@ export function prepareStory(
     argTypes,
     parameters,
     tags: [...new Set(layers.flatMap((l) => l.tags))],
-    unboundStoryFn: decorateStory(render, [
-      ...story.decorators,
-      ...meta.decorators,
-      ...preview.decorators,
-    ]),
+    unboundStoryFn: decorateStory(render, decorators, options.decorated),
+    decorate: (other) => decorateStory(other, decorators, options.decorated),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
-    play: story.play,
+    afterEach: layers.flatMap((l) => l.afterEach),
+    play,
+    usesMount: mountDestructured(play),
   };
 }
 
 /** All stories of a CSF module in export order. */
 export function storiesOf(mod: CsfModule): string[] {
-  const meta = readAnnotations(mod['default']);
+  const meta = readAnnotations(csfMeta(mod));
   return Object.keys(mod).filter((k) => isExportStory(k, meta));
 }
 
@@ -218,6 +253,34 @@ export async function runBeforeEach(
   }
   return async () => {
     for (const cleanup of cleanups.toReversed()) {
+      // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
+      await cleanup();
+    }
+  };
+}
+
+/** Runs `afterEach` hooks story → meta → preview (the reverse of `beforeEach`), one at a time. */
+export async function runAfterEach(prepared: PreparedStory, context: StoryContext): Promise<void> {
+  for (const hook of prepared.afterEach.toReversed()) {
+    // oxlint-disable-next-line no-await-in-loop -- Storybook と同じく 1 つずつ順に待つ
+    await hook(context);
+  }
+}
+
+/**
+ * Runs the preview's `beforeAll` hooks in order and returns one cleanup that calls theirs in
+ * reverse order (Storybook's `composeBeforeAllHooks`).
+ */
+export async function runBeforeAll(hooks: readonly BeforeAll[]): Promise<() => Promise<void>> {
+  const cleanups: (() => unknown)[] = [];
+  for (const hook of hooks) {
+    // oxlint-disable-next-line no-await-in-loop -- 前の beforeAll が整えたものを次が使えるよう、順番に待つ
+    const cleanup: unknown = await hook();
+    if (typeof cleanup === 'function')
+      cleanups.unshift(() => Reflect.apply(cleanup, undefined, []));
+  }
+  return async () => {
+    for (const cleanup of cleanups) {
       // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
       await cleanup();
     }

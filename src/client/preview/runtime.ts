@@ -2,7 +2,9 @@
  * Preview runtime: runs inside the iframe, loads CSF modules lazily,
  * composes stories and mounts them with the configured renderer.
  */
-import { storiesOf, type CsfModule } from '../../compose';
+import { readAnnotations } from '../../annotations';
+import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
+import { setHiddenFromAutodocs } from '../../docsStories';
 import { isRecord } from '../../guards';
 import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
@@ -13,10 +15,11 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { setFeatures } from './dom';
+import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
-import { createRecorder } from './recorder';
+import { createRecorder, pageIsEmpty } from './recorder';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -26,6 +29,8 @@ export type PreviewOptions = {
   addons?: unknown[];
   /** `features` from the config. */
   features?: Record<string, boolean>;
+  /** Tags whose stories stay off docs pages (`hideFromAutodocs` in the config's `tags`). */
+  hideFromAutodocs?: string[];
   importers: Record<string, () => Promise<CsfModule>>;
 };
 
@@ -66,14 +71,24 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer } = options;
   const addons = options.addons ?? [];
   setFeatures(options.features ?? {});
+  setHiddenFromAutodocs(options.hideFromAutodocs ?? []);
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   const recorder = createRecorder();
+  // What the page holds before any story: anything a story adds to <body> later counts as its output.
+  const initialBody = new Set(document.body.children);
   const post = (msg: ToManager) => {
     recorder.record(msg);
     if (embedded) send(globalThis.parent, msg);
   };
+  // Storybook's `beforeAll`: once, before the first story renders. A failure is logged and the
+  // catalog still starts, so the story that depends on it shows its own error.
+  try {
+    await runBeforeAll(readAnnotations(preview).beforeAll);
+  } catch (error) {
+    console.error('[web-catalog] Error in beforeAll hook:', error);
+  }
   const index = await fetchIndex();
   const loader = createLoader(options.importers);
   // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.
@@ -111,6 +126,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     context: renderedContext,
     entries: () => entries,
   });
+  if (options.features?.['highlight'] !== false) installHighlights();
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);
@@ -199,6 +215,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         controller.a11yOn();
         recorder.reset(storyId);
         await controller.select(storyId, 'story', {}, {});
+        if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return recorder.result(storyId);
       },
       /**

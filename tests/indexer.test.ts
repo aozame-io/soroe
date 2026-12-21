@@ -35,6 +35,46 @@ export function Legacy(args) {
 Legacy.storyName = 'Old school';
 `;
 
+describe('analyzeCsf lookups that are found once per file', () => {
+  test('first assignment wins, members of other objects and similar names are not mixed up', () => {
+    const code = `
+export default { title: 'T' };
+export const A = {};
+A.storyName = 'First';
+A.name = 'Second';
+export const AB = {};
+other.AB.name = 'From member';
+export const C = {};
+C.names = 'not a name';
+C.play2 = () => {};
+export const D = {};
+D.play = async () => {};
+export async function E() {}
+`;
+    const info = analyzeCsf(code, 'x.stories.ts', 'x.stories.ts');
+    const by = new Map(info.stories.map((s) => [s.exportName, s]));
+    expect(info.stories.map((s) => s.exportName)).toEqual(['A', 'AB', 'C', 'D', 'E']);
+    expect(by.get('A')?.name).toBe('First');
+    expect(by.get('AB')?.name).toBe('From member');
+    expect(by.get('C')?.name).toBe('C');
+    expect(by.get('C')?.tags).toEqual([]);
+    expect(by.get('D')?.tags).toEqual(['play-fn']);
+    // an async function has no source to show (only plain declarations do)
+    expect(by.get('E')?.source).toBeUndefined();
+  });
+
+  test('two files in a row do not share what was found', () => {
+    const a = analyzeCsf(
+      `export default {};\nexport const S = {};\nS.storyName = 'In a';`,
+      'a.ts',
+      'a.ts',
+    );
+    const b = analyzeCsf(`export default {};\nexport const S = { name: 'In b' };`, 'b.ts', 'b.ts');
+    expect(a.stories[0]?.name).toBe('In a');
+    expect(b.stories[0]?.name).toBe('In b');
+  });
+});
+
 describe('analyzeCsf', () => {
   const info = analyzeCsf(csf, 'Button.stories.tsx', 'src/Button.stories.tsx');
 
@@ -51,13 +91,29 @@ describe('analyzeCsf', () => {
     ]);
   });
 
+  test('includeStories / excludeStories as RegExp literals, as in Storybook', () => {
+    const names = (meta: string): string[] =>
+      analyzeCsf(
+        `export default { ${meta} };\nexport const mockData = {};\nexport const Primary = {};\nexport const Secondary = {};`,
+        'x.stories.ts',
+        'src/x.stories.ts',
+      ).stories.map((s) => s.exportName);
+    expect(names('excludeStories: /.*Data$/')).toEqual(['Primary', 'Secondary']);
+    expect(names('includeStories: /^[A-Z]/u')).toEqual(['Primary', 'Secondary']);
+    expect(names('includeStories: /^p/i, excludeStories: ["mockData"]')).toEqual(['Primary']);
+    expect(names('includeStories: ["Secondary"]')).toEqual(['Secondary']);
+    // anything else (a variable, an invalid pattern) filters nothing
+    expect(names('excludeStories: pattern')).toEqual(['mockData', 'Primary', 'Secondary']);
+    expect(names('excludeStories: /(/')).toEqual(['mockData', 'Primary', 'Secondary']);
+  });
+
   test('falls back to path-based title', () => {
     const i = analyzeCsf(
       'export default {}; export const A = {};',
       'x.stories.ts',
       'src/widgets/Card.stories.ts',
     );
-    expect(i.title).toBe('Widgets/Card');
+    expect(i.title).toBe('widgets/Card');
   });
 
   test('export default object literal', () => {
@@ -121,6 +177,22 @@ test('CSF files sharing a title share one docs page', async () => {
     expect(docsStories(index, docs).map((e) => [e.id, e.importPath])).toEqual([
       ['shared--one', './src/a.stories.ts'],
       ['shared--two', './src/b.stories.ts'],
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Markdown pages: *.docs.md joins its component, docs/*.md is titled by path and heading', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-md-title-'));
+  try {
+    await Bun.write(join(root, 'src/components/Card.docs.md'), '# Usage\n\nText');
+    await Bun.write(join(root, 'docs/intro.md'), '# Welcome\n');
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    expect(Object.values(index.entries).map((e) => [e.title, e.name])).toEqual([
+      ['components/Card', 'Usage'],
+      ['docs/intro', 'Welcome'],
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });

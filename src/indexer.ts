@@ -9,6 +9,7 @@ import {
   isExportStory,
   sanitize,
   storyNameFromExport,
+  testEntry,
   toId,
 } from './csf';
 import {
@@ -17,10 +18,14 @@ import {
   extractStorySource,
   findStoryName,
   findStoryTags,
+  findStoryTests,
   jsDocBefore,
   matchString,
+  matchStoryFilter,
   matchStringArray,
   metaPosition,
+  storyHasPlay,
+  topLevelProps,
 } from './csfSource';
 import { indexMdx, isMdx } from './mdx';
 import { sortEntries } from './storySort';
@@ -63,11 +68,11 @@ export type CsfFileInfo = {
     description?: string | undefined;
     /** Story-level `tags`, merged with the meta's in the index. */
     tags: string[];
+    /** Names of the story's `.test()` calls (CSF Factories). */
+    tests: string[];
   }[];
   tags: string[];
 };
-
-const nonEmpty = (xs: string[]): string[] | undefined => (xs.length > 0 ? xs : undefined);
 
 /**
  * Statically analyse a CSF file without executing it. Uses Bun's native
@@ -82,9 +87,10 @@ export function analyzeCsf(
   const { exports } = transpilerFor(file).scan(code);
   const metaSrc = extractMetaSource(code) ?? '{}';
   const metaFilter = {
-    includeStories: nonEmpty(matchStringArray(metaSrc, 'includeStories')),
-    excludeStories: nonEmpty(matchStringArray(metaSrc, 'excludeStories')),
+    includeStories: matchStoryFilter(metaSrc, 'includeStories'),
+    excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),
   };
+  const tests = findStoryTests(code);
   const stories = exports
     .filter((key) => isExportStory(key, metaFilter))
     .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
@@ -95,7 +101,12 @@ export function analyzeCsf(
         name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
         source,
         description: jsDocBefore(code, exportPosition(code, exportName)),
-        tags: findStoryTags(code, exportName),
+        // Storybook adds `play-fn` to stories with a play function (the meta's counts for all).
+        tags: [
+          ...findStoryTags(code, exportName),
+          ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
+        ],
+        tests: tests.get(exportName) ?? [],
       };
     });
   const title = matchString(metaSrc, 'title');
@@ -103,7 +114,10 @@ export function analyzeCsf(
     title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
     metaId: matchString(metaSrc, 'id'),
     stories,
-    tags: matchStringArray(metaSrc, 'tags'),
+    tags: [
+      ...matchStringArray(metaSrc, 'tags'),
+      ...(topLevelProps(metaSrc).has('play') ? ['play-fn'] : []),
+    ],
     description: jsDocBefore(code, metaPosition(code)),
   };
 }
@@ -118,17 +132,20 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
   const kind = info.metaId ?? info.title;
   const importPath = `./${rel}`;
   const base = { title: info.title, importPath };
-  const stories = info.stories.map((s): IndexEntry => ({
-    ...base,
-    id: toId(kind, storyNameFromExport(s.exportName)),
-    name: s.name,
-    exportName: s.exportName,
-    type: 'story',
-    subtype: 'story',
-    tags: combineTags(...projectTags, ...info.tags, ...s.tags),
-    source: s.source,
-    description: markdown(s.description),
-  }));
+  const stories = info.stories.flatMap((s): IndexEntry[] => {
+    const story: IndexEntry = {
+      ...base,
+      id: toId(kind, storyNameFromExport(s.exportName)),
+      name: s.name,
+      exportName: s.exportName,
+      type: 'story',
+      subtype: 'story',
+      tags: combineTags(...projectTags, ...info.tags, ...s.tags),
+      source: s.source,
+      description: markdown(s.description),
+    };
+    return [story, ...s.tests.map((name) => testEntry(story, name))];
+  });
   // As in Storybook, a docs page only when a story ends up tagged `autodocs` (preview, meta or story).
   const docs: IndexEntry[] = stories.some((e) => e.tags.includes('autodocs'))
     ? [
@@ -170,9 +187,10 @@ async function indexMarkdownDocs(
   return Promise.all(
     files.map(async (file): Promise<IndexEntry> => {
       const rel = relative(config.root, file).replaceAll('\\', '/');
+      const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? autoTitle(rel, config.titlePrefix);
+      const title = meta.get('title') ?? autoTitle(titlePath, config.titlePrefix);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')

@@ -21,6 +21,10 @@ export default {
     'examples/*/.web-catalog/preview.tsx',
     'examples/*/.web-catalog/manager.ts',
     'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+    // 実アプリ風のカタログ（mise の test:apps）。フレームワークごとの置き場が 1 段深いだけで、読まれ方は上と同じ
+    'examples/apps/*/web-catalog.config.ts',
+    'examples/apps/*/.web-catalog/preview.{ts,tsx}',
+    'examples/apps/*/src/**/*.stories.{ts,tsx}',
     // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
     'src/addons/*/{manager,preview}.ts',
     'examples/*/addons/*/{manager,preview}.ts',
@@ -43,7 +47,7 @@ export default {
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
     // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
-    'src/frameworks/*/renderer.{ts,tsx}',
+    'src/frameworks/*/{renderer,preset,preview}.{ts,tsx}',
     'src/frameworks/astro/renderers/*.{ts,tsx}',
     'src/frameworks/*/mocks/*.{ts,tsx}',
     // Nuxt は composables・utils・components を import なしで使う（自動インポート）。

@@ -211,6 +211,8 @@ run = [
   "bun check --no-script -p examples/astro",
   "bun check --no-script -p examples/nuxt",
   "bun check --no-script -p examples/sveltekit",
+  "bun check --no-script -p examples/apps/hono",
+  "bun check --no-script -p examples/apps/preact",
 ]
 
 # --- テスト --------------------------------------------------------------------
@@ -253,6 +255,22 @@ run = [
   "bun src/cli.ts test --cwd examples/tailwind",
 ]
 
+[tasks."test:apps"]
+description = "実アプリ風のカタログ（ショップ管理画面。7 フレームワークで同じ 10 部品・45 ストーリー・play 15 本・msw）を、キャッシュ無しの初回ビルドから全ストーリー描画・play・a11y まで確かめる"
+depends = ["setup"]
+# CI と同じ「初回ビルド」を毎回通すため、先に各カタログのキャッシュ（node_modules/.cache）を消す。
+# 部品と play は examples/apps/shared を全フレームワークで共有するので、同じ操作がどの描画でも通ることも確かめられる
+run = [
+  "rm -rf examples/apps/*/node_modules/.cache",
+  "bun src/cli.ts test --cwd examples/apps/react",
+  "bun src/cli.ts test --cwd examples/apps/preact",
+  "bun src/cli.ts test --cwd examples/apps/vue",
+  "bun src/cli.ts test --cwd examples/apps/svelte",
+  "bun src/cli.ts test --cwd examples/apps/lit",
+  "bun src/cli.ts test --cwd examples/apps/html",
+  "bun src/cli.ts test --cwd examples/apps/hono",
+]
+
 [tasks."test:examples"]
 description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
 depends = ["setup"]
@@ -264,6 +282,16 @@ run = [
   "cd hono && bun test",
   "cd tailwind && bun test",
 ]
+
+[tasks."docs:check"]
+description = "docs/ のコードサンプルを型チェックし、ページごとのプロジェクトとしてビルドする（scripts/docsSnippets.ts）"
+depends = ["setup"]
+run = "bun scripts/docsSnippets.ts"
+
+[tasks."test:docs"]
+description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
+depends = ["setup"]
+run = "bun scripts/docsSnippets.ts --test"
 
 [tasks."test:visual"]
 description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
@@ -369,6 +397,7 @@ depends = [
   "typecheck",
   "test:coverage",
   "test:examples",
+  "docs:check",
 ]
 
 [tasks."check:push"]

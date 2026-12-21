@@ -12,6 +12,7 @@ import {
   setInstrument,
   type Instrument,
 } from '../../instrument';
+import { mountNotDestructured, type Mount } from '../../mountUtils';
 import type { Args, Parameters, PlayFunction, StoryContext } from '../../types';
 import type { PlayStatus, PlayStep, ToManager, ToPreview } from '../channel';
 
@@ -46,6 +47,11 @@ export type PlayOptions = {
   pauseAt?: number | undefined;
   /** Steps of the previous complete run, shown as pending after the pause point. */
   expected?: readonly PlayStep[] | undefined;
+  /**
+   * Runs after `play` succeeds, still recorded in the panel (the `afterEach` hooks, and the check
+   * that a `play` destructuring `mount` called it). A throw fails the run.
+   */
+  after?: (() => unknown) | undefined;
 };
 
 function finish(s: PlayStep, t0: number, error?: unknown): void {
@@ -54,9 +60,12 @@ function finish(s: PlayStep, t0: number, error?: unknown): void {
   s.ms = Math.round(performance.now() - t0);
 }
 
+/** The story context `play` gets, plus `mount` when `play` renders the story itself. */
+export type PlayInput = StoryContext & { mount?: Mount | undefined };
+
 export function runPlay(
   play: PlayFunction,
-  context: StoryContext,
+  context: PlayInput,
   report: PlayReporter,
   options: PlayOptions = {},
 ): PlayRun {
@@ -158,7 +167,13 @@ export function runPlay(
     try {
       report('running', snapshot());
       // `canvas` / `userEvent`, as in Storybook 9, come from web-catalog/test.
-      await play({ ...context, ...(await playExtras(context.canvasElement)), step });
+      await play({
+        ...context,
+        ...(await playExtras(context.canvasElement)),
+        mount: context.mount ?? mountNotDestructured,
+        step,
+      });
+      if (!cancelled) await options.after?.();
       if (!cancelled) report('passed', snapshot());
     } catch (error) {
       if (!cancelled) report('failed', snapshot(), message(error));
@@ -208,9 +223,10 @@ export function createPlaySession() {
     async start(
       id: string,
       play: PlayFunction,
-      context: StoryContext,
+      context: PlayInput,
       post: (msg: ToManager) => void,
       pauseAt?: number,
+      after?: () => unknown,
     ): Promise<void> {
       const run = runPlay(
         play,
@@ -225,7 +241,7 @@ export function createPlaySession() {
             ...(error === undefined ? {} : { error }),
           });
         },
-        { pauseAt, expected: last.get(id) },
+        { pauseAt, expected: last.get(id), after },
       );
       current = run;
       await run.done;

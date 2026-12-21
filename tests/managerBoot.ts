@@ -1,0 +1,92 @@
+/** Boots the manager UI (`main.ts`) in happy-dom against a small index; one boot per test file. */
+import { spyOn } from 'bun:test';
+
+import type { API } from '../src/client/manager/storybookApi';
+import type { IndexEntry } from '../src/types';
+import { fakeWindow, flush, urlOf } from './dom';
+
+export const managerConfigScript = (config: Record<string, unknown> = {}): string =>
+  `<div id="app"></div><script type="application/json" id="wc-config">${JSON.stringify({ title: 'My Catalog', dev: true, version: '0.0.9', ...config })}</script>`;
+
+export const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): IndexEntry => ({
+  id: `${title.toLowerCase()}--${name.toLowerCase()}`,
+  title,
+  name,
+  exportName: name,
+  importPath: `./src/${title}.stories.ts`,
+  type: 'story',
+  tags: ['dev'],
+  ...more,
+});
+
+export const $ = (sel: string): HTMLElement => {
+  const el = document.querySelector<HTMLElement>(sel);
+  if (el === null) throw new Error(`not found: ${sel}`);
+  return el;
+};
+export const $$ = (sel: string): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(sel)];
+export const key = (
+  k: string,
+  init: KeyboardEventInit = {},
+  target: EventTarget = document.body,
+): void => {
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
+  );
+};
+export const path = (): string | null => new URLSearchParams(location.search).get('path');
+
+export type Boot = {
+  /** The preview window stand-in (what the manager posted to it). */
+  preview: ReturnType<typeof fakeWindow>;
+  api: API;
+};
+
+/**
+ * Boots at `url` with `entries`. `register` runs as an addon before the UI starts (like a manager
+ * file); `fetchOther` answers requests other than index.json.
+ */
+export async function bootManager(o: {
+  url: string;
+  entries: IndexEntry[];
+  register?: (api: API) => void;
+  fetchOther?: (url: string, init?: RequestInit) => Response | undefined;
+}): Promise<Boot> {
+  const index = { v: 5, entries: Object.fromEntries(o.entries.map((e) => [e.id, e])) };
+  globalThis.fetch = Object.assign(
+    async (req: string | URL | Request, init?: RequestInit): Promise<Response> =>
+      o.fetchOther?.(urlOf(req), init) ?? Response.json(index),
+    { preconnect: () => undefined },
+  );
+  const logError = console.error.bind(console);
+  spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    if (args[0] instanceof Error && args[0].message.includes('Iframe page loading is disabled'))
+      return;
+    logError(...args);
+  });
+  const preview = fakeWindow();
+  Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', {
+    configurable: true,
+    get: () => preview.win,
+  });
+  Element.prototype.scrollIntoView = () => undefined;
+  Object.assign(globalThis, {
+    WebSocket: class {
+      addEventListener(): void {
+        // the dev socket is not under test here
+      }
+    },
+  });
+  let api: API | undefined;
+  const { addons } = await import('../src/client/manager/storybookApi');
+  addons.register('test/boot', (registered) => {
+    api = registered;
+    o.register?.(registered);
+  });
+  history.replaceState(null, '', o.url);
+  const { boot } = await import('../src/client/manager/main');
+  await boot();
+  await flush();
+  if (api === undefined) throw new Error('the manager did not start the addons');
+  return { preview, api };
+}

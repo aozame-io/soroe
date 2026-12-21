@@ -76,6 +76,11 @@ describe('framework examples build', () => {
     );
     // `.danger` from <style scoped> is rewritten to `.danger[data-v-<id>]`
     expect(css.join('\n')).toMatch(/\.danger\[data-v-[a-z0-9]+\]/u);
+    // `vue` is the full build, so `template` strings compile in the browser (its HTML tokenizer is in)
+    const js = await Promise.all(
+      res.files.filter((f) => f.endsWith('.js')).map(async (f) => Bun.file(join(outDir, f)).text()),
+    );
+    expect(js.join('\n')).toContain('CDATA');
   });
 });
 

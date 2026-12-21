@@ -7,6 +7,7 @@ import {
   viewportGlobal,
   viewportOptions,
 } from '../addons';
+import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
 import { h, valueOf } from './dom';
 import { globalOf, LOCKED, state } from './state';
@@ -114,4 +115,32 @@ export function viewportTools(app: App): Item[] {
           locked,
         );
   return [select, rotate];
+}
+
+/** Storybook a11y addon's vision simulator: `globals.vision`, a filter on the story. */
+export function visionTool(app: App): HTMLElement {
+  const { value, locked } = globalOf('vision');
+  const current = typeof value === 'string' ? value : undefined;
+  return h(
+    'label',
+    {
+      class: 'wc-select',
+      title: locked ? 'Vision filter set by story globals' : 'Change vision filter',
+    },
+    h(
+      'select',
+      {
+        'aria-label': locked ? 'Vision filter set by story globals' : 'Vision filter',
+        disabled: locked,
+        onChange: (e) => {
+          const v = valueOf(e);
+          app.setGlobals({ vision: v === '' ? undefined : v });
+        },
+      },
+      h('option', { value: '', selected: current === undefined }, 'Reset color filter'),
+      Object.entries(VISION_FILTERS).map(([key, f]) =>
+        h('option', { value: key, selected: current === key, title: f.description ?? '' }, f.label),
+      ),
+    ),
+  );
 }

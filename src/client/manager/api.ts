@@ -14,9 +14,12 @@ import type { App } from './app';
 import { managerContext } from './context';
 import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
-import { applyLayout, togglePanelPosition, toggleToolbar } from './layout';
+import { applyLayout, shownParts, togglePanelPosition, toggleToolbar } from './layout';
+import { openInEditor } from './openInEditor';
 import { isPage, showPage } from './pages';
 import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from './registry';
+import { closeSettings, openSettings } from './settings';
+import { shortcutKeys } from './shortcuts';
 import { state, store } from './state';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
 import { notify } from './ui';
@@ -196,8 +199,17 @@ function createApi(app: App, ops: Ops = app): API {
         label: shortcut.label,
         keys: shortcut.defaultShortcut,
         run: shortcut.action,
+        showInMenu: shortcut.showInMenu,
       });
       return Promise.resolve(shortcut);
+    },
+    getShortcutKeys: shortcutKeys,
+    openInEditor,
+    changeSettingsTab: (tab) => {
+      if (tab === 'about' || tab === 'shortcuts') openSettings(app, tab);
+    },
+    closeSettings: () => {
+      closeSettings(app);
     },
     getAddonState: (id) => unsafeCast(addonState.get(id)),
     setAddonState: <S>(id: string, next: S | ((previous: S | undefined) => S)): Promise<S> => {
@@ -210,6 +222,9 @@ function createApi(app: App, ops: Ops = app): API {
       return Promise.resolve(value);
     },
     togglePanel: layoutToggle('panelOpen', app),
+    getIsFullscreen: () => state.fullscreen,
+    getIsPanelShown: () => shownParts().panel,
+    getIsNavShown: () => shownParts().sidebar,
     togglePanelPosition: (position) => {
       if (position === undefined || position !== state.panelPosition) togglePanelPosition(app);
     },

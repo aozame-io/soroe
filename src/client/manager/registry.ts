@@ -9,6 +9,7 @@ import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
 import { matchShortcut, type KeyCollection, type KeyEventLike } from './shortcut';
+import { keysOf } from './shortcuts';
 
 export type { ManagerConfig } from './managerConfig';
 
@@ -64,6 +65,8 @@ export type ShortcutEntry = {
   label: string;
   keys: KeyCollection;
   run: () => void;
+  /** Listed in the sidebar menu too. */
+  showInMenu?: boolean | undefined;
 };
 
 type Listener = (...args: never[]) => void;
@@ -219,5 +222,5 @@ export function visibleTools(ctx: ManagerContext, area: 'start' | 'end'): ToolSp
 
 /** The registered shortcut (core or addon) the key event triggers. */
 export function findShortcut(e: KeyEventLike): ShortcutEntry | undefined {
-  return [...registry().shortcuts.values()].find((s) => matchShortcut(e, s.keys));
+  return [...registry().shortcuts.values()].find((s) => matchShortcut(e, keysOf(s.id, s.keys)));
 }

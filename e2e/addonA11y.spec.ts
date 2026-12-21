@@ -1,4 +1,4 @@
-/** Accessibility パネル: タブを開いたときだけ axe が走り、結果が出て、やり直せる。 */
+/** Accessibility パネル: タブを開いたときだけ axe が走り、結果が出て、やり直せる。違反の強調表示と色覚シミュレーター。 */
 import { expect, test } from './fixtures';
 
 test.describe('addon-a11y', () => {
@@ -30,5 +30,40 @@ test.describe('addon-a11y', () => {
     await catalog.viewAddonPanel('Controls');
     await expect(catalog.previewRoot().getByRole('button')).toBeVisible();
     expect(axe).toEqual([]);
+  });
+
+  test('should highlight violating elements and jump to them', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--primary&args=label:');
+    await catalog.viewAddonPanel('Accessibility');
+    await expect(catalog.panelContent()).toContainText(/\d+ violations?/u);
+    const boxes = catalog.preview().locator('#storybook-highlights-root > div[data-highlight-id]');
+    await expect(boxes).toHaveCount(0);
+    await catalog
+      .panelContent()
+      .getByRole('button', { name: 'Highlight elements with accessibility test results' })
+      .click();
+    await expect(boxes.first()).toBeVisible();
+    // 強調した要素をクリックするとメニューが開き、直し方を選ぶとパネルでその違反が選ばれる
+    await boxes.first().click();
+    const menu = catalog.preview().locator('#storybook-highlights-menu');
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((m) => m.matches(':popover-open'))).toBe(true);
+    await menu.getByRole('button', { name: 'Learn how to resolve this violation' }).first().click();
+    await expect(catalog.panelContent().locator('li.is-selected')).toHaveCount(1);
+    await catalog.panelContent().getByRole('button', { name: 'Jump to element' }).first().click();
+    await catalog
+      .panelContent()
+      .getByRole('button', { name: 'Hide accessibility test result highlights' })
+      .click();
+    await expect(boxes).toHaveCount(0);
+  });
+
+  test('should simulate vision deficiencies on the story only', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--primary');
+    await catalog.toolSelect('Vision filter').selectOption({ label: 'Deuteranopia' });
+    await expect(catalog.previewBody()).toHaveCSS('filter', /storybook-a11y-vision-deuteranopia/u);
+    expect(new URL(catalog.page.url()).searchParams.get('globals')).toBe('vision:deuteranopia');
+    await catalog.toolSelect('Vision filter').selectOption({ label: 'Reset color filter' });
+    await expect(catalog.previewBody()).toHaveCSS('filter', 'none');
   });
 });

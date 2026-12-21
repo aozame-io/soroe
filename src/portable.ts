@@ -7,8 +7,11 @@
  *   Primary.args                          // composed args
  */
 import { readAnnotations } from './annotations';
-import { createContext, prepareStory, storiesOf, type CsfModule } from './compose';
+import { createContext, prepareStory, runAfterEach, storiesOf, type CsfModule } from './compose';
+import type { PreviewFactory } from './csfFactories';
+import { csfMeta } from './factoryTags';
 import { playExtras } from './instrument';
+import { mountNotDestructured } from './mountUtils';
 import { composeProjectAnnotations } from './projectAnnotations';
 import type { Args, Parameters, Preview } from './types';
 
@@ -37,8 +40,8 @@ let globalAnnotations: Preview = {};
  * Apply the same global annotations as your preview file. Pass a list to include addon
  * previews too, in the same order as the catalog: `setProjectAnnotations([themes, preview])`.
  */
-export function setProjectAnnotations(preview: Preview | unknown[]): void {
-  globalAnnotations = Array.isArray(preview) ? composeProjectAnnotations(preview) : preview;
+export function setProjectAnnotations(preview: Preview | PreviewFactory | unknown[]): void {
+  globalAnnotations = composeProjectAnnotations(Array.isArray(preview) ? preview : [preview]);
 }
 
 /**
@@ -94,13 +97,19 @@ export function composeStory<TArgs extends Args = Args>(
               {},
               canvasElement,
             );
+            const extras = await playExtras(canvasElement);
             await play({
               ...ctx,
-              ...(await playExtras(canvasElement)),
+              ...extras,
+              // The caller has already mounted the story into canvasElement, so `mount` only hands back `canvas`.
+              mount: prepared.usesMount
+                ? () => Promise.resolve(extras.canvas)
+                : mountNotDestructured,
               step: async (_label, fn) => {
                 await fn();
               },
             });
+            await runAfterEach(prepared, ctx);
           },
   });
 }
@@ -116,7 +125,7 @@ export function composeStories<T extends CsfModule>(
 ): ComposedStories<T> {
   const entries = storiesOf(mod).map((name) => [
     name,
-    composeStory(mod[name], mod['default'], { ...options, exportName: name }),
+    composeStory(mod[name], csfMeta(mod), { ...options, exportName: name }),
   ]);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 実行時に storiesOf で選んだ export 名と、型の上の export 名は同じ集合（default と __namedExportsOrder 以外）
   return Object.fromEntries(entries) as ComposedStories<T>;

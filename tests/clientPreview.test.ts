@@ -38,6 +38,13 @@ const entries: IndexEntry[] = [
   story('a11y-off', 'A11yOff'),
   story('slow', 'Slow'),
   story('clickable', 'Clickable'),
+  story('mounted', 'Mounted'),
+  story('mounted-ui', 'MountedUi'),
+  story('never-mounted', 'NeverMounted'),
+  story('after-each-fails', 'AfterEachFails'),
+  story('after-each', 'AfterEach'),
+  story('empty', 'Empty'),
+  story('portaled', 'Portaled'),
   {
     id: 'guides-page--docs',
     title: 'Guides/Page',
@@ -70,6 +77,12 @@ const entries: IndexEntry[] = [
 ];
 
 const calls: unknown[][] = [];
+/** What the beforeAll / mount / afterEach stories did, in order. */
+const lifecycle: string[] = [];
+type MountPlay = StoryContext & {
+  mount: (ui?: unknown) => Promise<unknown>;
+  step: (l: string, f: () => unknown) => Promise<void>;
+};
 let slowGate = Promise.withResolvers<undefined>();
 
 const buttonStories: CsfModule = {
@@ -106,6 +119,16 @@ const buttonStories: CsfModule = {
     },
   },
   A11yOff: { parameters: { a11y: { test: 'off' } } },
+  Empty: { render: () => document.createComment('nothing') },
+  Portaled: {
+    render: () => {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      dialog.textContent = 'in a portal';
+      document.body.append(dialog);
+      return document.createComment('portal');
+    },
+  },
   Clickable: {
     render: (args: Record<string, unknown>) => {
       const b = document.createElement('button');
@@ -116,6 +139,39 @@ const buttonStories: CsfModule = {
   },
   Slow: {
     loaders: [async () => slowGate.promise],
+  },
+  Mounted: {
+    play: async ({ mount, canvasElement }: MountPlay) => {
+      lifecycle.push(`before mount: ${String(canvasElement.childElementCount)}`);
+      await mount();
+      lifecycle.push(`after mount: ${String(canvasElement.childElementCount)}`);
+    },
+    afterEach: () => {
+      lifecycle.push('afterEach story');
+    },
+  },
+  MountedUi: {
+    play: async ({ mount }: MountPlay) => {
+      await mount('<em>custom</em>');
+    },
+  },
+  NeverMounted: {
+    play: async ({ mount }: MountPlay) => {
+      lifecycle.push(typeof mount);
+    },
+  },
+  AfterEachFails: {
+    play: () => undefined,
+    afterEach: () => {
+      throw new Error('afterEach failed');
+    },
+  },
+  AfterEach: {
+    afterEach: [
+      () => {
+        lifecycle.push('afterEach without play');
+      },
+    ],
   },
 };
 
@@ -168,6 +224,13 @@ beforeAll(async () => {
         broken: { toolbar: 'nope' },
       },
       initialGlobals: { locale: 'ja' },
+      beforeAll: () => {
+        lifecycle.push('beforeAll');
+        return () => undefined;
+      },
+      afterEach: () => {
+        lifecycle.push('afterEach preview');
+      },
     },
     importers: {
       './Button.stories.ts': async () => buttonStories,
@@ -312,7 +375,8 @@ describe('preview runtime', () => {
     expect(root().hidden).toBe(true);
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('.wc-docs-desc strong')?.textContent).toBe('parameters');
-    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(7);
+    // the 3 stories that mount in play are left out, as in Storybook
+    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(11);
     expect(docs.querySelector('.wc-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
@@ -413,6 +477,43 @@ describe('preview runtime', () => {
 
     const play = await runtime.test('button--failing-play');
     expect(play).toMatchObject({ status: 'failed', play: 'failed', error: 'play failed' });
+
+    // A renderer that mounts nothing without throwing must not pass (a blank Vue / Svelte build did).
+    // (the docs page above rendered Portaled too; drop its dialog so it doesn't count as output)
+    for (const el of document.querySelectorAll('body > [role="dialog"]')) el.remove();
+    const empty = await runtime.test('button--empty');
+    expect(empty).toMatchObject({ status: 'failed' });
+    expect(empty.error).toContain('rendered nothing');
+    // Content a story appends to <body> (a portal) is its output.
+    expect(await runtime.test('button--portaled')).toMatchObject({ status: 'passed' });
+  }, 15_000);
+
+  test('play with mount renders only when mount() is called; afterEach runs after play', async () => {
+    expect(lifecycle[0]).toBe('beforeAll');
+    lifecycle.length = 0;
+    const mounted = await runtime.test('button--mounted');
+    expect(mounted).toMatchObject({ status: 'passed', play: 'passed' });
+    // afterEach: story first, then preview (the reverse of beforeEach).
+    expect(lifecycle).toEqual([
+      'before mount: 0',
+      'after mount: 1',
+      'afterEach story',
+      'afterEach preview',
+    ]);
+
+    expect(await runtime.test('button--mounted-ui')).toMatchObject({ status: 'passed' });
+    expect(root().innerHTML).toBe('<em>custom</em>');
+
+    const never = await runtime.test('button--never-mounted');
+    expect(never).toMatchObject({ status: 'failed', play: 'failed' });
+    expect(never.error).toContain('never called it');
+
+    const after = await runtime.test('button--after-each-fails');
+    expect(after).toMatchObject({ status: 'failed', play: 'failed', error: 'afterEach failed' });
+
+    lifecycle.length = 0;
+    expect(await runtime.test('button--after-each')).toMatchObject({ status: 'passed' });
+    expect(lifecycle).toEqual(['afterEach without play', 'afterEach preview']);
   }, 15_000);
 
   test('hot updates swap the module and ask the manager to select again', async () => {

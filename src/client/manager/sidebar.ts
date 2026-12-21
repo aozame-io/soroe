@@ -5,7 +5,7 @@ import { h, icon } from './dom';
 export type TreeNode = {
   key: string;
   label: string;
-  kind: 'group' | 'component' | 'story' | 'docs';
+  kind: 'group' | 'component' | 'story' | 'docs' | 'test';
   id?: string | undefined;
   children: TreeNode[];
 };
@@ -25,7 +25,9 @@ function branchFor(parent: TreeNode, key: string, label: string, last: boolean):
 
 export function buildTree(index: StoryIndex): TreeNode[] {
   const root: TreeNode = { key: '', label: '', kind: 'group', children: [] };
-  for (const entry of Object.values(index.entries)) {
+  const leaves = new Map<string, TreeNode>();
+  const all = Object.values(index.entries);
+  for (const entry of all.filter((e) => e.subtype !== 'test')) {
     const parts = entry.title
       .split('/')
       .map((s) => s.trim())
@@ -35,10 +37,23 @@ export function buildTree(index: StoryIndex): TreeNode[] {
         branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
       root,
     );
-    node.children.push({
+    const leaf: TreeNode = {
       key: entry.id,
       label: entry.name,
       kind: entry.type === 'docs' ? 'docs' : 'story',
+      id: entry.id,
+      children: [],
+    };
+    leaves.set(entry.id, leaf);
+    node.children.push(leaf);
+  }
+  // `<Story>.test()` entries sit under their story, as in Storybook.
+  for (const entry of all.filter((e) => e.subtype === 'test')) {
+    const parent = entry.parent === undefined ? undefined : leaves.get(entry.parent);
+    parent?.children.push({
+      key: entry.id,
+      label: entry.name,
+      kind: 'test',
       id: entry.id,
       children: [],
     });
@@ -90,7 +105,7 @@ export type SidebarProps = {
 };
 
 function hasMatch(n: TreeNode, matches: Set<string>): boolean {
-  return n.id === undefined ? n.children.some((c) => hasMatch(c, matches)) : matches.has(n.id);
+  return (n.id !== undefined && matches.has(n.id)) || n.children.some((c) => hasMatch(c, matches));
 }
 
 function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'): Node | string {
@@ -131,35 +146,65 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
   return li;
 }
 
-function renderLeaf(n: TreeNode, id: string, p: SidebarProps, pad: string): HTMLElement {
+function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HTMLElement {
   const selected = id === p.selectedId;
   const kind = n.kind === 'docs' ? 'docs' : 'story';
-  return h(
-    'li',
-    { role: 'treeitem', 'aria-selected': String(selected) },
-    h(
-      'a',
-      {
-        class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${kind}`,
-        href: `?path=/${kind}/${id}`,
-        'data-id': id,
-        style: pad,
-        onClick: (e) => {
-          if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
-          e.preventDefault();
-          p.onSelect(id);
-        },
+  const pad = `padding-left:${String(8 + depth * 14)}px`;
+  const link = h(
+    'a',
+    {
+      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}`,
+      href: `?path=/${kind}/${id}`,
+      'data-id': id,
+      'data-nodetype': n.kind,
+      style: pad,
+      onClick: (e) => {
+        if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+        e.preventDefault();
+        p.onSelect(id);
       },
-      icon(kind, 14),
-      nodeLabel(n, p, kind),
+    },
+    icon(n.kind === 'test' ? 'test' : kind, 14),
+    nodeLabel(n, p, n.kind),
+  );
+  if (n.children.length === 0)
+    return h('li', { role: 'treeitem', 'aria-selected': String(selected) }, link);
+  // A story with tests expands like a component (open while one of its tests is selected).
+  const testSelected = n.children.some((c) => c.id === p.selectedId);
+  const open = p.matches !== null || testSelected || p.expanded.has(n.key);
+  const li = h(
+    'li',
+    { role: 'treeitem', 'aria-selected': String(selected), 'aria-expanded': String(open) },
+    h(
+      'div',
+      { class: 'wc-leaf-row' },
+      link,
+      h(
+        'button',
+        {
+          class: `wc-test-toggle wc-chevron ${open ? 'is-open' : ''}`,
+          'aria-label': open ? 'Collapse tests' : 'Expand tests',
+          onClick: () => p.onToggle(n.key),
+        },
+        icon('chevron', 12),
+      ),
     ),
   );
+  if (open)
+    li.append(
+      h(
+        'ul',
+        { role: 'group' },
+        n.children.map((c) => renderNode(c, p, depth + 1)),
+      ),
+    );
+  return li;
 }
 
 function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | null {
   if (p.matches !== null && !hasMatch(n, p.matches)) return null;
-  const pad = `padding-left:${8 + depth * 14}px`;
-  if (n.id !== undefined) return renderLeaf(n, n.id, p, pad);
+  if (n.id !== undefined) return renderLeaf(n, n.id, p, depth);
+  const pad = `padding-left:${String(8 + depth * 14)}px`;
 
   // As in Storybook, any branch can be collapsed, even the one holding the selected story.
   const open = p.matches !== null || p.expanded.has(n.key);

@@ -1,4 +1,5 @@
 /** CSF helpers shared by the server (indexer) and the browser (preview). */
+import type { IndexEntry } from './types';
 
 // `sanitize`, `toId` and `storyNameFromExport` are ports of Storybook's `storybook/internal/csf`
 // (MIT, see THIRD_PARTY_NOTICES.md), kept behaviour-for-behaviour identical so story ids and
@@ -63,8 +64,11 @@ export function isExportStory(
 }
 
 /**
- * Derive a sidebar title from a file path relative to the project root.
- * `src/components/Button/Button.stories.tsx` -> `Components/Button`
+ * Derive a sidebar title from a file path relative to the project root, as Storybook's auto-title
+ * (`sanitize` in core/src/shared/story-index/autoTitle.ts): the file name keeps its case,
+ * `button/Button.stories.tsx` -> `button/Button` collapses to `Button` (compared without case), and
+ * `index.stories.tsx` / `stories.tsx` / `index.mdx` take the folder's name.
+ * `src/components/Button/Button.stories.tsx` -> `components/Button`
  */
 export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
   const normalized = relPath.replaceAll('\\', '/').replace(/^\.\//u, '');
@@ -72,14 +76,22 @@ export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
     stripPrefix !== '' && normalized.startsWith(stripPrefix)
       ? normalized.slice(stripPrefix.length)
       : normalized;
-  const parts = withoutPrefix
-    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.mdx?$/u, '')
-    .replace(/\/index$/u, '')
-    .split('/')
-    .filter((part) => part !== '');
-  // `Button/Button` -> `Button`
-  const deduped = parts.length >= 2 && parts.at(-1) === parts.at(-2) ? parts.slice(0, -1) : parts;
-  return deduped.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('/');
+  return sanitizeTitleParts(withoutPrefix.split('/').filter((part) => part !== '')).join('/');
+}
+
+function sanitizeTitleParts(parts: string[]): string[] {
+  const last = parts.at(-1);
+  if (last === undefined) return parts;
+  const stripped = last.replace(/(?:\.(?:story|stories))?\.[^.]+$/iu, '');
+  if (parts.length === 1) return [stripped];
+  const nextToLast = parts.at(-2);
+  if (stripped !== '' && stripped.toLowerCase() === nextToLast?.toLowerCase()) {
+    return [...parts.slice(0, -2), stripped];
+  }
+  return stripped !== '' &&
+    (/^(?:story|stories)\.[^.]+$/iu.test(last) || /^index$/iu.test(stripped))
+    ? parts.slice(0, -1)
+    : [...parts.slice(0, -1), stripped];
 }
 
 /** Tags every entry starts with, as in Storybook. `!name` removes a tag (`tags: ['!test']`). */
@@ -93,4 +105,20 @@ export function combineTags(...tags: string[]): string[] {
     else out.add(tag);
   }
   return [...out];
+}
+
+/** A `<Story>.test()` entry under its story, as Storybook indexes it (`<story id>:<test>`, tag `test-fn`). */
+export function testEntry(story: IndexEntry, name: string): IndexEntry {
+  return {
+    title: story.title,
+    importPath: story.importPath,
+    id: `${story.id}:${sanitize(name)}`,
+    name,
+    exportName: story.exportName,
+    type: 'story',
+    subtype: 'test',
+    parent: story.id,
+    parentName: story.name,
+    tags: combineTags(...story.tags, '!autodocs', 'test-fn'),
+  };
 }

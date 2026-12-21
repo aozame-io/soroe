@@ -14,6 +14,7 @@
  */
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
+import type { OpenInEditorPayload, OpenInEditorResult } from './openInEditor';
 import {
   addPanel,
   addTool,
@@ -136,10 +137,19 @@ export type API = {
   once: (event: string, listener: Listener) => () => void;
   getChannel: () => Channel;
   setAddonShortcut: (addonId: string, shortcut: AddonShortcut) => Promise<AddonShortcut>;
+  /** Core bindings, with the user's changes from the shortcuts page. */
+  getShortcutKeys: () => Record<string, KeyCollection>;
+  /** Opens a file of the project in the editor (dev server only). */
+  openInEditor: (payload: OpenInEditorPayload) => Promise<OpenInEditorResult>;
+  changeSettingsTab: (tab: string) => void; // `about` or `shortcuts`
+  closeSettings: () => void;
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Storybook と同じ型。値の形は呼び出し側（アドオン）が知っている
   getAddonState: <S = unknown>(addonId: string) => S | undefined;
   setAddonState: <S = unknown>(addonId: string, state: StateUpdate<S>) => Promise<S>;
   togglePanel: (toggle?: boolean) => void;
+  getIsFullscreen: () => boolean;
+  getIsPanelShown: () => boolean;
+  getIsNavShown: () => boolean;
   togglePanelPosition: (position?: 'bottom' | 'right') => void;
   toggleNav: (toggle?: boolean) => void;
   toggleToolbar: (toggle?: boolean) => void;

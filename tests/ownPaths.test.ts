@@ -49,7 +49,14 @@ describe('ownPaths', () => {
     expect(nextPlugin.name).toBe('web-catalog:nextjs');
     for (const name of ['image', 'link', 'navigation', 'router', 'head', 'script', 'dynamic'])
       expect(ownPath(`#internal/frameworks/nextjs/mocks/${name}`)).toMatch(/\.tsx?$/u);
-    for (const name of ['navigation', 'stores', 'environment', 'paths', 'forms', 'state.svelte.ts'])
+    for (const name of [
+      'navigation',
+      'stores.svelte.ts',
+      'environment',
+      'paths',
+      'forms',
+      'state.svelte.ts',
+    ])
       expect(ownPath(`#internal/frameworks/sveltekit/mocks/${name}`)).toMatch(/\.ts$/u);
   });
 });

@@ -1,0 +1,10 @@
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  title: 'Shop Admin (React)',
+  renderer: 'react',
+  stories: ['src/**/*.stories.tsx'],
+  addons: ['msw-storybook-addon'],
+  // mockServiceWorker.js (made with `npx msw init`) is served from here, as with Storybook.
+  staticDirs: ['../shared/public'],
+});

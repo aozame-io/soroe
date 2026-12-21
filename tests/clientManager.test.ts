@@ -26,8 +26,9 @@ const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): Ind
     exportName: name,
     importPath: `./${title}.stories.ts`,
     type: 'story',
-    tags: [],
     ...more,
+    // the index gives every story the default tags (`dev` keeps it in the sidebar)
+    tags: ['dev', ...(more.tags ?? [])],
   };
 };
 
@@ -284,6 +285,7 @@ describe('manager', () => {
       argTypes: ARG_TYPES,
       parameters: {
         backgrounds: { options: { brand: { name: 'Brand', value: '#123456' }, bad: { x: 1 } } },
+        controls: { expanded: true },
       },
       storyGlobals: {},
       source: { code: '<Button />', language: 'tsx' },
@@ -293,7 +295,7 @@ describe('manager', () => {
     expect(row('label').classList.contains('is-changed')).toBe(true);
     expect(row('label').querySelector('.wc-type')?.textContent).toBe('string');
     expect(row('kind').querySelector('.wc-type')?.textContent).toBe('"a" | "b"');
-    expect(row('plain').textContent).toContain('string—');
+    expect(row('plain').textContent).toContain('string-—');
     expect(row('onClick').textContent).toContain('action → clicked');
     expect(row('onHover').textContent).toContain('action → onHover');
     expect(row('radio').textContent).toContain('Radio 1');
@@ -560,6 +562,25 @@ describe('manager', () => {
       violations: [],
     });
     expect($('.wc-panel-body').textContent).toContain('checks are off');
+  });
+
+  test('parameters.controls / actions .disable hide those tabs', () => {
+    const tabs = (): string[] => $$('.wc-tab').map((t) => t.textContent);
+    const prepared = (parameters: Record<string, unknown>): void => {
+      fromPreview({
+        type: 'storyPrepared',
+        id: 'components-button--secondary',
+        args: ARGS,
+        initialArgs: ARGS,
+        argTypes: ARG_TYPES,
+        parameters,
+        storyGlobals: {},
+      });
+    };
+    prepared({ controls: { disable: true }, actions: { disable: true } });
+    expect(tabs().some((t) => t.startsWith('Controls') || t.startsWith('Actions'))).toBe(false);
+    prepared({});
+    expect(tabs().some((t) => t.startsWith('Controls'))).toBe(true);
   });
 
   test('Code tab shows and copies the source', async () => {

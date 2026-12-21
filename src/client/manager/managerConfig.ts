@@ -1,5 +1,24 @@
 import type { ThemeVars } from '../../theming';
+import type { IndexEntry } from '../../types';
 import type { SidebarOptions } from './sidebar';
+
+/** What `layoutCustomisations` functions get (the part of Storybook's `State` they use). */
+export type LayoutState = {
+  path: string;
+  storyId: string | undefined;
+  viewMode: 'story' | 'docs';
+  singleStory: boolean;
+  index: Record<string, IndexEntry>;
+  layout: {
+    isFullscreen: boolean;
+    panelPosition: 'bottom' | 'right';
+    showNav: boolean;
+    showPanel: boolean;
+    showToolbar: boolean;
+  };
+};
+
+type Customisation = (state: LayoutState, defaultValue: boolean) => boolean | undefined;
 
 /** Options of `addons.setConfig()` (same names as Storybook's manager config). */
 export type ManagerConfig = {
@@ -26,4 +45,15 @@ export type ManagerConfig = {
   bottomPanelHeight?: number | undefined;
   rightPanelWidth?: number | undefined;
   sidebar?: SidebarOptions | undefined;
+  /**
+   * Show or hide the sidebar, toolbar or addon panel per story (Storybook's). Return `undefined`
+   * (or `defaultValue`) to keep what the user chose.
+   */
+  layoutCustomisations?:
+    | {
+        showSidebar?: Customisation | undefined;
+        showToolbar?: Customisation | undefined;
+        showPanel?: Customisation | undefined;
+      }
+    | undefined;
 };

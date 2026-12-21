@@ -20,6 +20,8 @@ function isAsyncComponent(v: unknown): v is AsyncComponent {
   return typeof v === 'function' && v.constructor.name === 'AsyncFunction';
 }
 
+export { fastRefresh } from '../../renderers/react';
+
 export const { render, unmount, sourceSnippet } = withFramework({
   render: reactRender,
   unmount: reactUnmount,

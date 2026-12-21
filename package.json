@@ -42,11 +42,11 @@
     "./lit": "./src/renderers/lit.ts",
     "./plugins/vue": "./src/plugins/vue.ts",
     "./plugins/svelte": "./src/plugins/svelte.ts",
-    "./msw": "./src/addons/msw/index.ts",
     "./blocks": "./src/client/mdx/blocks.ts",
     "./manager": "./src/manager.ts",
     "./preview-api": "./src/previewApi.ts",
     "./core-events": "./src/coreEvents.ts",
+    "./highlight": "./src/highlightApi.ts",
     "./theming": "./src/theming.ts",
     "./storybook-compat": "./src/compat/bunPlugin.ts",
     "./addons/themes": "./src/addons/themes/index.ts",
@@ -74,10 +74,8 @@
     "./nuxt/app": "./src/frameworks/nuxt/mocks/app.ts",
     "./sveltekit": "./src/frameworks/sveltekit/index.ts",
     "./sveltekit/plugin": "./src/frameworks/sveltekit/plugin.ts",
-    "./sveltekit/navigation": "./src/frameworks/sveltekit/mocks/navigation.ts",
-    "./addons/msw": "./src/addons/msw/index.ts",
-    "./addons/msw/manager": "./src/addons/msw/manager.ts",
-    "./addons/msw/preview": "./src/addons/msw/preview.ts",
+    "./sveltekit/navigation.mock": "./src/frameworks/sveltekit/mocks/navigation.ts",
+    "./sveltekit/forms.mock": "./src/frameworks/sveltekit/mocks/forms.ts",
     "./addons/i18n": "./src/addons/i18n/index.ts",
     "./addons/i18n/manager": "./src/addons/i18n/manager.ts",
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
@@ -117,6 +115,7 @@
     "svelte": ">=5",
     "lit": ">=3",
     "@mdx-js/mdx": ">=3",
+    "satteri": "^0.11.7",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
     "@oven/bun-darwin-aarch64": ">=1.5.0",
@@ -162,6 +161,9 @@
       "optional": true
     },
     "@mdx-js/mdx": {
+      "optional": true
+    },
+    "satteri": {
       "optional": true
     },
     "astro": {
@@ -243,9 +245,12 @@
     "knip": "6.57.0",
     "lefthook": "2.3.3",
     "lit": "3.3.3",
+    "msw": "2.15.0",
+    "msw-storybook-addon": "3.0.4",
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "satteri": "0.11.7",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",
