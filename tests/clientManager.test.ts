@@ -230,6 +230,7 @@ describe('manager', () => {
       initialArgs: {},
       argTypes: {},
       parameters: {},
+      storyGlobals: {},
     });
     expect($('.wc-panel-body').textContent).toContain('This story has no args');
     fromPreview({
@@ -239,6 +240,7 @@ describe('manager', () => {
       initialArgs: ARGS,
       argTypes: ARG_TYPES,
       parameters: { backgrounds: { values: [{ name: 'brand', value: '#123456' }, { bad: 1 }] } },
+      storyGlobals: {},
       source: '<Button />',
     });
     expect($('.wc-category').textContent).toBe('Numbers');
@@ -507,11 +509,23 @@ describe('manager', () => {
       args: ARGS,
       initialArgs: ARGS,
       parameters: { backgrounds: { values: [{ name: 'brand', value: '#123456' }] } },
+      storyGlobals: {},
     };
     fromPreview({ ...prepared, argTypes: {} });
     fromPreview({ type: 'storyError', id: 'components-button--secondary', message: 'kaboom' });
     expect($('.wc-panel-body .wc-error').textContent).toBe('kaboom');
+    // Globals fixed by the story are shown locked in the toolbar.
+    fromPreview({
+      ...prepared,
+      argTypes: ARG_TYPES,
+      storyGlobals: { backgrounds: 'brand', grid: true, theme: 'dark' },
+    });
+    expect($('select[aria-label="Background"]', 'select').disabled).toBe(true);
+    expect($('.wc-swatch-dot').getAttribute('style')).toContain('#123456');
+    expect($('.wc-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(true);
+    expect($('select[aria-label="Theme"]', 'select').disabled).toBe(true);
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
+    expect($('select[aria-label="Background"]', 'select').disabled).toBe(false);
     fromPreview({ type: 'docsRendered', id: 'components-button--docs' });
   });
 
