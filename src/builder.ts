@@ -23,10 +23,7 @@ export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0')
 
 export type Mode = 'development' | 'production';
 
-/**
- * Production output naming: all but the HTML pages go to `assets/` under a content hash (a host can
- * cache them `immutable`); only `index.html`, `iframe.html` and `index.json` keep stable names.
- */
+/** Production names: content-hashed `assets/` (cacheable forever), but the pages and index.json. */
 const HASHED = 'assets/[name]-[hash].[ext]';
 
 export type BuiltFiles = {
@@ -40,11 +37,10 @@ const RENDERERS = ownDir('#internal/renderers/vanilla');
 const RELATIVE_IMPORT = /(?<head>\bfrom\s*)(?<q>['"])(?<spec>\.\.?\/[^'"]+)\k<q>/gu;
 
 /**
- * Built-in renderers import `react`, `react-dom` or `hono` by name. Bundled from web-catalog's own
- * folder, those names resolve next to web-catalog, which is a *second* copy when web-catalog is
- * linked (workspaces, `npm link`, `file:` symlinks): two Reacts → "Invalid hook call", empty canvas.
- * So the renderer is copied into the project's cache dir, where the names resolve from the project
- * (the same copy the stories use). Its own relative imports are pointed back at web-catalog.
+ * Built-in renderers import `react`, `react-dom` or `hono` by name, which from web-catalog's folder
+ * resolve to a *second* copy when web-catalog is linked (workspaces, `npm link`, `file:`): two
+ * Reacts → "Invalid hook call". So the renderer is copied into the project's cache dir, where the
+ * names resolve as for the stories; its own relative imports point back at web-catalog.
  */
 async function localRenderer(config: ResolvedConfig): Promise<string> {
   if (dirname(config.rendererPath) !== RENDERERS) return config.rendererPath;
