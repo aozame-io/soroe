@@ -18,6 +18,7 @@ bunx web-catalog dev      # http://localhost:6006
 bunx web-catalog build    # catalog-static/ に静的なカタログを出す
 bunx web-catalog preview  # ビルドしたものを配信して確かめる
 bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる
+bunx web-catalog test --visual  # さらに全ストーリーを撮って基準画像と比べる（ビジュアルリグレッション）
 ```
 
 | コマンド      | 内容                                                                                                   |
@@ -30,6 +31,8 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 | `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
 
 オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
+
+`test` の見た目のオプション: `--visual`（撮って比べる）、`-u, --update`（基準画像を撮り直す）、`--snapshots <dir>`（基準画像の置き場をそのまま指定）、`--report <dir>`（レポートの置き場）、`--missing <write|fail|skip>`（基準画像が無いとき。既定は CI で fail、それ以外は write）
 
 ### npm / pnpm / yarn で入れる
 
@@ -93,7 +96,7 @@ export const Typing: Story = {
 };
 ```
 
-結果は Interactions パネルに段ごとに出る。
+結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
 
 ### hono/jsx
 
@@ -207,6 +210,38 @@ parameters: {
 
 違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
 
+## ビジュアルリグレッションテスト
+
+`web-catalog test --visual` は、play と a11y のあとに各ストーリーを撮り、基準画像と画素で比べる。外部サービスは使わず、手元でも CI でも同じコマンドで回る。画像の読み書きと比較も自前（PNG の読み書きと YIQ の色差）なので、依存は増えない。
+
+```sh
+bunx web-catalog test --visual    # 比べる。基準画像が無いストーリーは、手元では基準を作り、CI では落とす
+bunx web-catalog test -u          # 意図して見た目を変えたら、撮り直してコミットする
+```
+
+- 基準画像は `__visual__/<プラットフォーム>/<ストーリー id>.png`。OS ごとにフォントやアンチエイリアスが違うので、プラットフォームでフォルダを分ける（CI と同じ OS で撮ったものをコミットする）
+- 差分があると、`catalog-visual-report/index.html` に基準・今回・差分（変わった画素を赤）を並べたレポートと `report.json` を出す。GitHub Actions の中ではジョブのサマリーにも表を足す
+- 撮る範囲はストーリーの中身とその周り 16px（`fullscreen` のレイアウトは画面全体）。中央寄せの小さなボタンが大きな余白に埋もれない
+- 撮る前に、アニメーションとトランジションを終わらせ、カーソルを隠し、フォントと画像の読み込みを待つ
+
+```ts
+// ストーリーごと（meta・preview にも書ける）。web-catalog.config の visual が既定値になる
+parameters: {
+  visual: {
+    viewports: [375, { width: 1280, height: 800 }], // ビューポートごとに撮る（既定 1024×768）
+    mask: ['.timestamp'],    // 毎回変わる所を塗りつぶす
+    delay: 200,              // 準備ができたあとに待つ ms
+    threshold: 0.1,          // 画素ごとの色の許容（0〜1）
+    maxDiffPixels: 10,       // これだけの画素の違いは通す（maxDiffPixelRatio は割合で）
+    disable: true,           // 撮らない（タグ '!visual' でも同じ）
+  },
+},
+```
+
+この中で動く JavaScript が測ったレイアウトは、ビューポートを切り替えても測り直されない（CSS のメディアクエリは効く）。
+
+基準画像をコミットせずに PR ごとに比べるやり方もある。PR の base を別の作業ツリーに出し、そこで `test -u --snapshots <一時フォルダ>` で撮ってから、PR 側で `test --visual --snapshots <同じフォルダ> --missing skip` で比べる。同じマシンで両方を撮るので、OS やフォントの揺れが入らない。このリポジトリの CI はこのやり方（`scripts/visual-against-base.sh`）で、差分はジョブのサマリーと成果物 `visual-report` で見る。
+
 ## Tailwind CSS などのバンドラープラグイン
 
 Tailwind CSS v4 は、Bun で使うときと同じ設定のまま動く。プロジェクトの `bunfig.toml` に公式の Bun プラグインを書き、preview で CSS を読むだけ。
@@ -268,6 +303,61 @@ import * as ButtonStories from './Button.stories';
 - 自分のコンポーネント（React / hono）もそのまま書ける。ただし子要素はマークダウン（DOM）になるので、子を受け取るコンポーネントは props で渡す
 - dev では保存するとそのページだけ変換し直して再描画する
 
+## ストーリーを Vitest / bun test で回す
+
+ストーリー 1 つが 1 つのテストになる（Storybook の Vitest アドオンに当たる）。描画 → `play` → `parameters.a11y.test: 'error'` なら axe のチェック、の順に回す。レンダラー・preview・`stories` の glob は `web-catalog.config.*` から読むので、カタログと同じ描画になる。`!test` のタグがついたストーリーは外れる。
+
+**Vitest**（`bunx --bun vitest` で動かす。web-catalog は TypeScript のまま配っていて、設定を Bun で読むため）:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from 'vitest/config';
+import { webCatalogTest } from 'web-catalog/vitest';
+
+export default defineConfig({
+  plugins: [webCatalogTest({ tags: { skip: ['wip'] } })],
+  test: { environment: 'happy-dom' },
+});
+```
+
+`test.include` はカタログの `stories` の glob になり、各ストーリーファイルの末尾にテストの登録が足される。結果は `src/Button.stories.tsx > Components/Button > Primary` のように出る。
+
+**bun test**（Vitest を入れずに済む。DOM は happy-dom を preload する）:
+
+```toml
+# bunfig.toml
+[test]
+preload = ["./happydom.ts"] # import { GlobalRegistrator } from '@happy-dom/global-registrator'; GlobalRegistrator.register();
+```
+
+```ts
+// stories.test.ts
+import { testAllStories } from 'web-catalog/bun-test';
+
+await testAllStories(); // カタログの全ストーリー。1 ファイルだけなら testStories(await import('./Button.stories'))
+```
+
+タグの絞り込みはどちらも `tags: { include, exclude, skip }`。a11y のチェックを止めるなら `a11y: false`。
+
+## ほかのカタログを束ねる（composition）
+
+別の web-catalog や Storybook の静的ビルドを、サイドバーにそのまま並べられる（Storybook の `refs` と同じ）。
+
+```ts
+export default defineConfig({
+  refs: {
+    design: { title: 'Design system', url: 'https://design.example.com' },
+    legacy: { title: 'Legacy', url: 'https://legacy.example.com/storybook', expanded: false },
+    old: false, // 一時的に外す
+  },
+});
+```
+
+- 相手の `index.json`（Storybook 7 以降）か `stories.json`（Storybook 6）を読む。相手のサーバーが CORS を許している必要がある。web-catalog の dev サーバーと `preview` コマンドは `index.json` を他のオリジンにも返す
+- ストーリーの id は `<ref>_<id>`（Storybook と同じ）なので、`?path=/story/design_button--primary` のリンクもそのまま使える
+- キャンバスには相手の `iframe.html` を出す。Controls などのパネルは相手のカタログで使う（パネルからリンクで開ける）
+- 読めなかった ref はサイドバーから外し、ブラウザのコンソールに警告を出す
+
 ## 単体テストでストーリーを使う
 
 ```ts
@@ -283,10 +373,41 @@ Primary.args; // 合成した args
 
 ## manager の画面
 
-- サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
-- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
-- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
+- サイドバー（検索は `⌘K` / `Ctrl+K`）
+- ツールバー: ズーム・背景とグリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面・新しいタブで開く・リンクのコピー
+- パネル: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
 - 変えた args と globals は URL に残る（そのまま共有できる）
+- ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
+
+背景とビューポートは Storybook 9 と同じ形で書く（`.web-catalog/preview.ts` やストーリーの `parameters` / `globals`）:
+
+```ts
+parameters: {
+  backgrounds: {
+    options: { dark: { name: 'Dark', value: '#333' }, light: { name: 'Light', value: '#F7F9F2' } },
+    grid: { cellSize: 20 }, // disable: true で消す
+  },
+  viewport: {
+    options: { kindle: { name: 'Kindle', styles: { width: '600px', height: '963px' } } }, // 省略時は mobile1 / mobile2 / tablet / desktop
+  },
+},
+// 初期値（preview の initialGlobals）や、ストーリーでの固定（globals）
+globals: { backgrounds: { value: 'dark', grid: true }, viewport: { value: 'mobile1', isRotated: false } },
+```
+
+キーボード操作は Storybook の既定と同じ（macOS は ⌥ / ⌘、それ以外は Alt / Ctrl）:
+
+| キー            | 操作                                         | キー              | 操作                       |
+| --------------- | -------------------------------------------- | ----------------- | -------------------------- |
+| `⌥ S`           | サイドバーの開閉                             | `⌥ ↑` / `⌥ ↓`     | 前 / 次のコンポーネント    |
+| `⌥ A`           | パネルの開閉                                 | `⌥ ←` / `⌥ →`     | 前 / 次のストーリー        |
+| `⌥ D`           | パネルを下 / 右に                            | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | ツリーを全部閉じる / 開く  |
+| `⌥ T`           | ツールバーの表示                             | `⌥ R`             | ストーリーを再マウント     |
+| `⌥ F`           | 全画面（`Esc` で戻る）                       | `⌥ ⇧ I`           | キャンバスを新しいタブで   |
+| `⌘ K`           | 検索                                         | `⌥ ⇧ L`           | ストーリーのリンクをコピー |
+| `1` / `2` / `3` | サイドバー / キャンバス / パネルへフォーカス |                   |                            |
+
+Interactions タブは Storybook と同じくステップ実行できる。⏮（最初へ）・◀（1 つ戻る）・▶（1 つ進む）・⏭（最後まで）、行のクリックでそこまで巻き戻す。戻るときはストーリーをマウントし直し、手前までの操作を流し直してから止まる。`step()` と `type` / `waitFor` / `sleep` が 1 つの操作として並ぶ（`step` の中の操作は字下げされる）。
 
 ## 開発
 
@@ -295,6 +416,7 @@ Primary.args; // 合成した args
 ```sh
 mise run dev          # 例（React）のカタログ。dev:preact / dev:vue / dev:svelte / dev:lit / dev:hono / dev:vanilla / dev:tailwind もある
 mise run check        # CI と同じ検査をまとめて回す
+mise run test:visual  # 例の見た目を手元の基準画像と比べる（変える前に test:visual:update）
 mise run fmt          # 整形と自動修正
 ```
 

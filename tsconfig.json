@@ -39,7 +39,9 @@
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
     "paths": {
-      "web-catalog": ["./src/index.ts"]
+      "web-catalog": ["./src/index.ts"],
+      "web-catalog/bun-test": ["./src/bunTest.ts"],
+      "web-catalog/vitest": ["./src/vitest.ts"]
     }
   },
   "include": ["bin", "src", "tests", "scripts", "examples", "types", "*.ts", ".syncpackrc.ts"],
