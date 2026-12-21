@@ -1,0 +1,21 @@
+[install]
+# **`bun add` が既定で直指定を書くようにする。** 版のレンジは syncpack が
+# 「直指定であること」で見ているので（.syncpackrc.ts）、既定が `^` のままだと
+# 手で足した依存が必ず lint に引っかかる。
+exact = true
+
+[test]
+# カバレッジは `mise run test:coverage` で出す。下回ったら落とす下限。
+# ブラウザの中でしか動かないところ（manager の画面・preview の実行時・レンダラー）は
+# bun test では数えず、`mise run test:e2e` の本物のブラウザで確かめる。
+coverageThreshold = { lines = 0.8, functions = 0.8 }
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = [
+  "src/client/**",
+  "src/renderers/hono.tsx",
+  "src/renderers/vanilla.ts",
+  "tests/**",
+  "examples/**",
+]
+coverageReporter = ["text", "lcov"]
+coverageDir = "coverage"

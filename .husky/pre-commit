@@ -1,0 +1,15 @@
+# shellcheck shell=sh
+# husky が sh で読む（シバンは要らない）。shellcheck に sh として見させる
+# コミットに鍵が混ざるのを止め、コミットするファイルだけ lint する（数秒）。GUI のクライアントからコミットしても mise が見つかるよう PATH を足す。
+PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
+export PATH
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "pre-commit: mise が PATH に無く、シークレットの検査ができません。" >&2
+  echo "  （インストール: https://mise.jdx.dev/）" >&2
+  echo "  検査を承知で飛ばすときだけ: HUSKY=0 git commit …" >&2
+  exit 1
+fi
+
+mise run secrets:staged
+mise run lint:staged

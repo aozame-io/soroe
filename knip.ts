@@ -1,0 +1,25 @@
+/**
+ * 未使用のファイル・export・依存を見る knip の設定（`mise run lint:unused`）。
+ *
+ * **入口を手で書いているのは、タスクの入口が mise.toml だけだから。** package.json に
+ * scripts が無いので、mise から起こすスクリプトや、生成したコードからしか読まれないファイルは
+ * 素の knip には「未使用」に見える。増やすときは、なぜ knip から見えないのかを横に書くこと。
+ * 要らなくなった入口や ignore は `--treat-config-hints-as-errors` で knip 自身が落とす。
+ */
+import type { KnipConfig } from 'knip';
+
+export default {
+  // `bun lint`（mise.toml）を knip は「lint という名前のバイナリ」と読む。実際は Bun に組み込みのリンター
+  ignoreBinaries: ['lint'],
+  entry: [
+    // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
+    // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
+    'src/client/preview/runtime.ts',
+    'src/client/manager/main.ts',
+    // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
+    'examples/*/web-catalog.config.ts',
+    'examples/*/.web-catalog/preview.tsx',
+    'examples/*/src/**/*.stories.{ts,tsx}',
+  ],
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx}'],
+} satisfies KnipConfig;

@@ -1,0 +1,7 @@
+# shellcheck shell=sh
+# husky が sh で読む（シバンは要らない）。shellcheck に sh として見させる
+# push 前の関門。数秒で終わる検査だけ（中身は mise.toml の check:push）
+PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
+export PATH
+
+mise run check:push

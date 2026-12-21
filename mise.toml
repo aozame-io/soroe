@@ -1,0 +1,207 @@
+# 開発の入口はすべて `mise run <タスク>` に集約する。
+# package.json に scripts を置かないので、入口は `mise tasks` で一覧できるここだけ。
+#
+# クローン直後は `mise install` の 1 回で、ツール（bun / gitleaks / osv-scanner ほか）と
+# 依存関係（bun install）まで揃う。
+
+# mise 本体の版の下限。古い mise だと [hooks] やタスクの書き方が通らないので、
+# 手元の mise が古ければここで止める。CI は mise-action の version で同じ版に固定している（上げるときは両方）。
+min_version = "2026.12.13"
+
+[settings]
+# [hooks] が experimental 扱いなので、このリポジトリ限定で有効にする。
+experimental = true
+
+[tools]
+# **版は必ず明示で書く。`latest` を置かない。** 可動の指定は「いつ mise install したか」で
+# 中身が変わり、手元と CI で違うものが動いていても気づけない。
+# bun は package.json の `packageManager` と必ず同じ版にする。
+bun = "1.5.0"
+# コミットに鍵が混ざるのを止める（secrets* タスク）
+gitleaks = "8.30.1"
+# 依存の既知の脆弱性を調べる（audit タスク）
+osv-scanner = "2.8.0"
+# TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
+tombi = "1.12.1"
+# シェルの検査と整形（.husky のフック）。字下げなどは .editorconfig に従う
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+# GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
+"github:zizmorcore/zizmor" = "1.33.1"
+
+[hooks]
+# `mise install` をツールで終わらせず、依存関係まで入れる。
+# CI では --frozen-lockfile を足す。素の bun install は bun.lock と package.json が
+# 食い違っていても黙って lockfile を書き換えるので、CI ではそれを落とさせたい。
+# CI の audit / secrets だけを回すときは SKIP_DEPS で依存の導入ごと飛ばせる。
+postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %}{% endif %}"
+
+[tasks.setup]
+description = "ツールと依存関係をインストールする（各タスクから自動で呼ばれる）"
+run = "mise install"
+# マニフェストが変わったときか、node_modules が消えたときだけ走らせる
+sources = ["package.json", "bun.lock", "mise.toml"]
+outputs = ["node_modules/.bin/knip"]
+
+# --- 開発・ビルド --------------------------------------------------------------
+
+[tasks.dev]
+description = "例（React）のカタログを dev サーバーで開く（http://localhost:6006。HMR つき）"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/react"
+
+[tasks."dev:vanilla"]
+description = "例（フレームワークなし・Web Components）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/vanilla"
+
+[tasks."dev:hono"]
+description = "例（hono/jsx）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/hono"
+
+[tasks.build]
+description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
+depends = ["setup"]
+run = "bun src/cli.ts build --cwd examples/react"
+
+# --- 整形・lint・型 ------------------------------------------------------------
+
+[tasks.fmt]
+description = "bun fmt で整形し、bun lint --fix と stylelint --fix で直せるものを直す。TOML は tombi、シェルは shfmt"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script .",
+  "bun lint --no-script --type-aware --fix",
+  "bunx --bun stylelint --fix '**/*.css'",
+  "tombi format",
+  "shfmt --write $(git ls-files '*.sh' '.husky/*')",
+]
+
+[tasks."fmt:check"]
+description = "整形が当たっているか確かめる（書き換えない）。TOML とシェルも"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script --check .",
+  "tombi format --check",
+  "shfmt --diff $(git ls-files '*.sh' '.husky/*')",
+]
+
+[tasks.lint]
+description = "bun lint（型情報つき）と CSS の検査（stylelint）。警告も 1 件で落とす"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0",
+  "bunx --bun stylelint --max-warnings=0 '**/*.css'",
+]
+
+[tasks."lint:css"]
+description = "CSS だけ検査する（stylelint。Bun の lint は CSS を読まない）"
+depends = ["setup"]
+run = "bunx --bun stylelint --max-warnings=0 '**/*.css'"
+
+[tasks."lint:files"]
+description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
+depends = ["setup"]
+run = ["tombi lint", "shellcheck $(git ls-files '*.sh' '.husky/*')"]
+
+[tasks."lint:staged"]
+description = "コミットしようとしているファイルだけ lint する（pre-commit）"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0 --staged",
+  "git diff --cached --name-only --diff-filter=ACMR -z -- '*.css' | xargs -0 -r bunx --bun stylelint --max-warnings=0",
+]
+
+[tasks."lint:changed"]
+description = "main から変えたファイルだけ lint する（pre-push）"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0 --changed=origin/main",
+  "git diff --name-only --diff-filter=ACMR -z origin/main -- '*.css' | xargs -0 -r bunx --bun stylelint --max-warnings=0",
+]
+
+[tasks."lint:deps"]
+description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）確かめる"
+depends = ["setup"]
+run = ["bunx syncpack lint", "bun dedupe --check"]
+
+[tasks."lint:actions"]
+description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
+run = "zizmor --offline --min-severity=low .github/workflows"
+
+[tasks."lint:unused"]
+description = "未使用のファイル・export・依存が無いか確かめる（knip）"
+depends = ["setup"]
+run = "bunx --bun knip --treat-config-hints-as-errors"
+
+[tasks.typecheck]
+description = "型チェック（bun check。TypeScript 本体は入れていない）"
+depends = ["setup"]
+# hono/jsx の例は JSX の変換先が違うので、tsconfig を分けて別に見る
+run = ["bun check --no-script -p .", "bun check --no-script -p examples/hono"]
+
+# --- テスト --------------------------------------------------------------------
+
+[tasks.test]
+description = "bun test（CSF の解析・合成・インデックス・静的ビルド・dev サーバー）"
+depends = ["setup"]
+run = "bun test"
+
+[tasks."test:changed"]
+description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
+depends = ["setup"]
+# 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
+run = "bun test --changed=origin/main"
+
+[tasks."test:coverage"]
+description = "カバレッジつきで bun test（下限は bunfig.toml。coverage/lcov.info も出る）"
+depends = ["setup"]
+run = "bun test --coverage"
+
+# --- 依存・シークレット --------------------------------------------------------
+
+[tasks.audit]
+description = "依存に既知の脆弱性が無いか調べる（osv-scanner）"
+# osv-scanner は単一バイナリで、ロックファイルをテキストとして読むだけなので setup は要らない。
+# `--recursive` ではなく `-L` で名指しする（作業ツリーを歩かない／ファイルが消えたら落ちる）。
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
+
+# gitleaks の 3 つは「見る範囲」だけが違う。オプションは揃えてある。
+# --redact で検出した鍵そのものは端末に出さず、-v でどこにあるかは出す。
+[tasks."secrets:staged"]
+description = "コミットしようとしている差分にシークレットが無いか調べる（pre-commit）"
+run = "gitleaks git --staged -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."secrets:pr"]
+description = "main から分かれて以降のコミットを調べる（CI）"
+# `origin/main..HEAD` は「このブランチにだけあるコミット」。main への push では空になり 0 で終わる。
+run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks.secrets]
+description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"
+run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."update:deps"]
+description = "npm の依存をまとめて上げる（対話式）。上げたら bun.lock も一緒にコミットする"
+depends = ["setup"]
+run = "bunx syncpack update -i"
+
+# --- 関門 ----------------------------------------------------------------------
+
+[tasks.check]
+description = "CI と同じ検査を手元でまとめて回す（ネットワークが要る audit を除く）"
+depends = [
+  "fmt:check",
+  "lint",
+  "lint:files",
+  "lint:deps",
+  "lint:unused",
+  "lint:actions",
+  "typecheck",
+  "test:coverage",
+]
+
+[tasks."check:push"]
+description = "push 前の関門（pre-push）。数秒で終わるものだけ。lint と試験は main から変えたところだけ（全部は CI が回す）"
+depends = ["fmt:check", "lint:changed", "lint:files", "lint:deps", "typecheck", "test:changed"]

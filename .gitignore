@@ -1,5 +1,5 @@
 node_modules
-.web-catalog
 catalog-static
+coverage
 *.log
 .DS_Store

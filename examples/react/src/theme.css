@@ -4,10 +4,12 @@
   --acme-primary: #5b5bd6;
   --acme-muted: #6b7380;
   --acme-border: #e3e6ea;
-  --acme-surface: #ffffff;
+  --acme-surface: #fff;
+
   font-family: ui-sans-serif, system-ui, sans-serif;
   color: var(--acme-fg);
 }
+
 .acme-root[data-theme="dark"] {
   --acme-fg: #ececf1;
   --acme-primary: #9d9df5;

@@ -21,13 +21,11 @@
   "engines": {
     "bun": ">=1.5.0"
   },
+  "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bun src/cli.ts dev --cwd examples/react",
-    "dev:vanilla": "bun src/cli.ts dev --cwd examples/vanilla",
-    "build:example": "bun src/cli.ts build --cwd examples/react",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "prepare": "husky"
   },
+  "//scripts": "bun install のあとに husky がフック（.husky/）を張る。ほかのタスクは mise.toml に置く。",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
@@ -45,12 +43,17 @@
     }
   },
   "devDependencies": {
-    "@types/bun": "^1.5.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "hono": "5.0.3",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "typescript": "^5.7.0"
+    "husky": "9.1.7",
+    "knip": "6.57.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stylelint": "18.2.0",
+    "stylelint-config-recess-order": "7.10.2",
+    "stylelint-config-standard": "41.1.0",
+    "syncpack": "15.6.0"
   }
 }

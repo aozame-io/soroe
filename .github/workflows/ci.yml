@@ -1,0 +1,90 @@
+# すべての PR と main への push で検査を回す。
+#
+# **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
+# ジョブは「検査とビルド」「テスト」の 2 本だけにまとめ、並列に走らせる。
+#   - 同じ PR に続けて push したら、古いほうの実行は捨てる（concurrency）
+#   - 文書（docs/ と .md）だけの変更では回さない
+# ジョブを足すときは、既存のジョブに段を足せないか先に考える（1 本増えるごとに毎回 1 分以上かかる）。
+#
+# **速さのために、mise のツール（mise-action の cache）と bun のパッケージ（~/.bun/install/cache）を
+# キャッシュする。** bun.lock が変わらない限り、ダウンロードはほぼ起きない。
+#
+# **`uses:` はコミットの SHA で固定する（後ろのコメントが版）。** タグは上流が打ち直せるので、
+# 乗っ取られたときに中身を差し替えられる。SHA なら中身は変わらない。
+# 版を上げるときは SHA とコメントを一緒に書き換える（mise.toml の版を明示しているのと同じ理由）。
+name: CI
+
+on:
+  pull_request:
+    paths: &paths
+      - '**'
+      - '!docs/**'
+      - '!**/*.md'
+      # 試験とカタログの例が読む .md
+      - 'examples/**'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  # 同じ PR に続けて push したら、古いほうの実行は捨てる。main は 1 本ずつ最後まで走らせる
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # mise が GitHub の API を叩くときの制限を緩める（ツールの版の解決）
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  check:
+    name: 検査とビルド（整形・lint・CSS・型・脆弱性・鍵）
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない。この後の段で git の書き込みはしない（zizmor の artipacked）
+          persist-credentials: false
+          # gitleaks が履歴を見るので全部取る
+          fetch-depth: 0
+      - &bun-cache
+        name: bun のパッケージをキャッシュ
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - &mise
+        name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          cache: true
+      # 速く終わって落ちやすいものから。どれかが落ちたら後ろは走らない
+      - run: mise run secrets
+      - run: mise run audit
+      - run: mise run lint:actions
+      - run: mise run fmt:check
+      - run: mise run lint
+      - run: mise run lint:files
+      - run: mise run lint:deps
+      - run: mise run lint:unused
+      - run: mise run typecheck
+      - run: mise run build
+
+  test:
+    name: テスト（カバレッジ込み）
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 鍵（GITHUB_TOKEN）を .git に残さない（zizmor の artipacked）
+          persist-credentials: false
+      - *bun-cache
+      - *mise
+      - run: mise run test:coverage

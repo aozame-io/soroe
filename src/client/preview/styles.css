@@ -1,66 +1,66 @@
 html,
 body {
-  margin: 0;
   min-height: 100%;
+  margin: 0;
 }
+
 body {
   font-family:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
 }
+
 #storybook-root[hidden],
 #docs-root[hidden],
 #error-display[hidden] {
   display: none !important;
 }
+
 body[data-layout="padded"] #storybook-root {
   padding: 1rem;
 }
+
 body[data-layout="centered"] {
   min-height: 100vh;
 }
+
 body[data-layout="centered"] #storybook-root {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   padding: 1rem;
-  box-sizing: border-box;
 }
+
 body[data-layout="fullscreen"] #storybook-root {
   padding: 0;
 }
+
 body.wc-outline #storybook-root * {
-  outline: 1px solid rgba(255, 71, 133, 0.6) !important;
+  outline: 1px solid rgb(255 71 133 / 60%) !important;
 }
+
 body.wc-grid {
   background-image:
-    linear-gradient(rgba(91, 91, 214, 0.12) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(91, 91, 214, 0.12) 1px, transparent 1px) !important;
+    linear-gradient(rgb(91 91 214 / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(91 91 214 / 12%) 1px, transparent 1px) !important;
   background-size: 10px 10px !important;
 }
+
 #error-display {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  overflow: auto;
   padding: 24px;
-  background: #fff;
-  color: #8a1328;
+  overflow: auto;
   font:
     13px/1.5 ui-monospace,
     Menlo,
     monospace;
+  color: #8a1328;
+  background: #fff;
 }
-#error-display h1 {
-  font:
-    700 16px/1.4 ui-sans-serif,
-    system-ui,
-    sans-serif;
-  margin: 0 0 8px;
-}
-#error-display pre {
-  white-space: pre-wrap;
-}
+
 .wc-error-stack {
   color: #6b7380;
 }
@@ -68,170 +68,212 @@ body.wc-grid {
 /* docs */
 .wc-docs {
   max-width: 960px;
-  margin: 0 auto;
   padding: 32px 32px 80px;
-  color: #1d2330;
+  margin: 0 auto;
   line-height: 1.6;
+  color: #1d2330;
 }
+
 .wc-docs h1 {
-  font-size: 32px;
   margin: 0 0 12px;
+  font-size: 32px;
 }
+
 .wc-docs h2 {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #6b7380;
-  margin: 40px 0 12px;
   padding-bottom: 6px;
+  margin: 40px 0 12px;
+  font-size: 13px;
+  color: #6b7380;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   border-bottom: 1px solid #e3e6ea;
 }
+
 .wc-docs h3 {
-  font-size: 17px;
   margin: 0;
+  font-size: 17px;
 }
+
 .wc-docs-kicker {
   margin: 0;
-  color: #6b7380;
   font-size: 12px;
+  color: #6b7380;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
 .wc-docs-desc code,
-.wc-docs td code {
-  background: #f0f2f5;
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 12px;
-}
 .wc-docs-story {
   margin: 0 0 32px;
 }
+
 .wc-docs-story-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 8px;
 }
+
 .wc-docs-open {
   font-size: 12px;
   color: #5b5bd6;
   text-decoration: none;
 }
+
 .wc-docs-canvas {
+  padding: 32px;
+  overflow: auto;
+  background: #fff;
   border: 1px solid #e3e6ea;
   border-radius: 8px 8px 0 0;
-  padding: 32px;
-  background: #fff;
-  overflow: auto;
 }
+
 .wc-docs-canvas[data-layout="centered"] .wc-docs-mount {
   display: flex;
   justify-content: center;
 }
+
 .wc-docs-canvas[data-layout="fullscreen"] {
   padding: 0;
 }
+
 .wc-docs-source {
+  background: #f8f9fb;
   border: 1px solid #e3e6ea;
   border-top: 0;
   border-radius: 0 0 8px 8px;
-  background: #f8f9fb;
 }
+
 .wc-docs-source summary {
   padding: 6px 12px;
-  cursor: pointer;
   font-size: 12px;
   color: #6b7380;
   text-align: right;
+  cursor: pointer;
 }
+
 .wc-docs-source pre {
-  margin: 0;
   padding: 12px 16px;
+  margin: 0;
   overflow: auto;
   font-size: 12px;
   border-top: 1px solid #e3e6ea;
 }
+
 .wc-docs-error {
   color: #d6334b;
   white-space: pre-wrap;
 }
+
 .wc-args-wrap {
-  overflow-x: auto;
   margin: 0 0 24px;
+  overflow-x: auto;
 }
+
 .wc-args-table {
   width: 100%;
-  border-collapse: collapse;
   font-size: 13px;
+  border-collapse: collapse;
 }
+
 .wc-args-table th {
-  text-align: left;
+  padding: 8px 12px;
   font-size: 11px;
+  color: #6b7380;
+  text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7380;
-  padding: 8px 12px;
   border-bottom: 1px solid #e3e6ea;
 }
+
 .wc-args-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #e3e6ea;
   vertical-align: top;
+  border-bottom: 1px solid #e3e6ea;
 }
+
 .wc-args-table .wc-type {
   margin-top: 4px;
 }
+
 .wc-required {
   color: #d6334b;
 }
 
 /* markdown pages */
+.wc-markdown a {
+  color: #5b5bd6;
+}
+
 .wc-markdown h1 a,
 .wc-markdown h2 a,
 .wc-markdown h3 a {
   color: inherit;
   text-decoration: none;
 }
+
 .wc-markdown h2 {
-  text-transform: none;
-  letter-spacing: 0;
   font-size: 22px;
   color: #1d2330;
+  text-transform: none;
+  letter-spacing: 0;
 }
+
 .wc-markdown pre {
+  padding: 12px 16px;
+  overflow: auto;
   background: #f6f7f9;
   border: 1px solid #e3e6ea;
   border-radius: 8px;
-  padding: 12px 16px;
-  overflow: auto;
 }
+
 .wc-markdown code {
-  background: #f0f2f5;
   padding: 1px 5px;
-  border-radius: 3px;
   font-size: 12px;
+  background: #f0f2f5;
+  border-radius: 3px;
 }
+
 .wc-markdown pre code {
-  background: none;
   padding: 0;
+  background: none;
 }
+
 .wc-markdown table {
   border-collapse: collapse;
 }
+
 .wc-markdown th,
 .wc-markdown td {
-  border: 1px solid #e3e6ea;
   padding: 6px 12px;
   text-align: left;
+  border: 1px solid #e3e6ea;
 }
+
 .wc-markdown blockquote {
-  margin: 0;
   padding: 4px 16px;
-  border-left: 4px solid #5b5bd6;
+  margin: 0;
   color: #4b5260;
   background: #f6f7ff;
+  border-left: 4px solid #5b5bd6;
 }
-.wc-markdown a {
-  color: #5b5bd6;
+
+/* more specific overrides: last, so the order matches their specificity */
+.wc-docs td code {
+  padding: 1px 5px;
+  font-size: 12px;
+  background: #f0f2f5;
+  border-radius: 3px;
+}
+
+#error-display h1 {
+  margin: 0 0 8px;
+  font:
+    700 16px/1.4 ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+
+#error-display pre {
+  white-space: pre-wrap;
 }
