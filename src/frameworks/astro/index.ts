@@ -11,9 +11,8 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`web-catalog/astro/plugin`).
  */
-import { resolve } from 'node:path';
-
 import type { UserConfig } from '../../define';
+import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
 
 export type AstroOptions = {
@@ -23,15 +22,15 @@ export type AstroOptions = {
 };
 
 const RENDERERS = {
-  react: 'renderers/react.tsx',
-  preact: 'renderers/preact.tsx',
-  vue: 'renderers/vue.ts',
-  none: 'renderers/vanilla.ts',
+  react: '#internal/frameworks/astro/renderers/react',
+  preact: '#internal/frameworks/astro/renderers/preact',
+  vue: '#internal/frameworks/astro/renderers/vue',
+  none: '#internal/frameworks/astro/renderers/vanilla',
 } as const;
 
 export function astro(options: AstroOptions = {}): UserConfig {
   return {
-    renderer: resolve(import.meta.dir, RENDERERS[options.islands ?? 'none']),
+    renderer: ownPath(RENDERERS[options.islands ?? 'none']),
     stories: ['src/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     define: publicEnv(options.root ?? process.cwd(), 'PUBLIC_', (k) => `import.meta.env.${k}`),

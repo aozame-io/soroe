@@ -11,13 +11,12 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`web-catalog/nuxt/plugin`).
  */
-import { resolve } from 'node:path';
-
 import type { UserConfig } from '../../define';
+import { ownPath } from '../../ownPaths';
 
 export function nuxt(): UserConfig {
   return {
-    renderer: resolve(import.meta.dir, 'renderer.ts'),
+    renderer: ownPath('#internal/frameworks/nuxt/renderer'),
     stories: ['{app,components,src}/**/*.stories.{ts,js}'],
     docs: ['{app,components,src,docs}/**/*.mdx', 'docs/**/*.md'],
     titlePrefix: 'app/',

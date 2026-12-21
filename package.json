@@ -61,6 +61,11 @@
     "./addons/i18n/preview": "./src/addons/i18n/preview.ts",
     "./package.json": "./package.json"
   },
+  "//imports": "web-catalog の中だけで使う別名（外からは import できない）。自前のファイルをパスで指すときは必ず src/ownPaths.ts の ownPath('#internal/...') を通す。置き場所や形（.ts か .js か）を変えるときはここだけ書き換える",
+  "imports": {
+    "#internal/*": "./src/*",
+    "#package.json": "./package.json"
+  },
   "files": [
     "bin",
     "src",

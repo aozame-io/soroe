@@ -6,9 +6,10 @@
  * with `const` / `let` / `var` / `function` / `import` in the same file.
  */
 import { existsSync } from 'node:fs';
-import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, sep } from 'node:path';
 
-const MOCKS = resolve(import.meta.dir, 'mocks');
+import { ownPath } from '../../ownPaths';
+
 const transpiler = new Bun.Transpiler({ loader: 'tsx' });
 
 export type ImportTable = Map<string, { from: string; name: string }>;
@@ -50,8 +51,8 @@ export async function buildTable(root: string): Promise<ImportTable> {
   const add = (names: string[], from: string) => {
     for (const name of names) if (!table.has(name)) table.set(name, { from, name });
   };
-  const app = join(MOCKS, 'app.ts');
-  const components = join(MOCKS, 'components.ts');
+  const app = ownPath('#internal/frameworks/nuxt/mocks/app');
+  const components = ownPath('#internal/frameworks/nuxt/mocks/components');
   add(exportsOf(app, await Bun.file(app).text()), app);
   add(exportsOf(components, await Bun.file(components).text()), components);
 
