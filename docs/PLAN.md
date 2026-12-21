@@ -73,7 +73,7 @@ web-catalog dev / build
 - MDX の docs ページ（`web-catalog/blocks` の Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source）。`<Meta of>` で自動の Docs と差し替え
 - テストランナー（`web-catalog test`）、Accessibility タブ（axe-core）
 - ビジュアルリグレッションテスト（`web-catalog test --visual`）: 基準画像・差分画像・HTML レポート・ジョブのサマリー、マスク・複数ビューポート・許容値。CI は PR の base と撮り比べる
-- beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
+- meta / story の `globals`（ツールバーの値を固定）、beforeEach、argTypes の `if`（条件つき表示）と `mapping`、`storySort`、ストーリー単位の tags（`!test`）
 - ツールバー: 背景・グリッド・アウトライン・ビューポート・ズーム・globalTypes・テーマ
 - URL に args と globals を残す、キーボード操作
 - dev: HMR、index の作り直し、エラーの帯、設定ファイルの読み直し
@@ -87,7 +87,7 @@ Chromatic との連携は入れない（決定済み）。見た目の比較は�
 | Storybook の機能                                                                     | ここでは                                                      |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                          |
-| beforeEach、argTypes の if / mapping、storySort                                      | ある                                                          |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                          |
 | Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある                                                          |
 | Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える） |
 | test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                |

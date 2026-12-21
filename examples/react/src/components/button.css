@@ -36,7 +36,7 @@
 }
 
 .acme-btn--primary {
-  color: #fff;
+  color: var(--acme-on-primary, #fff);
   background: var(--acme-primary, #5b5bd6);
 }
 
