@@ -132,19 +132,40 @@ import { sveltekit } from 'web-catalog/sveltekit';
 plugins = ["web-catalog/sveltekit/plugin"]
 ```
 
-- `.svelte` の変換に加えて、`$app/navigation`・`$app/state`・`$app/stores`・`$app/environment`・`$app/paths`・`$app/forms` をモックに差し替える
+- `.svelte` の変換に加えて、`$app/navigation`・`$app/state`・`$app/stores`・`$app/environment`（`$app/env`）・`$app/paths`・`$app/forms` をモックに差し替える
 - `$lib` と `svelte.config.js` の `kit.alias` を解決する
 - `$env/static/public`・`$env/dynamic/public` は `.env` の `PUBLIC_*` から作る。`$env/*/private` はビルドエラーにする（秘密をカタログに出さない）
-- `use:enhance` は送信を止め、`sveltekit.formResult` を結果として返す
 
-| parameters             | 中身                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `sveltekit.page`       | `page` の `{ url, params, route: { id }, status, error, data, form, state }` |
-| `sveltekit.navigating` | `navigating` の `{ from, to, type }`                                         |
-| `sveltekit.updated`    | `updated.current`                                                            |
-| `sveltekit.formResult` | `use:enhance` が返す `ActionResult`                                          |
+モックは Storybook 11 の `@storybook/sveltekit` と同じく、ストーリーの `beforeEach` で設定する（`parameters.sveltekit` は廃止。書くとエラー）。どのモックもストーリーの前に既定に戻る。
+
+```ts
+import { goto } from '$app/navigation';
+import { page } from '$app/state';
+import { formAction } from 'web-catalog/sveltekit/forms.mock';
+import { link, setAfterNavigate } from 'web-catalog/sveltekit/navigation.mock';
+import { expect, mocked } from 'web-catalog/test';
+
+export const Failure: Story = {
+  beforeEach: () => {
+    page.url = new URL('/newsletter', location.origin); // page・navigating・updated は書ける
+    formAction.mockResolvedValue({ type: 'failure', status: 400 }); // use:enhance の結果
+    setAfterNavigate({ type: 'link' }); // afterNavigate が受け取る遷移
+    mocked(goto).mockImplementation(async () => {});
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('link', { name: '設定' }));
+    await expect(link).toHaveBeenCalledWith('/settings', expect.anything());
+  },
+};
+```
+
+- `$app/navigation` の関数はすべてスパイ。`goto` などは `$app/navigation::goto` の名前で Actions に出る
+- リンクのクリックは遷移せず `link` を呼ぶ。新しい窓（`target="_blank"`）・`download`・修飾キーや中ボタンのクリックはブラウザに任せる。Docs ページでは各ストーリーの中のリンクだけ
+- `use:enhance` は `method="post"` のフォームだけ扱い、サーバーの代わりに `formAction` を呼ぶ。結果で SvelteKit と同じ流れ（成功ならフォームを戻して `refreshAll()`、`page.form` / `page.status`、リダイレクトは `goto`、エラーは `page.error`）
+- `afterNavigate` はマウントの後に 1 回だけ呼ばれる。`beforeNavigate`・`onNavigate`・`snapshot` は呼ばれない
 
 できないこと:
 
-- `beforeNavigate`・`afterNavigate`・`onNavigate` は登録できるが呼ばれない（本当の遷移が無い）
+- Docs ページで、モックを設定する複数のストーリーが同じモックを共有する（Storybook は `SvelteKitMocksSharedOnDocsPageError` を出す。web-catalog はまだ出さない）
+- `static/` は自動では配らない。`staticDirs: ['static']` と書く
 - `$env/*/private`（意図して止めている）

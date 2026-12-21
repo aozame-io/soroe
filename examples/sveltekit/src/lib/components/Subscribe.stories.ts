@@ -1,34 +1,46 @@
-import { assert, find, type, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { page } from '$app/state';
+import type { Meta, StoryObj } from 'web-catalog';
+import { formAction } from 'web-catalog/sveltekit/forms.mock';
+import { expect, userEvent, within } from 'web-catalog/test';
 
 import Subscribe from './Subscribe.svelte';
 
-/** `use:enhance` の送信は止めて Actions に出す。結果は `parameters.sveltekit.formResult`。 */
+/**
+ * `use:enhance` はサーバーに送らず `formAction` を呼ぶ（Actions に出る）。結果は beforeEach で
+ * `formAction.mockResolvedValue(...)`（Storybook 11 の `@storybook/sveltekit/forms.mock` と同じ）。
+ */
 const meta = {
   title: 'components/Subscribe',
   component: Subscribe,
-  parameters: { sveltekit: { page: { url: '/newsletter' } } },
+  beforeEach: () => {
+    page.url = new URL('/newsletter', globalThis.location.origin);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText('メール'), 'a@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: '登録' }));
+  },
 } satisfies Meta;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Success: Story = {
-  play: async ({ canvasElement }) => {
-    await type(find(canvasElement, 'input', HTMLInputElement), 'a@example.com');
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    await waitFor(() =>
-      assert(canvasElement.textContent.includes('登録しました'), '結果が出ていない'),
-    );
+  play: async (context) => {
+    await meta.play(context);
+    const canvas = within(context.canvasElement);
+    await expect(await canvas.findByRole('status')).toHaveTextContent('登録しました');
+    await expect(formAction).toHaveBeenCalledOnce();
   },
 };
 
 export const Failure: Story = {
-  parameters: { sveltekit: { formResult: { type: 'failure', status: 400 } } },
-  play: async ({ canvasElement }) => {
-    await type(find(canvasElement, 'input', HTMLInputElement), 'a@example.com');
-    find(canvasElement, 'button', HTMLButtonElement).click();
-    await waitFor(() =>
-      assert(canvasElement.textContent.includes('登録できませんでした'), '失敗が出ていない'),
-    );
+  beforeEach: () => {
+    formAction.mockResolvedValue({ type: 'failure', status: 400 });
+  },
+  play: async (context) => {
+    await meta.play(context);
+    const canvas = within(context.canvasElement);
+    await expect(await canvas.findByRole('status')).toHaveTextContent('登録できませんでした');
   },
 };

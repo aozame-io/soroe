@@ -61,6 +61,12 @@ export type UserConfig = {
    */
   addons?: AddonEntry[] | undefined;
   /**
+   * The framework, as Storybook's `framework` in main.ts: an addon entry (usually a preset file)
+   * whose preview annotations come before every addon's and the project's. Set by the framework
+   * presets (`...sveltekit()`), not by hand.
+   */
+  framework?: AddonEntry | undefined;
+  /**
    * Turn built-in features off, like Storybook's `features` in main.ts:
    * `{ backgrounds: false, measure: false, outline: false, viewport: false, controls: false,
    * actions: false, interactions: false, toolbars: false }`. Everything is on by default.
