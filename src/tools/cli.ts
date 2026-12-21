@@ -225,7 +225,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
         .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
         .join('')}`,
     transport: 'cli',
-    origin: p.port === undefined ? undefined : `http://127.0.0.1:${p.port}`,
+    origin: p.port === undefined ? undefined : `http://localhost:${p.port}`,
   });
   return {
     code: result.ok ? 0 : 1,

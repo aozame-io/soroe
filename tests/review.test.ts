@@ -110,7 +110,7 @@ describe('review create', () => {
 
 ## 👀 Review your changes
 The review shows the 2 stories most relevant for you to review right now. Because this is AI-curated, results may be inaccurate or incomplete.
-👉 [Open the review page](http://127.0.0.1:${port}/?path=/review/)
+👉 [Open the review page](http://localhost:${port}/?path=/review/)
 
 Above these three lines, first answer the user's request, such as what you changed or the stories they asked to see. Your final response ends with the three lines, with nothing after them.`);
     expect(await state()).toMatchObject({ current: { title: 'Buttons' }, pending: null });

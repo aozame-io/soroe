@@ -39,7 +39,7 @@ export const previewTool: Tool = {
   },
   run: async ({ stories }, ctx: ToolContext) => {
     const project = await ctx.project();
-    const origin = ctx.origin ?? `http://127.0.0.1:${String(project.port)}`;
+    const origin = ctx.origin ?? `http://localhost:${String(project.port)}`;
     if (ctx.transport === 'cli' && !(await running(origin))) {
       const message = `\`${ctx.ref('stories', 'preview')}\` requires a running soroe dev server, and none was found for this project. Start it first with \`bunx soroe dev\`, then re-run this command.`;
       return { ok: false, markdown: message, data: { error: message } };

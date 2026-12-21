@@ -52,9 +52,9 @@ test('links with args and globals, and the closest ids for an unknown one', asyn
   expect(await tools('-p', port, 'stories', 'preview', '--stories', STORIES)).toEqual({
     code: 0,
     out: [
-      `http://127.0.0.1:${port}/?path=/story/button--primary`,
+      `http://localhost:${port}/?path=/story/button--primary`,
       'No story found for story ID "button--primry". Did you mean "button--primary", "button--large"?',
-      `http://127.0.0.1:${port}/?path=/story/button--large&args=label:Hi+there;disabled:!true;count:3;obj.a:b+c&globals=theme:dark;backgrounds.value:!hex(000)`,
+      `http://localhost:${port}/?path=/story/button--large&args=label:Hi+there;disabled:!true;count:3;obj.a:b+c&globals=theme:dark;backgrounds.value:!hex(000)`,
       nudge('bunx soroe tools review create'),
     ].join('\n\n'),
   });

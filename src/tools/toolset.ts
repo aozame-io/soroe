@@ -44,7 +44,7 @@ export type ToolContext = {
   call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
   /** Where the call comes from: the `soroe tools` command or the dev server's MCP endpoint. */
   transport: 'cli' | 'mcp';
-  /** Where the dev server runs (`http://127.0.0.1:6006`); by default, the config's port. */
+  /** Where the dev server runs (`http://localhost:6006`, where `soroe dev` listens); by default, the config's port. */
   origin?: string | undefined;
 };
 

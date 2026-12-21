@@ -104,7 +104,7 @@ const create: Tool = {
         `Invalid arguments for \`${ctx.ref('review', 'create')}\`:\n\n${problems.join('\n')}`,
       );
     const project = await ctx.project();
-    const origin = (ctx.origin ?? `http://127.0.0.1:${String(project.port)}`).replace(/\/$/u, '');
+    const origin = (ctx.origin ?? `http://localhost:${String(project.port)}`).replace(/\/$/u, '');
     const res = await publish(origin, input);
     if (res === undefined)
       return failed(
