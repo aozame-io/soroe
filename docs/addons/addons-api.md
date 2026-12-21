@@ -81,6 +81,9 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 - **Hooks**, for decorators and render functions: `useArgs`, `useGlobals`, `useParameter`,
   `useStoryContext`, `useChannel`, `useEffect`, `useMemo`, `useCallback`, `useRef`, `useState`,
   `useReducer`.
+- **`makeDecorator({ name, parameterName, wrapper, skipIfNoParametersOrOptions })`**, as in Storybook:
+  `withX` works as a decorator (reading `parameters[parameterName]`, skipped by `disable: true`) and
+  `withX(options)` returns one.
 - **Channel**: `addons.getChannel()` with `emit`, `on`, `off` and `once`. Events reach both the manager
   and the preview. Payloads must be structured-cloneable (no functions or DOM nodes).
 - To apply an addon's preview in portable stories, pass it to `setProjectAnnotations([addonPreview, preview])`.

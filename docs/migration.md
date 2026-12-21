@@ -27,32 +27,32 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 
 ## 2. Move the config files
 
-| Storybook                      | web-catalog                                                                                                                |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `web-catalog.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))                                  |
-| `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                                                 |
-| `.storybook/manager.ts`        | `.web-catalog/manager.ts`. One that only calls `addons.setConfig` (with `themes` from `storybook/theming`) works unchanged |
-| `.storybook/preview-head.html` | `previewHead` in the config                                                                                                |
-| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                                                     |
-| `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml))                                |
+| Storybook                      | web-catalog                                                                                                                                                                                                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`           | `web-catalog.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))                                                                                                                                                     |
+| `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                                                                                                                                                                    |
+| `.storybook/manager.ts`        | `.web-catalog/manager.ts`. One that only calls `addons.setConfig` (with `themes` from `storybook/theming`) works unchanged                                                                                                                    |
+| `.storybook/preview-head.html` | `previewHead` in the config                                                                                                                                                                                                                   |
+| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                                                                                                                                                                        |
+| `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)). Write `resolve.alias` as tsconfig `paths`: a file a plugin resolves loses its folder's tsconfig in Bun 1.5 (`experimentalDecorators` and others) |
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | web-catalog                          |
-| ---------------------------------------------------------------------------- | ------------------------------------ |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                        |
-| `storybook/test`                                                             | `web-catalog/test`                   |
-| `storybook/preview-api`                                                      | `web-catalog/preview-api`            |
-| `storybook/manager-api`                                                      | `web-catalog/manager`                |
-| `storybook/theming`                                                          | `web-catalog/theming`                |
-| `storybook/highlight`                                                        | `web-catalog/highlight`              |
-| `storybook/internal/core-events`                                             | `web-catalog/core-events`            |
-| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                 |
-| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`          |
-| `@storybook/addon-links`                                                     | `web-catalog/addons/links`           |
-| `storybook-dark-mode`                                                        | `web-catalog/addons/dark-mode`       |
-| `storybook-addon-remix-react-router`                                         | `web-catalog/addons/react-router`    |
-| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock` |
+| Storybook                                                                    | web-catalog                                                    |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                                                  |
+| `storybook/test`                                                             | `web-catalog/test`                                             |
+| `storybook/preview-api`                                                      | `web-catalog/preview-api`                                      |
+| `storybook/manager-api`                                                      | `web-catalog/manager`                                          |
+| `storybook/theming`                                                          | `web-catalog/theming`                                          |
+| `storybook/highlight`                                                        | `web-catalog/highlight`                                        |
+| `storybook/internal/core-events`                                             | `web-catalog/core-events`                                      |
+| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks` (MDX pages may keep the Storybook import) |
+| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`                                    |
+| `@storybook/addon-links`                                                     | `web-catalog/addons/links`                                     |
+| `storybook-dark-mode`                                                        | `web-catalog/addons/dark-mode`                                 |
+| `storybook-addon-remix-react-router`                                         | `web-catalog/addons/react-router`                              |
+| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock`                           |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 

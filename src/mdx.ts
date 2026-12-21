@@ -11,7 +11,7 @@ import { dirname, join, relative } from 'node:path';
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
-import { ownDir } from './ownPaths';
+import { ownDir, ownPath } from './ownPaths';
 import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
@@ -177,12 +177,21 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
 const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
 /** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
+/** Storybook's doc blocks modules, which pages written for Storybook import: web-catalog's blocks. */
+const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
+
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
   const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
   const resolved = new Map(
     await Promise.all(
       specs.map(
-        async (spec) => [spec, await Bun.resolve(spec, fromDir).catch(() => spec)] as const,
+        async (spec) =>
+          [
+            spec,
+            STORYBOOK_BLOCKS.has(spec)
+              ? ownPath('#internal/client/mdx/blocks')
+              : await Bun.resolve(spec, fromDir).catch(() => spec),
+          ] as const,
       ),
     ),
   );

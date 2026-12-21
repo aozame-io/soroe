@@ -176,3 +176,21 @@ test('MDX pages matched by `stories` (as in Storybook) get prefixed titles and t
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("pages written for Storybook import its doc blocks modules: they get web-catalog's blocks", async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wc-mdx-sbblocks-'));
+  try {
+    const file = join(dir, 'intro.mdx');
+    await Bun.write(
+      file,
+      "import { Meta } from '@storybook/addon-docs/blocks';\nimport { Title } from '@storybook/blocks';\n\n<Meta title=\"Intro\" />\n\n<Title>Intro</Title>\n",
+    );
+    const { addons } = await loadConfig(root);
+    const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
+    const code = await Bun.file(out).text();
+    expect(code).not.toContain('@storybook/');
+    expect(code.match(/\/src\/client\/mdx\/blocks\.ts/gu)?.length).toBeGreaterThanOrEqual(2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
