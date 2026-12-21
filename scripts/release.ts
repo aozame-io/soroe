@@ -28,6 +28,7 @@ import {
   exists,
   latestPublished,
   manifest,
+  missingFromRegistry,
   packages,
   parseManifest,
   registryStatus,
@@ -234,12 +235,24 @@ async function retag(): Promise<boolean> {
 async function createRelease(): Promise<boolean> {
   const { version } = await manifest('.');
   const tag = `v${version}`;
-  // 全部のパッケージが npm に出ていなければ、タグもリリースも作らない
-  for (const dir of await packages()) {
-    if ((await registryStatus(dir)) === 200) continue;
-    const { name } = await manifest(dir);
-    console.log(`${name}@${version} が npm に無いので、${tag} のリリースは作らない`);
-    return true;
+  // 全部のパッケージが npm に出ていなければ、タグもリリースも作らない。
+  // 出した直後は npm が処理中で数分 404 を返す（初めての名前ほど遅い）ので、少し待つ。待っても無ければ落とす
+  // （黙って成功にすると、タグとリリースが無いまま気づかない。直ったら Release を手で起動し直す）
+  const tries = Number(process.env['RELEASE_WAIT_TRIES'] ?? '40');
+  const seconds = Number(process.env['RELEASE_WAIT_SECONDS'] ?? '15');
+  for (let attempt = 1; ; attempt += 1) {
+    const missing = await missingFromRegistry();
+    if (missing.length === 0) break;
+    if (attempt > tries) {
+      annotate(
+        `${missing.join(' ')} が npm に見えないので、${tag} のリリースは作らない（npm に出たら Release を手で起動し直す）`,
+      );
+      return false;
+    }
+    console.log(
+      `${missing.join(' ')} はまだ npm に見えない。${String(seconds)} 秒待つ（${String(attempt)} 回目）`,
+    );
+    await Bun.sleep(seconds * 1000);
   }
   const view = await Bun.$`gh release view ${tag}`.quiet().nothrow();
   if (view.exitCode === 0) {
@@ -248,7 +261,9 @@ async function createRelease(): Promise<boolean> {
   }
   // プレリリース（-alpha / -beta / -rc）と、一般公開（0.1.0）までの 0.0.x は GitHub でもプレリリースにする
   const flags = version.includes('-') || version.startsWith('0.0.') ? ['--prerelease'] : [];
-  const sha = process.env['GITHUB_SHA'] ?? '';
+  // タグを打つ commit（release.yml が CI の通った commit を RELEASE_SHA で渡す）
+  const releaseSha = process.env['RELEASE_SHA'] ?? '';
+  const sha = releaseSha === '' ? (process.env['GITHUB_SHA'] ?? '') : releaseSha;
   await Bun.$`gh release create ${tag} --target ${sha} --title ${tag} --generate-notes ${flags}`;
   return true;
 }

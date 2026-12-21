@@ -88,9 +88,21 @@ function encoded(name: string): string {
  */
 export async function registryStatus(dir: string): Promise<number> {
   const { name, version } = await manifest(dir);
-  const res = await fetch(`${REGISTRY}/${encoded(name)}/${version}`);
+  // 公開直後の 404 を CDN に覚えさせない
+  const res = await fetch(`${REGISTRY}/${encoded(name)}/${version}`, {
+    headers: { 'Cache-Control': 'no-cache' },
+  });
   await res.body?.cancel();
   return res.status;
+}
+
+/** npm にまだ見えないパッケージ（name@version） */
+export async function missingFromRegistry(): Promise<string[]> {
+  const dirs = await packages();
+  const status = await Promise.all(dirs.map(registryStatus));
+  const missing = dirs.filter((_, i) => status[i] !== 200);
+  const names = await Promise.all(missing.map(manifest));
+  return names.map(({ name, version }) => `${name}@${version}`);
 }
 
 /** npm に出ている本体の版のうち一番新しいもの。まだ 1 つも無い（読めない）ときは undefined */

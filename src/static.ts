@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
 import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { pruneCompileCache } from './compileCache';
 import { loadConfig, type ConfigOverrides } from './config';
 import type { CoverageFilter } from './coverage/report';
 import { prerenderAstro } from './frameworks/astro/server';
@@ -50,6 +51,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     prerenderAstro(config, files),
   ]);
 
+  // the compile cache keeps what this build used (edits would otherwise pile up in it)
+  await pruneCompileCache(config.root);
   await rm(config.outDir, { recursive: true, force: true });
   await mkdir(config.outDir, { recursive: true });
   await copyStaticDirs(config.staticDirs, config.outDir);
