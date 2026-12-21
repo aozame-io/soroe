@@ -12,6 +12,9 @@ import type { CsfModule } from '../src/compose';
 import type { IndexEntry, StoryContext } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 
+// The Accessibility checks come from @soroe/addon-a11y, as when `addons` lists it
+await import('@soroe/addon-a11y/preview');
+
 const IFRAME_BODY = `<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
 <div id="error-display" hidden><h1>Failed</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>`;

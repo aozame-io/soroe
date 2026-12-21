@@ -6,8 +6,6 @@ import { join } from 'node:path';
 const root = join(import.meta.dir, '..');
 const VENDOR = [
   'vendor/LICENSES.md',
-  'vendor/axe.d.ts',
-  'vendor/axe.js',
   'vendor/markdown.d.ts',
   'vendor/markdown.js',
   'vendor/marked.d.ts',
@@ -31,6 +29,11 @@ describe('published package', () => {
       readFileSync(join(root, 'packages/addon-mdx/package.json'), 'utf8'),
     );
     expect(addon).toHaveProperty('dependencies', { satteri: '^0.11.7' });
+    // axe-core (~700 KB in every catalog build) too: only the a11y addon installs it
+    const a11y: unknown = JSON.parse(
+      readFileSync(join(root, 'packages/addon-a11y/package.json'), 'utf8'),
+    );
+    expect(a11y).toHaveProperty('dependencies', { 'axe-core': '^4.14.1' });
   });
 
   test('ships only the CLI, the sources, the bundled libraries and the notices: no tests, examples or tool configs', () => {

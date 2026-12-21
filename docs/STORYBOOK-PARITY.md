@@ -169,7 +169,7 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
 
 | アドオン（週間 DL）                                                             | 状態 | メモ                                                                                                                                                |
 | ------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵                                                                                                                                                |
+| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵（MDX は `@soroe/addon-mdx`、a11y は `@soroe/addon-a11y`）                                                                                      |
 | `@storybook/addon-vitest`（1,192 万）                                           | ✅   | `soroe/vitest`・`soroe test`                                                                                                                        |
 | `@storybook/addon-links`（1,028 万）・`@storybook/addon-themes`（749 万）       | ✅   | 同梱の自前版                                                                                                                                        |
 | `@chromatic-com/storybook`（814 万）・`@storybook/addon-onboarding`（492 万）   | ➖   | 入れない（名前を書いても警告して飛ばす）                                                                                                            |
