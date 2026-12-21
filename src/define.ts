@@ -103,6 +103,7 @@ export type Features = Partial<
     | 'actions'
     | 'backgrounds'
     | 'controls'
+    | 'highlight'
     | 'interactions'
     | 'measure'
     | 'outline'

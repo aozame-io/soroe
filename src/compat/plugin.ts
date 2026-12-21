@@ -19,6 +19,8 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/components': '#internal/compat/components',
   'storybook/internal/core-events': '#internal/coreEvents',
   '@storybook/core-events': '#internal/coreEvents',
+  'storybook/highlight': '#internal/highlightApi',
+  '@storybook/addon-highlight': '#internal/highlightApi',
   'storybook/internal/types': '#internal/compat/empty',
   '@storybook/types': '#internal/compat/empty',
   'storybook/internal/csf': '#internal/compat/csf',

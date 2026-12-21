@@ -328,7 +328,27 @@ parameters: {
 },
 ```
 
-違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
+違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。タブの目のボタンで違反のある要素をストーリーの上に囲んで示し（クリックすると直し方のメニュー）、「Jump to element」でその要素までスクロールする。ツールバーの色覚フィルター（`globals.vision`: `blurred`・`reducedContrast`・`deuteranopia`・`protanopia`・`tritanopia`・`achromatopsia`・`grayscale` など）で、見え方の違いを試せる。
+
+### Highlight
+
+Storybook の `storybook/highlight` と同じイベントで、ストーリーの要素を囲める（`web-catalog/highlight`）。互換モードでは `storybook/highlight` の import もそのまま動く。
+
+```ts
+import { HIGHLIGHT, REMOVE_HIGHLIGHT, SCROLL_INTO_VIEW } from 'web-catalog/highlight';
+import { addons } from 'web-catalog/preview-api';
+
+const channel = addons.getChannel();
+channel.emit(HIGHLIGHT, {
+  id: 'my-addon/buttons',
+  selectors: ['button'],
+  styles: { outline: '2px solid orange' },
+});
+channel.emit(SCROLL_INTO_VIEW, '#submit');
+channel.emit(REMOVE_HIGHLIGHT, 'my-addon/buttons');
+```
+
+`priority`・`hoverStyles`・`focusStyles`・`keyframes`・`menu`（`clickable` な項目は `HIGHLIGHT_MENU_CLICK` を送る）も Storybook と同じ。別のストーリーに移ると消える。`parameters.highlight.disable` で止め、設定の `features: { highlight: false }` で全体を切る。
 
 ## ビジュアルリグレッションテスト
 
