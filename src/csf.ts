@@ -81,3 +81,16 @@ export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
   const deduped = parts.length >= 2 && parts.at(-1) === parts.at(-2) ? parts.slice(0, -1) : parts;
   return deduped.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('/');
 }
+
+/** Tags every entry starts with, as in Storybook. `!name` removes a tag (`tags: ['!test']`). */
+export const DEFAULT_TAGS = ['dev', 'test'];
+
+/** Storybook's `combineTags`: later layers add tags, `!tag` removes one. */
+export function combineTags(...tags: string[]): string[] {
+  const out = new Set<string>();
+  for (const tag of tags) {
+    if (tag.startsWith('!')) out.delete(tag.slice(1));
+    else out.add(tag);
+  }
+  return [...out];
+}

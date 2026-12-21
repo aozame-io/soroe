@@ -8,6 +8,7 @@
  */
 import { readAnnotations } from './annotations';
 import { createContext, prepareStory, storiesOf, type CsfModule } from './compose';
+import { playExtras } from './instrument';
 import { composeProjectAnnotations } from './projectAnnotations';
 import type { Args, Parameters, Preview } from './types';
 
@@ -95,6 +96,7 @@ export function composeStory<TArgs extends Args = Args>(
             );
             await play({
               ...ctx,
+              ...(await playExtras(canvasElement)),
               step: async (_label, fn) => {
                 await fn();
               },

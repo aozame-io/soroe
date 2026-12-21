@@ -10,6 +10,7 @@ import {
 import { isRecord } from '../../guards';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
@@ -143,6 +144,7 @@ export function createController(o: ControllerOptions) {
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
       const t0 = performance.now();
+      await plays.prepare(prepared.parameters, c.args, withPlay && prepared.play !== undefined);
       const fullContext = await withLoaders(prepared, context);
       await beforeEachCleanup.run();
       beforeEachCleanup.set(await runBeforeEach(prepared, fullContext));
@@ -201,7 +203,7 @@ export function createController(o: ControllerOptions) {
     const c: Current = {
       entry,
       prepared: { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name },
-      args: { ...prepared.initialArgs, ...overrides },
+      args: mergeArgs(prepared.initialArgs, overrides),
     };
     current = c;
     setLayout(prepared.parameters['layout']);

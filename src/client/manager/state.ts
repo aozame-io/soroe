@@ -77,6 +77,8 @@ export type State = {
   parameters: Record<string, unknown>;
   source: string | undefined;
   globals: Globals;
+  /** The preview's initial globals: the URL only keeps what differs from them. */
+  initialGlobals: Globals;
   /** Globals fixed by the current story (`globals` on meta / story). They win over `globals`. */
   storyGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
@@ -104,7 +106,7 @@ export type State = {
 };
 
 export const state: State = {
-  index: { v: 1, entries: {} },
+  index: { v: 5, entries: {} },
   selectedId: undefined,
   viewMode: 'story',
   args: {},
@@ -113,6 +115,7 @@ export const state: State = {
   parameters: {},
   source: undefined,
   globals: {},
+  initialGlobals: {},
   storyGlobals: {},
   globalTypes: {},
   actions: [],

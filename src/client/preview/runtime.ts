@@ -7,13 +7,14 @@ import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, StoryIndex } from '../../types';
+import { parseArgsParam } from '../../urlArgs';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { setFeatures } from './dom';
 import { dispatch, hub, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
-import { globalTypesOf, initialGlobalsOf, parseJsonParam } from './previewAnnotations';
+import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder } from './recorder';
 import { endCapture, prepareCapture } from './visual';
 
@@ -181,8 +182,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const id = params.get('id');
   if (id !== null) {
     const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
-    const args: Args = parseJsonParam(params.get('args')) ?? {};
-    await controller.select(id, viewMode, args, parseJsonParam(params.get('globals')) ?? {});
+    const args: Args = parseArgsParam(params.get('args'));
+    await controller.select(id, viewMode, args, parseArgsParam(params.get('globals')));
   }
 
   // Expose for automation / test runners.

@@ -42,7 +42,7 @@ web-catalog dev / build
 | レンダラー              | React・Preact・Vue・Svelte・Lit・hono/jsx・vanilla と、自作の差し込み口（`RendererModule`）                                                                                                    | 主なフレームワークを一通り。どれも args を変えても部品の状態が残るように描き直す                                                                                                       |
 | .vue / .svelte          | Bun のバンドラープラグインで変換し、`bunfig.toml` の `[serve.static] plugins` に書く                                                                                                           | dev サーバー（`Bun.serve`）はプラグインを bunfig からしか受け取らない。`build` も同じ所を読めば設定が 1 か所で済む                                                                     |
 | Solid                   | 今は入れない                                                                                                                                                                                   | Solid 2 の JSX 変換（babel-preset-solid）がまだ rc。安定したら Bun のプラグインとして足す                                                                                              |
-| play の道具             | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                                                                                                              | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                                                                               |
+| play の道具             | `web-catalog/test` から `storybook/test` と同じ名前で出す（testing-library の dom・user-event・jest-dom、Vitest の expect・spy）。前からの `find` / `type` などは互換のため残す                | Storybook のストーリーをそのまま持ってこられる。呼び出しは Interactions に記録する。同期の `expect` はその場で終わるので、ステップ実行で手前に止まれない（Storybook は止まれる）       |
 | 型と lint               | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                                                                                                                       | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                                                                          |
 | ビルドキャッシュ        | いまは入れない。大規模リポで計測して遅くなったら検討する                                                                                                                                       | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                                                                               |
 | ビジュアルテスト        | PNG の読み書きと比較を自前で持つ。基準画像は OS ごと。CI は PR の base と撮り比べて知らせる                                                                                                    | pngjs・pixelmatch が要らない。OS とフォントで画素が変わる。意図した変更でも差分は出るので、落とさず人が見る                                                                            |
@@ -107,26 +107,28 @@ web-catalog dev / build
 
 Chromatic との連携は入れない（決定済み）。見た目の比較は自前で手元と CI で回す。
 
-| Storybook の機能                                                                     | ここでは                                                                         |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                                             |
-| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                                             |
-| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある（背景・ビューポートは Storybook 9 の形、Interactions はステップ実行つき）   |
-| 既定のキーボードショートカット                                                       | ある（about / shortcuts のページ、F6 のランドマーク移動、エディタで開く は無い） |
-| URL の args / globals の書き方                                                       | 違う（いまは JSON。Storybook の `key:value;` 形式に合わせるのが次の候補）        |
-| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える）                    |
-| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                                   |
-| ポータブルストーリー（composeStories）                                               | ある                                                                             |
-| 静的ビルド・HMR                                                                      | ある                                                                             |
-| Vitest アドオン（ストーリーを Vitest で回す）                                        | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）               |
-| Composition（別の Storybook を束ねる）                                               | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                 |
-| アドオン API、measure・pseudo-states・themes・links・design                          | ある（[ADDONS.md](./ADDONS.md)。Storybook と同じ形で、render は DOM を返す）     |
-| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）       |
-| Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                       |
-| Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                          |
-| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                                              |
-| Chromatic との連携                                                                   | 入れない                                                                         |
-| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）                                 |
+| Storybook の機能                                                                     | ここでは                                                                                                      |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| CSF3 / CSF2、args・argTypes・decorators・loaders・parameters・tags                   | ある                                                                                                          |
+| beforeEach、argTypes の if / mapping、storySort、meta / story の globals             | ある                                                                                                          |
+| Controls・Actions・Interactions・ツールバー（背景・グリッド・ビューポート・globals） | ある（背景・ビューポートは Storybook 9 の形、Interactions はステップ実行つき）                                |
+| 既定のキーボードショートカット                                                       | ある（about / shortcuts のページ、F6 のランドマーク移動、エディタで開く は無い）                              |
+| URL の args / globals の書き方                                                       | ある（Storybook と同じ `key:value;` 形式。`!null`・`!hex()`・`!date()` なども）                               |
+| index.json                                                                           | ある（`v: 5`、story の `subtype`、docs の `storiesImports`、タグは既定の `dev`・`test` を足す）               |
+| サイドバーの開閉                                                                     | ある（選んだストーリーを含むコンポーネントも閉じられる。違い: Autodocs は既定で付く。止めるのは `!autodocs`） |
+| Autodocs、Markdown ページ、MDX ページとドキュメントブロック                          | ある（Controls ブロックは表だけ。値は Controls タブで変える）                                                 |
+| test-runner、a11y アドオン                                                           | ある（`web-catalog test`、Accessibility タブ）                                                                |
+| ポータブルストーリー（composeStories）                                               | ある                                                                                                          |
+| 静的ビルド・HMR                                                                      | ある                                                                                                          |
+| Vitest アドオン（ストーリーを Vitest で回す）                                        | ある（`web-catalog/vitest`。bun test 用に `web-catalog/bun-test`）                                            |
+| Composition（別の Storybook を束ねる）                                               | ある（`refs`。ref のストーリーではパネルを相手のカタログで使う）                                              |
+| アドオン API、measure・pseudo-states・themes・links・design                          | ある（[ADDONS.md](./ADDONS.md)。Storybook と同じ形で、render は DOM を返す）                                  |
+| Next.js・Nuxt・SvelteKit などのフレームワーク（`@storybook/nextjs` など）            | ある（[FRAMEWORKS.md](FRAMEWORKS.md)）。Astro もある（Storybook には無い）                                    |
+| Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                                                    |
+| Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                                                       |
+| ビジュアルテスト（Chromatic の比較の部分）                                           | ある（`web-catalog test --visual`）                                                                           |
+| Chromatic との連携                                                                   | 入れない                                                                                                      |
+| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）                                                              |
 
 ## 次にやること（優先順）
 

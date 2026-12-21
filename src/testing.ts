@@ -3,26 +3,7 @@
  * Everything works with real DOM events, so React / hono / vanilla components all react as they would to a user.
  */
 
-/** Runs one interaction; the preview installs one so the Interactions panel can list and pause them. */
-export type Instrument = <T>(label: string, fn: () => Promise<T>) => Promise<T>;
-
-// On globalThis so that every copy of this module (stories vs. the preview runtime) shares it.
-const INSTRUMENT = Symbol.for('web-catalog/instrument');
-type Holder = { [INSTRUMENT]?: Instrument | undefined };
-
-/** Installs `fn` as the interaction hook and returns the previous one. */
-export function setInstrument(fn: Instrument | undefined): Instrument | undefined {
-  const holder: Holder & typeof globalThis = globalThis;
-  const previous = holder[INSTRUMENT];
-  holder[INSTRUMENT] = fn;
-  return previous;
-}
-
-function interaction<T>(label: string, fn: () => Promise<T>): Promise<T> {
-  const holder: Holder & typeof globalThis = globalThis;
-  const hook = holder[INSTRUMENT];
-  return hook === undefined ? fn() : hook(label, fn);
-}
+import { describeValue, interaction } from './instrument';
 
 async function delay(ms: number): Promise<void> {
   await new Promise((resolve) => {
@@ -33,13 +14,6 @@ async function delay(ms: number): Promise<void> {
 export const sleep = async (ms: number): Promise<void> => {
   await interaction(`sleep(${String(ms)})`, () => delay(ms));
 };
-
-/** `<input#email.field>`: how an element is shown in the Interactions panel. */
-function describe(el: Element): string {
-  const id = el.id === '' ? '' : `#${el.id}`;
-  const cls = [...el.classList].map((c) => `.${c}`).join('');
-  return `<${el.tagName.toLowerCase()}${id}${cls}>`;
-}
 
 type ElementClass<E extends Element> = abstract new (...args: never[]) => E;
 
@@ -99,7 +73,7 @@ export async function type(
   text: string,
   options: { delay?: number } = {},
 ): Promise<void> {
-  await interaction(`type(${describe(input)}, ${JSON.stringify(text)})`, () =>
+  await interaction(`type(${describeValue(input)}, ${JSON.stringify(text)})`, () =>
     typeText(input, text, options.delay ?? 0),
   );
 }

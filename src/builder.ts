@@ -6,6 +6,7 @@ import type { BunPlugin } from 'bun';
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import type { ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
+import { devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
 import { compileMdx, isMdx } from './mdx';
 
 const CLIENT = resolve(import.meta.dir, 'client');
@@ -15,10 +16,18 @@ export const VERSION: string = isRecord(pkg) ? stringOr(pkg['version'], '0.0.0')
 
 export type Mode = 'development' | 'production';
 
+/**
+ * Production output naming. Everything but the HTML pages lives in `assets/` under a content hash,
+ * so a host can cache it forever (`Cache-Control: immutable`); only `index.html`, `iframe.html` and
+ * `index.json` keep stable names and must be revalidated.
+ */
+const HASHED = 'assets/[name]-[hash].[ext]';
+
 export type BuiltFiles = {
-  /** URL path (no leading slash) -> artifact */
+  /** URL path (no leading slash) -> artifact, `iframe.html` excluded */
   files: Map<string, Blob>;
-  css: string[];
+  /** The finished `iframe.html` */
+  html: string;
 };
 
 const RENDERERS = resolve(import.meta.dir, 'renderers');
@@ -99,26 +108,34 @@ export async function writePreviewEntry(
   return entry;
 }
 
+/**
+ * Production preview build. The page itself goes through Bun's HTML bundler (the same path the dev
+ * server takes), so Bun hashes the entry script, merges the preview's base styles with the CSS the
+ * preview imports into one minified stylesheet and links both from `iframe.html`.
+ */
 export async function buildPreview(
   config: ResolvedConfig,
   storyFiles: string[],
   mode: Mode,
 ): Promise<BuiltFiles> {
   const entry = await writePreviewEntry(config, storyFiles);
+  // In its own folder, so a dev server running on the same project never sees it change.
+  const source = join(config.cacheDir, 'static', 'iframe.html');
+  const rel = (p: string) => relative(dirname(source), p).replaceAll('\\', '/');
+  // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDir`, which the bundler
+  // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
+  await writeIfChanged(source, iframeHtml(rel(join(CLIENT, 'preview/styles.css')), rel(entry), ''));
   const result = await Bun.build({
-    entrypoints: [entry],
+    entrypoints: [source],
     plugins: await loadPlugins(config.plugins),
     target: 'browser',
     format: 'esm',
     splitting: true,
     minify: mode === 'production',
     sourcemap: mode === 'production' ? 'none' : 'inline',
+    metafile: true,
     root: config.root,
-    naming: {
-      entry: '[name].[ext]',
-      chunk: 'assets/[name]-[hash].[ext]',
-      asset: 'assets/[name]-[hash].[ext]',
-    },
+    naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },
     define: {
       'process.env.NODE_ENV': JSON.stringify(mode),
       ...config.define,
@@ -128,14 +145,19 @@ export async function buildPreview(
   if (!result.success) {
     throw new BuildError(result.logs.map((l) => formatLog(l)));
   }
-  const files = new Map<string, Blob>();
-  const css: string[] = [];
-  for (const out of result.outputs) {
-    const path = out.path.replace(/^\.\//u, '').replaceAll('\\', '/');
-    files.set(path, out);
-    if (path.endsWith('.css')) css.push(path);
-  }
-  return { files, css };
+  const files = new Map<string, Blob>(result.outputs.map((o) => [outputPath(o.path), o]));
+  const page = files.get('iframe.html');
+  if (page === undefined) throw new BuildError(['Bun did not emit iframe.html']);
+  files.delete('iframe.html');
+  const html = await page.text();
+  return { files, html: finishIframeHtml(html, files, result.metafile, config.previewHead) };
+}
+
+async function writeIfChanged(file: string, data: string): Promise<void> {
+  const prev = await Bun.file(file)
+    .text()
+    .catch(() => '');
+  if (prev !== data) await Bun.write(file, data);
 }
 
 const isPlugin = (v: unknown): v is BunPlugin =>
@@ -154,14 +176,26 @@ function loadPlugins(specs: string[]): Promise<BunPlugin[]> {
   );
 }
 
-const managerCache = new Map<string, Promise<string>>();
+export type ManagerBundle = {
+  /** URL path of the script (no leading slash) */
+  js: string;
+  /** URL path of the stylesheet (no leading slash) */
+  css: string;
+  /** URL path -> artifact */
+  files: Map<string, Blob>;
+};
+
+const managerCache = new Map<string, Promise<ManagerBundle>>();
 /** Forgets built managers, so the next build picks up edits to the manager file or addons. */
 export function invalidateManager(): void {
   managerCache.clear();
 }
 
-/** The manager only depends on the addon list, so it is built once per process for each list. */
-export function buildManager(config: ResolvedConfig): Promise<string> {
+/**
+ * The manager only depends on the addon list, so it is built once per process for each list. Script
+ * and stylesheet are separate, content-hashed files, so browsers keep them across catalog rebuilds.
+ */
+export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
   const key = `${config.cacheDir}\0${addonManagers(config).join('\0')}`;
   const cached = managerCache.get(key);
   if (cached !== undefined) return cached;
@@ -171,19 +205,23 @@ export function buildManager(config: ResolvedConfig): Promise<string> {
       target: 'browser',
       format: 'esm',
       minify: true,
+      naming: 'assets/manager-[hash].[ext]',
       throw: false,
     });
-    const [output] = result.outputs;
-    if (!result.success || output === undefined)
-      throw new BuildError(result.logs.map((l) => formatLog(l)));
-    return output.text();
+    if (!result.success) throw new BuildError(result.logs.map((l) => formatLog(l)));
+    const files = new Map(result.outputs.map((o) => [outputPath(o.path), o as Blob]));
+    const find = (ext: string): string => {
+      const path = [...files.keys()].find((p) => p.endsWith(ext));
+      if (path === undefined) throw new BuildError([`the manager build emitted no ${ext} file`]);
+      return path;
+    };
+    return { js: find('.js'), css: find('.css'), files };
   })();
   managerCache.set(key, built);
   return built;
 }
 
-export async function managerHtml(config: ResolvedConfig, dev: boolean): Promise<string> {
-  const css = await Bun.file(join(CLIENT, 'manager/styles.css')).text();
+export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: ManagerBundle): string {
   const cfg = JSON.stringify({
     title: config.title,
     dev,
@@ -198,32 +236,11 @@ export async function managerHtml(config: ResolvedConfig, dev: boolean): Promise
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(config.title)}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
-<style>${css}</style>
+<link rel="stylesheet" href="./${bundle.css}">
 <script type="application/json" id="wc-config">${cfg}</script>
-<script type="module" src="./manager.js"></script>
+<script type="module" src="./${bundle.js}"></script>
 </head>
 <body><div id="app"></div></body>
-</html>`;
-}
-
-export async function previewHtml(config: ResolvedConfig, cssFiles: string[]): Promise<string> {
-  const css = await Bun.file(join(CLIENT, 'preview/styles.css')).text();
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preview</title>
-<style>${css}</style>
-${cssFiles.map((f) => `<link rel="stylesheet" href="./${f}">`).join('\n')}
-${config.previewHead}
-</head>
-<body data-layout="padded">
-<div id="storybook-root"></div>
-<div id="docs-root" hidden></div>
-<div id="error-display" hidden><h1>Failed to render story</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>
-<script type="module" src="./preview.js"></script>
-</body>
 </html>`;
 }
 
@@ -238,27 +255,15 @@ export async function writeDevIframeHtml(
 ): Promise<string> {
   const entry = await writePreviewEntry(config, storyFiles);
   const rel = (p: string) => relative(config.cacheDir, p).replaceAll('\\', '/');
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preview</title>
-<link rel="stylesheet" href="${rel(join(CLIENT, 'preview/styles.css'))}">
-${config.previewHead}
-</head>
-<body data-layout="padded">
-<div id="storybook-root"></div>
-<div id="docs-root" hidden></div>
-<div id="error-display" hidden><h1>Failed to render story</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>
-<script type="module" src="./${rel(entry)}"></script>
-</body>
-</html>`;
   const file = join(config.cacheDir, 'iframe.html');
-  const prev = await Bun.file(file)
-    .text()
-    .catch(() => '');
-  if (prev !== html) await Bun.write(file, html);
+  await writeIfChanged(
+    file,
+    iframeHtml(
+      rel(join(CLIENT, 'preview/styles.css')),
+      rel(entry),
+      devPreviewHead(config.previewHead),
+    ),
+  );
   return file;
 }
 
