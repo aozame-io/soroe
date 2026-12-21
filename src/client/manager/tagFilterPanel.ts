@@ -1,0 +1,225 @@
+/**
+ * The tag filter button next to the search box and its panel, as Storybook's: built-in filters
+ * (Documentation / Play / Testing) and the tags of the index with counts, each one included with
+ * its checkbox or excluded with "Exclude"; "Select all" / "Clear filters", and "Reset filters"
+ * back to the config's default selection.
+ */
+import type { IndexEntry } from '../../types';
+import type { App } from './app';
+import { h, icon } from './dom';
+import { state } from './state';
+import {
+  BUILT_IN_FILTERS,
+  BUILT_IN_TAGS,
+  defaultTagSelection,
+  filterableEntries,
+  hiddenFromPanel,
+  serializeTagsParam,
+  type TagSelection,
+} from './tagFilter';
+import { searchRow } from './ui';
+import { syncUrl } from './url';
+
+type Item = { id: string; type: 'built-in' | 'tag'; title: string; count: number };
+
+const BUILT_IN_TITLES: Record<string, string> = {
+  _docs: 'Documentation',
+  _play: 'Play',
+  _test: 'Testing',
+};
+
+function items(): Item[] {
+  const entries = filterableEntries(state.index);
+  const count = (pass: (e: IndexEntry) => boolean): number => entries.filter(pass).length;
+  const builtIn = Object.entries(BUILT_IN_TITLES).map(([id, title]) => ({
+    id,
+    type: 'built-in' as const,
+    title,
+    count: count((e) => BUILT_IN_FILTERS[id]?.(e, false) === true),
+  }));
+  const hidden = hiddenFromPanel();
+  const tags = [...new Set(entries.flatMap((e) => e.tags))]
+    .filter((t) => !BUILT_IN_TAGS.has(t) && !hidden.has(t))
+    .toSorted()
+    .map((t) => ({
+      id: t,
+      type: 'tag' as const,
+      title: t,
+      count: count((e) => e.tags.includes(t)),
+    }));
+  return [...builtIn.filter((i) => i.count > 0), ...tags];
+}
+
+const active = (): number => state.tagFilters.included.length + state.tagFilters.excluded.length;
+const same = (a: TagSelection, b: TagSelection): boolean =>
+  serializeTagsParam(a) === serializeTagsParam(b);
+
+function itemRow(it: Item, change: (next: TagSelection) => void): HTMLElement {
+  const { included, excluded } = state.tagFilters;
+  const isIncluded = included.includes(it.id);
+  const isExcluded = excluded.includes(it.id);
+  const without = {
+    included: included.filter((t) => t !== it.id),
+    excluded: excluded.filter((t) => t !== it.id),
+  };
+  const kind = it.type === 'tag' ? 'tag' : 'built-in';
+  return h(
+    'div',
+    { class: `wc-filter-item ${isExcluded ? 'is-excluded' : ''}` },
+    h(
+      'label',
+      {
+        class: 'wc-filter-label',
+        title: `${isIncluded || isExcluded ? 'Remove' : 'Add'} ${kind} filter: ${it.title}`,
+      },
+      h('input', {
+        type: 'checkbox',
+        checked: isIncluded || isExcluded,
+        'aria-label': `${kind} filter: ${isExcluded ? `exclude ${it.title}` : it.title}`,
+        'data-tag': it.title,
+        onChange: () => {
+          change(
+            isIncluded || isExcluded
+              ? without
+              : { ...without, included: [...without.included, it.id] },
+          );
+        },
+      }),
+      h(
+        'span',
+        null,
+        it.title,
+        isExcluded ? h('span', { class: 'wc-muted' }, ' (excluded)') : null,
+      ),
+    ),
+    h(isExcluded ? 's' : 'span', { class: 'wc-filter-count' }, String(it.count)),
+    h(
+      'button',
+      {
+        class: 'wc-filter-invert',
+        'aria-label': `${isExcluded ? 'Include' : 'Exclude'} ${kind}: ${it.title}`,
+        onClick: () => {
+          change(
+            isExcluded
+              ? { ...without, included: [...without.included, it.id] }
+              : { ...without, excluded: [...without.excluded, it.id] },
+          );
+        },
+      },
+      isExcluded ? 'Include' : 'Exclude',
+    ),
+  );
+}
+
+function panelContent(change: (next: TagSelection) => void): Node[] {
+  const all = items();
+  if (all.length === 0) {
+    return [
+      h(
+        'p',
+        { class: 'wc-filter-empty' },
+        'No tags yet. Add ',
+        h('code', null, 'tags'),
+        ' to stories to filter them here.',
+      ),
+    ];
+  }
+  const defaults = defaultTagSelection();
+  const hasDefaults = defaults.included.length + defaults.excluded.length > 0;
+  const head = h(
+    'div',
+    { class: 'wc-filter-head' },
+    active() === 0
+      ? h(
+          'button',
+          {
+            class: 'wc-btn',
+            id: 'select-all',
+            onClick: () => change({ included: all.map((i) => i.id), excluded: [] }),
+          },
+          'Select all',
+        )
+      : h(
+          'button',
+          {
+            class: 'wc-btn',
+            id: 'deselect-all',
+            onClick: () => change({ included: [], excluded: [] }),
+          },
+          'Clear filters',
+        ),
+    hasDefaults
+      ? h(
+          'button',
+          {
+            class: 'wc-icon-btn',
+            id: 'reset-filters',
+            'aria-label': 'Reset filters',
+            title: 'Reset to default selection',
+            disabled: same(state.tagFilters, defaults),
+            onClick: () => change(defaults),
+          },
+          icon('reset', 14),
+        )
+      : null,
+  );
+  const group = (type: Item['type']): HTMLElement | null => {
+    const list = all.filter((i) => i.type === type);
+    return list.length === 0
+      ? null
+      : h(
+          'div',
+          { class: 'wc-filter-group' },
+          list.map((i) => itemRow(i, change)),
+        );
+  };
+  return [head, group('built-in'), group('tag')].filter((n) => n !== null);
+}
+
+/** Adds the button; returns a function that redraws it after the selection or index changed. */
+export function installTagFilter(app: App): () => void {
+  const body = h('div', {
+    class: 'wc-menu-body wc-filter-panel',
+    role: 'dialog',
+    'aria-label': 'Tag filters',
+    hidden: true,
+  });
+  const button = h(
+    'button',
+    { class: 'wc-tool wc-filter-button', 'aria-expanded': 'false' },
+    icon('filter'),
+  );
+  const wrap = h('div', { class: 'wc-menu wc-filter' }, button, body);
+  const render = (): void => {
+    const n = active();
+    const label = n === 0 ? 'Tag filters' : `${n} active tag ${n === 1 ? 'filter' : 'filters'}`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.classList.toggle('is-active', n > 0);
+    if (body.hidden === false) body.replaceChildren(...panelContent(change));
+  };
+  const change = (next: TagSelection): void => {
+    state.tagFilters = next;
+    syncUrl();
+    app.renderSidebar();
+    render();
+  };
+  const close = (): void => {
+    body.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  };
+  button.addEventListener('click', () => {
+    if (body.hidden === false) {
+      close();
+    } else {
+      body.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      render();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target instanceof Node && !wrap.contains(e.target)) close();
+  });
+  searchRow.append(wrap);
+  return render;
+}

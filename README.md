@@ -122,6 +122,18 @@ export const Primary: Story = { args: { variant: 'primary' } };
 - `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
 - Docs ページは Storybook と同じく `tags: ['autodocs']` を付けたコンポーネントにだけ作る（meta・story か、preview の `tags` で全部に。`'!autodocs'` で外す）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
+- Docs ページには Storybook と同じく、テスト・`mount` を使うストーリー・`parameters.docs.disable`・`tags.hideFromAutodocs` のタグが付いたものを出さない。どれかに `autodocs` が付いていれば、それが付いたストーリーだけを出す
+- サイドバーには `dev` タグのあるものだけが出る（`'!dev'` で隠す）。検索欄の横のボタンでタグの絞り込み（含める / 除く）ができ、選択は URL の `tags=` に残る。設定の `tags` で既定の選択や隠し方を決められる
+
+```ts
+export default defineConfig({
+  tags: {
+    experimental: { defaultFilterSelection: 'exclude' }, // 最初は除いておく
+    internal: { hideFromSidebar: true, hideFromAutodocs: true },
+  },
+});
+```
+
 - `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
 - `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
 - `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ

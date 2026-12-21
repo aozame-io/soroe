@@ -27,21 +27,21 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
-| Storybook の機能                                          | 状態 | メモ                                                                   |
-| --------------------------------------------------------- | ---- | ---------------------------------------------------------------------- |
-| `stories`（glob）・`titlePrefix`                          | 🟡   | `{ directory, files, titlePrefix }` の形（フォルダごとの接頭辞）が無い |
-| `addons`・`features`・`refs`・`framework` 相当            | ✅   | framework はレンダラー + フレームワークのプリセット                    |
-| `staticDirs`（`{ from, to }` を含む複数）                 | 🟡   | `staticDir` 1 つだけ                                                   |
-| `previewHead`                                             | ✅   |                                                                        |
-| `previewBody`・`managerHead`                              | ❌   |                                                                        |
-| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す     | 🟡   | `define` はある                                                        |
-| `tags`（`defaultFilterSelection`・組み込みタグの設定）    | ❌   | サイドバーのタグの絞り込みと一緒に                                     |
-| `docs.defaultName`・`docs.docsMode`                       | ❌   |                                                                        |
-| `logLevel`・`core.disableTelemetry`                       | 🟡   | テレメトリは元から送らない。ログの段階が無い                           |
-| `security`（`insecureIframeMessaging` など）              | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）               |
-| `indexers`（独自のストーリー形式）                        | ❌   |                                                                        |
-| `build.test`（テスト用に軽いビルド）                      | ❌   | `--test` と一緒に                                                      |
-| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel` | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン    |
+| Storybook の機能                                                                                 | 状態 | メモ                                                                   |
+| ------------------------------------------------------------------------------------------------ | ---- | ---------------------------------------------------------------------- |
+| `stories`（glob）・`titlePrefix`                                                                 | 🟡   | `{ directory, files, titlePrefix }` の形（フォルダごとの接頭辞）が無い |
+| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット                    |
+| `staticDirs`（`{ from, to }` を含む複数）                                                        | 🟡   | `staticDir` 1 つだけ                                                   |
+| `previewHead`                                                                                    | ✅   |                                                                        |
+| `previewBody`・`managerHead`                                                                     | ❌   |                                                                        |
+| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                        |
+| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                             |
+| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                        |
+| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                           |
+| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）               |
+| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                        |
+| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                      |
+| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン    |
 
 ## CLI
 
@@ -60,7 +60,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | Storybook の機能                                                                                                              | 状態 | メモ                                                                                                  |
 | ----------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------- |
 | サイドバー（検索・開閉・選んだものを含むコンポーネントも閉じる）・ルート・`storySort`                                         | ✅   |                                                                                                       |
-| サイドバーのタグの絞り込み（含める / 除く、既定の選択）                                                                       | ❌   |                                                                                                       |
+| サイドバーのタグの絞り込み（含める / 除く、既定の選択）                                                                       | ✅   | URL は `tags=a;!b;$docs`。Documentation / Play / Testing の組み込みの絞り込みも                       |
 | `addons.setConfig`（`navSize`・`panelPosition`・`showToolbar`・`enableShortcuts`・`selectedPanel`・`sidebar.showRoots` など） | ✅   |                                                                                                       |
 | `layoutCustomisations`（`showSidebar` / `showToolbar` / `showPanel` を関数で決める）・`toolbar.<id>.hidden`                   | ✅   |                                                                                                       |
 | URL の `full=1`・`nav=0`・`panel=0\|right\|bottom`・`shortcuts=0`・`addonPanel=`、独自のパラメーターを preview に渡す         | ✅   | 開いたときだけ効き、保存はしない（Storybook と同じ）。`addonPanel` は Storybook のパネル id も読む    |
@@ -125,7 +125,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 1. ~~**play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ~~（済み）
 2. ~~**CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）~~（済み。`run()` は残り）
-3. **画面**: タグの絞り込みと `tags` の設定、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
+3. **画面**: ~~タグの絞り込みと `tags` の設定~~（済み）、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
    ~~ショートカットと About のページ、F6、エディタで開く~~（済み）
 4. **Highlight** と a11y の見え方のシミュレーション
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、`subcomponents`、

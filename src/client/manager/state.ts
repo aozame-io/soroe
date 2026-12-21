@@ -17,6 +17,8 @@ type ManagerConfig = {
   version: string;
   /** `features` from the config: `false` turns a built-in feature off. */
   features: Record<string, boolean>;
+  /** `tags` from the config (Storybook's tag options), unchecked. */
+  tags: Record<string, unknown>;
 };
 
 /** Written by the server into `<script type="application/json" id="wc-config">`. */
@@ -40,6 +42,7 @@ function readConfig(): ManagerConfig {
           ),
         )
       : {},
+    tags: isRecord(c['tags']) ? c['tags'] : {},
   };
 }
 
@@ -94,6 +97,8 @@ export type State = {
   urlArgs: Args | undefined;
   /** URL of the addon page shown instead of the canvas (`types.experimental_PAGE`). */
   page: string | undefined;
+  /** Sidebar tag filters: tags (or `_docs` / `_play` / `_test`) to include and to exclude. */
+  tagFilters: { included: string[]; excluded: string[] };
 };
 
 export const state: State = {
@@ -127,6 +132,7 @@ export const state: State = {
   previewReady: false,
   urlArgs: undefined,
   page: undefined,
+  tagFilters: { included: [], excluded: [] },
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
