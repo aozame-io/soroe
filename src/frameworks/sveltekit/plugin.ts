@@ -19,6 +19,7 @@ import { isRecord } from '../../guards';
 import { setupSvelte } from '../../plugins/svelte';
 import { publicEnv } from '../env';
 import { pluginRoot } from '../pluginRoot';
+import { setupSingleCopy } from '../singleCopy';
 
 const MOCKS = resolve(import.meta.dir, 'mocks');
 const ENV_NAMESPACE = 'web-catalog-sveltekit-env';
@@ -77,6 +78,7 @@ function envModule(root: string, dynamic: boolean): string {
 const svelteKitPlugin: BunPlugin = {
   name: 'web-catalog:sveltekit',
   setup(build) {
+    setupSingleCopy(build);
     const root = pluginRoot(build);
     setupSvelte(build);
     const { lib, alias } = kitConfig(root);

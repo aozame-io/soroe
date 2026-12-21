@@ -23,6 +23,8 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // 試験が一時プロジェクトの入口から絶対パスで読む
+    'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
     // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
     'src/frameworks/*/renderer.{ts,tsx}',

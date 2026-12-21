@@ -17,6 +17,7 @@ import { dirname, resolve } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { setupCssModules } from '../../plugins/cssModules';
+import { setupSingleCopy } from '../singleCopy';
 
 const MOCKS = resolve(import.meta.dir, 'mocks');
 
@@ -97,6 +98,7 @@ function localModule(source: string, importer: string): string {
 const nextPlugin: BunPlugin = {
   name: 'web-catalog:nextjs',
   setup(build) {
+    setupSingleCopy(build);
     setupCssModules(build);
     const names = Object.keys(MODULES).map((m) => m.replaceAll('/', String.raw`\/`));
     const filter = new RegExp(`^(?:${names.join('|')})(?:\\.js)?$`, 'u');

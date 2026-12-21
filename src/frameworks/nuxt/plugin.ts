@@ -15,6 +15,7 @@ import type { BunPlugin } from 'bun';
 
 import { setupVue } from '../../plugins/vue';
 import { pluginRoot } from '../pluginRoot';
+import { setupSingleCopy } from '../singleCopy';
 import {
   buildTable,
   injectIntoModule,
@@ -39,6 +40,7 @@ function table(root: string): Promise<ImportTable> {
 const nuxtPlugin: BunPlugin = {
   name: 'web-catalog:nuxt',
   setup(build) {
+    setupSingleCopy(build);
     const root = pluginRoot(build);
     const src = srcDirOf(root);
     setupVue(build, async (source, path) =>

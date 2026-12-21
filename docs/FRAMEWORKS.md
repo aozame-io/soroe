@@ -26,7 +26,7 @@ Next.js・Astro・Nuxt・SvelteKit のプロジェクトの部品を、フレー
 
 モックの関数（`router.push`・`navigateTo`・`goto`・`revalidatePath` など）はスパイで、呼ばれると Actions に出る。ストーリーを替えると呼び出しの記録は消える。play では `getRouter().push.mock.calls` のように確かめられる。
 
-web-catalog を symlink（workspaces・`npm link`・`file:`）で入れたとき、組み込みレンダラーはプロジェクトの cache にコピーして React などを 1 つに揃えるが、フレームワーク用のレンダラー（`nextjs` など）はまだコピーしない。リンクで入れて hooks が壊れたら、通常のインストールにする（今後の課題）。
+web-catalog を symlink（workspaces・`npm link`・`file:`）で入れても、フレームワークのプラグインが web-catalog 側のレンダラーとモックから読む `react`・`vue`・`svelte` などをプロジェクトのものに向けるので、React や Vue が 2 つにならない。
 
 型は、プロジェクトの tsconfig の `paths` で `next/*` などをモックに向けるか、フレームワーク本体を入れて本物の型を使う。
 

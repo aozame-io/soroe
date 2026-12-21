@@ -13,6 +13,7 @@ import { basename, relative } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { setupSingleCopy } from '../singleCopy';
 import { ASTRO_MARK } from './key';
 
 /** The id the server uses to find the file again: its path from the directory web-catalog runs in. */
@@ -23,6 +24,7 @@ export function astroId(path: string): string {
 const astroPlugin: BunPlugin = {
   name: 'web-catalog:astro',
   setup(build) {
+    setupSingleCopy(build);
     build.onLoad({ filter: /\.astro$/u }, async ({ path }) => {
       // The hash changes the module when the file changes, so the dev server hot-reloads the story
       const hash = Bun.hash(await Bun.file(path).text()).toString(36);
