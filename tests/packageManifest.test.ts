@@ -33,7 +33,7 @@ describe('published package', () => {
     const a11y: unknown = JSON.parse(
       readFileSync(join(root, 'packages/addon-a11y/package.json'), 'utf8'),
     );
-    expect(a11y).toHaveProperty('dependencies', { 'axe-core': '^4.14.1' });
+    expect(a11y).toHaveProperty('dependencies', { 'axe-core': '^4.2.0' });
   });
 
   test('ships only the CLI, the sources, the bundled libraries and the notices: no tests, examples or tool configs', () => {

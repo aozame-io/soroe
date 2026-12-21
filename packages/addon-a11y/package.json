@@ -27,9 +27,9 @@
   "engines": {
     "bun": ">=1.5.0"
   },
-  "//dependencies": "axe-core（MPL-2.0、依存なし）。Storybook の a11y アドオンと同じく ^ で持つ。本体 soroe には入れない（使わない人の install・ビルド出力に約 700 KB 乗るため）",
+  "//dependencies": "axe-core（MPL-2.0、依存なし）。Storybook の a11y アドオン（@storybook/addon-a11y）と同じ ^4.2.0 で持つ。範囲を揃えると、移行したプロジェクトのロックにある axe がそのまま使われ、違反の判定が Storybook と同じになる（新しい axe はルールを足す）。本体 soroe には入れない（使わない人の install・ビルド出力に約 700 KB 乗るため）",
   "dependencies": {
-    "axe-core": "^4.14.1"
+    "axe-core": "^4.2.0"
   },
   "//peerDependencies": "soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
