@@ -16,20 +16,24 @@ test.describe('addon-backgrounds', () => {
     await catalog.toolSelect('Background').selectOption('brand');
     await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgb(238, 240, 255)');
     await catalog.toolSelect('Background').selectOption('');
-    await expect(catalog.page).not.toHaveURL(/backgrounds/u);
+    await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(catalog.page).not.toHaveURL(/%22value%22/u);
   });
 
   test('should apply a grid', async ({ catalog }) => {
-    await catalog.tool('Toggle grid').click();
-    await expect(catalog.tool('Toggle grid')).toHaveAttribute('aria-pressed', 'true');
+    await catalog.tool('Apply a grid to the preview').click();
+    await expect(catalog.tool('Apply a grid to the preview')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(catalog.previewBody()).toHaveClass(/wc-grid/u);
     await expect(catalog.previewBody()).toHaveCSS('background-image', /linear-gradient/u);
   });
 
   test('should outline elements', async ({ catalog }) => {
-    await catalog.tool('Toggle outlines').click();
+    await catalog.tool('Apply outlines to the preview').click();
     await expect(catalog.previewBody()).toHaveClass(/wc-outline/u);
-    await catalog.tool('Toggle outlines').click();
+    await catalog.tool('Apply outlines to the preview').click();
     await expect(catalog.previewBody()).not.toHaveClass(/wc-outline/u);
   });
 

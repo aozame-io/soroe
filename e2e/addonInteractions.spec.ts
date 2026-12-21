@@ -7,10 +7,34 @@ test.describe('addon-interactions', () => {
     await catalog.viewAddonPanel('Interactions');
     const status = catalog.panelContent().locator('.wc-play-status');
     await expect(status).toHaveText('Pass');
+    // step() の中の操作も段として並ぶ（Storybook と同じ）
     const steps = catalog.panelContent().locator('.wc-play ol > li');
-    await expect(steps).toHaveCount(2);
-    await expect(steps.nth(0)).toContainText('type "hello"');
-    await expect(steps.nth(1)).toContainText('counter shows 5/10');
+    await expect(steps.filter({ hasText: 'type "hello"' })).toHaveCount(1);
+    await expect(steps.filter({ hasText: 'counter shows 5/10' })).toHaveCount(1);
+    await expect(steps.locator('.wc-dot.is-failed')).toHaveCount(0);
+    await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
+  });
+
+  test('should step back and forward with the debugger', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-forms-textfield--typing');
+    await catalog.viewAddonPanel('Interactions');
+    const panel = catalog.panelContent();
+    const status = panel.locator('.wc-play-status');
+    await expect(status).toHaveText('Pass');
+
+    await panel.getByRole('button', { name: 'Go to start' }).click();
+    await expect(status).toHaveText('Paused');
+    await expect(catalog.previewRoot().locator('input')).toHaveValue('');
+    await expect(panel.getByRole('button', { name: 'Go to start' })).toBeDisabled();
+
+    const done = panel.locator('.wc-play ol > li:not(.is-pending)');
+    await expect(done).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Go forward' }).click();
+    await expect(done).not.toHaveCount(0);
+    await expect(status).toHaveText('Paused');
+
+    await panel.getByRole('button', { name: 'Go to end' }).click();
+    await expect(status).toHaveText('Pass');
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
   });
 

@@ -69,15 +69,15 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('patterns-loginform--empty')).toBeVisible();
     });
 
-    test('moves between stories with "J" / "K" and Alt+arrows', async ({ catalog }) => {
+    test('moves between stories and components with Alt+arrows', async ({ catalog }) => {
       const body = catalog.page.locator('body');
-      await body.press('j');
-      await expect(catalog.page).toHaveURL(/path=\/story\/components-button--secondary/u);
-      await body.press('Alt+ArrowDown');
-      await expect(catalog.page).toHaveURL(/path=\/story\/components-button--danger/u);
-      await body.press('k');
+      await body.press('Alt+ArrowRight');
       await expect(catalog.page).toHaveURL(/path=\/story\/components-button--secondary/u);
       await expect(catalog.previewRoot().getByRole('button')).toHaveClass(/acme-btn--secondary/u);
+      await body.press('Alt+ArrowLeft');
+      await expect(catalog.page).toHaveURL(/path=\/story\/components-button--primary/u);
+      await body.press('Alt+ArrowDown');
+      await expect(catalog.page).toHaveURL(/path=\/(story|docs)\/components-badge--/u);
     });
 
     test('goes back to the previous story with the browser history', async ({ catalog }) => {
@@ -88,46 +88,47 @@ test.describe('manager', () => {
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
     });
 
-    test('focuses the search with "/"', async ({ catalog }) => {
-      await catalog.page.locator('body').press('/');
+    test('focuses the search with Ctrl+K', async ({ catalog }) => {
+      await catalog.page.locator('body').press('Control+k');
       await expect(catalog.search()).toBeFocused();
     });
   });
 
   test.describe('layout', () => {
-    test('toggles the sidebar from the toolbar and with "S"', async ({ catalog }) => {
+    test('toggles the sidebar from the toolbar and with Alt+S', async ({ catalog }) => {
       const sidebar = catalog.page.locator('.wc-sidebar');
-      await catalog.tool('Toggle sidebar [S]').click();
+      await catalog.tool('Toggle sidebar').click();
       await expect(sidebar).toBeHidden();
-      await catalog.page.locator('body').press('s');
+      await catalog.page.locator('body').press('Alt+s');
       await expect(sidebar).toBeVisible();
     });
 
-    test('toggles the addons panel from the toolbar and with "A"', async ({ catalog }) => {
+    test('toggles the addons panel from the toolbar and with Alt+A', async ({ catalog }) => {
       const panel = catalog.page.getByRole('region', { name: 'Addons' });
-      await catalog.tool('Toggle addons panel [A]').click();
+      await catalog.tool('Toggle addons panel').click();
       await expect(panel).toBeHidden();
-      await catalog.page.locator('body').press('a');
+      await catalog.page.locator('body').press('Alt+a');
       await expect(panel).toBeVisible();
     });
 
-    test('toggles fullscreen with "F"', async ({ catalog }) => {
-      await catalog.page.locator('body').press('f');
+    test('toggles fullscreen with Alt+F', async ({ catalog }) => {
+      await catalog.page.locator('body').press('Alt+f');
       await expect(catalog.page.locator('.wc-sidebar')).toBeHidden();
       await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
-      await catalog.page.locator('body').press('f');
+      await catalog.page.locator('body').press('Alt+f');
       await expect(catalog.page.locator('.wc-sidebar')).toBeVisible();
     });
 
-    test('switches the manager theme', async ({ catalog }) => {
+    test('follows the system color scheme', async ({ catalog }) => {
       const html = catalog.page.locator('html');
-      const before = await html.getAttribute('data-theme');
-      await catalog.tool('Toggle theme').click();
-      await expect(html).not.toHaveAttribute('data-theme', before ?? '');
+      await catalog.page.emulateMedia({ colorScheme: 'dark' });
+      await expect(html).toHaveAttribute('data-theme', 'dark');
+      await catalog.page.emulateMedia({ colorScheme: 'light' });
+      await expect(html).toHaveAttribute('data-theme', 'light');
     });
 
     test('keeps the layout after a reload', async ({ catalog }) => {
-      await catalog.tool('Toggle addons panel [A]').click();
+      await catalog.tool('Toggle addons panel').click();
       await catalog.page.reload();
       await catalog.waitUntilLoaded();
       await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();

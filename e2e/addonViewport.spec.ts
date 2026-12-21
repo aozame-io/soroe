@@ -7,7 +7,7 @@ test.describe('addon-viewport', () => {
   });
 
   test('should have viewport button in the toolbar', async ({ catalog }) => {
-    await expect(catalog.toolSelect('Viewport')).toHaveValue('responsive');
+    await expect(catalog.toolSelect('Viewport')).toHaveValue('');
   });
 
   test('iframe width should be changed when a mobile viewport is selected', async ({ catalog }) => {
@@ -23,10 +23,10 @@ test.describe('addon-viewport', () => {
     await expect(catalog.iframe()).toHaveCSS('height', '320px');
   });
 
-  test('should go back to responsive', async ({ catalog }) => {
+  test('should reset the viewport', async ({ catalog }) => {
     await catalog.toolSelect('Viewport').selectOption('tablet');
     await expect(catalog.iframe()).toHaveCSS('width', '834px');
-    await catalog.toolSelect('Viewport').selectOption('responsive');
+    await catalog.toolSelect('Viewport').selectOption('');
     await expect(catalog.tool('Rotate viewport')).toHaveCount(0);
     await expect(catalog.iframe()).not.toHaveCSS('width', '834px');
   });

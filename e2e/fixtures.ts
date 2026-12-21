@@ -105,9 +105,9 @@ export class CatalogPage {
     return this.page.getByRole('toolbar');
   }
 
-  /** ツールバーのボタン（aria-label で探す）。 */
+  /** ツールバーのボタン（aria-label の頭で探す。後ろに付くショートカットの表記は OS で変わる）。 */
   tool(name: string): Locator {
-    return this.toolbar().getByRole('button', { name, exact: true });
+    return this.toolbar().getByRole('button', { name: new RegExp(`^${RegExp.escape(name)}`, 'u') });
   }
 
   /** ツールバーの選択肢（背景・ビューポート・globals）。 */

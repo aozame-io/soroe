@@ -48,7 +48,7 @@ test.describe('addon-toolbars', () => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
     await catalog.previewRoot().locator('input').fill('changed');
-    await catalog.tool('Remount story').click();
+    await catalog.tool('Remount component').click();
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
   });
 });
