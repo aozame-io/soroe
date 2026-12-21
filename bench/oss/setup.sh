@@ -58,7 +58,7 @@ if has ark; then # Storybook 11.0.3 (React, Vue, Svelte)
   done
 fi
 if has rac; then # React Aria Components starters, Storybook 9 (Vite + webpack)
-  clone rs https://github.com/adobe/react-spectrum 8681744bb18261b58bbbd6293594f33b4084ff39 starters/tailwind starters/docs
+  clone rs https://github.com/adobe/react-spectrum 8681744bb18261b58bbbd6293594f33b4084ff39 starters/tailwind starters/docs .yarn
   git -C rs apply "$HERE/patches/rac.patch" # lock's react-aria-components 1.14 lacks subpath exports: SB fails too
   for s in tailwind docs; do
     (cd "rs/starters/$s" && yarn install --no-immutable && yarn build-storybook -o "$SB_OUT/rac-${s/tailwind/tw}-sb")
@@ -78,7 +78,7 @@ if has radix; then # Radix Primitives, Storybook 9 (Vite)
 fi
 if has swc; then # Spectrum Web Components gen2 (Lit), Storybook 11 (patched by the project)
   clone swc https://github.com/adobe/spectrum-web-components 60b3c22158f815825bfcf17b039b6bae8fc22b47
-  (cd swc && yarn install)
+  (cd swc && CHROMEDRIVER_SKIP_DOWNLOAD=true yarn install) # chromedriver host is not always reachable
   (cd swc/gen2/packages/swc && yarn generate:contributor-docs && yarn analyze &&
     NODE_ENV=production yarn exec storybook build -o "$SB_OUT/swc-sb")
   overlay swc swc/gen2/packages/swc

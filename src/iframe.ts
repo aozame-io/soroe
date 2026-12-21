@@ -81,7 +81,11 @@ export function finishIframeHtml(
       previewHead,
     );
   }
-  const css = [...files.keys()].filter((p) => p.endsWith('.css') && !html.includes(`./${p}"`));
+  // Sorted: Bun lists outputs in the order its threads finish, and the same sources must give the
+  // same page (and cascade order) on every build.
+  const css = [...files.keys()]
+    .filter((p) => p.endsWith('.css') && !html.includes(`./${p}"`))
+    .toSorted();
   const tags = [
     ...css.map((p) => `<link rel="stylesheet" crossorigin href="./${p}">`),
     ...staticImports(metafile, html).map(
