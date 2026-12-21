@@ -11,7 +11,7 @@
  */
 
 const DOCS =
-  'https://github.com/knowlege-camp/web-catalog/blob/main/docs/configure/integration/eslint-plugin.md';
+  'https://github.com/aozame-io/soroe/blob/main/docs/configure/integration/eslint-plugin.md';
 
 /**
  * @param {string} name

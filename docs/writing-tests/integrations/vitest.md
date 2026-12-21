@@ -19,7 +19,7 @@ export default defineConfig({
 });
 ```
 
-Run Vitest with Bun (`bunx --bun vitest`): soroe is distributed as TypeScript, which the config
+Run Vitest with Bun (`bunx --bun vitest`): Soroe is distributed as TypeScript, which the config
 loader needs Bun to read. The plugin sets `test.include` to your stories and registers the tests at
 the end of each stories file, without changing the file. Results read like
 `src/Button.stories.tsx > Components/Button > Primary`.

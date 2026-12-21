@@ -1,6 +1,6 @@
 # Migrate from Storybook
 
-soroe reads Component Story Format files, uses Storybook's story ids, and offers the same APIs
+Soroe reads Component Story Format files, uses Storybook's story ids, and offers the same APIs
 under its own module names. Moving a Storybook project over is mostly a matter of moving two config
 files and rewriting imports.
 
@@ -26,7 +26,7 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 ## 2. Move the config files
 
-| Storybook                      | soroe                                                                                       |
+| Storybook                      | Soroe                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------- |
 | `.storybook/main.ts`           | `soroe.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))         |
 | `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`, unchanged apart from imports                                        |
@@ -37,7 +37,7 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | soroe                          |
+| Storybook                                                                    | Soroe                          |
 | ---------------------------------------------------------------------------- | ------------------------------ |
 | `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `soroe`                        |
 | `storybook/test`                                                             | `soroe/test`                   |
@@ -65,7 +65,7 @@ Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that a
 The `addons` list can stay as it is: the names below are understood without installing the packages
 ([Storybook addon names](./addons/index.md#storybook-addon-names)).
 
-| Storybook addon                                                                                 | soroe                                                                                                            |
+| Storybook addon                                                                                 | Soroe                                                                                                            |
 | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)    | Built in ([Essentials](./essentials/index.md))                                                                   |
 | `@storybook/addon-a11y`                                                                         | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |

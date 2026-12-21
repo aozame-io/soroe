@@ -1,7 +1,7 @@
 # Mocking network requests
 
 For components that fetch their own data, answer the requests in the story instead of changing the
-component. soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
+component. Soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
 [msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon), the same packages a Storybook
 project uses, so an existing MSW setup moves over unchanged.
 

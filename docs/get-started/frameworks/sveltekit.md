@@ -99,5 +99,5 @@ A complete project lives in [`examples/sveltekit`](../../../examples/sveltekit).
 - `beforeNavigate`, `onNavigate` and `snapshot` accept callbacks but never call them.
 - `static/` is not served automatically; add `staticDirs: ['static']`.
 - On a docs page, stories that set the same mock share it. Storybook reports this with an error;
-  soroe does not yet.
+  Soroe does not yet.
 - `$env/*/private` is refused on purpose.

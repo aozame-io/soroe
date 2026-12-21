@@ -65,7 +65,7 @@ reload the page after changing an addon's manager code.
 
 ## Bundled addons
 
-These ship with soroe and are added only when listed, like their Storybook counterparts:
+These ship with Soroe and are added only when listed, like their Storybook counterparts:
 
 | Entry                        | What it adds                                                                                              |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ These ship with soroe and are added only when listed, like their Storybook count
 
 ### Storybook addon names
 
-The `addons` list of a Storybook `main.ts` can be copied as it is. Names of addons that soroe
+The `addons` list of a Storybook `main.ts` can be copied as it is. Names of addons that Soroe
 covers itself need no package installed:
 
 | Listed name                                                                                                                                                                                                                                                                                   | Loads                                            |
@@ -91,7 +91,7 @@ covers itself need no package installed:
 | `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                                             | Nothing, with a warning: there is no counterpart |
 
 With `managerMode: 'react'`, an installed package of the first row is loaded instead of the bundled
-addon. Imports still use soroe's module names (`soroe/addons/themes`, not
+addon. Imports still use Soroe's module names (`soroe/addons/themes`, not
 `@storybook/addon-themes`): see [Migrate from Storybook](../migration.md#3-rewrite-imports).
 
 ## Storybook addons

@@ -4,6 +4,14 @@
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": {
+    "url": "https://github.com/aozame-io/soroe/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git"
+  },
   "bin": {
     "soroe": "./bin/cli.js"
   },

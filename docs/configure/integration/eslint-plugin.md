@@ -148,12 +148,12 @@ checked against them; `as` and a type annotation widen them.
 
 ### no-renderer-packages
 
-In soroe, `Meta`, `StoryObj` and `Preview` come from `soroe`
+In Soroe, `Meta`, `StoryObj` and `Preview` come from `soroe`
 ([Migrate from Storybook](../../migration.md)).
 
 ### no-stories-of
 
-`storiesOf` was removed in Storybook 8 and soroe never had it.
+`storiesOf` was removed in Storybook 8 and Soroe never had it.
 
 ### no-title-property-in-meta
 
@@ -181,7 +181,7 @@ are not stories.
 
 ### static-csf-properties
 
-soroe indexes story files without running them, so these must be written out:
+Soroe indexes story files without running them, so these must be written out:
 
 - `title` and `id`: a string literal
 - `tags` (meta and story): an array of string literals
@@ -192,7 +192,7 @@ something other than an object, a `preview` not imported from the preview file, 
 assignment (`Primary.tags = […]`).
 
 **Differs from Storybook:** Storybook's indexer also follows a top-level `const` (`title: TITLE`), a
-single string in `includeStories`, and `Primary.tags = [...]`. soroe's indexer does not yet, so
+single string in `includeStories`, and `Primary.tags = [...]`. Soroe's indexer does not yet, so
 the rule reports them.
 
 ### story-exports
@@ -217,5 +217,5 @@ Interactions panel. The fix rewrites the import, and turns a default import into
   package name, so `soroe/addons/themes` counts as installed with `soroe`.
 - `await-interactions` reports in every story file. Storybook's rule only runs when the file's last
   import brings `userEvent` or `expect` from its test library.
-- `static-csf-properties` follows soroe's indexer (above).
+- `static-csf-properties` follows Soroe's indexer (above).
 - MDX files are not linted, as in Storybook.

@@ -1,6 +1,6 @@
 # Parameters
 
-Every parameter read by soroe and its bundled addons. Parameters merge deeply from the preview to
+Every parameter read by Soroe and its bundled addons. Parameters merge deeply from the preview to
 the meta to the story ([Parameters](../writing-stories/parameters.md)).
 
 | Parameter                                                | Values                                                                            | Page                                                                                                |

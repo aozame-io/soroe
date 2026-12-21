@@ -19,7 +19,7 @@ Each arg gets a control based on its value:
 | function (`fn()` spies)        | none (logged in Actions)                      |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
-Like Storybook, soroe also reads the props of the meta's `component` (docgen), so a prop with
+Like Storybook, Soroe also reads the props of the meta's `component` (docgen), so a prop with
 no value in `args` still gets a control from its type: a union of string literals such as
 `'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), `boolean` a toggle,
 `number` and `string` inputs, objects and arrays the JSON editor, and functions none. See

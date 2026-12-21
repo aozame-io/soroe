@@ -1,4 +1,4 @@
-# soroe
+# Soroe
 
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.

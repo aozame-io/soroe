@@ -5,7 +5,7 @@
 | [Main config](./main-config.md)             | Every option of `soroe.config.ts`                         |
 | [Preview](./preview.md)                     | What `.soroe/preview.ts` can export                       |
 | [CSF](./csf.md)                             | Fields of metas and stories                               |
-| [Parameters](./parameters.md)               | Every parameter read by soroe and its bundled addons      |
+| [Parameters](./parameters.md)               | Every parameter read by Soroe and its bundled addons      |
 | [ArgTypes](./arg-types.md)                  | Every field of `argTypes`                                 |
 | [Doc blocks](../writing-docs/doc-blocks.md) | The blocks of `soroe/blocks`                              |
 | [CLI](./cli.md)                             | Commands and options of `soroe`                           |

@@ -2,7 +2,7 @@
 
 When a component imports a function that only works in the real application (reading a session,
 sending analytics, calling an SDK), replace the module in the catalog without touching the component.
-soroe rewrites the import while bundling, so the mock applies on the dev server, in static
+Soroe rewrites the import while bundling, so the mock applies on the dev server, in static
 builds and in `soroe test`.
 
 ## Register the modules to mock

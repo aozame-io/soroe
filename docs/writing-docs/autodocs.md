@@ -1,6 +1,6 @@
 # Autodocs
 
-Add the `autodocs` tag to a component's stories and soroe generates a docs page for it. The page
+Add the `autodocs` tag to a component's stories and Soroe generates a docs page for it. The page
 is listed first under the component in the sidebar, named "Docs".
 
 ```tsx file=src/components/Button.stories.tsx

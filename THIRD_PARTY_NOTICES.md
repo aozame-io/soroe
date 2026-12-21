@@ -2,7 +2,7 @@
 
 ## Bundled libraries (vendor/)
 
-soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
+Soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
 jest-dom, Vitest's expect / spy, chai and axe-core, with their own dependencies) are bundled into
 `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
 package with its license. axe-core is MPL-2.0; its source is at <https://github.com/dequelabs/axe-core>.
@@ -31,7 +31,7 @@ and <https://github.com/stevensacks/storybook-i18n>, MIT License, Copyright (c) 
 ## storybook-addon-remix-react-router
 
 `src/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from
-`storybook-addon-remix-react-router` 8.0.0 and changed for soroe (stricter types, soroe's
+`storybook-addon-remix-react-router` 8.0.0 and changed for Soroe (stricter types, Soroe's
 preview API instead of Storybook's); each ported file says so. Source:
 <https://github.com/JesusTheHun/storybook-addon-remix-react-router>, Apache License 2.0, Copyright (c)
 2023-Present Jonathan MASSUCHETTI. The license text is in `src/addons/reactRouter/LICENSE`.

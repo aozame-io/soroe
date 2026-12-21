@@ -1,6 +1,6 @@
 # How to test UIs
 
-Every story is already a small test case: it sets a component up in one specific state. soroe
+Every story is already a small test case: it sets a component up in one specific state. Soroe
 turns stories into tests in a few ways, all built on the same stories, so you write the setup once.
 
 | Test                                              | Checks                                                      |

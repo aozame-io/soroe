@@ -1,7 +1,7 @@
 # Interaction tests
 
 An interaction test renders a story, acts on it like a user, and asserts on the result. In
-soroe, interaction tests are [play functions](../writing-stories/play-function.md) and tests
+Soroe, interaction tests are [play functions](../writing-stories/play-function.md) and tests
 attached with [`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story).
 
 ```tsx file=src/components/LoginForm.stories.tsx

@@ -1,6 +1,6 @@
 # Astro
 
-`.astro` components cannot run in a browser, so soroe renders them on the server with Astro's
+`.astro` components cannot run in a browser, so Soroe renders them on the server with Astro's
 Container API and places the HTML on the canvas. Framework components used as islands (React, Preact
 or Vue) get ordinary stories with the matching renderer.
 

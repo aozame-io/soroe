@@ -1,6 +1,6 @@
 # Renderer
 
-A renderer mounts what a story returns into the canvas. To support a UI library soroe does not
+A renderer mounts what a story returns into the canvas. To support a UI library Soroe does not
 ship a renderer for, write a module that implements `RendererModule` and point `renderer` at it.
 
 ```ts file=renderer.ts

@@ -1,6 +1,6 @@
 # Storybook との機能の対応表
 
-Storybook の最新版にある機能を洗い出し、soroe でどうなっているかを並べる。足りないものは上から順に埋める。
+Storybook の最新版にある機能を洗い出し、Soroe でどうなっているかを並べる。足りないものは上から順に埋める。
 方針は [PLAN.md](./PLAN.md) と同じで、**独自の機能は作らず Storybook の仕様・挙動に合わせる**（ロゴ・配色・名前は使わない）。
 
 - 調べた版: npm の `storybook` **11.0.7**（`latest`、2026-12-16 公開）。`next` は 11.1.0-alpha.2
@@ -26,7 +26,7 @@ Storybook の最新版にある機能を洗い出し、soroe でどうなって�
 | `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                                                                          | ✅   | サイドバーではストーリーの下に開閉で出る。`soroe test`・vitest / bun test でも回る                                                                                                                                                    |
 | 自動のタグ `play-fn`                                                                                                                                        | ✅   | play があるストーリーに付く                                                                                                                                                                                                           |
 | 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                                                                             | ✅   |                                                                                                                                                                                                                                       |
-| `eslint-plugin-storybook`（16 ルール・`recommended` / `csf` / `csf-strict` / `addon-interactions`、flat と .eslintrc）                                      | ✅   | `eslint-plugin-soroe`（packages/eslint-plugin、依存ゼロ）。接頭辞は `soroe/`。ESLint・oxlint・bun lint で同じ結果。`static-csf-properties` は soroe の索引に合わせて const・単独の文字列・`X.tags =` を報告（索引が対応したら緩める） |
+| `eslint-plugin-storybook`（16 ルール・`recommended` / `csf` / `csf-strict` / `addon-interactions`、flat と .eslintrc）                                      | ✅   | `eslint-plugin-soroe`（packages/eslint-plugin、依存ゼロ）。接頭辞は `soroe/`。ESLint・oxlint・bun lint で同じ結果。`static-csf-properties` は Soroe の索引に合わせて const・単独の文字列・`X.tags =` を報告（索引が対応したら緩める） |
 
 ## 設定（main.ts 相当 = `soroe.config.ts`）
 
@@ -131,7 +131,7 @@ Storybook の最新版にある機能を洗い出し、soroe でどうなって�
 
 ## フレームワーク（`@storybook/nextjs` など）
 
-Storybook 公式のフレームワークのパッケージと比べる。soroe は Next.js 本体を動かさず、Bun のプラグインでモジュールをモックに差し替える（[get-started/frameworks/](./get-started/frameworks/index.md)）。Storybook も Next.js 本体は動かさず、webpack / Vite で同じことをしている。
+Storybook 公式のフレームワークのパッケージと比べる。Soroe は Next.js 本体を動かさず、Bun のプラグインでモジュールをモックに差し替える（[get-started/frameworks/](./get-started/frameworks/index.md)）。Storybook も Next.js 本体は動かさず、webpack / Vite で同じことをしている。
 
 | Storybook の機能                                                                                                                  | 状態 | メモ                                                                                                                                                  |
 | --------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -149,7 +149,7 @@ Storybook 公式のフレームワークのパッケージと比べる。soroe �
 | SvelteKit: `@storybook/sveltekit/navigation.mock`（`link`・`setAfterNavigate`）・`forms.mock`（`formAction`・`use:enhance`）      | ✅   | `soroe/sveltekit/navigation.mock`・`forms.mock`。リンクのクリックは `link` に（新しい窓・download・修飾キーはブラウザ任せ）                           |
 | SvelteKit: `$app/env`・`$app/paths`・`$env/*/public`・`$lib`・`static/` をルートで配る                                            | 🟡   | `static/` は自動では配らない（`staticDirs: ['static']` と書く）。`$app/env/public` は無い                                                             |
 | SvelteKit: Docs ページで同じモックを共有するストーリーのエラー（`SvelteKitMocksSharedOnDocsPageError`）                           | ❌   |                                                                                                                                                       |
-| Nuxt（コミュニティ製 `@storybook-vue/nuxt`。Nuxt を Vite で動かし、自動インポートや `nuxt.config` は本物）                        | 🟡   | soroe は自動インポートを真似る作り。`nuxt.config` を読まない                                                                                          |
+| Nuxt（コミュニティ製 `@storybook-vue/nuxt`。Nuxt を Vite で動かし、自動インポートや `nuxt.config` は本物）                        | 🟡   | Soroe は自動インポートを真似る作り。`nuxt.config` を読まない                                                                                          |
 | Astro                                                                                                                             | ➖   | Storybook 公式には無い（コミュニティ製の `storybook-astro` 0.2.1 のみ）。今ある分は残し、広げない                                                     |
 
 ## ネットワークのモック・PWA

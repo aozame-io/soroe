@@ -40,8 +40,8 @@ GitHub's Ubuntu runners include Chrome. On other images, install Chrome or Chrom
 The slowest part of a CI job is usually installing tools, not the catalog: a static build of a small
 catalog takes well under a second. Two things keep installs fast:
 
-- Use `oven-sh/setup-bun` (as above). soroe runs on the Bun found on the `PATH`.
-- If the job only has Node.js, cache the folder where soroe keeps the Bun it downloads:
+- Use `oven-sh/setup-bun` (as above). Soroe runs on the Bun found on the `PATH`.
+- If the job only has Node.js, cache the folder where Soroe keeps the Bun it downloads:
 
 ```yaml
 - uses: actions/cache@v4

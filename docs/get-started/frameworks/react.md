@@ -1,6 +1,6 @@
 # React
 
-React 18 and 19 are supported. Install `react` and `react-dom` in your project; soroe uses
+React 18 and 19 are supported. Install `react` and `react-dom` in your project; Soroe uses
 your copies.
 
 ```ts file=soroe.config.ts

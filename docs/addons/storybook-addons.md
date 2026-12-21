@@ -26,7 +26,7 @@ about 293 KB in this mode.
 
 ## What is provided
 
-The Storybook modules an addon imports are replaced with soroe's implementations:
+The Storybook modules an addon imports are replaced with Soroe's implementations:
 
 | Storybook module                                                                    | Provides                                                                                                                                                                                                          |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -129,5 +129,5 @@ export default defineConfig({
 ## Notes
 
 - On the dev server, saving an MDX file recompiles that page alone and re-renders it.
-- MDX pages work with every renderer: the page itself is rendered by soroe, and stories inside it
+- MDX pages work with every renderer: the page itself is rendered by Soroe, and stories inside it
   use your renderer.

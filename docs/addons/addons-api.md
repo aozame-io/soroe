@@ -118,7 +118,7 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 - To apply an addon's preview in portable stories, pass it to `setProjectAnnotations([addonPreview, preview])`.
 
 `onStoryRendered`, `onStoryFinished`, `onStoryCleanup`, `onDocsRendered` and
-`definePreviewAddon({ setup })` also exist; they are specific to soroe. Listening to the
+`definePreviewAddon({ setup })` also exist; they are specific to Soroe. Listening to the
 `STORY_RENDERED` and similar events on the channel does the same and also works in Storybook.
 
 ## Events
@@ -133,7 +133,7 @@ Prefix your own events with your addon's id (`acme/notes/highlight`).
 ## Differences from Storybook
 
 - In the default UI, `render` returns DOM rather than React elements, and the hooks are
-  soroe's own implementation. React addons can run in the
+  Soroe's own implementation. React addons can run in the
   [compatibility mode](./storybook-addons.md).
 - Manager hooks cannot hold component state with `useState`; keep state in `useAddonState` or in your
   own variables.

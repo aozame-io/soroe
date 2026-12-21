@@ -5,7 +5,7 @@ page walks through the parts of that file; the pages below go deeper into each f
 
 ## Where story files go
 
-By default, soroe looks for `src/**/*.stories.{ts,tsx,js,jsx,mjs}` and
+By default, Soroe looks for `src/**/*.stories.{ts,tsx,js,jsx,mjs}` and
 `stories/**/*.stories.{ts,tsx,js,jsx,mjs}`. Change the globs with `stories` in
 `soroe.config.ts`:
 

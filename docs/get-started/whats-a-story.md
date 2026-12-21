@@ -2,7 +2,7 @@
 
 A story captures one rendered state of a component. A button might have a primary story, a disabled
 story and a story with a very long label. Each one is a small object that says which component to
-render and with which inputs. soroe lists every story in the sidebar and renders the selected
+render and with which inputs. Soroe lists every story in the sidebar and renders the selected
 one on the canvas.
 
 Stories live in files named `*.stories.ts(x)` (or `.js`, `.jsx`, `.mjs`), usually next to the
@@ -59,7 +59,7 @@ same as Storybook's, so links keep working when you move stories between the two
 
 ## Args
 
-`args` are the inputs of a story. With a `component` and no `render` function, soroe renders the
+`args` are the inputs of a story. With a `component` and no `render` function, Soroe renders the
 component with the args as its props. Args set on the meta apply to every story of the file, and a
 story's own args are merged on top: `Success` above renders `<Badge label="Published" tone="success" />`.
 

@@ -54,7 +54,7 @@ into yours.
 
 ## Compared with Storybook's `main.ts`
 
-| Storybook                                                         | soroe                                                                    |
+| Storybook                                                         | Soroe                                                                    |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `stories` (including `{ directory, files, titlePrefix }` objects) | `stories`                                                                |
 | `framework`                                                       | `renderer`, or a framework preset                                        |

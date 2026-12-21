@@ -154,7 +154,7 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## Publishing it as a package
 
-Expose the two halves with `exports`. TypeScript can be published as is; soroe bundles it with
+Expose the two halves with `exports`. TypeScript can be published as is; Soroe bundles it with
 Bun.
 
 ```json

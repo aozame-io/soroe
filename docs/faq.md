@@ -38,7 +38,7 @@ must be a plain string, not a computed value.
 Add the plugin to the `bunfig.toml` in your project folder: `soroe/plugins/vue` or
 `soroe/plugins/svelte` ([Vue](./get-started/frameworks/vue.md), [Svelte](./get-started/frameworks/svelte.md)).
 
-## Does soroe collect telemetry?
+## Does Soroe collect telemetry?
 
 No. Nothing is sent anywhere.
 

@@ -1,6 +1,6 @@
 # Install
 
-Add soroe as a development dependency and let it create a starting point:
+Add Soroe as a development dependency and let it create a starting point:
 
 ```sh
 bun add -d soroe
@@ -40,7 +40,7 @@ command and option.
 
 ## Without Bun
 
-You can install soroe with any package manager. The `soroe` command is a small Node.js
+You can install Soroe with any package manager. The `soroe` command is a small Node.js
 script that looks for Bun and runs the catalog with it:
 
 ```sh
@@ -65,6 +65,6 @@ so pnpm does not ask you to approve one.
 
 ## Add it to an existing Storybook project
 
-soroe reads the same story files. Point `stories` at them, move the content of
+Soroe reads the same story files. Point `stories` at them, move the content of
 `.storybook/preview.ts` to `.soroe/preview.ts`, and change the imports. The
 [migration guide](../migration.md) has the full list.

@@ -9,7 +9,7 @@ a filled-in form or an open menu, and to test behavior: the same play function r
 
 The testing helpers come from `soroe/test`, with the same names as in Storybook's
 `storybook/test`: `expect`, `fn`, `spyOn`, `userEvent`, `within`, `screen`, `waitFor`, `fireEvent`,
-the Testing Library queries and `mocked`. They are bundled with soroe, so there is nothing else
+the Testing Library queries and `mocked`. They are bundled with Soroe, so there is nothing else
 to install.
 
 ```tsx file=src/components/LoginForm.stories.tsx

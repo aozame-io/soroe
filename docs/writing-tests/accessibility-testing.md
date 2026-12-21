@@ -3,7 +3,7 @@
 Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) after it renders (and
 after its play function, so the checked state is the final one). Violations appear in the
 **Accessibility** panel, with the affected elements and a link to the rule's explanation. axe-core ships inside
-soroe and is loaded only when a check runs.
+Soroe and is loaded only when a check runs.
 
 ## Failing tests on violations
 

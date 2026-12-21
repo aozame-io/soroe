@@ -1,7 +1,7 @@
 {
   "name": "eslint-plugin-soroe",
   "version": "0.0.1",
-  "description": "Lint rules for soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
+  "description": "Lint rules for Soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
   "keywords": [
     "eslint",
     "eslintplugin",
@@ -12,6 +12,15 @@
   ],
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": {
+    "url": "https://github.com/aozame-io/soroe/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/eslint-plugin"
+  },
   "exports": {
     ".": {
       "types": "./src/index.d.ts",

@@ -1,6 +1,6 @@
 # soroe-addon-mdx
 
-MDX docs pages for soroe, like Storybook's docs addon. Pages are compiled with
+MDX docs pages for Soroe, like Storybook's docs addon. Pages are compiled with
 [satteri](https://github.com/bruits/satteri), an MDX compiler written in Rust.
 
 ```sh

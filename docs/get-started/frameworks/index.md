@@ -1,6 +1,6 @@
 # Frameworks
 
-A **renderer** turns what a story returns into DOM on the canvas. soroe ships one for each of
+A **renderer** turns what a story returns into DOM on the canvas. Soroe ships one for each of
 these libraries, and re-renders with new args without remounting, so a component keeps its state
 when you change a control.
 
