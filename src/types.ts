@@ -4,6 +4,9 @@
  */
 /* oxlint-disable typescript/no-explicit-any -- 公開の型は Storybook の CSF と同じく any で受ける。unknown にすると利用者の render 関数で毎回 args を絞り込むことになり、移行の手間が増える。内部のコードは UnknownArgs（unknown）で扱う */
 
+import type { BoundFunctions, queries } from '@testing-library/dom';
+import type { UserEvent } from '@testing-library/user-event';
+
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
 export type Parameters = Record<string, any>;
@@ -90,9 +93,16 @@ export type Decorator<TArgs = Args> = (
   context: StoryContext<TArgs>,
 ) => RenderResult;
 
-export type PlayFunction<TArgs = Args> = (
-  context: StoryContext<TArgs> & { step: (label: string, fn: () => unknown) => Promise<void> },
-) => unknown;
+/** What a `play` function gets on top of the story context (as in Storybook 9). */
+export type PlayContext<TArgs = Args> = StoryContext<TArgs> & {
+  step: (label: string, fn: () => unknown) => Promise<void>;
+  /** Testing Library queries bound to the story's canvas (`within(canvasElement)`). */
+  canvas: BoundFunctions<typeof queries>;
+  /** `userEvent.setup()`, listed in the Interactions panel. */
+  userEvent: UserEvent;
+};
+
+export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknown;
 
 export type LoaderFunction<TArgs = Args> = (
   context: StoryContext<TArgs>,
@@ -187,12 +197,15 @@ export type IndexEntry = {
   description?: string | undefined;
   /** Rendered HTML of a standalone Markdown docs page. */
   html?: string | undefined;
-  /** MDX pages: importPaths of the CSF files the page imports (for `of={...}` lookups). */
-  csfImports?: string[] | undefined;
+  /** Docs pages: importPaths of the CSF files the page uses (Storybook's `storiesImports`). */
+  storiesImports?: string[] | undefined;
+  /** Stories: always `'story'` here (Storybook also has `'test'`). */
+  subtype?: 'story' | undefined;
 };
 
+/** `index.json`, in Storybook's v5 format (plus a few extra fields this tool reads). */
 export type StoryIndex = {
-  v: 1;
+  v: 5;
   entries: Record<string, IndexEntry>;
 };
 

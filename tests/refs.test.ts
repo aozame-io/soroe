@@ -114,7 +114,7 @@ test('urls of a ref', () => {
 
 test('mergeIndexes keeps local entries first and wins on collisions', () => {
   const local: StoryIndex = {
-    v: 1,
+    v: 5,
     entries: {
       'a--b': {
         id: 'a--b',

@@ -100,20 +100,27 @@ export const Primary: Story = { args: { variant: 'primary' } };
 
 ### play 関数
 
-```tsx
-import { assert, find, type, waitFor } from 'web-catalog';
+Storybook の `storybook/test` と同じ道具が `web-catalog/test` から同じ名前で使える（中身も同じ testing-library・Vitest の expect/spy）。
 
-export const Typing: Story = {
-  play: async ({ canvasElement, step }) => {
+```tsx
+import { expect, fn } from 'web-catalog/test';
+
+export const ValidSubmit: Story = {
+  args: { onSubmit: fn() },
+  play: async ({ args, canvas, userEvent, step }) => {
     await step('入力する', async () => {
-      await type(find(canvasElement, 'input', HTMLInputElement), 'hello');
+      await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+      await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
-    await step('数が出る', async () => {
-      await waitFor(() => assert(canvasElement.textContent.includes('5/10'), '数が出ていない'));
-    });
+    expect(args.onSubmit).toHaveBeenCalled();
   },
 };
 ```
+
+- `expect`・`userEvent`・`within`・`screen`・`fireEvent`・`waitFor`・`find*`・`fn`・`spyOn`・`mocked` などがある。呼び出しは Interactions パネルに 1 行ずつ出る
+- play の引数の `canvas`（`within(canvasElement)`）と `userEvent`（`userEvent.setup()`）も Storybook と同じ
+- 描画の前にモックを戻す（既定は `restoreAllMocks`。`parameters.test.mockReset` / `clearMocks` / `restoreMocks: false` で変えられる）
+- 前からの `find` / `type` / `waitFor` / `assert` / `sleep`（`web-catalog` から）も互換のため残している
 
 結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
 

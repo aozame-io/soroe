@@ -55,7 +55,7 @@ export function selectStories(
     filter === undefined
       ? stories
       : stories.filter((e) => e.id.includes(filter) || e.title.includes(filter));
-  const run = matching.filter((e) => !e.tags.includes('!test'));
+  const run = matching.filter((e) => e.tags.includes('test'));
   return { run, skipped: matching.length - run.length };
 }
 

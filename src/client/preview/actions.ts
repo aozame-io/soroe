@@ -5,6 +5,12 @@ import { serializable } from '../serialize';
 
 type Wrapped = { orig: unknown; wrapped: (...a: unknown[]) => unknown };
 
+/** Vitest's spies (`_isMockFunction`) and the small `fn` of `web-catalog` (`isMockFunction`). */
+function isSpy(v: unknown): v is (...a: unknown[]) => unknown {
+  if (typeof v !== 'function') return false;
+  return Reflect.get(v, '_isMockFunction') === true || Reflect.get(v, 'isMockFunction') === true;
+}
+
 export type ActionReporter = (storyId: string, name: string, args: unknown[]) => void;
 
 export function createActions(report: ActionReporter) {
@@ -14,14 +20,26 @@ export function createActions(report: ActionReporter) {
   const wrap = (storyId: string, key: string, name: string, orig: unknown): Wrapped['wrapped'] => {
     const cached = cache.get(key);
     if (cached !== undefined && cached.orig === orig) return cached.wrapped;
-    const wrapped = (...a: unknown[]): unknown => {
+    const log = (a: unknown[]): void => {
       report(
         storyId,
         name,
         a.map((v) => serializable(v)),
       );
-      return typeof orig === 'function' ? Reflect.apply(orig, undefined, a) : undefined;
     };
+    // A spy (`fn()` from web-catalog/test) stays the same spy, so `expect(args.onClick)
+    // .toHaveBeenCalled()` works in play, as in Storybook; its calls are logged on the way through.
+    const wrapped: Wrapped['wrapped'] = isSpy(orig)
+      ? new Proxy(orig, {
+          apply(target, thisArg, a: unknown[]): unknown {
+            log(a);
+            return Reflect.apply(target, thisArg, a);
+          },
+        })
+      : (...a: unknown[]): unknown => {
+          log(a);
+          return typeof orig === 'function' ? Reflect.apply(orig, undefined, a) : undefined;
+        };
     cache.set(key, { orig, wrapped });
     return wrapped;
   };

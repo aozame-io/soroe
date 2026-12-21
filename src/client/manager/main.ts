@@ -18,13 +18,14 @@ import {
   refIndexEntries,
   renderRefPanel,
 } from './refs';
-import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
+import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { config, state, store } from './state';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, main as mainEl, resizer, search, sidebarBody } from './ui';
-import { readUrl, syncUrl } from './url';
+import { readUrl, syncUrl, urlArgsApplied } from './url';
 
 function resetStoryState(): void {
+  urlArgsApplied();
   state.args = {};
   state.initialArgs = {};
   state.argTypes = {};
@@ -37,6 +38,9 @@ function resetStoryState(): void {
   state.renderMs = undefined;
 }
 
+/** The story whose ancestors were last expanded in the sidebar. */
+let revealed: string | undefined;
+
 const app: App = {
   post: (msg) => {
     if (iframe.contentWindow !== null) send(iframe.contentWindow, msg);
@@ -45,6 +49,12 @@ const app: App = {
     const entry = state.index.entries[id];
     if (entry === undefined) return;
     if (id !== state.selectedId) resetStoryState();
+    if (id !== revealed) {
+      // Reveal a newly selected story once; the user can still collapse its component afterwards.
+      revealed = id;
+      for (const key of ancestorKeys(entry.title)) state.expanded.add(key);
+      store.set('expanded', [...state.expanded]);
+    }
     state.selectedId = id;
     state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
     document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;

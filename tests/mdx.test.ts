@@ -25,7 +25,7 @@ test('attached MDX pages replace the generated docs page', async () => {
   expect(errors).toEqual([]);
   expect(index.entries['components-button--docs']?.importPath).toBe('./src/components/Button.mdx');
   expect(index.entries['components-button--docs']?.description).toContain('Buttons trigger');
-  expect(index.entries['guides-status-badges--docs']?.csfImports).toEqual([
+  expect(index.entries['guides-status-badges--docs']?.storiesImports).toEqual([
     './src/components/Badge.stories.tsx',
   ]);
   expect(files.filter((f) => f.endsWith('.mdx'))).toHaveLength(2);

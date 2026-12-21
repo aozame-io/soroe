@@ -3,7 +3,7 @@ import type { ToManager } from '../channel';
 import type { App } from './app';
 import { applyViewport, syncA11y } from './layout';
 import { diffArgs, state } from './state';
-import { syncUrl } from './url';
+import { syncUrl, urlArgsApplied } from './url';
 
 const MAX_ACTIONS = 200;
 
@@ -42,6 +42,7 @@ export function handlePreviewMessage(
       state.previewReady = true;
       syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
+      state.initialGlobals = msg.initialGlobals;
       state.globals = { ...msg.initialGlobals, ...state.globals };
       applyViewport();
       app.renderToolbar();
@@ -59,6 +60,7 @@ export function handlePreviewMessage(
       state.argTypes = msg.argTypes;
       state.parameters = msg.parameters;
       state.storyGlobals = msg.storyGlobals;
+      urlArgsApplied();
       state.source = msg.source;
       state.error = undefined;
       applyViewport();
