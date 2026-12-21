@@ -17,6 +17,7 @@
 | ---------------------- | ------------------------ |
 | `soroe`                | `.`                      |
 | `@soroe/addon-mdx`     | `packages/addon-mdx`     |
+| `@soroe/addon-a11y`    | `packages/addon-a11y`    |
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
@@ -34,7 +35,7 @@ mise run release:version -- patch   # 全パッケージの version と bun.lock
 mise run release:version -- 0.1.0   # 版を指定するとき
 ```
 
-書き換わった `package.json`（3 つ）と `bun.lock` を PR にして main に入れる。版の変更は単独の PR にしなくてよい。
+書き換わった `package.json`（全パッケージ）と `bun.lock` を PR にして main に入れる。版の変更は単独の PR にしなくてよい。
 
 ## npm への認証（Trusted Publishing）
 
@@ -48,7 +49,7 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 ### 最初の 1 回（パッケージがまだ npm に無いとき）
 
 信頼の設定は「npm にあるパッケージ」にしか掛けられない。パッケージごとに、最初の版だけはトークンで出す。
-3 つは一緒に出るので、トークン 1 つで 1 回起動すれば足りる。4〜5 はパッケージごとに行う。
+全パッケージは一緒に出るので、トークン 1 つで 1 回起動すれば足りる。4〜5 はパッケージごとに行う。
 
 0. `@soroe/*` のパッケージは npm の org `soroe` の下に出る。org が無ければ npmjs.com で作る（公開パッケージだけなら無料）
 1. npmjs.com で 2FA を有効にしたアカウントで、Granular Access Token を作る
