@@ -9,10 +9,12 @@ import {
   type PreparedStory,
 } from '../../compose';
 import { isRecord, stringOr } from '../../guards';
+import { resetModuleMocks } from '../../mocking/runtime';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
 import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
+import { applyNetworkMocks } from './network';
 import { sourceFor } from './source';
 
 export type DocsOptions = {
@@ -142,14 +144,34 @@ export async function mountStory(
     'docs',
   );
   try {
+    // Module and network mocks are page-wide: give each story its own, one story at a time.
+    resetModuleMocks();
+    applyNetworkMocks(prepared.parameters);
     const full = await withLoaders(prepared, context);
     const cleanup = await runBeforeEach(prepared, full);
     await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
+    // Let effects that run right after mounting (data fetching) start while these mocks are active.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     return { mount, cleanup };
   } catch (error) {
     mount.append(h('pre', { class: 'wc-docs-error' }, toError(error).message));
     return undefined;
   }
+}
+
+/** Mounts stories one after another (their mocks must not overlap); failed ones are left out. */
+export async function mountInOrder(
+  tasks: (() => Promise<Mounted | undefined>)[],
+): Promise<Mounted[]> {
+  const mounted: Mounted[] = [];
+  for (const task of tasks) {
+    // oxlint-disable-next-line no-await-in-loop -- モックはページ全体で 1 つなので、ストーリーは順に描く
+    const m = await task();
+    if (m !== undefined) mounted.push(m);
+  }
+  return mounted;
 }
 
 /** Renders the docs page and returns a cleanup function that unmounts every story. */
@@ -169,8 +191,7 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(argsTable(s.prepared.argTypes, s.prepared.initialArgs));
   });
 
-  const results = await Promise.all(sections.map((s) => mountStory(o, s)));
-  const mounted = results.filter((m) => m !== undefined);
+  const mounted = await mountInOrder(sections.map((s) => () => mountStory(o, s)));
   return () => {
     for (const m of mounted) {
       o.renderer.unmount(m.mount);

@@ -76,7 +76,7 @@ async function restartWithMocks(o: Options): Promise<number | undefined> {
   const text = (await userBunfig.exists()) ? await userBunfig.text() : '';
   const bunfig = join(config.cacheDir, 'bunfig.toml');
   await Bun.write(bunfig, serveBunfig(text));
-  const child = Bun.spawn([process.execPath, '--config', bunfig, ...process.argv.slice(1)], {
+  const child = Bun.spawn([process.execPath, `--config=${bunfig}`, ...process.argv.slice(1)], {
     stdio: ['inherit', 'inherit', 'inherit'],
     env: { ...process.env, [MOCKS_ENV]: encodeMocks(config.mocks, config.cacheDir) },
   });

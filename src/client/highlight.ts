@@ -18,10 +18,13 @@ export type Token = { kind: TokenKind; text: string };
 
 const KEYWORDS = String.raw`\b(?:as|async|await|break|case|catch|class|const|continue|default|delete|do|else|enum|export|extends|false|finally|for|from|function|if|implements|import|in|instanceof|interface|let|new|null|of|private|protected|public|readonly|return|satisfies|static|super|switch|this|throw|true|try|type|typeof|undefined|var|void|while|yield)\b`;
 
+/** A backtick can't be escaped inside String.raw without the escape reaching the regex (invalid with the u flag). */
+const TICK = '`';
+
 const SCRIPT = new RegExp(
   [
     String.raw`(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)`,
-    String.raw`(?<string>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\`(?:\\.|[^\`\\])*\`)`,
+    String.raw`(?<string>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|${TICK}(?:\\.|[^${TICK}\\])*${TICK})`,
     String.raw`(?<tag><\/?[A-Za-z][\w.:-]*|\/?>)`,
     String.raw`(?<attr>[A-Za-z_:][\w:.-]*(?==[{"']))`,
     String.raw`(?<prop>[A-Za-z_$][\w$-]*(?=\s*:(?!:)))`,
