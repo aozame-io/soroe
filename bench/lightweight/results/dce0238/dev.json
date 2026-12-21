@@ -1,0 +1,50 @@
+{
+  "soroe": {
+    "first_story_ms": 659,
+    "hmr_ms": 17,
+    "first_story_samples_ms": [616, 688, 659],
+    "hmr_samples_ms": [13, 11, 10, 22, 19, 17, 21, 18, 13]
+  },
+  "storybook": {
+    "first_story_ms": 4222,
+    "hmr_ms": 120,
+    "first_story_samples_ms": [4418, 4075, 4222],
+    "hmr_samples_ms": [239, 120, 109, 139, 104, 104, 143, 134, 108]
+  },
+  "ladle": {
+    "first_story_ms": 2384,
+    "hmr_ms": 34,
+    "first_story_samples_ms": [2617, 2384, 2254],
+    "hmr_samples_ms": [61, 35, 34, 38, 31, 32, 40, 33, 33]
+  },
+  "storylite": {
+    "first_story_ms": 1547,
+    "hmr_ms": 277,
+    "first_story_samples_ms": [1547, 1721, 1476],
+    "hmr_samples_ms": [310, 274, 272, 321, 292, 228, 367, 276, 277]
+  },
+  "openstory": {
+    "first_story_ms": 1729,
+    "hmr_ms": 52,
+    "first_story_samples_ms": [1847, 1729, 1725],
+    "hmr_samples_ms": [54, 52, 53, 56, 52, 48, 47, 41, 44]
+  },
+  "soroe-vue": {
+    "first_story_ms": 937,
+    "hmr_ms": 31,
+    "first_story_samples_ms": [930, 1005, 937],
+    "hmr_samples_ms": [35, 31, 27, 31, 30, 32, 38, 25, 36]
+  },
+  "storybook-vue": {
+    "first_story_ms": 3915,
+    "hmr_ms": 63,
+    "first_story_samples_ms": [3914, 3915, 4127],
+    "hmr_samples_ms": [72, 60, 48, 70, 63, 33, 130, 40, 74]
+  },
+  "histoire": {
+    "first_story_ms": 6664,
+    "hmr_ms": 58,
+    "first_story_samples_ms": [6677, 6520, 6664],
+    "hmr_samples_ms": [92, 52, 40, 75, 78, 51, 274, 58, 40]
+  }
+}

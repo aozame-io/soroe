@@ -369,6 +369,11 @@ description = "main から分かれて以降のコミットを調べる（CI）"
 # `origin/main..HEAD` は「このブランチにだけあるコミット」。main への push では空になり 0 で終わる。
 run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --config .gitleaks.toml"
 
+[tasks."bench:lightweight"]
+description = "軽量系の Storybook 代替（Ladle・StoryLite・Openstory・Histoire）と Storybook を、同じカタログで速さ比べ（bench/lightweight/README.md）。数分かかり、ネットワークも使う"
+depends = ["setup"]
+run = "bash bench/lightweight/run.sh"
+
 [tasks.secrets]
 description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"
 run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"

@@ -1,0 +1,42 @@
+{
+  "soroe": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "storybook": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "ladle": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "storylite": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "openstory": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "soroe-vue": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "storybook-vue": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  },
+  "histoire": {
+    "rendered": 45,
+    "total": 45,
+    "failed": []
+  }
+}
