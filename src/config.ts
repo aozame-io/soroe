@@ -41,6 +41,8 @@ export type ResolvedConfig = {
   cacheDir: string;
   stories: string[];
   docs: string[];
+  /** `mdxPluginOptions.mdxCompileOptions` (empty: none, satteri may compile). */
+  mdxCompileOptions: Record<string, unknown>;
   renderer: string;
   outDir: string;
   title: string;
@@ -107,12 +109,19 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
+function toMdxPluginOptions(value: unknown): UserConfig['mdxPluginOptions'] {
+  if (!isRecord(value)) return undefined;
+  const options = value['mdxCompileOptions'];
+  return { mdxCompileOptions: isRecord(options) ? options : undefined };
+}
+
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
   return {
     stories: stringArray(value['stories']),
     docs: stringArray(value['docs']),
+    mdxPluginOptions: toMdxPluginOptions(value['mdxPluginOptions']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
     manager: stringOr(value['manager']),
@@ -207,6 +216,7 @@ export async function loadConfig(
       'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
     ],
     docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
+    mdxCompileOptions: user.mdxPluginOptions?.mdxCompileOptions ?? {},
     renderer: rendererName,
     rendererPath,
     plugins: await bunfigPlugins(root),

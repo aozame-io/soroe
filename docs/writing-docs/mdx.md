@@ -1,11 +1,12 @@
 # MDX
 
 MDX files mix Markdown with components. Use them to write a component page by hand, or standalone
-pages such as an introduction or usage guidelines. Install the MDX compiler (only needed when the
-project has `.mdx` files):
+pages such as an introduction or usage guidelines. Install an MDX compiler (only needed when the
+project has `.mdx` files). `satteri`, written in Rust, is the faster one and is used when present;
+`@mdx-js/mdx` works too:
 
 ```sh
-bun add -d @mdx-js/mdx
+bun add -d satteri
 ```
 
 By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it with `docs` in
@@ -84,6 +85,21 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 Children written between a component's tags are Markdown rendered to DOM, not elements of your
 framework, so pass content to your components through props.
+
+## remark and rehype plugins
+
+Pass plugins the same way as Storybook's docs addon, with `mdxPluginOptions` at the top level of
+`web-catalog.config.ts`. satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install
+it (`bun add -d @mdx-js/mdx remark-gfm`):
+
+```ts nocheck
+import remarkGfm from 'remark-gfm';
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } },
+});
+```
 
 ## Notes
 
