@@ -26,9 +26,28 @@ export function showError(errorEl: HTMLElement, e: unknown): Error {
 
 let features: Record<string, boolean> = {};
 
+/**
+ * Storybook 11's `features` as its preview sees them (`globalThis.FEATURES`) with nothing configured.
+ * Renderers read some of them, e.g. the web components `render` binds `*-slot` / `*-attr` args only
+ * with `docgenServer`.
+ */
+const STORYBOOK_FEATURES: Readonly<Record<string, boolean>> = {
+  actions: true,
+  backgrounds: true,
+  componentsManifest: true,
+  controls: true,
+  docgenServer: true,
+  highlight: true,
+  interactions: true,
+  measure: true,
+  outline: true,
+  viewport: true,
+};
+
 /** `features` from the config: `backgrounds: false` / `outline: false` turn those globals off. */
 export function setFeatures(next: Record<string, boolean>): void {
   features = next;
+  Reflect.set(globalThis, 'FEATURES', { ...STORYBOOK_FEATURES, ...next });
 }
 
 /** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`. */

@@ -42,6 +42,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                                                  |
 | `storybook/test`                                                             | `web-catalog/test`                                             |
+| `storybook/actions` (`action`, `actions`)                                    | `web-catalog/actions`                                          |
 | `storybook/preview-api`                                                      | `web-catalog/preview-api`                                      |
 | `storybook/manager-api`                                                      | `web-catalog/manager`                                          |
 | `storybook/theming`                                                          | `web-catalog/theming`                                          |

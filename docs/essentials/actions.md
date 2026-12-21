@@ -61,3 +61,26 @@ const meta = {
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
+
+## `action()`
+
+A handler that is not an arg can log to the panel too, as with Storybook's `storybook/actions`:
+
+```ts file=src/components/DropZone.stories.ts
+import type { StoryObj } from 'web-catalog';
+import { action } from 'web-catalog/actions';
+
+export default { title: 'DropZone' };
+
+export const Default: StoryObj = {
+  render: () => {
+    const zone = document.createElement('div');
+    zone.textContent = 'Drop here';
+    zone.addEventListener('dragover', action('dragover'));
+    return zone;
+  },
+};
+```
+
+`actions('onOpen', 'onClose')` returns one per name. With the `web-catalog/storybook-compat` plugin,
+`storybook/actions` imports resolve here.

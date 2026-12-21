@@ -25,6 +25,8 @@ const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   '@storybook/types': '#internal/compat/empty',
   'storybook/internal/csf': '#internal/compat/csf',
   '@storybook/csf': '#internal/compat/csf',
+  'storybook/actions': '#internal/actions',
+  '@storybook/addon-actions': '#internal/actions',
   'storybook/test': '#internal/test',
   '@storybook/test': '#internal/test',
   'storybook/preview-api': '#internal/previewApi',
