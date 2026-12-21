@@ -9,8 +9,12 @@ import type { UserEvent } from '@testing-library/user-event';
 export type Instrument = {
   /** An async interaction: listed, and the debugger can pause before it. */
   run: <T>(label: string, fn: () => Promise<T>) => Promise<T>;
-  /** A synchronous one (an `expect` matcher): listed as it runs, never paused. */
-  instant: <T>(label: string, fn: () => T) => T;
+  /**
+   * A synchronous one (an `expect` matcher, `fireEvent`): runs at once, except when the debugger
+   * pauses before it. Then it returns a promise, as Storybook's instrumenter does — which is why
+   * these are typed as returning promises and should be awaited.
+   */
+  instant: <T>(label: string, fn: () => T) => T | Promise<T>;
 };
 
 // On globalThis so that every copy of these modules (stories vs. the preview runtime) shares it.
@@ -34,7 +38,7 @@ export function interaction<T>(label: string, fn: () => Promise<T>): Promise<T> 
   return hook === undefined ? fn() : hook.run(label, fn);
 }
 
-export function instantInteraction<T>(label: string, fn: () => T): T {
+export function instantInteraction<T>(label: string, fn: () => T): T | Promise<T> {
   const hook = holder()[INSTRUMENT];
   return hook === undefined ? fn() : hook.instant(label, fn);
 }

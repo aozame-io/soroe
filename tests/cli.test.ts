@@ -58,7 +58,7 @@ describe('cli', () => {
   test('index prints the story index as JSON', async () => {
     capture();
     await cli(['index', '--cwd', dir, '--renderer', 'vanilla']);
-    expect(entryIds(JSON.parse(out.join('\n')))).toEqual(['hello--docs', 'hello--world']);
+    expect(entryIds(JSON.parse(out.join('\n')))).toEqual(['hello--world']);
   });
 
   test('build, then preview the build; preview without a build fails', async () => {

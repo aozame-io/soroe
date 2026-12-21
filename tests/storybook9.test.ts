@@ -13,6 +13,7 @@ import {
 import type { PlayStatus, PlayStep, ToManager } from '../src/client/channel';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcuts';
 import { createPlaySession, runPlay } from '../src/client/preview/play';
+import { expect as sbExpect } from '../src/test';
 import { sleep, waitFor } from '../src/testing';
 import type { PlayFunction, StoryContext } from '../src/types';
 
@@ -186,6 +187,66 @@ describe('interactions debugger', () => {
     run.end();
     await run.done;
     expect(reports.at(-1)?.status).toBe('passed');
+  });
+
+  test('pauses before a synchronous expect too (it then returns a promise, as in Storybook)', async () => {
+    const reports: Report[] = [];
+    const order: string[] = [];
+    const syncPlay: PlayFunction = async () => {
+      await sbExpect(1).toBe(1);
+      order.push('after first');
+      await sbExpect(2).toBe(2);
+      order.push('after second');
+    };
+    const run = runPlay(
+      syncPlay,
+      context,
+      (status, steps) => {
+        reports.push({ status, steps });
+      },
+      {
+        pauseAt: 1,
+      },
+    );
+    await until(() => reports.at(-1)?.status === 'paused');
+    // the first matcher ran synchronously; the play function now waits before the second one
+    expect(order).toEqual(['after first']);
+    expect(run.position).toBe(1);
+    run.next();
+    await run.done;
+    expect(order).toEqual(['after first', 'after second']);
+    expect(reports.at(-1)?.steps.map((s) => [s.label, s.status])).toEqual([
+      ['expect(1).toBe(1)', 'passed'],
+      ['expect(2).toBe(2)', 'passed'],
+    ]);
+  });
+
+  test('a matcher inside waitFor is not a pause point', async () => {
+    const reports: Report[] = [];
+    let calls = 0;
+    const retryPlay: PlayFunction = async () => {
+      await waitFor(() => {
+        calls += 1;
+        // oxlint-disable-next-line typescript/no-floating-promises -- 止まらない所なので同期で終わる（止まると Promise が返り waitFor が通ってしまう）
+        sbExpect(calls).toBeGreaterThan(1);
+        return true;
+      });
+    };
+    const run = runPlay(
+      retryPlay,
+      context,
+      (status, steps) => {
+        reports.push({ status, steps });
+      },
+      {
+        pauseAt: 1,
+      },
+    );
+    await until(() => reports.at(-1)?.status === 'paused');
+    run.end();
+    await run.done;
+    expect(reports.at(-1)?.status).toBe('passed');
+    expect(calls).toBe(2);
   });
 
   test('session: back / start / goto replay to an earlier point, cancel stays silent', async () => {

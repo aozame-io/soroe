@@ -114,26 +114,10 @@ function markdown(src: string | undefined): string | undefined {
   return Bun.markdown.html(src, { tagFilter: true, autolinks: true, headings: { ids: true } });
 }
 
-function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
+function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;
   const importPath = `./${rel}`;
   const base = { title: info.title, importPath };
-  // Docs entry for every component (autodocs on by default, opt out with tags: ['!autodocs']).
-  const docs: IndexEntry[] =
-    info.tags.includes('!autodocs') || info.stories.length === 0
-      ? []
-      : [
-          {
-            ...base,
-            id: `${sanitize(kind)}--docs`,
-            name: 'Docs',
-            exportName: '',
-            type: 'docs',
-            tags: combineTags(...DEFAULT_TAGS, ...info.tags, 'autodocs'),
-            storiesImports: [],
-            description: markdown(info.description),
-          },
-        ];
   const stories = info.stories.map((s): IndexEntry => ({
     ...base,
     id: toId(kind, storyNameFromExport(s.exportName)),
@@ -141,10 +125,25 @@ function entriesForFile(info: CsfFileInfo, rel: string): IndexEntry[] {
     exportName: s.exportName,
     type: 'story',
     subtype: 'story',
-    tags: combineTags(...DEFAULT_TAGS, ...info.tags, ...s.tags),
+    tags: combineTags(...projectTags, ...info.tags, ...s.tags),
     source: s.source,
     description: markdown(s.description),
   }));
+  // As in Storybook, a docs page only when a story ends up tagged `autodocs` (preview, meta or story).
+  const docs: IndexEntry[] = stories.some((e) => e.tags.includes('autodocs'))
+    ? [
+        {
+          ...base,
+          id: `${sanitize(kind)}--docs`,
+          name: 'Docs',
+          exportName: '',
+          type: 'docs',
+          tags: combineTags(...projectTags, ...info.tags, 'autodocs'),
+          storiesImports: [],
+          description: markdown(info.description),
+        },
+      ]
+    : [];
   return [...docs, ...stories];
 }
 
@@ -208,17 +207,36 @@ function analyzeCached(code: string, file: string, rel: string, titlePrefix: str
 
 type FileResult = { entries: IndexEntry[]; error?: string };
 
-async function indexFile(config: ResolvedConfig, file: string): Promise<FileResult> {
+async function indexFile(
+  config: ResolvedConfig,
+  file: string,
+  projectTags: string[],
+): Promise<FileResult> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    return { entries: entriesForFile(analyzeCached(code, file, rel, config.titlePrefix), rel) };
+    return {
+      entries: entriesForFile(analyzeCached(code, file, rel, config.titlePrefix), rel, projectTags),
+    };
   } catch (error) {
     return {
       entries: [],
       error: `${rel}: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
+}
+
+/**
+ * Storybook's project tags: the defaults plus `tags` of the preview's default export, read
+ * statically (Storybook also requires an inline array there).
+ */
+async function readProjectTags(preview: string | undefined): Promise<string[]> {
+  if (preview === undefined) return DEFAULT_TAGS;
+  const meta = extractMetaSource(await Bun.file(preview).text());
+  return combineTags(
+    ...DEFAULT_TAGS,
+    ...(meta === undefined ? [] : matchStringArray(meta, 'tags')),
+  );
 }
 
 /** A docs page generated from a CSF file (not a Markdown or MDX page). */
@@ -231,8 +249,9 @@ export async function buildIndex(
   knownFiles?: string[],
 ): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
   const files = knownFiles?.filter((f) => !isMdx(f)) ?? (await findStoryFiles(config));
+  const projectTags = await readProjectTags(config.preview);
   const [results, pages, mdxFiles] = await Promise.all([
-    Promise.all(files.map((file) => indexFile(config, file))),
+    Promise.all(files.map((file) => indexFile(config, file, projectTags))),
     indexMarkdownDocs(config),
     findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => fs.filter(isMdx)),
   ]);
