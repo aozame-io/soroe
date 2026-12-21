@@ -10,6 +10,7 @@ const MANAGED = new Set([
   'args',
   'globals',
   'tags',
+  'statuses',
   'full',
   'panel',
   'nav',

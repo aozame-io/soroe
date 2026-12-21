@@ -1,10 +1,10 @@
 # Autodocs
 
-Add the `autodocs` tag to a component's stories and web-catalog generates a docs page for it. The page
+Add the `autodocs` tag to a component's stories and Soroe generates a docs page for it. The page
 is listed first under the component in the sidebar, named "Docs".
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -57,7 +57,7 @@ A story is left out of the page when it:
 - is a test (written with `.test()`);
 - uses `mount` in its play function (it needs the play function to render);
 - has `parameters.docs.disable: true`;
-- has a tag configured with `hideFromAutodocs` in `web-catalog.config.ts`.
+- has a tag configured with `hideFromAutodocs` in `soroe.config.ts`.
 
 If some stories of the file carry the `autodocs` tag themselves, only those are shown.
 
@@ -67,8 +67,8 @@ story in turn.
 ## Args table
 
 The table lists each arg with its description, its type and its default value, grouped by
-`table.category`. Values come from `argTypes` and from the args themselves: web-catalog does not read
-the component's TypeScript prop types. Describe props with `argTypes.<name>.description` and
+`table.category`. Values come from the component's props ([docgen](#docgen)), from `argTypes` and from
+the args themselves. Describe props with `argTypes.<name>.description` and
 `table: { type: { summary }, defaultValue: { summary } }` where the inferred information is not enough.
 Hide a row with `table: { disable: true }`. Values are edited in the Controls panel of the story view;
 the table itself is read-only.
@@ -77,21 +77,54 @@ the table itself is read-only.
 and `sort` (`'alpha'`, `'requiredFirst'`). With `subcomponents` on the meta, the table gets a tab per
 component ([Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)).
 
+## Docgen
+
+As in Storybook, the props of the meta's `component` (and of `subcomponents`) become argTypes: their
+type, whether they are required, their JSDoc description (the text before the first `@tag`, as
+TypeScript reads it) and their default value (from destructuring, else a `@default` tag). They fill the args
+table and the Controls panel, and the component's own JSDoc is the page description when the meta has
+none. `argTypes` written in stories, metas or the preview take precedence.
+
+When the meta has no `component`, Storybook's rule picks one: the JSX component the story file
+imports whose name the title contains (`title: 'Button'` and `<Button>`, also `<Radio.Group>` for
+`title: 'Radio'`), the outermost one if several match. Components a package exports (a design system
+in `node_modules`) get docgen too, read from the package's type declarations (`.d.ts`): plain
+functions, `FC` / `forwardRef` / `memo` types, polymorphic and factory component types, and statics
+such as `Radio.Group`. As in Storybook, props that come in bulk from a package type with more than
+30 of them (DOM attributes, style props) are left out unless that type is the component's own props
+type, and `ref` is not listed. The dev server reads a package component's declarations when a story
+first needs them (and the rest while it is idle), so starting it doesn't wait for them.
+
+| Renderer                | Read from                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| React, Preact, hono/jsx | The component's source at build time: function, arrow, `FC<P>`, `memo` and `forwardRef` components; `type` / `interface` props (also `&`, `Omit`, `Pick`, `Partial`, imported types); destructuring defaults |
+| Vue                     | `<script setup>`: `defineProps<T>()`, `withDefaults`, destructured defaults and `defineEmits` (shown in an "events" category); otherwise the runtime `props` option                                          |
+| Svelte, Lit, HTML       | Nothing (as in Storybook's default setup)                                                                                                                                                                    |
+
+Types are read from the source text, without running the TypeScript checker, so generics and
+conditional types are shown by name rather than expanded (`ClassNames<ButtonFactory>` where Storybook
+shows `Partial<Record<…>>`), and a project component's props from packages (for example
+`React.ButtonHTMLAttributes`) are left out. The
+dev server reads docgen when it starts; restart it to see changed prop types in the table. Turn
+docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in Storybook's
+`main.ts`.
+
 ## Customizing the page
 
-| Parameter                    | Effect                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------- |
-| `docs.description.component` | Replaces the component description                                     |
-| `docs.description.story`     | Replaces a story's description                                         |
-| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                    |
-| `docs.canvas.sourceState`    | `'shown'` opens "Show code" by default, `'hidden'` removes it          |
-| `docs.theme`                 | The page's theme, for example `themes.dark` from `web-catalog/theming` |
-| `docs.disable`               | Leaves the story off the page                                          |
-| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                     |
-| `docs.extractArgTypes`       | Returns the argTypes of a component (used for subcomponent tabs)       |
+| Parameter                    | Effect                                                              |
+| ---------------------------- | ------------------------------------------------------------------- |
+| `docs.description.component` | Replaces the component description                                  |
+| `docs.description.story`     | Replaces a story's description                                      |
+| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                 |
+| `docs.canvas.sourceState`    | `'shown'` opens "Show code" by default, `'hidden'` removes it       |
+| `docs.theme`                 | The page's theme, for example `themes.dark` from `soroe/theming`    |
+| `docs.disable`               | Leaves the story off the page                                       |
+| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                  |
+| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen               |
+| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md)) |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.
 
-**Not yet supported:** a custom page template (`parameters.docs.page`), a table of contents
-(`parameters.docs.toc`), and per-story `docs.story.inline` / `height`.
+**Not yet supported:** a custom page template (`parameters.docs.page`) and per-story
+`docs.story.inline` / `height`.

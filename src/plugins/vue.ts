@@ -1,12 +1,12 @@
 /**
  * Bun bundler plugin for Vue single-file components (`.vue`).
  *
- * List it in the project's bunfig.toml; `web-catalog dev` (Bun's dev server)
- * and `web-catalog build` both read it from there:
+ * List it in the project's bunfig.toml; `soroe dev` (Bun's dev server)
+ * and `soroe build` both read it from there:
  *
  * ```toml
  * [serve.static]
- * plugins = ["web-catalog/plugins/vue"]
+ * plugins = ["soroe/plugins/vue"]
  * ```
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
@@ -16,16 +16,18 @@
  * so stories and decorators can return `{ components, setup, template: '...' }`.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, join } from 'node:path';
 
-import type { BindingMetadata } from '@vue/compiler-sfc';
+import type { BindingMetadata, registerTS } from '@vue/compiler-sfc';
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
 
-const STYLE_NAMESPACE = 'web-catalog-vue-style';
+const STYLE_NAMESPACE = 'soroe-vue-style';
 const STYLE_PREFIX = 'vue-style:';
 
 /** Short, stable id per file: Vue uses it for scoped CSS (`data-v-<id>`). */
@@ -33,14 +35,52 @@ function scopeId(path: string): string {
   return Bun.hash(path).toString(36).slice(0, 8);
 }
 
+/**
+ * Lets `defineProps<Props>()` use types imported from other files, as `@vitejs/plugin-vue` does.
+ * With the project's own `typescript` (registered the way `vue/compiler-sfc` does) the compiler
+ * resolves package imports too; without it, relative imports are still read through this `fs`.
+ */
+const SFC_FS = {
+  fileExists: (file: string): boolean =>
+    statSync(file, { throwIfNoEntry: false })?.isFile() === true,
+  readFile: (file: string): string | undefined => {
+    try {
+      return readFileSync(file, 'utf8');
+    } catch {
+      return undefined;
+    }
+  },
+  realpath: (file: string): string => realpathSync(file),
+};
+let typescriptRegistered = false;
+type TypeScript = ReturnType<Parameters<typeof registerTS>[0]>;
+
+function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: string): boolean {
+  if (typescriptRegistered) return true;
+  const load = createRequire(join(from, 'noop.js'));
+  try {
+    const path = load.resolve('typescript');
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- require() は any。vue/compiler-sfc も同じく typescript を require して渡す
+    compiler.registerTS(() => load(path) as TypeScript);
+    typescriptRegistered = true;
+  } catch {
+    // not installed (yet): looked up again for the next file
+  }
+  return typescriptRegistered;
+}
+
 /** Compiles one SFC. `source` lets a wrapping plugin (Nuxt's auto-imports) change it first. */
 export async function compileSfc(
   path: string,
   source?: string,
 ): Promise<{ code: string; ts: boolean }> {
-  const { compileScript, compileTemplate, parse } = await import('@vue/compiler-sfc');
+  const compiler = await import('@vue/compiler-sfc');
+  const { compileScript, compileTemplate, parse } = compiler;
+  // typescript's own `sys` is the fs when it is there: its module resolution needs more than SFC_FS
+  const fs = registerTypeScript(compiler, dirname(path)) ? undefined : SFC_FS;
   const text = source ?? (await Bun.file(path).text());
-  const { descriptor, errors } = parse(text, { filename: path });
+  // No source maps: the parts are joined into one module, and Bun maps the result
+  const { descriptor, errors } = parse(text, { filename: path, sourceMap: false });
   if (errors.length > 0) throw new AggregateError(errors, `vue plugin: cannot parse ${path}`);
 
   const id = scopeId(path);
@@ -58,6 +98,9 @@ export async function compileSfc(
     const compiled = compileScript(descriptor, {
       id,
       genDefaultAs: '_sfc_main',
+      sourceMap: false,
+      templateOptions: { compilerOptions: { sourceMap: false } },
+      ...(fs === undefined ? {} : { fs }),
       // With <script setup> the template is compiled into setup() itself
       inlineTemplate: descriptor.scriptSetup !== null,
     });
@@ -72,6 +115,7 @@ export async function compileSfc(
       scoped,
       compilerOptions: {
         isTS: ts,
+        sourceMap: false,
         ...(bindings === undefined ? {} : { bindingMetadata: bindings }),
       },
     });
@@ -89,6 +133,11 @@ export async function compileSfc(
     parts.unshift(`import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}`)};`);
   });
   if (scoped) parts.push(`_sfc_main.__scopeId = ${JSON.stringify(`data-v-${id}`)};`);
+  const docgen =
+    descriptor.scriptSetup === null
+      ? undefined
+      : vueDocgen(descriptor.scriptSetup.content, path, basename(path, '.vue'));
+  if (docgen !== undefined) parts.push(`_sfc_main.__docgenInfo = ${JSON.stringify(docgen)};`);
   parts.push(`_sfc_main.__file = ${JSON.stringify(basename(path))};`, 'export default _sfc_main;');
   return { code: parts.join('\n'), ts };
 }
@@ -119,7 +168,7 @@ function fullBuild(root: string, importer: string): string | undefined {
 }
 
 /**
- * `vue` → the project's full build, for every importer, so web-catalog's renderer and the stories
+ * `vue` → the project's full build, for every importer, so soroe's renderer and the stories
  * share it. Register it before other `vue` resolvers.
  */
 export function setupVueFullBuild(build: PluginBuilder): void {
@@ -167,7 +216,7 @@ export function setupVue(
 }
 
 const vuePlugin: BunPlugin = {
-  name: 'web-catalog:vue',
+  name: 'soroe:vue',
   setup: (build) => setupVue(build),
 };
 

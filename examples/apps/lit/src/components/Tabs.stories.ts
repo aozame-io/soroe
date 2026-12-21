@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 
 import { tabs } from '../../../shared/data';
 import { tabsSwitch } from '../../../shared/plays';

@@ -12,7 +12,7 @@ import { addons, h, types, useParameter } from '../../manager';
 import { designsOf, figmaImagesRequest, figmaTarget, type DesignSpec } from './spec';
 
 function figmaEmbed(url: string): string {
-  return `https://www.figma.com/embed?embed_host=web-catalog&url=${encodeURIComponent(url)}`;
+  return `https://www.figma.com/embed?embed_host=soroe&url=${encodeURIComponent(url)}`;
 }
 
 /** `figspec`: asks Figma's REST API for an SVG of the frame and shows it. */

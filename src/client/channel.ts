@@ -2,7 +2,7 @@
 import { isRecord } from '../guards';
 import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
 
-const CHANNEL = 'web-catalog';
+const CHANNEL = 'soroe';
 
 export type ViewMode = 'story' | 'docs';
 
@@ -14,7 +14,7 @@ export type ToPreview =
   | { type: 'rerun' }
   /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */
   | { type: 'playControl'; action: 'start' | 'back' | 'next' | 'end' | 'goto'; index?: number }
-  /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
+  /** Accessibility checks only run while the Accessibility tab is open (or in `soroe test`). */
   | { type: 'setA11y'; enabled: boolean }
   | AddonEvent;
 

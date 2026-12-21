@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- start() は window にリスナーを張ってストーリーの一覧を握るので、1 つの起動を共有する試験は 1 ファイルにまとめる */
 /**
  * The preview iframe end to end, in happy-dom: `start()` with the vanilla renderer, driven through the
- * same postMessage channel the manager uses, and through `__WEB_CATALOG__.test` like `web-catalog test`.
+ * same postMessage channel the manager uses, and through `__SOROE__.test` like `soroe test`.
  */
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
@@ -185,7 +185,8 @@ let posts: ToManager[] = [];
 const posted = (type: ToManager['type']): ToManager[] => posts.filter((m) => m.type === type);
 
 type Runtime = {
-  test: (id: string) => Promise<StoryResult>;
+  test: (id: string, modeGlobals?: Record<string, unknown>) => Promise<StoryResult>;
+  visualViewport: (globals?: Record<string, unknown>) => unknown;
   controller: {
     current: { entry: IndexEntry; args: Record<string, unknown> } | undefined;
     refresh: () => Promise<void>;
@@ -242,7 +243,7 @@ beforeAll(async () => {
       },
     },
   });
-  runtime = Reflect.get(globalThis, '__WEB_CATALOG__') as Runtime;
+  runtime = Reflect.get(globalThis, '__SOROE__') as Runtime;
 });
 
 const root = (): HTMLElement => document.querySelector('#storybook-root') as HTMLElement;
@@ -257,6 +258,9 @@ describe('preview runtime', () => {
     });
     expect(root().innerHTML).toBe('<button aria-label="b">From URL</button>');
     expect(document.body.dataset['layout']).toBe('centered');
+    // Storybook's body classes, so a project's `#storybook-root` CSS applies on top as it does there
+    expect(document.body.classList.contains('sb-main-centered')).toBe(true);
+    expect(document.body.classList.contains('sb-main-padded')).toBe(false);
     expect(posted('storyPrepared')[0]).toMatchObject({
       id: 'button--primary',
       args: { label: 'From URL' },
@@ -425,7 +429,7 @@ describe('preview runtime', () => {
   test('the interactions debugger replays and pauses; handler failures are logged', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--played', viewMode: 'story' });
-    // The first play loads web-catalog/test lazily, so wait for that run to finish.
+    // The first play loads soroe/test lazily, so wait for that run to finish.
     await waitFor(() => {
       const last = posted('playStatus').at(-1);
       return last?.type === 'playStatus' && last.status === 'passed';
@@ -456,7 +460,7 @@ describe('preview runtime', () => {
     input.remove();
     expect(posted('shortcut')).toEqual([
       {
-        'web-catalog': true,
+        soroe: true,
         type: 'shortcut',
         key: 'f',
         code: '',
@@ -467,7 +471,7 @@ describe('preview runtime', () => {
     ] as unknown as ToManager[]);
   });
 
-  test('__WEB_CATALOG__.test reports pass, render errors and play results', async () => {
+  test('__SOROE__.test reports pass, render errors and play results', async () => {
     const ok = await runtime.test('button--played');
     expect(ok).toMatchObject({ status: 'passed', play: 'passed' });
     expect(ok.steps.map((s) => s.label)).toEqual(['find']);
@@ -486,6 +490,14 @@ describe('preview runtime', () => {
     expect(empty.error).toContain('rendered nothing');
     // Content a story appends to <body> (a portal) is its output.
     expect(await runtime.test('button--portaled')).toMatchObject({ status: 'passed' });
+
+    // A visual test mode renders with its globals; the next story starts from the initial ones.
+    expect(await runtime.test('button--played', { viewport: 'tablet' })).toMatchObject({
+      status: 'passed',
+    });
+    expect(runtime.visualViewport()).toEqual({ width: 834, height: 1112 });
+    await runtime.test('button--played');
+    expect(runtime.visualViewport()).toBeNull();
   }, 15_000);
 
   test('play with mount renders only when mount() is called; afterEach runs after play', async () => {
@@ -543,7 +555,7 @@ describe('preview runtime', () => {
     deliver({ type: 'somethingElse' });
     globalThis.dispatchEvent(
       new MessageEvent('message', {
-        data: { 'web-catalog': true, type: 'rerun' },
+        data: { soroe: true, type: 'rerun' },
         origin: 'https://evil.example',
       }),
     );

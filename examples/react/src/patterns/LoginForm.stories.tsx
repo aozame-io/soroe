@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, fn } from 'soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -7,7 +7,7 @@ const meta = {
   title: 'Patterns/LoginForm',
   component: LoginForm,
   args: { onSubmit: fn() },
-  // Visual tests: also screenshot a phone-sized viewport (web-catalog test --visual)
+  // Visual tests: also screenshot a phone-sized viewport (soroe test --visual)
   parameters: {
     visual: {
       viewports: [
@@ -42,7 +42,7 @@ export const InvalidSubmit: Story = {
   },
 };
 
-/** Written like a Storybook interaction test (`storybook/test` → `web-catalog/test`). */
+/** Written like a Storybook interaction test (`storybook/test` → `soroe/test`). */
 export const ValidSubmit: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');

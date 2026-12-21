@@ -6,6 +6,7 @@ import { relative } from 'node:path';
 
 import { STORY_SOURCES } from './client/preview/storySources';
 import { analyzeCsf, cachedStorySources } from './indexer';
+import { importPathOf } from './storiesSpec';
 
 /** Export name → source of the story files' stories, from the index when it read the same text. */
 function sourcesOf(file: string, original: string, rel: string): Record<string, string> {
@@ -27,6 +28,6 @@ export function withStorySources(
   const rel = relative(root, file).replaceAll('\\', '/');
   const sources = sourcesOf(file, original, rel);
   if (Object.keys(sources).length === 0) return code;
-  const key = JSON.stringify(`./${rel}`);
+  const key = JSON.stringify(importPathOf(rel));
   return `${code}\n;(globalThis[Symbol.for(${JSON.stringify(STORY_SOURCES)})] ??= new Map()).set(${key}, ${JSON.stringify(sources)});\n`;
 }

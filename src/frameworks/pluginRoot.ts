@@ -5,8 +5,8 @@ import { decodeStories, STORIES_ENV } from '../devBunfig';
 import { isRecord } from '../guards';
 
 /**
- * `Bun.build` passes the project root (web-catalog sets it). Bun's dev server passes the folder of
- * the bunfig it read, which for `web-catalog dev` is the generated one in the cache folder: there
+ * `Bun.build` passes the project root (soroe sets it). Bun's dev server passes the folder of
+ * the bunfig it read, which for `soroe dev` is the generated one in the cache folder: there
  * the project comes with the dev plugins' settings (devBunfig.ts).
  */
 export function pluginRoot(build: PluginBuilder): string {

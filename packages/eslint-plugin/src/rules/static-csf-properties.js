@@ -25,7 +25,7 @@ const isStringArray = (node) =>
 const TAGS = { isValid: isStringArray, expected: 'an inline array of string literals' };
 
 /**
- * What web-catalog's indexer can read without running the file. It reads the text of the object
+ * What soroe's indexer can read without running the file. It reads the text of the object
  * literal, so (unlike Storybook) a `const` holding the value is not followed.
  * @type {Record<string, { isValid: (node: Node) => boolean, expected: string }>}
  */
@@ -98,19 +98,19 @@ export default defineRule(
   {
     type: 'problem',
     hasSuggestions: true,
-    docs: { description: 'CSF properties that web-catalog reads statically must be analyzable' },
+    docs: { description: 'CSF properties that soroe reads statically must be analyzable' },
     messages: {
       dynamicProperty:
-        'web-catalog indexes stories without running them, so `{{property}}` must be {{expected}}. A dynamic value breaks indexing for this file.',
+        'soroe indexes stories without running them, so `{{property}}` must be {{expected}}. A dynamic value breaks indexing for this file.',
       propertyBeforeSpread:
-        'web-catalog reads `{{property}}` statically, but a later spread can override it at runtime. Move it after the spread so the index matches what renders.',
+        'soroe reads `{{property}}` statically, but a later spread can override it at runtime. Move it after the spread so the index matches what renders.',
       movePropertyAfterSpread: 'Move `{{property}}` after the spread',
       unresolvableFactoryMeta:
-        '`.meta()` must be given an inline object literal (or a `const` in this file holding one); otherwise web-catalog indexes this file as if the meta were empty.',
+        '`.meta()` must be given an inline object literal (or a `const` in this file holding one); otherwise soroe indexes this file as if the meta were empty.',
       invalidPreviewImport:
-        'The `preview` factory must be imported from your preview file (`.web-catalog/preview`); web-catalog cannot index this file otherwise.',
+        'The `preview` factory must be imported from your preview file (`.soroe/preview`); soroe cannot index this file otherwise.',
       tagsAssignment:
-        'web-catalog reads story tags from the story object only. Write `tags: [...]` inside the story instead of assigning `{{story}}.tags`.',
+        'soroe reads story tags from the story object only. Write `tags: [...]` inside the story instead of assigning `{{story}}.tags`.',
     },
     schema: [],
   },

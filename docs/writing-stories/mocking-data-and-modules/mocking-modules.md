@@ -2,16 +2,16 @@
 
 When a component imports a function that only works in the real application (reading a session,
 sending analytics, calling an SDK), replace the module in the catalog without touching the component.
-web-catalog rewrites the import while bundling, so the mock applies on the dev server, in static
-builds and in `web-catalog test`.
+Soroe rewrites the import while bundling, so the mock applies on the dev server, in static
+builds and in `soroe test`.
 
 ## Register the modules to mock
 
 Call `sb.mock()` in the preview file, with a dynamic `import()` of the module. The calls are read when
 the catalog is built, so write the path as a string literal:
 
-```ts file=.web-catalog/preview.ts
-import { sb, type Preview } from 'web-catalog';
+```ts file=.soroe/preview.ts
+import { sb, type Preview } from 'soroe';
 
 // Every exported function becomes a spy that returns undefined
 sb.mock(import('../src/lib/session'));
@@ -22,10 +22,10 @@ const preview: Preview = {};
 export default preview;
 ```
 
-The `mocks` option of `web-catalog.config.ts` does the same, and also accepts package names:
+The `mocks` option of `soroe.config.ts` does the same, and also accepts package names:
 
-```ts file=web-catalog.config.ts project=config
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts project=config
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   mocks: ['./src/lib/analytics.ts', { path: './src/lib/api.ts', spy: true }],
@@ -38,8 +38,8 @@ Use `mocked()` to reach the spy with its types, and set its behavior in `beforeE
 before every render, so each story starts from a clean state:
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, mocked } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, mocked } from 'soroe/test';
 
 import { getCurrentUser } from '../lib/session';
 import { Greeting } from './Greeting';
@@ -71,15 +71,15 @@ To provide a hand-written replacement instead of automatic spies, put a file wit
 project root.
 
 ```ts file=src/lib/__mocks__/analytics.ts project=config
-import { fn } from 'web-catalog/test';
+import { fn } from 'soroe/test';
 
 /** Records events instead of sending them. */
 export const track = fn().mockName('track');
 ```
 
 ```tsx file=src/components/TrackedButton.stories.tsx project=config
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect } from 'soroe/test';
 
 import { track } from '../lib/analytics';
 

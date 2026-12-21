@@ -41,9 +41,9 @@ describe('watchProject', () => {
     const seen = await project();
     await writeFile(join(root, 'node_modules/pkg/index.js'), '');
     await writeFile(join(root, 'src/deep/a.stories.ts'), '');
-    await writeFile(join(root, 'web-catalog.config.ts'), '');
+    await writeFile(join(root, 'soroe.config.ts'), '');
     await until(seen, join('src', 'deep', 'a.stories.ts'));
-    await until(seen, 'web-catalog.config.ts');
+    await until(seen, 'soroe.config.ts');
     expect([...seen].some((f) => f.startsWith('node_modules'))).toBe(false);
   });
 

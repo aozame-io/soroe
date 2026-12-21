@@ -1,5 +1,5 @@
 /**
- * `web-catalog/test`: the same API as Storybook's `storybook/test`, built on the same libraries
+ * `soroe/test`: the same API as Storybook's `storybook/test`, built on the same libraries
  * (Testing Library, user-event, jest-dom and Vitest's expect / spy).
  *
  * `expect` matchers, `userEvent`, `fireEvent` and Testing Library's `find*` / `waitFor*` are

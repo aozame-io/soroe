@@ -37,6 +37,15 @@ test('static build produces a self-contained catalog', async () => {
   expect(iframe).not.toContain('<style>');
   expect(index).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
   expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js">/u);
+  // the docgen of Button (props, doc comments, enum values, defaults) ships with its stories
+  const chunks = await Promise.all(
+    res.files.filter((f) => f.endsWith('.js')).map((f) => Bun.file(join(outDir, f)).text()),
+  );
+  const chunk = chunks.find((c) => c.includes('{displayName:"Button"')) ?? '';
+  expect(chunk).toContain('{displayName:"Button"');
+  expect(chunk).toContain('description:"Visual style of the button"');
+  expect(chunk).toContain(`raw:'"small" | "medium" | "large"'`);
+  expect(chunk).toContain(`defaultValue:{value:"'medium'"}`);
 });
 
 test('a rebuild of unchanged sources gives the same file names', async () => {
@@ -117,7 +126,7 @@ test('bunfig.toml plugins are used by the static build (Tailwind CSS v4)', async
 
 test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
   const root = join(import.meta.dir, '../examples/react');
-  const copy = join(root, 'node_modules/.cache/web-catalog/renderers/react.tsx');
+  const copy = join(root, 'node_modules/.cache/soroe/renderers/react.tsx');
   const { writePreviewEntry } = await import('../src/builder');
   const { loadConfig } = await import('../src/config');
   const entry = await writePreviewEntry(await loadConfig(root), []);

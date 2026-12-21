@@ -27,7 +27,7 @@ export function previewLayers(value: unknown): unknown[] {
   return [...layers, value];
 }
 
-export const TESTS = Symbol.for('web-catalog.storyTests');
+export const TESTS = Symbol.for('soroe.storyTests');
 
 /** Tests added with `<Story>.test()`, in order. */
 export function storyTests(story: unknown): Tagged[] {

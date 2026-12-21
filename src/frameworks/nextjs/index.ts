@@ -2,14 +2,14 @@
  * Config preset for Next.js projects:
  *
  * ```ts
- * // web-catalog.config.ts
- * import { defineConfig } from 'web-catalog';
- * import { nextjs } from 'web-catalog/nextjs';
+ * // soroe.config.ts
+ * import { defineConfig } from 'soroe';
+ * import { nextjs } from 'soroe/nextjs';
  *
  * export default defineConfig({ ...nextjs(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`web-catalog/nextjs/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`soroe/nextjs/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';
@@ -28,7 +28,7 @@ export function nextjs(options: NextjsOptions = {}): UserConfig {
     framework: ownPath('#internal/frameworks/nextjs/preset'),
     stories: ['{app,src,components,ui}/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['{app,src,components,ui,docs}/**/*.mdx', 'docs/**/*.md'],
-    // `web-catalog build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml
+    // `soroe build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml
     define: publicEnv(root, 'NEXT_PUBLIC_', (k) => `process.env.${k}`),
   };
 }

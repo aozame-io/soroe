@@ -233,9 +233,7 @@ describe('next/font', () => {
     });
     font.googleFont('Inter', { weight: '400', style: 'italic', variable: '--font-sans' }, true);
     expect(document.querySelectorAll('link[href*="family=Inter"]')).toHaveLength(1);
-    expect(document.querySelector('style[data-web-catalog-font]')?.textContent).toContain(
-      '--font-sans',
-    );
+    expect(document.querySelector('style[data-soroe-font]')?.textContent).toContain('--font-sans');
     const mono = font.googleFont(
       'Roboto Mono',
       { weight: ['400', '700'], fallback: ['monospace'] },
@@ -265,7 +263,7 @@ describe('next/font', () => {
       { './a.woff2': '/assets/a.woff2' },
     );
     expect(local.className).toMatch(/^__className_local_font_\d+$/u);
-    const css = [...document.querySelectorAll('style[data-web-catalog-font]')]
+    const css = [...document.querySelectorAll('style[data-soroe-font]')]
       .map((s) => s.textContent)
       .join('\n');
     expect(css).toContain('src:url("/assets/a.woff2")');

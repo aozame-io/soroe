@@ -4,7 +4,7 @@ Some components only make sense together: a `List` with `ListItem` rows, a `Tabs
 Write the stories for the parent and render the children in `render`.
 
 ```tsx file=src/components/List.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { List } from './List';
 import { ListItem } from './ListItem';
@@ -44,7 +44,7 @@ When the child component has stories of its own, reuse their args so the parent'
 them:
 
 ```tsx file=src/components/ListItem.stories.tsx project=main,reuse
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { ListItem } from './ListItem';
 
@@ -57,7 +57,7 @@ export const Unselected: Story = { args: { selected: false, children: 'Other ite
 ```
 
 ```tsx file=src/components/List.stories.tsx project=reuse
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { List } from './List';
 import { ListItem } from './ListItem';
@@ -79,12 +79,12 @@ export const Mixed: StoryObj<typeof meta> = {
 ## Subcomponents
 
 On a docs page (with the `autodocs` tag), the args table gets one tab for the component and one for
-each entry of `subcomponents`. web-catalog does not read component types, so the rows of a
-subcomponent come from `parameters.docs.extractArgTypes`, a function that receives the component
-and returns its argTypes:
+each entry of `subcomponents`. The rows come from each component's props
+([docgen](../writing-docs/autodocs.md#docgen)); `parameters.docs.extractArgTypes`, a function that
+receives the component and returns its argTypes, replaces that:
 
 ```tsx file=src/components/ListDocs.stories.tsx
-import type { ArgTypes, Meta, StoryObj } from 'web-catalog';
+import type { ArgTypes, Meta, StoryObj } from 'soroe';
 
 import { List } from './List';
 import { ListItem } from './ListItem';

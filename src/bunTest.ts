@@ -2,14 +2,14 @@
  * Stories as `bun test` tests.
  *
  *   // stories.test.ts — one file runs every story of the catalog
- *   import { testAllStories } from 'web-catalog/bun-test';
+ *   import { testAllStories } from 'soroe/bun-test';
  *   await testAllStories();
  *
  *   // or one stories file at a time
  *   import * as stories from './Button.stories';
  *   await testStories(stories);
  *
- * Renderer, preview file and story globs come from `web-catalog.config.*`, so the tests render
+ * Renderer, preview file and story globs come from `soroe.config.*`, so the tests render
  * stories exactly like the catalog does. bun test has no DOM: register happy-dom first
  * (`@happy-dom/global-registrator` in a `[test] preload`).
  */
@@ -26,7 +26,7 @@ import { titleFor } from './storiesSpec';
 import { registerStoryTests, toPreview, type StoryTestOptions, type TagFilter } from './storyTest';
 
 export type BunStoryTestOptions = {
-  /** Folder with `web-catalog.config.*`. Default: the current directory. */
+  /** Folder with `soroe.config.*`. Default: the current directory. */
   cwd?: string | undefined;
   /** Only story files whose path (relative to the root) contains this text. */
   filter?: string | undefined;
@@ -76,13 +76,13 @@ function loadProject(cwd: string | undefined): Promise<Project> {
 function assertDom(): void {
   if (typeof document !== 'undefined') return;
   throw new Error(
-    'web-catalog/bun-test needs a DOM. Add `preload = ["./happydom.ts"]` under [test] in bunfig.toml ' +
+    'soroe/bun-test needs a DOM. Add `preload = ["./happydom.ts"]` under [test] in bunfig.toml ' +
       'with `GlobalRegistrator.register()` from @happy-dom/global-registrator.',
   );
 }
 
 function asModule(value: unknown): CsfModule {
-  if (!isRecord(value)) throw new TypeError('web-catalog: a stories file must be an ES module');
+  if (!isRecord(value)) throw new TypeError('soroe: a stories file must be an ES module');
   return value;
 }
 

@@ -68,7 +68,7 @@ export function a11yView(app: App): HTMLElement {
   const summary =
     a11y.violations.length === 0
       ? 'No violations found.'
-      : `${String(a11y.violations.length)} violation${a11y.violations.length === 1 ? '' : 's'}${a11y.mode === 'error' ? ' (fails web-catalog test)' : ''}`;
+      : `${String(a11y.violations.length)} violation${a11y.violations.length === 1 ? '' : 's'}${a11y.mode === 'error' ? ' (fails soroe test)' : ''}`;
   return h(
     'div',
     { class: 'wc-a11y' },

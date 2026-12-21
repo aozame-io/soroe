@@ -1,0 +1,136 @@
+/**
+ * Which component a story file documents, as Storybook's docgen picks it: the meta's `component`,
+ * else the JSX component (imported, not declared in the file) whose name the title contains,
+ * preferring the outermost one. Read from the source text.
+ */
+import { matching, skipTrivia } from './source';
+
+type Binding = { spec: string; imported: string };
+
+export type StoryComponents = {
+  /** Local name → where it is imported from. */
+  bindings: Map<string, Binding>;
+  component?: string | undefined;
+  subcomponents: string[];
+  title?: string | undefined;
+  /** The capitalized JSX element names the file uses. */
+  jsx: Set<string>;
+  /** JSX component name → how deep its outermost use is nested (0: not inside other JSX). */
+  depths: () => Map<string, number>;
+};
+
+const IMPORT =
+  /\bimport\s+(?!type\b)(?<what>[\w$]+\s*,?\s*(?:\{[^}]*\})?|\{[^}]*\})\s*from\s*['"](?<spec>[^'"]+)['"]/gu;
+
+function importBindings(src: string): Map<string, Binding> {
+  const out = new Map<string, Binding>();
+  for (const m of src.matchAll(IMPORT)) {
+    const spec = m.groups?.['spec'] ?? '';
+    const what = m.groups?.['what'] ?? '';
+    const def = /^(?<id>[\w$]+)/u.exec(what)?.groups?.['id'];
+    if (def !== undefined) out.set(def, { spec, imported: 'default' });
+    const named = /\{(?<list>[^}]*)\}/u.exec(what)?.groups?.['list'] ?? '';
+    for (const item of named.split(',')) {
+      const [imported = '', local = imported] = item
+        .replace(/^\s*type\s+/u, '')
+        .split(/\s+as\s+/u)
+        .map((s) => s.trim());
+      if (local !== '' && !/^\s*type\s/u.test(item)) out.set(local, { spec, imported });
+    }
+  }
+  return out;
+}
+
+/** Index of the `>` that ends the tag whose attributes start at `i` (`{…}` values skipped). */
+function tagEnd(src: string, i: number): number {
+  let j = i;
+  while (j < src.length && src[j] !== '>') {
+    const skipped = skipTrivia(src, j);
+    if (skipped === j) {
+      j = src[j] === '{' ? matching(src, j) + 1 : j + 1;
+    } else {
+      j = skipped;
+    }
+  }
+  return j;
+}
+
+/** Nesting depth of each capitalized JSX element's outermost use. */
+function jsxDepths(src: string): Map<string, number> {
+  const out = new Map<string, number>();
+  const stack: boolean[] = [];
+  const tag = /^<(?<close>\/)?(?<name>[A-Za-z][\w$.:-]*)?/u;
+  for (let i = 0; i < src.length; i += 1) {
+    const skipped = skipTrivia(src, i);
+    if (skipped !== i) {
+      i = skipped - 1;
+      continue;
+    }
+    if (src[i] !== '<') continue;
+    const m = tag.exec(src.slice(i, i + 80));
+    // `a < b`, generics: not JSX
+    if (
+      m === null ||
+      (m.groups?.['name'] === undefined && src[i + 1] !== '>' && src[i + 1] !== '/')
+    )
+      continue;
+    const name = m.groups?.['name'] ?? '';
+    if (m.groups?.['close'] !== undefined) {
+      stack.pop();
+      continue;
+    }
+    // as Storybook counts: elements that wrap it, fragments (`<>`) not
+    const depth = stack.filter(Boolean).length;
+    if (/^[A-Z]/u.test(name) && (out.get(name) ?? Infinity) > depth) out.set(name, depth);
+    // a self-closing element doesn't open a level
+    const end = tagEnd(src, i + 1);
+    if (src[end - 1] !== '/') stack.push(name !== '');
+  }
+  return out;
+}
+
+export function storyComponents(src: string): StoryComponents {
+  const component = /\bcomponent\s*:\s*(?<c>[\w$.]+)/u.exec(src)?.groups?.['c'];
+  const subs = /\bsubcomponents\s*:\s*\{(?<list>[^}]*)\}/u.exec(src)?.groups?.['list'] ?? '';
+  const subcomponents = subs
+    .split(',')
+    .map((s) => (s.includes(':') ? s.split(':')[1] : s)?.trim() ?? '')
+    .filter((s) => /^[\w$.]+$/u.test(s));
+  const title = /\btitle\s*:\s*(?<q>['"`])(?<t>[^'"`]*)\k<q>/u.exec(src)?.groups?.['t'];
+  return {
+    bindings: importBindings(src),
+    component,
+    subcomponents,
+    title,
+    jsx: new Set([...src.matchAll(/<(?<n>[A-Z][\w$.]*)/gu)].map((m) => m.groups?.['n'] ?? '')),
+    depths: () => jsxDepths(src),
+  };
+}
+
+/** Storybook's findMatchingComponent: the meta's component, else the best title match. */
+export function mainComponent(found: StoryComponents, fallbackTitle: string): string | undefined {
+  if (found.component !== undefined) return found.component;
+  const title = (found.title ?? fallbackTitle).replaceAll(/\s+/gu, '');
+  const matches = [...found.jsx]
+    .filter((name) => found.bindings.has(name.split('.')[0] ?? ''))
+    .toSorted((a, b) => a.localeCompare(b))
+    .filter((name) => {
+      // `Radio.Group` matches by its import too (a title "Radio")
+      const local = name.split('.')[0] ?? '';
+      const b = found.bindings.get(local);
+      return (
+        title.includes(name) ||
+        title.includes(local) ||
+        (b !== undefined && b.imported !== 'default' && title.includes(b.imported))
+      );
+    });
+  let best = matches[0];
+  // nesting only decides between several matches (reading it is the costly part)
+  if (matches.length < 2) return best;
+  const depth = found.depths();
+  for (const cur of matches) {
+    if (depth.get(cur) === 0) return cur;
+    if ((depth.get(cur) ?? Infinity) < (depth.get(best ?? '') ?? Infinity)) best = cur;
+  }
+  return best;
+}

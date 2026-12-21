@@ -11,6 +11,7 @@ import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, StoryIndex } from '../../types';
 import { parseArgsParam } from '../../urlArgs';
+import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
@@ -87,7 +88,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   try {
     await runBeforeAll(readAnnotations(preview).beforeAll);
   } catch (error) {
-    console.error('[web-catalog] Error in beforeAll hook:', error);
+    console.error('[soroe] Error in beforeAll hook:', error);
   }
   const index = await fetchIndex();
   const loader = createLoader(options.importers);
@@ -119,7 +120,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     },
     navigate: (target) => {
       const id = resolveStoryId(entries, target);
-      if (id === undefined) console.warn('[web-catalog] no story matches', target);
+      if (id === undefined) console.warn('[soroe] no story matches', target);
       else post({ type: 'navigate', id });
     },
     rerender: () => void run(() => controller.rerender()),
@@ -131,7 +132,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     try {
       setupOf(addon)?.(previewApi);
     } catch (error) {
-      console.error('[web-catalog] addon setup failed', error);
+      console.error('[soroe] addon setup failed', error);
     }
   }
 
@@ -204,30 +205,53 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   }
 
   // Expose for automation / test runners.
+  const modeKeys = new Set<string>();
+  let testGlobals: Record<string, unknown> = globals;
   Object.assign(globalThis, {
-    __WEB_CATALOG__: {
+    __SOROE__: {
       index,
       controller,
       storiesOf,
       serializable,
-      /** Render one story (loaders, beforeEach, play, a11y) and report what happened. */
-      test: async (storyId: string) => {
+      /**
+       * Render one story (loaders, beforeEach, play, a11y) and report what happened. Every story
+       * starts from the preview's initial globals; `modeGlobals` (a visual test mode) go on top.
+       */
+      test: async (storyId: string, modeGlobals: Record<string, unknown> = {}) => {
         controller.a11yOn();
         recorder.reset(storyId);
-        await controller.select(storyId, 'story', {}, {});
+        // Globals merge, so keys an earlier mode added are cleared before the new ones go on.
+        const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
+        for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
+        testGlobals = { ...cleared, ...globals, ...modeGlobals };
+        await controller.select(storyId, 'story', {}, testGlobals);
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return recorder.result(storyId);
       },
       /**
-       * For `web-catalog test --visual`: `parameters.visual` of the story on screen. The
+       * For `soroe test --visual`: `parameters.visual` of the story on screen. The
        * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
        */
       visualParameters: () => {
         const prepared = controller.current?.prepared;
-        const visual: unknown = prepared?.parameters['visual'];
-        if (prepared?.tags.includes('!visual') !== true) return serializable(visual);
-        const data = serializable(visual);
-        return { ...(isRecord(data) ? data : {}), disable: true };
+        const visual: unknown = serializable(prepared?.parameters['visual']);
+        const chromatic: unknown = serializable(prepared?.parameters['chromatic']);
+        if (prepared?.tags.includes('!visual') !== true) return { visual, chromatic };
+        return { visual: { ...(isRecord(visual) ? visual : {}), disable: true }, chromatic };
+      },
+      /**
+       * Pixel size of `globals.viewport` (the story's own globals win, as on screen; then the
+       * mode's; then the preview's), resolved against `parameters.viewport.options` as the
+       * toolbar does. `null` = no viewport set.
+       */
+      visualViewport: (modeGlobals: Record<string, unknown> = {}) => {
+        const prepared = controller.current?.prepared;
+        if (prepared === undefined) return null;
+        const size = viewportSize(
+          { ...testGlobals, ...modeGlobals, ...prepared.storyGlobals },
+          prepared.parameters,
+        );
+        return size === undefined ? null : { width: size.w, height: size.h };
       },
       prepareCapture,
       endCapture,

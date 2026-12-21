@@ -1,4 +1,4 @@
-import { assert, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { assert, waitFor, type Meta, type StoryObj } from 'soroe';
 
 import PostFooter from './PostFooter.astro';
 

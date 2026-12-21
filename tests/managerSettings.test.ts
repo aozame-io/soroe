@@ -24,7 +24,7 @@ beforeAll(async () => {
     url: '/?path=/settings/shortcuts',
     entries: [entry('Button', 'Primary'), entry('Button', 'Secondary'), entry('Card', 'Basic')],
     fetchOther: (url, init) => {
-      if (!url.endsWith('/__web-catalog/open-in-editor')) return undefined;
+      if (!url.endsWith('/__soroe/open-in-editor')) return undefined;
       editorCalls.push(JSON.parse(typeof init?.body === 'string' ? init.body : ''));
       return editorAnswer();
     },
@@ -108,7 +108,7 @@ describe('settings pages', () => {
   test('tabs, Escape and the close button', () => {
     $$('.wc-settings .wc-tab')[0]?.click();
     expect(path()).toBe('/settings/about');
-    expect($('.wc-about').textContent).toContain('You are on web-catalog 0.0.9.');
+    expect($('.wc-about').textContent).toContain('You are on soroe 0.0.9.');
     key('Escape');
     expect(app().classList.contains('is-page')).toBe(false);
     expect(path()).toBe('/story/button--primary');
@@ -159,7 +159,7 @@ describe('sidebar menu', () => {
     open();
     const titles = $$('.wc-sidebar-menu .wc-menu-title').map((t) => t.textContent);
     expect(titles.join(' | ')).toBe(
-      'About web-catalog | Keyboard shortcuts | Show sidebar | Show toolbar | Show addons panel | ' +
+      'About soroe | Keyboard shortcuts | Show sidebar | Show toolbar | Show addons panel | ' +
         'Previous component or page | Next component or page | Previous story | Next story | ' +
         'Collapse all | Say hi',
     );

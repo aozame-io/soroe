@@ -186,9 +186,9 @@ run = [
 ]
 
 [tasks."lint:deps"]
-description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）確かめる"
+description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）、本体と packages/* の version が同じか確かめる"
 depends = ["setup"]
-run = ["bunx syncpack lint", "bun dedupe --check"]
+run = ["bunx syncpack lint", "bun dedupe --check", "scripts/release.sh check"]
 
 [tasks."lint:actions"]
 description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
@@ -237,7 +237,7 @@ depends = ["setup"]
 run = ["bun test --isolate --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
-description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"
+description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
@@ -272,7 +272,7 @@ run = [
 ]
 
 [tasks."test:examples"]
-description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
+description = "例のカタログの全ストーリーを bun test で回す（soroe/bun-test。happy-dom の上で描画・play・a11y）"
 depends = ["setup"]
 # 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
 dir = "examples"
@@ -349,6 +349,11 @@ run = "bunx --bun playwright test -c e2e"
 description = "E2E が使う Chromium を入れる（初回と @playwright/test を上げたとき）。CI は --with-deps で OS のライブラリも入れる"
 depends = ["setup"]
 run = "bunx --bun playwright install chromium"
+
+[tasks."release:version"]
+description = "本体と packages/* の version を一緒に上げる（引数は patch か x.y.z）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
+depends = ["setup"]
+run = "scripts/release.sh version"
 
 # --- 依存・シークレット --------------------------------------------------------
 

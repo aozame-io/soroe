@@ -1,7 +1,7 @@
 /**
  * `storybook/manager-api` for React addons (compat mode, `managerMode: 'react'`).
  *
- * The same registry as the lightweight API (`web-catalog/manager`), but `render` is a React
+ * The same registry as the lightweight API (`soroe/manager`), but `render` is a React
  * component: each addon element gets its own React root inside the DOM node the UI shows, and the
  * hooks are real React hooks that re-render when the story, args, globals or addon state change.
  */
@@ -26,6 +26,7 @@ import {
   useStorybookState as lightState,
   type StorybookState,
 } from '../client/manager/hooks';
+import { internal_fullStatusStore as fullStatusStore } from '../client/manager/statusApi';
 import {
   addons as core,
   types,
@@ -35,11 +36,13 @@ import {
   type Listener,
 } from '../client/manager/storybookApi';
 import { SHARED_STATE_CHANGED } from '../coreEvents';
+import type { StatusesByStoryIdAndTypeId } from '../statusStore';
 import { ThemeProvider } from './styled';
 import { managerTheme } from './theming';
 
 export { types, type API } from '../client/manager/storybookApi';
 export type { StorybookState } from '../client/manager/hooks';
+export { experimental_getStatusStore, internal_fullStatusStore } from '../client/manager/statusApi';
 
 let version = 0;
 const subscribers = new Set<() => void>();
@@ -198,4 +201,17 @@ export function useSharedState<S>(stateId: string, defaultState: S): [S, Setter<
     [api, emit, set, stateId],
   );
   return [value, share];
+}
+
+/** Storybook's `experimental_useStatusStore(selector)`: re-renders when a status changes. */
+export function experimental_useStatusStore(): StatusesByStoryIdAndTypeId;
+export function experimental_useStatusStore<T>(
+  selector: (statuses: StatusesByStoryIdAndTypeId) => T,
+): T;
+export function experimental_useStatusStore<T>(
+  selector?: (statuses: StatusesByStoryIdAndTypeId) => T,
+): T | StatusesByStoryIdAndTypeId {
+  // oxlint-disable-next-line react-hooks/rules-of-hooks -- Storybook の名前（experimental_ 付き）のままのフック
+  const all = useSyncExternalStore(fullStatusStore.onAllStatusChange, fullStatusStore.getAll);
+  return selector === undefined ? all : selector(all);
 }

@@ -36,7 +36,7 @@ export function renderPage(): void {
   try {
     view.replaceChildren(page.render() ?? '');
   } catch (error) {
-    console.error(`[web-catalog] page "${page.id}" failed to render`, error);
+    console.error(`[soroe] page "${page.id}" failed to render`, error);
     view.replaceChildren(h('pre', { class: 'wc-error' }, String(error)));
   }
 }

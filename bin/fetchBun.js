@@ -3,14 +3,14 @@
  * bun がどこにも無いとき、bun の実行ファイルを 1 回だけ取ってきて手元のキャッシュに置く（bin/cli.js から呼ばれる）。
  *
  * **なぜ依存（optionalDependencies）に入れないか。** 実行ファイルは圧縮して 80 MB・展開して 150 MB 前後あり、
- * web-catalog を入れるたびに全員が落とすことになる。setup-bun などで bun がもう居る CI や、bun install で
+ * soroe を入れるたびに全員が落とすことになる。setup-bun などで bun がもう居る CI や、bun install で
  * 入れる人には使われないのに、インストールの時間と容量のほとんどを占めていた。そこで bun が見つからない
  * ときだけ、ここで取ってくる。
  *
  * - 取ってくるのは `@oven/bun-<OS>-<CPU>@<版>`。版と sha512 は ./bunDist.json に固定してあり
  *   （`mise run update:bun-dist` で作る）、ハッシュが合わなければ捨てて止まる
  * - 取得は `npm pack` に任せる。.npmrc のレジストリ・プロキシ・認証・CA をそのまま使える
- * - 置き場所は `WEB_CATALOG_CACHE_DIR`、無ければ OS のキャッシュ置き場の `web-catalog/`。
+ * - 置き場所は `SOROE_CACHE_DIR`、無ければ OS のキャッシュ置き場の `soroe/`。
  *   プロジェクトをまたいで 1 回で済み、CI ではこのディレクトリをキャッシュすれば 2 回目から落とさない
  */
 import { createHash } from 'node:crypto';
@@ -53,13 +53,13 @@ import { gunzipSync } from 'node:zlib';
  * @returns {string}
  */
 export function cacheDir(env, platform, home) {
-  const own = env['WEB_CATALOG_CACHE_DIR'];
+  const own = env['SOROE_CACHE_DIR'];
   if (own !== undefined && own !== '') return own;
   if (platform === 'win32')
-    return join(env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local'), 'web-catalog');
-  if (platform === 'darwin') return join(home, 'Library', 'Caches', 'web-catalog');
+    return join(env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local'), 'soroe');
+  if (platform === 'darwin') return join(home, 'Library', 'Caches', 'soroe');
   const xdg = env['XDG_CACHE_HOME'];
-  return join(xdg !== undefined && xdg !== '' ? xdg : join(home, '.cache'), 'web-catalog');
+  return join(xdg !== undefined && xdg !== '' ? xdg : join(home, '.cache'), 'soroe');
 }
 
 /**
@@ -148,7 +148,7 @@ export function fetchBun(io, { dist, names }) {
 
   const mb = Math.round((entry?.unpackedSize ?? 0) / 1e6);
   io.log(
-    `web-catalog: bun ${dist.version} が見つからないので ${name} を取ってきます（展開して約 ${String(mb)} MB。初回だけ）`,
+    `soroe: bun ${dist.version} が見つからないので ${name} を取ってきます（展開して約 ${String(mb)} MB。初回だけ）`,
   );
   io.log(`  置き場所: ${target}`);
   mkdirSync(dir, { recursive: true });
@@ -161,7 +161,7 @@ export function fetchBun(io, { dist, names }) {
     const tgz = readFileSync(join(work, file));
     if (!matchesIntegrity(tgz, entry?.integrity ?? ''))
       throw new Error(
-        `${name}@${dist.version} のハッシュが web-catalog に書かれたものと違います。使わずに止めます`,
+        `${name}@${dist.version} のハッシュが soroe に書かれたものと違います。使わずに止めます`,
       );
     const exe = extractFile(tgz, `package/bin/${io.platform === 'win32' ? 'bun.exe' : 'bun'}`);
     if (exe === undefined)

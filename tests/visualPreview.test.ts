@@ -48,8 +48,13 @@ const root = new FakeElement();
 const styles = new Map<string, FakeElement>();
 const dataset: Record<string, string> = {};
 
+const ignored: FakeElement[] = [];
 const fakeDocument = {
   body: { dataset },
+  documentElement: { clientWidth: 800, clientHeight: 600 },
+  querySelectorAll(selector: string): FakeElement[] {
+    return selector === '.ad,.clock' ? ignored : [];
+  },
   fonts: { ready: Promise.resolve() },
   head: {
     append(el: FakeElement): void {
@@ -91,6 +96,7 @@ beforeEach(() => {
   root.scrollHeight = 0;
   delete dataset['layout'];
   styles.clear();
+  ignored.length = 0;
 });
 
 const child = (rect: Box, decode?: () => Promise<void>): FakeElement => {
@@ -107,7 +113,7 @@ test('captures the content plus a margin, clamped to the root, in page coordinat
     child(box(450, 350, 80, 20)),
     child(box(0, 0, 0, 0)),
   ];
-  expect(await prepareCapture()).toEqual({ x: 384, y: 294, width: 162, height: 102 });
+  expect(await prepareCapture()).toEqual({ x: 384, y: 294, width: 162, height: 102, ignore: [] });
 });
 
 test('content overflowing the root is kept; the margin is not added past the root', async () => {
@@ -115,19 +121,19 @@ test('content overflowing the root is kept; the margin is not added past the roo
   root.rect = box(0, 0, 300, 100);
   root.children = [child(box(0, 0, 280, 90)), child(box(200, 50, 200, 120))];
   // left/top clamp to the root, right/bottom reach the overflowing popover without extra margin
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 400, height: 170 });
+  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 400, height: 170, ignore: [] });
 });
 
 test('fullscreen and empty stories capture the whole root', async () => {
   const { prepareCapture } = await import('../src/client/preview/visual');
   dataset['layout'] = 'fullscreen';
   root.children = [child(box(10, 10, 20, 20))];
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1024, height: 768 });
+  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1024, height: 768, ignore: [] });
   delete dataset['layout'];
   root.children = [];
   root.rect = box(0, 0, 0, 0);
   root.scrollHeight = 0;
-  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1, height: 1 });
+  expect(await prepareCapture()).toEqual({ x: 0, y: 10, width: 1, height: 1, ignore: [] });
 });
 
 test('freezes motion, paints masks, skips bad selectors, waits for images, cleans up', async () => {
@@ -142,7 +148,7 @@ test('freezes motion, paints masks, skips bad selectors, waits for images, clean
       throw new Error('broken image');
     }),
   ];
-  await prepareCapture(['.clock', '::bad(']);
+  await prepareCapture({ mask: ['.clock', '::bad('] });
   const style = styles.get('wc-visual-test');
   expect(style?.textContent).toContain('animation-duration:0s!important');
   expect(style?.textContent).toContain('.clock{background:#ff00ff!important');
@@ -152,11 +158,32 @@ test('freezes motion, paints masks, skips bad selectors, waits for images, clean
   expect(decoded).toBe(1);
 
   // the same <style> is reused, and only invalid selectors leave no mask
-  await prepareCapture(['::bad(']);
+  await prepareCapture({ mask: ['::bad('] });
   expect(styles.size).toBe(1);
   expect(styles.get('wc-visual-test')?.textContent).not.toContain('#ff00ff');
 
   endCapture();
   expect(styles.size).toBe(0);
+  warn.mockRestore();
+});
+
+test('cropToViewport captures the viewport; ignored elements come back relative to the area', async () => {
+  const { prepareCapture } = await import('../src/client/preview/visual');
+  const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+  root.children = [child(box(400, 300, 100, 40))];
+  ignored.push(child(box(410, 305, 20, 10)), child(box(0, 0, 0, 0)));
+  // scrollY is 10: page coordinates, and the ignored box relative to the captured area
+  expect(
+    await prepareCapture({ cropToViewport: true, ignore: ['.ad', '.clock', '::bad('] }),
+  ).toEqual({
+    x: 0,
+    y: 10,
+    width: 800,
+    height: 600,
+    ignore: [{ x: 410, y: 305, width: 20, height: 10 }],
+  });
+  const fitted = await prepareCapture({ ignore: ['.ad', '.clock'] });
+  expect(fitted.ignore).toEqual([{ x: 26, y: 21, width: 20, height: 10 }]);
+  expect(warn).toHaveBeenCalledTimes(1);
   warn.mockRestore();
 });

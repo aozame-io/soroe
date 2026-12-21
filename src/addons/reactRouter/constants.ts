@@ -1,0 +1,17 @@
+// Ported from storybook-addon-remix-react-router 8.0.0, Apache-2.0, Copyright (c) 2023-Present
+// Jonathan MASSUCHETTI (src/addons/reactRouter/LICENSE). Changed for soroe: stricter types,
+// and soroe's preview API instead of Storybook's.
+export const ADDON_ID = 'storybook/react-router-v6';
+export const PANEL_ID = `${ADDON_ID}/panel`;
+export const PARAM_KEY = `reactRouter`;
+
+export const EVENTS = {
+  CLEAR: `${ADDON_ID}/clear`,
+  NAVIGATION: `${ADDON_ID}/navigation`,
+  STORY_LOADED: `${ADDON_ID}/story-loaded`,
+  ROUTE_MATCHES: `${ADDON_ID}/route-matches`,
+  ACTION_INVOKED: `${ADDON_ID}/action_invoked`,
+  ACTION_SETTLED: `${ADDON_ID}/action_settled`,
+  LOADER_INVOKED: `${ADDON_ID}/loader_invoked`,
+  LOADER_SETTLED: `${ADDON_ID}/loader_settled`,
+} as const;

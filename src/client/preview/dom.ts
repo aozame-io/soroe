@@ -8,7 +8,7 @@ import { applyVision } from './vision';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
   const el = parent.querySelector<HTMLElement>(selector);
-  if (el === null) throw new Error(`web-catalog: ${selector} is missing from iframe.html`);
+  if (el === null) throw new Error(`soroe: ${selector} is missing from iframe.html`);
   return el;
 }
 
@@ -26,9 +26,28 @@ export function showError(errorEl: HTMLElement, e: unknown): Error {
 
 let features: Record<string, boolean> = {};
 
+/**
+ * Storybook 11's `features` as its preview sees them (`globalThis.FEATURES`) with nothing configured.
+ * Renderers read some of them, e.g. the web components `render` binds `*-slot` / `*-attr` args only
+ * with `docgenServer`.
+ */
+const STORYBOOK_FEATURES: Readonly<Record<string, boolean>> = {
+  actions: true,
+  backgrounds: true,
+  componentsManifest: true,
+  controls: true,
+  docgenServer: true,
+  highlight: true,
+  interactions: true,
+  measure: true,
+  outline: true,
+  viewport: true,
+};
+
 /** `features` from the config: `backgrounds: false` / `outline: false` turn those globals off. */
 export function setFeatures(next: Record<string, boolean>): void {
   features = next;
+  Reflect.set(globalThis, 'FEATURES', { ...STORYBOOK_FEATURES, ...next });
 }
 
 /** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`. */
@@ -45,8 +64,17 @@ export function applyGlobals(globals: Globals, parameters: Parameters = {}): voi
   applyVision(globals['vision']);
 }
 
+const LAYOUTS = ['centered', 'fullscreen', 'padded'];
+
+/**
+ * `parameters.layout` → Storybook's body classes (`sb-main-padded`...), which projects' CSS may
+ * target too. Docs pages are fullscreen; `'none'` (or an unknown name) leaves the body unstyled.
+ */
 export function setLayout(layout: unknown): void {
-  document.body.dataset['layout'] = typeof layout === 'string' ? layout : 'padded';
+  const name = typeof layout === 'string' ? layout : 'padded';
+  document.body.dataset['layout'] = name;
+  const applied = name === 'docs' ? 'fullscreen' : name;
+  for (const l of LAYOUTS) document.body.classList.toggle(`sb-main-${l}`, l === applied);
 }
 
 const DOCS_VARS = [
@@ -67,7 +95,7 @@ function docsThemeOf(value: unknown): unknown {
 }
 
 /**
- * `parameters.docs.theme` (a theme from `web-catalog/theming`) colors docs pages. Like Storybook,
+ * `parameters.docs.theme` (a theme from `soroe/theming`) colors docs pages. Like Storybook,
  * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
  */
 export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {

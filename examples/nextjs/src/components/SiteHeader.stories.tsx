@@ -1,4 +1,4 @@
-import { assert, find, type Meta, type StoryObj } from 'web-catalog';
+import { assert, find, type Meta, type StoryObj } from 'soroe';
 
 import { SiteHeader } from './SiteHeader';
 

@@ -1,5 +1,5 @@
-import { assert, find, type, waitFor, type Meta, type StoryObj } from 'web-catalog';
-import { getRouter } from 'web-catalog/nextjs/navigation.mock';
+import { assert, find, type, waitFor, type Meta, type StoryObj } from 'soroe';
+import { getRouter } from 'soroe/nextjs/navigation.mock';
 
 import { SearchBox } from './SearchBox';
 

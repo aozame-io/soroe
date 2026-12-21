@@ -2,8 +2,8 @@ import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
 /**
  * The hook that lets the Interactions panel list (and the debugger pause) what a `play` function
- * does. `web-catalog/test` (expect, userEvent, Testing Library) and the small helpers in
- * `web-catalog` call it; the preview installs it while a play function runs.
+ * does. `soroe/test` (expect, userEvent, Testing Library) and the small helpers in
+ * `soroe` call it; the preview installs it while a play function runs.
  */
 export type Instrument = {
   /** An async interaction: listed, and the debugger can pause before it. */
@@ -17,7 +17,7 @@ export type Instrument = {
 };
 
 // On globalThis so that every copy of these modules (stories vs. the preview runtime) shares it.
-const INSTRUMENT = Symbol.for('web-catalog/instrument');
+const INSTRUMENT = Symbol.for('soroe/instrument');
 type Holder = { [INSTRUMENT]?: Instrument | undefined };
 
 function holder(): Holder & typeof globalThis {
@@ -72,7 +72,7 @@ export function describeValue(value: unknown): string {
   return String(value);
 }
 
-/** What `web-catalog/test` gives the preview once loaded (mock resets, `canvas` / `userEvent`). */
+/** What `soroe/test` gives the preview once loaded (mock resets, `canvas` / `userEvent`). */
 export type TestApi = {
   /** Resets spies per `parameters.test` and names the spies in `args` after their arg. */
   resetMocks: (parameters: Record<string, unknown>, args: Record<string, unknown>) => void;
@@ -82,7 +82,7 @@ export type TestApi = {
   };
 };
 
-const TEST_API = Symbol.for('web-catalog/test');
+const TEST_API = Symbol.for('soroe/test');
 type TestHolder = { [TEST_API]?: TestApi | undefined };
 
 export function registerTestApi(api: TestApi): void {
@@ -90,15 +90,15 @@ export function registerTestApi(api: TestApi): void {
   h[TEST_API] = api;
 }
 
-/** Loads `web-catalog/test` (a separate chunk: only stories with a play function pay for it). */
+/** Loads `soroe/test` (a separate chunk: only stories with a play function pay for it). */
 export async function ensureTestApi(): Promise<TestApi> {
   await import('./test');
   const api = loadedTestApi();
-  if (api === undefined) throw new Error('web-catalog/test did not register itself');
+  if (api === undefined) throw new Error('soroe/test did not register itself');
   return api;
 }
 
-/** The loaded `web-catalog/test`, if a story (or a play function) has imported it. */
+/** The loaded `soroe/test`, if a story (or a play function) has imported it. */
 export function loadedTestApi(): TestApi | undefined {
   const h: TestHolder & typeof globalThis = globalThis;
   return h[TEST_API];

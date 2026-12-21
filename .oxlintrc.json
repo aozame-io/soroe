@@ -41,7 +41,9 @@
     "test-results",
     "playwright-report",
     // msw の生成物（npx msw init）。手で直さない
-    "**/mockServiceWorker.js"
+    "**/mockServiceWorker.js",
+    // docgen の試験が読むパッケージの型定義（外のパッケージが出す .d.ts の書き方のまま置く）
+    "tests/fixtures/docgen-package"
   ],
   "rules": {
     // CSS の副作用 import は代入できない。
@@ -916,26 +918,26 @@
   },
   "overrides": [
     {
-      // **ストーリーの書き方の検査**（eslint-plugin-web-catalog の recommended と同じルール）。
+      // **ストーリーの書き方の検査**（@soroe/eslint-plugin の recommended と同じルール）。
       // 使う人に勧めるルールを、自分の例・試験のストーリーにも当てる
       "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
       "rules": {
-        "web-catalog/await-interactions": "error",
-        "web-catalog/context-in-play-function": "error",
-        "web-catalog/default-exports": "error",
-        "web-catalog/hierarchy-separator": "warn",
-        "web-catalog/no-redundant-story-name": "warn",
-        "web-catalog/no-renderer-packages": "error",
-        "web-catalog/prefer-pascal-case": "warn",
-        "web-catalog/static-csf-properties": "error",
-        "web-catalog/story-exports": "error",
-        "web-catalog/use-storybook-expect": "error",
-        "web-catalog/use-storybook-testing-library": "error"
+        "@soroe/await-interactions": "error",
+        "@soroe/context-in-play-function": "error",
+        "@soroe/default-exports": "error",
+        "@soroe/hierarchy-separator": "warn",
+        "@soroe/no-redundant-story-name": "warn",
+        "@soroe/no-renderer-packages": "error",
+        "@soroe/prefer-pascal-case": "warn",
+        "@soroe/static-csf-properties": "error",
+        "@soroe/story-exports": "error",
+        "@soroe/use-storybook-expect": "error",
+        "@soroe/use-storybook-testing-library": "error"
       }
     },
     {
-      "files": ["**/web-catalog.config.{js,cjs,mjs,ts}"],
-      "rules": { "web-catalog/no-uninstalled-addons": "off" }
+      "files": ["**/soroe.config.{js,cjs,mjs,ts}"],
+      "rules": { "@soroe/no-uninstalled-addons": "off" }
     },
     {
       // **ファイル名は camelCase か PascalCase**（部品は PascalCase、それ以外は camelCase）。
@@ -1020,7 +1022,7 @@
       }
     },
     {
-      // web-catalog 自身のファイルを `import.meta.dir` / `import.meta.url` からパスで組み立てるのを禁止する。
+      // soroe 自身のファイルを `import.meta.dir` / `import.meta.url` からパスで組み立てるのを禁止する。
       // 置き場所や形（.ts / .js）を package.json の `imports` だけで決められるよう、src/ownPaths.ts に一元化する。
       "files": ["src/**"],
       "rules": {

@@ -4,7 +4,7 @@ import { readAnnotations } from './annotations';
  * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
  * runs its `play` function and, with `parameters.a11y.test: 'error'`, checks accessibility.
  *
- * Used by the Vitest plugin (`web-catalog/vitest`) and by `web-catalog/bun-test`.
+ * Used by the Vitest plugin (`soroe/vitest`) and by `soroe/bun-test`.
  * Needs a DOM: a real browser (Vitest browser mode) or happy-dom / jsdom.
  */
 import { a11yMode, checkA11y } from './client/preview/a11y';
@@ -26,6 +26,7 @@ import { isRecord } from './guards';
 import { playExtras } from './instrument';
 import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
 import { composeProjectAnnotations } from './projectAnnotations';
+import { rendererOptions } from './rendererOptions';
 import type { Args, Globals, RendererModule } from './types';
 
 /** Which stories become tests, by tag. A story is tested unless it has `!test`. */
@@ -39,7 +40,7 @@ export type TagFilter = {
 };
 
 export type StoryTestOptions = {
-  /** Renderer module (`web-catalog/react`, `web-catalog/vanilla`, `web-catalog/hono` or your own). */
+  /** Renderer module (`soroe/react`, `soroe/vanilla`, `soroe/hono` or your own). */
   renderer: unknown;
   /** Your preview file's default export (global decorators, parameters, globals). */
   preview?: unknown;
@@ -66,7 +67,7 @@ function isFunction(v: unknown): v is (...args: never[]) => unknown {
 export function toRenderer(value: unknown): RendererModule {
   const mod = isRecord(value) && isRecord(value['default']) ? value['default'] : value;
   if (!isRecord(mod) || !isFunction(mod['render']) || !isFunction(mod['unmount']))
-    throw new TypeError('web-catalog: the renderer module must export render() and unmount()');
+    throw new TypeError('soroe: the renderer module must export render() and unmount()');
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- render と unmount が関数であることは上で確かめた。引数の形はレンダラーの約束（RendererModule）に任せる
   return mod as RendererModule;
 }
@@ -197,10 +198,14 @@ export function prepareStories(mod: CsfModule, options: StoryTestOptions): Prepa
   const renderer = toRenderer(options.renderer);
   const preview = toPreview(options.preview) ?? {};
   const prepare = (exportName: string, story: unknown): PreparedStory =>
-    prepareStory(exportName, story, csfMeta(mod), preview, options.title, {
-      defaultRender: renderer.defaultRender,
-      decorated: renderer.decorated,
-    });
+    prepareStory(
+      exportName,
+      story,
+      csfMeta(mod),
+      preview,
+      options.title,
+      rendererOptions(renderer),
+    );
   // A story's `.test()`s (CSF Factories) follow it, as in the index.
   const out: PreparedStory[] = [];
   for (const exportName of storiesOf(mod)) {

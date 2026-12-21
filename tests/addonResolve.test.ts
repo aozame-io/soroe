@@ -21,24 +21,24 @@ describe('addon resolution', () => {
     const addons = await resolveAddons(
       root,
       [
-        'web-catalog/addons/themes',
-        'web-catalog/addons/pseudo-states',
-        'web-catalog/addons/links',
-        'web-catalog/addons/design',
+        'soroe/addons/themes',
+        'soroe/addons/pseudo-states',
+        'soroe/addons/links',
+        'soroe/addons/design',
       ],
       {},
     );
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries, a.previewAnnotations])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')], [join(src, 'measure/preview.ts')]],
-      ['web-catalog/addons/themes', [join(src, 'themes/manager.ts')], []],
+      ['soroe/addons/themes', [join(src, 'themes/manager.ts')], []],
       [
-        'web-catalog/addons/pseudo-states',
+        'soroe/addons/pseudo-states',
         [join(src, 'pseudoStates/manager.ts')],
         [join(src, 'pseudoStates/preview.ts')],
       ],
-      ['web-catalog/addons/links', [], [join(src, 'links/preview.ts')]],
-      ['web-catalog/addons/design', [join(src, 'design/manager.ts')], []],
+      ['soroe/addons/links', [], [join(src, 'links/preview.ts')]],
+      ['soroe/addons/design', [join(src, 'design/manager.ts')], []],
     ]);
   });
 
@@ -53,25 +53,29 @@ describe('addon resolution', () => {
         'storybook-addon-pseudo-states',
         '@storybook/addon-links',
         '@storybook/addon-designs',
+        'storybook-addon-tag-badges',
+        '@vueless/storybook-dark-mode',
         '@chromatic-com/storybook',
         '@storybook/addon-webpack5-compiler-swc',
         // Listed twice (under both names): loaded once.
-        'web-catalog/addons/themes',
+        'soroe/addons/themes',
       ],
       {},
     );
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')]],
-      ['web-catalog/addons/pseudo-states', [join(src, 'pseudoStates/manager.ts')]],
-      ['web-catalog/addons/links', []],
-      ['web-catalog/addons/design', [join(src, 'design/manager.ts')]],
-      ['web-catalog/addons/themes', [join(src, 'themes/manager.ts')]],
+      ['soroe/addons/pseudo-states', [join(src, 'pseudoStates/manager.ts')]],
+      ['soroe/addons/links', []],
+      ['soroe/addons/design', [join(src, 'design/manager.ts')]],
+      ['soroe/addons/tag-badges', [join(src, 'tagBadges/manager.ts')]],
+      ['soroe/addons/dark-mode', [join(src, 'darkMode/manager.ts')]],
+      ['soroe/addons/themes', [join(src, 'themes/manager.ts')]],
     ]);
     const warned = warn.mock.calls.map((c) => String(c[0]));
     warn.mockRestore();
     expect(warned).toHaveLength(2);
-    expect(warned[0]).toContain('web-catalog test --visual');
+    expect(warned[0]).toContain('soroe test --visual');
     expect(warned[1]).toContain('bunfig.toml');
   });
 
@@ -90,9 +94,9 @@ describe('addon resolution', () => {
     expect(real?.id).toBe('@storybook/addon-themes');
     expect(real?.managerEntries[0]).toEndWith('addon-themes/manager.js');
     const [, light] = await resolveAddons(root, ['@storybook/addon-themes'], {});
-    expect(light?.id).toBe('web-catalog/addons/themes');
+    expect(light?.id).toBe('soroe/addons/themes');
     const [, fallback] = await resolveAddons(tmp, ['@storybook/addon-links'], {}, 'react');
-    expect(fallback?.id).toBe('web-catalog/addons/links');
+    expect(fallback?.id).toBe('soroe/addons/links');
   });
 
   test('a local folder with manager / preview files, and a preset with options', async () => {
@@ -135,7 +139,7 @@ describe('addon resolution', () => {
   test('loadConfig reads addons and features from the config file', async () => {
     const root = join(tmp, 'project');
     await Bun.write(
-      join(root, 'web-catalog.config.ts'),
+      join(root, 'soroe.config.ts'),
       "export default { addons: [{ name: './x', options: { a: 1 } }, 42], features: { measure: false, outline: 'no' }, tags: { beta: { defaultFilterSelection: 'exclude', hideFromSidebar: 'yes' }, internal: { hideFromAutodocs: true, defaultFilterSelection: 'maybe' }, junk: 1 } };",
     );
     await Bun.write(join(root, 'x/preview.ts'), 'export {};');

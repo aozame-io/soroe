@@ -1,6 +1,6 @@
 /**
  * MDX docs pages (`*.mdx`). Read statically for the index, and compiled by the MDX addon
- * (`web-catalog-addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
+ * (`@soroe/addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
  * so that both the dev server and `build` import plain JS. Without the addon, `.mdx` files are left
  * out of the catalog with a warning, as Storybook does without its docs addon.
  */
@@ -9,10 +9,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
-import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
+import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
-import { ownDir } from './ownPaths';
-import { type TitleSpec, titleFor } from './storiesSpec';
+import { ownDir, ownPath } from './ownPaths';
+import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -41,7 +41,9 @@ async function resolveImport(
 ): Promise<string | undefined> {
   if (!spec.startsWith('.')) return undefined;
   try {
-    return `./${relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/')}`;
+    return importPathOf(
+      relative(root, await Bun.resolve(spec, dirname(file))).replaceAll('\\', '/'),
+    );
   } catch {
     return undefined;
   }
@@ -91,6 +93,7 @@ export async function indexMdx(
   file: string,
   config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
+  tags: { projectTags: readonly string[]; metaTags: ReadonlyMap<string, readonly string[]> },
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   const info = await analyzeMdx(await Bun.file(file).text(), file, config.root);
@@ -100,10 +103,12 @@ export async function indexMdx(
   const base = {
     name,
     exportName: '',
-    importPath: `./${rel}`,
+    importPath: importPathOf(rel),
     type: 'docs' as const,
+    // As in Storybook: project tags, then the attached CSF file's meta tags.
     tags: combineTags(
-      ...DEFAULT_TAGS,
+      ...tags.projectTags,
+      ...(info.attached === undefined ? [] : (tags.metaTags.get(info.attached) ?? [])),
       info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
     ),
     storiesImports: info.csfImports,
@@ -118,7 +123,10 @@ export async function indexMdx(
       description: docs?.description,
     };
   }
-  const title = info.title ?? titleFor(rel, config.titleSpecs);
+  const title =
+    info.title === undefined
+      ? titleFor(rel, config.titleSpecs)
+      : prefixedTitle(rel, config.titleSpecs, info.title);
   return { ...base, id: toId(title, name), title };
 }
 
@@ -167,15 +175,25 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
   };
 }
 
-const BARE_IMPORT = /(?<head>\bfrom\s*|\bimport\s*)"(?<spec>[^"./][^"]*)"/gu;
+/** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
+const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
 
 /** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
+/** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
+const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
+
 async function resolveBareImports(code: string, fromDir: string): Promise<string> {
   const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
   const resolved = new Map(
     await Promise.all(
       specs.map(
-        async (spec) => [spec, await Bun.resolve(spec, fromDir).catch(() => spec)] as const,
+        async (spec) =>
+          [
+            spec,
+            STORYBOOK_BLOCKS.has(spec)
+              ? ownPath('#internal/client/mdx/blocks')
+              : await Bun.resolve(spec, fromDir).catch(() => spec),
+          ] as const,
       ),
     ),
   );
@@ -192,7 +210,7 @@ async function resolveBareImports(code: string, fromDir: string): Promise<string
 function mdxDir(root: string, cacheDir: string): string {
   const inNodeModules = cacheDir.split(/[\\/]/u).includes('node_modules');
   return inNodeModules
-    ? join(tmpdir(), 'web-catalog-mdx', Bun.hash(root).toString(36))
+    ? join(tmpdir(), 'soroe-mdx', Bun.hash(root).toString(36))
     : join(cacheDir, 'mdx');
 }
 
@@ -205,7 +223,7 @@ export async function compileMdx(
   const addon = mdxAddon(config.addons);
   if (addon === undefined) {
     throw new Error(
-      `${relative(root, file)}: MDX pages need the MDX addon. Install it with "bun add -d ${MDX_ADDON}" and add '${MDX_ADDON}' to addons in web-catalog.config.ts.`,
+      `${relative(root, file)}: MDX pages need the MDX addon. Install it with "bun add -d ${MDX_ADDON}" and add '${MDX_ADDON}' to addons in soroe.config.ts.`,
     );
   }
   const source = await Bun.file(file).text();

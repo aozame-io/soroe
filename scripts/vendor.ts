@@ -1,7 +1,7 @@
 /**
  * Writes vendor/ (`mise run vendor`; `mise install` runs it after `bun install`): the libraries
- * that web-catalog runs in the preview, bundled into its own files so that installing
- * web-catalog installs no dependencies, as Storybook does for `storybook/test`.
+ * that soroe runs in the preview, bundled into its own files so that installing
+ * soroe installs no dependencies, as Storybook does for `storybook/test`.
  *
  * - vendor/testing.js + .d.ts: Testing Library, user-event, jest-dom, Vitest's expect / spy and
  *   chai (entries: scripts/vendor/testing.ts and testing.types.ts). Not minified; the users'
@@ -10,6 +10,7 @@
  *   which the preview loads without the rest. It and testing.js share one copy of @vitest/spy
  *   (vendor/chunk-*.js), so a spy is the same kind of spy everywhere.
  * - vendor/axe.js + .d.ts: axe-core (MPL-2.0), loaded by the A11y check on first use.
+ * - vendor/markdown.js + .d.ts (+ marked.d.ts): marked, loaded by the `<Markdown>` doc block on first use.
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
  * The libraries are devDependencies, so their versions come from bun.lock. vendor/ is not
@@ -27,8 +28,9 @@ const ENTRY = 'scripts/vendor/testing.ts';
 const TYPES_ENTRY = 'scripts/vendor/testing.types.ts';
 const AXE_ENTRY = 'scripts/vendor/axe.ts';
 const SPY_ENTRY = 'scripts/vendor/spy.ts';
+const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
-const STAMP = 'node_modules/.cache/web-catalog-vendor.stamp';
+const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
 /** Packages whose types are inlined into vendor/testing.d.ts (the rest of their graph too). */
 const TYPE_PACKAGES = [
@@ -51,7 +53,15 @@ const TYPE_PACKAGES = [
 
 async function stamp(): Promise<string> {
   const hash = createHash('sha256');
-  const files = ['bun.lock', 'scripts/vendor.ts', ENTRY, TYPES_ENTRY, AXE_ENTRY, SPY_ENTRY];
+  const files = [
+    'bun.lock',
+    'scripts/vendor.ts',
+    ENTRY,
+    TYPES_ENTRY,
+    AXE_ENTRY,
+    SPY_ENTRY,
+    MARKDOWN_ENTRY,
+  ];
   for (const text of await Promise.all(files.map((file) => readFile(file)))) hash.update(text);
   return hash.digest('hex');
 }
@@ -168,14 +178,19 @@ async function write(): Promise<void> {
   await mkdir(OUT, { recursive: true });
   const testing = await bundle([ENTRY, SPY_ENTRY]);
   const axe = await bundle([AXE_ENTRY]);
+  const markdown = await bundle([MARKDOWN_ENTRY]);
   await writeFile(join(OUT, 'testing.d.ts'), types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
   await writeFile(join(OUT, 'axe.d.ts'), await readFile('node_modules/axe-core/axe.d.ts'));
-  await writeFile(join(OUT, 'LICENSES.md'), await licenses(new Set([...testing, ...axe])));
+  // markdown.js exports only Marked: its types come from marked's own declarations
+  await writeFile(join(OUT, 'marked.d.ts'), await readFile('node_modules/marked/lib/marked.d.ts'));
+  await writeFile(join(OUT, 'markdown.d.ts'), "export { Marked } from './marked';\n");
+  const dirs = new Set([...testing, ...axe, ...markdown]);
+  await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);
   console.warn(
-    `vendor: ${String(testing.size + axe.size)} packages → ${relative('.', OUT)}${sep} (${(performance.now() - started).toFixed(0)} ms)`,
+    `vendor: ${String(dirs.size)} packages → ${relative('.', OUT)}${sep} (${(performance.now() - started).toFixed(0)} ms)`,
   );
 }

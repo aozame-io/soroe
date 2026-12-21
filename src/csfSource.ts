@@ -15,6 +15,23 @@ function skipString(code: string, start: number): number {
   return i + 1;
 }
 
+/**
+ * Index just past the comment that starts at `start`, or `start` when none does. Comments are
+ * skipped like strings: an apostrophe in `// it's` would otherwise open a string.
+ */
+function skipComment(code: string, start: number): number {
+  if (code[start] !== '/') return start;
+  if (code[start + 1] === '/') {
+    const end = code.indexOf('\n', start + 2);
+    return end === -1 ? code.length : end;
+  }
+  if (code[start + 1] === '*') {
+    const end = code.indexOf('*/', start + 2);
+    return end === -1 ? code.length : end + 2;
+  }
+  return start;
+}
+
 /** Source of the bracketed expression that starts at `start` (an opening `{`), quotes respected. */
 function balanced(code: string, start: number): string {
   let depth = 0;
@@ -23,6 +40,11 @@ function balanced(code: string, start: number): string {
     const c = code[i] ?? '';
     if (QUOTES.has(c)) {
       i = skipString(code, i);
+      continue;
+    }
+    const afterComment = skipComment(code, i);
+    if (afterComment !== i) {
+      i = afterComment;
       continue;
     }
     if (c === '{') depth += 1;
@@ -48,6 +70,11 @@ function splitTopLevel(body: string): string[] {
     const c = body[i] ?? '';
     if (QUOTES.has(c)) {
       i = skipString(body, i);
+      continue;
+    }
+    const afterComment = skipComment(body, i);
+    if (afterComment !== i) {
+      i = afterComment;
       continue;
     }
     if (OPEN.has(c)) depth += 1;

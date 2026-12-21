@@ -10,9 +10,9 @@ import {
   useGlobalTypes,
   useStorybookApi,
 } from '../../manager';
-import { i18nConfigOf, LOCALE_GLOBAL } from './shared';
+import { i18nConfigOf, LOCALE_CHANGED, LOCALE_GLOBAL } from './shared';
 
-const ADDON_ID = 'web-catalog/i18n';
+const ADDON_ID = 'soroe/i18n';
 
 function LocaleTool(): HTMLElement | null {
   const [globals, updateGlobals, storyGlobals] = useGlobals();
@@ -33,6 +33,8 @@ function LocaleTool(): HTMLElement | null {
     disabled: locked,
     onChange: (value) => {
       updateGlobals({ [LOCALE_GLOBAL]: value });
+      // storybook-i18n tells the canvas too.
+      api.emit(LOCALE_CHANGED, value);
     },
   });
 }

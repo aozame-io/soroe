@@ -9,18 +9,33 @@ const STYLE_ID = 'wc-visual-test';
 /** Finish animations and transitions at once and hide the text caret: they are timing, not design. */
 const FREEZE = `*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important;caret-color:transparent!important}`;
 
-export type CaptureArea = { x: number; y: number; width: number; height: number };
+type CaptureArea = { x: number; y: number; width: number; height: number };
 
-function maskCss(selectors: string[]): string {
-  const valid = selectors.filter((s) => {
+export type CaptureOptions = {
+  /** Painted over (`parameters.visual.mask`). */
+  mask?: string[] | undefined;
+  /** Left out of the comparison (`ignoreSelectors`): their boxes are returned, relative to the area. */
+  ignore?: string[] | undefined;
+  /** Capture the viewport, not the content's box. */
+  cropToViewport?: boolean | undefined;
+};
+
+export type Capture = CaptureArea & { ignore: CaptureArea[] };
+
+function validSelectors(selectors: string[]): string[] {
+  return selectors.filter((s) => {
     try {
       document.querySelector(s);
       return true;
     } catch {
-      console.warn(`web-catalog: ignoring invalid visual mask selector ${JSON.stringify(s)}`);
+      console.warn(`soroe: ignoring invalid visual selector ${JSON.stringify(s)}`);
       return false;
     }
   });
+}
+
+function maskCss(selectors: string[]): string {
+  const valid = validSelectors(selectors);
   if (valid.length === 0) return '';
   const list = valid.join(',');
   const children = valid.map((s) => `${s} *`).join(',');
@@ -35,8 +50,9 @@ const nextFrame = async (): Promise<void> => {
   });
 };
 
-/** Apply the freeze / mask styles, wait for fonts and images, and return the story's box. */
-export async function prepareCapture(mask: string[] = []): Promise<CaptureArea> {
+/** Apply the freeze / mask styles, wait for fonts and images, and return the area to capture. */
+export async function prepareCapture(o: CaptureOptions = {}): Promise<Capture> {
+  const { mask = [], ignore = [], cropToViewport = false } = o;
   let style = document.querySelector<HTMLStyleElement>(`#${STYLE_ID}`);
   if (style === null) {
     style = document.createElement('style');
@@ -55,10 +71,35 @@ export async function prepareCapture(mask: string[] = []): Promise<CaptureArea> 
       }
     }),
   );
-  // Two frames: one for the style / viewport change to lay out, one for it to paint.
+  // One frame for code that waits for the next frame (measuring, portals). Layout is read below
+  // synchronously, and the screenshot itself paints a fresh frame.
   await nextFrame();
-  await nextFrame();
-  return captureArea(root);
+  const area = cropToViewport ? viewportArea() : captureArea(root);
+  return { ...area, ignore: ignoredAreas(ignore, area) };
+}
+
+function viewportArea(): CaptureArea {
+  return {
+    x: Math.floor(globalThis.scrollX),
+    y: Math.floor(globalThis.scrollY),
+    width: Math.max(1, document.documentElement.clientWidth),
+    height: Math.max(1, document.documentElement.clientHeight),
+  };
+}
+
+/** Boxes of the ignored elements, relative to the captured area. */
+function ignoredAreas(selectors: string[], area: CaptureArea): CaptureArea[] {
+  const valid = validSelectors(selectors);
+  if (valid.length === 0) return [];
+  return [...document.querySelectorAll(valid.join(','))]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({
+      x: r.left + globalThis.scrollX - area.x,
+      y: r.top + globalThis.scrollY - area.y,
+      width: r.width,
+      height: r.height,
+    }));
 }
 
 /** Room left around the content, like the padding of the `padded` / `centered` layouts. */

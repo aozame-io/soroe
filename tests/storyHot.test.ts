@@ -108,7 +108,7 @@ describe('the bunfig of the dev server', () => {
     process.env[STORIES_ENV] = encodeStories(root, ['src/**/*.stories.ts']);
     const { default: plugin } = await import('../src/storyHotPlugin');
     Reflect.deleteProperty(process.env, STORIES_ENV);
-    expect(plugin.name).toBe('web-catalog:story-hot');
+    expect(plugin.name).toBe('soroe:story-hot');
   });
 
   test('our plugins go around the project ones, which are named so the cache folder finds them', () => {
@@ -136,5 +136,11 @@ describe('the bunfig of the dev server', () => {
     expect(serveBunfig('[serve.static]\n', root, false)).toMatch(
       /^\[serve\.static\]\nplugins = \[[^\]]+\]\n$/u,
     );
+  });
+
+  test('React: the automatic JSX runtime, unless the project bunfig sets jsx itself', () => {
+    expect(serveBunfig('', root, false, true)).toMatch(/^jsx = "react-jsx"\n\n\[serve\.static\]/u);
+    expect(serveBunfig('jsx = "react"\n', root, false, true)).not.toContain('react-jsx');
+    expect(serveBunfig('', root, false, false)).not.toContain('jsx');
   });
 });

@@ -50,7 +50,7 @@ export type ArgType = {
     type?: { summary?: string };
     defaultValue?: { summary?: string };
   };
-  type?: string | { name: string; required?: boolean };
+  type?: string | { name: string; required?: boolean; value?: unknown };
   /** Show the control only when another arg (or a global) matches. */
   if?: ArgCondition;
   /** Map option keys (what the control shows and the URL stores) to the values the story receives. */
@@ -80,6 +80,16 @@ export type StoryContext<TArgs = Args> = {
   canvasElement: HTMLElement;
   /** Merged results of every loader, available after loaders ran. */
   loaded?: Record<string, any> | undefined;
+  /** As in Storybook: the meta's `component` (renderers such as the web components one render it). */
+  component?: unknown;
+  /** Story id without the story part (`components-button`). */
+  componentId?: string;
+  /** The title (Storybook's older name). */
+  kind?: string;
+  /** The story's name (Storybook's older name). */
+  story?: string;
+  tags?: string[];
+  initialArgs?: TArgs;
 };
 
 /** What a renderer can mount. React element, DOM node, HTML string, ... */
@@ -114,7 +124,7 @@ export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknow
  * What loaders and `beforeEach` / `afterEach` hooks are typed with. Checked bivariantly (a method's
  * parameter) and without a required `argTypes`, like Storybook's `StoryContext`, so that loaders and
  * hooks typed with Storybook's types (e.g. `mswLoader()` of msw-storybook-addon) fit: the context
- * web-catalog passes has the fields they read, not every field of Storybook's type.
+ * soroe passes has the fields they read, not every field of Storybook's type.
  */
 export type HookContext<TArgs = Args> = Omit<StoryContext<TArgs>, 'argTypes'> &
   Partial<Pick<StoryContext<TArgs>, 'argTypes'>>;
@@ -262,4 +272,9 @@ export type RendererModule = {
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
   sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+  /**
+   * Storybook's `parameters.docs.extractArgTypes`: arg types read from the component itself (its
+   * docgen), merged under the story's own. `parameters.docs.extractArgTypes` overrides it.
+   */
+  extractArgTypes?: ((component: unknown) => ArgTypes | undefined) | undefined;
 };

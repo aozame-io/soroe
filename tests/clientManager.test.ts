@@ -218,9 +218,9 @@ describe('manager', () => {
     expect($$('.wc-leaf').map((a) => a.textContent)).toEqual(['Docs', 'Primary', 'Secondary']);
     expect($('.wc-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
     expect($('main').style.getPropertyValue('--panel-h')).toBe('240px');
-    expect(sockets[0]?.url).toBe('ws://localhost:6006/__web-catalog/ws');
+    expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
     // Only "no a11y checks" is sent before the preview says it is ready.
-    expect(preview.posted).toEqual([{ 'web-catalog': true, type: 'setA11y', enabled: false }]);
+    expect(preview.posted).toEqual([{ soroe: true, type: 'setA11y', enabled: false }]);
   });
 
   test('previewReady → globals, toolbar pickers, and the selected story is requested', () => {
@@ -415,7 +415,7 @@ describe('manager', () => {
     (row('label').querySelector('.wc-col-reset button') as HTMLElement).click();
     expect(lastPost()).toMatchObject({ type: 'resetArgs', keys: ['label'] });
     $('thead .wc-icon-btn').click();
-    expect(lastPost()).toEqual({ 'web-catalog': true, type: 'resetArgs' });
+    expect(lastPost()).toEqual({ soroe: true, type: 'resetArgs' });
     // An `if` that is no longer met hides its row.
     fromPreview({
       type: 'argsUpdated',
@@ -538,7 +538,7 @@ describe('manager', () => {
       violations: [v('minor-one', 'minor'), v('odd', 'unknown'), v('crit', 'critical')],
     });
     expect($$('.wc-impact').map((s) => s.textContent)).toEqual(['critical', 'minor', 'unknown']);
-    expect($('.wc-a11y .wc-muted').textContent).toBe('3 violations (fails web-catalog test)');
+    expect($('.wc-a11y .wc-muted').textContent).toBe('3 violations (fails soroe test)');
     $('.wc-a11y .wc-btn').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     fromPreview({

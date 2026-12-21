@@ -1,27 +1,39 @@
 import { mkdir, rm } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
-import { BuildError, buildManager, bundlePreview, managerHtml, writePreviewHtml } from './builder';
-import { loadConfig, type UserConfig } from './config';
+import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { loadConfig, type ConfigOverrides } from './config';
+import type { CoverageFilter } from './coverage/report';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { managerHtml } from './managerHtml';
 import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
 export type BuildResult = {
   outDir: string;
+  /** The project folder, and `test --coverage`'s file filter. */
+  root: string;
+  coverage: CoverageFilter;
   index: StoryIndex;
   files: string[];
   ms: number;
 };
 
 /** Build a fully static catalog (deployable to any static host). */
-export async function buildStatic(
-  opts: Partial<UserConfig> & { cwd?: string | undefined; quiet?: boolean | undefined } = {},
-): Promise<BuildResult> {
-  const { cwd, quiet, ...overrides } = opts;
+export type BuildOptions = ConfigOverrides & {
+  cwd?: string | undefined;
+  quiet?: boolean | undefined;
+  /** `--stats-json [dir]`: writes Bun's metafile of the preview as `preview-stats.json` (`true`: into the output). */
+  statsJson?: string | boolean | undefined;
+  /** Build for `test --coverage` (see `bundlePreview`). */
+  coverage?: boolean | undefined;
+};
+
+export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
+  const { cwd, quiet, statsJson, coverage, ...overrides } = opts;
   const t0 = performance.now();
   const config = await loadConfig(cwd, overrides);
   const { index, files, errors } = await buildIndex(config);
@@ -33,7 +45,7 @@ export async function buildStatic(
   const page = await writePreviewHtml(config, files);
   await writeManagerEntry(config);
   const [preview, manager, astro] = await Promise.all([
-    bundlePreview(config, page, 'production'),
+    bundlePreview(config, page, 'production', coverage === true),
     buildManager(config),
     prerenderAstro(config, files),
   ]);
@@ -57,6 +69,16 @@ export async function buildStatic(
     ...[...astro].map(([path, json]) => write(path, json)),
   ]);
 
+  if (statsJson !== undefined && statsJson !== false) {
+    const file = join(
+      statsJson === true ? config.outDir : resolve(statsJson),
+      'preview-stats.json',
+    );
+    await mkdir(dirname(file), { recursive: true });
+    await Bun.write(file, JSON.stringify(preview.metafile, null, 2));
+    log.info(`preview stats written to ${relative(process.cwd(), file)}`);
+  }
+
   const ms = Math.round(performance.now() - t0);
   if (quiet !== true) {
     const stories = Object.values(index.entries).filter((e) => e.type === 'story').length;
@@ -67,5 +89,12 @@ export async function buildStatic(
       `built ${log.bold(String(stories))} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
   }
-  return { outDir: config.outDir, index, files: written.toSorted(), ms };
+  return {
+    outDir: config.outDir,
+    root: config.root,
+    coverage: config.coverage,
+    index,
+    files: written.toSorted(),
+    ms,
+  };
 }

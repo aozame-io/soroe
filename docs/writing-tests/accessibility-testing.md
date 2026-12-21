@@ -3,20 +3,20 @@
 Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) after it renders (and
 after its play function, so the checked state is the final one). Violations appear in the
 **Accessibility** panel, with the affected elements and a link to the rule's explanation. axe-core ships inside
-web-catalog and is loaded only when a check runs.
+Soroe and is loaded only when a check runs.
 
 ## Failing tests on violations
 
 `parameters.a11y.test` decides what a violation means:
 
-| Value              | Effect                                                     |
-| ------------------ | ---------------------------------------------------------- |
-| `'todo'` (default) | Reported in the panel and in test output, never fails      |
-| `'error'`          | Fails the story in `web-catalog test`, Vitest and bun test |
-| `'off'`            | No check, axe-core is not loaded                           |
+| Value              | Effect                                                |
+| ------------------ | ----------------------------------------------------- |
+| `'todo'` (default) | Reported in the panel and in test output, never fails |
+| `'error'`          | Fails the story in `soroe test`, Vitest and bun test  |
+| `'off'`            | No check, axe-core is not loaded                      |
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -32,7 +32,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -51,17 +51,19 @@ export const LowContrast: Story = {
 
 ## Configuring axe
 
-| Key            | Meaning                                                               |
-| -------------- | --------------------------------------------------------------------- |
-| `a11y.test`    | `'todo'`, `'error'` or `'off'`, as above                              |
-| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` switches rules off (or back on) |
-| `a11y.disable` | `true` skips the check, like `test: 'off'`                            |
+| Key            | Meaning                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `a11y.test`    | `'todo'`, `'error'` or `'off'`, as above                                                 |
+| `a11y.config`  | Passed to `axe.configure()` (`rules: [{ id, enabled }]` and the rest)                    |
+| `a11y.options` | Passed to `axe.run()`, such as `runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }` |
+| `a11y.context` | What to check: a selector, or `{ include, exclude }`                                     |
+| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` switches rules off (or back on)                    |
+| `a11y.disable` | `true` skips the check, like `test: 'off'`                                               |
 
-The check covers the story's root element.
+As in Storybook, the check covers the page without Soroe's own elements, and the `region` rule
+is off (a story is not a whole page).
 
-**Not yet supported:** Storybook's `a11y.config` (`axe.configure()`), `a11y.options` (`axe.run()`
-options such as `runOnly`) and `a11y.context` (what part of the page to check), and the panel's
-passes and incomplete lists.
+**Not yet supported:** the panel's passes and incomplete lists.
 
 ## Seeing the problem
 

@@ -7,8 +7,8 @@ alignment. The settings follow Storybook 9's shape.
 
 List the colors in `parameters.backgrounds.options`, keyed by an id:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -36,7 +36,7 @@ in the URL (`globals=backgrounds.value:dark`).
 Pin a background for a story with `globals`. The tool shows it as locked:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

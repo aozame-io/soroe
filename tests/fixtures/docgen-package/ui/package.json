@@ -1,0 +1,13 @@
+{
+  "name": "@acme/ui",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.mts",
+        "default": "./esm/index.mjs"
+      }
+    }
+  }
+}

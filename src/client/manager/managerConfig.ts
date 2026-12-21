@@ -56,4 +56,6 @@ export type ManagerConfig = {
         showPanel?: Customisation | undefined;
       }
     | undefined;
+  /** Options of addons, under their own keys (e.g. `tagBadges`). */
+  [addonKey: string]: unknown;
 };

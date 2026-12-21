@@ -50,7 +50,7 @@ function tools(ctx: ManagerContext, area: 'start' | 'end'): Item[] {
       const out = t.render(ctx);
       return Array.isArray(out) ? out : [out];
     } catch (error) {
-      console.error(`[web-catalog] tool "${t.id}" failed to render`, error);
+      console.error(`[soroe] tool "${t.id}" failed to render`, error);
       return [];
     }
   });

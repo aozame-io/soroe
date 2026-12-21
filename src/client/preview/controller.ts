@@ -13,6 +13,7 @@ import { csfMeta, storyExportFor } from '../../factoryTags';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
+import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
@@ -49,7 +50,7 @@ export function createController(o: ControllerOptions) {
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
   let token = 0;
-  // axe runs only when the manager's Accessibility tab is open, or for `web-catalog test`.
+  // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
   let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
   const beforeEachCleanup = cleanupSlot();
@@ -195,10 +196,7 @@ export function createController(o: ControllerOptions) {
       csfMeta(mod),
       preview,
       entry.title,
-      {
-        defaultRender: renderer.defaultRender,
-        decorated: renderer.decorated,
-      },
+      rendererOptions(renderer),
     );
     const c: Current = {
       entry,

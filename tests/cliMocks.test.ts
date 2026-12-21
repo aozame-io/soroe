@@ -1,4 +1,4 @@
-/** `web-catalog dev` with module mocks: it runs itself again with a generated bunfig. */
+/** `soroe dev` with module mocks: it runs itself again with a generated bunfig. */
 import { afterAll, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,7 @@ test('dev re-runs itself with a generated bunfig when the project has module moc
   await Bun.write(join(project, 'src/lib.ts'), 'export const id = () => 1;\n');
   await Bun.write(join(project, 'bunfig.toml'), '[test]\nroot = "."\n');
   await Bun.write(
-    join(project, 'web-catalog.config.ts'),
+    join(project, 'soroe.config.ts'),
     "export default { mocks: ['./src/lib.ts'] };\n",
   );
   const calls: { cmd: string[]; cwd: string; env: Record<string, string | undefined> }[] = [];

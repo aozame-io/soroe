@@ -1,7 +1,7 @@
 import staticCsfProperties from '../src/rules/static-csf-properties';
 import { run } from './ruleTester';
 
-const PREVIEW = "import preview from '../.web-catalog/preview';\n";
+const PREVIEW = "import preview from '../.soroe/preview';\n";
 
 run('static-csf-properties', staticCsfProperties, {
   valid: [
@@ -36,7 +36,7 @@ run('static-csf-properties', staticCsfProperties, {
     { code: 'export default { title: `A` };', errors: [{ messageId: 'dynamicProperty' }] },
     { code: "export default { id: 'a' + b };", errors: [{ messageId: 'dynamicProperty' }] },
     { code: "export default { tags: ['a', b] };", errors: [{ messageId: 'dynamicProperty' }] },
-    // a single string is not read by web-catalog's indexer
+    // a single string is not read by soroe's indexer
     { code: "export default { includeStories: 'A' };", errors: [{ messageId: 'dynamicProperty' }] },
     {
       code: 'export default { excludeStories: list };',

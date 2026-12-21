@@ -1,35 +1,37 @@
 import { join, relative, resolve, sep } from 'node:path';
 
-import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
+import type { HTMLBundle, Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
-import {
-  buildManager,
-  invalidateManager,
-  managerHtml,
-  writeDevIframeHtml,
-  writePreviewEntry,
-} from './builder';
-import { loadConfig, type UserConfig } from './config';
+import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { loadConfig, type ConfigOverrides } from './config';
+import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
 import { isRecord } from './guards';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { managerHtml } from './managerHtml';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { staticFile } from './staticDirs';
 import { watchProject } from './watchProject';
 
-export type DevServerOptions = Partial<UserConfig> & {
+export type DevServerOptions = ConfigOverrides & {
   cwd?: string | undefined;
   host?: string | undefined;
+  /** `--exact-port`: fail when the port is taken instead of trying the next ones. */
+  exactPort?: boolean | undefined;
+  /** `--https` with `--ssl-cert` / `--ssl-key` (/ `--ssl-ca`). */
+  tls?: TLSOptions | undefined;
 };
 
 export type DevServer = {
   url: string;
   server: Server<undefined>;
   close: () => Promise<void>;
+  /** Problems of the first index (`--smoke-test` fails on them). */
+  errors: string[];
   /** Resolves after the next index rebuild finishes (handy in tests). */
   rebuild: () => Promise<void>;
 };
@@ -46,16 +48,16 @@ type ReloadMessage =
  * - this process only keeps the story index fresh and tells the manager about it.
  */
 export async function startDevServer(opts: DevServerOptions = {}): Promise<DevServer> {
-  const { cwd, host, ...overrides } = opts;
+  const { cwd, host, exactPort, tls, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
   if (config.mocks.length > 0 && process.env[MOCKS_ENV] === undefined) {
-    log.warn('module mocks are ignored by this dev server: start it with `web-catalog dev`');
+    log.warn('module mocks are ignored by this dev server: start it with `soroe dev`');
   }
   // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
   if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
     log.warn(
-      `bunfig.toml plugins of ${config.root} are only used when web-catalog starts there (run it from that directory)`,
+      `bunfig.toml plugins of ${config.root} are only used when soroe starts there (run it from that directory)`,
     );
   }
 
@@ -79,6 +81,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     Bun.serve({
       port,
       hostname,
+      ...(tls === undefined ? {} : { tls }),
       development: { hmr: true, console: true },
       routes: {
         '/iframe.html': iframe,
@@ -89,6 +92,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         [RENDER_ENDPOINT]: astroHandler(() => config),
         // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
         [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(() => config.root),
+        // Docgen of package components, read when a story needs it (src/docgen/packageEndpoint.ts)
+        [PACKAGE_DOCGEN_ENDPOINT]: packageDocgenHandler(() => config.root),
         // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;
@@ -103,7 +108,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       },
       fetch(req, srv) {
         const url = new URL(req.url);
-        if (url.pathname === '/__web-catalog/ws') {
+        if (url.pathname === '/__soroe/ws') {
           return srv.upgrade(req, { data: undefined })
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
@@ -130,7 +135,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       },
     });
 
-  const server = listen(serve, config.port);
+  const server = listen(serve, config.port, exactPort === true);
 
   // ---- watch: keep the index (and the list of lazy story importers) in sync ----
   const ignored = [
@@ -225,13 +230,14 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     },
   );
 
-  const url = `http://${hostname}:${server.port}/`;
+  const url = `${tls === undefined ? 'http' : 'https'}://${hostname}:${String(server.port)}/`;
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
   log.ready(url, Math.round(performance.now() - t0), count, files.length);
 
   return {
     url,
     server,
+    errors: first.errors,
     rebuild: async () => {
       const next = Promise.withResolvers<undefined>();
       waiters.push(() => next.resolve(undefined));
@@ -245,12 +251,19 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   };
 }
 
-function listen(serve: (port: number) => Server<undefined>, base: number): Server<undefined> {
+function listen(
+  serve: (port: number) => Server<undefined>,
+  base: number,
+  exact: boolean,
+): Server<undefined> {
   const attempt = (port: number): Server<undefined> => {
     try {
       return serve(port);
     } catch (error) {
-      if (!isRecord(error) || error['code'] !== 'EADDRINUSE' || port - base >= 20) throw error;
+      const inUse = isRecord(error) && error['code'] === 'EADDRINUSE';
+      if (inUse && exact)
+        throw new Error(`Port ${String(base)} is not available (--exact-port)`, { cause: error });
+      if (!inUse || port - base >= 20) throw error;
       return attempt(port + 1);
     }
   };
@@ -279,6 +292,6 @@ const TEMP_FILE = /~$|\.swp$|\.tmp$/u;
 function isIgnored(root: string, ignored: string[], filename: string): boolean {
   const full = join(root, filename);
   if (ignored.some((dir) => full === dir || full.startsWith(dir + sep))) return true;
-  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.web-catalog')) return true;
+  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.soroe')) return true;
   return TEMP_FILE.test(full);
 }

@@ -43,6 +43,12 @@ describe('serialize', () => {
     expect(serializable(null)).toBeNull();
     expect(serializable(cyclic)).toEqual({ a: 1, self: '[Circular]' });
     expect(serializable(list)).toEqual(['[Circular]']);
+    // The same object reached twice is not a cycle.
+    const shared = { x: 1 };
+    expect(serializable({ a: shared, b: [shared, shared] })).toEqual({
+      a: { x: 1 },
+      b: [{ x: 1 }, { x: 1 }],
+    });
     expect(JSON.stringify(serializable(deep))).toContain('[…]');
     expect(serializable(new Map([[1, 2]]))).toEqual({});
     expect(
@@ -98,7 +104,7 @@ describe('channel', () => {
   test('send() tags messages and targets our own origin', () => {
     const post = mock((_msg: unknown, _origin: string) => undefined);
     send({ postMessage: post } as unknown as Window, { type: 'rerun' });
-    expect(post).toHaveBeenCalledWith({ 'web-catalog': true, type: 'rerun' }, ORIGIN);
+    expect(post).toHaveBeenCalledWith({ soroe: true, type: 'rerun' }, ORIGIN);
   });
 
   test('listeners can be removed', () => {
@@ -109,7 +115,7 @@ describe('channel', () => {
     const deliver = (): void => {
       globalThis.dispatchEvent(
         new MessageEvent('message', {
-          data: { 'web-catalog': true, type: 'rerun' },
+          data: { soroe: true, type: 'rerun' },
           origin: ORIGIN,
         }),
       );

@@ -1,24 +1,28 @@
 # リリース（npm への公開）
 
-`package.json` の `version` を上げて main に入れると、GitHub Actions（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が
+本体（`soroe`）と `packages/*`（`@soroe/*`）は **同じ版でそろえて、毎回一緒に出す**（変わっていないパッケージも新しい版で出る）。
+版の元は本体の `package.json` の `version`。版を上げて main に入れると、GitHub Actions（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が
 
-1. 版が npm にまだ無いパッケージを探し
+1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
 2. CI（`ci.yml`）を丸ごと回し
-3. npm に公開して（provenance つき）、タグと GitHub のリリース（ノートは自動生成）を作る
+3. GitHub の環境 `npm` で、全パッケージを npm に公開し（provenance つき。本体が先）
+4. タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作る
+
+公開は必ず環境 `npm` で動き、環境の URL は公開した版の本体の npm のページ（`https://www.npmjs.com/package/soroe/v/<版>`）になる。
+リリース 1 回につき、環境の履歴（リポジトリのトップの Deployments）に 1 件残る。
 
 版を上げていない push では、1 で何もせずに終わる。手で何かを打つのは版を上げるところだけ。
 
-対象は本体と `packages/*`（`private: true` のものは除く）。版はパッケージごとに別々に上げてよく、上がったものだけが出る。
-本体が先に出る（ほかのパッケージが peer で本体を指すため）。
+| パッケージ             | ディレクトリ             |
+| ---------------------- | ------------------------ |
+| `soroe`                | `.`                      |
+| `@soroe/addon-mdx`     | `packages/addon-mdx`     |
+| `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
-| パッケージ                  | ディレクトリ             | タグ                             |
-| --------------------------- | ------------------------ | -------------------------------- |
-| `web-catalog`               | `.`                      | `v<版>`                          |
-| `web-catalog-addon-mdx`     | `packages/addon-mdx`     | `web-catalog-addon-mdx@<版>`     |
-| `eslint-plugin-web-catalog` | `packages/eslint-plugin` | `eslint-plugin-web-catalog@<版>` |
-
-本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）。
-`files` に書いたパスが 1 つでも無ければ公開しない（npm は黙って飛ばすため）。
+- 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
+- 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
+- `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
+- `private: true` のパッケージは対象外
 
 ## 版の上げ方
 
@@ -26,11 +30,11 @@
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
-npm version patch --no-git-tag-version                         # 本体
-npm version patch --no-git-tag-version -w packages/addon-mdx   # ほかのパッケージ（タグは Actions が打つ）
+mise run release:version -- patch   # 全パッケージの version と bun.lock を一緒に書き換える（タグは Actions が打つ）
+mise run release:version -- 0.1.0   # 版を指定するとき
 ```
 
-これを PR にして main に入れる。版の変更は単独の PR にしなくてよい。
+書き換わった `package.json`（3 つ）と `bun.lock` を PR にして main に入れる。版の変更は単独の PR にしなくてよい。
 
 ## npm への認証（Trusted Publishing）
 
@@ -44,16 +48,17 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 ### 最初の 1 回（パッケージがまだ npm に無いとき）
 
 信頼の設定は「npm にあるパッケージ」にしか掛けられない。パッケージごとに、最初の版だけはトークンで出す。
-3 つまとめて最初の版を出すなら、トークン 1 つで 1 回起動すれば足り、4〜5 はパッケージごとに行う。
+3 つは一緒に出るので、トークン 1 つで 1 回起動すれば足りる。4〜5 はパッケージごとに行う。
 
+0. `@soroe/*` のパッケージは npm の org `soroe` の下に出る。org が無ければ npmjs.com で作る（公開パッケージだけなら無料）
 1. npmjs.com で 2FA を有効にしたアカウントで、Granular Access Token を作る
    - Packages and scopes: Read and write、All packages（まだ無いパッケージなので個別には選べない）
    - 有効期限は最短（7 日）にする。**Bypass two-factor authentication** を有効にする（CI から打つため）
 2. GitHub のリポジトリの Settings → Environments → `npm`（無ければ作る）の Environment secrets に `NPM_TOKEN` として入れる
 3. Actions の画面から Release を手で起動する（Run workflow。すでに main にこのワークフローがあれば、それで 0.0.1 が出る）
 4. 出たら、npmjs.com の各パッケージの Settings → Trusted Publisher → GitHub Actions に次を入れる
-   - Organization or user: `knowlege-camp`
-   - Repository: `web-catalog`
+   - Organization or user: `aozame-io`
+   - Repository: `soroe`
    - Workflow filename: `release.yml`
    - Environment name: `npm`
    - Allowed actions: `npm publish` を許可する（既定は `npm stage publish` だけ）
@@ -62,12 +67,12 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 信頼の設定は、作ってから 2 日以内に 1 回公開に成功しないと失効する。設定したら早めに次の版（0.0.2）を出して確かめる。
 
-`npm trust github <パッケージ名> --file release.yml --repo knowlege-camp/web-catalog --env npm --allow-publish` でも同じ設定ができる（npm 11.15.0 以上、2FA つきのログインが要る）。
+`npm trust github <パッケージ名> --file release.yml --repo aozame-io/soroe --env npm --allow-publish` でも同じ設定ができる（npm 11.15.0 以上、2FA つきのログインが要る）。
 
-`packages/` にパッケージを足したら、この表に足し、最初の 1 回をトークンで出して信頼を設定する。
+`packages/` にパッケージを足したら、この表に足し、`version` を本体とそろえ、最初の 1 回をトークンで出して信頼を設定する。
 
 ## うまくいかないとき
 
 - **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` が環境 `npm` に入っているか
-- **npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みの版は npm には出さず、無いタグ・リリースだけを作る
+- **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る
 - **同じ版を出し直したい**: できない（npm は一度使った版番号を再利用させない）。版を上げて出す

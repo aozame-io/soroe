@@ -17,7 +17,7 @@ export const previewAnnotations = (entries: string[] = [], options: Options = {}
 ```
 
 ```ts file=addons/notes/manager.ts
-import { addons, h, types, useParameter } from 'web-catalog/manager';
+import { addons, h, types, useParameter } from 'soroe/manager';
 
 function Notes(): HTMLElement {
   return h('div', { style: 'padding: 12px' }, String(useParameter('notes', '')));
@@ -36,8 +36,8 @@ export const parameters = { notes: '' };
 export const parameters = { notes: '', layout: 'centered' };
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   addons: [{ name: './addons/notes', options: { compact: true } }],
@@ -52,5 +52,5 @@ bundler plugins go in `bunfig.toml`.
 
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function
 `(source, { file, jsxImportSource }) => Promise<string>` that turns an `.mdx` page into a JS
-module, with relative imports made absolute. web-catalog calls it only when the project has `.mdx`
-files. `web-catalog-addon-mdx` is such a preset.
+module, with relative imports made absolute. Soroe calls it only when the project has `.mdx`
+files. `@soroe/addon-mdx` is such a preset.

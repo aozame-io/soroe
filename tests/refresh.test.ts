@@ -6,7 +6,7 @@ import { prepareStory } from '../src/compose';
 import type { StoryContext } from '../src/types';
 
 const HOOK = '__REACT_DEVTOOLS_GLOBAL_HOOK__';
-const LATEST = Symbol.for('web-catalog.latestComponent');
+const LATEST = Symbol.for('soroe.latestComponent');
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, HOOK);

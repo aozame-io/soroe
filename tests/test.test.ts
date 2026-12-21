@@ -87,7 +87,7 @@ describe('instrument', () => {
     bunExpect(describeValue(undefined)).toBe('undefined');
   });
 
-  test('web-catalog/test registers itself; no DOM means no canvas / userEvent', async () => {
+  test('soroe/test registers itself; no DOM means no canvas / userEvent', async () => {
     bunExpect(loadedTestApi()).toBeDefined();
     const api: unknown = loadedTestApi();
     bunExpect(api).toBe(await ensureTestApi());
@@ -97,7 +97,7 @@ describe('instrument', () => {
   });
 });
 
-describe('web-catalog/test', () => {
+describe('soroe/test', () => {
   test('expect lists each matcher, also through not / resolves / rejects', async () => {
     const r = recorder();
     setInstrument(r.hook);
@@ -175,7 +175,7 @@ describe('spies are the same everywhere and reset between stories (as storybook/
     bunExpect(onSubmit.getMockName()).toBe('onSubmit');
   });
 
-  test('fn of web-catalog, framework mocks and automocks are Vitest spies', async () => {
+  test('fn of soroe, framework mocks and automocks are Vitest spies', async () => {
     const legacy = legacyFn((n: number) => n + 1);
     legacy(1);
     await expect(legacy).toHaveBeenCalledWith(1);
@@ -218,7 +218,7 @@ describe('spies are the same everywhere and reset between stories (as storybook/
   });
 });
 
-describe('web-catalog/test in a DOM (happy-dom)', () => {
+describe('soroe/test in a DOM (happy-dom)', () => {
   beforeAll(() => GlobalRegistrator.register());
   afterAll(async () => GlobalRegistrator.unregister());
 

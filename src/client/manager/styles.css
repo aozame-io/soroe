@@ -206,9 +206,39 @@ kbd {
   border-radius: 4px;
 }
 
-.wc-node span:last-child {
+.wc-node-label {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* status icons (experimental_getStatusStore), as Storybook's sidebar */
+.wc-status {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.wc-status.is-success {
+  color: var(--ok);
+}
+
+.wc-status.is-error,
+.wc-node.has-status-error {
+  color: var(--danger);
+}
+
+.wc-status.is-warning,
+.wc-node.has-status-warning {
+  color: var(--warn);
+}
+
+.wc-status.is-new,
+.wc-status.is-modified,
+.wc-status.is-related,
+.wc-status.is-reviewing {
+  color: var(--accent);
 }
 
 .wc-node:hover {
@@ -252,7 +282,8 @@ kbd {
   background: var(--accent);
 }
 
-.wc-leaf.is-selected .wc-icon {
+.wc-leaf.is-selected .wc-icon,
+.wc-leaf.is-selected .wc-status {
   color: inherit;
 }
 

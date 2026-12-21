@@ -5,7 +5,7 @@ import useStorybookTestingLibrary from '../src/rules/use-storybook-testing-libra
 import { run } from './ruleTester';
 
 const TEST =
-  "import { expect, userEvent } from 'web-catalog/test';\nimport { Button } from './Button';\n";
+  "import { expect, userEvent } from 'soroe/test';\nimport { Button } from './Button';\n";
 
 run('await-interactions', awaitInteractions, {
   valid: [
@@ -15,7 +15,7 @@ run('await-interactions', awaitInteractions, {
     `${TEST}function f() { return userEvent.click(x); }`,
     `${TEST}export const A = { play: async () => { await (canvas.findByRole('x'))!; } };`,
     `${TEST}export const A = { play: async () => { expect(1).not.toBe(2); canvas.getByRole('x'); } };`,
-    // a userEvent that is not the one from web-catalog/test is left alone
+    // a userEvent that is not the one from soroe/test is left alone
     "import userEvent from '@testing-library/user-event';\nexport const A = { play: () => { userEvent.click(x); } };",
     "import { lib } from 'lib';\nconst userEvent = lib();\nexport const A = { play: () => { userEvent.click(x); } };",
   ],
@@ -117,7 +117,7 @@ run('context-in-play-function', contextInPlayFunction, {
 
 run('use-storybook-expect', useStorybookExpect, {
   valid: [
-    "import { expect } from 'web-catalog/test';\nawait expect(1).toBe(1);",
+    "import { expect } from 'soroe/test';\nawait expect(1).toBe(1);",
     "import { expect } from 'storybook/test';\nexpect(1);",
     "import { expect } from '@storybook/jest';\nexpect(1);",
     'foo.expect(1);',
@@ -125,45 +125,45 @@ run('use-storybook-expect', useStorybookExpect, {
   invalid: [
     { code: 'await expect(1).toBe(1);', errors: [{ messageId: 'useExpectFromStorybook' }] },
     {
-      code: "import { expect } from 'vitest';\nimport { fn } from 'web-catalog/test';\nexpect(1);",
+      code: "import { expect } from 'vitest';\nimport { fn } from 'soroe/test';\nexpect(1);",
       errors: [{ messageId: 'useExpectFromStorybook' }],
     },
     {
-      code: "import expect from 'web-catalog/test';\nexpect(1);",
+      code: "import expect from 'soroe/test';\nexpect(1);",
       errors: [{ messageId: 'useExpectFromStorybook' }],
     },
   ],
 });
 
 run('use-storybook-testing-library', useStorybookTestingLibrary, {
-  valid: ["import { within } from 'web-catalog/test';", "import x from 'testing-library-like';"],
+  valid: ["import { within } from 'soroe/test';", "import x from 'testing-library-like';"],
   invalid: [
     {
       code: "import { within } from '@testing-library/dom';",
-      output: "import { within } from 'web-catalog/test';",
+      output: "import { within } from 'soroe/test';",
       errors: [
         {
           messageId: 'dontUseTestingLibraryDirectly',
           data: { library: '@testing-library/dom' },
           suggestions: [
-            { messageId: 'updateImports', output: "import { within } from 'web-catalog/test';" },
+            { messageId: 'updateImports', output: "import { within } from 'soroe/test';" },
           ],
         },
       ],
     },
     {
       code: 'import userEvent from "@testing-library/user-event";',
-      output: 'import { userEvent } from "web-catalog/test";',
+      output: 'import { userEvent } from "soroe/test";',
       errors: [{ messageId: 'dontUseTestingLibraryDirectly', suggestions: 1 }],
     },
     {
       code: "import userEvent, {   within,\n  screen } from '@testing-library/react';",
-      output: "import { userEvent, within, screen } from 'web-catalog/test';",
+      output: "import { userEvent, within, screen } from 'soroe/test';",
       errors: [{ messageId: 'dontUseTestingLibraryDirectly', suggestions: 1 }],
     },
     {
       code: "import '@testing-library/jest-dom';",
-      output: "import 'web-catalog/test';",
+      output: "import 'soroe/test';",
       errors: [{ messageId: 'dontUseTestingLibraryDirectly', suggestions: 1 }],
     },
   ],

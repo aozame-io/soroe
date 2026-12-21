@@ -1,12 +1,12 @@
 /**
  * Hot story updates in Bun's dev server, from two sources: the preview entry's accept of the story
- * files (a story file that changed itself) and the story files' own accept, which `web-catalog dev`
+ * files (a story file that changed itself) and the story files' own accept, which `soroe dev`
  * adds (a component or other module the story imports changed; see src/storyHot.ts). Both can fire
  * for one save, so the modules of one update are handed to the preview together, once.
  */
 
 /** Where the story files' own accept finds us (`globalThis[Symbol.for(HOT_HOOK)]`). */
-export const HOT_HOOK = 'web-catalog.hot';
+export const HOT_HOOK = 'soroe.hot';
 
 type Apply = (updated: Record<string, unknown>) => void;
 

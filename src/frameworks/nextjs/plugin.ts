@@ -5,7 +5,7 @@
  * ```toml
  * # bunfig.toml of the Next.js project
  * [serve.static]
- * plugins = ["web-catalog/nextjs/plugin"]
+ * plugins = ["soroe/nextjs/plugin"]
  * env = "NEXT_PUBLIC_*"
  * ```
  *
@@ -39,13 +39,13 @@ const MODULES: Record<string, string> = {
   'client-only': 'empty',
 };
 
-const FONT_NAMESPACE = 'web-catalog-next-font';
-const IMAGE_NAMESPACE = 'web-catalog-next-image';
+const FONT_NAMESPACE = 'soroe-next-font';
+const IMAGE_NAMESPACE = 'soroe-next-image';
 const IMAGE_PREFIX = 'next-image:';
 const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico|bmp|svg)$/iu;
 const JS_IMPORTS = new Set(['import-statement', 'require-call', 'dynamic-import']);
 const OWN_SOURCE = join(PACKAGE_ROOT, 'src') + sep;
-/** web-catalog's own modules (the mocks, renderers...), which keep React's own JSX runtime. */
+/** soroe's own modules (the mocks, renderers...), which keep React's own JSX runtime. */
 const isOwnSource = (path: string): boolean => path.startsWith(OWN_SOURCE);
 const FONT_FILE = /^(?:\.{1,2}\/)[^'"`]+\.(?:woff2?|ttf|otf|eot)$/u;
 
@@ -84,7 +84,7 @@ const mock = (name: string): string => ownPath(`#internal/frameworks/nextjs/mock
 const fontModule = JSON.stringify(mock('font'));
 
 function googleModule(source: string): string {
-  const load = process.env['WEB_CATALOG_GOOGLE_FONTS'] !== 'off';
+  const load = process.env['SOROE_GOOGLE_FONTS'] !== 'off';
   return [
     `import { googleFont } from ${fontModule};`,
     ...googleFontImports(source).map(
@@ -117,7 +117,7 @@ async function imageModule(file: string): Promise<string> {
 }
 
 const nextPlugin: BunPlugin = {
-  name: 'web-catalog:nextjs',
+  name: 'soroe:nextjs',
   setup(build) {
     setupSingleCopy(build);
     setupCssModules(build);

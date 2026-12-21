@@ -14,7 +14,7 @@ import { openSelectedInEditor } from './openInEditor';
 import { findShortcut, getConfig } from './registry';
 import { closeSettings, isSettings, openSettings } from './settings';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
-import { branchKeys, filterEntries, leafOrder } from './sidebar';
+import { branchKeys, filterEntries, leafOrder } from './sidebarTree';
 import { state, store } from './state';
 import { sidebarIndex } from './tagFilter';
 import { copy, iframe, panelBody, search, sidebarBody } from './ui';

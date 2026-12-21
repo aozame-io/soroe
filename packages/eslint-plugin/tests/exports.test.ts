@@ -6,7 +6,7 @@ import preferPascalCase, { toPascalCase } from '../src/rules/prefer-pascal-case'
 import storyExports from '../src/rules/story-exports';
 import { run } from './ruleTester';
 
-const PREVIEW = "import preview from '../.web-catalog/preview';\n";
+const PREVIEW = "import preview from '../.soroe/preview';\n";
 
 run('default-exports', defaultExports, {
   valid: [

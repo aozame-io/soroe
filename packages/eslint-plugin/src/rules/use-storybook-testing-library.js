@@ -5,8 +5,8 @@ import { TEST_MODULE, defineRule } from '../utils.js';
 /** @import { Context, FixFn } from '../types' */
 
 /**
- * Points the import at `web-catalog/test`. A default import (`import userEvent from …`) becomes a
- * named one, since `web-catalog/test` has no default export.
+ * Points the import at `soroe/test`. A default import (`import userEvent from …`) becomes a
+ * named one, since `soroe/test` has no default export.
  * @param {Context} context
  * @param {TSESTree.ImportDeclaration} node
  * @returns {FixFn}
@@ -48,7 +48,7 @@ export default defineRule(
     messages: {
       updateImports: 'Update imports',
       dontUseTestingLibraryDirectly:
-        'Do not use `{{library}}` directly in the story. You should import the functions from `web-catalog/test` instead.',
+        'Do not use `{{library}}` directly in the story. You should import the functions from `soroe/test` instead.',
     },
   },
   (context) => ({

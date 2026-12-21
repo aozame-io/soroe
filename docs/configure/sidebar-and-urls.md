@@ -4,10 +4,10 @@
 
 The first segment of each title is a root. By default roots are shown as section headings, with their
 components below. Show them as ordinary folders, or collapse some by default, in
-`.web-catalog/manager.ts`:
+`.soroe/manager.ts`:
 
-```ts file=.web-catalog/manager.ts
-import { addons } from 'web-catalog/manager';
+```ts file=.soroe/manager.ts
+import { addons } from 'soroe/manager';
 
 addons.setConfig({
   sidebar: {
@@ -19,11 +19,11 @@ addons.setConfig({
 
 ## Order
 
-Entries are listed in the order their files are found. Set `storySort` in `web-catalog.config.ts` to
+Entries are listed in the order their files are found. Set `storySort` in `soroe.config.ts` to
 order them; it takes the same values as Storybook's `options.storySort`:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   storySort: {
@@ -46,8 +46,8 @@ options.
 `sidebar.renderLabel({ id, name, type })` returns the text to show for an entry, for example to strip a
 numeric prefix used for ordering:
 
-```ts file=.web-catalog/manager.ts project=labels
-import { addons } from 'web-catalog/manager';
+```ts file=.soroe/manager.ts project=labels
+import { addons } from 'soroe/manager';
 
 addons.setConfig({
   sidebar: { renderLabel: ({ name }) => name.replace(/^\d+-/u, '') },

@@ -9,6 +9,7 @@ import type {
   StorySource,
   ViewMode,
 } from '../channel';
+import type { StatusSelection } from './statuses';
 import { store } from './store';
 
 type ManagerConfig = {
@@ -19,6 +20,8 @@ type ManagerConfig = {
   features: Record<string, boolean>;
   /** `tags` from the config (Storybook's tag options), unchecked. */
   tags: Record<string, unknown>;
+  /** Storybook's `docs.docsMode` / `--docs`: the sidebar lists docs pages only. */
+  docsMode: boolean;
 };
 
 /** Written by the server into `<script type="application/json" id="wc-config">`. */
@@ -32,7 +35,7 @@ function readConfig(): ManagerConfig {
   }
   const c = isRecord(parsed) ? parsed : {};
   return {
-    title: stringOr(c['title'], 'Web Catalog'),
+    title: stringOr(c['title'], 'Soroe'),
     dev: c['dev'] === true,
     version: stringOr(c['version'], ''),
     features: isRecord(c['features'])
@@ -43,6 +46,7 @@ function readConfig(): ManagerConfig {
         )
       : {},
     tags: isRecord(c['tags']) ? c['tags'] : {},
+    docsMode: c['docsMode'] === true,
   };
 }
 
@@ -99,6 +103,8 @@ export type State = {
   page: string | undefined;
   /** Sidebar tag filters: tags (or `_docs` / `_play` / `_test`) to include and to exclude. */
   tagFilters: { included: string[]; excluded: string[] };
+  /** Status filters (`statuses=` in the URL). */
+  statusFilters: StatusSelection;
 };
 
 export const state: State = {
@@ -133,6 +139,7 @@ export const state: State = {
   urlArgs: undefined,
   page: undefined,
   tagFilters: { included: [], excluded: [] },
+  statusFilters: { included: [], excluded: [] },
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */

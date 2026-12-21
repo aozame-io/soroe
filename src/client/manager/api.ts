@@ -21,6 +21,8 @@ import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from '.
 import { closeSettings, openSettings } from './settings';
 import { shortcutKeys } from './shortcuts';
 import { state, store } from './state';
+import { connectStatuses } from './statusApi';
+import { statusFilterApi } from './statuses';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
 import { notify } from './ui';
 import { syncUrl } from './url';
@@ -124,6 +126,11 @@ function createApi(app: App, ops: Ops = app): API {
   };
   const addonState = new Map<string, unknown>();
   const api: API = {
+    ...statusFilterApi((next) => {
+      state.statusFilters = next;
+      syncUrl();
+      app.renderSidebar();
+    }),
     getCurrentStoryData: () => {
       const entry =
         state.selectedId === undefined ? undefined : state.index.entries[state.selectedId];
@@ -272,6 +279,10 @@ export function startAddons(app: App): void {
     index: state.index.entries,
     selectedPanel: state.activePanel,
   }));
+  connectStatuses(() => {
+    app.renderSidebar();
+    api.refresh();
+  });
   registerEssentials(app);
   loadAddons(api);
 }

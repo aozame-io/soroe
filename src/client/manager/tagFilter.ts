@@ -8,6 +8,7 @@ import { isRecord } from '../../guards';
 import type { IndexEntry, StoryIndex } from '../../types';
 import { refEntryOf } from './refs';
 import { config, state } from './state';
+import { matchesStatuses } from './statuses';
 
 type Filter = (entry: IndexEntry, excluded: boolean) => boolean;
 
@@ -89,6 +90,7 @@ export function hiddenFromPanel(): Set<string> {
 /** Whether the entry may ever show in the sidebar (`dev` tag, `hideFromSidebar`). */
 function staticallyVisible(e: IndexEntry, hidden: Set<string>): boolean {
   if (e.tags.some((t) => hidden.has(t))) return false;
+  if (config.docsMode && e.type !== 'docs') return false;
   const autodocs =
     e.type === 'docs' && !e.tags.includes('attached-mdx') && !e.tags.includes('unattached-mdx');
   // Composed catalogs (older Storybooks) may have no `dev` tag at all.
@@ -124,7 +126,9 @@ export function filterableEntries(index: StoryIndex): IndexEntry[] {
 
 /** The index the sidebar shows: config rules, then the user's tag filters. */
 export function sidebarIndex(): StoryIndex {
-  const entries = filterableEntries(state.index).filter((e) => matchesTags(e, state.tagFilters));
+  const entries = filterableEntries(state.index).filter(
+    (e) => matchesTags(e, state.tagFilters) && matchesStatuses(e),
+  );
   return { ...state.index, entries: Object.fromEntries(entries.map((e) => [e.id, e])) };
 }
 

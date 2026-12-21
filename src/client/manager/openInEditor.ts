@@ -7,7 +7,7 @@ import { refEntryOf } from './refs';
 import { config, state } from './state';
 import { notify } from './ui';
 
-const OPEN_IN_EDITOR_ENDPOINT = '/__web-catalog/open-in-editor';
+const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
 
 export type OpenInEditorPayload = { file: string; line?: number; column?: number };
 export type OpenInEditorResult = OpenInEditorPayload & { error: string | null };

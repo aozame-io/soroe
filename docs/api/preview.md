@@ -1,11 +1,11 @@
 # Preview
 
-The preview file (`.web-catalog/preview.ts` or `.tsx`) runs in the canvas before any story. Its
+The preview file (`.soroe/preview.ts` or `.tsx`) runs in the canvas before any story. Its
 default export holds annotations applied to every story; its imports (global CSS, polyfills) are part
 of the canvas bundle.
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 import '../src/global.css';
 

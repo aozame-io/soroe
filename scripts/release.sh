@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# 本体と packages/* のうち、package.json の版が npm にまだ無いものを公開する（.github/workflows/release.yml）。
+# 本体（soroe）と packages/* を同じ版でそろえて npm に出す（.github/workflows/release.yml）。
+# 版の元は本体の package.json の version。packages/* は毎回その版で一緒に出す（変わっていなくても）。
 #
-#   scripts/release.sh plan      未公開のパッケージを一覧にする（GITHUB_OUTPUT があれば publish=true/false も書く）
-#   scripts/release.sh publish   未公開のものを npm に出す。本体が先（ほかのパッケージが peer で本体を指すため）
-#   scripts/release.sh release   各パッケージのタグと GitHub のリリースを作る（無いものだけ。gh を使う）
+#   scripts/release.sh version <patch|x.y.z>   全パッケージの version を一緒に上げる（mise run release:version）
+#   scripts/release.sh check                   全パッケージの version が本体と同じか確かめる（lint:deps）
+#   scripts/release.sh plan                    本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
+#   scripts/release.sh publish                 まだ出ていないパッケージを npm に出す。本体が先
+#   scripts/release.sh release                 タグ v<版> と GitHub のリリースを作る（無ければ。gh を使う）
 #
-# どれも「npm やタグの今の状態」を見て足りない分だけを行うので、途中で落ちても同じコマンドで続きからやり直せる。
+# publish と release は「npm やタグの今の状態」を見て足りない分だけを行うので、途中で落ちても
+# 同じコマンドで続きからやり直せる。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,114 +35,131 @@ registry_status() {
   curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name//\//%2f}/$(field "$1" version)"
 }
 
-# 本体は v<版>、ほかは <名前>@<版>（同じリポジトリに複数のパッケージがあるときの慣習）
-tag_of() {
-  if [[ $1 == . ]]; then
-    echo "v$(field "$1" version)"
-  else
-    echo "$(field "$1" name)@$(field "$1" version)"
+check() {
+  local version dir ok=0
+  version=$(field . version)
+  # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリース表記などは出さない
+  if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "::error file=package.json::version は x.y.z の形にする（いま: $version）" >&2
+    return 1
   fi
+  while IFS= read -r dir; do
+    if [[ $(field "$dir" version) != "$version" ]]; then
+      echo "::error file=$dir/package.json::version を本体と同じ $version にする（いま: $(field "$dir" version)）。mise run release:version で一緒に上げる" >&2
+      ok=1
+    fi
+  done < <(packages)
+  return "$ok"
 }
 
-# 版がまだ npm に無いパッケージのディレクトリを出す
-unpublished() {
-  local dir name version status
+version() {
+  local bump=${1:?patch か x.y.z を渡す} current next dir major minor patch
+  current=$(field . version)
+  if [[ $bump == patch ]]; then
+    IFS=. read -r major minor patch <<<"$current"
+    next="$major.$minor.$((patch + 1))"
+  elif [[ $bump =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    next=$bump
+  else
+    echo "patch か x.y.z を渡す（いま: $bump）" >&2
+    return 2
+  fi
   while IFS= read -r dir; do
-    name=$(field "$dir" name)
-    version=$(field "$dir" version)
-    # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリース表記などは出さない
-    if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-      echo "::error file=$dir/package.json::version は x.y.z の形にする（いま: $version）" >&2
-      return 1
-    fi
-    status=$(registry_status "$dir")
-    case $status in
-    200) ;;
-    404) echo "$dir" ;;
-    *)
-      echo "::error::npm のレジストリから想定外の応答（$name@$version: $status）" >&2
-      return 1
-      ;;
-    esac
+    # npm version は package.json の書式を保ったまま version だけを書き換える（タグは Actions が打つ）
+    (cd "$dir" && npm version "$next" --no-git-tag-version --allow-same-version --ignore-scripts --no-workspaces-update >/dev/null)
   done < <(packages)
+  # bun.lock も workspaces の版を持っているので書き直す（CI は --frozen-lockfile で食い違いを落とす）
+  bun install >/dev/null
+  echo "$current → $next（package.json と bun.lock をコミットする）"
 }
 
 plan() {
-  local dirs dir
-  dirs=$(unpublished)
+  local version status publish
+  check
+  version=$(field . version)
+  status=$(registry_status .)
+  case $status in
+  200) publish=false ;;
+  404) publish=true ;;
+  *)
+    echo "::error::npm のレジストリから想定外の応答（$status）" >&2
+    return 1
+    ;;
+  esac
   if [[ -n ${GITHUB_OUTPUT:-} ]]; then
-    echo "publish=$([[ -n $dirs ]] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+    {
+      echo "publish=$publish"
+      echo "version=$version"
+      # GitHub の環境（npm）に出す URL。公開した版の本体の npm のページ
+      echo "url=https://www.npmjs.com/package/$(field . name)/v/$version"
+    } >>"$GITHUB_OUTPUT"
   fi
-  {
-    echo "### npm に未公開の版"
-    if [[ -z $dirs ]]; then
-      echo "無い（公開するものは無い）"
-    fi
-    while IFS= read -r dir; do
-      [[ -n $dir ]] && echo "- $(field "$dir" name)@$(field "$dir" version)"
-    done <<<"$dirs"
-  } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  echo "$(field . name)@$version: npm に未公開 = $publish" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
 publish() {
-  local dirs dir path missing
-  # 先に一覧を変数に取る（レジストリの問い合わせが落ちたら、ここで止まる）
-  dirs=$(unpublished)
-  [[ -n $dirs ]] || return 0
+  local dir path missing dirs=()
+  check
+  # 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）。
+  # npm は files に書いたパスが無くても黙って飛ばすため
+  missing=0
   while IFS= read -r dir; do
-    # npm は files に書いたパスが無くても黙って飛ばすので、欠けた tarball を出さないようにここで止める
-    missing=0
+    dirs+=("$dir")
     while IFS= read -r path; do
       if [[ ! -e $dir/$path ]]; then
         echo "::error file=$dir/package.json::files の $path が無い（生成物なら mise の postinstall で作られるはず）" >&2
         missing=1
       fi
     done < <(jq -r '.files[]' "$dir/package.json")
-    ((missing == 0)) || return 1
+  done < <(packages)
+  ((missing == 0)) || return 1
+  # 本体が先（ほかのパッケージが peer で本体を指すため）
+  for dir in "${dirs[@]}"; do
+    if [[ $(registry_status "$dir") == 200 ]]; then
+      echo "$(field "$dir" name)@$(field "$dir" version) は公開済み"
+      continue
+    fi
     if [[ $dir == . ]]; then
       # workspaces は開発用。公開物に残すと yarn 1 が入れるときに警告を出すので、この作業ツリーの写しから外す
-      jq 'del(.workspaces, ."//workspaces")' package.json >"$RUNNER_TEMP/package.json"
-      mv "$RUNNER_TEMP/package.json" package.json
+      jq 'del(.workspaces, ."//workspaces")' package.json >"${RUNNER_TEMP:-/tmp}/package.json"
+      mv "${RUNNER_TEMP:-/tmp}/package.json" package.json
     fi
     # --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
     # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     (cd "$dir" && npm publish --access public --provenance --ignore-scripts)
-  done <<<"$dirs"
+  done
 }
 
 release() {
-  local dir tag version flags
+  local version tag flags=() dir
+  version=$(field . version)
+  tag="v$version"
+  # 全部のパッケージが npm に出ていなければ、タグもリリースも作らない
   while IFS= read -r dir; do
-    tag=$(tag_of "$dir")
-    version=$(field "$dir" version)
-    # npm にまだ無い版のタグは打たない（公開が落ちたときに、出ていない版のリリースを作らない）
     if [[ $(registry_status "$dir") != 200 ]]; then
-      echo "$tag は npm に無いのでリリースを作らない"
-      continue
+      echo "$(field "$dir" name)@$version が npm に無いので、$tag のリリースは作らない"
+      return 0
     fi
-    if gh release view "$tag" >/dev/null 2>&1; then
-      echo "$tag のリリースはもうある"
-      continue
-    fi
-    # 一般公開（0.1.0）までは 0.0.x をプレリリースとして出す
-    flags=()
-    if [[ $version == 0.0.* ]]; then
-      flags=(--prerelease)
-    fi
-    # 本体以外は latest にしない（リポジトリのトップの「最新のリリース」は本体にする）
-    if [[ $dir != . ]]; then
-      flags+=(--latest=false)
-    fi
-    gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${flags[@]}"
   done < <(packages)
+  if gh release view "$tag" >/dev/null 2>&1; then
+    echo "$tag のリリースはもうある"
+    return 0
+  fi
+  # 一般公開（0.1.0）までは 0.0.x をプレリリースとして出す
+  if [[ $version == 0.0.* ]]; then
+    flags=(--prerelease)
+  fi
+  gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${flags[@]}"
 }
 
 case ${1:-} in
+version) version "${2:-}" ;;
+check) check ;;
 plan) plan ;;
 publish) publish ;;
 release) release ;;
 *)
-  echo "使い方: $0 plan|publish|release" >&2
+  echo "使い方: $0 version <patch|x.y.z> | check | plan | publish | release" >&2
   exit 2
   ;;
 esac

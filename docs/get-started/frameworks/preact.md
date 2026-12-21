@@ -3,8 +3,8 @@
 Set the renderer and make JSX compile to Preact, either in `tsconfig.json`
 (`"jsxImportSource": "preact"`) or with a pragma at the top of each file:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'preact' });
 ```
@@ -14,7 +14,7 @@ export default defineConfig({ renderer: 'preact' });
   "name": "preact-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "preact": "*", "web-catalog": "*" }
+  "devDependencies": { "preact": "*", "soroe": "*" }
 }
 ```
 
@@ -41,7 +41,7 @@ export function Counter({ label, step = 1 }: CounterProps) {
 
 ```tsx file=src/components/Counter.stories.tsx
 /** @jsxImportSource preact */
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Counter } from './Counter';
 

@@ -11,7 +11,7 @@
 | `'fullscreen'`       | No padding: for pages, headers and full-width layouts |
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -28,7 +28,10 @@ export const Centered: StoryObj<typeof meta> = {};
 ## The canvas page
 
 Each story renders into a `<div id="storybook-root">` (the id is kept for compatibility with existing
-styles and tests) inside `iframe.html`. The `<body>` carries the layout as `data-layout`. Global
+styles and tests) inside `iframe.html`. As in Storybook, the layout is a class on `<body>`
+(`sb-main-padded`, `sb-main-centered`, `sb-main-fullscreen`), so a project's own rules for
+`#storybook-root` (padding, flex) apply on top of it. The page sets no font: stories use the
+browser default until your global styles set one. Global
 styles come from the preview file's imports and from `previewHead`
 (see [Images, fonts and assets](./images-and-assets.md#adding-tags-to-the-canvas-head)).
 

@@ -6,7 +6,7 @@
  * ```toml
  * # bunfig.toml of the Astro project
  * [serve.static]
- * plugins = ["web-catalog/astro/plugin"]
+ * plugins = ["soroe/astro/plugin"]
  * ```
  */
 import { basename, relative } from 'node:path';
@@ -16,13 +16,13 @@ import type { BunPlugin } from 'bun';
 import { setupSingleCopy } from '../singleCopy';
 import { ASTRO_MARK } from './key';
 
-/** The id the server uses to find the file again: its path from the directory web-catalog runs in. */
+/** The id the server uses to find the file again: its path from the directory soroe runs in. */
 export function astroId(path: string): string {
   return relative(process.cwd(), path).replaceAll('\\', '/');
 }
 
 const astroPlugin: BunPlugin = {
-  name: 'web-catalog:astro',
+  name: 'soroe:astro',
   setup(build) {
     setupSingleCopy(build);
     build.onLoad({ filter: /\.astro$/u }, async ({ path }) => {

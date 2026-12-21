@@ -1,4 +1,4 @@
-/** Toolbar building blocks shared by the built-in tools and addons (exported from `web-catalog/manager`). */
+/** Toolbar building blocks shared by the built-in tools and addons (exported from `soroe/manager`). */
 import { h, icon, valueOf, type IconName } from './dom';
 
 type IconRef = IconName | { svg: string };

@@ -2,10 +2,10 @@
  * One copy of each UI framework per catalog.
  *
  * The framework renderers and mocks (`next/link` → `mocks/link.tsx`, `#imports` → `mocks/app.ts`...)
- * live inside web-catalog and import `react`, `vue`, `svelte`... by name. When web-catalog is linked
- * into a project (workspaces, `npm link`, `file:`), those names resolve next to web-catalog, a
+ * live inside soroe and import `react`, `vue`, `svelte`... by name. When soroe is linked
+ * into a project (workspaces, `npm link`, `file:`), those names resolve next to soroe, a
  * *second* copy of the framework: two Reacts mean "Invalid hook call", two Vues lose reactivity.
- * So when the project has its own copy, imports of these names made from web-catalog's own files
+ * So when the project has its own copy, imports of these names made from soroe's own files
  * resolve to the project's copy, with the browser export conditions.
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
@@ -23,7 +23,7 @@ const FRAMEWORKS =
 /** The conditions Bun's bundler uses for the browser, in order of preference. */
 const CONDITIONS = ['browser', 'import', 'module', 'default'];
 
-/** True for web-catalog's own source files (not for packages in its node_modules). */
+/** True for soroe's own source files (not for packages in its node_modules). */
 export function isOwnFile(path: string): boolean {
   return path.startsWith(PACKAGE_ROOT + sep) && !path.includes(`${sep}node_modules${sep}`);
 }
@@ -37,40 +37,47 @@ export function packageDir(name: string, from: string): string | undefined {
   }
 }
 
-function pickCondition(target: unknown): string | undefined {
+function pickCondition(target: unknown, conditions: readonly string[]): string | undefined {
   if (typeof target === 'string') return target;
   if (Array.isArray(target)) {
     for (const t of target) {
-      const found = pickCondition(t);
+      const found = pickCondition(t, conditions);
       if (found !== undefined) return found;
     }
     return undefined;
   }
   if (!isRecord(target)) return undefined;
-  for (const condition of CONDITIONS) {
+  for (const condition of conditions) {
     if (condition in target) {
-      const found = pickCondition(target[condition]);
+      const found = pickCondition(target[condition], conditions);
       if (found !== undefined) return found;
     }
   }
   return undefined;
 }
 
-/** Resolves `subpath` (`.` or `./x`) through a package.json `exports` map, `*` patterns included. */
-export function resolveExports(exports: unknown, subpath: string): string | undefined {
+/**
+ * Resolves `subpath` (`.` or `./x`) through a package.json `exports` map, `*` patterns included.
+ * `conditions` default to the browser ones Bun's bundler uses.
+ */
+export function resolveExports(
+  exports: unknown,
+  subpath: string,
+  conditions: readonly string[] = CONDITIONS,
+): string | undefined {
   if (typeof exports === 'string' || Array.isArray(exports))
-    return subpath === '.' ? pickCondition(exports) : undefined;
+    return subpath === '.' ? pickCondition(exports, conditions) : undefined;
   if (!isRecord(exports)) return undefined;
   if (!Object.keys(exports).some((k) => k.startsWith('.')))
-    return subpath === '.' ? pickCondition(exports) : undefined;
-  if (subpath in exports) return pickCondition(exports[subpath]);
+    return subpath === '.' ? pickCondition(exports, conditions) : undefined;
+  if (subpath in exports) return pickCondition(exports[subpath], conditions);
   for (const [key, target] of Object.entries(exports)) {
     const star = key.indexOf('*');
     if (star === -1) continue;
     const [head, tail] = [key.slice(0, star), key.slice(star + 1)];
     if (subpath.startsWith(head) && subpath.endsWith(tail) && subpath.length >= key.length - 1) {
       const match = subpath.slice(head.length, subpath.length - tail.length);
-      return pickCondition(target)?.replaceAll('*', match);
+      return pickCondition(target, conditions)?.replaceAll('*', match);
     }
   }
   return undefined;
@@ -97,7 +104,7 @@ export function setupSingleCopy(build: PluginBuilder): void {
     if (!isOwnFile(importer)) return undefined;
     const { name = '', sub = '' } = FRAMEWORKS.exec(path)?.groups ?? {};
     const project = packageDir(name, root);
-    // No copy in the project, or the same copy web-catalog sees: Bun's own resolution is right.
+    // No copy in the project, or the same copy soroe sees: Bun's own resolution is right.
     if (project === undefined || project === packageDir(name, dirname(importer))) return undefined;
     const file = entryOf(project, sub);
     return file === undefined ? undefined : { path: file };

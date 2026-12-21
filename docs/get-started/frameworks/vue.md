@@ -1,15 +1,15 @@
 # Vue
 
 Vue 3 single-file components are compiled by a Bun bundler plugin. Add it to the `bunfig.toml` at the
-root of your project; the dev server and `web-catalog build` both read it there:
+root of your project; the dev server and `soroe build` both read it there:
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["web-catalog/plugins/vue"]
+plugins = ["soroe/plugins/vue"]
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] });
 ```
@@ -19,11 +19,13 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
   "name": "vue-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "web-catalog": "*" }
+  "devDependencies": { "@vue/compiler-sfc": "*", "vue": "*", "soroe": "*" }
 }
 ```
 
-`<script setup>`, `<script lang="ts">`, the Options API and `<style scoped>` work. Style languages
+`<script setup>`, `<script lang="ts">`, the Options API and `<style scoped>` work.
+`defineProps<Props>()` can use types imported from other files, including `extends` of types from
+packages when `typescript` is installed in the project, as with `@vitejs/plugin-vue`. Style languages
 such as `<style lang="scss">` do not.
 
 ```vue file=src/components/AppButton.vue
@@ -67,9 +69,9 @@ A `render` function can return a VNode made with `h()`, or a component object wi
 since `vue` resolves to the full build that includes the template compiler:
 
 ```ts file=src/components/AppButton.stories.ts
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 import { h } from 'vue';
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
 
 import AppButton from './AppButton.vue';
 

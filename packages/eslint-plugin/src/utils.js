@@ -11,7 +11,7 @@
  */
 
 const DOCS =
-  'https://github.com/knowlege-camp/web-catalog/blob/main/docs/configure/integration/eslint-plugin.md';
+  'https://github.com/aozame-io/soroe/blob/main/docs/configure/integration/eslint-plugin.md';
 
 /**
  * @param {string} name
@@ -24,7 +24,7 @@ export function defineRule(name, meta, create) {
 }
 
 /** Where `expect`, `userEvent` and the queries come from in a story file. The first is ours. */
-export const TEST_MODULE = 'web-catalog/test';
+export const TEST_MODULE = 'soroe/test';
 /** Also accepted, so stories written for Storybook pass unchanged. */
 export const TEST_MODULES = new Set([TEST_MODULE, 'storybook/test', '@storybook/test']);
 

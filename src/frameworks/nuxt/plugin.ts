@@ -1,12 +1,12 @@
 /**
- * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `web-catalog/plugins/vue`)
+ * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `soroe/plugins/vue`)
  * after adding Nuxt's auto-imports, resolves `~/` `@/` `~~/` `@@/` and `#imports` / `#app` /
  * `#components`, and swaps Nuxt's runtime for browser mocks (`./mocks`).
  *
  * ```toml
- * # bunfig.toml of the Nuxt project (run web-catalog from that directory)
+ * # bunfig.toml of the Nuxt project (run soroe from that directory)
  * [serve.static]
- * plugins = ["web-catalog/nuxt/plugin"]
+ * plugins = ["soroe/nuxt/plugin"]
  * ```
  */
 
@@ -26,7 +26,7 @@ import {
   type ImportTable,
 } from './autoImports';
 
-const COMPONENTS_NAMESPACE = 'web-catalog-nuxt-components';
+const COMPONENTS_NAMESPACE = 'soroe-nuxt-components';
 
 let cached: { at: number; table: Promise<ImportTable> } | undefined;
 
@@ -38,7 +38,7 @@ function table(root: string): Promise<ImportTable> {
 }
 
 const nuxtPlugin: BunPlugin = {
-  name: 'web-catalog:nuxt',
+  name: 'soroe:nuxt',
   setup(build) {
     const root = pluginRoot(build);
     const src = srcDirOf(root);

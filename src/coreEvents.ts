@@ -1,8 +1,8 @@
 /**
- * `web-catalog/core-events`: channel event names, with the same names and values as Storybook's
+ * `soroe/core-events`: channel event names, with the same names and values as Storybook's
  * `storybook/internal/core-events`, so that addon code listening to them reads the same.
  *
- *   import { STORY_CHANGED } from 'web-catalog/core-events';
+ *   import { STORY_CHANGED } from 'soroe/core-events';
  *   addons.getChannel().on(STORY_CHANGED, (storyId) => { … });
  *
  * Only the events listed here are sent or handled. Browser-safe.
@@ -24,6 +24,8 @@ export const DOCS_RENDERED = 'docsRendered';
 export const STORY_ARGS_UPDATED = 'storyArgsUpdated';
 /** Manager: globals changed. Payload: `{ globals, storyGlobals, userGlobals }`. */
 export const GLOBALS_UPDATED = 'globalsUpdated';
+/** Manager: the preview is ready, with the project's globals. Payload: `{ globals, globalTypes }`. */
+export const SET_GLOBALS = 'setGlobals';
 
 /** Emit to change args: `{ storyId, updatedArgs }`. */
 export const UPDATE_STORY_ARGS = 'updateStoryArgs';

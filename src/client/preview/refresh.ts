@@ -13,7 +13,7 @@ type Hook = {
   onCommitFiberRoot?: (id: number, root: unknown) => void;
 };
 
-const LATEST = Symbol.for('web-catalog.latestComponent');
+const LATEST = Symbol.for('soroe.latestComponent');
 
 /** The newest version of `component` after Fast Refresh updates (itself outside the dev server). */
 export function latestComponent(component: unknown): unknown {

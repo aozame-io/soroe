@@ -1,9 +1,9 @@
 /**
- * The bunfig `web-catalog dev` starts Bun's dev server with.
+ * The bunfig `soroe dev` starts Bun's dev server with.
  *
  * Bun's dev server takes bundler plugins only from bunfig (`[serve.static] plugins`), read once
- * when the process starts. `web-catalog dev` therefore runs itself again with a generated bunfig:
- * the project's own bunfig plus web-catalog's dev plugins (module mocks first, so they see imports
+ * when the process starts. `soroe dev` therefore runs itself again with a generated bunfig:
+ * the project's own bunfig plus soroe's dev plugins (module mocks first, so they see imports
  * before other resolvers; hot story updates last, see storyHot.ts). The settings the plugins need
  * travel in environment variables.
  */
@@ -13,7 +13,7 @@ import { isRecord } from './guards';
 import { ownPath } from './ownPaths';
 
 /** Set on the dev server process started with the generated bunfig: the story globs for storyHot.ts. */
-export const STORIES_ENV = 'WEB_CATALOG_STORIES';
+export const STORIES_ENV = 'SOROE_STORIES';
 
 export function encodeStories(root: string, globs: string[]): string {
   return JSON.stringify({ root, globs });
@@ -47,11 +47,21 @@ function fromProject(spec: string, root: string): string {
   }
 }
 
+/** A top-level `jsx = ...` (before any table) in the project's bunfig. */
+const TOP_JSX = /^jsx\s*=/mu;
+
 /**
  * bunfig for the dev server: the project's bunfig (`userBunfig`, may be empty) with our plugins
- * around the project's own ones, which keep working (Tailwind, `.vue`, ...).
+ * around the project's own ones, which keep working (Tailwind, `.vue`, ...). With
+ * `automaticJsx` (React), JSX uses the automatic runtime even where tsconfig says `"jsx": "react"`,
+ * as with Storybook's React builders; the import source still comes from tsconfig or a pragma.
  */
-export function serveBunfig(userBunfig: string, root: string, mocks: boolean): string {
+export function serveBunfig(
+  userBunfig: string,
+  root: string,
+  mocks: boolean,
+  automaticJsx = false,
+): string {
   const ownPlugins = (section: string): string[] => {
     const list = PLUGINS.exec(section)?.groups?.['list'] ?? '';
     return [...list.matchAll(QUOTED)].map((m) =>
@@ -73,5 +83,6 @@ export function serveBunfig(userBunfig: string, root: string, mocks: boolean): s
   const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;
   const kept = body.replace(PLUGINS, '').trim();
   const section = ['[serve.static]', line, ...(kept === '' ? [] : [kept])].join('\n');
-  return `${[before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
+  const jsx = automaticJsx && !TOP_JSX.test(before) ? 'jsx = "react-jsx"' : '';
+  return `${[jsx, before.trimEnd(), section, after.trimEnd()].filter((s) => s !== '').join('\n\n')}\n`;
 }

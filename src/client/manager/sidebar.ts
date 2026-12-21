@@ -1,80 +1,8 @@
-/** Sidebar tree: groups → components → stories/docs, plus search filtering. */
-import type { IndexEntry, StoryIndex } from '../../types';
+import type { StatusValue } from '../../statusStore';
+/** Sidebar tree rendering (the data is built in sidebarTree.ts). */
 import { h, icon } from './dom';
-
-export type TreeNode = {
-  key: string;
-  label: string;
-  kind: 'group' | 'component' | 'story' | 'docs' | 'test';
-  id?: string | undefined;
-  children: TreeNode[];
-};
-
-function branchFor(parent: TreeNode, key: string, label: string, last: boolean): TreeNode {
-  const found = parent.children.find(
-    (c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs',
-  );
-  if (found !== undefined) {
-    if (last) found.kind = 'component';
-    return found;
-  }
-  const child: TreeNode = { key, label, kind: last ? 'component' : 'group', children: [] };
-  parent.children.push(child);
-  return child;
-}
-
-export function buildTree(index: StoryIndex): TreeNode[] {
-  const root: TreeNode = { key: '', label: '', kind: 'group', children: [] };
-  const leaves = new Map<string, TreeNode>();
-  const all = Object.values(index.entries);
-  for (const entry of all.filter((e) => e.subtype !== 'test')) {
-    const parts = entry.title
-      .split('/')
-      .map((s) => s.trim())
-      .filter((s) => s !== '');
-    const node = parts.reduce(
-      (parent, part, i) =>
-        branchFor(parent, parts.slice(0, i + 1).join('/'), part, i === parts.length - 1),
-      root,
-    );
-    const leaf: TreeNode = {
-      key: entry.id,
-      label: entry.name,
-      kind: entry.type === 'docs' ? 'docs' : 'story',
-      id: entry.id,
-      children: [],
-    };
-    leaves.set(entry.id, leaf);
-    node.children.push(leaf);
-  }
-  // `<Story>.test()` entries sit under their story, as in Storybook.
-  for (const entry of all.filter((e) => e.subtype === 'test')) {
-    const parent = entry.parent === undefined ? undefined : leaves.get(entry.parent);
-    parent?.children.push({
-      key: entry.id,
-      label: entry.name,
-      kind: 'test',
-      id: entry.id,
-      children: [],
-    });
-  }
-  return root.children;
-}
-
-/** Every term must appear in "title name tags" (case-insensitive). Returns matching ids, or null without a query. */
-export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
-  const terms = query
-    .toLowerCase()
-    .split(/\s+/u)
-    .filter((t) => t !== '');
-  if (terms.length === 0) return null;
-  const out = new Set<string>();
-  for (const e of Object.values(index.entries)) {
-    const hay = `${e.title} ${e.name} ${e.tags.join(' ')}`.toLowerCase().replaceAll('/', ' ');
-    if (terms.every((t) => hay.includes(t))) out.add(e.id);
-  }
-  return out;
-}
+import { statusIcon, statusRowClass } from './sidebarStatus';
+import type { TreeNode } from './sidebarTree';
 
 /** `addons.setConfig({ sidebar })`, as in Storybook. */
 export type SidebarOptions = {
@@ -83,13 +11,19 @@ export type SidebarOptions = {
   /** Root ids (sanitized top-level title) collapsed at start. */
   collapsedRoots?: string[] | undefined;
   /** Custom label: return a string or DOM (`undefined` keeps the name). */
-  renderLabel?:
-    | ((item: {
-        id: string;
-        name: string;
-        type: TreeNode['kind'] | 'root';
-      }) => Node | string | undefined)
-    | undefined;
+  renderLabel?: ((item: SidebarItem) => Node | string | undefined) | undefined;
+  /** Accessible name of the entry, for labels that show more than the name (`undefined` keeps the name). */
+  renderAriaLabel?: ((item: SidebarItem) => string | undefined) | undefined;
+};
+
+/** What `renderLabel` / `renderAriaLabel` get for a sidebar entry (the fields of Storybook's `HashEntry` they use). */
+export type SidebarItem = {
+  id: string;
+  name: string;
+  type: TreeNode['kind'] | 'root';
+  tags: string[];
+  /** Id of the entry it sits in. */
+  parent: string | undefined;
 };
 
 export type SidebarProps = {
@@ -100,6 +34,8 @@ export type SidebarProps = {
   selectedId: string | undefined;
   expanded: Set<string>;
   matches: Set<string> | null;
+  /** Status of each row that has one, by node key (`treeStatuses`). */
+  statuses?: Map<string, StatusValue> | undefined;
   onSelect: (entryId: string) => void;
   onToggle: (key: string) => void;
 };
@@ -108,10 +44,21 @@ function hasMatch(n: TreeNode, matches: Set<string>): boolean {
   return (n.id !== undefined && matches.has(n.id)) || n.children.some((c) => hasMatch(c, matches));
 }
 
+const itemOf = (n: TreeNode, type: TreeNode['kind'] | 'root'): SidebarItem => ({
+  id: n.id ?? n.key,
+  name: n.label,
+  type,
+  tags: n.tags,
+  parent: n.parent,
+});
+
 function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'): Node | string {
-  const custom = p.options?.renderLabel?.({ id: n.id ?? n.key, name: n.label, type });
-  return h('span', null, custom ?? n.label);
+  const custom = p.options?.renderLabel?.(itemOf(n, type));
+  return h('span', { class: 'wc-node-label' }, custom ?? n.label);
 }
+
+const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string | undefined =>
+  p.options?.renderAriaLabel?.(itemOf(n, type));
 
 const rootId = (key: string): string =>
   key
@@ -133,6 +80,7 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
       { class: 'wc-node wc-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
       h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       nodeLabel(n, p, 'root'),
+      statusIcon(p.statuses?.get(n.key)),
     ),
   );
   if (open)
@@ -153,10 +101,11 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
   const link = h(
     'a',
     {
-      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}`,
+      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
       href: `?path=/${kind}/${id}`,
       'data-id': id,
       'data-nodetype': n.kind,
+      'aria-label': ariaLabel(n, p, n.kind),
       style: pad,
       onClick: (e) => {
         if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
@@ -166,6 +115,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
     },
     icon(n.kind === 'test' ? 'test' : kind, 14),
     nodeLabel(n, p, n.kind),
+    statusIcon(p.statuses?.get(n.key)),
   );
   if (n.children.length === 0)
     return h('li', { role: 'treeitem', 'aria-selected': String(selected) }, link);
@@ -213,10 +163,16 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
     { role: 'treeitem', 'aria-expanded': String(open) },
     h(
       'button',
-      { class: `wc-node wc-branch is-${n.kind}`, style: pad, onClick: () => p.onToggle(n.key) },
+      {
+        class: `wc-node wc-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+        style: pad,
+        'aria-label': ariaLabel(n, p, n.kind),
+        onClick: () => p.onToggle(n.key),
+      },
       h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       icon(n.kind === 'component' ? 'component' : 'folder', 14),
       nodeLabel(n, p, n.kind),
+      statusIcon(p.statuses?.get(n.key)),
     ),
   );
   if (open)
@@ -245,41 +201,4 @@ export function renderTree(p: SidebarProps): HTMLElement {
       ? 'No stories found. Check the "stories" globs in your config.'
       : 'No stories match your search.';
   return h('div', { class: 'wc-empty' }, message);
-}
-
-/** Flat list of visible leaves in order — used for keyboard navigation. */
-export function leafOrder(index: StoryIndex): IndexEntry[] {
-  const out: IndexEntry[] = [];
-  const walk = (nodes: TreeNode[]): void => {
-    for (const n of nodes) {
-      const entry = n.id === undefined ? undefined : index.entries[n.id];
-      if (entry !== undefined) out.push(entry);
-      walk(n.children);
-    }
-  };
-  walk(buildTree(index));
-  return out;
-}
-
-/** Keys of every group / component node, for "expand all". */
-export function branchKeys(index: StoryIndex): string[] {
-  const out: string[] = [];
-  const walk = (nodes: TreeNode[]): void => {
-    for (const n of nodes) {
-      if (n.id !== undefined) continue;
-      out.push(n.key);
-      walk(n.children);
-    }
-  };
-  walk(buildTree(index));
-  return out;
-}
-
-/** Keys of the groups / component holding a title (`A`, `A/B`, `A/B/C`): opened on selection. */
-export function ancestorKeys(title: string): string[] {
-  const parts = title
-    .split('/')
-    .map((s) => s.trim())
-    .filter((s) => s !== '');
-  return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }

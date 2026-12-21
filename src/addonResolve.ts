@@ -11,7 +11,7 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { AddonEntry } from './define';
+import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
@@ -33,7 +33,7 @@ export type ResolvedAddon = {
 /**
  * Addons that are part of the core, like Storybook's measure: on unless `features` turns them off.
  * The optional ones (themes, pseudo-states, links, design, i18n) are listed in `addons` by the user,
- * e.g. `'web-catalog/addons/themes'`, as with Storybook's addon packages.
+ * e.g. `'soroe/addons/themes'`, as with Storybook's addon packages.
  */
 export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
   {
@@ -44,21 +44,28 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
 ];
 
 /** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
-export const MDX_ADDON = 'web-catalog-addon-mdx';
+export const MDX_ADDON = '@soroe/addon-mdx';
 
 /**
- * Storybook addon packages that web-catalog answers itself, so the `addons` list of a main.ts can be
+ * Storybook addon packages that soroe answers itself, so the `addons` list of a main.ts can be
  * copied as it is. A bundled addon takes the package's place (it reads the same parameters and
  * globals, and does without React); `'builtin'` features are part of the catalog already;
  * `'none'` ones have no counterpart and are skipped with a warning.
  */
 const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
-  '@storybook/addon-themes': 'web-catalog/addons/themes',
-  '@storybook/addon-links': 'web-catalog/addons/links',
-  '@storybook/addon-designs': 'web-catalog/addons/design',
-  'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
+  '@storybook/addon-themes': 'soroe/addons/themes',
+  '@storybook/addon-links': 'soroe/addons/links',
+  '@storybook/addon-designs': 'soroe/addons/design',
+  'storybook-addon-pseudo-states': 'soroe/addons/pseudo-states',
+  'storybook-addon-remix-react-router': 'soroe/addons/react-router',
+  'storybook-i18n': 'soroe/addons/i18n',
+  'storybook-react-i18next': 'soroe/addons/react-i18next',
+  'storybook-addon-tag-badges': 'soroe/addons/tag-badges',
+  'storybook-dark-mode': 'soroe/addons/dark-mode',
+  '@vueless/storybook-dark-mode': 'soroe/addons/dark-mode',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
+  '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
   '@storybook/addon-actions': 'builtin',
   '@storybook/addon-backgrounds': 'builtin',
@@ -78,7 +85,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
 
 const WHY_NONE: Readonly<Record<string, string>> = {
   '@storybook/addon-onboarding': 'the onboarding tour is specific to Storybook',
-  '@chromatic-com/storybook': 'use `web-catalog test --visual` for visual tests',
+  '@chromatic-com/storybook': 'use `soroe test --visual` for visual tests',
 };
 
 /**
@@ -91,7 +98,7 @@ async function storybookAddon(
   root: string,
   react: boolean,
 ): Promise<{ use: string | undefined } | undefined> {
-  // The docs addon's MDX part is web-catalog-addon-mdx: use it (with the same options) when installed.
+  // The docs addon's MDX part is @soroe/addon-mdx: use it (with the same options) when installed.
   if (name === '@storybook/addon-docs') {
     const mdx = await tryResolve(`${MDX_ADDON}/package.json`, root);
     return { use: mdx === undefined ? undefined : MDX_ADDON };
@@ -101,7 +108,7 @@ async function storybookAddon(
   if (target === 'builtin') return { use: undefined };
   if (target === 'none') {
     const why = WHY_NONE[name] ?? 'bundling is configured with Bun plugins in bunfig.toml';
-    log.warn(`addon "${name}" has no web-catalog counterpart and is skipped (${why}).`);
+    log.warn(`addon "${name}" has no soroe counterpart and is skipped (${why}).`);
     return { use: undefined };
   }
   if (react && (await tryResolve(`${name}/package.json`, root)) !== undefined) return undefined;
@@ -174,8 +181,8 @@ async function load(
   const alias = await storybookAddon(given, root, react);
   if (alias !== undefined && alias.use === undefined) return undefined;
   const name = alias?.use ?? given;
-  // Bundled addons come from the running web-catalog itself, wherever the project installed it.
-  const from = name.startsWith('web-catalog/') ? PACKAGE_ROOT : root;
+  // Bundled addons come from the running soroe itself, wherever the project installed it.
+  const from = name.startsWith('soroe/') ? PACKAGE_ROOT : root;
   const spec = specifier(name, root);
   const direct = await tryResolve(spec, from);
   if (direct !== undefined && isPresetFile(direct))
@@ -224,4 +231,20 @@ export async function resolveAddons(
   }
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
+}
+
+/** `features` from a config file: only boolean values are kept. */
+export function toFeatures(value: unknown): Features | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
+}
+
+/** `addons` from a config file: names, or `{ name, options }`. */
+export function toAddons(value: unknown): AddonEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v: unknown): AddonEntry[] => {
+    if (typeof v === 'string') return [v];
+    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
+    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
+  });
 }

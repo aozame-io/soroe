@@ -17,9 +17,9 @@ import { requestKey, STATIC_DIR, toRequest, type AstroRequest, type AstroResult 
 import { astroId } from './plugin';
 
 const PLUGIN = ownPath('#internal/frameworks/astro/plugin');
-const FILE = Symbol.for('web-catalog.astro.file');
+const FILE = Symbol.for('soroe.astro.file');
 
-/** True when the project's bunfig.toml lists `web-catalog/astro/plugin`. */
+/** True when the project's bunfig.toml lists `soroe/astro/plugin`. */
 export function usesAstro(config: ResolvedConfig): boolean {
   return config.plugins.some((p) => resolve(p) === PLUGIN);
 }
@@ -33,7 +33,7 @@ function register(): void {
   if (registered) return;
   registered = true;
   Bun.plugin({
-    name: 'web-catalog:astro-server',
+    name: 'soroe:astro-server',
     setup(build) {
       build.onResolve({ filter: /^astro:assets$/u }, () => ({
         path: ownPath('#internal/frameworks/astro/mocks/assets'),
@@ -56,7 +56,7 @@ function register(): void {
         const code = result.code.replace(
           /^export default (\$\$\w+);$/mu,
           (_, name: string) =>
-            `${name}[Symbol.for('web-catalog.astro.file')] = ${JSON.stringify(path)};\nexport default ${name};`,
+            `${name}[Symbol.for('soroe.astro.file')] = ${JSON.stringify(path)};\nexport default ${name};`,
         );
         return { contents: code, loader: 'ts', resolveDir: dirname(path) };
       });
@@ -157,7 +157,7 @@ function isRequest(v: unknown): v is AstroRequest {
   return isRecord(v) && typeof v['id'] === 'string' && isRecord(v['props']) && isRecord(v['slots']);
 }
 
-/** `POST /__web-catalog/astro` of the dev server (404 unless the project uses the Astro plugin). */
+/** `POST /__soroe/astro` of the dev server (404 unless the project uses the Astro plugin). */
 export function astroHandler(config: () => ResolvedConfig): (req: Request) => Promise<Response> {
   return async (req) => {
     const { root } = config();

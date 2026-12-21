@@ -1,7 +1,7 @@
 /**
  * Vue 3 renderer. A story returns either a VNode (`h(Button, args)`) or a
  * component (`{ components, setup, template }`, the Storybook Vue 3 shape).
- * Single-file components (`.vue`) need the `web-catalog/plugins/vue` bundler plugin.
+ * Single-file components (`.vue`) need the `soroe/plugins/vue` bundler plugin.
  *
  * Returning the same component with new args patches it in place (state survives);
  * a new component object per render (the usual `render: (args) => ({ ... })`) remounts it.
@@ -19,6 +19,7 @@ import {
   type VNode,
 } from 'vue';
 
+import { vueArgTypes } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
@@ -130,3 +131,6 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
   if (typeof slot !== 'string') return `<${tag}${attrs} />`;
   return `<${tag}${attrs}>${slot}</${tag}>`;
 }
+
+/** Arg types from the component's props and events (docgen at build time, else its runtime props). */
+export const extractArgTypes: RendererModule['extractArgTypes'] = vueArgTypes;

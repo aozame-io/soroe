@@ -10,8 +10,8 @@ handlers, and so on.
 Parameters are set at three levels and merged **deeply**: nested objects are combined key by key, and
 the more specific level wins. Arrays are replaced, not concatenated.
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -29,7 +29,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -68,7 +68,7 @@ Decorators, loaders, render and play functions receive the merged parameters in 
 | `a11y`        | `test`, `rules`, `disable` ([Accessibility tests](../writing-tests/accessibility-testing.md))            |
 | `docs`        | `description`, `source`, `canvas`, `theme`, `disable` ([Writing docs](../writing-docs/index.md))         |
 | `test`        | `mockReset`, `clearMocks`, `restoreMocks` ([Interaction tests](../writing-tests/interaction-testing.md)) |
-| `visual`      | `viewports`, `mask`, `delay`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))        |
+| `visual`      | `modes`, `viewports`, `mask`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))        |
 | `highlight`   | `disable` ([Highlight](../essentials/highlight.md))                                                      |
 
 Addons add their own, such as `msw`, `i18n`, `pseudo`, `themes`, `design` and the framework parameters

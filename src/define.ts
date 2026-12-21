@@ -1,4 +1,5 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
+import type { LogLevel } from './log';
 import type { RefConfig } from './refs';
 import type { StaticDirEntry } from './staticDirs';
 import type { StorySort } from './storySort';
@@ -24,15 +25,19 @@ export type UserConfig = {
    * `src/components/Button.stories.tsx` the title `components/Button`.
    */
   stories?: StoriesEntry[] | undefined;
-  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs the MDX addon, `web-catalog-addon-mdx`). */
-  docs?: string[] | undefined;
+  /**
+   * Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs the MDX addon,
+   * `@soroe/addon-mdx`). Or Storybook's `docs` options (`{ defaultName, docsMode }`), with
+   * the default globs.
+   */
+  docs?: string[] | DocsOptions | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
   preview?: string | undefined;
   /**
    * Manager UI file, run in the catalog UI before it starts. Like `.storybook/manager.ts`:
-   * call `addons.setConfig({ theme })` from `web-catalog/manager` there. Default `.web-catalog/manager.ts`.
+   * call `addons.setConfig({ theme })` from `soroe/manager` there. Default `.soroe/manager.ts`.
    */
   manager?: string | undefined;
   /**
@@ -41,13 +46,29 @@ export type UserConfig = {
    * Default: `public/` when the project has one.
    */
   staticDirs?: StaticDirEntry[] | undefined;
-  /** Output directory for `web-catalog build`. */
+  /** Output directory for `soroe build`. */
   outDir?: string | undefined;
   /** Title shown in the manager UI. */
   title?: string | undefined;
   port?: number | undefined;
-  /** Extra HTML injected into the preview iframe `<head>`. */
-  previewHead?: string | undefined;
+  /**
+   * HTML added to the preview iframe's `<head>`. As in Storybook's main.ts, a function gets the
+   * HTML so far and returns the new HTML: `(head) => `${head}<link rel="stylesheet" href="/x.css">``.
+   */
+  previewHead?: HtmlOption | undefined;
+  /** HTML added at the start of the preview iframe's `<body>` (string or function, like `previewHead`). */
+  previewBody?: HtmlOption | undefined;
+  /** HTML added to the catalog UI's `<head>` (string or function, like `previewHead`). */
+  managerHead?: HtmlOption | undefined;
+  /**
+   * Variables the stories read as `process.env.NAME`, like Storybook's `env`. Variables starting
+   * with `STORYBOOK_` (shell or `.env` files) are passed already; a function gets them and returns
+   * the full set: `(env) => ({ ...env, API_URL: 'https://…' })`. Values end up in the built JS.
+   */
+  env?:
+    | Record<string, string>
+    | ((env: Record<string, string>) => Record<string, string>)
+    | undefined;
   /** `define` replacements passed to Bun.build. */
   define?: Record<string, string> | undefined;
   /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
@@ -59,7 +80,7 @@ export type UserConfig = {
    */
   mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
   /**
-   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'web-catalog/addons/themes'`,
+   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'soroe/addons/themes'`,
    * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
    * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
    */
@@ -82,7 +103,12 @@ export type UserConfig = {
    */
   tags?: TagsOptions | undefined;
   /**
-   * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
+   * As Storybook's `typescript` in main.ts. `reactDocgen: false` stops reading the props of
+   * React / Preact / hono/jsx components into argTypes and docs tables (docgen is on by default).
+   */
+  typescript?: { reactDocgen?: false | 'react-docgen-typescript' | undefined } | undefined;
+  /**
+   * `'light'` (default): the manager UI has no framework; addons use `soroe/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
    * Needs `react` and `react-dom` in the project. See docs/addons/storybook-addons.md for what is supported.
@@ -90,12 +116,39 @@ export type UserConfig = {
   managerMode?: 'light' | 'react' | undefined;
   /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
-   * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
+   * Works with soroe and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
    * `false` turns a ref off.
    */
   refs?: Record<string, RefConfig | false> | undefined;
-  /** Visual tests (`web-catalog test --visual`): defaults for every story, plus where files go. */
+  /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
+  /** Storybook's `build` options: `test` is what `build --test` leaves out (all on by default). */
+  build?: { test?: TestBuildOptions | undefined } | undefined;
+  /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
+  logLevel?: LogLevel | undefined;
+};
+
+/** `previewHead` / `previewBody` / `managerHead`: HTML, or a function from the HTML so far to the new HTML. */
+export type HtmlOption = string | ((html: string) => string);
+
+/** Storybook's `build.test`: what a `build --test` catalog leaves out. Every option defaults to `true`. */
+export type TestBuildOptions = {
+  /** MDX and Markdown docs pages. */
+  disableMDXEntries?: boolean | undefined;
+  /** Generated docs pages (`autodocs`). */
+  disableAutoDocs?: boolean | undefined;
+  /** Component props read at build time (docgen). */
+  disableDocgen?: boolean | undefined;
+  /** Addons (as named in `addons`) not loaded. Default: none. */
+  disabledAddons?: string[] | undefined;
+};
+
+/** Storybook's `docs` options in main.ts (the object form of `docs`). */
+export type DocsOptions = {
+  /** Name of generated docs pages and of MDX pages without a `name`. Default `Docs`. */
+  defaultName?: string | undefined;
+  /** Only docs pages in the sidebar, and no toolbar or addon panel (also `--docs`). */
+  docsMode?: boolean | undefined;
 };
 
 export type VisualConfig = VisualSettings & {

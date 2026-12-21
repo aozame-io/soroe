@@ -1,4 +1,4 @@
-# `.svelte` と `.svelte.ts` を束ねるプラグイン。dev サーバー（Bun）も `web-catalog build` もここを読む。
-# 利用者のプロジェクトでは "web-catalog/plugins/svelte" と書く。
+# `.svelte` と `.svelte.ts` を束ねるプラグイン。dev サーバー（Bun）も `soroe build` もここを読む。
+# 利用者のプロジェクトでは "soroe/plugins/svelte" と書く。
 [serve.static]
 plugins = ["../../src/plugins/svelte.ts"]

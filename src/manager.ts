@@ -1,8 +1,8 @@
 /**
- * `web-catalog/manager`: the API for the manager half of an addon, with the same names as
+ * `soroe/manager`: the API for the manager half of an addon, with the same names as
  * Storybook's `storybook/manager-api`.
  *
- *   import { addons, types, useParameter, h } from 'web-catalog/manager';
+ *   import { addons, types, useParameter, h } from 'soroe/manager';
  *
  *   addons.register('acme/notes', () => {
  *     addons.add('acme/notes/panel', {
@@ -45,6 +45,23 @@ export {
   type StorybookState,
 } from './client/manager/hooks';
 export type { ManagerConfig } from './client/manager/registry';
+export {
+  experimental_getStatusStore,
+  experimental_useStatusStore,
+  internal_fullStatusStore,
+} from './client/manager/statusApi';
+export {
+  CHANGE_DETECTION_STATUS_TYPE_ID,
+  REVIEW_STATUS_TYPE_ID,
+  type Status,
+  type StatusByTypeId,
+  type StatusesByStoryIdAndTypeId,
+  type StatusStore,
+  type StatusStoreByTypeId,
+  type StatusTypeId,
+  type StatusValue,
+} from './statusStore';
+export type { SidebarItem, SidebarOptions } from './client/manager/sidebar';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
 export {
   toolButton,

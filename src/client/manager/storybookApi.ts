@@ -25,6 +25,7 @@ import {
   type ManagerContext,
 } from './registry';
 import type { KeyCollection } from './shortcut';
+import type { StatusFilterApi } from './statuses';
 
 /** Same values as Storybook's `types` (`Addon_TypesEnum`). */
 export const types = {
@@ -111,9 +112,8 @@ export type Notification = {
 };
 
 type StateUpdate<S> = S | ((previous: S | undefined) => S);
-
 /** The subset of Storybook's manager `API` that this UI implements. */
-export type API = {
+export type API = StatusFilterApi & {
   getCurrentStoryData: () => StoryData | undefined;
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Storybook と同じ型。値の形は呼び出し側（アドオン）が知っている
   getCurrentParameter: <S = unknown>(key: string) => S | undefined;
@@ -170,7 +170,7 @@ type Store = {
   waiting: ((channel: Channel) => void)[];
 };
 
-const KEY = '__WEB_CATALOG_ADDONS__';
+const KEY = '__SOROE_ADDONS__';
 
 function isStore(v: unknown): v is Store {
   return typeof v === 'object' && v !== null && 'loaders' in v && 'waiting' in v;
@@ -193,7 +193,7 @@ function run(id: string, loader: (api: API) => void, api: API): void {
   try {
     loader(api);
   } catch (error) {
-    console.error(`[web-catalog] addon "${id}" failed to register`, error);
+    console.error(`[soroe] addon "${id}" failed to register`, error);
   }
 }
 
@@ -270,7 +270,7 @@ function add(id: string, addon: Addon): void {
 
 function register(id: string, loader: (api: API) => void): void {
   const s = store();
-  if (s.loaders.has(id)) console.warn(`[web-catalog] ${id} was loaded twice`);
+  if (s.loaders.has(id)) console.warn(`[soroe] ${id} was loaded twice`);
   s.loaders.set(id, loader);
   if (s.api !== undefined) run(id, loader, s.api);
 }

@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { setupSvelte } from '../src/plugins/svelte';
 
 const svelteDir = join(import.meta.dir, '../node_modules/svelte/src');
-const REGISTERED = Symbol.for('web-catalog.tests.svelte');
+const REGISTERED = Symbol.for('soroe.tests.svelte');
 
 export async function useSvelteClient(): Promise<void> {
   const client: unknown = await import(join(svelteDir, 'index-client.js'));

@@ -1,5 +1,5 @@
 /**
- * `web-catalog test --visual` against a real headless Chrome (Bun.WebView), like `mise run test:stories`.
+ * `soroe test --visual` against a real headless Chrome (Bun.WebView), like `mise run test:stories`.
  * Chrome comes from BUN_CHROME_PATH or Bun's auto-detection.
  */
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test';
@@ -61,7 +61,7 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-describe('web-catalog test --visual', () => {
+describe('soroe test --visual', () => {
   test('first run writes a baseline per story and viewport', async () => {
     const summary = await runTests(options());
     expect(statuses(summary.visual?.results)).toEqual({
@@ -119,7 +119,7 @@ describe('web-catalog test --visual', () => {
 
   test('a tolerance lets the change through (reported as within tolerance)', async () => {
     await Bun.write(
-      join(dir, 'web-catalog.config.js'),
+      join(dir, 'soroe.config.js'),
       'export default { visual: { maxDiffPixelRatio: 1 } };',
     );
     try {
@@ -127,7 +127,7 @@ describe('web-catalog test --visual', () => {
       expect(statuses(summary.visual?.results)['shots--plain.png']).toBe('passed');
       expect(out.join('\n')).toContain('within tolerance');
     } finally {
-      await rm(join(dir, 'web-catalog.config.js'));
+      await rm(join(dir, 'soroe.config.js'));
     }
   });
 
