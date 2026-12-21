@@ -6,6 +6,7 @@
 import { watch, type FSWatcher } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { changeBaseline } from './changeBaseline';
 import type { ResolvedConfig } from './config';
 import { toolSources } from './tools/sources';
 import { listChanged } from './tools/stories';
@@ -45,10 +46,25 @@ export function changeDetection(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let watcher: FSWatcher | undefined;
   let closed = false;
+  let baseline: ReturnType<typeof changeBaseline> | undefined;
+  /** `.git` changed since the last scan (a commit may have moved the baseline). */
+  let gitMoved = false;
+
+  /** The git changes, plus the entries that are new since the baseline (Storybook's rule). */
+  const detect = async (config: ResolvedConfig, index: StoryIndex): Promise<Changes> => {
+    baseline ??= changeBaseline(config.root, config.cacheDir);
+    if (gitMoved) {
+      gitMoved = false;
+      await baseline.gitChanged(index);
+    }
+    const next = await scanChanges(config, index);
+    for (const id of await baseline.newIds(index)) next[id] = 'status-value:new';
+    return next;
+  };
 
   const scan = async (): Promise<void> => {
     const { config, index } = await load();
-    const next = await scanChanges(config, index).catch((): Changes => ({}));
+    const next = await detect(config, index).catch((): Changes => ({}));
     const nextJson = JSON.stringify(next);
     if (nextJson === json || closed) return;
     changes = next;
@@ -94,7 +110,10 @@ export function changeDetection(
       const dir = await gitDir(root);
       if (dir === undefined || closed) return;
       try {
-        watcher = watch(dir, () => this.schedule());
+        watcher = watch(dir, () => {
+          gitMoved = true;
+          this.schedule();
+        });
       } catch {
         // no watching (the folder went away): files changes still rescan
       }

@@ -5,8 +5,13 @@
  */
 export type ChangedFiles = { root: string; changed: Set<string>; new: Set<string> };
 
-async function git(cwd: string, args: string[]): Promise<{ ok: boolean; out: string }> {
-  const proc = Bun.spawn(['git', ...args], { cwd, stdout: 'pipe', stderr: 'ignore' });
+/** Runs git without its optional locks, so that reading never writes to `.git` (which is watched). */
+export async function git(cwd: string, args: string[]): Promise<{ ok: boolean; out: string }> {
+  const proc = Bun.spawn(['git', '--no-optional-locks', ...args], {
+    cwd,
+    stdout: 'pipe',
+    stderr: 'ignore',
+  });
   const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
   return { ok: code === 0, out };
 }
