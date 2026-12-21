@@ -14,12 +14,20 @@ export function serveDir(
         return new Response('Forbidden', { status: 403 });
       const file = Bun.file(full);
       if (!(await file.exists())) return new Response('Not found', { status: 404 });
+      const headers: Record<string, string> = { 'cache-control': cacheControl(path) };
       // The index may be read by another catalog that composes this one (`refs`)
-      return path.endsWith('.json')
-        ? new Response(file, { headers: { 'access-control-allow-origin': '*' } })
-        : new Response(file);
+      if (path.endsWith('.json')) headers['access-control-allow-origin'] = '*';
+      return new Response(file, { headers });
     },
   });
+}
+
+/**
+ * `assets/` holds only content-hashed files, so they never change under the same URL; everything
+ * else (`index.html`, `iframe.html`, `index.json`, `staticDir` files) is revalidated every time.
+ */
+function cacheControl(path: string): string {
+  return path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache';
 }
 
 export function serverUrl(server: ReturnType<typeof Bun.serve>): string {
