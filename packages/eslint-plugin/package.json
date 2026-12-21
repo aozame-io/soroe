@@ -1,0 +1,43 @@
+{
+  "name": "eslint-plugin-web-catalog",
+  "version": "0.0.1",
+  "description": "Lint rules for web-catalog story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "oxlint",
+    "csf",
+    "web-catalog"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.76.0",
+    "@typescript-eslint/types": "8.76.0",
+    "eslint": "10.17.0",
+    "oxlint": "1.98.0"
+  }
+}
