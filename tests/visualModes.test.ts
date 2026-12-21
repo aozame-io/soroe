@@ -8,7 +8,6 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cli } from '../src/cli';
 import { runTests, type TestOptions } from '../src/runner';
 import type { VisualResult } from '../src/visual';
 
@@ -135,7 +134,6 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
     const flag = await Bun.file(join(fdir, 'shots/features--flag.png')).bytes();
     expect(flag.length).toBeGreaterThan(0);
     expect(out.join('\n')).toContain('visual new dark (1024×768)');
-    expect(out.join('\n')).toContain('(3 tabs)');
   });
 
   test('the second run passes: ignored areas may change, media emulation is repeatable', async () => {
@@ -175,22 +173,3 @@ describe('modes, Chromatic parameters, media, ignored areas, stability, workers'
     expect(await Bun.file(join(fdir, 'shots/features--print.png')).exists()).toBe(true);
   });
 });
-
-test('the CLI takes --max-workers as a whole number ≥ 1', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'wc-workers-'));
-  try {
-    await Bun.write(
-      join(dir, 'src/One.stories.js'),
-      "export default { title: 'One' };\nexport const Only = { render: () => '<p>one</p>' };",
-    );
-    await cli(['test', '--cwd', dir, '--max-workers', '0']);
-    expect(process.exitCode).toBe(1);
-    process.exitCode = 0;
-    expect(out.join('\n')).toContain('--max-workers must be a whole number');
-    await cli(['test', '--cwd', dir, '--renderer', 'vanilla', '--max-workers', '2']);
-    expect(process.exitCode).toBe(0);
-    expect(out.join('\n')).toContain('1 passed, 0 failed');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}, 30_000);

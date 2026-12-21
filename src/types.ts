@@ -218,7 +218,10 @@ export type IndexEntry = {
   importPath: string;
   type: 'story' | 'docs';
   tags: string[];
-  /** Original source of the story export (best effort, static). */
+  /**
+   * Original source of the story export. Not written any more: the story file registers it when it
+   * loads (client/preview/storySources.ts), as in Storybook. Read from older indexes only.
+   */
   source?: string | undefined;
   /** JSDoc above the meta (docs entries) or the story export, rendered to HTML. */
   description?: string | undefined;

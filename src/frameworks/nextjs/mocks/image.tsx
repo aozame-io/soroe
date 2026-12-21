@@ -5,6 +5,8 @@
  */
 import type { CSSProperties, ImgHTMLAttributes, ReactNode } from 'react';
 
+import { frameworkParameters, recordParam } from '../../shared';
+
 export type StaticImageData = {
   src: string;
   width?: number;
@@ -91,7 +93,12 @@ export function getImageProps(props: ImageProps): { props: ImgHTMLAttributes<HTM
   };
 }
 
+/**
+ * `<Image>`: a plain `<img>`. As in Storybook, `parameters.nextjs.image` gives default props to every
+ * `<Image>` of the story.
+ */
 export default function Image(props: ImageProps): ReactNode {
-  const { props: img } = getImageProps(props);
+  const defaults = recordParam(frameworkParameters('nextjs'), 'image');
+  const { props: img } = getImageProps({ ...defaults, ...props });
   return <img {...img} alt={props.alt} />;
 }

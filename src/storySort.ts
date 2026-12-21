@@ -32,9 +32,14 @@ function childOrder(order: StorySortOrder, name: string): StorySortOrder {
   return Array.isArray(next) && order.includes(name) ? next : [];
 }
 
-function compareWith(config: StorySortConfig, a: IndexEntry, b: IndexEntry): number {
-  const pa = pathOf(a);
-  const pb = pathOf(b);
+function compareWith(
+  config: StorySortConfig,
+  a: IndexEntry,
+  b: IndexEntry,
+  paths: Map<IndexEntry, string[]>,
+): number {
+  const pa = paths.get(a) ?? pathOf(a);
+  const pb = paths.get(b) ?? pathOf(b);
   const titleDepth = Math.min(pa.length, pb.length) - 1;
   let order = config.order ?? [];
   for (let depth = 0; depth < Math.max(pa.length, pb.length); depth += 1) {
@@ -56,7 +61,8 @@ function compareWith(config: StorySortConfig, a: IndexEntry, b: IndexEntry): num
 
 /** Stable sort of index entries (file order is kept where nothing else decides). */
 export function sortEntries(entries: IndexEntry[], sort: StorySort = {}): IndexEntry[] {
-  const compare =
-    typeof sort === 'function' ? sort : (a: IndexEntry, b: IndexEntry) => compareWith(sort, a, b);
-  return entries.toSorted(compare);
+  if (typeof sort === 'function') return entries.toSorted(sort);
+  // Each entry's title path is split once, not once per comparison (n log n of them).
+  const paths = new Map(entries.map((e) => [e, pathOf(e)]));
+  return entries.toSorted((a, b) => compareWith(sort, a, b, paths));
 }

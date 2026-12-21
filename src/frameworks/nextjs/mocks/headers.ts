@@ -1,67 +1,169 @@
 /**
- * `next/headers` for server components rendered in the catalog. Values come from the story:
+ * `next/headers` for the catalog, and `web-catalog/nextjs/headers.mock` (Storybook's
+ * `@storybook/nextjs-vite/headers.mock`): writable `headers()` and `cookies()` whose methods are
+ * named spies, and a `draftMode` spy. Set them up in `beforeEach` and assert on them in `play`:
  *
  * ```ts
- * parameters: { nextjs: { headers: { 'accept-language': 'ja' }, cookies: { theme: 'dark' } } }
+ * beforeEach() {
+ *   cookies().set('username', 'Sol');
+ *   headers().set('timezone', 'Central European Summer Time');
+ * }
  * ```
+ *
+ * `set` / `delete` calls also show in the Actions panel. Both start empty again before every story (./preview.ts calls `resetHeaders`).
  */
-import { action, frameworkParameters, recordParam } from '../../shared';
+import { fn } from '../../../spy';
+import { reported } from '../../shared';
 
-type Cookie = { name: string; value: string };
+const spied = <T extends (...args: never[]) => unknown>(method: string, impl: T) =>
+  fn(impl).mockName(`next/headers::${method}`);
 
-function strings(key: string): Record<string, string> {
-  const entries = Object.entries(recordParam(frameworkParameters('nextjs'), key));
-  return Object.fromEntries(entries.map(([k, v]) => [k, String(v)]));
+/** Next.js's `HeadersAdapter` with spies on every method, as in Storybook. */
+class HeadersAdapterMock extends Headers {
+  override append = spied('headers().append', super.append.bind(this));
+  override delete = reported(spied('headers().delete', super.delete.bind(this)));
+  override get = spied('headers().get', super.get.bind(this));
+  override has = spied('headers().has', super.has.bind(this));
+  override set = reported(spied('headers().set', super.set.bind(this)));
+  override forEach = spied('headers().forEach', super.forEach.bind(this));
+  override entries = spied('headers().entries', super.entries.bind(this));
+  override keys = spied('headers().keys', super.keys.bind(this));
+  override values = spied('headers().values', super.values.bind(this));
 }
 
-const setCookie = action<[...args: unknown[]]>('nextHeaders.cookies.set');
-const deleteCookie = action<[name: string]>('nextHeaders.cookies.delete');
+export type RequestCookie = { name: string; value: string };
 
-const toCookie = ([name, value]: [string, string]): Cookie => ({ name, value });
+/** Like Next.js's `RequestCookies` (`@edge-runtime/cookies`): read from and written to the `cookie` header. */
+class RequestCookies {
+  readonly #headers: Headers;
+  readonly #parsed = new Map<string, RequestCookie>();
 
-function cookieStore() {
-  const jar = new Map(Object.entries(strings('cookies')));
-  return {
-    get: (name: string): Cookie | undefined => {
-      const value = jar.get(name);
-      return value === undefined ? undefined : { name, value };
+  constructor(requestHeaders: Headers) {
+    this.#headers = requestHeaders;
+    for (const pair of (requestHeaders.get('cookie') ?? '').split(/;\s*/u)) {
+      const at = pair.indexOf('=');
+      if (pair === '') continue;
+      const name = at === -1 ? pair : pair.slice(0, at);
+      const value = at === -1 ? 'true' : decodeURIComponent(pair.slice(at + 1));
+      this.#parsed.set(name, { name, value });
+    }
+  }
+
+  get size(): number {
+    return this.#parsed.size;
+  }
+
+  [Symbol.iterator](): IterableIterator<[string, RequestCookie]> {
+    return this.#parsed[Symbol.iterator]();
+  }
+
+  get(...args: [name: string] | [RequestCookie]): RequestCookie | undefined {
+    const name = typeof args[0] === 'string' ? args[0] : args[0].name;
+    return this.#parsed.get(name);
+  }
+
+  getAll(...args: [name: string] | [RequestCookie] | []): RequestCookie[] {
+    const all = [...this.#parsed.values()];
+    if (args.length === 0) return all;
+    const name = typeof args[0] === 'string' ? args[0] : args[0].name;
+    return all.filter((c) => c.name === name);
+  }
+
+  has(name: string): boolean {
+    return this.#parsed.has(name);
+  }
+
+  // oxlint-disable-next-line typescript/prefer-return-this-type -- this だと cookies() の Promise との交差型が返り、await 忘れに見える
+  set(...args: [name: string, value: string] | [RequestCookie]): RequestCookies {
+    const [name, value] = args.length === 1 ? [args[0].name, args[0].value] : args;
+    this.#parsed.set(name, { name, value });
+    this.#write();
+    return this;
+  }
+
+  delete(names: string | string[]): boolean | boolean[] {
+    const result = (Array.isArray(names) ? names : [names]).map((n) => this.#parsed.delete(n));
+    this.#write();
+    return Array.isArray(names) ? result : (result[0] ?? false);
+  }
+
+  // oxlint-disable-next-line typescript/prefer-return-this-type -- this だと cookies() の Promise との交差型が返り、await 忘れに見える
+  clear(): RequestCookies {
+    this.delete([...this.#parsed.keys()]);
+    return this;
+  }
+
+  toString(): string {
+    return [...this.#parsed.values()]
+      .map((c) => `${c.name}=${encodeURIComponent(c.value)}`)
+      .join('; ');
+  }
+
+  #write(): void {
+    this.#headers.set('cookie', this.toString());
+  }
+}
+
+/** `RequestCookies` with spies on the methods, as in Storybook. */
+class RequestCookiesMock extends RequestCookies {
+  override get = spied('cookies().get', super.get.bind(this));
+  override getAll = spied('cookies().getAll', super.getAll.bind(this));
+  override has = spied('cookies().has', super.has.bind(this));
+  override set = reported(
+    spied(
+      'cookies().set',
+      (...args: [name: string, value: string] | [RequestCookie]): RequestCookies =>
+        super.set(...args),
+    ),
+  );
+  override delete = reported(spied('cookies().delete', super.delete.bind(this)));
+}
+
+const store: { headers: HeadersAdapterMock; cookies: RequestCookiesMock | undefined } = {
+  headers: new HeadersAdapterMock(),
+  cookies: undefined,
+};
+
+/**
+ * Like Next.js 15's `cookies()` and `headers()`: a Promise of `value` (`await cookies()`) that also
+ * has its methods (`cookies().set(...)`, as Storybook's mocks are used). Own properties (the spies)
+ * are returned as they are, so `cookies().get` is always the same spy.
+ */
+function syncAndAsync<T extends object>(value: T): T & Promise<T> {
+  const promise = Promise.resolve(value);
+  const handler: ProxyHandler<Promise<T>> = {
+    get(target, key) {
+      const fromPromise = key === 'then' || key === 'catch' || key === 'finally';
+      const owner: object = fromPromise ? target : value;
+      const prop: unknown = Reflect.get(owner, key, owner);
+      if (typeof prop !== 'function' || (!fromPromise && Object.hasOwn(value, key))) return prop;
+      return (...args: unknown[]): unknown => Reflect.apply(prop, owner, args);
     },
-    getAll: (name?: string): Cookie[] =>
-      [...jar].filter(([k]) => name === undefined || k === name).map((e) => toCookie(e)),
-    has: (name: string): boolean => jar.has(name),
-    set: (...args: unknown[]): void => {
-      const [name, value] = args;
-      if (typeof name === 'string') jar.set(name, String(value));
-      setCookie(...args);
-    },
-    delete: (name: string): void => {
-      jar.delete(name);
-      deleteCookie(name);
-    },
-    get size(): number {
-      return jar.size;
-    },
-    toString: (): string => [...jar].map(([k, v]) => `${k}=${v}`).join('; '),
   };
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Proxy が Promise と value の両方の形を出す
+  return new Proxy(promise, handler) as T & Promise<T>;
 }
 
-export function cookies(): Promise<ReturnType<typeof cookieStore>> {
-  return Promise.resolve(cookieStore());
+/** The request headers of the story (writable here, read-only in Next.js). */
+export function headers(): HeadersAdapterMock & Promise<HeadersAdapterMock> {
+  return syncAndAsync(store.headers);
 }
 
-export function headers(): Promise<Headers> {
-  return Promise.resolve(new Headers(strings('headers')));
-}
+export const cookies = spied('cookies()', (): RequestCookiesMock & Promise<RequestCookiesMock> => {
+  store.cookies ??= new RequestCookiesMock(store.headers);
+  return syncAndAsync(store.cookies);
+});
 
-export function draftMode(): Promise<{
-  isEnabled: boolean;
-  enable: () => void;
-  disable: () => void;
-}> {
-  const params = frameworkParameters('nextjs');
-  return Promise.resolve({
-    isEnabled: params['draftMode'] === true,
-    enable: action<[]>('nextHeaders.draftMode.enable'),
-    disable: action<[]>('nextHeaders.draftMode.disable'),
-  });
+export type DraftMode = { isEnabled: boolean; enable: () => void; disable: () => void };
+
+export const draftMode = fn((): DraftMode => ({
+  isEnabled: false,
+  enable: () => undefined,
+  disable: () => undefined,
+})).mockName('draftMode');
+
+/** Empty headers and cookies for the next story. Used internally. */
+export function resetHeaders(): void {
+  store.headers = new HeadersAdapterMock();
+  store.cookies = undefined;
 }

@@ -40,10 +40,10 @@
     "./nextjs": "./src/frameworks/nextjs/index.ts",
     "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
     "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",
-    "./nextjs/navigation": "./src/frameworks/nextjs/mocks/navigation.ts",
-    "./nextjs/router": "./src/frameworks/nextjs/mocks/router.ts",
-    "./nextjs/headers": "./src/frameworks/nextjs/mocks/headers.ts",
-    "./nextjs/cache": "./src/frameworks/nextjs/mocks/cache.ts",
+    "./nextjs/navigation.mock": "./src/frameworks/nextjs/mocks/navigation.ts",
+    "./nextjs/router.mock": "./src/frameworks/nextjs/mocks/router.ts",
+    "./nextjs/headers.mock": "./src/frameworks/nextjs/mocks/headers.ts",
+    "./nextjs/cache.mock": "./src/frameworks/nextjs/mocks/cache.ts",
     "./astro": "./src/frameworks/astro/index.ts",
     "./astro/plugin": "./src/frameworks/astro/plugin.ts",
     "./plugins/css-modules": "./src/plugins/cssModules.ts",
@@ -72,6 +72,10 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（eslint-plugin-web-catalog・web-catalog-addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "bun": ">=1.5.0"
   },
@@ -86,8 +90,6 @@
     "@vue/compiler-sfc": ">=3.4",
     "svelte": ">=5",
     "lit": ">=3",
-    "@mdx-js/mdx": ">=3",
-    "satteri": "^0.11.7",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
     "@oven/bun-darwin-aarch64": ">=1.5.0",
@@ -130,12 +132,6 @@
       "optional": true
     },
     "lit": {
-      "optional": true
-    },
-    "@mdx-js/mdx": {
-      "optional": true
-    },
-    "satteri": {
       "optional": true
     },
     "astro": {
@@ -222,14 +218,14 @@
     "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "satteri": "0.11.7",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-standard": "41.1.0",
     "svelte": "5.63.0",
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
-    "vue": "3.5.48"
+    "vue": "3.5.48",
+    "web-catalog-addon-mdx": "workspace:*"
   },
   "overrides": {
     "css-what": "8.1.0"

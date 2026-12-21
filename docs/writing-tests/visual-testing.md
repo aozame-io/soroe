@@ -11,8 +11,8 @@ bunx web-catalog test --visual   # compare; a missing baseline is created locall
 bunx web-catalog test -u         # accept the current look: rewrite the baselines, then commit them
 ```
 
-Stories run in several browser tabs at once: one per CPU core, at most 8. Change it with
-`--max-workers <n>`.
+Stories run in several browser pages at once, one fewer than the CPUs (as Storybook's test-runner
+does). Change it with `--maxWorkers <n>`.
 
 ## Baselines
 

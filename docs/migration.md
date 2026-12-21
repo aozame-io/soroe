@@ -37,30 +37,37 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | web-catalog                     |
-| ---------------------------------------------------------------------------- | ------------------------------- |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                   |
-| `storybook/test`                                                             | `web-catalog/test`              |
-| `storybook/preview-api`                                                      | `web-catalog/preview-api`       |
-| `storybook/manager-api`                                                      | `web-catalog/manager`           |
-| `storybook/theming`                                                          | `web-catalog/theming`           |
-| `storybook/highlight`                                                        | `web-catalog/highlight`         |
-| `storybook/internal/core-events`                                             | `web-catalog/core-events`       |
-| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`            |
-| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`     |
-| `@storybook/addon-links`                                                     | `web-catalog/addons/links`      |
-| `@storybook/nextjs/navigation` and similar mocks                             | `web-catalog/nextjs/navigation` |
+| Storybook                                                                    | web-catalog                          |
+| ---------------------------------------------------------------------------- | ------------------------------------ |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                        |
+| `storybook/test`                                                             | `web-catalog/test`                   |
+| `storybook/preview-api`                                                      | `web-catalog/preview-api`            |
+| `storybook/manager-api`                                                      | `web-catalog/manager`                |
+| `storybook/theming`                                                          | `web-catalog/theming`                |
+| `storybook/highlight`                                                        | `web-catalog/highlight`              |
+| `storybook/internal/core-events`                                             | `web-catalog/core-events`            |
+| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                 |
+| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`          |
+| `@storybook/addon-links`                                                     | `web-catalog/addons/links`           |
+| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock` |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
+If you use `eslint-plugin-storybook`, switch to
+[`eslint-plugin-web-catalog`](./configure/integration/eslint-plugin.md): the same rules under `web-catalog/`.
+Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that are left.
+
 ## 4. Addons
+
+The `addons` list can stay as it is: the names below are understood without installing the packages
+([Storybook addon names](./addons/index.md#storybook-addon-names)).
 
 | Storybook addon                                                                              | web-catalog                                                                                                      |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport) | Built in ([Essentials](./essentials/index.md))                                                                   |
 | `@storybook/addon-a11y`                                                                      | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
 | Interactions                                                                                 | Built in                                                                                                         |
-| `@storybook/addon-docs`                                                                      | Built in; MDX needs `satteri` or `@mdx-js/mdx` ([Writing docs](./writing-docs/index.md))                         |
+| `@storybook/addon-docs`                                                                      | Built in; MDX pages need `web-catalog-addon-mdx` ([MDX](./writing-docs/mdx.md))                                  |
 | `@storybook/addon-vitest`                                                                    | `web-catalog/vitest`, or `web-catalog test`                                                                      |
 | themes, links, pseudo states, designs, i18n                                                  | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
 | `msw-storybook-addon`                                                                        | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |

@@ -82,6 +82,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Sidebar & URLs](./configure/sidebar-and-urls.md)
 - [Features and behavior](./configure/features-and-behavior.md)
 - [Theming](./configure/theming.md)
+- [ESLint plugin](./configure/integration/eslint-plugin.md)
 
 ## Addons
 

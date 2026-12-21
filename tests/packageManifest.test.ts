@@ -23,6 +23,11 @@ describe('published package', () => {
   test('installs no dependencies: the libraries it runs are bundled into vendor/ (scripts/vendor.ts)', () => {
     const pkg: unknown = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg).not.toHaveProperty('dependencies');
+    // MDX (and its native compiler, satteri) is a separate addon package, installed only by MDX users
+    const addon: unknown = JSON.parse(
+      readFileSync(join(root, 'packages/addon-mdx/package.json'), 'utf8'),
+    );
+    expect(addon).toHaveProperty('dependencies', { satteri: '^0.11.7' });
   });
 
   test('ships only the CLI, the sources, the bundled libraries and the notices: no tests, examples or tool configs', () => {

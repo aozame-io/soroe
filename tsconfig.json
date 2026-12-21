@@ -47,8 +47,10 @@
   "include": [
     "bin",
     "src",
+    "packages",
     "tests",
     "scripts",
+    "packages",
     "examples",
     "e2e",
     "types",

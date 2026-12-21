@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 import type { AddonEntry } from './define';
 import { isRecord, stringArray } from './guards';
-import { ownPath } from './ownPaths';
+import { log } from './log';
+import { ownPath, PACKAGE_ROOT } from './ownPaths';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -22,6 +23,11 @@ export type ResolvedAddon = {
   managerEntries: string[];
   /** Modules whose exports (decorators, parameters, …) are added to the preview. */
   previewAnnotations: string[];
+  /**
+   * The preset's `mdxCompiler(options)` (the MDX addon): creates the MDX → JS compiler. Called only
+   * when the project has `.mdx` files.
+   */
+  mdxCompiler?: (() => Promise<unknown>) | undefined;
 };
 
 /**
@@ -36,6 +42,71 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
     previewAnnotations: [ownPath('#internal/addons/measure/preview')],
   },
 ];
+
+/** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
+export const MDX_ADDON = 'web-catalog-addon-mdx';
+
+/**
+ * Storybook addon packages that web-catalog answers itself, so the `addons` list of a main.ts can be
+ * copied as it is. A bundled addon takes the package's place (it reads the same parameters and
+ * globals, and does without React); `'builtin'` features are part of the catalog already;
+ * `'none'` ones have no counterpart and are skipped with a warning.
+ */
+const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
+  '@storybook/addon-themes': 'web-catalog/addons/themes',
+  '@storybook/addon-links': 'web-catalog/addons/links',
+  '@storybook/addon-designs': 'web-catalog/addons/design',
+  'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
+  '@storybook/addon-a11y': 'builtin',
+  '@storybook/addon-vitest': 'builtin',
+  '@storybook/addon-essentials': 'builtin',
+  '@storybook/addon-actions': 'builtin',
+  '@storybook/addon-backgrounds': 'builtin',
+  '@storybook/addon-controls': 'builtin',
+  '@storybook/addon-highlight': 'builtin',
+  '@storybook/addon-interactions': 'builtin',
+  '@storybook/addon-measure': 'builtin',
+  '@storybook/addon-outline': 'builtin',
+  '@storybook/addon-toolbars': 'builtin',
+  '@storybook/addon-viewport': 'builtin',
+  '@storybook/addon-onboarding': 'none',
+  '@chromatic-com/storybook': 'none',
+  '@storybook/addon-webpack5-compiler-swc': 'none',
+  '@storybook/addon-webpack5-compiler-babel': 'none',
+  '@storybook/addon-styling-webpack': 'none',
+};
+
+const WHY_NONE: Readonly<Record<string, string>> = {
+  '@storybook/addon-onboarding': 'the onboarding tour is specific to Storybook',
+  '@chromatic-com/storybook': 'use `web-catalog test --visual` for visual tests',
+};
+
+/**
+ * What a Storybook addon name stands for here: the bundled addon to load instead, or `undefined`
+ * when there is nothing to load. With `managerMode: 'react'`, an installed package is used as it
+ * is (the compatibility mode runs it), and only a missing one falls back to the bundled addon.
+ */
+async function storybookAddon(
+  name: string,
+  root: string,
+  react: boolean,
+): Promise<{ use: string | undefined } | undefined> {
+  // The docs addon's MDX part is web-catalog-addon-mdx: use it (with the same options) when installed.
+  if (name === '@storybook/addon-docs') {
+    const mdx = await tryResolve(`${MDX_ADDON}/package.json`, root);
+    return { use: mdx === undefined ? undefined : MDX_ADDON };
+  }
+  const target = STORYBOOK_ADDONS[name];
+  if (target === undefined) return undefined;
+  if (target === 'builtin') return { use: undefined };
+  if (target === 'none') {
+    const why = WHY_NONE[name] ?? 'bundling is configured with Bun plugins in bunfig.toml';
+    log.warn(`addon "${name}" has no web-catalog counterpart and is skipped (${why}).`);
+    return { use: undefined };
+  }
+  if (react && (await tryResolve(`${name}/package.json`, root)) !== undefined) return undefined;
+  return { use: target };
+}
 
 function specifier(name: string, root: string): string {
   if (name.startsWith('file:')) return fileURLToPath(name);
@@ -78,24 +149,40 @@ async function applyPreset(
         isAbsolute(p) ? p : ((await tryResolve(specifier(p, from), from)) ?? p),
       ),
     );
+  const mdx = preset['mdxCompiler'];
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
+    ...(typeof mdx === 'function'
+      ? {
+          mdxCompiler: (): Promise<unknown> =>
+            Promise.resolve(Reflect.apply(mdx, preset, [options])),
+        }
+      : {}),
   };
 }
 
 const isPresetFile = (file: string): boolean => basename(file, extname(file)) === 'preset';
 
-async function load(entry: AddonEntry, root: string): Promise<ResolvedAddon> {
-  const name = typeof entry === 'string' ? entry : entry.name;
+async function load(
+  entry: AddonEntry,
+  root: string,
+  react: boolean,
+): Promise<ResolvedAddon | undefined> {
+  const given = typeof entry === 'string' ? entry : entry.name;
   const options = typeof entry === 'string' ? {} : (entry.options ?? {});
+  const alias = await storybookAddon(given, root, react);
+  if (alias !== undefined && alias.use === undefined) return undefined;
+  const name = alias?.use ?? given;
+  // Bundled addons come from the running web-catalog itself, wherever the project installed it.
+  const from = name.startsWith('web-catalog/') ? PACKAGE_ROOT : root;
   const spec = specifier(name, root);
-  const direct = await tryResolve(spec, root);
+  const direct = await tryResolve(spec, from);
   if (direct !== undefined && isPresetFile(direct))
     return { id: name, ...(await applyPreset(direct, options)) };
 
   const [preset, manager, preview] = await Promise.all(
-    ['preset', 'manager', 'preview'].map((part) => tryResolve(`${spec}/${part}`, root)),
+    ['preset', 'manager', 'preview'].map((part) => tryResolve(`${spec}/${part}`, from)),
   );
   if (preset !== undefined || manager !== undefined || preview !== undefined) {
     const fromPreset =
@@ -103,6 +190,7 @@ async function load(entry: AddonEntry, root: string): Promise<ResolvedAddon> {
         ? { managerEntries: [], previewAnnotations: [] }
         : await applyPreset(preset, options);
     return {
+      ...fromPreset,
       id: name,
       managerEntries: [...(manager === undefined ? [] : [manager]), ...fromPreset.managerEntries],
       previewAnnotations: [
@@ -117,13 +205,18 @@ async function load(entry: AddonEntry, root: string): Promise<ResolvedAddon> {
   );
 }
 
-/** Core addons (minus features turned off) first, then the user's addons in config order. A later id replaces an earlier one. */
+/**
+ * Core addons (minus features turned off) first, then the user's addons in config order. A later
+ * id replaces an earlier one. Storybook addon names are mapped first (see `STORYBOOK_ADDONS`).
+ */
 export async function resolveAddons(
   root: string,
   entries: readonly AddonEntry[],
   features: Readonly<Record<string, boolean | undefined>>,
+  managerMode: 'light' | 'react' = 'light',
 ): Promise<ResolvedAddon[]> {
-  const user = await Promise.all(entries.map((e) => load(e, root)));
+  const loaded = await Promise.all(entries.map((e) => load(e, root, managerMode === 'react')));
+  const user = loaded.filter((a) => a !== undefined);
   const byId = new Map<string, ResolvedAddon>();
   for (const a of [...BUILTIN_ADDONS, ...user]) {
     byId.delete(a.id);

@@ -1,8 +1,10 @@
 import { assert, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { cookies } from 'web-catalog/nextjs/headers.mock';
+import { expect } from 'web-catalog/test';
 
 import { Greeting } from './Greeting';
 
-/** async のサーバーコンポーネントもそのまま `component` に書ける。`cookies()` の値は parameters から。 */
+/** async のサーバーコンポーネントもそのまま `component` に書ける。`cookies()` は Storybook と同じく beforeEach で書き込む。 */
 const meta = {
   title: 'Account/Greeting',
   component: Greeting,
@@ -14,10 +16,13 @@ type Story = StoryObj<typeof meta>;
 export const Guest: Story = {};
 
 export const SignedIn: Story = {
-  parameters: { nextjs: { cookies: { name: 'あおい' } } },
+  beforeEach() {
+    cookies().set('name', 'あおい');
+  },
   play: async ({ canvasElement }) => {
     await waitFor(() =>
       assert(canvasElement.textContent.includes('あおいさん'), 'cookie の名前が出ていない'),
     );
+    await expect(cookies().get).toHaveBeenCalledWith('name');
   },
 };

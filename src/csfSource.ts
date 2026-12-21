@@ -35,6 +35,9 @@ function balanced(code: string, start: number): string {
   return code.slice(start);
 }
 
+const OPEN = new Set(['{', '[', '(']);
+const CLOSE = new Set(['}', ']', ')']);
+
 /** Splits `body` at top-level commas (ignores commas inside brackets and strings). */
 function splitTopLevel(body: string): string[] {
   const segments: string[] = [];
@@ -47,8 +50,8 @@ function splitTopLevel(body: string): string[] {
       i = skipString(body, i);
       continue;
     }
-    if ('{[('.includes(c)) depth += 1;
-    else if ('}])'.includes(c)) depth -= 1;
+    if (OPEN.has(c)) depth += 1;
+    else if (CLOSE.has(c)) depth -= 1;
     else if (c === ',' && depth === 0) {
       segments.push(body.slice(segStart, i));
       segStart = i + 1;
@@ -62,8 +65,16 @@ function splitTopLevel(body: string): string[] {
 const PROP =
   /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*(?<q>['"]?)(?<key>[A-Za-z_$][\w$]*)\k<q>\s*:\s*(?<value>[\s\S]*)$/u;
 
+/**
+ * The same object source is asked about several times in a row (the meta's `title`, `id`, `tags`,
+ * `includeStories`...), so recent results are kept.
+ */
+const propsCache = new Map<string, ReadonlyMap<string, string>>();
+
 /** Split an object literal source into its top-level `key: rawValue` pairs. */
-export function topLevelProps(obj: string): Map<string, string> {
+export function topLevelProps(obj: string): ReadonlyMap<string, string> {
+  const cached = propsCache.get(obj);
+  if (cached !== undefined) return cached;
   const props = new Map<string, string>();
   const body = obj.trim().replace(/^\{/u, '').replace(/\}$/u, '');
   for (const seg of splitTopLevel(body)) {
@@ -72,6 +83,8 @@ export function topLevelProps(obj: string): Map<string, string> {
     const value = g?.['value'];
     if (key !== undefined && value !== undefined) props.set(key, value.trim());
   }
+  if (propsCache.size >= 64) propsCache.clear();
+  propsCache.set(obj, props);
   return props;
 }
 
