@@ -1,0 +1,8 @@
+{
+  "story": "components-accordion--single",
+  "hmr": {
+    "file": "stories/accordion.stories.tsx",
+    "find": "<h1>Uncontrolled</h1>",
+    "insert": "<h1>Uncontrolled</h1><i data-hmr=\"TAG\">hmr</i>"
+  }
+}

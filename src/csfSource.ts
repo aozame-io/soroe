@@ -92,24 +92,27 @@ function splitTopLevel(body: string): string[] {
 const PROP =
   /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*(?<q>['"]?)(?<key>[A-Za-z_$][\w$]*)\k<q>\s*:\s*(?<value>[\s\S]*)$/u;
 
-/**
- * The same object source is asked about several times in a row (the meta's `title`, `id`, `tags`,
- * `includeStories`...), so recent results are kept.
- */
+/** Recent results: the same object is asked about several times in a row (`title`, `id`, `tags`…). */
 const propsCache = new Map<string, ReadonlyMap<string, string>>();
+
+export type ObjectMember = { key: string; value: string } | { spread: string };
+
+/** The top-level members of an object literal, in order: `key: value` pairs and `...spread`s. */
+export function objectMembers(obj: string): ObjectMember[] {
+  const body = obj.trim().replace(/^\{/u, '').replace(/\}$/u, '');
+  return splitTopLevel(body).flatMap((seg): ObjectMember[] => {
+    const spread = /^\s*\.\.\.(?<expr>[\s\S]+)$/u.exec(seg)?.groups?.['expr'];
+    if (spread !== undefined) return [{ spread: spread.trim() }];
+    const { key, value } = PROP.exec(seg)?.groups ?? {};
+    return key === undefined || value === undefined ? [] : [{ key, value: value.trim() }];
+  });
+}
 
 /** Split an object literal source into its top-level `key: rawValue` pairs. */
 export function topLevelProps(obj: string): ReadonlyMap<string, string> {
   const cached = propsCache.get(obj);
   if (cached !== undefined) return cached;
-  const props = new Map<string, string>();
-  const body = obj.trim().replace(/^\{/u, '').replace(/\}$/u, '');
-  for (const seg of splitTopLevel(body)) {
-    const g = PROP.exec(seg)?.groups;
-    const key = g?.['key'];
-    const value = g?.['value'];
-    if (key !== undefined && value !== undefined) props.set(key, value.trim());
-  }
+  const props = new Map(objectMembers(obj).flatMap((m) => ('key' in m ? [[m.key, m.value]] : [])));
   if (propsCache.size >= 64) propsCache.clear();
   propsCache.set(obj, props);
   return props;
@@ -233,7 +236,7 @@ const STORY_OBJECT = new RegExp(
   'uy',
 );
 
-function storyObject(code: string, exportName: string): string | undefined {
+export function storyObject(code: string, exportName: string): string | undefined {
   const { objects } = factsOf(code);
   if (objects.has(exportName)) return objects.get(exportName);
   const decl = atConstDecl(code, exportName, STORY_OBJECT);

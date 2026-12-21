@@ -186,13 +186,11 @@ export function packageComponentDoc(
   props.delete('ref');
   const own = name === 'default' ? (spec.split('/').at(-1) ?? name) : name;
   const displayName = member === undefined ? own : `${own}.${member}`;
+  const doc = jsDoc(found.ctx.src, found.at);
   return {
     name: displayName,
     exported: name,
-    info: {
-      displayName,
-      description: jsDoc(found.ctx.src, found.at).description,
-      props: Object.fromEntries(props),
-    },
+    info: { displayName, description: doc.description, props: Object.fromEntries(props) },
+    jsDocTags: doc.tags,
   };
 }

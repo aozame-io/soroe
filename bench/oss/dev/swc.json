@@ -1,0 +1,8 @@
+{
+  "story": "components-accordion--anatomy",
+  "hmr": {
+    "file": "components/accordion/stories/accordion.stories.ts",
+    "find": "const renderAccordion = (args: Args, items: TemplateResult) => html`\n",
+    "insert": "const renderAccordion = (args: Args, items: TemplateResult) => html`<i data-hmr=\"TAG\">hmr</i>\n"
+  }
+}
