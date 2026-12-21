@@ -13,7 +13,7 @@ import { isRecord } from '../../guards';
 import type { PreviewApi } from '../../previewApi';
 import type { StoryContext } from '../../types';
 import { PSEUDO_STATES, rewriteSelector, type PseudoState } from './rewrite';
-import { PSEUDO_GLOBAL } from './shared';
+import { PSEUDO_GLOBAL, PSEUDO_KEYS } from './shared';
 
 const seen = new WeakSet<CSSRule>();
 
@@ -70,8 +70,9 @@ function targetsOf(ctx: StoryContext): { targets: Targets; rootSelector: string 
   const global = isRecord(fromGlobal) ? fromGlobal : {};
   const targets: Targets = {};
   for (const s of PSEUDO_STATES) {
-    const v = fromParam[s];
-    if (global[s] === true || v === true) targets[s] = true;
+    const key = PSEUDO_KEYS[s];
+    const v = fromParam[key];
+    if (global[key] === true || v === true) targets[s] = true;
     else if (typeof v === 'string') targets[s] = [v];
     else if (Array.isArray(v)) targets[s] = v.filter((x): x is string => typeof x === 'string');
   }

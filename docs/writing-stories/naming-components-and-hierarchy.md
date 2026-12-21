@@ -28,7 +28,8 @@ The title must be a string literal, because story files are indexed without runn
 ## Automatic titles
 
 Without a `title`, the path of the file is used, the same way Storybook does it: the path relative to
-the project, without the `src/` prefix and without the `.stories.*` suffix, keeping the case of each
+the folder of the matching `stories` entry (for a glob such as `'src/**/*.stories.tsx'`, the part
+before the first wildcard, here `src/`), without the `.stories.*` suffix, keeping the case of each
 part. A file named like its folder, or named `index`, takes the folder's name:
 
 ```text
@@ -38,11 +39,21 @@ src/components/Button/index.stories.tsx  → components/Button
 ```
 
 The sidebar shows each part as written (`components`, not `Components`); set `title` when you want
-another spelling. Change the prefix that is removed with `titlePrefix` in `web-catalog.config.ts` (the
-default is `'src/'`).
+another spelling. To put the titles of a folder under a common prefix, use the object form of a
+`stories` entry, as in Storybook:
 
-**Differs from Storybook:** `titlePrefix` here is a path prefix that is removed. In Storybook it is
-a title prefix that is added, per entry of `stories`.
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  stories: [
+    { directory: 'src/components', files: '**/*.stories.tsx', titlePrefix: 'Design System' },
+  ],
+});
+```
+
+`src/components/Button.stories.tsx` is then titled `Design System/Button`. `files` defaults to
+`'**/*.@(mdx|stories.@(js|jsx|mjs|ts|tsx))'`. The first entry that matches a file decides its title.
 
 ## Story names
 

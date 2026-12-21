@@ -160,6 +160,17 @@ describe('addons in the manager', () => {
     box.checked = true;
     box.dispatchEvent(new Event('change', { bubbles: true }));
     expect(api.getGlobals()['pseudo']).toEqual({ hover: true });
+    // the keys are Storybook's (camelCase)
+    const boxes = $('.wc-toolbar details.wc-menu').querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    );
+    const visible = boxes[2];
+    if (visible === undefined) throw new Error('no focus-visible checkbox');
+    visible.checked = true;
+    visible.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(api.getGlobals()['pseudo']).toEqual({ hover: true, focusVisible: true });
+    visible.checked = false;
+    visible.dispatchEvent(new Event('change', { bubbles: true }));
     const again = $('.wc-toolbar details.wc-menu input[type="checkbox"]');
     if (again instanceof HTMLInputElement) again.checked = false;
     again.dispatchEvent(new Event('change', { bubbles: true }));

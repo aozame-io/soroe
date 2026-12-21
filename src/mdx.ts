@@ -8,9 +8,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { autoTitle, combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
+import { combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { isRecord } from './guards';
 import { ownDir } from './ownPaths';
+import { type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
@@ -87,7 +88,7 @@ function lookupOf(stories: IndexEntry[]): StoryLookup {
 /** Index entry for an MDX page. Attached pages (`<Meta of={Stories} />`) replace that component's autodocs. */
 export async function indexMdx(
   file: string,
-  config: { root: string; titlePrefix: string },
+  config: { root: string; titleSpecs: readonly TitleSpec[] },
   stories: IndexEntry[],
 ): Promise<IndexEntry> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
@@ -116,7 +117,7 @@ export async function indexMdx(
       description: docs?.description,
     };
   }
-  const title = info.title ?? autoTitle(rel, config.titlePrefix);
+  const title = info.title ?? titleFor(rel, config.titleSpecs);
   return { ...base, id: toId(title, name), title };
 }
 

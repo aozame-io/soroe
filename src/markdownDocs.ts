@@ -2,8 +2,9 @@
 import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
-import { autoTitle, combineTags, DEFAULT_TAGS, toId } from './csf';
+import { combineTags, DEFAULT_TAGS, toId } from './csf';
 import { isMdx } from './mdx';
+import { titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 
 export async function findStoryFiles(
@@ -41,7 +42,7 @@ function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
 
 /** Standalone Markdown pages (`*.docs.md`, `docs/**\/*.md`) become docs entries in the sidebar. */
 export async function indexMarkdownDocs(
-  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>,
+  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titleSpecs'>,
 ): Promise<IndexEntry[]> {
   const found = await findStoryFiles({ root: config.root, stories: config.docs });
   const files = found.filter((f) => !isMdx(f));
@@ -51,7 +52,7 @@ export async function indexMarkdownDocs(
       const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? autoTitle(titlePath, config.titlePrefix);
+      const title = meta.get('title') ?? titleFor(rel, config.titleSpecs, titlePath);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')

@@ -14,6 +14,7 @@ import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
 import { resolveStaticDirs, toStaticDirEntries, type StaticDir } from './staticDirs';
+import { DEFAULT_STORIES, type TitleSpec, toStoriesEntries, toTitleSpec } from './storiesSpec';
 import type { StorySort, StorySortOrder } from './storySort';
 import { toTagsOptions } from './tagsOptions';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
@@ -47,7 +48,8 @@ export type ResolvedConfig = {
   outDir: string;
   title: string;
   port: number;
-  titlePrefix: string;
+  /** The `stories` and `docs` entries, for auto-titles (src/storiesSpec.ts). */
+  titleSpecs: TitleSpec[];
   storySort?: StorySort | undefined;
   /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
   mocks: MockEntry[];
@@ -119,7 +121,7 @@ function toMdxPluginOptions(value: unknown): UserConfig['mdxPluginOptions'] {
 function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
   return {
-    stories: stringArray(value['stories']),
+    stories: toStoriesEntries(value['stories']),
     docs: stringArray(value['docs']),
     mdxPluginOptions: toMdxPluginOptions(value['mdxPluginOptions']),
     renderer: stringOr(value['renderer']),
@@ -130,7 +132,6 @@ function toUserConfig(value: unknown): UserConfig {
     title: stringOr(value['title']),
     port: typeof value['port'] === 'number' ? value['port'] : undefined,
     previewHead: stringOr(value['previewHead']),
-    titlePrefix: stringOr(value['titlePrefix']),
     define: stringRecord(value['define']),
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
@@ -208,15 +209,15 @@ export async function loadConfig(
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDirs = await resolveStaticDirs(user.staticDirs, root);
+  const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
+  const docs = user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
 
   return {
     root,
     configFile,
-    stories: user.stories ?? [
-      'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
-      'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
-    ],
-    docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
+    stories: storySpecs.map((s) => s.glob),
+    docs,
+    titleSpecs: [...storySpecs, ...docs.map((d) => toTitleSpec(d))],
     mdxCompileOptions: user.mdxPluginOptions?.mdxCompileOptions ?? {},
     renderer: rendererName,
     rendererPath,
@@ -228,7 +229,6 @@ export async function loadConfig(
     title: user.title ?? 'Web Catalog',
     port: user.port ?? 6006,
     previewHead: user.previewHead ?? '',
-    titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),

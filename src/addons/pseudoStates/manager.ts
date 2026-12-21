@@ -2,7 +2,7 @@
 import { isRecord } from '../../guards';
 import { addons, toolMenu, types, useGlobals } from '../../manager';
 import { PSEUDO_STATES } from './rewrite';
-import { LABELS, PSEUDO_GLOBAL } from './shared';
+import { LABELS, PSEUDO_GLOBAL, PSEUDO_KEYS } from './shared';
 
 const ADDON_ID = 'storybook/pseudo-states';
 
@@ -14,9 +14,9 @@ function PseudoStatesTool(): HTMLElement {
     label: 'Pseudo states',
     disabled: Object.hasOwn(storyGlobals, PSEUDO_GLOBAL),
     items: PSEUDO_STATES.map((s) => ({
-      id: s,
+      id: PSEUDO_KEYS[s],
       title: `${LABELS[s]} (:${s})`,
-      checked: current[s] === true,
+      checked: current[PSEUDO_KEYS[s]] === true,
     })),
     onToggle: (id, checked) => {
       const next = Object.fromEntries(

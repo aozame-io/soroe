@@ -3,7 +3,6 @@ import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
 import {
-  autoTitle,
   combineTags,
   DEFAULT_TAGS,
   isExportStory,
@@ -29,6 +28,7 @@ import {
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx } from './mdx';
+import { type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -39,11 +39,9 @@ const transpilers = new Map<string, Bun.Transpiler>();
 
 function transpilerFor(file: string): Bun.Transpiler {
   const loader = Object.entries(LOADERS).find(([ext]) => file.endsWith(ext))?.[1] ?? 'js';
-  const cached = transpilers.get(loader);
-  if (cached !== undefined) return cached;
-  const created = new Bun.Transpiler({ loader });
-  transpilers.set(loader, created);
-  return created;
+  const transpiler = transpilers.get(loader) ?? new Bun.Transpiler({ loader });
+  transpilers.set(loader, transpiler);
+  return transpiler;
 }
 
 export type CsfFileInfo = {
@@ -72,7 +70,7 @@ export function analyzeCsf(
   code: string,
   file: string,
   relPath: string,
-  titlePrefix = 'src/',
+  titleSpecs: readonly TitleSpec[] = [],
 ): CsfFileInfo {
   const { exports } = transpilerFor(file).scan(code);
   const metaSrc = extractMetaSource(code) ?? '{}';
@@ -101,7 +99,7 @@ export function analyzeCsf(
     });
   const title = matchString(metaSrc, 'title');
   return {
-    title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
+    title: title === undefined || title === '' ? titleFor(relPath, titleSpecs) : title,
     metaId: matchString(metaSrc, 'id'),
     stories,
     tags: [
@@ -149,19 +147,20 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
 }
 
 // The dev server re-indexes on every save; only files whose text changed are analysed again.
+type Specs = readonly TitleSpec[];
 const analyzed = new Map<string, { code: string; key: string; entries: IndexEntry[] }>();
 
 function entriesCached(
   code: string,
   file: string,
   rel: string,
-  config: ResolvedConfig,
+  titleSpecs: Specs,
   projectTags: string[],
 ): IndexEntry[] {
   const hit = analyzed.get(file);
-  const key = `${rel}\0${config.titlePrefix}\0${projectTags.join('\0')}`;
+  const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
   if (hit?.code === code && hit.key === key) return hit.entries;
-  const entries = entriesForFile(analyzeCsf(code, file, rel, config.titlePrefix), rel, projectTags);
+  const entries = entriesForFile(analyzeCsf(code, file, rel, titleSpecs), rel, projectTags);
   analyzed.set(file, { code, key, entries });
   return entries;
 }
@@ -176,7 +175,7 @@ async function indexFile(
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    return { entries: entriesCached(code, file, rel, config, projectTags) };
+    return { entries: entriesCached(code, file, rel, config.titleSpecs, projectTags) };
   } catch (error) {
     return {
       entries: [],
