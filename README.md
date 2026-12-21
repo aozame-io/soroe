@@ -93,7 +93,7 @@ export const Typing: Story = {
 };
 ```
 
-結果は Interactions パネルに段ごとに出る。
+結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
 
 ### hono/jsx
 
@@ -338,10 +338,41 @@ Primary.args; // 合成した args
 
 ## manager の画面
 
-- サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
-- ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
-- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
+- サイドバー（検索は `⌘K` / `Ctrl+K`）
+- ツールバー: ズーム・背景とグリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面・新しいタブで開く・リンクのコピー
+- パネル: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
 - 変えた args と globals は URL に残る（そのまま共有できる）
+- ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
+
+背景とビューポートは Storybook 9 と同じ形で書く（`.web-catalog/preview.ts` やストーリーの `parameters` / `globals`）:
+
+```ts
+parameters: {
+  backgrounds: {
+    options: { dark: { name: 'Dark', value: '#333' }, light: { name: 'Light', value: '#F7F9F2' } },
+    grid: { cellSize: 20 }, // disable: true で消す
+  },
+  viewport: {
+    options: { kindle: { name: 'Kindle', styles: { width: '600px', height: '963px' } } }, // 省略時は mobile1 / mobile2 / tablet / desktop
+  },
+},
+// 初期値（preview の initialGlobals）や、ストーリーでの固定（globals）
+globals: { backgrounds: { value: 'dark', grid: true }, viewport: { value: 'mobile1', isRotated: false } },
+```
+
+キーボード操作は Storybook の既定と同じ（macOS は ⌥ / ⌘、それ以外は Alt / Ctrl）:
+
+| キー            | 操作                                         | キー              | 操作                       |
+| --------------- | -------------------------------------------- | ----------------- | -------------------------- |
+| `⌥ S`           | サイドバーの開閉                             | `⌥ ↑` / `⌥ ↓`     | 前 / 次のコンポーネント    |
+| `⌥ A`           | パネルの開閉                                 | `⌥ ←` / `⌥ →`     | 前 / 次のストーリー        |
+| `⌥ D`           | パネルを下 / 右に                            | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | ツリーを全部閉じる / 開く  |
+| `⌥ T`           | ツールバーの表示                             | `⌥ R`             | ストーリーを再マウント     |
+| `⌥ F`           | 全画面（`Esc` で戻る）                       | `⌥ ⇧ I`           | キャンバスを新しいタブで   |
+| `⌘ K`           | 検索                                         | `⌥ ⇧ L`           | ストーリーのリンクをコピー |
+| `1` / `2` / `3` | サイドバー / キャンバス / パネルへフォーカス |                   |                            |
+
+Interactions タブは Storybook と同じくステップ実行できる。⏮（最初へ）・◀（1 つ戻る）・▶（1 つ進む）・⏭（最後まで）、行のクリックでそこまで巻き戻す。戻るときはストーリーをマウントし直し、手前までの操作を流し直してから止まる。`step()` と `type` / `waitFor` / `sleep` が 1 つの操作として並ぶ（`step` の中の操作は字下げされる）。
 
 ## 開発
 
