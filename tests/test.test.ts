@@ -107,6 +107,12 @@ describe('web-catalog/test', () => {
     ]);
   });
 
+  test('getState / setState keep the assertion count, as in Vitest', async () => {
+    expect.setState({ assertionCalls: 0 });
+    await expect(1).toBe(1);
+    bunExpect(expect.getState().assertionCalls).toBe(1);
+  });
+
   test('a failing matcher throws, asymmetric matchers and extend work', async () => {
     bunExpect(() => expect(1).toBe(2)).toThrow();
     await expect({ a: 1, b: 2 }).toEqual(expect.objectContaining({ a: 1 }));

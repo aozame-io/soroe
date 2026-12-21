@@ -1,3 +1,4 @@
+import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
 import type { RendererName, UserConfig, VisualConfig } from './define';
@@ -77,6 +78,13 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
+/** `Bun.file(dir).exists()` is false for directories, so folders are looked up with `stat`. */
+async function existingDir(root: string, name: string): Promise<string | undefined> {
+  const dir = join(root, name);
+  const info = await stat(dir).catch(() => undefined);
+  return info?.isDirectory() === true ? dir : undefined;
+}
+
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
@@ -143,7 +151,7 @@ export async function loadConfig(
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDir =
-    user.staticDir === undefined ? await firstExisting(root, ['public']) : abs(user.staticDir);
+    user.staticDir === undefined ? await existingDir(root, 'public') : abs(user.staticDir);
 
   return {
     root,

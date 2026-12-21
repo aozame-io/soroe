@@ -25,6 +25,8 @@ export default {
     // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
     'examples/**/*.mdx',
     'src/client/mdx/jsx-runtime.ts',
+    // mise の test:coverage タスクから直接実行する
+    'scripts/*.ts',
     // 試験が一時プロジェクトの入口から絶対パスで読む
     'tests/fixtures/**/*.ts',
     // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
@@ -46,6 +48,7 @@ export default {
   project: [
     'src/**/*.{ts,tsx,astro}',
     'tests/**/*.ts',
+    'scripts/**/*.ts',
     'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
   ],
 } satisfies KnipConfig;
