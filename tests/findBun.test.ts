@@ -202,15 +202,17 @@ describe('findBun', () => {
 });
 
 describe('explainMissing', () => {
-  test('optional dependencies left out: how to reinstall with each package manager', () => {
-    const text = explainMissing(probe(), options);
+  test('a failed download: the reason and how to provide bun without the network', () => {
+    const text = explainMissing(probe(), options, new Error('npm pack に失敗しました\nE403'));
     expect(text).toContain('bun 1.5.0 以上が見つかりませんでした');
-    expect(text).toContain('@oven/bun-linux-x64（optionalDependencies）が入っていません');
-    expect(text).toContain('--omit=optional');
-    expect(text).toContain('--ignore-optional');
-    expect(text).toContain('ロックファイル');
+    expect(text).toContain('bun を取ってこられませんでした');
+    expect(text).toContain('    npm pack に失敗しました\n    E403');
+    expect(text).toContain('npm i -D @oven/bun-linux-x64@1.5.0');
+    expect(text).toContain('WEB_CATALOG_CACHE_DIR');
     expect(text).toContain('WEB_CATALOG_BUN');
     expect(text).not.toContain('postinstall');
+    expect(explainMissing(probe(), options, 'offline')).toContain('    offline');
+    expect(explainMissing(probe(), options)).not.toContain('    undefined');
   });
 
   test('an old bun on PATH is named with its version', () => {
@@ -243,7 +245,7 @@ describe('explainMissing', () => {
       options,
     );
     expect(text).toContain('linux-ia32-musl');
-    expect(text).not.toContain('optionalDependencies');
+    expect(text).not.toContain('取ってこられませんでした');
   });
 });
 

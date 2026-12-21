@@ -337,6 +337,11 @@ run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --confi
 description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"
 run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
 
+[tasks."update:bun-dist"]
+description = "bin/bunDist.json（初回に取ってくる bun の版と sha512）を mise.toml の bun の版で作り直す。bun を上げたら回す"
+depends = ["setup"]
+run = "bun scripts/bunDist.ts"
+
 [tasks."update:deps"]
 description = "npm の依存をまとめて上げる（対話式）。上げたら bun.lock も一緒にコミットする"
 depends = ["setup"]
