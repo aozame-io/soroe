@@ -4,7 +4,7 @@ Bun だけで動く、軽くて速い UI コンポーネントのカタログ。
 
 - **CSF3 互換**: `Meta` / `StoryObj` / `args` / `argTypes` / `decorators` / `loaders` / `play` / `parameters` / `tags` をそのまま書ける。ストーリーの ID も Storybook と同じ規則なので、URL（`?path=/story/<id>`）も揃う
 - **Bun ネイティブ**: dev サーバーは `Bun.serve` の HTML ルート（HMR とエラーオーバーレイつき）、ビルドは `Bun.build`、ストーリーの一覧は `Bun.Transpiler.scan` で実行せずに読む。Markdown は Bun 組み込みのパーサー（`Bun.markdown`）
-- **レンダラー**: React 18/19、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
+- **レンダラー**: React 18/19、Preact、Vue 3（単一ファイルコンポーネント）、Svelte 5（runes）、Lit、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
 - **依存ゼロの実行時**: manager の画面はフレームワークを使わず、配る JS は manager と preview だけ
 
 例（React・15 ストーリー）の静的ビルドは、4 コアのクラウド環境で約 55〜65 ms（`web-catalog build` が表示する値、5 回の中央値付近。マシンで変わる）。出力は約 980 KB で、うち約 680 KB は a11y チェック用の axe-core。これは別ファイルに分かれていて、チェックが動くときだけ読み込まれる（`parameters.a11y.test: 'off'` なら読まない）。
@@ -29,7 +29,7 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 | `index`       | ストーリーの一覧（`index.json`）を出力する                                                             |
 | `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
 
-オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|vanilla|hono|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
+オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
 
 ### npm / pnpm / yarn で入れる
 
@@ -104,6 +104,69 @@ export default defineConfig({ renderer: 'hono' });
 
 tsconfig の `jsxImportSource` を `hono/jsx/dom` にするか、ファイルの先頭に `/** @jsxImportSource hono/jsx/dom */` を書く。
 
+### Preact
+
+`renderer: 'preact'`。tsconfig の `jsxImportSource` を `preact` にする。hooks の状態は args を変えても残る。
+
+### Vue 3
+
+`renderer: 'vue'`。`.vue` は Bun のプラグインで変換するので、プロジェクトの `bunfig.toml` に書く（dev サーバーも `build` もここを読む）:
+
+```toml
+[serve.static]
+plugins = ["web-catalog/plugins/vue"]
+```
+
+`<script setup>`・`<script lang="ts">`・Options API・`<style scoped>` が使える（`<style lang="scss">` などは未対応）。ストーリーは `component` に args を渡すか、`render` で `h()` の VNode か部品を返す。`default` という arg はデフォルトスロットに入る。
+
+```ts
+import { h } from 'vue';
+
+import AppButton from './AppButton.vue';
+
+export default { component: AppButton, args: { variant: 'primary', default: 'Save' } };
+export const Toolbar = { render: (args) => h('div', [h(AppButton, args, () => 'OK')]) };
+```
+
+`template: '...'` の文字列を実行時にコンパイルする書き方は、Vue の実行時コンパイラを入れていないので使えない。
+
+### Svelte 5
+
+`renderer: 'svelte'`。`.svelte` と `.svelte.ts`（runes のモジュール）は Bun のプラグインで変換する:
+
+```toml
+[serve.static]
+plugins = ["web-catalog/plugins/svelte"]
+```
+
+ストーリーは `component` に args を渡すか、`render` で `{ Component, props }`（Storybook の Svelte と同じ形）を返す。args は反応する props として渡すので、Controls で変えても部品の状態は残る。
+
+### Lit
+
+`renderer: 'lit'`。`render` は `html` のテンプレートを返す。`component` にタグ名（`'tag-input'`）を書くと、args をプロパティとして渡し、`onChange` のような関数は `change` イベントで受ける。変わった args だけを書き込むので、要素が自分で持っている状態は残る。
+
+> **bunfig.toml のプラグインについて**: Bun の dev サーバーは「起動したディレクトリ」の `bunfig.toml` を読む。`--cwd` で別のディレクトリを指すとプラグインが効かない（そのときは警告を出す）。プロジェクトのディレクトリで `web-catalog dev` を起動すること。
+
+### Next.js・Astro・Nuxt・SvelteKit
+
+メタフレームワークのプロジェクトは、設定のプリセットと bunfig.toml のプラグインを 1 つずつ足す。`next/link`・`next/navigation`・`$app/navigation`・`useFetch` などはモックに差し替わり、呼び出しは Actions に出る。`.astro` は Astro の Container API でサーバー側で描く。
+
+```ts
+// web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+import { nextjs } from 'web-catalog/nextjs'; // astro / nuxt / sveltekit も同じ形
+
+export default defineConfig({ ...nextjs(), title: 'Acme Store' });
+```
+
+```toml
+# bunfig.toml
+[serve.static]
+plugins = ["web-catalog/nextjs/plugin"]
+```
+
+使い方・parameters・できないことは [docs/FRAMEWORKS.md](docs/FRAMEWORKS.md)。
+
 ## 設定
 
 `web-catalog.config.ts`（省略可）:
@@ -117,14 +180,14 @@ export default defineConfig({
   docs: ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
   // サイドバーの並び（Storybook の options.storySort と同じ書き方。関数も可）
   storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },
-  renderer: 'react', // 'react' | 'vanilla' | 'hono' | レンダラーのモジュールのパス
+  renderer: 'react', // 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'hono' | 'vanilla' | レンダラーのモジュールのパス
   staticDir: 'public',
   outDir: 'catalog-static',
   port: 6006,
 });
 ```
 
-全体の decorators・parameters・globalTypes・CSS は `.web-catalog/preview.ts(x)`（Storybook の `.storybook/preview.ts` に当たる）に書く。`renderer` を省くと依存から推測する（react → hono → vanilla の順）。
+全体の decorators・parameters・globalTypes・CSS は `.web-catalog/preview.ts(x)`（Storybook の `.storybook/preview.ts` に当たる）に書く。`renderer` を省くと依存から推測する（react → preact → vue → svelte → lit → hono → vanilla の順）。
 
 ## テストランナーと a11y
 
@@ -230,7 +293,7 @@ Primary.args; // 合成した args
 入口はすべて `mise run <タスク>`（`mise tasks` で一覧）。クローン直後は `mise install` の 1 回でツールと依存が揃う。
 
 ```sh
-mise run dev          # 例（React）のカタログ。dev:vanilla / dev:hono / dev:tailwind もある
+mise run dev          # 例（React）のカタログ。dev:preact / dev:vue / dev:svelte / dev:lit / dev:hono / dev:vanilla / dev:tailwind もある
 mise run check        # CI と同じ検査をまとめて回す
 mise run fmt          # 整形と自動修正
 ```
