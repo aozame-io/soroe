@@ -1,4 +1,3 @@
-import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
@@ -14,6 +13,7 @@ import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
+import { resolveStaticDirs, toStaticDirEntries, type StaticDir } from './staticDirs';
 import type { StorySort, StorySortOrder } from './storySort';
 import { toTagsOptions } from './tagsOptions';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
@@ -26,7 +26,7 @@ export type ResolvedConfig = {
   preview?: string | undefined;
   /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
   manager?: string | undefined;
-  staticDir?: string | undefined;
+  staticDirs: StaticDir[];
   previewHead: string;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
@@ -107,13 +107,6 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-/** `Bun.file(dir).exists()` is false for directories, so folders are looked up with `stat`. */
-async function existingDir(root: string, name: string): Promise<string | undefined> {
-  const dir = join(root, name);
-  const info = await stat(dir).catch(() => undefined);
-  return info?.isDirectory() === true ? dir : undefined;
-}
-
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
@@ -123,7 +116,7 @@ function toUserConfig(value: unknown): UserConfig {
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
     manager: stringOr(value['manager']),
-    staticDir: stringOr(value['staticDir']),
+    staticDirs: toStaticDirEntries(value['staticDirs']),
     outDir: stringOr(value['outDir']),
     title: stringOr(value['title']),
     port: typeof value['port'] === 'number' ? value['port'] : undefined,
@@ -204,8 +197,7 @@ export async function loadConfig(
     user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
-  const staticDir =
-    user.staticDir === undefined ? await existingDir(root, 'public') : abs(user.staticDir);
+  const staticDirs = await resolveStaticDirs(user.staticDirs, root);
 
   return {
     root,
@@ -220,7 +212,7 @@ export async function loadConfig(
     plugins: await bunfigPlugins(root),
     preview,
     manager,
-    staticDir,
+    staticDirs,
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',
     port: user.port ?? 6006,

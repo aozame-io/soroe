@@ -1,6 +1,6 @@
-// API mocks for the stories. Same handler code runs under both tools:
-// web-catalog's built-in msw addon, and msw + msw-storybook-addon in Storybook.
-import { delay, http, HttpResponse } from 'web-catalog/msw';
+// API mocks for the stories, written with msw and answered by msw-storybook-addon
+// (the same setup as in Storybook: `parameters.msw` and `mswLoader()` in the preview).
+import { delay, http, HttpResponse } from 'msw';
 
 import { users } from './data';
 

@@ -7,6 +7,7 @@ export {
   type UserConfig,
   type VisualConfig,
 } from './define';
+export type { StaticDirEntry } from './staticDirs';
 export type { Viewport, VisualSettings } from './visualSettings';
 export type { StorySort, StorySortOrder } from './storySort';
 export type { RefConfig } from './refs';
