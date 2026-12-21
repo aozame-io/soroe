@@ -1,29 +1,50 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
-export type RendererName = 'react' | 'vanilla' | 'hono';
+import type { RefConfig } from './refs';
+import type { StorySort } from './storySort';
+import type { VisualSettings } from './visualSettings';
 
-export interface UserConfig {
+export type RendererName = 'react' | 'vanilla' | 'hono' | 'preact' | 'vue' | 'svelte' | 'lit';
+
+export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
-  stories?: string[];
-  /** Globs for standalone Markdown docs pages (rendered with Bun's built-in Markdown parser). */
-  docs?: string[];
+  stories?: string[] | undefined;
+  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `@mdx-js/mdx`). */
+  docs?: string[] | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
-  renderer?: RendererName | (string & {});
+  renderer?: RendererName | (string & {}) | undefined;
   /** Global annotations file (decorators, parameters, global CSS). Like `.storybook/preview.ts`. */
-  preview?: string;
+  preview?: string | undefined;
   /** Directory copied/served as-is (images, fonts...). */
-  staticDir?: string;
+  staticDir?: string | undefined;
   /** Output directory for `web-catalog build`. */
-  outDir?: string;
+  outDir?: string | undefined;
   /** Title shown in the manager UI. */
-  title?: string;
-  port?: number;
+  title?: string | undefined;
+  port?: number | undefined;
   /** Extra HTML injected into the preview iframe `<head>`. */
-  previewHead?: string;
+  previewHead?: string | undefined;
   /** Path prefix stripped when deriving titles from file paths. */
-  titlePrefix?: string;
+  titlePrefix?: string | undefined;
   /** `define` replacements passed to Bun.build. */
-  define?: Record<string, string>;
-}
+  define?: Record<string, string> | undefined;
+  /** Sidebar order: `{ order, method }` or a compare function, like Storybook's `options.storySort`. */
+  storySort?: StorySort | undefined;
+  /**
+   * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
+   * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
+   * `false` turns a ref off.
+   */
+  refs?: Record<string, RefConfig | false> | undefined;
+  /** Visual tests (`web-catalog test --visual`): defaults for every story, plus where files go. */
+  visual?: VisualConfig | undefined;
+};
+
+export type VisualConfig = VisualSettings & {
+  /** Baseline folder; a folder per platform is made inside. Default `__visual__`. */
+  dir?: string | undefined;
+  /** HTML report and failure images. Default `catalog-visual-report`. */
+  reportDir?: string | undefined;
+};
 
 export function defineConfig(config: UserConfig): UserConfig {
   return config;

@@ -1,42 +1,65 @@
 /** CSF helpers shared by the server (indexer) and the browser (preview). */
 
+// `sanitize`, `toId` and `storyNameFromExport` are ports of Storybook's `storybook/internal/csf`
+// (MIT, see THIRD_PARTY_NOTICES.md), kept behaviour-for-behaviour identical so story ids and
+// `?path=/story/<id>` URLs match Storybook. Storybook's regexes have no `u` flag; ours do (lint), so
+// letter classes are spelled `[A-Za-z]` instead of using `i`: with `u`, `i` would also match `ſ`/`K`.
+
 export function sanitize(input: string): string {
   return input
     .toLowerCase()
-    .replace(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:'",.<>{}[\]\\/]/gi, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+/, '')
-    .replace(/-+$/, '');
+    .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:",.<>{}[\]\\/]/gu, '-')
+    .replaceAll(/-+/gu, '-')
+    .replace(/^-+/u, '')
+    .replace(/-+$/u, '');
 }
 
-export function toId(kind: string, name: string): string {
-  const k = sanitize(kind);
-  const n = sanitize(name);
-  if (!k || !n) throw new Error(`Invalid story id for kind="${kind}" name="${name}"`);
-  return `${k}--${n}`;
+function sanitizeSafe(input: string, part: 'kind' | 'name'): string {
+  const sanitized = sanitize(input);
+  if (sanitized === '') {
+    throw new Error(`Invalid ${part} '${input}', must include alphanumeric characters`);
+  }
+  return sanitized;
 }
 
-/** `PrimaryButton` -> `Primary Button`, `withIcon` -> `With Icon`. */
+/** `toId('Example/Button', 'Primary')` -> `example-button--primary`. An empty name gives the kind id alone. */
+export function toId(kind: string, name?: string): string {
+  const k = sanitizeSafe(kind, 'kind');
+  return name === undefined || name === '' ? k : `${k}--${sanitizeSafe(name, 'name')}`;
+}
+
+/**
+ * Storybook's `toStartCaseStr`: `PrimaryButton` -> `Primary Button`, `Format12H` -> `Format 12 H`,
+ * `snake_case` -> `Snake Case`. Non-ASCII letters are kept as they are (`通常` -> `通常`).
+ */
 export function storyNameFromExport(key: string): string {
   return key
-    .replace(/_/g, ' ')
-    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z\d]+)/g, '$1 $2')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^./, (c) => c.toUpperCase());
+    .replaceAll('_', ' ')
+    .replaceAll('-', ' ')
+    .replaceAll('.', ' ')
+    .replaceAll(/([^\n])([A-Z])([a-z])/gu, '$1 $2$3')
+    .replaceAll(/([a-z])([A-Z])/gu, '$1 $2')
+    .replaceAll(/([A-Za-z])(\d)/gu, '$1 $2')
+    .replaceAll(/(\d)([A-Za-z])/gu, '$1 $2')
+    .replaceAll(/(\s|^)(\w)/gu, (_match, space: string, c: string) => `${space}${c.toUpperCase()}`)
+    .replaceAll(/ +/gu, ' ')
+    .trim();
+}
+
+type StoryFilter = string[] | RegExp | undefined;
+
+function matches(filter: StoryFilter, key: string): boolean | undefined {
+  if (filter === undefined) return undefined;
+  return Array.isArray(filter) ? filter.includes(key) : filter.test(key);
 }
 
 export function isExportStory(
   key: string,
-  meta: { includeStories?: string[] | RegExp; excludeStories?: string[] | RegExp } = {},
+  meta: { includeStories?: StoryFilter; excludeStories?: StoryFilter } = {},
 ): boolean {
   if (key === 'default' || key.startsWith('__')) return false;
-  const match = (m: string[] | RegExp | undefined) =>
-    m === undefined ? undefined : Array.isArray(m) ? m.includes(key) : m.test(key);
-  if (match(meta.includeStories) === false) return false;
-  if (match(meta.excludeStories) === true) return false;
-  return true;
+  if (matches(meta.includeStories, key) === false) return false;
+  return matches(meta.excludeStories, key) !== true;
 }
 
 /**
@@ -44,12 +67,30 @@ export function isExportStory(
  * `src/components/Button/Button.stories.tsx` -> `Components/Button`
  */
 export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
-  let p = relPath.replace(/\\/g, '/');
-  if (p.startsWith('./')) p = p.slice(2);
-  if (stripPrefix && p.startsWith(stripPrefix)) p = p.slice(stripPrefix.length);
-  p = p.replace(/\.(stories|story|docs)\.[a-z]+$|\.md$/u, '').replace(/\/index$/u, '');
-  const parts = p.split('/').filter(Boolean);
+  const normalized = relPath.replaceAll('\\', '/').replace(/^\.\//u, '');
+  const withoutPrefix =
+    stripPrefix !== '' && normalized.startsWith(stripPrefix)
+      ? normalized.slice(stripPrefix.length)
+      : normalized;
+  const parts = withoutPrefix
+    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.mdx?$/u, '')
+    .replace(/\/index$/u, '')
+    .split('/')
+    .filter((part) => part !== '');
   // `Button/Button` -> `Button`
-  if (parts.length >= 2 && parts[parts.length - 1] === parts[parts.length - 2]) parts.pop();
-  return parts.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('/');
+  const deduped = parts.length >= 2 && parts.at(-1) === parts.at(-2) ? parts.slice(0, -1) : parts;
+  return deduped.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('/');
+}
+
+/** Tags every entry starts with, as in Storybook. `!name` removes a tag (`tags: ['!test']`). */
+export const DEFAULT_TAGS = ['dev', 'test', 'manifest'];
+
+/** Storybook's `combineTags`: later layers add tags, `!tag` removes one. */
+export function combineTags(...tags: string[]): string[] {
+  const out = new Set<string>();
+  for (const tag of tags) {
+    if (tag.startsWith('!')) out.delete(tag.slice(1));
+    else out.add(tag);
+  }
+  return [...out];
 }

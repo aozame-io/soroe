@@ -1,5 +1,10 @@
 node_modules
-.web-catalog
 catalog-static
+coverage
 *.log
 .DS_Store
+catalog-visual-report
+visual-report
+# 例の基準画像はコミットしない（mise.toml の test:visual を参照）
+examples/*/__visual__
+lefthook-local.yml

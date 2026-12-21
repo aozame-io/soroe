@@ -1,0 +1,54 @@
+/**
+ * 未使用のファイル・export・依存を見る knip の設定（`mise run lint:unused`）。
+ *
+ * **入口を手で書いているのは、タスクの入口が mise.toml だけだから。** package.json に
+ * scripts が無いので、mise から起こすスクリプトや、生成したコードからしか読まれないファイルは
+ * 素の knip には「未使用」に見える。増やすときは、なぜ knip から見えないのかを横に書くこと。
+ * 要らなくなった入口や ignore は `--treat-config-hints-as-errors` で knip 自身が落とす。
+ */
+import type { KnipConfig } from 'knip';
+
+export default {
+  // `bun lint`（mise.toml）を knip は「lint という名前のバイナリ」と読む。実際は Bun に組み込みのリンター
+  ignoreBinaries: ['lint'],
+  entry: [
+    // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
+    // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
+    'src/client/preview/runtime.ts',
+    'src/client/manager/main.ts',
+    // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
+    'examples/*/web-catalog.config.ts',
+    'examples/*/.web-catalog/preview.tsx',
+    'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+    // 例の bunfig.toml の [test] preload からだけ読まれる（bun test で happy-dom を入れる）
+    'examples/happydom.ts',
+    // MDX の docs ページ（docs の glob で CLI が見つける）と、その変換結果が絶対パスで読む JSX ランタイム
+    'examples/**/*.mdx',
+    'src/client/mdx/jsx-runtime.ts',
+    // mise の test:coverage タスクから直接実行する
+    'scripts/*.ts',
+    // 試験が一時プロジェクトの入口から絶対パスで読む
+    'tests/fixtures/**/*.ts',
+    // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
+    // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
+    'src/frameworks/*/renderer.{ts,tsx}',
+    'src/frameworks/astro/renderers/*.{ts,tsx}',
+    'src/frameworks/*/mocks/*.{ts,tsx}',
+    // Nuxt は composables・utils・components を import なしで使う（自動インポート）。
+    // SvelteKit の例は svelte.config.js の kit.alias（$ui）から読む
+    'examples/nuxt/app/{composables,utils,components}/**/*.{ts,vue}',
+    'examples/sveltekit/src/lib/components/*.svelte',
+  ],
+  // 例の bunfig.toml に書く Tailwind のプラグインと、
+  // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
+  ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react'],
+  // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する
+  ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components'],
+  // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）
+  project: [
+    'src/**/*.{ts,tsx,astro}',
+    'tests/**/*.ts',
+    'scripts/**/*.ts',
+    'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
+  ],
+} satisfies KnipConfig;

@@ -1,294 +1,282 @@
+/** Builds the story index (`index.json`) by statically scanning CSF files and Markdown pages. */
 import { relative } from 'node:path';
-import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from './csf.ts';
-import type { ResolvedConfig } from './config.ts';
-import type { IndexEntry, StoryIndex } from './types.ts';
 
+import type { ResolvedConfig } from './config';
+import {
+  autoTitle,
+  combineTags,
+  DEFAULT_TAGS,
+  isExportStory,
+  sanitize,
+  storyNameFromExport,
+  toId,
+} from './csf';
+import {
+  exportPosition,
+  extractMetaSource,
+  extractStorySource,
+  findStoryName,
+  findStoryTags,
+  jsDocBefore,
+  matchString,
+  matchStringArray,
+  metaPosition,
+} from './csfSource';
+import { indexMdx, isMdx } from './mdx';
+import { sortEntries } from './storySort';
+import type { IndexEntry, StoryIndex } from './types';
+
+export { extractStorySource, topLevelProps } from './csfSource';
+
+const LOADERS = { '.tsx': 'tsx', '.ts': 'ts', '.jsx': 'jsx' } as const;
 const transpilers = new Map<string, Bun.Transpiler>();
+
 function transpilerFor(file: string): Bun.Transpiler {
-  const loader = file.endsWith('.tsx') ? 'tsx' : file.endsWith('.ts') ? 'ts' : file.endsWith('.jsx') ? 'jsx' : 'js';
-  let t = transpilers.get(loader);
-  if (!t) transpilers.set(loader, (t = new Bun.Transpiler({ loader })));
-  return t;
+  const loader = Object.entries(LOADERS).find(([ext]) => file.endsWith(ext))?.[1] ?? 'js';
+  const cached = transpilers.get(loader);
+  if (cached !== undefined) return cached;
+  const created = new Bun.Transpiler({ loader });
+  transpilers.set(loader, created);
+  return created;
 }
 
-export async function findStoryFiles(config: Pick<ResolvedConfig, 'root' | 'stories'>): Promise<string[]> {
-  const files = new Set<string>();
-  for (const pattern of config.stories) {
-    const glob = new Bun.Glob(pattern);
-    for await (const f of glob.scan({ cwd: config.root, absolute: true, onlyFiles: true })) {
-      if (!f.includes('/node_modules/')) files.add(f);
-    }
-  }
-  return [...files].sort();
+async function findStoryFiles(config: Pick<ResolvedConfig, 'root' | 'stories'>): Promise<string[]> {
+  const perPattern = await Promise.all(
+    config.stories.map((pattern) =>
+      Array.fromAsync(
+        new Bun.Glob(pattern).scan({ cwd: config.root, absolute: true, onlyFiles: true }),
+      ),
+    ),
+  );
+  return [...new Set(perPattern.flat().filter((f) => !f.includes('/node_modules/')))].toSorted();
 }
 
 export type CsfFileInfo = {
   title: string;
-  metaId?: string;
+  metaId?: string | undefined;
   /** Markdown from the JSDoc above the meta. */
-  description?: string;
-  stories: { exportName: string; name: string; source?: string; description?: string }[];
+  description?: string | undefined;
+  stories: {
+    exportName: string;
+    name: string;
+    source?: string | undefined;
+    description?: string | undefined;
+    /** Story-level `tags`, merged with the meta's in the index. */
+    tags: string[];
+  }[];
   tags: string[];
 };
+
+const nonEmpty = (xs: string[]): string[] | undefined => (xs.length > 0 ? xs : undefined);
 
 /**
  * Statically analyse a CSF file without executing it. Uses Bun's native
  * transpiler for the export list and light-weight pattern matching for meta.
  */
-export function analyzeCsf(code: string, file: string, relPath: string, titlePrefix = 'src/'): CsfFileInfo {
+export function analyzeCsf(
+  code: string,
+  file: string,
+  relPath: string,
+  titlePrefix = 'src/',
+): CsfFileInfo {
   const { exports } = transpilerFor(file).scan(code);
-  const metaSrc = extractMetaSource(code);
-  const title = (metaSrc && matchString(metaSrc, 'title')) || autoTitle(relPath, titlePrefix);
-  const metaId = metaSrc ? matchString(metaSrc, 'id') : undefined;
-  const tags = metaSrc ? matchStringArray(metaSrc, 'tags') : [];
-  const include = metaSrc ? matchStringArray(metaSrc, 'includeStories') : [];
-  const exclude = metaSrc ? matchStringArray(metaSrc, 'excludeStories') : [];
+  const metaSrc = extractMetaSource(code) ?? '{}';
   const metaFilter = {
-    includeStories: include.length ? include : undefined,
-    excludeStories: exclude.length ? exclude : undefined,
+    includeStories: nonEmpty(matchStringArray(metaSrc, 'includeStories')),
+    excludeStories: nonEmpty(matchStringArray(metaSrc, 'excludeStories')),
   };
-
   const stories = exports
     .filter((key) => isExportStory(key, metaFilter))
-    .sort((a, b) => exportPosition(code, a) - exportPosition(code, b))
-    .map((exportName) => ({
-      exportName,
-      name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
-      source: extractStorySource(code, exportName),
-      description: jsDocBefore(code, exportPosition(code, exportName)),
-    }));
-
-  return { title, metaId, stories, tags, description: jsDocBefore(code, metaPosition(code)) };
-}
-
-/** Markdown body of a `/** ... *\/` comment that ends right before `pos` (whitespace only in between). */
-export function jsDocBefore(code: string, pos: number): string | undefined {
-  if (pos <= 0 || pos >= code.length) return undefined;
-  const before = code.slice(0, pos).trimEnd();
-  if (!before.endsWith('*/')) return undefined;
-  const start = before.lastIndexOf('/**');
-  if (start < 0) return undefined;
-  const body = before
-    .slice(start + 3, -2)
-    .split('\n')
-    .map((line) => line.replace(/^\s*\* ?/u, ''))
-    .join('\n')
-    .trim();
-  return body === '' ? undefined : body;
-}
-
-function metaPosition(code: string): number {
-  const ref = /export\s+default\s+([A-Za-z_$][\w$]*)/u.exec(code);
-  if (ref !== null) {
-    const decl = new RegExp(`(?:const|let|var)\\s+${ref[1]}\\b`, 'u').exec(code);
-    if (decl !== null) return decl.index;
-  }
-  return /export\s+default\b/u.exec(code)?.index ?? -1;
-}
-
-function exportPosition(code: string, name: string): number {
-  const decl = new RegExp(`export\\s+(?:async\\s+)?(?:const|let|var|function\\*?|class)\\s+${name}\\b`).exec(code);
-  if (decl) return decl.index;
-  const list = new RegExp(`export\\s*\\{[^}]*\\b${name}\\b`).exec(code);
-  return list ? list.index + list[0].length : Number.MAX_SAFE_INTEGER;
-}
-
-/** Best-effort: find the object literal of `export default {...}` or `const meta = {...}`. */
-function extractMetaSource(code: string): string | undefined {
-  let start = -1;
-  const direct = /export\s+default\s+(\{)/.exec(code);
-  if (direct) start = direct.index + direct[0].length - 1;
-  else {
-    const ref = /export\s+default\s+([A-Za-z_$][\w$]*)/.exec(code);
-    if (ref) {
-      const decl = new RegExp(`(?:const|let|var)\\s+${ref[1]}\\b[^=]*=\\s*(\\{)`).exec(code);
-      if (decl) start = decl.index + decl[0].length - 1;
-    }
-  }
-  if (start < 0) return undefined;
-  return balanced(code, start);
-}
-
-function balanced(code: string, start: number): string {
-  let depth = 0;
-  let quote: string | null = null;
-  for (let i = start; i < code.length; i++) {
-    const c = code[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-      continue;
-    }
-    if (c === '"' || c === "'" || c === '`') quote = c;
-    else if (c === '{') depth++;
-    else if (c === '}' && --depth === 0) return code.slice(start, i + 1);
-  }
-  return code.slice(start);
-}
-
-/** Split an object literal source into its top-level `key: rawValue` pairs. */
-export function topLevelProps(obj: string): Map<string, string> {
-  const props = new Map<string, string>();
-  const body = obj.trim().replace(/^\{/, '').replace(/\}$/, '');
-  let depth = 0;
-  let quote: string | null = null;
-  let segStart = 0;
-  const segments: string[] = [];
-  for (let i = 0; i < body.length; i++) {
-    const c = body[i]!;
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-      continue;
-    }
-    if (c === '"' || c === "'" || c === '`') quote = c;
-    else if (c === '{' || c === '[' || c === '(') depth++;
-    else if (c === '}' || c === ']' || c === ')') depth--;
-    else if (c === ',' && depth === 0) {
-      segments.push(body.slice(segStart, i));
-      segStart = i + 1;
-    }
-  }
-  segments.push(body.slice(segStart));
-  for (const seg of segments) {
-    const m = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*(['"]?)([A-Za-z_$][\w$]*)\1\s*:\s*([\s\S]*)$/.exec(seg);
-    if (m) props.set(m[2]!, m[3]!.trim());
-  }
-  return props;
-}
-
-function matchString(src: string, key: string): string | undefined {
-  const raw = topLevelProps(src).get(key);
-  const m = raw && /^(['"`])((?:\\.|(?!\1)[\s\S])*)\1$/.exec(raw.replace(/\s+as\s+const$/, ''));
-  return m ? m[2] : undefined;
-}
-
-function matchStringArray(src: string, key: string): string[] {
-  const raw = topLevelProps(src).get(key);
-  if (!raw || !raw.startsWith('[')) return [];
-  return [...raw.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map((x) => x[2]!);
-}
-
-/** Original source text of a story export, shown in the docs "Show code" panel. */
-export function extractStorySource(code: string, exportName: string): string | undefined {
-  const decl = new RegExp(`export\\s+(?:const|let|var|function)\\s+${exportName}\\b`).exec(code);
-  if (!decl) return undefined;
-  const rest = code.slice(decl.index);
-  const eq = /^[^=({]*=\s*(\{)/.exec(rest);
-  if (eq && !/=>/.test(eq[0])) {
-    const end = decl.index + eq[0].length - 1;
-    return (code.slice(decl.index, end) + balanced(code, end)).trim() + ';';
-  }
-  const next = /\n(?:export|\/\*\*|\/\/)\s/.exec(rest.slice(1));
-  return (next ? rest.slice(0, next.index + 1) : rest).trim();
-}
-
-/** `export const Primary = { name: 'Main', ... }` or `Primary.storyName = '...'`. */
-function findStoryName(code: string, exportName: string): string | undefined {
-  const assign = new RegExp(`\\b${exportName}\\.(?:storyName|name)\\s*=\\s*(['"\`])((?:\\\\.|(?!\\1).)*)\\1`).exec(code);
-  if (assign) return assign[2];
-  const decl = new RegExp(`export\\s+const\\s+${exportName}\\b[^=]*=\\s*(\\{)`).exec(code);
-  if (decl) {
-    const obj = balanced(code, decl.index + decl[0].length - 1);
-    return matchString(obj, 'name');
-  }
-  return undefined;
-}
-
-export async function buildIndex(config: ResolvedConfig, files?: string[]): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
-  files ??= await findStoryFiles(config);
-  const entries: Record<string, IndexEntry> = {};
-  const errors: string[] = [];
-  await Promise.all(
-    files.map(async (file) => {
-      const rel = relative(config.root, file).replace(/\\/g, '/');
-      try {
-        const code = await Bun.file(file).text();
-        const info = analyzeCsf(code, file, rel, config.titlePrefix);
-        const kind = info.metaId ?? info.title;
-        const importPath = './' + rel;
-        // Docs entry for every component (autodocs on by default, opt out with tags: ['!autodocs'])
-        if (!info.tags.includes('!autodocs') && info.stories.length) {
-          const id = `${sanitize(kind)}--docs`;
-          entries[id] = {
-            id,
-            title: info.title,
-            name: 'Docs',
-            exportName: '',
-            importPath,
-            type: 'docs',
-            tags: info.tags,
-            description: markdown(info.description),
-          };
-        }
-        for (const s of info.stories) {
-          const id = toId(kind, storyNameFromExport(s.exportName));
-          if (entries[id]) errors.push(`Duplicate story id "${id}" in ${rel} and ${entries[id]!.importPath}`);
-          entries[id] = {
-            id,
-            title: info.title,
-            name: s.name,
-            exportName: s.exportName,
-            importPath,
-            type: 'story',
-            tags: info.tags,
-            source: s.source,
-            description: markdown(s.description),
-          };
-        }
-      } catch (e) {
-        errors.push(`${rel}: ${(e as Error).message}`);
-      }
-    }),
-  );
-  for (const page of await indexMarkdownDocs(config)) {
-    if (page.id in entries) errors.push(`Duplicate docs id "${page.id}" from ${page.importPath}`);
-    entries[page.id] = page;
-  }
-  // stable order: by title path, then file order (docs first)
-  const sorted = Object.values(entries).sort((a, b) => (a.title === b.title ? 0 : a.title < b.title ? -1 : 1));
-  const ordered: Record<string, IndexEntry> = {};
-  for (const e of sorted) ordered[e.id] = e;
-  return { index: { v: 1, entries: ordered }, files, errors };
+    .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
+    .map((exportName) => {
+      const source = extractStorySource(code, exportName);
+      return {
+        exportName,
+        name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
+        source,
+        description: jsDocBefore(code, exportPosition(code, exportName)),
+        tags: findStoryTags(code, exportName),
+      };
+    });
+  const title = matchString(metaSrc, 'title');
+  return {
+    title: title === undefined || title === '' ? autoTitle(relPath, titlePrefix) : title,
+    metaId: matchString(metaSrc, 'id'),
+    stories,
+    tags: matchStringArray(metaSrc, 'tags'),
+    description: jsDocBefore(code, metaPosition(code)),
+  };
 }
 
 /** Render Markdown with Bun's built-in (native) parser. Raw `<script>` etc. are neutralised by the GFM tag filter. */
-export function markdown(src: string | undefined): string | undefined {
+function markdown(src: string | undefined): string | undefined {
   if (src === undefined) return undefined;
   return Bun.markdown.html(src, { tagFilter: true, autolinks: true, headings: { ids: true } });
 }
 
-const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u;
+function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
+  const kind = info.metaId ?? info.title;
+  const importPath = `./${rel}`;
+  const base = { title: info.title, importPath };
+  const stories = info.stories.map((s): IndexEntry => ({
+    ...base,
+    id: toId(kind, storyNameFromExport(s.exportName)),
+    name: s.name,
+    exportName: s.exportName,
+    type: 'story',
+    subtype: 'story',
+    tags: combineTags(...projectTags, ...info.tags, ...s.tags),
+    source: s.source,
+    description: markdown(s.description),
+  }));
+  // As in Storybook, a docs page only when a story ends up tagged `autodocs` (preview, meta or story).
+  const docs: IndexEntry[] = stories.some((e) => e.tags.includes('autodocs'))
+    ? [
+        {
+          ...base,
+          id: `${sanitize(kind)}--docs`,
+          name: 'Docs',
+          exportName: '',
+          type: 'docs',
+          tags: combineTags(...projectTags, ...info.tags, 'autodocs'),
+          storiesImports: [],
+          description: markdown(info.description),
+        },
+      ]
+    : [];
+  return [...docs, ...stories];
+}
+
+const FRONT_MATTER = /^---\r?\n(?<body>[\s\S]*?)\r?\n---\r?\n?/u;
+const FM_LINE = /^(?<key>\w+)\s*:\s*(?<value>.*)$/u;
+
+function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
+  const fm = FRONT_MATTER.exec(raw);
+  const meta = new Map<string, string>();
+  for (const line of (fm?.groups?.['body'] ?? '').split('\n')) {
+    const g = FM_LINE.exec(line.trim())?.groups;
+    const key = g?.['key'];
+    if (key !== undefined) meta.set(key, (g?.['value'] ?? '').replaceAll(/^['"]|['"]$/gu, ''));
+  }
+  return { meta, body: fm === null ? raw : raw.slice(fm[0].length) };
+}
 
 /** Standalone Markdown pages (`*.docs.md`, `docs/**\/*.md`) become docs entries in the sidebar. */
-export async function indexMarkdownDocs(config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>): Promise<IndexEntry[]> {
-  const files = await findStoryFiles({ root: config.root, stories: config.docs });
+async function indexMarkdownDocs(
+  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>,
+): Promise<IndexEntry[]> {
+  const found = await findStoryFiles({ root: config.root, stories: config.docs });
+  const files = found.filter((f) => !isMdx(f));
   return Promise.all(
-    files.map(async (file) => {
+    files.map(async (file): Promise<IndexEntry> => {
       const rel = relative(config.root, file).replaceAll('\\', '/');
-      const raw = await Bun.file(file).text();
-      const fm = FRONT_MATTER.exec(raw);
-      const meta = Object.fromEntries(
-        (fm?.[1] ?? '')
-          .split('\n')
-          .map((line) => /^(\w+)\s*:\s*(.*)$/u.exec(line.trim()))
-          .filter((m): m is RegExpExecArray => m !== null)
-          .map((m) => [m[1], (m[2] ?? '').replace(/^['"]|['"]$/gu, '')]),
-      ) as Record<string, string | undefined>;
-      const body = fm === null ? raw : raw.slice(fm[0].length);
-      const heading = /^#\s+(.+)$/mu.exec(body)?.[1]?.trim();
-      const title = meta.title ?? autoTitle(rel, config.titlePrefix);
-      const name = meta.name ?? heading ?? 'Docs';
+      const { meta, body } = frontMatter(await Bun.file(file).text());
+      const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
+      const title = meta.get('title') ?? autoTitle(rel, config.titlePrefix);
+      const name = meta.get('name') ?? heading ?? 'Docs';
+      const tags = (meta.get('tags') ?? '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter((t) => t !== '');
       return {
         id: toId(title, name),
         title,
         name,
         exportName: '',
         importPath: `./${rel}`,
-        type: 'docs' as const,
-        tags: (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+        type: 'docs',
+        tags: combineTags(...DEFAULT_TAGS, ...tags),
+        storiesImports: [],
         html: markdown(body),
       };
     }),
   );
+}
+
+// The dev server re-indexes on every save; only files whose text changed are analysed again.
+const analyzed = new Map<string, { code: string; key: string; info: CsfFileInfo }>();
+
+function analyzeCached(code: string, file: string, rel: string, titlePrefix: string): CsfFileInfo {
+  const hit = analyzed.get(file);
+  const key = `${rel}\0${titlePrefix}`;
+  if (hit?.code === code && hit.key === key) return hit.info;
+  const info = analyzeCsf(code, file, rel, titlePrefix);
+  analyzed.set(file, { code, key, info });
+  return info;
+}
+
+type FileResult = { entries: IndexEntry[]; error?: string };
+
+async function indexFile(
+  config: ResolvedConfig,
+  file: string,
+  projectTags: string[],
+): Promise<FileResult> {
+  const rel = relative(config.root, file).replaceAll('\\', '/');
+  try {
+    const code = await Bun.file(file).text();
+    return {
+      entries: entriesForFile(analyzeCached(code, file, rel, config.titlePrefix), rel, projectTags),
+    };
+  } catch (error) {
+    return {
+      entries: [],
+      error: `${rel}: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+}
+
+/**
+ * Storybook's project tags: the defaults plus `tags` of the preview's default export, read
+ * statically (Storybook also requires an inline array there).
+ */
+async function readProjectTags(preview: string | undefined): Promise<string[]> {
+  if (preview === undefined) return DEFAULT_TAGS;
+  const meta = extractMetaSource(await Bun.file(preview).text());
+  return combineTags(
+    ...DEFAULT_TAGS,
+    ...(meta === undefined ? [] : matchStringArray(meta, 'tags')),
+  );
+}
+
+/** A docs page generated from a CSF file (not a Markdown or MDX page). */
+function isAutodocs(e: IndexEntry): boolean {
+  return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
+}
+
+export async function buildIndex(
+  config: ResolvedConfig,
+  knownFiles?: string[],
+): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
+  const files = knownFiles?.filter((f) => !isMdx(f)) ?? (await findStoryFiles(config));
+  const projectTags = await readProjectTags(config.preview);
+  const [results, pages, mdxFiles] = await Promise.all([
+    Promise.all(files.map((file) => indexFile(config, file, projectTags))),
+    indexMarkdownDocs(config),
+    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => fs.filter(isMdx)),
+  ]);
+  const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
+  const csfEntries = results.flatMap((r) => r.entries);
+  const mdxPages = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries)));
+  const entries = new Map<string, IndexEntry>();
+  for (const e of [...csfEntries, ...pages, ...mdxPages]) {
+    const prev = entries.get(e.id);
+    if (prev === undefined) {
+      entries.set(e.id, e);
+    } else if (isAutodocs(prev) && isAutodocs(e)) {
+      // CSF files with the same title (and meta id) share one docs page, as in Storybook; it shows all their stories.
+      prev.description ??= e.description;
+    } else if (isAutodocs(prev) && isMdx(e.importPath)) {
+      // An attached MDX page takes the place of the component's generated docs page.
+      entries.set(e.id, e);
+    } else {
+      errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
+    }
+  }
+  const ordered = sortEntries([...entries.values()], config.storySort);
+  return {
+    index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
+    files: [...files, ...mdxFiles],
+    errors,
+  };
 }

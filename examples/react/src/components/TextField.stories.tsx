@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+import { expect, fn } from 'web-catalog/test';
+
 import { TextField } from './TextField';
 
 const meta = {
@@ -30,19 +31,13 @@ export const WithCounter: Story = {
 /** Types into the field and checks the counter — see the Interactions panel. */
 export const Typing: Story = {
   args: { label: 'Nickname', maxLength: 10, placeholder: '' },
-  play: async ({ canvasElement, step }) => {
-    const input = canvasElement.querySelector('input')!;
+  play: async ({ canvas, userEvent, args, step }) => {
     await step('type "hello"', async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      for (const ch of 'hello') {
-        setter.call(input, input.value + ch);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        await new Promise((r) => setTimeout(r, 60));
-      }
+      await userEvent.type(canvas.getByLabelText('Nickname'), 'hello');
     });
     await step('counter shows 5/10', async () => {
-      const text = canvasElement.querySelector('small')!.textContent ?? '';
-      if (!text.includes('5/10')) throw new Error(`Expected counter 5/10, got "${text}"`);
+      await expect(await canvas.findByText('(5/10)')).toBeInTheDocument();
+      await expect(args.onChange).toHaveBeenLastCalledWith('hello');
     });
   },
 };

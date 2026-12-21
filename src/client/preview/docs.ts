@@ -1,136 +1,170 @@
 /** Auto-generated docs page: description, every story rendered inline, args table, source. */
-import { createContext, prepareStory, type CsfModule } from '../../compose.ts';
-import type { ArgType, Args, Globals, IndexEntry, Preview, RendererModule, StoryIndex } from '../../types.ts';
+import { readAnnotations } from '../../annotations';
+import {
+  createContext,
+  prepareStory,
+  runBeforeEach,
+  withLoaders,
+  type CsfModule,
+  type PreparedStory,
+} from '../../compose';
+import { docsStories } from '../../docsStories';
+import { isRecord, stringOr } from '../../guards';
+import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import { argsTable, h, markdownish, rendered } from './docsParts';
+import { toError } from './dom';
 
-interface DocsOptions {
+export type DocsOptions = {
   mod: CsfModule;
   entry: IndexEntry;
   index: StoryIndex;
-  preview: Preview;
+  preview: unknown;
   renderer: RendererModule;
   globals: Globals;
   container: HTMLElement;
-  withActions: (prepared: ReturnType<typeof prepareStory>, args: Args) => Args;
+  withActions: (prepared: PreparedStory, args: Args) => Args;
   onNavigate: (id: string) => void;
-}
-
-const h = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, ...children: (Node | string | null | undefined)[]) => {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  for (const c of children) if (c != null) el.append(c);
-  return el;
+  /** Autodocs: every CSF file with the page's title, by importPath (defaults to just `mod`). */
+  modules?: Map<string, CsfModule> | undefined;
 };
 
-export async function renderDocs(o: DocsOptions): Promise<() => Promise<void>> {
-  const { mod, entry, index, preview, renderer, globals, container } = o;
-  const meta = mod.default ?? {};
-  const docsParams = { ...preview.parameters?.docs, ...meta.parameters?.docs };
-  const stories = Object.values(index.entries).filter((e) => e.importPath === entry.importPath && e.type === 'story');
-  const mounted: HTMLElement[] = [];
+type DocsParams = { description?: unknown; source?: unknown; disable?: unknown };
 
-  const page = h('article', { class: 'wc-docs' });
-  const titleParts = entry.title.split('/');
-  page.append(h('p', { class: 'wc-docs-kicker' }, titleParts.slice(0, -1).join(' / ')));
-  page.append(h('h1', {}, titleParts[titleParts.length - 1]!));
-  const description = docsParams.description?.component;
-  if (typeof description === 'string') page.append(markdownish(description));
-  else if (entry.description !== undefined) page.append(rendered(entry.description));
-  container.append(page);
+function docsParams(parameters: Record<string, unknown>): DocsParams {
+  const { docs } = parameters;
+  return isRecord(docs) ? docs : {};
+}
 
-  for (const [i, s] of stories.entries()) {
-    const prepared = prepareStory(s.exportName, mod[s.exportName], meta, preview, entry.title, { defaultRender: renderer.defaultRender });
-    prepared.id = s.id;
-    const section = h('section', { class: 'wc-docs-story', id: `anchor--${s.id}` });
-    const heading = h('h3', {}, s.name);
-    const open = h('a', { href: '#', class: 'wc-docs-open', title: 'Open story' }, 'Open ↗');
-    open.addEventListener('click', (e) => {
-      e.preventDefault();
-      o.onNavigate(s.id);
-    });
-    if (i === 0) page.append(h('h2', {}, 'Primary'));
-    else if (i === 1) page.append(h('h2', {}, 'Stories'));
-    section.append(h('div', { class: 'wc-docs-story-head' }, heading, open));
-    const storyDesc = prepared.parameters.docs?.description?.story;
-    if (typeof storyDesc === 'string') section.append(markdownish(storyDesc));
-    else if (s.description !== undefined) section.append(rendered(s.description));
-    const canvas = h('div', { class: 'wc-docs-canvas', 'data-layout': prepared.parameters.layout ?? 'padded' });
-    const mount = h('div', { class: 'wc-docs-mount' });
-    canvas.append(mount);
-    section.append(canvas);
-    const source = prepared.parameters.docs?.source?.code ?? s.source ?? renderer.sourceSnippet?.(prepared.component, prepared.initialArgs, prepared.name);
-    if (source) section.append(h('details', { class: 'wc-docs-source' }, h('summary', {}, 'Show code'), h('pre', {}, h('code', {}, source))));
-    page.append(section);
-    if (i === 0) page.append(argsTable(prepared.argTypes, prepared.initialArgs));
+function descriptionOf(params: DocsParams, key: 'component' | 'story'): string | undefined {
+  return isRecord(params.description) ? stringOr(params.description[key]) : undefined;
+}
 
-    if (prepared.parameters.docs?.disable) {
-      section.remove();
-      continue;
-    }
-    const context = createContext(prepared, o.withActions(prepared, prepared.initialArgs), globals, mount, 'docs');
-    try {
-      if (prepared.loaders.length) (context as any).loaded = Object.assign({}, ...(await Promise.all(prepared.loaders.map((l) => l(context)))));
-      await renderer.render(() => prepared.unboundStoryFn(context), mount, context);
-      mounted.push(mount);
-    } catch (e) {
-      mount.append(h('pre', { class: 'wc-docs-error' }, (e as Error).message));
-    }
-  }
+function description(
+  params: DocsParams,
+  key: 'component' | 'story',
+  fallback: string | undefined,
+): HTMLElement | null {
+  const text = descriptionOf(params, key);
+  if (text !== undefined) return markdownish(text);
+  return fallback === undefined ? null : rendered(fallback);
+}
 
-  return async () => {
-    for (const el of mounted) await renderer.unmount(el);
+function header(o: DocsOptions): HTMLElement {
+  const parts = o.entry.title.split('/');
+  const params = {
+    ...docsParams(readAnnotations(o.preview).parameters),
+    ...docsParams(readAnnotations(o.mod['default']).parameters),
   };
+  return h(
+    'header',
+    {},
+    h('p', { class: 'wc-docs-kicker' }, parts.slice(0, -1).join(' / ')),
+    h('h1', {}, parts.at(-1) ?? o.entry.title),
+    description(params, 'component', o.entry.description),
+  );
 }
 
-/** HTML produced at index time by Bun.markdown (GFM tag filter on) from the project's own source comments. */
-function rendered(html: string): HTMLElement {
-  const wrap = h('div', { class: 'wc-docs-desc' });
-  wrap.innerHTML = html;
-  return wrap;
+export type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
+
+/** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
+export function section(
+  o: DocsOptions,
+  s: IndexEntry,
+  show: { heading?: boolean; source?: boolean } = {},
+): Section {
+  const prepared = prepareStory(
+    s.exportName,
+    o.mod[s.exportName],
+    o.mod['default'],
+    o.preview,
+    o.entry.title,
+    {
+      defaultRender: o.renderer.defaultRender,
+    },
+  );
+  prepared.id = s.id;
+  const params = docsParams(prepared.parameters);
+  if (params.disable === true) return undefined;
+
+  const open = h('a', { href: '#', class: 'wc-docs-open', title: 'Open story' }, 'Open ↗');
+  open.addEventListener('click', (e) => {
+    e.preventDefault();
+    o.onNavigate(s.id);
+  });
+  const mount = h('div', { class: 'wc-docs-mount' });
+  const layout = stringOr(prepared.parameters['layout'], 'padded');
+  const source =
+    (isRecord(params.source) ? stringOr(params.source['code']) : undefined) ??
+    s.source ??
+    o.renderer.sourceSnippet?.(prepared.component, prepared.initialArgs, prepared.name);
+  const el = h(
+    'section',
+    { class: 'wc-docs-story', id: `anchor--${s.id}` },
+    show.heading === false
+      ? null
+      : h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
+    show.heading === false ? null : description(params, 'story', s.description),
+    h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
+    source === undefined || source === '' || show.source === false
+      ? null
+      : h(
+          'details',
+          { class: 'wc-docs-source' },
+          h('summary', {}, 'Show code'),
+          h('pre', {}, h('code', {}, source)),
+        ),
+  );
+  return { el, mount, prepared };
 }
 
-function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLElement {
-  const rows = Object.entries(argTypes).filter(([, at]) => !at.table?.disable);
-  if (!rows.length) return h('div');
-  const table = h('table', { class: 'wc-args-table' });
-  table.append(h('thead', {}, h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Description'), h('th', {}, 'Default'))));
-  const body = h('tbody');
-  for (const [key, at] of rows) {
-    const type = at.table?.type?.summary ?? (at.options ? at.options.map((o) => JSON.stringify(o)).join(' | ') : typeof at.type === 'string' ? at.type : at.type?.name);
-    const def = at.table?.defaultValue?.summary ?? (args[key] === undefined ? '—' : typeof args[key] === 'function' ? 'fn()' : JSON.stringify(args[key]));
-    body.append(
-      h(
-        'tr',
-        {},
-        h('td', {}, h('code', {}, key), at.type && typeof at.type === 'object' && at.type.required ? h('span', { class: 'wc-required' }, '*') : null),
-        h('td', {}, at.description ?? '', type ? h('div', { class: 'wc-type' }, h('code', {}, type)) : null),
-        h('td', {}, h('code', {}, def)),
-      ),
-    );
+export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
+
+export async function mountStory(
+  o: DocsOptions,
+  { mount, prepared }: NonNullable<Section>,
+): Promise<Mounted | undefined> {
+  const context = createContext(
+    prepared,
+    o.withActions(prepared, prepared.initialArgs),
+    o.globals,
+    mount,
+    'docs',
+  );
+  try {
+    const full = await withLoaders(prepared, context);
+    const cleanup = await runBeforeEach(prepared, full);
+    await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
+    return { mount, cleanup };
+  } catch (error) {
+    mount.append(h('pre', { class: 'wc-docs-error' }, toError(error).message));
+    return undefined;
   }
-  table.append(body);
-  return h('div', { class: 'wc-args-wrap' }, table);
 }
 
-/** Tiny safe markdown: paragraphs, `code`, **bold**, [links](https://...). */
-function markdownish(text: string): HTMLElement {
-  const wrap = h('div', { class: 'wc-docs-desc' });
-  for (const para of text.trim().split(/\n{2,}/)) {
-    const p = h('p');
-    const re = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
-    let last = 0;
-    for (const m of para.matchAll(re)) {
-      p.append(para.slice(last, m.index));
-      const tok = m[0];
-      if (tok.startsWith('`')) p.append(h('code', {}, tok.slice(1, -1)));
-      else if (tok.startsWith('**')) p.append(h('strong', {}, tok.slice(2, -2)));
-      else {
-        const [, label, href] = /\[([^\]]+)\]\(([^)]+)\)/.exec(tok)!;
-        p.append(h('a', { href: href!, target: '_blank', rel: 'noopener' }, label!));
-      }
-      last = m.index! + tok.length;
+/** Renders the docs page and returns a cleanup function that unmounts every story. */
+export async function renderDocs(o: DocsOptions): Promise<() => void> {
+  const page = h('article', { class: 'wc-docs' }, header(o));
+  o.container.append(page);
+
+  const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);
+  const sections = docsStories(o.index, o.entry)
+    .filter((e) => modules.has(e.importPath))
+    .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
+    .filter((s) => s !== undefined);
+
+  sections.forEach((s, i) => {
+    if (i === 0) page.append(h('h2', {}, 'Primary'));
+    if (i === 1) page.append(h('h2', {}, 'Stories'));
+    page.append(s.el);
+    if (i === 0) page.append(argsTable(s.prepared.argTypes, s.prepared.initialArgs));
+  });
+
+  const results = await Promise.all(sections.map((s) => mountStory(o, s)));
+  const mounted = results.filter((m) => m !== undefined);
+  return () => {
+    for (const m of mounted) {
+      o.renderer.unmount(m.mount);
+      void m.cleanup();
     }
-    p.append(para.slice(last));
-    wrap.append(p);
-  }
-  return wrap;
+  };
 }

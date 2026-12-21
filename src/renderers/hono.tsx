@@ -1,41 +1,53 @@
+/** @jsxImportSource hono/jsx/dom */
 /**
  * hono/jsx renderer (`hono/jsx/dom`). Stories write JSX with
  * `jsxImportSource: "hono/jsx/dom"` (set it in the project's tsconfig.json).
  */
 import { createElement, ErrorBoundary, isValidElement, type Child } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
-import type { Args, RenderResult, RendererModule } from '../types.ts';
+
+import type { Args, RenderResult, RendererModule } from '../types';
 
 type State = { root: Root; failed: Error | undefined };
 const roots = new WeakMap<HTMLElement, State>();
 
-function StoryRoot({ storyFn }: { storyFn: () => RenderResult }): Child {
-  return storyFn() as Child;
+type Tag = Parameters<typeof createElement>[0];
+
+function isChild(v: unknown): v is Child {
+  if (v === null || v === undefined || Array.isArray(v) || isValidElement(v)) return true;
+  return ['string', 'number', 'bigint', 'boolean'].includes(typeof v);
 }
 
-export const render: RendererModule['render'] = (storyFn, el) => {
+// Components are whatever the story author passed as `component`; hono reports anything it cannot render.
+const isTag = (v: unknown): v is Tag => typeof v === 'function' || typeof v === 'string';
+
+function StoryRoot({ storyFn }: { storyFn: () => RenderResult }): Child {
+  const node: unknown = storyFn();
+  if (isChild(node)) return node;
+  throw new TypeError(`hono renderer: story returned an unrenderable value (${typeof node})`);
+}
+
+export const render: RendererModule['render'] = async (storyFn, el) => {
   const state = roots.get(el) ?? { root: createRoot(el), failed: undefined };
   roots.set(el, state);
   state.failed = undefined;
   state.root.render(
-    createElement(
-      ErrorBoundary,
-      {
-        fallback: null,
-        onError: (error: Error) => {
-          state.failed = error;
-        },
-      },
-      createElement(StoryRoot, { storyFn }),
-    ),
+    <ErrorBoundary
+      fallback={null}
+      onError={(error: Error) => {
+        state.failed = error;
+      }}
+    >
+      <StoryRoot storyFn={storyFn} />
+    </ErrorBoundary>,
   );
   // hono/jsx/dom commits synchronously and runs effects in a microtask; wait one frame.
-  return new Promise<void>((resolve, reject) => {
-    requestAnimationFrame(() => {
-      if (state.failed) reject(state.failed);
-      else resolve();
-    });
+  const frame = Promise.withResolvers<undefined>();
+  requestAnimationFrame(() => {
+    if (state.failed === undefined) frame.resolve(undefined);
+    else frame.reject(state.failed);
   });
+  await frame.promise;
 };
 
 export const unmount: RendererModule['unmount'] = (el) => {
@@ -44,13 +56,15 @@ export const unmount: RendererModule['unmount'] = (el) => {
 };
 
 export function defaultRender(component: unknown, args: Args): RenderResult {
-  return createElement(component as Parameters<typeof createElement>[0], args);
+  if (!isTag(component))
+    throw new TypeError('hono renderer: `component` must be a component function or a tag name');
+  return createElement(component, args);
 }
 
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
-  const tag = typeof component === 'function' ? component.name : typeof component === 'string' ? component : undefined;
-  if (tag === undefined || tag === '') return undefined;
-  const { children, ...rest } = args;
+  const tag = typeof component === 'function' ? component.name : component;
+  if (typeof tag !== 'string' || tag === '') return undefined;
+  const { children, ...rest }: Record<string, unknown> = args;
   const props = Object.entries(rest)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {

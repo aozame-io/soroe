@@ -1,0 +1,94 @@
+/** Make values safe for structured clone / JSON: strip functions, DOM nodes, cycles and JSX elements. */
+import { isRecord } from '../guards';
+import type { ArgTypes } from '../types';
+
+const MAX_DEPTH = 6;
+const MAX_ITEMS = 100;
+
+function describeEvent(e: Event): Record<string, unknown> {
+  const out: Record<string, unknown> = { __event: e.type };
+  const { target } = e;
+  if (target instanceof Element)
+    out['target'] = target.tagName.toLowerCase() + (target.id === '' ? '' : `#${target.id}`);
+  if (target instanceof HTMLInputElement)
+    out['value'] = target.type === 'checkbox' ? target.checked : target.value;
+  else if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)
+    out['value'] = target.value;
+  if (e instanceof CustomEvent) out['detail'] = serializable(e.detail, MAX_DEPTH - 1);
+  if (e instanceof KeyboardEvent) out['key'] = e.key;
+  return out;
+}
+
+function elementName(type: unknown): string {
+  if (typeof type === 'string') return type;
+  if (typeof type === 'function') return type.name === '' ? 'Element' : type.name;
+  return 'Element';
+}
+
+function serializeObject(
+  obj: Record<string, unknown>,
+  depth: number,
+  seen: WeakSet<object>,
+): unknown {
+  if (obj['nativeEvent'] instanceof Event) return describeEvent(obj['nativeEvent']);
+  if ('$$typeof' in obj) return { __element: elementName(obj['type']) };
+  if (seen.has(obj)) return '[Circular]';
+  if (depth > MAX_DEPTH) return '[…]';
+  seen.add(obj);
+  return Object.fromEntries(
+    Object.keys(obj)
+      .slice(0, MAX_ITEMS)
+      .map((k) => [k, serializable(obj[k], depth + 1, seen)]),
+  );
+}
+
+export function serializable(value: unknown, depth = 0, seen = new WeakSet<object>()): unknown {
+  switch (typeof value) {
+    case 'string':
+    case 'number':
+    case 'boolean':
+    case 'undefined': {
+      return value;
+    }
+    case 'bigint': {
+      return `${value}n`;
+    }
+    case 'function': {
+      return { __fn: value.name === '' ? 'anonymous' : value.name };
+    }
+    case 'symbol': {
+      return value.toString();
+    }
+    case 'object': {
+      if (value === null || value instanceof Date) return value;
+      if (value instanceof Event) return describeEvent(value);
+      if (value instanceof Node) return `<${value.nodeName.toLowerCase()}>`;
+      if (Array.isArray(value)) {
+        if (seen.has(value)) return '[Circular]';
+        seen.add(value);
+        return value.slice(0, MAX_ITEMS).map((v: unknown) => serializable(v, depth + 1, seen));
+      }
+      return isRecord(value) ? serializeObject(value, depth, seen) : '[object]';
+    }
+    default: {
+      return undefined;
+    }
+  }
+}
+
+/** Serialize a record of args (keys preserved). */
+export function serializeArgs(args: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(args).map(([k, v]) => [k, serializable(v)]));
+}
+
+/** Arg types are plain data except `options`, which may hold anything. */
+export function serializeArgTypes(argTypes: ArgTypes): ArgTypes {
+  return Object.fromEntries(
+    Object.entries(argTypes).map(([k, { mapping: _mapping, ...at }]) => [
+      k,
+      at.options === undefined
+        ? at
+        : { ...at, options: at.options.map((o: unknown) => serializable(o)) },
+    ]),
+  );
+}

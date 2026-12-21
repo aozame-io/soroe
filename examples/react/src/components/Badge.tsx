@@ -1,10 +1,10 @@
-export interface BadgeProps {
+export type BadgeProps = {
   text: string;
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
   /** Custom background color (overrides tone) */
   color?: string;
   pill?: boolean;
-}
+};
 
 const TONES = {
   neutral: ['#eef0f3', '#3b4250'],

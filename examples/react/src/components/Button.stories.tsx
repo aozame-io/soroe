@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+import { fn, type Meta, type StoryObj } from 'web-catalog';
+
 import { Button } from './Button';
 
 /**
@@ -14,8 +14,26 @@ const meta = {
   tags: ['autodocs'],
   args: { label: 'Button', onClick: fn() },
   argTypes: {
-    variant: { options: ['primary', 'secondary', 'danger', 'ghost'], control: 'select', description: 'Visual style' },
-    size: { options: ['small', 'medium', 'large'], description: 'How large should the button be?' },
+    variant: {
+      options: ['primary', 'secondary', 'danger', 'ghost'],
+      control: 'select',
+      description: 'Visual style',
+    },
+    size: {
+      options: ['small', 'medium', 'large'],
+      description: 'How large should the button be? (hidden for `ghost`)',
+      if: { arg: 'variant', neq: 'ghost' },
+    },
+    icon: {
+      description: 'Icon before the label (option keys are mapped to elements)',
+      options: ['none', 'star', 'heart'],
+      mapping: {
+        none: undefined,
+        star: <span aria-hidden>★</span>,
+        heart: <span aria-hidden>♥</span>,
+      },
+      control: 'select',
+    },
     label: { description: 'Button contents' },
     disabled: { control: 'boolean' },
   },
@@ -43,7 +61,7 @@ export const Large: Story = {
 
 export const WithIcon: Story = {
   name: 'With icon',
-  args: { icon: <span aria-hidden>★</span>, label: 'Starred' },
+  args: { icon: 'star', label: 'Starred' },
 };
 
 export const AllVariants: Story = {
@@ -56,4 +74,10 @@ export const AllVariants: Story = {
       <Button {...args} variant="ghost" />
     </div>
   ),
+};
+
+/** `globals` fix the toolbar for this story: it always renders on the dark theme. */
+export const OnDark: Story = {
+  name: 'On dark',
+  globals: { theme: 'dark', backgrounds: { value: 'dark' } },
 };

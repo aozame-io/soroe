@@ -1,16 +1,24 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startDevServer, type DevServer } from '../src/server.ts';
+
+import { isRecord } from '../src/guards';
+import { startDevServer, type DevServer } from '../src/server';
+import { entryIds, fetchJson } from './helpers';
 
 let dir: string;
 let srv: DevServer;
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'wc-dev-'));
-  await Bun.write(join(dir, 'src/Hello.stories.ts'), `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`);
-  srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16006 });
+  await Bun.write(
+    join(dir, 'src/Hello.stories.ts'),
+    `export default { title: 'Hello', tags: ['autodocs'] };\nexport const World = { render: () => '<p>hi</p>' };\n`,
+  );
+  await Bun.write(join(dir, 'web-catalog.config.ts'), `export default { title: 'First title' };\n`);
+  await Bun.write(join(dir, 'public/hello.txt'), 'static hello');
+  srv = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
 });
 afterAll(async () => {
   await srv.close();
@@ -18,21 +26,125 @@ afterAll(async () => {
 });
 
 test('serves manager, preview and index', async () => {
-  expect(await (await fetch(srv.url)).text()).toContain('__WEB_CATALOG_CONFIG__');
-  expect((await fetch(srv.url + 'iframe.html')).status).toBe(200);
-  const index = await (await fetch(srv.url + 'index.json')).json();
-  expect(Object.keys(index.entries)).toEqual(['hello--docs', 'hello--world']);
+  const manager = await fetch(srv.url);
+  expect(await manager.text()).toContain('id="wc-config"');
+  const iframe = await fetch(`${srv.url}iframe.html`);
+  expect(iframe.status).toBe(200);
+  expect(entryIds(await fetchJson(`${srv.url}index.json`))).toEqual([
+    'hello--docs',
+    'hello--world',
+  ]);
 });
 
 test('picks up new stories and notifies clients over websocket', async () => {
-  const ws = new WebSocket(srv.url.replace('http', 'ws') + '__web-catalog/ws');
-  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-  const msg = new Promise<any>((r) => ws.addEventListener('message', (e) => r(JSON.parse(e.data as string)), { once: true }));
-  await Bun.write(join(dir, 'src/Hello.stories.ts'), `export default { title: 'Hello' };\nexport const World = {};\nexport const Moon = {};\n`);
-  const m = await msg;
-  expect(m.type).toBe('index');
-  expect(m.indexChanged).toBe(true);
-  const index = await (await fetch(srv.url + 'index.json')).json();
-  expect(Object.keys(index.entries)).toContain('hello--moon');
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  const received = Promise.withResolvers<unknown>();
+  ws.addEventListener('message', (e) => received.resolve(JSON.parse(String(e.data))), {
+    once: true,
+  });
+  await Bun.write(
+    join(dir, 'src/Hello.stories.ts'),
+    `export default { title: 'Hello' };\nexport const World = {};\nexport const Moon = {};\n`,
+  );
+  const m = await received.promise;
+  expect(isRecord(m) && m['type']).toBe('index');
+  expect(isRecord(m) && m['indexChanged']).toBe(true);
+  expect(entryIds(await fetchJson(`${srv.url}index.json`))).toContain('hello--moon');
   ws.close();
+});
+
+test('serves the manager, its script and files from public/', async () => {
+  const page = await fetch(`${srv.url}index.html`);
+  const html = await page.text();
+  const script = /<script[^>]+src="(?:\.?\/)?(?<src>[^"]+)"/u.exec(html)?.groups?.['src'];
+  expect(script).toMatch(/^assets\/manager-.+\.js$/u);
+  const [managerJs, file, missing, outside, upgrade] = await Promise.all([
+    fetch(`${srv.url}${script ?? ''}`),
+    fetch(`${srv.url}hello.txt`),
+    fetch(`${srv.url}nope.txt`),
+    fetch(`${srv.url}..%2Fweb-catalog.config.ts`),
+    fetch(`${srv.url}__web-catalog/ws`),
+  ]);
+  expect(html).toContain('First title');
+  expect(managerJs.headers.get('content-type')).toContain('javascript');
+  expect(await file.text()).toBe('static hello');
+  expect(missing.status).toBe(404);
+  expect(outside.status).toBe(404);
+  expect(upgrade.status).toBe(400);
+});
+
+/** Opens the dev socket and returns a function that waits for the next message. */
+async function socket(): Promise<{ next: () => Promise<Record<string, unknown>>; ws: WebSocket }> {
+  const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
+  const queue: Record<string, unknown>[] = [];
+  let waiting: ((m: Record<string, unknown>) => void) | undefined;
+  ws.addEventListener('message', (e) => {
+    const m: unknown = JSON.parse(String(e.data));
+    if (!isRecord(m)) return;
+    if (waiting === undefined) queue.push(m);
+    else {
+      waiting(m);
+      waiting = undefined;
+    }
+  });
+  const opened = Promise.withResolvers<undefined>();
+  ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
+  await opened.promise;
+  return {
+    ws,
+    next: async () => {
+      const queued = queue.shift();
+      if (queued !== undefined) return queued;
+      const p = Promise.withResolvers<Record<string, unknown>>();
+      waiting = p.resolve;
+      return p.promise;
+    },
+  };
+}
+
+test('index errors are broadcast and sent to new clients; the config file reloads', async () => {
+  const quiet = spyOn(console, 'error').mockImplementation(() => undefined);
+  const info = spyOn(console, 'log').mockImplementation(() => undefined);
+  try {
+    const a = await socket();
+    const dup = "export default { title: 'Hello' };\nexport const World = {};\n";
+    await Bun.write(join(dir, 'src/Copy.stories.ts'), dup);
+    expect(await a.next()).toMatchObject({ type: 'error' });
+    const b = await socket();
+    const first = await b.next();
+    expect(String(first['errors'])).toContain('Duplicate id "hello--world"');
+    await rm(join(dir, 'src/Copy.stories.ts'));
+    expect(await a.next()).toMatchObject({ type: 'index' });
+
+    // Editor temp files and dot folders are ignored; the config file is reloaded.
+    await Bun.write(join(dir, 'src/Hello.stories.ts~'), 'x');
+    await Bun.write(join(dir, '.cache/x.txt'), 'x');
+    await Bun.write(
+      join(dir, 'web-catalog.config.ts'),
+      `export default { title: 'Second title' };\n`,
+    );
+    expect(await a.next()).toMatchObject({ type: 'index', files: ['web-catalog.config.ts'] });
+    const page = await fetch(srv.url);
+    expect(await page.text()).toContain('Second title');
+    a.ws.close();
+    b.ws.close();
+  } finally {
+    quiet.mockRestore();
+    info.mockRestore();
+  }
+});
+
+test('a busy port moves on to the next one', async () => {
+  const quiet = spyOn(console, 'log').mockImplementation(() => undefined);
+  const second = await startDevServer({ cwd: dir, renderer: 'vanilla', port: 16_006 });
+  try {
+    expect(second.url).not.toBe(srv.url);
+    expect(second.server.port).toBeGreaterThan(16_006);
+  } finally {
+    await second.close();
+    quiet.mockRestore();
+  }
 });

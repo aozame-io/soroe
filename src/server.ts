@@ -1,14 +1,19 @@
 import { watch } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
-import { buildManager, managerHtml, writeDevIframeHtml, writePreviewEntry } from './builder.ts';
-import { loadConfig, type UserConfig } from './config.ts';
-import { buildIndex } from './indexer.ts';
-import { log } from './log.ts';
+
+import { buildManager, managerHtml, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { loadConfig, type UserConfig } from './config';
+import { RENDER_ENDPOINT } from './frameworks/astro/key';
+import { astroHandler } from './frameworks/astro/server';
+import { isRecord } from './guards';
+import { buildIndex } from './indexer';
+import { log } from './log';
 
 export type DevServerOptions = Partial<UserConfig> & {
-  cwd?: string;
-  host?: string;
+  cwd?: string | undefined;
+  host?: string | undefined;
 };
 
 export type DevServer = {
@@ -19,7 +24,9 @@ export type DevServer = {
   rebuild: () => Promise<void>;
 };
 
-type ReloadMessage = { type: 'index'; indexChanged: boolean; files: string[] } | { type: 'error'; errors: string[] };
+type ReloadMessage =
+  | { type: 'index'; indexChanged: boolean; files: string[] }
+  | { type: 'error'; errors: string[] };
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -31,28 +38,31 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
+  // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
+  if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
+    log.warn(
+      `bunfig.toml plugins of ${config.root} are only used when web-catalog starts there (run it from that directory)`,
+    );
+  }
 
   const first = await buildIndex(config);
   let indexJson = JSON.stringify(first.index);
-  let files = first.files;
+  let { files } = first;
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
-  const { default: iframe } = (await import(iframePath)) as { default: HTMLBundle };
-  const managerJs = await buildManager();
-  let managerDoc = await managerHtml(config, true);
+  const iframe = htmlBundle(await import(iframePath));
+  const manager = await buildManager();
+  let managerDoc = managerHtml(config, true, manager);
 
-  const sockets = new Set<ServerWebSocket<undefined>>();
-  const broadcast = (msg: ReloadMessage) => {
+  const sockets = new Set<ServerWebSocket>();
+  const broadcast = (msg: ReloadMessage): void => {
     const data = JSON.stringify(msg);
-    sockets.forEach((ws) => ws.send(data));
+    for (const ws of sockets) ws.send(data);
   };
-
-  // Index requests wait for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
-  let pendingIndex: Promise<void> = Promise.resolve();
 
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
-    Bun.serve<undefined>({
+    Bun.serve({
       port,
       hostname,
       development: { hmr: true, console: true },
@@ -60,23 +70,38 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         '/iframe.html': iframe,
         '/': () => html(managerDoc),
         '/index.html': () => html(managerDoc),
-        '/manager.js': () => new Response(managerJs, { headers: { 'content-type': 'text/javascript; charset=utf-8' } }),
+        ...Object.fromEntries(
+          [...manager.files].map(([path, blob]) => [`/${path}`, () => new Response(blob)]),
+        ),
+        // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
+        // Astro projects: the preview asks the server for the HTML of `.astro` components
+        [RENDER_ENDPOINT]: astroHandler(() => config),
+        // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
-          await pendingIndex;
-          return new Response(indexJson, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+          await pending?.promise;
+          return new Response(indexJson, {
+            headers: {
+              'content-type': 'application/json',
+              'cache-control': 'no-store',
+              'access-control-allow-origin': '*',
+            },
+          });
         },
       },
-      async fetch(req, srv) {
+      fetch(req, srv) {
         const url = new URL(req.url);
         if (url.pathname === '/__web-catalog/ws') {
-          return srv.upgrade(req, { data: undefined }) ? undefined : new Response('Upgrade failed', { status: 400 });
+          return srv.upgrade(req, { data: undefined })
+            ? undefined
+            : new Response('Upgrade failed', { status: 400 });
         }
         return staticFile(config.staticDir, url.pathname);
       },
       websocket: {
         open(ws) {
           sockets.add(ws);
-          if (indexErrors.length > 0) ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
+          if (indexErrors.length > 0)
+            ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
         },
         close(ws) {
           sockets.delete(ws);
@@ -90,65 +115,73 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const server = listen(serve, config.port);
 
   // ---- watch: keep the index (and the list of lazy story importers) in sync ----
-  const ignored = [join(config.root, 'node_modules'), join(config.root, '.git'), config.outDir, config.cacheDir];
+  const ignored = [
+    join(config.root, 'node_modules'),
+    join(config.root, '.git'),
+    config.outDir,
+    config.cacheDir,
+  ];
   let changed = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let waiters: (() => void)[] = [];
+  let pending: PromiseWithResolvers<undefined> | undefined;
 
-  const flush = async () => {
+  const flush = async (): Promise<void> => {
     const batch = [...changed];
     changed = new Set();
     if (config.configFile !== undefined && batch.includes(config.configFile)) {
       config = await loadConfig(cwd, overrides);
-      managerDoc = await managerHtml(config, true);
+      managerDoc = managerHtml(config, true, manager);
       log.info('config reloaded');
     }
-    const start = performance.now();
+    const startedAt = performance.now();
     const res = await buildIndex(config);
     const nextJson = JSON.stringify(res.index);
     const indexChanged = nextJson !== indexJson;
     indexJson = nextJson;
     indexErrors = res.errors;
-    if (res.files.join('\n') !== files.join('\n')) {
-      files = res.files;
+    if (res.files.join('\n') !== files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
+      ({ files } = res);
       // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.
       await writePreviewEntry(config, files);
     }
-    const label = batch.length === 1 ? relative(config.root, batch[0] ?? '') : `${batch.length} files`;
     if (indexErrors.length > 0) {
       log.error(indexErrors.join('\n'));
       broadcast({ type: 'error', errors: indexErrors });
-    } else {
-      if (indexChanged) log.info(`${log.dim(label)} index updated in ${log.bold(`${Math.round(performance.now() - start)}ms`)}`);
-      broadcast({ type: 'index', indexChanged, files: batch.map((f) => relative(config.root, f)) });
+      return;
     }
-    const done = waiters;
-    waiters = [];
-    done.forEach((fn) => fn());
+    if (indexChanged) {
+      const label =
+        batch.length === 1 ? relative(config.root, batch[0] ?? '') : `${batch.length} files`;
+      log.info(
+        `${log.dim(label)} index updated in ${log.bold(`${Math.round(performance.now() - startedAt)}ms`)}`,
+      );
+    }
+    broadcast({ type: 'index', indexChanged, files: batch.map((f) => relative(config.root, f)) });
   };
 
-  let release: () => void = () => {
-    // nothing pending yet
+  const runFlush = async (): Promise<void> => {
+    const current = pending;
+    pending = undefined;
+    try {
+      await flush();
+    } catch (error) {
+      log.error(String(error));
+    } finally {
+      current?.resolve(undefined);
+      const done = waiters;
+      waiters = [];
+      for (const fn of done) fn();
+    }
   };
+
   const watcher = watch(config.root, { recursive: true }, (_event, filename) => {
-    if (filename === null) return;
-    const full = join(config.root, filename);
-    if (ignored.some((dir) => full === dir || full.startsWith(dir + sep))) return;
-    if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.web-catalog')) return;
-    if (/~$|\.swp$|\.tmp$/u.test(full)) return;
-    changed.add(full);
+    if (filename === null || isIgnored(config.root, ignored, filename)) return;
+    changed.add(join(config.root, filename));
+    // Index requests made from now on wait for this rebuild.
+    pending ??= Promise.withResolvers<undefined>();
     clearTimeout(timer);
-    const previous = release;
-    pendingIndex = new Promise<void>((r) => {
-      release = r;
-    });
-    previous();
-    timer = setTimeout(() => {
-      const done = release;
-      flush()
-        .catch((error: unknown) => log.error(String(error)))
-        .finally(done);
-    }, 25);
+    timer = setTimeout(() => void runFlush(), 25);
   });
 
   const url = `http://${hostname}:${server.port}/`;
@@ -158,10 +191,11 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   return {
     url,
     server,
-    rebuild: () =>
-      new Promise<void>((r) => {
-        waiters.push(r);
-      }),
+    rebuild: async () => {
+      const next = Promise.withResolvers<undefined>();
+      waiters.push(() => next.resolve(undefined));
+      await next.promise;
+    },
     async close() {
       watcher.close();
       clearTimeout(timer);
@@ -175,7 +209,7 @@ function listen(serve: (port: number) => Server<undefined>, base: number): Serve
     try {
       return serve(port);
     } catch (error) {
-      if ((error as { code?: string }).code !== 'EADDRINUSE' || port - base >= 20) throw error;
+      if (!isRecord(error) || error['code'] !== 'EADDRINUSE' || port - base >= 20) throw error;
       return attempt(port + 1);
     }
   };
@@ -192,5 +226,27 @@ async function staticFile(staticDir: string | undefined, pathname: string): Prom
 }
 
 function html(body: string): Response {
-  return new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  return new Response(body, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+/** Bun's HTML import: `import page from './x.html'` yields an HTMLBundle with an `index` path. */
+function isHtmlBundle(value: unknown): value is HTMLBundle {
+  return isRecord(value) && typeof value['index'] === 'string';
+}
+
+function htmlBundle(mod: unknown): HTMLBundle {
+  const bundle = isRecord(mod) ? mod['default'] : undefined;
+  if (isHtmlBundle(bundle)) return bundle;
+  throw new Error('Expected an HTML bundle from the generated iframe.html');
+}
+
+const TEMP_FILE = /~$|\.swp$|\.tmp$/u;
+
+function isIgnored(root: string, ignored: string[], filename: string): boolean {
+  const full = join(root, filename);
+  if (ignored.some((dir) => full === dir || full.startsWith(dir + sep))) return true;
+  if (filename.split(/[\\/]/u).some((s) => s.startsWith('.') && s !== '.web-catalog')) return true;
+  return TEMP_FILE.test(full);
 }

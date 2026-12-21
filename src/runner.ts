@@ -1,0 +1,180 @@
+/**
+ * `web-catalog test`: builds the catalog, opens every story in a headless browser
+ * (`Bun.WebView`, Chrome backend) and reports render errors, failed `play` functions
+ * and accessibility violations (when `parameters.a11y.test` is 'error').
+ */
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import type { StoryResult } from './client/preview/recorder';
+import type { UserConfig } from './config';
+import { isRecord } from './guards';
+import { log } from './log';
+import { serveDir, serverUrl } from './serveStatic';
+import { buildStatic } from './static';
+import { withTimeout } from './timeout';
+import type { IndexEntry } from './types';
+import { isVisualFailure, type VisualResult } from './visual';
+import {
+  checkVisual,
+  finishVisual,
+  prepareVisual,
+  reportVisual,
+  type ScreenshotOptions,
+} from './visualRunner';
+
+export type TestOptions = Partial<UserConfig> & {
+  cwd?: string | undefined;
+  /** Only run stories whose id or title contains this text. */
+  filter?: string | undefined;
+  /** Chrome / Chromium executable. Defaults to `BUN_CHROME_PATH` or Bun's auto-detection. */
+  browser?: string | undefined;
+  /** Milliseconds per story before it counts as failed. */
+  timeout?: number | undefined;
+  /** Take a screenshot of every story and compare it with its baseline (visual tests). */
+  screenshots?: ScreenshotOptions | undefined;
+};
+
+export type TestSummary = {
+  passed: number;
+  failed: number;
+  skipped: number;
+  results: StoryResult[];
+  /** Only with `screenshots`. */
+  visual?: { results: VisualResult[]; report: string } | undefined;
+};
+
+/** Stories to run: `!test` opts a story (or a whole file via meta tags) out. */
+export function selectStories(
+  entries: IndexEntry[],
+  filter?: string,
+): { run: IndexEntry[]; skipped: number } {
+  const stories = entries.filter((e) => e.type === 'story');
+  const matching =
+    filter === undefined
+      ? stories
+      : stories.filter((e) => e.id.includes(filter) || e.title.includes(filter));
+  const run = matching.filter((e) => e.tags.includes('test'));
+  return { run, skipped: matching.length - run.length };
+}
+
+function isStoryResult(value: unknown): value is StoryResult {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'string' &&
+    (value['status'] === 'passed' || value['status'] === 'failed')
+  );
+}
+
+function backend(browser: string | undefined): Bun.WebView.Backend {
+  const path = browser ?? process.env['BUN_CHROME_PATH'];
+  // Containers / CI usually run as root, where Chrome refuses to start sandboxed.
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  return path === undefined || path === ''
+    ? { type: 'chrome', url: false, argv }
+    : { type: 'chrome', url: false, path, argv };
+}
+
+async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
+  const ready = 'typeof globalThis.__WEB_CATALOG__?.test === "function"';
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
+  while (!(await view.evaluate<boolean>(ready))) {
+    if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(50);
+  }
+}
+
+function report(entry: IndexEntry, r: StoryResult): void {
+  const name = `${entry.title} › ${entry.name}`;
+  if (r.status === 'passed') {
+    const notes = r.a11y.length > 0 ? log.dim(` (a11y: ${String(r.a11y.length)} to do)`) : '';
+    console.log(`  ✓ ${name} ${log.dim(`${String(r.ms)} ms`)}${notes}`);
+    return;
+  }
+  console.log(`  ✗ ${log.bold(name)}`);
+  if (r.error !== undefined) console.log(`      ${r.error}`);
+  const failedStep = r.steps.find((s) => s.status === 'failed');
+  if (failedStep !== undefined) console.log(`      play step: ${failedStep.label}`);
+  if (r.a11yMode === 'error') {
+    for (const v of r.a11y)
+      console.log(`      a11y ${v.impact}: ${v.help} (${v.id}) ${log.dim(v.helpUrl)}`);
+  }
+}
+
+async function runOne(view: Bun.WebView, entry: IndexEntry, timeout: number): Promise<StoryResult> {
+  try {
+    const raw = await withTimeout(
+      view.evaluate(`globalThis.__WEB_CATALOG__.test(${JSON.stringify(entry.id)})`),
+      timeout,
+      entry.id,
+    );
+    if (isStoryResult(raw)) return raw;
+    throw new Error('unexpected result from the preview');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      id: entry.id,
+      status: 'failed',
+      ms: 0,
+      error: message,
+      steps: [],
+      a11y: [],
+      a11yMode: 'off',
+    };
+  }
+}
+
+export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
+  const { filter, browser, timeout = 15_000, screenshots, ...buildOptions } = opts;
+  const visualRun =
+    screenshots === undefined
+      ? undefined
+      : await prepareVisual(opts.cwd, buildOptions, screenshots, timeout);
+  const outDir = await mkdtemp(join(tmpdir(), 'web-catalog-test-'));
+  const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
+  let view: Bun.WebView | undefined;
+  try {
+    const { index } = await buildStatic({ ...buildOptions, outDir, quiet: true });
+    const { run, skipped } = selectStories(Object.values(index.entries), filter);
+    server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
+    view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+    await view.navigate(`${serverUrl(server.current)}iframe.html`);
+    await waitForRuntime(view, timeout);
+
+    log.info(`testing ${log.bold(String(run.length))} stories`);
+    const results: StoryResult[] = [];
+    const visual: VisualResult[] = [];
+    for (const entry of run) {
+      // oxlint-disable-next-line no-await-in-loop -- 1つのプレビューを使い回すのでストーリーは順番に実行する
+      let result = await runOne(view, entry, timeout);
+      const shots =
+        visualRun === undefined || result.status === 'failed'
+          ? []
+          : // oxlint-disable-next-line no-await-in-loop -- 同上
+            await checkVisual(view, entry, visualRun);
+      const visualFailures = shots.filter((r) => isVisualFailure(r)).length;
+      if (visualFailures > 0) {
+        const error = `visual: ${String(visualFailures)} of ${String(shots.length)} screenshots failed`;
+        result = { ...result, status: 'failed', error };
+      }
+      report(entry, result);
+      reportVisual(shots);
+      results.push(result);
+      visual.push(...shots);
+    }
+    const failed = results.filter((r) => r.status === 'failed').length;
+    const summary: TestSummary = { passed: results.length - failed, failed, skipped, results };
+    if (visualRun === undefined) return summary;
+    return {
+      ...summary,
+      visual: { results: visual, report: await finishVisual(visualRun, visual) },
+    };
+  } finally {
+    view?.close();
+    await server.current?.stop(true);
+    await rm(outDir, { recursive: true, force: true });
+  }
+}

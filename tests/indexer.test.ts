@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadConfig } from '../src/config.ts';
-import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer.ts';
+
+import { loadConfig } from '../src/config';
+import { docsStories } from '../src/docsStories';
+import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
 
 const csf = `
 import { Button } from './Button';
@@ -48,17 +52,27 @@ describe('analyzeCsf', () => {
   });
 
   test('falls back to path-based title', () => {
-    const i = analyzeCsf('export default {}; export const A = {};', 'x.stories.ts', 'src/widgets/Card.stories.ts');
+    const i = analyzeCsf(
+      'export default {}; export const A = {};',
+      'x.stories.ts',
+      'src/widgets/Card.stories.ts',
+    );
     expect(i.title).toBe('Widgets/Card');
   });
 
   test('export default object literal', () => {
-    const i = analyzeCsf(`export default { title: "Direct/Title" }; export const A = {};`, 'x.stories.ts', 'x.stories.ts');
+    const i = analyzeCsf(
+      `export default { title: "Direct/Title" }; export const A = {};`,
+      'x.stories.ts',
+      'x.stories.ts',
+    );
     expect(i.title).toBe('Direct/Title');
   });
 
   test('extractStorySource', () => {
-    expect(extractStorySource(csf, 'Primary')).toBe('export const Primary: Story = { args: { primary: true } };');
+    expect(extractStorySource(csf, 'Primary')).toBe(
+      'export const Primary: Story = { args: { primary: true } };',
+    );
     expect(extractStorySource(csf, 'Legacy')).toContain('return <Button {...args} />;');
   });
 
@@ -73,10 +87,101 @@ describe('buildIndex', () => {
     const config = await loadConfig(join(import.meta.dir, '../examples/react'));
     const { index, errors, files } = await buildIndex(config);
     expect(errors).toEqual([]);
-    expect(files.length).toBe(4);
-    expect(index.entries['components-button--primary']).toMatchObject({ title: 'Components/Button', exportName: 'Primary', type: 'story' });
+    // 4 CSF files + 2 MDX pages (both are lazily imported by the preview)
+    expect(files.length).toBe(6);
+    expect(index.entries['components-button--primary']).toMatchObject({
+      title: 'Components/Button',
+      exportName: 'Primary',
+      type: 'story',
+    });
     expect(index.entries['components-button--with-icon']?.name).toBe('With icon');
     expect(index.entries['components-button--docs']?.type).toBe('docs');
     expect(index.entries['patterns-loginform--invalid-submit']).toBeDefined();
   });
+});
+
+test('CSF files sharing a title share one docs page', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-shared-title-'));
+  try {
+    await Bun.write(
+      join(root, 'src/a.stories.ts'),
+      "export default { title: 'Shared', tags: ['autodocs'] };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/b.stories.ts'),
+      "export default { title: 'Shared', tags: ['autodocs'] };\nexport const Two = {};",
+    );
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    expect(Object.keys(index.entries)).toEqual(['shared--docs', 'shared--one', 'shared--two']);
+    expect(index.entries['shared--docs']?.importPath).toBe('./src/a.stories.ts');
+    // the docs page renders the stories of both files
+    const docs = index.entries['shared--docs'];
+    if (docs === undefined) throw new Error('no docs entry');
+    expect(docsStories(index, docs).map((e) => [e.id, e.importPath])).toEqual([
+      ['shared--one', './src/a.stories.ts'],
+      ['shared--two', './src/b.stories.ts'],
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('same title but different meta ids get separate docs pages', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-meta-id-'));
+  try {
+    await Bun.write(
+      join(root, 'src/a.stories.ts'),
+      "export default { title: 'Shared', id: 'shared-a', tags: ['autodocs'] };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/b.stories.ts'),
+      "export default { title: 'Shared', id: 'shared-b', tags: ['autodocs'] };\nexport const Two = {};",
+    );
+    const { index, errors } = await buildIndex(await loadConfig(root));
+    expect(errors).toEqual([]);
+    const ids = (docsId: string): string[] => {
+      const docs = index.entries[docsId];
+      if (docs === undefined) throw new Error(`no ${docsId}`);
+      return docsStories(index, docs).map((e) => e.id);
+    };
+    expect(ids('shared-a--docs')).toEqual(['shared-a--one']);
+    expect(ids('shared-b--docs')).toEqual(['shared-b--two']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('docs pages come from the autodocs tag, as in Storybook (preview, meta or story)', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-autodocs-'));
+  const docsIds = async (): Promise<string[]> => {
+    const { index } = await buildIndex(await loadConfig(root));
+    return Object.values(index.entries)
+      .filter((e) => e.type === 'docs')
+      .map((e) => e.id);
+  };
+  try {
+    await Bun.write(
+      join(root, 'src/a.stories.ts'),
+      "export default { title: 'A' };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/b.stories.ts'),
+      "export default { title: 'B', tags: ['!autodocs'] };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/c.stories.ts'),
+      "export default { title: 'C' };\nexport const One = { tags: ['autodocs'] };",
+    );
+    expect(await docsIds()).toEqual(['c--docs']);
+    await Bun.write(
+      join(root, '.web-catalog/preview.ts'),
+      "const preview = { tags: ['autodocs'] };\nexport default preview;",
+    );
+    expect(await docsIds()).toEqual(['a--docs', 'c--docs']);
+    const { index } = await buildIndex(await loadConfig(root));
+    expect(index.entries['a--docs']?.tags).toEqual(['dev', 'test', 'manifest', 'autodocs']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

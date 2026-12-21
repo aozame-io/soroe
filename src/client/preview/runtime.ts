@@ -2,335 +2,182 @@
  * Preview runtime: runs inside the iframe, loads CSF modules lazily,
  * composes stories and mounts them with the configured renderer.
  */
-import { createContext, prepareStory, storiesOf, type CsfModule, type PreparedStory } from '../../compose.ts';
-import type { Args, Globals, IndexEntry, Preview, RendererModule, StoryContext, StoryIndex } from '../../types.ts';
-import { listen, send, serializable, type PlayStep, type ToManager, type ToPreview } from '../channel.ts';
-import { renderDocs } from './docs.ts';
+import { storiesOf, type CsfModule } from '../../compose';
+import { isRecord } from '../../guards';
+import type { Args, RendererModule, StoryIndex } from '../../types';
+import { parseArgsParam } from '../../urlArgs';
+import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
+import { serializable, serializeArgs } from '../serialize';
+import { createController } from './controller';
+import { createLoader, fetchIndex } from './loader';
+import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
+import { createRecorder } from './recorder';
+import { endCapture, prepareCapture } from './visual';
 
-export interface PreviewOptions {
+export type PreviewOptions = {
   renderer: RendererModule;
-  preview: Preview;
+  preview: unknown;
   importers: Record<string, () => Promise<CsfModule>>;
+};
+
+/** Fire-and-forget for message handlers: failures are already shown in the canvas, log the rest. */
+async function run(task: () => Promise<void>): Promise<void> {
+  try {
+    await task();
+  } catch (error) {
+    console.error(error);
+  }
 }
 
-const BUILTIN_GLOBALS = ['backgrounds', 'outline', 'grid'] as const;
+const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/u;
 
-export async function start(options: PreviewOptions) {
-  const { renderer, importers } = options;
-  const preview: Preview = options.preview ?? {};
-  const root = document.getElementById('storybook-root') ?? document.getElementById('root')!;
-  const docsRoot = document.getElementById('docs-root')!;
-  const errorEl = document.getElementById('error-display')!;
-  const isEmbedded = window.parent !== window;
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
+}
 
+export type Preview = {
+  /** Called by the generated entry when Bun's dev server hot-updates story modules. */
+  hotUpdate: (updated: Record<string, CsfModule>) => Promise<void>;
+};
+
+const entriesOf = (index: StoryIndex, paths: Set<string>): string =>
+  JSON.stringify(Object.values(index.entries).filter((e) => paths.has(e.importPath)));
+
+export async function start(options: PreviewOptions): Promise<Preview> {
+  const { renderer, preview } = options;
+  const embedded = globalThis.parent !== globalThis.window;
+  const recorder = createRecorder();
   const post = (msg: ToManager) => {
-    if (isEmbedded) send(window.parent, msg);
+    recorder.record(msg);
+    if (embedded) send(globalThis.parent, msg);
   };
-
-  const index: StoryIndex = await fetch('./index.json').then((r) => r.json());
-  const modules = new Map<string, Promise<CsfModule>>();
-  const load = (importPath: string) => {
-    let p = modules.get(importPath);
-    if (!p) {
-      const importer = importers[importPath];
-      if (!importer) return Promise.reject(new Error(`No importer for ${importPath}. Is the file matched by the "stories" glob?`));
-      modules.set(importPath, (p = importer()));
-    }
-    return p;
+  const index = await fetchIndex();
+  const loader = createLoader(options.importers);
+  // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.
+  const refresh = (): Promise<void> => {
+    if (!embedded) return controller.refresh();
+    post({ type: 'storiesUpdated' });
+    return Promise.resolve();
   };
+  const globals = {
+    backgrounds: undefined,
+    outline: undefined,
+    viewport: undefined,
+    ...initialGlobalsOf(preview),
+  };
+  const controller = createController({
+    index,
+    renderer,
+    preview,
+    globals,
+    load: loader.load,
+    post,
+  });
 
-  let globals: Globals = { ...defaultGlobals(preview), ...preview.initialGlobals };
-  let current: { entry: IndexEntry; prepared: PreparedStory; args: Args; mod: CsfModule } | undefined;
-  let currentDocs: { entry: IndexEntry; mod: CsfModule; cleanup: () => Promise<void> } | undefined;
-  let renderToken = 0;
-  const actionWrappers = new Map<string, { orig: unknown; wrapped: (...a: unknown[]) => unknown }>();
-
-  function withActions(prepared: PreparedStory, args: Args): Args {
-    const out: Args = { ...args };
-    for (const [key, at] of Object.entries(prepared.argTypes)) {
-      const orig = args[key];
-      if (!at.action && typeof orig !== 'function') continue;
-      if (orig !== undefined && typeof orig !== 'function') continue;
-      const cached = actionWrappers.get(key);
-      if (cached && cached.orig === orig) {
-        out[key] = cached.wrapped;
-        continue;
-      }
-      const name = typeof at.action === 'string' ? at.action : key;
-      const wrapped = function (this: unknown, ...a: unknown[]) {
-        post({ type: 'action', id: prepared.id, name, args: a.map((v) => serializable(v)), time: Date.now() });
-        return typeof orig === 'function' ? orig.apply(this, a) : undefined;
-      };
-      actionWrappers.set(key, { orig, wrapped });
-      out[key] = wrapped;
-    }
-    return out;
-  }
-
-  function applyGlobals(parameters: Record<string, any> = {}) {
-    const bgParam = parameters.backgrounds;
-    const bg = globals.backgrounds ?? bgParam?.default;
-    const value = bgParam?.values?.find?.((v: { name: string; value: string }) => v.name === bg)?.value ?? bg;
-    document.body.style.background = bgParam?.disable ? '' : (value ?? '');
-    document.body.classList.toggle('wc-outline', !!globals.outline);
-    document.body.classList.toggle('wc-grid', !!globals.grid);
-  }
-
-  function showError(e: unknown) {
-    const err = e instanceof Error ? e : new Error(String(e));
-    errorEl.hidden = false;
-    errorEl.querySelector('.wc-error-message')!.textContent = err.message;
-    errorEl.querySelector('.wc-error-stack')!.textContent = err.stack ?? '';
-    return err;
-  }
-
-  function hideError() {
-    errorEl.hidden = true;
-  }
-
-  async function cleanupDocs() {
-    if (currentDocs) {
-      await currentDocs.cleanup();
-      currentDocs = undefined;
-    }
-    docsRoot.replaceChildren();
-    docsRoot.hidden = true;
-  }
-
-  async function selectStory(id: string, viewMode: 'story' | 'docs', overrides?: Args, nextGlobals?: Globals) {
-    const token = ++renderToken;
-    if (nextGlobals) globals = { ...globals, ...nextGlobals };
-    hideError();
-    const entry = index.entries[id];
-    try {
-      if (!entry) throw new Error(`Story "${id}" not found. It may have been renamed or removed.`);
-      if (entry.html !== undefined) {
-        // Standalone Markdown page, pre-rendered on the server by Bun.markdown.
-        if (current) {
-          await renderer.unmount(root);
-          current = undefined;
-        }
-        await cleanupDocs();
-        root.hidden = true;
-        docsRoot.hidden = false;
-        document.body.dataset.layout = 'docs';
-        const article = document.createElement('article');
-        article.className = 'wc-docs wc-markdown';
-        article.innerHTML = entry.html;
-        docsRoot.append(article);
-        post({ type: 'docsRendered', id });
-        return;
-      }
-      const mod = await load(entry.importPath);
-      if (token !== renderToken) return;
-      if (entry.type === 'docs' || viewMode === 'docs') {
-        if (current) {
-          await renderer.unmount(root);
-          current = undefined;
-        }
-        await cleanupDocs();
-        root.hidden = true;
-        docsRoot.hidden = false;
-        document.body.dataset.layout = 'docs';
-        applyGlobals(mod.default?.parameters);
-        const cleanup = await renderDocs({
-          mod,
-          entry,
-          index,
-          preview,
-          renderer,
-          globals,
-          container: docsRoot,
-          withActions,
-          onNavigate: (storyId) => post({ type: 'navigate', id: storyId }),
-        });
-        currentDocs = { entry, mod, cleanup };
-        post({ type: 'docsRendered', id });
-        return;
-      }
-
-      await cleanupDocs();
-      root.hidden = false;
-      if (current && current.entry.id !== id) {
-        await renderer.unmount(root);
-        actionWrappers.clear();
-      }
-      const prepared = prepareStory(entry.exportName, mod[entry.exportName], mod.default ?? {}, preview, entry.title, {
-        defaultRender: renderer.defaultRender,
-      });
-      prepared.id = entry.id;
-      prepared.name = entry.name || prepared.name;
-      const args = { ...prepared.initialArgs, ...overrides };
-      current = { entry, prepared, args, mod };
-      document.body.dataset.layout = prepared.parameters.layout ?? 'padded';
-      post({
-        type: 'storyPrepared',
-        id,
-        args: serializable(args) as Args,
-        initialArgs: serializable(prepared.initialArgs) as Args,
-        argTypes: serializable(prepared.argTypes) as any,
-        parameters: serializable(prepared.parameters) as any,
-        source: sourceFor(prepared, args),
-      });
-      await renderCurrent(token, true);
-    } catch (e) {
-      if (token !== renderToken) return;
-      const err = showError(e);
-      post({ type: 'storyError', id, message: err.message, stack: err.stack });
-    }
-  }
-
-  function sourceFor(prepared: PreparedStory, args: Args): string | undefined {
-    const custom = prepared.parameters.docs?.source?.code;
-    if (typeof custom === 'string') return custom;
-    const entry = current?.entry ?? index.entries[prepared.id];
-    const generated = renderer.sourceSnippet?.(prepared.component, args, prepared.name);
-    const original = entry?.source;
-    const hasCustomRender = original && /\brender\s*[:(]/.test(original);
-    if (hasCustomRender || !generated) return original;
-    return generated;
-  }
-
-  async function renderCurrent(token = ++renderToken, runPlay = false) {
-    if (!current) return;
-    const { prepared } = current;
-    applyGlobals(prepared.parameters);
-    const context: StoryContext & { loaded?: Record<string, any> } = createContext(
-      prepared,
-      withActions(prepared, current.args),
-      globals,
-      root,
-    );
-    try {
-      const t0 = performance.now();
-      if (prepared.loaders.length) {
-        const loaded = await Promise.all(prepared.loaders.map((l) => l(context)));
-        context.loaded = Object.assign({}, ...loaded);
-      }
-      await renderer.render(() => prepared.unboundStoryFn(context), root, context);
-      if (token !== renderToken) return;
-      hideError();
-      post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
-      if (runPlay && prepared.play) await runPlayFunction(prepared, context);
-    } catch (e) {
-      if (token !== renderToken) return;
-      const err = showError(e);
-      post({ type: 'storyError', id: prepared.id, message: err.message, stack: err.stack });
-    }
-  }
-
-  async function runPlayFunction(prepared: PreparedStory, context: StoryContext) {
-    const steps: PlayStep[] = [];
-    const report = (status: 'running' | 'passed' | 'failed', error?: string) =>
-      post({ type: 'playStatus', id: prepared.id, status, steps: steps.map((s) => ({ ...s })), error });
-    const step = async (label: string, fn: () => unknown) => {
-      const s: PlayStep = { label, status: 'running' };
-      steps.push(s);
-      report('running');
-      const t0 = performance.now();
-      try {
-        await fn();
-        s.status = 'passed';
-      } catch (e) {
-        s.status = 'failed';
-        s.error = (e as Error).message;
-        throw e;
-      } finally {
-        s.ms = Math.round(performance.now() - t0);
-      }
-    };
-    report('running');
-    try {
-      await prepared.play!({ ...context, step });
-      report('passed');
-    } catch (e) {
-      report('failed', (e as Error).message);
-    }
-  }
-
-  listen<ToPreview>((msg) => {
+  listenToManager((msg) => {
     switch (msg.type) {
-      case 'selectStory':
-        selectStory(msg.id, msg.viewMode, msg.args, msg.globals);
-        break;
-      case 'updateArgs':
-        if (!current) return;
-        current.args = { ...current.args, ...msg.args };
-        for (const [k, v] of Object.entries(msg.args)) if (v === undefined) delete current.args[k];
-        post({
-          type: 'argsUpdated',
-          id: current.entry.id,
-          args: serializable(current.args) as Args,
-          source: sourceFor(current.prepared, current.args),
-        });
-        renderCurrent();
-        break;
-      case 'resetArgs': {
-        if (!current) return;
-        const init = current.prepared.initialArgs;
-        if (msg.keys) for (const k of msg.keys) current.args[k] = init[k];
-        else current.args = { ...init };
-        post({
-          type: 'argsUpdated',
-          id: current.entry.id,
-          args: serializable(current.args) as Args,
-          source: sourceFor(current.prepared, current.args),
-        });
-        renderCurrent();
+      case 'selectStory': {
+        void run(() => controller.select(msg.id, msg.viewMode, msg.args ?? {}, msg.globals ?? {}));
         break;
       }
-      case 'setGlobals':
-        globals = { ...globals, ...msg.globals };
-        if (currentDocs) selectStory(currentDocs.entry.id, 'docs');
-        else renderCurrent();
+      case 'updateArgs': {
+        void run(() => controller.updateArgs(msg.args));
         break;
-      case 'rerun':
-        if (current) selectStory(current.entry.id, 'story', current.args);
+      }
+      case 'resetArgs': {
+        void run(() => controller.resetArgs(msg.keys));
         break;
+      }
+      case 'setGlobals': {
+        void run(() => controller.setGlobals(msg.globals));
+        break;
+      }
+      case 'rerun': {
+        void run(() => controller.rerun());
+        break;
+      }
+      case 'playControl': {
+        void run(() => controller.playControl(msg.action, msg.index));
+        break;
+      }
+      case 'setA11y': {
+        void run(() => controller.setA11y(msg.enabled));
+        break;
+      }
+      default: {
+        break;
+      }
     }
   });
 
   // Forward keyboard shortcuts to the manager when focus is inside the iframe.
-  window.addEventListener('keydown', (e) => {
-    const t = e.target as HTMLElement;
-    if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    post({ type: 'shortcut', key: e.key, shift: e.shiftKey, alt: e.altKey, meta: e.metaKey || e.ctrlKey });
+  document.addEventListener('keydown', (e) => {
+    if (isTyping(e.target)) return;
+    post({
+      type: 'shortcut',
+      key: e.key,
+      code: e.code,
+      shift: e.shiftKey,
+      alt: e.altKey,
+      meta: e.metaKey || e.ctrlKey,
+    });
   });
 
   post({
     type: 'previewReady',
-    globalTypes: serializable(preview.globalTypes ?? {}) as any,
-    initialGlobals: serializable(globals) as Globals,
+    globalTypes: globalTypesOf(preview),
+    initialGlobals: serializeArgs(globals),
   });
 
   // Standalone mode: iframe.html?id=button--primary&args=...
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(globalThis.location.search);
   const id = params.get('id');
-  if (id) {
-    selectStory(
-      id,
-      (params.get('viewMode') as 'story' | 'docs') ?? 'story',
-      parseJsonParam(params.get('args')),
-      parseJsonParam(params.get('globals')),
-    );
+  if (id !== null) {
+    const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
+    const args: Args = parseArgsParam(params.get('args'));
+    await controller.select(id, viewMode, args, parseArgsParam(params.get('globals')));
   }
 
   // Expose for automation / test runners.
-  (window as any).__WEB_CATALOG__ = { index, selectStory, storiesOf, get current() { return current; } };
-}
+  Object.assign(globalThis, {
+    __WEB_CATALOG__: {
+      index,
+      controller,
+      storiesOf,
+      serializable,
+      /** Render one story (loaders, beforeEach, play, a11y) and report what happened. */
+      test: async (storyId: string) => {
+        controller.a11yOn();
+        recorder.reset(storyId);
+        await controller.select(storyId, 'story', {}, {});
+        return recorder.result(storyId);
+      },
+      /**
+       * For `web-catalog test --visual`: `parameters.visual` of the story on screen. The
+       * `!visual` tag is read here, because the index's tags have their `!` entries combined away.
+       */
+      visualParameters: () => {
+        const prepared = controller.current?.prepared;
+        const visual: unknown = prepared?.parameters['visual'];
+        if (prepared?.tags.includes('!visual') !== true) return serializable(visual);
+        const data = serializable(visual);
+        return { ...(isRecord(data) ? data : {}), disable: true };
+      },
+      prepareCapture,
+      endCapture,
+    },
+  });
 
-function defaultGlobals(preview: Preview): Globals {
-  const out: Globals = {};
-  for (const [k, g] of Object.entries(preview.globalTypes ?? {})) if (g.defaultValue !== undefined) out[k] = g.defaultValue;
-  for (const k of BUILTIN_GLOBALS) if (!(k in out)) out[k] = undefined;
-  return out;
-}
-
-function parseJsonParam(v: string | null): Record<string, any> | undefined {
-  if (!v) return undefined;
-  try {
-    return JSON.parse(v);
-  } catch {
-    return undefined;
-  }
+  return {
+    async hotUpdate(updated) {
+      const paths = new Set(Object.keys(updated));
+      for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
+      // Render the new code right away; the index (names, source snippets) follows from the server.
+      const before = entriesOf(index, paths);
+      await refresh();
+      const next = await fetchIndex();
+      index.entries = next.entries;
+      if (entriesOf(index, paths) !== before) await refresh();
+    },
+  };
 }

@@ -1,0 +1,109 @@
+/**
+ * Composition: show the stories of other catalogs (web-catalog or Storybook static builds)
+ * in this catalog's sidebar, like Storybook's `refs`.
+ *
+ * Runs in the manager (browser) and in Bun (config, tests), so it must stay DOM-free.
+ * Entries of a ref get the id `<refId>_<storyId>` (same as Storybook, so `?path=` URLs match)
+ * and their title is put under the ref's title, so the sidebar, search and keyboard
+ * navigation treat them like local entries.
+ */
+import { sanitize } from './csf';
+import { isRecord, stringArray, stringOr } from './guards';
+import type { IndexEntry, StoryIndex } from './types';
+
+/** A ref as written in `web-catalog.config.ts`. */
+export type RefConfig = {
+  /** Sidebar label of the composed catalog. */
+  title: string;
+  /** Where the other catalog is served (the folder that has `index.json` and `iframe.html`). */
+  url: string;
+  /** Start with the ref's section collapsed. Default: expanded. */
+  expanded?: boolean | undefined;
+};
+
+/** A ref after validation. `id` is the key in `refs`, made URL-safe. */
+export type Ref = { id: string; title: string; url: string; expanded: boolean };
+
+/** Where an entry composed from a ref really lives. */
+export type RefEntry = { ref: Ref; id: string; type: IndexEntry['type'] };
+
+/** Validates `refs` from the config file: invalid or disabled (`false`) refs are dropped. */
+export function toRefs(value: unknown): Ref[] {
+  if (!isRecord(value)) return [];
+  return Object.entries(value).flatMap(([key, raw]) => {
+    if (!isRecord(raw)) return [];
+    const url = stringOr(raw['url']);
+    const id = sanitize(key);
+    if (url === undefined || url === '' || id === '') return [];
+    return [
+      {
+        id,
+        title: stringOr(raw['title'], key),
+        url: url.replace(/\/+$/u, ''),
+        expanded: raw['expanded'] !== false,
+      },
+    ];
+  });
+}
+
+/** Index files to try, newest format first (`stories.json` is Storybook 6). */
+export function indexUrls(ref: Ref): string[] {
+  return [`${ref.url}/index.json`, `${ref.url}/stories.json`];
+}
+
+/** Canvas URL of a ref entry. Both web-catalog and Storybook understand `iframe.html?id=&viewMode=`. */
+export function refIframeUrl(entry: RefEntry): string {
+  const params = new URLSearchParams({ id: entry.id, viewMode: entry.type });
+  return `${entry.ref.url}/iframe.html?${params.toString()}`;
+}
+
+function rawEntries(data: unknown): unknown[] {
+  if (!isRecord(data)) return [];
+  // web-catalog (v1) and Storybook 7+ (v4/v5) keep `entries`; Storybook 6 (v3) keeps `stories`
+  const list = isRecord(data['entries']) ? data['entries'] : data['stories'];
+  return isRecord(list) ? Object.values(list) : [];
+}
+
+function toEntry(raw: unknown): IndexEntry | undefined {
+  if (!isRecord(raw)) return undefined;
+  const id = stringOr(raw['id']);
+  const title = stringOr(raw['title']) ?? stringOr(raw['kind']);
+  const name = stringOr(raw['name']) ?? stringOr(raw['story']);
+  if (id === undefined || title === undefined || name === undefined) return undefined;
+  return {
+    id,
+    title,
+    name,
+    exportName: stringOr(raw['exportName'], ''),
+    importPath: stringOr(raw['importPath'], ''),
+    // Storybook 6 has no `type`; everything in its index is a story
+    type: raw['type'] === 'docs' ? 'docs' : 'story',
+    tags: stringArray(raw['tags']) ?? [],
+  };
+}
+
+/**
+ * Turns the index of another catalog into entries for this one.
+ * Unknown shapes give no entries instead of throwing: one broken ref must not break the sidebar.
+ */
+export function composeRefIndex(
+  ref: Ref,
+  data: unknown,
+): { entries: IndexEntry[]; refEntries: Map<string, RefEntry> } {
+  const entries: IndexEntry[] = [];
+  const refEntries = new Map<string, RefEntry>();
+  for (const raw of rawEntries(data)) {
+    const entry = toEntry(raw);
+    if (entry === undefined) continue;
+    const id = `${ref.id}_${entry.id}`;
+    entries.push({ ...entry, id, title: `${ref.title}/${entry.title}` });
+    refEntries.set(id, { ref, id: entry.id, type: entry.type });
+  }
+  return { entries, refEntries };
+}
+
+/** Local entries first, then each ref in config order. Local ids win if they ever collide. */
+export function mergeIndexes(local: StoryIndex, composed: IndexEntry[]): StoryIndex {
+  const extra = composed.filter((e) => !(e.id in local.entries)).map((e) => [e.id, e] as const);
+  return { v: 5, entries: { ...local.entries, ...Object.fromEntries(extra) } };
+}

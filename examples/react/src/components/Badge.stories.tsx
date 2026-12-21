@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from 'web-catalog';
+
 import { Badge } from './Badge';
 
 const meta = {

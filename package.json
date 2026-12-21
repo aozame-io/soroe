@@ -1,37 +1,71 @@
 {
   "name": "web-catalog",
-  "version": "0.1.0",
-  "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility.",
+  "version": "0.0.1",
+  "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "type": "module",
   "license": "MIT",
   "bin": {
-    "web-catalog": "./src/cli.ts"
+    "web-catalog": "./bin/cli.js"
   },
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/renderers/react.tsx",
     "./vanilla": "./src/renderers/vanilla.ts",
-    "./hono": "./src/renderers/hono.ts",
+    "./hono": "./src/renderers/hono.tsx",
+    "./bun-test": "./src/bunTest.ts",
+    "./vitest": "./src/vitest.ts",
+    "./preact": "./src/renderers/preact.tsx",
+    "./vue": "./src/renderers/vue.ts",
+    "./svelte": "./src/renderers/svelte.ts",
+    "./lit": "./src/renderers/lit.ts",
+    "./plugins/vue": "./src/plugins/vue.ts",
+    "./plugins/svelte": "./src/plugins/svelte.ts",
+    "./blocks": "./src/client/mdx/blocks.ts",
+    "./test": "./src/test.ts",
+    "./nextjs": "./src/frameworks/nextjs/index.ts",
+    "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
+    "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",
+    "./nextjs/navigation": "./src/frameworks/nextjs/mocks/navigation.ts",
+    "./nextjs/router": "./src/frameworks/nextjs/mocks/router.ts",
+    "./nextjs/headers": "./src/frameworks/nextjs/mocks/headers.ts",
+    "./nextjs/cache": "./src/frameworks/nextjs/mocks/cache.ts",
+    "./astro": "./src/frameworks/astro/index.ts",
+    "./astro/plugin": "./src/frameworks/astro/plugin.ts",
+    "./plugins/css-modules": "./src/plugins/cssModules.ts",
+    "./nuxt": "./src/frameworks/nuxt/index.ts",
+    "./nuxt/plugin": "./src/frameworks/nuxt/plugin.ts",
+    "./nuxt/app": "./src/frameworks/nuxt/mocks/app.ts",
+    "./sveltekit": "./src/frameworks/sveltekit/index.ts",
+    "./sveltekit/plugin": "./src/frameworks/sveltekit/plugin.ts",
+    "./sveltekit/navigation": "./src/frameworks/sveltekit/mocks/navigation.ts",
     "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "src",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "bun": ">=1.5.0"
   },
+  "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bun src/cli.ts dev --cwd examples/react",
-    "dev:vanilla": "bun src/cli.ts dev --cwd examples/vanilla",
-    "build:example": "bun src/cli.ts build --cwd examples/react",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "prepare": "lefthook install"
   },
+  "//scripts": "bun install のあとに lefthook が lefthook.yml のフックを .git/hooks に張る。ほかのタスクは mise.toml に置く。",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
-    "hono": ">=4.7"
+    "hono": ">=4.7",
+    "preact": ">=10",
+    "vue": ">=3.4",
+    "@vue/compiler-sfc": ">=3.4",
+    "svelte": ">=5",
+    "lit": ">=3",
+    "@mdx-js/mdx": ">=3",
+    "astro": ">=7",
+    "@astrojs/compiler": ">=4"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -42,15 +76,83 @@
     },
     "hono": {
       "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "@vue/compiler-sfc": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "lit": {
+      "optional": true
+    },
+    "@mdx-js/mdx": {
+      "optional": true
+    },
+    "astro": {
+      "optional": true
+    },
+    "@astrojs/compiler": {
+      "optional": true
     }
   },
   "devDependencies": {
-    "@types/bun": "^1.5.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@happy-dom/global-registrator": "21.0.4",
+    "@astrojs/compiler": "4.0.0",
+    "@astrojs/react": "7.1.10",
+    "@mdx-js/mdx": "3.1.1",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vue/compiler-sfc": "3.5.48",
+    "astro": "7.5.2",
+    "bun-plugin-tailwind": "0.1.2",
     "hono": "5.0.3",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "typescript": "^5.7.0"
+    "lefthook": "2.3.3",
+    "knip": "6.57.0",
+    "lit": "3.3.3",
+    "preact": "11.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stylelint": "18.2.0",
+    "stylelint-config-recess-order": "7.10.2",
+    "stylelint-config-standard": "41.1.0",
+    "svelte": "5.63.0",
+    "syncpack": "15.6.0",
+    "tailwindcss": "4.3.5",
+    "vue": "3.5.48"
+  },
+  "dependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.15",
+    "@vitest/expect": "5.1.2",
+    "@vitest/spy": "5.1.2",
+    "axe-core": "4.14.1",
+    "chai": "6.3.0"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  },
+  "//optionalDependencies": "bun の実行ファイル。npm / pnpm / yarn が OS・CPU・libc に合う 1 つだけを入れる。bin/cli.js がここから bun を拾うので、手元に bun が無くても動く。bun パッケージではなくこちらを直接持つのは、ライフサイクルスクリプト（postinstall）が無く、pnpm の既定で止められたり承認を求められたりしないため。版は mise.toml の bun と揃える（.syncpackrc.ts）",
+  "optionalDependencies": {
+    "@oven/bun-darwin-aarch64": "1.5.0",
+    "@oven/bun-darwin-x64": "1.5.0",
+    "@oven/bun-freebsd-aarch64": "1.5.0",
+    "@oven/bun-freebsd-x64": "1.5.0",
+    "@oven/bun-linux-aarch64": "1.5.0",
+    "@oven/bun-linux-aarch64-android": "1.5.0",
+    "@oven/bun-linux-aarch64-musl": "1.5.0",
+    "@oven/bun-linux-x64": "1.5.0",
+    "@oven/bun-linux-x64-android": "1.5.0",
+    "@oven/bun-linux-x64-musl": "1.5.0",
+    "@oven/bun-windows-aarch64": "1.5.0",
+    "@oven/bun-windows-x64": "1.5.0"
   }
 }

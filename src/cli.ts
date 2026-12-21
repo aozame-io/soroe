@@ -1,12 +1,15 @@
 #!/usr/bin/env bun
-import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { BuildError, VERSION } from './builder.ts';
-import { loadConfig } from './config.ts';
-import { buildIndex } from './indexer.ts';
-import { log } from './log.ts';
+
+import { BuildError, VERSION } from './builder';
+import { bunfigPlugins, loadConfig } from './config';
+import { buildIndex } from './indexer';
+import { init } from './init';
+import { log } from './log';
+import { serveDir, serverUrl } from './serveStatic';
+import { MISSING_MODES } from './visual';
+import type { ScreenshotOptions } from './visualRunner';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -18,6 +21,8 @@ ${log.bold('Commands')}
   dev          Start the dev server with live reload (default)
   build        Build a static catalog into --out (default: catalog-static)
   preview      Serve a built static catalog
+  test [text]  Render every story in headless Chrome and run play / a11y checks
+               (--visual also compares screenshots with the baselines)
   index        Print the story index as JSON
   init         Create a config, preview file and an example story
 
@@ -26,15 +31,152 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
-  --renderer <name>  react | vanilla | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
+  --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
+  --visual           test: screenshot every story and compare with its baseline
+  -u, --update       test: write the screenshots as the new baselines (implies --visual)
+  --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
+  --report <dir>     test: visual report folder (default: catalog-visual-report)
+  --missing <mode>   test: no baseline yet → write | fail | skip (default: fail on CI, else write)
   -h, --help         Show help
   -v, --version      Show version
 `;
 
-async function main() {
+type Options = {
+  cwd: string;
+  positionals: string[];
+  browser: string | undefined;
+  screenshots: ScreenshotOptions | undefined;
+  host: string | undefined;
+  open: boolean;
+  overrides: {
+    port?: number | undefined;
+    renderer?: string | undefined;
+    outDir?: string | undefined;
+  };
+};
+
+function openBrowser(url: string): void {
+  const commands: Partial<Record<NodeJS.Platform, string[]>> = {
+    darwin: ['open', url],
+    win32: ['cmd', '/c', 'start', url],
+  };
+  try {
+    Bun.spawn(commands[process.platform] ?? ['xdg-open', url], {
+      stdout: 'ignore',
+      stderr: 'ignore',
+    });
+  } catch {
+    log.warn(`could not open a browser; visit ${url}`);
+  }
+}
+
+/** Set on the re-executed dev process so it never re-executes again. */
+const DEV_CHILD = 'WEB_CATALOG_DEV_CHILD';
+
+/**
+ * Bun's dev server takes bundler plugins (Tailwind, .vue, ...) only from the bunfig.toml
+ * of the process's working directory. When `--cwd` points elsewhere and the project
+ * lists plugins, run the dev server again from the project directory.
+ */
+async function devFromProjectDir(o: Options): Promise<boolean> {
+  if (process.env[DEV_CHILD] !== undefined || resolve(process.cwd()) === o.cwd) return false;
+  const plugins = await bunfigPlugins(o.cwd);
+  if (plugins.length === 0) return false;
+  const child = Bun.spawn([process.execPath, ...process.argv.slice(1), '--cwd', o.cwd], {
+    cwd: o.cwd,
+    env: { ...process.env, [DEV_CHILD]: '1' },
+    stdio: ['inherit', 'inherit', 'inherit'],
+  });
+  const forward = (signal: NodeJS.Signals) => () => {
+    child.kill(signal);
+  };
+  process.on('SIGINT', forward('SIGINT'));
+  process.on('SIGTERM', forward('SIGTERM'));
+  const code = await child.exited;
+  return process.exit(code);
+}
+
+async function dev(o: Options): Promise<void> {
+  if (await devFromProjectDir(o)) return;
+  const { startDevServer } = await import('./server');
+  const srv = await startDevServer({ cwd: o.cwd, host: o.host, ...o.overrides });
+  if (o.open) openBrowser(srv.url);
+  const stop = async (): Promise<void> => {
+    await srv.close();
+    process.exit(0);
+  };
+  process.on('SIGINT', () => void stop());
+  process.on('SIGTERM', () => void stop());
+}
+
+async function servePreview(o: Options): Promise<void> {
+  const config = await loadConfig(o.cwd, o.overrides);
+  const root = config.outDir;
+  if (!(await Bun.file(resolve(root, 'index.html')).exists())) {
+    throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
+  }
+  const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost' });
+  const url = serverUrl(server);
+  log.info(`serving ${root} at ${log.bold(url)}`);
+  if (o.open) openBrowser(url);
+}
+
+async function printIndex(o: Options): Promise<void> {
+  const config = await loadConfig(o.cwd, o.overrides);
+  const { index, errors } = await buildIndex(config);
+  for (const e of errors) log.warn(e);
+  console.log(JSON.stringify(index, null, 2));
+}
+
+const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
+  dev,
+  build: async (o) => {
+    const { buildStatic } = await import('./static');
+    await buildStatic({ cwd: o.cwd, ...o.overrides });
+  },
+  preview: servePreview,
+  index: printIndex,
+  init: (o) => init(o.cwd),
+  test: async (o) => {
+    const { runTests } = await import('./runner');
+    const { passed, failed, skipped } = await runTests({
+      cwd: o.cwd,
+      filter: o.positionals[1],
+      browser: o.browser,
+      screenshots: o.screenshots,
+      ...o.overrides,
+    });
+    const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
+    if (skipped > 0) parts.push(`${String(skipped)} skipped`);
+    log.info(parts.join(', '));
+    if (failed > 0) process.exitCode = 1;
+  },
+};
+
+function screenshotOptions(values: {
+  visual: boolean;
+  update: boolean;
+  snapshots?: string | undefined;
+  report?: string | undefined;
+  missing?: string | undefined;
+}): ScreenshotOptions | undefined {
+  if (!values.visual && !values.update) return undefined;
+  const missing = MISSING_MODES.find((m) => m === values.missing);
+  if (values.missing !== undefined && missing === undefined)
+    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
+  return {
+    update: values.update,
+    dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
+    reportDir: values.report === undefined ? undefined : resolve(values.report),
+    missing,
+  };
+}
+
+async function main(args: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
-    args: Bun.argv.slice(2),
+    args,
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -42,156 +184,55 @@ async function main() {
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
       renderer: { type: 'string' },
-      open: { type: 'boolean' },
-      help: { type: 'boolean', short: 'h' },
-      version: { type: 'boolean', short: 'v' },
+      browser: { type: 'string' },
+      visual: { type: 'boolean', default: false },
+      update: { type: 'boolean', short: 'u', default: false },
+      snapshots: { type: 'string' },
+      report: { type: 'string' },
+      missing: { type: 'string' },
+      open: { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
+      version: { type: 'boolean', short: 'v', default: false },
     },
   });
-  if (values.help) return console.log(HELP);
-  if (values.version) return console.log(VERSION);
-
-  const command = positionals[0] ?? 'dev';
-  const cwd = resolve(values.cwd ?? process.cwd());
-  const port = values.port ? Number(values.port) : undefined;
-  const overrides = { port, renderer: values.renderer, outDir: values.out };
-
-  switch (command) {
-    case 'dev': {
-      const { startDevServer } = await import('./server.ts');
-      const srv = await startDevServer({ cwd, host: values.host, ...overrides });
-      if (values.open) openBrowser(srv.url);
-      const stop = async () => {
-        await srv.close();
-        process.exit(0);
-      };
-      process.on('SIGINT', stop);
-      process.on('SIGTERM', stop);
-      break;
-    }
-    case 'build': {
-      const { buildStatic } = await import('./static.ts');
-      await buildStatic({ cwd, ...overrides });
-      break;
-    }
-    case 'preview': {
-      const config = await loadConfig(cwd, overrides);
-      const root = config.outDir;
-      if (!existsSync(join(root, 'index.html'))) throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
-      const server = Bun.serve({
-        port: config.port,
-        hostname: values.host ?? 'localhost',
-        async fetch(req) {
-          const path = decodeURIComponent(new URL(req.url).pathname);
-          const full = resolve(root, '.' + (path.endsWith('/') ? path + 'index.html' : path));
-          if (full !== root && !full.startsWith(root + sep)) return new Response('Forbidden', { status: 403 });
-          const file = Bun.file(full);
-          return (await file.exists()) ? new Response(file) : new Response('Not found', { status: 404 });
-        },
-      });
-      log.info(`serving ${root} at ${log.bold(`http://${server.hostname}:${server.port}/`)}`);
-      if (values.open) openBrowser(`http://${server.hostname}:${server.port}/`);
-      break;
-    }
-    case 'index': {
-      const config = await loadConfig(cwd, overrides);
-      const { index, errors } = await buildIndex(config);
-      for (const e of errors) log.warn(e);
-      console.log(JSON.stringify(index, null, 2));
-      break;
-    }
-    case 'init':
-      await init(cwd);
-      break;
-    default:
-      console.log(HELP);
-      process.exit(1);
+  if (values.help) {
+    console.log(HELP);
+    return;
   }
-}
-
-async function init(cwd: string) {
-  const config = await loadConfig(cwd);
-  const isReact = config.renderer === 'react';
-  const ext = isReact ? 'tsx' : 'ts';
-  const files: Record<string, string> = {
-    'web-catalog.config.ts': `import { defineConfig } from 'web-catalog';
-
-export default defineConfig({
-  stories: ['src/**/*.stories.{ts,tsx,js,jsx}'],
-  renderer: '${config.renderer}',
-  title: 'My Catalog',
-});
-`,
-    '.web-catalog/preview.ts': `import type { Preview } from 'web-catalog';
-
-const preview: Preview = {
-  parameters: {
-    layout: 'centered',
-  },
-};
-
-export default preview;
-`,
-    [`src/stories/Example.stories.${ext}`]: isReact
-      ? `import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
-
-function Button({ label, primary = false, onClick }: { label: string; primary?: boolean; onClick?: () => void }) {
-  return (
-    <button onClick={onClick} style={{ padding: '8px 16px', borderRadius: 6, border: 0, background: primary ? '#5b5bd6' : '#e3e6ea', color: primary ? '#fff' : '#1d2330' }}>
-      {label}
-    </button>
-  );
-}
-
-const meta = {
-  title: 'Example/Button',
-  component: Button,
-  args: { label: 'Button', onClick: fn() },
-} satisfies Meta<typeof Button>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = { args: { primary: true } };
-export const Secondary: Story = {};
-`
-      : `import type { Meta, StoryObj } from 'web-catalog';
-
-type Args = { label: string; primary: boolean };
-
-const meta: Meta<Args> = {
-  title: 'Example/Button',
-  render: ({ label, primary }) => \`<button style="padding:8px 16px;border-radius:6px;border:0;background:\${primary ? '#5b5bd6' : '#e3e6ea'};color:\${primary ? '#fff' : '#1d2330'}">\${label}</button>\`,
-  args: { label: 'Button', primary: false },
-};
-export default meta;
-
-export const Primary: StoryObj<Args> = { args: { primary: true } };
-export const Secondary: StoryObj<Args> = {};
-`,
-  };
-  for (const [rel, content] of Object.entries(files)) {
-    const full = join(cwd, rel);
-    if (existsSync(full)) {
-      log.warn(`skip ${rel} (exists)`);
-      continue;
-    }
-    await mkdir(join(full, '..'), { recursive: true });
-    await Bun.write(full, content);
-    log.info(`created ${rel}`);
+  if (values.version) {
+    console.log(VERSION);
+    return;
   }
-  log.info(`done. Run ${log.bold('bunx web-catalog dev')}`);
+  const run = COMMANDS[positionals[0] ?? 'dev'];
+  if (run === undefined) {
+    console.log(HELP);
+    process.exitCode = 1;
+    return;
+  }
+  await run({
+    cwd: resolve(values.cwd ?? process.cwd()),
+    positionals,
+    browser: values.browser,
+    screenshots: screenshotOptions(values),
+    host: values.host,
+    open: values.open,
+    overrides: {
+      port: values.port === undefined ? undefined : Number(values.port),
+      renderer: values.renderer,
+      outDir: values.out,
+    },
+  });
 }
 
-function openBrowser(url: string) {
-  const cmd = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['cmd', '/c', 'start', url] : ['xdg-open', url];
+/** Runs one CLI invocation. Failures are logged and set the exit code instead of throwing. */
+export async function cli(args: string[]): Promise<void> {
   try {
-    Bun.spawn(cmd, { stdout: 'ignore', stderr: 'ignore' });
-  } catch {}
+    await main(args);
+  } catch (error) {
+    if (error instanceof BuildError) log.error(error.messages.join('\n'));
+    else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    process.exitCode = 1;
+  }
 }
 
-main().catch((e) => {
-  if (e instanceof BuildError) log.error(e.messages.join('\n'));
-  else log.error(e instanceof Error ? (e.stack ?? e.message) : String(e));
-  process.exit(1);
-});
+if (import.meta.main) await cli(Bun.argv.slice(2));

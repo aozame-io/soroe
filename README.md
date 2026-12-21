@@ -1,0 +1,452 @@
+# web-catalog
+
+Bun だけで動く、軽くて速い UI コンポーネントのカタログ。Storybook の代わりに使える。
+
+- **CSF3 互換**: `Meta` / `StoryObj` / `args` / `argTypes` / `decorators` / `loaders` / `play` / `parameters` / `tags` をそのまま書ける。ストーリーの ID も Storybook と同じ規則なので、URL（`?path=/story/<id>`）も揃う
+- **Bun ネイティブ**: dev サーバーは `Bun.serve` の HTML ルート（HMR とエラーオーバーレイつき）、ビルドは `Bun.build`、ストーリーの一覧は `Bun.Transpiler.scan` で実行せずに読む。Markdown は Bun 組み込みのパーサー（`Bun.markdown`）
+- **レンダラー**: React 18/19、Preact、Vue 3（単一ファイルコンポーネント）、Svelte 5（runes）、Lit、hono/jsx（`hono/jsx/dom`）、フレームワークなし（HTML 文字列・DOM・Web Components・mount 関数）。自作もできる
+- **依存ゼロの実行時**: manager の画面はフレームワークを使わず、配る JS は manager と preview だけ
+
+例（React・15 ストーリー）の静的ビルドは、4 コアのクラウド環境で約 55〜65 ms（`web-catalog build` が表示する値、5 回の中央値付近。マシンで変わる）。出力は約 980 KB で、うち約 680 KB は a11y チェック用の axe-core。これは別ファイルに分かれていて、チェックが動くときだけ読み込まれる（`parameters.a11y.test: 'off'` なら読まない）。
+
+## 使い方
+
+```sh
+bun add -d web-catalog
+bunx web-catalog init     # 設定・preview・例のストーリーを作る
+bunx web-catalog dev      # http://localhost:6006
+bunx web-catalog build    # catalog-static/ に静的なカタログを出す
+bunx web-catalog preview  # ビルドしたものを配信して確かめる
+bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる
+bunx web-catalog test --visual  # さらに全ストーリーを撮って基準画像と比べる（ビジュアルリグレッション）
+```
+
+| コマンド      | 内容                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------ |
+| `dev`         | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
+| `build`       | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
+| `preview`     | `build` の出力をそのまま配信する                                                                       |
+| `test [文字]` | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
+| `index`       | ストーリーの一覧（`index.json`）を出力する                                                             |
+| `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
+
+オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
+
+`test` の見た目のオプション: `--visual`（撮って比べる）、`-u, --update`（基準画像を撮り直す）、`--snapshots <dir>`（基準画像の置き場をそのまま指定）、`--report <dir>`（レポートの置き場）、`--missing <write|fail|skip>`（基準画像が無いとき。既定は CI で fail、それ以外は write）
+
+### `build` の出力
+
+```text
+catalog-static/
+├── index.html            manager の画面
+├── iframe.html           preview（ストーリーを描く iframe）
+├── index.json            ストーリーの一覧（Storybook と同じ v5 形式。composition の refs からも読める）
+└── assets/               ここはすべてファイル名に内容のハッシュがつく
+    ├── manager-<hash>.js / .css
+    ├── iframe-<hash>.js / .css           preview の本体と、preview の CSS をまとめた 1 枚
+    ├── Button.stories-<hash>.js / .css   ストーリーのファイルごとに分割（開いたときに読む）
+    └── axe-<hash>.js                     a11y チェックを動かしたときだけ読む
+```
+
+- preview は `Bun.build` の HTML バンドル（dev サーバーと同じ道）で作る。JS・CSS とも minify・ツリーシェイキング・コード分割つき
+- 同じソースからは同じファイル名になる。中身が変わればハッシュが変わるので、`assets/` は配信側で `Cache-Control: public, max-age=31536000, immutable` にしてよい。`index.html`・`iframe.html`・`index.json` は毎回確かめさせる（`no-cache`）。`web-catalog preview` はこのとおりに返す
+- `previewHead` はバンドルせず、書いたとおりに `iframe.html` の `<head>` の最後に入れる（`staticDir` の `/fonts.css` なども書ける。dev サーバーでも同じ）
+- ソースマップは出さない（Storybook の既定と同じ）。gzip / brotli は配信側に任せる
+
+### npm / pnpm / yarn で入れる
+
+手元に bun が無くても動く。bun の実行ファイル（`@oven/bun-<OS>-<CPU>`）を依存（optionalDependencies）として持っていて、パッケージマネージャーが OS・CPU に合う 1 つだけを入れる。`web-catalog` コマンドは Node で動く小さな起動シムで、bun を見つけて本体をその bun で動かす。
+
+```sh
+npm i -D web-catalog    && npx web-catalog dev
+pnpm add -D web-catalog && pnpm exec web-catalog dev
+yarn add -D web-catalog && yarn web-catalog dev
+```
+
+- 使う bun の順番: 環境変数 `WEB_CATALOG_BUN`（パス）→ bun で起動されたならその bun → PATH の bun（`engines.bun` 以上のとき）→ 依存の `@oven/bun-*` → 自分で入れた `bun` パッケージ。`WEB_CATALOG_DEBUG=1` でどれを使ったかを出す
+- ライフサイクルスクリプト（postinstall）は無いので、pnpm でビルドの承認を求められることはない。自分で `bun` パッケージも入れていて pnpm にそのビルドを止められた場合は、`pnpm approve-builds`（または `--allow-build=bun`）で許可する
+- bun が見つからないときは、当てはまる原因（optional の省略・古い bun・止められた postinstall・未対応の OS / CPU）と直し方を出して終了する
+- Yarn 2 以降の Plug'n'Play では動かない（bun が zip の中を読めない）。`.yarnrc.yml` に `nodeLinker: node-modules` を書く
+- `--omit=optional` / `--no-optional` を付けると bun が入らない。別の OS で作った npm のロックファイルからだと、この OS 用が抜けることがある（入れ直す）
+
+## ストーリーを書く
+
+```tsx
+// src/components/Button.stories.tsx
+import { fn, type Meta, type StoryObj } from 'web-catalog';
+
+import { Button } from './Button';
+
+/** 説明は JSDoc に Markdown で書くと Docs ページに出る。 */
+const meta = {
+  title: 'Components/Button',
+  component: Button,
+  args: { label: 'Button', onClick: fn() },
+  argTypes: { variant: { options: ['primary', 'secondary'], control: 'inline-radio' } },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = { args: { variant: 'primary' } };
+```
+
+- `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
+- 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
+- Docs ページは Storybook と同じく `tags: ['autodocs']` を付けたコンポーネントにだけ作る（meta・story か、preview の `tags` で全部に。`'!autodocs'` で外す）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
+- `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
+- `globals`（meta・story）でツールバーの値を固定できる（例: `globals: { theme: 'dark' }`）。固定した項目はツールバーでロックされる
+- `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
+
+### play 関数
+
+Storybook の `storybook/test` と同じ道具が `web-catalog/test` から同じ名前で使える（中身も同じ testing-library・Vitest の expect/spy）。
+
+```tsx
+import { expect, fn } from 'web-catalog/test';
+
+export const ValidSubmit: Story = {
+  args: { onSubmit: fn() },
+  play: async ({ args, canvas, userEvent, step }) => {
+    await step('入力する', async () => {
+      await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+      await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    });
+    await expect(args.onSubmit).toHaveBeenCalled();
+  },
+};
+```
+
+- `expect`・`userEvent`・`within`・`screen`・`fireEvent`・`waitFor`・`find*`・`fn`・`spyOn`・`mocked` などがある。呼び出しは Interactions パネルに 1 行ずつ出る
+- Storybook と同じく `expect(...)` と `fireEvent` も `await` する。ふだんは同期で終わるが、ステップ実行でその手前に止まるときは Promise を返して待つため
+- play の引数の `canvas`（`within(canvasElement)`）と `userEvent`（`userEvent.setup()`）も Storybook と同じ
+- 描画の前にモックを戻す（既定は `restoreAllMocks`。`parameters.test.mockReset` / `clearMocks` / `restoreMocks: false` で変えられる）
+- 前からの `find` / `type` / `waitFor` / `assert` / `sleep`（`web-catalog` から）も互換のため残している
+
+結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
+
+### hono/jsx
+
+```ts
+// web-catalog.config.ts
+export default defineConfig({ renderer: 'hono' });
+```
+
+tsconfig の `jsxImportSource` を `hono/jsx/dom` にするか、ファイルの先頭に `/** @jsxImportSource hono/jsx/dom */` を書く。
+
+### Preact
+
+`renderer: 'preact'`。tsconfig の `jsxImportSource` を `preact` にする。hooks の状態は args を変えても残る。
+
+### Vue 3
+
+`renderer: 'vue'`。`.vue` は Bun のプラグインで変換するので、プロジェクトの `bunfig.toml` に書く（dev サーバーも `build` もここを読む）:
+
+```toml
+[serve.static]
+plugins = ["web-catalog/plugins/vue"]
+```
+
+`<script setup>`・`<script lang="ts">`・Options API・`<style scoped>` が使える（`<style lang="scss">` などは未対応）。ストーリーは `component` に args を渡すか、`render` で `h()` の VNode か部品を返す。`default` という arg はデフォルトスロットに入る。
+
+```ts
+import { h } from 'vue';
+
+import AppButton from './AppButton.vue';
+
+export default { component: AppButton, args: { variant: 'primary', default: 'Save' } };
+export const Toolbar = { render: (args) => h('div', [h(AppButton, args, () => 'OK')]) };
+```
+
+`template: '...'` の文字列を実行時にコンパイルする書き方は、Vue の実行時コンパイラを入れていないので使えない。
+
+### Svelte 5
+
+`renderer: 'svelte'`。`.svelte` と `.svelte.ts`（runes のモジュール）は Bun のプラグインで変換する:
+
+```toml
+[serve.static]
+plugins = ["web-catalog/plugins/svelte"]
+```
+
+ストーリーは `component` に args を渡すか、`render` で `{ Component, props }`（Storybook の Svelte と同じ形）を返す。args は反応する props として渡すので、Controls で変えても部品の状態は残る。
+
+### Lit
+
+`renderer: 'lit'`。`render` は `html` のテンプレートを返す。`component` にタグ名（`'tag-input'`）を書くと、args をプロパティとして渡し、`onChange` のような関数は `change` イベントで受ける。変わった args だけを書き込むので、要素が自分で持っている状態は残る。
+
+> **bunfig.toml のプラグインについて**: Bun の dev サーバーは「起動したディレクトリ」の `bunfig.toml` を読む。`--cwd` で別のディレクトリを指すとプラグインが効かない（そのときは警告を出す）。プロジェクトのディレクトリで `web-catalog dev` を起動すること。
+
+### Next.js・Astro・Nuxt・SvelteKit
+
+メタフレームワークのプロジェクトは、設定のプリセットと bunfig.toml のプラグインを 1 つずつ足す。`next/link`・`next/navigation`・`$app/navigation`・`useFetch` などはモックに差し替わり、呼び出しは Actions に出る。`.astro` は Astro の Container API でサーバー側で描く。
+
+```ts
+// web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+import { nextjs } from 'web-catalog/nextjs'; // astro / nuxt / sveltekit も同じ形
+
+export default defineConfig({ ...nextjs(), title: 'Acme Store' });
+```
+
+```toml
+# bunfig.toml
+[serve.static]
+plugins = ["web-catalog/nextjs/plugin"]
+```
+
+使い方・parameters・できないことは [docs/FRAMEWORKS.md](docs/FRAMEWORKS.md)。
+
+## 設定
+
+`web-catalog.config.ts`（省略可）:
+
+```ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  title: 'Acme UI',
+  stories: ['src/**/*.stories.{ts,tsx}'],
+  docs: ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
+  // サイドバーの並び（Storybook の options.storySort と同じ書き方。関数も可）
+  storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },
+  renderer: 'react', // 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'hono' | 'vanilla' | レンダラーのモジュールのパス
+  staticDir: 'public',
+  outDir: 'catalog-static',
+  port: 6006,
+});
+```
+
+全体の decorators・parameters・globalTypes・CSS は `.web-catalog/preview.ts(x)`（Storybook の `.storybook/preview.ts` に当たる）に書く。`renderer` を省くと依存から推測する（react → preact → vue → svelte → lit → hono → vanilla の順）。
+
+## テストランナーと a11y
+
+`web-catalog test` は静的ビルドを `Bun.WebView`（Chrome）で開いて、ストーリーを 1 つずつ描画し、`play` と axe-core のチェックを回す。CI でもそのまま使える（Chrome が要る）。
+
+```ts
+export const Experimental: Story = { tags: ['!test'] }; // テストから外す
+
+// .web-catalog/preview.ts
+parameters: {
+  a11y: {
+    test: 'error', // 'todo'（既定）は報告だけ、'error' は test で落とす、'off' はチェックしない
+    rules: { 'color-contrast': { enabled: false } },
+  },
+},
+```
+
+違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
+
+## ビジュアルリグレッションテスト
+
+`web-catalog test --visual` は、play と a11y のあとに各ストーリーを撮り、基準画像と画素で比べる。外部サービスは使わず、手元でも CI でも同じコマンドで回る。画像の読み書きと比較も自前（PNG の読み書きと YIQ の色差）なので、依存は増えない。
+
+```sh
+bunx web-catalog test --visual    # 比べる。基準画像が無いストーリーは、手元では基準を作り、CI では落とす
+bunx web-catalog test -u          # 意図して見た目を変えたら、撮り直してコミットする
+```
+
+- 基準画像は `__visual__/<プラットフォーム>/<ストーリー id>.png`。OS ごとにフォントやアンチエイリアスが違うので、プラットフォームでフォルダを分ける（CI と同じ OS で撮ったものをコミットする）
+- 差分があると、`catalog-visual-report/index.html` に基準・今回・差分（変わった画素を赤）を並べたレポートと `report.json` を出す。GitHub Actions の中ではジョブのサマリーにも表を足す
+- 撮る範囲はストーリーの中身とその周り 16px（`fullscreen` のレイアウトは画面全体）。中央寄せの小さなボタンが大きな余白に埋もれない
+- 撮る前に、アニメーションとトランジションを終わらせ、カーソルを隠し、フォントと画像の読み込みを待つ
+
+```ts
+// ストーリーごと（meta・preview にも書ける）。web-catalog.config の visual が既定値になる
+parameters: {
+  visual: {
+    viewports: [375, { width: 1280, height: 800 }], // ビューポートごとに撮る（既定 1024×768）
+    mask: ['.timestamp'],    // 毎回変わる所を塗りつぶす
+    delay: 200,              // 準備ができたあとに待つ ms
+    threshold: 0.1,          // 画素ごとの色の許容（0〜1）
+    maxDiffPixels: 10,       // これだけの画素の違いは通す（maxDiffPixelRatio は割合で）
+    disable: true,           // 撮らない（タグ '!visual' でも同じ）
+  },
+},
+```
+
+この中で動く JavaScript が測ったレイアウトは、ビューポートを切り替えても測り直されない（CSS のメディアクエリは効く）。
+
+基準画像をコミットせずに PR ごとに比べるやり方もある。PR の base を別の作業ツリーに出し、そこで `test -u --snapshots <一時フォルダ>` で撮ってから、PR 側で `test --visual --snapshots <同じフォルダ> --missing skip` で比べる。同じマシンで両方を撮るので、OS やフォントの揺れが入らない。このリポジトリの CI はこのやり方（`scripts/visual-against-base.sh`）で、差分はジョブのサマリーと成果物 `visual-report` で見る。
+
+## Tailwind CSS などのバンドラープラグイン
+
+Tailwind CSS v4 は、Bun で使うときと同じ設定のまま動く。プロジェクトの `bunfig.toml` に公式の Bun プラグインを書き、preview で CSS を読むだけ。
+
+```sh
+bun add -d tailwindcss bun-plugin-tailwind
+```
+
+```toml
+# bunfig.toml（プロジェクトの直下）
+[serve.static]
+plugins = ["bun-plugin-tailwind"]
+```
+
+```css
+/* src/app.css */
+@import 'tailwindcss';
+```
+
+```ts
+// .web-catalog/preview.tsx
+import '../src/app.css';
+```
+
+- dev（HMR つき）も `build` も同じ `[serve.static] plugins` を読む。ストーリーや MDX に書いたクラスはその場で CSS になる
+- Bun の dev サーバーはプラグインを**起動したフォルダの** bunfig.toml からしか読まない。`--cwd` で別のフォルダを指したときは、web-catalog がそのフォルダで dev を起動し直す
+- `dark:` を `data-theme` などで切り替えるなら `@custom-variant` を書く（例: [examples/tailwind](examples/tailwind)）
+- 注意: `bun-plugin-tailwind` 0.1.2 は Tailwind の変換器を中に持っていて（4.1 系）、入れた `tailwindcss` の版ではなくそちらで変換する。新しい版で足されたユーティリティが出ないときはこれを疑う
+- Tailwind v3（PostCSS）は扱わない
+
+ほかのバンドラープラグイン（`BunPlugin` を default export するモジュール）も同じ所に書けば使える。
+
+## MDX の docs ページ
+
+`.mdx` を置くと docs ページになる（Storybook の MDX と同じ書き方）。MDX の変換には `@mdx-js/mdx` が要る（`bun add -d @mdx-js/mdx`）。`.mdx` が無いプロジェクトでは読み込まない。
+
+```mdx
+import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'web-catalog/blocks';
+
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+<Primary />
+
+## 危ない操作
+
+<Canvas of={ButtonStories.Danger} />
+
+<ArgTypes of={ButtonStories} />
+
+<Stories />
+```
+
+- `<Meta of={...} />` を書くと、そのコンポーネントの自動の Docs ページと入れ替わる。`<Meta title="Guides/Intro" />` なら単独のページになる
+- ブロック: `Meta`・`Title`・`Subtitle`・`Description`・`Primary`・`Canvas`・`Story`・`Stories`・`ArgTypes`・`Controls`（表だけ）・`Source`
+- 自分のコンポーネント（React / hono）もそのまま書ける。ただし子要素はマークダウン（DOM）になるので、子を受け取るコンポーネントは props で渡す
+- dev では保存するとそのページだけ変換し直して再描画する
+
+## ストーリーを Vitest / bun test で回す
+
+ストーリー 1 つが 1 つのテストになる（Storybook の Vitest アドオンに当たる）。描画 → `play` → `parameters.a11y.test: 'error'` なら axe のチェック、の順に回す。レンダラー・preview・`stories` の glob は `web-catalog.config.*` から読むので、カタログと同じ描画になる。`!test` のタグがついたストーリーは外れる。
+
+**Vitest**（`bunx --bun vitest` で動かす。web-catalog は TypeScript のまま配っていて、設定を Bun で読むため）:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from 'vitest/config';
+import { webCatalogTest } from 'web-catalog/vitest';
+
+export default defineConfig({
+  plugins: [webCatalogTest({ tags: { skip: ['wip'] } })],
+  test: { environment: 'happy-dom' },
+});
+```
+
+`test.include` はカタログの `stories` の glob になり、各ストーリーファイルの末尾にテストの登録が足される。結果は `src/Button.stories.tsx > Components/Button > Primary` のように出る。
+
+**bun test**（Vitest を入れずに済む。DOM は happy-dom を preload する）:
+
+```toml
+# bunfig.toml
+[test]
+preload = ["./happydom.ts"] # import { GlobalRegistrator } from '@happy-dom/global-registrator'; GlobalRegistrator.register();
+```
+
+```ts
+// stories.test.ts
+import { testAllStories } from 'web-catalog/bun-test';
+
+await testAllStories(); // カタログの全ストーリー。1 ファイルだけなら testStories(await import('./Button.stories'))
+```
+
+タグの絞り込みはどちらも `tags: { include, exclude, skip }`。a11y のチェックを止めるなら `a11y: false`。
+
+## ほかのカタログを束ねる（composition）
+
+別の web-catalog や Storybook の静的ビルドを、サイドバーにそのまま並べられる（Storybook の `refs` と同じ）。
+
+```ts
+export default defineConfig({
+  refs: {
+    design: { title: 'Design system', url: 'https://design.example.com' },
+    legacy: { title: 'Legacy', url: 'https://legacy.example.com/storybook', expanded: false },
+    old: false, // 一時的に外す
+  },
+});
+```
+
+- 相手の `index.json`（Storybook 7 以降）か `stories.json`（Storybook 6）を読む。相手のサーバーが CORS を許している必要がある。web-catalog の dev サーバーと `preview` コマンドは `index.json` を他のオリジンにも返す
+- ストーリーの id は `<ref>_<id>`（Storybook と同じ）なので、`?path=/story/design_button--primary` のリンクもそのまま使える
+- キャンバスには相手の `iframe.html` を出す。Controls などのパネルは相手のカタログで使う（パネルからリンクで開ける）
+- 読めなかった ref はサイドバーから外し、ブラウザのコンソールに警告を出す
+
+## 単体テストでストーリーを使う
+
+```ts
+import { composeStories } from 'web-catalog';
+import { defaultRender } from 'web-catalog/react';
+
+import * as stories from './Button.stories';
+
+const { Primary } = composeStories(stories, { defaultRender });
+Primary(); // React 要素
+Primary.args; // 合成した args
+```
+
+## manager の画面
+
+- サイドバー（検索は `⌘K` / `Ctrl+K`）
+- ツールバー: ズーム・背景とグリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面・新しいタブで開く・リンクのコピー
+- パネル: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
+- 変えた args と globals は URL に残る（そのまま共有できる）
+- ライト / ダークは Storybook と同じく OS の設定（`prefers-color-scheme`）に従う。切り替えボタンは無い
+
+背景とビューポートは Storybook 9 と同じ形で書く（`.web-catalog/preview.ts` やストーリーの `parameters` / `globals`）:
+
+```ts
+parameters: {
+  backgrounds: {
+    options: { dark: { name: 'Dark', value: '#333' }, light: { name: 'Light', value: '#F7F9F2' } },
+    grid: { cellSize: 20 }, // disable: true で消す
+  },
+  viewport: {
+    options: { kindle: { name: 'Kindle', styles: { width: '600px', height: '963px' } } }, // 省略時は mobile1 / mobile2 / tablet / desktop
+  },
+},
+// 初期値（preview の initialGlobals）や、ストーリーでの固定（globals）
+globals: { backgrounds: { value: 'dark', grid: true }, viewport: { value: 'mobile1', isRotated: false } },
+```
+
+キーボード操作は Storybook の既定と同じ（macOS は ⌥ / ⌘、それ以外は Alt / Ctrl）:
+
+| キー            | 操作                                         | キー              | 操作                       |
+| --------------- | -------------------------------------------- | ----------------- | -------------------------- |
+| `⌥ S`           | サイドバーの開閉                             | `⌥ ↑` / `⌥ ↓`     | 前 / 次のコンポーネント    |
+| `⌥ A`           | パネルの開閉                                 | `⌥ ←` / `⌥ →`     | 前 / 次のストーリー        |
+| `⌥ D`           | パネルを下 / 右に                            | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | ツリーを全部閉じる / 開く  |
+| `⌥ T`           | ツールバーの表示                             | `⌥ R`             | ストーリーを再マウント     |
+| `⌥ F`           | 全画面（`Esc` で戻る）                       | `⌥ ⇧ I`           | キャンバスを新しいタブで   |
+| `⌘ K`           | 検索                                         | `⌥ ⇧ L`           | ストーリーのリンクをコピー |
+| `1` / `2` / `3` | サイドバー / キャンバス / パネルへフォーカス |                   |                            |
+
+Interactions タブは Storybook と同じくステップ実行できる。⏮（最初へ）・◀（1 つ戻る）・▶（1 つ進む）・⏭（最後まで）、行のクリックでそこまで巻き戻す。戻るときはストーリーをマウントし直し、手前までの操作を流し直してから止まる。`step()` と `type` / `waitFor` / `sleep` が 1 つの操作として並ぶ（`step` の中の操作は字下げされる）。
+
+## 開発
+
+入口はすべて `mise run <タスク>`（`mise tasks` で一覧）。クローン直後は `mise install` の 1 回でツールと依存が揃う。
+
+```sh
+mise run dev          # 例（React）のカタログ。dev:preact / dev:vue / dev:svelte / dev:lit / dev:hono / dev:vanilla / dev:tailwind もある
+mise run check        # CI と同じ検査をまとめて回す
+mise run test:visual  # 例の見た目を手元の基準画像と比べる（変える前に test:visual:update）
+mise run fmt          # 整形と自動修正
+```
+
+検査の中身: 整形（`bun fmt`・tombi・shfmt）、lint（`bun lint --type-aware`・Stylelint・tombi・shellcheck・zizmor）、型（`bun check`）、依存（syncpack・`bun dedupe`・knip）、テスト（`bun test --isolate --coverage`。`src/` のファイルごとに行・関数とも 90% 以上。画面側のコードも happy-dom の上で数え、どの試験からも読まれていないファイルは落とす）、鍵（gitleaks）、脆弱性（osv-scanner）。lefthook の pre-commit / pre-push でも速いものだけ回る（`lefthook.yml`）。
+
+計画と設計の判断は [docs/PLAN.md](docs/PLAN.md)。

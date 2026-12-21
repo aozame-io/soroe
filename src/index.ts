@@ -1,5 +1,15 @@
-export type * from './types.ts';
-export { defineConfig, type UserConfig } from './define.ts';
-export { fn, isMock, type Mock } from './fn.ts';
-export { composeStory, composeStories, type ComposedStory } from './portable.ts';
-export { sanitize, toId, storyNameFromExport } from './csf.ts';
+export type * from './types';
+export { defineConfig, type RendererName, type UserConfig, type VisualConfig } from './define';
+export type { Viewport, VisualSettings } from './visualSettings';
+export type { StorySort, StorySortOrder } from './storySort';
+export type { RefConfig } from './refs';
+export { fn, isMock, type Mock, type MockResult } from './fn';
+export {
+  composeStory,
+  composeStories,
+  setProjectAnnotations,
+  type ComposedStories,
+  type ComposedStory,
+} from './portable';
+export { sanitize, toId, storyNameFromExport } from './csf';
+export { assert, find, sleep, type, waitFor, type WaitForOptions } from './testing';

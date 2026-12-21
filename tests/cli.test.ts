@@ -1,0 +1,260 @@
+/** The command line (`web-catalog <command>`), `init`, and the paths of the build that print or fail. */
+import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { BuildError, buildPreview } from '../src/builder';
+import { cli } from '../src/cli';
+import { loadConfig } from '../src/config';
+import { init } from '../src/init';
+import { log } from '../src/log';
+import { buildStatic } from '../src/static';
+import { entryIds } from './helpers';
+
+let dir: string;
+const out: string[] = [];
+const spies: { mockRestore: () => void }[] = [];
+
+beforeAll(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'wc-cli-'));
+  await Bun.write(
+    join(dir, 'src/Hello.stories.ts'),
+    `export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n`,
+  );
+  await Bun.write(join(dir, 'public/robots.txt'), 'User-agent: *');
+});
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+/** Captures console output (the CLI prints instead of returning). */
+function capture(): void {
+  out.length = 0;
+  for (const method of ['log', 'warn', 'error'] as const) {
+    spies.push(
+      spyOn(console, method).mockImplementation((...a: unknown[]) => {
+        out.push(a.map(String).join(' '));
+      }),
+    );
+  }
+}
+afterEach(() => {
+  for (const s of spies.splice(0)) s.mockRestore();
+  process.exitCode = 0;
+});
+
+describe('cli', () => {
+  test('--help, --version and an unknown command', async () => {
+    capture();
+    await cli(['--help']);
+    expect(out.join('\n')).toContain('Usage');
+    await cli(['-v']);
+    expect(out.at(-1)).toBe('0.0.1');
+    await cli(['launch-rockets']);
+    expect(process.exitCode).toBe(1);
+  });
+
+  test('index prints the story index as JSON', async () => {
+    capture();
+    await cli(['index', '--cwd', dir, '--renderer', 'vanilla']);
+    expect(entryIds(JSON.parse(out.join('\n')))).toEqual(['hello--world']);
+  });
+
+  test('build, then preview the build; preview without a build fails', async () => {
+    capture();
+    const outDir = join(dir, 'out');
+    await cli(['build', '--cwd', dir, '--renderer', 'vanilla', '-o', outDir]);
+    expect(out.join('\n')).toContain('built');
+    expect(await Bun.file(join(outDir, 'robots.txt')).text()).toBe('User-agent: *');
+
+    await cli(['preview', '--cwd', dir, '-o', join(dir, 'missing')]);
+    expect(process.exitCode).toBe(1);
+    expect(out.join('\n')).toContain('No build found');
+  });
+
+  test('errors in the stories fail the command with the bundler messages', async () => {
+    const broken = await mkdtemp(join(tmpdir(), 'wc-broken-'));
+    try {
+      await Bun.write(
+        join(broken, 'src/Bad.stories.ts'),
+        `import { nope } from './does-not-exist';\nexport default { title: 'Bad' };\nexport const A = { render: () => nope };\n`,
+      );
+      capture();
+      await cli(['build', '--cwd', broken, '--renderer', 'vanilla']);
+      expect(process.exitCode).toBe(1);
+      expect(out.join('\n')).toContain('does-not-exist');
+      const config = await loadConfig(broken, { renderer: 'vanilla' });
+      await expect(
+        buildPreview(config, [join(broken, 'src/Bad.stories.ts')], 'production'),
+      ).rejects.toBeInstanceOf(BuildError);
+    } finally {
+      await rm(broken, { recursive: true, force: true });
+    }
+  });
+
+  test('a story file that cannot be indexed fails the build', async () => {
+    const broken = await mkdtemp(join(tmpdir(), 'wc-noindex-'));
+    try {
+      // Two files with the same title and export give the same story id.
+      const same = "export default { title: 'Same' };\nexport const A = {};\n";
+      await Bun.write(join(broken, 'src/A.stories.ts'), same);
+      await Bun.write(join(broken, 'src/B.stories.ts'), same);
+      capture();
+      await cli(['build', '--cwd', broken, '--renderer', 'vanilla']);
+      expect(process.exitCode).toBe(1);
+      await cli(['index', '--cwd', broken, '--renderer', 'vanilla']);
+      expect(out.join('\n')).toContain('Duplicate id "same--a"');
+    } finally {
+      await rm(broken, { recursive: true, force: true });
+    }
+  });
+
+  test('dev starts the dev server and opens the browser', async () => {
+    capture();
+    const spawn = spyOn(Bun, 'spawn').mockImplementation(() => {
+      throw new Error('no browser here');
+    });
+    spies.push(spawn);
+    const signals = { before: process.listenerCount('SIGINT') };
+    await cli([
+      'dev',
+      '--cwd',
+      dir,
+      '--renderer',
+      'vanilla',
+      '-p',
+      '16107',
+      '--host',
+      '127.0.0.1',
+      '--open',
+    ]);
+    expect(spawn).toHaveBeenCalled();
+    expect(out.join('\n')).toContain('could not open a browser');
+    const res = await fetch('http://127.0.0.1:16107/index.json');
+    expect(res.status).toBe(200);
+    // Stop the server the way Ctrl-C would, without exiting the test process.
+    const exit = spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    spies.push(exit);
+    const listeners = process.listeners('SIGINT').slice(signals.before);
+    for (const l of listeners) (l as () => void)();
+    await Bun.sleep(50);
+    expect(exit).toHaveBeenCalledWith(0);
+    for (const l of [...listeners, ...process.listeners('SIGTERM').slice(-1)]) {
+      process.off('SIGINT', l);
+      process.off('SIGTERM', l);
+    }
+  });
+});
+
+describe('cli: dev with bundler plugins and preview', () => {
+  test('dev re-runs itself from the project directory when its bunfig.toml lists plugins', async () => {
+    const project = await mkdtemp(join(tmpdir(), 'wc-plugins-'));
+    try {
+      await Bun.write(join(project, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n');
+      const killed: string[] = [];
+      const spawn = spyOn(Bun, 'spawn').mockImplementation(((
+        cmd: string[],
+        opts: { cwd: string },
+      ) => {
+        expect(cmd).toContain(project);
+        expect(opts.cwd).toBe(project);
+        return {
+          kill: (signal: string) => {
+            killed.push(signal);
+          },
+          exited: Promise.resolve(3),
+        };
+      }) as unknown as typeof Bun.spawn);
+      const exit = spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+      spies.push(spawn, exit);
+      const before = { int: process.listeners('SIGINT'), term: process.listeners('SIGTERM') };
+      await cli(['dev', '--cwd', project]);
+      expect(exit).toHaveBeenCalledWith(3);
+      const added = [
+        ...process.listeners('SIGINT').filter((l) => !before.int.includes(l)),
+        ...process.listeners('SIGTERM').filter((l) => !before.term.includes(l)),
+      ];
+      for (const l of added) (l as () => void)();
+      expect(killed).toEqual(['SIGINT', 'SIGTERM']);
+      for (const l of added) {
+        process.off('SIGINT', l);
+        process.off('SIGTERM', l);
+      }
+    } finally {
+      await rm(project, { recursive: true, force: true });
+    }
+  });
+
+  test('preview serves a finished build', async () => {
+    capture();
+    const outDir = join(dir, 'preview-out');
+    await cli(['build', '--cwd', dir, '--renderer', 'vanilla', '-o', outDir]);
+    await cli(['preview', '--cwd', dir, '-o', outDir, '-p', '16190', '--host', '127.0.0.1']);
+    expect(out.join('\n')).toContain('serving');
+    const res = await fetch('http://127.0.0.1:16190/index.json');
+    expect(res.status).toBe(200);
+  });
+});
+
+describe('init', () => {
+  test('creates config, preview and an example story; skips files that exist', async () => {
+    const react = await mkdtemp(join(tmpdir(), 'wc-init-'));
+    try {
+      await Bun.write(
+        join(react, 'package.json'),
+        JSON.stringify({ dependencies: { react: '19', 'react-dom': '19' } }),
+      );
+      // The generated files import 'web-catalog' and React, as an installed project would.
+      const repo = join(import.meta.dir, '..');
+      await mkdir(join(react, 'node_modules'));
+      await Promise.all(
+        [
+          ['web-catalog', repo],
+          ['react', join(repo, 'node_modules/react')],
+          ['react-dom', join(repo, 'node_modules/react-dom')],
+        ].map(([name = '', target = '']) =>
+          symlink(target, join(react, 'node_modules', name), 'dir'),
+        ),
+      );
+      capture();
+      await cli(['init', '--cwd', react]);
+      expect(await Bun.file(join(react, 'src/stories/Example.stories.tsx')).exists()).toBe(true);
+      expect(await Bun.file(join(react, 'web-catalog.config.ts')).text()).toContain(
+        "renderer: 'react'",
+      );
+      await init(react);
+      expect(out.join('\n')).toContain('skip web-catalog.config.ts (exists)');
+      const { index } = await buildStatic({ cwd: react, outDir: join(react, 'out'), quiet: true });
+      expect(Object.keys(index.entries)).toContain('example-button--primary');
+    } finally {
+      await rm(react, { recursive: true, force: true });
+    }
+  });
+
+  test('vanilla projects get a string-rendering example', async () => {
+    const plain = await mkdtemp(join(tmpdir(), 'wc-init-'));
+    try {
+      capture();
+      await init(plain);
+      expect(await Bun.file(join(plain, 'src/stories/Example.stories.ts')).text()).toContain(
+        'render:',
+      );
+    } finally {
+      await rm(plain, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('log', () => {
+  test('info / warn / error carry the tag', () => {
+    capture();
+    log.info('i');
+    log.warn('w');
+    log.error('e');
+    expect(out).toHaveLength(3);
+    expect(out[0]).toContain('web-catalog i');
+    expect(out[1]).toContain('warn w');
+    expect(out[2]).toContain('error e');
+  });
+});

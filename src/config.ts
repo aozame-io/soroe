@@ -1,22 +1,47 @@
-import { existsSync } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
-import type { RendererName, UserConfig } from './define.ts';
-export type { RendererName, UserConfig } from './define.ts';
-export { defineConfig } from './define.ts';
+import type { RendererName, UserConfig, VisualConfig } from './define';
+import { isRecord, stringArray, stringOr, stringRecord } from './guards';
+import { toRefs, type Ref } from './refs';
+import type { StorySort, StorySortOrder } from './storySort';
+import { toVisualSettings, type VisualSettings } from './visualSettings';
 
-export interface ResolvedConfig extends Required<Omit<UserConfig, 'preview' | 'staticDir' | 'previewHead' | 'define'>> {
+export type { UserConfig } from './define';
+
+export type ResolvedConfig = {
   root: string;
-  configFile?: string;
-  preview?: string;
-  staticDir?: string;
+  configFile?: string | undefined;
+  preview?: string | undefined;
+  staticDir?: string | undefined;
   previewHead: string;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
+  /**
+   * Bundler plugins (absolute paths or package specifiers) listed under
+   * `[serve.static] plugins` in the project's bunfig.toml. Bun's dev server reads
+   * them from there itself; `build` passes them to `Bun.build`.
+   */
+  plugins: string[];
   /** Working directory for generated files. */
   cacheDir: string;
-}
+  stories: string[];
+  docs: string[];
+  renderer: string;
+  outDir: string;
+  title: string;
+  port: number;
+  titlePrefix: string;
+  storySort?: StorySort | undefined;
+  /** Composed catalogs (validated `refs`). */
+  refs: Ref[];
+  /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
+  visual: VisualSettings;
+  /** Baseline folder, without the platform folder. */
+  visualDir: string;
+  visualReportDir: string;
+};
 
 const CONFIG_FILES = [
   'web-catalog.config.ts',
@@ -24,59 +49,121 @@ const CONFIG_FILES = [
   'web-catalog.config.js',
   'web-catalog.config.mjs',
 ];
-const PREVIEW_FILES = ['.web-catalog/preview.ts', '.web-catalog/preview.tsx', 'catalog.preview.ts', 'catalog.preview.tsx'];
+const PREVIEW_FILES = [
+  '.web-catalog/preview.ts',
+  '.web-catalog/preview.tsx',
+  'catalog.preview.ts',
+  'catalog.preview.tsx',
+];
 
 const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: resolve(import.meta.dir, 'renderers/react.tsx'),
   vanilla: resolve(import.meta.dir, 'renderers/vanilla.ts'),
-  hono: resolve(import.meta.dir, 'renderers/hono.ts'),
+  hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
+  preact: resolve(import.meta.dir, 'renderers/preact.tsx'),
+  vue: resolve(import.meta.dir, 'renderers/vue.ts'),
+  svelte: resolve(import.meta.dir, 'renderers/svelte.ts'),
+  lit: resolve(import.meta.dir, 'renderers/lit.ts'),
 };
 
-export async function loadConfig(rootArg = process.cwd(), overrides: Partial<UserConfig> = {}): Promise<ResolvedConfig> {
+function isBuiltinRenderer(name: string): name is RendererName {
+  return Object.hasOwn(BUILTIN_RENDERERS, name);
+}
+
+async function firstExisting(root: string, names: string[]): Promise<string | undefined> {
+  const found = await Promise.all(
+    names.map(async (n) => ((await Bun.file(join(root, n)).exists()) ? n : undefined)),
+  );
+  const name = found.find((n) => n !== undefined);
+  return name === undefined ? undefined : join(root, name);
+}
+
+/** `Bun.file(dir).exists()` is false for directories, so folders are looked up with `stat`. */
+async function existingDir(root: string, name: string): Promise<string | undefined> {
+  const dir = join(root, name);
+  const info = await stat(dir).catch(() => undefined);
+  return info?.isDirectory() === true ? dir : undefined;
+}
+
+/** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
+function toUserConfig(value: unknown): UserConfig {
+  if (!isRecord(value)) return {};
+  return {
+    stories: stringArray(value['stories']),
+    docs: stringArray(value['docs']),
+    renderer: stringOr(value['renderer']),
+    preview: stringOr(value['preview']),
+    staticDir: stringOr(value['staticDir']),
+    outDir: stringOr(value['outDir']),
+    title: stringOr(value['title']),
+    port: typeof value['port'] === 'number' ? value['port'] : undefined,
+    previewHead: stringOr(value['previewHead']),
+    titlePrefix: stringOr(value['titlePrefix']),
+    define: stringRecord(value['define']),
+    storySort: toStorySort(value['storySort']),
+    refs: isRecord(value['refs'])
+      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
+      : undefined,
+    visual: toVisualConfig(value['visual']),
+  };
+}
+
+function toVisualConfig(value: unknown): VisualConfig | undefined {
+  if (value === undefined) return undefined;
+  const dir = isRecord(value) ? stringOr(value['dir']) : undefined;
+  const reportDir = isRecord(value) ? stringOr(value['reportDir']) : undefined;
+  return {
+    ...toVisualSettings(value),
+    ...(dir === undefined ? {} : { dir }),
+    ...(reportDir === undefined ? {} : { reportDir }),
+  };
+}
+
+function isOrder(value: unknown): value is StorySortOrder {
+  return Array.isArray(value) && value.every((v) => typeof v === 'string' || isOrder(v));
+}
+
+function toStorySort(value: unknown): StorySort | undefined {
+  if (typeof value === 'function') return (a, b) => Number(Reflect.apply(value, undefined, [a, b]));
+  if (!isRecord(value)) return undefined;
+  const { order, method } = value;
+  return {
+    ...(isOrder(order) ? { order } : {}),
+    ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
+  };
+}
+
+export async function loadConfig(
+  rootArg = process.cwd(),
+  overrides: Partial<UserConfig> = {},
+): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
-  let user: UserConfig = {};
-  let configFile: string | undefined;
-  for (const name of CONFIG_FILES) {
-    const p = join(root, name);
-    if (existsSync(p)) {
-      configFile = p;
-      // cache-bust so that `dev` can reload the config
-      const mod = await import(`${p}?t=${Date.now()}`);
-      user = (mod.default ?? mod) as UserConfig;
-      break;
-    }
-  }
-  user = { ...user, ...stripUndefined(overrides) };
+  const configFile = await firstExisting(root, CONFIG_FILES);
+  // cache-bust so that `dev` can reload the config
+  const mod: unknown =
+    configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
+  const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
+  const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
-
-  let preview = user.preview ? abs(user.preview) : undefined;
-  if (!preview) {
-    for (const f of PREVIEW_FILES) {
-      if (existsSync(join(root, f))) {
-        preview = join(root, f);
-        break;
-      }
-    }
-  }
-
+  const preview =
+    user.preview === undefined ? await firstExisting(root, PREVIEW_FILES) : abs(user.preview);
   const rendererName = user.renderer ?? (await detectRenderer(root));
-  const rendererPath =
-    rendererName in BUILTIN_RENDERERS
-      ? BUILTIN_RENDERERS[rendererName as RendererName]
-      : rendererName.startsWith('.') || isAbsolute(rendererName)
-        ? abs(rendererName)
-        : rendererName;
-
-  const staticDir = user.staticDir ? abs(user.staticDir) : existsSync(join(root, 'public')) ? join(root, 'public') : undefined;
+  const rendererPath = resolveRenderer(rendererName, abs);
+  const staticDir =
+    user.staticDir === undefined ? await existingDir(root, 'public') : abs(user.staticDir);
 
   return {
     root,
     configFile,
-    stories: user.stories ?? ['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}'],
-    docs: user.docs ?? ['src/**/*.docs.md', 'docs/**/*.md'],
+    stories: user.stories ?? [
+      'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
+      'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
+    ],
+    docs: user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
     renderer: rendererName,
     rendererPath,
+    plugins: await bunfigPlugins(root),
     preview,
     staticDir,
     outDir: abs(user.outDir ?? 'catalog-static'),
@@ -85,20 +172,61 @@ export async function loadConfig(rootArg = process.cwd(), overrides: Partial<Use
     previewHead: user.previewHead ?? '',
     titlePrefix: user.titlePrefix ?? 'src/',
     define: user.define ?? {},
+    storySort: user.storySort,
+    refs: toRefs(user.refs),
+    visual: toVisualSettings(user.visual),
+    visualDir: abs(user.visual?.dir ?? '__visual__'),
+    visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
   };
 }
 
-async function detectRenderer(root: string): Promise<RendererName> {
-  try {
-    const pkg = await Bun.file(join(root, 'package.json')).json();
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
-    if (deps.react && deps['react-dom']) return 'react';
-    if (deps.hono) return 'hono';
-  } catch {}
-  return 'vanilla';
+function resolveRenderer(name: string, abs: (p: string) => string): string {
+  if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];
+  return name.startsWith('.') || isAbsolute(name) ? abs(name) : name;
 }
 
-function stripUndefined<T extends object>(o: T): Partial<T> {
-  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+async function detectRenderer(root: string): Promise<RendererName> {
+  const file = Bun.file(join(root, 'package.json'));
+  if (!(await file.exists())) return 'vanilla';
+  const pkg: unknown = await file.json();
+  if (!isRecord(pkg)) return 'vanilla';
+  const deps = {
+    ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
+    ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
+  };
+  // The first match wins: meta-frameworks often pull in a second one (e.g. preact/compat for React)
+  const detected = DETECT.find(([, needs]) => needs.every((dep) => dep in deps));
+  return detected?.[0] ?? 'vanilla';
+}
+
+const DETECT: [RendererName, string[]][] = [
+  ['react', ['react', 'react-dom']],
+  ['preact', ['preact']],
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['lit', ['lit']],
+  ['hono', ['hono']],
+];
+
+/** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
+export async function bunfigPlugins(root: string): Promise<string[]> {
+  const file = Bun.file(join(root, 'bunfig.toml'));
+  if (!(await file.exists())) return [];
+  const toml: unknown = Bun.TOML.parse(await file.text());
+  const serve = isRecord(toml) ? toml['serve'] : undefined;
+  const statics = isRecord(serve) ? serve['static'] : undefined;
+  const specs = isRecord(statics) ? stringArray(statics['plugins']) : undefined;
+  return Promise.all(
+    (specs ?? []).map((spec) =>
+      spec.startsWith('.') || isAbsolute(spec)
+        ? Promise.resolve(resolve(root, spec))
+        : Bun.resolve(spec, root),
+    ),
+  );
+}
+
+function stripUndefined(o: Partial<UserConfig>): Partial<UserConfig> {
+  const entries: [string, unknown][] = Object.entries(o);
+  return Object.fromEntries(entries.filter(([, v]) => v !== undefined));
 }

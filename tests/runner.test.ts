@@ -1,0 +1,84 @@
+/**
+ * `web-catalog test` against a real headless Chrome (Bun.WebView). Chrome comes from BUN_CHROME_PATH
+ * or Bun's auto-detection, the same as for `mise run test:stories`.
+ */
+import { afterAll, afterEach, beforeAll, expect, spyOn, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { cli } from '../src/cli';
+import { runTests } from '../src/runner';
+
+let dir: string;
+const out: string[] = [];
+
+const STORIES = `
+export default { title: 'Runner' };
+export const Pass = { render: () => '<button>ok</button>' };
+export const RenderError = {
+  render: () => {
+    throw new Error('render broke');
+  },
+};
+export const PlayFail = {
+  render: () => '<p>x</p>',
+  play: async ({ step }) => {
+    await step('look for a button', () => {
+      throw new Error('no button');
+    });
+  },
+};
+export const AxeError = {
+  render: () => '<img src="x.png">',
+  parameters: { a11y: { test: 'error' } },
+};
+export const AxeTodo = { render: () => '<img src="x.png">' };
+export const Skipped = { tags: ['!test'], render: () => '' };
+export const Hang = { loaders: [() => new Promise(() => {})], render: () => '' };
+`;
+
+beforeAll(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'wc-runner-'));
+  await Bun.write(join(dir, 'src/Runner.stories.js'), STORIES);
+  for (const method of ['log', 'warn', 'error'] as const) {
+    spyOn(console, method).mockImplementation((...a: unknown[]) => {
+      out.push(a.map(String).join(' '));
+    });
+  }
+});
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+afterEach(() => {
+  process.exitCode = 0;
+});
+
+test('runs every story and reports render errors, play failures and a11y errors', async () => {
+  const summary = await runTests({ cwd: dir, renderer: 'vanilla', timeout: 3000 });
+  const byId = new Map(summary.results.map((r) => [r.id, r]));
+  expect(summary).toMatchObject({ passed: 2, failed: 4, skipped: 1 });
+  expect(byId.get('runner--pass')?.status).toBe('passed');
+  expect(byId.get('runner--axe-todo')).toMatchObject({ status: 'passed', a11yMode: 'todo' });
+  expect(byId.get('runner--render-error')).toMatchObject({
+    status: 'failed',
+    error: 'render broke',
+  });
+  expect(byId.get('runner--play-fail')).toMatchObject({ status: 'failed', play: 'failed' });
+  expect(byId.get('runner--axe-error')?.a11y.map((v) => v.id)).toContain('image-alt');
+  expect(byId.get('runner--hang')?.error).toBe('runner--hang timed out after 3000 ms');
+  const printed = out.join('\n');
+  expect(printed).toContain('a11y: ');
+  expect(printed).toContain('play step: look for a button');
+  expect(printed).toContain('(image-alt)');
+}, 60_000);
+
+test('the CLI filters stories and sets the exit code', async () => {
+  out.length = 0;
+  await cli(['test', 'pass', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode ?? 0).toBe(0);
+  expect(out.join('\n')).toContain('1 passed, 0 failed');
+  await cli(['test', 'Runner', '--cwd', dir, '--renderer', 'vanilla']);
+  expect(process.exitCode).toBe(1);
+  expect(out.at(-1)).toContain('1 skipped');
+}, 60_000);

@@ -1,8 +1,9 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+import { assert, find, fn, waitFor, type Meta, type StoryObj } from 'web-catalog';
+
 import { Toggle } from './Toggle';
 
 const meta = {
+  tags: ['autodocs'],
   title: 'hono/Toggle',
   component: Toggle,
   args: { label: 'Notifications', onToggle: fn() },
@@ -29,14 +30,14 @@ export const Group: Story = {
 
 export const ClickToggles: Story = {
   play: async ({ canvasElement, step }) => {
-    const button = canvasElement.querySelector('button');
-    if (button === null) throw new Error('button not found');
-    await step('click', async () => {
+    const button = find(canvasElement, 'button');
+    await step('click', () => {
       button.click();
-      await new Promise((r) => setTimeout(r, 20));
     });
-    await step('is on', () => {
-      if (button.getAttribute('aria-checked') !== 'true') throw new Error('expected aria-checked=true');
+    await step('is on', async () => {
+      await waitFor(() => {
+        assert(button.getAttribute('aria-checked') === 'true', 'expected aria-checked=true');
+      });
     });
   },
 };

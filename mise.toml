@@ -1,0 +1,339 @@
+# 開発の入口はすべて `mise run <タスク>` に集約する。
+# package.json に scripts を置かないので、入口は `mise tasks` で一覧できるここだけ。
+#
+# クローン直後は `mise install` の 1 回で、ツール（bun / gitleaks / osv-scanner ほか）と
+# 依存関係（bun install）まで揃う。
+
+# mise 本体の版の下限。古い mise だと [hooks] やタスクの書き方が通らないので、
+# 手元の mise が古ければここで止める。CI は mise-action の version で同じ版に固定している（上げるときは両方）。
+min_version = "2026.12.13"
+
+[settings]
+# [hooks] が experimental 扱いなので、このリポジトリ限定で有効にする。
+experimental = true
+
+[tools]
+# **版は必ず明示で書く。`latest` を置かない。** 可動の指定は「いつ mise install したか」で
+# 中身が変わり、手元と CI で違うものが動いていても気づけない。
+# bun は package.json の `packageManager` と必ず同じ版にする。
+bun = "1.5.0"
+# npm / pnpm / yarn で入れた人の手元では bin/cli.js（起動シム）が Node で動く。それを確かめるため（test:install）
+node = "26.15.1"
+# コミットに鍵が混ざるのを止める（secrets* タスク）
+gitleaks = "8.30.1"
+# 依存の既知の脆弱性を調べる（audit タスク）
+osv-scanner = "2.8.0"
+# TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
+tombi = "1.12.1"
+# シェルの検査と整形（scripts/*.sh。フックの rc も含む）。字下げなどは .editorconfig に従う
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+# GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
+"github:zizmorcore/zizmor" = "1.33.1"
+
+[hooks]
+# `mise install` をツールで終わらせず、依存関係まで入れる。
+# CI では --frozen-lockfile を足す。素の bun install は bun.lock と package.json が
+# 食い違っていても黙って lockfile を書き換えるので、CI ではそれを落とさせたい。
+# CI の audit / secrets だけを回すときは SKIP_DEPS で依存の導入ごと飛ばせる。
+postinstall = "{% if env.SKIP_DEPS is defined %}true{% else %}bun install{% if env.CI is defined %} --frozen-lockfile{% endif %}{% endif %}"
+
+[tasks.setup]
+description = "ツールと依存関係をインストールする（各タスクから自動で呼ばれる）"
+run = "mise install"
+# マニフェストが変わったときか、node_modules が消えたときだけ走らせる
+sources = ["package.json", "bun.lock", "mise.toml"]
+outputs = ["node_modules/.bin/knip"]
+
+# --- 開発・ビルド --------------------------------------------------------------
+
+[tasks.dev]
+description = "例（React）のカタログを dev サーバーで開く（http://localhost:6006。HMR つき）"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/react"
+
+[tasks."dev:vanilla"]
+description = "例（フレームワークなし・Web Components）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/vanilla"
+
+[tasks."dev:hono"]
+description = "例（hono/jsx）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/hono"
+
+[tasks."dev:preact"]
+description = "例（Preact）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/preact"
+
+# Vue と Svelte はプラグイン（.vue / .svelte の変換）を例の bunfig.toml に書いている。
+# Bun の dev サーバーは「起動したディレクトリ」の bunfig.toml を読むので、例のディレクトリで起動する。
+[tasks."dev:vue"]
+description = "例（Vue の単一ファイルコンポーネント）のカタログを開く"
+depends = ["setup"]
+dir = "examples/vue"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:svelte"]
+description = "例（Svelte 5）のカタログを開く"
+depends = ["setup"]
+dir = "examples/svelte"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:lit"]
+description = "例（Lit）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/lit"
+
+# メタフレームワークの例。どれもプラグインを例の bunfig.toml に書いているので、例のディレクトリで起動する
+[tasks."dev:nextjs"]
+description = "例（Next.js のアプリの部品。next/* のモック・CSS Modules・Tailwind）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nextjs"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:astro"]
+description = "例（Astro の .astro と React のアイランド）のカタログを開く"
+depends = ["setup"]
+dir = "examples/astro"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:nuxt"]
+description = "例（Nuxt の部品。自動インポート・useFetch のモック）のカタログを開く"
+depends = ["setup"]
+dir = "examples/nuxt"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:sveltekit"]
+description = "例（SvelteKit の部品。$app/* のモック・$lib）のカタログを開く"
+depends = ["setup"]
+dir = "examples/sveltekit"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:tailwind"]
+description = "例（React + Tailwind CSS v4。bunfig.toml の bun-plugin-tailwind で CSS を作る）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/tailwind"
+
+[tasks.build]
+description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
+depends = ["setup"]
+run = "bun src/cli.ts build --cwd examples/react"
+
+# --- 整形・lint・型 ------------------------------------------------------------
+
+[tasks.fmt]
+description = "bun fmt で整形し、bun lint --fix と stylelint --fix で直せるものを直す。TOML は tombi、シェルは shfmt"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script .",
+  "bun lint --no-script --type-aware --fix",
+  "bunx --bun stylelint --fix '**/*.css'",
+  "tombi format",
+  "shfmt --write $(git ls-files '*.sh')",
+]
+
+[tasks."fmt:check"]
+description = "整形が当たっているか確かめる（書き換えない）。TOML とシェルも"
+depends = ["setup"]
+run = [
+  "bun fmt --no-script --check .",
+  "tombi format --check",
+  "shfmt --diff $(git ls-files '*.sh')",
+]
+
+[tasks.lint]
+description = "bun lint（型情報つき）と CSS の検査（stylelint）。警告も 1 件で落とす"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0",
+  "bunx --bun stylelint --max-warnings=0 '**/*.css'",
+]
+
+[tasks."lint:css"]
+description = "CSS だけ検査する（stylelint。Bun の lint は CSS を読まない）"
+depends = ["setup"]
+run = "bunx --bun stylelint --max-warnings=0 '**/*.css'"
+
+[tasks."lint:files"]
+description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
+depends = ["setup"]
+run = ["tombi lint", "shellcheck $(git ls-files '*.sh')"]
+
+[tasks."lint:staged"]
+description = "コミットしようとしているファイルだけ lint する（pre-commit）"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0 --staged",
+  "git diff --cached --name-only --diff-filter=ACMR -z -- '*.css' | xargs -0 -r bunx --bun stylelint --max-warnings=0",
+]
+
+[tasks."lint:changed"]
+description = "main から変えたファイルだけ lint する（pre-push）"
+depends = ["setup"]
+run = [
+  "bun lint --no-script --type-aware --max-warnings=0 --changed=origin/main",
+  "git diff --name-only --diff-filter=ACMR -z origin/main -- '*.css' | xargs -0 -r bunx --bun stylelint --max-warnings=0",
+]
+
+[tasks."lint:deps"]
+description = "依存の指定が揃っていて、すべて直指定か（syncpack）、bun.lock に同じパッケージの版が重なっていないか（bun dedupe）確かめる"
+depends = ["setup"]
+run = ["bunx syncpack lint", "bun dedupe --check"]
+
+[tasks."lint:actions"]
+description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
+run = "zizmor --offline --min-severity=low .github/workflows"
+
+[tasks."lint:unused"]
+description = "未使用のファイル・export・依存が無いか確かめる（knip）"
+depends = ["setup"]
+run = "bunx --bun knip --treat-config-hints-as-errors"
+
+[tasks.typecheck]
+description = "型チェック（bun check。TypeScript 本体は入れていない）"
+depends = ["setup"]
+# hono/jsx と Preact の例は JSX の変換先が違い、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+run = [
+  "bun check --no-script -p .",
+  "bun check --no-script -p examples/hono",
+  "bun check --no-script -p examples/preact",
+  "bun check --no-script -p examples/nextjs",
+  "bun check --no-script -p examples/astro",
+  "bun check --no-script -p examples/nuxt",
+  "bun check --no-script -p examples/sveltekit",
+]
+
+# --- テスト --------------------------------------------------------------------
+# bun test は --isolate で回す（試験ファイルごとに新しいグローバルとモジュール）。happy-dom の window は
+# 試験ファイルごとに作り直すが、React のスケジューラーや Vue・Svelte は読み込まれた時点の
+# setImmediate・document を握り続けるので、共有すると前のファイルの閉じた window を使い続けて固まる。
+
+[tasks.test]
+description = "bun test（CSF の解析・合成・インデックス・静的ビルド・dev サーバー）"
+depends = ["setup"]
+run = "bun test --isolate"
+
+[tasks."test:changed"]
+description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
+depends = ["setup"]
+# 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
+run = "bun test --isolate --changed=origin/main"
+
+[tasks."test:coverage"]
+description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
+depends = ["setup"]
+run = ["bun test --isolate --coverage", "bun scripts/coverageCheck.ts"]
+
+[tasks."test:stories"]
+description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"
+depends = ["setup"]
+# Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
+run = [
+  "bun src/cli.ts test --cwd examples/react",
+  "bun src/cli.ts test --cwd examples/hono",
+  "bun src/cli.ts test --cwd examples/vanilla",
+  "bun src/cli.ts test --cwd examples/preact",
+  "bun src/cli.ts test --cwd examples/vue",
+  "bun src/cli.ts test --cwd examples/svelte",
+  "bun src/cli.ts test --cwd examples/lit",
+  "bun src/cli.ts test --cwd examples/nextjs",
+  "bun src/cli.ts test --cwd examples/astro",
+  "bun src/cli.ts test --cwd examples/nuxt",
+  "bun src/cli.ts test --cwd examples/sveltekit",
+  "bun src/cli.ts test --cwd examples/tailwind",
+]
+
+[tasks."test:examples"]
+description = "例のカタログの全ストーリーを bun test で回す（web-catalog/bun-test。happy-dom の上で描画・play・a11y）"
+depends = ["setup"]
+# 例ごとの tsconfig（hono は JSX の変換先が違う）と bunfig（happy-dom の preload）を効かせるため、フォルダに入って回す
+dir = "examples"
+run = [
+  "cd react && bun test",
+  "cd vanilla && bun test",
+  "cd hono && bun test",
+  "cd tailwind && bun test",
+]
+
+[tasks."test:visual"]
+description = "例のカタログの全ストーリーを撮り、手元の基準画像（examples/*/__visual__/）と比べる。最初の 1 回は基準を作る"
+depends = ["setup"]
+# 差分は examples/*/catalog-visual-report/index.html。このリポジトリでは基準画像をコミットしない
+# （OS とフォントで画素が変わるため。CI は test:visual:base で PR の base と比べる）
+run = [
+  "bun src/cli.ts test --visual --cwd examples/react",
+  "bun src/cli.ts test --visual --cwd examples/hono",
+  "bun src/cli.ts test --visual --cwd examples/vanilla",
+  "bun src/cli.ts test --visual --cwd examples/tailwind",
+]
+
+[tasks."test:visual:update"]
+description = "手元の基準画像をいまの見た目で撮り直す（変える前に 1 回回しておくと、変えた後の test:visual が差分を出す）"
+depends = ["setup"]
+run = [
+  "bun src/cli.ts test --update --cwd examples/react",
+  "bun src/cli.ts test --update --cwd examples/hono",
+  "bun src/cli.ts test --update --cwd examples/vanilla",
+  "bun src/cli.ts test --update --cwd examples/tailwind",
+]
+
+[tasks."test:visual:base"]
+description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
+depends = ["setup"]
+run = "scripts/visual-against-base.sh"
+
+[tasks."test:install"]
+description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
+depends = ["setup"]
+# 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
+run = "tests/install.sh"
+
+# --- 依存・シークレット --------------------------------------------------------
+
+[tasks.audit]
+description = "依存に既知の脆弱性が無いか調べる（osv-scanner）"
+# osv-scanner は単一バイナリで、ロックファイルをテキストとして読むだけなので setup は要らない。
+# `--recursive` ではなく `-L` で名指しする（作業ツリーを歩かない／ファイルが消えたら落ちる）。
+run = "osv-scanner scan source --config osv-scanner.toml -L bun.lock"
+
+# gitleaks の 3 つは「見る範囲」だけが違う。オプションは揃えてある。
+# --redact で検出した鍵そのものは端末に出さず、-v でどこにあるかは出す。
+[tasks."secrets:staged"]
+description = "コミットしようとしている差分にシークレットが無いか調べる（pre-commit）"
+run = "gitleaks git --staged -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."secrets:pr"]
+description = "main から分かれて以降のコミットを調べる（CI）"
+# `origin/main..HEAD` は「このブランチにだけあるコミット」。main への push では空になり 0 で終わる。
+run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks.secrets]
+description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"
+run = "gitleaks git -v --redact --no-banner --config .gitleaks.toml"
+
+[tasks."update:deps"]
+description = "npm の依存をまとめて上げる（対話式）。上げたら bun.lock も一緒にコミットする"
+depends = ["setup"]
+run = "bunx syncpack update -i"
+
+# --- 関門 ----------------------------------------------------------------------
+
+[tasks.check]
+description = "CI と同じ検査を手元でまとめて回す（ネットワークが要る audit を除く）"
+depends = [
+  "fmt:check",
+  "lint",
+  "lint:files",
+  "lint:deps",
+  "lint:unused",
+  "lint:actions",
+  "typecheck",
+  "test:coverage",
+  "test:examples",
+]
+
+[tasks."check:push"]
+description = "push 前の関門（pre-push）。数秒で終わるものだけ。lint と試験は main から変えたところだけ（全部は CI が回す）"
+depends = ["fmt:check", "lint:changed", "lint:files", "lint:deps", "typecheck", "test:changed"]

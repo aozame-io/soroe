@@ -6,69 +6,114 @@
  *   render(Primary());                    // -> React element / HTML / Node
  *   Primary.args                          // composed args
  */
-import { prepareStory, storiesOf, type CsfModule } from './compose.ts';
-import type { Args, Meta, Preview, StoryContext } from './types.ts';
+import { readAnnotations } from './annotations';
+import { createContext, prepareStory, storiesOf, type CsfModule } from './compose';
+import { playExtras } from './instrument';
+import type { Args, Parameters, Preview } from './types';
 
-export interface ComposedStory<TArgs = Args> {
-  (extraArgs?: Partial<TArgs>): unknown;
+type PlayContext<TArgs> = { canvasElement: HTMLElement; args?: Partial<TArgs> | undefined };
+
+export type ComposedStory<TArgs extends Args = Args> = ((extraArgs?: Partial<TArgs>) => unknown) & {
   id: string;
   storyName: string;
-  args: TArgs;
+  args: Args;
   argTypes: Record<string, unknown>;
-  parameters: Record<string, any>;
+  parameters: Parameters;
   tags: string[];
   /** Run the play function against an element where the story is mounted. */
-  play?: (context: { canvasElement: HTMLElement; args?: Partial<TArgs> }) => Promise<void>;
-}
+  play?: ((context: PlayContext<TArgs>) => Promise<void>) | undefined;
+};
+
+type ComposeOptions = {
+  exportName?: string | undefined;
+  preview?: Preview | undefined;
+  defaultRender?: ((component: unknown, args: Args) => unknown) | undefined;
+};
 
 let globalAnnotations: Preview = {};
+
 /** Apply the same global annotations as your preview file. */
-export function setProjectAnnotations(preview: Preview) {
+export function setProjectAnnotations(preview: Preview): void {
   globalAnnotations = preview;
 }
 
-export function composeStory<TArgs = Args>(
-  story: unknown,
-  meta: Meta<any>,
-  options: { exportName?: string; preview?: Preview; defaultRender?: (component: unknown, args: Args) => unknown } = {},
-): ComposedStory<TArgs> {
-  const exportName = options.exportName ?? (story as { name?: string })?.name ?? 'Story';
-  const prepared = prepareStory(exportName, story, meta, options.preview ?? globalAnnotations, meta.title ?? 'Composed', {
-    defaultRender: options.defaultRender,
-  });
-  const context = (args: Args, canvasElement: HTMLElement = undefined as unknown as HTMLElement): StoryContext => ({
-    id: prepared.id,
-    name: prepared.name,
-    title: prepared.title,
-    args,
-    argTypes: prepared.argTypes,
-    globals: {},
-    parameters: prepared.parameters,
-    viewMode: 'story',
-    canvasElement,
-  });
-  const composed = ((extraArgs: Partial<TArgs> = {}) => prepared.unboundStoryFn(context({ ...prepared.initialArgs, ...extraArgs }))) as ComposedStory<TArgs>;
-  composed.id = prepared.id;
-  composed.storyName = prepared.name;
-  composed.args = prepared.initialArgs as TArgs;
-  composed.argTypes = prepared.argTypes;
-  composed.parameters = prepared.parameters;
-  composed.tags = prepared.tags;
-  if (prepared.play) {
-    composed.play = async ({ canvasElement, args }) => {
-      const ctx = context({ ...prepared.initialArgs, ...args }, canvasElement);
-      await prepared.play!({ ...ctx, step: async (_label, fn) => void (await fn()) });
-    };
-  }
-  return composed;
+/**
+ * Outside a browser there is no element to render into; stories that touch
+ * `canvasElement` need a DOM (happy-dom etc.) and should call `play` with a real one.
+ */
+function detachedElement(): HTMLElement {
+  if (typeof document !== 'undefined') return document.createElement('div');
+  const placeholder: unknown = {};
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- DOM が無い実行環境（bun test 等）での置き物。render 関数が canvasElement を使わない限り触られない
+  return placeholder as HTMLElement;
 }
+
+function storyName(story: unknown): string | undefined {
+  const { name } = readAnnotations(story);
+  if (name !== undefined) return name;
+  return typeof story === 'function' && story.name !== '' ? story.name : undefined;
+}
+
+export function composeStory<TArgs extends Args = Args>(
+  story: unknown,
+  meta: unknown,
+  options: ComposeOptions = {},
+): ComposedStory<TArgs> {
+  const exportName = options.exportName ?? storyName(story) ?? 'Story';
+  const prepared = prepareStory(
+    exportName,
+    story,
+    meta,
+    options.preview ?? globalAnnotations,
+    readAnnotations(meta).title ?? 'Composed',
+    { defaultRender: options.defaultRender },
+  );
+  const { play } = prepared;
+  const run = (extraArgs: Partial<TArgs> = {}): unknown =>
+    prepared.unboundStoryFn(
+      createContext(prepared, { ...prepared.initialArgs, ...extraArgs }, {}, detachedElement()),
+    );
+  return Object.assign(run, {
+    id: prepared.id,
+    storyName: prepared.name,
+    args: prepared.initialArgs,
+    argTypes: prepared.argTypes,
+    parameters: prepared.parameters,
+    tags: prepared.tags,
+    play:
+      play === undefined
+        ? undefined
+        : async ({ canvasElement, args }: PlayContext<TArgs>): Promise<void> => {
+            const ctx = createContext(
+              prepared,
+              { ...prepared.initialArgs, ...args },
+              {},
+              canvasElement,
+            );
+            await play({
+              ...ctx,
+              ...(await playExtras(canvasElement)),
+              step: async (_label, fn) => {
+                await fn();
+              },
+            });
+          },
+  });
+}
+
+export type ComposedStories<T extends CsfModule> = Record<
+  Exclude<keyof T, 'default' | '__namedExportsOrder'>,
+  ComposedStory
+>;
 
 export function composeStories<T extends CsfModule>(
   mod: T,
-  options: { preview?: Preview; defaultRender?: (component: unknown, args: Args) => unknown } = {},
-): { [K in Exclude<keyof T, 'default' | '__namedExportsOrder'>]: ComposedStory } {
-  const meta = mod.default ?? {};
-  const out: Record<string, ComposedStory> = {};
-  for (const name of storiesOf(mod)) out[name] = composeStory(mod[name], meta, { ...options, exportName: name });
-  return out as any;
+  options: Omit<ComposeOptions, 'exportName'> = {},
+): ComposedStories<T> {
+  const entries = storiesOf(mod).map((name) => [
+    name,
+    composeStory(mod[name], mod['default'], { ...options, exportName: name }),
+  ]);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 実行時に storiesOf で選んだ export 名と、型の上の export 名は同じ集合（default と __namedExportsOrder 以外）
+  return Object.fromEntries(entries) as ComposedStories<T>;
 }

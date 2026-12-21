@@ -2,10 +2,16 @@
  * Public types. Intentionally close to Storybook's CSF3 so existing stories
  * can be migrated with (almost) no changes.
  */
+/* oxlint-disable typescript/no-explicit-any -- 公開の型は Storybook の CSF と同じく any で受ける。unknown にすると利用者の render 関数で毎回 args を絞り込むことになり、移行の手間が増える。内部のコードは UnknownArgs（unknown）で扱う */
+
+import type { BoundFunctions, queries } from '@testing-library/dom';
+import type { UserEvent } from '@testing-library/user-event';
 
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
 export type Parameters = Record<string, any>;
+/** Internal counterpart of `Args`: values are not trusted until narrowed. */
+export type UnknownArgs = Record<string, unknown>;
 
 export type ControlType =
   | 'text'
@@ -22,18 +28,18 @@ export type ControlType =
   | 'inline-check'
   | 'object';
 
-export interface ControlConfig {
+export type ControlConfig = {
   type: ControlType;
   min?: number;
   max?: number;
   step?: number;
   presetColors?: string[];
   labels?: Record<string, string>;
-}
+};
 
-export interface ArgType {
+export type ArgType = {
   name?: string;
-  description?: string;
+  description?: string | undefined;
   /** `false` hides the control. A string is shorthand for `{ type }`. */
   control?: ControlType | ControlConfig | false;
   options?: readonly any[];
@@ -46,11 +52,23 @@ export interface ArgType {
     defaultValue?: { summary?: string };
   };
   type?: string | { name: string; required?: boolean };
-}
+  /** Show the control only when another arg (or a global) matches. */
+  if?: ArgCondition;
+  /** Map option keys (what the control shows and the URL stores) to the values the story receives. */
+  mapping?: Record<string, unknown>;
+};
+
+/** `{ arg: 'outlined' }` = shown when truthy. `truthy`, `exists`, `eq` and `neq` refine the test. */
+export type ArgCondition = ({ arg: string; global?: never } | { global: string; arg?: never }) & {
+  truthy?: boolean;
+  exists?: boolean;
+  eq?: unknown;
+  neq?: unknown;
+};
 
 export type ArgTypes<TArgs = Args> = { [K in keyof TArgs]?: ArgType } & Record<string, ArgType>;
 
-export interface StoryContext<TArgs = Args> {
+export type StoryContext<TArgs = Args> = {
   id: string;
   name: string;
   title: string;
@@ -61,7 +79,9 @@ export interface StoryContext<TArgs = Args> {
   viewMode: 'story' | 'docs';
   /** Root element the story is rendered into. */
   canvasElement: HTMLElement;
-}
+  /** Merged results of every loader, available after loaders ran. */
+  loaded?: Record<string, any> | undefined;
+};
 
 /** What a renderer can mount. React element, DOM node, HTML string, ... */
 export type RenderResult = unknown;
@@ -73,21 +93,36 @@ export type Decorator<TArgs = Args> = (
   context: StoryContext<TArgs>,
 ) => RenderResult;
 
-export type PlayFunction<TArgs = Args> = (
-  context: StoryContext<TArgs> & { step: (label: string, fn: () => unknown) => Promise<void> },
-) => unknown | Promise<unknown>;
+/** What a `play` function gets on top of the story context (as in Storybook 9). */
+export type PlayContext<TArgs = Args> = StoryContext<TArgs> & {
+  step: (label: string, fn: () => unknown) => Promise<void>;
+  /** Testing Library queries bound to the story's canvas (`within(canvasElement)`). */
+  canvas: BoundFunctions<typeof queries>;
+  /** `userEvent.setup()`, listed in the Interactions panel. */
+  userEvent: UserEvent;
+};
 
-export type LoaderFunction<TArgs = Args> = (context: StoryContext<TArgs>) => Promise<Record<string, any>> | Record<string, any>;
+export type PlayFunction<TArgs = Args> = (context: PlayContext<TArgs>) => unknown;
 
-export interface Annotations<TArgs = Args> {
+export type LoaderFunction<TArgs = Args> = (
+  context: StoryContext<TArgs>,
+) => Promise<Record<string, any>> | Record<string, any>;
+
+/** Runs before each render (after loaders). May return a cleanup that runs before the next render or on unmount. */
+export type BeforeEach<TArgs = Args> = (context: StoryContext<TArgs>) => unknown;
+
+export type Annotations<TArgs = Args> = {
   args?: Partial<TArgs>;
   argTypes?: ArgTypes<TArgs>;
   parameters?: Parameters;
   decorators?: Decorator<TArgs>[];
   loaders?: LoaderFunction<TArgs>[];
+  beforeEach?: BeforeEach<TArgs> | BeforeEach<TArgs>[];
   render?: StoryFn<TArgs>;
   tags?: string[];
-}
+  /** Meta / story: fix toolbar globals for these stories (the toolbar shows them locked). */
+  globals?: Globals;
+};
 
 export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => any
   ? P
@@ -95,7 +130,7 @@ export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => an
     ? P
     : Args;
 
-export interface Meta<TCmpOrArgs = Args> extends Annotations<MetaArgs<TCmpOrArgs>> {
+export type Meta<TCmpOrArgs = Args> = {
   /** Sidebar path, e.g. `"Inputs/Button"`. Defaults to the file path. */
   title?: string;
   component?: TCmpOrArgs extends Args ? unknown : TCmpOrArgs;
@@ -104,14 +139,18 @@ export interface Meta<TCmpOrArgs = Args> extends Annotations<MetaArgs<TCmpOrArgs
   id?: string;
   includeStories?: string[] | RegExp;
   excludeStories?: string[] | RegExp;
-}
+} & Annotations<MetaArgs<TCmpOrArgs>>;
 
-type MetaArgs<T> = T extends (...args: any[]) => any ? ComponentProps<T> : T extends Args ? T : Args;
+type MetaArgs<T> = T extends (...args: any[]) => any
+  ? ComponentProps<T>
+  : T extends Args
+    ? T
+    : Args;
 
-export interface StoryAnnotations<TArgs = Args> extends Annotations<TArgs> {
+export type StoryAnnotations<TArgs = Args> = {
   name?: string;
   play?: PlayFunction<TArgs>;
-}
+} & Annotations<TArgs>;
 
 /** CSF3 story object. `StoryObj<typeof meta>` or `StoryObj<typeof Button>`. */
 export type StoryObj<T = Args> = StoryAnnotations<
@@ -128,12 +167,12 @@ export type StoryObj<T = Args> = StoryAnnotations<
 export type Story<TArgs = Args> = StoryFn<TArgs> & StoryAnnotations<TArgs>;
 
 /** Global annotations exported from the `preview` file. */
-export interface Preview extends Annotations {
+export type Preview = {
   globalTypes?: Record<string, GlobalType>;
   initialGlobals?: Globals;
-}
+} & Annotations;
 
-export interface GlobalType {
+export type GlobalType = {
   description?: string;
   defaultValue?: any;
   toolbar?: {
@@ -141,10 +180,10 @@ export interface GlobalType {
     icon?: string;
     items: (string | { value: any; title: string; icon?: string })[];
   };
-}
+};
 
 /** Entry of the generated story index (`index.json`). */
-export interface IndexEntry {
+export type IndexEntry = {
   id: string;
   title: string;
   name: string;
@@ -153,29 +192,34 @@ export interface IndexEntry {
   type: 'story' | 'docs';
   tags: string[];
   /** Original source of the story export (best effort, static). */
-  source?: string;
+  source?: string | undefined;
   /** JSDoc above the meta (docs entries) or the story export, rendered to HTML. */
-  description?: string;
+  description?: string | undefined;
   /** Rendered HTML of a standalone Markdown docs page. */
-  html?: string;
-}
+  html?: string | undefined;
+  /** Docs pages: importPaths of the CSF files the page uses (Storybook's `storiesImports`). */
+  storiesImports?: string[] | undefined;
+  /** Stories: always `'story'` here (Storybook also has `'test'`). */
+  subtype?: 'story' | undefined;
+};
 
-export interface StoryIndex {
-  v: 1;
+/** `index.json`, in Storybook's v5 format (plus a few extra fields this tool reads). */
+export type StoryIndex = {
+  v: 5;
   entries: Record<string, IndexEntry>;
-}
+};
 
-export interface RendererModule {
+export type RendererModule = {
   /**
    * Mount the story into `el`. `storyFn` runs the decorated story; renderers
    * should call it inside their own component model (e.g. a React component)
    * so hooks in decorators/render functions work. Called again on re-render.
    */
-  render(storyFn: () => RenderResult, el: HTMLElement, context: StoryContext): void | Promise<void>;
+  render: (storyFn: () => RenderResult, el: HTMLElement, context: StoryContext) => Promise<void>;
   /** Clean up everything mounted into `el`. */
-  unmount(el: HTMLElement): void | Promise<void>;
+  unmount: (el: HTMLElement) => void;
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
-  defaultRender?(component: unknown, args: Args): RenderResult;
+  defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
-  sourceSnippet?(component: unknown, args: Args, name: string): string | undefined;
-}
+  sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+};

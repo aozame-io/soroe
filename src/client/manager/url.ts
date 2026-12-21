@@ -1,0 +1,74 @@
+/** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
+import { refIframeUrl } from '../../refs';
+import { buildArgsParam, parseArgsParam } from '../../urlArgs';
+import { refEntryOf } from './refs';
+import { state } from './state';
+
+const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
+
+/** `a=b&c=d`, leaving `args` / `globals` as built (their `:` and `;` stay readable). */
+function query(entries: [string, string][]): string {
+  return entries
+    .filter(([, v]) => v !== '')
+    .map(([k, v]) => `${k}=${v}`)
+    .join('&');
+}
+
+const encodePath = (path: string): string => encodeURIComponent(path).replaceAll('%2F', '/');
+
+/** `args=` exactly as it is in the address bar now. */
+const rawArgs = (): string => /[?&]args=(?<v>[^&]*)/u.exec(location.search)?.groups?.['v'] ?? '';
+
+/** URL args stay as they are until the preview has applied them (`storyPrepared`). */
+let pendingUrlArgs = false;
+
+export function urlArgsApplied(): void {
+  pendingUrlArgs = false;
+}
+
+function argsParam(): string {
+  return pendingUrlArgs ? rawArgs() : buildArgsParam(state.initialArgs, state.args);
+}
+
+function globalsParam(): string {
+  return buildArgsParam(state.initialGlobals, state.globals);
+}
+
+export function syncUrl(replace = true): void {
+  const path = state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`;
+  const url = `?${query([
+    ['path', encodePath(path)],
+    ['args', argsParam()],
+    ['globals', globalsParam()],
+  ])}`;
+  if (url === location.search) return;
+  if (replace) history.replaceState(null, '', url);
+  else history.pushState(null, '', url);
+}
+
+export function readUrl(): void {
+  const params = new URLSearchParams(location.search);
+  const groups = PATH.exec(params.get('path') ?? '')?.groups;
+  const id = groups?.['id'];
+  if (id !== undefined) {
+    state.viewMode = groups?.['mode'] === 'docs' ? 'docs' : 'story';
+    state.selectedId = id;
+  }
+  const args = parseArgsParam(params.get('args'));
+  state.urlArgs = Object.keys(args).length > 0 ? args : undefined;
+  pendingUrlArgs = state.urlArgs !== undefined;
+  state.globals = { ...state.globals, ...parseArgsParam(params.get('globals')) };
+}
+
+/** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */
+export function iframeUrl(): string {
+  if (state.selectedId === undefined) return 'iframe.html';
+  const ref = refEntryOf(state.selectedId);
+  if (ref !== undefined) return refIframeUrl(ref);
+  return `iframe.html?${query([
+    ['id', encodeURIComponent(state.selectedId)],
+    ['viewMode', state.viewMode],
+    ['args', argsParam()],
+    ['globals', buildArgsParam({}, state.globals)],
+  ])}`;
+}
