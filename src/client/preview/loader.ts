@@ -30,19 +30,30 @@ export async function fetchIndex(url = './index.json'): Promise<StoryIndex> {
   return data;
 }
 
-export function createLoader(importers: Record<string, () => Promise<CsfModule>>) {
+export type Loader = {
+  load: (importPath: string) => Promise<CsfModule>;
+  /** Swap in a module the dev server hot-updated. */
+  replace: (importPath: string, mod: CsfModule) => void;
+};
+
+export function createLoader(importers: Record<string, () => Promise<CsfModule>>): Loader {
   const modules = new Map<string, Promise<CsfModule>>();
-  return (importPath: string): Promise<CsfModule> => {
-    const cached = modules.get(importPath);
-    if (cached !== undefined) return cached;
-    const importer = importers[importPath];
-    if (importer === undefined) {
-      return Promise.reject(
-        new Error(`No importer for ${importPath}. Is the file matched by the "stories" glob?`),
-      );
-    }
-    const loading = importer();
-    modules.set(importPath, loading);
-    return loading;
+  return {
+    load(importPath) {
+      const cached = modules.get(importPath);
+      if (cached !== undefined) return cached;
+      const importer = importers[importPath];
+      if (importer === undefined) {
+        return Promise.reject(
+          new Error(`No importer for ${importPath}. Is the file matched by the "stories" glob?`),
+        );
+      }
+      const loading = importer();
+      modules.set(importPath, loading);
+      return loading;
+    },
+    replace(importPath, mod) {
+      modules.set(importPath, Promise.resolve(mod));
+    },
   };
 }
