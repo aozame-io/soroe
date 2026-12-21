@@ -1,7 +1,18 @@
 # Environment variables
 
-Code in the canvas runs in the browser, where `process.env` does not exist. Replace the expressions you
-need at build time with `define` in `web-catalog.config.ts`; the values are inserted as code, so strings
+Code in the canvas runs in the browser, where `process.env` does not exist. As in Storybook, variables
+whose names start with `STORYBOOK_` (in the shell or in `.env` files) are available to stories as
+`process.env.STORYBOOK_NAME`, and the `env` option adds more:
+
+```ts file=web-catalog.config.ts project=env
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  env: (env) => ({ ...env, API_URL: process.env['API_URL'] ?? 'https://api.example.com' }),
+});
+```
+
+`env` can also be an object of names and values. For other expressions, replace them with `define` in `web-catalog.config.ts`; the values are inserted as code, so strings
 must be JSON-encoded:
 
 ```ts file=web-catalog.config.ts
@@ -25,4 +36,6 @@ and `$env/*/public` for [SvelteKit](../get-started/frameworks/sveltekit.md).
 
 Only put values in `define` that may be public: they end up in the built JavaScript.
 
-**Not yet supported:** Storybook's `env` option and the automatic `STORYBOOK_*` variables.
+On the dev server, Bun's bundler takes no `define`, so `process.env.NAME` and plain names
+(`__APP_VERSION__`) are set at run time instead; other expressions, such as `import.meta.env.NAME`,
+are replaced in builds only.

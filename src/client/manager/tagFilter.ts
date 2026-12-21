@@ -89,6 +89,7 @@ export function hiddenFromPanel(): Set<string> {
 /** Whether the entry may ever show in the sidebar (`dev` tag, `hideFromSidebar`). */
 function staticallyVisible(e: IndexEntry, hidden: Set<string>): boolean {
   if (e.tags.some((t) => hidden.has(t))) return false;
+  if (config.docsMode && e.type !== 'docs') return false;
   const autodocs =
     e.type === 'docs' && !e.tags.includes('attached-mdx') && !e.tags.includes('unattached-mdx');
   // Composed catalogs (older Storybooks) may have no `dev` tag at all.

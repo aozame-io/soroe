@@ -133,3 +133,17 @@ export const Source = block((props: Of & { code?: string; language?: string }): 
   );
   return pre;
 });
+
+export {
+  ColorItem,
+  ColorPalette,
+  IconGallery,
+  IconItem,
+  Typeset,
+  Unstyled,
+  Wrapper,
+  type Colors,
+  type TypesetProps,
+} from './designBlocks';
+export { Anchor, anchorBlockIdFromId, Heading, Markdown, Subheading } from './textBlocks';
+export type { TocParameters } from '../preview/toc';

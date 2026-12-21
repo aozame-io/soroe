@@ -13,6 +13,7 @@ import {
 } from 'preact';
 import { useEffect } from 'preact/hooks';
 
+import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
@@ -125,3 +126,6 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
   if (children === undefined || children === null) return `<${tag}${attrs} />`;
   return `<${tag}${attrs}>${typeof children === 'string' ? children : '{children}'}</${tag}>`;
 }
+
+/** Arg types from the component's props type (`__docgenInfo`, added at build time by docgen/plugin.ts). */
+export const extractArgTypes: RendererModule['extractArgTypes'] = argTypesFromDocgen;

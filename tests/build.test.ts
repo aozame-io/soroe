@@ -37,6 +37,15 @@ test('static build produces a self-contained catalog', async () => {
   expect(iframe).not.toContain('<style>');
   expect(index).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
   expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js">/u);
+  // the docgen of Button (props, doc comments, enum values, defaults) ships with its stories
+  const chunks = await Promise.all(
+    res.files.filter((f) => f.endsWith('.js')).map((f) => Bun.file(join(outDir, f)).text()),
+  );
+  const chunk = chunks.find((c) => c.includes('{displayName:"Button"')) ?? '';
+  expect(chunk).toContain('{displayName:"Button"');
+  expect(chunk).toContain('description:"Visual style of the button"');
+  expect(chunk).toContain(`raw:'"small" | "medium" | "large"'`);
+  expect(chunk).toContain(`defaultValue:{value:"'medium'"}`);
 });
 
 test('a rebuild of unchanged sources gives the same file names', async () => {

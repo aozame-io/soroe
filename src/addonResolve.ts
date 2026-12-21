@@ -11,7 +11,7 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { AddonEntry } from './define';
+import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
@@ -57,6 +57,9 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@storybook/addon-links': 'web-catalog/addons/links',
   '@storybook/addon-designs': 'web-catalog/addons/design',
   'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
+  'storybook-addon-tag-badges': 'web-catalog/addons/tag-badges',
+  'storybook-dark-mode': 'web-catalog/addons/dark-mode',
+  '@vueless/storybook-dark-mode': 'web-catalog/addons/dark-mode',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -224,4 +227,20 @@ export async function resolveAddons(
   }
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   return [...byId.values()].filter((a) => !builtin.has(a.id) || features[a.id] !== false);
+}
+
+/** `features` from a config file: only boolean values are kept. */
+export function toFeatures(value: unknown): Features | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
+}
+
+/** `addons` from a config file: names, or `{ name, options }`. */
+export function toAddons(value: unknown): AddonEntry[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.flatMap((v: unknown): AddonEntry[] => {
+    if (typeof v === 'string') return [v];
+    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
+    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
+  });
 }

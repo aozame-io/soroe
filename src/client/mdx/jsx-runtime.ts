@@ -41,10 +41,24 @@ function setProp(el: HTMLElement, key: string, value: unknown): void {
   }
 }
 
+const HEADING = /^h[1-6]$/u;
+// Elements are built from the inside out, so an SVG child cannot ask its parent for the namespace
+const SVG_TAGS = new Set(
+  'svg g path circle ellipse line polyline polygon rect defs use symbol text tspan textPath linearGradient radialGradient stop clipPath mask pattern marker foreignObject'.split(
+    ' ',
+  ),
+);
+
 function element(tag: string, props: Props): HTMLElement {
-  const el = document.createElement(tag);
+  const el = SVG_TAGS.has(tag)
+    ? // An SVGElement has the same API used here (attributes, style, events, append)
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 上の注記
+      (document.createElementNS('http://www.w3.org/2000/svg', tag) as unknown as HTMLElement)
+    : document.createElement(tag);
   for (const [k, v] of Object.entries(props)) setProp(el, k, v);
   append(el, props['children']);
+  // Markdown headings get ids, as Storybook's MDX setup does with rehype-slug
+  if (HEADING.test(tag) && el.id === '') el.id = activeScope().slugger.slug(el.textContent);
   return el;
 }
 

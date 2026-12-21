@@ -151,6 +151,8 @@ type Analyzed = {
   code: string;
   key: string;
   entries: IndexEntry[];
+  /** The meta's own tags, for MDX pages attached to the file. */
+  metaTags: string[];
   sources: Record<string, string>;
 };
 const analyzed = new Map<string, Analyzed>();
@@ -167,20 +169,21 @@ function entriesCached(
   rel: string,
   titleSpecs: Specs,
   projectTags: string[],
-): IndexEntry[] {
+): Pick<Analyzed, 'entries' | 'metaTags'> {
   const hit = analyzed.get(file);
   const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
-  if (hit?.code === code && hit.key === key) return hit.entries;
+  if (hit?.code === code && hit.key === key) return hit;
   const info = analyzeCsf(code, file, rel, titleSpecs);
   const entries = entriesForFile(info, rel, projectTags);
   const sources = Object.fromEntries(
     info.stories.flatMap((st) => (st.source === undefined ? [] : [[st.exportName, st.source]])),
   );
-  analyzed.set(file, { code, key, entries, sources });
-  return entries;
+  analyzed.set(file, { code, key, entries, metaTags: info.tags, sources });
+  return { entries, metaTags: info.tags };
 }
 
-type FileResult = { entries: IndexEntry[]; error?: string };
+/** `meta`: importPath and the meta's own tags (for attached MDX pages). */
+type FileResult = { entries: IndexEntry[]; meta?: readonly [string, string[]]; error?: string };
 
 async function indexFile(
   config: ResolvedConfig,
@@ -190,7 +193,8 @@ async function indexFile(
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    return { entries: entriesCached(code, file, rel, config.titleSpecs, projectTags) };
+    const { entries, metaTags } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
+    return { entries, meta: [`./${rel}`, metaTags] };
   } catch (error) {
     return {
       entries: [],
@@ -217,6 +221,18 @@ function isAutodocs(e: IndexEntry): boolean {
   return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
 }
 
+/** `build --test` (Storybook's `build.test`) leaves docs pages out. */
+function keptInTestBuild(e: IndexEntry, test: ResolvedConfig['testBuild']): boolean {
+  if (test === undefined || e.type !== 'docs') return true;
+  return isAutodocs(e) ? !test.disableAutoDocs : !test.disableMDXEntries;
+}
+
+/** Storybook's `docs.defaultName`: docs pages that got the default name take this one (and its id). */
+function named(e: IndexEntry, name: string): IndexEntry {
+  if (e.type !== 'docs' || e.name !== 'Docs' || name === 'Docs') return e;
+  return { ...e, name, id: e.id.replace(/--docs$/u, `--${sanitize(name)}`) };
+}
+
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
@@ -230,9 +246,14 @@ export async function buildIndex(
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
-  const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries)));
+  const metaTags = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
+  const tags = { projectTags, metaTags };
+  const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries, tags)));
   const entries = new Map<string, IndexEntry>();
-  for (const e of [...csfEntries, ...pages, ...mdxEntries]) {
+  const all = [...csfEntries, ...pages, ...mdxEntries]
+    .map((e) => named(e, config.docsDefaultName))
+    .filter((e) => keptInTestBuild(e, config.testBuild));
+  for (const e of all) {
     const prev = entries.get(e.id);
     if (prev === undefined) {
       entries.set(e.id, e);

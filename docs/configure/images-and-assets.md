@@ -75,4 +75,14 @@ export default defineConfig({
 });
 ```
 
-**Not yet supported:** `previewBody` and `managerHead`.
+As in Storybook, each of `previewHead`, `previewBody` (the start of the canvas page's `<body>`) and
+`managerHead` (the catalog UI's `<head>`) can be a function that gets the HTML so far:
+
+```ts file=web-catalog.config.ts project=body
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  previewBody: (body) => `${body}<div id="portal-root"></div>`,
+  managerHead: (head) => `${head}<link rel="icon" href="/favicon.svg" />`,
+});
+```

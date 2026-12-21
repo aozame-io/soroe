@@ -1,0 +1,34 @@
+/** The manager page (`index.html`): the catalog UI around the preview iframe. */
+import { VERSION, type ManagerBundle } from './builder';
+import type { ResolvedConfig } from './config';
+
+/** `managerHead` (Storybook's main.ts option) goes last in `<head>`, so it can override the UI's styles. */
+export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: ManagerBundle): string {
+  const cfg = JSON.stringify({
+    title: config.title,
+    dev,
+    version: VERSION,
+    features: config.features,
+    tags: config.tags,
+    refs: config.refs,
+    docsMode: config.docsMode,
+  }).replaceAll('<', String.raw`\u003c`);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(config.title)}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./${bundle.css}">
+<script type="application/json" id="wc-config">${cfg}</script>
+<script type="module" src="./${bundle.js}"></script>
+${config.managerHead}
+</head>
+<body><div id="app"></div></body>
+</html>`;
+}
+
+function escapeHtml(s: string): string {
+  return s.replaceAll(/[&<>"']/gu, (c) => `&#${c.codePointAt(0) ?? 0};`);
+}

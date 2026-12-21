@@ -1,0 +1,219 @@
+{
+  "ProductCard": {
+    "file": "src/components/ProductCard.tsx",
+    "props": {
+      "product": {
+        "required": true,
+        "type": "Product"
+      },
+      "currency": {
+        "required": false,
+        "type": "string",
+        "default": "'USD'"
+      },
+      "onAddToCart": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "Button": {
+    "file": "src/components/Button.tsx",
+    "props": {
+      "label": {
+        "required": true,
+        "type": "string"
+      },
+      "variant": {
+        "required": false,
+        "type": "enum",
+        "values": ["\"primary\"", "\"secondary\"", "\"danger\""],
+        "default": "'secondary'"
+      },
+      "size": {
+        "required": false,
+        "type": "enum",
+        "values": ["\"sm\"", "\"md\"", "\"lg\""],
+        "default": "'md'"
+      },
+      "disabled": {
+        "required": false,
+        "type": "boolean",
+        "default": "false"
+      },
+      "loading": {
+        "required": false,
+        "type": "boolean",
+        "default": "false"
+      },
+      "type": {
+        "required": false,
+        "type": "enum",
+        "values": ["\"button\"", "\"submit\""],
+        "default": "'button'"
+      },
+      "onClick": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "Modal": {
+    "file": "src/components/Modal.tsx",
+    "props": {
+      "title": {
+        "required": true,
+        "type": "string"
+      },
+      "body": {
+        "required": true,
+        "type": "string"
+      },
+      "confirmLabel": {
+        "required": false,
+        "type": "string",
+        "default": "'Confirm'"
+      },
+      "destructive": {
+        "required": false,
+        "type": "boolean",
+        "default": "false"
+      },
+      "onConfirm": {
+        "required": false,
+        "type": "func"
+      },
+      "onClose": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "StatusBadge": {
+    "file": "src/components/StatusBadge.tsx",
+    "props": {
+      "status": {
+        "required": true,
+        "type": "enum",
+        "values": ["\"paid\"", "\"pending\"", "\"refunded\""]
+      }
+    }
+  },
+  "Tabs": {
+    "file": "src/components/Tabs.tsx",
+    "props": {
+      "tabs": {
+        "required": true,
+        "type": "Tab[]"
+      },
+      "initial": {
+        "required": false,
+        "type": "string"
+      },
+      "onChange": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "TextField": {
+    "file": "src/components/TextField.tsx",
+    "props": {
+      "label": {
+        "required": true,
+        "type": "string"
+      },
+      "name": {
+        "required": false,
+        "type": "string"
+      },
+      "type": {
+        "required": false,
+        "type": "enum",
+        "values": ["\"text\"", "\"email\"", "\"password\""],
+        "default": "'text'"
+      },
+      "value": {
+        "required": false,
+        "type": "string"
+      },
+      "placeholder": {
+        "required": false,
+        "type": "string"
+      },
+      "hint": {
+        "required": false,
+        "type": "string"
+      },
+      "error": {
+        "required": false,
+        "type": "string"
+      },
+      "onInput": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "OrdersTable": {
+    "file": "src/components/OrdersTable.tsx",
+    "props": {
+      "rows": {
+        "required": true,
+        "type": "Order[]"
+      },
+      "pageSize": {
+        "required": false,
+        "type": "number",
+        "default": "5"
+      }
+    }
+  },
+  "UserList": {
+    "file": "src/components/UserList.tsx",
+    "props": {
+      "endpoint": {
+        "required": false,
+        "type": "string",
+        "default": "'/api/users'"
+      }
+    }
+  },
+  "LoginForm": {
+    "file": "src/components/LoginForm.tsx",
+    "props": {
+      "error": {
+        "required": false,
+        "type": "string"
+      },
+      "submitting": {
+        "required": false,
+        "type": "boolean",
+        "default": "false"
+      },
+      "onSubmit": {
+        "required": false,
+        "type": "func"
+      }
+    }
+  },
+  "Dashboard": {
+    "file": "src/components/Dashboard.tsx",
+    "props": {
+      "storeName": {
+        "required": true,
+        "type": "string"
+      },
+      "orders": {
+        "required": true,
+        "type": "Order[]"
+      },
+      "current": {
+        "required": false,
+        "type": "enum",
+        "values": ["\"dashboard\"", "\"orders\"", "\"products\""],
+        "default": "'dashboard'"
+      }
+    }
+  }
+}

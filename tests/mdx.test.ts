@@ -33,6 +33,20 @@ test('attached MDX pages replace the generated docs page', async () => {
   expect(errors).toEqual([]);
   expect(index.entries['components-button--docs']?.importPath).toBe('./src/components/Button.mdx');
   expect(index.entries['components-button--docs']?.description).toContain('Buttons trigger');
+  // Tags as in Storybook: project tags, the attached CSF file's meta tags, then attached-mdx.
+  expect(index.entries['components-button--docs']?.tags).toEqual([
+    'dev',
+    'test',
+    'manifest',
+    'autodocs',
+    'attached-mdx',
+  ]);
+  expect(index.entries['guides-status-badges--docs']?.tags).toEqual([
+    'dev',
+    'test',
+    'manifest',
+    'unattached-mdx',
+  ]);
   expect(index.entries['guides-status-badges--docs']?.storiesImports).toEqual([
     './src/components/Badge.stories.tsx',
   ]);

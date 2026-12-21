@@ -6,17 +6,18 @@ import type {
   Features,
   RendererName,
   TagsOptions,
+  TestBuildOptions,
   UserConfig,
-  VisualConfig,
 } from './define';
-import { isRecord, stringArray, stringOr, stringRecord } from './guards';
-import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
+import { isRecord, stringArray } from './guards';
+import { setLogLevel, type LogLevel } from './log';
+import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
-import { resolveStaticDirs, toStaticDirEntries, type StaticDir } from './staticDirs';
-import { DEFAULT_STORIES, type TitleSpec, toStoriesEntries, toTitleSpec } from './storiesSpec';
-import type { StorySort, StorySortOrder } from './storySort';
-import { toTagsOptions } from './tagsOptions';
+import { resolveStaticDirs, type StaticDir } from './staticDirs';
+import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
+import type { StorySort } from './storySort';
+import { envDefines, resolveHtml, toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
@@ -29,6 +30,14 @@ export type ResolvedConfig = {
   manager?: string | undefined;
   staticDirs: StaticDir[];
   previewHead: string;
+  previewBody: string;
+  managerHead: string;
+  /** Storybook's `docs.defaultName`: name of generated and unnamed MDX docs pages. */
+  docsDefaultName: string;
+  /** Storybook's `docs.docsMode` (or `--docs`): only docs in the sidebar. */
+  docsMode: boolean;
+  /** `build --test`: the docs pages left out (Storybook's `build.test`). */
+  testBuild: { disableMDXEntries: boolean; disableAutoDocs: boolean } | undefined;
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
@@ -55,6 +64,8 @@ export type ResolvedConfig = {
   features: Features;
   /** Storybook's `tags` options (filter defaults, hidden tags). */
   tags: TagsOptions;
+  /** Props of JSX components read at build time (`typescript.reactDocgen` not `false`). */
+  docgen: boolean;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
@@ -66,6 +77,8 @@ export type ResolvedConfig = {
   /** Baseline folder, without the platform folder. */
   visualDir: string;
   visualReportDir: string;
+  /** Config `logLevel` (the CLI's `--loglevel` / `--quiet` win). */
+  logLevel: LogLevel | undefined;
 };
 
 const CONFIG_FILES = [
@@ -86,6 +99,8 @@ const PREVIEW_FILES = [
   'catalog.preview.ts',
   'catalog.preview.tsx',
 ];
+
+const DEFAULT_DOCS = ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
 
 const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: ownPath('#internal/renderers/react'),
@@ -109,80 +124,15 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-/** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
-function toUserConfig(value: unknown): UserConfig {
-  if (!isRecord(value)) return {};
-  return {
-    stories: toStoriesEntries(value['stories']),
-    docs: stringArray(value['docs']),
-    renderer: stringOr(value['renderer']),
-    preview: stringOr(value['preview']),
-    manager: stringOr(value['manager']),
-    staticDirs: toStaticDirEntries(value['staticDirs']),
-    outDir: stringOr(value['outDir']),
-    title: stringOr(value['title']),
-    port: typeof value['port'] === 'number' ? value['port'] : undefined,
-    previewHead: stringOr(value['previewHead']),
-    define: stringRecord(value['define']),
-    storySort: toStorySort(value['storySort']),
-    mocks: toMockSpecs(value['mocks']),
-    addons: toAddons(value['addons']),
-    framework: toAddons([value['framework']])?.[0],
-    features: toFeatures(value['features']),
-    tags: toTagsOptions(value['tags']),
-    managerMode:
-      value['managerMode'] === 'react' || value['managerMode'] === 'light'
-        ? value['managerMode']
-        : undefined,
-    refs: isRecord(value['refs'])
-      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
-      : undefined,
-    visual: toVisualConfig(value['visual']),
-  };
-}
-
-function toVisualConfig(value: unknown): VisualConfig | undefined {
-  if (value === undefined) return undefined;
-  const dir = isRecord(value) ? stringOr(value['dir']) : undefined;
-  const reportDir = isRecord(value) ? stringOr(value['reportDir']) : undefined;
-  return {
-    ...toVisualSettings(value),
-    ...(dir === undefined ? {} : { dir }),
-    ...(reportDir === undefined ? {} : { reportDir }),
-  };
-}
-
-function toFeatures(value: unknown): Features | undefined {
-  if (!isRecord(value)) return undefined;
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
-}
-
-function toAddons(value: unknown): AddonEntry[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v: unknown): AddonEntry[] => {
-    if (typeof v === 'string') return [v];
-    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
-    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
-  });
-}
-
-function isOrder(value: unknown): value is StorySortOrder {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string' || isOrder(v));
-}
-
-function toStorySort(value: unknown): StorySort | undefined {
-  if (typeof value === 'function') return (a, b) => Number(Reflect.apply(value, undefined, [a, b]));
-  if (!isRecord(value)) return undefined;
-  const { order, method } = value;
-  return {
-    ...(isOrder(order) ? { order } : {}),
-    ...(method === 'alphabetical' || method === 'configure' ? { method } : {}),
-  };
-}
+/** Command-line settings on top of the config: `--docs` and `build --test`. */
+export type ConfigOverrides = Partial<UserConfig> & {
+  docsMode?: boolean | undefined;
+  test?: boolean | undefined;
+};
 
 export async function loadConfig(
   rootArg = process.cwd(),
-  overrides: Partial<UserConfig> = {},
+  { docsMode, test, ...overrides }: ConfigOverrides = {},
 ): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
   const configFile = await firstExisting(root, CONFIG_FILES);
@@ -191,6 +141,7 @@ export async function loadConfig(
     configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
   const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
   const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
+  if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
   const preview =
@@ -201,7 +152,8 @@ export async function loadConfig(
   const rendererPath = resolveRenderer(rendererName, abs);
   const staticDirs = await resolveStaticDirs(user.staticDirs, root);
   const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
-  const docs = user.docs ?? ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'];
+  const docsOptions = Array.isArray(user.docs) ? {} : (user.docs ?? {});
+  const docs = Array.isArray(user.docs) ? user.docs : DEFAULT_DOCS;
 
   return {
     root,
@@ -218,16 +170,26 @@ export async function loadConfig(
     outDir: abs(user.outDir ?? 'catalog-static'),
     title: user.title ?? 'Web Catalog',
     port: user.port ?? 6006,
-    previewHead: user.previewHead ?? '',
-    define: user.define ?? {},
+    previewHead: resolveHtml(user.previewHead),
+    previewBody: resolveHtml(user.previewBody),
+    managerHead: resolveHtml(user.managerHead),
+    docsDefaultName: docsOptions.defaultName ?? 'Docs',
+    docsMode: docsMode ?? docsOptions.docsMode === true,
+    testBuild: test === true ? testBuild(user.build?.test) : undefined,
+    define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
     tags: user.tags ?? {},
+    docgen:
+      user.typescript?.reactDocgen !== false &&
+      !(test === true && (user.build?.test?.disableDocgen ?? true)),
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(
       root,
-      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
+      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])].filter(
+        (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
+      ),
       user.features ?? {},
       user.managerMode ?? 'light',
     ),
@@ -236,8 +198,18 @@ export async function loadConfig(
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
     cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
+    logLevel: user.logLevel,
   };
 }
+
+function testBuild(o: TestBuildOptions | undefined): ResolvedConfig['testBuild'] {
+  return {
+    disableMDXEntries: o?.disableMDXEntries ?? true,
+    disableAutoDocs: o?.disableAutoDocs ?? true,
+  };
+}
+
+const addonName = (a: AddonEntry): string => (typeof a === 'string' ? a : a.name);
 
 function resolveRenderer(name: string, abs: (p: string) => string): string {
   if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];

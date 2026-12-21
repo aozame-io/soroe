@@ -19,6 +19,8 @@ type ManagerConfig = {
   features: Record<string, boolean>;
   /** `tags` from the config (Storybook's tag options), unchecked. */
   tags: Record<string, unknown>;
+  /** Storybook's `docs.docsMode` / `--docs`: the sidebar lists docs pages only. */
+  docsMode: boolean;
 };
 
 /** Written by the server into `<script type="application/json" id="wc-config">`. */
@@ -43,6 +45,7 @@ function readConfig(): ManagerConfig {
         )
       : {},
     tags: isRecord(c['tags']) ? c['tags'] : {},
+    docsMode: c['docsMode'] === true,
   };
 }
 

@@ -1,9 +1,12 @@
 export type * from './types';
 export {
   defineConfig,
+  type DocsOptions,
+  type HtmlOption,
   type RendererName,
   type TagOptions,
   type TagsOptions,
+  type TestBuildOptions,
   type UserConfig,
   type VisualConfig,
 } from './define';
