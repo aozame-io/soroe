@@ -149,18 +149,42 @@ export async function Greeting() {
 ```
 
 Also supported: CSS Modules (`*.module.css`), the `paths` aliases of your `tsconfig.json` (`@/…`),
-`NEXT_PUBLIC_*` variables from `.env`, and async server components used directly as a story's
-`component` (the catalog waits for them). `next/font/google` adds a stylesheet link to Google Fonts and
-returns `className`, `style.fontFamily` and `variable`; set `WEB_CATALOG_GOOGLE_FONTS=off` to keep the
-catalog offline.
+`NEXT_PUBLIC_*` variables from `.env`, and `next/font`. `next/font/google` adds a stylesheet link to
+Google Fonts and returns `className`, `style.fontFamily` and `variable`; set
+`WEB_CATALOG_GOOGLE_FONTS=off` to keep the catalog offline.
+
+## Images
+
+`next/image` renders a plain `<img>`. As in Next.js, a static image import is an object with the
+image's size, so `<Image src={logo} />` needs no `width` and `height`:
+
+```tsx nocheck
+import Image from 'next/image';
+
+import logo from './logo.png';
+
+export function Logo() {
+  return <Image src={logo} alt="Acme" />; // logo is { src, width, height, blurDataURL }
+}
+```
+
+`parameters.nextjs.image` gives default props to every `<Image>` of a story, as in Storybook (for
+example `{ loading: 'eager' }`).
+
+## Server components
+
+Async server components render in the browser, as the story's `component` or nested inside other
+components: the catalog waits until they have loaded before it reports the story as rendered, so
+tests and snapshots see their output. Storybook needs `features.experimentalRSC` for this; here it is
+always on. Mock their data with the `.mock` modules above, [module mocks](../../writing-stories/mocking-data-and-modules/mocking-modules.md)
+or [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md).
 
 ## Limitations
 
-- Only the story's own `component` can be an async server component, not one nested inside it.
 - Server Actions are not mocked; pass a function as the `action` arg instead.
-- Static image imports (`import logo from './logo.png'` and `logo.src`) are not supported; put the
-  file in `public/` and use its path.
 - PostCSS and Tailwind CSS v3 are not supported. Use Tailwind CSS v4 with `bun-plugin-tailwind`.
+- **Not yet supported:** the framework's `image` and `nextConfigPath` options (`next.config` is not
+  read).
 
 For TypeScript, install `next` so its own types apply, or point the `next/*` modules at the mocks with
 `paths` in `tsconfig.json`.

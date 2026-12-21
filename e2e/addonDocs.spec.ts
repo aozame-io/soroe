@@ -53,4 +53,13 @@ test.describe('addon-docs', () => {
     await catalog.viewAddonPanel('Code');
     await expect(catalog.panelContent().locator('pre code')).toContainText('Delete');
   });
+
+  test('should show the original source of a story with its own render', async ({ catalog }) => {
+    // The source comes with the story file's module (as in Storybook), not with index.json.
+    await catalog.open('react', 'path=/story/components-button--all-variants');
+    await catalog.viewAddonPanel('Code');
+    await expect(catalog.panelContent().locator('pre code')).toContainText('variant="ghost"');
+    const index = await catalog.page.request.get(new URL('index.json', catalog.page.url()).href);
+    expect(await index.text()).not.toContain('"source"');
+  });
 });
