@@ -3,8 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { buildManager, managerHtml } from '../src/builder';
+import { buildManager } from '../src/builder';
 import { loadConfig } from '../src/config';
+import { managerHtml } from '../src/managerHtml';
 import {
   composeRefIndex,
   indexUrls,

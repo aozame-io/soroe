@@ -221,6 +221,18 @@ function isAutodocs(e: IndexEntry): boolean {
   return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
 }
 
+/** `build --test` (Storybook's `build.test`) leaves docs pages out. */
+function keptInTestBuild(e: IndexEntry, test: ResolvedConfig['testBuild']): boolean {
+  if (test === undefined || e.type !== 'docs') return true;
+  return isAutodocs(e) ? !test.disableAutoDocs : !test.disableMDXEntries;
+}
+
+/** Storybook's `docs.defaultName`: docs pages that got the default name take this one (and its id). */
+function named(e: IndexEntry, name: string): IndexEntry {
+  if (e.type !== 'docs' || e.name !== 'Docs' || name === 'Docs') return e;
+  return { ...e, name, id: e.id.replace(/--docs$/u, `--${sanitize(name)}`) };
+}
+
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
@@ -238,7 +250,10 @@ export async function buildIndex(
   const tags = { projectTags, metaTags };
   const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries, tags)));
   const entries = new Map<string, IndexEntry>();
-  for (const e of [...csfEntries, ...pages, ...mdxEntries]) {
+  const all = [...csfEntries, ...pages, ...mdxEntries]
+    .map((e) => named(e, config.docsDefaultName))
+    .filter((e) => keptInTestBuild(e, config.testBuild));
+  for (const e of all) {
     const prev = entries.get(e.id);
     if (prev === undefined) {
       entries.set(e.id, e);

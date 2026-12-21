@@ -1,12 +1,13 @@
 import { mkdir, rm } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
-import { BuildError, buildManager, bundlePreview, managerHtml, writePreviewHtml } from './builder';
-import { loadConfig, type UserConfig } from './config';
+import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { loadConfig, type ConfigOverrides } from './config';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { managerHtml } from './managerHtml';
 import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
@@ -18,10 +19,15 @@ export type BuildResult = {
 };
 
 /** Build a fully static catalog (deployable to any static host). */
-export async function buildStatic(
-  opts: Partial<UserConfig> & { cwd?: string | undefined; quiet?: boolean | undefined } = {},
-): Promise<BuildResult> {
-  const { cwd, quiet, ...overrides } = opts;
+export type BuildOptions = ConfigOverrides & {
+  cwd?: string | undefined;
+  quiet?: boolean | undefined;
+  /** `--stats-json [dir]`: writes Bun's metafile of the preview as `preview-stats.json` (`true`: into the output). */
+  statsJson?: string | boolean | undefined;
+};
+
+export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
+  const { cwd, quiet, statsJson, ...overrides } = opts;
   const t0 = performance.now();
   const config = await loadConfig(cwd, overrides);
   const { index, files, errors } = await buildIndex(config);
@@ -56,6 +62,16 @@ export async function buildStatic(
     ...[...manager.files, ...preview.files].map(([path, blob]) => write(path, blob)),
     ...[...astro].map(([path, json]) => write(path, json)),
   ]);
+
+  if (statsJson !== undefined && statsJson !== false) {
+    const file = join(
+      statsJson === true ? config.outDir : resolve(statsJson),
+      'preview-stats.json',
+    );
+    await mkdir(dirname(file), { recursive: true });
+    await Bun.write(file, JSON.stringify(preview.metafile, null, 2));
+    log.info(`preview stats written to ${relative(process.cwd(), file)}`);
+  }
 
   const ms = Math.round(performance.now() - t0);
   if (quiet !== true) {

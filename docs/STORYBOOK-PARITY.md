@@ -35,29 +35,30 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                                                                                                                   |
 | `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット。`addons` に Storybook のアドオン名（`@storybook/addon-themes` など）を書いても、同梱の自前版か内蔵機能になる |
 | `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                                                                                                                   |
-| `previewHead`                                                                                    | ✅   |                                                                                                                                                                   |
-| `previewBody`・`managerHead`                                                                     | ❌   |                                                                                                                                                                   |
-| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                                                                                                                   |
+| `previewHead`・`previewBody`・`managerHead`（文字列か関数）                                      | ✅   | アドオンのプリセットからは足さない                                                                                                                                |
+| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | ✅   | dev でも `process.env.*` と素の名前の `define` が効くようにした（`import.meta.env.*` はビルドだけ）                                                               |
 | `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                                                                                                                        |
-| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                                                                                                                   |
-| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                                                                                                                      |
+| `docs.defaultName`・`docs.docsMode`                                                              | ✅   | `docs` に配列（glob）でなくオブジェクトを書く                                                                                                                     |
+| `logLevel`・`core.disableTelemetry`                                                              | ✅   | テレメトリは元から送らない                                                                                                                                        |
 | `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）                                                                                                          |
 | `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                                                                                                                   |
-| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                                                                                                                 |
+| `build.test`（テスト用に軽いビルド）                                                             | ✅   | `disableMDXEntries`・`disableAutoDocs`・`disableDocgen`・`disabledAddons`。sourcemap の項目は対象が無い                                                           |
 | `typescript.reactDocgen: false`（docgen を切る）                                                 | ✅   | ほかの `typescript` の値は読まない                                                                                                                                |
 | `viteFinal`・`webpackFinal`・`swc`・`babel`                                                      | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン                                                                                               |
 
 ## CLI
 
-| Storybook の機能                                                                   | 状態 | メモ                                 |
-| ---------------------------------------------------------------------------------- | ---- | ------------------------------------ |
-| `dev`・`build`・`index`（`storybook index`）・`init`                               | ✅   |                                      |
-| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`           | ✅   |                                      |
-| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci` | ❌   |                                      |
-| `--quiet`・`--loglevel`                                                            | ❌   |                                      |
-| `--docs`（Docs だけのモード）                                                      | ❌   |                                      |
-| `--test`（ビルドを軽くする）・`--preview-url`・`--stats-json`                      | ❌   |                                      |
-| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`             | ➖   | Storybook 本体の版上げ用。対象が無い |
+| Storybook の機能                                                                                           | 状態 | メモ                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `dev`・`build`・`index`（`storybook index`）・`init`                                                       | ✅   |                                                            |
+| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`                                   | ✅   |                                                            |
+| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci`・`--https`（`--ssl-*`） | ✅   |                                                            |
+| `--quiet`・`--loglevel`・`--debug`                                                                         | ✅   |                                                            |
+| `--docs`（Docs だけのモード）                                                                              | ✅   |                                                            |
+| `--stats-json`                                                                                             | ✅   | build だけ。Bun の metafile を `preview-stats.json` に書く |
+| `--test`（ビルドを軽くする）                                                                               | ✅   |                                                            |
+| `--preview-only`・`-c` / `--config-dir`                                                                    | ❌   | `--preview-url` は Storybook 11 に無い                     |
+| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`                                     | ➖   | Storybook 本体の版上げ用。対象が無い                       |
 
 ## 画面（manager）
 
@@ -194,8 +195,7 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
    `parameters.controls` の `include` などの表示の設定~~（済み）
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `web-catalog/msw` を外す~~（済み）
 7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、~~Next.js の RSC・画像の静的インポート~~（済み）
-8. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
-   `previewBody`・`managerHead`・`env`・`docs.defaultName`
+8. ~~**CLI と設定**~~（済み。残りは `--preview-only`・`--config-dir`・`indexers`・`security`）
 9. **Change detection** と状態の API
 10. **Manifests**
 11. Controls からの保存・ストーリーのファイルを作る
