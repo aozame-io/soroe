@@ -11,7 +11,7 @@ import type { Rule as OwnRule } from '../src/types';
 
 RuleTester.describe = describe;
 RuleTester.it = it;
-RuleTester.itOnly = it.only;
+// itOnly is left unset: bun test refuses to even read `it.only` when CI is set
 
 const tester = new RuleTester({
   languageOptions: { parser, ecmaVersion: 'latest', sourceType: 'module' },
