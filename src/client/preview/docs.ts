@@ -8,10 +8,12 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
+import { docgenDescription } from '../../docgen/argTypes';
 import { docsStories } from '../../docsStories';
 import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
+import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
@@ -61,16 +63,20 @@ function description(
 
 function header(o: DocsOptions): HTMLElement {
   const parts = o.entry.title.split('/');
+  const meta = csfMeta(o.mod);
   const params = {
     ...docsParams(readAnnotations(o.preview).parameters),
-    ...docsParams(readAnnotations(csfMeta(o.mod)).parameters),
+    ...docsParams(readAnnotations(meta).parameters),
   };
+  // As Storybook: the meta's JSDoc, else the component's own (docgen)
+  const fromDocgen = docgenDescription(isRecord(meta) ? meta['component'] : undefined);
   return h(
     'header',
     {},
     h('p', { class: 'wc-docs-kicker' }, parts.slice(0, -1).join(' / ')),
     h('h1', {}, parts.at(-1) ?? o.entry.title),
-    description(params, 'component', o.entry.description),
+    description(params, 'component', o.entry.description) ??
+      (fromDocgen === undefined ? null : markdownish(fromDocgen)),
   );
 }
 
@@ -88,10 +94,7 @@ export function section(
     csfMeta(o.mod),
     o.preview,
     o.entry.title,
-    {
-      defaultRender: o.renderer.defaultRender,
-      decorated: o.renderer.decorated,
-    },
+    rendererOptions(o.renderer),
   );
   prepared.id = s.id;
   const params = docsParams(prepared.parameters);

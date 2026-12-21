@@ -7,6 +7,7 @@ import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
 import { isExportStory, storyNameFromExport, toId } from './csf';
+import { componentArgTypes } from './docgen/argTypes';
 import { csfMeta } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
@@ -106,6 +107,7 @@ export function decorateStory(
 
 export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
+  extractArgTypes?: RendererModule['extractArgTypes'];
   decorated?: RendererModule['decorated'];
 };
 
@@ -154,9 +156,13 @@ export function prepareStory(
   const parameters = deepMerge(...layers.map((l) => l.parameters));
   const actions = isRecord(parameters['actions']) ? parameters['actions'] : {};
   const explicit: ArgTypes = Object.fromEntries(
-    Object.entries(deepMerge(inferArgTypes(initialArgs), ...layers.map((l) => l.argTypes))).filter(
-      (entry): entry is [string, Record<string, unknown>] => isRecord(entry[1]),
-    ),
+    Object.entries(
+      deepMerge(
+        inferArgTypes(initialArgs),
+        componentArgTypes(meta.component, parameters, options.extractArgTypes),
+        ...layers.map((l) => l.argTypes),
+      ),
+    ).filter((entry): entry is [string, Record<string, unknown>] => isRecord(entry[1])),
   );
   const controls = isRecord(parameters['controls']) ? parameters['controls'] : {};
   const matchers = isRecord(controls['matchers']) ? controls['matchers'] : {};

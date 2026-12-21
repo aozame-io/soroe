@@ -31,6 +31,7 @@ export default defineConfig({
 | `manager`     | Path of the manager file. Default `.web-catalog/manager.ts(x)`                                                                               | [Features and behavior](../configure/features-and-behavior.md)                    |
 | `storySort`   | `{ order, method }` or a compare function                                                                                                    | [Sidebar & URLs](../configure/sidebar-and-urls.md)                                |
 | `addons`      | Package names, paths, or `{ name, options }`                                                                                                 | [Addons](../addons/index.md)                                                      |
+| `typescript`  | `{ reactDocgen: false }` turns docgen off                                                                                                    | [Docgen](../writing-docs/autodocs.md#docgen)                                      |
 | `features`    | `{ actions, backgrounds, controls, highlight, interactions, measure, outline, toolbars, viewport }`, all `true` by default                   | [Essentials](../essentials/index.md)                                              |
 | `tags`        | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                              | [Tags](../writing-stories/tags.md)                                                |
 | `managerMode` | `'light'` (default) or `'react'`                                                                                                             | [Storybook addons](../addons/storybook-addons.md)                                 |
@@ -48,15 +49,16 @@ into yours.
 
 ## Compared with Storybook's `main.ts`
 
-| Storybook                                                                 | web-catalog                                                              |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `stories` (including `{ directory, files, titlePrefix }` objects)         | `stories`                                                                |
-| `framework`                                                               | `renderer`, or a framework preset                                        |
-| `staticDirs`                                                              | `staticDirs`                                                             |
-| `previewHead`                                                             | `previewHead`                                                            |
-| `env`                                                                     | `define`                                                                 |
-| `typescript`, `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder` | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |
-| `core.disableTelemetry`                                                   | Not needed: nothing is collected                                         |
+| Storybook                                                         | web-catalog                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `stories` (including `{ directory, files, titlePrefix }` objects) | `stories`                                                                |
+| `framework`                                                       | `renderer`, or a framework preset                                        |
+| `staticDirs`                                                      | `staticDirs`                                                             |
+| `previewHead`                                                     | `previewHead`                                                            |
+| `env`                                                             | `define`                                                                 |
+| `typescript.reactDocgen: false`                                   | `typescript.reactDocgen: false` (other `typescript` options are ignored) |
+| `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder`       | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |
+| `core.disableTelemetry`                                           | Not needed: nothing is collected                                         |
 
 **Not yet supported:** `previewBody`, `managerHead`, `docs.defaultName`, `docs.docsMode`, `logLevel`,
 `indexers`, `build.test`, and `security` options.

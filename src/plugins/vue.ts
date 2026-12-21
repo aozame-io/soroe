@@ -22,6 +22,7 @@ import { basename, dirname, join } from 'node:path';
 import type { BindingMetadata } from '@vue/compiler-sfc';
 import type { BunPlugin, PluginBuilder } from 'bun';
 
+import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
 
@@ -89,6 +90,11 @@ export async function compileSfc(
     parts.unshift(`import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}`)};`);
   });
   if (scoped) parts.push(`_sfc_main.__scopeId = ${JSON.stringify(`data-v-${id}`)};`);
+  const docgen =
+    descriptor.scriptSetup === null
+      ? undefined
+      : vueDocgen(descriptor.scriptSetup.content, path, basename(path, '.vue'));
+  if (docgen !== undefined) parts.push(`_sfc_main.__docgenInfo = ${JSON.stringify(docgen)};`);
   parts.push(`_sfc_main.__file = ${JSON.stringify(basename(path))};`, 'export default _sfc_main;');
   return { code: parts.join('\n'), ts };
 }

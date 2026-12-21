@@ -1,14 +1,7 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import { resolveAddons, type ResolvedAddon } from './addonResolve';
-import type {
-  AddonEntry,
-  Features,
-  RendererName,
-  TagsOptions,
-  UserConfig,
-  VisualConfig,
-} from './define';
+import { resolveAddons, toAddons, toFeatures, type ResolvedAddon } from './addonResolve';
+import type { Features, RendererName, TagsOptions, UserConfig, VisualConfig } from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
@@ -55,6 +48,8 @@ export type ResolvedConfig = {
   features: Features;
   /** Storybook's `tags` options (filter defaults, hidden tags). */
   tags: TagsOptions;
+  /** Props of JSX components read at build time (`typescript.reactDocgen` not `false`). */
+  docgen: boolean;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
@@ -130,6 +125,10 @@ function toUserConfig(value: unknown): UserConfig {
     framework: toAddons([value['framework']])?.[0],
     features: toFeatures(value['features']),
     tags: toTagsOptions(value['tags']),
+    typescript:
+      isRecord(value['typescript']) && value['typescript']['reactDocgen'] === false
+        ? { reactDocgen: false }
+        : undefined,
     managerMode:
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
@@ -150,20 +149,6 @@ function toVisualConfig(value: unknown): VisualConfig | undefined {
     ...(dir === undefined ? {} : { dir }),
     ...(reportDir === undefined ? {} : { reportDir }),
   };
-}
-
-function toFeatures(value: unknown): Features | undefined {
-  if (!isRecord(value)) return undefined;
-  return Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === 'boolean'));
-}
-
-function toAddons(value: unknown): AddonEntry[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.flatMap((v: unknown): AddonEntry[] => {
-    if (typeof v === 'string') return [v];
-    if (!isRecord(v) || typeof v['name'] !== 'string') return [];
-    return [{ name: v['name'], options: isRecord(v['options']) ? v['options'] : undefined }];
-  });
 }
 
 function isOrder(value: unknown): value is StorySortOrder {
@@ -224,6 +209,7 @@ export async function loadConfig(
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
     tags: user.tags ?? {},
+    docgen: user.typescript?.reactDocgen !== false,
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(
       root,

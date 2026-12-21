@@ -1,0 +1,20 @@
+{
+  "_source": "Storybook 11.0.7 `storybook build` (react-vite, addon-docs): services/core/docgen/tagged.json for Tagged.tsx — the component description and each prop's description and default",
+  "description": "A component with JSDoc tags.\n\nSecond paragraph with **markdown**.",
+  "props": {
+    "label": {
+      "description": "The visible text."
+    },
+    "size": {
+      "description": "How big it is.",
+      "default": "'md'"
+    },
+    "onPick": {
+      "description": "Called on click."
+    },
+    "tone": {
+      "description": "Plain description only.",
+      "default": "'calm'"
+    }
+  }
+}

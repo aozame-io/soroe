@@ -67,8 +67,8 @@ story in turn.
 ## Args table
 
 The table lists each arg with its description, its type and its default value, grouped by
-`table.category`. Values come from `argTypes` and from the args themselves: web-catalog does not read
-the component's TypeScript prop types. Describe props with `argTypes.<name>.description` and
+`table.category`. Values come from the component's props ([docgen](#docgen)), from `argTypes` and from
+the args themselves. Describe props with `argTypes.<name>.description` and
 `table: { type: { summary }, defaultValue: { summary } }` where the inferred information is not enough.
 Hide a row with `table: { disable: true }`. Values are edited in the Controls panel of the story view;
 the table itself is read-only.
@@ -76,6 +76,26 @@ the table itself is read-only.
 `parameters.docs.argTypes` shapes the table with `include`, `exclude` (names or a regular expression)
 and `sort` (`'alpha'`, `'requiredFirst'`). With `subcomponents` on the meta, the table gets a tab per
 component ([Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)).
+
+## Docgen
+
+As in Storybook, the props of the meta's `component` (and of `subcomponents`) become argTypes: their
+type, whether they are required, their JSDoc description (the text before the first `@tag`, as
+TypeScript reads it) and their default value (from destructuring, else a `@default` tag). They fill the args
+table and the Controls panel, and the component's own JSDoc is the page description when the meta has
+none. `argTypes` written in stories, metas or the preview take precedence.
+
+| Renderer                | Read from                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| React, Preact, hono/jsx | The component's source at build time: function, arrow, `FC<P>`, `memo` and `forwardRef` components; `type` / `interface` props (also `&`, `Omit`, `Pick`, `Partial`, imported types); destructuring defaults |
+| Vue                     | `<script setup>`: `defineProps<T>()`, `withDefaults`, destructured defaults and `defineEmits` (shown in an "events" category); otherwise the runtime `props` option                                          |
+| Svelte, Lit, HTML       | Nothing (as in Storybook's default setup)                                                                                                                                                                    |
+
+Types are read from the source text, without running the TypeScript checker, so generics and types
+from packages (for example `React.ButtonHTMLAttributes`) are shown by name rather than expanded. The
+dev server reads docgen when it starts; restart it to see changed prop types in the table. Turn
+docgen off with `typescript: { reactDocgen: false }` in `web-catalog.config.ts`, as in Storybook's
+`main.ts`.
 
 ## Customizing the page
 
@@ -88,7 +108,7 @@ component ([Subcomponents](../writing-stories/stories-for-multiple-components.md
 | `docs.theme`                 | The page's theme, for example `themes.dark` from `web-catalog/theming` |
 | `docs.disable`               | Leaves the story off the page                                          |
 | `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                     |
-| `docs.extractArgTypes`       | Returns the argTypes of a component (used for subcomponent tabs)       |
+| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                  |
 | `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))    |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
