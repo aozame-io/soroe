@@ -247,6 +247,42 @@ export const decorators = [
 （`.btn:hover` → `.btn.pseudo-hover, .pseudo-hover-all .btn`）。`:not(:hover)` のような否定と、
 Shadow DOM の中のスタイルは書き換えない。
 
+## アドオンを作る
+
+```sh
+bunx web-catalog init addon my-addon   # addons/my-addon/ に constants.ts・manager.ts・preview.ts
+```
+
+Storybook の addon-kit と同じ中身（ツールバーのトグル → global、パラメーターと preview からのイベントを
+出すパネル、preview の decorator）が、lint（rules-of-hooks 込み）と型検査を通る形で出てくる。
+`web-catalog.config.ts` の `addons` に `'./addons/my-addon'` を足せば動く。
+動く見本は `examples/vanilla/addons/outline-count`（`init addon outline-count` の出力そのまま。テストで一致を確かめている）。
+
+### パッケージにする
+
+```jsonc
+// package.json
+{
+  "name": "acme-addon-notes",
+  "type": "module",
+  "exports": { "./manager": "./src/manager.ts", "./preview": "./src/preview.ts" },
+  "peerDependencies": { "web-catalog": "*" },
+}
+```
+
+`./preset` を出せばオプション（`{ name, options }`）を受け取って読み込むファイルを変えられる。
+TypeScript のまま出してよい（Bun がそのまま束ねる）。
+
+### Storybook 版と両方で動かしたいとき
+
+- **preview 側はそのまま共有できる**。decorators・parameters・globals・`useArgs` などのフック・
+  `addons.getChannel()`・イベント名が同じなので、import 先（`storybook/preview-api` ↔ `web-catalog/preview-api`）
+  だけを差し替える。ビルド時の別名か、`./preview` を 2 つの小さな入口に分ける
+- **manager 側は「登録」と「描画」を分ける**。`addons.register` / `addons.add` / フック / API の呼び方は同じなので、
+  状態とイベントの扱い（hooks の部分）は共通にできる。描画だけ React 版（JSX）と DOM 版（`h`）を書き分ける
+- 定数（アドオン id・イベント名・パラメーターのキー・global のキー）は 1 つのファイルにまとめ、両方から読む
+- Storybook 版でしか無い API（`storybook/internal/components` など）を使う部分は React 版の描画に閉じ込める
+
 ## Storybook との違い
 
 - `render` は React 要素ではなく DOM を返す。React で書かれた Storybook のアドオンのパッケージはそのままでは動かない

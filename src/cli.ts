@@ -6,6 +6,7 @@ import { BuildError, VERSION } from './builder';
 import { bunfigPlugins, loadConfig } from './config';
 import { buildIndex } from './indexer';
 import { init } from './init';
+import { initAddon } from './initAddon';
 import { log } from './log';
 import { serveDir, serverUrl } from './serveStatic';
 import { MISSING_MODES } from './visual';
@@ -25,6 +26,8 @@ ${log.bold('Commands')}
                (--visual also compares screenshots with the baselines)
   index        Print the story index as JSON
   init         Create a config, preview file and an example story
+  init addon [name]
+               Create a local addon in addons/<name>/ (manager + preview)
 
 ${log.bold('Options')}
   --cwd <dir>        Project root (default: current directory)
@@ -138,7 +141,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   },
   preview: servePreview,
   index: printIndex,
-  init: (o) => init(o.cwd),
+  init: (o) => (o.positionals[1] === 'addon' ? initAddon(o.cwd, o.positionals[2]) : init(o.cwd)),
   test: async (o) => {
     const { runTests } = await import('./runner');
     const { passed, failed, skipped } = await runTests({
