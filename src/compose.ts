@@ -1,7 +1,6 @@
 /**
- * Story composition: merges preview -> meta -> story annotations into a
- * ready-to-render story. Runs in the browser (preview iframe) and in Bun
- * (portable stories for unit tests), so it must stay DOM-free.
+ * Story composition: preview -> meta -> story annotations into a ready-to-render story. Runs in the
+ * browser (preview iframe) and in Bun (portable stories), so it must stay DOM-free.
  */
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { filterArgTypes, inferArgTypes, inferControls, mapArgs } from './argTypes';
@@ -224,6 +223,12 @@ export function createContext(
     parameters: prepared.parameters,
     viewMode,
     canvasElement,
+    component: prepared.component,
+    componentId: prepared.id.split('--')[0] ?? prepared.id,
+    kind: prepared.title,
+    story: prepared.name,
+    tags: prepared.tags,
+    initialArgs: prepared.initialArgs,
   };
 }
 

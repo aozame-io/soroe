@@ -61,6 +61,22 @@ describe('loaders and context', () => {
     const full = await withLoaders(prepared, ctx);
     expect(full.loaded).toEqual({ a: 1, b: 2 });
   });
+
+  test("the context carries the meta's component and Storybook's other story fields", () => {
+    const prepared = prepareStory(
+      'Primary',
+      { args: { label: 'Go' }, tags: ['beta'] },
+      { title: 'Components/Badge', component: 'swc-badge' },
+    );
+    expect(createContext(prepared, {}, {}, placeholder)).toMatchObject({
+      component: 'swc-badge',
+      componentId: 'components-badge',
+      kind: 'Components/Badge',
+      story: 'Primary',
+      initialArgs: { label: 'Go' },
+    });
+    expect(createContext(prepared, {}, {}, placeholder).tags).toContain('beta');
+  });
 });
 
 describe('portable stories', () => {
