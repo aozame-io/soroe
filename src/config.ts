@@ -42,8 +42,6 @@ export type ResolvedConfig = {
   cacheDir: string;
   stories: string[];
   docs: string[];
-  /** `mdxPluginOptions.mdxCompileOptions` (empty: none, satteri may compile). */
-  mdxCompileOptions: Record<string, unknown>;
   renderer: string;
   outDir: string;
   title: string;
@@ -111,19 +109,12 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-function toMdxPluginOptions(value: unknown): UserConfig['mdxPluginOptions'] {
-  if (!isRecord(value)) return undefined;
-  const options = value['mdxCompileOptions'];
-  return { mdxCompileOptions: isRecord(options) ? options : undefined };
-}
-
 /** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 function toUserConfig(value: unknown): UserConfig {
   if (!isRecord(value)) return {};
   return {
     stories: toStoriesEntries(value['stories']),
     docs: stringArray(value['docs']),
-    mdxPluginOptions: toMdxPluginOptions(value['mdxPluginOptions']),
     renderer: stringOr(value['renderer']),
     preview: stringOr(value['preview']),
     manager: stringOr(value['manager']),
@@ -218,7 +209,6 @@ export async function loadConfig(
     stories: storySpecs.map((s) => s.glob),
     docs,
     titleSpecs: [...storySpecs, ...docs.map((d) => toTitleSpec(d))],
-    mdxCompileOptions: user.mdxPluginOptions?.mdxCompileOptions ?? {},
     renderer: rendererName,
     rendererPath,
     plugins: await bunfigPlugins(root),
@@ -239,6 +229,7 @@ export async function loadConfig(
       root,
       [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])],
       user.features ?? {},
+      user.managerMode ?? 'light',
     ),
     refs: toRefs(user.refs),
     visual: toVisualSettings(user.visual),

@@ -8,6 +8,7 @@ import { withScope, type MdxScope, type Resolved } from '../mdx/scope';
 import { storyArgTypes } from './argTypesTables';
 import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
 import { toError } from './dom';
+import { originalSource } from './storySources';
 
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
   load: (importPath: string) => Promise<CsfModule>;
@@ -110,7 +111,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
         ? document.createElement('div')
         : storyArgTypes(prepared, options.mod);
     },
-    source: (e) => e.source,
+    source: (e) => originalSource(e),
     mountComponent: (el, render) => {
       components.push({ el, render, ctx: componentContext(o, el) });
     },

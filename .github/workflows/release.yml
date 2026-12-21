@@ -1,13 +1,16 @@
 # package.json の version を上げて main に入れたら、npm に公開して GitHub のリリースを作る。
+# 対象は本体（web-catalog）と packages/* のパッケージ。版は別々に上げてよい（上がったものだけが出る）。
+# 中身は scripts/release.sh（plan / publish / release）。
 #
 # 流れ（どれかが落ちたら後ろは走らない）:
-#   1. version: package.json の版が npm にまだ無いかを見る。あれば何もせずに終わる（版を上げていない push）
+#   1. version: 版が npm にまだ無いパッケージを探す。無ければ何もせずに終わる（版を上げていない push）
 #   2. ci: CI（ci.yml）を丸ごと回す。落ちた版は出さない
-#   3. publish: npm に公開し（Trusted Publishing。トークンを置かない）、タグ v<版> と GitHub のリリースを作る
+#   3. publish: npm に公開し（Trusted Publishing。トークンを置かない）、タグと GitHub のリリースを作る
+#      （本体は v<版>、ほかは <名前>@<版>）
 #
-# **npm への認証は Trusted Publishing（OIDC）。** npmjs.com のパッケージ設定で、このリポジトリの
+# **npm への認証は Trusted Publishing（OIDC）。** npmjs.com の各パッケージの設定で、このリポジトリの
 # このファイル（release.yml）と環境 npm を信頼させておく。手順は docs/RELEASE.md。
-# 最初の 1 回だけは npm にパッケージがまだ無く、信頼の設定ができないので、環境 npm のシークレット
+# パッケージごとの最初の 1 回だけは npm にまだ無く、信頼の設定ができないので、環境 npm のシークレット
 # NPM_TOKEN（期限の短い Granular Access Token）で出す。出たら信頼を設定して、トークンは消す。
 #
 # **publish ジョブだけ GitHub ホストのランナー（ubuntu-24.04）で動かす。** npm の Trusted Publishing は
@@ -20,7 +23,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [package.json]
+    paths: [package.json, 'packages/*/package.json']
   workflow_dispatch:
 
 permissions: {}
@@ -38,34 +41,13 @@ jobs:
     permissions:
       contents: read
     outputs:
-      version: ${{ steps.check.outputs.version }}
-      publish: ${{ steps.check.outputs.publish }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: check
-        run: |
-          name=$(jq -r .name package.json)
-          version=$(jq -r .version package.json)
-          # 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリース表記などは出さない
-          if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error file=package.json::version は x.y.z の形にする（いま: $version）"
-            exit 1
-          fi
-          # レジストリの「その版のメタデータ」を直接引く。404 ならまだ無い（パッケージごと無いときも 404）
-          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
-          case $status in
-            200) publish=false ;;
-            404) publish=true ;;
-            *)
-              echo "::error::npm のレジストリから想定外の応答（$status）"
-              exit 1
-              ;;
-          esac
-          echo "version=$version" >>"$GITHUB_OUTPUT"
-          echo "publish=$publish" >>"$GITHUB_OUTPUT"
-          echo "$name@$version: npm に未公開 = $publish" >>"$GITHUB_STEP_SUMMARY"
+      - id: plan
+        run: scripts/release.sh plan
 
   ci:
     name: CI
@@ -87,16 +69,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # npmjs.com の信頼の設定で、この環境名を指定する。環境の保護（承認者など）もここに掛けられる
-    environment:
-      name: npm
-      url: https://www.npmjs.com/package/web-catalog/v/${{ needs.version.outputs.version }}
+    environment: npm
     permissions:
       # タグとリリースを作る
       contents: write
       # npm の Trusted Publishing と provenance（来歴の証明）の署名に使う OIDC トークン
       id-token: write
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -110,21 +88,9 @@ jobs:
           install_args: node bun
           # 公開するジョブではキャッシュを読まない（ほかのジョブが書いたキャッシュを信じない）
           cache: false
-      - name: 公開物がそろっているか
-        # npm は files に書いたパスが無くても黙って飛ばすので、欠けた tarball を出さないようにここで止める
-        run: |
-          missing=0
-          while IFS= read -r path; do
-            if [[ ! -e $path ]]; then
-              echo "::error file=package.json::files の $path が無い（生成物なら mise の postinstall で作られるはず）"
-              missing=1
-            fi
-          done < <(jq -r '.files[]' package.json)
-          exit "$missing"
       - name: npm に公開
-        if: needs.version.outputs.publish == 'true'
         env:
-          # 最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
+          # パッケージごとの最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [[ -n $NPM_TOKEN ]]; then
@@ -134,22 +100,10 @@ jobs:
             printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
             export NPM_CONFIG_USERCONFIG=$npmrc
           fi
-          # --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない（package.json に scripts は無いが、念のため）。
-          # 公開の範囲（access）と provenance は package.json の publishConfig
-          npm publish --ignore-scripts
+          # 公開済みの版は飛ばすので、手で起動し直したときは足りない分だけを出す
+          scripts/release.sh publish
       - name: タグと GitHub のリリース
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          tag="v$VERSION"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "$tag のリリースはもうある"
-            exit 0
-          fi
-          # 一般公開（0.1.0）までは 0.0.x をプレリリースとして出す
-          prerelease=()
-          if [[ $VERSION == 0.0.* ]]; then
-            prerelease=(--prerelease)
-          fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${prerelease[@]}"
+        run: scripts/release.sh release

@@ -1,12 +1,24 @@
 # リリース（npm への公開）
 
-`package.json` の `version` を上げて main に入れると、GitHub Actions（`.github/workflows/release.yml`）が
+`package.json` の `version` を上げて main に入れると、GitHub Actions（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が
 
-1. その版が npm にまだ無いことを確かめ
+1. 版が npm にまだ無いパッケージを探し
 2. CI（`ci.yml`）を丸ごと回し
-3. npm に公開して（provenance つき）、タグ `v<版>` と GitHub のリリース（ノートは自動生成）を作る
+3. npm に公開して（provenance つき）、タグと GitHub のリリース（ノートは自動生成）を作る
 
 版を上げていない push では、1 で何もせずに終わる。手で何かを打つのは版を上げるところだけ。
+
+対象は本体と `packages/*`（`private: true` のものは除く）。版はパッケージごとに別々に上げてよく、上がったものだけが出る。
+本体が先に出る（ほかのパッケージが peer で本体を指すため）。
+
+| パッケージ                  | ディレクトリ             | タグ                             |
+| --------------------------- | ------------------------ | -------------------------------- |
+| `web-catalog`               | `.`                      | `v<版>`                          |
+| `web-catalog-addon-mdx`     | `packages/addon-mdx`     | `web-catalog-addon-mdx@<版>`     |
+| `eslint-plugin-web-catalog` | `packages/eslint-plugin` | `eslint-plugin-web-catalog@<版>` |
+
+本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）。
+`files` に書いたパスが 1 つでも無ければ公開しない（npm は黙って飛ばすため）。
 
 ## 版の上げ方
 
@@ -14,7 +26,8 @@
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
-npm version patch --no-git-tag-version   # package.json の version だけを書き換える（タグは Actions が打つ）
+npm version patch --no-git-tag-version                         # 本体
+npm version patch --no-git-tag-version -w packages/addon-mdx   # ほかのパッケージ（タグは Actions が打つ）
 ```
 
 これを PR にして main に入れる。版の変更は単独の PR にしなくてよい。
@@ -30,14 +43,15 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 ### 最初の 1 回（パッケージがまだ npm に無いとき）
 
-信頼の設定は「npm にあるパッケージ」にしか掛けられない。最初の版だけはトークンで出す。
+信頼の設定は「npm にあるパッケージ」にしか掛けられない。パッケージごとに、最初の版だけはトークンで出す。
+3 つまとめて最初の版を出すなら、トークン 1 つで 1 回起動すれば足り、4〜5 はパッケージごとに行う。
 
 1. npmjs.com で 2FA を有効にしたアカウントで、Granular Access Token を作る
    - Packages and scopes: Read and write、All packages（まだ無いパッケージなので個別には選べない）
    - 有効期限は最短（7 日）にする。**Bypass two-factor authentication** を有効にする（CI から打つため）
 2. GitHub のリポジトリの Settings → Environments → `npm`（無ければ作る）の Environment secrets に `NPM_TOKEN` として入れる
 3. Actions の画面から Release を手で起動する（Run workflow。すでに main にこのワークフローがあれば、それで 0.0.1 が出る）
-4. 出たら、npmjs.com のパッケージの Settings → Trusted Publisher → GitHub Actions に次を入れる
+4. 出たら、npmjs.com の各パッケージの Settings → Trusted Publisher → GitHub Actions に次を入れる
    - Organization or user: `knowlege-camp`
    - Repository: `web-catalog`
    - Workflow filename: `release.yml`
@@ -48,7 +62,9 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 信頼の設定は、作ってから 2 日以内に 1 回公開に成功しないと失効する。設定したら早めに次の版（0.0.2）を出して確かめる。
 
-`npm trust github web-catalog --file release.yml --repo knowlege-camp/web-catalog --env npm --allow-publish` でも同じ設定ができる（npm 11.15.0 以上、2FA つきのログインが要る）。
+`npm trust github <パッケージ名> --file release.yml --repo knowlege-camp/web-catalog --env npm --allow-publish` でも同じ設定ができる（npm 11.15.0 以上、2FA つきのログインが要る）。
+
+`packages/` にパッケージを足したら、この表に足し、最初の 1 回をトークンで出して信頼を設定する。
 
 ## うまくいかないとき
 

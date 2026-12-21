@@ -47,3 +47,10 @@ export default defineConfig({
 Paths returned by a preset are relative to the preset file. Other preset functions from Storybook
 (`viteFinal`, `webpackFinal`, `babel`, `managerHead`...) are not called: Bun does the bundling, and
 bundler plugins go in `bunfig.toml`.
+
+## Compiling MDX
+
+A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function
+`(source, { file, jsxImportSource }) => Promise<string>` that turns an `.mdx` page into a JS
+module, with relative imports made absolute. web-catalog calls it only when the project has `.mdx`
+files. `web-catalog-addon-mdx` is such a preset.
