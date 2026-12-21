@@ -756,6 +756,9 @@ describe('manager', () => {
     const { copy } = await import('../src/client/manager/ui');
     await copy('fail', 'nope');
     expect($('.wc-toast').textContent).toBe('Copy failed');
+    // The toast hides itself again.
+    await flush(1700);
+    expect($('.wc-toast').classList.contains('is-visible')).toBe(false);
   });
 
   test('state: storage failures and backgrounds', async () => {
