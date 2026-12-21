@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import React, { type ReactNode } from 'react';
 
+import { clearAsyncComponents, isAsyncComponent } from '../src/frameworks/nextjs/asyncComponents';
+import { jsx, jsxDEV, jsxs } from '../src/frameworks/nextjs/jsxRuntime';
 import type { ImageLoader } from '../src/frameworks/nextjs/mocks/image';
 // oxlint-disable-next-line import/no-namespace -- アダプターのレンダラーはモジュールの名前空間のまま使う（生成コードと同じ形）
 import * as next from '../src/frameworks/nextjs/renderer';
@@ -51,15 +53,34 @@ async function show(
 }
 
 describe('next.js renderer', () => {
-  test('renders async (server) components once they resolve, and their errors', async () => {
+  test('async (server) components render once they resolve, also nested; errors reach the story', async () => {
+    const calls: string[] = [];
     async function Async({ name }: { name: string }): Promise<ReactNode> {
+      calls.push(name);
       await Bun.sleep(1);
       return React.createElement('b', null, `hi ${name}`);
     }
     const el = await show(() => next.defaultRender(Async, { name: 'server' }));
-    await flush(30);
     expect(el.textContent).toBe('hi server');
+    // Nested in the project's JSX (the plugin swaps in this runtime), cached per props
+    const Outer = (): ReactNode =>
+      jsx('div', {
+        children: [jsx(Async, { name: 'nested' }, 'a'), jsx(Async, { name: 'nested' }, 'b')],
+      });
+    const nested = await show(() => React.createElement(Outer));
+    expect(nested.textContent).toBe('hi nestedhi nested');
+    expect(calls).toEqual(['server', 'nested']);
+    await next.render(() => React.createElement(Outer), nested, ctx(nested, 'story--a'));
+    expect(calls).toEqual(['server', 'nested']);
+    clearAsyncComponents();
+    await next.render(() => React.createElement(Outer), nested, ctx(nested, 'story--a'));
+    expect(calls).toEqual(['server', 'nested', 'nested']);
     next.unmount(el);
+    next.unmount(nested);
+    expect(jsxs('i', { children: ['a', 'b'] })).toMatchObject({ type: 'i' });
+    expect(jsxDEV(Async, { name: 'x' }, undefined, false, undefined, undefined)).toMatchObject({
+      type: { displayName: 'Async' },
+    });
 
     async function Failing(): Promise<ReactNode> {
       await Bun.sleep(1);
@@ -70,41 +91,30 @@ describe('next.js renderer', () => {
       // A server component may reject with anything.
       throw 'text' as unknown as Error;
     }
-    class Boundary extends React.Component<{ children: ReactNode }, { error?: string }> {
-      override state: { error?: string } = {};
-      static getDerivedStateFromError(e: Error): { error: string } {
-        return { error: e.message };
-      }
-      override render(): ReactNode {
-        return this.state.error ?? this.props.children;
-      }
-    }
-    /** What a boundary around the server component shows once it settled. */
-    const settled = async (component: () => Promise<ReactNode>): Promise<string> => {
-      const box = await show(() =>
-        React.createElement(Boundary, null, next.defaultRender(component, {}) as ReactNode),
-      );
-      await flush(30);
-      const text = box.textContent;
-      next.unmount(box);
-      return text;
-    };
     const original = console.error;
     console.error = () => undefined;
     try {
-      expect(await settled(Failing)).toBe('server broke');
-      expect(await settled(Rejecting)).toBe('text');
-      // Unmounted before it resolved: nothing is set any more.
-      const gone = await show(() => next.defaultRender(Async, { name: 'late' }));
-      next.unmount(gone);
-      await flush(30);
+      await expect(show(() => next.defaultRender(Failing, {}))).rejects.toThrow('server broke');
+      await expect(show(() => next.defaultRender(Rejecting, {}))).rejects.toBe('text');
     } finally {
       console.error = original;
     }
+    // Props are keyed by value; functions, elements and other objects by identity or type
+    const f = (): null => null;
+    const WithProps = async (props: Record<string, unknown>): Promise<ReactNode> => {
+      calls.push(JSON.stringify(Object.keys(props)));
+      await Bun.sleep(1);
+      return 'ok';
+    };
+    const props = { fn: f, el: React.createElement('i', { key: 'k' }), n: 1 };
+    await show(() => jsx(WithProps, props));
+    await show(() => jsx(WithProps, { ...props, el: React.createElement('i', { key: 'k' }) }));
+    expect(calls.filter((c) => c.startsWith('['))).toHaveLength(1);
     // A plain component goes to the React renderer.
     const Plain = (): ReactNode => 'plain';
     expect(next.defaultRender(Plain, {})).toMatchObject({ type: Plain });
     expect(next.sourceSnippet?.(Plain, {}, '')).toBe('<Plain />');
+    expect(isAsyncComponent(Plain)).toBe(false);
   });
 });
 
@@ -119,6 +129,18 @@ describe('next/image', () => {
     expect(img?.getAttribute('width')).toBe('10');
     expect(img?.getAttribute('loading')).toBe('lazy');
     expect(img?.getAttribute('alt')).toBe('a');
+    // parameters.nextjs.image: default props for every <Image> of the story (its own props win)
+    const withDefaults = await show(
+      () => React.createElement(Image, { src: PIXEL, alt: 'd', width: 7 }),
+      { image: { loading: 'eager', width: 3, height: 4 } },
+      'story--image-defaults',
+    );
+    const shown = withDefaults.querySelector('img');
+    expect([
+      shown?.getAttribute('loading'),
+      shown?.getAttribute('width'),
+      shown?.getAttribute('height'),
+    ]).toEqual(['eager', '7', '4']);
     const loader: ImageLoader = ({ src, width, quality }) =>
       `${src}?w=${String(width)}&q=${String(quality)}`;
     expect(
