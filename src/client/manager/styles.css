@@ -1190,6 +1190,11 @@ input[type="range"].wc-input {
   border-bottom: 1px solid var(--border);
 }
 
+.wc-a11y-list > li.is-selected {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .wc-a11y-head {
   display: flex;
   flex-wrap: wrap;
@@ -1234,6 +1239,11 @@ input[type="range"].wc-input {
   padding: 4px 0;
   font-family: var(--mono);
   font-size: 12px;
+}
+
+.wc-a11y-nodes .wc-btn {
+  margin-left: 8px;
+  font-family: inherit;
 }
 
 .wc-a11y-nodes pre {

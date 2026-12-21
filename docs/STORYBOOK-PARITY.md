@@ -77,15 +77,15 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 組み込みの機能（essentials）
 
-| Storybook の機能                                                                              | 状態 | メモ                          |
-| --------------------------------------------------------------------------------------------- | ---- | ----------------------------- |
-| Actions（`fn()`・`argTypesRegex` 相当）                                                       | ✅   |                               |
-| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                     | ✅   |                               |
-| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                     | ✅   |                               |
-| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`disable`      | ❌   |                               |
-| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー） | ❌   | a11y の違反の位置もこれで示す |
-| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes | ✅   |                               |
-| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                     | ✅   |                               |
+| Storybook の機能                                                                              | 状態 | メモ                                                   |
+| --------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------ |
+| Actions（`fn()`・`argTypesRegex` 相当）                                                       | ✅   |                                                        |
+| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                     | ✅   |                                                        |
+| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                     | ✅   |                                                        |
+| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`disable`      | ❌   |                                                        |
+| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー） | ✅   | `web-catalog/highlight`。a11y の違反の位置もこれで示す |
+| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes | ✅   |                                                        |
+| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                     | ✅   |                                                        |
 
 ## Docs
 
@@ -101,15 +101,15 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## テスト
 
-| Storybook の機能                                                                             | 状態 | メモ                        |
-| -------------------------------------------------------------------------------------------- | ---- | --------------------------- |
-| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`          |
-| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                             |
-| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ❌   | Storybook 11 で作り直された |
-| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある          |
-| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                             |
-| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   |                             |
-| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から         |
+| Storybook の機能                                                                             | 状態 | メモ                                              |
+| -------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
+| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`                                |
+| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                                                   |
+| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値 |
+| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある                                |
+| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                                                   |
+| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   |                                                   |
+| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から                               |
 
 ## 共有・AI
 
@@ -127,7 +127,7 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 2. ~~**CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）~~（済み。`run()` は残り）
 3. **画面**: ~~タグの絞り込みと `tags` の設定~~（済み）、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
    ~~ショートカットと About のページ、F6、エディタで開く~~（済み）
-4. **Highlight** と a11y の見え方のシミュレーション
+4. ~~**Highlight** と a11y の見え方のシミュレーション~~（済み）
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、`subcomponents`、
    `parameters.controls` の `include` などの表示の設定
 6. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、

@@ -1,3 +1,4 @@
+import { listenToA11yHighlight } from './a11yHighlight';
 /**
  * Built-in panels (Controls, Actions, Interactions, Accessibility, Code) and toolbar tools
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
@@ -6,7 +7,13 @@
 import type { App } from './app';
 import { isChanged, renderControls, visibleRows } from './controls';
 import { h } from './dom';
-import { backgroundTools, outlineTool, toggleOutline, viewportTools } from './essentialTools';
+import {
+  backgroundTools,
+  outlineTool,
+  toggleOutline,
+  viewportTools,
+  visionTool,
+} from './essentialTools';
 import { setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
@@ -83,6 +90,7 @@ function registerPanels(app: App): void {
       render: () => interactionsView(app),
     });
   }
+  listenToA11yHighlight(app);
   addPanel({
     id: 'a11y',
     title: 'Accessibility',
@@ -130,6 +138,12 @@ function registerTools(app: App): void {
       match: isStory,
       render: () => viewportTools(app),
     });
+  addTool({
+    id: 'storybook/a11y/vision',
+    order: 60,
+    match: isStory,
+    render: () => visionTool(app),
+  });
 }
 
 /** Core panels and tools; `features: { controls: false, … }` in the config leaves one out. */

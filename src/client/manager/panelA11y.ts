@@ -1,5 +1,12 @@
 /** Accessibility tab: axe-core violations reported by the preview after each render. */
 import type { A11yViolation } from '../channel';
+import {
+  isHighlighted,
+  jumpToElement,
+  selectedViolation,
+  syncA11yHighlight,
+  toggleA11yHighlight,
+} from './a11yHighlight';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state } from './state';
@@ -14,7 +21,7 @@ function rank(v: A11yViolation): number {
 function violationItem(v: A11yViolation): HTMLElement {
   return h(
     'li',
-    null,
+    { 'data-rule': v.id, class: selectedViolation() === v.id ? 'is-selected' : '' },
     h(
       'div',
       { class: 'wc-a11y-head' },
@@ -25,12 +32,26 @@ function violationItem(v: A11yViolation): HTMLElement {
     h(
       'ul',
       { class: 'wc-a11y-nodes' },
-      v.nodes.map((n) => h('li', null, h('code', null, n.target), h('pre', null, n.html))),
+      v.nodes.map((n) =>
+        h(
+          'li',
+          null,
+          h('code', null, n.target),
+          h(
+            'button',
+            { class: 'wc-btn', onClick: () => jumpToElement(n.target) },
+            icon('location', 14),
+            'Jump to element',
+          ),
+          h('pre', null, n.html),
+        ),
+      ),
     ),
   );
 }
 
 export function a11yView(app: App): HTMLElement {
+  syncA11yHighlight();
   const { a11y } = state;
   if (a11y === undefined) {
     return h('div', { class: 'wc-empty' }, 'Checking with axe-core…');
@@ -51,7 +72,24 @@ export function a11yView(app: App): HTMLElement {
   return h(
     'div',
     { class: 'wc-a11y' },
-    h('div', { class: 'wc-actions-head' }, h('span', { class: 'wc-muted' }, summary), rerun),
+    h(
+      'div',
+      { class: 'wc-actions-head' },
+      h('span', { class: 'wc-muted' }, summary),
+      rerun,
+      h(
+        'button',
+        {
+          class: 'wc-btn',
+          'aria-pressed': String(isHighlighted()),
+          'aria-label': isHighlighted()
+            ? 'Hide accessibility test result highlights'
+            : 'Highlight elements with accessibility test results',
+          onClick: () => toggleA11yHighlight(app),
+        },
+        icon(isHighlighted() ? 'eyeOff' : 'eye', 14),
+      ),
+    ),
     h(
       'ol',
       { class: 'wc-a11y-list' },

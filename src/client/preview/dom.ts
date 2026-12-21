@@ -4,6 +4,7 @@ import { isRecord } from '../../guards';
 import { toTheme } from '../../theming';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
+import { applyVision } from './vision';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
   const el = parent.querySelector<HTMLElement>(selector);
@@ -30,7 +31,7 @@ export function setFeatures(next: Record<string, boolean>): void {
   features = next;
 }
 
-/** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`) and `outline`. */
+/** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`. */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
   const backgrounds = features['backgrounds'] !== false;
   document.body.style.background = backgrounds ? (backgroundColor(globals, parameters) ?? '') : '';
@@ -41,6 +42,7 @@ export function applyGlobals(globals: Globals, parameters: Parameters = {}): voi
   const grid = backgrounds && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
   document.body.classList.toggle('wc-grid', grid);
   document.body.style.setProperty('--wc-grid-size', `${String(gridCellSize(parameters))}px`);
+  applyVision(globals['vision']);
 }
 
 export function setLayout(layout: unknown): void {

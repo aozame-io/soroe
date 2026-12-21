@@ -12,7 +12,9 @@ package with its license. axe-core is MPL-2.0; its source is at <https://github.
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's
 `storybook/internal/csf` so that story ids match Storybook. `src/mountUtils.ts` (`getUsedProps`,
 `mountDestructured`) is ported from Storybook's `preview-api` (`mount-utils.ts`) so that `play`
-functions that destructure `mount` are detected the same way.
+functions that destructure `mount` are detected the same way. `src/client/visionFilters.ts` (the
+vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulatorFilters.ts`), and
+`src/client/preview/highlightBoxes.ts` follows its highlight feature (`highlight/utils.ts`).
 Source: <https://github.com/storybookjs/storybook>
 
 ```text

@@ -15,6 +15,7 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { setFeatures } from './dom';
+import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
@@ -123,6 +124,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     context: renderedContext,
     entries: () => entries,
   });
+  if (options.features?.['highlight'] !== false) installHighlights();
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);
