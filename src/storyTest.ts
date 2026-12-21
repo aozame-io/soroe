@@ -167,6 +167,7 @@ export function prepareStories(mod: CsfModule, options: StoryTestOptions): Prepa
   return storiesOf(mod).map((exportName) =>
     prepareStory(exportName, mod[exportName], mod['default'], preview, options.title, {
       defaultRender: renderer.defaultRender,
+      decorated: renderer.decorated,
     }),
   );
 }

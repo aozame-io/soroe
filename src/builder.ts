@@ -50,10 +50,7 @@ async function localRenderer(config: ResolvedConfig): Promise<string> {
     (_m, head: string, q: string, spec: string) => `${head}${q}${resolve(RENDERERS, spec)}${q}`,
   );
   const target = join(config.cacheDir, 'renderers', basename(config.rendererPath));
-  const prev = await Bun.file(target)
-    .text()
-    .catch(() => '');
-  if (prev !== code) await Bun.write(target, code);
+  await writeIfChanged(target, code);
   return target;
 }
 
@@ -101,25 +98,16 @@ export async function writePreviewEntry(
     '',
   ];
   const entry = join(config.cacheDir, 'preview.ts');
-  const code = lines.join('\n');
   // Avoid touching the file when nothing changed (keeps watchers quiet).
-  const prev = await Bun.file(entry)
-    .text()
-    .catch(() => '');
-  if (prev !== code) await Bun.write(entry, code);
+  await writeIfChanged(entry, lines.join('\n'));
   return entry;
 }
 
-/**
- * Production preview build. The page itself goes through Bun's HTML bundler (the same path the dev
- * server takes), so Bun hashes the entry script, merges the preview's base styles with the CSS the
- * preview imports into one minified stylesheet and links both from `iframe.html`.
- */
-export async function buildPreview(
+/** Writes the production preview's entry and `static/iframe.html`; returns the page's path. */
+export async function writePreviewHtml(
   config: ResolvedConfig,
   storyFiles: string[],
-  mode: Mode,
-): Promise<BuiltFiles> {
+): Promise<string> {
   const entry = await writePreviewEntry(config, storyFiles);
   // In its own folder, so a dev server running on the same project never sees it change.
   const source = join(config.cacheDir, 'static', 'iframe.html');
@@ -127,6 +115,19 @@ export async function buildPreview(
   // `previewHead` is the user's raw HTML (often `/fonts.css` from `staticDir`, which the bundler
   // can't resolve), so it is not bundled: it is added to the finished page, as Storybook does.
   await writeIfChanged(source, iframeHtml(rel(join(CLIENT, 'preview/styles.css')), rel(entry), ''));
+  return source;
+}
+
+/**
+ * Production preview build of the page `writePreviewHtml` wrote. It goes through Bun's HTML bundler
+ * (the same path the dev server takes), so Bun hashes the entry script, merges the preview's base
+ * styles with the CSS the preview imports into one minified stylesheet and links both from it.
+ */
+export async function bundlePreview(
+  config: ResolvedConfig,
+  source: string,
+  mode: Mode,
+): Promise<BuiltFiles> {
   const result = await Bun.build({
     entrypoints: [source],
     plugins: [

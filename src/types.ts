@@ -218,6 +218,11 @@ export type RendererModule = {
   render: (storyFn: () => RenderResult, el: HTMLElement, context: StoryContext) => Promise<void>;
   /** Clean up everything mounted into `el`. */
   unmount: (el: HTMLElement) => void;
+  /**
+   * What a decorator returned, before it reaches the next decorator or the renderer. `story` renders
+   * the inner story. Vue uses it to hand `<story />` to a decorator's template, as Storybook does.
+   */
+  decorated?: ((result: RenderResult, story: () => RenderResult) => RenderResult) | undefined;
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */

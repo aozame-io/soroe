@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BuildError, buildPreview } from '../src/builder';
+import { BuildError, bundlePreview, writePreviewHtml } from '../src/builder';
 import { cli } from '../src/cli';
 import { loadConfig } from '../src/config';
 import { init } from '../src/init';
@@ -86,10 +86,30 @@ describe('cli', () => {
       expect(out.join('\n')).toContain('does-not-exist');
       const config = await loadConfig(broken, { renderer: 'vanilla' });
       await expect(
-        buildPreview(config, [join(broken, 'src/Bad.stories.ts')], 'production'),
+        bundlePreview(
+          config,
+          await writePreviewHtml(config, [join(broken, 'src/Bad.stories.ts')]),
+          'production',
+        ),
       ).rejects.toBeInstanceOf(BuildError);
     } finally {
       await rm(broken, { recursive: true, force: true });
+    }
+  });
+
+  test('builds without a cache dir (first build, as in CI)', async () => {
+    const fresh = await mkdtemp(join(tmpdir(), 'wc-fresh-'));
+    try {
+      // node_modules exists (only the cache dir in it is missing), as after `bun install` in CI
+      await Bun.write(join(fresh, 'node_modules/dep/package.json'), '{ "name": "dep" }');
+      await Bun.write(
+        join(fresh, 'src/A.stories.ts'),
+        "export default { title: 'A' };\nexport const B = { render: () => 'b' };\n",
+      );
+      const result = await buildStatic({ cwd: fresh, renderer: 'vanilla', quiet: true });
+      expect(result.files).toContain('iframe.html');
+    } finally {
+      await rm(fresh, { recursive: true, force: true });
     }
   });
 

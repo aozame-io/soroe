@@ -151,3 +151,19 @@ test('graphql: GET variables, and requests that are not GraphQL', async () => {
   const noQuery = new Request('http://localhost:6006/graphql', { method: 'POST', body: '{}' });
   expect(await run(noQuery, [handler])).toMatchObject({ type: 'unhandled' });
 });
+
+test('HttpResponse is a Response class, as in MSW: `new HttpResponse(body, init)` and formData', async () => {
+  const res = new HttpResponse(null, { status: 500, statusText: 'Server Error' });
+  expect(res).toBeInstanceOf(Response);
+  expect(res.status).toBe(500);
+  expect(HttpResponse.json({ a: 1 })).toBeInstanceOf(HttpResponse);
+  const form = new FormData();
+  form.set('name', 'Aiko');
+  const sent = await HttpResponse.formData(form).formData();
+  expect(sent.get('name')).toBe('Aiko');
+  expect(
+    await run(new Request(`${BASE.replace('iframe.html', '')}api/x`), [
+      http.get('/api/x', () => new HttpResponse('nope', { status: 404 })),
+    ]),
+  ).toMatchObject({ type: 'mocked', response: { status: 404 } });
+});

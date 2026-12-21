@@ -14,6 +14,7 @@ import type {
   BeforeEach,
   Decorator,
   Globals,
+  RendererModule,
   LoaderFunction,
   Parameters,
   PlayFunction,
@@ -63,11 +64,12 @@ export function deepMerge(...objs: Record<string, unknown>[]): Record<string, un
 export function decorateStory(
   storyFn: StoryFn,
   decorators: Decorator[],
+  decorated?: RendererModule['decorated'],
 ): (context: StoryContext) => RenderResult {
   const base = (context: StoryContext): RenderResult =>
     withHooks('render', context, () => storyFn(context.args, context));
   return decorators.reduce<(context: StoryContext) => RenderResult>((inner, decorator, i) => {
-    const ref: { current?: StoryContext } = {};
+    const ref: { current?: StoryContext; last?: RenderResult } = {};
     const Story = (update?: { args?: Args }) => {
       const ctx = ref.current;
       if (ctx === undefined) throw new Error('Story() was called outside of a decorator render');
@@ -75,17 +77,22 @@ export function decorateStory(
         update !== undefined && Object.keys(update).length > 0
           ? { ...ctx, ...update, args: { ...ctx.args, ...update.args } }
           : ctx;
-      return inner(merged);
+      ref.last = inner(merged);
+      return ref.last;
     };
     return (context) => {
       ref.current = context;
-      return withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      ref.last = undefined;
+      const result = withHooks(`decorator-${String(i)}`, context, () => decorator(Story, context));
+      // A decorator that returns `Story()` as is needs no wrapping.
+      return decorated === undefined || result === ref.last ? result : decorated(result, () => Story());
     };
   }, base);
 }
 
 export type PrepareOptions = {
   defaultRender?: ((component: unknown, args: Args) => RenderResult) | undefined;
+  decorated?: RendererModule['decorated'];
 };
 
 function toRegex(v: unknown): RegExp | undefined {
@@ -153,7 +160,7 @@ export function prepareStory(
       ...story.decorators,
       ...meta.decorators,
       ...preview.decorators,
-    ]),
+    ], options.decorated),
     loaders: layers.flatMap((l) => l.loaders),
     beforeEach: layers.flatMap((l) => l.beforeEach),
     play: story.play,

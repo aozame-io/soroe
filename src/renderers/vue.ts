@@ -22,6 +22,12 @@ import {
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
+// Vue's esm-bundler builds read these flags, which bundlers usually define; unset, Vue warns in dev.
+const flags: Record<string, unknown> = globalThis;
+flags['__VUE_OPTIONS_API__'] ??= true;
+flags['__VUE_PROD_DEVTOOLS__'] ??= false;
+flags['__VUE_PROD_HYDRATION_MISMATCH_DETAILS__'] ??= false;
+
 type State = { app: App; node: ShallowRef<VNode | null>; failed: Error | undefined };
 
 /** Read through a function: the error handler sets it while `render` awaits. */
@@ -67,6 +73,17 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
 export const unmount: RendererModule['unmount'] = (el) => {
   roots.get(el)?.app.unmount();
   roots.delete(el);
+};
+
+/**
+ * Storybook's Vue decorators return a component whose template places the story with `<story />`
+ * (`{ template: '<div class="wrap"><story /></div>' }`): register the inner story as `story`.
+ */
+export const decorated: NonNullable<RendererModule['decorated']> = (result, story) => {
+  if (!isRecord(result) || isVNode(result)) return result;
+  const components: unknown = result['components'];
+  const inner = defineComponent({ name: 'Story', setup: () => () => toVNode(story()) });
+  return { ...result, components: { ...(isRecord(components) ? components : {}), story: inner } };
 };
 
 export function defaultRender(component: unknown, args: Args): RenderResult {

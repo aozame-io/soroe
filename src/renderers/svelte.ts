@@ -6,7 +6,7 @@
  * Props are handed to the component through a reactive map, so new args update
  * the mounted component in place and its state survives.
  */
-import { mount, tick, unmount as svelteUnmount, type Component } from 'svelte';
+import { createRawSnippet, mount, tick, unmount as svelteUnmount, type Component } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
 import { isRecord } from '../guards';
@@ -82,6 +82,23 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
 export const unmount: RendererModule['unmount'] = (el) => {
   remove(el);
   el.replaceChildren();
+};
+
+/**
+ * Storybook's Svelte decorators return a wrapper `{ Component, props }` that renders the story as
+ * its `children` (`{@render children()}`): hand it a snippet that mounts the inner story.
+ */
+export const decorated: NonNullable<RendererModule['decorated']> = (result, story) => {
+  const wrapper = toStory(result);
+  const children = createRawSnippet(() => ({
+    render: () => '<div style="display: contents"></div>',
+    setup(node) {
+      const inner = toStory(story());
+      const instance = mount(inner.Component, { target: node, props: inner.props });
+      return () => void svelteUnmount(instance);
+    },
+  }));
+  return { Component: wrapper.Component, props: { ...wrapper.props, children } };
 };
 
 export function defaultRender(component: unknown, args: Args): RenderResult {

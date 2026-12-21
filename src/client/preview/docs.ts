@@ -83,6 +83,7 @@ export function section(
     o.entry.title,
     {
       defaultRender: o.renderer.defaultRender,
+      decorated: o.renderer.decorated,
     },
   );
   prepared.id = s.id;
