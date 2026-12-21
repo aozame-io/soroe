@@ -56,6 +56,7 @@ web-catalog dev / build
 | フレームワークを 1 つに | Next.js などのプラグインは、web-catalog 自身のファイル（レンダラー・モック）が名前で読む react・vue・svelte などをプロジェクトから解決する        | リンクで入れたとき、組み込みレンダラーのコピーだけでは next/link などのモックが web-catalog 側の React を読んで 2 つになる。プラグインで解決し直せば、レンダラーもモックもまとめて揃う |
 | MDX の変換              | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ                                                   | 下の「MDX の計測」を参照                                                                                                                                                               |
 | MDX の描画              | 自前の小さな JSX ランタイムで DOM を直接作る。ブロックは DOM を返し、ストーリーはレンダラーで載せる                                               | React・hono・vanilla のどれでも同じ MDX が動く。利用者のコンポーネントもレンダラーで載せる                                                                                             |
+| CSS の前処理            | 自前で持たない。プロジェクトの bunfig.toml `[serve.static] plugins` を dev も build も使う。Tailwind は公式の `bun-plugin-tailwind`               | Bun で Tailwind を使う人は既にこの設定を持っている。dev サーバーはプラグインを起動したフォルダの bunfig からしか読まないので、`--cwd` が別なら dev をそのフォルダで起動し直す          |
 
 ## MDX の計測と判断（2026-12、4 コアのクラウド環境、Bun 1.5.0、@mdx-js/mdx 3.1.1）
 
@@ -105,6 +106,7 @@ Chromatic との連携は入れない（決定済み）。
 | Preact・Vue・Svelte・Lit のレンダラー                                                | ある（.vue / .svelte は Bun のプラグイン）                                 |
 | Solid・Angular などのレンダラー                                                      | 無い（`RendererModule` を書けば足せる）                                    |
 | Chromatic・ビジュアルテスト                                                          | 入れない                                                                   |
+| Tailwind CSS（Vite のプラグイン）                                                    | ある（v4。bunfig.toml の `bun-plugin-tailwind`）                           |
 
 ## 次にやること（優先順）
 

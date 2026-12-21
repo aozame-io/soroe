@@ -77,7 +77,7 @@ jobs:
       - run: mise run build
 
   test:
-    name: テスト（カバレッジ込み）
+    name: テスト（カバレッジ込み・npm / pnpm / yarn での導入）
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
@@ -88,6 +88,8 @@ jobs:
       - *bun-cache
       - *mise
       - run: mise run test:coverage
+      # npm / pnpm / yarn で入れて、依存の bun で起動できるか（bun の無い PATH で）
+      - run: mise run test:install
 
   stories:
     name: ストーリーの描画・play・a11y（web-catalog test）

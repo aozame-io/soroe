@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "web-catalog": "./src/cli.ts"
+    "web-catalog": "./bin/cli.js"
   },
   "exports": {
     ".": "./src/index.ts",
@@ -38,17 +38,19 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "src",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "bun": ">=1.5.0"
   },
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "lefthook install"
   },
-  "//scripts": "bun install のあとに husky がフック（.husky/）を張る。ほかのタスクは mise.toml に置く。",
+  "//scripts": "bun install のあとに lefthook が lefthook.yml のフックを .git/hooks に張る。ほかのタスクは mise.toml に置く。",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
@@ -108,7 +110,7 @@
     "astro": "7.5.2",
     "bun-plugin-tailwind": "0.1.2",
     "hono": "5.0.3",
-    "husky": "9.1.7",
+    "lefthook": "2.3.3",
     "knip": "6.57.0",
     "lit": "3.3.3",
     "preact": "11.3.0",
@@ -127,5 +129,20 @@
   },
   "overrides": {
     "css-what": "8.1.0"
+  },
+  "//optionalDependencies": "bun の実行ファイル。npm / pnpm / yarn が OS・CPU・libc に合う 1 つだけを入れる。bin/cli.js がここから bun を拾うので、手元に bun が無くても動く。bun パッケージではなくこちらを直接持つのは、ライフサイクルスクリプト（postinstall）が無く、pnpm の既定で止められたり承認を求められたりしないため。版は mise.toml の bun と揃える（.syncpackrc.ts）",
+  "optionalDependencies": {
+    "@oven/bun-darwin-aarch64": "1.5.0",
+    "@oven/bun-darwin-x64": "1.5.0",
+    "@oven/bun-freebsd-aarch64": "1.5.0",
+    "@oven/bun-freebsd-x64": "1.5.0",
+    "@oven/bun-linux-aarch64": "1.5.0",
+    "@oven/bun-linux-aarch64-android": "1.5.0",
+    "@oven/bun-linux-aarch64-musl": "1.5.0",
+    "@oven/bun-linux-x64": "1.5.0",
+    "@oven/bun-linux-x64-android": "1.5.0",
+    "@oven/bun-linux-x64-musl": "1.5.0",
+    "@oven/bun-windows-aarch64": "1.5.0",
+    "@oven/bun-windows-x64": "1.5.0"
   }
 }
