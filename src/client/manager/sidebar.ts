@@ -1,5 +1,7 @@
+import type { StatusValue } from '../../statusStore';
 /** Sidebar tree rendering (the data is built in sidebarTree.ts). */
 import { h, icon } from './dom';
+import { statusIcon, statusRowClass } from './sidebarStatus';
 import type { TreeNode } from './sidebarTree';
 
 /** `addons.setConfig({ sidebar })`, as in Storybook. */
@@ -32,6 +34,8 @@ export type SidebarProps = {
   selectedId: string | undefined;
   expanded: Set<string>;
   matches: Set<string> | null;
+  /** Status of each row that has one, by node key (`treeStatuses`). */
+  statuses?: Map<string, StatusValue> | undefined;
   onSelect: (entryId: string) => void;
   onToggle: (key: string) => void;
 };
@@ -76,6 +80,7 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
       { class: 'wc-node wc-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
       h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       nodeLabel(n, p, 'root'),
+      statusIcon(p.statuses?.get(n.key)),
     ),
   );
   if (open)
@@ -96,7 +101,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
   const link = h(
     'a',
     {
-      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}`,
+      class: `wc-node wc-leaf ${selected ? 'is-selected' : ''} is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
       href: `?path=/${kind}/${id}`,
       'data-id': id,
       'data-nodetype': n.kind,
@@ -110,6 +115,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
     },
     icon(n.kind === 'test' ? 'test' : kind, 14),
     nodeLabel(n, p, n.kind),
+    statusIcon(p.statuses?.get(n.key)),
   );
   if (n.children.length === 0)
     return h('li', { role: 'treeitem', 'aria-selected': String(selected) }, link);
@@ -158,7 +164,7 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
     h(
       'button',
       {
-        class: `wc-node wc-branch is-${n.kind}`,
+        class: `wc-node wc-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
         style: pad,
         'aria-label': ariaLabel(n, p, n.kind),
         onClick: () => p.onToggle(n.key),
@@ -166,6 +172,7 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
       h('span', { class: `wc-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
       icon(n.kind === 'component' ? 'component' : 'folder', 14),
       nodeLabel(n, p, n.kind),
+      statusIcon(p.statuses?.get(n.key)),
     ),
   );
   if (open)

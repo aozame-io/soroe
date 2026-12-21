@@ -64,6 +64,10 @@ function fakeApi(): { api: API; globals: Record<string, unknown>; args: Record<s
     getIsPanelShown: () => true,
     getIsNavShown: () => true,
     openInEditor: unsupported,
+    addStatusFilters: unsupported,
+    removeStatusFilters: unsupported,
+    resetStatusFilters: unsupported,
+    setAllStatusFilters: unsupported,
     changeSettingsTab: unsupported,
     closeSettings: unsupported,
     emit: (event, ...a) => {
