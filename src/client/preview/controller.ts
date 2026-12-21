@@ -136,6 +136,7 @@ export function createController(o: ControllerOptions) {
       initialArgs: serializeArgs(c.prepared.initialArgs),
       argTypes: serializeArgTypes(c.prepared.argTypes),
       parameters: serializeArgs(c.prepared.parameters),
+      storyGlobals: serializeArgs(c.prepared.storyGlobals),
       source,
     });
   }
@@ -144,7 +145,7 @@ export function createController(o: ControllerOptions) {
     const c = current;
     if (c === undefined) return;
     const { prepared } = c;
-    applyGlobals(globals, prepared.parameters);
+    applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
     const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
     try {
       const t0 = performance.now();
