@@ -56,6 +56,11 @@ export type UserConfig = {
    */
   features?: Features | undefined;
   /**
+   * How tags behave, as Storybook's `tags` in main.ts:
+   * `{ experimental: { defaultFilterSelection: 'exclude' }, internal: { hideFromSidebar: true } }`.
+   */
+  tags?: TagsOptions | undefined;
+  /**
    * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
@@ -78,6 +83,19 @@ export type VisualConfig = VisualSettings & {
   /** HTML report and failure images. Default `catalog-visual-report`. */
   reportDir?: string | undefined;
 };
+
+export type TagOptions = {
+  /** Include or exclude stories with this tag in the sidebar filter by default. */
+  defaultFilterSelection?: 'include' | 'exclude' | undefined;
+  /** Hide stories with this tag from the sidebar; the filter cannot bring them back. */
+  hideFromSidebar?: boolean | undefined;
+  /** Leave stories with this tag out of autodocs pages. */
+  hideFromAutodocs?: boolean | undefined;
+  /** Leave this tag out of the sidebar filter menu. */
+  hideFromFilterPanel?: boolean | undefined;
+};
+
+export type TagsOptions = Record<string, TagOptions>;
 
 /** Built-in features (Storybook's core addons). `false` turns one off. */
 export type Features = Partial<

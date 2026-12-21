@@ -26,8 +26,9 @@ const entry = (title: string, name: string, more: Partial<IndexEntry> = {}): Ind
     exportName: name,
     importPath: `./${title}.stories.ts`,
     type: 'story',
-    tags: [],
     ...more,
+    // the index gives every story the default tags (`dev` keeps it in the sidebar)
+    tags: ['dev', ...(more.tags ?? [])],
   };
 };
 

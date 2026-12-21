@@ -29,6 +29,8 @@ import { registerSettings } from './settings';
 import { ancestorKeys, buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
 import { config, state, store } from './state';
+import { sidebarIndex } from './tagFilter';
+import { installTagFilter } from './tagFilterPanel';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
@@ -92,14 +94,15 @@ const app: App = {
     dispatchEvent(GLOBALS_UPDATED, [{ globals, storyGlobals, userGlobals }]);
   },
   renderSidebar: () => {
+    renderTagFilter();
     sidebarBody.replaceChildren(
       renderTree({
         options: getConfig().sidebar,
         plainGroups: refTitles(),
-        tree: buildTree(state.index),
+        tree: buildTree(sidebarIndex()),
         selectedId: state.selectedId,
         expanded: state.expanded,
-        matches: filterEntries(state.index, state.query),
+        matches: filterEntries(sidebarIndex(), state.query),
         onSelect: (id) => app.select(id),
         onToggle: (key) => {
           if (!state.expanded.delete(key)) state.expanded.add(key);
@@ -119,12 +122,15 @@ const app: App = {
 };
 
 function firstStoryId(): string | undefined {
-  const leaves = leafOrder(state.index);
+  const visible = leafOrder(sidebarIndex());
+  // everything filtered out: still open something
+  const leaves = visible.length > 0 ? visible : leafOrder(state.index);
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
 installKeyboard(app);
 installSidebarMenu(app);
+const renderTagFilter = installTagFilter(app);
 registerSettings(app);
 
 globalThis.addEventListener('popstate', () => {

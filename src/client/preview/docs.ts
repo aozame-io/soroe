@@ -39,6 +39,9 @@ function docsParams(parameters: Record<string, unknown>): DocsParams {
   return isRecord(docs) ? docs : {};
 }
 
+const docsDisabled = (parameters: Record<string, unknown>): boolean =>
+  docsParams(parameters).disable === true;
+
 function descriptionOf(params: DocsParams, key: 'component' | 'story'): string | undefined {
   return isRecord(params.description) ? stringOr(params.description[key]) : undefined;
 }
@@ -186,7 +189,10 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   const sections = docsStories(o.index, o.entry)
     .filter((e) => modules.has(e.importPath))
     .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
-    .filter((s) => s !== undefined);
+    // Storybook leaves out stories that mount in their play function (play does not run here)
+    // and those with `parameters.docs.disable`
+    .filter((s) => s !== undefined)
+    .filter((s) => !s.prepared.usesMount && !docsDisabled(s.prepared.parameters));
 
   sections.forEach((s, i) => {
     if (i === 0) page.append(h('h2', {}, 'Primary'));

@@ -4,6 +4,7 @@
  */
 import { readAnnotations } from '../../annotations';
 import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
+import { setHiddenFromAutodocs } from '../../docsStories';
 import { isRecord } from '../../guards';
 import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
@@ -27,6 +28,8 @@ export type PreviewOptions = {
   addons?: unknown[];
   /** `features` from the config. */
   features?: Record<string, boolean>;
+  /** Tags whose stories stay off docs pages (`hideFromAutodocs` in the config's `tags`). */
+  hideFromAutodocs?: string[];
   importers: Record<string, () => Promise<CsfModule>>;
 };
 
@@ -67,6 +70,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer } = options;
   const addons = options.addons ?? [];
   setFeatures(options.features ?? {});
+  setHiddenFromAutodocs(options.hideFromAutodocs ?? []);
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;

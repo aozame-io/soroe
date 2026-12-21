@@ -16,12 +16,14 @@ import { closeSettings, isSettings, openSettings } from './settings';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebar';
 import { state, store } from './state';
+import { sidebarIndex } from './tagFilter';
 import { copy, iframe, panelBody, search, sidebarBody } from './ui';
 import { iframeUrl } from './url';
 
 function visibleLeaves(): IndexEntry[] {
-  const matches = filterEntries(state.index, state.query);
-  return leafOrder(state.index).filter((e) => matches === null || matches.has(e.id));
+  const index = sidebarIndex();
+  const matches = filterEntries(index, state.query);
+  return leafOrder(index).filter((e) => matches === null || matches.has(e.id));
 }
 
 /** Alt+←/→: previous / next story in sidebar order. */

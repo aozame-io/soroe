@@ -57,10 +57,10 @@ export const main = h(
   panel,
 );
 export const sidebarHead = h('div', { class: 'wc-sidebar-head' }, brand);
-export const sidebar = h(
-  'aside',
-  { class: 'wc-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
-  sidebarHead,
+/** Search box, and the tag filter button next to it. */
+export const searchRow = h(
+  'div',
+  { class: 'wc-search-row' },
   h(
     'div',
     { class: 'wc-search-wrap' },
@@ -68,6 +68,12 @@ export const sidebar = h(
     search,
     h('kbd', null, shortcutLabel('search')),
   ),
+);
+export const sidebar = h(
+  'aside',
+  { class: 'wc-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
+  sidebarHead,
+  searchRow,
   sidebarBody,
 );
 

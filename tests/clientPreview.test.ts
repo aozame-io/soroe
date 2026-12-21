@@ -363,7 +363,8 @@ describe('preview runtime', () => {
     expect(root().hidden).toBe(true);
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('.wc-docs-desc strong')?.textContent).toBe('parameters');
-    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(12);
+    // the 3 stories that mount in play are left out, as in Storybook
+    expect(docs.querySelectorAll('.wc-docs-story').length).toBe(9);
     expect(docs.querySelector('.wc-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 

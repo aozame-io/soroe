@@ -86,7 +86,7 @@ export async function writePreviewEntry(
       ([rel, target]) => `  ${JSON.stringify(rel)}: () => import(${JSON.stringify(target)}),`,
     ),
     '};',
-    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)} });`,
+    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
     // Bun's dev server: a saved story file (or anything it imports) is swapped in place instead of
     // reloading the page, which would download and re-run every dependency (most of a second with big UI libraries).
     // The call has to name its modules literally; production builds drop it.
@@ -240,6 +240,7 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
     dev,
     version: VERSION,
     features: config.features,
+    tags: config.tags,
     refs: config.refs,
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>

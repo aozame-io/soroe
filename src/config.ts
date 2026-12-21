@@ -2,12 +2,20 @@ import { stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { resolveAddons, type ResolvedAddon } from './addonResolve';
-import type { AddonEntry, Features, RendererName, UserConfig, VisualConfig } from './define';
+import type {
+  AddonEntry,
+  Features,
+  RendererName,
+  TagsOptions,
+  UserConfig,
+  VisualConfig,
+} from './define';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { resolveMocks, toMockSpecs, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefs, type Ref } from './refs';
 import type { StorySort, StorySortOrder } from './storySort';
+import { toTagsOptions } from './tagsOptions';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
 export type { UserConfig } from './define';
@@ -43,6 +51,8 @@ export type ResolvedConfig = {
   mocks: MockEntry[];
   /** Built-in features turned off with `false` (Storybook's `features`). */
   features: Features;
+  /** Storybook's `tags` options (filter defaults, hidden tags). */
+  tags: TagsOptions;
   /** `'react'`: Storybook React addons in the manager (compat mode). */
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
@@ -124,6 +134,7 @@ function toUserConfig(value: unknown): UserConfig {
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
     features: toFeatures(value['features']),
+    tags: toTagsOptions(value['tags']),
     managerMode:
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
@@ -219,6 +230,7 @@ export async function loadConfig(
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
     features: user.features ?? {},
+    tags: user.tags ?? {},
     managerMode: user.managerMode ?? 'light',
     addons: await resolveAddons(root, user.addons ?? [], user.features ?? {}),
     refs: toRefs(user.refs),
