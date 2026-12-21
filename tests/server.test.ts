@@ -57,15 +57,18 @@ test('picks up new stories and notifies clients over websocket', async () => {
 });
 
 test('serves the manager, its script and files from public/', async () => {
-  const [index, managerJs, file, missing, outside, upgrade] = await Promise.all([
-    fetch(`${srv.url}index.html`),
-    fetch(`${srv.url}manager.js`),
+  const page = await fetch(`${srv.url}index.html`);
+  const html = await page.text();
+  const script = /<script[^>]+src="(?:\.?\/)?(?<src>[^"]+)"/u.exec(html)?.groups?.['src'];
+  expect(script).toMatch(/^assets\/manager-.+\.js$/u);
+  const [managerJs, file, missing, outside, upgrade] = await Promise.all([
+    fetch(`${srv.url}${script ?? ''}`),
     fetch(`${srv.url}hello.txt`),
     fetch(`${srv.url}nope.txt`),
     fetch(`${srv.url}..%2Fweb-catalog.config.ts`),
     fetch(`${srv.url}__web-catalog/ws`),
   ]);
-  expect(await index.text()).toContain('First title');
+  expect(html).toContain('First title');
   expect(managerJs.headers.get('content-type')).toContain('javascript');
   expect(await file.text()).toBe('static hello');
   expect(missing.status).toBe(404);

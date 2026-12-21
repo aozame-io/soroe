@@ -46,7 +46,7 @@ describe('MDX runtime and doc blocks', () => {
   };
   const emptyCsf: CsfModule = { default: { title: 'Empty' } };
   const index = {
-    v: 1 as const,
+    v: 5 as const,
     entries: {
       'comp-button--primary': entry('Primary', {
         id: 'comp-button--primary',
@@ -61,7 +61,7 @@ describe('MDX runtime and doc blocks', () => {
         type: 'docs',
         importPath: './Page.mdx',
         description: '<p>Page desc</p>',
-        csfImports: ['./Button.stories.ts', './Empty.stories.ts'],
+        storiesImports: ['./Button.stories.ts', './Empty.stories.ts'],
       }),
     },
   };
@@ -199,7 +199,7 @@ describe('MDX runtime and doc blocks', () => {
     const container = document.createElement('div');
     const docs = index.entries['page--docs'];
     await renderMdxDocs({
-      entry: { ...docs, csfImports: [] },
+      entry: { ...docs, storiesImports: [] },
       index,
       preview: {},
       renderer: vanilla,

@@ -39,7 +39,7 @@ const ENTRIES = [
   entry('Intro', 'Welcome', { type: 'docs' }),
 ];
 const indexOf = (entries: IndexEntry[]) => ({
-  v: 1,
+  v: 5,
   entries: Object.fromEntries(entries.map((e) => [e.id, e])),
 });
 
@@ -202,7 +202,7 @@ beforeAll(async () => {
   history.replaceState(
     null,
     '',
-    '/?path=/story/components-button--secondary&globals={"outline":true}',
+    '/?path=/story/components-button--secondary&globals=outline:!true',
   );
   await import('../src/client/manager/main');
   await flush();
@@ -246,9 +246,7 @@ describe('manager', () => {
     theme.value = '"dark"';
     change(theme);
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
-    expect(decodeURIComponent(location.search)).toContain(
-      'globals={"theme":"dark","outline":true}',
-    );
+    expect(decodeURIComponent(location.search)).toContain('globals=theme:dark;outline:!true');
     expect($('select[aria-label="locale"]')).toBeDefined();
   });
 
@@ -701,7 +699,7 @@ describe('manager', () => {
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
     expect(decodeURIComponent(location.search)).toBe(
-      '?path=/story/components-button--primary&globals={"theme":"dark","backgrounds":{"grid":true},"viewport":{"isRotated":false}}',
+      '?path=/story/components-button--primary&globals=theme:dark;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
     );
 
     const before = preview.posted.length;
@@ -838,7 +836,7 @@ describe('manager', () => {
     tool('Open canvas in new tab').click();
     // The standalone canvas keeps `false` globals; the manager URL drops them.
     expect(decodeURIComponent(opened.at(-1) ?? '')).toBe(
-      'iframe.html?id=intro--welcome&viewMode=docs&globals={"theme":"dark","outline":false,"backgrounds":{"grid":true},"viewport":{"isRotated":false}}',
+      'iframe.html?id=intro--welcome&viewMode=docs&globals=theme:dark;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
     );
     fromPreview({ type: 'navigate', id: 'does-not--exist' });
     expect(document.title).toContain('Welcome');

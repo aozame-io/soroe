@@ -6,7 +6,8 @@
  * (type-only files are skipped) and fails when one of them is missing from the report. It also prints
  * the totals and, on GitHub Actions, writes them to the job summary.
  *
- * The per-file thresholds themselves are enforced by `bun test` (bunfig.toml `coverageThreshold`).
+ * It also checks the per-file minimum itself: `bun test` (bunfig.toml `coverageThreshold`) let a
+ * file below it pass (seen with Bun 1.5.0), so the rule is enforced here from lcov.info.
  */
 import { appendFile } from 'node:fs/promises';
 
@@ -76,6 +77,13 @@ const counted = sources.flatMap((f) => {
   const stats = report.get(f);
   return stats === undefined ? [] : [stats];
 });
+const low = sources.flatMap((f) => {
+  const s = report.get(f);
+  if (s === undefined) return [];
+  const l = pct(s.linesHit, s.lines);
+  const fn = pct(s.fnsHit, s.fns);
+  return l < MIN || fn < MIN ? [`- ${f}: lines ${fmt(l)}, functions ${fmt(fn)}`] : [];
+});
 const sum = (key: keyof FileStats): number => counted.reduce((n, s) => n + s[key], 0);
 const lines = pct(sum('linesHit'), sum('lines'));
 const fns = pct(sum('fnsHit'), sum('fns'));
@@ -91,10 +99,11 @@ const summary = [
   ...(missing.length > 0
     ? ['**Not loaded by any test (counted as 0%):**', '', ...missing.map((f) => `- ${f}`)]
     : []),
+  ...(low.length > 0 ? ['', `**Below ${fmt(MIN)}:**`, '', ...low] : []),
 ].join('\n');
 
 process.stdout.write(`${summary}\n`);
 const stepSummary = process.env['GITHUB_STEP_SUMMARY'];
 if (stepSummary !== undefined && stepSummary !== '') await appendFile(stepSummary, `${summary}\n`);
 
-if (missing.length > 0 || lines < MIN || fns < MIN) process.exitCode = 1;
+if (missing.length > 0 || low.length > 0 || lines < MIN || fns < MIN) process.exitCode = 1;

@@ -5,9 +5,10 @@ import { listenToManager, send } from '../src/client/channel';
 import { createActions } from '../src/client/preview/actions';
 import { mustFind } from '../src/client/preview/dom';
 import { createLoader, fetchIndex } from '../src/client/preview/loader';
-import { parseJsonParam, sourceFor } from '../src/client/preview/previewAnnotations';
+import { sourceFor } from '../src/client/preview/previewAnnotations';
 import { serializable, serializeArgTypes } from '../src/client/serialize';
 import { prepareStory } from '../src/compose';
+import { fn } from '../src/fn';
 import {
   defaultRender as vanillaDefaultRender,
   render as vanillaRender,
@@ -122,10 +123,10 @@ describe('channel', () => {
 
 describe('preview loader', () => {
   test('fetchIndex validates the payload', async () => {
-    globalThis.fetch = jsonFetch({ v: 1, entries: { a: { id: 'a' } } });
+    globalThis.fetch = jsonFetch({ v: 5, entries: { a: { id: 'a' } } });
     await expect(fetchIndex()).rejects.toThrow('not a valid story index');
-    globalThis.fetch = jsonFetch({ v: 1, entries: {} });
-    expect(await fetchIndex('index.json')).toEqual({ v: 1, entries: {} });
+    globalThis.fetch = jsonFetch({ v: 5, entries: {} });
+    expect(await fetchIndex('index.json')).toEqual({ v: 5, entries: {} });
   });
 
   test('createLoader caches modules, explains unknown paths and takes hot updates', async () => {
@@ -164,14 +165,6 @@ describe('preview annotations', () => {
       sourceFor(prepared(), undefined, {}, { render: vanilla.render, unmount: vanilla.unmount }),
     ).toBeUndefined();
   });
-
-  test('parseJsonParam', () => {
-    expect(parseJsonParam(null)).toBeUndefined();
-    expect(parseJsonParam('')).toBeUndefined();
-    expect(parseJsonParam('{')).toBeUndefined();
-    expect(parseJsonParam('[1]')).toBeUndefined();
-    expect(parseJsonParam('{"a":1}')).toEqual({ a: 1 });
-  });
 });
 
 describe('actions', () => {
@@ -201,5 +194,20 @@ describe('actions', () => {
     ]);
     actions.reset();
     expect(actions.withActions(prepared, { onClick })['onClick']).not.toBe(args['onClick']);
+  });
+
+  test('a spy from fn() stays a spy: its calls are logged and it still records them', () => {
+    const reported: unknown[] = [];
+    const actions = createActions((_id, name, args) => {
+      reported.push([name, args]);
+    });
+    const spy = fn((n: number) => n + 1);
+    const prepared = prepareStory('A', {}, { title: 'T', argTypes: { onChange: {} } }, {}, 'T', {});
+    const wrapped = actions.withActions(prepared, { onChange: spy })['onChange'] as (
+      n: number,
+    ) => number;
+    expect(wrapped(1)).toBe(2);
+    expect(spy.mock.calls).toEqual([[1]]);
+    expect(reported).toEqual([['onChange', [1]]]);
   });
 });

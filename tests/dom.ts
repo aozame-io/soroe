@@ -75,3 +75,13 @@ export function deliver(data: Record<string, unknown>, source: unknown = null): 
   });
   globalThis.dispatchEvent(ev);
 }
+
+/** Polls until `ready()` holds (for work whose duration depends on lazy imports), at most `ms`. */
+export async function waitFor(ready: () => boolean, ms = 5000): Promise<void> {
+  const end = performance.now() + ms;
+  while (!ready()) {
+    if (performance.now() > end) throw new Error('waitFor: timed out');
+    // oxlint-disable-next-line no-await-in-loop -- ポーリングなので順番に待つ
+    await Bun.sleep(10);
+  }
+}

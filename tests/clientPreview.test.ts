@@ -10,7 +10,7 @@ import type { StoryResult } from '../src/client/preview/recorder';
 import type { Preview } from '../src/client/preview/runtime';
 import type { CsfModule } from '../src/compose';
 import type { IndexEntry, StoryContext } from '../src/types';
-import { deliver, flush, jsonFetch, setupDom } from './dom';
+import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 
 const IFRAME_BODY = `<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
@@ -46,7 +46,7 @@ const entries: IndexEntry[] = [
     importPath: './Page.mdx',
     type: 'docs',
     tags: [],
-    csfImports: ['./Button.stories.ts'],
+    storiesImports: ['./Button.stories.ts'],
   },
   {
     id: 'guide--docs',
@@ -121,7 +121,7 @@ const buttonStories: CsfModule = {
 
 /** The index the server returns, with some entries replaced. */
 const indexWith = (changed: IndexEntry[]) => ({
-  v: 1,
+  v: 5,
   entries: Object.fromEntries([...entries, ...changed].map((e) => [e.id, e])),
 });
 
@@ -150,7 +150,7 @@ beforeAll(async () => {
       },
     },
   });
-  history.replaceState(null, '', '/iframe.html?id=button--primary&args={"label":"From URL"}');
+  history.replaceState(null, '', '/iframe.html?id=button--primary&args=label:From+URL');
   const vanilla = await import('../src/renderers/vanilla');
   const { start } = await import('../src/client/preview/runtime');
   hot = await start({
@@ -361,7 +361,11 @@ describe('preview runtime', () => {
   test('the interactions debugger replays and pauses; handler failures are logged', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--played', viewMode: 'story' });
-    await flush();
+    // The first play loads web-catalog/test lazily, so wait for that run to finish.
+    await waitFor(() => {
+      const last = posted('playStatus').at(-1);
+      return last?.type === 'playStatus' && last.status === 'passed';
+    });
     deliver({ type: 'playControl', action: 'start' });
     await flush();
     expect(posted('playStatus').at(-1)).toMatchObject({ status: 'paused' });
