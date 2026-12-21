@@ -2,7 +2,18 @@
  * Toolsets for AI agents: named tools with typed arguments that print Markdown (or JSON data).
  * The `soroe tools` command runs them; their names follow Storybook 11's `storybook tools`.
  */
+import type { StoryIndex } from '../types';
+import type { StoryGraph } from './graph';
 import type { Catalog } from './load';
+
+/** The project the tools look at: its story index, and the import graph of its stories. */
+export type Project = {
+  root: string;
+  index: StoryIndex;
+  graph: () => Promise<StoryGraph>;
+  /** The config and preview files (absolute): a change to them can affect every story. */
+  configFiles: string[];
+};
 
 type ArgSpec = {
   type: 'string' | 'boolean' | 'integer' | 'array' | 'object';
@@ -15,6 +26,8 @@ type ToolResult = { ok: boolean; markdown: string; data: unknown };
 export type ToolContext = {
   /** The catalog's components and docs pages, read from its manifests. */
   catalog: () => Promise<Catalog>;
+  /** The project's stories and their imports. */
+  project: () => Promise<Project>;
   /** How the output names a tool: `bunx soroe tools docs show` on the command line. */
   ref: (toolset: string, tool: string) => string;
   /** How the output shows a call of a tool with arguments. */

@@ -17,7 +17,8 @@ const catalog: Catalog = {
   ],
   docs: [],
 };
-const read = (): Promise<Catalog> => Promise.resolve(catalog);
+const noProject = (): Promise<never> => Promise.reject(new Error('no project'));
+const read = { catalog: (): Promise<Catalog> => Promise.resolve(catalog), project: noProject };
 
 const post = (body: unknown, raw?: string): Request =>
   new Request('http://localhost/mcp', {
@@ -50,12 +51,14 @@ describe('the /mcp endpoint', () => {
     const listed = await rpc('tools/list');
     const tools = pick(listed, 'result', 'tools');
     expect(Array.isArray(tools) ? tools.map((t) => pick(t, 'name')) : []).toEqual([
+      'stories-changed',
+      'stories-find-by-component',
       'docs-list',
       'docs-show',
       'docs-show-story',
     ]);
-    expect(pick(item(tools, 1), 'inputSchema', 'required')).toEqual(['id']);
-    expect(String(pick(item(tools, 1), 'description'))).toContain('docs-show-story');
+    expect(pick(item(tools, 3), 'inputSchema', 'required')).toEqual(['id']);
+    expect(String(pick(item(tools, 3), 'description'))).toContain('docs-show-story');
   });
 
   test('tools/call runs a tool; failures are tool errors', async () => {
@@ -67,8 +70,10 @@ describe('the /mcp endpoint', () => {
     expect(text(missing)).toContain('docs-show {"id":"card"}');
     const bad = await rpc('tools/call', { name: 'docs-show', arguments: { id: 3 } });
     expect(text(bad)).toContain('- `id`: expected string, got 3');
-    const broken = await rpc('tools/call', { name: 'docs-list' }, () =>
-      Promise.reject(new Error('index failed')),
+    const broken = await rpc(
+      'tools/call',
+      { name: 'docs-list' },
+      { catalog: () => Promise.reject(new Error('index failed')), project: noProject },
     );
     expect(text(broken)).toBe('Unexpected error: index failed');
     const nameless = await rpc('tools/call', { name: 'nope' });
@@ -118,6 +123,21 @@ test('the dev server serves /mcp with the catalog as it is', async () => {
     });
     const body: unknown = await res.json();
     expect(text(body)).toContain('- Button (components-button): Clickable action');
+    const stories = await fetch(new URL('/mcp', server.url), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'stories-find-by-component',
+          arguments: { componentPaths: ['src/Button.tsx'] },
+        },
+      }),
+    });
+    const found: unknown = await stories.json();
+    expect(text(found)).toContain('`components-button--primary`');
   } finally {
     await server.close();
   }

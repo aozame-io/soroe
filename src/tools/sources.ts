@@ -1,0 +1,45 @@
+/**
+ * What the tools read, made once and only when a tool asks for it: the catalog (from the
+ * manifests) and the project (story index and import graph).
+ */
+import type { ResolvedConfig } from '../config';
+import { buildManifests, type ManifestFiles } from '../manifest/files';
+import type { StoryIndex } from '../types';
+import { storyGraph } from './graph';
+import { loadCatalog } from './load';
+import type { Project, ToolContext } from './toolset';
+
+type Loaded = { config: ResolvedConfig; index: StoryIndex };
+
+function once<T>(make: () => Promise<T>): () => Promise<T> {
+  let value: Promise<T> | undefined;
+  return () => (value ??= make());
+}
+
+/** The sources of one state of the project; `files` reuses manifests made elsewhere. */
+export function toolSources(
+  load: () => Promise<Loaded>,
+  files?: () => Promise<ManifestFiles>,
+): Pick<ToolContext, 'catalog' | 'project'> {
+  const loaded = once(load);
+  const manifests =
+    files ??
+    once(async () => {
+      const { config, index } = await loaded();
+      return buildManifests(config, index);
+    });
+  const project = once(async (): Promise<Project> => {
+    const { config, index } = await loaded();
+    return {
+      root: config.root,
+      index,
+      graph: once(() => storyGraph(config.root, index)),
+      configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),
+    };
+  });
+  const catalog = once(async () => {
+    const all = await manifests();
+    return loadCatalog((path) => Promise.resolve(all.get(path)));
+  });
+  return { catalog, project };
+}

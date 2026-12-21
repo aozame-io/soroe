@@ -7,10 +7,13 @@
 import { VERSION } from '../builder';
 import { isRecord } from '../guards';
 import { docsToolset } from './docs';
-import type { Catalog } from './load';
+import { storiesToolset } from './stories';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
-const TOOLSETS: Toolset[] = [docsToolset];
+/** What the tools read (see ./sources.ts). */
+type Sources = Pick<ToolContext, 'catalog' | 'project'>;
+
+const TOOLSETS: Toolset[] = [storiesToolset, docsToolset];
 /** Protocol versions this endpoint speaks; the newest is offered when the client's is unknown. */
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -55,7 +58,7 @@ const text = (t: string, isError: boolean): Reply => ({
 async function call(
   method: string,
   params: Record<string, unknown>,
-  catalog: () => Promise<Catalog>,
+  sources: Sources,
 ): Promise<Reply> {
   if (method === 'initialize') {
     const asked = typeof params['protocolVersion'] === 'string' ? params['protocolVersion'] : '';
@@ -91,7 +94,7 @@ async function call(
     return text(`Invalid arguments for ${found.mcpName}:\n\n${problems.join('\n')}`, true);
   try {
     const out = await found.tool.run(input, {
-      catalog,
+      ...sources,
       ref,
       call: (set, tool, args) => `${name(set, tool)} ${JSON.stringify(args)}`,
     });
@@ -104,13 +107,13 @@ async function call(
   }
 }
 
-async function answer(message: unknown, catalog: () => Promise<Catalog>): Promise<unknown> {
+async function answer(message: unknown, sources: Sources): Promise<unknown> {
   const msg: Rpc = isRecord(message) ? message : {};
   // a notification (no id), such as notifications/initialized, gets no answer
   if (msg.id === undefined) return undefined;
   if (typeof msg.method !== 'string')
     return { jsonrpc: '2.0', id: msg.id, error: { code: -32_600, message: 'Invalid request' } };
-  const reply = await call(msg.method, isRecord(msg.params) ? msg.params : {}, catalog);
+  const reply = await call(msg.method, isRecord(msg.params) ? msg.params : {}, sources);
   return { jsonrpc: '2.0', id: msg.id, ...reply };
 }
 
@@ -118,10 +121,7 @@ const json = (body: unknown, status = 200): Response =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
 /** The response of `/mcp` to one HTTP request. */
-export async function mcpResponse(
-  req: Request,
-  catalog: () => Promise<Catalog>,
-): Promise<Response> {
+export async function mcpResponse(req: Request, sources: Sources): Promise<Response> {
   if (req.method === 'DELETE') return new Response(null, { status: 204 });
   // no server-sent events: the client then sends everything as POST
   if (req.method !== 'POST')
@@ -136,10 +136,10 @@ export async function mcpResponse(
     );
   }
   if (Array.isArray(body)) {
-    const all = await Promise.all(body.map((m) => answer(m, catalog)));
+    const all = await Promise.all(body.map((m) => answer(m, sources)));
     const replies = all.filter((r) => r !== undefined);
     return replies.length === 0 ? new Response(null, { status: 202 }) : json(replies);
   }
-  const reply = await answer(body, catalog);
+  const reply = await answer(body, sources);
   return reply === undefined ? new Response(null, { status: 202 }) : json(reply);
 }

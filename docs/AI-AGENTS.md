@@ -183,7 +183,7 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
    AGENTS.md に目印付きの節を足す。中身は `storybook` を `soroe` に読み替えた手順。Storybook 本体（MIT）の `dist/cli/skills` が組み立てる文面は
    下敷きにできる（`storybookjs/skills` リポジトリのライセンスは未確認）が、名前とロゴは使わない（商標の方針どおり）。
    エージェントにとっては 1〜2 があって初めて意味が出るので、この順。
-4. **`stories changed`・`stories find-by-component`・`test run --changed`** — Bun.build の metafile（入力ファイルの依存）から
+4. **`stories changed`・`stories find-by-component`・`test run --changed`**（前の 2 つは**実装済み**。ストーリーファイルから静的 import をたどる自前のグラフ。SB の出力と同じことを examples/apps/react で確認）— Bun.build の metafile（入力ファイルの依存）から
    「この部品ファイルを使うストーリー」を引く。パリティ表の 9（Change detection）と同じ土台なので、そちらと一緒にやる。
 5. **MCP サーバー（dev の `/mcp`）**（docs の 3 つは**実装済み**、[docs/ai/mcp.md](ai/mcp.md)）— 2〜4 の同じ処理を MCP の名前（`docs-list` など）で出すだけ。ただし Storybook 自身が
    スキルを推奨しているので優先度は低め。依存ゼロの方針なので、MCP の Streamable HTTP（JSON-RPC）を自前で最小限に書くか、
