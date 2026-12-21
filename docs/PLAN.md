@@ -43,7 +43,7 @@ web-catalog dev / build
 | play の道具      | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                                     | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                              |
 | 型と lint        | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                              | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                         |
 | ビルドキャッシュ | いまは入れない。大規模リポで計測して遅くなったら検討する                                              | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                              |
-| バージョン       | 0.0.1 から始め、正式リリースまではパッチ（0.0.x）だけを上げる                                         | 正式リリース前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                  |
+| バージョン       | 0.0.1 から始め、一般公開までパッチ（0.0.x）だけを上げる。一般公開のときに 0.1.0 にする                | 公開前は互換を約束しない。マイナーを上げると「機能が安定した」と読まれるため                                                          |
 | テストランナー   | `web-catalog test`。静的ビルドを `Bun.WebView`（Chrome）で開き、`__WEB_CATALOG__.test(id)` を順に呼ぶ | Playwright も Vitest も入れずに済む。preview の中で play と axe まで回すので、結果は Storybook の UI と同じ                           |
 | a11y             | axe-core を preview から動的 import。`parameters.a11y.test` は `todo`（既定）/ `error` / `off`        | 使わないカタログは axe（約 680 KB）を読まない。`error` にした所だけテストで落とす                                                     |
 | MDX の変換       | `@mdx-js/mdx` を任意の peer 依存にし、`.mdx` があるときだけ読む。結果は JS にして一時フォルダへ       | 下の「MDX の計測」を参照                                                                                                              |
