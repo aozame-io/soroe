@@ -1,4 +1,4 @@
-export interface BadgeProps {
+export type BadgeProps = {
   text: string;
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
   /** Custom background color (overrides tone) */

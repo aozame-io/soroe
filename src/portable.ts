@@ -6,10 +6,10 @@
  *   render(Primary());                    // -> React element / HTML / Node
  *   Primary.args                          // composed args
  */
-import { prepareStory, storiesOf, type CsfModule } from './compose.ts';
-import type { Args, Meta, Preview, StoryContext } from './types.ts';
+import { prepareStory, storiesOf, type CsfModule } from './compose';
+import type { Args, Meta, Preview, StoryContext } from './types';
 
-export interface ComposedStory<TArgs = Args> {
+export type ComposedStory<TArgs = Args> = {
   (extraArgs?: Partial<TArgs>): unknown;
   id: string;
   storyName: string;
@@ -30,13 +30,27 @@ export function setProjectAnnotations(preview: Preview) {
 export function composeStory<TArgs = Args>(
   story: unknown,
   meta: Meta<any>,
-  options: { exportName?: string; preview?: Preview; defaultRender?: (component: unknown, args: Args) => unknown } = {},
+  options: {
+    exportName?: string;
+    preview?: Preview;
+    defaultRender?: (component: unknown, args: Args) => unknown;
+  } = {},
 ): ComposedStory<TArgs> {
   const exportName = options.exportName ?? (story as { name?: string })?.name ?? 'Story';
-  const prepared = prepareStory(exportName, story, meta, options.preview ?? globalAnnotations, meta.title ?? 'Composed', {
-    defaultRender: options.defaultRender,
-  });
-  const context = (args: Args, canvasElement: HTMLElement = undefined as unknown as HTMLElement): StoryContext => ({
+  const prepared = prepareStory(
+    exportName,
+    story,
+    meta,
+    options.preview ?? globalAnnotations,
+    meta.title ?? 'Composed',
+    {
+      defaultRender: options.defaultRender,
+    },
+  );
+  const context = (
+    args: Args,
+    canvasElement: HTMLElement = undefined as unknown as HTMLElement,
+  ): StoryContext => ({
     id: prepared.id,
     name: prepared.name,
     title: prepared.title,
@@ -47,7 +61,10 @@ export function composeStory<TArgs = Args>(
     viewMode: 'story',
     canvasElement,
   });
-  const composed = ((extraArgs: Partial<TArgs> = {}) => prepared.unboundStoryFn(context({ ...prepared.initialArgs, ...extraArgs }))) as ComposedStory<TArgs>;
+  const composed = ((extraArgs: Partial<TArgs> = {}) =>
+    prepared.unboundStoryFn(
+      context({ ...prepared.initialArgs, ...extraArgs }),
+    )) as ComposedStory<TArgs>;
   composed.id = prepared.id;
   composed.storyName = prepared.name;
   composed.args = prepared.initialArgs as TArgs;
@@ -66,9 +83,10 @@ export function composeStory<TArgs = Args>(
 export function composeStories<T extends CsfModule>(
   mod: T,
   options: { preview?: Preview; defaultRender?: (component: unknown, args: Args) => unknown } = {},
-): { [K in Exclude<keyof T, 'default' | '__namedExportsOrder'>]: ComposedStory } {
+): Record<Exclude<keyof T, 'default' | '__namedExportsOrder'>, ComposedStory> {
   const meta = mod.default ?? {};
   const out: Record<string, ComposedStory> = {};
-  for (const name of storiesOf(mod)) out[name] = composeStory(mod[name], meta, { ...options, exportName: name });
+  for (const name of storiesOf(mod))
+    out[name] = composeStory(mod[name], meta, { ...options, exportName: name });
   return out as any;
 }

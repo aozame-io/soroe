@@ -3,7 +3,7 @@
  * ready-to-render story. Runs in the browser (preview iframe) and in Bun
  * (portable stories for unit tests), so it must stay DOM-free.
  */
-import { isExportStory, sanitize, storyNameFromExport, toId } from './csf.ts';
+import { isExportStory, sanitize, storyNameFromExport, toId } from './csf';
 import type {
   Annotations,
   ArgType,
@@ -21,14 +21,14 @@ import type {
   StoryAnnotations,
   StoryContext,
   StoryFn,
-} from './types.ts';
+} from './types';
 
-export interface CsfModule {
+export type CsfModule = {
   default?: Meta<any>;
   [exportName: string]: unknown;
 }
 
-export interface PreparedStory {
+export type PreparedStory = {
   id: string;
   name: string;
   title: string;
@@ -48,7 +48,7 @@ export function normalizeStory(exportName: string, raw: unknown): StoryAnnotatio
   if (typeof raw === 'function') {
     const fn = raw as StoryFn & StoryAnnotations & { storyName?: string };
     return {
-      name: fn.storyName ?? fn.name === exportName ? (fn.storyName ?? undefined) : undefined,
+      name: (fn.storyName ?? fn.name === exportName) ? (fn.storyName ?? undefined) : undefined,
       args: fn.args,
       argTypes: fn.argTypes,
       parameters: fn.parameters,
@@ -104,7 +104,10 @@ export function inferControls(argTypes: ArgTypes, args: Args, actionRegex?: RegE
   for (const [key, at] of Object.entries(argTypes)) {
     const next: ArgType = { ...at, name: at.name ?? key };
     const value = args[key];
-    if (next.action === undefined && (typeof value === 'function' || (value === undefined && actionRegex?.test(key)))) {
+    if (
+      next.action === undefined &&
+      (typeof value === 'function' || (value === undefined && actionRegex?.test(key)))
+    ) {
       next.action = key;
     }
     if (next.control === undefined) {
@@ -114,7 +117,11 @@ export function inferControls(argTypes: ArgTypes, args: Args, actionRegex?: RegE
     }
     if (!next.type || next.type === 'undefined') {
       const ctl = next.control && typeof next.control === 'object' ? next.control.type : undefined;
-      next.type = next.options ? 'enum' : value !== undefined ? typeName(value) : (CONTROL_TYPES[ctl ?? ''] ?? 'unknown');
+      next.type = next.options
+        ? 'enum'
+        : value === undefined
+          ? (CONTROL_TYPES[ctl ?? ''] ?? 'unknown')
+          : typeName(value);
     }
     out[key] = next;
   }
@@ -135,20 +142,27 @@ function inferControl(at: ArgType, value: unknown): ControlConfig | false {
   if (at.options) return { type: at.options.length <= 4 ? 'inline-radio' : 'select' };
   if (at.action) return false;
   switch (typeName(value)) {
-    case 'boolean':
+    case 'boolean': {
       return { type: 'boolean' };
-    case 'number':
+    }
+    case 'number': {
       return { type: 'number' };
-    case 'string':
+    }
+    case 'string': {
       return { type: COLOR_RE.test(value as string) ? 'color' : 'text' };
-    case 'date':
+    }
+    case 'date': {
       return { type: 'date' };
-    case 'function':
+    }
+    case 'function': {
       return false;
-    case 'undefined':
+    }
+    case 'undefined': {
       return { type: 'text' };
-    default:
+    }
+    default: {
       return { type: 'object' };
+    }
   }
 }
 
@@ -158,14 +172,20 @@ function inferControl(at: ArgType, value: unknown): ControlConfig | false {
  * story, so component-based renderers (React `<Story />`) keep a stable
  * component identity and don't remount the story on every arg change.
  */
-export function decorateStory(storyFn: StoryFn, decorators: Decorator[]): (context: StoryContext) => RenderResult {
+export function decorateStory(
+  storyFn: StoryFn,
+  decorators: Decorator[],
+): (context: StoryContext) => RenderResult {
   let inner: (context: StoryContext) => RenderResult = (context) => storyFn(context.args, context);
   for (const decorator of decorators) {
     const next = inner;
     const ref: { current?: StoryContext } = {};
     const Story = (update?: { args?: Args } & Record<string, unknown>) => {
       const ctx = ref.current!;
-      const merged = update && typeof update === 'object' && Object.keys(update).length ? ({ ...ctx, ...update, args: { ...ctx.args, ...update.args } } as StoryContext) : ctx;
+      const merged =
+        update && typeof update === 'object' && Object.keys(update).length > 0
+          ? ({ ...ctx, ...update, args: { ...ctx.args, ...update.args } } as StoryContext)
+          : ctx;
       return next(merged);
     };
     inner = (context) => {
@@ -176,7 +196,7 @@ export function decorateStory(storyFn: StoryFn, decorators: Decorator[]): (conte
   return inner;
 }
 
-export interface PrepareOptions {
+export type PrepareOptions = {
   defaultRender?: (component: unknown, args: Args) => RenderResult;
 }
 
@@ -193,7 +213,9 @@ export function prepareStory(
 
   const initialArgs: Args = Object.assign({}, ...layers.map((l) => l.args ?? {}));
   const parameters: Parameters = deepMerge(...layers.map((l) => l.parameters));
-  const explicitArgTypes: ArgTypes = deepMerge(...layers.map((l) => l.argTypes as Record<string, any>));
+  const explicitArgTypes: ArgTypes = deepMerge(
+    ...layers.map((l) => l.argTypes as Record<string, any>),
+  );
   // Values defined in argTypes but missing from args are still controllable.
   const argTypes = inferControls(
     deepMerge(inferArgTypes(initialArgs), explicitArgTypes),
@@ -201,15 +223,25 @@ export function prepareStory(
     toRegex(parameters.actions?.argTypesRegex),
   );
 
-  const decorators = [...(story.decorators ?? []), ...(meta.decorators ?? []), ...(preview.decorators ?? [])] as Decorator[];
-  const component = meta.component;
+  const decorators = [
+    ...(story.decorators ?? []),
+    ...(meta.decorators ?? []),
+    ...(preview.decorators ?? []),
+  ] as Decorator[];
+  const {component} = meta;
   const render: StoryFn =
     (story.render as StoryFn) ??
     (meta.render as StoryFn) ??
     (preview.render as StoryFn) ??
     ((args: Args) => {
-      if (!options.defaultRender) throw new Error(`Story "${exportName}" has no render function and no default renderer is available.`);
-      if (!component) throw new Error(`Story "${exportName}" has no render function and meta has no \`component\`.`);
+      if (!options.defaultRender)
+        throw new Error(
+          `Story "${exportName}" has no render function and no default renderer is available.`,
+        );
+      if (!component)
+        throw new Error(
+          `Story "${exportName}" has no render function and meta has no \`component\`.`,
+        );
       return options.defaultRender(component, args);
     });
 
@@ -226,8 +258,12 @@ export function prepareStory(
     parameters,
     tags,
     unboundStoryFn: decorateStory(render, decorators),
-    loaders: [...(preview.loaders ?? []), ...(meta.loaders ?? []), ...(story.loaders ?? [])] as LoaderFunction[],
-    play: story.play as PlayFunction | undefined,
+    loaders: [
+      ...(preview.loaders ?? []),
+      ...(meta.loaders ?? []),
+      ...(story.loaders ?? []),
+    ] as LoaderFunction[],
+    play: story.play,
   };
 }
 
@@ -247,7 +283,13 @@ export function docsId(meta: Meta<any>, title: string): string {
   return `${sanitize(meta.id ?? title)}--docs`;
 }
 
-export function createContext(prepared: PreparedStory, args: Args, globals: Globals, canvasElement: HTMLElement, viewMode: 'story' | 'docs' = 'story'): StoryContext {
+export function createContext(
+  prepared: PreparedStory,
+  args: Args,
+  globals: Globals,
+  canvasElement: HTMLElement,
+  viewMode: 'story' | 'docs' = 'story',
+): StoryContext {
   return {
     id: prepared.id,
     name: prepared.name,

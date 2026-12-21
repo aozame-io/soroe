@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'web-catalog';
 import { fn } from 'web-catalog';
+
 import { LoginForm } from './LoginForm';
 
 const meta = {
@@ -27,7 +28,8 @@ export const InvalidSubmit: Story = {
       await new Promise((r) => setTimeout(r, 50));
     });
     await step('shows validation error', async () => {
-      if (!canvasElement.textContent?.includes('Enter a valid email')) throw new Error('validation message missing');
+      if (!canvasElement.textContent?.includes('Enter a valid email'))
+        throw new Error('validation message missing');
     });
   },
 };

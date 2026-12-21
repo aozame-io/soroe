@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 
-export interface TextFieldProps {
+export type TextFieldProps = {
   label: string;
   placeholder?: string;
   helperText?: string;
@@ -11,7 +11,16 @@ export interface TextFieldProps {
   onChange?: (value: string) => void;
 }
 
-export function TextField({ label, placeholder, helperText, error, type = 'text', defaultValue = '', maxLength, onChange }: TextFieldProps) {
+export function TextField({
+  label,
+  placeholder,
+  helperText,
+  error,
+  type = 'text',
+  defaultValue = '',
+  maxLength,
+  onChange,
+}: TextFieldProps) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
   return (
@@ -25,7 +34,7 @@ export function TextField({ label, placeholder, helperText, error, type = 'text'
         value={value}
         placeholder={placeholder}
         maxLength={maxLength}
-        aria-invalid={!!error}
+        aria-invalid={Boolean(error)}
         onChange={(e) => {
           setValue(e.target.value);
           onChange?.(e.target.value);

@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from '../src/csf.ts';
+
+import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from '../src/csf';
 
 describe('csf', () => {
   test('sanitize / toId match Storybook ids', () => {
     expect(sanitize('Components/Button')).toBe('components-button');
-    expect(toId('Components/Forms/TextField', storyNameFromExport('WithError'))).toBe('components-forms-textfield--with-error');
+    expect(toId('Components/Forms/TextField', storyNameFromExport('WithError'))).toBe(
+      'components-forms-textfield--with-error',
+    );
     expect(toId('Example/Button', 'Primary')).toBe('example-button--primary');
   });
 

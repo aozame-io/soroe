@@ -1,9 +1,9 @@
 /** Manager UI: sidebar, toolbar, canvas iframe and addon panel. Framework-free. */
-import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types.ts';
-import { listen, send, type PlayStep, type ToManager, type ToPreview } from '../channel.ts';
-import { renderControls } from './controls.ts';
-import { $, debounce, h, icon } from './dom.ts';
-import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar.ts';
+import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
+import { listen, send, type PlayStep, type ToManager, type ToPreview } from '../channel';
+import { renderControls } from './controls';
+import { $, debounce, h, icon } from './dom';
+import { buildTree, filterEntries, leafOrder, renderTree } from './sidebar';
 
 declare global {
   interface Window {
@@ -26,7 +26,7 @@ const DEFAULT_BACKGROUNDS = [
   { name: 'gray', value: '#f3f4f6' },
 ];
 
-interface ActionLog {
+type ActionLog = {
   name: string;
   args: unknown[];
   time: number;
@@ -80,7 +80,12 @@ const state = {
 
 // ---------- layout ----------
 const app = $('#app');
-const search = h('input', { class: 'wc-search', type: 'search', placeholder: 'Find components', 'aria-label': 'Search stories' });
+const search = h('input', {
+  class: 'wc-search',
+  type: 'search',
+  placeholder: 'Find components',
+  'aria-label': 'Search stories',
+});
 const sidebarBody = h('nav', { class: 'wc-sidebar-body', 'aria-label': 'Stories' });
 const iframe = h('iframe', { class: 'wc-iframe', title: 'Story preview', src: 'iframe.html' });
 const frameWrap = h('div', { class: 'wc-frame-wrap' }, iframe);
@@ -102,7 +107,12 @@ app.append(
     h(
       'header',
       { class: 'wc-brand' },
-      h('a', { href: './', class: 'wc-logo' }, h('span', { class: 'wc-logo-mark' }, '◆'), h('span', null, config.title)),
+      h(
+        'a',
+        { href: './', class: 'wc-logo' },
+        h('span', { class: 'wc-logo-mark' }, '◆'),
+        h('span', null, config.title),
+      ),
     ),
     h('div', { class: 'wc-search-wrap' }, icon('search', 14), search, h('kbd', null, '/')),
     sidebarBody,
@@ -121,7 +131,9 @@ function notify(text: string) {
 }
 
 function applyTheme() {
-  const dark = state.theme === 'dark' || (state.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const dark =
+    state.theme === 'dark' ||
+    (state.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 
@@ -138,10 +150,12 @@ function syncUrl(replace = true) {
   const params = new URLSearchParams();
   if (state.selectedId) params.set('path', `/${state.viewMode}/${state.selectedId}`);
   const args = diffArgs();
-  if (Object.keys(args).length) params.set('args', JSON.stringify(args));
-  const g = Object.fromEntries(Object.entries(state.globals).filter(([, v]) => v !== undefined && v !== false));
-  if (Object.keys(g).length) params.set('globals', JSON.stringify(g));
-  const url = `?${params.toString().replace(/%2F/g, '/')}`;
+  if (Object.keys(args).length > 0) params.set('args', JSON.stringify(args));
+  const g = Object.fromEntries(
+    Object.entries(state.globals).filter(([, v]) => v !== undefined && v !== false),
+  );
+  if (Object.keys(g).length > 0) params.set('globals', JSON.stringify(g));
+  const url = `?${params.toString().replaceAll('%2F', '/')}`;
   if (url !== location.search) history[replace ? 'replaceState' : 'pushState'](null, '', url);
 }
 
@@ -164,9 +178,9 @@ function iframeUrl(): string {
   if (!state.selectedId) return 'iframe.html';
   const p = new URLSearchParams({ id: state.selectedId, viewMode: state.viewMode });
   const args = diffArgs();
-  if (Object.keys(args).length) p.set('args', JSON.stringify(args));
+  if (Object.keys(args).length > 0) p.set('args', JSON.stringify(args));
   const g = Object.fromEntries(Object.entries(state.globals).filter(([, v]) => v !== undefined));
-  if (Object.keys(g).length) p.set('globals', JSON.stringify(g));
+  if (Object.keys(g).length > 0) p.set('globals', JSON.stringify(g));
   return `iframe.html?${p}`;
 }
 
@@ -191,14 +205,22 @@ function select(id: string, push = true) {
   if (state.previewReady) {
     const overrides = state.urlArgs;
     state.urlArgs = undefined;
-    post({ type: 'selectStory', id, viewMode: state.viewMode, args: overrides, globals: state.globals });
+    post({
+      type: 'selectStory',
+      id,
+      viewMode: state.viewMode,
+      args: overrides,
+      globals: state.globals,
+    });
   }
   syncUrl(!push);
   renderSidebar();
   renderPanel();
   renderToolbar();
   // keep selection in view
-  requestAnimationFrame(() => sidebarBody.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' }));
+  requestAnimationFrame(() =>
+    sidebarBody.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' }),
+  );
 }
 
 function firstStoryId(): string | undefined {
@@ -207,7 +229,9 @@ function firstStoryId(): string | undefined {
 }
 
 function step(delta: number) {
-  const leaves = leafOrder(state.index).filter((e) => !state.query || filterEntries(state.index, state.query)?.has(e.id));
+  const leaves = leafOrder(state.index).filter(
+    (e) => !state.query || filterEntries(state.index, state.query)?.has(e.id),
+  );
   const i = leaves.findIndex((e) => e.id === state.selectedId);
   const next = leaves[(i + delta + leaves.length) % leaves.length];
   if (next) select(next.id);
@@ -252,7 +276,17 @@ search.addEventListener('keydown', (e) => {
 
 // ---------- toolbar ----------
 function toolButton(name: string, title: string, onClick: () => void, active = false) {
-  return h('button', { class: `wc-tool ${active ? 'is-active' : ''}`, title, 'aria-label': title, 'aria-pressed': String(active), onClick }, icon(name));
+  return h(
+    'button',
+    {
+      class: `wc-tool ${active ? 'is-active' : ''}`,
+      title,
+      'aria-label': title,
+      'aria-pressed': String(active),
+      onClick,
+    },
+    icon(name),
+  );
 }
 
 function setGlobals(patch: Globals) {
@@ -264,7 +298,8 @@ function setGlobals(patch: Globals) {
 
 function renderToolbar() {
   const isDocs = state.viewMode === 'docs';
-  const bgs: { name: string; value: string }[] = state.parameters.backgrounds?.values ?? DEFAULT_BACKGROUNDS;
+  const bgs: { name: string; value: string }[] =
+    state.parameters.backgrounds?.values ?? DEFAULT_BACKGROUNDS;
   const items: (HTMLElement | null)[] = [
     toolButton('sidebar', 'Toggle sidebar [S]', () => toggleSidebar(), state.sidebarOpen),
     h('span', { class: 'wc-sep' }),
@@ -275,16 +310,35 @@ function renderToolbar() {
     h(
       'label',
       { class: 'wc-select', title: 'Background' },
-      h('span', { class: 'wc-swatch-dot', style: `background:${bgs.find((b) => b.name === state.globals.backgrounds)?.value ?? state.globals.backgrounds ?? 'transparent'}` }),
+      h('span', {
+        class: 'wc-swatch-dot',
+        style: `background:${bgs.find((b) => b.name === state.globals.backgrounds)?.value ?? state.globals.backgrounds ?? 'transparent'}`,
+      }),
       h(
         'select',
-        { 'aria-label': 'Background', onChange: (e: Event) => setGlobals({ backgrounds: (e.target as HTMLSelectElement).value || undefined }) },
+        {
+          'aria-label': 'Background',
+          onChange: (e: Event) =>
+            setGlobals({ backgrounds: (e.target as HTMLSelectElement).value || undefined }),
+        },
         h('option', { value: '' }, 'Background'),
-        ...bgs.map((b) => h('option', { value: b.name, selected: state.globals.backgrounds === b.name }, b.name)),
+        ...bgs.map((b) =>
+          h('option', { value: b.name, selected: state.globals.backgrounds === b.name }, b.name),
+        ),
       ),
     ),
-    toolButton('grid', 'Toggle grid', () => setGlobals({ grid: !state.globals.grid }), !!state.globals.grid),
-    toolButton('outline', 'Toggle outlines', () => setGlobals({ outline: !state.globals.outline }), !!state.globals.outline),
+    toolButton(
+      'grid',
+      'Toggle grid',
+      () => setGlobals({ grid: !state.globals.grid }),
+      Boolean(state.globals.grid),
+    ),
+    toolButton(
+      'outline',
+      'Toggle outlines',
+      () => setGlobals({ outline: !state.globals.outline }),
+      Boolean(state.globals.outline),
+    ),
     isDocs
       ? null
       : h(
@@ -301,16 +355,27 @@ function renderToolbar() {
                 renderToolbar();
               },
             },
-            ...Object.entries(VIEWPORTS).map(([k, v]) => h('option', { value: k, selected: state.viewport === k }, v.w ? `${v.name} ${v.w}×${v.h}` : v.name)),
+            ...Object.entries(VIEWPORTS).map(([k, v]) =>
+              h(
+                'option',
+                { value: k, selected: state.viewport === k },
+                v.w ? `${v.name} ${v.w}×${v.h}` : v.name,
+              ),
+            ),
           ),
         ),
     !isDocs && state.viewport !== 'responsive'
-      ? toolButton('rotate', 'Rotate viewport', () => {
-          state.rotated = !state.rotated;
-          store.set('rotated', state.rotated);
-          applyViewport();
-          renderToolbar();
-        }, state.rotated)
+      ? toolButton(
+          'rotate',
+          'Rotate viewport',
+          () => {
+            state.rotated = !state.rotated;
+            store.set('rotated', state.rotated);
+            applyViewport();
+            renderToolbar();
+          },
+          state.rotated,
+        )
       : null,
     ...Object.entries(state.globalTypes)
       .filter(([, g]) => g.toolbar)
@@ -320,16 +385,29 @@ function renderToolbar() {
           { class: 'wc-select', title: g.description ?? key },
           h(
             'select',
-            { 'aria-label': g.toolbar!.title ?? key, onChange: (e: Event) => setGlobals({ [key]: JSON.parse((e.target as HTMLSelectElement).value) }) },
+            {
+              'aria-label': g.toolbar!.title ?? key,
+              onChange: (e: Event) =>
+                setGlobals({ [key]: JSON.parse((e.target as HTMLSelectElement).value) }),
+            },
             ...g.toolbar!.items.map((it) => {
               const item = typeof it === 'string' ? { value: it, title: it } : it;
-              return h('option', { value: JSON.stringify(item.value), selected: Object.is(state.globals[key], item.value) }, `${g.toolbar!.title ? g.toolbar!.title + ': ' : ''}${item.title}`);
+              return h(
+                'option',
+                {
+                  value: JSON.stringify(item.value),
+                  selected: Object.is(state.globals[key], item.value),
+                },
+                `${g.toolbar!.title ? `${g.toolbar!.title  }: ` : ''}${item.title}`,
+              );
             }),
           ),
         ),
       ),
     h('span', { class: 'wc-spacer' }),
-    state.renderMs !== undefined && !isDocs ? h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`) : null,
+    state.renderMs !== undefined && !isDocs
+      ? h('span', { class: 'wc-badge', title: 'Render time' }, `${state.renderMs} ms`)
+      : null,
     toolButton('reload', 'Remount story', () => post({ type: 'rerun' })),
     toolButton('expand', 'Fullscreen [F]', () => toggleFullscreen(), state.fullscreen),
     toolButton('external', 'Open canvas in new tab', () => window.open(iframeUrl(), '_blank')),
@@ -343,9 +421,11 @@ function renderToolbar() {
       applyTheme();
       renderToolbar();
     }),
-    isDocs ? null : toolButton('panel', 'Toggle addons panel [A]', () => togglePanel(), state.panelOpen),
+    isDocs
+      ? null
+      : toolButton('panel', 'Toggle addons panel [A]', () => togglePanel(), state.panelOpen),
   ];
-  toolbar.replaceChildren(...items.filter((x): x is HTMLElement => !!x));
+  toolbar.replaceChildren(...items.filter((x): x is HTMLElement => Boolean(x)));
 }
 
 function setZoom(z: number) {
@@ -354,9 +434,9 @@ function setZoom(z: number) {
 }
 
 function applyViewport() {
-  const vp = VIEWPORTS[state.viewport] ?? VIEWPORTS.responsive!;
+  const vp = VIEWPORTS[state.viewport] ?? VIEWPORTS.responsive;
   const docs = state.viewMode === 'docs';
-  canvas.classList.toggle('is-fixed', !!vp.w && !docs);
+  canvas.classList.toggle('is-fixed', Boolean(vp.w) && !docs);
   if (vp.w && !docs) {
     const [w, hh] = state.rotated ? [vp.h!, vp.w] : [vp.w, vp.h!];
     frameWrap.style.width = `${w * state.zoom}px`;
@@ -388,7 +468,10 @@ function toggleFullscreen() {
 }
 function applyLayout() {
   app.classList.toggle('no-sidebar', !state.sidebarOpen || state.fullscreen);
-  app.classList.toggle('no-panel', !state.panelOpen || state.fullscreen || state.viewMode === 'docs');
+  app.classList.toggle(
+    'no-panel',
+    !state.panelOpen || state.fullscreen || state.viewMode === 'docs',
+  );
   renderToolbar();
 }
 
@@ -416,18 +499,21 @@ function renderPanel() {
         },
         label,
         count ? h('span', { class: 'wc-count' }, String(count)) : null,
-        key === 'interactions' && state.play ? h('span', { class: `wc-dot is-${state.play.status}` }) : null,
+        key === 'interactions' && state.play
+          ? h('span', { class: `wc-dot is-${state.play.status}` })
+          : null,
       ),
     ),
   );
   applyLayout();
-  if (state.error && state.panelTab === 'controls' && !Object.keys(state.argTypes).length) {
+  if (state.error && state.panelTab === 'controls' && Object.keys(state.argTypes).length === 0) {
     panelBody.replaceChildren(h('pre', { class: 'wc-error' }, state.error.message));
     return;
   }
   switch (state.panelTab) {
-    case 'controls':
-      if (panelBody.contains(document.activeElement) && panelBody.querySelector('.wc-controls')) return markChanged();
+    case 'controls': {
+      if (panelBody.contains(document.activeElement) && panelBody.querySelector('.wc-controls'))
+        return markChanged();
       panelBody.replaceChildren(
         renderControls({
           args: state.args,
@@ -441,7 +527,8 @@ function renderPanel() {
         }),
       );
       break;
-    case 'actions':
+    }
+    case 'actions': {
       panelBody.replaceChildren(
         h(
           'div',
@@ -449,8 +536,17 @@ function renderPanel() {
           h(
             'div',
             { class: 'wc-actions-head' },
-            h('span', { class: 'wc-muted' }, `${state.actions.reduce((n, a) => n + a.count, 0)} calls`),
-            h('button', { class: 'wc-btn', onClick: () => ((state.actions = []), renderPanel()) }, icon('clear', 14), 'Clear'),
+            h(
+              'span',
+              { class: 'wc-muted' },
+              `${state.actions.reduce((n, a) => n + a.count, 0)} calls`,
+            ),
+            h(
+              'button',
+              { class: 'wc-btn', onClick: () => ((state.actions = []), renderPanel()) },
+              icon('clear', 14),
+              'Clear',
+            ),
           ),
           state.actions.length
             ? h(
@@ -464,37 +560,77 @@ function renderPanel() {
                       'li',
                       null,
                       h('span', { class: 'wc-action-name' }, a.name),
-                      h('code', { class: 'wc-action-args' }, a.args.map((x) => formatValue(x)).join(', ')),
+                      h(
+                        'code',
+                        { class: 'wc-action-args' },
+                        a.args.map((x) => formatValue(x)).join(', '),
+                      ),
                       a.count > 1 ? h('span', { class: 'wc-count' }, `×${a.count}`) : null,
                       h('time', { class: 'wc-muted' }, new Date(a.time).toLocaleTimeString()),
                     ),
                   ),
               )
-            : h('div', { class: 'wc-empty' }, 'No actions yet. Interact with the story; calls to function args (e.g. ', h('code', null, 'onClick'), ') are logged here.'),
+            : h(
+                'div',
+                { class: 'wc-empty' },
+                'No actions yet. Interact with the story; calls to function args (e.g. ',
+                h('code', null, 'onClick'),
+                ') are logged here.',
+              ),
         ),
       );
       break;
-    case 'interactions':
+    }
+    case 'interactions': {
       panelBody.replaceChildren(
         state.play
           ? h(
               'div',
               { class: 'wc-play' },
-              h('div', { class: `wc-play-status is-${state.play.status}` }, state.play.status === 'running' ? 'Running…' : state.play.status === 'passed' ? 'Pass' : 'Fail'),
+              h(
+                'div',
+                { class: `wc-play-status is-${state.play.status}` },
+                state.play.status === 'running'
+                  ? 'Running…'
+                  : state.play.status === 'passed'
+                    ? 'Pass'
+                    : 'Fail',
+              ),
               h(
                 'ol',
                 null,
                 ...state.play.steps.map((s) =>
-                  h('li', { class: `is-${s.status}` }, h('span', { class: `wc-dot is-${s.status}` }), s.label, s.ms !== undefined ? h('span', { class: 'wc-muted' }, ` ${s.ms} ms`) : null, s.error ? h('pre', { class: 'wc-error' }, s.error) : null),
+                  h(
+                    'li',
+                    { class: `is-${s.status}` },
+                    h('span', { class: `wc-dot is-${s.status}` }),
+                    s.label,
+                    s.ms !== undefined ? h('span', { class: 'wc-muted' }, ` ${s.ms} ms`) : null,
+                    s.error ? h('pre', { class: 'wc-error' }, s.error) : null,
+                  ),
                 ),
               ),
-              state.play.error && !state.play.steps.some((s) => s.error) ? h('pre', { class: 'wc-error' }, state.play.error) : null,
-              h('button', { class: 'wc-btn', onClick: () => post({ type: 'rerun' }) }, icon('reload', 14), 'Rerun'),
+              state.play.error && !state.play.steps.some((s) => s.error)
+                ? h('pre', { class: 'wc-error' }, state.play.error)
+                : null,
+              h(
+                'button',
+                { class: 'wc-btn', onClick: () => post({ type: 'rerun' }) },
+                icon('reload', 14),
+                'Rerun',
+              ),
             )
-          : h('div', { class: 'wc-empty' }, 'This story has no ', h('code', null, 'play'), ' function.'),
+          : h(
+              'div',
+              { class: 'wc-empty' },
+              'This story has no ',
+              h('code', null, 'play'),
+              ' function.',
+            ),
       );
       break;
-    case 'code':
+    }
+    case 'code': {
       panelBody.replaceChildren(
         state.source
           ? h(
@@ -502,7 +638,11 @@ function renderPanel() {
               { class: 'wc-code' },
               h(
                 'button',
-                { class: 'wc-btn wc-copy', onClick: () => navigator.clipboard?.writeText(state.source!).then(() => notify('Copied')) },
+                {
+                  class: 'wc-btn wc-copy',
+                  onClick: () =>
+                    navigator.clipboard?.writeText(state.source!).then(() => notify('Copied')),
+                },
                 icon('copy', 14),
                 'Copy',
               ),
@@ -511,6 +651,7 @@ function renderPanel() {
           : h('div', { class: 'wc-empty' }, 'No source available.'),
       );
       break;
+    }
   }
 }
 
@@ -518,7 +659,10 @@ function markChanged() {
   for (const tr of panelBody.querySelectorAll('tbody tr')) {
     const key = tr.querySelector('.wc-col-name span')?.textContent;
     if (!key) continue;
-    tr.classList.toggle('is-changed', JSON.stringify(state.args[key]) !== JSON.stringify(state.initialArgs[key]));
+    tr.classList.toggle(
+      'is-changed',
+      JSON.stringify(state.args[key]) !== JSON.stringify(state.initialArgs[key]),
+    );
   }
 }
 
@@ -526,13 +670,13 @@ function formatValue(v: unknown): string {
   if (v && typeof v === 'object') {
     if ('__event' in v) {
       const { __event, ...rest } = v as Record<string, unknown>;
-      const extra = Object.keys(rest).length ? ` ${JSON.stringify(rest)}` : '';
+      const extra = Object.keys(rest).length > 0 ? ` ${JSON.stringify(rest)}` : '';
       return `${__event}Event${extra}`;
     }
     if ('__element' in v) return `<${(v as any).__element} />`;
   }
   const s = JSON.stringify(v);
-  return s === undefined ? 'undefined' : s.length > 200 ? s.slice(0, 200) + '…' : s;
+  return s === undefined ? 'undefined' : s.length > 200 ? `${s.slice(0, 200)  }…` : s;
 }
 
 // ---------- resizer ----------
@@ -563,7 +707,7 @@ resizer.addEventListener('pointerdown', (e) => {
 listen<ToManager>((msg, ev) => {
   if (ev.source !== iframe.contentWindow) return;
   switch (msg.type) {
-    case 'previewReady':
+    case 'previewReady': {
       state.previewReady = true;
       state.globalTypes = msg.globalTypes;
       state.globals = { ...msg.initialGlobals, ...state.globals };
@@ -571,10 +715,17 @@ listen<ToManager>((msg, ev) => {
       if (state.selectedId) {
         const overrides = { ...diffArgs(), ...state.urlArgs };
         state.urlArgs = undefined;
-        post({ type: 'selectStory', id: state.selectedId, viewMode: state.viewMode, args: overrides, globals: state.globals });
+        post({
+          type: 'selectStory',
+          id: state.selectedId,
+          viewMode: state.viewMode,
+          args: overrides,
+          globals: state.globals,
+        });
       }
       break;
-    case 'storyPrepared':
+    }
+    case 'storyPrepared': {
       if (msg.id !== state.selectedId) return;
       state.args = msg.args;
       state.initialArgs = msg.initialArgs;
@@ -585,25 +736,33 @@ listen<ToManager>((msg, ev) => {
       renderPanel();
       renderToolbar();
       break;
-    case 'argsUpdated':
+    }
+    case 'argsUpdated': {
       if (msg.id !== state.selectedId) return;
       state.args = msg.args;
       state.source = msg.source;
       syncUrl();
       renderPanel();
       break;
-    case 'storyRendered':
+    }
+    case 'storyRendered': {
       state.renderMs = msg.ms;
       state.error = undefined;
       renderToolbar();
       break;
-    case 'storyError':
+    }
+    case 'storyError': {
       state.error = { message: msg.message, stack: msg.stack };
       renderPanel();
       break;
+    }
     case 'action': {
-      const last = state.actions[state.actions.length - 1];
-      if (last && last.name === msg.name && JSON.stringify(last.args) === JSON.stringify(msg.args)) {
+      const last = state.actions.at(-1);
+      if (
+        last &&
+        last.name === msg.name &&
+        JSON.stringify(last.args) === JSON.stringify(msg.args)
+      ) {
         last.count++;
         last.time = msg.time;
       } else state.actions.push({ name: msg.name, args: msg.args, time: msg.time, count: 1 });
@@ -611,16 +770,19 @@ listen<ToManager>((msg, ev) => {
       renderPanel();
       break;
     }
-    case 'playStatus':
+    case 'playStatus': {
       state.play = { status: msg.status, steps: msg.steps, error: msg.error };
       renderPanel();
       break;
-    case 'navigate':
+    }
+    case 'navigate': {
       select(msg.id);
       break;
-    case 'shortcut':
+    }
+    case 'shortcut': {
       handleShortcut(msg.key, msg.shift, msg.alt, msg.meta);
       break;
+    }
   }
 });
 
@@ -632,24 +794,29 @@ function handleShortcut(key: string, _shift: boolean, alt: boolean, meta: boolea
     return true;
   }
   if (meta) return false;
-  if (alt && (key === 'ArrowDown' || key === 'ArrowRight')) return step(1), true;
-  if (alt && (key === 'ArrowUp' || key === 'ArrowLeft')) return step(-1), true;
+  if (alt && (key === 'ArrowDown' || key === 'ArrowRight')) return (step(1), true);
+  if (alt && (key === 'ArrowUp' || key === 'ArrowLeft')) return (step(-1), true);
   switch (key.toLowerCase()) {
-    case 'f':
+    case 'f': {
       toggleFullscreen();
       return true;
-    case 'a':
+    }
+    case 'a': {
       togglePanel();
       return true;
-    case 's':
+    }
+    case 's': {
       toggleSidebar();
       return true;
-    case 'j':
+    }
+    case 'j': {
       step(1);
       return true;
-    case 'k':
+    }
+    case 'k': {
       step(-1);
       return true;
+    }
   }
   return false;
 }
@@ -676,10 +843,17 @@ function connectDevServer() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/__web-catalog/ws`);
   ws.addEventListener('message', async (ev) => {
-    const msg = JSON.parse(String(ev.data)) as { type: 'index' | 'error'; errors?: string[]; indexChanged?: boolean };
+    const msg = JSON.parse(String(ev.data)) as {
+      type: 'index' | 'error';
+      errors?: string[];
+      indexChanged?: boolean;
+    };
     if (msg.type === 'error') {
       banner.hidden = false;
-      banner.replaceChildren(h('strong', null, 'Story index failed'), h('pre', null, (msg.errors ?? []).join('\n\n')));
+      banner.replaceChildren(
+        h('strong', null, 'Story index failed'),
+        h('pre', null, (msg.errors ?? []).join('\n\n')),
+      );
       return;
     }
     banner.hidden = true;
@@ -700,7 +874,8 @@ async function main() {
   applyTheme();
   readUrl();
   await loadIndex();
-  if (!state.selectedId || !state.index.entries[state.selectedId]) state.selectedId = firstStoryId();
+  if (!state.selectedId || !state.index.entries[state.selectedId])
+    state.selectedId = firstStoryId();
   if (state.selectedId) select(state.selectedId, false);
   else renderSidebar();
   applyViewport();

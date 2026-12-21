@@ -11,7 +11,7 @@
     ".": "./src/index.ts",
     "./react": "./src/renderers/react.tsx",
     "./vanilla": "./src/renderers/vanilla.ts",
-    "./hono": "./src/renderers/hono.ts",
+    "./hono": "./src/renderers/hono.tsx",
     "./package.json": "./package.json"
   },
   "files": [

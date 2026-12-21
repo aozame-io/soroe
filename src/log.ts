@@ -1,5 +1,5 @@
 const tty = process.stdout.isTTY && !process.env.NO_COLOR;
-const c = (code: number) => (s: string) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
+const c = (code: number) => (s: string) => (tty ? `\x1B[${code}m${s}\x1B[0m` : s);
 const bold = c(1);
 const dim = c(2);
 const red = c(31);

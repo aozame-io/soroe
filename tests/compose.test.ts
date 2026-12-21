@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { decorateStory, inferControls, prepareStory } from '../src/compose.ts';
-import { fn } from '../src/fn.ts';
-import type { Decorator } from '../src/types.ts';
+
+import { decorateStory, inferControls, prepareStory } from '../src/compose';
+import { fn } from '../src/fn';
+import type { Decorator } from '../src/types';
 
 describe('prepareStory', () => {
   const Comp = (props: Record<string, unknown>) => ({ type: 'Comp', props });
@@ -20,9 +21,19 @@ describe('prepareStory', () => {
   };
 
   test('merges args, parameters and decorators in order', () => {
-    const story = prepareStory('Primary', { args: { label: 'story' }, decorators: [((S) => ({ wrap: 'story', inner: S() })) as Decorator] }, meta, preview, meta.title, {
-      defaultRender: (c, args) => (c as typeof Comp)(args),
-    });
+    const story = prepareStory(
+      'Primary',
+      {
+        args: { label: 'story' },
+        decorators: [((S) => ({ wrap: 'story', inner: S() })) as Decorator],
+      },
+      meta,
+      preview,
+      meta.title,
+      {
+        defaultRender: (c, args) => (c as typeof Comp)(args),
+      },
+    );
     expect(story.id).toBe('group-comp--primary');
     expect(story.initialArgs).toEqual({ theme: 'light', label: 'story', size: 2 });
     expect(story.parameters).toEqual({ layout: 'centered', docs: { b: 2, a: 1 } });
@@ -58,17 +69,17 @@ describe('inferControls', () => {
       { a: {}, b: {}, c: {}, d: {}, e: {}, onClick: {} },
       { a: true, b: '#ff0000', c: { x: 1 }, d: new Date(0), e: 'text', onClick: fn() },
     );
-    expect(at.a!.control).toEqual({ type: 'boolean' });
-    expect(at.b!.control).toEqual({ type: 'color' });
-    expect(at.c!.control).toEqual({ type: 'object' });
-    expect(at.d!.control).toEqual({ type: 'date' });
-    expect(at.e!.control).toEqual({ type: 'text' });
-    expect(at.onClick!.action).toBe('onClick');
-    expect(at.onClick!.control).toBe(false);
+    expect(at.a.control).toEqual({ type: 'boolean' });
+    expect(at.b.control).toEqual({ type: 'color' });
+    expect(at.c.control).toEqual({ type: 'object' });
+    expect(at.d.control).toEqual({ type: 'date' });
+    expect(at.e.control).toEqual({ type: 'text' });
+    expect(at.onClick.action).toBe('onClick');
+    expect(at.onClick.control).toBe(false);
   });
 
   test('actions via argTypesRegex for undefined args', () => {
     const at = inferControls({ onSubmit: {} }, {}, /^on[A-Z]/);
-    expect(at.onSubmit!.action).toBe('onSubmit');
+    expect(at.onSubmit.action).toBe('onSubmit');
   });
 });

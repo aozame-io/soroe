@@ -3,8 +3,8 @@
 export function sanitize(input: string): string {
   return input
     .toLowerCase()
-    .replace(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:'",.<>{}[\]\\/]/gi, '-')
-    .replace(/-+/g, '-')
+    .replaceAll(/[ ’–—―′¿'`~!@#$%^&*()_|+\-=?;:'",.<>{}[\]\\/]/gi, '-')
+    .replaceAll(/-+/g, '-')
     .replace(/^-+/, '')
     .replace(/-+$/, '');
 }
@@ -19,10 +19,10 @@ export function toId(kind: string, name: string): string {
 /** `PrimaryButton` -> `Primary Button`, `withIcon` -> `With Icon`. */
 export function storyNameFromExport(key: string): string {
   return key
-    .replace(/_/g, ' ')
-    .replace(/([a-z\d])([A-Z])/g, '$1 $2')
-    .replace(/([A-Z]+)([A-Z][a-z\d]+)/g, '$1 $2')
-    .replace(/\s+/g, ' ')
+    .replaceAll('_', ' ')
+    .replaceAll(/([a-z\d])([A-Z])/g, '$1 $2')
+    .replaceAll(/([A-Z]+)([A-Z][a-z\d]+)/g, '$1 $2')
+    .replaceAll(/\s+/g, ' ')
     .trim()
     .replace(/^./, (c) => c.toUpperCase());
 }
@@ -44,12 +44,12 @@ export function isExportStory(
  * `src/components/Button/Button.stories.tsx` -> `Components/Button`
  */
 export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
-  let p = relPath.replace(/\\/g, '/');
+  let p = relPath.replaceAll('\\', '/');
   if (p.startsWith('./')) p = p.slice(2);
   if (stripPrefix && p.startsWith(stripPrefix)) p = p.slice(stripPrefix.length);
   p = p.replace(/\.(stories|story|docs)\.[a-z]+$|\.md$/u, '').replace(/\/index$/u, '');
   const parts = p.split('/').filter(Boolean);
   // `Button/Button` -> `Button`
-  if (parts.length >= 2 && parts[parts.length - 1] === parts[parts.length - 2]) parts.pop();
+  if (parts.length >= 2 && parts.at(-1) === parts.at(-2)) parts.pop();
   return parts.map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('/');
 }

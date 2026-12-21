@@ -13,6 +13,6 @@
     "types": ["bun"],
     "paths": { "web-catalog": ["./src/index.ts"], "web-catalog/*": ["./src/renderers/*"] }
   },
-  "include": ["src", "tests", "examples"],
+  "include": ["src", "tests", "examples", "types"],
   "exclude": ["examples/hono"]
 }

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'web-catalog';
 import { fn } from 'web-catalog';
+
 import { Toggle } from './Toggle';
 
 const meta = {
@@ -36,7 +37,8 @@ export const ClickToggles: Story = {
       await new Promise((r) => setTimeout(r, 20));
     });
     await step('is on', () => {
-      if (button.getAttribute('aria-checked') !== 'true') throw new Error('expected aria-checked=true');
+      if (button.getAttribute('aria-checked') !== 'true')
+        throw new Error('expected aria-checked=true');
     });
   },
 };

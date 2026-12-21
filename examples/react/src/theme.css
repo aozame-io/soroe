@@ -8,7 +8,7 @@
   font-family: ui-sans-serif, system-ui, sans-serif;
   color: var(--acme-fg);
 }
-.acme-root[data-theme='dark'] {
+.acme-root[data-theme="dark"] {
   --acme-fg: #ececf1;
   --acme-primary: #9d9df5;
   --acme-muted: #a0a4ad;

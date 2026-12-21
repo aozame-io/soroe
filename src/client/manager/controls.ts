@@ -1,7 +1,7 @@
-import type { ArgType, Args, ControlConfig } from '../../types.ts';
-import { h, icon } from './dom.ts';
+import type { ArgType, Args, ControlConfig } from '../../types';
+import { h, icon } from './dom';
 
-export interface ControlsProps {
+export type ControlsProps = {
   args: Args;
   initialArgs: Args;
   argTypes: Record<string, ArgType>;
@@ -11,7 +11,14 @@ export interface ControlsProps {
 
 export function renderControls(p: ControlsProps): HTMLElement {
   const rows = Object.entries(p.argTypes).filter(([, at]) => !at.table?.disable);
-  if (!rows.length) return h('div', { class: 'wc-empty' }, 'This story has no args. Add ', h('code', null, 'args'), ' to get interactive controls.');
+  if (rows.length === 0)
+    return h(
+      'div',
+      { class: 'wc-empty' },
+      'This story has no args. Add ',
+      h('code', null, 'args'),
+      ' to get interactive controls.',
+    );
 
   const groups = new Map<string, [string, ArgType][]>();
   for (const row of rows) {
@@ -32,7 +39,15 @@ export function renderControls(p: ControlsProps): HTMLElement {
         h('th', null, 'Name'),
         h('th', null, 'Description'),
         h('th', null, 'Control'),
-        h('th', { class: 'wc-col-reset' }, h('button', { class: 'wc-icon-btn', title: 'Reset all controls', onClick: () => p.onReset() }, icon('reset'))),
+        h(
+          'th',
+          { class: 'wc-col-reset' },
+          h(
+            'button',
+            { class: 'wc-icon-btn', title: 'Reset all controls', onClick: () => p.onReset() },
+            icon('reset'),
+          ),
+        ),
       ),
     ),
   );
@@ -40,16 +55,44 @@ export function renderControls(p: ControlsProps): HTMLElement {
     const body = h('tbody');
     if (cat) body.append(h('tr', { class: 'wc-category' }, h('td', { colspan: '4' }, cat)));
     for (const [key, at] of items) {
-      const changed = !Object.is(p.args[key], p.initialArgs[key]) && JSON.stringify(p.args[key]) !== JSON.stringify(p.initialArgs[key]);
+      const changed =
+        !Object.is(p.args[key], p.initialArgs[key]) &&
+        JSON.stringify(p.args[key]) !== JSON.stringify(p.initialArgs[key]);
       const required = typeof at.type === 'object' && at.type?.required;
       body.append(
         h(
           'tr',
           { class: changed ? 'is-changed' : '' },
-          h('td', { class: 'wc-col-name' }, h('span', null, key), required ? h('span', { class: 'wc-required', title: 'Required' }, '*') : null),
-          h('td', { class: 'wc-col-desc' }, at.description ?? '', typeSummary(at) ? h('div', { class: 'wc-type' }, h('code', null, typeSummary(at))) : null),
-          h('td', { class: 'wc-col-control' }, controlFor(key, at, p.args[key], (v) => p.onChange({ [key]: v }))),
-          h('td', { class: 'wc-col-reset' }, changed ? h('button', { class: 'wc-icon-btn', title: `Reset ${key}`, onClick: () => p.onReset([key]) }, icon('reset')) : null),
+          h(
+            'td',
+            { class: 'wc-col-name' },
+            h('span', null, key),
+            required ? h('span', { class: 'wc-required', title: 'Required' }, '*') : null,
+          ),
+          h(
+            'td',
+            { class: 'wc-col-desc' },
+            at.description ?? '',
+            typeSummary(at)
+              ? h('div', { class: 'wc-type' }, h('code', null, typeSummary(at)))
+              : null,
+          ),
+          h(
+            'td',
+            { class: 'wc-col-control' },
+            controlFor(key, at, p.args[key], (v) => p.onChange({ [key]: v })),
+          ),
+          h(
+            'td',
+            { class: 'wc-col-reset' },
+            changed
+              ? h(
+                  'button',
+                  { class: 'wc-icon-btn', title: `Reset ${key}`, onClick: () => p.onReset([key]) },
+                  icon('reset'),
+                )
+              : null,
+          ),
         ),
       );
     }
@@ -65,7 +108,13 @@ function typeSummary(at: ArgType): string {
 }
 
 function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => void): HTMLElement {
-  if (at.action) return h('span', { class: 'wc-muted' }, 'action → ', h('code', null, typeof at.action === 'string' ? at.action : key));
+  if (at.action)
+    return h(
+      'span',
+      { class: 'wc-muted' },
+      'action → ',
+      h('code', null, typeof at.action === 'string' ? at.action : key),
+    );
   const c = at.control as ControlConfig | false | undefined;
   if (!c) return h('span', { class: 'wc-muted' }, '—');
   const id = `ctl-${key}`;
@@ -73,14 +122,20 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
   const label = (o: unknown) => c.labels?.[String(o)] ?? String(o);
 
   switch (c.type) {
-    case 'boolean':
+    case 'boolean': {
       return h(
         'label',
         { class: 'wc-switch' },
-        h('input', { type: 'checkbox', id, checked: !!value, onChange: (e: Event) => set((e.target as HTMLInputElement).checked) }),
+        h('input', {
+          type: 'checkbox',
+          id,
+          checked: !!value,
+          onChange: (e: Event) => set((e.target as HTMLInputElement).checked),
+        }),
         h('span', { class: 'wc-switch-track' }),
         h('span', { class: 'wc-switch-label' }, value ? 'True' : 'False'),
       );
+    }
     case 'number':
     case 'range': {
       const input = h('input', {
@@ -97,12 +152,18 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
           if (out) out.textContent = raw;
         },
       });
-      const out = c.type === 'range' ? h('output', { class: 'wc-range-value' }, String(value ?? '')) : null;
+      const out =
+        c.type === 'range' ? h('output', { class: 'wc-range-value' }, String(value ?? '')) : null;
       return h('div', { class: 'wc-row' }, input, out);
     }
     case 'color': {
       const hex = typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000';
-      const text = h('input', { class: 'wc-input', value: value ?? '', placeholder: '#rrggbb', onChange: (e: Event) => set((e.target as HTMLInputElement).value) });
+      const text = h('input', {
+        class: 'wc-input',
+        value: value ?? '',
+        placeholder: '#rrggbb',
+        onChange: (e: Event) => set((e.target as HTMLInputElement).value),
+      });
       return h(
         'div',
         { class: 'wc-row wc-color' },
@@ -116,13 +177,25 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
           },
         }),
         text,
-        ...(c.presetColors ?? []).map((pc) => h('button', { class: 'wc-swatch', style: `background:${pc}`, title: pc, onClick: () => set(pc) })),
+        ...(c.presetColors ?? []).map((pc) =>
+          h('button', {
+            class: 'wc-swatch',
+            style: `background:${pc}`,
+            title: pc,
+            onClick: () => set(pc),
+          }),
+        ),
       );
     }
     case 'date': {
       const d = value ? new Date(value) : undefined;
-      const v = d && !isNaN(+d) ? d.toISOString().slice(0, 10) : '';
-      return h('input', { type: 'date', class: 'wc-input', value: v, onChange: (e: Event) => set(new Date((e.target as HTMLInputElement).value).getTime()) });
+      const v = d && !isNaN(Number(d)) ? d.toISOString().slice(0, 10) : '';
+      return h('input', {
+        type: 'date',
+        class: 'wc-input',
+        value: v,
+        onChange: (e: Event) => set(new Date((e.target as HTMLInputElement).value).getTime()),
+      });
     }
     case 'select':
     case 'multi-select': {
@@ -139,8 +212,16 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
             set(multi ? picked : picked[0]);
           },
         },
-        multi ? null : h('option', { value: '-1', selected: value === undefined }, 'Choose option…'),
-        ...opts.map((o, i) => h('option', { value: String(i), selected: multi ? (value ?? []).includes(o) : Object.is(o, value) }, label(o))),
+        multi
+          ? null
+          : h('option', { value: '-1', selected: value === undefined }, 'Choose option…'),
+        ...opts.map((o, i) =>
+          h(
+            'option',
+            { value: String(i), selected: multi ? (value ?? []).includes(o) : Object.is(o, value) },
+            label(o),
+          ),
+        ),
       );
       return sel;
     }
@@ -162,7 +243,7 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
               name: id,
               checked: current.some((x) => Object.is(x, o)),
               onChange: (e: Event) => {
-                if (!isCheck) return set(o);
+                if (!isCheck) {  set(o);; return; }
                 const on = (e.target as HTMLInputElement).checked;
                 set(on ? [...current, o] : current.filter((x) => !Object.is(x, o)));
               },
@@ -188,7 +269,9 @@ function controlFor(key: string, at: ArgType, value: any, set: (v: unknown) => v
     case 'text':
     default: {
       const multiline = typeof value === 'string' && value.includes('\n');
-      const input = multiline ? h('textarea', { class: 'wc-input', rows: '3' }) : h('input', { class: 'wc-input', id, type: 'text' });
+      const input = multiline
+        ? h('textarea', { class: 'wc-input', rows: '3' })
+        : h('input', { class: 'wc-input', id, type: 'text' });
       input.value = value ?? '';
       input.placeholder = value === undefined ? 'Edit string…' : '';
       input.addEventListener('input', () => set(input.value));

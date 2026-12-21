@@ -1,7 +1,7 @@
-import type { IndexEntry, StoryIndex } from '../../types.ts';
-import { h, icon } from './dom.ts';
+import type { IndexEntry, StoryIndex } from '../../types';
+import { h, icon } from './dom';
 
-export interface TreeNode {
+export type TreeNode = {
   key: string;
   label: string;
   kind: 'group' | 'component' | 'story' | 'docs';
@@ -12,18 +12,34 @@ export interface TreeNode {
 export function buildTree(index: StoryIndex): TreeNode[] {
   const root: TreeNode = { key: '', label: '', kind: 'group', children: [] };
   for (const entry of Object.values(index.entries)) {
-    const parts = entry.title.split('/').map((s) => s.trim()).filter(Boolean);
+    const parts = entry.title
+      .split('/')
+      .map((s) => s.trim())
+      .filter(Boolean);
     let node = root;
     parts.forEach((part, i) => {
       const key = parts.slice(0, i + 1).join('/');
-      let child = node.children.find((c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs');
+      let child = node.children.find(
+        (c) => c.key === key && c.kind !== 'story' && c.kind !== 'docs',
+      );
       if (!child) {
-        child = { key, label: part, kind: i === parts.length - 1 ? 'component' : 'group', children: [] };
+        child = {
+          key,
+          label: part,
+          kind: i === parts.length - 1 ? 'component' : 'group',
+          children: [],
+        };
         node.children.push(child);
       } else if (i === parts.length - 1) child.kind = 'component';
       node = child;
     });
-    node.children.push({ key: entry.id, label: entry.name, kind: entry.type === 'docs' ? 'docs' : 'story', id: entry.id, children: [] });
+    node.children.push({
+      key: entry.id,
+      label: entry.name,
+      kind: entry.type === 'docs' ? 'docs' : 'story',
+      id: entry.id,
+      children: [],
+    });
   }
   return root.children;
 }
@@ -31,16 +47,16 @@ export function buildTree(index: StoryIndex): TreeNode[] {
 /** Every term must appear in "title name" (case-insensitive). Returns matching ids. */
 export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return null;
+  if (terms.length === 0) return null;
   const out = new Set<string>();
   for (const e of Object.values(index.entries)) {
-    const hay = `${e.title} ${e.name} ${e.tags.join(' ')}`.toLowerCase().replace(/\//g, ' ');
+    const hay = `${e.title} ${e.name} ${e.tags.join(' ')}`.toLowerCase().replaceAll('/', ' ');
     if (terms.every((t) => hay.includes(t))) out.add(e.id);
   }
   return out;
 }
 
-export interface SidebarProps {
+export type SidebarProps = {
   tree: TreeNode[];
   selectedId?: string;
   expanded: Set<string>;
@@ -55,7 +71,14 @@ export function renderTree(p: SidebarProps): HTMLElement {
     const li = renderNode(n, p, 0);
     if (li) ul.append(li);
   }
-  if (!ul.children.length) return h('div', { class: 'wc-empty' }, p.matches ? 'No stories match your search.' : 'No stories found. Check the "stories" globs in your config.');
+  if (ul.children.length === 0)
+    return h(
+      'div',
+      { class: 'wc-empty' },
+      p.matches
+        ? 'No stories match your search.'
+        : 'No stories found. Check the "stories" globs in your config.',
+    );
   return ul;
 }
 
@@ -89,7 +112,7 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
       ),
     );
   }
-  const open = !!p.matches || p.expanded.has(n.key) || containsSelected(n, p.selectedId);
+  const open = Boolean(p.matches) || p.expanded.has(n.key) || containsSelected(n, p.selectedId);
   const li = h('li', { role: 'treeitem', 'aria-expanded': String(open) });
   li.append(
     h(
@@ -121,7 +144,7 @@ export function leafOrder(index: StoryIndex): IndexEntry[] {
   const out: IndexEntry[] = [];
   const walk = (nodes: TreeNode[]) => {
     for (const n of nodes) {
-      if (n.id) out.push(index.entries[n.id]!);
+      if (n.id) out.push(index.entries[n.id]);
       walk(n.children);
     }
   };

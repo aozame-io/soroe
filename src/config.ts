@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 
-import type { RendererName, UserConfig } from './define.ts';
-export type { RendererName, UserConfig } from './define.ts';
-export { defineConfig } from './define.ts';
+import type { RendererName, UserConfig } from './define';
+export type { RendererName, UserConfig } from './define';
+export { defineConfig } from './define';
 
-export interface ResolvedConfig extends Required<Omit<UserConfig, 'preview' | 'staticDir' | 'previewHead' | 'define'>> {
+export type ResolvedConfig = {
   root: string;
   configFile?: string;
   preview?: string;
@@ -16,7 +16,9 @@ export interface ResolvedConfig extends Required<Omit<UserConfig, 'preview' | 's
   rendererPath: string;
   /** Working directory for generated files. */
   cacheDir: string;
-}
+} & Required<
+  Omit<UserConfig, 'preview' | 'staticDir' | 'previewHead' | 'define'>
+>
 
 const CONFIG_FILES = [
   'web-catalog.config.ts',
@@ -24,15 +26,23 @@ const CONFIG_FILES = [
   'web-catalog.config.js',
   'web-catalog.config.mjs',
 ];
-const PREVIEW_FILES = ['.web-catalog/preview.ts', '.web-catalog/preview.tsx', 'catalog.preview.ts', 'catalog.preview.tsx'];
+const PREVIEW_FILES = [
+  '.web-catalog/preview.ts',
+  '.web-catalog/preview.tsx',
+  'catalog.preview.ts',
+  'catalog.preview.tsx',
+];
 
 const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: resolve(import.meta.dir, 'renderers/react.tsx'),
   vanilla: resolve(import.meta.dir, 'renderers/vanilla.ts'),
-  hono: resolve(import.meta.dir, 'renderers/hono.ts'),
+  hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
 };
 
-export async function loadConfig(rootArg = process.cwd(), overrides: Partial<UserConfig> = {}): Promise<ResolvedConfig> {
+export async function loadConfig(
+  rootArg = process.cwd(),
+  overrides: Partial<UserConfig> = {},
+): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
   let user: UserConfig = {};
   let configFile: string | undefined;
@@ -68,12 +78,19 @@ export async function loadConfig(rootArg = process.cwd(), overrides: Partial<Use
         ? abs(rendererName)
         : rendererName;
 
-  const staticDir = user.staticDir ? abs(user.staticDir) : existsSync(join(root, 'public')) ? join(root, 'public') : undefined;
+  const staticDir = user.staticDir
+    ? abs(user.staticDir)
+    : existsSync(join(root, 'public'))
+      ? join(root, 'public')
+      : undefined;
 
   return {
     root,
     configFile,
-    stories: user.stories ?? ['src/**/*.stories.{ts,tsx,js,jsx,mjs}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs}'],
+    stories: user.stories ?? [
+      'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
+      'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
+    ],
     docs: user.docs ?? ['src/**/*.docs.md', 'docs/**/*.md'],
     renderer: rendererName,
     rendererPath,

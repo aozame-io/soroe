@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'web-catalog';
 import { fn } from 'web-catalog';
+
 import { Button } from './Button';
 
 /**
@@ -14,7 +15,11 @@ const meta = {
   tags: ['autodocs'],
   args: { label: 'Button', onClick: fn() },
   argTypes: {
-    variant: { options: ['primary', 'secondary', 'danger', 'ghost'], control: 'select', description: 'Visual style' },
+    variant: {
+      options: ['primary', 'secondary', 'danger', 'ghost'],
+      control: 'select',
+      description: 'Visual style',
+    },
     size: { options: ['small', 'medium', 'large'], description: 'How large should the button be?' },
     label: { description: 'Button contents' },
     disabled: { control: 'boolean' },

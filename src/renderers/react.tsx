@@ -1,7 +1,8 @@
 /** React 18/19 renderer. */
 import { Component, createElement, isValidElement, useEffect, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import type { Args, RenderResult, RendererModule } from '../types.ts';
+
+import type { Args, RenderResult, RendererModule } from '../types';
 
 const roots = new WeakMap<HTMLElement, { root: Root; generation: number; failed: boolean }>();
 
@@ -14,7 +15,10 @@ function StoryRoot({ storyFn }: { storyFn: () => RenderResult }) {
   return storyFn() as ReactNode;
 }
 
-class ErrorBoundary extends Component<{ children?: ReactNode; onError: (e: Error) => void }, { error: Error | null }> {
+class ErrorBoundary extends Component<
+  { children?: ReactNode; onError: (e: Error) => void },
+  { error: Error | null }
+> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
@@ -76,9 +80,16 @@ export function sourceSnippet(component: unknown, args: Args, _name: string): st
       if (isValidElement(v)) return `${k}={<${displayName(v.type) ?? '...'} />}`;
       return `${k}={${JSON.stringify(v)}}`;
     });
-  for (const [k, v] of Object.entries(rest)) if (typeof v === 'function') props.push(`${k}={() => {}}`);
-  const attrs = props.length > 2 ? '\n  ' + props.join('\n  ') + '\n' : props.length ? ' ' + props.join(' ') : '';
-  if (children === undefined || children === null) return `<${tag}${attrs}${props.length > 2 ? '' : ' '}/>`;
+  for (const [k, v] of Object.entries(rest))
+    if (typeof v === 'function') props.push(`${k}={() => {}}`);
+  const attrs =
+    props.length > 2
+      ? `\n  ${  props.join('\n  ')  }\n`
+      : props.length > 0
+        ? ` ${  props.join(' ')}`
+        : '';
+  if (children === undefined || children === null)
+    return `<${tag}${attrs}${props.length > 2 ? '' : ' '}/>`;
   const inner = typeof children === 'string' ? children : '{children}';
   return `<${tag}${attrs}>${props.length > 2 ? '\n  ' : ''}${inner}${props.length > 2 ? '\n' : ''}</${tag}>`;
 }

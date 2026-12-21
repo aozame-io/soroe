@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'web-catalog';
 import { fn } from 'web-catalog';
+
 import './counter-button';
 
 type Args = { label: string; count: number; step: number; onChange: (e: Event) => void };

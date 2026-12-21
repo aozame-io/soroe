@@ -1,7 +1,7 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
 export type RendererName = 'react' | 'vanilla' | 'hono';
 
-export interface UserConfig {
+export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
   stories?: string[];
   /** Globs for standalone Markdown docs pages (rendered with Bun's built-in Markdown parser). */

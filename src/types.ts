@@ -22,7 +22,7 @@ export type ControlType =
   | 'inline-check'
   | 'object';
 
-export interface ControlConfig {
+export type ControlConfig = {
   type: ControlType;
   min?: number;
   max?: number;
@@ -31,7 +31,7 @@ export interface ControlConfig {
   labels?: Record<string, string>;
 }
 
-export interface ArgType {
+export type ArgType = {
   name?: string;
   description?: string;
   /** `false` hides the control. A string is shorthand for `{ type }`. */
@@ -50,7 +50,7 @@ export interface ArgType {
 
 export type ArgTypes<TArgs = Args> = { [K in keyof TArgs]?: ArgType } & Record<string, ArgType>;
 
-export interface StoryContext<TArgs = Args> {
+export type StoryContext<TArgs = Args> = {
   id: string;
   name: string;
   title: string;
@@ -77,9 +77,11 @@ export type PlayFunction<TArgs = Args> = (
   context: StoryContext<TArgs> & { step: (label: string, fn: () => unknown) => Promise<void> },
 ) => unknown | Promise<unknown>;
 
-export type LoaderFunction<TArgs = Args> = (context: StoryContext<TArgs>) => Promise<Record<string, any>> | Record<string, any>;
+export type LoaderFunction<TArgs = Args> = (
+  context: StoryContext<TArgs>,
+) => Promise<Record<string, any>> | Record<string, any>;
 
-export interface Annotations<TArgs = Args> {
+export type Annotations<TArgs = Args> = {
   args?: Partial<TArgs>;
   argTypes?: ArgTypes<TArgs>;
   parameters?: Parameters;
@@ -95,7 +97,7 @@ export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => an
     ? P
     : Args;
 
-export interface Meta<TCmpOrArgs = Args> extends Annotations<MetaArgs<TCmpOrArgs>> {
+export type Meta<TCmpOrArgs = Args> = {
   /** Sidebar path, e.g. `"Inputs/Button"`. Defaults to the file path. */
   title?: string;
   component?: TCmpOrArgs extends Args ? unknown : TCmpOrArgs;
@@ -104,14 +106,18 @@ export interface Meta<TCmpOrArgs = Args> extends Annotations<MetaArgs<TCmpOrArgs
   id?: string;
   includeStories?: string[] | RegExp;
   excludeStories?: string[] | RegExp;
-}
+} & Annotations<MetaArgs<TCmpOrArgs>>
 
-type MetaArgs<T> = T extends (...args: any[]) => any ? ComponentProps<T> : T extends Args ? T : Args;
+type MetaArgs<T> = T extends (...args: any[]) => any
+  ? ComponentProps<T>
+  : T extends Args
+    ? T
+    : Args;
 
-export interface StoryAnnotations<TArgs = Args> extends Annotations<TArgs> {
+export type StoryAnnotations<TArgs = Args> = {
   name?: string;
   play?: PlayFunction<TArgs>;
-}
+} & Annotations<TArgs>
 
 /** CSF3 story object. `StoryObj<typeof meta>` or `StoryObj<typeof Button>`. */
 export type StoryObj<T = Args> = StoryAnnotations<
@@ -128,12 +134,12 @@ export type StoryObj<T = Args> = StoryAnnotations<
 export type Story<TArgs = Args> = StoryFn<TArgs> & StoryAnnotations<TArgs>;
 
 /** Global annotations exported from the `preview` file. */
-export interface Preview extends Annotations {
+export type Preview = {
   globalTypes?: Record<string, GlobalType>;
   initialGlobals?: Globals;
-}
+} & Annotations
 
-export interface GlobalType {
+export type GlobalType = {
   description?: string;
   defaultValue?: any;
   toolbar?: {
@@ -144,7 +150,7 @@ export interface GlobalType {
 }
 
 /** Entry of the generated story index (`index.json`). */
-export interface IndexEntry {
+export type IndexEntry = {
   id: string;
   title: string;
   name: string;
@@ -160,12 +166,12 @@ export interface IndexEntry {
   html?: string;
 }
 
-export interface StoryIndex {
+export type StoryIndex = {
   v: 1;
   entries: Record<string, IndexEntry>;
 }
 
-export interface RendererModule {
+export type RendererModule = {
   /**
    * Mount the story into `el`. `storyFn` runs the decorated story; renderers
    * should call it inside their own component model (e.g. a React component)

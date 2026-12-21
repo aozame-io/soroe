@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { loadConfig } from '../src/config.ts';
-import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer.ts';
+
+import { loadConfig } from '../src/config';
+import { analyzeCsf, buildIndex, extractStorySource, topLevelProps } from '../src/indexer';
 
 const csf = `
 import { Button } from './Button';
@@ -48,17 +49,27 @@ describe('analyzeCsf', () => {
   });
 
   test('falls back to path-based title', () => {
-    const i = analyzeCsf('export default {}; export const A = {};', 'x.stories.ts', 'src/widgets/Card.stories.ts');
+    const i = analyzeCsf(
+      'export default {}; export const A = {};',
+      'x.stories.ts',
+      'src/widgets/Card.stories.ts',
+    );
     expect(i.title).toBe('Widgets/Card');
   });
 
   test('export default object literal', () => {
-    const i = analyzeCsf(`export default { title: "Direct/Title" }; export const A = {};`, 'x.stories.ts', 'x.stories.ts');
+    const i = analyzeCsf(
+      `export default { title: "Direct/Title" }; export const A = {};`,
+      'x.stories.ts',
+      'x.stories.ts',
+    );
     expect(i.title).toBe('Direct/Title');
   });
 
   test('extractStorySource', () => {
-    expect(extractStorySource(csf, 'Primary')).toBe('export const Primary: Story = { args: { primary: true } };');
+    expect(extractStorySource(csf, 'Primary')).toBe(
+      'export const Primary: Story = { args: { primary: true } };',
+    );
     expect(extractStorySource(csf, 'Legacy')).toContain('return <Button {...args} />;');
   });
 
@@ -74,7 +85,11 @@ describe('buildIndex', () => {
     const { index, errors, files } = await buildIndex(config);
     expect(errors).toEqual([]);
     expect(files.length).toBe(4);
-    expect(index.entries['components-button--primary']).toMatchObject({ title: 'Components/Button', exportName: 'Primary', type: 'story' });
+    expect(index.entries['components-button--primary']).toMatchObject({
+      title: 'Components/Button',
+      exportName: 'Primary',
+      type: 'story',
+    });
     expect(index.entries['components-button--with-icon']?.name).toBe('With icon');
     expect(index.entries['components-button--docs']?.type).toBe('docs');
     expect(index.entries['patterns-loginform--invalid-submit']).toBeDefined();

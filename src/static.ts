@@ -1,12 +1,13 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
-import { BuildError, buildManager, buildPreview, managerHtml, previewHtml } from './builder.ts';
-import { loadConfig, type UserConfig } from './config.ts';
-import { buildIndex } from './indexer.ts';
-import { log } from './log.ts';
-import type { StoryIndex } from './types.ts';
 
-export interface BuildResult {
+import { BuildError, buildManager, buildPreview, managerHtml, previewHtml } from './builder';
+import { loadConfig, type UserConfig } from './config';
+import { buildIndex } from './indexer';
+import { log } from './log';
+import type { StoryIndex } from './types';
+
+export type BuildResult = {
   outDir: string;
   index: StoryIndex;
   files: string[];
@@ -14,12 +15,14 @@ export interface BuildResult {
 }
 
 /** Build a fully static catalog (deployable to any static host). */
-export async function buildStatic(opts: Partial<UserConfig> & { cwd?: string; quiet?: boolean } = {}): Promise<BuildResult> {
+export async function buildStatic(
+  opts: Partial<UserConfig> & { cwd?: string; quiet?: boolean } = {},
+): Promise<BuildResult> {
   const { cwd, quiet, ...overrides } = opts;
   const t0 = performance.now();
   const config = await loadConfig(cwd, overrides);
   const { index, files, errors } = await buildIndex(config);
-  if (errors.length) throw new BuildError(errors);
+  if (errors.length > 0) throw new BuildError(errors);
 
   const [preview, managerJs, manager] = await Promise.all([
     buildPreview(config, files, 'production'),
@@ -51,7 +54,9 @@ export async function buildStatic(opts: Partial<UserConfig> & { cwd?: string; qu
     const stories = Object.values(index.entries).filter((e) => e.type === 'story').length;
     let total = 0;
     for (const p of written) total += Bun.file(join(config.outDir, p)).size;
-    log.info(`built ${log.bold(String(stories))} stories → ${log.bold(relative(process.cwd(), config.outDir) || '.')} ${log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`)}`);
+    log.info(
+      `built ${log.bold(String(stories))} stories → ${log.bold(relative(process.cwd(), config.outDir) || '.')} ${log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`)}`,
+    );
   }
   return { outDir: config.outDir, index, files: written.sort(), ms };
 }

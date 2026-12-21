@@ -1,17 +1,26 @@
 import { relative } from 'node:path';
-import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from './csf.ts';
-import type { ResolvedConfig } from './config.ts';
-import type { IndexEntry, StoryIndex } from './types.ts';
+
+import type { ResolvedConfig } from './config';
+import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from './csf';
+import type { IndexEntry, StoryIndex } from './types';
 
 const transpilers = new Map<string, Bun.Transpiler>();
 function transpilerFor(file: string): Bun.Transpiler {
-  const loader = file.endsWith('.tsx') ? 'tsx' : file.endsWith('.ts') ? 'ts' : file.endsWith('.jsx') ? 'jsx' : 'js';
+  const loader = file.endsWith('.tsx')
+    ? 'tsx'
+    : file.endsWith('.ts')
+      ? 'ts'
+      : file.endsWith('.jsx')
+        ? 'jsx'
+        : 'js';
   let t = transpilers.get(loader);
   if (!t) transpilers.set(loader, (t = new Bun.Transpiler({ loader })));
   return t;
 }
 
-export async function findStoryFiles(config: Pick<ResolvedConfig, 'root' | 'stories'>): Promise<string[]> {
+export async function findStoryFiles(
+  config: Pick<ResolvedConfig, 'root' | 'stories'>,
+): Promise<string[]> {
   const files = new Set<string>();
   for (const pattern of config.stories) {
     const glob = new Bun.Glob(pattern);
@@ -35,7 +44,12 @@ export type CsfFileInfo = {
  * Statically analyse a CSF file without executing it. Uses Bun's native
  * transpiler for the export list and light-weight pattern matching for meta.
  */
-export function analyzeCsf(code: string, file: string, relPath: string, titlePrefix = 'src/'): CsfFileInfo {
+export function analyzeCsf(
+  code: string,
+  file: string,
+  relPath: string,
+  titlePrefix = 'src/',
+): CsfFileInfo {
   const { exports } = transpilerFor(file).scan(code);
   const metaSrc = extractMetaSource(code);
   const title = (metaSrc && matchString(metaSrc, 'title')) || autoTitle(relPath, titlePrefix);
@@ -44,8 +58,8 @@ export function analyzeCsf(code: string, file: string, relPath: string, titlePre
   const include = metaSrc ? matchStringArray(metaSrc, 'includeStories') : [];
   const exclude = metaSrc ? matchStringArray(metaSrc, 'excludeStories') : [];
   const metaFilter = {
-    includeStories: include.length ? include : undefined,
-    excludeStories: exclude.length ? exclude : undefined,
+    includeStories: include.length > 0 ? include : undefined,
+    excludeStories: exclude.length > 0 ? exclude : undefined,
   };
 
   const stories = exports
@@ -67,7 +81,7 @@ export function jsDocBefore(code: string, pos: number): string | undefined {
   const before = code.slice(0, pos).trimEnd();
   if (!before.endsWith('*/')) return undefined;
   const start = before.lastIndexOf('/**');
-  if (start < 0) return undefined;
+  if (start === -1) return undefined;
   const body = before
     .slice(start + 3, -2)
     .split('\n')
@@ -87,7 +101,9 @@ function metaPosition(code: string): number {
 }
 
 function exportPosition(code: string, name: string): number {
-  const decl = new RegExp(`export\\s+(?:async\\s+)?(?:const|let|var|function\\*?|class)\\s+${name}\\b`).exec(code);
+  const decl = new RegExp(
+    `export\\s+(?:async\\s+)?(?:const|let|var|function\\*?|class)\\s+${name}\\b`,
+  ).exec(code);
   if (decl) return decl.index;
   const list = new RegExp(`export\\s*\\{[^}]*\\b${name}\\b`).exec(code);
   return list ? list.index + list[0].length : Number.MAX_SAFE_INTEGER;
@@ -135,7 +151,7 @@ export function topLevelProps(obj: string): Map<string, string> {
   let segStart = 0;
   const segments: string[] = [];
   for (let i = 0; i < body.length; i++) {
-    const c = body[i]!;
+    const c = body[i];
     if (quote) {
       if (c === '\\') i++;
       else if (c === quote) quote = null;
@@ -151,8 +167,11 @@ export function topLevelProps(obj: string): Map<string, string> {
   }
   segments.push(body.slice(segStart));
   for (const seg of segments) {
-    const m = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*(['"]?)([A-Za-z_$][\w$]*)\1\s*:\s*([\s\S]*)$/.exec(seg);
-    if (m) props.set(m[2]!, m[3]!.trim());
+    const m =
+      /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*(['"]?)([A-Za-z_$][\w$]*)\1\s*:\s*([\s\S]*)$/.exec(
+        seg,
+      );
+    if (m) props.set(m[2], m[3].trim());
   }
   return props;
 }
@@ -166,7 +185,7 @@ function matchString(src: string, key: string): string | undefined {
 function matchStringArray(src: string, key: string): string[] {
   const raw = topLevelProps(src).get(key);
   if (!raw || !raw.startsWith('[')) return [];
-  return [...raw.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map((x) => x[2]!);
+  return [...raw.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map((x) => x[2]);
 }
 
 /** Original source text of a story export, shown in the docs "Show code" panel. */
@@ -175,9 +194,9 @@ export function extractStorySource(code: string, exportName: string): string | u
   if (!decl) return undefined;
   const rest = code.slice(decl.index);
   const eq = /^[^=({]*=\s*(\{)/.exec(rest);
-  if (eq && !/=>/.test(eq[0])) {
+  if (eq && !eq[0].includes('=>')) {
     const end = decl.index + eq[0].length - 1;
-    return (code.slice(decl.index, end) + balanced(code, end)).trim() + ';';
+    return `${(code.slice(decl.index, end) + balanced(code, end)).trim()  };`;
   }
   const next = /\n(?:export|\/\*\*|\/\/)\s/.exec(rest.slice(1));
   return (next ? rest.slice(0, next.index + 1) : rest).trim();
@@ -185,7 +204,9 @@ export function extractStorySource(code: string, exportName: string): string | u
 
 /** `export const Primary = { name: 'Main', ... }` or `Primary.storyName = '...'`. */
 function findStoryName(code: string, exportName: string): string | undefined {
-  const assign = new RegExp(`\\b${exportName}\\.(?:storyName|name)\\s*=\\s*(['"\`])((?:\\\\.|(?!\\1).)*)\\1`).exec(code);
+  const assign = new RegExp(
+    `\\b${exportName}\\.(?:storyName|name)\\s*=\\s*(['"\`])((?:\\\\.|(?!\\1).)*)\\1`,
+  ).exec(code);
   if (assign) return assign[2];
   const decl = new RegExp(`export\\s+const\\s+${exportName}\\b[^=]*=\\s*(\\{)`).exec(code);
   if (decl) {
@@ -195,20 +216,23 @@ function findStoryName(code: string, exportName: string): string | undefined {
   return undefined;
 }
 
-export async function buildIndex(config: ResolvedConfig, files?: string[]): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
+export async function buildIndex(
+  config: ResolvedConfig,
+  files?: string[],
+): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
   files ??= await findStoryFiles(config);
   const entries: Record<string, IndexEntry> = {};
   const errors: string[] = [];
   await Promise.all(
     files.map(async (file) => {
-      const rel = relative(config.root, file).replace(/\\/g, '/');
+      const rel = relative(config.root, file).replaceAll('\\', '/');
       try {
         const code = await Bun.file(file).text();
         const info = analyzeCsf(code, file, rel, config.titlePrefix);
         const kind = info.metaId ?? info.title;
-        const importPath = './' + rel;
+        const importPath = `./${  rel}`;
         // Docs entry for every component (autodocs on by default, opt out with tags: ['!autodocs'])
-        if (!info.tags.includes('!autodocs') && info.stories.length) {
+        if (!info.tags.includes('!autodocs') && info.stories.length > 0) {
           const id = `${sanitize(kind)}--docs`;
           entries[id] = {
             id,
@@ -223,7 +247,8 @@ export async function buildIndex(config: ResolvedConfig, files?: string[]): Prom
         }
         for (const s of info.stories) {
           const id = toId(kind, storyNameFromExport(s.exportName));
-          if (entries[id]) errors.push(`Duplicate story id "${id}" in ${rel} and ${entries[id]!.importPath}`);
+          if (entries[id])
+            errors.push(`Duplicate story id "${id}" in ${rel} and ${entries[id].importPath}`);
           entries[id] = {
             id,
             title: info.title,
@@ -236,8 +261,8 @@ export async function buildIndex(config: ResolvedConfig, files?: string[]): Prom
             description: markdown(s.description),
           };
         }
-      } catch (e) {
-        errors.push(`${rel}: ${(e as Error).message}`);
+      } catch (error) {
+        errors.push(`${rel}: ${(error as Error).message}`);
       }
     }),
   );
@@ -246,7 +271,9 @@ export async function buildIndex(config: ResolvedConfig, files?: string[]): Prom
     entries[page.id] = page;
   }
   // stable order: by title path, then file order (docs first)
-  const sorted = Object.values(entries).sort((a, b) => (a.title === b.title ? 0 : a.title < b.title ? -1 : 1));
+  const sorted = Object.values(entries).sort((a, b) =>
+    a.title === b.title ? 0 : a.title < b.title ? -1 : 1,
+  );
   const ordered: Record<string, IndexEntry> = {};
   for (const e of sorted) ordered[e.id] = e;
   return { index: { v: 1, entries: ordered }, files, errors };
@@ -261,7 +288,9 @@ export function markdown(src: string | undefined): string | undefined {
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u;
 
 /** Standalone Markdown pages (`*.docs.md`, `docs/**\/*.md`) become docs entries in the sidebar. */
-export async function indexMarkdownDocs(config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>): Promise<IndexEntry[]> {
+export async function indexMarkdownDocs(
+  config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>,
+): Promise<IndexEntry[]> {
   const files = await findStoryFiles({ root: config.root, stories: config.docs });
   return Promise.all(
     files.map(async (file) => {
@@ -273,7 +302,7 @@ export async function indexMarkdownDocs(config: Pick<ResolvedConfig, 'root' | 'd
           .split('\n')
           .map((line) => /^(\w+)\s*:\s*(.*)$/u.exec(line.trim()))
           .filter((m): m is RegExpExecArray => m !== null)
-          .map((m) => [m[1], (m[2] ?? '').replace(/^['"]|['"]$/gu, '')]),
+          .map((m) => [m[1], (m[2] ?? '').replaceAll(/^['"]|['"]$/gu, '')]),
       ) as Record<string, string | undefined>;
       const body = fm === null ? raw : raw.slice(fm[0].length);
       const heading = /^#\s+(.+)$/mu.exec(body)?.[1]?.trim();
@@ -286,7 +315,10 @@ export async function indexMarkdownDocs(config: Pick<ResolvedConfig, 'root' | 'd
         exportName: '',
         importPath: `./${rel}`,
         type: 'docs' as const,
-        tags: (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (meta.tags ?? '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
         html: markdown(body),
       };
     }),

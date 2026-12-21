@@ -3,10 +3,11 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { BuildError, VERSION } from './builder.ts';
-import { loadConfig } from './config.ts';
-import { buildIndex } from './indexer.ts';
-import { log } from './log.ts';
+
+import { BuildError, VERSION } from './builder';
+import { loadConfig } from './config';
+import { buildIndex } from './indexer';
+import { log } from './log';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -47,8 +48,8 @@ async function main() {
       version: { type: 'boolean', short: 'v' },
     },
   });
-  if (values.help) return console.log(HELP);
-  if (values.version) return console.log(VERSION);
+  if (values.help) {  console.log(HELP);; return; }
+  if (values.version) {  console.log(VERSION);; return; }
 
   const command = positionals[0] ?? 'dev';
   const cwd = resolve(values.cwd ?? process.cwd());
@@ -57,7 +58,7 @@ async function main() {
 
   switch (command) {
     case 'dev': {
-      const { startDevServer } = await import('./server.ts');
+      const { startDevServer } = await import('./server');
       const srv = await startDevServer({ cwd, host: values.host, ...overrides });
       if (values.open) openBrowser(srv.url);
       const stop = async () => {
@@ -69,23 +70,27 @@ async function main() {
       break;
     }
     case 'build': {
-      const { buildStatic } = await import('./static.ts');
+      const { buildStatic } = await import('./static');
       await buildStatic({ cwd, ...overrides });
       break;
     }
     case 'preview': {
       const config = await loadConfig(cwd, overrides);
       const root = config.outDir;
-      if (!existsSync(join(root, 'index.html'))) throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
+      if (!existsSync(join(root, 'index.html')))
+        throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
       const server = Bun.serve({
         port: config.port,
         hostname: values.host ?? 'localhost',
         async fetch(req) {
           const path = decodeURIComponent(new URL(req.url).pathname);
-          const full = resolve(root, '.' + (path.endsWith('/') ? path + 'index.html' : path));
-          if (full !== root && !full.startsWith(root + sep)) return new Response('Forbidden', { status: 403 });
+          const full = resolve(root, `.${  path.endsWith('/') ? path + 'index.html' : path}`);
+          if (full !== root && !full.startsWith(root + sep))
+            return new Response('Forbidden', { status: 403 });
           const file = Bun.file(full);
-          return (await file.exists()) ? new Response(file) : new Response('Not found', { status: 404 });
+          return (await file.exists())
+            ? new Response(file)
+            : new Response('Not found', { status: 404 });
         },
       });
       log.info(`serving ${root} at ${log.bold(`http://${server.hostname}:${server.port}/`)}`);
@@ -99,12 +104,14 @@ async function main() {
       console.log(JSON.stringify(index, null, 2));
       break;
     }
-    case 'init':
+    case 'init': {
       await init(cwd);
       break;
-    default:
+    }
+    default: {
       console.log(HELP);
       process.exit(1);
+    }
   }
 }
 
@@ -184,14 +191,19 @@ export const Secondary: StoryObj<Args> = {};
 }
 
 function openBrowser(url: string) {
-  const cmd = process.platform === 'darwin' ? ['open', url] : process.platform === 'win32' ? ['cmd', '/c', 'start', url] : ['xdg-open', url];
+  const cmd =
+    process.platform === 'darwin'
+      ? ['open', url]
+      : process.platform === 'win32'
+        ? ['cmd', '/c', 'start', url]
+        : ['xdg-open', url];
   try {
     Bun.spawn(cmd, { stdout: 'ignore', stderr: 'ignore' });
   } catch {}
 }
 
-main().catch((e) => {
-  if (e instanceof BuildError) log.error(e.messages.join('\n'));
-  else log.error(e instanceof Error ? (e.stack ?? e.message) : String(e));
+main().catch((error) => {
+  if (error instanceof BuildError) log.error(error.messages.join('\n'));
+  else log.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
   process.exit(1);
 });

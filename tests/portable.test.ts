@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
+
 import { renderToStaticMarkup } from 'react-dom/server';
-import { composeStories } from '../src/portable.ts';
-import { defaultRender } from '../src/renderers/react.tsx';
-import * as ButtonStories from '../examples/react/src/components/Button.stories.tsx';
+
+import * as ButtonStories from '../examples/react/src/components/Button.stories';
+import { composeStories } from '../src/portable';
+import { defaultRender } from '../src/renderers/react';
 
 const { Primary, Danger, AllVariants } = composeStories(ButtonStories, { defaultRender });
 
@@ -15,7 +17,7 @@ test('composed stories render with merged args', () => {
 });
 
 test('fn() spies record calls', () => {
-  const onClick = Primary.args.onClick as any;
+  const onClick = Primary.args.onClick;
   onClick('x');
   expect(onClick.mock.calls).toEqual([['x']]);
 });

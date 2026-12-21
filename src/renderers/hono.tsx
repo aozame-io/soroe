@@ -1,10 +1,12 @@
+/** @jsxImportSource hono/jsx/dom */
 /**
  * hono/jsx renderer (`hono/jsx/dom`). Stories write JSX with
  * `jsxImportSource: "hono/jsx/dom"` (set it in the project's tsconfig.json).
  */
 import { createElement, ErrorBoundary, isValidElement, type Child } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
-import type { Args, RenderResult, RendererModule } from '../types.ts';
+
+import type { Args, RenderResult, RendererModule } from '../types';
 
 type State = { root: Root; failed: Error | undefined };
 const roots = new WeakMap<HTMLElement, State>();
@@ -18,16 +20,14 @@ export const render: RendererModule['render'] = (storyFn, el) => {
   roots.set(el, state);
   state.failed = undefined;
   state.root.render(
-    createElement(
-      ErrorBoundary,
-      {
-        fallback: null,
-        onError: (error: Error) => {
-          state.failed = error;
-        },
-      },
-      createElement(StoryRoot, { storyFn }),
-    ),
+    <ErrorBoundary
+      fallback={null}
+      onError={(error: Error) => {
+        state.failed = error;
+      }}
+    >
+      <StoryRoot storyFn={storyFn} />
+    </ErrorBoundary>,
   );
   // hono/jsx/dom commits synchronously and runs effects in a microtask; wait one frame.
   return new Promise<void>((resolve, reject) => {
@@ -48,7 +48,12 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
 }
 
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
-  const tag = typeof component === 'function' ? component.name : typeof component === 'string' ? component : undefined;
+  const tag =
+    typeof component === 'function'
+      ? component.name
+      : typeof component === 'string'
+        ? component
+        : undefined;
   if (tag === undefined || tag === '') return undefined;
   const { children, ...rest } = args;
   const props = Object.entries(rest)
