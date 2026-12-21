@@ -58,7 +58,7 @@ export const Large: Story = {
 Each named export becomes a story. The export name becomes the display name (`Primary`,
 `SecondaryAction` → "Secondary Action"); set `name` to choose another. Exports that are not stories
 (helpers, test data) can be left out with `excludeStories` or picked with `includeStories` on the meta,
-using an array of export names (regular expressions are not supported yet):
+using an array of export names or a regular expression:
 
 ```tsx file=src/components/UserList.stories.tsx
 import type { Meta, StoryObj } from 'web-catalog';
@@ -72,7 +72,7 @@ export const sampleUsers = [
 
 const meta = {
   component: UserList,
-  excludeStories: ['sampleUsers'],
+  excludeStories: /^sample/,
 } satisfies Meta<typeof UserList>;
 
 export default meta;

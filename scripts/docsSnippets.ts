@@ -135,6 +135,13 @@ async function main(): Promise<number> {
       await mkdir(dirname(target), { recursive: true });
       await Bun.write(target, s.body);
     }
+    // What `bunx msw init public` does in the docs: MSW's service worker in the static folder
+    if (snippets.some((s) => s.body.includes('msw-storybook-addon'))) {
+      await cp(
+        join(ROOT, 'node_modules/msw/lib/mockServiceWorker.js'),
+        join(dir, 'public/mockServiceWorker.js'),
+      );
+    }
   }
   await Bun.write(
     join(OUT, 'tsconfig.json'),
@@ -154,7 +161,7 @@ async function main(): Promise<number> {
           ),
         },
         include: ['**/*', '*/.web-catalog/*'],
-        exclude: ['node_modules', '**/catalog-static'],
+        exclude: ['node_modules', '**/catalog-static', '**/mockServiceWorker.js'],
       },
       null,
       2,

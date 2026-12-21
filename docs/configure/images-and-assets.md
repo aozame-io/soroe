@@ -32,15 +32,18 @@ declare module '*.svg' {
 ## Serving a folder
 
 Files that should keep their path, such as fonts referenced from CSS or images used in HTML strings, go
-in a static folder. A `public/` folder is used automatically; choose another with `staticDir`:
+in a static folder. A `public/` folder is used automatically; list others with `staticDirs`, the same
+option as Storybook's:
 
 ```ts file=web-catalog.config.ts
 import { defineConfig } from 'web-catalog';
 
-export default defineConfig({ staticDir: 'static' });
+export default defineConfig({
+  staticDirs: ['static', { from: './brand', to: '/brand' }],
+});
 ```
 
-Its files are served from the root on the dev server and copied into the build, so
+A plain entry is served from the root on the dev server and copied into the build, so
 `static/fonts/inter.woff2` is `/fonts/inter.woff2`, and this stylesheet is `/fonts.css`:
 
 ```css file=static/fonts.css
@@ -50,8 +53,14 @@ Its files are served from the root on the dev server and copied into the build, 
 }
 ```
 
-**Not yet supported:** several static folders, or mounting one under a path (`staticDirs` with
-`{ from, to }`).
+A `{ from, to }` entry is mounted under `to`, so `brand/logo.svg` is `/brand/logo.svg`:
+
+```svg file=brand/logo.svg
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" /></svg>
+```
+
+When two folders have the same file, the one listed first wins. A listed folder that does not exist
+stops the build with an error.
 
 ## Adding tags to the canvas `<head>`
 

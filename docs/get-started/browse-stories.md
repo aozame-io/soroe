@@ -50,8 +50,7 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 | Accessibility | axe-core results for the story ([Accessibility tests](../writing-tests/accessibility-testing.md))                   |
 | Code          | The story's source, highlighted ([Code panel](../writing-docs/code-panel.md))                                       |
 
-Addons you install can add panels of their own, such as Network for mocked requests or Design for a
-design file.
+Addons you install can add panels of their own, such as Design for a design file.
 
 ## Keyboard shortcuts
 

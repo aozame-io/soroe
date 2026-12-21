@@ -27,10 +27,22 @@ The title must be a string literal, because story files are indexed without runn
 
 ## Automatic titles
 
-Without a `title`, the path of the file is used: the folder relative to the project, without the `src/`
-prefix and without the `.stories.*` suffix. `src/components/Card.stories.tsx` becomes
-`Components/Card`. Change the prefix that is removed with `titlePrefix` in `web-catalog.config.ts`
-(the default is `'src/'`).
+Without a `title`, the path of the file is used, the same way Storybook does it: the path relative to
+the project, without the `src/` prefix and without the `.stories.*` suffix, keeping the case of each
+part. A file named like its folder, or named `index`, takes the folder's name:
+
+```text
+src/components/Card.stories.tsx          → components/Card
+src/components/Card/Card.stories.tsx     → components/Card
+src/components/Button/index.stories.tsx  → components/Button
+```
+
+The sidebar shows each part as written (`components`, not `Components`); set `title` when you want
+another spelling. Change the prefix that is removed with `titlePrefix` in `web-catalog.config.ts` (the
+default is `'src/'`).
+
+**Differs from Storybook:** `titlePrefix` here is a path prefix that is removed. In Storybook it is
+a title prefix that is added, per entry of `stories`.
 
 ## Story names
 

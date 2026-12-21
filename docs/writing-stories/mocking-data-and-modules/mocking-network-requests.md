@@ -1,25 +1,58 @@
 # Mocking network requests
 
 For components that fetch their own data, answer the requests in the story instead of changing the
-component. The `msw` addon intercepts `fetch` and `XMLHttpRequest` (so libraries built on either, such
-as axios, work too) and replies with the handlers you list in `parameters.msw`. Handlers are written
-the same way as with Mock Service Worker, but no service worker and no extra package is involved.
+component. web-catalog uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
+[msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon), the same packages a Storybook
+project uses, so an existing MSW setup moves over unchanged.
 
-## Enable the addon
+## Set up MSW
+
+Install both packages and put MSW's service worker script into your static folder:
+
+```sh
+bun add -d msw msw-storybook-addon
+bunx msw init public
+```
+
+Serve that folder and register the addon:
 
 ```ts file=web-catalog.config.ts
 import { defineConfig } from 'web-catalog';
 
-export default defineConfig({ addons: ['web-catalog/addons/msw'] });
+export default defineConfig({
+  // mockServiceWorker.js must be served from the site root
+  staticDirs: ['public'],
+  addons: ['msw-storybook-addon'],
+});
 ```
 
-Requests the story makes appear in the **Network** panel.
+Then start the worker from the preview file with the addon's loader:
+
+```ts file=.web-catalog/preview.ts
+import { mswLoader } from 'msw-storybook-addon/csf3';
+
+export default { loaders: [mswLoader()] };
+```
+
+Leave this object unannotated for now: the addon's loader is typed against Storybook's story context,
+and `Preview` from `web-catalog` does not accept it yet.
+
+With [CSF Factories](../csf-factories.md), use the addon's default export (`addonMsw()`) in
+`definePreview({ addons: [...] })` instead. It imports `storybook/internal/csf`, so also add the
+compatibility plugin to your `bunfig.toml`:
+
+```toml
+[serve.static]
+plugins = ["web-catalog/storybook-compat"]
+```
 
 ## Write handlers
 
+Handlers go in `parameters.msw` and use MSW's own `http`, `graphql`, `HttpResponse` and `delay`:
+
 ```tsx file=src/components/UserProfile.stories.tsx
+import { delay, http, HttpResponse } from 'msw';
 import type { Meta, StoryObj } from 'web-catalog';
-import { delay, http, HttpResponse } from 'web-catalog/msw';
 import { expect } from 'web-catalog/test';
 
 import { UserProfile } from './UserProfile';
@@ -81,37 +114,44 @@ export const ServerError: Story = {
 
 `handlers` can be an array or an object of named arrays. With named groups, a story that sets
 `user` replaces only that group and keeps the meta's others; setting a group to `null` removes it.
+Everything else (GraphQL, `passthrough()`, `{ once: true }`, WebSocket handlers) is plain MSW; see
+its documentation.
 
-## What is supported
+The loader starts the worker before the story's own [loaders](../loaders.md) run, so loaders can
+fetch mocked data too, and handlers are reset after each story.
 
-- `http.get`, `post`, `put`, `patch`, `delete`, `head`, `options` and `all`, with path parameters
-  (`:id`), wildcards (`*`), regular expressions and absolute URLs;
-- `graphql.query`, `graphql.mutation` and `graphql.operation`;
-- `HttpResponse.json`, `text`, `html`, `xml`, `arrayBuffer`, `formData`, `error`, and
-  `new HttpResponse(body, init)`;
-- `delay()` (a realistic random delay), `delay(ms)` and `delay('infinite')`;
-- `passthrough()` to let a request through, and `{ once: true }` handlers.
+## In bun test
 
-`onUnhandledRequest` decides what happens to requests no handler matches: `'bypass'` (default),
-`'warn'` or `'error'`:
+happy-dom has no service worker. As with Storybook's Vitest integration, answer the requests with
+MSW's Node interceptors instead: either pass a setup function to `mswLoader(setup)` that returns
+`setupServer()` from `msw/node`, or replace `msw/browser` in a test preload so the default setup
+works unchanged:
 
-```ts file=.web-catalog/preview.ts
-import type { Preview } from 'web-catalog';
-import { graphql, HttpResponse } from 'web-catalog/msw';
+```ts file=msw-node.ts
+import { mock } from 'bun:test';
 
-const preview: Preview = {
-  parameters: {
-    msw: {
-      handlers: {
-        posts: [graphql.query('Posts', () => HttpResponse.json({ data: { posts: [] } }))],
-      },
-      onUnhandledRequest: 'warn',
+await mock.module('msw/browser', async () => {
+  const { setupServer } = await import('msw/node');
+  return {
+    setupWorker: (...handlers: Parameters<typeof setupServer>) => {
+      const server = setupServer(...handlers);
+      return Object.assign(server, {
+        start: () => {
+          server.listen({ onUnhandledRequest: 'bypass' });
+          return Promise.resolve(undefined);
+        },
+        stop: () => {
+          server.close();
+        },
+      });
     },
-  },
-};
-
-export default preview;
+  };
+});
 ```
 
-Handlers are installed before [loaders](../loaders.md) run, so loaders can fetch mocked data too.
-The same handlers apply in `web-catalog test`, Vitest and bun test.
+```toml
+[test]
+preload = ["./happydom.ts", "./msw-node.ts"]
+```
+
+`web-catalog test` runs in a real browser, so it uses the service worker like the catalog does.

@@ -78,5 +78,41 @@ export const Mixed: StoryObj<typeof meta> = {
 
 ## Subcomponents
 
-`subcomponents` on the meta is accepted and typed. **Not yet supported:** Storybook shows the args
-table of each subcomponent in a tab on the docs page; web-catalog does not display them yet.
+On a docs page (with the `autodocs` tag), the args table gets one tab for the component and one for
+each entry of `subcomponents`. web-catalog does not read component types, so the rows of a
+subcomponent come from `parameters.docs.extractArgTypes`, a function that receives the component
+and returns its argTypes:
+
+```tsx file=src/components/ListDocs.stories.tsx
+import type { ArgTypes, Meta, StoryObj } from 'web-catalog';
+
+import { List } from './List';
+import { ListItem } from './ListItem';
+
+const described = new Map<unknown, ArgTypes>([
+  [
+    ListItem,
+    {
+      selected: { description: 'Marks the current row', control: 'boolean' },
+      children: { description: 'Row content', control: 'text' },
+    },
+  ],
+]);
+
+const meta = {
+  title: 'Lists/Documented',
+  component: List,
+  subcomponents: { ListItem },
+  tags: ['autodocs'],
+  parameters: {
+    docs: { extractArgTypes: (component: unknown) => described.get(component) ?? {} },
+  },
+} satisfies Meta<typeof List>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
+The component's own tab uses the story's argTypes as usual. `parameters.docs.argTypes` takes
+`include`, `exclude` and `sort`, like [`parameters.controls`](../essentials/controls.md#configuring-the-panel),
+to shape the docs table.

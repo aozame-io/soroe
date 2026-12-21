@@ -9,8 +9,8 @@ Two patterns are picked up by default:
 - `docs/**/*.md`, for guides.
 
 ```text
-src/components/Card.docs.md   → "Components/Card", next to the Card stories
-docs/getting-started.md       → "Docs/Getting-started"
+src/components/Card.docs.md   → "components/Card", next to the Card stories
+docs/getting-started.md       → "docs/getting-started"
 ```
 
 The page's name in the sidebar is its first heading.

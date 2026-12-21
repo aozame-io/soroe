@@ -72,7 +72,8 @@ export const Current: Story = {
 export const ClickNavigates: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('link'));
-    await expect(getRouter().push.mock.calls.at(-1)?.[0]).toBe('/products');
+    await expect(getRouter().push).toHaveBeenCalledOnce();
+    await expect(getRouter().push.mock.lastCall?.[0]).toBe('/products');
   },
 };
 ```

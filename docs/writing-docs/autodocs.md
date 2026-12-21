@@ -73,6 +73,10 @@ the component's TypeScript prop types. Describe props with `argTypes.<name>.desc
 Hide a row with `table: { disable: true }`. Values are edited in the Controls panel of the story view;
 the table itself is read-only.
 
+`parameters.docs.argTypes` shapes the table with `include`, `exclude` (names or a regular expression)
+and `sort` (`'alpha'`, `'requiredFirst'`). With `subcomponents` on the meta, the table gets a tab per
+component ([Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)).
+
 ## Customizing the page
 
 | Parameter                    | Effect                                                                 |
@@ -83,6 +87,8 @@ the table itself is read-only.
 | `docs.canvas.sourceState`    | `'shown'` opens "Show code" by default, `'hidden'` removes it          |
 | `docs.theme`                 | The page's theme, for example `themes.dark` from `web-catalog/theming` |
 | `docs.disable`               | Leaves the story off the page                                          |
+| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                     |
+| `docs.extractArgTypes`       | Returns the argTypes of a component (used for subcomponent tabs)       |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.

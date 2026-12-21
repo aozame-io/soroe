@@ -5,15 +5,15 @@ Fields of the default export (meta) and of story objects. Types: `Meta`, `StoryO
 
 ## Meta
 
-| Field                                                                                                             | Meaning                                              |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `title`                                                                                                           | Sidebar path. Default: from the file path            |
-| `component`                                                                                                       | The component the stories render and document        |
-| `subcomponents`                                                                                                   | Related components (typed; not displayed yet)        |
-| `id`                                                                                                              | Replaces the title in story ids, to keep URLs stable |
-| `includeStories`, `excludeStories`                                                                                | Arrays of export names to include or leave out       |
-| `args`, `argTypes`, `parameters`, `decorators`, `loaders`, `beforeEach`, `afterEach`, `render`, `tags`, `globals` | Shared by every story of the file                    |
-| `play`                                                                                                            | Play function for stories that have none             |
+| Field                                                                                                             | Meaning                                                    |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `title`                                                                                                           | Sidebar path. Default: from the file path                  |
+| `component`                                                                                                       | The component the stories render and document              |
+| `subcomponents`                                                                                                   | Related components, shown as args table tabs on docs pages |
+| `id`                                                                                                              | Replaces the title in story ids, to keep URLs stable       |
+| `includeStories`, `excludeStories`                                                                                | Export names (an array) or a regular expression            |
+| `args`, `argTypes`, `parameters`, `decorators`, `loaders`, `beforeEach`, `afterEach`, `render`, `tags`, `globals` | Shared by every story of the file                          |
+| `play`                                                                                                            | Play function for stories that have none                   |
 
 ## Story
 

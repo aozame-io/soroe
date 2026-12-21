@@ -59,8 +59,49 @@ Control types: `text`, `number`, `range` (with `min`, `max`, `step`), `boolean`,
 
 The full list of `argTypes` fields is in the [ArgTypes reference](../api/arg-types.md).
 
-## Not yet supported
+## Configuring the panel
 
-`parameters.controls` (`include`, `exclude`, `sort`, `expanded`, `matchers`, `disable`) is not read yet,
-and controls cannot save their values as a new story from the UI. To hide a control, use
-`argTypes.<name>.control: false` or `table: { disable: true }`.
+`parameters.controls` changes how the panel looks for a story, a component or the whole catalog:
+
+```tsx file=src/components/ConfiguredControls.stories.tsx
+import type { Meta, StoryObj } from 'web-catalog';
+
+import { Button } from './Button';
+
+const meta = {
+  title: 'Controls/Configured',
+  component: Button,
+  args: { label: 'Save', primary: true, backgroundColor: '#3d4fd6' },
+  parameters: {
+    controls: {
+      // Show the Description and Default columns too
+      expanded: true,
+      // 'alpha' or 'requiredFirst'
+      sort: 'alpha',
+      // Names, or a regular expression
+      exclude: /^on[A-Z]/,
+      // Arg names that get a color or date control when nothing else is set
+      matchers: { color: /(background|color)$/i, date: /Date$/ },
+      // Swatches for every color control
+      presetColors: ['#3d4fd6', '#e5484d', { color: '#16161d', title: 'Ink' }],
+    },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
+| Key            | Effect                                                                               |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `expanded`     | `true` shows each arg's description and default value                                |
+| `sort`         | `'none'` (default, the order of `argTypes` and `args`), `'alpha'`, `'requiredFirst'` |
+| `include`      | Only these args get a row: an array of names or a regular expression                 |
+| `exclude`      | These args get no row: an array of names or a regular expression                     |
+| `matchers`     | `{ color, date }` regular expressions matched against arg names                      |
+| `presetColors` | Swatches for color controls that don't set their own                                 |
+| `disable`      | `true` turns the panel off for the story                                             |
+
+To hide one control, use `argTypes.<name>.control: false` or `table: { disable: true }`.
+
+**Not yet supported:** saving the edited values as a new story from the panel.

@@ -37,7 +37,7 @@ export default defineConfig({
 | `managerMode` | `'light'` (default) or `'react'`                                                                                                   | [Storybook addons](../addons/storybook-addons.md)                                 |
 | `refs`        | `{ [id]: { title, url, expanded? } \| false }`                                                                                     | [Composition](../sharing/composition.md)                                          |
 | `mocks`       | Module paths or package names, or `{ path, spy }`                                                                                  | [Mocking modules](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
-| `staticDir`   | Folder served at the root and copied to the build. Default `public` if it exists                                                   | [Assets](../configure/images-and-assets.md)                                       |
+| `staticDirs`  | Folders served and copied to the build: `'public'` or `{ from, to }`. Default `['public']` if it exists                            | [Assets](../configure/images-and-assets.md)                                       |
 | `previewHead` | HTML added to the canvas page's `<head>`                                                                                           | [Assets](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)        |
 | `define`      | `{ [expression]: code }`, replaced at build time                                                                                   | [Environment variables](../configure/environment-variables.md)                    |
 | `port`        | Dev and preview server port. Default `6006`                                                                                        | [CLI](./cli.md)                                                                   |
@@ -53,7 +53,7 @@ into yours.
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `stories` (including `{ directory, files, titlePrefix }` objects)         | `stories` globs and one `titlePrefix`                                    |
 | `framework`                                                               | `renderer`, or a framework preset                                        |
-| `staticDirs`                                                              | `staticDir` (one folder)                                                 |
+| `staticDirs`                                                              | `staticDirs`                                                             |
 | `previewHead`                                                             | `previewHead`                                                            |
 | `env`                                                                     | `define`                                                                 |
 | `typescript`, `viteFinal`, `webpackFinal`, `swc`, `babel`, `core.builder` | Not needed: Bun compiles TypeScript; bundler plugins go in `bunfig.toml` |

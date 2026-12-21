@@ -25,7 +25,6 @@
 | `web-catalog/core-events`                             | Event names                                                                                       | `storybook/internal/core-events`      |
 | `web-catalog/highlight`                               | Highlight events                                                                                  | `storybook/highlight`                 |
 | `web-catalog/blocks`                                  | Doc blocks for MDX                                                                                | `@storybook/addon-docs/blocks`        |
-| `web-catalog/msw`                                     | `http`, `graphql`, `HttpResponse`, `delay`, `passthrough`                                         | `msw`                                 |
 | `web-catalog/vitest`                                  | Vitest plugin                                                                                     | `@storybook/addon-vitest`             |
 | `web-catalog/bun-test`                                | `testAllStories`, `testStories`                                                                   | —                                     |
 | `web-catalog/<renderer>`                              | `react`, `preact`, `vue`, `svelte`, `lit`, `hono`, `vanilla` renderers                            | `@storybook/<renderer>`               |
@@ -35,5 +34,5 @@
 | `web-catalog/storybook-compat`                        | Bun plugin for Storybook addons' preview code                                                     | —                                     |
 
 The `fn`, `find`, `type`, `waitFor`, `assert` and `sleep` exported from `web-catalog` itself are older
-helpers kept for compatibility. In new code, use those of `web-catalog/test`: only its `fn` spies work
-with its `expect`.
+helpers kept for compatibility. In new code, use those of `web-catalog/test`, as you would
+`storybook/test`.

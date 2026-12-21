@@ -48,7 +48,8 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 
 To test a single file, use `testStories(await import('./src/components/Button.stories'))`.
 
-Addons' preview parts (such as `msw`) and module mocks apply in bun test like in the catalog.
+Addons' preview parts and module mocks apply in bun test like in the catalog. For MSW, see
+[Mocking network requests](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md#in-bun-test).
 
 ## Options
 

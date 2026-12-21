@@ -32,40 +32,40 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 | `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                  |
 | `.storybook/manager.ts`        | `.web-catalog/manager.ts`                                                                   |
 | `.storybook/preview-head.html` | `previewHead` in the config                                                                 |
-| `staticDirs: ['public']`       | `staticDir: 'public'` (or nothing: `public/` is used automatically)                         |
+| `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                      |
 | `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)) |
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | web-catalog                                     |
-| ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                                   |
-| `storybook/test`                                                             | `web-catalog/test`                              |
-| `storybook/preview-api`                                                      | `web-catalog/preview-api`                       |
-| `storybook/manager-api`                                                      | `web-catalog/manager`                           |
-| `storybook/theming`                                                          | `web-catalog/theming`                           |
-| `storybook/highlight`                                                        | `web-catalog/highlight`                         |
-| `storybook/internal/core-events`                                             | `web-catalog/core-events`                       |
-| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                            |
-| `msw` handlers with `msw-storybook-addon`                                    | `web-catalog/msw` with `web-catalog/addons/msw` |
-| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`                     |
-| `@storybook/addon-links`                                                     | `web-catalog/addons/links`                      |
-| `@storybook/nextjs/navigation` and similar mocks                             | `web-catalog/nextjs/navigation`                 |
+| Storybook                                                                    | web-catalog                     |
+| ---------------------------------------------------------------------------- | ------------------------------- |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                   |
+| `storybook/test`                                                             | `web-catalog/test`              |
+| `storybook/preview-api`                                                      | `web-catalog/preview-api`       |
+| `storybook/manager-api`                                                      | `web-catalog/manager`           |
+| `storybook/theming`                                                          | `web-catalog/theming`           |
+| `storybook/highlight`                                                        | `web-catalog/highlight`         |
+| `storybook/internal/core-events`                                             | `web-catalog/core-events`       |
+| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`            |
+| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`     |
+| `@storybook/addon-links`                                                     | `web-catalog/addons/links`      |
+| `@storybook/nextjs/navigation` and similar mocks                             | `web-catalog/nextjs/navigation` |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
 ## 4. Addons
 
-| Storybook addon                                                                              | web-catalog                                                                                                     |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport) | Built in ([Essentials](./essentials/index.md))                                                                  |
-| `@storybook/addon-a11y`                                                                      | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                      |
-| Interactions                                                                                 | Built in                                                                                                        |
-| `@storybook/addon-docs`                                                                      | Built in; MDX needs `@mdx-js/mdx` ([Writing docs](./writing-docs/index.md))                                     |
-| `@storybook/addon-vitest`                                                                    | `web-catalog/vitest`, or `web-catalog test`                                                                     |
-| themes, links, pseudo states, designs, msw, i18n                                             | [Bundled addons](./addons/index.md#bundled-addons)                                                              |
-| Other React addons                                                                           | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md)) |
-| `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md)                                            |
+| Storybook addon                                                                              | web-catalog                                                                                                      |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport) | Built in ([Essentials](./essentials/index.md))                                                                   |
+| `@storybook/addon-a11y`                                                                      | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
+| Interactions                                                                                 | Built in                                                                                                         |
+| `@storybook/addon-docs`                                                                      | Built in; MDX needs `@mdx-js/mdx` ([Writing docs](./writing-docs/index.md))                                      |
+| `@storybook/addon-vitest`                                                                    | `web-catalog/vitest`, or `web-catalog test`                                                                      |
+| themes, links, pseudo states, designs, i18n                                                  | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
+| `msw-storybook-addon`                                                                        | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
+| Other React addons                                                                           | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
+| `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md)                                             |
 
 ## 5. Check the differences
 

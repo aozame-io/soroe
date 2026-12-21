@@ -67,14 +67,13 @@ reload the page after changing an addon's manager code.
 
 These ship with web-catalog and are added only when listed, like their Storybook counterparts:
 
-| Entry                              | What it adds                                                                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `web-catalog/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                                                                  |
-| `web-catalog/addons/msw`           | Request mocks and a Network panel ([Mocking network requests](../writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
-| `web-catalog/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                                                                            |
-| `web-catalog/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md))                                                 |
-| `web-catalog/addons/links`         | Links between stories ([Links](./bundled/links.md))                                                                                     |
-| `web-catalog/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))                                                              |
+| Entry                              | What it adds                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------- |
+| `web-catalog/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                  |
+| `web-catalog/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                            |
+| `web-catalog/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md)) |
+| `web-catalog/addons/links`         | Links between stories ([Links](./bundled/links.md))                                     |
+| `web-catalog/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))              |
 
 ## Storybook addons
 
