@@ -16,30 +16,81 @@ test('static build produces a self-contained catalog', async () => {
     outDir,
     quiet: true,
   });
-  expect(res.files).toContain('index.html');
-  expect(res.files).toContain('iframe.html');
-  expect(res.files).toContain('preview.js');
-  expect(res.files).toContain('manager.js');
   expect(entryIds(await readJson(join(outDir, 'index.json'))).length).toBeGreaterThan(10);
+  // only the pages and the index keep stable names; everything else is content-hashed in assets/
+  const unhashed = res.files.filter((f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f));
+  expect(unhashed).toEqual(['iframe.html', 'index.html', 'index.json']);
   // story files are code-split into lazy chunks
-  expect(res.files.some((f) => f.startsWith('assets/Button.stories'))).toBe(true);
-  // component CSS is linked from the preview
+  expect(res.files.some((f) => f.startsWith('assets/Button.stories-'))).toBe(true);
+
+  // every script and stylesheet the pages reference exists
   const iframe = await Bun.file(join(outDir, 'iframe.html')).text();
-  expect(iframe).toMatch(/<link rel="stylesheet" href="\.\/(preview|assets\/).*\.css">/u);
+  const index = await Bun.file(join(outDir, 'index.html')).text();
+  const refs = [...`${iframe}${index}`.matchAll(/(?:href|src)="\.\/([^"]+)"/gu)].map((m) => m[1]);
+  expect(refs.length).toBeGreaterThanOrEqual(5);
+  for (const ref of refs) expect(res.files).toContain(ref ?? '');
+  // the preview's own styles and the CSS it imports are one bundled stylesheet,
+  // and the CSS of lazily loaded stories is linked up front
+  expect(iframe).toMatch(/<script type="module" crossorigin src="\.\/assets\/iframe-\w+\.js">/u);
+  expect(iframe).toMatch(/href="\.\/assets\/iframe-\w+\.css"/u);
+  expect(iframe).toMatch(/href="\.\/assets\/Button\.stories-\w+\.css"/u);
+  expect(iframe).not.toContain('<style>');
+  expect(index).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
+  expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js">/u);
+});
+
+test('a rebuild of unchanged sources gives the same file names', async () => {
+  const again = join(outDir, 'again');
+  const cwd = join(import.meta.dir, '../examples/vanilla');
+  const a = await buildStatic({ cwd, outDir: again, quiet: true });
+  // not quiet: also prints the summary line
+  const b = await buildStatic({ cwd, outDir: again });
+  expect(b.files).toEqual(a.files);
+});
+
+test('previewHead is added to iframe.html as written, not bundled', async () => {
+  const root = join(tmpdir(), `wc-head-${process.pid}`);
+  try {
+    await Bun.write(
+      join(root, 'src/Hello.stories.ts'),
+      "export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n",
+    );
+    await Bun.write(join(root, 'public/fonts.css'), 'p { color: red }');
+    // a root-relative URL to a staticDir file can't be resolved by the bundler
+    const head = '<link rel="stylesheet" href="/fonts.css"><script>window.__head = 1</script>';
+    const res = await buildStatic({
+      cwd: root,
+      renderer: 'vanilla',
+      staticDir: 'public',
+      previewHead: head,
+      quiet: true,
+    });
+    expect(await Bun.file(join(res.outDir, 'fonts.css')).exists()).toBe(true);
+    const iframe = await Bun.file(join(res.outDir, 'iframe.html')).text();
+    // last in <head>, after the catalog's own styles, so it can override them
+    expect(iframe).toContain(`${head}</head>`);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('serveDir serves files and refuses paths outside the root', async () => {
   const root = join(tmpdir(), `wc-serve-${process.pid}`);
   await Bun.write(join(root, 'index.html'), '<h1>ok</h1>');
+  await Bun.write(join(root, 'assets/app-0123abcd.js'), 'export {};');
   const server = serveDir(root, { port: 0, hostname: '127.0.0.1' });
   try {
     const url = serverUrl(server);
-    const [page, missing, outside] = await Promise.all([
+    const [page, asset, missing, outside] = await Promise.all([
       fetch(url),
+      fetch(`${url}assets/app-0123abcd.js`),
       fetch(`${url}missing.js`),
       fetch(`${url}..%2Fetc%2Fpasswd`),
     ]);
     expect(await page.text()).toBe('<h1>ok</h1>');
+    expect(page.headers.get('cache-control')).toBe('no-cache');
+    // hashed assets never change under the same URL
+    expect(asset.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
     expect(missing.status).toBe(404);
     expect(outside.status).toBe(403);
   } finally {
@@ -74,4 +125,83 @@ test('built-in renderers are bundled from the project, so react resolves to its 
   const code = await Bun.file(copy).text();
   expect(code).toContain("from 'react-dom/client'");
   expect(code).not.toMatch(/from '\.\.?\//u);
+});
+
+test('finishIframeHtml links story CSS, preloads static imports and appends previewHead', async () => {
+  const { finishIframeHtml } = await import('../src/iframe');
+  const html =
+    '<head><link rel="stylesheet" crossorigin href="./assets/iframe-a.css"><script type="module" crossorigin src="./assets/iframe-b.js"></script></head>';
+  const files = new Map<string, Blob>([
+    ['assets/iframe-a.css', new Blob([''])],
+    ['assets/iframe-b.js', new Blob([''])],
+    ['assets/Card.stories-c.css', new Blob([''])],
+    ['assets/shared-d.js', new Blob([''])],
+  ]);
+  const metafile = {
+    outputs: {
+      './assets/iframe-b.js': {
+        imports: [
+          { path: './assets/shared-d.js', kind: 'import-statement' },
+          { path: './assets/Card.stories-e.js', kind: 'dynamic-import' },
+        ],
+      },
+    },
+  };
+  const out = finishIframeHtml(html, files, metafile, '<meta name="x">');
+  expect(out).toBe(
+    `${html.slice(0, -7)}<link rel="stylesheet" crossorigin href="./assets/Card.stories-c.css">
+<link rel="modulepreload" crossorigin href="./assets/shared-d.js">
+<meta name="x"></head>`,
+  );
+  // nothing to add, no metafile
+  expect(finishIframeHtml(html, new Map(), undefined, '')).toBe(html);
+  expect(() => finishIframeHtml('<p>', new Map(), undefined, '')).toThrow('</head>');
+});
+
+test('staticImports ignores malformed metafiles', async () => {
+  const { staticImports } = await import('../src/iframe');
+  const html = '<script src="./a.js"></script>';
+  expect(staticImports({}, html)).toEqual([]);
+  expect(staticImports({ outputs: { './a.js': 1 } }, html)).toEqual([]);
+  expect(staticImports({ outputs: { './a.js': {} } }, html)).toEqual([]);
+  expect(
+    staticImports({ outputs: { './a.js': { imports: [1, { kind: 'import-statement' }] } } }, html),
+  ).toEqual([]);
+});
+
+test('bundler errors and bad plugins surface as a BuildError with the location', async () => {
+  const { BuildError } = await import('../src/builder');
+  const root = join(tmpdir(), `wc-broken-${process.pid}`);
+  try {
+    await Bun.write(
+      join(root, 'src/Broken.stories.ts'),
+      "import missing from './missing';\nexport default { title: 'Broken' };\nexport const A = { render: () => missing };\n",
+    );
+    const err: unknown = await buildStatic({ cwd: root, renderer: 'vanilla', quiet: true }).catch(
+      (error: unknown) => error,
+    );
+    expect(err).toBeInstanceOf(BuildError);
+    expect(String(err)).toContain('Broken.stories.ts:1:');
+
+    await Bun.write(join(root, 'plugin.ts'), 'export default { name: 42 };');
+    await Bun.write(join(root, 'bunfig.toml'), '[serve.static]\nplugins = ["./plugin.ts"]\n');
+    await Bun.write(join(root, 'src/Broken.stories.ts'), "export default { title: 'Ok' };\n");
+    const bad: unknown = await buildStatic({ cwd: root, renderer: 'vanilla', quiet: true }).catch(
+      (error: unknown) => error,
+    );
+    expect(String(bad)).toContain('must default-export { name, setup }');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('the dev page writes previewHead from the browser, so Bun never tries to bundle it', async () => {
+  const { devPreviewHead } = await import('../src/iframe');
+  expect(devPreviewHead('')).toBe('');
+  const head = '<link rel="stylesheet" href="/fonts.css"><script>window.x = "</script>"</script>';
+  const tag = devPreviewHead(head);
+  // one inline script and nothing that could close it early
+  expect(tag.match(/<\/?script/gu)).toEqual(['<script', '</script']);
+  const literal = tag.slice('<script>document.write('.length, -')</script>'.length);
+  expect(JSON.parse(literal)).toBe(head);
 });

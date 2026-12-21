@@ -105,5 +105,5 @@ export function composeRefIndex(
 /** Local entries first, then each ref in config order. Local ids win if they ever collide. */
 export function mergeIndexes(local: StoryIndex, composed: IndexEntry[]): StoryIndex {
   const extra = composed.filter((e) => !(e.id in local.entries)).map((e) => [e.id, e] as const);
-  return { v: 1, entries: { ...local.entries, ...Object.fromEntries(extra) } };
+  return { v: 5, entries: { ...local.entries, ...Object.fromEntries(extra) } };
 }

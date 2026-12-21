@@ -46,13 +46,3 @@ export function sourceFor(
   const hasCustomRender = original !== undefined && /\brender\s*[:(]/u.test(original);
   return hasCustomRender || generated === undefined ? original : generated;
 }
-
-export function parseJsonParam(v: string | null): Record<string, unknown> | undefined {
-  if (v === null || v === '') return undefined;
-  try {
-    const parsed: unknown = JSON.parse(v);
-    return isRecord(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}

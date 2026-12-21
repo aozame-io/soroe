@@ -74,11 +74,6 @@ function hasMatch(n: TreeNode, matches: Set<string>): boolean {
   return n.id === undefined ? n.children.some((c) => hasMatch(c, matches)) : matches.has(n.id);
 }
 
-function containsSelected(n: TreeNode, id: string | undefined): boolean {
-  if (id === undefined) return false;
-  return n.children.some((c) => c.id === id || containsSelected(c, id));
-}
-
 function renderLeaf(n: TreeNode, id: string, p: SidebarProps, pad: string): HTMLElement {
   const selected = id === p.selectedId;
   const kind = n.kind === 'docs' ? 'docs' : 'story';
@@ -109,7 +104,8 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
   const pad = `padding-left:${8 + depth * 14}px`;
   if (n.id !== undefined) return renderLeaf(n, n.id, p, pad);
 
-  const open = p.matches !== null || p.expanded.has(n.key) || containsSelected(n, p.selectedId);
+  // As in Storybook, any branch can be collapsed, even the one holding the selected story.
+  const open = p.matches !== null || p.expanded.has(n.key);
   const li = h(
     'li',
     { role: 'treeitem', 'aria-expanded': String(open) },
@@ -168,4 +164,13 @@ export function branchKeys(index: StoryIndex): string[] {
   };
   walk(buildTree(index));
   return out;
+}
+
+/** Keys of the groups / component holding a title (`A`, `A/B`, `A/B/C`): opened on selection. */
+export function ancestorKeys(title: string): string[] {
+  const parts = title
+    .split('/')
+    .map((s) => s.trim())
+    .filter((s) => s !== '');
+  return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }

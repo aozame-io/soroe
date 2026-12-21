@@ -5,8 +5,14 @@
  * `sleep`), which call the hook installed here. Like Storybook's debugger, a run can pause
  * before interaction N: going "back" re-renders the story and replays the first N - 1, then waits.
  */
-import { setInstrument, type Instrument } from '../../testing';
-import type { PlayFunction, StoryContext } from '../../types';
+import {
+  ensureTestApi,
+  loadedTestApi,
+  playExtras,
+  setInstrument,
+  type Instrument,
+} from '../../instrument';
+import type { Args, Parameters, PlayFunction, StoryContext } from '../../types';
 import type { PlayStatus, PlayStep, ToManager, ToPreview } from '../channel';
 
 export type PlayReporter = (status: PlayStatus, steps: PlayStep[], error?: string) => void;
@@ -42,6 +48,12 @@ export type PlayOptions = {
   expected?: readonly PlayStep[] | undefined;
 };
 
+function finish(s: PlayStep, t0: number, error?: unknown): void {
+  s.status = error === undefined ? 'passed' : 'failed';
+  if (error !== undefined) s.error = message(error);
+  s.ms = Math.round(performance.now() - t0);
+}
+
 export function runPlay(
   play: PlayFunction,
   context: StoryContext,
@@ -74,30 +86,49 @@ export function runPlay(
     }
   }
 
-  const interaction: Instrument = async (label, fn) => {
+  const begin = (label: string): PlayStep => {
     if (cancelled) throw new PlayCancelledError();
-    await waitIfPaused();
     const s: PlayStep = { label, status: 'running', depth };
     steps.push(s);
     report('running', snapshot());
+    return s;
+  };
+
+  const run: Instrument['run'] = async (label, fn) => {
+    if (cancelled) throw new PlayCancelledError();
+    await waitIfPaused();
+    const s = begin(label);
     const t0 = performance.now();
     depth += 1;
     try {
       const value = await fn();
-      s.status = 'passed';
+      finish(s, t0);
       return value;
     } catch (error) {
-      s.status = 'failed';
-      s.error = message(error);
+      finish(s, t0, error);
       throw error;
     } finally {
       depth -= 1;
-      s.ms = Math.round(performance.now() - t0);
     }
   };
 
+  /** expect matchers: listed while they run, but never a pause point (they are synchronous). */
+  const instant: Instrument['instant'] = (label, fn) => {
+    const s = begin(label);
+    const t0 = performance.now();
+    try {
+      const value = fn();
+      finish(s, t0);
+      return value;
+    } catch (error) {
+      finish(s, t0, error);
+      throw error;
+    }
+  };
+  const interaction: Instrument = { run, instant };
+
   const step = async (label: string, fn: () => unknown): Promise<void> => {
-    await interaction(label, async () => {
+    await run(label, async () => {
       await fn();
     });
   };
@@ -106,7 +137,8 @@ export function runPlay(
     const previous = setInstrument(interaction);
     try {
       report('running', snapshot());
-      await play({ ...context, step });
+      // `canvas` / `userEvent`, as in Storybook 9, come from web-catalog/test.
+      await play({ ...context, ...(await playExtras(context.canvasElement)), step });
       if (!cancelled) report('passed', snapshot());
     } catch (error) {
       if (!cancelled) report('failed', snapshot(), message(error));
@@ -145,6 +177,14 @@ export function createPlaySession() {
   let current: PlayRun | undefined;
   const last = new Map<string, PlayStep[]>();
   return {
+    /**
+     * Before rendering (Storybook runs this as a loader): loads web-catalog/test for stories with
+     * a play function, and resets spies per `parameters.test` (restoreMocks by default).
+     */
+    async prepare(parameters: Parameters, args: Args, hasPlay: boolean): Promise<void> {
+      const api = hasPlay ? await ensureTestApi() : loadedTestApi();
+      api?.resetMocks(parameters, args);
+    },
     async start(
       id: string,
       play: PlayFunction,
