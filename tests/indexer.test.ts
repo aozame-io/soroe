@@ -105,11 +105,11 @@ test('CSF files sharing a title share one docs page', async () => {
   try {
     await Bun.write(
       join(root, 'src/a.stories.ts'),
-      "export default { title: 'Shared' };\nexport const One = {};",
+      "export default { title: 'Shared', tags: ['autodocs'] };\nexport const One = {};",
     );
     await Bun.write(
       join(root, 'src/b.stories.ts'),
-      "export default { title: 'Shared' };\nexport const Two = {};",
+      "export default { title: 'Shared', tags: ['autodocs'] };\nexport const Two = {};",
     );
     const { index, errors } = await buildIndex(await loadConfig(root));
     expect(errors).toEqual([]);
@@ -132,11 +132,11 @@ test('same title but different meta ids get separate docs pages', async () => {
   try {
     await Bun.write(
       join(root, 'src/a.stories.ts'),
-      "export default { title: 'Shared', id: 'shared-a' };\nexport const One = {};",
+      "export default { title: 'Shared', id: 'shared-a', tags: ['autodocs'] };\nexport const One = {};",
     );
     await Bun.write(
       join(root, 'src/b.stories.ts'),
-      "export default { title: 'Shared', id: 'shared-b' };\nexport const Two = {};",
+      "export default { title: 'Shared', id: 'shared-b', tags: ['autodocs'] };\nexport const Two = {};",
     );
     const { index, errors } = await buildIndex(await loadConfig(root));
     expect(errors).toEqual([]);
@@ -147,6 +147,40 @@ test('same title but different meta ids get separate docs pages', async () => {
     };
     expect(ids('shared-a--docs')).toEqual(['shared-a--one']);
     expect(ids('shared-b--docs')).toEqual(['shared-b--two']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('docs pages come from the autodocs tag, as in Storybook (preview, meta or story)', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'wc-autodocs-'));
+  const docsIds = async (): Promise<string[]> => {
+    const { index } = await buildIndex(await loadConfig(root));
+    return Object.values(index.entries)
+      .filter((e) => e.type === 'docs')
+      .map((e) => e.id);
+  };
+  try {
+    await Bun.write(
+      join(root, 'src/a.stories.ts'),
+      "export default { title: 'A' };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/b.stories.ts'),
+      "export default { title: 'B', tags: ['!autodocs'] };\nexport const One = {};",
+    );
+    await Bun.write(
+      join(root, 'src/c.stories.ts'),
+      "export default { title: 'C' };\nexport const One = { tags: ['autodocs'] };",
+    );
+    expect(await docsIds()).toEqual(['c--docs']);
+    await Bun.write(
+      join(root, '.web-catalog/preview.ts'),
+      "const preview = { tags: ['autodocs'] };\nexport default preview;",
+    );
+    expect(await docsIds()).toEqual(['a--docs', 'c--docs']);
+    const { index } = await buildIndex(await loadConfig(root));
+    expect(index.entries['a--docs']?.tags).toEqual(['dev', 'test', 'manifest', 'autodocs']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

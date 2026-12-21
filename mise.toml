@@ -206,22 +206,25 @@ run = [
 ]
 
 # --- テスト --------------------------------------------------------------------
+# bun test は --isolate で回す（試験ファイルごとに新しいグローバルとモジュール）。happy-dom の window は
+# 試験ファイルごとに作り直すが、React のスケジューラーや Vue・Svelte は読み込まれた時点の
+# setImmediate・document を握り続けるので、共有すると前のファイルの閉じた window を使い続けて固まる。
 
 [tasks.test]
 description = "bun test（CSF の解析・合成・インデックス・静的ビルド・dev サーバー）"
 depends = ["setup"]
-run = "bun test"
+run = "bun test --isolate"
 
 [tasks."test:changed"]
 description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
 depends = ["setup"]
 # 比べる先を書かないと「まだコミットしていない変更」だけを見る。push の前は全部コミット済みなので main と比べる
-run = "bun test --changed=origin/main"
+run = "bun test --isolate --changed=origin/main"
 
 [tasks."test:coverage"]
-description = "カバレッジつきで bun test（下限は bunfig.toml。coverage/lcov.info も出る）"
+description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
-run = "bun test --coverage"
+run = ["bun test --isolate --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（web-catalog test）"

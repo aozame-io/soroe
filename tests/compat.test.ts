@@ -1,14 +1,14 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { createElement, type ReactNode } from 'react';
 
 import { visiblePanels, visibleTools } from '../src/client/manager/registry';
 import { lightModeGuard, storybookCompat } from '../src/compat/plugin';
 import { convert, ensure, managerTheme, themes } from '../src/compat/theming';
+import { setupDom } from './dom';
 import { ctx, fake } from './managerFake';
 
 const root = join(import.meta.dir, '..');
@@ -79,13 +79,10 @@ describe('theming', () => {
 });
 
 describe('React addons in the manager (happy-dom)', () => {
-  beforeAll(() => {
-    GlobalRegistrator.register();
-  });
+  setupDom('<div id="app"></div>');
   afterAll(async () => {
     // let React finish scheduled work before the DOM globals go away
     await Bun.sleep(50);
-    await GlobalRegistrator.unregister();
   });
 
   const flush = () => Bun.sleep(20);

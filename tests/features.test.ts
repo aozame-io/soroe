@@ -142,7 +142,7 @@ export const Two = {};`;
     // In the index, tags are already combined as in Storybook: defaults dev + test, `!test` removes test.
     const one = { ...entry('A', 'One'), tags: combineTags(...DEFAULT_TAGS, 'beta', '!test') };
     const two = { ...entry('A', 'Two'), tags: combineTags(...DEFAULT_TAGS, 'beta') };
-    expect(one.tags).toEqual(['dev', 'beta']);
+    expect(one.tags).toEqual(['dev', 'manifest', 'beta']);
     expect(selectStories([one, two, entry('A', 'Docs', 'docs')])).toEqual({
       run: [two],
       skipped: 1,

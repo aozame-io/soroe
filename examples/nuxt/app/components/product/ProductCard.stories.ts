@@ -8,6 +8,7 @@ import ProductCard from './ProductCard.vue';
 
 /** `<NuxtLink>` を押すと navigateTo の呼び出しとして記録される（ページは移らない）。 */
 const meta = {
+  tags: ['autodocs'],
   title: 'Shop/ProductCard',
   component: ProductCard,
   args: { id: 7, name: 'ステッカー', price: 300 },

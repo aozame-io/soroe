@@ -3,6 +3,7 @@ import { join, relative, resolve, sep } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
 
+import { addonManagers } from './addonEntries';
 import {
   buildManager,
   invalidateManager,
@@ -141,6 +142,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       ...config.addons.flatMap((a) => a.managerEntries),
     ]);
     const configChanged = config.configFile !== undefined && batch.includes(config.configFile);
+    const managerKey = (): string => [config.managerMode, ...addonManagers(config)].join('\0');
+    const managerBefore = managerKey();
     if (configChanged) {
       config = await loadConfig(cwd, overrides);
       managerDoc = managerHtml(config, true, manager);
@@ -149,7 +152,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       log.info('config reloaded');
     }
     // The manager is not hot-reloaded: rebuild it and have the open pages reload.
-    if (configChanged || batch.some((f) => managerFiles.has(f))) {
+    if (managerKey() !== managerBefore || batch.some((f) => managerFiles.has(f))) {
       invalidateManager();
       manager = await buildManager(config);
       managerDoc = managerHtml(config, true, manager);

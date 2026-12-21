@@ -1,18 +1,16 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, test } from 'bun:test';
 
-import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { createElement } from 'react';
+
+import { setupDom } from './dom';
 
 const flush = () => Bun.sleep(20);
 
 describe('storybook/internal/components and storybook/theming stand-ins (happy-dom)', () => {
-  beforeAll(() => {
-    GlobalRegistrator.register();
-  });
+  setupDom('<div id="app"></div>');
   afterAll(async () => {
     // let React finish scheduled work before the DOM globals go away
     await Bun.sleep(50);
-    await GlobalRegistrator.unregister();
   });
 
   test('every component renders', async () => {

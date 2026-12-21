@@ -73,9 +73,23 @@ function instrumentAssertion<T extends object>(assertion: T, label: string): T {
   });
 }
 
-export const expect: ExpectStatic = Object.assign(
-  (value: unknown, message?: string): Assertion =>
-    instrumentAssertion(baseExpect(value, message), `expect(${describeValue(value)})`),
+/** Same object; only the matchers' return type changes (see {@link Expect}). */
+function promised<T>(assertion: Assertion<void, T>): Assertion<Promise<void>, T> {
+  const loose: unknown = assertion;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 実行時は同期で、デバッガが止めるときだけ Promise を返す。Storybook と同じく Promise として型を付ける
+  return loose as Assertion<Promise<void>, T>;
+}
+
+/**
+ * As in storybook/test, matchers are typed as returning promises: they run synchronously, but
+ * return a promise while the Interactions debugger is paused before them. `await` them.
+ */
+export type Expect = (<T>(actual: T, message?: string) => Assertion<Promise<void>, T>) &
+  ExpectStatic;
+
+export const expect: Expect = Object.assign(
+  <T>(value: T, message?: string): Assertion<Promise<void>, T> =>
+    promised(instrumentAssertion(baseExpect(value, message), `expect(${describeValue(value)})`)),
   baseExpect,
 );
 

@@ -83,7 +83,7 @@ export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
 }
 
 /** Tags every entry starts with, as in Storybook. `!name` removes a tag (`tags: ['!test']`). */
-export const DEFAULT_TAGS = ['dev', 'test'];
+export const DEFAULT_TAGS = ['dev', 'test', 'manifest'];
 
 /** Storybook's `combineTags`: later layers add tags, `!tag` removes one. */
 export function combineTags(...tags: string[]): string[] {

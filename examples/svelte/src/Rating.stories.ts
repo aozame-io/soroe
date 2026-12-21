@@ -17,6 +17,7 @@ type Args = {
  * change the color.
  */
 const meta: Meta<Args> = {
+  tags: ['autodocs'],
   title: 'svelte/Rating',
   component: Rating,
   args: { label: 'Rating', max: 5, initial: 3, readonly: false, color: '#ff3e00', onrate: fn() },
