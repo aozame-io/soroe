@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { autoTitle, sanitize, toId } from './csf';
+import { autoTitle, combineTags, DEFAULT_TAGS, sanitize, toId } from './csf';
 import { isRecord } from './guards';
 import type { IndexEntry } from './types';
 
@@ -79,8 +79,11 @@ export async function indexMdx(
     exportName: '',
     importPath: `./${rel}`,
     type: 'docs' as const,
-    tags: [],
-    csfImports: info.csfImports,
+    tags: combineTags(
+      ...DEFAULT_TAGS,
+      info.attached === undefined ? 'unattached-mdx' : 'attached-mdx',
+    ),
+    storiesImports: info.csfImports,
   };
   if (owner !== undefined) {
     const kind = owner.id.slice(0, owner.id.indexOf('--'));

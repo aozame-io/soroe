@@ -35,6 +35,7 @@
     "./addons/pseudo-states/preview": "./src/addons/pseudoStates/preview.ts",
     "./addons/design": "./src/addons/design/index.ts",
     "./addons/design/manager": "./src/addons/design/manager.ts",
+    "./test": "./src/test.ts",
     "./nextjs": "./src/frameworks/nextjs/index.ts",
     "./nextjs/plugin": "./src/frameworks/nextjs/plugin.ts",
     "./nextjs/renderer": "./src/frameworks/nextjs/renderer.tsx",
@@ -148,7 +149,13 @@
     "vue": "3.5.48"
   },
   "dependencies": {
-    "axe-core": "4.14.1"
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.15",
+    "@vitest/expect": "5.1.2",
+    "@vitest/spy": "5.1.2",
+    "axe-core": "4.14.1",
+    "chai": "6.3.0"
   },
   "overrides": {
     "css-what": "8.1.0"

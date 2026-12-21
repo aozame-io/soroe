@@ -19,6 +19,7 @@ import {
 } from './compose';
 import { fn, isMock } from './fn';
 import { isRecord } from './guards';
+import { playExtras } from './instrument';
 import type { Args, Globals, RendererModule } from './types';
 
 /** Which stories become tests, by tag. A story is tested unless it has `!test`. */
@@ -104,6 +105,7 @@ async function runPlayFunction(
   const steps: string[] = [];
   await prepared.play({
     ...context,
+    ...(await playExtras(context.canvasElement)),
     step: async (label, run) => {
       steps.push(label);
       try {

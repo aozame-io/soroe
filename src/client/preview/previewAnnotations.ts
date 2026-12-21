@@ -29,13 +29,3 @@ export function initialGlobalsOf(preview: unknown): Globals {
   const locale = i18nConfigOf(preview)?.defaultLocale;
   return { ...(locale === undefined ? {} : { locale }), ...defaults, ...initial };
 }
-
-export function parseJsonParam(v: string | null): Record<string, unknown> | undefined {
-  if (v === null || v === '') return undefined;
-  try {
-    const parsed: unknown = JSON.parse(v);
-    return isRecord(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}

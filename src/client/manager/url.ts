@@ -1,39 +1,48 @@
-/** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state (Storybook-compatible). */
-import { isRecord } from '../../guards';
+/** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
 import { refIframeUrl } from '../../refs';
-import type { Globals } from '../../types';
+import { buildArgsParam, parseArgsParam } from '../../urlArgs';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
-import { diffArgs, state } from './state';
+import { state } from './state';
 
 const PATH = /^\/(?<mode>story|docs)\/(?<id>.+)$/u;
 
-function json(raw: string | null): Record<string, unknown> | undefined {
-  if (raw === null || raw === '') return undefined;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return isRecord(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
+/** `a=b&c=d`, leaving `args` / `globals` as built (their `:` and `;` stay readable). */
+function query(entries: [string, string][]): string {
+  return entries
+    .filter(([, v]) => v !== '')
+    .map(([k, v]) => `${k}=${v}`)
+    .join('&');
 }
 
-function definedGlobals(globals: Globals, dropFalse: boolean): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(globals).filter(([, v]) => v !== undefined && !(dropFalse && v === false)),
-  );
+const encodePath = (path: string): string => encodeURIComponent(path).replaceAll('%2F', '/');
+
+/** `args=` exactly as it is in the address bar now. */
+const rawArgs = (): string => /[?&]args=(?<v>[^&]*)/u.exec(location.search)?.groups?.['v'] ?? '';
+
+/** URL args stay as they are until the preview has applied them (`storyPrepared`). */
+let pendingUrlArgs = false;
+
+export function urlArgsApplied(): void {
+  pendingUrlArgs = false;
+}
+
+function argsParam(): string {
+  return pendingUrlArgs ? rawArgs() : buildArgsParam(state.initialArgs, state.args);
+}
+
+function globalsParam(): string {
+  return buildArgsParam(state.initialGlobals, state.globals);
 }
 
 export function syncUrl(replace = true): void {
-  const params = new URLSearchParams();
-  if (state.page !== undefined) params.set('path', state.page);
-  else if (state.selectedId !== undefined)
-    params.set('path', `/${state.viewMode}/${state.selectedId}`);
-  const args = diffArgs();
-  if (Object.keys(args).length > 0) params.set('args', JSON.stringify(args));
-  const g = definedGlobals(state.globals, true);
-  if (Object.keys(g).length > 0) params.set('globals', JSON.stringify(g));
-  const url = `?${params.toString().replaceAll('%2F', '/')}`;
+  const path =
+    state.page ?? (state.selectedId === undefined ? '' : `/${state.viewMode}/${state.selectedId}`);
+  const url = `?${query([
+    ['path', encodePath(path)],
+    ['args', argsParam()],
+    ['globals', globalsParam()],
+  ])}`;
   if (url === location.search) return;
   if (replace) history.replaceState(null, '', url);
   else history.pushState(null, '', url);
@@ -49,19 +58,21 @@ export function readUrl(): void {
     state.viewMode = groups?.['mode'] === 'docs' ? 'docs' : 'story';
     state.selectedId = id;
   }
-  state.urlArgs = json(params.get('args'));
-  state.globals = { ...state.globals, ...json(params.get('globals')) };
+  const args = parseArgsParam(params.get('args'));
+  state.urlArgs = Object.keys(args).length > 0 ? args : undefined;
+  pendingUrlArgs = state.urlArgs !== undefined;
+  state.globals = { ...state.globals, ...parseArgsParam(params.get('globals')) };
 }
 
-/** Standalone canvas URL for "open in new tab". */
+/** Standalone canvas URL for "open in new tab" (Storybook's iframe.html query). */
 export function iframeUrl(): string {
   if (state.selectedId === undefined) return 'iframe.html';
   const ref = refEntryOf(state.selectedId);
   if (ref !== undefined) return refIframeUrl(ref);
-  const p = new URLSearchParams({ id: state.selectedId, viewMode: state.viewMode });
-  const args = diffArgs();
-  if (Object.keys(args).length > 0) p.set('args', JSON.stringify(args));
-  const g = definedGlobals(state.globals, false);
-  if (Object.keys(g).length > 0) p.set('globals', JSON.stringify(g));
-  return `iframe.html?${p.toString()}`;
+  return `iframe.html?${query([
+    ['id', encodeURIComponent(state.selectedId)],
+    ['viewMode', state.viewMode],
+    ['args', argsParam()],
+    ['globals', buildArgsParam({}, state.globals)],
+  ])}`;
 }

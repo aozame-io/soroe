@@ -1,4 +1,9 @@
 /** Small pieces of the preview controller. */
+import type { PreparedStory } from '../../compose';
+import type { Args, IndexEntry, RendererModule } from '../../types';
+import type { ToManager } from '../channel';
+import { serializeArgTypes, serializeArgs } from '../serialize';
+import { sourceFor } from './source';
 
 /** Holds one pending async cleanup (e.g. what the story's beforeEach hooks returned). */
 export function cleanupSlot(): {
@@ -24,4 +29,23 @@ export function markdownArticle(html: string): HTMLElement {
   article.className = 'wc-docs wc-markdown';
   article.innerHTML = html;
   return article;
+}
+
+/** What the manager hears about the selected story (first time, or after its args changed). */
+export async function storyMessage(
+  c: { entry: IndexEntry; prepared: PreparedStory; args: Args },
+  type: 'storyPrepared' | 'argsUpdated',
+  renderer: RendererModule,
+): Promise<ToManager> {
+  const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
+  const base = { id: c.entry.id, args: serializeArgs(c.args), ...(source && { source }) };
+  if (type === 'argsUpdated') return { type, ...base };
+  return {
+    type,
+    ...base,
+    initialArgs: serializeArgs(c.prepared.initialArgs),
+    argTypes: serializeArgTypes(c.prepared.argTypes),
+    parameters: serializeArgs(c.prepared.parameters),
+    storyGlobals: serializeArgs(c.prepared.storyGlobals),
+  };
 }

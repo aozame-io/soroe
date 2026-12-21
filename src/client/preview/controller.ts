@@ -11,18 +11,17 @@ import { isRecord } from '../../guards';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
+import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
-import { serializeArgTypes, serializeArgs } from '../serialize';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, markdownArticle } from './controllerParts';
+import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { createPlaySession, type PlayAction } from './play';
-import { sourceFor } from './source';
 
 export type ControllerOptions = {
   index: StoryIndex;
@@ -118,20 +117,7 @@ export function createController(o: ControllerOptions) {
   }
 
   async function announce(c: Current, type: 'storyPrepared' | 'argsUpdated'): Promise<void> {
-    const source = await sourceFor(c.prepared, c.entry, c.args, renderer);
-    const base = { id: c.entry.id, args: serializeArgs(c.args), ...(source && { source }) };
-    if (type === 'argsUpdated') {
-      post({ type, ...base });
-      return;
-    }
-    post({
-      type,
-      ...base,
-      initialArgs: serializeArgs(c.prepared.initialArgs),
-      argTypes: serializeArgTypes(c.prepared.argTypes),
-      parameters: serializeArgs(c.prepared.parameters),
-      storyGlobals: serializeArgs(c.prepared.storyGlobals),
-    });
+    post(await storyMessage(c, type, renderer));
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
@@ -144,6 +130,7 @@ export function createController(o: ControllerOptions) {
     try {
       const t0 = performance.now();
       resetModuleMocks(); // loaders / beforeEach set module mocks up again for each render
+      await plays.prepare(prepared.parameters, c.args, withPlay && prepared.play !== undefined);
       const fullContext = await withLoaders(prepared, context);
       await beforeEachCleanup.run();
       beforeEachCleanup.set(await runBeforeEach(prepared, fullContext));
@@ -202,7 +189,7 @@ export function createController(o: ControllerOptions) {
     const c: Current = {
       entry,
       prepared: { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name },
-      args: { ...prepared.initialArgs, ...overrides },
+      args: mergeArgs(prepared.initialArgs, overrides),
     };
     current = c;
     setLayout(prepared.parameters['layout']);

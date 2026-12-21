@@ -56,6 +56,11 @@ describe('manager file', () => {
     expect(config.manager).toBe(join(root, '.web-catalog/manager.ts'));
     const outDir = join(tmp, 'out');
     await buildStatic({ cwd: root, outDir, quiet: true, renderer: 'vanilla' });
-    expect(await Bun.file(join(outDir, 'manager.js')).text()).toContain('manager-file-ran');
+    const page = await Bun.file(join(outDir, 'index.html')).text();
+    const src = /src="\.\/(assets\/manager-\w+\.js)"/u.exec(page)?.[1] ?? 'missing';
+    const manager = await Bun.file(join(outDir, src)).text();
+    expect(manager).toContain('manager-file-ran');
+    // the built-in measure addon is bundled too
+    expect(manager).toContain('measureEnabled');
   });
 });

@@ -21,18 +21,38 @@ bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描�
 bunx web-catalog test --visual  # さらに全ストーリーを撮って基準画像と比べる（ビジュアルリグレッション）
 ```
 
-| コマンド      | 内容                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------ |
-| `dev`         | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
-| `build`       | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
-| `preview`     | `build` の出力をそのまま配信する                                                                       |
-| `test [文字]` | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
-| `index`       | ストーリーの一覧（`index.json`）を出力する                                                             |
-| `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
+| コマンド            | 内容                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dev`               | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
+| `build`             | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
+| `preview`           | `build` の出力をそのまま配信する                                                                       |
+| `test [文字]`       | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
+| `index`             | ストーリーの一覧（`index.json`）を出力する                                                             |
+| `init`              | 設定ファイル・preview・例のストーリーを作る                                                            |
+| `init addon [名前]` | `addons/<名前>/` にアドオンのひな形を作る（[docs/ADDONS.md](docs/ADDONS.md)）                          |
 
 オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
 
 `test` の見た目のオプション: `--visual`（撮って比べる）、`-u, --update`（基準画像を撮り直す）、`--snapshots <dir>`（基準画像の置き場をそのまま指定）、`--report <dir>`（レポートの置き場）、`--missing <write|fail|skip>`（基準画像が無いとき。既定は CI で fail、それ以外は write）
+
+### `build` の出力
+
+```text
+catalog-static/
+├── index.html            manager の画面
+├── iframe.html           preview（ストーリーを描く iframe）
+├── index.json            ストーリーの一覧（Storybook と同じ v5 形式。composition の refs からも読める）
+└── assets/               ここはすべてファイル名に内容のハッシュがつく
+    ├── manager-<hash>.js / .css
+    ├── iframe-<hash>.js / .css           preview の本体と、preview の CSS をまとめた 1 枚
+    ├── Button.stories-<hash>.js / .css   ストーリーのファイルごとに分割（開いたときに読む）
+    └── axe-<hash>.js                     a11y チェックを動かしたときだけ読む
+```
+
+- preview は `Bun.build` の HTML バンドル（dev サーバーと同じ道）で作る。JS・CSS とも minify・ツリーシェイキング・コード分割つき
+- 同じソースからは同じファイル名になる。中身が変わればハッシュが変わるので、`assets/` は配信側で `Cache-Control: public, max-age=31536000, immutable` にしてよい。`index.html`・`iframe.html`・`index.json` は毎回確かめさせる（`no-cache`）。`web-catalog preview` はこのとおりに返す
+- `previewHead` はバンドルせず、書いたとおりに `iframe.html` の `<head>` の最後に入れる（`staticDir` の `/fonts.css` なども書ける。dev サーバーでも同じ）
+- ソースマップは出さない（Storybook の既定と同じ）。gzip / brotli は配信側に任せる
 
 ### npm / pnpm / yarn で入れる
 
@@ -81,20 +101,27 @@ export const Primary: Story = { args: { variant: 'primary' } };
 
 ### play 関数
 
-```tsx
-import { assert, find, type, waitFor } from 'web-catalog';
+Storybook の `storybook/test` と同じ道具が `web-catalog/test` から同じ名前で使える（中身も同じ testing-library・Vitest の expect/spy）。
 
-export const Typing: Story = {
-  play: async ({ canvasElement, step }) => {
+```tsx
+import { expect, fn } from 'web-catalog/test';
+
+export const ValidSubmit: Story = {
+  args: { onSubmit: fn() },
+  play: async ({ args, canvas, userEvent, step }) => {
     await step('入力する', async () => {
-      await type(find(canvasElement, 'input', HTMLInputElement), 'hello');
+      await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+      await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     });
-    await step('数が出る', async () => {
-      await waitFor(() => assert(canvasElement.textContent.includes('5/10'), '数が出ていない'));
-    });
+    expect(args.onSubmit).toHaveBeenCalled();
   },
 };
 ```
+
+- `expect`・`userEvent`・`within`・`screen`・`fireEvent`・`waitFor`・`find*`・`fn`・`spyOn`・`mocked` などがある。呼び出しは Interactions パネルに 1 行ずつ出る
+- play の引数の `canvas`（`within(canvasElement)`）と `userEvent`（`userEvent.setup()`）も Storybook と同じ
+- 描画の前にモックを戻す（既定は `restoreAllMocks`。`parameters.test.mockReset` / `clearMocks` / `restoreMocks: false` で変えられる）
+- 前からの `find` / `type` / `waitFor` / `assert` / `sleep`（`web-catalog` から）も互換のため残している
 
 結果は Interactions パネルに段ごとに出る（ステップ実行もできる。下の「manager の画面」を参照）。
 

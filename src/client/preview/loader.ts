@@ -18,7 +18,7 @@ function isIndexEntry(v: unknown): v is IndexEntry {
 function isStoryIndex(v: unknown): v is StoryIndex {
   return (
     isRecord(v) &&
-    v['v'] === 1 &&
+    v['v'] === 5 &&
     isRecord(v['entries']) &&
     Object.values(v['entries']).every((e) => isIndexEntry(e))
   );

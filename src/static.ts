@@ -1,7 +1,7 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
-import { BuildError, buildManager, buildPreview, managerHtml, previewHtml } from './builder';
+import { BuildError, buildManager, buildPreview, managerHtml } from './builder';
 import { loadConfig, type UserConfig } from './config';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
@@ -25,10 +25,9 @@ export async function buildStatic(
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
 
-  const [preview, managerJs, manager, astro] = await Promise.all([
+  const [preview, manager, astro] = await Promise.all([
     buildPreview(config, files, 'production'),
     buildManager(config),
-    managerHtml(config, false),
     prerenderAstro(config, files),
   ]);
 
@@ -45,11 +44,10 @@ export async function buildStatic(
     written.push(path);
   };
   await Promise.all([
-    write('index.html', manager),
-    write('manager.js', managerJs),
-    write('iframe.html', await previewHtml(config, preview.css)),
+    write('index.html', managerHtml(config, false, manager)),
+    write('iframe.html', preview.html),
     write('index.json', JSON.stringify(index)),
-    ...[...preview.files].map(([path, blob]) => write(path, blob)),
+    ...[...manager.files, ...preview.files].map(([path, blob]) => write(path, blob)),
     ...[...astro].map(([path, json]) => write(path, json)),
   ]);
 

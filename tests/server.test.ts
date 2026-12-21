@@ -72,8 +72,16 @@ test('reloads the config file (and notices changed mocks)', async () => {
   expect(await res.text()).toContain('Renamed');
 });
 
+/** The manager script named in the manager page (its file name is content-hashed). */
+async function managerScript(): Promise<Response> {
+  const res = await fetch(srv.url);
+  const page = await res.text();
+  const src = /src="\.\/(assets\/manager-\w+\.js)"/u.exec(page)?.[1] ?? 'missing';
+  return fetch(`${srv.url}${src}`);
+}
+
 test('rebuilds the manager and asks open pages to reload when the manager file changes', async () => {
-  const before = await fetch(`${srv.url}manager.js`);
+  const before = await managerScript();
   expect(await before.text()).toContain('first');
   const ws = new WebSocket(`${srv.url.replace('http', 'ws')}__web-catalog/ws`);
   const opened = Promise.withResolvers<undefined>();
@@ -86,7 +94,7 @@ test('rebuilds the manager and asks open pages to reload when the manager file c
   });
   await Bun.write(join(dir, '.web-catalog/manager.ts'), "globalThis.__wcMarker = 'second';\n");
   await reload.promise;
-  const after = await fetch(`${srv.url}manager.js`);
+  const after = await managerScript();
   expect(await after.text()).toContain('second');
   ws.close();
 });

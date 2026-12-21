@@ -4,6 +4,7 @@ import { includeConditionalArg, mapArgs } from '../src/argTypes';
 import type { ToManager } from '../src/client/channel';
 import { createRecorder } from '../src/client/preview/recorder';
 import { createContext, prepareStory, runBeforeEach } from '../src/compose';
+import { combineTags, DEFAULT_TAGS } from '../src/csf';
 import { analyzeCsf } from '../src/indexer';
 import { selectStories } from '../src/runner';
 import { sortEntries } from '../src/storySort';
@@ -138,8 +139,10 @@ export const One = { tags: ['!test'] };
 export const Two = {};`;
     const info = analyzeCsf(code, 'a.stories.ts', 'a.stories.ts');
     expect(info.stories.map((s) => s.tags)).toEqual([['!test'], []]);
-    const one = { ...entry('A', 'One'), tags: ['beta', '!test'] };
-    const two = { ...entry('A', 'Two'), tags: ['beta'] };
+    // In the index, tags are already combined as in Storybook: defaults dev + test, `!test` removes test.
+    const one = { ...entry('A', 'One'), tags: combineTags(...DEFAULT_TAGS, 'beta', '!test') };
+    const two = { ...entry('A', 'Two'), tags: combineTags(...DEFAULT_TAGS, 'beta') };
+    expect(one.tags).toEqual(['dev', 'beta']);
     expect(selectStories([one, two, entry('A', 'Docs', 'docs')])).toEqual({
       run: [two],
       skipped: 1,
