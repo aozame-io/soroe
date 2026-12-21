@@ -110,6 +110,8 @@ export type Annotations<TArgs = Args> = {
   beforeEach?: BeforeEach<TArgs> | BeforeEach<TArgs>[];
   render?: StoryFn<TArgs>;
   tags?: string[];
+  /** Meta / story: fix toolbar globals for these stories (the toolbar shows them locked). */
+  globals?: Globals;
 };
 
 export type ComponentProps<C> = C extends (props: infer P, ...rest: any[]) => any

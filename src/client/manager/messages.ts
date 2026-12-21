@@ -53,6 +53,7 @@ export function handlePreviewMessage(
       state.initialArgs = msg.initialArgs;
       state.argTypes = msg.argTypes;
       state.parameters = msg.parameters;
+      state.storyGlobals = msg.storyGlobals;
       state.source = msg.source;
       state.error = undefined;
       app.renderPanel();
