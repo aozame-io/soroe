@@ -9,6 +9,7 @@ import { dirname, extname, join, relative } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { ownPath } from '../ownPaths';
+import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
 import { componentDocs, type ComponentDoc } from './react';
 import { mainComponent, storyComponents } from './storyComponents';
@@ -28,7 +29,14 @@ function resolveFrom(spec: string, dir: string): string | undefined {
 }
 
 /** A module's components with docgen; `main`: the export the story file documents. */
-type FileDocs = { file: string; docs: ComponentDoc[]; main?: string; pkg?: boolean };
+type FileDocs = {
+  file: string;
+  docs: ComponentDoc[];
+  main?: string;
+  pkg?: boolean;
+  /** Dev: a package component whose docgen the page asks the dev server for (`packageEndpoint`). */
+  lazy?: PackageQuery;
+};
 
 async function readDocs(file: string): Promise<FileDocs> {
   return { file, docs: componentDocs(await Bun.file(file).text(), file) };
@@ -53,6 +61,7 @@ async function storyDocgen(
   root: string,
   story: string,
   cache: Map<string, Promise<FileDocs>>,
+  lazy: boolean,
 ): Promise<FileDocs[]> {
   const src = await Bun.file(story).text();
   const dir = dirname(story);
@@ -74,6 +83,22 @@ async function storyDocgen(
     if (file !== undefined && name === main && member === undefined)
       mainLocal = { file, exported: binding.imported };
     if (binding.spec.startsWith('.')) continue;
+    if (lazy) {
+      const query = {
+        spec: binding.spec,
+        name: binding.imported,
+        member,
+        from: relative(root, dir),
+      };
+      prewarm(root, query);
+      out.push({
+        file: binding.spec,
+        docs: [],
+        ...(name === main ? { main: binding.imported } : {}),
+        lazy: query,
+      });
+      continue;
+    }
     const key = `${binding.spec}\0${binding.imported}\0${member ?? ''}`;
     if (!packageDocs.has(key))
       packageDocs.set(key, packageComponentDoc(binding.spec, binding.imported, dir, member));
@@ -90,7 +115,7 @@ async function storyDocgen(
     d.file === mainLocal?.file ? { file: d.file, docs: d.docs, main: mainLocal.exported } : d,
   );
   out.unshift(...own);
-  return out.filter((d) => d.docs.length > 0);
+  return out.filter((d) => d.docs.length > 0 || d.lazy !== undefined);
 }
 
 /**
@@ -122,7 +147,27 @@ function moduleCode(story: string, files: FileDocs[], linked: boolean): string {
         `[${ns(f, i)}, ${JSON.stringify(d.exported)}, ${JSON.stringify(d.info)}${d.exported === f.main ? ', true' : ''}]`,
     ),
   );
-  return [...imports, `export default [\n${rows.join(',\n')}\n];`, ''].join('\n');
+  // dev: package docgen is read when a story needs it, not when the server starts
+  const lazy = files.flatMap((f, i) =>
+    f.lazy === undefined
+      ? []
+      : [
+          `const p${i} = await fetch(${JSON.stringify(packageQueryUrl(f.lazy))}).then((r) => r.json()).catch(() => null);`,
+        ],
+  );
+  const lazyRows = files.flatMap((f, i) =>
+    f.lazy === undefined
+      ? []
+      : [
+          `...(p${i} === null ? [] : [[null, ${JSON.stringify(f.lazy.name)}, p${i}${f.main === undefined ? '' : ', true'}]])`,
+        ],
+  );
+  return [
+    ...imports,
+    ...lazy,
+    `export default [\n${[...rows, ...lazyRows].join(',\n')}\n];`,
+    '',
+  ].join('\n');
 }
 
 /**
@@ -141,7 +186,7 @@ export async function writeDocgenModules(
     storyFiles
       .filter((f) => COMPONENT_FILE.test(f))
       .map(async (story) => {
-        const files = await storyDocgen(root, story, cache);
+        const files = await storyDocgen(root, story, cache, !linked);
         if (files.length === 0) return;
         const rel = relative(root, story).replaceAll('\\', '/');
         const dir = linked ? 'docgen-static' : 'docgen';
