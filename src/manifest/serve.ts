@@ -1,14 +1,17 @@
 /**
  * The dev server's `/manifests/*` and the `/services/*` files they point to: made when first asked
- * for, and again after any file changed (a component's props, a story's args).
+ * for, and again after any file changed (a component's props, a story's args). Also `/mcp`, the
+ * MCP endpoint whose tools read the same files.
  */
 import type { ResolvedConfig } from '../config';
+import { loadCatalog } from '../tools/load';
+import { mcpResponse } from '../tools/mcp';
 import type { StoryIndex } from '../types';
 import { buildManifests, type ManifestFiles } from './files';
 
 export type ManifestRoutes = {
-  /** The response for `pathname`, or undefined when it is not a manifest file. */
-  respond: (pathname: string) => Promise<Response | undefined>;
+  /** The response for `pathname`, or undefined when it is not a manifest file or `/mcp`. */
+  respond: (req: Request, pathname: string) => Promise<Response | undefined>;
   /** Files changed: the next request makes the manifests again. */
   invalidate: () => void;
 };
@@ -21,16 +24,24 @@ export function manifestRoutes(
   },
 ): ManifestRoutes {
   let files: Promise<ManifestFiles> | undefined;
+  const manifests = async (): Promise<ManifestFiles> => {
+    // a rebuild of the index in progress: wait for it
+    await current().ready;
+    const { config, index } = current();
+    files ??= buildManifests(config, index);
+    return files;
+  };
   return {
-    async respond(pathname) {
+    async respond(req, pathname) {
+      if (pathname === '/mcp')
+        return mcpResponse(req, async () => {
+          const all = await manifests();
+          return loadCatalog((path) => Promise.resolve(all.get(path)));
+        });
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
-      const { config, ready } = current();
-      if (config.features.componentsManifest === false) return undefined;
-      // a rebuild of the index in progress: wait for it
-      await ready;
-      files ??= buildManifests(config, current().index);
-      const all = await files;
+      if (current().config.features.componentsManifest === false) return undefined;
+      const all = await manifests();
       const text = all.get(pathname.slice(1));
       if (text === undefined) return undefined;
       return new Response(text, {

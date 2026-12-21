@@ -117,8 +117,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
-        // Storybook 11's manifests for AI agents
-        const manifest = await manifests.respond(url.pathname);
+        // Storybook 11's manifests and MCP endpoint (`/mcp`) for AI agents
+        const manifest = await manifests.respond(req, url.pathname);
         if (manifest !== undefined) return manifest;
         // The manager's hashed files change when it is rebuilt (addons, manager file).
         const asset = manager.files.get(url.pathname.slice(1));

@@ -1,0 +1,35 @@
+# MCP server
+
+The dev server answers MCP (Model Context Protocol) requests at `/mcp`, like Storybook 11's
+`@storybook/addon-mcp`. Agents that connect to it get the docs tools without running commands.
+
+```sh
+bunx soroe dev          # then point the agent at http://localhost:6006/mcp
+```
+
+For Claude Code, for example:
+
+```sh
+claude mcp add --transport http soroe http://localhost:6006/mcp
+```
+
+## Tools
+
+| Tool              | Same as                       | Arguments                                   |
+| ----------------- | ----------------------------- | ------------------------------------------- |
+| `docs-list`       | `soroe tools docs list`       | `withStoryIds` (boolean)                    |
+| `docs-show`       | `soroe tools docs show`       | `id` (string, required)                     |
+| `docs-show-story` | `soroe tools docs show-story` | `storyId`, or `componentId` and `storyName` |
+
+The answers are the same text as the [agent tools](./tools.md) print, with tools named the MCP way
+(`docs-show` instead of `bunx soroe tools docs show`), and the same as `@storybook/mcp` gives for
+the same catalog. They read the catalog as it is: after you save a file, the next call sees the
+change. `initialize` returns instructions that tell the agent to list the components first and to
+use only documented props.
+
+The endpoint speaks MCP's Streamable HTTP transport: JSON-RPC requests as `POST`, answered with JSON
+(no server-sent events, no sessions).
+
+**Not yet supported:** the MCP tools that need a running preview (`stories-preview`,
+`review-create`) and `test-run`; `/mcp` in a static build or `soroe preview` (serve the build's
+[manifests](./manifests.md) to `@storybook/mcp` instead).
