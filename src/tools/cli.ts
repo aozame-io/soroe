@@ -12,9 +12,10 @@ import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';
 import { toolSources } from './sources';
 import { storiesToolset } from './stories';
+import { testToolset } from './testRun';
 import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
 
-const TOOLSETS: Toolset[] = [storiesToolset, docsToolset];
+const TOOLSETS: Toolset[] = [storiesToolset, testToolset, docsToolset];
 
 const COMMAND = 'bunx soroe tools';
 
@@ -120,7 +121,7 @@ function overview(): string {
 
 function toolHelp(set: Toolset, tool: Tool): string {
   return [
-    `Usage: ${ref(set.id, tool.name)} [--key value ...]`,
+    `Usage: ${ref(set.id, tool.name)}${tool.positional === undefined ? '' : ` [${tool.positional}...]`} [--key value ...]`,
     '',
     tool.description(ref),
     '',
@@ -173,7 +174,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
   }
   if (p.help) return { code: 0, text: toolHelp(set, tool) };
   const path = ref(set.id, tool.name);
-  if (rest.length > 0)
+  if (rest.length > 0 && tool.positional === undefined)
     return {
       code: 1,
       text: `Unexpected argument \`${rest[0] ?? ''}\`. \`${path}\` takes no bare arguments: pass tool arguments as \`--key value\` flags (or via \`--input '<object>'\`).`,
@@ -188,7 +189,9 @@ async function dispatch(p: Parsed): Promise<Outcome> {
       typeof v === 'string' && tool.args[k]?.type !== 'string' ? flagValue(v) : v,
     ]),
   );
-  const input: Record<string, unknown> = { ...base, ...typed };
+  const bare =
+    tool.positional === undefined || rest.length === 0 ? {} : { [tool.positional]: rest };
+  const input: Record<string, unknown> = { ...base, ...bare, ...typed };
   const problems = argProblems(tool, input);
   if (problems.length > 0) {
     const valid = Object.keys(tool.args)
@@ -206,6 +209,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
       `${ref(s, t)}${Object.entries(a)
         .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
         .join('')}`,
+    transport: 'cli',
   });
   return {
     code: result.ok ? 0 : 1,

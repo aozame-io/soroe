@@ -35,8 +35,8 @@ describe('skill texts', () => {
     );
   });
 
-  test('test-stories runs soroe test', () => {
-    expect(skillText('test-stories', base)).toContain('bunx soroe test button');
+  test('test-stories runs the test tool', () => {
+    expect(skillText('test-stories', base)).toContain('bunx soroe tools test run --changed');
   });
 
   test('inputs are read from the preview file and package.json', async () => {

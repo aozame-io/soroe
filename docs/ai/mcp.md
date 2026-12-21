@@ -15,13 +15,14 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 
 ## Tools
 
-| Tool                        | Same as                                 | Arguments                                                   |
-| --------------------------- | --------------------------------------- | ----------------------------------------------------------- |
-| `stories-changed`           | `soroe tools stories changed`           | `since` (string)                                            |
-| `stories-find-by-component` | `soroe tools stories find-by-component` | `componentPaths` (array, required), `maxDistance` (integer) |
-| `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                    |
-| `docs-show`                 | `soroe tools docs show`                 | `id` (string, required)                                     |
-| `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`                 |
+| Tool                        | Same as                                 | Arguments                                                                           |
+| --------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `stories-changed`           | `soroe tools stories changed`           | `since` (string)                                                                    |
+| `stories-find-by-component` | `soroe tools stories find-by-component` | `componentPaths` (array, required), `maxDistance` (integer)                         |
+| `test-run`                  | `soroe tools test run`                  | `files` (array), `stories` (array), `changed` (boolean or string), `a11y` (boolean) |
+| `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                                            |
+| `docs-show`                 | `soroe tools docs show`                 | `id` (string, required)                                                             |
+| `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`                                         |
 
 The answers are the same text as the [agent tools](./tools.md) print, with tools named the MCP way
 (`docs-show` instead of `bunx soroe tools docs show`); the docs tools answer the same as
@@ -33,5 +34,5 @@ The endpoint speaks MCP's Streamable HTTP transport: JSON-RPC requests as `POST`
 (no server-sent events, no sessions).
 
 **Not yet supported:** the MCP tools that need a running preview (`stories-preview`,
-`review-create`) and `test-run`; `/mcp` in a static build or `soroe preview` (serve the build's
+`review-create`); `/mcp` in a static build or `soroe preview` (serve the build's
 [manifests](./manifests.md) to `@storybook/mcp` instead).

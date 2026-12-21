@@ -13,6 +13,7 @@ import { collectCoverage, startCoverage } from './coverage/collect';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
 import { log } from './log';
+import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
 import { withTimeout } from './timeout';
@@ -30,6 +31,10 @@ export type TestOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
   /** Only run stories whose id or title contains this text. */
   filter?: string | undefined;
+  /** Only run these stories (by id), for callers that chose them already (`soroe tools test run`). */
+  only?: ReadonlySet<string> | undefined;
+  /** Print nothing: the caller reports the summary itself. */
+  quiet?: boolean | undefined;
   /** Chrome / Chromium executable. Defaults to `BUN_CHROME_PATH` or Bun's auto-detection. */
   browser?: string | undefined;
   /** Milliseconds per story before it counts as failed. */
@@ -57,8 +62,9 @@ export type TestSummary = {
 export function selectStories(
   entries: IndexEntry[],
   filter?: string,
+  only?: ReadonlySet<string>,
 ): { run: IndexEntry[]; skipped: number } {
-  const stories = entries.filter((e) => e.type === 'story');
+  const stories = entries.filter((e) => e.type === 'story' && (only?.has(e.id) ?? true));
   const matching =
     filter === undefined
       ? stories
@@ -116,23 +122,6 @@ async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> 
 
 /** The page went away under the story (a reload), as opposed to the story failing. */
 const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
-
-function report(entry: IndexEntry, r: StoryResult): void {
-  const name = `${entry.title} › ${entry.name}`;
-  if (r.status === 'passed') {
-    const notes = r.a11y.length > 0 ? log.dim(` (a11y: ${String(r.a11y.length)} to do)`) : '';
-    console.log(`  ✓ ${name} ${log.dim(`${String(r.ms)} ms`)}${notes}`);
-    return;
-  }
-  console.log(`  ✗ ${log.bold(name)}`);
-  if (r.error !== undefined) console.log(`      ${r.error}`);
-  const failedStep = r.steps.find((s) => s.status === 'failed');
-  if (failedStep !== undefined) console.log(`      play step: ${failedStep.label}`);
-  if (r.a11yMode === 'error') {
-    for (const v of r.a11y)
-      console.log(`      a11y ${v.impact}: ${v.help} (${v.id}) ${log.dim(v.helpUrl)}`);
-  }
-}
 
 /** One story, retried once on a fresh page when the page reloaded under it. */
 async function runStory(
@@ -208,6 +197,8 @@ async function openView(
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const {
     filter,
+    only,
+    quiet = false,
     browser,
     timeout = 15_000,
     screenshots,
@@ -226,7 +217,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   try {
     const built = await buildStatic({ ...buildOptions, outDir, quiet: true, coverage });
     const { index } = built;
-    const { run, skipped } = selectStories(Object.values(index.entries), filter);
+    const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
     const count = Math.max(1, Math.min(maxWorkers ?? defaultWorkers(), run.length));
@@ -236,14 +227,14 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       )),
     );
 
-    log.info(`testing ${log.bold(String(run.length))} stories`);
+    if (!quiet) log.info(`testing ${log.bold(String(run.length))} stories`);
     const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[]; shot: boolean }[] =
       [];
     let reported = 0;
     // Results are printed in index order, whichever page finished first.
     const flush = (): void => {
       for (let next = done[reported]; next !== undefined; next = done[reported]) {
-        report(next.entry, next.result);
+        if (!quiet) report(next.entry, next.result);
         for (const line of reportVisual(next.shots)) console.log(line);
         reported += 1;
       }
@@ -286,7 +277,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     };
     if (visualRun === undefined) return summary;
     // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.
-    const complete = filter === undefined && done.every((d) => d.shot);
+    const complete = filter === undefined && only === undefined && done.every((d) => d.shot);
     return {
       ...summary,
       visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },

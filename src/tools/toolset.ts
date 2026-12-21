@@ -13,10 +13,12 @@ export type Project = {
   graph: () => Promise<StoryGraph>;
   /** The config and preview files (absolute): a change to them can affect every story. */
   configFiles: string[];
+  /** Whether @soroe/addon-a11y is in the project's addons (accessibility checks). */
+  a11y: boolean;
 };
 
 type ArgSpec = {
-  type: 'string' | 'boolean' | 'integer' | 'array' | 'object';
+  type: 'string' | 'boolean' | 'integer' | 'array' | 'object' | 'boolean|string';
   description: string;
   required?: boolean;
 };
@@ -32,6 +34,8 @@ export type ToolContext = {
   ref: (toolset: string, tool: string) => string;
   /** How the output shows a call of a tool with arguments. */
   call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
+  /** Where the call comes from: the `soroe tools` command or the dev server's MCP endpoint. */
+  transport: 'cli' | 'mcp';
 };
 
 export type Tool = {
@@ -40,6 +44,8 @@ export type Tool = {
   title: string;
   description: (ref: ToolContext['ref']) => string;
   args: Record<string, ArgSpec>;
+  /** The array argument that bare words on the command line go to (`test run Button.stories`). */
+  positional?: string | undefined;
   run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolResult>;
 };
 
@@ -65,6 +71,7 @@ const FITS: Record<ArgSpec['type'], (value: unknown) => boolean> = {
   integer: (v) => Number.isInteger(v),
   array: (v) => Array.isArray(v),
   object: (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
+  'boolean|string': (v) => typeof v === 'boolean' || typeof v === 'string',
 };
 
 const fits = (spec: ArgSpec, value: unknown): boolean => FITS[spec.type](value);

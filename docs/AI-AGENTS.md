@@ -178,12 +178,12 @@ Histoire の DOM 検査や storybun の検索は良い所もあるが、Storyboo
    - 形が Storybook と同じかは、開発用の依存として `@storybook/mcp` を入れ、soroe が出した JSON を読ませるテストで確かめる（本体の依存はゼロのまま）。
    - 注意: Storybook 自身が「スキーマは公開 API ではない」と書いている。版（`v`）を見て、11.0.7 の形に固定して追う。
 2. **`soroe tools` の docs と test** — `docs list`・`docs show`・`docs show-story`（マニフェストを読むだけ。**実装済み**、[docs/ai/tools.md](ai/tools.md)。出力は `@storybook/mcp` と 1 文字まで同じことを `mise run test:manifest-mcp` で確かめる）と、
-   `test run [files…] [--changed [ref]] [--json] [--a11y false]`（既存の `soroe test` に引数の形を合わせる）。出力の文面も Storybook に寄せる。
+   `test run [files…] [--changed [ref]] [--json] [--a11y false]`（**実装済み**。soroe の runner で回し、出力の文面は addon-vitest と同じ）。
 3. **スキルと AGENTS.md の節**（`component-docs`・`write-stories`・`test-stories` は**実装済み**、[docs/ai/skills.md](ai/skills.md)。`soroe skills install` で置く）— `soroe init`（と移行用のコマンド）で `.claude/skills/`・`.agents/skills/` に 6 つのスキル相当を置き、
    AGENTS.md に目印付きの節を足す。中身は `storybook` を `soroe` に読み替えた手順。Storybook 本体（MIT）の `dist/cli/skills` が組み立てる文面は
    下敷きにできる（`storybookjs/skills` リポジトリのライセンスは未確認）が、名前とロゴは使わない（商標の方針どおり）。
    エージェントにとっては 1〜2 があって初めて意味が出るので、この順。
-4. **`stories changed`・`stories find-by-component`・`test run --changed`**（前の 2 つは**実装済み**。ストーリーファイルから静的 import をたどる自前のグラフ。SB の出力と同じことを examples/apps/react で確認）— Bun.build の metafile（入力ファイルの依存）から
+4. **`stories changed`・`stories find-by-component`・`test run --changed`**（3 つとも**実装済み**。ストーリーファイルから静的 import をたどる自前のグラフ。SB の出力と同じことを examples/apps/react で確認）— Bun.build の metafile（入力ファイルの依存）から
    「この部品ファイルを使うストーリー」を引く。パリティ表の 9（Change detection）と同じ土台なので、そちらと一緒にやる。
 5. **MCP サーバー（dev の `/mcp`）**（docs の 3 つは**実装済み**、[docs/ai/mcp.md](ai/mcp.md)）— 2〜4 の同じ処理を MCP の名前（`docs-list` など）で出すだけ。ただし Storybook 自身が
    スキルを推奨しているので優先度は低め。依存ゼロの方針なので、MCP の Streamable HTTP（JSON-RPC）を自前で最小限に書くか、

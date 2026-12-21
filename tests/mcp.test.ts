@@ -53,12 +53,13 @@ describe('the /mcp endpoint', () => {
     expect(Array.isArray(tools) ? tools.map((t) => pick(t, 'name')) : []).toEqual([
       'stories-changed',
       'stories-find-by-component',
+      'test-run',
       'docs-list',
       'docs-show',
       'docs-show-story',
     ]);
-    expect(pick(item(tools, 3), 'inputSchema', 'required')).toEqual(['id']);
-    expect(String(pick(item(tools, 3), 'description'))).toContain('docs-show-story');
+    expect(pick(item(tools, 4), 'inputSchema', 'required')).toEqual(['id']);
+    expect(String(pick(item(tools, 4), 'description'))).toContain('docs-show-story');
   });
 
   test('tools/call runs a tool; failures are tool errors', async () => {
