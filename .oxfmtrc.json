@@ -29,7 +29,9 @@
     "e2e/.hmr",
     "e2e/.out",
     "test-results",
-    "playwright-report"
+    "playwright-report",
+    // msw の生成物（npx msw init）。手で直さない
+    "**/mockServiceWorker.js"
   ],
   "overrides": [
     {

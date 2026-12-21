@@ -57,7 +57,7 @@ export const previewAnnotations = (entries: string[] = [], options: { strict?: b
 ### `features`
 
 Storybook と同じキーで組み込み機能を切る: `actions` `backgrounds` `controls` `interactions` `measure`
-`outline` `toolbars` `viewport`。themes・pseudo-states・links・design・msw・i18n は `addons` に書いたときだけ入る
+`outline` `toolbars` `viewport`。themes・pseudo-states・links・design・i18n は `addons` に書いたときだけ入る
 （Storybook でも別パッケージなので）。
 
 ## manager 側（`web-catalog/manager`）
@@ -218,7 +218,6 @@ addons.setConfig({
 | `web-catalog/addons/themes`        | `withThemeByClassName` / `withThemeByDataAttribute` / `withThemeFromJSXProvider` のテーマを道具で切り替える              |
 | `web-catalog/addons/links`         | `linkTo` / `hrefTo`、`data-sb-kind` / `data-sb-story`（`data-wc-*` も可）                                                |
 | `web-catalog/addons/design`        | `parameters.design = { type: 'figma' \| 'figspec' \| 'iframe' \| 'image' \| 'link', url }`（配列も可）を Design パネルに |
-| `web-catalog/addons/msw`           | `parameters.msw` の handler で fetch / XHR に答える（`web-catalog/msw`）。受けたリクエストを Network パネルに            |
 | `web-catalog/addons/i18n`          | `parameters.i18n.locales` から Locale の道具を出し、`globals.locale` に合わせて `<html lang dir>` を変える               |
 
 ### design の `figspec`

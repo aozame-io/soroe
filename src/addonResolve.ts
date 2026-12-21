@@ -26,7 +26,7 @@ export type ResolvedAddon = {
 
 /**
  * Addons that are part of the core, like Storybook's measure: on unless `features` turns them off.
- * The optional ones (themes, pseudo-states, links, design, msw, i18n) are listed in `addons` by the user,
+ * The optional ones (themes, pseudo-states, links, design, i18n) are listed in `addons` by the user,
  * e.g. `'web-catalog/addons/themes'`, as with Storybook's addon packages.
  */
 export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [

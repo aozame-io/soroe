@@ -37,7 +37,9 @@
     "e2e/.hmr",
     "e2e/.out",
     "test-results",
-    "playwright-report"
+    "playwright-report",
+    // msw の生成物（npx msw init）。手で直さない
+    "**/mockServiceWorker.js"
   ],
   "rules": {
     // CSS の副作用 import は代入できない。

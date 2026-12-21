@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
@@ -7,6 +7,7 @@ import { loadConfig, type UserConfig } from './config';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
+import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
 export type BuildResult = {
@@ -39,8 +40,7 @@ export async function buildStatic(
 
   await rm(config.outDir, { recursive: true, force: true });
   await mkdir(config.outDir, { recursive: true });
-  if (config.staticDir !== undefined)
-    await cp(config.staticDir, config.outDir, { recursive: true });
+  await copyStaticDirs(config.staticDirs, config.outDir);
 
   const written: string[] = [];
   const write = async (path: string, data: Blob | string): Promise<void> => {

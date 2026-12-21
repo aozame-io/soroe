@@ -66,6 +66,8 @@
     "examples/apps/preact",
     // E2E が作る写し（HMR）とビルドの出力
     "e2e/.hmr",
-    "e2e/.out"
+    "e2e/.out",
+    // msw の生成物（npx msw init）
+    "**/mockServiceWorker.js"
   ]
 }
