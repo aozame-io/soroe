@@ -2,7 +2,7 @@
  * Writes one project per tool into WORK, all holding the same catalog (examples/apps/<framework>,
  * play functions removed). Also lists every story in WORK/stories-<framework>.json for the checks.
  *
- * Then installs each project with bun (soroe from WORK/soroe.tgz, which run.sh packs from this
+ * Then installs each project with bun (soroe from WORK/soroe.tgz, which run.ts packs from this
  * checkout the way npm would get it).
  *
  * usage: bun gen.ts <work-dir> [tool...]
@@ -108,7 +108,7 @@ function generate(tool: Tool): void {
   const isSoroe = tool.name.startsWith('soroe');
   const isStorybook = tool.name.startsWith('storybook');
   const deps: Record<string, string> = { ...tool.deps };
-  // soroe is this checkout, packed by run.sh as npm would get it; the others get a stub for soroe/test.
+  // soroe is this checkout, packed by run.ts as npm would get it; the others get a stub for soroe/test.
   if (isSoroe) deps['soroe'] = 'file:../soroe.tgz';
   else if (!isStorybook) deps['soroe'] = 'file:../stub-soroe';
   write(

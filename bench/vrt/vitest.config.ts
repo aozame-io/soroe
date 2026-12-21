@@ -1,4 +1,4 @@
-// Baselines: Vitest's default src/**/__screenshots__/ (vrt.sh deletes them for a cold run).
+// Baselines: Vitest's default src/**/__screenshots__/ (vrt.ts deletes them for a cold run).
 // Storybook 11's own test path (addon-vitest, Vitest browser mode) + Vitest's built-in toMatchScreenshot.
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';

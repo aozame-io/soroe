@@ -25,7 +25,8 @@ gitleaks = "8.30.1"
 osv-scanner = "2.8.0"
 # TOML の整形と検査（mise.toml・bunfig.toml など。Bun の fmt/lint は TOML を読まない）
 tombi = "1.12.1"
-# シェルの検査と整形（scripts/*.sh。フックの rc も含む）。字下げなどは .editorconfig に従う
+# シェルの検査と整形。スクリプトは Bun の TypeScript で書くので（CLAUDE.md）、残るのは bun より先に動く
+# .claude/hooks/session-start.sh と、lefthook の rc（scripts/hook-env.sh）だけ。字下げなどは .editorconfig に従う
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 # GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
@@ -191,8 +192,8 @@ depends = ["setup"]
 run = [
   "bunx syncpack lint",
   "bun dedupe --check",
-  "scripts/release.sh check",
-  "scripts/release.sh step-main",
+  "bun scripts/release.ts check",
+  "bun scripts/release.ts step-main",
 ]
 
 [tasks."lint:actions"]
@@ -328,13 +329,13 @@ run = [
 [tasks."test:visual:base"]
 description = "PR の base の作業ツリー（引数）で撮った画像を基準に、いまの見た目と比べる（CI）。レポートは visual-report/"
 depends = ["setup"]
-run = "scripts/visual-against-base.sh"
+run = "bun scripts/visualAgainstBase.ts"
 
 [tasks."test:install"]
 description = "npm pack した tarball を npm / pnpm / yarn で空のプロジェクトに入れ、bun の無い PATH で起動できるか確かめる"
 depends = ["setup"]
 # 版を指定して試すなら `mise run test:install -- pnpm@12.30.1`。既定の顔ぶれはスクリプトの先頭
-run = "tests/install.sh"
+run = "bun tests/install.ts"
 
 [tasks."test:e2e"]
 description = "ツール自体の画面の E2E（Playwright）。例のカタログを dev とビルドの両方で立てて回す"
@@ -363,7 +364,7 @@ run = "bunx --bun playwright install chromium"
 [tasks."release:version"]
 description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
 depends = ["setup"]
-run = "scripts/release.sh version"
+run = "bun scripts/release.ts version"
 
 # --- 依存・シークレット --------------------------------------------------------
 
@@ -387,7 +388,7 @@ run = "gitleaks git --log-opts=origin/main..HEAD -v --redact --no-banner --confi
 [tasks."bench:lightweight"]
 description = "軽量系の Storybook 代替（Ladle・StoryLite・Openstory・Histoire）と Storybook を、同じカタログで速さ比べ（bench/lightweight/README.md）。数分かかり、ネットワークも使う"
 depends = ["setup"]
-run = "bash bench/lightweight/run.sh"
+run = "bun bench/lightweight/run.ts"
 
 [tasks.secrets]
 description = "履歴を丸ごと調べる（gitleaks の版やルールを変えたとき）"

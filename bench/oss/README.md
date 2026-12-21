@@ -18,11 +18,11 @@ static builds and compared.
 
 ```sh
 export PATH=<mise bun 1.5 dir>:$PATH            # bun 1.5 (mise which bun)
-bash setup.sh            # or: bash setup.sh ark radix  (clones to $WORK=/tmp/wc-oss-work; WC_DIR=<checkout> for another soroe)
-bash build-all.sh                     # soroe builds -> $WORK/wc/<name>
-WORK=... bash cmp-all.sh ark-react:$WORK/wc/ark-react:$WORK/out/ark-react-sb ...   # -> results/latest/
-ROUNDS=3 bash time-builds.sh          # cold build times, interleaved -> results/latest/builds.tsv
-RUNS=3 SB_RUNS=1 bash dev-all.sh      # dev server: first story + HMR (dev/<name>.json) -> results/latest/dev-*.json
+bun setup.ts            # or: bun setup.ts ark radix  (clones to $WORK=/tmp/wc-oss-work; WC_DIR=<checkout> for another soroe)
+bun build-all.ts                     # soroe builds -> $WORK/wc/<name>
+WORK=... bun cmp-all.ts ark-react:$WORK/wc/ark-react:$WORK/out/ark-react-sb ...   # -> results/latest/
+ROUNDS=3 bun time-builds.ts          # cold build times, interleaved -> results/latest/builds.tsv
+RUNS=3 SB_RUNS=1 bun dev-all.ts      # dev server: first story + HMR (dev/<name>.json) -> results/latest/dev-*.json
 node docs-text.cjs 6391 6392 out.tsv  # every docs page: text length soroe vs Storybook (both builds served)
 ```
 

@@ -1,7 +1,7 @@
 # リリース（npm への公開）
 
 本体（`@soroe/soroe`。コマンド名は `soroe`）と `packages/*`（`@soroe/*`）は **同じ版でそろえて、毎回一緒に出す**（変わっていないパッケージも新しい版で出る）。
-版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release.sh`）が、CI が通ったその commit について
+版の元は本体の `package.json` の `version`。版を上げて main に入れると、まず main への push の CI（`ci.yml`）が回り、それが通ったら GitHub Actions の Release（`.github/workflows/release.yml`。中身は `scripts/release.ts`）が、CI が通ったその commit について
 
 1. 全パッケージの版がそろっていることと、本体の版が npm にまだ無いことを確かめ
 2. GitHub の環境 `npm` で、全パッケージを npm に公開し（本体が先。リポジトリが公開なら provenance つき）
@@ -28,7 +28,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 ## 版の上げ方
 
 一般公開（0.1.0）までは、パッチだけを上げる（0.0.1 → 0.0.2 → …。理由は [PLAN.md](PLAN.md) の「バージョン」）。
-0.0.x 以外（0.1.0 や 0.1.0-beta.0 など）は `mise run check` と Release が止める。一般公開を決めたら、`scripts/release.sh` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
+0.0.x 以外（0.1.0 や 0.1.0-beta.0 など）は `mise run check` と Release が止める。一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
@@ -104,7 +104,7 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 
 - 公開するジョブは GitHub ホストのランナー（`ubuntu-24.04`）で動かす。npm の Trusted Publishing はそれ以外のランナーに対応していない
 - npm CLI 11.5.1 以上・Node 22.14 以上が要る（mise の node で満たす）
-- provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.sh` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
+- provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
 
 ### 最初の 1 回（パッケージがまだ npm に無いとき）
 

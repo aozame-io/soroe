@@ -7,8 +7,8 @@ Catalog: `gen.ts` (1 component + 1 stories file per 10 stories, 2 plays, autodoc
 
 ```sh
 source <(echo "export PATH=<mise bun 1.5.0 dir>:\$PATH")
-WC_DIR=~/soroe bash setup.sh 1000 5000 10000 20000 50000   # needs ../lib/setup.sh run once (mantine fixture)
-bash build.sh $WORK/fixtures/scale-50000 3                         # cold soroe builds: ms + peak RSS
+WC_DIR=~/soroe bun setup.ts 1000 5000 10000 20000 50000   # needs ../lib/setup.ts run once (mantine fixture)
+bun build.ts $WORK/fixtures/scale-50000 3                         # cold soroe builds: ms + peak RSS
 WC_DIR=~/soroe bun devscale.ts $WORK/fixtures/scale-50000    # dev ready, first iframe bundle, re-index on save (x5)
 WC_DIR=~/soroe bun testw.ts $WORK/fixtures/scale-1000 3      # soroe test with 3 browser pages
 WC_DIR=~/soroe bun idxonly.ts <fixture> / reidx.ts <fixture> # index cold / warm re-index

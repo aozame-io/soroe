@@ -1,5 +1,5 @@
 // Storybook's documented recipe for local visual tests: test-runner + jest-image-snapshot.
-// Copied to <app>/.storybook/test-runner.ts by vrt.sh. SNAP_DIR = baseline folder.
+// Copied to <app>/.storybook/test-runner.ts by vrt.ts. SNAP_DIR = baseline folder.
 import type { TestRunnerConfig } from '@storybook/test-runner';
 import { waitForPageReady } from '@storybook/test-runner';
 import { toMatchImageSnapshot } from 'jest-image-snapshot';

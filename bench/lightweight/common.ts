@@ -61,7 +61,7 @@ export function du(dir: string): number {
 }
 
 export const launch = (): Promise<Browser> => {
-  const executablePath = process.env['BUN_CHROME_PATH'];
+  const executablePath = process.env['PW_CHROMIUM'] ?? process.env['BUN_CHROME_PATH'];
   return chromium.launch(
     executablePath === undefined || executablePath === '' ? {} : { executablePath },
   );

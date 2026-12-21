@@ -4,7 +4,7 @@ soroe を、Storybook と「軽い Storybook 代替」をうたうツールと�
 速さ（ビルド・dev 起動・HMR・インストール）と機能の両方。
 
 - 計測結果: [results/dce0238/RESULTS.md](results/dce0238/RESULTS.md)（2026-12-21、soroe `dce0238`）
-- やり直し: `mise run bench:lightweight`（または `bash bench/lightweight/run.sh [ツール名...]`）
+- やり直し: `mise run bench:lightweight`（または `bun bench/lightweight/run.ts [ツール名...]`）
 
 ## 何を比べたか
 
@@ -118,7 +118,7 @@ storybun（Bun ベース、`clusterize/storybun`）は npm に無く、この環
 
 | ファイル                                           | 役目                                                                                    |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `run.sh`                                           | 全部を順に回す（pack → 生成・インストール → build → 描画チェック → dev → install → 表） |
+| `run.ts`                                           | 全部を順に回す（pack → 生成・インストール → build → 描画チェック → dev → install → 表） |
 | `tools.ts`                                         | 比べるツールの定義（版・設定ファイル・コマンド・URL）。版はここで固定                   |
 | `gen.ts`                                           | `WORK` にツールごとのプロジェクトを作り、bun でインストールする                         |
 | `build.ts` / `verify.ts` / `dev.ts` / `install.ts` | 各計測。単体でも動く（使い方は各ファイルの先頭）                                        |

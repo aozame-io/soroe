@@ -13,7 +13,7 @@ export type Compile = (
 export const ENGINES = {
   /** @mdx-js/mdx 3.1.1, what soroe uses today (unified: micromark → remark → rehype → estree). */
   js: 'engine-js.ts',
-  /** The official Rust port (crates.io mdxjs 1.0.4) through a 20-line napi-rs addon built by mdx.sh. */
+  /** The official Rust port (crates.io mdxjs 1.0.4) through a 20-line napi-rs addon built by mdx.ts. */
   'mdxjs-rs': 'engine-mdxjs-rs.ts',
   /** satteri 0.11.7: Rust parser/compiler with prebuilt npm binaries, its own (non-unified) plugin API. */
   satteri: 'engine-satteri.ts',
