@@ -6,7 +6,7 @@ export type RendererName = 'react' | 'vanilla' | 'hono';
 export type UserConfig = {
   /** Globs (relative to root) that locate story files. */
   stories?: string[] | undefined;
-  /** Globs for standalone Markdown docs pages (rendered with Bun's built-in Markdown parser). */
+  /** Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs `@mdx-js/mdx`). */
   docs?: string[] | undefined;
   /** Built-in renderer name or a path/module specifier implementing `RendererModule`. */
   renderer?: RendererName | (string & {}) | undefined;
