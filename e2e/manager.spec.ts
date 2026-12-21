@@ -44,6 +44,16 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('components-badge--info')).toBeHidden();
     });
 
+    test('collapses the component that holds the selected story', async ({ catalog }) => {
+      const button = catalog.page.getByRole('treeitem').filter({
+        has: catalog.page.locator(':scope > .wc-node', { hasText: /^Button$/u }),
+      });
+      await button.locator(':scope > .wc-node').click();
+      await expect(button).toHaveAttribute('aria-expanded', 'false');
+      await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
+      await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
+    });
+
     test('filters stories by search', async ({ catalog }) => {
       await catalog.search().fill('textfield typing');
       await expect(catalog.sidebarItem('components-forms-textfield--typing')).toBeVisible();
