@@ -167,22 +167,22 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 
 UI だけのアドオンは React 無しの自前版を同梱し、`addons` に Storybook の名前を書いても自前版を読む。プレビュー側が本体のもの（MSW など）は本物をそのまま使う。
 
-| アドオン（週間 DL）                                                             | 状態 | メモ                                                                             |
-| ------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------- |
-| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵                                                                             |
-| `@storybook/addon-vitest`（1,192 万）                                           | ✅   | `web-catalog/vitest`・`web-catalog test`                                         |
-| `@storybook/addon-links`（1,028 万）・`@storybook/addon-themes`（749 万）       | ✅   | 同梱の自前版                                                                     |
-| `@chromatic-com/storybook`（814 万）・`@storybook/addon-onboarding`（492 万）   | ➖   | 入れない（名前を書いても警告して飛ばす）                                         |
-| `msw-storybook-addon`（551 万）                                                 | ✅   | 本物をそのまま                                                                   |
-| `@storybook/addon-mcp`（430 万）                                                | ❌   | 「共有・AI」の表。マニフェストの後                                               |
-| `@storybook/addon-designs`（340 万）・`storybook-addon-pseudo-states`（233 万） | ✅   | 同梱の自前版                                                                     |
-| `storybook-addon-tag-badges`（68 万）                                           | ✅   | 同梱の自前版。MDX の `MDXBadges` とツールチップのリンクは未                      |
-| `storybook-dark-mode`（65 万）・`@vueless/storybook-dark-mode`（44 万）         | ✅   | 同梱の自前版。`useDarkMode` はプレビューのフック版と React 版（`/react`）の 2 つ |
-| `@storybook/addon-svelte-csf`（37 万）                                          | ❌   | Svelte で書くストーリー形式。インデクサーが要る                                  |
-| `storybook-addon-remix-react-router`（35 万）                                   | ❌   |                                                                                  |
-| `@storybook/addon-coverage`（32 万）                                            | ❌   | istanbul（Vite / webpack 前提）。Bun のカバレッジで考え直す                      |
-| `storybook-addon-rtl`（20 万）                                                  | 🟡   | 同梱の i18n が `dir` を切り替える。ツールの形は違う                              |
-| `storybook-react-i18next`（16 万）                                              | ❌   |                                                                                  |
+| アドオン（週間 DL）                                                             | 状態 | メモ                                                                                   |
+| ------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵                                                                                   |
+| `@storybook/addon-vitest`（1,192 万）                                           | ✅   | `web-catalog/vitest`・`web-catalog test`                                               |
+| `@storybook/addon-links`（1,028 万）・`@storybook/addon-themes`（749 万）       | ✅   | 同梱の自前版                                                                           |
+| `@chromatic-com/storybook`（814 万）・`@storybook/addon-onboarding`（492 万）   | ➖   | 入れない（名前を書いても警告して飛ばす）                                               |
+| `msw-storybook-addon`（551 万）                                                 | ✅   | 本物をそのまま                                                                         |
+| `@storybook/addon-mcp`（430 万）                                                | ❌   | 「共有・AI」の表。マニフェストの後                                                     |
+| `@storybook/addon-designs`（340 万）・`storybook-addon-pseudo-states`（233 万） | ✅   | 同梱の自前版                                                                           |
+| `storybook-addon-tag-badges`（68 万）                                           | ✅   | 同梱の自前版。MDX の `MDXBadges` とツールチップのリンクは未                            |
+| `storybook-dark-mode`（65 万）・`@vueless/storybook-dark-mode`（44 万）         | ✅   | 同梱の自前版。`useDarkMode` はプレビューのフック版と React 版（`/react`）の 2 つ       |
+| `@storybook/addon-svelte-csf`（37 万）                                          | ❌   | Svelte で書くストーリー形式。インデクサーが要る                                        |
+| `storybook-addon-remix-react-router`（35 万）                                   | ✅   | 移植（Apache-2.0）。パネルは React 無しで、中身はオブジェクトインスペクターでなく JSON |
+| `@storybook/addon-coverage`（32 万）                                            | ❌   | istanbul（Vite / webpack 前提）。Bun のカバレッジで考え直す                            |
+| `storybook-addon-rtl`（20 万）                                                  | 🟡   | 同梱の i18n が `dir` を切り替える。ツールの形は違う                                    |
+| `storybook-react-i18next`（16 万）                                              | ❌   |                                                                                        |
 
 ## 埋める順番
 

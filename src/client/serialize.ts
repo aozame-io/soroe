@@ -35,11 +35,14 @@ function serializeObject(
   if (seen.has(obj)) return '[Circular]';
   if (depth > MAX_DEPTH) return '[…]';
   seen.add(obj);
-  return Object.fromEntries(
+  const out = Object.fromEntries(
     Object.keys(obj)
       .slice(0, MAX_ITEMS)
       .map((k) => [k, serializable(obj[k], depth + 1, seen)]),
   );
+  // `seen` holds the ancestors only: an object reached twice by different paths is not a cycle.
+  seen.delete(obj);
+  return out;
 }
 
 export function serializable(value: unknown, depth = 0, seen = new WeakSet<object>()): unknown {
@@ -67,7 +70,9 @@ export function serializable(value: unknown, depth = 0, seen = new WeakSet<objec
       if (Array.isArray(value)) {
         if (seen.has(value)) return '[Circular]';
         seen.add(value);
-        return value.slice(0, MAX_ITEMS).map((v: unknown) => serializable(v, depth + 1, seen));
+        const out = value.slice(0, MAX_ITEMS).map((v: unknown) => serializable(v, depth + 1, seen));
+        seen.delete(value);
+        return out;
       }
       return isRecord(value) ? serializeObject(value, depth, seen) : '[object]';
     }

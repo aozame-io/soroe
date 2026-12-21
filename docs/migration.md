@@ -49,6 +49,8 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 | `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                 |
 | `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`          |
 | `@storybook/addon-links`                                                     | `web-catalog/addons/links`           |
+| `storybook-dark-mode`                                                        | `web-catalog/addons/dark-mode`       |
+| `storybook-addon-remix-react-router`                                         | `web-catalog/addons/react-router`    |
 | `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock` |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
@@ -69,7 +71,7 @@ The `addons` list can stay as it is: the names below are understood without inst
 | Interactions                                                                                 | Built in                                                                                                         |
 | `@storybook/addon-docs`                                                                      | Built in; MDX pages need `web-catalog-addon-mdx` ([MDX](./writing-docs/mdx.md))                                  |
 | `@storybook/addon-vitest`                                                                    | `web-catalog/vitest`, or `web-catalog test`                                                                      |
-| themes, links, pseudo states, designs, i18n, tag badges, dark mode                           | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
+| themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router             | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
 | `msw-storybook-addon`                                                                        | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
 | Other React addons                                                                           | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
 | `@chromatic-com/storybook`                                                                   | No equivalent. Use [visual tests](./writing-tests/visual-testing.md)                                             |

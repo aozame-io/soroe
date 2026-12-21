@@ -21,6 +21,14 @@ in which the saved choice, `current` and the OS setting apply), so that its conf
 unchanged. Source: <https://github.com/hipstersmoothie/storybook-dark-mode>, MIT License, Copyright
 (c) 2019 Andrew Lisowski.
 
+## storybook-addon-remix-react-router
+
+`src/addons/reactRouter/` (except `manager.ts`, `preview.ts` and `utils/emitEvent.ts`) is ported from
+`storybook-addon-remix-react-router` 8.0.0 and changed for web-catalog (stricter types, web-catalog's
+preview API instead of Storybook's); each ported file says so. Source:
+<https://github.com/JesusTheHun/storybook-addon-remix-react-router>, Apache License 2.0, Copyright (c)
+2023-Present Jonathan MASSUCHETTI. The license text is in `src/addons/reactRouter/LICENSE`.
+
 ## Storybook
 
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

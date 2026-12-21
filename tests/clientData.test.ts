@@ -43,6 +43,12 @@ describe('serialize', () => {
     expect(serializable(null)).toBeNull();
     expect(serializable(cyclic)).toEqual({ a: 1, self: '[Circular]' });
     expect(serializable(list)).toEqual(['[Circular]']);
+    // The same object reached twice is not a cycle.
+    const shared = { x: 1 };
+    expect(serializable({ a: shared, b: [shared, shared] })).toEqual({
+      a: { x: 1 },
+      b: [{ x: 1 }, { x: 1 }],
+    });
     expect(JSON.stringify(serializable(deep))).toContain('[…]');
     expect(serializable(new Map([[1, 2]]))).toEqual({});
     expect(
