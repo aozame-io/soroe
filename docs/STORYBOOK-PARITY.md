@@ -99,9 +99,10 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 | docgen（コンポーネントの props から argTypes・Controls・表・説明を作る）                                 | 🟡   | React・Preact・hono/jsx・Vue（`<script setup>`）。JSDoc は最初の `@タグ` まで、`@default` も読む。型はソースの文字から読む（型検査はしない）ので、ジェネリクスや外部パッケージの型は名前のまま。dev は起動時に読む。Svelte・Lit・HTML は無し |
 | MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | MDX アドオンの options に書く。このときは @mdx-js/mdx で変換                                                                                                                                                                                 |
 | ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                                                                                                                                                                                                            |
-| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                                                                                                                                                                                                           |
-| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                                                                                                                                                                                                              |
-| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                                                                                                                                                                                                              |
+| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ✅   |                                                                                                                                                                                                                                              |
+| ブロック Markdown・Unstyled・Wrapper・Heading・Subheading・Anchor、見出しの id                           | ✅   | Markdown は marked を同梱（使うときだけ読む）                                                                                                                                                                                                |
+| フック `useOf`                                                                                           | ❌   | React で自作ブロックを書く API。ブロックが DOM なので未対応                                                                                                                                                                                  |
+| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ✅   | tocbot ではなく自前。`unsafeTocbotOptions` は無視                                                                                                                                                                                            |
 | `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                                                                                                                                                                                                                  |
 | Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない）                                                                                                                                                                                            |
 
@@ -160,6 +161,27 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 | 部品が登録する Service Worker・PWA の manifest                                                                                                               | ✅   | Storybook と同じく特別な扱いは無い。プレビューと同じオリジンで登録される                                                                                                                                                                                                                                                           |
 | カタログ自体をオフラインで開く・インストールする（PWA 化）                                                                                                   | ➖   | Storybook に無い                                                                                                                                                                                                                                                                                                                   |
 | SvelteKit の `$app/service-worker`                                                                                                                           | ➖   | Storybook も対応しない                                                                                                                                                                                                                                                                                                             |
+
+## 人気のアドオン（npm の週間ダウンロード数順、2026-12-21 時点）
+
+UI だけのアドオンは React 無しの自前版を同梱し、`addons` に Storybook の名前を書いても自前版を読む。プレビュー側が本体のもの（MSW など）は本物をそのまま使う。
+
+| アドオン（週間 DL）                                                             | 状態 | メモ                                                        |
+| ------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------- |
+| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵                                                        |
+| `@storybook/addon-vitest`（1,192 万）                                           | ✅   | `web-catalog/vitest`・`web-catalog test`                    |
+| `@storybook/addon-links`（1,028 万）・`@storybook/addon-themes`（749 万）       | ✅   | 同梱の自前版                                                |
+| `@chromatic-com/storybook`（814 万）・`@storybook/addon-onboarding`（492 万）   | ➖   | 入れない（名前を書いても警告して飛ばす）                    |
+| `msw-storybook-addon`（551 万）                                                 | ✅   | 本物をそのまま                                              |
+| `@storybook/addon-mcp`（430 万）                                                | ❌   | 「共有・AI」の表。マニフェストの後                          |
+| `@storybook/addon-designs`（340 万）・`storybook-addon-pseudo-states`（233 万） | ✅   | 同梱の自前版                                                |
+| `storybook-addon-tag-badges`（68 万）                                           | ✅   | 同梱の自前版。MDX の `MDXBadges` とツールチップのリンクは未 |
+| `storybook-dark-mode`（65 万）・`@vueless/storybook-dark-mode`（44 万）         | ❌   | 次に作る                                                    |
+| `@storybook/addon-svelte-csf`（37 万）                                          | ❌   | Svelte で書くストーリー形式。インデクサーが要る             |
+| `storybook-addon-remix-react-router`（35 万）                                   | ❌   |                                                             |
+| `@storybook/addon-coverage`（32 万）                                            | ❌   | istanbul（Vite / webpack 前提）。Bun のカバレッジで考え直す |
+| `storybook-addon-rtl`（20 万）                                                  | 🟡   | 同梱の i18n が `dir` を切り替える。ツールの形は違う         |
+| `storybook-react-i18next`（16 万）                                              | ❌   |                                                             |
 
 ## 埋める順番
 

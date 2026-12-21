@@ -1,0 +1,79 @@
+/** A docs page (MDX or generated) rendered in happy-dom with the vanilla renderer, for docs tests. */
+import { afterEach } from 'bun:test';
+
+import { renderMdxDocs } from '../src/client/preview/mdxDocs';
+import type { CsfModule } from '../src/compose';
+import {
+  defaultRender as vanillaDefaultRender,
+  render as vanillaRender,
+  sourceSnippet as vanillaSnippet,
+  unmount as vanillaUnmount,
+} from '../src/renderers/vanilla';
+import type { IndexEntry, RendererModule } from '../src/types';
+import { setupDom } from './dom';
+
+setupDom();
+
+export const vanilla = {
+  render: vanillaRender,
+  unmount: vanillaUnmount,
+  defaultRender: vanillaDefaultRender,
+  sourceSnippet: vanillaSnippet,
+} satisfies RendererModule;
+
+const story = (name: string): IndexEntry => ({
+  id: `comp-button--${name.toLowerCase()}`,
+  title: 'Comp/Button',
+  name,
+  exportName: name,
+  importPath: './Button.stories.ts',
+  type: 'story',
+  tags: [],
+});
+export const page: IndexEntry = {
+  id: 'page--docs',
+  title: 'Guides/Page',
+  name: 'Docs',
+  exportName: 'default',
+  importPath: './Page.mdx',
+  type: 'docs',
+  tags: [],
+  storiesImports: ['./Button.stories.ts'],
+};
+export const index = {
+  v: 5 as const,
+  entries: { 'comp-button--primary': story('Primary'), 'comp-button--small': story('Small') },
+};
+export const csf = (parameters: Record<string, unknown> = {}): CsfModule => ({
+  default: { title: 'Comp/Button', component: 'my-button', parameters },
+  Primary: { args: { label: 'P' } },
+  Small: { args: { label: 'S' } },
+});
+
+export const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const c of cleanups.splice(0)) c();
+  document.body.innerHTML = '';
+});
+
+export async function mdx(
+  content: () => unknown,
+  options: { preview?: unknown; mod?: CsfModule } = {},
+): Promise<HTMLElement> {
+  const container = document.createElement('div');
+  document.body.append(container);
+  cleanups.push(
+    await renderMdxDocs({
+      entry: page,
+      index,
+      preview: options.preview ?? {},
+      renderer: vanilla,
+      globals: {},
+      container,
+      load: async (p) => (p === './Page.mdx' ? { default: content } : (options.mod ?? csf())),
+      withActions: (_p, args) => args,
+      onNavigate: () => undefined,
+    }),
+  );
+  return container;
+}

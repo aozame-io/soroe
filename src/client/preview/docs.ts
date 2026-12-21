@@ -16,10 +16,12 @@ import { resetModuleMocks } from '../../mocking/runtime';
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
+import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
 import { h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 import { sourceFor } from './source';
+import { addTableOfContents, tocParameters } from './toc';
 
 export type DocsOptions = {
   mod: CsfModule;
@@ -208,9 +210,13 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     page.append(s.el);
     if (i === 0) page.append(storyArgTypes(s.prepared, s.mod));
   });
+  slugHeadings(page, createSlugger());
+  const toc = tocParameters(o.preview, csfMeta(o.mod));
+  const stopToc = toc === undefined ? undefined : addTableOfContents(page, toc);
 
   const mounted = await mountInOrder(sections.map((s) => () => mountStory(o, s)));
   return () => {
+    stopToc?.();
     for (const m of mounted) {
       o.renderer.unmount(m.mount);
       void m.cleanup();

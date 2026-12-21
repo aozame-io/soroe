@@ -57,6 +57,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@storybook/addon-links': 'web-catalog/addons/links',
   '@storybook/addon-designs': 'web-catalog/addons/design',
   'storybook-addon-pseudo-states': 'web-catalog/addons/pseudo-states',
+  'storybook-addon-tag-badges': 'web-catalog/addons/tag-badges',
   '@storybook/addon-a11y': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-essentials': 'builtin',

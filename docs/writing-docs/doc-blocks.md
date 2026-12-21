@@ -3,7 +3,15 @@
 Doc blocks are the components that make up a docs page. Autodocs pages are assembled from them, and
 MDX pages import them from `web-catalog/blocks`. Blocks that take `of` accept a stories module
 (`of={ButtonStories}`) or one story (`of={ButtonStories.Primary}`); without `of` they use the stories
-attached with `<Meta of={…} />`.
+attached with `<Meta of={…} />`. MDX pages need the [MDX addon](./mdx.md):
+
+```ts file=web-catalog.config.ts
+import { defineConfig } from 'web-catalog';
+
+export default defineConfig({
+  addons: ['web-catalog-addon-mdx'],
+});
+```
 
 | Block           | Renders                                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -18,6 +26,10 @@ attached with `<Meta of={…} />`.
 | `<ArgTypes>`    | The args table                                                                                               |
 | `<Controls>`    | The same table as `<ArgTypes>` (values are edited in the Controls panel)                                     |
 | `<Source>`      | Highlighted source of a story, or of the `code` you pass, in `language`                                      |
+| `<Heading>`     | An `<h2>` with an id from its text (`disableAnchor` leaves the id out). `<Subheading>` is the `<h3>`         |
+| `<Anchor>`      | Its children, in the element that a link to the story (`#anchor--<story id>`) scrolls to                     |
+| `<Markdown>`    | A Markdown string (GitHub flavored), for example a README imported as text                                   |
+| `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                  |
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from 'web-catalog';
@@ -68,8 +80,94 @@ Styles live in a separate file:
 <Source language="css" code=".button { border-radius: 6px; }" />
 ```
 
+Headings written in Markdown get ids too (as `rehype-slug` gives them in Storybook): lower case,
+punctuation removed, spaces turned into `-`, and `-1`, `-2`… when a heading repeats on the page.
+
+## Style guides
+
+`<ColorPalette>`, `<IconGallery>` and `<Typeset>` document design tokens. They need no stories, so a
+page with only `<Meta title="…" />` can use them.
+
+| Block            | Renders                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `<ColorPalette>` | A table of `<ColorItem>` rows                                                                                |
+| `<ColorItem>`    | `title`, `subtitle` and a swatch for each of `colors`: a list of colors, or an object of label → color       |
+| `<IconGallery>`  | A grid of `<IconItem>`: each shows its children (the icon) and `name`                                        |
+| `<Typeset>`      | `sampleText` (or a default sentence) in each of `fontSizes` (numbers are pixels), `fontFamily`, `fontWeight` |
+
+```mdx file=src/StyleGuide.mdx
+import {
+  ColorItem,
+  ColorPalette,
+  IconGallery,
+  IconItem,
+  Markdown,
+  Meta,
+  Typeset,
+} from 'web-catalog/blocks';
+
+<Meta title="Design/Style guide" />
+
+# Style guide
+
+## Colors
+
+<ColorPalette>
+  <ColorItem title="Brand" subtitle="Buttons and links" colors={['#1ea7fd', '#0b6aa2']} />
+  <ColorItem title="Gray" subtitle="Text" colors={{ text: '#333', muted: '#666' }} />
+</ColorPalette>
+
+## Type
+
+<Typeset fontSizes={[12, 16, 24]} fontWeight={400} fontFamily="system-ui, sans-serif" />
+
+## Icons
+
+<IconGallery>
+  <IconItem name="dot">
+    <svg viewBox="0 0 10 10" aria-hidden="true">
+      <circle cx="5" cy="5" r="4" />
+    </svg>
+  </IconItem>
+</IconGallery>
+
+<Markdown>
+{`
+  ## Changelog
+
+- Added the brand colors
+  `}
+  </Markdown>
+```
+
+## Table of contents
+
+`parameters.docs.toc` puts a table of contents beside docs pages, generated and MDX alike. Set it to
+`true`, or to an object:
+
+| Key                | Does                                                                      |
+| ------------------ | ------------------------------------------------------------------------- |
+| `headingSelector`  | Headings to list (default `h3`: the story names on a generated page)      |
+| `ignoreSelector`   | Headings to leave out (default `.docs-story *, .skip-toc`)                |
+| `contentsSelector` | Where to look for headings (default: the page)                            |
+| `title`            | A title above the list (without it, the title is for screen readers only) |
+| `disable`          | Keeps the empty column, so the layout stays the same, but lists nothing   |
+
+```ts file=.web-catalog/preview.ts
+import type { Preview } from 'web-catalog';
+
+const preview: Preview = {
+  parameters: {
+    docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
+  },
+};
+export default preview;
+```
+
+Headings inside stories are never listed. The column is hidden on screens narrower than 768px.
+
 ## Not yet supported
 
-`ColorPalette` / `ColorItem`, `IconGallery` / `IconItem`, `Typeset`, `Markdown`, `Unstyled`,
-`Wrapper`, `TableOfContents` and the `useOf` hook are not available yet. `<Controls>` does not edit
-values from the docs page.
+The `useOf` hook (Storybook's API for writing your own blocks in React) and the `TableOfContents`
+component itself (use `parameters.docs.toc`) are not available. `<Controls>` does not edit values
+from the docs page. `unsafeTocbotOptions` is ignored.
