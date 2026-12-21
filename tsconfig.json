@@ -47,6 +47,7 @@
   "include": [
     "bin",
     "src",
+    "packages",
     "tests",
     "scripts",
     "packages",

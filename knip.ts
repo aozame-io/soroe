@@ -15,8 +15,8 @@ export default {
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
   ignoreIssues: { 'package.json': ['subpaths'] },
-  // packages/* は別に配るアドオン（package.json の workspaces）。それぞれの package.json の依存で見る
   workspaces: {
+    // 本体（web-catalog）
     '.': {
       entry: [
         // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
@@ -70,7 +70,6 @@ export default {
       // 例の bunfig.toml に書く Tailwind のプラグインと、
       // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
       ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react'],
-
       // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する
       ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components'],
       // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）
@@ -84,5 +83,10 @@ export default {
     },
     // MDX アドオン。preset は web-catalog が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
+    // lint のプラグイン（eslint-plugin-web-catalog）。入口は package.json の exports と tests/ を knip が見つける
+    'packages/eslint-plugin': {
+      // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）
+      ignoreDependencies: ['oxlint'],
+    },
   },
 } satisfies KnipConfig;

@@ -72,14 +72,14 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（eslint-plugin-web-catalog・web-catalog-addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "bun": ">=1.5.0"
   },
   "packageManager": "bun@1.5.0",
-  "//workspaces": "packages/* は別に配るアドオン（MDX）。開発中はここから直接読む。yarn 1 は private でない package の workspaces に警告を出すので、npm に出すときは外す",
-  "workspaces": [
-    "packages/*"
-  ],
   "//peerDependencies": "@oven/bun-* は bun の実行ファイル。任意（optional）の peer なので、npm・pnpm・yarn・bun のどれも自動では入れない（bun で入れる人や setup-bun 済みの CI が 80 MB を落とさずに済む）。bun が無ければ bin/fetchBun.js が初回に 1 回だけ取ってくる。ネットワークに出られない環境では使う側が自分で入れておけば bin/findBun.js がそれを使う。範囲は engines.bun と同じ（使う側が新しい版を入れても警告にならない）。取ってくるときの版と sha512 だけは bin/bunDist.json に固定する（tests/bunDist.test.ts）",
   "peerDependencies": {
     "react": ">=18",

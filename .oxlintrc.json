@@ -15,6 +15,8 @@
     "react",
     "jsx-a11y"
   ],
+  // 例とテストのストーリーを、このリポジトリの lint プラグイン（packages/eslint-plugin）で見る
+  "jsPlugins": ["./packages/eslint-plugin/src/index.js"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -914,6 +916,28 @@
   },
   "overrides": [
     {
+      // **ストーリーの書き方の検査**（eslint-plugin-web-catalog の recommended と同じルール）。
+      // 使う人に勧めるルールを、自分の例・試験のストーリーにも当てる
+      "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
+      "rules": {
+        "web-catalog/await-interactions": "error",
+        "web-catalog/context-in-play-function": "error",
+        "web-catalog/default-exports": "error",
+        "web-catalog/hierarchy-separator": "warn",
+        "web-catalog/no-redundant-story-name": "warn",
+        "web-catalog/no-renderer-packages": "error",
+        "web-catalog/prefer-pascal-case": "warn",
+        "web-catalog/static-csf-properties": "error",
+        "web-catalog/story-exports": "error",
+        "web-catalog/use-storybook-expect": "error",
+        "web-catalog/use-storybook-testing-library": "error"
+      }
+    },
+    {
+      "files": ["**/web-catalog.config.{js,cjs,mjs,ts}"],
+      "rules": { "web-catalog/no-uninstalled-addons": "off" }
+    },
+    {
       // **ファイル名は camelCase か PascalCase**（部品は PascalCase、それ以外は camelCase）。
       // `*.d.ts` と設定ファイルは道具が決めた名前なので外す。
       "files": ["**/*.ts", "**/*.tsx"],
@@ -928,7 +952,7 @@
     {
       // **テストだけ緩めるルール。** テストは本物の API の代役を手で作るので、
       // 「中身の無い関数」「await しない async」「狭い型への as」が代役の形として避けられない。
-      "files": ["tests/**", "**/*.test.ts", "**/*.test.tsx"],
+      "files": ["tests/**", "packages/*/tests/**", "**/*.test.ts", "**/*.test.tsx"],
       "rules": {
         "require-await": "off",
         "no-empty-function": "off",
@@ -940,6 +964,18 @@
         "unicorn/consistent-function-scoping": "off",
         "node/no-sync": "off",
         "react/only-export-components": "off"
+      }
+    },
+    {
+      // lint のプラグインは AST の `type` を文字列と比べる。TS-ESTree の型では `type` が enum だが、
+      // 実行時の値はただの文字列で、enum を import すると実行時の依存が増える（依存ゼロにしている）
+      // Node が読むので bin/ と同じく `./utils.js` と拡張子を書く。lint の実行は同期なので
+      // package.json を読むのも同期 API（no-uninstalled-addons）
+      "files": ["packages/eslint-plugin/src/**"],
+      "rules": {
+        "typescript/no-unsafe-enum-comparison": "off",
+        "no-restricted-imports": "off",
+        "node/no-sync": "off"
       }
     },
     {
