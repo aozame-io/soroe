@@ -187,9 +187,10 @@ async function indexMarkdownDocs(
   return Promise.all(
     files.map(async (file): Promise<IndexEntry> => {
       const rel = relative(config.root, file).replaceAll('\\', '/');
+      const titlePath = rel.replace(/\.docs\.md$/u, '.md'); // Card.docs.md: Card.stories' title
       const { meta, body } = frontMatter(await Bun.file(file).text());
       const heading = /^#\s+(?<h>.+)$/mu.exec(body)?.groups?.['h']?.trim();
-      const title = meta.get('title') ?? autoTitle(rel, config.titlePrefix);
+      const title = meta.get('title') ?? autoTitle(titlePath, config.titlePrefix);
       const name = meta.get('name') ?? heading ?? 'Docs';
       const tags = (meta.get('tags') ?? '')
         .split(',')

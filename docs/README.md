@@ -1,0 +1,123 @@
+# web-catalog documentation
+
+web-catalog is a Bun-native workshop for building, documenting and testing UI components in isolation.
+It reads Component Story Format files, so stories written for Storybook work with few or no changes.
+
+## Get started
+
+- [Introduction](./get-started/index.md)
+- [Install](./get-started/install.md)
+- [What's a story?](./get-started/whats-a-story.md)
+- [Browse stories](./get-started/browse-stories.md)
+- [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
+  [Preact](./get-started/frameworks/preact.md), [Vue](./get-started/frameworks/vue.md),
+  [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),
+  [hono/jsx](./get-started/frameworks/hono.md), [HTML & Web Components](./get-started/frameworks/html.md),
+  [Next.js](./get-started/frameworks/nextjs.md), [Nuxt](./get-started/frameworks/nuxt.md),
+  [SvelteKit](./get-started/frameworks/sveltekit.md), [Astro](./get-started/frameworks/astro.md)
+
+## Writing stories
+
+- [How to write stories](./writing-stories/index.md)
+- [Args](./writing-stories/args.md)
+- [Parameters](./writing-stories/parameters.md)
+- [Decorators](./writing-stories/decorators.md)
+- [Play function](./writing-stories/play-function.md)
+- [Loaders](./writing-stories/loaders.md)
+- [Tags](./writing-stories/tags.md)
+- [Naming components and hierarchy](./writing-stories/naming-components-and-hierarchy.md)
+- [Stories for multiple components](./writing-stories/stories-for-multiple-components.md)
+- [Mocking data and modules](./writing-stories/mocking-data-and-modules/index.md):
+  [network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
+  [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md),
+  [providers](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [CSF Factories](./writing-stories/csf-factories.md)
+- [TypeScript](./writing-stories/typescript.md)
+
+## Writing docs
+
+- [Overview](./writing-docs/index.md)
+- [Autodocs](./writing-docs/autodocs.md)
+- [MDX](./writing-docs/mdx.md)
+- [Markdown pages](./writing-docs/markdown.md)
+- [Doc blocks](./writing-docs/doc-blocks.md)
+- [Code panel](./writing-docs/code-panel.md)
+
+## Testing
+
+- [How to test UIs](./writing-tests/index.md)
+- [Interaction tests](./writing-tests/interaction-testing.md)
+- [Accessibility tests](./writing-tests/accessibility-testing.md)
+- [Visual tests](./writing-tests/visual-testing.md)
+- [Testing in CI](./writing-tests/in-ci.md)
+- [Vitest and bun test](./writing-tests/integrations/vitest.md)
+- [Stories in unit tests](./writing-tests/integrations/stories-in-unit-tests.md)
+
+## Sharing
+
+- [Overview](./sharing/index.md)
+- [Publish](./sharing/publish.md)
+- [Embed](./sharing/embed.md)
+- [Composition](./sharing/composition.md)
+
+## Essentials
+
+- [Overview](./essentials/index.md)
+- [Actions](./essentials/actions.md)
+- [Backgrounds](./essentials/backgrounds.md)
+- [Controls](./essentials/controls.md)
+- [Highlight](./essentials/highlight.md)
+- [Measure & outline](./essentials/measure-and-outline.md)
+- [Themes](./essentials/themes.md)
+- [Toolbars & globals](./essentials/toolbars-and-globals.md)
+- [Viewport](./essentials/viewport.md)
+
+## Configure
+
+- [Overview](./configure/index.md)
+- [Styling and CSS](./configure/styling-and-css.md)
+- [Images, fonts and assets](./configure/images-and-assets.md)
+- [Environment variables](./configure/environment-variables.md)
+- [Story layout and rendering](./configure/story-layout.md)
+- [Sidebar & URLs](./configure/sidebar-and-urls.md)
+- [Features and behavior](./configure/features-and-behavior.md)
+- [Theming](./configure/theming.md)
+
+## Addons
+
+- [Using addons](./addons/index.md)
+- Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md),
+  [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md)
+- [Write an addon](./addons/writing-addons.md)
+- [Addon types](./addons/addon-types.md)
+- [Addons API](./addons/addons-api.md)
+- [Write a preset](./addons/writing-presets.md)
+- [Storybook addons (compatibility mode)](./addons/storybook-addons.md)
+
+## API reference
+
+- [Overview and entry points](./api/index.md)
+- [Main config](./api/main-config.md)
+- [Preview](./api/preview.md)
+- [CSF](./api/csf.md)
+- [Parameters](./api/parameters.md)
+- [ArgTypes](./api/arg-types.md)
+- [CLI](./api/cli.md)
+- [Portable stories](./api/portable-stories.md)
+- [Renderer](./api/renderer.md)
+
+## More
+
+- [Migrate from Storybook](./migration.md)
+- [FAQ](./faq.md)
+
+## For contributors
+
+These pages are written in Japanese:
+
+- [PLAN.md](./PLAN.md): design decisions
+- [STORYBOOK-PARITY.md](./STORYBOOK-PARITY.md): feature-by-feature comparison with Storybook
+
+Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and
+`mise run test:docs` in Chrome). Samples are written on top of the small project in
+[`_fixture/`](./_fixture/README.md); see `scripts/docsSnippets.ts` for the conventions.

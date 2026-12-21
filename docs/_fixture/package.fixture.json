@@ -1,0 +1,10 @@
+{
+  "name": "docs-fixture",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "web-catalog": "*"
+  }
+}

@@ -1,0 +1,34 @@
+# Get started
+
+web-catalog is a workshop for building and reviewing UI components on their own, outside your app.
+You describe each interesting state of a component as a **story**, and web-catalog gives you a
+browsable catalog of them: a sidebar of every component, a canvas that renders the selected story,
+and panels to change its inputs, watch its events, run its interaction tests and check its
+accessibility.
+
+It runs on [Bun](https://bun.sh). Bun bundles, transpiles and serves the catalog, so a static build
+of a small catalog takes tens of milliseconds and the dev server picks up a saved file almost at once.
+Stories use the Component Story Format (CSF), the same format Storybook uses, so most existing
+stories work without changes (see [Migrate from Storybook](../migration.md)).
+
+## Where to go next
+
+| Page                                  | What you learn                                                     |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| [Install](./install.md)               | Add web-catalog to a project and start the dev server              |
+| [What's a story?](./whats-a-story.md) | Write your first stories and see how args turn into renders        |
+| [Browse stories](./browse-stories.md) | Find your way around the catalog: sidebar, canvas, toolbar, panels |
+| [Frameworks](./frameworks.md)         | Set up React, Preact, Vue, Svelte, Lit, hono/jsx or plain HTML     |
+
+After that, [Writing stories](../writing-stories/index.md) covers the story format in depth,
+[Writing docs](../writing-docs/index.md) turns stories into documentation, and
+[Writing tests](../writing-tests/index.md) shows how the same stories become tests.
+
+## What you need
+
+- Bun 1.5.0 or later. You can also install web-catalog with npm, pnpm or Yarn: when no suitable Bun
+  is found, the `web-catalog` command downloads one the first time it runs (see
+  [Install](./install.md#without-bun)).
+- One of the supported UI libraries, or none at all (plain HTML strings, DOM nodes and Web Components
+  work too).
+- Chrome or Chromium, only for `web-catalog test` (rendering every story headlessly).
