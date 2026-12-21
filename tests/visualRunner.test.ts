@@ -117,7 +117,10 @@ describe('web-catalog test --visual', () => {
   });
 
   test('a tolerance lets the change through (reported as within tolerance)', async () => {
-    await Bun.write(join(dir, 'web-catalog.config.js'), 'export default { visual: { maxDiffPixelRatio: 1 } };');
+    await Bun.write(
+      join(dir, 'web-catalog.config.js'),
+      'export default { visual: { maxDiffPixelRatio: 1 } };',
+    );
     try {
       const summary = await runTests(options());
       expect(statuses(summary.visual?.results)['shots--plain.png']).toBe('passed');
@@ -162,5 +165,7 @@ export const Late = { render: () => '<p>late</p>', parameters: { visual: { delay
 
 test('withTimeout passes results through and clears its timer', async () => {
   expect(await withTimeout(Promise.resolve(42), 50, 'quick')).toBe(42);
-  expect(withTimeout(Bun.sleep(100), 10, 'slow')).rejects.toThrow('slow timed out after 10 ms');
+  await expect(withTimeout(Bun.sleep(100), 10, 'slow')).rejects.toThrow(
+    'slow timed out after 10 ms',
+  );
 });

@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../src/types';
-import { deliver, fakeWindow, flush, setupDom } from './dom';
+import { deliver, fakeWindow, flush, setupDom, urlOf } from './dom';
 
 const REFS = [
   { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },
@@ -55,7 +55,7 @@ const REF_INDEX = {
 let localIndex: unknown = indexOf(ENTRIES);
 const routedFetch = Object.assign(
   async (input: string | URL | Request): Promise<Response> => {
-    const url = String(input);
+    const url = urlOf(input);
     if (url === 'https://design.example/index.json') return Response.json(REF_INDEX);
     if (url === 'https://broken.example/index.json') throw new TypeError('network down');
     if (url.startsWith('https://broken.example/')) return new Response('', { status: 404 });
@@ -246,7 +246,9 @@ describe('manager', () => {
     theme.value = '"dark"';
     change(theme);
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
-    expect(decodeURIComponent(location.search)).toContain('globals={"theme":"dark","outline":true}');
+    expect(decodeURIComponent(location.search)).toContain(
+      'globals={"theme":"dark","outline":true}',
+    );
     expect($('select[aria-label="locale"]')).toBeDefined();
   });
 
@@ -485,12 +487,22 @@ describe('manager', () => {
       expect(button.disabled).toBe(false);
       button.click();
     }
-    expect(postsOf('playControl').map((m) => m['action'])).toEqual(['start', 'back', 'next', 'end']);
+    expect(postsOf('playControl').map((m) => m['action'])).toEqual([
+      'start',
+      'back',
+      'next',
+      'end',
+    ]);
     $$('.wc-play li')[1]?.click();
     expect(lastPost()).toMatchObject({ type: 'playControl', action: 'goto', index: 1 });
     expect($$('.wc-play li')[1]?.getAttribute('style')).toBe('padding-left:16px');
     // While it runs, steps cannot be jumped to.
-    fromPreview({ type: 'playStatus', id: 'x', status: 'running', steps: [{ label: 'a', status: 'pending' }] });
+    fromPreview({
+      type: 'playStatus',
+      id: 'x',
+      status: 'running',
+      steps: [{ label: 'a', status: 'pending' }],
+    });
     expect($('.wc-play li').title).toBe('');
   });
 
@@ -646,7 +658,9 @@ describe('manager', () => {
     tool('Rotate viewport').click();
     expect(iframe.style.width).toBe('568px');
     tool('Rotate viewport').click();
-    expect(lastPost()).toMatchObject({ globals: { viewport: { value: 'mobile1', isRotated: false } } });
+    expect(lastPost()).toMatchObject({
+      globals: { viewport: { value: 'mobile1', isRotated: false } },
+    });
     const vp2 = $('select[aria-label="Viewport"]', 'select');
     vp2.value = '';
     change(vp2);

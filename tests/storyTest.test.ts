@@ -2,10 +2,6 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
-// React's scheduler keeps the setImmediate it finds when it is first loaded. Load it before happy-dom
-// is registered, or it keeps happy-dom's, which stops firing once this file unregisters it, and React
-// never commits in the test files after this one.
-import 'react-dom/client';
 
 // oxlint-disable-next-line import/no-namespace -- testStories はストーリーファイルの export をまとめて受け取る
 import * as AlertStories from '../examples/vanilla/src/Alert.stories';

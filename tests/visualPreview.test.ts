@@ -5,7 +5,14 @@
  */
 import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
-type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+type Box = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
 
 const box = (left: number, top: number, width: number, height: number): Box => ({
   left,
@@ -62,6 +69,7 @@ const saved = new Map<string, unknown>();
 const globals: Record<string, unknown> = {
   document: fakeDocument,
   HTMLElement: FakeElement,
+  // oxlint-disable-next-line promise/prefer-await-to-callbacks -- requestAnimationFrame の形そのもの
   requestAnimationFrame: (cb: () => void) => setTimeout(cb, 0),
   scrollX: 0,
   scrollY: 10,
@@ -94,7 +102,11 @@ const child = (rect: Box, decode?: () => Promise<void>): FakeElement => {
 
 test('captures the content plus a margin, clamped to the root, in page coordinates', async () => {
   const { prepareCapture } = await import('../src/client/preview/visual');
-  root.children = [child(box(400, 300, 100, 40)), child(box(450, 350, 80, 20)), child(box(0, 0, 0, 0))];
+  root.children = [
+    child(box(400, 300, 100, 40)),
+    child(box(450, 350, 80, 20)),
+    child(box(0, 0, 0, 0)),
+  ];
   expect(await prepareCapture()).toEqual({ x: 384, y: 294, width: 162, height: 102 });
 });
 

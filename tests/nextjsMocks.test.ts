@@ -4,8 +4,12 @@
  * `parameters.nextjs`) and every mocked `next/*` module.
  */
 import { beforeAll, describe, expect, test } from 'bun:test';
-import type { ReactNode } from 'react';
 
+import React, { type ReactNode } from 'react';
+
+import type { ImageLoader } from '../src/frameworks/nextjs/mocks/image';
+// oxlint-disable-next-line import/no-namespace -- アダプターのレンダラーはモジュールの名前空間のまま使う（生成コードと同じ形）
+import * as next from '../src/frameworks/nextjs/renderer';
 import type { Parameters, RenderResult, StoryContext } from '../src/types';
 import { fakeWindow, flush, setupDom } from './dom';
 
@@ -13,7 +17,6 @@ import { fakeWindow, flush, setupDom } from './dom';
 // the browser (target="_blank", ⌘-click) do not navigate anywhere.
 setupDom('', {
   disableJavaScriptFileLoading: true,
-  disableCSSFileLoading: true,
   handleDisabledFileLoadingAsSuccess: true,
   navigation: { disableMainFrameNavigation: true, disableChildPageNavigation: true },
 });
@@ -24,18 +27,13 @@ const actions = (): string[] =>
     .filter((m) => m['type'] === 'action')
     .map((m) => String(m['name']));
 
-type Next = typeof import('../src/frameworks/nextjs/renderer');
-let next: Next;
-let React: typeof import('react');
-
-beforeAll(async () => {
+beforeAll(() => {
   Object.defineProperty(globalThis, 'parent', { configurable: true, value: parent.win });
-  next = await import('../src/frameworks/nextjs/renderer');
-  React = await import('react');
 });
 
 /** Waits (up to 2 s) until `check` passes. */
 async function until(check: () => boolean): Promise<void> {
+  // oxlint-disable-next-line no-await-in-loop -- 待つのは 1 つずつ（ポーリング）
   for (let i = 0; i < 100 && !check(); i += 1) await flush();
   expect(check()).toBe(true);
 }
@@ -60,48 +58,48 @@ async function show(
 
 describe('next.js renderer', () => {
   test('renders async (server) components once they resolve, and their errors', async () => {
-    const Async = async ({ name }: { name: string }): Promise<ReactNode> => {
+    async function Async({ name }: { name: string }): Promise<ReactNode> {
       await Bun.sleep(1);
       return React.createElement('b', null, `hi ${name}`);
-    };
+    }
     const el = await show(() => next.defaultRender(Async, { name: 'server' }));
     await flush(30);
     expect(el.textContent).toBe('hi server');
     next.unmount(el);
 
-    const Failing = async (): Promise<ReactNode> => {
+    async function Failing(): Promise<ReactNode> {
       await Bun.sleep(1);
       throw new Error('server broke');
-    };
-    const Rejecting = async (): Promise<ReactNode> => {
+    }
+    async function Rejecting(): Promise<ReactNode> {
       await Bun.sleep(1);
       // A server component may reject with anything.
       throw 'text' as unknown as Error;
-    };
-    const errors: unknown[] = [];
-    const original = console.error;
-    console.error = (...args: unknown[]) => errors.push(args);
-    try {
-      for (const component of [Failing, Rejecting]) {
-        const box = await show(() =>
-          React.createElement(
-            class extends React.Component<{ children: ReactNode }, { error?: string }> {
-              override state: { error?: string } = {};
-              static getDerivedStateFromError(e: Error) {
-                return { error: e.message };
-              }
-              override render() {
-                return this.state.error ?? this.props.children;
-              }
-            },
-            null,
-            next.defaultRender(component, {}) as ReactNode,
-          ),
-        );
-        await flush(30);
-        expect(['server broke', 'text']).toContain(box.textContent);
-        next.unmount(box);
+    }
+    class Boundary extends React.Component<{ children: ReactNode }, { error?: string }> {
+      override state: { error?: string } = {};
+      static getDerivedStateFromError(e: Error): { error: string } {
+        return { error: e.message };
       }
+      override render(): ReactNode {
+        return this.state.error ?? this.props.children;
+      }
+    }
+    /** What a boundary around the server component shows once it settled. */
+    const settled = async (component: () => Promise<ReactNode>): Promise<string> => {
+      const box = await show(() =>
+        React.createElement(Boundary, null, next.defaultRender(component, {}) as ReactNode),
+      );
+      await flush(30);
+      const text = box.textContent;
+      next.unmount(box);
+      return text;
+    };
+    const original = console.error;
+    console.error = () => undefined;
+    try {
+      expect(await settled(Failing)).toBe('server broke');
+      expect(await settled(Rejecting)).toBe('text');
       // Unmounted before it resolved: nothing is set any more.
       const gone = await show(() => next.defaultRender(Async, { name: 'late' }));
       next.unmount(gone);
@@ -138,13 +136,7 @@ describe('next/navigation', () => {
         segments: ['blog', ['slug', 'hello'], ['bad'], 3],
       },
     });
-    expect(seen).toEqual([
-      '/blog/hello',
-      ['a', 'b'],
-      { slug: 'hello' },
-      ['blog', 'hello'],
-      'blog',
-    ]);
+    expect(seen).toEqual(['/blog/hello', ['a', 'b'], { slug: 'hello' }, ['blog', 'hello'], 'blog']);
     expect(nav.getRouter().push.mock.calls).toEqual([['/next']]);
     expect(actions()).toContain('nextNavigation.push');
 
@@ -162,6 +154,7 @@ describe('next/navigation', () => {
     expect(() => params.append()).toThrow('cannot be modified');
     expect(() => params.delete()).toThrow('cannot be modified');
     expect(() => params.set()).toThrow('cannot be modified');
+    // oxlint-disable-next-line unicorn/no-array-sort -- URLSearchParams の sort（配列ではない）
     expect(() => params.sort()).toThrow('cannot be modified');
     expect(() => nav.redirect('/login')).toThrow('NEXT_REDIRECT;replace;/login');
     expect(() => nav.permanentRedirect('/new', nav.RedirectType.push)).toThrow(
@@ -170,24 +163,28 @@ describe('next/navigation', () => {
     expect(() => nav.notFound()).toThrow('404');
     expect(() => nav.forbidden()).toThrow('403');
     expect(() => nav.unauthorized()).toThrow('401');
-    expect(nav.unstable_rethrow(new Error('x'))).toBeUndefined();
+    nav.unstable_rethrow(new Error('x'));
     expect(actions()).toContain('nextNavigation.unauthorized');
   });
 });
 
 describe('next/router', () => {
   test('Pages Router from parameters.nextjs.router, events, withRouter, the singleton', async () => {
-    const { default: Router, getRouter, useRouter, withRouter } = await import(
-      '../src/frameworks/nextjs/mocks/router'
-    );
-    let router: ReturnType<typeof useRouter> | undefined;
+    const {
+      default: Router,
+      getRouter,
+      useRouter,
+      withRouter,
+    } = await import('../src/frameworks/nextjs/mocks/router');
+    const routers: ReturnType<typeof useRouter>[] = [];
     function Probe(): ReactNode {
-      router = useRouter();
+      routers.push(useRouter());
       return null;
     }
     await show(() => React.createElement(Probe), {
       router: { pathname: '/posts/[id]', query: { id: '1', tag: ['x', 'y'] } },
     });
+    const [router] = routers;
     expect(router).toMatchObject({
       pathname: '/posts/[id]',
       route: '/posts/[id]',
@@ -237,7 +234,12 @@ describe('next/link and next/form', () => {
           React.createElement(Link, { href: '/plain', id: 'plain' }, 'plain'),
           React.createElement(
             Link,
-            { href: { pathname: '/obj', query: { q: ['1', '2'] }, hash: 'top' }, replace: true, scroll: false, id: 'obj' },
+            {
+              href: { pathname: '/obj', query: { q: ['1', '2'] }, hash: 'top' },
+              replace: true,
+              scroll: false,
+              id: 'obj',
+            },
             'object',
           ),
           React.createElement(Link, { href: '/blank', target: '_blank', id: 'blank' }, 'blank'),
@@ -274,7 +276,12 @@ describe('next/link and next/form', () => {
             { action: '/search', id: 'get' },
             React.createElement('input', { name: 'q', defaultValue: 'shoes' }),
           ),
-          React.createElement(Form, { action: '/swap', id: 'replace', replace: true, scroll: true }),
+          React.createElement(Form, {
+            action: '/swap',
+            id: 'replace',
+            replace: true,
+            scroll: true,
+          }),
           React.createElement(Form, {
             action: '/own',
             id: 'own',
@@ -300,13 +307,15 @@ describe('next/link and next/form', () => {
     click('#clicked');
     click('#legacy');
     const submit = (sel: string): void => {
-      el.querySelector(sel)?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      el.querySelector(sel)?.dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
     };
     submit('#get');
     submit('#replace');
     submit('#own');
     await flush();
-    expect(appRouter.push.mock.calls).toEqual([
+    expect(appRouter.push.mock.calls.map(([href, options]) => [href, options])).toEqual([
       ['/plain', undefined],
       ['/legacy', undefined],
       ['/search?q=shoes', undefined],
@@ -335,19 +344,38 @@ describe('next/image', () => {
     expect(img?.getAttribute('width')).toBe('10');
     expect(img?.getAttribute('loading')).toBe('lazy');
     expect(img?.getAttribute('alt')).toBe('a');
-    const loader = ({ src, width, quality }: { src: string; width: number; quality?: number }) =>
+    const loader: ImageLoader = ({ src, width, quality }) =>
       `${src}?w=${String(width)}&q=${String(quality)}`;
     expect(
-      getImageProps({ src: '/b.png', alt: '', width: '30', height: 40, loader, quality: 50, priority: true })
-        .props,
+      getImageProps({
+        src: '/b.png',
+        alt: '',
+        width: '30',
+        height: 40,
+        loader,
+        quality: 50,
+        priority: true,
+      }).props,
     ).toMatchObject({ src: '/b.png?w=30&q=50', width: 30, height: 40, loading: 'eager' });
     expect(
-      getImageProps({ src: { default: { src: '/c.png' } }, alt: '', fill: true, loader, unoptimized: true, style: { opacity: 0 } })
-        .props,
+      getImageProps({
+        src: { default: { src: '/c.png' } },
+        alt: '',
+        fill: true,
+        loader,
+        unoptimized: true,
+        style: { opacity: 0 },
+      }).props,
     ).toMatchObject({ src: '/c.png', style: { position: 'absolute', opacity: 0 } });
     expect(
-      getImageProps({ src: '/d.png', alt: '', loader, overrideSrc: '/o.png', preload: true, loading: 'lazy' })
-        .props,
+      getImageProps({
+        src: '/d.png',
+        alt: '',
+        loader,
+        overrideSrc: '/o.png',
+        preload: true,
+        loading: 'lazy',
+      }).props,
     ).toMatchObject({ src: '/o.png', loading: 'eager' });
     expect(getImageProps({ src: '/e.png', alt: '', loading: 'eager' }).props.loading).toBe('eager');
   });
@@ -375,7 +403,9 @@ describe('next/script, next/head, next/dynamic', () => {
     expect(events).toEqual(['load', 'ready', 'error', 'ready']);
     expect(document.querySelector('script#inline')?.textContent).toBe('window.inlineRan = true');
 
-    const head = await show(() => React.createElement(Head, null, React.createElement('i', null, 'in head')));
+    const head = await show(() =>
+      React.createElement(Head, null, React.createElement('i', null, 'in head')),
+    );
     expect(head.textContent).toBe('in head');
 
     const gate = Promise.withResolvers<{ default: () => ReactNode }>();
@@ -447,9 +477,10 @@ describe('next/headers, next/cache, server-only', () => {
     cache.refresh();
     const f = (): number => 1;
     expect(cache.unstable_cache(f)).toBe(f);
-    expect(cache.unstable_noStore()).toBeUndefined();
-    expect(cache.cacheLife('hours')).toBeUndefined();
-    expect(cache.cacheTag('a', 'b')).toBeUndefined();
+    // No-ops in the catalog
+    cache.unstable_noStore();
+    cache.cacheLife('hours');
+    cache.cacheTag('a', 'b');
     expect(actions()).toContain('nextCache.revalidatePath');
     expect(marker).toBe(true);
   });
@@ -458,7 +489,11 @@ describe('next/headers, next/cache, server-only', () => {
 describe('next/font', () => {
   test('google and local fonts: class names, CSS, the css2 URL', async () => {
     const font = await import('../src/frameworks/nextjs/mocks/font');
-    const inter = font.googleFont('Inter', { weight: '400', style: 'italic', variable: '--font-sans' }, true);
+    const inter = font.googleFont(
+      'Inter',
+      { weight: '400', style: 'italic', variable: '--font-sans' },
+      true,
+    );
     expect(inter).toEqual({
       className: '__className_inter',
       style: { fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 400, fontStyle: 'italic' },
@@ -469,7 +504,11 @@ describe('next/font', () => {
     expect(document.querySelector('style[data-web-catalog-font]')?.textContent).toContain(
       '--font-sans',
     );
-    const mono = font.googleFont('Roboto Mono', { weight: ['400', '700'], fallback: ['monospace'] }, false);
+    const mono = font.googleFont(
+      'Roboto Mono',
+      { weight: ['400', '700'], fallback: ['monospace'] },
+      false,
+    );
     expect(mono.style).toEqual({ fontFamily: "'Roboto Mono', monospace" });
     expect(font.googleFontsUrl('Roboto Mono', { weight: ['400', '700'], style: ['italic'] })).toBe(
       'https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,400;1,400;0,700;1,700&display=swap',
@@ -478,11 +517,16 @@ describe('next/font', () => {
     expect(font.googleFontsUrl('A', { style: 'italic', display: 'block' })).toBe(
       'https://fonts.googleapis.com/css2?family=A:ital@0;1&display=block',
     );
-    expect(font.googleFontsUrl('A', {})).toBe('https://fonts.googleapis.com/css2?family=A&display=swap');
+    expect(font.googleFontsUrl('A', {})).toBe(
+      'https://fonts.googleapis.com/css2?family=A&display=swap',
+    );
 
     const local = font.localFont(
       {
-        src: [{ path: './a.woff2', weight: '700' }, { path: './b.woff2', style: 'italic' }],
+        src: [
+          { path: './a.woff2', weight: '700' },
+          { path: './b.woff2', style: 'italic' },
+        ],
         weight: '400',
         style: 'normal',
       },
@@ -496,7 +540,10 @@ describe('next/font', () => {
     expect(css).toContain('font-weight:700');
     expect(css).toContain('src:url("./b.woff2")');
     expect(css).toContain('font-style:italic');
-    const single = font.localFont({ src: './c.woff2', display: 'optional', fallback: ['serif'] }, {});
+    const single = font.localFont(
+      { src: './c.woff2', display: 'optional', fallback: ['serif'] },
+      {},
+    );
     expect(single.style.fontFamily).toEndWith(', serif');
   });
 });

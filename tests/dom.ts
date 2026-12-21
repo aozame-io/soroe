@@ -9,11 +9,15 @@ import { afterAll, beforeAll } from 'bun:test';
  * must be imported with `await import()` inside a test or `beforeAll`, after `setupDom()` has run.
  */
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
-import type { IOptionalBrowserSettings } from 'happy-dom';
+
+/** happy-dom's browser settings (`register()` takes them; happy-dom itself comes with the registrator). */
+type BrowserSettings = NonNullable<
+  NonNullable<Parameters<typeof GlobalRegistrator.register>[0]>['settings']
+>;
 
 export const ORIGIN = 'http://localhost:6006';
 
-export function setupDom(body = '', settings: IOptionalBrowserSettings = {}): void {
+export function setupDom(body = '', settings: BrowserSettings = {}): void {
   beforeAll(() => {
     GlobalRegistrator.register({
       url: `${ORIGIN}/`,
@@ -32,6 +36,12 @@ export function setupDom(body = '', settings: IOptionalBrowserSettings = {}): vo
 /** Waits for queued microtasks, timers and animation frames (happy-dom runs rAF on a timer). */
 export async function flush(ms = 20): Promise<void> {
   await Bun.sleep(ms);
+}
+
+/** The URL a `fetch` stand-in was called with. */
+export function urlOf(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
 }
 
 /** A `fetch` that answers every request with `body` as JSON. */

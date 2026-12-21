@@ -1,8 +1,9 @@
-import type { PluginBuilder } from 'bun';
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
+import type { PluginBuilder } from 'bun';
 
 import { loadConfig } from '../src/config';
 import { astro } from '../src/frameworks/astro';
@@ -129,7 +130,9 @@ describe('next.js', () => {
     expect(loaders).toHaveLength(0);
     setupCssModules(builder({}));
     const [load] = loaders;
-    const out = await load?.({ path: join(examples, 'nextjs/src/components/SiteHeader.module.css') });
+    const out = await load?.({
+      path: join(examples, 'nextjs/src/components/SiteHeader.module.css'),
+    });
     expect(out?.contents).toContain('data-css-module');
   });
 });
