@@ -90,7 +90,7 @@ Bun.serve({
 On the command line, [`soroe tools`](./tools.md) prints the same documentation from these files.
 
 **Not yet supported:** Soroe's own MCP server (Storybook's `@storybook/addon-mcp` at `/mcp` of the dev
-server) and the agent skills and `AGENTS.md` section. Components of
+server). Components of
 Svelte, Lit and HTML catalogs are listed with their stories but without props or snippets.
 
 **Differs from Storybook:** props are read by Soroe's own docgen, in react-docgen-typescript's shape

@@ -37,8 +37,8 @@ Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean
 arguments that take a string (`--id 123` is the id `"123"`).
 
 **Not yet supported:** the `stories` tools (`stories changed`, `stories find-by-component`,
-`stories preview`), `test run`, `review create`, the agent skills and `AGENTS.md` section, and the
-MCP server. Composed catalogs (`refs`) are not listed.
+`stories preview`), `test run`, `review create` and the MCP server. The [agent skills](./skills.md)
+tell agents when to run these tools. Composed catalogs (`refs`) are not listed.
 
 **Differs from Storybook:** there are no `--port`, `--attach` or `--config-dir` options: the tools
 always read the project in `--cwd` themselves.

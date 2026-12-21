@@ -1,0 +1,107 @@
+/**
+ * The agent skills soroe serves (`soroe skills <id>`): instructions for coding agents, written for
+ * this project (its preview file, TypeScript or not, MSW or not). Same skill ids and purpose as
+ * Storybook 11's `storybook skills`, in soroe's own words and commands.
+ */
+import { relative } from 'node:path';
+
+export const SKILL_IDS = ['component-docs', 'write-stories', 'test-stories'] as const;
+export type SkillId = (typeof SKILL_IDS)[number];
+
+/** One line per skill: shown by `soroe skills --help` and as the description of its SKILL.md. */
+export const SKILL_BLURBS: Record<SkillId, string> = {
+  'component-docs':
+    "Look up the catalog's components, with their props and usage examples, to reuse them instead of building duplicates, or to answer a question about a component's props, API or usage.",
+  'write-stories':
+    'How to write the stories of a component in this project: imports, play functions and mocks.',
+  'test-stories': 'Run the story tests, with their accessibility checks.',
+};
+
+/** What the skills need to know about the project. */
+export type SkillInputs = {
+  /** The preview file, relative to the project (`.soroe/preview.ts`), if there is one. */
+  previewFile: string | undefined;
+  /** The preview file uses `definePreview` (CSF Factories). */
+  csfFactories: boolean;
+  typescript: boolean;
+  /** `msw-storybook-addon` is a dependency of the project. */
+  msw: boolean;
+};
+
+export const isSkillId = (value: string): value is SkillId => SKILL_IDS.some((id) => id === value);
+
+const TOOLS = 'bunx soroe tools';
+
+function componentDocs(): string {
+  return `# Component docs of the catalog
+
+Some commands print what to do next; follow that too. Add \`--help\` to a command only when a call fails.
+
+\`\`\`sh
+${TOOLS} docs list                          # every component and docs page, with its id
+${TOOLS} docs show --id <id>                # props and usage examples of one entry
+${TOOLS} docs show-story --storyId <id>     # the code of a story that docs show only lists
+\`\`\`
+
+Before you edit any file, run \`docs list\` once and read what it prints. Then run \`docs show\` with an id from that list for every listed component your change uses (also one you only add, such as a button) and for each one you are asked about. Never make up an id. Reuse a component that exists instead of writing a new one that does the same. Use only the props that \`docs show\` documents, never one you assume from a name or from another library. Run \`docs show\` once per id, each in a command of its own, and read all of its output without \`head\` or \`tail\`: the props often come after long examples. Answer questions about props, API and usage from these commands; read source files or \`node_modules\` only when they print nothing that helps.`;
+}
+
+function writeStories(inputs: SkillInputs): string {
+  const preview = inputs.previewFile ?? 'the preview file';
+  const imports = inputs.csfFactories
+    ? `Because \`${preview}\` uses \`definePreview\`, write stories with CSF Factories: import the preview (\`import preview from '../.soroe/preview'\`, the path to that file), then \`const meta = preview.meta({ component: Button })\` and \`export const Primary = meta.story({ args: { ... } })\`. Do not import \`Meta\` or \`StoryObj\`.`
+    : inputs.typescript
+      ? 'Import the types `Meta` and `StoryObj` from `@soroe/soroe`, end the meta with `satisfies Meta<typeof Button>`, and type stories as `StoryObj<typeof meta>`.'
+      : 'Export the meta as the default export and each story as a named export.';
+  const network = inputs.msw
+    ? `Every story of a component that fetches gets its requests mocked with MSW (\`msw-storybook-addon\` is installed): give the story \`beforeEach({ msw }) { msw.use(http.get('/api/users', () => HttpResponse.json([...]))) }\`. Never call a real service, and never fake one with a module mock or a replaced \`fetch\`.`
+    : 'A story never calls a real service. This project has no MSW setup: do not add it or any other dependency, and do not replace `fetch`; give the component its data through props or args instead, or ask how the project wants network calls mocked.';
+  return `# Write the component and its stories
+
+Every component you create or change gets stories: one for each distinct state it can be in (variants, loading, empty, error, disabled), with realistic args. Never export a story under the name of a global such as \`Error\`: export \`ErrorState\` and set \`name: 'Error'\`. An interactive component also gets a \`play\` function that uses it and checks what the user sees; for a callback passed as \`fn()\`, check whether it was called, as that state expects. These rules are for the stories you write; do not rewrite existing stories only to follow them.
+
+- ${imports} Import \`fn\`, \`expect\`, \`userEvent\` and \`mocked\` from \`@soroe/soroe/test\`.
+- Leave \`title\` out of a new story file: soroe makes it from the file path.
+- \`play: async ({ canvas, userEvent }) => { ... }\`: query \`canvas\` directly, by role or label, without wrapping it in \`within()\`. \`userEvent.click(element)\` takes no options; to check a disabled element, assert \`toBeDisabled()\` instead of clicking it.
+- ${network}
+- Mock a module only for a dependency that is not a network call: register it in \`${preview}\` with \`sb.mock(import('../src/lib/api'), { spy: true })\` (\`sb\` from \`@soroe/soroe\`, the path relative to that file, as a string literal), then set its result for each story in \`beforeEach\` with \`mocked(getUser).mockResolvedValue(...)\`.`;
+}
+
+function testStories(): string {
+  return `# Test the stories
+
+\`bunx soroe test\` renders every story in headless Chrome and runs its \`play\` function and accessibility checks. Run it from the folder of the soroe config.
+
+\`\`\`sh
+bunx soroe test                 # every story
+bunx soroe test button          # the stories whose id or title contains this text
+\`\`\`
+
+The command exits with 1 when a story fails. Each failing story is printed with its error. Accessibility violations are printed with the story: fix only those your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass.`;
+}
+
+/** The text of one skill, for this project. */
+export function skillText(id: SkillId, inputs: SkillInputs): string {
+  if (id === 'component-docs') return componentDocs();
+  if (id === 'write-stories') return writeStories(inputs);
+  return testStories();
+}
+
+/** What the skills need to know, read from the project. */
+export async function skillInputs(root: string, preview: string | undefined): Promise<SkillInputs> {
+  const source =
+    preview === undefined
+      ? ''
+      : await Bun.file(preview)
+          .text()
+          .catch(() => '');
+  const pkg = await Bun.file(`${root}/package.json`)
+    .text()
+    .catch(() => '');
+  return {
+    previewFile: preview === undefined ? undefined : relative(root, preview),
+    csfFactories: /\bdefinePreview\s*\(/u.test(source),
+    typescript: preview === undefined ? true : /\.[cm]?tsx?$/u.test(preview),
+    msw: pkg.includes('"msw-storybook-addon"'),
+  };
+}

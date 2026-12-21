@@ -192,6 +192,11 @@ async function main(args: string[]): Promise<void> {
     process.exitCode = await runTools(args.slice(1));
     return;
   }
+  if (args[0] === 'skills') {
+    const { runSkills } = await import('./skills/cli');
+    process.exitCode = await runSkills(args.slice(1));
+    return;
+  }
   const { values, positionals } = parseArgs({
     args: optionalValue(args, '--stats-json'),
     allowPositionals: true,
