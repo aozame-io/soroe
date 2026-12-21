@@ -1,0 +1,50 @@
+{
+  "soroe": {
+    "median_ms": 182,
+    "min_ms": 166,
+    "samples_ms": [166, 184, 182, 173, 200],
+    "output_bytes": 1238819
+  },
+  "storybook": {
+    "median_ms": 4435,
+    "min_ms": 4374,
+    "samples_ms": [4440, 4412, 4435, 4374, 4811],
+    "output_bytes": 7608369
+  },
+  "ladle": {
+    "median_ms": 4071,
+    "min_ms": 3773,
+    "samples_ms": [3793, 3773, 4805, 4139, 4071],
+    "output_bytes": 858356
+  },
+  "storylite": {
+    "median_ms": 1365,
+    "min_ms": 1186,
+    "samples_ms": [1256, 1186, 2571, 1365, 1529],
+    "output_bytes": 1373191
+  },
+  "openstory": {
+    "median_ms": 2421,
+    "min_ms": 2299,
+    "samples_ms": [2299, 2421, 2611, 2408, 2658],
+    "output_bytes": 3422770
+  },
+  "soroe-vue": {
+    "median_ms": 681,
+    "min_ms": 604,
+    "samples_ms": [604, 687, 694, 677, 681],
+    "output_bytes": 1234412
+  },
+  "storybook-vue": {
+    "median_ms": 6256,
+    "min_ms": 5831,
+    "samples_ms": [5890, 6256, 6653, 5831, 7030],
+    "output_bytes": 7638559
+  },
+  "histoire": {
+    "median_ms": 5383,
+    "min_ms": 4986,
+    "samples_ms": [4986, 5534, 5383, 5245, 5905],
+    "output_bytes": 16139664
+  }
+}

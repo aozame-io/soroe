@@ -1,0 +1,62 @@
+{
+  "baseline-react": {
+    "npm_cold_ms": 4998,
+    "packages": 57,
+    "node_modules_bytes": 27584777,
+    "bun_cold_ms": 699
+  },
+  "baseline-vue": {
+    "npm_cold_ms": 5353,
+    "packages": 76,
+    "node_modules_bytes": 36785189,
+    "bun_cold_ms": 579
+  },
+  "soroe": {
+    "npm_cold_ms": 7321,
+    "packages": 58,
+    "node_modules_bytes": 30412996,
+    "bun_cold_ms": 574
+  },
+  "storybook": {
+    "npm_cold_ms": 14947,
+    "packages": 98,
+    "node_modules_bytes": 134015510,
+    "bun_cold_ms": 790
+  },
+  "ladle": {
+    "npm_cold_ms": 18067,
+    "packages": 418,
+    "node_modules_bytes": 85576562,
+    "bun_cold_ms": 929
+  },
+  "storylite": {
+    "npm_cold_ms": 10725,
+    "packages": 108,
+    "node_modules_bytes": 75178408,
+    "bun_cold_ms": 1011
+  },
+  "openstory": {
+    "npm_cold_ms": 12443,
+    "packages": 141,
+    "node_modules_bytes": 69656471,
+    "bun_cold_ms": 722
+  },
+  "soroe-vue": {
+    "npm_cold_ms": 9679,
+    "packages": 77,
+    "node_modules_bytes": 39613408,
+    "bun_cold_ms": 528
+  },
+  "storybook-vue": {
+    "npm_cold_ms": 17951,
+    "packages": 192,
+    "node_modules_bytes": 157043895,
+    "bun_cold_ms": 942
+  },
+  "histoire": {
+    "npm_cold_ms": 27219,
+    "packages": 352,
+    "node_modules_bytes": 198405441,
+    "bun_cold_ms": 952
+  }
+}

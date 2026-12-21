@@ -53,6 +53,7 @@
     "packages",
     "examples",
     "e2e",
+    "bench",
     "types",
     "*.ts",
     ".syncpackrc.ts"

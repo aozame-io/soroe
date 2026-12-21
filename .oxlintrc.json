@@ -1013,6 +1013,16 @@
       }
     },
     {
+      // 計測スクリプト（bench/）: 1 つずつ順に測るのが目的（並べると測り合いになる）なので loop の中で await する。
+      // 結果は標準出力に出し、ファイルは同期 API で読み書きする
+      "files": ["bench/**"],
+      "rules": {
+        "no-await-in-loop": "off",
+        "node/no-sync": "off",
+        "no-console": "off"
+      }
+    },
+    {
       // bin/ は npm / pnpm / yarn で入れた人の手元で **Node が** 最初に動かす起動シム（bun を探して本体を起こす）。
       // Node の ESM は拡張子を省けないので `./findBun.js` と書く。起動の一瞬だけ動くので同期 API でよい。
       // 見つからなければ標準エラーに案内を出して終了コードで返す
