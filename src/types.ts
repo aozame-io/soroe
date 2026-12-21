@@ -185,6 +185,8 @@ export type IndexEntry = {
   description?: string | undefined;
   /** Rendered HTML of a standalone Markdown docs page. */
   html?: string | undefined;
+  /** MDX pages: importPaths of the CSF files the page imports (for `of={...}` lookups). */
+  csfImports?: string[] | undefined;
 };
 
 export type StoryIndex = {

@@ -1,0 +1,14 @@
+import { Canvas, Meta } from 'web-catalog/blocks';
+
+import * as BadgeStories from '../src/components/Badge.stories';
+import { Badge } from '../src/components/Badge';
+
+<Meta title="Guides/Status badges" />
+
+# ステータスの見せ方
+
+MDX ではマークダウンの中に **コンポーネントやストーリー** を置けます。
+
+<Canvas of={BadgeStories.Success} />
+
+React のコンポーネントもそのまま書けます: <Badge text="Beta" tone="info" />

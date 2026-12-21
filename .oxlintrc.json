@@ -942,6 +942,13 @@
       }
     },
     {
+      // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。
+      "files": ["src/client/mdx/jsx-runtime.ts"],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    },
+    {
       // 端末で動く CLI。Node の標準モジュールと標準出力・終了コードを使ってよい。
       "files": ["src/cli.ts", "src/log.ts", "src/runner.ts"],
       "rules": {

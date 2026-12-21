@@ -14,6 +14,7 @@ import {
   matchStringArray,
   metaPosition,
 } from './csfSource';
+import { indexMdx, isMdx } from './mdx';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
@@ -154,7 +155,8 @@ function frontMatter(raw: string): { meta: Map<string, string>; body: string } {
 async function indexMarkdownDocs(
   config: Pick<ResolvedConfig, 'root' | 'docs' | 'titlePrefix'>,
 ): Promise<IndexEntry[]> {
-  const files = await findStoryFiles({ root: config.root, stories: config.docs });
+  const found = await findStoryFiles({ root: config.root, stories: config.docs });
+  const files = found.filter((f) => !isMdx(f));
   return Promise.all(
     files.map(async (file): Promise<IndexEntry> => {
       const rel = relative(config.root, file).replaceAll('\\', '/');
@@ -195,27 +197,43 @@ async function indexFile(config: ResolvedConfig, file: string): Promise<FileResu
   }
 }
 
+/** A docs page generated from a CSF file (not a Markdown or MDX page). */
+function isAutodocs(e: IndexEntry): boolean {
+  return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
+}
+
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
 ): Promise<{ index: StoryIndex; files: string[]; errors: string[] }> {
-  const files = knownFiles ?? (await findStoryFiles(config));
-  const [results, pages] = await Promise.all([
+  const files = knownFiles?.filter((f) => !isMdx(f)) ?? (await findStoryFiles(config));
+  const [results, pages, mdxFiles] = await Promise.all([
     Promise.all(files.map((file) => indexFile(config, file))),
     indexMarkdownDocs(config),
+    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => fs.filter(isMdx)),
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
+  const csfEntries = results.flatMap((r) => r.entries);
+  const mdxPages = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries)));
   const entries = new Map<string, IndexEntry>();
-  for (const e of [...results.flatMap((r) => r.entries), ...pages]) {
+  for (const e of [...csfEntries, ...pages, ...mdxPages]) {
     const prev = entries.get(e.id);
-    if (prev !== undefined)
+    if (prev === undefined) {
+      entries.set(e.id, e);
+    } else if (isAutodocs(prev) && isAutodocs(e)) {
+      // CSF files with the same title (and meta id) share one docs page, as in Storybook; it shows all their stories.
+      prev.description ??= e.description;
+    } else if (isAutodocs(prev) && isMdx(e.importPath)) {
+      // An attached MDX page takes the place of the component's generated docs page.
+      entries.set(e.id, e);
+    } else {
       errors.push(`Duplicate id "${e.id}" in ${e.importPath} and ${prev.importPath}`);
-    entries.set(e.id, e);
+    }
   }
   const ordered = sortEntries([...entries.values()], config.storySort);
   return {
     index: { v: 1, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
-    files,
+    files: [...files, ...mdxFiles],
     errors,
   };
 }

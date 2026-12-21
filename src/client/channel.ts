@@ -11,7 +11,9 @@ export type ToPreview =
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
-  | { type: 'rerun' };
+  | { type: 'rerun' }
+  /** Accessibility checks only run while the Accessibility tab is open (or in `web-catalog test`). */
+  | { type: 'setA11y'; enabled: boolean };
 
 export type PlayStatus = 'running' | 'passed' | 'failed';
 
@@ -54,7 +56,14 @@ export type ToManager =
   | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean }
   | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] };
 
-const TO_PREVIEW = new Set(['selectStory', 'updateArgs', 'resetArgs', 'setGlobals', 'rerun']);
+const TO_PREVIEW = new Set([
+  'selectStory',
+  'updateArgs',
+  'resetArgs',
+  'setGlobals',
+  'rerun',
+  'setA11y',
+]);
 const TO_MANAGER = new Set([
   'previewReady',
   'storyPrepared',

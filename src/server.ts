@@ -132,7 +132,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     const indexChanged = nextJson !== indexJson;
     indexJson = nextJson;
     indexErrors = res.errors;
-    if (res.files.join('\n') !== files.join('\n')) {
+    if (res.files.join('\n') !== files.join('\n') || batch.some((f) => f.endsWith('.mdx'))) {
       ({ files } = res);
       // Bun's dev server watches the entry too, so new/removed story files hot-reload the preview.
       await writePreviewEntry(config, files);

@@ -3,6 +3,7 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { serveDir, serverUrl } from '../src/serveStatic';
 import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
@@ -25,4 +26,36 @@ test('static build produces a self-contained catalog', async () => {
   // component CSS is linked from the preview
   const iframe = await Bun.file(join(outDir, 'iframe.html')).text();
   expect(iframe).toMatch(/<link rel="stylesheet" href="\.\/(preview|assets\/).*\.css">/u);
+});
+
+test('serveDir serves files and refuses paths outside the root', async () => {
+  const root = join(tmpdir(), `wc-serve-${process.pid}`);
+  await Bun.write(join(root, 'index.html'), '<h1>ok</h1>');
+  const server = serveDir(root, { port: 0, hostname: '127.0.0.1' });
+  try {
+    const url = serverUrl(server);
+    const [page, missing, outside] = await Promise.all([
+      fetch(url),
+      fetch(`${url}missing.js`),
+      fetch(`${url}..%2Fetc%2Fpasswd`),
+    ]);
+    expect(await page.text()).toBe('<h1>ok</h1>');
+    expect(missing.status).toBe(404);
+    expect(outside.status).toBe(403);
+  } finally {
+    await server.stop(true);
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('built-in renderers are bundled from the project, so react resolves to its copy', async () => {
+  const root = join(import.meta.dir, '../examples/react');
+  const copy = join(root, 'node_modules/.cache/web-catalog/renderers/react.tsx');
+  const { writePreviewEntry } = await import('../src/builder');
+  const { loadConfig } = await import('../src/config');
+  const entry = await writePreviewEntry(await loadConfig(root), []);
+  expect(await Bun.file(entry).text()).toContain(copy);
+  const code = await Bun.file(copy).text();
+  expect(code).toContain("from 'react-dom/client'");
+  expect(code).not.toMatch(/from '\.\.?\//u);
 });

@@ -8,12 +8,13 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
+import { docsStories } from '../../docsStories';
 import { isRecord, stringOr } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { argsTable, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 
-type DocsOptions = {
+export type DocsOptions = {
   mod: CsfModule;
   entry: IndexEntry;
   index: StoryIndex;
@@ -23,6 +24,8 @@ type DocsOptions = {
   container: HTMLElement;
   withActions: (prepared: PreparedStory, args: Args) => Args;
   onNavigate: (id: string) => void;
+  /** Autodocs: every CSF file with the page's title, by importPath (defaults to just `mod`). */
+  modules?: Map<string, CsfModule> | undefined;
 };
 
 type DocsParams = { description?: unknown; source?: unknown; disable?: unknown };
@@ -61,9 +64,14 @@ function header(o: DocsOptions): HTMLElement {
   );
 }
 
-type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
+export type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
 
-function section(o: DocsOptions, s: IndexEntry): Section {
+/** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
+export function section(
+  o: DocsOptions,
+  s: IndexEntry,
+  show: { heading?: boolean; source?: boolean } = {},
+): Section {
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
@@ -92,10 +100,12 @@ function section(o: DocsOptions, s: IndexEntry): Section {
   const el = h(
     'section',
     { class: 'wc-docs-story', id: `anchor--${s.id}` },
-    h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
-    description(params, 'story', s.description),
+    show.heading === false
+      ? null
+      : h('div', { class: 'wc-docs-story-head' }, h('h3', {}, s.name), open),
+    show.heading === false ? null : description(params, 'story', s.description),
     h('div', { class: 'wc-docs-canvas', 'data-layout': layout }, mount),
-    source === undefined || source === ''
+    source === undefined || source === '' || show.source === false
       ? null
       : h(
           'details',
@@ -107,9 +117,9 @@ function section(o: DocsOptions, s: IndexEntry): Section {
   return { el, mount, prepared };
 }
 
-type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
+export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
 
-async function mountStory(
+export async function mountStory(
   o: DocsOptions,
   { mount, prepared }: NonNullable<Section>,
 ): Promise<Mounted | undefined> {
@@ -136,9 +146,10 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   const page = h('article', { class: 'wc-docs' }, header(o));
   o.container.append(page);
 
-  const sections = Object.values(o.index.entries)
-    .filter((e) => e.importPath === o.entry.importPath && e.type === 'story')
-    .map((s) => section(o, s))
+  const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);
+  const sections = docsStories(o.index, o.entry)
+    .filter((e) => modules.has(e.importPath))
+    .map((s) => section({ ...o, mod: modules.get(s.importPath) ?? o.mod }, s))
     .filter((s) => s !== undefined);
 
   sections.forEach((s, i) => {

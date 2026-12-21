@@ -17,17 +17,19 @@ bunx web-catalog init     # 設定・preview・例のストーリーを作る
 bunx web-catalog dev      # http://localhost:6006
 bunx web-catalog build    # catalog-static/ に静的なカタログを出す
 bunx web-catalog preview  # ビルドしたものを配信して確かめる
+bunx web-catalog test     # 全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる
 ```
 
-| コマンド  | 内容                                                                       |
-| --------- | -------------------------------------------------------------------------- |
-| `dev`     | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド） |
-| `build`   | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）       |
-| `preview` | `build` の出力をそのまま配信する                                           |
-| `index`   | ストーリーの一覧（`index.json`）を出力する                                 |
-| `init`    | 設定ファイル・preview・例のストーリーを作る                                |
+| コマンド      | 内容                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------ |
+| `dev`         | dev サーバー。ストーリーの追加・削除・変更をすぐ反映する（既定のコマンド）                             |
+| `build`       | どこにでも置ける静的なカタログを出す（ストーリーごとに遅延読み込み）                                   |
+| `preview`     | `build` の出力をそのまま配信する                                                                       |
+| `test [文字]` | 全ストーリーを描画して play・a11y を確かめ、失敗があれば終了コード 1（文字を渡すと id / title で絞る） |
+| `index`       | ストーリーの一覧（`index.json`）を出力する                                                             |
+| `init`        | 設定ファイル・preview・例のストーリーを作る                                                            |
 
-オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`
+オプション: `--cwd <dir>`、`-p, --port <n>`、`--host <host>`、`-o, --out <dir>`、`--renderer <react|preact|vue|svelte|lit|hono|vanilla|パス>`、`--open`、`--browser <Chrome のパス>`（`test` 用。省くと `BUN_CHROME_PATH` か自動検出）
 
 ## ストーリーを書く
 
@@ -54,6 +56,8 @@ export const Primary: Story = { args: { variant: 'primary' } };
 - `title` を省くとファイルのパスから付く（`src/` は外す。`titlePrefix` で変えられる）
 - 関数の arg（`fn()` など）の呼び出しは Actions パネルに出る。値の無い arg も `parameters.actions.argTypesRegex`（例: `'^on[A-Z].*'`）で記録できる
 - Docs ページは自動で作る（`tags: ['!autodocs']` で止める）。`*.docs.md` と `docs/**/*.md` は単独の Markdown ページになる
+- `argTypes.x.if`（例: `{ arg: 'variant', neq: 'ghost' }`、`{ global: 'theme', eq: 'dark' }`）で Controls の行を出し分ける。`argTypes.x.mapping`（例: `{ star: <StarIcon /> }`）で選んだキーを実際の値に置き換えて渡す
+- `beforeEach`（preview・meta・story の順）で描画の前に準備できる。返した関数は次の描画の前に逆順で呼ぶ
 
 ### play 関数
 
@@ -136,7 +140,9 @@ import { defineConfig } from 'web-catalog';
 export default defineConfig({
   title: 'Acme UI',
   stories: ['src/**/*.stories.{ts,tsx}'],
-  docs: ['src/**/*.docs.md', 'docs/**/*.md'],
+  docs: ['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}'],
+  // サイドバーの並び（Storybook の options.storySort と同じ書き方。関数も可）
+  storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },
   renderer: 'react', // 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'hono' | 'vanilla' | レンダラーのモジュールのパス
   staticDir: 'public',
   outDir: 'catalog-static',
@@ -145,6 +151,53 @@ export default defineConfig({
 ```
 
 全体の decorators・parameters・globalTypes・CSS は `.web-catalog/preview.ts(x)`（Storybook の `.storybook/preview.ts` に当たる）に書く。`renderer` を省くと依存から推測する（react → preact → vue → svelte → lit → hono → vanilla の順）。
+
+## テストランナーと a11y
+
+`web-catalog test` は静的ビルドを `Bun.WebView`（Chrome）で開いて、ストーリーを 1 つずつ描画し、`play` と axe-core のチェックを回す。CI でもそのまま使える（Chrome が要る）。
+
+```ts
+export const Experimental: Story = { tags: ['!test'] }; // テストから外す
+
+// .web-catalog/preview.ts
+parameters: {
+  a11y: {
+    test: 'error', // 'todo'（既定）は報告だけ、'error' は test で落とす、'off' はチェックしない
+    rules: { 'color-contrast': { enabled: false } },
+  },
+},
+```
+
+違反は画面の Accessibility タブにも出る。axe-core はチェックが動くときだけ読み込む。
+
+## MDX の docs ページ
+
+`.mdx` を置くと docs ページになる（Storybook の MDX と同じ書き方）。MDX の変換には `@mdx-js/mdx` が要る（`bun add -d @mdx-js/mdx`）。`.mdx` が無いプロジェクトでは読み込まない。
+
+```mdx
+import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from 'web-catalog/blocks';
+
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+<Primary />
+
+## 危ない操作
+
+<Canvas of={ButtonStories.Danger} />
+
+<ArgTypes of={ButtonStories} />
+
+<Stories />
+```
+
+- `<Meta of={...} />` を書くと、そのコンポーネントの自動の Docs ページと入れ替わる。`<Meta title="Guides/Intro" />` なら単独のページになる
+- ブロック: `Meta`・`Title`・`Subtitle`・`Description`・`Primary`・`Canvas`・`Story`・`Stories`・`ArgTypes`・`Controls`（表だけ）・`Source`
+- 自分のコンポーネント（React / hono）もそのまま書ける。ただし子要素はマークダウン（DOM）になるので、子を受け取るコンポーネントは props で渡す
+- dev では保存するとそのページだけ変換し直して再描画する
 
 ## 単体テストでストーリーを使う
 
@@ -163,7 +216,7 @@ Primary.args; // 合成した args
 
 - サイドバー（検索 `/`、`j` / `k` で前後、`Alt + ↑↓`）
 - ツールバー: ズーム・背景・グリッド・アウトライン・ビューポート（回転つき）・globalTypes・全画面 `F`・新しいタブで開く・リンクのコピー・テーマ
-- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる）・Actions・Interactions・Code
+- パネル（`A` で開閉）: Controls（型から推測、`table.category` でまとまる、`if` で出し分け）・Actions・Interactions・Accessibility・Code
 - 変えた args と globals は URL に残る（そのまま共有できる）
 
 ## 開発

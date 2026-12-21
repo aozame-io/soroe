@@ -16,15 +16,17 @@ export function toId(kind: string, name: string): string {
   return `${k}--${n}`;
 }
 
-/** `PrimaryButton` -> `Primary Button`, `withIcon` -> `With Icon`. */
+// The word rules of lodash's `startCase`, which Storybook uses for names (and therefore ids).
+const WORDS =
+  /\p{Lu}?\p{Ll}+(?=[^\p{L}]|\p{Lu}|$)|\p{Lu}+(?=[^\p{L}\d]|\p{Lu}\p{Ll}|$)|\p{Lu}?\p{Ll}+|\p{Lu}+|\d+/gu;
+
+/**
+ * Same as Storybook (`startCase`): `PrimaryButton` -> `Primary Button`, `Format12H` -> `Format 12 H`,
+ * `snake_case` -> `Snake Case`.
+ */
 export function storyNameFromExport(key: string): string {
-  return key
-    .replaceAll('_', ' ')
-    .replaceAll(/([a-z\d])([A-Z])/gu, '$1 $2')
-    .replaceAll(/([A-Z]+)([A-Z][a-z\d]+)/gu, '$1 $2')
-    .replaceAll(/\s+/gu, ' ')
-    .trim()
-    .replace(/^./u, (c) => c.toUpperCase());
+  const words = key.replaceAll(/['’]/gu, '').match(WORDS) ?? [];
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
 type StoryFilter = string[] | RegExp | undefined;
@@ -54,7 +56,7 @@ export function autoTitle(relPath: string, stripPrefix = 'src/'): string {
       ? normalized.slice(stripPrefix.length)
       : normalized;
   const parts = withoutPrefix
-    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.md$/u, '')
+    .replace(/\.(?:stories|story|docs)\.[a-z]+$|\.mdx?$/u, '')
     .replace(/\/index$/u, '')
     .split('/')
     .filter((part) => part !== '');

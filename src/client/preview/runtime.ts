@@ -78,6 +78,10 @@ export async function start(options: PreviewOptions): Promise<void> {
         void run(() => controller.rerun());
         break;
       }
+      case 'setA11y': {
+        void run(() => controller.setA11y(msg.enabled));
+        break;
+      }
       default: {
         break;
       }
@@ -120,6 +124,7 @@ export async function start(options: PreviewOptions): Promise<void> {
       serializable,
       /** Render one story (loaders, beforeEach, play, a11y) and report what happened. */
       test: async (storyId: string) => {
+        controller.a11yOn();
         recorder.reset(storyId);
         await controller.select(storyId, 'story', {}, {});
         return recorder.result(storyId);
