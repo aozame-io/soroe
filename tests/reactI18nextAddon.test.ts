@@ -90,6 +90,6 @@ describe('react-i18next addon', () => {
     await import('../src/addons/reactI18next/manager');
     loadAddons({} as never);
     const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as never;
-    expect(visibleTools(ctx, 'start').some((t) => t.id === 'web-catalog/i18n/tool')).toBe(true);
+    expect(visibleTools(ctx, 'start').some((t) => t.id === 'soroe/i18n/tool')).toBe(true);
   });
 });

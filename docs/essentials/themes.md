@@ -3,17 +3,17 @@
 The themes addon adds a toolbar menu to switch the theme your components are rendered with. Enable it
 in the config, then choose a decorator for the way your styles switch themes.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/themes'] });
+export default defineConfig({ addons: ['soroe/addons/themes'] });
 ```
 
 ## Class names or data attributes
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
-import { withThemeByDataAttribute } from 'web-catalog/addons/themes';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
+import { withThemeByDataAttribute } from 'soroe/addons/themes';
 
 const preview: Preview = {
   decorators: [
@@ -32,12 +32,12 @@ on the element instead (useful with Tailwind's `dark` class). Both accept `paren
 ## Theme providers
 
 For CSS-in-JS libraries that take a theme object through a React provider, use
-`withThemeFromJSXProvider` from `web-catalog/addons/themes/react`:
+`withThemeFromJSXProvider` from `soroe/addons/themes/react`:
 
-```tsx file=.web-catalog/preview.tsx project=provider
+```tsx file=.soroe/preview.tsx project=provider
 import { createContext, type ReactNode } from 'react';
-import type { Preview } from 'web-catalog';
-import { withThemeFromJSXProvider } from 'web-catalog/addons/themes/react';
+import type { Preview } from 'soroe';
+import { withThemeFromJSXProvider } from 'soroe/addons/themes/react';
 
 const light = { background: '#fff', text: '#111' };
 const dark = { background: '#111', text: '#eee' };
@@ -60,10 +60,10 @@ const preview: Preview = {
 export default preview;
 ```
 
-```ts file=web-catalog.config.ts project=provider
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts project=provider
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/themes'] });
+export default defineConfig({ addons: ['soroe/addons/themes'] });
 ```
 
 `GlobalStyles` can be passed too, a component rendered next to the story.
@@ -71,7 +71,7 @@ export default defineConfig({ addons: ['web-catalog/addons/themes'] });
 ## Per story
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

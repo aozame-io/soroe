@@ -1,10 +1,10 @@
 # Essentials
 
 These features are built in and on by default. Each can be turned off with `features` in
-`web-catalog.config.ts` (the same keys as Storybook's `features`):
+`soroe.config.ts` (the same keys as Storybook's `features`):
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   features: { measure: false, outline: false },

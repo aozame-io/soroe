@@ -1,15 +1,15 @@
 # Doc blocks
 
 Doc blocks are the components that make up a docs page. Autodocs pages are assembled from them, and
-MDX pages import them from `web-catalog/blocks`. Blocks that take `of` accept a stories module
+MDX pages import them from `soroe/blocks`. Blocks that take `of` accept a stories module
 (`of={ButtonStories}`) or one story (`of={ButtonStories.Primary}`); without `of` they use the stories
 attached with `<Meta of={…} />`. MDX pages need the [MDX addon](./mdx.md):
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
-  addons: ['web-catalog-addon-mdx'],
+  addons: ['soroe-addon-mdx'],
 });
 ```
 
@@ -32,7 +32,7 @@ export default defineConfig({
 | `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                  |
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -46,16 +46,7 @@ export const Small: Story = { args: { size: 'small' } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import {
-  ArgTypes,
-  Canvas,
-  Description,
-  Meta,
-  Source,
-  Story,
-  Subtitle,
-  Title,
-} from 'web-catalog/blocks';
+import { ArgTypes, Canvas, Description, Meta, Source, Story, Subtitle, Title } from 'soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -104,7 +95,7 @@ import {
   Markdown,
   Meta,
   Typeset,
-} from 'web-catalog/blocks';
+} from 'soroe/blocks';
 
 <Meta title="Design/Style guide" />
 
@@ -153,8 +144,8 @@ import {
 | `title`            | A title above the list (without it, the title is for screen readers only) |
 | `disable`          | Keeps the empty column, so the layout stays the same, but lists nothing   |
 
-```ts file=.web-catalog/preview.ts
-import type { Preview } from 'web-catalog';
+```ts file=.soroe/preview.ts
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {

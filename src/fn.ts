@@ -1,5 +1,5 @@
 /**
- * `fn()` of `web-catalog`: the same Vitest spy as `fn()` of `web-catalog/test` (src/spy.ts), so
+ * `fn()` of `soroe`: the same Vitest spy as `fn()` of `soroe/test` (src/spy.ts), so
  * `expect(spy).toHaveBeenCalled()` works on it and it is reset between stories, as in Storybook.
  */
 import { isMockFunction, type Mock } from './spy';
@@ -19,7 +19,7 @@ export function isMock(v: unknown): v is Mock {
 export function mocked<A extends unknown[], R>(f: (...args: A) => R): Mock<(...args: A) => R> {
   if (!isMockOf(f)) {
     throw new TypeError(
-      `${f.name || 'function'} is not a mock. Is its module listed in "mocks" (web-catalog.config) or in sb.mock()?`,
+      `${f.name || 'function'} is not a mock. Is its module listed in "mocks" (soroe.config) or in sb.mock()?`,
     );
   }
   return f;

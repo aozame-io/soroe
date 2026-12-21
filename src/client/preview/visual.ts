@@ -28,7 +28,7 @@ function validSelectors(selectors: string[]): string[] {
       document.querySelector(s);
       return true;
     } catch {
-      console.warn(`web-catalog: ignoring invalid visual selector ${JSON.stringify(s)}`);
+      console.warn(`soroe: ignoring invalid visual selector ${JSON.stringify(s)}`);
       return false;
     }
   });

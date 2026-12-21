@@ -104,7 +104,7 @@ describe('channel', () => {
   test('send() tags messages and targets our own origin', () => {
     const post = mock((_msg: unknown, _origin: string) => undefined);
     send({ postMessage: post } as unknown as Window, { type: 'rerun' });
-    expect(post).toHaveBeenCalledWith({ 'web-catalog': true, type: 'rerun' }, ORIGIN);
+    expect(post).toHaveBeenCalledWith({ soroe: true, type: 'rerun' }, ORIGIN);
   });
 
   test('listeners can be removed', () => {
@@ -115,7 +115,7 @@ describe('channel', () => {
     const deliver = (): void => {
       globalThis.dispatchEvent(
         new MessageEvent('message', {
-          data: { 'web-catalog': true, type: 'rerun' },
+          data: { soroe: true, type: 'rerun' },
           origin: ORIGIN,
         }),
       );

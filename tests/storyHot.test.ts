@@ -108,7 +108,7 @@ describe('the bunfig of the dev server', () => {
     process.env[STORIES_ENV] = encodeStories(root, ['src/**/*.stories.ts']);
     const { default: plugin } = await import('../src/storyHotPlugin');
     Reflect.deleteProperty(process.env, STORIES_ENV);
-    expect(plugin.name).toBe('web-catalog:story-hot');
+    expect(plugin.name).toBe('soroe:story-hot');
   });
 
   test('our plugins go around the project ones, which are named so the cache folder finds them', () => {

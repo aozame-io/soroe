@@ -2,16 +2,16 @@
 
 Svelte components from a SvelteKit project render with mocked `$app/*` modules.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
-import { sveltekit } from 'web-catalog/sveltekit';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
+import { sveltekit } from 'soroe/sveltekit';
 
 export default defineConfig({ ...sveltekit(), title: 'Acme Blog' });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["web-catalog/sveltekit/plugin"]
+plugins = ["soroe/sveltekit/plugin"]
 ```
 
 The plugin compiles `.svelte` files and replaces `$app/navigation`, `$app/state`, `$app/stores`,
@@ -26,10 +26,10 @@ setting it is an error), and every mock goes back to its default before each sto
 - `page`, `navigating` and `updated` from `$app/state` are writable.
 - Every function of `$app/navigation` is a spy, listed in the Actions panel as
   `$app/navigation::goto` and so on. Clicking a link does not navigate; it calls `link` from
-  `web-catalog/sveltekit/navigation.mock`. New windows (`target="_blank"`), `download` links and
+  `soroe/sveltekit/navigation.mock`. New windows (`target="_blank"`), `download` links and
   clicks with a modifier key or the middle button are left to the browser.
 - `use:enhance` handles `method="post"` forms: instead of a server, it calls `formAction` from
-  `web-catalog/sveltekit/forms.mock`, then follows SvelteKit's flow for the result (reset the form and
+  `soroe/sveltekit/forms.mock`, then follows SvelteKit's flow for the result (reset the form and
   `refreshAll()` on success, `page.form` / `page.status`, `goto` for a redirect, `page.error`).
 - `afterNavigate` is called once after mounting; `setAfterNavigate()` sets the navigation it receives.
 
@@ -56,9 +56,9 @@ setting it is an error), and every mock goes back to its default before each sto
 
 ```ts file=src/lib/Subscribe.stories.ts
 import { page } from '$app/state';
-import type { Meta, StoryObj } from 'web-catalog';
-import { formAction } from 'web-catalog/sveltekit/forms.mock';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { formAction } from 'soroe/sveltekit/forms.mock';
+import { expect } from 'soroe/test';
 
 import Subscribe from './Subscribe.svelte';
 
@@ -99,5 +99,5 @@ A complete project lives in [`examples/sveltekit`](../../../examples/sveltekit).
 - `beforeNavigate`, `onNavigate` and `snapshot` accept callbacks but never call them.
 - `static/` is not served automatically; add `staticDirs: ['static']`.
 - On a docs page, stories that set the same mock share it. Storybook reports this with an error;
-  web-catalog does not yet.
+  soroe does not yet.
 - `$env/*/private` is refused on purpose.

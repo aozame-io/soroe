@@ -35,7 +35,7 @@ function readConfig(): ManagerConfig {
   }
   const c = isRecord(parsed) ? parsed : {};
   return {
-    title: stringOr(c['title'], 'Web Catalog'),
+    title: stringOr(c['title'], 'Soroe'),
     dev: c['dev'] === true,
     version: stringOr(c['version'], ''),
     features: isRecord(c['features'])

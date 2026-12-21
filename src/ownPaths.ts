@@ -1,7 +1,7 @@
 /**
- * The one place that turns web-catalog's own modules into file paths.
+ * The one place that turns soroe's own modules into file paths.
  *
- * The bundler is handed web-catalog's own files by path: the preview and manager entries are
+ * The bundler is handed soroe's own files by path: the preview and manager entries are
  * generated code that imports them, and plugins answer `onResolve` with them (`next/navigation` →
  * the mock). Those paths are not written here by hand. They are resolved like any import, through
  * the `imports` map of package.json (`#internal/*`), so where the files live and in which form
@@ -15,11 +15,11 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** A module of web-catalog itself, e.g. `#internal/client/manager/main`. */
+/** A module of soroe itself, e.g. `#internal/client/manager/main`. */
 export type OwnModule = `#internal/${string}`;
 
 /**
- * Absolute path of one of web-catalog's own modules. The path is the real one (symlinks resolved),
+ * Absolute path of one of soroe's own modules. The path is the real one (symlinks resolved),
  * as Bun reports it for modules it loads, so it compares equal to `importer` in plugins.
  */
 export function ownPath(spec: OwnModule): string {
@@ -31,8 +31,8 @@ export function ownDir(spec: OwnModule): string {
   return dirname(ownPath(spec));
 }
 
-/** web-catalog's package.json. */
+/** soroe's package.json. */
 export const PACKAGE_JSON: string = fileURLToPath(import.meta.resolve('#package.json'));
 
-/** web-catalog's root folder (where package.json is). */
+/** soroe's root folder (where package.json is). */
 export const PACKAGE_ROOT: string = dirname(PACKAGE_JSON);

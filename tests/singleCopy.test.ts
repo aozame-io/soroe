@@ -11,7 +11,7 @@ import {
 } from '../src/frameworks/singleCopy';
 
 describe('one copy of each framework', () => {
-  test('リンクで入れたとき、web-catalog の中から読む vue はプロジェクトのものになる', async () => {
+  test('リンクで入れたとき、soroe の中から読む vue はプロジェクトのものになる', async () => {
     const root = await mkdtemp(join(tmpdir(), 'wc-single-'));
     try {
       await Bun.write(

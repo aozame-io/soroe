@@ -5,10 +5,10 @@ happens there in a **React Router** panel. It is a port of the community addon
 `storybook-addon-remix-react-router`, with the same decorator, parameters and helpers. It needs
 `react-router` 7 or 8 in your project.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/react-router'] });
+export default defineConfig({ addons: ['soroe/addons/react-router'] });
 ```
 
 `withRouter` is opt-in, as in the original. Add it to the stories, the components or the whole
@@ -32,8 +32,8 @@ export function UserPage() {
 ```
 
 ```tsx file=src/UserPage.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { reactRouterParameters, withRouter } from 'web-catalog/addons/react-router';
+import type { Meta, StoryObj } from 'soroe';
+import { reactRouterParameters, withRouter } from 'soroe/addons/react-router';
 
 import { UserPage } from './UserPage';
 

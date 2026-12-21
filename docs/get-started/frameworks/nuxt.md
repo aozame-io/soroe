@@ -2,16 +2,16 @@
 
 Vue components from a Nuxt project render with Nuxt's auto-imports and a mocked app context.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
-import { nuxt } from 'web-catalog/nuxt';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
+import { nuxt } from 'soroe/nuxt';
 
 export default defineConfig({ ...nuxt(), title: 'Acme Shop' });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["web-catalog/nuxt/plugin"]
+plugins = ["soroe/nuxt/plugin"]
 ```
 
 The plugin compiles `.vue` files and recreates the auto-imports: Vue's API; `useRoute`, `useRouter`,
@@ -37,7 +37,7 @@ const { data: products } = await useFetch<{ id: number; name: string }[]>('/api/
 ```
 
 ```ts file=app/components/ProductList.stories.ts
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import ProductList from './ProductList.vue';
 
@@ -61,7 +61,7 @@ export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': []
 | `nuxt.appConfig`     | `useAppConfig()`                                                  |
 
 `navigateTo` and the router methods are spies shown in the Actions panel;
-`getRouter()` from `web-catalog/nuxt/app` gives play functions access to them.
+`getRouter()` from `soroe/nuxt/app` gives play functions access to them.
 
 A complete project lives in [`examples/nuxt`](../../../examples/nuxt).
 

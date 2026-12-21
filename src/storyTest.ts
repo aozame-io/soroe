@@ -4,7 +4,7 @@ import { readAnnotations } from './annotations';
  * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
  * runs its `play` function and, with `parameters.a11y.test: 'error'`, checks accessibility.
  *
- * Used by the Vitest plugin (`web-catalog/vitest`) and by `web-catalog/bun-test`.
+ * Used by the Vitest plugin (`soroe/vitest`) and by `soroe/bun-test`.
  * Needs a DOM: a real browser (Vitest browser mode) or happy-dom / jsdom.
  */
 import { a11yMode, checkA11y } from './client/preview/a11y';
@@ -40,7 +40,7 @@ export type TagFilter = {
 };
 
 export type StoryTestOptions = {
-  /** Renderer module (`web-catalog/react`, `web-catalog/vanilla`, `web-catalog/hono` or your own). */
+  /** Renderer module (`soroe/react`, `soroe/vanilla`, `soroe/hono` or your own). */
   renderer: unknown;
   /** Your preview file's default export (global decorators, parameters, globals). */
   preview?: unknown;
@@ -67,7 +67,7 @@ function isFunction(v: unknown): v is (...args: never[]) => unknown {
 export function toRenderer(value: unknown): RendererModule {
   const mod = isRecord(value) && isRecord(value['default']) ? value['default'] : value;
   if (!isRecord(mod) || !isFunction(mod['render']) || !isFunction(mod['unmount']))
-    throw new TypeError('web-catalog: the renderer module must export render() and unmount()');
+    throw new TypeError('soroe: the renderer module must export render() and unmount()');
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- render と unmount が関数であることは上で確かめた。引数の形はレンダラーの約束（RendererModule）に任せる
   return mod as RendererModule;
 }

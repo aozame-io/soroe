@@ -5,7 +5,7 @@ name: Welcome
 
 # Welcome to Acme UI
 
-This catalog is powered by **web-catalog**, a Bun-native alternative to Storybook.
+This catalog is powered by **soroe**, a Bun-native alternative to Storybook.
 
 | Feature      | How                                                |
 | ------------ | -------------------------------------------------- |

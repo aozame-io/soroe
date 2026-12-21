@@ -8,8 +8,8 @@ with their arguments. Use it to check that a component reports events when you i
 Give callback args a spy made with `fn()`:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 
 import { Button } from './Button';
 
@@ -30,8 +30,8 @@ function (`await expect(args.onClick).toHaveBeenCalled()`).
 To log every arg whose name matches a pattern, without listing each one, set
 `parameters.actions.argTypesRegex`. Args that have no value get a logging function:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: { actions: { argTypesRegex: '^on[A-Z].*' } },
@@ -47,7 +47,7 @@ Such generated functions are not spies, so prefer explicit `fn()` args when a te
 `argTypes.<name>.action` logs the arg under the given name:
 
 ```tsx file=src/components/ButtonNamed.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

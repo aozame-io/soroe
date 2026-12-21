@@ -11,14 +11,14 @@ Without a UI library, use `renderer: 'vanilla'` (the default when no library is 
 element is created for you, string, number and boolean args become attributes, and
 `onSomething` callbacks listen to the `something` event.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'vanilla' });
 ```
 
 ```ts file=src/components/Alert.stories.ts
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 type Args = { message: string; kind: 'info' | 'error' };
 

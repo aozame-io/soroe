@@ -4,7 +4,7 @@
  */
 import { fn, type Mock } from '../fn';
 
-const REGISTRY = Symbol.for('web-catalog.moduleMocks');
+const REGISTRY = Symbol.for('soroe.moduleMocks');
 
 function registry(): Set<Mock> {
   const existing: unknown = Reflect.get(globalThis, REGISTRY);

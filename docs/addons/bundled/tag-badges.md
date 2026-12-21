@@ -4,14 +4,14 @@ The tag-badges addon shows [tags](../../writing-stories/tags.md) as badges: next
 sidebar, and in the toolbar for the open story or docs page. It reads the same configuration as the
 community addon `storybook-addon-tag-badges`.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/tag-badges'] });
+export default defineConfig({ addons: ['soroe/addons/tag-badges'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 function Button({ label }: { label: string }) {
   return <button type="button">{label}</button>;
@@ -48,15 +48,12 @@ every badge of the open entry.
 
 ## Custom badges
 
-Set `tagBadges` in `.web-catalog/manager.ts`. Put your entries before the defaults: a tag uses the
+Set `tagBadges` in `.soroe/manager.ts`. Put your entries before the defaults: a tag uses the
 first entry that matches it.
 
-```ts file=.web-catalog/manager.ts
-import {
-  defaultConfig,
-  type TagBadgeParameters,
-} from 'web-catalog/addons/tag-badges/manager-helpers';
-import { addons } from 'web-catalog/manager';
+```ts file=.soroe/manager.ts
+import { defaultConfig, type TagBadgeParameters } from 'soroe/addons/tag-badges/manager-helpers';
+import { addons } from 'soroe/manager';
 
 addons.setConfig({
   tagBadges: [

@@ -2,11 +2,11 @@
 
 Highlight draws outlines around elements of the rendered story. The accessibility panel uses it to
 show failing elements, and addons can use it to point at anything. It is the same event API as
-Storybook's `storybook/highlight`, exported from `web-catalog/highlight`.
+Storybook's `storybook/highlight`, exported from `soroe/highlight`.
 
 ```ts file=src/highlightButtons.ts
-import { HIGHLIGHT, REMOVE_HIGHLIGHT, SCROLL_INTO_VIEW } from 'web-catalog/highlight';
-import { addons } from 'web-catalog/preview-api';
+import { HIGHLIGHT, REMOVE_HIGHLIGHT, SCROLL_INTO_VIEW } from 'soroe/highlight';
+import { addons } from 'soroe/preview-api';
 
 const channel = addons.getChannel();
 

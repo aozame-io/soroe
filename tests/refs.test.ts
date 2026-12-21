@@ -44,7 +44,7 @@ describe('toRefs', () => {
 });
 
 describe('composeRefIndex', () => {
-  test('reads a web-catalog / Storybook 7+ index', () => {
+  test('reads a soroe / Storybook 7+ index', () => {
     const { entries, refEntries } = composeRefIndex(design, {
       v: 5,
       entries: {
@@ -141,7 +141,7 @@ test('refs from the config reach the manager page', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'wc-refs-'));
   try {
     await Bun.write(
-      join(dir, 'web-catalog.config.ts'),
+      join(dir, 'soroe.config.ts'),
       `export default { renderer: 'vanilla', refs: { ds: { title: 'DS', url: 'http://localhost:7007/' }, old: false } };`,
     );
     const config = await loadConfig(dir);

@@ -71,7 +71,7 @@ function query(root: ParentNode, selector: string): Element[] {
   try {
     return [...root.querySelectorAll(selector)];
   } catch {
-    console.warn(`[web-catalog] highlight: invalid selector ${selector}`);
+    console.warn(`[soroe] highlight: invalid selector ${selector}`);
     return [];
   }
 }

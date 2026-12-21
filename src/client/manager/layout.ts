@@ -90,7 +90,7 @@ function customised(key: 'showSidebar' | 'showToolbar' | 'showPanel', shown: boo
   try {
     return fn(layoutState(), shown) ?? shown;
   } catch (error) {
-    console.error(`[web-catalog] layoutCustomisations.${key} failed`, error);
+    console.error(`[soroe] layoutCustomisations.${key} failed`, error);
     return shown;
   }
 }

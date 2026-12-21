@@ -4,7 +4,7 @@
     // Next.js の既定と同じエイリアス。Bun のバンドラーもこれを読む
     "paths": {
       "@/*": ["./src/*"],
-      "web-catalog": ["../../src/index.ts"],
+      "soroe": ["../../src/index.ts"],
       // 本物のプロジェクトでは next の型を使う。この例は next を入れていないので、差し替え先の型を見る
       "next/image": ["../../src/frameworks/nextjs/mocks/image.tsx"],
       "next/link": ["../../src/frameworks/nextjs/mocks/link.tsx"],
@@ -13,6 +13,6 @@
       "next/font/google": ["./types/next-font-google.d.ts"]
     }
   },
-  "include": ["src", "types", ".web-catalog", "*.ts", "../../types"],
+  "include": ["src", "types", ".soroe", "*.ts", "../../types"],
   "exclude": []
 }

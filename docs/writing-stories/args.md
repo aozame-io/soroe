@@ -13,7 +13,7 @@ Args are merged from three levels. A later level wins over an earlier one, key b
 3. `args` on the story.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -33,8 +33,8 @@ export const Primary: Story = { args: { primary: true } };
 export const Small: Story = { args: { size: 'small' } };
 ```
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   // Rarely needed: args every story in the catalog gets
@@ -49,7 +49,7 @@ export default preview;
 `render` receives the args and the story context:
 
 ```tsx file=src/components/ButtonPair.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -74,11 +74,11 @@ export const Finish: StoryObj<Args> = { args: { secondLabel: 'Finish' } };
 ## Changing args from inside a story
 
 A component that reports its own state changes (a checkbox, a dialog) can write them back to the
-args with `useArgs` from `web-catalog/preview-api`, so the Controls panel stays in sync:
+args with `useArgs` from `soroe/preview-api`, so the Controls panel stays in sync:
 
 ```tsx file=src/components/Checkbox.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { useArgs } from 'web-catalog/preview-api';
+import type { Meta, StoryObj } from 'soroe';
+import { useArgs } from 'soroe/preview-api';
 
 type Args = { label: string; checked: boolean };
 
@@ -112,7 +112,7 @@ Args must be serializable to live in the URL. For values that are not (elements,
 instances), list keys as `options` and turn them into values with `mapping`:
 
 ```tsx file=src/components/IconButton.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 type Args = { label: string; icon: React.ReactNode };
 
@@ -149,6 +149,6 @@ colors.
 
 ## Callback args
 
-Functions such as `onClick` should be spies: create them with `fn()` from `web-catalog/test`. Their
+Functions such as `onClick` should be spies: create them with `fn()` from `soroe/test`. Their
 calls are listed in the [Actions](../essentials/actions.md) panel and can be asserted in a
 [play function](./play-function.md). Spies are reset between renders.

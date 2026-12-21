@@ -16,10 +16,10 @@ docs/getting-started.md       → "getting-started"
 As with stories, the folder before a glob's first wildcard (`src/`, `docs/`) is left out of the
 title. The page's name in the sidebar is its first heading.
 
-Change the globs with `docs` in `web-catalog.config.ts`:
+Change the globs with `docs` in `soroe.config.ts`:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   docs: ['src/**/*.docs.md', 'src/**/*.mdx', 'guides/**/*.md'],

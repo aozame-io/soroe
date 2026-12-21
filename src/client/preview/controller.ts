@@ -50,7 +50,7 @@ export function createController(o: ControllerOptions) {
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
   let token = 0;
-  // axe runs only when the manager's Accessibility tab is open, or for `web-catalog test`.
+  // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
   let a11yEnabled = false;
   // Cleanup returned by the current story's beforeEach hooks.
   const beforeEachCleanup = cleanupSlot();

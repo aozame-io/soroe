@@ -51,21 +51,21 @@ describe('flat configs', () => {
   for (const name of NAMES) {
     test(`flat/${name} turns on the same rules as eslint-plugin-storybook`, () => {
       const blocks = configs[`flat/${name}`] as FlatConfig[];
-      expect(blocks[0]?.plugins?.['web-catalog']).toBe(plugin);
+      expect(blocks[0]?.plugins?.['soroe']).toBe(plugin);
       const on = blocks
         .flatMap((b) => Object.entries(b.rules ?? {}))
-        .filter(([rule, level]) => rule.startsWith('web-catalog/') && level !== 'off')
-        .map(([rule]) => rule.replace('web-catalog/', ''));
+        .filter(([rule, level]) => rule.startsWith('soroe/') && level !== 'off')
+        .map(([rule]) => rule.replace('soroe/', ''));
       const expected = Object.entries(STORYBOOK_RULES).flatMap(([rule, inConfigs]) =>
         inConfigs.includes(name) ? [rule] : [],
       );
       expect([...new Set(on)].toSorted()).toEqual(expected.toSorted());
       const base = name === 'csf-strict' ? 'csf' : name;
       expect(blocks.map((b) => b.name)).toEqual([
-        `web-catalog:${base}:setup`,
-        `web-catalog:${base}:stories-rules`,
-        `web-catalog:${base}:main-rules`,
-        ...(name === 'csf-strict' ? ['web-catalog:csf-strict:rules'] : []),
+        `soroe:${base}:setup`,
+        `soroe:${base}:stories-rules`,
+        `soroe:${base}:main-rules`,
+        ...(name === 'csf-strict' ? ['soroe:csf-strict:rules'] : []),
       ]);
     });
   }
@@ -80,9 +80,8 @@ describe('.eslintrc configs', () => {
   for (const name of NAMES) {
     test(`${name} lists the plugin or extends a config that does`, () => {
       const config = configs[name] as Legacy;
-      const base =
-        config.extends?.[0] === 'plugin:web-catalog/csf' ? (configs.csf as Legacy) : config;
-      expect(base.plugins).toEqual(['web-catalog']);
+      const base = config.extends?.[0] === 'plugin:soroe/csf' ? (configs.csf as Legacy) : config;
+      expect(base.plugins).toEqual(['soroe']);
       expect(config.overrides[0]?.files).toContain('**/*.stories.@(ts|tsx|js|jsx|mjs|cjs)');
     });
   }

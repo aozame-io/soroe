@@ -1,4 +1,4 @@
-/** `web-catalog test --coverage` against a real headless Chrome, as `tests/runner.test.ts`. */
+/** `soroe test --coverage` against a real headless Chrome, as `tests/runner.test.ts`. */
 import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -29,7 +29,7 @@ beforeAll(async () => {
   await Bun.write(join(dir, 'src/math.js'), MATH);
   await Bun.write(join(dir, 'src/Cov.stories.js'), STORIES);
   await Bun.write(
-    join(dir, 'web-catalog.config.ts'),
+    join(dir, 'soroe.config.ts'),
     `export default { renderer: 'vanilla', addons: [{ name: '@storybook/addon-coverage', options: { istanbul: { include: ['src/**'] } } }] };`,
   );
   for (const method of ['log', 'warn', 'error'] as const) {

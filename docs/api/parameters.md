@@ -1,6 +1,6 @@
 # Parameters
 
-Every parameter read by web-catalog and its bundled addons. Parameters merge deeply from the preview to
+Every parameter read by soroe and its bundled addons. Parameters merge deeply from the preview to
 the meta to the story ([Parameters](../writing-stories/parameters.md)).
 
 | Parameter                                                | Values                                                                            | Page                                                                                                |
@@ -21,7 +21,7 @@ the meta to the story ([Parameters](../writing-stories/parameters.md)).
 | `docs.description.component`, `docs.description.story`   | Markdown                                                                          | [Autodocs](../writing-docs/autodocs.md)                                                             |
 | `docs.source`                                            | `{ code, type, transform, language, format }`                                     | [Code panel](../writing-docs/code-panel.md)                                                         |
 | `docs.canvas.sourceState`                                | `'shown'`, `'hidden'`                                                             | [Autodocs](../writing-docs/autodocs.md)                                                             |
-| `docs.theme`                                             | A theme from `web-catalog/theming`                                                | [Theming](../configure/theming.md)                                                                  |
+| `docs.theme`                                             | A theme from `soroe/theming`                                                      | [Theming](../configure/theming.md)                                                                  |
 | `docs.disable`                                           | `true` leaves the story off docs pages                                            | [Autodocs](../writing-docs/autodocs.md)                                                             |
 | `docs.argTypes`                                          | `{ include, exclude, sort }` for the args table                                   | [Autodocs](../writing-docs/autodocs.md#args-table)                                                  |
 | `docs.extractArgTypes`                                   | `(component) => argTypes`, replacing docgen                                       | [Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)                |

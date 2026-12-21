@@ -2,12 +2,12 @@
  * Bun bundler plugin for Svelte 5: components (`.svelte`) and rune modules
  * (`.svelte.ts` / `.svelte.js`).
  *
- * List it in the project's bunfig.toml; `web-catalog dev` (Bun's dev server)
- * and `web-catalog build` both read it from there:
+ * List it in the project's bunfig.toml; `soroe dev` (Bun's dev server)
+ * and `soroe build` both read it from there:
  *
  * ```toml
  * [serve.static]
- * plugins = ["web-catalog/plugins/svelte"]
+ * plugins = ["soroe/plugins/svelte"]
  * ```
  *
  * `<script lang="ts">` is handled by the Svelte compiler itself. Component CSS is
@@ -39,6 +39,6 @@ export function setupSvelte(build: PluginBuilder): void {
   });
 }
 
-const sveltePlugin: BunPlugin = { name: 'web-catalog:svelte', setup: setupSvelte };
+const sveltePlugin: BunPlugin = { name: 'soroe:svelte', setup: setupSvelte };
 
 export default sveltePlugin;

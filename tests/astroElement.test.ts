@@ -12,7 +12,7 @@ import { flush, setupDom, urlOf } from './dom';
 
 setupDom();
 
-const stub = (id: string, name = 'Card'): AstroStub => ({ __webCatalogAstro: true, id, name });
+const stub = (id: string, name = 'Card'): AstroStub => ({ __soroeAstro: true, id, name });
 const ctx = (el: HTMLElement): StoryContext =>
   ({ canvasElement: el, id: 'astro--card', parameters: {} }) as StoryContext;
 

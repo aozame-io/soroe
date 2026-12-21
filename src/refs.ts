@@ -1,5 +1,5 @@
 /**
- * Composition: show the stories of other catalogs (web-catalog or Storybook static builds)
+ * Composition: show the stories of other catalogs (soroe or Storybook static builds)
  * in this catalog's sidebar, like Storybook's `refs`.
  *
  * Runs in the manager (browser) and in Bun (config, tests), so it must stay DOM-free.
@@ -11,7 +11,7 @@ import { sanitize } from './csf';
 import { isRecord, stringArray, stringOr } from './guards';
 import type { IndexEntry, StoryIndex } from './types';
 
-/** A ref as written in `web-catalog.config.ts`. */
+/** A ref as written in `soroe.config.ts`. */
 export type RefConfig = {
   /** Sidebar label of the composed catalog. */
   title: string;
@@ -51,7 +51,7 @@ export function indexUrls(ref: Ref): string[] {
   return [`${ref.url}/index.json`, `${ref.url}/stories.json`];
 }
 
-/** Canvas URL of a ref entry. Both web-catalog and Storybook understand `iframe.html?id=&viewMode=`. */
+/** Canvas URL of a ref entry. Both soroe and Storybook understand `iframe.html?id=&viewMode=`. */
 export function refIframeUrl(entry: RefEntry): string {
   const params = new URLSearchParams({ id: entry.id, viewMode: entry.type });
   return `${entry.ref.url}/iframe.html?${params.toString()}`;
@@ -59,7 +59,7 @@ export function refIframeUrl(entry: RefEntry): string {
 
 function rawEntries(data: unknown): unknown[] {
   if (!isRecord(data)) return [];
-  // web-catalog (v1) and Storybook 7+ (v4/v5) keep `entries`; Storybook 6 (v3) keeps `stories`
+  // soroe (v1) and Storybook 7+ (v4/v5) keep `entries`; Storybook 6 (v3) keeps `stories`
   const list = isRecord(data['entries']) ? data['entries'] : data['stories'];
   return isRecord(list) ? Object.values(list) : [];
 }

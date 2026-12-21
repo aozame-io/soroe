@@ -103,13 +103,9 @@ describe('module mocks', () => {
       'src/lib/session.ts': 'export const id = () => "real";',
       'src/lib/api.ts': 'export const get = () => 1;',
       'src/lib/__mocks__/api.ts': 'export const get = () => 2;',
-      '.web-catalog/preview.ts': "sb.mock(import('../src/lib/session'), { spy: true });",
+      '.soroe/preview.ts': "sb.mock(import('../src/lib/session'), { spy: true });",
     });
-    const entries = await resolveMocks(
-      root,
-      ['./src/lib/api.ts'],
-      join(root, '.web-catalog/preview.ts'),
-    );
+    const entries = await resolveMocks(root, ['./src/lib/api.ts'], join(root, '.soroe/preview.ts'));
     expect(entries.map((e) => [e.path, e.replacement, e.spy])).toEqual([
       [join(root, 'src/lib/api.ts'), join(root, 'src/lib/__mocks__/api.ts'), false],
       [join(root, 'src/lib/session.ts'), undefined, true],
@@ -124,7 +120,7 @@ describe('module mocks', () => {
     process.env[MOCKS_ENV] = encodeMocks([], '/c');
     const { default: plugin } = await import('../src/mocking/servePlugin');
     Reflect.deleteProperty(process.env, MOCKS_ENV);
-    expect(plugin.name).toBe('web-catalog-mocks');
+    expect(plugin.name).toBe('soroe-mocks');
   });
 
   test('the bundler plugin swaps imports (replacement file and automock)', async () => {

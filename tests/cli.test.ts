@@ -1,4 +1,4 @@
-/** The command line (`web-catalog <command>`), `init`, and the paths of the build that print or fail. */
+/** The command line (`soroe <command>`), `init`, and the paths of the build that print or fail. */
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -141,7 +141,7 @@ describe('cli', () => {
 
   test('dev starts the dev server and opens the browser', async () => {
     capture();
-    // As in the process `web-catalog dev` restarts (with the generated bunfig): no restart here.
+    // As in the process `soroe dev` restarts (with the generated bunfig): no restart here.
     process.env[STORIES_ENV] = encodeStories(dir, []);
     const spawn = spyOn(Bun, 'spawn').mockImplementation(() => {
       throw new Error('no browser here');
@@ -244,12 +244,12 @@ describe('init', () => {
         join(react, 'package.json'),
         JSON.stringify({ dependencies: { react: '19', 'react-dom': '19' } }),
       );
-      // The generated files import 'web-catalog' and React, as an installed project would.
+      // The generated files import 'soroe' and React, as an installed project would.
       const repo = join(import.meta.dir, '..');
       await mkdir(join(react, 'node_modules'));
       await Promise.all(
         [
-          ['web-catalog', repo],
+          ['soroe', repo],
           ['react', join(repo, 'node_modules/react')],
           ['react-dom', join(repo, 'node_modules/react-dom')],
         ].map(([name = '', target = '']) =>
@@ -259,11 +259,9 @@ describe('init', () => {
       capture();
       await cli(['init', '--cwd', react]);
       expect(await Bun.file(join(react, 'src/stories/Example.stories.tsx')).exists()).toBe(true);
-      expect(await Bun.file(join(react, 'web-catalog.config.ts')).text()).toContain(
-        "renderer: 'react'",
-      );
+      expect(await Bun.file(join(react, 'soroe.config.ts')).text()).toContain("renderer: 'react'");
       await init(react);
-      expect(out.join('\n')).toContain('skip web-catalog.config.ts (exists)');
+      expect(out.join('\n')).toContain('skip soroe.config.ts (exists)');
       const { index } = await buildStatic({ cwd: react, outDir: join(react, 'out'), quiet: true });
       expect(Object.keys(index.entries)).toContain('example-button--primary');
     } finally {
@@ -292,7 +290,7 @@ describe('log', () => {
     log.warn('w');
     log.error('e');
     expect(out).toHaveLength(3);
-    expect(out[0]).toContain('web-catalog i');
+    expect(out[0]).toContain('soroe i');
     expect(out[1]).toContain('warn w');
     expect(out[2]).toContain('error e');
   });

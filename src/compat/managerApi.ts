@@ -1,7 +1,7 @@
 /**
  * `storybook/manager-api` for React addons (compat mode, `managerMode: 'react'`).
  *
- * The same registry as the lightweight API (`web-catalog/manager`), but `render` is a React
+ * The same registry as the lightweight API (`soroe/manager`), but `render` is a React
  * component: each addon element gets its own React root inside the DOM node the UI shows, and the
  * hooks are real React hooks that re-render when the story, args, globals or addon state change.
  */

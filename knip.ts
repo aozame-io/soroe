@@ -16,7 +16,7 @@ export default {
   // （使われているかは tests/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
   ignoreIssues: { 'package.json': ['subpaths'] },
   workspaces: {
-    // 本体（web-catalog）
+    // 本体（soroe）
     '.': {
       entry: [
         // CLI（package.json の bin）と公開する入口（exports）は knip が自分で見つける。
@@ -24,13 +24,13 @@ export default {
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
         // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
-        'examples/*/web-catalog.config.ts',
-        'examples/*/.web-catalog/preview.tsx',
-        'examples/*/.web-catalog/manager.ts',
+        'examples/*/soroe.config.ts',
+        'examples/*/.soroe/preview.tsx',
+        'examples/*/.soroe/manager.ts',
         'examples/*/{src,app}/**/*.stories.{ts,tsx}',
         // 実アプリ風のカタログ（mise の test:apps）。フレームワークごとの置き場が 1 段深いだけで、読まれ方は上と同じ
-        'examples/apps/*/web-catalog.config.ts',
-        'examples/apps/*/.web-catalog/preview.{ts,tsx}',
+        'examples/apps/*/soroe.config.ts',
+        'examples/apps/*/.soroe/preview.{ts,tsx}',
         'examples/apps/*/src/**/*.stories.{ts,tsx}',
         // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
         'src/addons/*/{manager,preview}.ts',
@@ -66,7 +66,7 @@ export default {
         // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
         'e2e/*.spec.ts',
         // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
-        'e2e/fixtures/*/web-catalog.config.ts',
+        'e2e/fixtures/*/soroe.config.ts',
         'e2e/fixtures/*/src/**/*.stories.ts',
       ],
       // 例の bunfig.toml に書く Tailwind のプラグインと、
@@ -83,9 +83,9 @@ export default {
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
       ],
     },
-    // MDX アドオン。preset は web-catalog が addons の名前から `<name>/preset` を解決して読む（exports にある）
+    // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
-    // lint のプラグイン（eslint-plugin-web-catalog）。入口は package.json の exports と tests/ を knip が見つける
+    // lint のプラグイン（eslint-plugin-soroe）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {
       // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）
       ignoreDependencies: ['oxlint'],

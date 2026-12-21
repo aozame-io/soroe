@@ -88,7 +88,7 @@ type Registry = {
   refresh: () => void;
 };
 
-const KEY = '__WEB_CATALOG_MANAGER__';
+const KEY = '__SOROE_MANAGER__';
 
 function isRegistry(v: unknown): v is Registry {
   return typeof v === 'object' && v !== null && 'panels' in v && 'shortcuts' in v;
@@ -155,7 +155,7 @@ export function dispatchEvent(event: string, args: unknown[]): void {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
       (fn as (...a: unknown[]) => void)(...args);
     } catch (error) {
-      console.error(`[web-catalog] addon listener for "${event}" failed`, error);
+      console.error(`[soroe] addon listener for "${event}" failed`, error);
     }
   }
 }
@@ -197,7 +197,7 @@ function safeMatch(
   try {
     return spec.match?.(ctx) ?? true;
   } catch (error) {
-    console.error(`[web-catalog] match() of "${spec.id}" failed`, error);
+    console.error(`[soroe] match() of "${spec.id}" failed`, error);
     return false;
   }
 }

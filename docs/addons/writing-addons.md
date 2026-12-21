@@ -11,7 +11,7 @@ The two talk through **globals** (the button's state) and **events** (the count)
 Generate the same skeleton with:
 
 ```sh
-bunx web-catalog init addon element-count
+bunx soroe init addon element-count
 ```
 
 It writes `addons/element-count/` with three files much like the ones below, which pass lint (including the rules of
@@ -48,7 +48,7 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-} from 'web-catalog/manager';
+} from 'soroe/manager';
 
 import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './constants';
 
@@ -102,8 +102,8 @@ The preview part exports the same things a preview file does. A decorator reacts
 reports the count back:
 
 ```ts file=addons/element-count/preview.ts
-import type { Decorator } from 'web-catalog';
-import { addons, useEffect, useGlobals } from 'web-catalog/preview-api';
+import type { Decorator } from 'soroe';
+import { addons, useEffect, useGlobals } from 'soroe/preview-api';
 
 import { EVENTS, GLOBAL_KEY } from './constants';
 
@@ -131,14 +131,14 @@ export const initialGlobals = { [GLOBAL_KEY]: false };
 
 ## Register and use it
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ addons: ['./addons/element-count'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -154,7 +154,7 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## Publishing it as a package
 
-Expose the two halves with `exports`. TypeScript can be published as is; web-catalog bundles it with
+Expose the two halves with `exports`. TypeScript can be published as is; soroe bundles it with
 Bun.
 
 ```json
@@ -162,7 +162,7 @@ Bun.
   "name": "acme-addon-element-count",
   "type": "module",
   "exports": { "./manager": "./src/manager.ts", "./preview": "./src/preview.ts" },
-  "peerDependencies": { "web-catalog": "*" }
+  "peerDependencies": { "soroe": "*" }
 }
 ```
 
@@ -172,6 +172,6 @@ Add a `./preset` export when the addon takes options ([Write a preset](./writing
 
 The preview half can be shared with a Storybook version of the addon: decorators, parameters, globals,
 the hooks and the event names are the same, so only the import path differs
-(`storybook/preview-api` and `web-catalog/preview-api`). On the manager side, registration, hooks and
+(`storybook/preview-api` and `soroe/preview-api`). On the manager side, registration, hooks and
 the API are also the same; only rendering differs (React elements there, DOM here). Keep ids and keys in
 a shared constants file, and write the two `render` layers separately.

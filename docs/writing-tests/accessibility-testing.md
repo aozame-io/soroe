@@ -3,20 +3,20 @@
 Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) after it renders (and
 after its play function, so the checked state is the final one). Violations appear in the
 **Accessibility** panel, with the affected elements and a link to the rule's explanation. axe-core ships inside
-web-catalog and is loaded only when a check runs.
+soroe and is loaded only when a check runs.
 
 ## Failing tests on violations
 
 `parameters.a11y.test` decides what a violation means:
 
-| Value              | Effect                                                     |
-| ------------------ | ---------------------------------------------------------- |
-| `'todo'` (default) | Reported in the panel and in test output, never fails      |
-| `'error'`          | Fails the story in `web-catalog test`, Vitest and bun test |
-| `'off'`            | No check, axe-core is not loaded                           |
+| Value              | Effect                                                |
+| ------------------ | ----------------------------------------------------- |
+| `'todo'` (default) | Reported in the panel and in test output, never fails |
+| `'error'`          | Fails the story in `soroe test`, Vitest and bun test  |
+| `'off'`            | No check, axe-core is not loaded                      |
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -32,7 +32,7 @@ export default preview;
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

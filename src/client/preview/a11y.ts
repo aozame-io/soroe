@@ -3,7 +3,7 @@
  * axe-core is loaded on first use, so catalogs that turn the check off never download it.
  *
  * `parameters.a11y`:
- * - `test`: 'todo' (default) reports violations, 'error' also fails the story in `web-catalog test`, 'off' skips the check
+ * - `test`: 'todo' (default) reports violations, 'error' also fails the story in `soroe test`, 'off' skips the check
  * - `rules`: `{ 'color-contrast': { enabled: false } }` to switch individual axe rules off
  */
 import type { RunOptions } from '#vendor/axe.js';

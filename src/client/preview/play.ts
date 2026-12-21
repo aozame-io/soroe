@@ -1,7 +1,7 @@
 /**
  * Runs a story's `play` function and reports each interaction to the Interactions panel.
  *
- * Interactions are `step()` calls and the async helpers from `web-catalog` (`type`, `waitFor`,
+ * Interactions are `step()` calls and the async helpers from `soroe` (`type`, `waitFor`,
  * `sleep`), which call the hook installed here. Like Storybook's debugger, a run can pause
  * before interaction N: going "back" re-renders the story and replays the first N - 1, then waits.
  */
@@ -166,7 +166,7 @@ export function runPlay(
     const previous = setInstrument(interaction);
     try {
       report('running', snapshot());
-      // `canvas` / `userEvent`, as in Storybook 9, come from web-catalog/test.
+      // `canvas` / `userEvent`, as in Storybook 9, come from soroe/test.
       await play({
         ...context,
         ...(await playExtras(context.canvasElement)),
@@ -213,7 +213,7 @@ export function createPlaySession() {
   const last = new Map<string, PlayStep[]>();
   return {
     /**
-     * Before rendering (Storybook runs this as a loader): loads web-catalog/test for stories with
+     * Before rendering (Storybook runs this as a loader): loads soroe/test for stories with
      * a play function, and resets spies per `parameters.test` (restoreMocks by default).
      */
     async prepare(parameters: Parameters, args: Args, hasPlay: boolean): Promise<void> {

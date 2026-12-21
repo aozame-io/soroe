@@ -5,8 +5,8 @@ custom element's tag name: args become properties of the element, and callback a
 `onSomething` listen to the `something` event. Only the args that changed are written, so state the
 element keeps for itself survives a control change.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'lit' });
 ```
@@ -16,7 +16,7 @@ export default defineConfig({ renderer: 'lit' });
   "name": "lit-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "lit": "*", "web-catalog": "*" }
+  "devDependencies": { "lit": "*", "soroe": "*" }
 }
 ```
 
@@ -50,7 +50,7 @@ customElements.define('greeting-card', GreetingCard);
 
 ```ts file=src/components/GreetingCard.stories.ts
 import { html } from 'lit';
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import './greeting-card';
 

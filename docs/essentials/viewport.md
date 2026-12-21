@@ -6,8 +6,8 @@ settings follow Storybook 9's shape.
 By default the menu offers small mobile (320×568), large mobile (414×896), tablet (834×1112) and desktop
 (1280×1024). Replace the list with `parameters.viewport.options`:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -27,7 +27,7 @@ The selection is the `viewport` global, `{ value: '<id>', isRotated: boolean }`.
 width and height.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

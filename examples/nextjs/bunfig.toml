@@ -1,6 +1,6 @@
 # Next.js のモジュール（next/link・next/navigation・next/font など）を差し替えるプラグインと、
-# Tailwind CSS v4 のプラグイン。dev サーバー（Bun）も `web-catalog build` もここを読む。
-# 利用者のプロジェクトでは "web-catalog/nextjs/plugin" と書く。
+# Tailwind CSS v4 のプラグイン。dev サーバー（Bun）も `soroe build` もここを読む。
+# 利用者のプロジェクトでは "soroe/nextjs/plugin" と書く。
 [serve.static]
 plugins = ["../../src/frameworks/nextjs/plugin.ts", "bun-plugin-tailwind"]
 # dev で process.env.NEXT_PUBLIC_* を埋め込む（build は設定のプリセットが .env から埋め込む）

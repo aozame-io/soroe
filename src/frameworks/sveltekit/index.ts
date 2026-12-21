@@ -2,14 +2,14 @@
  * Config preset for SvelteKit projects:
  *
  * ```ts
- * // web-catalog.config.ts
- * import { defineConfig } from 'web-catalog';
- * import { sveltekit } from 'web-catalog/sveltekit';
+ * // soroe.config.ts
+ * import { defineConfig } from 'soroe';
+ * import { sveltekit } from 'soroe/sveltekit';
  *
  * export default defineConfig({ ...sveltekit(), title: 'Acme' });
  * ```
  *
- * Pair it with the bundler plugin in bunfig.toml (`web-catalog/sveltekit/plugin`).
+ * Pair it with the bundler plugin in bunfig.toml (`soroe/sveltekit/plugin`).
  */
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';

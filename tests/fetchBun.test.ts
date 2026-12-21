@@ -56,15 +56,15 @@ const tmp = () => {
 };
 
 describe('cacheDir', () => {
-  test('WEB_CATALOG_CACHE_DIR wins, then the OS cache location', () => {
-    expect(cacheDir({ WEB_CATALOG_CACHE_DIR: '/c' }, 'linux', '/h')).toBe('/c');
-    expect(cacheDir({ XDG_CACHE_HOME: '/x' }, 'linux', '/h')).toBe('/x/web-catalog');
-    expect(cacheDir({ WEB_CATALOG_CACHE_DIR: '', XDG_CACHE_HOME: '' }, 'freebsd', '/h')).toBe(
-      '/h/.cache/web-catalog',
+  test('SOROE_CACHE_DIR wins, then the OS cache location', () => {
+    expect(cacheDir({ SOROE_CACHE_DIR: '/c' }, 'linux', '/h')).toBe('/c');
+    expect(cacheDir({ XDG_CACHE_HOME: '/x' }, 'linux', '/h')).toBe('/x/soroe');
+    expect(cacheDir({ SOROE_CACHE_DIR: '', XDG_CACHE_HOME: '' }, 'freebsd', '/h')).toBe(
+      '/h/.cache/soroe',
     );
-    expect(cacheDir({}, 'darwin', '/h')).toBe('/h/Library/Caches/web-catalog');
-    expect(cacheDir({ LOCALAPPDATA: '/l' }, 'win32', '/h')).toBe(join('/l', 'web-catalog'));
-    expect(cacheDir({}, 'win32', '/h')).toBe(join('/h', 'AppData', 'Local', 'web-catalog'));
+    expect(cacheDir({}, 'darwin', '/h')).toBe('/h/Library/Caches/soroe');
+    expect(cacheDir({ LOCALAPPDATA: '/l' }, 'win32', '/h')).toBe(join('/l', 'soroe'));
+    expect(cacheDir({}, 'win32', '/h')).toBe(join('/h', 'AppData', 'Local', 'soroe'));
   });
 
   test('cachedPath keeps one folder per version and package', () => {
@@ -123,7 +123,7 @@ describe('fetchBun', () => {
     const calls: string[][] = [];
     const logs: string[] = [];
     const env: FetchEnv = {
-      env: { WEB_CATALOG_CACHE_DIR: cache },
+      env: { SOROE_CACHE_DIR: cache },
       platform: 'linux',
       home: '/h',
       npm: (cwd, args) => {
@@ -185,7 +185,7 @@ describe('fetchBun', () => {
     const t = io(pkg());
     const wrong = dist(Buffer.from('something else'));
     expect(() => fetchBun(t.env, { dist: wrong, names })).toThrow(
-      'ハッシュが web-catalog に書かれたものと違います',
+      'ハッシュが soroe に書かれたものと違います',
     );
     expect(readdir(t.cache)).toEqual([]);
   });
@@ -258,7 +258,7 @@ describe('systemFetchEnv', () => {
     const found = fetchBun(
       {
         ...systemFetchEnv(run),
-        env: { WEB_CATALOG_CACHE_DIR: cache },
+        env: { SOROE_CACHE_DIR: cache },
         platform: 'linux',
         npm: (cwd) => run('npm', ['pack', src, '--silent', '--ignore-scripts'], cwd),
         log: () => undefined,

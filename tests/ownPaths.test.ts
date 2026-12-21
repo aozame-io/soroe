@@ -46,7 +46,7 @@ describe('ownPaths', () => {
 
   test('template specifiers (mock tables) resolve too', async () => {
     const { default: nextPlugin } = await import('../src/frameworks/nextjs/plugin');
-    expect(nextPlugin.name).toBe('web-catalog:nextjs');
+    expect(nextPlugin.name).toBe('soroe:nextjs');
     for (const name of ['image', 'link', 'navigation', 'router', 'head', 'script', 'dynamic'])
       expect(ownPath(`#internal/frameworks/nextjs/mocks/${name}`)).toMatch(/\.tsx?$/u);
     for (const name of [

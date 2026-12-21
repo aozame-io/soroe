@@ -1,5 +1,5 @@
 /**
- * `GET /__web-catalog/docgen` of the dev server: the docgen of a component a package exports. The
+ * `GET /__soroe/docgen` of the dev server: the docgen of a component a package exports. The
  * dev server doesn't read packages' type declarations when it starts; a story's docgen module asks
  * for them when the story is opened (production builds read them at build time).
  */
@@ -7,7 +7,7 @@ import { relative, resolve } from 'node:path';
 
 import { packageComponentDoc } from './packages';
 
-export const PACKAGE_DOCGEN_ENDPOINT = '/__web-catalog/docgen';
+export const PACKAGE_DOCGEN_ENDPOINT = '/__soroe/docgen';
 
 /** A package component: its import, export, static member and the story folder (from the root). */
 export type PackageQuery = {

@@ -1,10 +1,10 @@
 # CLI
 
 ```text
-web-catalog <command> [options]
+soroe <command> [options]
 ```
 
-Run it with `bunx web-catalog`, `npx web-catalog`, `pnpm exec web-catalog` or `yarn web-catalog`.
+Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 
 | Command             | What it does                                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -49,18 +49,18 @@ Run it with `bunx web-catalog`, `npx web-catalog`, `pnpm exec web-catalog` or `y
 
 ## Environment variables
 
-| Variable                   | Meaning                                                         |
-| -------------------------- | --------------------------------------------------------------- |
-| `BUN_CHROME_PATH`          | Chrome used by `test`                                           |
-| `CI`                       | When set, `test --visual` fails on missing baselines            |
-| `WEB_CATALOG_BUN`          | Bun executable to run with (installs through npm, pnpm or Yarn) |
-| `WEB_CATALOG_CACHE_DIR`    | Where a downloaded Bun is kept (default `~/.cache/web-catalog`) |
-| `WEB_CATALOG_DEBUG`        | `1` prints which Bun was chosen                                 |
-| `WEB_CATALOG_GOOGLE_FONTS` | `off` stops `next/font/google` from adding Google Fonts links   |
+| Variable             | Meaning                                                         |
+| -------------------- | --------------------------------------------------------------- |
+| `BUN_CHROME_PATH`    | Chrome used by `test`                                           |
+| `CI`                 | When set, `test --visual` fails on missing baselines            |
+| `SOROE_BUN`          | Bun executable to run with (installs through npm, pnpm or Yarn) |
+| `SOROE_CACHE_DIR`    | Where a downloaded Bun is kept (default `~/.cache/soroe`)       |
+| `SOROE_DEBUG`        | `1` prints which Bun was chosen                                 |
+| `SOROE_GOOGLE_FONTS` | `off` stops `next/font/google` from adding Google Fonts links   |
 
 ## Not yet supported
 
 Storybook's `--preview-only` and `-c, --config-dir` (the config is always
-`web-catalog.config.*` in `--cwd`). `-h` is help here, not `--host`. `--no-open` is accepted and
+`soroe.config.*` in `--cwd`). `-h` is help here, not `--host`. `--no-open` is accepted and
 ignored, as in Storybook 11. Commands that upgrade or repair a Storybook installation
 (`upgrade`, `migrate`, `automigrate`, `doctor`, `add`, `remove`, `info`) have no equivalent.

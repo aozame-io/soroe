@@ -1,12 +1,12 @@
 # Interaction tests
 
 An interaction test renders a story, acts on it like a user, and asserts on the result. In
-web-catalog, interaction tests are [play functions](../writing-stories/play-function.md) and tests
+soroe, interaction tests are [play functions](../writing-stories/play-function.md) and tests
 attached with [`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story).
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, fn, waitFor } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, fn, waitFor } from 'soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -49,8 +49,8 @@ in the preview, on the meta and on a story, and runs in that order. `afterEach` 
 function (story, then meta, then preview); assertions there count as part of the story. `beforeAll` in
 the preview runs once before the first story.
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   beforeAll: () => {
@@ -84,5 +84,5 @@ Before each story renders, spies are put back in their initial state. Choose how
 
 ## Running all of them
 
-Use [`web-catalog test`](./in-ci.md) to run every story in Chrome, or [Vitest / bun test](./integrations/vitest.md)
+Use [`soroe test`](./in-ci.md) to run every story in Chrome, or [Vitest / bun test](./integrations/vitest.md)
 to run them with your unit tests.

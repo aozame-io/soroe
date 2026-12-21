@@ -193,7 +193,7 @@ export function installHighlights(doc: Document = document): () => void {
     on(HIGHLIGHT, (options: unknown) => {
       const highlight = normalizeOptions(options);
       if (highlight === undefined) {
-        console.warn('[web-catalog] Ignoring highlight without an id', options);
+        console.warn('[soroe] Ignoring highlight without an id', options);
         return;
       }
       if (disabled()) return;
@@ -209,7 +209,7 @@ export function installHighlights(doc: Document = document): () => void {
       highlights.delete(SCROLL_ID);
       const element = doc.querySelector(selector);
       if (element === null) {
-        console.warn(`[web-catalog] Cannot scroll into view: ${selector} not found`);
+        console.warn(`[soroe] Cannot scroll into view: ${selector} not found`);
         update();
         return;
       }

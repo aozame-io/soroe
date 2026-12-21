@@ -17,8 +17,8 @@ describe('systemProbe', () => {
     expect(real.selfVersion).toBe(Bun.version);
     expect(typeof real.isMusl()).toBe('boolean');
     expect(real.versionOf(process.execPath)).toBe(Bun.version);
-    expect(real.versionOf('web-catalog-no-such-command')).toBeUndefined();
-    expect(real.which('web-catalog-no-such-command')).toBeUndefined();
+    expect(real.versionOf('soroe-no-such-command')).toBeUndefined();
+    expect(real.which('soroe-no-such-command')).toBeUndefined();
     expect(real.resolve(import.meta.path, './helpers')).toBe(join(import.meta.dir, 'helpers.ts'));
     expect(real.resolve(import.meta.path, 'no-such-package')).toBeUndefined();
     expect(real.sizeOf(import.meta.path)).toBeGreaterThan(0);

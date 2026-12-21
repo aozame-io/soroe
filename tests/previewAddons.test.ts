@@ -152,7 +152,7 @@ describe('addon preview halves', () => {
     posts = [];
     document.querySelector<HTMLElement>('[data-sb-kind]')?.click();
     expect(posted('navigate')).toEqual([
-      { type: 'navigate', id: 'card--pseudo', 'web-catalog': true } as unknown as ToManager,
+      { type: 'navigate', id: 'card--pseudo', soroe: true } as unknown as ToManager,
     ]);
     document.querySelector<HTMLElement>('[data-wc-title]')?.click();
     document.querySelector<HTMLElement>('#storybook-root')?.click();
@@ -179,7 +179,7 @@ describe('addon preview halves', () => {
     await waitFor(() =>
       posted('storyRendered').some((m) => 'id' in m && m.id === 'card--novisual'),
     );
-    const runtime = Reflect.get(globalThis, '__WEB_CATALOG__') as {
+    const runtime = Reflect.get(globalThis, '__SOROE__') as {
       visualParameters: () => unknown;
       visualViewport: (globals?: Record<string, unknown>) => unknown;
     };

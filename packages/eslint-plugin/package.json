@@ -1,14 +1,14 @@
 {
-  "name": "eslint-plugin-web-catalog",
+  "name": "eslint-plugin-soroe",
   "version": "0.0.1",
-  "description": "Lint rules for web-catalog story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
+  "description": "Lint rules for soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
   "keywords": [
     "eslint",
     "eslintplugin",
     "eslint-plugin",
     "oxlint",
     "csf",
-    "web-catalog"
+    "soroe"
   ],
   "type": "module",
   "license": "MIT",

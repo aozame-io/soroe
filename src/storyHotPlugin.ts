@@ -1,5 +1,5 @@
 /**
- * Bundler plugin for the dev server, listed in the bunfig `web-catalog dev` generates
+ * Bundler plugin for the dev server, listed in the bunfig `soroe dev` generates
  * (devBunfig.ts): story files accept their own hot updates (storyHot.ts).
  */
 import { decodeStories, STORIES_ENV } from './devBunfig';

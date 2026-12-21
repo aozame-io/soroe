@@ -1,0 +1,9 @@
+import { defineConfig } from 'soroe';
+
+export default defineConfig({
+  title: 'Vanilla & Web Components',
+  renderer: 'vanilla',
+  stories: ['src/**/*.stories.ts'],
+  // Sample addon made with `soroe init addon outline-count`.
+  addons: ['./addons/outline-count'],
+});

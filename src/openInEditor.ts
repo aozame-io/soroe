@@ -1,5 +1,5 @@
 /**
- * `POST /__web-catalog/open-in-editor` of the dev server: opens a project file in the user's
+ * `POST /__soroe/open-in-editor` of the dev server: opens a project file in the user's
  * editor with `Bun.openInEditor` (`$VISUAL` / `$EDITOR`, or `[debug] editor` in bunfig.toml), like
  * Storybook's "Open in editor".
  *
@@ -11,7 +11,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { isRecord } from './guards';
 
-export const OPEN_IN_EDITOR_ENDPOINT = '/__web-catalog/open-in-editor';
+export const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
 
 type Payload = { file: string; line?: number | undefined; column?: number | undefined };
 

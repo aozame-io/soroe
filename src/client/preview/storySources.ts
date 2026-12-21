@@ -9,7 +9,7 @@
 import type { IndexEntry } from '../../types';
 
 /** `globalThis[Symbol.for(STORY_SOURCES)]`: index path → export name → source. */
-export const STORY_SOURCES = 'web-catalog.storySources';
+export const STORY_SOURCES = 'soroe.storySources';
 
 type Registry = Map<string, Record<string, string>>;
 

@@ -19,7 +19,7 @@ story as written in the file. Change this with `parameters.docs.source`:
 | `format`    | `false` keeps the original indentation                                                      |
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

@@ -4,7 +4,7 @@
  * Vue islands, and decorators can wrap them.
  *
  * In a static build the HTML of each story's initial args is prerendered (`astro/<key>.json`);
- * in `web-catalog dev` any args are rendered on demand by the dev server.
+ * in `soroe dev` any args are rendered on demand by the dev server.
  */
 import {
   isAstroResult,
@@ -46,7 +46,7 @@ async function request(body: string, key: string): Promise<Response> {
     });
   if (keys.has(key)) return fetch(`./${STATIC_DIR}/${key}.json`);
   throw new Error(
-    "astro: a static build only has each story's initial args. Change args of .astro stories in `web-catalog dev`.",
+    "astro: a static build only has each story's initial args. Change args of .astro stories in `soroe dev`.",
   );
 }
 

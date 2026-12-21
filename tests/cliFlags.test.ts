@@ -77,12 +77,12 @@ describe('log levels', () => {
     log.info('hidden');
     applyLogLevel({ quiet: false, debug: false });
     // The config's logLevel does not override the command line
-    await Bun.write(join(dir, 'web-catalog.config.ts'), `export default { logLevel: 'silent' };`);
+    await Bun.write(join(dir, 'soroe.config.ts'), `export default { logLevel: 'silent' };`);
     await loadConfig(dir);
     log.warn('still shown');
     applyLogLevel({ loglevel: 'error', quiet: true, debug: true });
     log.warn('hidden too');
-    await rm(join(dir, 'web-catalog.config.ts'));
+    await rm(join(dir, 'soroe.config.ts'));
     expect(out.map((l) => l.split(' ').at(-1))).toEqual(['shown', 'shown']);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * `next/router` (Pages Router) for the catalog, and `web-catalog/nextjs/router.mock` (Storybook's
+ * `next/router` (Pages Router) for the catalog, and `soroe/nextjs/router.mock` (Storybook's
  * `@storybook/nextjs-vite/router.mock`). For stories without `parameters.nextjs.appDirectory`, the
  * router is Storybook's default router shallowly merged with `parameters.nextjs.router`:
  *

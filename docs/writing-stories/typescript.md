@@ -1,7 +1,7 @@
 # TypeScript
 
-web-catalog is written in TypeScript and Bun runs story files as TypeScript directly; there is no
-compiler to configure. Types for stories come from the `web-catalog` package.
+soroe is written in TypeScript and Bun runs story files as TypeScript directly; there is no
+compiler to configure. Types for stories come from the `soroe` package.
 
 ## Typing CSF 3 stories
 
@@ -10,7 +10,7 @@ TypeScript then checks every arg against the component's props, and knows which 
 meta already supplies, so stories do not have to repeat them:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -36,7 +36,7 @@ loses the knowledge of which args the meta provides.
 When stories render something other than one component, describe the args yourself:
 
 ```ts file=src/components/Banner.stories.ts
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 type Args = { text: string; dismissible: boolean };
 
@@ -54,13 +54,13 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 
 ## Other types
 
-| Type                                        | For                                             |
-| ------------------------------------------- | ----------------------------------------------- |
-| `Preview`                                   | The default export of `.web-catalog/preview.ts` |
-| `Decorator`, `Loader`… (`LoaderFunction`)   | Functions shared between files                  |
-| `StoryContext`, `PlayContext`               | The context of render, decorators, play         |
-| `ArgTypes`, `Args`, `Parameters`, `Globals` | Building blocks                                 |
-| `UserConfig`                                | What `defineConfig()` accepts                   |
+| Type                                        | For                                       |
+| ------------------------------------------- | ----------------------------------------- |
+| `Preview`                                   | The default export of `.soroe/preview.ts` |
+| `Decorator`, `Loader`… (`LoaderFunction`)   | Functions shared between files            |
+| `StoryContext`, `PlayContext`               | The context of render, decorators, play   |
+| `ArgTypes`, `Args`, `Parameters`, `Globals` | Building blocks                           |
+| `UserConfig`                                | What `defineConfig()` accepts             |
 
 [CSF Factories](./csf-factories.md) infer all of this from the preview and need no annotations.
 

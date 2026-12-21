@@ -1,26 +1,26 @@
 # ESLint plugin
 
-`eslint-plugin-web-catalog` checks story files for the mistakes that break a catalog: a missing default
+`eslint-plugin-soroe` checks story files for the mistakes that break a catalog: a missing default
 export, a `play` function that forgets to `await`, a `title` the indexer cannot read. It has the same
-rules and configs as Storybook's `eslint-plugin-storybook`, under the prefix `web-catalog/` instead of
+rules and configs as Storybook's `eslint-plugin-storybook`, under the prefix `soroe/` instead of
 `storybook/`, and works in [ESLint](https://eslint.org/), [oxlint](https://oxc.rs/docs/guide/usage/linter)
 and `bun lint`. It has no dependencies.
 
 ```sh
-bun add -d eslint-plugin-web-catalog
+bun add -d eslint-plugin-soroe
 ```
 
 ## ESLint
 
 Add a config to `eslint.config.js`. Each config applies to `*.stories.*` and `*.story.*` files, plus
-`web-catalog.config.*` for `no-uninstalled-addons`:
+`soroe.config.*` for `no-uninstalled-addons`:
 
 ```js nocheck
-import webCatalog from 'eslint-plugin-web-catalog';
+import soroe from 'eslint-plugin-soroe';
 
 export default [
   // your other configs
-  ...webCatalog.configs['flat/recommended'],
+  ...soroe.configs['flat/recommended'],
 ];
 ```
 
@@ -28,12 +28,12 @@ To change a rule, add a block for your story files after it:
 
 ```js nocheck
 export default [
-  ...webCatalog.configs['flat/recommended'],
+  ...soroe.configs['flat/recommended'],
   {
     files: ['**/*.stories.@(ts|tsx|js|jsx|mjs|cjs)'],
     rules: {
-      'web-catalog/hierarchy-separator': 'error',
-      'web-catalog/default-exports': 'off',
+      'soroe/hierarchy-separator': 'error',
+      'soroe/default-exports': 'off',
     },
   },
 ];
@@ -57,27 +57,27 @@ ESLint's `@(…)`:
 
 ```jsonc
 {
-  "jsPlugins": ["eslint-plugin-web-catalog"],
+  "jsPlugins": ["eslint-plugin-soroe"],
   "overrides": [
     {
       "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
       "rules": {
-        "web-catalog/await-interactions": "error",
-        "web-catalog/context-in-play-function": "error",
-        "web-catalog/default-exports": "error",
-        "web-catalog/hierarchy-separator": "warn",
-        "web-catalog/no-redundant-story-name": "warn",
-        "web-catalog/no-renderer-packages": "error",
-        "web-catalog/prefer-pascal-case": "warn",
-        "web-catalog/static-csf-properties": "error",
-        "web-catalog/story-exports": "error",
-        "web-catalog/use-storybook-expect": "error",
-        "web-catalog/use-storybook-testing-library": "error",
+        "soroe/await-interactions": "error",
+        "soroe/context-in-play-function": "error",
+        "soroe/default-exports": "error",
+        "soroe/hierarchy-separator": "warn",
+        "soroe/no-redundant-story-name": "warn",
+        "soroe/no-renderer-packages": "error",
+        "soroe/prefer-pascal-case": "warn",
+        "soroe/static-csf-properties": "error",
+        "soroe/story-exports": "error",
+        "soroe/use-storybook-expect": "error",
+        "soroe/use-storybook-testing-library": "error",
       },
     },
     {
-      "files": ["web-catalog.config.{js,cjs,mjs,ts}"],
-      "rules": { "web-catalog/no-uninstalled-addons": "error" },
+      "files": ["soroe.config.{js,cjs,mjs,ts}"],
+      "rules": { "soroe/no-uninstalled-addons": "error" },
     },
   ],
 }
@@ -101,14 +101,14 @@ This is `flat/recommended` written out. Run `oxlint` or `bun lint` as usual.
 | [`no-renderer-packages`](#no-renderer-packages)                   | An import from `@storybook/react` and other renderer packages    | ✅  |       |
 | [`no-stories-of`](#no-stories-of)                                 | `storiesOf`                                                      |     |       |
 | [`no-title-property-in-meta`](#no-title-property-in-meta)         | Any `title` in the meta (for auto titles only)                   |     | 💡    |
-| [`no-uninstalled-addons`](#no-uninstalled-addons)                 | An addon in `web-catalog.config.*` that is not in `package.json` | ✅  |       |
+| [`no-uninstalled-addons`](#no-uninstalled-addons)                 | An addon in `soroe.config.*` that is not in `package.json`       | ✅  |       |
 | [`prefer-pascal-case`](#prefer-pascal-case)                       | A story export that is not PascalCase                            | ✅  | 💡    |
 | [`static-csf-properties`](#static-csf-properties)                 | `title`, `id`, `tags`, `includeStories` the indexer cannot read  | ✅  | 💡    |
 | [`story-exports`](#story-exports)                                 | A story file with no story                                       | ✅  |       |
-| [`use-storybook-expect`](#use-storybook-expect)                   | `expect` not imported from `web-catalog/test`                    | ✅  |       |
+| [`use-storybook-expect`](#use-storybook-expect)                   | `expect` not imported from `soroe/test`                          | ✅  |       |
 | [`use-storybook-testing-library`](#use-storybook-testing-library) | An import from `@testing-library/*`                              | ✅  | 🔧 💡 |
 
-`web-catalog/test`, `storybook/test` and `@storybook/test` all count as the test library, so stories
+`soroe/test`, `storybook/test` and `@storybook/test` all count as the test library, so stories
 written for Storybook pass unchanged.
 
 ### await-interactions
@@ -148,12 +148,12 @@ checked against them; `as` and a type annotation widen them.
 
 ### no-renderer-packages
 
-In web-catalog, `Meta`, `StoryObj` and `Preview` come from `web-catalog`
+In soroe, `Meta`, `StoryObj` and `Preview` come from `soroe`
 ([Migrate from Storybook](../../migration.md)).
 
 ### no-stories-of
 
-`storiesOf` was removed in Storybook 8 and web-catalog never had it.
+`storiesOf` was removed in Storybook 8 and soroe never had it.
 
 ### no-title-property-in-meta
 
@@ -161,13 +161,13 @@ For projects that use only [automatic titles](../sidebar-and-urls.md).
 
 ### no-uninstalled-addons
 
-Reads `addons` in `web-catalog.config.*` (`defineConfig({ addons })`, a plain object, or
+Reads `addons` in `soroe.config.*` (`defineConfig({ addons })`, a plain object, or
 `export const addons`) and checks each package against `dependencies` and `devDependencies` of
 `./package.json`. Local paths are skipped. Options:
 
 ```jsonc
 {
-  "web-catalog/no-uninstalled-addons": [
+  "soroe/no-uninstalled-addons": [
     "error",
     { "packageJsonLocation": "../../package.json", "ignore": ["my-addon"] },
   ],
@@ -181,7 +181,7 @@ are not stories.
 
 ### static-csf-properties
 
-web-catalog indexes story files without running them, so these must be written out:
+soroe indexes story files without running them, so these must be written out:
 
 - `title` and `id`: a string literal
 - `tags` (meta and story): an array of string literals
@@ -192,7 +192,7 @@ something other than an object, a `preview` not imported from the preview file, 
 assignment (`Primary.tags = […]`).
 
 **Differs from Storybook:** Storybook's indexer also follows a top-level `const` (`title: TITLE`), a
-single string in `includeStories`, and `Primary.tags = [...]`. web-catalog's indexer does not yet, so
+single string in `includeStories`, and `Primary.tags = [...]`. soroe's indexer does not yet, so
 the rule reports them.
 
 ### story-exports
@@ -202,20 +202,20 @@ message says so.
 
 ### use-storybook-expect
 
-The `expect` from `web-catalog/test` is the one the Interactions panel records.
+The `expect` from `soroe/test` is the one the Interactions panel records.
 
 ### use-storybook-testing-library
 
-`web-catalog/test` has the Testing Library queries, `userEvent` and `waitFor`, instrumented for the
+`soroe/test` has the Testing Library queries, `userEvent` and `waitFor`, instrumented for the
 Interactions panel. The fix rewrites the import, and turns a default import into a named one.
 
 ## Differences from eslint-plugin-storybook
 
-- The prefix is `web-catalog/`; the rule names, configs, options and messages are the same, with
-  `web-catalog/test` where Storybook says `storybook/test`.
-- `no-uninstalled-addons` checks `web-catalog.config.*` instead of `.storybook/main.*`, and compares the
-  package name, so `web-catalog/addons/themes` counts as installed with `web-catalog`.
+- The prefix is `soroe/`; the rule names, configs, options and messages are the same, with
+  `soroe/test` where Storybook says `storybook/test`.
+- `no-uninstalled-addons` checks `soroe.config.*` instead of `.storybook/main.*`, and compares the
+  package name, so `soroe/addons/themes` counts as installed with `soroe`.
 - `await-interactions` reports in every story file. Storybook's rule only runs when the file's last
   import brings `userEvent` or `expect` from its test library.
-- `static-csf-properties` follows web-catalog's indexer (above).
+- `static-csf-properties` follows soroe's indexer (above).
 - MDX files are not linted, as in Storybook.

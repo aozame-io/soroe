@@ -1,4 +1,4 @@
-/** Reads `web-catalog.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
+/** Reads `soroe.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 import { toAddons, toFeatures } from './addonResolve';
 import type { HtmlOption, UserConfig, VisualConfig } from './define';
 import { publicEnv } from './frameworks/env';

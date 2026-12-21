@@ -1,12 +1,12 @@
 /**
  * Compat mode (`managerMode: 'react'`): Bun plugin that points Storybook's import paths at
- * web-catalog's stand-ins, and `react` / `react-dom` at the project's own copy (one React).
+ * soroe's stand-ins, and `react` / `react-dom` at the project's own copy (one React).
  */
 import type { BunPlugin } from 'bun';
 
 import { ownPath, type OwnModule } from '../ownPaths';
 
-/** Storybook module → web-catalog's stand-in (both the `storybook/*` and the older `@storybook/*` names). */
+/** Storybook module → soroe's stand-in (both the `storybook/*` and the older `@storybook/*` names). */
 const STORYBOOK_MODULES: Readonly<Record<string, OwnModule>> = {
   'storybook/manager-api': '#internal/compat/managerApi',
   'storybook/internal/manager-api': '#internal/compat/managerApi',
@@ -36,11 +36,11 @@ const FILTER = new RegExp(`^(?:${Object.keys(STORYBOOK_MODULES).map(escape).join
 /** Light mode: a Storybook import fails with a hint instead of "could not resolve". */
 export function lightModeGuard(): BunPlugin {
   return {
-    name: 'web-catalog-light-manager',
+    name: 'soroe-light-manager',
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => {
         throw new Error(
-          `${args.importer} imports ${args.path}, a Storybook React addon module. Set managerMode: 'react' in web-catalog.config.ts to use React addons.`,
+          `${args.importer} imports ${args.path}, a Storybook React addon module. Set managerMode: 'react' in soroe.config.ts to use React addons.`,
         );
       });
     },
@@ -50,7 +50,7 @@ export function lightModeGuard(): BunPlugin {
 /** `react` and `react-dom` (and their subpaths) from `root`, so addons and the stand-ins share them. */
 export function storybookCompat(root: string): BunPlugin {
   return {
-    name: 'web-catalog-storybook-compat',
+    name: 'soroe-storybook-compat',
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/compat/empty'),

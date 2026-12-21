@@ -1,5 +1,5 @@
 /**
- * Taking the screenshots of `web-catalog test --visual` through the Chrome DevTools Protocol:
+ * Taking the screenshots of `soroe test --visual` through the Chrome DevTools Protocol:
  * viewport and media emulation, what to capture (modes, viewports, the story's box), and retaking
  * until the page holds still.
  */
@@ -54,7 +54,7 @@ export async function prepare(
 ): Promise<{ area: Area; ignore: Area[] }> {
   const options = { mask: s.mask, ignore: s.ignoreSelectors, cropToViewport: s.cropToViewport };
   const raw: unknown = await view.evaluate(
-    `globalThis.__WEB_CATALOG__.prepareCapture(${JSON.stringify(options)})`,
+    `globalThis.__SOROE__.prepareCapture(${JSON.stringify(options)})`,
   );
   const ignore: unknown = isRecord(raw) ? raw['ignore'] : undefined;
   if (!isArea(raw)) throw new Error('the preview did not report the area to capture');
@@ -116,7 +116,7 @@ async function pageViewport(
   globals: Record<string, unknown> = {},
 ): Promise<Viewport | undefined> {
   const raw: unknown = await view.evaluate(
-    `globalThis.__WEB_CATALOG__.visualViewport(${JSON.stringify(globals)})`,
+    `globalThis.__SOROE__.visualViewport(${JSON.stringify(globals)})`,
   );
   return toViewport(raw);
 }

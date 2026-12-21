@@ -84,21 +84,16 @@ export type ResolvedConfig = {
   logLevel: LogLevel | undefined;
 };
 
-const CONFIG_FILES = [
-  'web-catalog.config.ts',
-  'web-catalog.config.tsx',
-  'web-catalog.config.js',
-  'web-catalog.config.mjs',
-];
+const CONFIG_FILES = ['soroe.config.ts', 'soroe.config.tsx', 'soroe.config.js', 'soroe.config.mjs'];
 const MANAGER_FILES = [
-  '.web-catalog/manager.ts',
-  '.web-catalog/manager.tsx',
-  '.web-catalog/manager.js',
+  '.soroe/manager.ts',
+  '.soroe/manager.tsx',
+  '.soroe/manager.js',
   'catalog.manager.ts',
 ];
 const PREVIEW_FILES = [
-  '.web-catalog/preview.ts',
-  '.web-catalog/preview.tsx',
+  '.soroe/preview.ts',
+  '.soroe/preview.tsx',
   'catalog.preview.ts',
   'catalog.preview.tsx',
 ];
@@ -171,7 +166,7 @@ export async function loadConfig(
     manager,
     staticDirs,
     outDir: abs(user.outDir ?? 'catalog-static'),
-    title: user.title ?? 'Web Catalog',
+    title: user.title ?? 'Soroe',
     port: user.port ?? 6006,
     previewHead: resolveHtml(user.previewHead),
     previewBody: resolveHtml(user.previewBody),
@@ -201,7 +196,7 @@ export async function loadConfig(
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
-    cacheDir: join(root, 'node_modules', '.cache', 'web-catalog'),
+    cacheDir: join(root, 'node_modules', '.cache', 'soroe'),
     logLevel: user.logLevel,
   };
 }

@@ -4,8 +4,8 @@ Components written with `hono/jsx/dom` render in the browser like any other rend
 renderer and compile JSX to `hono/jsx/dom`, in `tsconfig.json` (`"jsxImportSource": "hono/jsx/dom"`)
 or with a pragma per file:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: 'hono' });
 ```
@@ -15,7 +15,7 @@ export default defineConfig({ renderer: 'hono' });
   "name": "hono-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "hono": "*", "web-catalog": "*" }
+  "devDependencies": { "hono": "*", "soroe": "*" }
 }
 ```
 
@@ -45,8 +45,8 @@ export function Toggle({ label, defaultOn = false, onToggle }: ToggleProps) {
 
 ```tsx file=src/components/Toggle.stories.tsx
 /** @jsxImportSource hono/jsx/dom */
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, fn } from 'soroe/test';
 
 import { Toggle } from './Toggle';
 

@@ -49,7 +49,7 @@ export const ChromaticModes = {
   parameters: { chromatic: { modes: { dark: { theme: 'dark' } } } },
 };
 export const Flag = {
-  render: () => '<p>' + (globalThis.__WEB_CATALOG_VISUAL_TEST__ === true ? 'visual' : 'plain') + '</p>',
+  render: () => '<p>' + (globalThis.__SOROE_VISUAL_TEST__ === true ? 'visual' : 'plain') + '</p>',
 };
 export const Print = {
   render: () => '<style>@media print { .ink { color: #c00 } }</style><p class="ink">ink</p>',

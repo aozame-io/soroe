@@ -4,19 +4,19 @@ Code in the canvas runs in the browser, where `process.env` does not exist. As i
 whose names start with `STORYBOOK_` (in the shell or in `.env` files) are available to stories as
 `process.env.STORYBOOK_NAME`, and the `env` option adds more:
 
-```ts file=web-catalog.config.ts project=env
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts project=env
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   env: (env) => ({ ...env, API_URL: process.env['API_URL'] ?? 'https://api.example.com' }),
 });
 ```
 
-`env` can also be an object of names and values. For other expressions, replace them with `define` in `web-catalog.config.ts`; the values are inserted as code, so strings
+`env` can also be an object of names and values. For other expressions, replace them with `define` in `soroe.config.ts`; the values are inserted as code, so strings
 must be JSON-encoded:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   define: {

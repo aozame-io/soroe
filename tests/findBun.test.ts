@@ -7,7 +7,7 @@ import { atLeast, findBun, minBunVersion, parseVersion, platformPackages } from 
 type Probe = Parameters<typeof findBun>[0];
 
 const BIG = 50_000_000;
-const from = '/app/node_modules/web-catalog/package.json';
+const from = '/app/node_modules/soroe/package.json';
 const options = { from, minVersion: '1.5.0' };
 
 /** 何も見つからない手元。必要なところだけ上書きして使う */
@@ -78,10 +78,10 @@ describe('platformPackages', () => {
 });
 
 describe('findBun', () => {
-  test('WEB_CATALOG_BUN wins over everything', () => {
+  test('SOROE_BUN wins over everything', () => {
     const found = findBun(
       probe({
-        env: { WEB_CATALOG_BUN: '/opt/bun' },
+        env: { SOROE_BUN: '/opt/bun' },
         selfBun: '/self',
         which: () => '/usr/bin/bun',
         versionOf: () => '9.9.9',
@@ -213,8 +213,8 @@ describe('explainMissing', () => {
     expect(text).toContain('bun を取ってこられませんでした');
     expect(text).toContain('    npm pack に失敗しました\n    E403');
     expect(text).toContain('npm i -D @oven/bun-linux-x64@1.5.0');
-    expect(text).toContain('WEB_CATALOG_CACHE_DIR');
-    expect(text).toContain('WEB_CATALOG_BUN');
+    expect(text).toContain('SOROE_CACHE_DIR');
+    expect(text).toContain('SOROE_BUN');
     expect(text).not.toContain('postinstall');
     expect(explainMissing(probe(), options, 'offline')).toContain('    offline');
     expect(explainMissing(probe(), options)).not.toContain('    undefined');

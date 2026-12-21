@@ -43,8 +43,8 @@ function about(): Node {
   return h(
     'div',
     { class: 'wc-about' },
-    h('h1', { class: 'wc-about-title' }, h('span', { class: 'wc-logo-mark' }, '◆'), 'web-catalog'),
-    h('p', null, `You are on web-catalog ${config.version}.`),
+    h('h1', { class: 'wc-about-title' }, h('span', { class: 'wc-logo-mark' }, '◆'), 'soroe'),
+    h('p', null, `You are on soroe ${config.version}.`),
     h(
       'p',
       null,
@@ -52,7 +52,7 @@ function about(): Node {
         'a',
         {
           class: 'wc-btn',
-          href: 'https://www.npmjs.com/package/web-catalog',
+          href: 'https://www.npmjs.com/package/soroe',
           target: '_blank',
           rel: 'noreferrer',
         },

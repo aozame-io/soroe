@@ -4,14 +4,14 @@ The pseudo-states addon shows components in states that normally need a pointer 
 `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:visited`, `:link` and `:target`.
 Toggle them from the toolbar, or fix them in a story:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/pseudo-states'] });
+export default defineConfig({ addons: ['soroe/addons/pseudo-states'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import './button.css';
 

@@ -1,12 +1,12 @@
 /**
  * Bun bundler plugin for Vue single-file components (`.vue`).
  *
- * List it in the project's bunfig.toml; `web-catalog dev` (Bun's dev server)
- * and `web-catalog build` both read it from there:
+ * List it in the project's bunfig.toml; `soroe dev` (Bun's dev server)
+ * and `soroe build` both read it from there:
  *
  * ```toml
  * [serve.static]
- * plugins = ["web-catalog/plugins/vue"]
+ * plugins = ["soroe/plugins/vue"]
  * ```
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
@@ -26,7 +26,7 @@ import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
 
-const STYLE_NAMESPACE = 'web-catalog-vue-style';
+const STYLE_NAMESPACE = 'soroe-vue-style';
 const STYLE_PREFIX = 'vue-style:';
 
 /** Short, stable id per file: Vue uses it for scoped CSS (`data-v-<id>`). */
@@ -125,7 +125,7 @@ function fullBuild(root: string, importer: string): string | undefined {
 }
 
 /**
- * `vue` → the project's full build, for every importer, so web-catalog's renderer and the stories
+ * `vue` → the project's full build, for every importer, so soroe's renderer and the stories
  * share it. Register it before other `vue` resolvers.
  */
 export function setupVueFullBuild(build: PluginBuilder): void {
@@ -173,7 +173,7 @@ export function setupVue(
 }
 
 const vuePlugin: BunPlugin = {
-  name: 'web-catalog:vue',
+  name: 'soroe:vue',
   setup: (build) => setupVue(build),
 };
 

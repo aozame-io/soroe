@@ -22,11 +22,11 @@ const dir = mkdtempSync(join(tmpdir(), 'wc-eslint-runtimes-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const FILES: Record<string, string> = {
-  'package.json': JSON.stringify({ name: 'sample', devDependencies: { 'web-catalog': '0.0.1' } }),
-  'web-catalog.config.ts':
-    "export default defineConfig({ addons: ['web-catalog/addons/themes', 'typo-addon'] });\n",
+  'package.json': JSON.stringify({ name: 'sample', devDependencies: { soroe: '0.0.1' } }),
+  'soroe.config.ts':
+    "export default defineConfig({ addons: ['soroe/addons/themes', 'typo-addon'] });\n",
   'src/Button.stories.ts': [
-    "import { userEvent } from 'web-catalog/test';",
+    "import { userEvent } from 'soroe/test';",
     "import { Button } from './Button';",
     '',
     "export default { title: 'Examples|Button', component: Button };",
@@ -61,7 +61,7 @@ const EXPECTED = [
   'src/Empty.stories.ts:1 default-exports',
   'src/Empty.stories.ts:1 use-storybook-testing-library',
   'src/Empty.stories.ts:2 no-renderer-packages',
-  'web-catalog.config.ts:1 no-uninstalled-addons',
+  'soroe.config.ts:1 no-uninstalled-addons',
 ].toSorted();
 
 type Found = { file: string; line: number; rule: string };
@@ -69,7 +69,7 @@ const format = (found: Found[]): string[] =>
   found
     .map(
       (f) =>
-        `${f.file.replace(`${dir}/`, '')}:${f.line} ${f.rule.replaceAll(/^web-catalog[/(]|\)$/gu, '')}`,
+        `${f.file.replace(`${dir}/`, '')}:${f.line} ${f.rule.replaceAll(/^soroe[/(]|\)$/gu, '')}`,
     )
     .toSorted();
 
@@ -86,8 +86,8 @@ function oxlintStyle(cmd: string[]): string[] {
           rules: configs['flat/recommended'][1]?.rules,
         },
         {
-          files: ['web-catalog.config.{js,cjs,mjs,ts}'],
-          rules: { 'web-catalog/no-uninstalled-addons': 'error' },
+          files: ['soroe.config.{js,cjs,mjs,ts}'],
+          rules: { 'soroe/no-uninstalled-addons': 'error' },
         },
       ],
     }),
@@ -102,7 +102,7 @@ function oxlintStyle(cmd: string[]): string[] {
   };
   return format(
     json.diagnostics.flatMap((d) =>
-      d.code?.startsWith('web-catalog') === true
+      d.code?.startsWith('soroe') === true
         ? [{ file: d.filename, line: d.labels[0]?.span.line ?? 0, rule: d.code }]
         : [],
     ),

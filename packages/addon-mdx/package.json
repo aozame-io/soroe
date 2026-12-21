@@ -1,7 +1,7 @@
 {
-  "name": "web-catalog-addon-mdx",
+  "name": "soroe-addon-mdx",
   "version": "0.0.1",
-  "description": "MDX docs pages for web-catalog, compiled with satteri (Rust) or @mdx-js/mdx",
+  "description": "MDX docs pages for soroe, compiled with satteri (Rust) or @mdx-js/mdx",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -24,16 +24,16 @@
   "dependencies": {
     "satteri": "^0.11.7"
   },
-  "//peerDependencies": "web-catalog は使う側が必ず入れている（この addon は web-catalog が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "//peerDependencies": "soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
     "@mdx-js/mdx": ">=3",
-    "web-catalog": ">=0.0.1"
+    "soroe": ">=0.0.1"
   },
   "peerDependenciesMeta": {
     "@mdx-js/mdx": {
       "optional": true
     },
-    "web-catalog": {
+    "soroe": {
       "optional": true
     }
   },

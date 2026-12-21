@@ -1,5 +1,5 @@
 /**
- * `$app/navigation` (and `web-catalog/sveltekit/navigation.mock`), as Storybook's SvelteKit
+ * `$app/navigation` (and `soroe/sveltekit/navigation.mock`), as Storybook's SvelteKit
  * framework mocks it (src/mocks/app/navigation.ts): every export is a spy. The calls that navigate
  * or reload are named `$app/navigation::<name>` and show up in the Actions panel; give them an
  * implementation with `mocked(goto).mockImplementation(...)` in `beforeEach`. The catalog never

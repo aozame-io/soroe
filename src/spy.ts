@@ -1,10 +1,10 @@
 /**
- * The spies of `web-catalog` and `web-catalog/test`, as in Storybook's `storybook/test`
+ * The spies of `soroe` and `soroe/test`, as in Storybook's `storybook/test`
  * (core/src/test/spy.ts): Vitest's mocks, kept in a registry of our own.
  *
  * @vitest/spy stopped tracking `fn()` mocks for `restoreAllMocks()` in Vitest 4, so the helpers
  * below go through every mock made by `fn()` / `spyOn()` (and the framework / module mocks, which
- * use `fn()` too) and reset it between stories. Loaded without the rest of `web-catalog/test`
+ * use `fn()` too) and reset it between stories. Loaded without the rest of `soroe/test`
  * (vendor/spy.js shares its copy of @vitest/spy with vendor/testing.js).
  */
 import {
@@ -28,7 +28,7 @@ export type Mock<T extends Procedure = Procedure> = {
   (...args: Parameters<T>): ReturnType<T>;
 } & MockInstance<T>;
 
-const REGISTRY = Symbol.for('web-catalog/mocks');
+const REGISTRY = Symbol.for('soroe/mocks');
 
 /** Shared through globalThis: a second copy of this module (another URL) uses the same mocks. */
 function mocks(): Set<MockInstance> {

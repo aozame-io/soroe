@@ -1,10 +1,10 @@
 # Renderer
 
-A renderer mounts what a story returns into the canvas. To support a UI library web-catalog does not
+A renderer mounts what a story returns into the canvas. To support a UI library soroe does not
 ship a renderer for, write a module that implements `RendererModule` and point `renderer` at it.
 
 ```ts file=renderer.ts
-import type { RendererModule } from 'web-catalog';
+import type { RendererModule } from 'soroe';
 
 type Template = { html: string; onMount?: (root: HTMLElement) => void };
 
@@ -29,14 +29,14 @@ export const defaultRender: RendererModule['defaultRender'] = (component, args) 
   typeof component === 'function' ? component(args) : undefined;
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({ renderer: './renderer.ts' });
 ```
 
 ```ts file=src/components/Greeting.stories.ts
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 type Args = { name: string };
 

@@ -1,17 +1,17 @@
 # Migrate from Storybook
 
-web-catalog reads Component Story Format files, uses Storybook's story ids, and offers the same APIs
+soroe reads Component Story Format files, uses Storybook's story ids, and offers the same APIs
 under its own module names. Moving a Storybook project over is mostly a matter of moving two config
 files and rewriting imports.
 
 ## 1. Install and keep your stories where they are
 
 ```sh
-bun add -d web-catalog
+bun add -d soroe
 ```
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   // The globs from .storybook/main.ts
@@ -26,38 +26,38 @@ preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/inde
 
 ## 2. Move the config files
 
-| Storybook                      | web-catalog                                                                                 |
+| Storybook                      | soroe                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `web-catalog.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))   |
-| `.storybook/preview.ts(x)`     | `.web-catalog/preview.ts(x)`, unchanged apart from imports                                  |
-| `.storybook/manager.ts`        | `.web-catalog/manager.ts`                                                                   |
+| `.storybook/main.ts`           | `soroe.config.ts` ([options](./api/main-config.md#compared-with-storybooks-maints))         |
+| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`, unchanged apart from imports                                        |
+| `.storybook/manager.ts`        | `.soroe/manager.ts`                                                                         |
 | `.storybook/preview-head.html` | `previewHead` in the config                                                                 |
 | `staticDirs: ['public']`       | `staticDirs: ['public']` (or nothing: `public/` is used automatically)                      |
 | `viteFinal` / `webpackFinal`   | Bun plugins in `bunfig.toml` ([Configure](./configure/index.md#bundler-plugins-bunfigtoml)) |
 
 ## 3. Rewrite imports
 
-| Storybook                                                                    | web-catalog                          |
-| ---------------------------------------------------------------------------- | ------------------------------------ |
-| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `web-catalog`                        |
-| `storybook/test`                                                             | `web-catalog/test`                   |
-| `storybook/preview-api`                                                      | `web-catalog/preview-api`            |
-| `storybook/manager-api`                                                      | `web-catalog/manager`                |
-| `storybook/theming`                                                          | `web-catalog/theming`                |
-| `storybook/highlight`                                                        | `web-catalog/highlight`              |
-| `storybook/internal/core-events`                                             | `web-catalog/core-events`            |
-| `@storybook/addon-docs/blocks`                                               | `web-catalog/blocks`                 |
-| `@storybook/addon-themes`                                                    | `web-catalog/addons/themes`          |
-| `@storybook/addon-links`                                                     | `web-catalog/addons/links`           |
-| `storybook-dark-mode`                                                        | `web-catalog/addons/dark-mode`       |
-| `storybook-addon-remix-react-router`                                         | `web-catalog/addons/react-router`    |
-| `storybook-react-i18next`                                                    | `web-catalog/addons/react-i18next`   |
-| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `web-catalog/nextjs/navigation.mock` |
+| Storybook                                                                    | soroe                          |
+| ---------------------------------------------------------------------------- | ------------------------------ |
+| `@storybook/react` (`Meta`, `StoryObj`, `Preview`), `@storybook/<framework>` | `soroe`                        |
+| `storybook/test`                                                             | `soroe/test`                   |
+| `storybook/preview-api`                                                      | `soroe/preview-api`            |
+| `storybook/manager-api`                                                      | `soroe/manager`                |
+| `storybook/theming`                                                          | `soroe/theming`                |
+| `storybook/highlight`                                                        | `soroe/highlight`              |
+| `storybook/internal/core-events`                                             | `soroe/core-events`            |
+| `@storybook/addon-docs/blocks`                                               | `soroe/blocks`                 |
+| `@storybook/addon-themes`                                                    | `soroe/addons/themes`          |
+| `@storybook/addon-links`                                                     | `soroe/addons/links`           |
+| `storybook-dark-mode`                                                        | `soroe/addons/dark-mode`       |
+| `storybook-addon-remix-react-router`                                         | `soroe/addons/react-router`    |
+| `storybook-react-i18next`                                                    | `soroe/addons/react-i18next`   |
+| `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `soroe/nextjs/navigation.mock` |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
 If you use `eslint-plugin-storybook`, switch to
-[`eslint-plugin-web-catalog`](./configure/integration/eslint-plugin.md): the same rules under `web-catalog/`.
+[`eslint-plugin-soroe`](./configure/integration/eslint-plugin.md): the same rules under `soroe/`.
 Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that are left.
 
 ## 4. Addons
@@ -65,14 +65,14 @@ Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that a
 The `addons` list can stay as it is: the names below are understood without installing the packages
 ([Storybook addon names](./addons/index.md#storybook-addon-names)).
 
-| Storybook addon                                                                                 | web-catalog                                                                                                      |
+| Storybook addon                                                                                 | soroe                                                                                                            |
 | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)    | Built in ([Essentials](./essentials/index.md))                                                                   |
 | `@storybook/addon-a11y`                                                                         | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
 | Interactions                                                                                    | Built in                                                                                                         |
-| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `web-catalog-addon-mdx` ([MDX](./writing-docs/mdx.md))                                  |
-| `@storybook/addon-vitest`                                                                       | `web-catalog/vitest`, or `web-catalog test`                                                                      |
-| `@storybook/addon-coverage`                                                                     | Built in: `web-catalog test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                      |
+| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `soroe-addon-mdx` ([MDX](./writing-docs/mdx.md))                                        |
+| `@storybook/addon-vitest`                                                                       | `soroe/vitest`, or `soroe test`                                                                                  |
+| `@storybook/addon-coverage`                                                                     | Built in: `soroe test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                            |
 | themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next | [Bundled addons](./addons/index.md#bundled-addons)                                                               |
 | `msw-storybook-addon`                                                                           | Works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
 | Other React addons                                                                              | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))  |
@@ -85,7 +85,7 @@ The `addons` list can stay as it is: the names below are understood without inst
 - `title`, `tags`, `name`, `id` and `includeStories` / `excludeStories` must be literals: story files
   are indexed without running them.
 - The catalog UI follows the OS light/dark setting, like Storybook's default theme.
-- Use `fn` from `web-catalog/test` in stories, and always `await expect(...)` in play functions, as in
+- Use `fn` from `soroe/test` in stories, and always `await expect(...)` in play functions, as in
   Storybook 9 and later.
 
 Features that are not available yet are listed at the end of each page, and all together in the

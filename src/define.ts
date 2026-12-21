@@ -27,7 +27,7 @@ export type UserConfig = {
   stories?: StoriesEntry[] | undefined;
   /**
    * Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs the MDX addon,
-   * `web-catalog-addon-mdx`). Or Storybook's `docs` options (`{ defaultName, docsMode }`), with
+   * `soroe-addon-mdx`). Or Storybook's `docs` options (`{ defaultName, docsMode }`), with
    * the default globs.
    */
   docs?: string[] | DocsOptions | undefined;
@@ -37,7 +37,7 @@ export type UserConfig = {
   preview?: string | undefined;
   /**
    * Manager UI file, run in the catalog UI before it starts. Like `.storybook/manager.ts`:
-   * call `addons.setConfig({ theme })` from `web-catalog/manager` there. Default `.web-catalog/manager.ts`.
+   * call `addons.setConfig({ theme })` from `soroe/manager` there. Default `.soroe/manager.ts`.
    */
   manager?: string | undefined;
   /**
@@ -46,7 +46,7 @@ export type UserConfig = {
    * Default: `public/` when the project has one.
    */
   staticDirs?: StaticDirEntry[] | undefined;
-  /** Output directory for `web-catalog build`. */
+  /** Output directory for `soroe build`. */
   outDir?: string | undefined;
   /** Title shown in the manager UI. */
   title?: string | undefined;
@@ -80,7 +80,7 @@ export type UserConfig = {
    */
   mocks?: (string | { path: string; spy?: boolean | undefined })[] | undefined;
   /**
-   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'web-catalog/addons/themes'`,
+   * Addons, as Storybook's `addons` in main.ts: a package name or path (`'soroe/addons/themes'`,
    * `'./my-addon'`) whose `manager` / `preview` / `preset` entry points are loaded, a preset file
    * (`'./my-addon/preset.ts'`), or `{ name, options }`. Relative paths start at the project root.
    */
@@ -108,7 +108,7 @@ export type UserConfig = {
    */
   typescript?: { reactDocgen?: false | 'react-docgen-typescript' | undefined } | undefined;
   /**
-   * `'light'` (default): the manager UI has no framework; addons use `web-catalog/manager` and
+   * `'light'` (default): the manager UI has no framework; addons use `soroe/manager` and
    * return DOM. `'react'`: also loads React in the manager so that Storybook's React addons
    * (`storybook/manager-api`, `storybook/theming`, `storybook/internal/components`) work.
    * Needs `react` and `react-dom` in the project. See docs/addons/storybook-addons.md for what is supported.
@@ -116,11 +116,11 @@ export type UserConfig = {
   managerMode?: 'light' | 'react' | undefined;
   /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
-   * Works with web-catalog and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
+   * Works with soroe and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
    * `false` turns a ref off.
    */
   refs?: Record<string, RefConfig | false> | undefined;
-  /** Visual tests (`web-catalog test --visual`): defaults for every story, plus where files go. */
+  /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
   /** Storybook's `build` options: `test` is what `build --test` leaves out (all on by default). */
   build?: { test?: TestBuildOptions | undefined } | undefined;

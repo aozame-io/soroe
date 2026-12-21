@@ -1,7 +1,7 @@
 /**
  * Svelte 5 renderer. A story returns `{ Component, props }` (the Storybook Svelte
  * shape); without a render function the meta's `component` gets the args as props.
- * `.svelte` files need the `web-catalog/plugins/svelte` bundler plugin.
+ * `.svelte` files need the `soroe/plugins/svelte` bundler plugin.
  *
  * Props are handed to the component through a reactive map, so new args update
  * the mounted component in place and its state survives.

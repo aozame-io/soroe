@@ -1,5 +1,5 @@
 /**
- * `web-catalog init addon [name]`: scaffolds a local addon in `addons/<name>/`, like Storybook's
+ * `soroe init addon [name]`: scaffolds a local addon in `addons/<name>/`, like Storybook's
  * addon-kit: a toolbar toggle (global), a panel (parameter + events from the preview) and a
  * preview decorator, all written with the Storybook-shaped API.
  */
@@ -30,7 +30,7 @@ import {
   useChannel,
   useGlobals,
   useParameter,
-} from 'web-catalog/manager';
+} from 'soroe/manager';
 
 import { ADDON_ID, EVENTS, GLOBAL_KEY, PANEL_ID, PARAM_KEY, TOOL_ID } from './constants';
 
@@ -75,8 +75,8 @@ addons.register(ADDON_ID, () => {
 `;
 
 const PREVIEW = `/** Preview half: runs in the canvas iframe, with the same exports as a preview file. */
-import type { Decorator } from 'web-catalog';
-import { addons, useEffect, useGlobals } from 'web-catalog/preview-api';
+import type { Decorator } from 'soroe';
+import { addons, useEffect, useGlobals } from 'soroe/preview-api';
 
 import { EVENTS, GLOBAL_KEY } from './constants';
 
@@ -143,5 +143,5 @@ export async function initAddon(cwd: string, name = 'my-addon'): Promise<void> {
       log.info(`created ${rel}`);
     }),
   );
-  log.info(`done. Add ${log.bold(`'./addons/${name}'`)} to \`addons\` in web-catalog.config.ts`);
+  log.info(`done. Add ${log.bold(`'./addons/${name}'`)} to \`addons\` in soroe.config.ts`);
 }

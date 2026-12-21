@@ -1,4 +1,4 @@
-# web-catalog
+# soroe
 
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.
@@ -14,23 +14,23 @@ isolation, with the stories you already write for Storybook.
 - **Light at runtime**: the catalog UI uses no framework, and the testing libraries and axe-core are
   bundled in the package, so installing it adds no dependencies.
 - **Testing included**: interaction tests, accessibility checks and visual regression tests, run in
-  headless Chrome with `web-catalog test`, or with Vitest and bun test.
+  headless Chrome with `soroe test`, or with Vitest and bun test.
 
 ## Quick start
 
 ```sh
-bun add -d web-catalog
-bunx web-catalog init     # config, preview file and an example story
-bunx web-catalog dev      # http://localhost:6006
-bunx web-catalog build    # static catalog in catalog-static/
-bunx web-catalog test     # render every story, run play functions and a11y checks
+bun add -d soroe
+bunx soroe init     # config, preview file and an example story
+bunx soroe dev      # http://localhost:6006
+bunx soroe build    # static catalog in catalog-static/
+bunx soroe test     # render every story, run play functions and a11y checks
 ```
 
-npm, pnpm and Yarn work too: the `web-catalog` command finds Bun, or downloads it once.
+npm, pnpm and Yarn work too: the `soroe` command finds Bun, or downloads it once.
 
 ```tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, fn } from 'soroe/test';
 
 import { Button } from './Button';
 

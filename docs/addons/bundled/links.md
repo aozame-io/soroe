@@ -2,15 +2,15 @@
 
 The links addon lets a story open another story, for example to walk through a flow.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/links'] });
+export default defineConfig({ addons: ['soroe/addons/links'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { linkTo } from 'web-catalog/addons/links';
+import type { Meta, StoryObj } from 'soroe';
+import { linkTo } from 'soroe/addons/links';
 
 import { Button } from './Button';
 

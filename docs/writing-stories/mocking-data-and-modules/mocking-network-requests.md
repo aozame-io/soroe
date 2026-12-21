@@ -1,7 +1,7 @@
 # Mocking network requests
 
 For components that fetch their own data, answer the requests in the story instead of changing the
-component. web-catalog uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
+component. soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW) and
 [msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon), the same packages a Storybook
 project uses, so an existing MSW setup moves over unchanged.
 
@@ -16,8 +16,8 @@ bunx msw init public
 
 Serve that folder and register the addon:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   // mockServiceWorker.js must be served from the site root
@@ -28,9 +28,9 @@ export default defineConfig({
 
 Then start the worker from the preview file with the addon's loader:
 
-```ts file=.web-catalog/preview.ts
+```ts file=.soroe/preview.ts
 import { mswLoader } from 'msw-storybook-addon/csf3';
-import type { Preview } from 'web-catalog';
+import type { Preview } from 'soroe';
 
 const preview: Preview = { loaders: [mswLoader()] };
 export default preview;
@@ -42,7 +42,7 @@ compatibility plugin to your `bunfig.toml`:
 
 ```toml
 [serve.static]
-plugins = ["web-catalog/storybook-compat"]
+plugins = ["soroe/storybook-compat"]
 ```
 
 ## Write handlers
@@ -51,8 +51,8 @@ Handlers go in `parameters.msw` and use MSW's own `http`, `graphql`, `HttpRespon
 
 ```tsx file=src/components/UserProfile.stories.tsx
 import { delay, http, HttpResponse } from 'msw';
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect } from 'soroe/test';
 
 import { UserProfile } from './UserProfile';
 
@@ -153,4 +153,4 @@ await mock.module('msw/browser', async () => {
 preload = ["./happydom.ts", "./msw-node.ts"]
 ```
 
-`web-catalog test` runs in a real browser, so it uses the service worker like the catalog does.
+`soroe test` runs in a real browser, so it uses the service worker like the catalog does.

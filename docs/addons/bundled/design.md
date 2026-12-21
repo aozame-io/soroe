@@ -3,14 +3,14 @@
 The design addon adds a **Design** panel that shows the design next to the story: a Figma frame, an
 image, any page in an iframe, or a plain link.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
-export default defineConfig({ addons: ['web-catalog/addons/design'] });
+export default defineConfig({ addons: ['soroe/addons/design'] });
 ```
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

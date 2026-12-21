@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, userEvent, within } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, userEvent, within } from 'soroe/test';
 
 import PostCard from './PostCard.svelte';
 

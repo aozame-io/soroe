@@ -1,6 +1,6 @@
 /**
  * CSF Factories (Storybook's CSF 4): `definePreview` → `preview.meta` → `meta.story`, `.extend`,
- * `.test`, and how the rest of web-catalog reads them (annotations, index, sidebar, story tests).
+ * `.test`, and how the rest of soroe reads them (annotations, index, sidebar, story tests).
  */
 import { describe, expect, test } from 'bun:test';
 

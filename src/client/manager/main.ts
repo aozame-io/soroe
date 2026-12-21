@@ -217,7 +217,7 @@ async function onDevMessage(raw: unknown): Promise<void> {
 
 function connectDevServer(): void {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  const ws = new WebSocket(`${proto}://${location.host}/__web-catalog/ws`);
+  const ws = new WebSocket(`${proto}://${location.host}/__soroe/ws`);
   ws.addEventListener('message', (ev) => void onDevMessage(ev.data));
   ws.addEventListener(
     'close',

@@ -1,5 +1,5 @@
 /**
- * `web-catalog/addons/themes/react`: theme switching through a React context provider
+ * `soroe/addons/themes/react`: theme switching through a React context provider
  * (styled-components, emotion, MUI, …).
  *
  *   withThemeFromJSXProvider({ themes: { light, dark }, defaultTheme: 'light', Provider: ThemeProvider, GlobalStyles })

@@ -1,5 +1,5 @@
+import { fn, type Meta, type StoryObj } from 'soroe';
 import { h } from 'vue';
-import { fn, type Meta, type StoryObj } from 'web-catalog';
 
 import AppButton from './AppButton.vue';
 

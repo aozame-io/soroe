@@ -5,7 +5,7 @@
  */
 import { activeScope } from './scope';
 
-export const Fragment = Symbol.for('web-catalog.mdx.fragment');
+export const Fragment = Symbol.for('soroe.mdx.fragment');
 
 const blocks = new WeakSet<object>();
 

@@ -1,7 +1,7 @@
 /**
  * Event hub of the preview iframe, shared by the runtime and every addon.
  *
- * It lives on `globalThis` so that an addon importing `web-catalog/preview-api` from another
+ * It lives on `globalThis` so that an addon importing `soroe/preview-api` from another
  * copy of the package (a nested `node_modules`) still talks to the same runtime.
  */
 import { DOCS_RENDERED, STORY_FINISHED, STORY_RENDERED } from '../../coreEvents';
@@ -35,7 +35,7 @@ export type Hub = {
   docs: Set<DocsListener>;
 };
 
-const KEY = '__WEB_CATALOG_HUB__';
+const KEY = '__SOROE_HUB__';
 
 function isHub(v: unknown): v is Hub {
   return typeof v === 'object' && v !== null && 'events' in v && 'story' in v;
@@ -80,7 +80,7 @@ export function dispatch(event: string, args: unknown[]): void {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Storybook と同じく、リスナーの引数の型は送る側と受ける側の約束
       (fn as (...a: unknown[]) => void)(...args);
     } catch (error) {
-      console.error(`[web-catalog] listener for "${event}" failed`, error);
+      console.error(`[soroe] listener for "${event}" failed`, error);
     }
   }
 }
@@ -118,7 +118,7 @@ export async function runStoryHooks(phase: Lifecycle, context: StoryContext): Pr
       try {
         await fn(context);
       } catch (error) {
-        console.error(`[web-catalog] addon ${phase} hook failed`, error);
+        console.error(`[soroe] addon ${phase} hook failed`, error);
       }
     }),
   );
@@ -130,7 +130,7 @@ export function runDocsHooks(entry: IndexEntry): void {
     try {
       void fn(entry);
     } catch (error) {
-      console.error('[web-catalog] addon docs hook failed', error);
+      console.error('[soroe] addon docs hook failed', error);
     }
   }
 }

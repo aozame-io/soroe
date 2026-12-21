@@ -30,8 +30,8 @@ export function AdminBadge() {
 Pass the provider's value through parameters, so each story can choose it while the decorator stays in
 one place:
 
-```tsx file=.web-catalog/preview.tsx
-import type { Preview } from 'web-catalog';
+```tsx file=.soroe/preview.tsx
+import type { Preview } from 'soroe';
 
 import { UserProvider, type User } from '../src/user';
 
@@ -50,8 +50,8 @@ export default preview;
 ```
 
 ```tsx file=src/components/AdminBadge.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect } from 'soroe/test';
 
 import { AdminBadge } from './AdminBadge';
 

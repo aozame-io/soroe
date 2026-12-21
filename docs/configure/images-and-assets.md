@@ -5,7 +5,7 @@
 Images and other files imported from JavaScript are bundled by Bun, which gives you their URL:
 
 ```tsx file=src/components/Logo.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import logo from '../logo.svg';
 
@@ -35,8 +35,8 @@ Files that should keep their path, such as fonts referenced from CSS or images u
 in a static folder. A `public/` folder is used automatically; list others with `staticDirs`, the same
 option as Storybook's:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   staticDirs: ['static', { from: './brand', to: '/brand' }],
@@ -67,8 +67,8 @@ stops the build with an error.
 `previewHead` is inserted, as written, at the end of the canvas page's `<head>`, on the dev server and
 in builds. Use it for font stylesheets, meta tags or scripts that must load before your components:
 
-```ts file=web-catalog.config.ts project=head
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts project=head
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   previewHead: '<link rel="stylesheet" href="/fonts.css" />',
@@ -78,8 +78,8 @@ export default defineConfig({
 As in Storybook, each of `previewHead`, `previewBody` (the start of the canvas page's `<body>`) and
 `managerHead` (the catalog UI's `<head>`) can be a function that gets the HTML so far:
 
-```ts file=web-catalog.config.ts project=body
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts project=body
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   previewBody: (body) => `${body}<div id="portal-root"></div>`,

@@ -1,14 +1,14 @@
-# eslint-plugin-web-catalog
+# eslint-plugin-soroe
 
-Lint rules for [web-catalog](https://github.com/knowlege-camp/web-catalog) story files: the rules and
-configs of `eslint-plugin-storybook`, under `web-catalog/`, for ESLint, oxlint and `bun lint`. No
+Lint rules for [soroe](https://github.com/knowlege-camp/web-catalog) story files: the rules and
+configs of `eslint-plugin-storybook`, under `soroe/`, for ESLint, oxlint and `bun lint`. No
 dependencies.
 
 ```js
 // eslint.config.js
-import webCatalog from 'eslint-plugin-web-catalog';
+import soroe from 'eslint-plugin-soroe';
 
-export default [...webCatalog.configs['flat/recommended']];
+export default [...soroe.configs['flat/recommended']];
 ```
 
 Configs: `flat/recommended`, `flat/csf`, `flat/csf-strict`, `flat/addon-interactions` (and the same

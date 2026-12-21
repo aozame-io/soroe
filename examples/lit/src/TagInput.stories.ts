@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { assert, fn, waitFor, type Meta, type StoryObj } from 'web-catalog';
+import { assert, fn, waitFor, type Meta, type StoryObj } from 'soroe';
 
 import './TagInput';
 

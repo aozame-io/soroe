@@ -1,8 +1,8 @@
 /**
- * `web-catalog/highlight`: Storybook's `storybook/highlight` events and types. Emit them on the
+ * `soroe/highlight`: Storybook's `storybook/highlight` events and types. Emit them on the
  * channel from a story, a decorator or an addon to outline elements of the story:
  *
- *   import { HIGHLIGHT } from 'web-catalog/highlight';
+ *   import { HIGHLIGHT } from 'soroe/highlight';
  *   addons.getChannel().emit(HIGHLIGHT, { id: 'my-addon/buttons', selectors: ['button'] });
  *
  * Highlights are cleared when another story is shown. Browser-safe.

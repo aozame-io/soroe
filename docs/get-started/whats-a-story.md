@@ -2,7 +2,7 @@
 
 A story captures one rendered state of a component. A button might have a primary story, a disabled
 story and a story with a very long label. Each one is a small object that says which component to
-render and with which inputs. web-catalog lists every story in the sidebar and renders the selected
+render and with which inputs. soroe lists every story in the sidebar and renders the selected
 one on the canvas.
 
 Stories live in files named `*.stories.ts(x)` (or `.js`, `.jsx`, `.mjs`), usually next to the
@@ -29,7 +29,7 @@ export function Badge({ label, tone = 'neutral' }: BadgeProps) {
 Its stories:
 
 ```tsx file=src/components/Badge.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Badge } from './Badge';
 
@@ -59,7 +59,7 @@ same as Storybook's, so links keep working when you move stories between the two
 
 ## Args
 
-`args` are the inputs of a story. With a `component` and no `render` function, web-catalog renders the
+`args` are the inputs of a story. With a `component` and no `render` function, soroe renders the
 component with the args as its props. Args set on the meta apply to every story of the file, and a
 story's own args are merged on top: `Success` above renders `<Badge label="Published" tone="success" />`.
 
@@ -71,7 +71,7 @@ When a story needs more than "the component with these props", give it a `render
 receives the args and returns what to show:
 
 ```tsx file=src/components/BadgeRow.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Badge } from './Badge';
 
@@ -99,7 +99,7 @@ Read more in [Args](../writing-stories/args.md).
 
 ## Typing stories
 
-`Meta` and `StoryObj` come from `web-catalog`. Writing the meta with `satisfies Meta<typeof Badge>`
+`Meta` and `StoryObj` come from `soroe`. Writing the meta with `satisfies Meta<typeof Badge>`
 and the stories as `StoryObj<typeof meta>` lets TypeScript check every arg against the component's
 props, and knows which required props the meta already provides. You can also use the newer
 [CSF Factories](../writing-stories/csf-factories.md) style, where the types follow from the preview

@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 
 import { modalButtons } from '../../../shared/plays';
 import Modal from './Modal.svelte';

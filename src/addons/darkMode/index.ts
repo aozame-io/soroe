@@ -1,7 +1,7 @@
 /**
- * `web-catalog/addons/dark-mode`: what stories import from `storybook-dark-mode`. `useDarkMode()`
+ * `soroe/addons/dark-mode`: what stories import from `storybook-dark-mode`. `useDarkMode()`
  * is a preview hook (for decorators and render functions); inside React components use the one
- * from `web-catalog/addons/dark-mode/react`.
+ * from `soroe/addons/dark-mode/react`.
  */
 import { useChannel, useState } from '../../previewHooks';
 import { DARK_MODE_EVENT_NAME, readStore } from './shared';

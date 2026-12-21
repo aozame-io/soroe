@@ -1,4 +1,4 @@
-/** Collects what happened while a story was shown, for `web-catalog test` (which drives the preview headlessly). */
+/** Collects what happened while a story was shown, for `soroe test` (which drives the preview headlessly). */
 import type { A11yViolation, PlayStatus, PlayStep, ToManager } from '../channel';
 
 export type StoryResult = {

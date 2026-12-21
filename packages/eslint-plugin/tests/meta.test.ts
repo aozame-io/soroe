@@ -4,7 +4,7 @@ import metaSatisfiesType from '../src/rules/meta-satisfies-type';
 import noTitlePropertyInMeta from '../src/rules/no-title-property-in-meta';
 import { run } from './ruleTester';
 
-const PREVIEW = "import preview from '../.web-catalog/preview';\n";
+const PREVIEW = "import preview from '../.soroe/preview';\n";
 
 run('csf-component', csfComponent, {
   valid: [

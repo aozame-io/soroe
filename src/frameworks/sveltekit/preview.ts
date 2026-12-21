@@ -42,13 +42,13 @@ function interceptLinkClicks(canvasElement: HTMLElement, viewMode: string): () =
   };
 }
 
-/** Thrown for the parameters that Storybook 11 (and web-catalog) replaced with `beforeEach`. */
+/** Thrown for the parameters that Storybook 11 (and soroe) replaced with `beforeEach`. */
 class SvelteKitMockParametersRemovedError extends Error {
   constructor(key: string) {
     super(
       `parameters.${key} was removed. Set the $app/* mocks in beforeEach instead, as in Storybook 11: ` +
         "`page.url = new URL(...)` (from '$app/state'), `formAction.mockResolvedValue(...)` " +
-        "(from 'web-catalog/sveltekit/forms.mock'), `mocked(goto).mockImplementation(...)`.",
+        "(from 'soroe/sveltekit/forms.mock'), `mocked(goto).mockImplementation(...)`.",
     );
     this.name = 'SvelteKitMockParametersRemovedError';
   }

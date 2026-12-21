@@ -23,7 +23,7 @@ export function applyVision(vision: unknown, doc: Document = document): void {
   if (name !== undefined && filter === undefined && !warned.has(name)) {
     warned.add(name);
     console.warn(
-      `[web-catalog] The vision simulation "${name}" is not available. Remove or replace the "globals.vision" value. Available values: ${Object.keys(VISION_FILTERS).join(', ')}.`,
+      `[soroe] The vision simulation "${name}" is not available. Remove or replace the "globals.vision" value. Available values: ${Object.keys(VISION_FILTERS).join(', ')}.`,
     );
   }
   const story = doc.querySelector<HTMLElement>('#storybook-root')?.hidden === false;

@@ -9,7 +9,7 @@ section.
 Set `title` on the meta:
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 
@@ -42,8 +42,8 @@ The sidebar shows each part as written (`components`, not `Components`); set `ti
 another spelling. To put the titles of a folder under a common prefix, use the object form of a
 `stories` entry, as in Storybook:
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
 
 export default defineConfig({
   stories: [
@@ -61,7 +61,7 @@ A story's name comes from its export name, split into words: `Primary` is "Prima
 `WithLongLabel` is "With Long Label". Set `name` to choose another:
 
 ```tsx file=src/components/UserList.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { UserList } from './UserList';
 

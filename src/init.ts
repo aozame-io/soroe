@@ -1,4 +1,4 @@
-/** `web-catalog init`: scaffolds a config, a preview file and an example story. */
+/** `soroe init`: scaffolds a config, a preview file and an example story. */
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -10,7 +10,7 @@ export async function init(cwd: string): Promise<void> {
   const isReact = config.renderer === 'react';
   const ext = isReact ? 'tsx' : 'ts';
   const files: Record<string, string> = {
-    'web-catalog.config.ts': `import { defineConfig } from 'web-catalog';
+    'soroe.config.ts': `import { defineConfig } from 'soroe';
 
 export default defineConfig({
   stories: ['src/**/*.stories.{ts,tsx,js,jsx}'],
@@ -18,7 +18,7 @@ export default defineConfig({
   title: 'My Catalog',
 });
 `,
-    '.web-catalog/preview.ts': `import type { Preview } from 'web-catalog';
+    '.soroe/preview.ts': `import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: {
@@ -29,8 +29,8 @@ const preview: Preview = {
 export default preview;
 `,
     [`src/stories/Example.stories.${ext}`]: isReact
-      ? `import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog';
+      ? `import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe';
 
 function Button({ label, primary = false, onClick }: { label: string; primary?: boolean; onClick?: () => void }) {
   return (
@@ -53,7 +53,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { primary: true } };
 export const Secondary: Story = {};
 `
-      : `import type { Meta, StoryObj } from 'web-catalog';
+      : `import type { Meta, StoryObj } from 'soroe';
 
 type Args = { label: string; primary: boolean };
 
@@ -81,5 +81,5 @@ export const Secondary: StoryObj<Args> = {};
       log.info(`created ${rel}`);
     }),
   );
-  log.info(`done. Run ${log.bold('bunx web-catalog dev')}`);
+  log.info(`done. Run ${log.bold('bunx soroe dev')}`);
 }

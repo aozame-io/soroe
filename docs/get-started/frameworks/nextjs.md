@@ -4,17 +4,17 @@ Components from a Next.js project (App Router or Pages Router) render in the cat
 starting Next.js. A preset sets the React renderer, the story locations and the public environment
 variables; a Bun plugin swaps Next.js modules for mocks you can control from parameters.
 
-```ts file=web-catalog.config.ts
-import { defineConfig } from 'web-catalog';
-import { nextjs } from 'web-catalog/nextjs';
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
+import { nextjs } from 'soroe/nextjs';
 
 export default defineConfig({ ...nextjs({ root: import.meta.dir }), title: 'Acme Store' });
 ```
 
 ```toml file=bunfig.toml
 [serve.static]
-plugins = ["web-catalog/nextjs/plugin"]
-# On the dev server, inline process.env.NEXT_PUBLIC_* (web-catalog build reads .env itself)
+plugins = ["soroe/nextjs/plugin"]
+# On the dev server, inline process.env.NEXT_PUBLIC_* (soroe build reads .env itself)
 env = "NEXT_PUBLIC_*"
 ```
 
@@ -31,12 +31,12 @@ the mocked functions are named [spies](../../writing-stories/mocking-data-and-mo
 set them up in `beforeEach` and assert on them in `play`. Router calls, `redirect` and the `next/cache`
 functions also appear in the Actions panel. Import the spies from the `.mock` modules:
 
-| Module                               | Exports                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `web-catalog/nextjs/navigation.mock` | `next/navigation` plus `getRouter()` (the App Router of `useRouter()`)                |
-| `web-catalog/nextjs/router.mock`     | `next/router` plus `getRouter()` (the Pages Router)                                   |
-| `web-catalog/nextjs/headers.mock`    | writable `headers()` and `cookies()` whose methods are spies, and the `draftMode` spy |
-| `web-catalog/nextjs/cache.mock`      | `revalidatePath`, `revalidateTag`, `unstable_cache`... as spies                       |
+| Module                         | Exports                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| `soroe/nextjs/navigation.mock` | `next/navigation` plus `getRouter()` (the App Router of `useRouter()`)                |
+| `soroe/nextjs/router.mock`     | `next/router` plus `getRouter()` (the Pages Router)                                   |
+| `soroe/nextjs/headers.mock`    | writable `headers()` and `cookies()` whose methods are spies, and the `draftMode` spy |
+| `soroe/nextjs/cache.mock`      | `revalidatePath`, `revalidateTag`, `unstable_cache`... as spies                       |
 
 ## Routing
 
@@ -44,8 +44,8 @@ As in Storybook, a story uses the Pages Router (`next/router`) unless `parameter
 is `true`; then it uses the App Router (`next/navigation`), and `next/router` is not mounted. Set it in
 the preview when the project has only an `app/` folder:
 
-```ts file=.web-catalog/preview.ts
-import type { Preview } from 'web-catalog';
+```ts file=.soroe/preview.ts
+import type { Preview } from 'soroe';
 
 const preview: Preview = {
   parameters: { nextjs: { appDirectory: true } },
@@ -70,9 +70,9 @@ export function NavLink({ href, label }: { href: string; label: string }) {
 ```
 
 ```tsx file=src/components/NavLink.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { getRouter } from 'web-catalog/nextjs/navigation.mock';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { getRouter } from 'soroe/nextjs/navigation.mock';
+import { expect } from 'soroe/test';
 
 import { NavLink } from './NavLink';
 
@@ -118,9 +118,9 @@ as Next.js's redirect boundary does.
 `beforeEach`:
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { cookies } from 'web-catalog/nextjs/headers.mock';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { cookies } from 'soroe/nextjs/headers.mock';
+import { expect } from 'soroe/test';
 
 import { Greeting } from './Greeting';
 
@@ -151,7 +151,7 @@ export async function Greeting() {
 Also supported: CSS Modules (`*.module.css`), the `paths` aliases of your `tsconfig.json` (`@/…`),
 `NEXT_PUBLIC_*` variables from `.env`, and `next/font`. `next/font/google` adds a stylesheet link to
 Google Fonts and returns `className`, `style.fontFamily` and `variable`; set
-`WEB_CATALOG_GOOGLE_FONTS=off` to keep the catalog offline.
+`SOROE_GOOGLE_FONTS=off` to keep the catalog offline.
 
 ## Images
 

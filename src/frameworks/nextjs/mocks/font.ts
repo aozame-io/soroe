@@ -3,7 +3,7 @@
  * Next.js (`className`, `style.fontFamily`, `variable`) and adds the matching CSS to the page.
  *
  * Google fonts are loaded from fonts.googleapis.com by the browser (Next.js self-hosts them
- * at build time instead). Set `WEB_CATALOG_GOOGLE_FONTS=off` when starting the catalog to only
+ * at build time instead). Set `SOROE_GOOGLE_FONTS=off` when starting the catalog to only
  * use the fallback fonts.
  */
 type FontOptions = {
@@ -33,7 +33,7 @@ function addCss(key: string, css: string): void {
   if (injected.has(key) || typeof document === 'undefined') return;
   injected.add(key);
   const style = document.createElement('style');
-  style.dataset['webCatalogFont'] = key;
+  style.dataset['soroeFont'] = key;
   style.textContent = css;
   document.head.append(style);
 }

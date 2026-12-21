@@ -2,7 +2,7 @@
 import { isRecord } from '../../guards';
 
 /** Marks the browser-side stand-in of an `.astro` file (see `./plugin`). */
-export const ASTRO_MARK = '__webCatalogAstro';
+export const ASTRO_MARK = '__soroeAstro';
 
 export type AstroStub = { [ASTRO_MARK]: true; id: string; name: string };
 
@@ -52,7 +52,7 @@ export function requestKey(req: AstroRequest): string {
   return hash.toString(16).padStart(8, '0');
 }
 
-export const RENDER_ENDPOINT = '/__web-catalog/astro';
+export const RENDER_ENDPOINT = '/__soroe/astro';
 export const STATIC_DIR = 'astro';
 
 export type AstroResult = { html: string; css: string[] };

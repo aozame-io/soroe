@@ -3,18 +3,18 @@
 A play function runs after a story renders. It drives the component the way a user would (typing,
 clicking, tabbing) and can assert on the result. Use it to show states that need interaction, such as
 a filled-in form or an open menu, and to test behavior: the same play function runs in the catalog, in
-`web-catalog test` and in Vitest or bun test.
+`soroe test` and in Vitest or bun test.
 
 ## Writing a play function
 
-The testing helpers come from `web-catalog/test`, with the same names as in Storybook's
+The testing helpers come from `soroe/test`, with the same names as in Storybook's
 `storybook/test`: `expect`, `fn`, `spyOn`, `userEvent`, `within`, `screen`, `waitFor`, `fireEvent`,
-the Testing Library queries and `mocked`. They are bundled with web-catalog, so there is nothing else
+the Testing Library queries and `mocked`. They are bundled with soroe, so there is nothing else
 to install.
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect, fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect, fn } from 'soroe/test';
 
 import { LoginForm } from './LoginForm';
 
@@ -81,8 +81,8 @@ Anything before that call runs first, which is the place to prepare mocks or sto
 reads on mount. `mount(<Something />)` renders something else inside the story's decorators.
 
 ```tsx file=src/components/Greeting.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
-import { expect } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { expect } from 'soroe/test';
 
 import { Greeting } from './Greeting';
 

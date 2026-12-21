@@ -1,5 +1,5 @@
 /**
- * `web-catalog test`: builds the catalog, opens every story in a headless browser
+ * `soroe test`: builds the catalog, opens every story in a headless browser
  * (`Bun.WebView`, Chrome backend) and reports render errors, failed `play` functions
  * and accessibility violations (when `parameters.a11y.test` is 'error').
  */
@@ -94,9 +94,9 @@ async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void>
   }
 }
 
-const READY = 'typeof globalThis.__WEB_CATALOG__?.test === "function"';
+const READY = 'typeof globalThis.__SOROE__?.test === "function"';
 /** Set on a page once a story ran on it, to tell a reloaded page from the old one. */
-const USED = '__WEB_CATALOG_PAGE_USED__';
+const USED = '__SOROE_PAGE_USED__';
 
 async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> {
   try {
@@ -163,7 +163,7 @@ async function runOne(
       `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
     );
     const raw = await withTimeout(
-      view.evaluate(`globalThis.__WEB_CATALOG__.test(${JSON.stringify(entry.id)})`),
+      view.evaluate(`globalThis.__SOROE__.test(${JSON.stringify(entry.id)})`),
       timeout,
       entry.id,
     );
@@ -220,7 +220,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     screenshots === undefined
       ? undefined
       : await prepareVisual(opts.cwd, buildOptions, screenshots, timeout);
-  const outDir = await mkdtemp(join(tmpdir(), 'web-catalog-test-'));
+  const outDir = await mkdtemp(join(tmpdir(), 'soroe-test-'));
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
   const views: Bun.WebView[] = [];
   try {

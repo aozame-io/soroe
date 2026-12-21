@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from 'web-catalog';
-import { fn } from 'web-catalog/test';
+import type { Meta, StoryObj } from 'soroe';
+import { fn } from 'soroe/test';
 
 import { fieldTypes } from '../../../shared/plays';
 import { TextField } from './TextField';

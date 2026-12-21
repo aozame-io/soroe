@@ -43,7 +43,7 @@ test.describe('settings', () => {
     const { page } = catalog;
     await page.locator('body').press('Control+Comma');
     await expect(page).toHaveURL(/path=\/settings\/about/u);
-    await expect(page.getByText(/You are on web-catalog \d/u)).toBeVisible();
+    await expect(page.getByText(/You are on soroe \d/u)).toBeVisible();
     await page.getByRole('tab', { name: 'Keyboard shortcuts' }).click();
     await expect(page).toHaveURL(/path=\/settings\/shortcuts/u);
     await page.goBack();
@@ -85,7 +85,7 @@ test.describe('settings', () => {
       await expect(tool).toHaveCount(0);
       return;
     }
-    const response = catalog.page.waitForResponse('**/__web-catalog/open-in-editor');
+    const response = catalog.page.waitForResponse('**/__soroe/open-in-editor');
     await tool.click();
     const res = await response;
     expect(res.request().postDataJSON()).toEqual({

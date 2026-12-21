@@ -1,13 +1,13 @@
 // @ts-check
 /**
- * web-catalog を動かす bun の実行ファイルを探す（bin/cli.js から呼ばれる）。
+ * soroe を動かす bun の実行ファイルを探す（bin/cli.js から呼ばれる）。
  *
  * **Node で動く素の JS で書く。** npm / pnpm / yarn で入れた人の手元には bun が無いかもしれず、
  * この段階ではまだ Node しか当てにできない。Node は node_modules の中の .ts を型を消して
  * 動かしてくれないので、TypeScript にはせず JSDoc で型を付ける（tsconfig の checkJs で見る）。
  *
  * 探す順番（最初に見つかったものを使う）:
- *   1. 環境変数 `WEB_CATALOG_BUN` に書かれたパス（明示の指定がいちばん強い）
+ *   1. 環境変数 `SOROE_BUN` に書かれたパス（明示の指定がいちばん強い）
  *   2. いま動いているのが bun なら、その bun 自身（必要な版以上のときだけ）
  *   3. PATH の `bun`（必要な版以上のときだけ。手元に入れた bun があればそれを使う。
  *      npm などの `exec` / `run` では依存の bun（node_modules/.bin）もここで見つかる）
@@ -30,7 +30,7 @@ export const STUB_MAX_BYTES = 64 * 1024;
 /**
  * @typedef {object} Found
  * @property {string} path 実行ファイルのパス
- * @property {'env' | 'self' | 'path' | 'package' | 'cache' | 'download'} source どこで見つけたか（WEB_CATALOG_DEBUG で出す）
+ * @property {'env' | 'self' | 'path' | 'package' | 'cache' | 'download'} source どこで見つけたか（SOROE_DEBUG で出す）
  */
 
 /**
@@ -143,11 +143,11 @@ function fromPlatformPackage(probe, base) {
  * 依存として入った bun の実行ファイルを探す。
  *
  * @param {Probe} probe
- * @param {string} from この場所から解決する（web-catalog 自身の package.json）
+ * @param {string} from この場所から解決する（soroe 自身の package.json）
  * @returns {string | undefined}
  */
 function fromPackage(probe, from) {
-  // 4. 使う側が依存に入れた @oven/bun-*（web-catalog の隣に置かれる）
+  // 4. 使う側が依存に入れた @oven/bun-*（soroe の隣に置かれる）
   const own = fromPlatformPackage(probe, from);
   if (own !== undefined) return own;
   // 5. 使う側が入れた bun パッケージ
@@ -166,7 +166,7 @@ function fromPackage(probe, from) {
  * @returns {Found | undefined}
  */
 export function findBun(probe, { from, minVersion }) {
-  const explicit = probe.env['WEB_CATALOG_BUN'];
+  const explicit = probe.env['SOROE_BUN'];
   if (explicit !== undefined && explicit !== '') return { path: explicit, source: 'env' };
   // 古い bun（bunx など）で起こされたときは使わず、下の候補を探す
   if (probe.selfBun !== undefined && atLeast(probe.selfVersion ?? '', minVersion))

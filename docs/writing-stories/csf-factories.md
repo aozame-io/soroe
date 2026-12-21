@@ -10,8 +10,8 @@ CSF Factories (CSF Next).
 
 Write the preview file with `definePreview`:
 
-```ts file=.web-catalog/preview.ts
-import { definePreview } from 'web-catalog';
+```ts file=.soroe/preview.ts
+import { definePreview } from 'soroe';
 
 export default definePreview({
   parameters: { layout: 'centered' },
@@ -27,9 +27,9 @@ Addons whose preview part you want typed and applied in unit tests can be passed
 Import the preview into the story file and build from it. The file needs no default export:
 
 ```tsx file=src/components/Button.stories.tsx
-import { expect, fn } from 'web-catalog/test';
+import { expect, fn } from 'soroe/test';
 
-import preview from '../../.web-catalog/preview';
+import preview from '../../.soroe/preview';
 import { Button } from './Button';
 
 const meta = preview.meta({
@@ -61,12 +61,12 @@ decorators, loaders, `beforeEach` and tags are concatenated.
 
 `<Story>.test(name, fn)` adds a test that runs after the story renders, with the same context as a play
 function. Tests appear under their story in the sidebar (tagged `test-fn`), and run in
-`web-catalog test`, Vitest and bun test. They are not shown on docs pages.
+`soroe test`, Vitest and bun test. They are not shown on docs pages.
 
 ```tsx file=src/components/LoginForm.stories.tsx
-import { expect, fn } from 'web-catalog/test';
+import { expect, fn } from 'soroe/test';
 
-import preview from '../../.web-catalog/preview';
+import preview from '../../.soroe/preview';
 import { LoginForm } from './LoginForm';
 
 const meta = preview.meta({ component: LoginForm, args: { onSubmit: fn() } });
@@ -93,7 +93,7 @@ When a story needs args that the component does not take (for example to drive a
 declare them with `.type<{ args: … }>()`:
 
 ```ts file=src/components/Alert.stories.ts
-import preview from '../../.web-catalog/preview';
+import preview from '../../.soroe/preview';
 
 type Args = { message: string; tone: 'info' | 'error' };
 

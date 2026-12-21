@@ -29,7 +29,7 @@ export default {
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'wc-options-'));
-  await Bun.write(join(dir, 'web-catalog.config.ts'), CONFIG);
+  await Bun.write(join(dir, 'soroe.config.ts'), CONFIG);
   await Bun.write(join(dir, 'addon/preview.ts'), 'export const parameters = { fromAddon: true };');
   await Bun.write(join(dir, '.env'), 'STORYBOOK_FROM_FILE=file\nOTHER=secret\n');
   await Bun.write(
@@ -92,7 +92,7 @@ describe('main.ts options', () => {
     expect(resolveHtml(undefined, 'base')).toBe('base');
     expect(resolveHtml((h) => `${h}!`, 'base')).toBe('base!');
 
-    await Bun.write(join(dir, 'obj/web-catalog.config.ts'), `export default { env: { B: 'b' } };`);
+    await Bun.write(join(dir, 'obj/soroe.config.ts'), `export default { env: { B: 'b' } };`);
     const config = await loadConfig(join(dir, 'obj'));
     expect(config.define['process.env.B']).toBe('"b"');
     expect(config.docsDefaultName).toBe('Docs');

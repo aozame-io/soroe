@@ -5,6 +5,6 @@
   "devDependencies": {
     "react": "*",
     "react-dom": "*",
-    "web-catalog": "*"
+    "soroe": "*"
   }
 }

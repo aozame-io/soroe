@@ -22,7 +22,7 @@ Control types: `text`, `number`, `range`, `boolean`, `color`, `date`, `object`, 
 `multi-select`, `radio`, `inline-radio`, `check`, `inline-check`.
 
 ```tsx file=src/components/Button.stories.tsx
-import type { Meta, StoryObj } from 'web-catalog';
+import type { Meta, StoryObj } from 'soroe';
 
 import { Button } from './Button';
 

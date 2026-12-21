@@ -6,7 +6,7 @@
  * (`styles` is undefined in the browser; `Bun.build` and HMR-less serving are fine), so this
  * only applies to the dev server.
  * The framework plugins (Next.js...) include this so components that use CSS Modules
- * render in `web-catalog dev`. Remove it once Bun fixes the dev server.
+ * render in `soroe dev`. Remove it once Bun fixes the dev server.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -53,6 +53,6 @@ export function setupCssModules(build: PluginBuilder): void {
   }));
 }
 
-const cssModulesPlugin: BunPlugin = { name: 'web-catalog:css-modules', setup: setupCssModules };
+const cssModulesPlugin: BunPlugin = { name: 'soroe:css-modules', setup: setupCssModules };
 
 export default cssModulesPlugin;
