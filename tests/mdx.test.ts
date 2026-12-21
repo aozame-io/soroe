@@ -70,7 +70,7 @@ test('uses satteri when installed, and falls back to @mdx-js/mdx', async () => {
 
 test('says how to install a compiler when none can be loaded', async () => {
   const none = loadCompiler({}, async () => ({}));
-  await expect(none).rejects.toThrow('bun add -d satteri');
+  await expect(none).rejects.toThrow('bun add -d @mdx-js/mdx');
   await expect(none).rejects.toThrow('satteri: no mdxToJs export; @mdx-js/mdx: no compile export');
   await expect(loadCompiler({}, only('none'))).rejects.toThrow('satteri: Error: no satteri');
 });

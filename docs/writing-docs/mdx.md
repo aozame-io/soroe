@@ -1,13 +1,23 @@
 # MDX
 
 MDX files mix Markdown with components. Use them to write a component page by hand, or standalone
-pages such as an introduction or usage guidelines. Install an MDX compiler (only needed when the
-project has `.mdx` files). `satteri`, written in Rust, is the faster one and is used when present;
-`@mdx-js/mdx` works too:
+pages such as an introduction or usage guidelines. Nothing to install: web-catalog compiles MDX
+with `satteri`, a compiler written in Rust that comes with it (as an optional dependency, loaded
+only when the project has `.mdx` files).
 
-```sh
-bun add -d satteri
-```
+`@mdx-js/mdx` is used instead when satteri could not be installed on your platform, or when
+[remark / rehype plugins](#remark-and-rehype-plugins) are configured. Both render the same pages;
+satteri is much faster (measured on 4 cores, Bun 1.5.0):
+
+|                                     | `@mdx-js/mdx` 3.1.1         | `satteri` 0.11.7          |
+| ----------------------------------- | --------------------------- | ------------------------- |
+| `build` with 200 MDX pages          | 1.54 s                      | 0.22 s                    |
+| `build` with 2 MDX pages            | 193 ms                      | 136 ms                    |
+| dev server start with 200 MDX pages | 1.61 s                      | 0.17 s                    |
+| install (npm, empty cache)          | 2.9 s, 104 packages, 9.9 MB | 1.0 s, 3 packages, 5.0 MB |
+
+To leave satteri out (a project without MDX that wants the smallest install), install with
+`npm install --omit=optional` or `pnpm install --no-optional`.
 
 By default, `src/**/*.mdx` and `docs/**/*.{md,mdx}` are picked up; change it with `docs` in
 `web-catalog.config.ts`.
