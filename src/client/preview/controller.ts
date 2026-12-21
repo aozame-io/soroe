@@ -7,6 +7,7 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
+import { docsStories } from '../../docsStories';
 import { isRecord } from '../../guards';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { ToManager, ViewMode } from '../channel';
@@ -91,16 +92,8 @@ export function createController(o: ControllerOptions) {
         onNavigate: (id) => post({ type: 'navigate', id }),
       });
     } else if (entry.html === undefined) {
-      // Every CSF file with this title contributes stories to the page (the first one owns the meta).
-      const paths = [
-        entry.importPath,
-        ...Object.values(index.entries)
-          .filter(
-            (e) =>
-              e.title === entry.title && e.importPath !== entry.importPath && e.type === 'story',
-          )
-          .map((e) => e.importPath),
-      ];
+      // Every CSF file of this component (same title and meta id) contributes stories to the page (the first one owns the meta).
+      const paths = [entry.importPath, ...docsStories(index, entry).map((e) => e.importPath)];
       const unique = [...new Set(paths)];
       const loaded = await Promise.all(unique.map((p) => load(p)));
       if (mine !== token) return;
