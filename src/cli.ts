@@ -26,7 +26,7 @@ ${log.bold('Options')}
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
-  --renderer <name>  react | vanilla | hono | path to a renderer module
+  --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   -h, --help         Show help
   -v, --version      Show version

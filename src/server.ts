@@ -36,6 +36,12 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const { cwd, host, ...overrides } = opts;
   let config = await loadConfig(cwd, overrides);
   const t0 = performance.now();
+  // Bun's dev server takes its bundler plugins from the bunfig.toml of the directory the process started in
+  if (config.plugins.length > 0 && resolve(process.cwd()) !== config.root) {
+    log.warn(
+      `bunfig.toml plugins of ${config.root} are only used when web-catalog starts there (run it from that directory)`,
+    );
+  }
 
   const first = await buildIndex(config);
   let indexJson = JSON.stringify(first.index);

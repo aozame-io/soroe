@@ -21,5 +21,6 @@ export default {
     'examples/*/.web-catalog/preview.tsx',
     'examples/*/src/**/*.stories.{ts,tsx}',
   ],
-  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx}'],
+  // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）
+  project: ['src/**/*.{ts,tsx}', 'tests/**/*.ts', 'examples/**/*.{ts,tsx,vue,svelte}'],
 } satisfies KnipConfig;

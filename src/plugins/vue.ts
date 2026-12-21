@@ -1,0 +1,120 @@
+/**
+ * Bun bundler plugin for Vue single-file components (`.vue`).
+ *
+ * List it in the project's bunfig.toml; `web-catalog dev` (Bun's dev server)
+ * and `web-catalog build` both read it from there:
+ *
+ * ```toml
+ * [serve.static]
+ * plugins = ["web-catalog/plugins/vue"]
+ * ```
+ *
+ * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
+ * become CSS modules of their own, so Bun bundles and hot-reloads them like any CSS.
+ */
+import { basename } from 'node:path';
+
+import type { BindingMetadata } from '@vue/compiler-sfc';
+import type { BunPlugin } from 'bun';
+
+const STYLE_NAMESPACE = 'web-catalog-vue-style';
+const STYLE_PREFIX = 'vue-style:';
+
+/** Short, stable id per file: Vue uses it for scoped CSS (`data-v-<id>`). */
+function scopeId(path: string): string {
+  return Bun.hash(path).toString(36).slice(0, 8);
+}
+
+async function compileSfc(path: string): Promise<{ code: string; ts: boolean }> {
+  const { compileScript, compileTemplate, parse } = await import('@vue/compiler-sfc');
+  const source = await Bun.file(path).text();
+  const { descriptor, errors } = parse(source, { filename: path });
+  if (errors.length > 0) throw new AggregateError(errors, `vue plugin: cannot parse ${path}`);
+
+  const id = scopeId(path);
+  const scoped = descriptor.styles.some((s) => s.scoped === true);
+  const script = descriptor.script ?? descriptor.scriptSetup;
+  const ts = [descriptor.script?.lang, descriptor.scriptSetup?.lang].some(
+    (lang) => lang === 'ts' || lang === 'tsx',
+  );
+
+  const parts: string[] = [];
+  let bindings: BindingMetadata | undefined;
+  if (script === null) {
+    parts.push('const _sfc_main = {};');
+  } else {
+    const compiled = compileScript(descriptor, {
+      id,
+      genDefaultAs: '_sfc_main',
+      // With <script setup> the template is compiled into setup() itself
+      inlineTemplate: descriptor.scriptSetup !== null,
+    });
+    parts.push(compiled.content);
+    ({ bindings } = compiled);
+  }
+  if (descriptor.template !== null && descriptor.scriptSetup === null) {
+    const template = compileTemplate({
+      source: descriptor.template.content,
+      filename: path,
+      id,
+      scoped,
+      compilerOptions: {
+        isTS: ts,
+        ...(bindings === undefined ? {} : { bindingMetadata: bindings }),
+      },
+    });
+    if (template.errors.length > 0)
+      throw new AggregateError(
+        template.errors,
+        `vue plugin: cannot compile the template of ${path}`,
+      );
+    parts.push(
+      template.code.replace(/\nexport function render\(/u, '\nfunction _sfc_render('),
+      '_sfc_main.render = _sfc_render;',
+    );
+  }
+  descriptor.styles.forEach((_, i) => {
+    parts.unshift(`import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}`)};`);
+  });
+  if (scoped) parts.push(`_sfc_main.__scopeId = ${JSON.stringify(`data-v-${id}`)};`);
+  parts.push(`_sfc_main.__file = ${JSON.stringify(basename(path))};`, 'export default _sfc_main;');
+  return { code: parts.join('\n'), ts };
+}
+
+async function compileSfcStyle(path: string, index: number): Promise<string> {
+  const { compileStyle, parse } = await import('@vue/compiler-sfc');
+  const { descriptor } = parse(await Bun.file(path).text(), { filename: path });
+  const style = descriptor.styles[index];
+  if (style === undefined) return '';
+  if (style.lang !== undefined && style.lang !== 'css')
+    throw new Error(`vue plugin: <style lang="${style.lang}"> is not supported (${path})`);
+  const result = compileStyle({
+    source: style.content,
+    filename: path,
+    id: `data-v-${scopeId(path)}`,
+    scoped: style.scoped === true,
+  });
+  if (result.errors.length > 0)
+    throw new AggregateError(result.errors, `vue plugin: cannot compile a style of ${path}`);
+  return result.code;
+}
+
+const vuePlugin: BunPlugin = {
+  name: 'web-catalog:vue',
+  setup(build) {
+    build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
+      const { code, ts } = await compileSfc(path);
+      return { contents: code, loader: ts ? 'ts' : 'js' };
+    });
+    build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
+      path: path.slice(STYLE_PREFIX.length),
+      namespace: STYLE_NAMESPACE,
+    }));
+    build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
+      const [file = '', index = '0'] = path.split('?');
+      return { contents: await compileSfcStyle(file, Number(index)), loader: 'css' };
+    });
+  },
+};
+
+export default vuePlugin;

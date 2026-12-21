@@ -60,6 +60,30 @@ description = "例（hono/jsx）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/hono"
 
+[tasks."dev:preact"]
+description = "例（Preact）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/preact"
+
+# Vue と Svelte はプラグイン（.vue / .svelte の変換）を例の bunfig.toml に書いている。
+# Bun の dev サーバーは「起動したディレクトリ」の bunfig.toml を読むので、例のディレクトリで起動する。
+[tasks."dev:vue"]
+description = "例（Vue の単一ファイルコンポーネント）のカタログを開く"
+depends = ["setup"]
+dir = "examples/vue"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:svelte"]
+description = "例（Svelte 5）のカタログを開く"
+depends = ["setup"]
+dir = "examples/svelte"
+run = "bun ../../src/cli.ts dev"
+
+[tasks."dev:lit"]
+description = "例（Lit）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd examples/lit"
+
 [tasks.build]
 description = "例（React）を静的なカタログにビルドする（examples/react/catalog-static）"
 depends = ["setup"]
@@ -138,8 +162,12 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。TypeScript 本体は入れていない）"
 depends = ["setup"]
-# hono/jsx の例は JSX の変換先が違うので、tsconfig を分けて別に見る
-run = ["bun check --no-script -p .", "bun check --no-script -p examples/hono"]
+# hono/jsx と Preact の例は JSX の変換先が違うので、tsconfig を分けて別に見る
+run = [
+  "bun check --no-script -p .",
+  "bun check --no-script -p examples/hono",
+  "bun check --no-script -p examples/preact",
+]
 
 # --- テスト --------------------------------------------------------------------
 

@@ -40,5 +40,5 @@
     }
   },
   "include": ["src", "tests", "examples", "types", "*.ts", ".syncpackrc.ts"],
-  "exclude": ["examples/hono"]
+  "exclude": ["examples/hono", "examples/preact"]
 }

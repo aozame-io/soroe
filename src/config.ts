@@ -14,6 +14,12 @@ export type ResolvedConfig = {
   define: Record<string, string>;
   /** Absolute path to the renderer module. */
   rendererPath: string;
+  /**
+   * Bundler plugins (absolute paths or package specifiers) listed under
+   * `[serve.static] plugins` in the project's bunfig.toml. Bun's dev server reads
+   * them from there itself; `build` passes them to `Bun.build`.
+   */
+  plugins: string[];
   /** Working directory for generated files. */
   cacheDir: string;
   stories: string[];
@@ -42,6 +48,10 @@ const BUILTIN_RENDERERS: Record<RendererName, string> = {
   react: resolve(import.meta.dir, 'renderers/react.tsx'),
   vanilla: resolve(import.meta.dir, 'renderers/vanilla.ts'),
   hono: resolve(import.meta.dir, 'renderers/hono.tsx'),
+  preact: resolve(import.meta.dir, 'renderers/preact.tsx'),
+  vue: resolve(import.meta.dir, 'renderers/vue.ts'),
+  svelte: resolve(import.meta.dir, 'renderers/svelte.ts'),
+  lit: resolve(import.meta.dir, 'renderers/lit.ts'),
 };
 
 function isBuiltinRenderer(name: string): name is RendererName {
@@ -104,6 +114,7 @@ export async function loadConfig(
     docs: user.docs ?? ['src/**/*.docs.md', 'docs/**/*.md'],
     renderer: rendererName,
     rendererPath,
+    plugins: await bunfigPlugins(root),
     preview,
     staticDir,
     outDir: abs(user.outDir ?? 'catalog-static'),
@@ -130,9 +141,35 @@ async function detectRenderer(root: string): Promise<RendererName> {
     ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
     ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
   };
-  if ('react' in deps && 'react-dom' in deps) return 'react';
-  if ('hono' in deps) return 'hono';
-  return 'vanilla';
+  // The first match wins: meta-frameworks often pull in a second one (e.g. preact/compat for React)
+  const detected = DETECT.find(([, needs]) => needs.every((dep) => dep in deps));
+  return detected?.[0] ?? 'vanilla';
+}
+
+const DETECT: [RendererName, string[]][] = [
+  ['react', ['react', 'react-dom']],
+  ['preact', ['preact']],
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['lit', ['lit']],
+  ['hono', ['hono']],
+];
+
+/** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
+export async function bunfigPlugins(root: string): Promise<string[]> {
+  const file = Bun.file(join(root, 'bunfig.toml'));
+  if (!(await file.exists())) return [];
+  const toml: unknown = Bun.TOML.parse(await file.text());
+  const serve = isRecord(toml) ? toml['serve'] : undefined;
+  const statics = isRecord(serve) ? serve['static'] : undefined;
+  const specs = isRecord(statics) ? stringArray(statics['plugins']) : undefined;
+  return Promise.all(
+    (specs ?? []).map((spec) =>
+      spec.startsWith('.') || isAbsolute(spec)
+        ? Promise.resolve(resolve(root, spec))
+        : Bun.resolve(spec, root),
+    ),
+  );
 }
 
 function stripUndefined(o: Partial<UserConfig>): Partial<UserConfig> {
