@@ -75,7 +75,7 @@
     "prepare": "lefthook install"
   },
   "//scripts": "bun install のあとに lefthook が lefthook.yml のフックを .git/hooks に張る。ほかのタスクは mise.toml に置く。",
-  "//peerDependencies": "@oven/bun-* は bun の実行ファイル。任意（optional）の peer なので、npm・pnpm・yarn・bun のどれも自動では入れない（bun で入れる人や setup-bun 済みの CI が 80 MB を落とさずに済む）。bun が無ければ bin/fetchBun.js が初回に 1 回だけ取ってくる。ネットワークに出られない環境では使う側が自分で入れておけば bin/findBun.js がそれを使う。版は mise.toml の bun と bin/bunDist.json に揃える（tests/bunDist.test.ts）",
+  "//peerDependencies": "@oven/bun-* は bun の実行ファイル。任意（optional）の peer なので、npm・pnpm・yarn・bun のどれも自動では入れない（bun で入れる人や setup-bun 済みの CI が 80 MB を落とさずに済む）。bun が無ければ bin/fetchBun.js が初回に 1 回だけ取ってくる。ネットワークに出られない環境では使う側が自分で入れておけば bin/findBun.js がそれを使う。範囲は engines.bun と同じ（使う側が新しい版を入れても警告にならない）。取ってくるときの版と sha512 だけは bin/bunDist.json に固定する（tests/bunDist.test.ts）",
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
@@ -88,22 +88,22 @@
     "@mdx-js/mdx": ">=3",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
-    "@oven/bun-darwin-aarch64": "1.5.0",
-    "@oven/bun-darwin-x64": "1.5.0",
-    "@oven/bun-darwin-x64-baseline": "1.5.0",
-    "@oven/bun-freebsd-aarch64": "1.5.0",
-    "@oven/bun-freebsd-x64": "1.5.0",
-    "@oven/bun-linux-aarch64": "1.5.0",
-    "@oven/bun-linux-aarch64-android": "1.5.0",
-    "@oven/bun-linux-aarch64-musl": "1.5.0",
-    "@oven/bun-linux-x64": "1.5.0",
-    "@oven/bun-linux-x64-android": "1.5.0",
-    "@oven/bun-linux-x64-baseline": "1.5.0",
-    "@oven/bun-linux-x64-musl": "1.5.0",
-    "@oven/bun-linux-x64-musl-baseline": "1.5.0",
-    "@oven/bun-windows-aarch64": "1.5.0",
-    "@oven/bun-windows-x64": "1.5.0",
-    "@oven/bun-windows-x64-baseline": "1.5.0"
+    "@oven/bun-darwin-aarch64": ">=1.5.0",
+    "@oven/bun-darwin-x64": ">=1.5.0",
+    "@oven/bun-darwin-x64-baseline": ">=1.5.0",
+    "@oven/bun-freebsd-aarch64": ">=1.5.0",
+    "@oven/bun-freebsd-x64": ">=1.5.0",
+    "@oven/bun-linux-aarch64": ">=1.5.0",
+    "@oven/bun-linux-aarch64-android": ">=1.5.0",
+    "@oven/bun-linux-aarch64-musl": ">=1.5.0",
+    "@oven/bun-linux-x64": ">=1.5.0",
+    "@oven/bun-linux-x64-android": ">=1.5.0",
+    "@oven/bun-linux-x64-baseline": ">=1.5.0",
+    "@oven/bun-linux-x64-musl": ">=1.5.0",
+    "@oven/bun-linux-x64-musl-baseline": ">=1.5.0",
+    "@oven/bun-windows-aarch64": ">=1.5.0",
+    "@oven/bun-windows-x64": ">=1.5.0",
+    "@oven/bun-windows-x64-baseline": ">=1.5.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -216,13 +216,13 @@
     "vue": "3.5.48"
   },
   "dependencies": {
-    "@testing-library/dom": "10.4.2",
-    "@testing-library/jest-dom": "8.0.0",
-    "@testing-library/user-event": "14.6.15",
-    "@vitest/expect": "5.1.2",
-    "@vitest/spy": "5.1.2",
-    "axe-core": "4.14.1",
-    "chai": "6.3.0"
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitest/expect": "^5.1.2",
+    "@vitest/spy": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "chai": "^6.3.0"
   },
   "overrides": {
     "css-what": "8.1.0"

@@ -8,7 +8,7 @@
  *
  * 探す順番（最初に見つかったものを使う）:
  *   1. 環境変数 `WEB_CATALOG_BUN` に書かれたパス（明示の指定がいちばん強い）
- *   2. いま動いているのが bun なら、その bun 自身
+ *   2. いま動いているのが bun なら、その bun 自身（必要な版以上のときだけ）
  *   3. PATH の `bun`（必要な版以上のときだけ。手元に入れた bun があればそれを使う。
  *      npm などの `exec` / `run` では依存の bun（node_modules/.bin）もここで見つかる）
  *   4. 使う側が依存に入れた `@oven/bun-<OS>-<CPU>`（オフラインの CI などで、取ってくる代わりに入れておける。
@@ -40,6 +40,7 @@ export const STUB_MAX_BYTES = 64 * 1024;
  * @property {string} arch `process.arch`
  * @property {() => boolean} isMusl Linux の C ライブラリが musl か
  * @property {string | undefined} selfBun いま動いているのが bun なら、その実行ファイル
+ * @property {string | undefined} selfVersion いま動いているのが bun なら、その版
  * @property {(name: string) => string | undefined} which PATH から実行ファイルを探す（実体のパス。無ければ undefined）
  * @property {(command: string) => string | undefined} versionOf `<command> --version` の出力（動かなければ undefined）
  * @property {(from: string, request: string) => string | undefined} resolve `from` から見た require.resolve（無ければ undefined）
@@ -167,7 +168,9 @@ function fromPackage(probe, from) {
 export function findBun(probe, { from, minVersion }) {
   const explicit = probe.env['WEB_CATALOG_BUN'];
   if (explicit !== undefined && explicit !== '') return { path: explicit, source: 'env' };
-  if (probe.selfBun !== undefined) return { path: probe.selfBun, source: 'self' };
+  // 古い bun（bunx など）で起こされたときは使わず、下の候補を探す
+  if (probe.selfBun !== undefined && atLeast(probe.selfVersion ?? '', minVersion))
+    return { path: probe.selfBun, source: 'self' };
   const onPath = probe.which('bun');
   if (onPath !== undefined) {
     // pnpm で postinstall が走っていないと node_modules/.bin/bun は「動かない」と言うだけなので、版を聞けない
@@ -220,6 +223,7 @@ export function systemProbe(run) {
       return undefined;
     },
     selfBun: 'bun' in process.versions ? process.execPath : undefined,
+    selfVersion: process.versions.bun,
     versionOf: (command) => {
       try {
         const res = run(command, ['--version']);
