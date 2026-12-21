@@ -1,5 +1,5 @@
 /** Control inference: we have no docgen, so arg values and explicit argTypes are the source of truth. */
-import type { ArgType, ArgTypes, ControlConfig, UnknownArgs } from './types';
+import type { ArgCondition, ArgType, ArgTypes, ControlConfig, Globals, UnknownArgs } from './types';
 
 const COLOR_RE = /^(?:#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|rgba?\(.*\)|hsla?\(.*\))$/iu;
 
@@ -91,4 +91,33 @@ export function inferControls(
       return [key, hasType ? next : { ...next, type: controlTypeName(next, value) }];
     }),
   );
+}
+
+function matches(cond: ArgCondition, value: unknown): boolean {
+  if (cond.exists !== undefined) return cond.exists === (value !== undefined);
+  if ('eq' in cond) return JSON.stringify(value) === JSON.stringify(cond.eq);
+  if ('neq' in cond) return JSON.stringify(value) !== JSON.stringify(cond.neq);
+  return Boolean(value) === (cond.truthy ?? true);
+}
+
+/** `argTypes.x.if`: whether the control for `x` should be shown for the current args / globals. */
+export function includeConditionalArg(at: ArgType, args: UnknownArgs, globals: Globals): boolean {
+  const cond = at.if;
+  if (cond === undefined) return true;
+  const source: UnknownArgs = cond.arg === undefined ? globals : args;
+  const value = source[cond.arg ?? cond.global];
+  return matches(cond, value);
+}
+
+/** `argTypes.x.mapping`: replace option keys with the values the story receives. */
+export function mapArgs(args: UnknownArgs, argTypes: ArgTypes): UnknownArgs {
+  const types: Record<string, ArgType | undefined> = argTypes;
+  const entries = Object.entries(args).map(([key, value]): [string, unknown] => {
+    const mapping = types[key]?.mapping;
+    if (mapping === undefined) return [key, value];
+    const map = (v: unknown): unknown =>
+      typeof v === 'string' && Object.hasOwn(mapping, v) ? mapping[v] : v;
+    return [key, Array.isArray(value) ? value.map(map) : map(value)];
+  });
+  return Object.fromEntries(entries);
 }

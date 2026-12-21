@@ -86,6 +86,12 @@ export function handlePreviewMessage(
       app.renderPanel();
       break;
     }
+    case 'a11yResults': {
+      if (msg.id !== state.selectedId) return;
+      state.a11y = { mode: msg.mode, violations: msg.violations };
+      app.renderPanel();
+      break;
+    }
     case 'navigate': {
       app.select(msg.id);
       break;

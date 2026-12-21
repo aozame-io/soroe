@@ -3,6 +3,7 @@ import { readAnnotations } from '../../annotations';
 import {
   createContext,
   prepareStory,
+  runBeforeEach,
   withLoaders,
   type CsfModule,
   type PreparedStory,
@@ -106,10 +107,12 @@ function section(o: DocsOptions, s: IndexEntry): Section {
   return { el, mount, prepared };
 }
 
+type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
+
 async function mountStory(
   o: DocsOptions,
   { mount, prepared }: NonNullable<Section>,
-): Promise<boolean> {
+): Promise<Mounted | undefined> {
   const context = createContext(
     prepared,
     o.withActions(prepared, prepared.initialArgs),
@@ -119,11 +122,12 @@ async function mountStory(
   );
   try {
     const full = await withLoaders(prepared, context);
+    const cleanup = await runBeforeEach(prepared, full);
     await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
-    return true;
+    return { mount, cleanup };
   } catch (error) {
     mount.append(h('pre', { class: 'wc-docs-error' }, toError(error).message));
-    return false;
+    return undefined;
   }
 }
 
@@ -145,8 +149,11 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
   });
 
   const results = await Promise.all(sections.map((s) => mountStory(o, s)));
-  const mounted = sections.filter((_, i) => results[i] === true).map((s) => s.mount);
+  const mounted = results.filter((m) => m !== undefined);
   return () => {
-    for (const el of mounted) o.renderer.unmount(el);
+    for (const m of mounted) {
+      o.renderer.unmount(m.mount);
+      void m.cleanup();
+    }
   };
 }

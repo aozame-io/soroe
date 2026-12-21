@@ -5,6 +5,8 @@ import '../src/theme.css';
 const preview: Preview = {
   parameters: {
     layout: 'centered',
+    // Accessibility violations fail `web-catalog test` (use 'todo' to only report them).
+    a11y: { test: 'error' },
     backgrounds: {
       values: [
         { name: 'light', value: '#ffffff' },

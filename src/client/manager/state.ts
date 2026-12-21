@@ -1,7 +1,7 @@
 /** Manager state, persisted UI preferences and constants. */
 import { isRecord, stringArray, stringOr } from '../../guards';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
-import type { PlayStatus, PlayStep, ViewMode } from '../channel';
+import type { A11yMode, A11yViolation, PlayStatus, PlayStep, ViewMode } from '../channel';
 
 type ManagerConfig = { title: string; dev: boolean; version: string };
 
@@ -44,7 +44,7 @@ const DEFAULT_BACKGROUNDS: Background[] = [
 
 export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
 
-export const PANEL_TABS = ['controls', 'actions', 'interactions', 'code'] as const;
+export const PANEL_TABS = ['controls', 'actions', 'interactions', 'a11y', 'code'] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 type Theme = 'light' | 'dark' | 'auto';
 
@@ -89,6 +89,7 @@ export type State = {
   globalTypes: Record<string, GlobalType>;
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
+  a11y: { mode: A11yMode; violations: A11yViolation[] } | undefined;
   error: { message: string; stack?: string | undefined } | undefined;
   renderMs: number | undefined;
   query: string;
@@ -118,6 +119,7 @@ export const state: State = {
   globalTypes: {},
   actions: [],
   play: undefined,
+  a11y: undefined,
   error: undefined,
   renderMs: undefined,
   query: '',

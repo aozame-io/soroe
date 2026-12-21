@@ -86,5 +86,8 @@
     "svelte": "5.63.0",
     "syncpack": "15.6.0",
     "vue": "3.5.48"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1"
   }
 }

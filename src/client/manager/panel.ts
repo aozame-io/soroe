@@ -1,8 +1,9 @@
 /** Addons panel below the canvas: tabs + the active tab's view. */
 import type { App } from './app';
-import { isChanged, renderControls } from './controls';
+import { isChanged, renderControls, visibleRows } from './controls';
 import { h } from './dom';
 import { applyLayout } from './layout';
+import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
 import { PANEL_TABS, state, store, type PanelTab } from './state';
 import { panelBody, panelTabs } from './ui';
@@ -11,6 +12,7 @@ const LABELS: Record<PanelTab, string> = {
   controls: 'Controls',
   actions: 'Actions',
   interactions: 'Interactions',
+  a11y: 'Accessibility',
   code: 'Code',
 };
 
@@ -18,6 +20,7 @@ function countOf(tab: PanelTab): number {
   if (tab === 'controls') return Object.keys(state.argTypes).length;
   if (tab === 'actions') return state.actions.length;
   if (tab === 'interactions') return state.play?.steps.length ?? 0;
+  if (tab === 'a11y') return state.a11y?.violations.length ?? 0;
   return 0;
 }
 
@@ -58,6 +61,7 @@ function controlsView(app: App): HTMLElement {
     args: state.args,
     initialArgs: state.initialArgs,
     argTypes: state.argTypes,
+    globals: state.globals,
     onChange: (patch) => {
       Object.assign(state.args, patch);
       app.post({ type: 'updateArgs', args: patch });
@@ -76,13 +80,22 @@ export function renderPanel(app: App): void {
       panelBody.replaceChildren(h('pre', { class: 'wc-error' }, state.error.message));
       return;
     }
+    // Keep the focused input while typing, unless an `if` condition changed which rows are shown.
+    const rows = visibleRows(state)
+      .map(([k]) => k)
+      .join(',');
     const editing =
       panelBody.contains(document.activeElement) &&
-      panelBody.querySelector('.wc-controls') !== null;
+      panelBody.querySelector<HTMLElement>('.wc-controls')?.dataset['rows'] === rows;
     if (editing) markChanged();
     else panelBody.replaceChildren(controlsView(app));
     return;
   }
-  const views = { actions: actionsView, interactions: interactionsView, code: codeView } as const;
+  const views = {
+    actions: actionsView,
+    interactions: interactionsView,
+    a11y: a11yView,
+    code: codeView,
+  } as const;
   panelBody.replaceChildren(views[tab](app));
 }

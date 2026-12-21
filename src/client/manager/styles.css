@@ -931,3 +931,66 @@ input[type="range"].wc-input {
 #app.no-panel .wc-resizer {
   display: none;
 }
+
+.wc-a11y-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wc-a11y-list > li {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wc-a11y-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.wc-a11y-head a {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.wc-impact {
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  background: #6b7280;
+  border-radius: 99px;
+}
+
+.wc-impact.is-critical {
+  background: #b4233c;
+}
+
+.wc-impact.is-serious {
+  background: #c2410c;
+}
+
+.wc-impact.is-moderate {
+  background: #a16207;
+}
+
+.wc-a11y-nodes {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.wc-a11y-nodes li {
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.wc-a11y-nodes pre {
+  margin: 2px 0 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+}

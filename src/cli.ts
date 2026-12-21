@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { BuildError, VERSION } from './builder';
@@ -7,6 +7,7 @@ import { loadConfig } from './config';
 import { buildIndex } from './indexer';
 import { init } from './init';
 import { log } from './log';
+import { serveDir, serverUrl } from './serveStatic';
 
 const HELP = `
 ${log.bold('web-catalog')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -18,6 +19,7 @@ ${log.bold('Commands')}
   dev          Start the dev server with live reload (default)
   build        Build a static catalog into --out (default: catalog-static)
   preview      Serve a built static catalog
+  test [text]  Render every story in headless Chrome and run play / a11y checks
   index        Print the story index as JSON
   init         Create a config, preview file and an example story
 
@@ -28,12 +30,15 @@ ${log.bold('Options')}
   -o, --out <dir>    Output directory for build
   --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
+  --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
   -h, --help         Show help
   -v, --version      Show version
 `;
 
 type Options = {
   cwd: string;
+  positionals: string[];
+  browser: string | undefined;
   host: string | undefined;
   open: boolean;
   overrides: {
@@ -76,21 +81,8 @@ async function servePreview(o: Options): Promise<void> {
   if (!(await Bun.file(resolve(root, 'index.html')).exists())) {
     throw new Error(`No build found in ${root}. Run "web-catalog build" first.`);
   }
-  const server = Bun.serve({
-    port: config.port,
-    hostname: o.host ?? 'localhost',
-    async fetch(req) {
-      const path = decodeURIComponent(new URL(req.url).pathname);
-      const full = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);
-      if (full !== root && !full.startsWith(root + sep))
-        return new Response('Forbidden', { status: 403 });
-      const file = Bun.file(full);
-      return (await file.exists())
-        ? new Response(file)
-        : new Response('Not found', { status: 404 });
-    },
-  });
-  const url = `http://${server.hostname ?? 'localhost'}:${server.port ?? config.port}/`;
+  const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost' });
+  const url = serverUrl(server);
   log.info(`serving ${root} at ${log.bold(url)}`);
   if (o.open) openBrowser(url);
 }
@@ -111,6 +103,19 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   preview: servePreview,
   index: printIndex,
   init: (o) => init(o.cwd),
+  test: async (o) => {
+    const { runTests } = await import('./runner');
+    const { passed, failed, skipped } = await runTests({
+      cwd: o.cwd,
+      filter: o.positionals[1],
+      browser: o.browser,
+      ...o.overrides,
+    });
+    const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
+    if (skipped > 0) parts.push(`${String(skipped)} skipped`);
+    log.info(parts.join(', '));
+    if (failed > 0) process.exit(1);
+  },
 };
 
 async function main(): Promise<void> {
@@ -123,6 +128,7 @@ async function main(): Promise<void> {
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
       renderer: { type: 'string' },
+      browser: { type: 'string' },
       open: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
@@ -143,6 +149,8 @@ async function main(): Promise<void> {
   }
   await run({
     cwd: resolve(values.cwd ?? process.cwd()),
+    positionals,
+    browser: values.browser,
     host: values.host,
     open: values.open,
     overrides: {

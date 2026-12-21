@@ -5,7 +5,7 @@ Storybook の軽い代わりを Bun だけで作る。ここには「何を作�
 ## ゴール
 
 - 既存の Storybook のストーリー（CSF3）が、ほぼ書き換えずに動く
-- 起動とビルドが速い（dev の起動は数十 ms、例の静的ビルドは約 35 ms）
+- 起動とビルドが速い（dev の起動は数十 ms、例の静的ビルドは 4 コア環境で約 60 ms）
 - 依存が少ない。実行時に要るのは Bun と、使うフレームワーク（React・Preact・Vue・Svelte・Lit・hono のどれか）だけ
 - Bun の新しい機能を、使える所では使う
 
@@ -41,6 +41,7 @@ web-catalog dev / build
 | Solid            | 今は入れない                                                                                | Solid 2 の JSX 変換（babel-preset-solid）がまだ rc。安定したら Bun のプラグインとして足す                                             |
 | play の道具      | `find` / `type` / `waitFor` / `assert` / `sleep` だけを自前で持つ                           | testing-library を入れずに済む最小限。必要なら利用者が好きなものを使える                                                              |
 | 型と lint        | 厳格な tsconfig と `bun lint --type-aware`。外から来る値は型ガードで絞る                    | ストーリーは利用者が書くもので、何が来るか分からない。`as` で信じずに確かめる                                                         |
+| ビルドキャッシュ | いまは入れない。大規模リポで計測して遅くなったら検討する                                    | 例の静的ビルドは約 60 ms、dev は Bun の HMR が差分だけを束ねる。キャッシュの無効化を誤るほうが害が大きい                              |
 
 ## できていること
 

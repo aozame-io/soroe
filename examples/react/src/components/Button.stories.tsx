@@ -19,7 +19,21 @@ const meta = {
       control: 'select',
       description: 'Visual style',
     },
-    size: { options: ['small', 'medium', 'large'], description: 'How large should the button be?' },
+    size: {
+      options: ['small', 'medium', 'large'],
+      description: 'How large should the button be? (hidden for `ghost`)',
+      if: { arg: 'variant', neq: 'ghost' },
+    },
+    icon: {
+      description: 'Icon before the label (option keys are mapped to elements)',
+      options: ['none', 'star', 'heart'],
+      mapping: {
+        none: undefined,
+        star: <span aria-hidden>★</span>,
+        heart: <span aria-hidden>♥</span>,
+      },
+      control: 'select',
+    },
     label: { description: 'Button contents' },
     disabled: { control: 'boolean' },
   },
@@ -47,7 +61,7 @@ export const Large: Story = {
 
 export const WithIcon: Story = {
   name: 'With icon',
-  args: { icon: <span aria-hidden>★</span>, label: 'Starred' },
+  args: { icon: 'star', label: 'Starred' },
 };
 
 export const AllVariants: Story = {

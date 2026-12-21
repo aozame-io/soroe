@@ -7,6 +7,7 @@ import { isRecord, stringArray, stringOr } from './guards';
 import type {
   ArgTypes,
   Args,
+  BeforeEach,
   Decorator,
   LoaderFunction,
   Parameters,
@@ -27,6 +28,7 @@ export type NormalizedAnnotations = {
   parameters: Parameters;
   decorators: Decorator[];
   loaders: LoaderFunction[];
+  beforeEach: BeforeEach[];
   render?: StoryFn | undefined;
   play?: PlayFunction | undefined;
   tags: string[];
@@ -48,6 +50,11 @@ function isDecorators(v: unknown): v is Decorator[] {
 
 function isLoaders(v: unknown): v is LoaderFunction[] {
   return Array.isArray(v) && v.every((d) => typeof d === 'function');
+}
+
+function toBeforeEach(v: unknown): BeforeEach[] {
+  const list: unknown[] = Array.isArray(v) ? v : [v];
+  return list.filter((f): f is BeforeEach => typeof f === 'function');
 }
 
 function isArgTypes(v: unknown): v is ArgTypes {
@@ -76,6 +83,7 @@ export function readAnnotations(raw: unknown): NormalizedAnnotations {
     parameters: isRecord(src['parameters']) ? src['parameters'] : {},
     decorators: isDecorators(src['decorators']) ? src['decorators'] : [],
     loaders: isLoaders(src['loaders']) ? src['loaders'] : [],
+    beforeEach: toBeforeEach(src['beforeEach']),
     render: fnStory && isStoryFn(raw) ? raw : isStoryFn(src['render']) ? src['render'] : undefined,
     play: isPlay(src['play']) ? src['play'] : undefined,
     tags: stringArray(src['tags']) ?? [],

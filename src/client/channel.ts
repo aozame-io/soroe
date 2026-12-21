@@ -22,6 +22,17 @@ export type PlayStep = {
   error?: string;
 };
 
+/** One axe-core rule violation, trimmed to what the A11y panel shows. */
+export type A11yViolation = {
+  id: string;
+  impact: string;
+  help: string;
+  helpUrl: string;
+  nodes: { target: string; html: string }[];
+};
+
+export type A11yMode = 'error' | 'todo' | 'off';
+
 export type ToManager =
   | { type: 'previewReady'; globalTypes: Record<string, GlobalType>; initialGlobals: Globals }
   | {
@@ -40,7 +51,8 @@ export type ToManager =
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
   | { type: 'argsUpdated'; id: string; args: Args; source?: string }
   | { type: 'navigate'; id: string }
-  | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean };
+  | { type: 'shortcut'; key: string; shift: boolean; alt: boolean; meta: boolean }
+  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] };
 
 const TO_PREVIEW = new Set(['selectStory', 'updateArgs', 'resetArgs', 'setGlobals', 'rerun']);
 const TO_MANAGER = new Set([
@@ -54,6 +66,7 @@ const TO_MANAGER = new Set([
   'argsUpdated',
   'navigate',
   'shortcut',
+  'a11yResults',
 ]);
 
 function isChannelMessage(data: unknown, types: Set<string>): boolean {

@@ -151,6 +151,12 @@ export function extractStorySource(code: string, exportName: string): string | u
   return (next === null ? rest : rest.slice(0, next.index + 1)).trim();
 }
 
+/** Object literal of `export const Primary = { ... }` (undefined for functions / other shapes). */
+function storyObject(code: string, exportName: string): string | undefined {
+  const decl = new RegExp(`export\\s+const\\s+${exportName}\\b[^=]*=\\s*\\{`, 'u').exec(code);
+  return decl === null ? undefined : balanced(code, decl.index + decl[0].length - 1);
+}
+
 /** `export const Primary = { name: 'Main', ... }` or `Primary.storyName = '...'`. */
 export function findStoryName(code: string, exportName: string): string | undefined {
   const assign = new RegExp(
@@ -159,8 +165,11 @@ export function findStoryName(code: string, exportName: string): string | undefi
   ).exec(code);
   const assigned = assign?.groups?.['s'];
   if (assigned !== undefined) return assigned;
-  const decl = new RegExp(`export\\s+const\\s+${exportName}\\b[^=]*=\\s*\\{`, 'u').exec(code);
-  return decl === null
-    ? undefined
-    : matchString(balanced(code, decl.index + decl[0].length - 1), 'name');
+  const obj = storyObject(code, exportName);
+  return obj === undefined ? undefined : matchString(obj, 'name');
+}
+
+/** Literal `tags: [...]` of a story object. */
+export function findStoryTags(code: string, exportName: string): string[] {
+  return matchStringArray(storyObject(code, exportName) ?? '{}', 'tags');
 }
