@@ -59,14 +59,17 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 
 1. Settings → Environments → **New environment** → `release-approval`
    - **Required reviewers** にチェックして `aozame-dev` を入れる。Prevent self-review は **入れない**（PR を作るのも同じアカウントなので、入れると誰も承認できなくなる）
+   - **Allow administrators to bypass configured protection rules** は外す（既定はオン。管理者は承認を飛ばせてしまう）
    - Deployment branches and tags は「No restriction」のまま（PR のブランチから動くため）
 2. Settings → Secrets and variables → Actions → Variables → **New repository variable** → `RELEASE_APPROVAL` = `true`
 3. Settings → Rules → Rulesets → **New branch ruleset**
    - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
-   - **Require a pull request before merging** と **Require status checks to pass** を入れ、チェックに `リリースの承認` を足す（一度 PR で動いたあとに候補に出る）
+   - **Require a pull request before merging** と **Require status checks to pass** を入れる（承認の必要数は 0。自分の PR は自分で承認できない）
+   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 3 ジョブ（一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
+   - **Restrict deletions** と **Block force pushes** も入れる
    - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
 
-環境 `npm` には Required reviewers を入れない（入れるとプレリリースの公開も毎回承認待ちになる）。止めるのはマージの手前の 1 か所にする。
+環境 `npm` には Required reviewers を入れない（入れるとプレリリースの公開も毎回承認待ちになる）。止めるのはマージの手前の 1 か所にする。 Deployment branches は `main` だけにする。
 
 ### プレリリース（alpha・beta・rc）
 

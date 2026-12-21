@@ -54,12 +54,20 @@ vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulat
 `src/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
 (`src/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte}.ts`) port
 `@storybook/sveltekit`'s (`src/preview.ts`, `src/mocks/`, `static/app-state-mock.svelte.js`).
-Source: <https://github.com/storybookjs/storybook>
+Source: <https://github.com/storybookjs/storybook>, MIT License, Copyright (c)
+2024 Storybook.
+
+## MIT License
+
+The license of every section above marked "MIT License", with their copyright notices:
 
 ```text
-The MIT License (MIT)
-
-Copyright (c) 2024 Storybook
+Copyright (c) 2024 Storybook contributors (storybook-addon-tag-badges)
+Copyright (c) 2019 Andrew Lisowski <lisowski54@gmail.com> (storybook-dark-mode)
+Copyright (c) 2021 Storybook contributors (storybook-react-i18next)
+Copyright (c) 2023 Storybook contributors (storybook-i18n)
+Copyright (c) 2026–present Artem Zakharchenko (msw-storybook-addon)
+Copyright (c) 2024 Storybook (storybook)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

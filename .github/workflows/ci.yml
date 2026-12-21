@@ -3,7 +3,7 @@
 # **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
 # ジョブは「検査とビルド」「テスト」の 2 本だけにまとめ、並列に走らせる。
 #   - 同じ PR に続けて push したら、古いほうの実行は捨てる（concurrency）
-#   - 文書（docs/ と .md）だけの変更では回さない
+#   - 文書（docs/ と .md）だけの変更は、main への push では回さない（PR では回す。必須チェックのため）
 # ジョブを足すときは、既存のジョブに段を足せないか先に考える（1 本増えるごとに毎回 1 分以上かかる）。
 #
 # **速さのために、mise のツール（mise-action の cache）と bun のパッケージ（~/.bun/install/cache）を
@@ -15,16 +15,16 @@
 name: CI
 
 on:
+  # main の必須チェックなので、paths で絞らない（絞ると、文書だけの PR でチェックが保留のまま残り、マージできない）
   pull_request:
-    paths: &paths
+  push:
+    branches: [main]
+    paths:
       - '**'
       - '!docs/**'
       - '!**/*.md'
       # 試験とカタログの例が読む .md
       - 'examples/**'
-  push:
-    branches: [main]
-    paths: *paths
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ env:
 jobs:
   check:
     name: 検査とビルド（整形・lint・CSS・型・脆弱性・鍵）
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +78,7 @@ jobs:
 
   test:
     name: テスト（カバレッジ込み・npm / pnpm / yarn での導入）
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,7 +95,7 @@ jobs:
 
   stories:
     name: ブラウザの試験（ストーリーの描画・play・a11y・見た目の差分と、画面の E2E）
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # E2E を同じジョブに入れている（ジョブを分けると毎回 1 分以上増えるため）
     timeout-minutes: 15
     steps:

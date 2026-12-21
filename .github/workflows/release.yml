@@ -22,8 +22,8 @@
 # パッケージごとの最初の 1 回だけは npm にまだ無く、信頼の設定ができないので、環境 npm のシークレット
 # NPM_TOKEN（期限の短い Granular Access Token）で出す。出たら信頼を設定して、トークンは消す。
 #
-# **publish ジョブだけ GitHub ホストのランナー（ubuntu-24.04）で動かす。** npm の Trusted Publishing は
-# GitHub ホストのランナーにしか対応していない（ほかのジョブは CI と同じランナー）。
+# **publish ジョブは GitHub ホストのランナー（ubuntu-24.04）から変えない。** npm の Trusted Publishing は
+# GitHub ホストのランナーにしか対応していない。
 #
 # 落ちたときは、Actions の画面から手で起動し直せる（workflow_dispatch）。公開済みのパッケージは飛ばし、
 # 足りないものとタグ・リリースだけを作る。手で起動したときも、main の先頭の commit で CI が通っていなければ出さない。
@@ -53,7 +53,7 @@ jobs:
       || (github.event.workflow_run.conclusion == 'success'
         && github.event.workflow_run.event == 'push'
         && github.event.workflow_run.head_repository.full_name == github.repository)
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -150,7 +150,7 @@ jobs:
   release:
     name: タグと GitHub のリリース
     needs: [version, publish]
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     # 公開直後は npm が数分 404 を返すので、release.ts が最大 10 分待つ
     timeout-minutes: 15
     permissions:
