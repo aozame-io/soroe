@@ -5,5 +5,5 @@
     "jsxImportSource": "hono/jsx/dom"
   },
   "include": ["src", ".web-catalog", "*.ts", "../shared", "../../../types"],
-  "exclude": []
+  "exclude": ["../shared/public"]
 }

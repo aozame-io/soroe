@@ -2,6 +2,8 @@ import { afterAll, afterEach, beforeAll, describe, expect as bunExpect, test } f
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
+import { fn as legacyFn, mocked as legacyMocked } from '../src/fn';
+import { action } from '../src/frameworks/shared';
 import {
   callLabel,
   describeValue,
@@ -13,13 +15,17 @@ import {
   playExtras,
   setInstrument,
 } from '../src/instrument';
+import { automock } from '../src/mocking/runtime';
 import {
+  clearAllMocks,
   expect,
   fireEvent,
   fn,
   isMockFunction,
   mocked,
+  resetAllMocks,
   resetMocks,
+  restoreAllMocks,
   screen,
   spyOn,
   userEvent,
@@ -154,6 +160,61 @@ describe('web-catalog/test', () => {
     bunExpect(obj.hi()).toBe('mocked');
     resetMocks({});
     bunExpect(obj.hi()).toBe('hi');
+  });
+});
+
+describe('spies are the same everywhere and reset between stories (as storybook/test)', () => {
+  test('fn() calls of the last story are gone by default (restoreMocks)', async () => {
+    // meta args { onSubmit: fn() }: story A submits, story B asserts not.toHaveBeenCalled()
+    const onSubmit = fn();
+    resetMocks({}, { onSubmit });
+    onSubmit('a');
+    await expect(onSubmit).toHaveBeenCalledOnce();
+    resetMocks({}, { onSubmit });
+    await expect(onSubmit).not.toHaveBeenCalled();
+    bunExpect(onSubmit.getMockName()).toBe('onSubmit');
+  });
+
+  test('fn of web-catalog, framework mocks and automocks are Vitest spies', async () => {
+    const legacy = legacyFn((n: number) => n + 1);
+    legacy(1);
+    await expect(legacy).toHaveBeenCalledWith(1);
+    bunExpect(legacy.getMockName()).toBe('vi.fn()');
+
+    const push = action<[href: string]>('router.push');
+    push('/next');
+    await expect(push).toHaveBeenCalledWith('/next');
+
+    const mod = automock({ getUser: (): string => 'real' }, false, 'session');
+    const { getUser } = mod;
+    if (!isMockFunction(getUser)) throw new Error('not mocked');
+    getUser();
+    await expect(getUser).toHaveBeenCalled();
+    await expect(mocked(legacyMocked(getUser))).toHaveBeenCalledOnce();
+
+    resetMocks({});
+    await expect(legacy).not.toHaveBeenCalled();
+    await expect(push).not.toHaveBeenCalled();
+    bunExpect(push.getMockName()).toBe('router.push');
+  });
+
+  test('clearAllMocks / resetAllMocks / restoreAllMocks go through every spy and keep names', () => {
+    const named = fn(function greet(): string {
+      return 'hi';
+    });
+    bunExpect(named.getMockName()).toBe('greet');
+    named.mockReturnValue('mocked');
+    named();
+    clearAllMocks();
+    bunExpect(named.mock.calls).toHaveLength(0);
+    bunExpect(named()).toBe('mocked');
+    resetAllMocks();
+    bunExpect(named()).toBe('hi');
+    bunExpect(named.getMockName()).toBe('greet');
+    named.mockReturnValue('again');
+    restoreAllMocks();
+    bunExpect(named()).toBe('hi');
+    bunExpect(named.getMockName()).toBe('greet');
   });
 });
 

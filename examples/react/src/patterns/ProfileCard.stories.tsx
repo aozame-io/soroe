@@ -1,5 +1,5 @@
+import { delay, http, HttpResponse } from 'msw';
 import { assert, find, mocked, waitFor, type Meta, type StoryObj } from 'web-catalog';
-import { delay, http, HttpResponse } from 'web-catalog/msw';
 
 import { track } from '../lib/analytics';
 import { currentUserId } from '../lib/session';

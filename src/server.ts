@@ -1,4 +1,3 @@
-import { watch } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
 import type { HTMLBundle, Server, ServerWebSocket } from 'bun';
@@ -19,6 +18,8 @@ import { buildIndex } from './indexer';
 import { log } from './log';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
+import { staticFile } from './staticDirs';
+import { watchProject } from './watchProject';
 
 export type DevServerOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
@@ -110,7 +111,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // The manager's hashed files change when it is rebuilt (addons, manager file).
         const asset = manager.files.get(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
-        return staticFile(config.staticDir, url.pathname);
+        return staticFile(config.staticDirs, url.pathname).then((file) =>
+          file === undefined ? new Response('Not found', { status: 404 }) : new Response(file),
+        );
       },
       websocket: {
         open(ws) {
@@ -209,14 +212,18 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     }
   };
 
-  const watcher = watch(config.root, { recursive: true }, (_event, filename) => {
-    if (filename === null || isIgnored(config.root, ignored, filename)) return;
-    changed.add(join(config.root, filename));
-    // Index requests made from now on wait for this rebuild.
-    pending ??= Promise.withResolvers<undefined>();
-    clearTimeout(timer);
-    timer = setTimeout(() => void runFlush(), 25);
-  });
+  const watcher = await watchProject(
+    config.root,
+    (name) => isIgnored(config.root, ignored, name),
+    (filename) => {
+      if (isIgnored(config.root, ignored, filename)) return;
+      changed.add(join(config.root, filename));
+      // Index requests made from now on wait for this rebuild.
+      pending ??= Promise.withResolvers<undefined>();
+      clearTimeout(timer);
+      timer = setTimeout(() => void runFlush(), 25);
+    },
+  );
 
   const url = `http://${hostname}:${server.port}/`;
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
@@ -248,15 +255,6 @@ function listen(serve: (port: number) => Server<undefined>, base: number): Serve
     }
   };
   return attempt(base);
-}
-
-async function staticFile(staticDir: string | undefined, pathname: string): Promise<Response> {
-  if (staticDir !== undefined) {
-    const p = resolve(staticDir, `.${decodeURIComponent(pathname)}`);
-    const file = Bun.file(p);
-    if (p.startsWith(staticDir + sep) && (await file.exists())) return new Response(file);
-  }
-  return new Response('Not found', { status: 404 });
 }
 
 function html(body: string): Response {

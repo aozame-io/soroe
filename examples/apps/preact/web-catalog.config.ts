@@ -4,5 +4,7 @@ export default defineConfig({
   title: 'Shop Admin (Preact)',
   renderer: 'preact',
   stories: ['src/**/*.stories.tsx'],
-  addons: ['web-catalog/addons/msw'],
+  addons: ['msw-storybook-addon'],
+  // mockServiceWorker.js (made with `npx msw init`) is served from here, as with Storybook.
+  staticDirs: ['../shared/public'],
 });

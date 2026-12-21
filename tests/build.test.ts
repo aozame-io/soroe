@@ -65,12 +65,12 @@ test('previewHead is added to iframe.html as written, not bundled', async () => 
       "export default { title: 'Hello' };\nexport const World = { render: () => '<p>hi</p>' };\n",
     );
     await Bun.write(join(root, 'public/fonts.css'), 'p { color: red }');
-    // a root-relative URL to a staticDir file can't be resolved by the bundler
+    // a root-relative URL to a staticDirs file can't be resolved by the bundler
     const head = '<link rel="stylesheet" href="/fonts.css"><script>window.__head = 1</script>';
     const res = await buildStatic({
       cwd: root,
       renderer: 'vanilla',
-      staticDir: 'public',
+      staticDirs: ['public'],
       previewHead: head,
       quiet: true,
     });

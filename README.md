@@ -52,7 +52,7 @@ catalog-static/
 
 - preview は `Bun.build` の HTML バンドル（dev サーバーと同じ道）で作る。JS・CSS とも minify・ツリーシェイキング・コード分割つき
 - 同じソースからは同じファイル名になる。中身が変わればハッシュが変わるので、`assets/` は配信側で `Cache-Control: public, max-age=31536000, immutable` にしてよい。`index.html`・`iframe.html`・`index.json` は毎回確かめさせる（`no-cache`）。`web-catalog preview` はこのとおりに返す
-- `previewHead` はバンドルせず、書いたとおりに `iframe.html` の `<head>` の最後に入れる（`staticDir` の `/fonts.css` なども書ける。dev サーバーでも同じ）
+- `previewHead` はバンドルせず、書いたとおりに `iframe.html` の `<head>` の最後に入れる（`staticDirs` の `/fonts.css` なども書ける。dev サーバーでも同じ）
 - ソースマップは出さない（Storybook の既定と同じ）。gzip / brotli は配信側に任せる
 
 ### npm / pnpm / yarn で入れる
@@ -303,7 +303,7 @@ export default defineConfig({
   // サイドバーの並び（Storybook の options.storySort と同じ書き方。関数も可）
   storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },
   renderer: 'react', // 'react' | 'preact' | 'vue' | 'svelte' | 'lit' | 'hono' | 'vanilla' | レンダラーのモジュールのパス
-  staticDir: 'public',
+  staticDirs: ['public'], // Storybook と同じ。{ from: './assets', to: '/assets' } も書ける（省くと public/ があればそれ）
   outDir: 'catalog-static',
   port: 6006,
   // アドオン（docs/ADDONS.md）。themes などは使うものだけ足す（Storybook と同じ opt-in）
@@ -482,7 +482,7 @@ await testAllStories(); // カタログの全ストーリー。1 ファイルだ
 
 タグの絞り込みはどちらも `tags: { include, exclude, skip }`。a11y のチェックを止めるなら `a11y: false`。
 
-bun test では、設定の `addons` の preview 側（msw など）とモジュールのモック（`sb.mock` / `mocks`）もカタログと同じく効く。相対 URL の `fetch` をモックするなら、上のように happy-dom にページの URL を渡す。
+bun test では、設定の `addons` の preview 側（msw-storybook-addon など）とモジュールのモック（`sb.mock` / `mocks`）もカタログと同じく効く。相対 URL の `fetch` をモックするなら、上のように happy-dom にページの URL を渡す。
 
 ## ほかのカタログを束ねる（composition）
 
@@ -503,44 +503,47 @@ export default defineConfig({
 - キャンバスには相手の `iframe.html` を出す。Controls などのパネルは相手のカタログで使う（パネルからリンクで開ける）
 - 読めなかった ref はサイドバーから外し、ブラウザのコンソールに警告を出す
 
-## API のモック（MSW 互換）
+## API のモック（MSW）
 
-依存なしで `fetch` と `XMLHttpRequest`（axios など）を差し替える。書き方は MSW と同じ。Service Worker は使わない。
+Storybook と同じく、本物の [MSW](https://mswjs.io/) と [msw-storybook-addon](https://github.com/mswjs/msw-storybook-addon) を使う。Storybook のプロジェクトの MSW の設定は、そのまま動く。
+
+```sh
+bun add -d msw msw-storybook-addon
+bunx msw init public   # Service Worker（mockServiceWorker.js）を public/ に置く
+```
+
+```ts
+// web-catalog.config.ts
+export default defineConfig({
+  staticDirs: ['public'], // mockServiceWorker.js を / で配る
+  addons: ['msw-storybook-addon'],
+});
+```
+
+```ts
+// .web-catalog/preview.ts（CSF 3）
+import { mswLoader } from 'msw-storybook-addon/csf3';
+
+export default { loaders: [mswLoader()] };
+```
 
 ```tsx
-import { delay, graphql, http, HttpResponse } from 'web-catalog/msw';
+import { delay, http, HttpResponse } from 'msw';
 
 export const Default: Story = {
   parameters: {
     msw: {
-      // 名前つきのまとまりにすると、ストーリー側で 1 つだけ差し替えたり null で消したりできる
       handlers: {
         user: [http.get('/api/users/:id', ({ params }) => HttpResponse.json({ id: params['id'] }))],
-        posts: [graphql.query('Posts', () => HttpResponse.json({ data: { posts: [] } }))],
-      },
-      onUnhandledRequest: 'warn', // 'bypass'（既定）| 'warn' | 'error'
-    },
-  },
-};
-export const Loading: Story = {
-  parameters: {
-    msw: {
-      handlers: {
-        user: [
-          http.get('/api/users/:id', async () => {
-            await delay('infinite');
-            return HttpResponse.json({});
-          }),
-        ],
       },
     },
   },
 };
 ```
 
-- `http.get/post/put/patch/delete/head/options/all`（`:param`・`*`・正規表現・絶対 URL）、`graphql.query/mutation/operation`、`HttpResponse.json/text/html/xml/arrayBuffer/formData/error` と `new HttpResponse(body, { status })`（MSW と同じく Response のクラス）、`delay`、`passthrough`、`{ once: true }`
-- handler はストーリーの loaders より前に効くので、loaders の中の fetch もモックされる
-- 設定の `addons` に `'web-catalog/addons/msw'` を書くと有効になる（Storybook の msw-storybook-addon と同じく opt-in）。受けたリクエストは **Network** パネルに出る
+- CSF Next の `addonMsw()`（`msw-storybook-addon` の既定の export）は `storybook/internal/csf` を読むので、bunfig の `[serve.static] plugins` に `web-catalog/storybook-compat` を足す
+- `bun test`（`web-catalog/bun-test`）の happy-dom には Service Worker が無い。Storybook の Vitest と同じく、`mswLoader(setup)` に `msw/node` の `setupServer` を渡すか、preload で `msw/browser` を差し替える（例: [examples/mswNode.ts](./examples/mswNode.ts)）
+- 以前の `web-catalog/msw`・`web-catalog/addons/msw`（Service Worker を使わない独自の差し替えと Network パネル）は、Storybook に無いので外した
 
 ## モジュールのモック（`sb.mock` 相当）
 
