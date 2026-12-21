@@ -83,6 +83,8 @@ export default {
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
       ],
     },
+    // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
+    'packages/addon-a11y': {},
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける

@@ -6,6 +6,7 @@ export default defineConfig({
   stories: ['src/**/*.stories.{ts,tsx}'],
   // Optional addons, like Storybook's addon packages
   addons: [
+    '@soroe/addon-a11y',
     'soroe/addons/pseudo-states',
     'soroe/addons/links',
     'soroe/addons/design',

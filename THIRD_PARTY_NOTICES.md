@@ -3,9 +3,9 @@
 ## Bundled libraries (vendor/)
 
 Soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
-jest-dom, Vitest's expect / spy, chai and axe-core, with their own dependencies) are bundled into
+jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies) are bundled into
 `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
-package with its license. axe-core is MPL-2.0; its source is at <https://github.com/dequelabs/axe-core>.
+package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 
 ## storybook-addon-tag-badges
 

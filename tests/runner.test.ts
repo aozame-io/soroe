@@ -3,7 +3,7 @@
  * or Bun's auto-detection, the same as for `mise run test:stories`.
  */
 import { afterAll, afterEach, beforeAll, expect, spyOn, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -41,6 +41,16 @@ export const Hang = { loaders: [() => new Promise(() => {})], render: () => '' }
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'wc-runner-'));
   await Bun.write(join(dir, 'src/Runner.stories.js'), STORIES);
+  // The a11y checks come from @soroe/addon-a11y, installed here as a link to the workspace package
+  await mkdir(join(dir, 'node_modules/@soroe'), { recursive: true });
+  await symlink(
+    join(import.meta.dir, '../packages/addon-a11y'),
+    join(dir, 'node_modules/@soroe/addon-a11y'),
+  );
+  await Bun.write(
+    join(dir, 'soroe.config.js'),
+    "export default { addons: ['@soroe/addon-a11y'] };\n",
+  );
   for (const method of ['log', 'warn', 'error'] as const) {
     spyOn(console, method).mockImplementation((...a: unknown[]) => {
       out.push(a.map(String).join(' '));

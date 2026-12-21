@@ -253,7 +253,6 @@
     "@vitest/spy": "5.1.2",
     "@vue/compiler-sfc": "3.5.48",
     "astro": "7.5.2",
-    "axe-core": "4.14.1",
     "bun-plugin-tailwind": "0.1.2",
     "chai": "6.3.0",
     "dts-bundle-generator": "10.0.0",
@@ -277,6 +276,7 @@
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
     "vue": "3.5.48",
+    "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-mdx": "workspace:*"
   },
   "overrides": {

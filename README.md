@@ -11,8 +11,9 @@ isolation, with the stories you already write for Storybook.
   milliseconds.
 - **Many renderers**: React 18/19, Preact, Vue 3, Svelte 5, Lit, hono/jsx, plain HTML and Web
   Components, plus Next.js, Nuxt, SvelteKit and Astro projects. Or bring your own renderer.
-- **Light at runtime**: the catalog UI uses no framework, and the testing libraries and axe-core are
-  bundled in the package, so installing it adds no dependencies.
+- **Light at runtime**: the catalog UI uses no framework, and the testing libraries are bundled in
+  the package, so installing it adds no dependencies. Accessibility checks (axe-core) and MDX are
+  separate addons, installed only by the projects that use them.
 - **Testing included**: interaction tests, accessibility checks and visual regression tests, run in
   headless Chrome with `soroe test`, or with Vitest and bun test.
 

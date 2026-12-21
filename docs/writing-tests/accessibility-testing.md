@@ -2,8 +2,28 @@
 
 Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) after it renders (and
 after its play function, so the checked state is the final one). Violations appear in the
-**Accessibility** panel, with the affected elements and a link to the rule's explanation. axe-core ships inside
-Soroe and is loaded only when a check runs.
+**Accessibility** panel, with the affected elements and a link to the rule's explanation. The checks
+come with the a11y addon, `@soroe/addon-a11y`, as they do with Storybook's a11y addon:
+
+```sh
+bun add -d @soroe/addon-a11y
+```
+
+```ts file=soroe.config.ts
+import { defineConfig } from 'soroe';
+
+export default defineConfig({
+  addons: ['@soroe/addon-a11y'],
+});
+```
+
+Without the addon there is no Accessibility panel or vision simulator, and `parameters.a11y` is
+ignored. A main.ts copied from Storybook that lists `@storybook/addon-a11y` uses this addon when it is
+installed (and warns when it is not). axe-core is loaded only when a check runs, so it is not
+downloaded while the panel is closed. With
+[portable stories](../api/portable-stories.md), add the addon's annotations like Storybook's:
+`setProjectAnnotations([a11yAddonAnnotations, previewAnnotations])` with
+`import * as a11yAddonAnnotations from '@soroe/addon-a11y/preview'`.
 
 ## Failing tests on violations
 

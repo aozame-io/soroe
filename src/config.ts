@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
-import { resolveAddons, type ResolvedAddon } from './addonResolve';
+import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { coverageOptions, type CoverageFilter } from './coverage/report';
 import type {
   AddonEntry,
@@ -61,8 +61,11 @@ export type ResolvedConfig = {
   storySort?: StorySort | undefined;
   /** Modules swapped while bundling (config `mocks` + `sb.mock` in the preview file). */
   mocks: MockEntry[];
-  /** Built-in features turned off with `false` (Storybook's `features`). */
-  features: Features;
+  /**
+   * Built-in features turned off with `false` (Storybook's `features`), plus `a11y: false` when
+   * @soroe/addon-a11y is not in `addons` (hides the Accessibility panel and the vision filter).
+   */
+  features: Features & { a11y?: boolean };
   /** Storybook's `tags` options (filter defaults, hidden tags). */
   tags: TagsOptions;
   /** Props of JSX components read at build time (`typescript.reactDocgen` not `false`). */
@@ -148,6 +151,14 @@ export async function loadConfig(
     user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
   const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
+  const addons = await resolveAddons(
+    root,
+    [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])].filter(
+      (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
+    ),
+    user.features ?? {},
+    user.managerMode ?? 'light',
+  );
   const staticDirs = await resolveStaticDirs(user.staticDirs, root);
   const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
   const docsOptions = Array.isArray(user.docs) ? {} : (user.docs ?? {});
@@ -177,20 +188,16 @@ export async function loadConfig(
     define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
-    features: user.features ?? {},
+    // The Accessibility panel and the vision filter come with @soroe/addon-a11y
+    features: addons.some((a) => a.id === A11Y_ADDON)
+      ? (user.features ?? {})
+      : { ...user.features, a11y: false },
     tags: user.tags ?? {},
     docgen:
       user.typescript?.reactDocgen !== false &&
       !(test === true && (user.build?.test?.disableDocgen ?? true)),
     managerMode: user.managerMode ?? 'light',
-    addons: await resolveAddons(
-      root,
-      [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])].filter(
-        (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
-      ),
-      user.features ?? {},
-      user.managerMode ?? 'light',
-    ),
+    addons,
     refs: toRefs(user.refs),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),
