@@ -1,5 +1,5 @@
 {
-  "name": "soroe-addon-mdx",
+  "name": "@soroe/addon-mdx",
   "version": "0.0.1",
   "description": "MDX docs pages for Soroe, compiled with satteri (Rust) or @mdx-js/mdx",
   "license": "MIT",
@@ -17,6 +17,9 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "bun": ">=1.5.0"
   },

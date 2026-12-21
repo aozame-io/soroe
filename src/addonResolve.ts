@@ -44,7 +44,7 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
 ];
 
 /** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
-export const MDX_ADDON = 'soroe-addon-mdx';
+export const MDX_ADDON = '@soroe/addon-mdx';
 
 /**
  * Storybook addon packages that soroe answers itself, so the `addons` list of a main.ts can be
@@ -98,7 +98,7 @@ async function storybookAddon(
   root: string,
   react: boolean,
 ): Promise<{ use: string | undefined } | undefined> {
-  // The docs addon's MDX part is soroe-addon-mdx: use it (with the same options) when installed.
+  // The docs addon's MDX part is @soroe/addon-mdx: use it (with the same options) when installed.
   if (name === '@storybook/addon-docs') {
     const mdx = await tryResolve(`${MDX_ADDON}/package.json`, root);
     return { use: mdx === undefined ? undefined : MDX_ADDON };

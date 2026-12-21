@@ -12,7 +12,7 @@ export default defineConfig({
     'msw-storybook-addon',
     'soroe/addons/i18n',
     // MDX pages (docs/guide.mdx, Button.mdx), like Storybook's docs addon
-    'soroe-addon-mdx',
+    '@soroe/addon-mdx',
   ],
   storySort: { order: ['Introduction', 'Components', ['Button', '*'], '*'] },
   // `lib/__mocks__/analytics.ts` replaces the real module (session is mocked with sb.mock in the preview file).

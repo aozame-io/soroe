@@ -1,5 +1,5 @@
 {
-  "name": "eslint-plugin-soroe",
+  "name": "@soroe/eslint-plugin",
   "version": "0.0.1",
   "description": "Lint rules for Soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
   "keywords": [
@@ -32,6 +32,9 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20.19"
   },

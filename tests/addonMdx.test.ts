@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { createMdxCompiler } from 'soroe-addon-mdx';
-import { mdxCompiler } from 'soroe-addon-mdx/preset';
+import { createMdxCompiler } from '@soroe/addon-mdx';
+import { mdxCompiler } from '@soroe/addon-mdx/preset';
 
 const addonDir = join(import.meta.dir, '../packages/addon-mdx');
 const page = join(import.meta.dir, '../examples/react/docs/guide.mdx');

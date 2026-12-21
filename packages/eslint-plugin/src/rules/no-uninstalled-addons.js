@@ -93,7 +93,7 @@ export default defineRule(
         manifest = /** @type {Manifest} */ (JSON.parse(readFileSync(packageJsonPath, 'utf8')));
       } catch {
         throw new Error(
-          `The path ${packageJsonPath} given to soroe/no-uninstalled-addons is not a package.json file. Set \`packageJsonLocation\` in the rule's options.`,
+          `The path ${packageJsonPath} given to @soroe/no-uninstalled-addons is not a package.json file. Set \`packageJsonLocation\` in the rule's options.`,
         );
       }
       return new Set([

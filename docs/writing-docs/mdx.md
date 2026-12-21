@@ -2,17 +2,17 @@
 
 MDX files mix Markdown with components. Use them to write a component page by hand, or standalone
 pages such as an introduction or usage guidelines. MDX comes with the MDX addon,
-`soroe-addon-mdx`, as it does with Storybook's docs addon:
+`@soroe/addon-mdx`, as it does with Storybook's docs addon:
 
 ```sh
-bun add -d soroe-addon-mdx
+bun add -d @soroe/addon-mdx
 ```
 
 ```ts file=soroe.config.ts
 import { defineConfig } from 'soroe';
 
 export default defineConfig({
-  addons: ['soroe-addon-mdx'],
+  addons: ['@soroe/addon-mdx'],
 });
 ```
 
@@ -119,7 +119,7 @@ import { defineConfig } from 'soroe';
 export default defineConfig({
   addons: [
     {
-      name: 'soroe-addon-mdx',
+      name: '@soroe/addon-mdx',
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
   ],

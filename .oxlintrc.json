@@ -918,26 +918,26 @@
   },
   "overrides": [
     {
-      // **ストーリーの書き方の検査**（eslint-plugin-soroe の recommended と同じルール）。
+      // **ストーリーの書き方の検査**（@soroe/eslint-plugin の recommended と同じルール）。
       // 使う人に勧めるルールを、自分の例・試験のストーリーにも当てる
       "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
       "rules": {
-        "soroe/await-interactions": "error",
-        "soroe/context-in-play-function": "error",
-        "soroe/default-exports": "error",
-        "soroe/hierarchy-separator": "warn",
-        "soroe/no-redundant-story-name": "warn",
-        "soroe/no-renderer-packages": "error",
-        "soroe/prefer-pascal-case": "warn",
-        "soroe/static-csf-properties": "error",
-        "soroe/story-exports": "error",
-        "soroe/use-storybook-expect": "error",
-        "soroe/use-storybook-testing-library": "error"
+        "@soroe/await-interactions": "error",
+        "@soroe/context-in-play-function": "error",
+        "@soroe/default-exports": "error",
+        "@soroe/hierarchy-separator": "warn",
+        "@soroe/no-redundant-story-name": "warn",
+        "@soroe/no-renderer-packages": "error",
+        "@soroe/prefer-pascal-case": "warn",
+        "@soroe/static-csf-properties": "error",
+        "@soroe/story-exports": "error",
+        "@soroe/use-storybook-expect": "error",
+        "@soroe/use-storybook-testing-library": "error"
       }
     },
     {
       "files": ["**/soroe.config.{js,cjs,mjs,ts}"],
-      "rules": { "soroe/no-uninstalled-addons": "off" }
+      "rules": { "@soroe/no-uninstalled-addons": "off" }
     },
     {
       // **ファイル名は camelCase か PascalCase**（部品は PascalCase、それ以外は camelCase）。

@@ -9,7 +9,7 @@ attached with `<Meta of={…} />`. MDX pages need the [MDX addon](./mdx.md):
 import { defineConfig } from 'soroe';
 
 export default defineConfig({
-  addons: ['soroe-addon-mdx'],
+  addons: ['@soroe/addon-mdx'],
 });
 ```
 

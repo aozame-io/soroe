@@ -93,7 +93,7 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（eslint-plugin-soroe・soroe-addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
   "workspaces": [
     "packages/*"
   ],
@@ -262,7 +262,7 @@
     "syncpack": "15.6.0",
     "tailwindcss": "4.3.5",
     "vue": "3.5.48",
-    "soroe-addon-mdx": "workspace:*"
+    "@soroe/addon-mdx": "workspace:*"
   },
   "overrides": {
     "css-what": "8.1.0"

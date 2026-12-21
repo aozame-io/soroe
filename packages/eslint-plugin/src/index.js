@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * eslint-plugin-soroe: the rules of eslint-plugin-storybook for soroe story files, under
- * the same names (`soroe/<rule>` instead of `storybook/<rule>`) and with the same configs.
+ * @soroe/eslint-plugin: the rules of eslint-plugin-storybook for soroe story files, under
+ * the same names (`@soroe/<rule>` instead of `storybook/<rule>`) and with the same configs.
  * Runs in ESLint (flat config, and `.eslintrc` for ESLint 8/9), oxlint (`jsPlugins`) and `bun lint`.
  */
 import awaitInteractions from './rules/await-interactions.js';
@@ -24,7 +24,7 @@ import useStorybookTestingLibrary from './rules/use-storybook-testing-library.js
 /** @import { Rule } from './types' */
 
 /** Kept equal to package.json by tests/plugin.test.ts (a JSON import would need Node 22's import attributes). */
-export const meta = { name: 'eslint-plugin-soroe', version: '0.0.1' };
+export const meta = { name: '@soroe/eslint-plugin', version: '0.0.1' };
 
 /** @type {Record<string, Rule>} */
 export const rules = {
@@ -65,38 +65,38 @@ const OFF = { 'react-hooks/rules-of-hooks': 'off', 'import-x/no-anonymous-defaul
 /** @type {Record<string, Record<string, Severity>>} rules of each config, for story files */
 const STORY_RULES = {
   csf: {
-    'soroe/csf-component': 'warn',
-    'soroe/default-exports': 'error',
-    'soroe/hierarchy-separator': 'warn',
-    'soroe/no-redundant-story-name': 'warn',
-    'soroe/static-csf-properties': 'error',
-    'soroe/story-exports': 'error',
+    '@soroe/csf-component': 'warn',
+    '@soroe/default-exports': 'error',
+    '@soroe/hierarchy-separator': 'warn',
+    '@soroe/no-redundant-story-name': 'warn',
+    '@soroe/static-csf-properties': 'error',
+    '@soroe/story-exports': 'error',
   },
   'csf-strict': {
-    'soroe/no-stories-of': 'error',
-    'soroe/no-title-property-in-meta': 'error',
+    '@soroe/no-stories-of': 'error',
+    '@soroe/no-title-property-in-meta': 'error',
   },
   'addon-interactions': {
-    'soroe/await-interactions': 'error',
-    'soroe/context-in-play-function': 'error',
-    'soroe/use-storybook-expect': 'error',
-    'soroe/use-storybook-testing-library': 'error',
+    '@soroe/await-interactions': 'error',
+    '@soroe/context-in-play-function': 'error',
+    '@soroe/use-storybook-expect': 'error',
+    '@soroe/use-storybook-testing-library': 'error',
   },
   recommended: {
-    'soroe/await-interactions': 'error',
-    'soroe/context-in-play-function': 'error',
-    'soroe/default-exports': 'error',
-    'soroe/hierarchy-separator': 'warn',
-    'soroe/no-redundant-story-name': 'warn',
-    'soroe/no-renderer-packages': 'error',
-    'soroe/prefer-pascal-case': 'warn',
-    'soroe/static-csf-properties': 'error',
-    'soroe/story-exports': 'error',
-    'soroe/use-storybook-expect': 'error',
-    'soroe/use-storybook-testing-library': 'error',
+    '@soroe/await-interactions': 'error',
+    '@soroe/context-in-play-function': 'error',
+    '@soroe/default-exports': 'error',
+    '@soroe/hierarchy-separator': 'warn',
+    '@soroe/no-redundant-story-name': 'warn',
+    '@soroe/no-renderer-packages': 'error',
+    '@soroe/prefer-pascal-case': 'warn',
+    '@soroe/static-csf-properties': 'error',
+    '@soroe/story-exports': 'error',
+    '@soroe/use-storybook-expect': 'error',
+    '@soroe/use-storybook-testing-library': 'error',
   },
 };
-const CONFIG_RULES = { 'soroe/no-uninstalled-addons': /** @type {Severity} */ ('error') };
+const CONFIG_RULES = { '@soroe/no-uninstalled-addons': /** @type {Severity} */ ('error') };
 
 /** @param {string} name */
 const storyRules = (name) => ({ ...OFF, ...STORY_RULES[name] });
@@ -107,9 +107,9 @@ const storyRules = (name) => ({ ...OFF, ...STORY_RULES[name] });
  */
 function flat(name) {
   return [
-    { name: `soroe:${name}:setup`, plugins: { soroe: plugin } },
-    { name: `soroe:${name}:stories-rules`, files: STORY_FILES, rules: storyRules(name) },
-    { name: `soroe:${name}:main-rules`, files: CONFIG_FILES, rules: CONFIG_RULES },
+    { name: `@soroe:${name}:setup`, plugins: { '@soroe': plugin } },
+    { name: `@soroe:${name}:stories-rules`, files: STORY_FILES, rules: storyRules(name) },
+    { name: `@soroe:${name}:main-rules`, files: CONFIG_FILES, rules: CONFIG_RULES },
   ];
 }
 
@@ -119,7 +119,7 @@ function flat(name) {
  */
 function legacy(name) {
   return {
-    plugins: ['soroe'],
+    plugins: ['@soroe'],
     overrides: [
       { files: STORY_FILES, rules: storyRules(name) },
       { files: CONFIG_FILES, rules: CONFIG_RULES },
@@ -131,7 +131,7 @@ function legacy(name) {
 export const configs = Object.assign(plugin.configs, {
   csf: legacy('csf'),
   'csf-strict': {
-    extends: ['plugin:soroe/csf'],
+    extends: ['plugin:@soroe/csf'],
     overrides: [{ files: STORY_FILES, rules: storyRules('csf-strict') }],
   },
   'addon-interactions': legacy('addon-interactions'),
@@ -139,7 +139,7 @@ export const configs = Object.assign(plugin.configs, {
   'flat/csf': flat('csf'),
   'flat/csf-strict': [
     ...flat('csf'),
-    { name: 'soroe:csf-strict:rules', files: STORY_FILES, rules: storyRules('csf-strict') },
+    { name: '@soroe:csf-strict:rules', files: STORY_FILES, rules: storyRules('csf-strict') },
   ],
   'flat/addon-interactions': flat('addon-interactions'),
   'flat/recommended': flat('recommended'),

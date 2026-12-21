@@ -27,7 +27,7 @@ export type UserConfig = {
   stories?: StoriesEntry[] | undefined;
   /**
    * Globs for docs pages: Markdown (Bun's built-in parser) and MDX (needs the MDX addon,
-   * `soroe-addon-mdx`). Or Storybook's `docs` options (`{ defaultName, docsMode }`), with
+   * `@soroe/addon-mdx`). Or Storybook's `docs` options (`{ defaultName, docsMode }`), with
    * the default globs.
    */
   docs?: string[] | DocsOptions | undefined;

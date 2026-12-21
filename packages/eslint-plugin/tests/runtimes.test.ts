@@ -69,7 +69,7 @@ const format = (found: Found[]): string[] =>
   found
     .map(
       (f) =>
-        `${f.file.replace(`${dir}/`, '')}:${f.line} ${f.rule.replaceAll(/^soroe[/(]|\)$/gu, '')}`,
+        `${f.file.replace(`${dir}/`, '')}:${f.line} ${f.rule.replaceAll(/^@soroe[/(]|\)$/gu, '')}`,
     )
     .toSorted();
 
@@ -87,7 +87,7 @@ function oxlintStyle(cmd: string[]): string[] {
         },
         {
           files: ['soroe.config.{js,cjs,mjs,ts}'],
-          rules: { 'soroe/no-uninstalled-addons': 'error' },
+          rules: { '@soroe/no-uninstalled-addons': 'error' },
         },
       ],
     }),
@@ -102,7 +102,7 @@ function oxlintStyle(cmd: string[]): string[] {
   };
   return format(
     json.diagnostics.flatMap((d) =>
-      d.code?.startsWith('soroe') === true
+      d.code?.startsWith('@soroe') === true
         ? [{ file: d.filename, line: d.labels[0]?.span.line ?? 0, rule: d.code }]
         : [],
     ),

@@ -1,5 +1,5 @@
 /**
- * The addon's preset, read by soroe when `addons` lists 'soroe-addon-mdx'.
+ * The addon's preset, read by soroe when `addons` lists '@soroe/addon-mdx'.
  * Options are those of Storybook's docs addon: `{ mdxPluginOptions: { mdxCompileOptions } }`.
  */
 import { createMdxCompiler, type MdxCompiler } from './compiler';

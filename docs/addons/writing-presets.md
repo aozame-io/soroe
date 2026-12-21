@@ -53,4 +53,4 @@ bundler plugins go in `bunfig.toml`.
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function
 `(source, { file, jsxImportSource }) => Promise<string>` that turns an `.mdx` page into a JS
 module, with relative imports made absolute. Soroe calls it only when the project has `.mdx`
-files. `soroe-addon-mdx` is such a preset.
+files. `@soroe/addon-mdx` is such a preset.

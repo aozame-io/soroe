@@ -59,7 +59,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
 
 If you use `eslint-plugin-storybook`, switch to
-[`eslint-plugin-soroe`](./configure/integration/eslint-plugin.md): the same rules under `soroe/`.
+[`@soroe/eslint-plugin`](./configure/integration/eslint-plugin.md): the same rules under `@soroe/`.
 Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that are left.
 
 ## 4. Addons
@@ -72,7 +72,7 @@ The `addons` list can stay as it is: the names below are understood without inst
 | Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)    | Built in ([Essentials](./essentials/index.md))                                                                   |
 | `@storybook/addon-a11y`                                                                         | Built in ([Accessibility tests](./writing-tests/accessibility-testing.md))                                       |
 | Interactions                                                                                    | Built in                                                                                                         |
-| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `soroe-addon-mdx` ([MDX](./writing-docs/mdx.md))                                        |
+| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `@soroe/addon-mdx` ([MDX](./writing-docs/mdx.md))                                       |
 | `@storybook/addon-vitest`                                                                       | `soroe/vitest`, or `soroe test`                                                                                  |
 | `@storybook/addon-coverage`                                                                     | Built in: `soroe test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                            |
 | themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next | [Bundled addons](./addons/index.md#bundled-addons)                                                               |

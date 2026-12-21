@@ -92,12 +92,12 @@ test('a package.json that cannot be read stops the run with a clear message', ()
   const linter = new Linter();
   const config = {
     plugins: {
-      soroe: {
+      '@soroe': {
         rules: { 'no-uninstalled-addons': noUninstalledAddons as unknown as Rule.RuleModule },
       },
     },
     rules: {
-      'soroe/no-uninstalled-addons': ['error', { packageJsonLocation: join(dir, 'nope.json') }],
+      '@soroe/no-uninstalled-addons': ['error', { packageJsonLocation: join(dir, 'nope.json') }],
     },
   } satisfies Linter.Config;
   expect(() => linter.verify("export default { addons: ['x'] };", config)).toThrow(

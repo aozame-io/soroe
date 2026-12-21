@@ -1,16 +1,16 @@
-# soroe-addon-mdx
+# @soroe/addon-mdx
 
 MDX docs pages for Soroe, like Storybook's docs addon. Pages are compiled with
 [satteri](https://github.com/bruits/satteri), an MDX compiler written in Rust.
 
 ```sh
-bun add -d soroe-addon-mdx
+bun add -d @soroe/addon-mdx
 ```
 
 ```ts
 // soroe.config.ts
 export default defineConfig({
-  addons: ['soroe-addon-mdx'],
+  addons: ['@soroe/addon-mdx'],
 });
 ```
 
@@ -23,7 +23,7 @@ import remarkGfm from 'remark-gfm';
 export default defineConfig({
   addons: [
     {
-      name: 'soroe-addon-mdx',
+      name: '@soroe/addon-mdx',
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
   ],

@@ -1,12 +1,12 @@
-# eslint-plugin-soroe
+# @soroe/eslint-plugin
 
 Lint rules for [Soroe](https://github.com/aozame-io/soroe) story files: the rules and
-configs of `eslint-plugin-storybook`, under `soroe/`, for ESLint, oxlint and `bun lint`. No
+configs of `eslint-plugin-storybook`, under `@soroe/`, for ESLint, oxlint and `bun lint`. No
 dependencies.
 
 ```js
 // eslint.config.js
-import soroe from 'eslint-plugin-soroe';
+import soroe from '@soroe/eslint-plugin';
 
 export default [...soroe.configs['flat/recommended']];
 ```

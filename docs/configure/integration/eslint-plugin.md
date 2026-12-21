@@ -1,13 +1,13 @@
 # ESLint plugin
 
-`eslint-plugin-soroe` checks story files for the mistakes that break a catalog: a missing default
+`@soroe/eslint-plugin` checks story files for the mistakes that break a catalog: a missing default
 export, a `play` function that forgets to `await`, a `title` the indexer cannot read. It has the same
 rules and configs as Storybook's `eslint-plugin-storybook`, under the prefix `soroe/` instead of
 `storybook/`, and works in [ESLint](https://eslint.org/), [oxlint](https://oxc.rs/docs/guide/usage/linter)
 and `bun lint`. It has no dependencies.
 
 ```sh
-bun add -d eslint-plugin-soroe
+bun add -d @soroe/eslint-plugin
 ```
 
 ## ESLint
@@ -16,7 +16,7 @@ Add a config to `eslint.config.js`. Each config applies to `*.stories.*` and `*.
 `soroe.config.*` for `no-uninstalled-addons`:
 
 ```js nocheck
-import soroe from 'eslint-plugin-soroe';
+import soroe from '@soroe/eslint-plugin';
 
 export default [
   // your other configs
@@ -32,8 +32,8 @@ export default [
   {
     files: ['**/*.stories.@(ts|tsx|js|jsx|mjs|cjs)'],
     rules: {
-      'soroe/hierarchy-separator': 'error',
-      'soroe/default-exports': 'off',
+      '@soroe/hierarchy-separator': 'error',
+      '@soroe/default-exports': 'off',
     },
   },
 ];
@@ -57,27 +57,27 @@ ESLint's `@(…)`:
 
 ```jsonc
 {
-  "jsPlugins": ["eslint-plugin-soroe"],
+  "jsPlugins": ["@soroe/eslint-plugin"],
   "overrides": [
     {
       "files": ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}", "**/*.story.{ts,tsx,js,jsx,mjs,cjs}"],
       "rules": {
-        "soroe/await-interactions": "error",
-        "soroe/context-in-play-function": "error",
-        "soroe/default-exports": "error",
-        "soroe/hierarchy-separator": "warn",
-        "soroe/no-redundant-story-name": "warn",
-        "soroe/no-renderer-packages": "error",
-        "soroe/prefer-pascal-case": "warn",
-        "soroe/static-csf-properties": "error",
-        "soroe/story-exports": "error",
-        "soroe/use-storybook-expect": "error",
-        "soroe/use-storybook-testing-library": "error",
+        "@soroe/await-interactions": "error",
+        "@soroe/context-in-play-function": "error",
+        "@soroe/default-exports": "error",
+        "@soroe/hierarchy-separator": "warn",
+        "@soroe/no-redundant-story-name": "warn",
+        "@soroe/no-renderer-packages": "error",
+        "@soroe/prefer-pascal-case": "warn",
+        "@soroe/static-csf-properties": "error",
+        "@soroe/story-exports": "error",
+        "@soroe/use-storybook-expect": "error",
+        "@soroe/use-storybook-testing-library": "error",
       },
     },
     {
       "files": ["soroe.config.{js,cjs,mjs,ts}"],
-      "rules": { "soroe/no-uninstalled-addons": "error" },
+      "rules": { "@soroe/no-uninstalled-addons": "error" },
     },
   ],
 }
@@ -167,7 +167,7 @@ Reads `addons` in `soroe.config.*` (`defineConfig({ addons })`, a plain object, 
 
 ```jsonc
 {
-  "soroe/no-uninstalled-addons": [
+  "@soroe/no-uninstalled-addons": [
     "error",
     { "packageJsonLocation": "../../package.json", "ignore": ["my-addon"] },
   ],

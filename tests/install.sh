@@ -100,7 +100,7 @@ check() {
     yarn)
       # yarn 2 以降は既定が PnP（node_modules を作らない）。それもそのまま試す
       touch yarn.lock
-      "${pm[@]}" add "soroe@file:$tarball" "soroe-addon-mdx@file:$addon"
+      "${pm[@]}" add "soroe@file:$tarball" "@soroe/addon-mdx@file:$addon"
       if [[ $manager != yarn@1.* ]]; then
         if "${pm[@]}" soroe --version 2>"$project/pnp.log"; then
           echo "PnP なのに止まりませんでした" >&2
@@ -138,8 +138,8 @@ check() {
 
     "${run[@]}" init
     # MDX の docs ページ: アドオンを足し、その依存の satteri（OS 別バイナリ）だけで変換できるか（@mdx-js/mdx は入れない）
-    sed -i.bak "s|^export default defineConfig({|export default defineConfig({ addons: ['soroe-addon-mdx'],|" soroe.config.ts
-    grep -q "soroe-addon-mdx" soroe.config.ts
+    sed -i.bak "s|^export default defineConfig({|export default defineConfig({ addons: ['@soroe/addon-mdx'],|" soroe.config.ts
+    grep -q "@soroe/addon-mdx" soroe.config.ts
     mkdir -p docs
     printf '%s\n' \
       "import { Canvas, Meta } from 'soroe/blocks';" \

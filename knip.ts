@@ -85,7 +85,7 @@ export default {
     },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
-    // lint のプラグイン（eslint-plugin-soroe）。入口は package.json の exports と tests/ を knip が見つける
+    // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {
       // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）
       ignoreDependencies: ['oxlint'],

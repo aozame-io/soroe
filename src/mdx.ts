@@ -1,6 +1,6 @@
 /**
  * MDX docs pages (`*.mdx`). Read statically for the index, and compiled by the MDX addon
- * (`soroe-addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
+ * (`@soroe/addon-mdx`: satteri, or @mdx-js/mdx with remark / rehype plugins) into the cache dir
  * so that both the dev server and `build` import plain JS. Without the addon, `.mdx` files are left
  * out of the catalog with a warning, as Storybook does without its docs addon.
  */
