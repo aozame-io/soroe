@@ -60,8 +60,12 @@ export function svelteExport(path: string, importer: string): string | undefined
 
 /** Registers the `.svelte` / `.svelte.ts` loaders (also used by the SvelteKit plugin). */
 export function setupSvelte(build: PluginBuilder): void {
+  // Every bare import of the build comes here: answers are kept per importing folder
+  const resolved = new Map<string, string | undefined>();
   build.onResolve({ filter: BARE }, ({ path, importer }) => {
-    const file = svelteExport(path, importer);
+    const key = `${path}\0${dirname(importer)}`;
+    if (!resolved.has(key)) resolved.set(key, svelteExport(path, importer));
+    const file = resolved.get(key);
     return file === undefined ? undefined : { path: file };
   });
   build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {

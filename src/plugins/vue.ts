@@ -79,7 +79,8 @@ export async function compileSfc(
   // typescript's own `sys` is the fs when it is there: its module resolution needs more than SFC_FS
   const fs = registerTypeScript(compiler, dirname(path)) ? undefined : SFC_FS;
   const text = source ?? (await Bun.file(path).text());
-  const { descriptor, errors } = parse(text, { filename: path });
+  // No source maps: the parts are joined into one module, and Bun maps the result
+  const { descriptor, errors } = parse(text, { filename: path, sourceMap: false });
   if (errors.length > 0) throw new AggregateError(errors, `vue plugin: cannot parse ${path}`);
 
   const id = scopeId(path);
@@ -97,6 +98,8 @@ export async function compileSfc(
     const compiled = compileScript(descriptor, {
       id,
       genDefaultAs: '_sfc_main',
+      sourceMap: false,
+      templateOptions: { compilerOptions: { sourceMap: false } },
       ...(fs === undefined ? {} : { fs }),
       // With <script setup> the template is compiled into setup() itself
       inlineTemplate: descriptor.scriptSetup !== null,
@@ -112,6 +115,7 @@ export async function compileSfc(
       scoped,
       compilerOptions: {
         isTS: ts,
+        sourceMap: false,
         ...(bindings === undefined ? {} : { bindingMetadata: bindings }),
       },
     });
