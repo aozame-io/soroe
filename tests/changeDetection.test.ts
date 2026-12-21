@@ -4,10 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { changeBaseline } from '../src/changeBaseline';
 import { changeDetection, scanChanges, type ChangesMessage } from '../src/changeDetection';
 import { loadConfig } from '../src/config';
 import { buildIndex } from '../src/indexer';
 import { startDevServer, type DevServer } from '../src/server';
+import type { StoryIndex } from '../src/types';
 import { pick } from './helpers';
 
 let dir: string;
@@ -36,6 +38,7 @@ beforeAll(async () => {
     join(dir, 'src/Card.stories.js'),
     "import { card } from './card.js';\nexport default { title: 'Card' };\nexport const Basic = { render: card };\n",
   );
+  await Bun.write(join(dir, '.gitignore'), 'node_modules\ncache-*\n');
   await git('init', '-q');
   await git('add', '.');
   await git('commit', '-qm', 'init');
@@ -96,10 +99,58 @@ test('an edit marks the closest stories modified, those further away related, ne
   ws.close();
 });
 
+test('a story added to a file that had stories is new (not in the baseline index)', async () => {
+  await Bun.write(
+    join(dir, 'src/Card.stories.js'),
+    "import { card } from './card.js';\nexport default { title: 'Card' };\nexport const Basic = { render: card };\nexport const Wide = { render: card };\n",
+  );
+  const expected = {
+    'badge--basic': 'status-value:new',
+    'button--primary': 'status-value:modified',
+    'card--basic': 'status-value:modified',
+    'card--wide': 'status-value:new',
+  };
+  expect(await until(expected)).toEqual(expected);
+});
+
 test('a commit (watched in the git folder) clears them', async () => {
   await git('add', '.');
   await git('commit', '-qm', 'next');
   expect(await until({})).toEqual({});
+});
+
+test('the baseline of a clean commit is kept in the cache, a dirty start takes the index', async () => {
+  const cacheDir = join(dir, 'cache-test');
+  const index = (...ids: string[]): StoryIndex => ({
+    v: 5,
+    entries: Object.fromEntries(
+      ids.map((id) => [
+        id,
+        {
+          id,
+          title: 'T',
+          name: id,
+          exportName: id,
+          importPath: './x.js',
+          type: 'story' as const,
+          tags: [],
+        },
+      ]),
+    ),
+  });
+  const first = changeBaseline(dir, cacheDir);
+  expect(await first.newIds(index('a--b'))).toEqual([]);
+  // a restart on the same commit compares with the saved entries
+  const again = changeBaseline(dir, cacheDir);
+  expect(await again.newIds(index('a--b', 'a--c'))).toEqual(['a--c']);
+  await Bun.write(join(dir, 'dirty.txt'), 'x');
+  // a commit while the tree is dirty keeps the baseline
+  await again.gitChanged(index('a--b', 'a--c', 'a--d'));
+  expect(await again.newIds(index('a--b', 'a--c', 'a--d'))).toEqual(['a--c', 'a--d']);
+  const dirty = changeBaseline(dir, join(dir, 'cache-dirty'));
+  expect(await dirty.newIds(index('x--y'))).toEqual([]);
+  expect(await dirty.newIds(index('x--y', 'x--z'))).toEqual(['x--z']);
+  await rm(join(dir, 'dirty.txt'));
 });
 
 test('outside a git repository there is nothing to detect', async () => {
@@ -129,6 +180,7 @@ test('outside a git repository there is nothing to detect', async () => {
     expect(await res?.json()).toEqual({});
     expect(await detection.respond(new Request('http://x/'), '/other')).toBeUndefined();
     expect(sent).toEqual([]);
+    expect(await changeBaseline(plain, join(plain, 'c')).newIds(index)).toEqual([]);
     detection.close();
   } finally {
     await rm(plain, { recursive: true, force: true });
