@@ -18,7 +18,8 @@
   "files": [
     "bin",
     "src",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "bun": ">=1.5.0"
