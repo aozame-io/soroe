@@ -67,13 +67,31 @@ reload the page after changing an addon's manager code.
 
 These ship with web-catalog and are added only when listed, like their Storybook counterparts:
 
-| Entry                              | What it adds                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------- |
-| `web-catalog/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                  |
-| `web-catalog/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                            |
-| `web-catalog/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md)) |
-| `web-catalog/addons/links`         | Links between stories ([Links](./bundled/links.md))                                     |
-| `web-catalog/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))              |
+| Entry                              | What it adds                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `web-catalog/addons/themes`        | Theme switcher for your components ([Themes](../essentials/themes.md))                     |
+| `web-catalog/addons/i18n`          | A Locale menu ([Locales](./bundled/i18n.md))                                               |
+| `web-catalog/addons/pseudo-states` | Force `:hover`, `:focus` and other states ([Pseudo states](./bundled/pseudo-states.md))    |
+| `web-catalog/addons/links`         | Links between stories ([Links](./bundled/links.md))                                        |
+| `web-catalog/addons/design`        | A Design panel with Figma frames or images ([Design](./bundled/design.md))                 |
+| `web-catalog/addons/tag-badges`    | Badges for tags in the sidebar and toolbar ([Tag badges](./bundled/tag-badges.md))         |
+| `web-catalog/addons/dark-mode`     | A light / dark switch for the catalog UI ([Dark mode](./bundled/dark-mode.md))             |
+| `web-catalog/addons/react-router`  | React Router in React stories, and a log panel ([React Router](./bundled/react-router.md)) |
+
+### Storybook addon names
+
+The `addons` list of a Storybook `main.ts` can be copied as it is. Names of addons that web-catalog
+covers itself need no package installed:
+
+| Listed name                                                                                                                                                                                                                                                      | Loads                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `@storybook/addon-themes`, `@storybook/addon-links`, `@storybook/addon-designs`, `storybook-addon-pseudo-states`, `storybook-addon-tag-badges`, `storybook-dark-mode`, `@vueless/storybook-dark-mode`, `storybook-addon-remix-react-router`                      | The bundled addon above                          |
+| `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-vitest`, and the former essentials (`@storybook/addon-essentials`, `-actions`, `-backgrounds`, `-controls`, `-highlight`, `-interactions`, `-measure`, `-outline`, `-toolbars`, `-viewport`) | Nothing: these are built in                      |
+| `@storybook/addon-onboarding`, `@chromatic-com/storybook`, `@storybook/addon-webpack5-compiler-swc`, `-babel`, `@storybook/addon-styling-webpack`                                                                                                                | Nothing, with a warning: there is no counterpart |
+
+With `managerMode: 'react'`, an installed package of the first row is loaded instead of the bundled
+addon. Imports still use web-catalog's module names (`web-catalog/addons/themes`, not
+`@storybook/addon-themes`): see [Migrate from Storybook](../migration.md#3-rewrite-imports).
 
 ## Storybook addons
 

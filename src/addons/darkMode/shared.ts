@@ -1,0 +1,68 @@
+/**
+ * Dark mode: the stored state and the class names, shared by the manager and the preview. Same
+ * storage key, parameters (`parameters.darkMode`) and events as `storybook-dark-mode`, so the two
+ * read each other's saved choice and its configuration works unchanged.
+ */
+import type { ThemeVars } from '../../theming';
+
+export const DARK_MODE_EVENT_NAME = 'DARK_MODE';
+export const UPDATE_DARK_MODE_EVENT_NAME = 'UPDATE_DARK_MODE';
+export const STORAGE_KEY = 'sb-addon-themes-3';
+
+export type Mode = 'light' | 'dark';
+
+/** `parameters.darkMode`. */
+export type DarkModeParameters = {
+  /** Mode at first visit (before the user picks one). Unset: the OS setting. */
+  current?: Mode;
+  /** Catalog UI themes (merged over the built-in light / dark themes). */
+  dark?: Partial<ThemeVars>;
+  light?: Partial<ThemeVars>;
+  /** Classes put on `classTarget` (default `dark` / `light`). */
+  darkClass?: string | string[];
+  lightClass?: string | string[];
+  /** Selector of the element that gets the classes, in the UI and in the canvas (default `body`). */
+  classTarget?: string;
+  /** Also put the classes in the canvas. */
+  stylePreview?: boolean;
+};
+
+export type DarkModeStore = Omit<DarkModeParameters, 'current'> & {
+  current?: Mode;
+  /** The user clicked the toggle: the OS setting and `current` no longer apply. */
+  userHasExplicitlySetTheTheme?: boolean;
+};
+
+const storage = (): Storage | undefined => {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+export function readStore(): DarkModeStore {
+  const raw = storage()?.getItem(STORAGE_KEY);
+  if (typeof raw !== 'string') return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeStore(next: DarkModeStore): void {
+  storage()?.setItem(STORAGE_KEY, JSON.stringify(next));
+}
+
+const classList = (value: string | string[] | undefined, fallback: string): string[] =>
+  value === undefined ? [fallback] : [value].flat();
+
+/** Puts the mode's classes on `el` and takes the other mode's off. */
+export function applyClasses(el: Element, mode: Mode, params: DarkModeParameters): void {
+  const dark = classList(params.darkClass, 'dark');
+  const light = classList(params.lightClass, 'light');
+  el.classList.remove(...(mode === 'dark' ? light : dark));
+  el.classList.add(...(mode === 'dark' ? dark : light));
+}

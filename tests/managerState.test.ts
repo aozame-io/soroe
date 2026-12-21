@@ -17,6 +17,7 @@ describe('manager state', () => {
       version: '',
       features: {},
       tags: {},
+      docsMode: false,
     });
   });
 

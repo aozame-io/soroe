@@ -6,6 +6,7 @@
 import { createElement, ErrorBoundary, isValidElement, type Child } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
 
+import { argTypesFromDocgen } from '../docgen/argTypes';
 import type { Args, RenderResult, RendererModule } from '../types';
 
 type State = { root: Root; failed: Error | undefined };
@@ -78,3 +79,6 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
   if (children === undefined || children === null) return `<${tag}${attrs} />`;
   return `<${tag}${attrs}>${typeof children === 'string' ? children : '{children}'}</${tag}>`;
 }
+
+/** Arg types from the component's props type (`__docgenInfo`, added at build time by docgen/plugin.ts). */
+export const extractArgTypes: RendererModule['extractArgTypes'] = argTypesFromDocgen;

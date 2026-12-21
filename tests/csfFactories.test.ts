@@ -4,7 +4,8 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { buildTree, renderTree, type SidebarProps } from '../src/client/manager/sidebar';
+import { renderTree, type SidebarProps } from '../src/client/manager/sidebar';
+import { buildTree } from '../src/client/manager/sidebarTree';
 import { prepareStory, storiesOf } from '../src/compose';
 import { definePreview, extendInput } from '../src/csfFactories';
 import {

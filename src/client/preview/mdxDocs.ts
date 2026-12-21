@@ -5,9 +5,12 @@ import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
 import { append } from '../mdx/jsx-runtime';
 import { withScope, type MdxScope, type Resolved } from '../mdx/scope';
+import { createSlugger } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
 import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
 import { toError } from './dom';
+import { originalSource } from './storySources';
+import { addTableOfContents, tocParameters } from './toc';
 
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
   load: (importPath: string) => Promise<CsfModule>;
@@ -89,6 +92,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   let attached: Resolved | undefined;
   const stories: { section: NonNullable<ReturnType<typeof section>>; options: DocsOptions }[] = [];
   const components: { el: HTMLElement; render: () => unknown; ctx: StoryContext }[] = [];
+  const pending: Promise<void>[] = [];
 
   const scope: MdxScope = {
     entry: o.entry,
@@ -110,9 +114,13 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
         ? document.createElement('div')
         : storyArgTypes(prepared, options.mod);
     },
-    source: (e) => e.source,
+    source: (e) => originalSource(e),
     mountComponent: (el, render) => {
       components.push({ el, render, ctx: componentContext(o, el) });
+    },
+    slugger: createSlugger(),
+    pending: (work) => {
+      pending.push(work);
     },
   };
 
@@ -123,12 +131,21 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     withScope(scope, () => Reflect.apply(content, undefined, [{}]) as unknown),
   );
   o.container.append(article);
+  await Promise.all(pending);
+  const attachedCsf = scope.resolve(undefined);
+  const csf =
+    attachedCsf?.kind === 'csf'
+      ? files.find((f) => f.importPath === attachedCsf.importPath)
+      : undefined;
+  const toc = tocParameters(o.preview, csf === undefined ? undefined : csfMeta(csf.mod));
+  const stopToc = toc === undefined ? undefined : addTableOfContents(article, toc);
 
   const mounted = [
     ...(await mountInOrder(stories.map((s) => () => mountStory(s.options, s.section)))),
     ...(await Promise.all(components.map((c) => mountComponent(o.renderer, c)))),
   ];
   return () => {
+    stopToc?.();
     for (const m of mounted) {
       if (m === undefined) continue;
       o.renderer.unmount(m.mount);

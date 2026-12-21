@@ -19,6 +19,7 @@ import {
   type VNode,
 } from 'vue';
 
+import { vueArgTypes } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
 
@@ -130,3 +131,6 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
   if (typeof slot !== 'string') return `<${tag}${attrs} />`;
   return `<${tag}${attrs}>${slot}</${tag}>`;
 }
+
+/** Arg types from the component's props and events (docgen at build time, else its runtime props). */
+export const extractArgTypes: RendererModule['extractArgTypes'] = vueArgTypes;

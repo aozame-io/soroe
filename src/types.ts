@@ -50,7 +50,7 @@ export type ArgType = {
     type?: { summary?: string };
     defaultValue?: { summary?: string };
   };
-  type?: string | { name: string; required?: boolean };
+  type?: string | { name: string; required?: boolean; value?: unknown };
   /** Show the control only when another arg (or a global) matches. */
   if?: ArgCondition;
   /** Map option keys (what the control shows and the URL stores) to the values the story receives. */
@@ -218,7 +218,10 @@ export type IndexEntry = {
   importPath: string;
   type: 'story' | 'docs';
   tags: string[];
-  /** Original source of the story export (best effort, static). */
+  /**
+   * Original source of the story export. Not written any more: the story file registers it when it
+   * loads (client/preview/storySources.ts), as in Storybook. Read from older indexes only.
+   */
   source?: string | undefined;
   /** JSDoc above the meta (docs entries) or the story export, rendered to HTML. */
   description?: string | undefined;
@@ -259,4 +262,9 @@ export type RendererModule = {
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
   sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+  /**
+   * Storybook's `parameters.docs.extractArgTypes`: arg types read from the component itself (its
+   * docgen), merged under the story's own. `parameters.docs.extractArgTypes` overrides it.
+   */
+  extractArgTypes?: ((component: unknown) => ArgTypes | undefined) | undefined;
 };

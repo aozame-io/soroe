@@ -68,7 +68,7 @@ Decorators, loaders, render and play functions receive the merged parameters in 
 | `a11y`        | `test`, `rules`, `disable` ([Accessibility tests](../writing-tests/accessibility-testing.md))            |
 | `docs`        | `description`, `source`, `canvas`, `theme`, `disable` ([Writing docs](../writing-docs/index.md))         |
 | `test`        | `mockReset`, `clearMocks`, `restoreMocks` ([Interaction tests](../writing-tests/interaction-testing.md)) |
-| `visual`      | `viewports`, `mask`, `delay`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))        |
+| `visual`      | `modes`, `viewports`, `mask`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))        |
 | `highlight`   | `disable` ([Highlight](../essentials/highlight.md))                                                      |
 
 Addons add their own, such as `msw`, `i18n`, `pseudo`, `themes`, `design` and the framework parameters

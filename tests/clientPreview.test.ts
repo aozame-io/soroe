@@ -185,7 +185,8 @@ let posts: ToManager[] = [];
 const posted = (type: ToManager['type']): ToManager[] => posts.filter((m) => m.type === type);
 
 type Runtime = {
-  test: (id: string) => Promise<StoryResult>;
+  test: (id: string, modeGlobals?: Record<string, unknown>) => Promise<StoryResult>;
+  visualViewport: (globals?: Record<string, unknown>) => unknown;
   controller: {
     current: { entry: IndexEntry; args: Record<string, unknown> } | undefined;
     refresh: () => Promise<void>;
@@ -489,6 +490,14 @@ describe('preview runtime', () => {
     expect(empty.error).toContain('rendered nothing');
     // Content a story appends to <body> (a portal) is its output.
     expect(await runtime.test('button--portaled')).toMatchObject({ status: 'passed' });
+
+    // A visual test mode renders with its globals; the next story starts from the initial ones.
+    expect(await runtime.test('button--played', { viewport: 'tablet' })).toMatchObject({
+      status: 'passed',
+    });
+    expect(runtime.visualViewport()).toEqual({ width: 834, height: 1112 });
+    await runtime.test('button--played');
+    expect(runtime.visualViewport()).toBeNull();
   }, 15_000);
 
   test('play with mount renders only when mount() is called; afterEach runs after play', async () => {

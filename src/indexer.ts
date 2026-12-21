@@ -27,7 +27,7 @@ import {
   topLevelProps,
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
-import { indexMdx, isMdx } from './mdx';
+import { indexMdx, isMdx, mdxPages } from './mdx';
 import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
@@ -126,7 +126,6 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
       type: 'story',
       subtype: 'story',
       tags: combineTags(...projectTags, ...info.tags, ...s.tags),
-      source: s.source,
       description: markdown(s.description),
     };
     return [story, ...s.tests.map((name) => testEntry(story, name))];
@@ -151,19 +150,43 @@ function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): 
 
 // The dev server re-indexes on every save; only files whose text changed are analysed again.
 type Specs = readonly TitleSpec[];
-const analyzed = new Map<string, { code: string; key: string; info: CsfFileInfo }>();
+type Analyzed = {
+  code: string;
+  key: string;
+  entries: IndexEntry[];
+  /** The meta's own tags, for MDX pages attached to the file. */
+  metaTags: string[];
+  sources: Record<string, string>;
+};
+const analyzed = new Map<string, Analyzed>();
 
-function analyzeCached(code: string, file: string, rel: string, titleSpecs: Specs): CsfFileInfo {
+/** The stories' source of `file` when the index last read the same text (src/storySources.ts). */
+export function cachedStorySources(file: string, code: string): Record<string, string> | undefined {
   const hit = analyzed.get(file);
-  const key = `${rel}\0${JSON.stringify(titleSpecs)}`;
-  if (hit?.code === code && hit.key === key) return hit.info;
-  const info = analyzeCsf(code, file, rel, titleSpecs);
-  analyzed.set(file, { code, key, info });
-  return info;
+  return hit?.code === code ? hit.sources : undefined;
 }
 
-/** `metaTags`: the meta's own `tags`, which an attached MDX page takes too. */
-type FileResult = { entries: IndexEntry[]; metaTags?: string[]; error?: string };
+function entriesCached(
+  code: string,
+  file: string,
+  rel: string,
+  titleSpecs: Specs,
+  projectTags: string[],
+): Pick<Analyzed, 'entries' | 'metaTags'> {
+  const hit = analyzed.get(file);
+  const key = `${rel}\0${JSON.stringify(titleSpecs)}\0${projectTags.join('\0')}`;
+  if (hit?.code === code && hit.key === key) return hit;
+  const info = analyzeCsf(code, file, rel, titleSpecs);
+  const entries = entriesForFile(info, rel, projectTags);
+  const sources = Object.fromEntries(
+    info.stories.flatMap((st) => (st.source === undefined ? [] : [[st.exportName, st.source]])),
+  );
+  analyzed.set(file, { code, key, entries, metaTags: info.tags, sources });
+  return { entries, metaTags: info.tags };
+}
+
+/** `meta`: importPath and the meta's own tags (for attached MDX pages). */
+type FileResult = { entries: IndexEntry[]; meta?: readonly [string, string[]]; error?: string };
 
 async function indexFile(
   config: ResolvedConfig,
@@ -173,8 +196,8 @@ async function indexFile(
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
     const code = await Bun.file(file).text();
-    const info = analyzeCached(code, file, rel, config.titleSpecs);
-    return { entries: entriesForFile(info, rel, projectTags), metaTags: info.tags };
+    const { entries, metaTags } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
+    return { entries, meta: [`./${rel}`, metaTags] };
   } catch (error) {
     return {
       entries: [],
@@ -201,6 +224,18 @@ function isAutodocs(e: IndexEntry): boolean {
   return e.type === 'docs' && e.exportName === '' && e.html === undefined && !isMdx(e.importPath);
 }
 
+/** `build --test` (Storybook's `build.test`) leaves docs pages out. */
+function keptInTestBuild(e: IndexEntry, test: ResolvedConfig['testBuild']): boolean {
+  if (test === undefined || e.type !== 'docs') return true;
+  return isAutodocs(e) ? !test.disableAutoDocs : !test.disableMDXEntries;
+}
+
+/** Storybook's `docs.defaultName`: docs pages that got the default name take this one (and its id). */
+function named(e: IndexEntry, name: string): IndexEntry {
+  if (e.type !== 'docs' || e.name !== 'Docs' || name === 'Docs') return e;
+  return { ...e, name, id: e.id.replace(/--docs$/u, `--${sanitize(name)}`) };
+}
+
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
@@ -212,29 +247,27 @@ export async function buildIndex(
   const [results, pages, mdxFiles] = await Promise.all([
     Promise.all(files.map((file) => indexFile(config, file, projectTags))),
     indexMarkdownDocs(config),
-    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) => [
-      ...new Set([...found.filter(isMdx), ...fs.filter(isMdx)]),
-    ]),
+    findStoryFiles({ root: config.root, stories: config.docs }).then((fs) =>
+      mdxPages(config, [...new Set([...found.filter(isMdx), ...fs])]),
+    ),
   ]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
-  const metaTags = new Map(
-    results.flatMap((r) => {
-      const path = r.entries[0]?.importPath;
-      return path === undefined ? [] : [[path, r.metaTags ?? []] as const];
-    }),
-  );
-  const mdxPages = await Promise.all(
-    mdxFiles.map((f) => indexMdx(f, config, csfEntries, { projectTags, metaTags })),
-  );
+  const metaTags = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
+  const tags = { projectTags, metaTags };
+  const mdxEntries = await Promise.all(mdxFiles.map((f) => indexMdx(f, config, csfEntries, tags)));
   const entries = new Map<string, IndexEntry>();
-  for (const e of [...csfEntries, ...pages, ...mdxPages]) {
+  const all = [...csfEntries, ...pages, ...mdxEntries]
+    .map((e) => named(e, config.docsDefaultName))
+    .filter((e) => keptInTestBuild(e, config.testBuild));
+  for (const e of all) {
     const prev = entries.get(e.id);
     if (prev === undefined) {
       entries.set(e.id, e);
     } else if (isAutodocs(prev) && isAutodocs(e)) {
       // CSF files with the same title (and meta id) share one docs page, as in Storybook; it shows all their stories.
-      prev.description ??= e.description;
+      // (A copy: entries are kept between re-indexes.)
+      entries.set(e.id, { ...prev, description: prev.description ?? e.description });
     } else if (isAutodocs(prev) && isMdx(e.importPath)) {
       // An attached MDX page takes the place of the component's generated docs page.
       entries.set(e.id, e);

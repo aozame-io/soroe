@@ -5,7 +5,7 @@ import { isRecord } from './guards';
 export const outputPath = (p: string): string => p.replace(/^\.\//u, '').replaceAll('\\', '/');
 
 /** `iframe.html`, shared by the dev server and the static build. Paths are relative to the page. */
-export function iframeHtml(styles: string, script: string, head: string): string {
+export function iframeHtml(styles: string, script: string, head: string, body = ''): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@ export function iframeHtml(styles: string, script: string, head: string): string
 ${head}
 </head>
 <body class="sb-show-main sb-main-padded" data-layout="padded">
-<div id="storybook-root"></div>
+${body}<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
 <div id="error-display" hidden><h1>Failed to render story</h1><pre class="wc-error-message"></pre><pre class="wc-error-stack"></pre></div>
 <script type="module" src="./${script}"></script>
@@ -35,6 +35,26 @@ export function devPreviewHead(head: string): string {
   return `<script>document.write(${literal})</script>`;
 }
 
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
+
+/**
+ * `define` for the dev page. Bun's dev server takes no `define`, so the replacements that can be
+ * made at run time are: `process.env.NAME` (a `process.env` object) and plain names (globals).
+ * Others, such as `import.meta.env.NAME`, only apply in builds.
+ */
+export function devDefines(define: Record<string, string>): string {
+  const env: string[] = [];
+  const globals: string[] = [];
+  for (const [key, code] of Object.entries(define)) {
+    const name = key.startsWith('process.env.') ? key.slice('process.env.'.length) : undefined;
+    if (name !== undefined && IDENTIFIER.test(name)) env.push(`${JSON.stringify(name)}:${code}`);
+    else if (IDENTIFIER.test(key)) globals.push(`globalThis[${JSON.stringify(key)}]=${code};`);
+  }
+  if (env.length === 0 && globals.length === 0) return '';
+  const script = `globalThis.process??={};process.env=Object.assign(process.env??{},{${env.join(',')}});${globals.join('')}`;
+  return `<script>${script.replaceAll('</', String.raw`<\/`)}</script>`;
+}
+
 /**
  * Adds what Bun's HTML bundler leaves out of `iframe.html`:
  * - stylesheets of lazily loaded story chunks (Bun emits them but nothing loads them), linked up
@@ -47,9 +67,20 @@ export function finishIframeHtml(
   files: Map<string, Blob>,
   metafile: unknown,
   previewHead: string,
+  previewBody = '',
 ): string {
   const end = html.lastIndexOf('</head>');
   if (end === -1) throw new Error('iframe.html has no </head>');
+  const body = /<body[^>]*>\n?/u.exec(html);
+  if (previewBody !== '' && body !== null) {
+    const at = body.index + body[0].length;
+    return finishIframeHtml(
+      `${html.slice(0, at)}${previewBody}${html.slice(at)}`,
+      files,
+      metafile,
+      previewHead,
+    );
+  }
   const css = [...files.keys()].filter((p) => p.endsWith('.css') && !html.includes(`./${p}"`));
   const tags = [
     ...css.map((p) => `<link rel="stylesheet" crossorigin href="./${p}">`),

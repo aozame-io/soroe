@@ -19,9 +19,11 @@ Each arg gets a control based on its value:
 | function (`fn()` spies)        | none (logged in Actions)                      |
 | arg with `options`             | radio buttons up to 4 options, a select above |
 
-Controls come from the args' values and from `argTypes`: web-catalog does not read your component's
-TypeScript types. An optional prop with no value in `args` has no control until you describe it in
-`argTypes`.
+Like Storybook, web-catalog also reads the props of the meta's `component` (docgen), so a prop with
+no value in `args` still gets a control from its type: a union of string literals such as
+`'sm' | 'md' | 'lg'` becomes radio buttons (up to 5 values, a select above), `boolean` a toggle,
+`number` and `string` inputs, objects and arrays the JSON editor, and functions none. See
+[Docgen](../writing-docs/autodocs.md#docgen) for what is read. `argTypes` you write always win.
 
 ## Choosing controls with argTypes
 

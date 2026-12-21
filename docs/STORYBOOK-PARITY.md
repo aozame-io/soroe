@@ -11,51 +11,54 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## 書き方（CSF）
 
-| Storybook の機能                                                                                                                                            | 状態 | メモ                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------ |
-| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）                                                                | ✅   |                                                                                                                    |
-| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                                                                                 | ✅   | `subcomponents` は ArgTypes をタブで並べる。docgen が無いので、表の中身は `parameters.docs.extractArgTypes` から   |
-| 自動タイトル（ファイル名の大文字小文字はそのまま、`button/Button` を 1 つにまとめる、`index` はフォルダ名）、`includeStories` / `excludeStories` の正規表現 | ✅   |                                                                                                                    |
-| `stories` の `{ directory, files, titlePrefix }`（titlePrefix をタイトルの前に付ける）                                                                      | ✅   |                                                                                                                    |
-| `beforeEach`（preview・meta・story）、片付け関数を返す                                                                                                      | ✅   |                                                                                                                    |
-| `afterEach`（preview・meta・story）                                                                                                                         | ✅   | play の後に走る。Storybook 9 から                                                                                  |
-| `beforeAll`（preview）                                                                                                                                      | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                      |
-| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                                                                              | ✅   | 描画の前にモックを準備する書き方                                                                                   |
-| meta / story の `globals`、preview の `initialGlobals`                                                                                                      | ✅   |                                                                                                                    |
-| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`）                                                      | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い |
-| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                                                                          | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                           |
-| 自動のタグ `play-fn`                                                                                                                                        | ✅   | play があるストーリーに付く                                                                                        |
-| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                                                                             | ✅   |                                                                                                                    |
+| Storybook の機能                                                                                                                                            | 状態 | メモ                                                                                                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CSF3（meta・story・args・argTypes・decorators・loaders・parameters・render・tags・name・id）                                                                | ✅   |                                                                                                                                                                                                                                                         |
+| CSF2 の関数ストーリー、`includeStories` / `excludeStories`、`subcomponents`                                                                                 | ✅   | `subcomponents` は ArgTypes をタブで並べる。表の中身は docgen か `parameters.docs.extractArgTypes` から                                                                                                                                                 |
+| 自動タイトル（ファイル名の大文字小文字はそのまま、`button/Button` を 1 つにまとめる、`index` はフォルダ名）、`includeStories` / `excludeStories` の正規表現 | ✅   |                                                                                                                                                                                                                                                         |
+| `stories` の `{ directory, files, titlePrefix }`（titlePrefix をタイトルの前に付ける）                                                                      | ✅   |                                                                                                                                                                                                                                                         |
+| `beforeEach`（preview・meta・story）、片付け関数を返す                                                                                                      | ✅   |                                                                                                                                                                                                                                                         |
+| `afterEach`（preview・meta・story）                                                                                                                         | ✅   | play の後に走る。Storybook 9 から                                                                                                                                                                                                                       |
+| `beforeAll`（preview）                                                                                                                                      | ✅   | 最初の描画の前に 1 回だけ。片付け関数を返せる                                                                                                                                                                                                           |
+| play の `mount`（`async ({ mount }) => { await mount(); … }`）                                                                                              | ✅   | 描画の前にモックを準備する書き方                                                                                                                                                                                                                        |
+| meta / story の `globals`、preview の `initialGlobals`                                                                                                      | ✅   |                                                                                                                                                                                                                                                         |
+| CSF Factories（`definePreview` → `preview.meta()` → `meta.story()`、`.extend`、`.input`、`.composed`）                                                      | 🟡   | `definePreview`・`meta.story`・`.extend`・`.composed`・`preview.type` / `meta.type` はある。`<Story>.run()` は無い                                                                                                                                      |
+| `<Story>.test(name, fn)`（ストーリーに付くテスト、`test-fn` タグ）                                                                                          | ✅   | サイドバーではストーリーの下に開閉で出る。`web-catalog test`・vitest / bun test でも回る                                                                                                                                                                |
+| 自動のタグ `play-fn`                                                                                                                                        | ✅   | play があるストーリーに付く                                                                                                                                                                                                                             |
+| 既定のタグ `dev`・`test`・`manifest`、`autodocs`、`!tag` で外す                                                                                             | ✅   |                                                                                                                                                                                                                                                         |
+| `eslint-plugin-storybook`（16 ルール・`recommended` / `csf` / `csf-strict` / `addon-interactions`、flat と .eslintrc）                                      | ✅   | `eslint-plugin-web-catalog`（packages/eslint-plugin、依存ゼロ）。接頭辞は `web-catalog/`。ESLint・oxlint・bun lint で同じ結果。`static-csf-properties` は web-catalog の索引に合わせて const・単独の文字列・`X.tags =` を報告（索引が対応したら緩める） |
 
 ## 設定（main.ts 相当 = `web-catalog.config.ts`）
 
-| Storybook の機能                                                                                 | 状態 | メモ                                                                |
-| ------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------- |
-| `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                     |
-| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット                 |
-| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                     |
-| `previewHead`                                                                                    | ✅   |                                                                     |
-| `previewBody`・`managerHead`                                                                     | ❌   |                                                                     |
-| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | 🟡   | `define` はある                                                     |
-| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                          |
-| `docs.defaultName`・`docs.docsMode`                                                              | ❌   |                                                                     |
-| `logLevel`・`core.disableTelemetry`                                                              | 🟡   | テレメトリは元から送らない。ログの段階が無い                        |
-| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）            |
-| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                     |
-| `build.test`（テスト用に軽いビルド）                                                             | ❌   | `--test` と一緒に                                                   |
-| `typescript`・`viteFinal`・`webpackFinal`・`swc`・`babel`                                        | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン |
+| Storybook の機能                                                                                 | 状態 | メモ                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stories`（glob）・`titlePrefix`                                                                 | ✅   |                                                                                                                                                                   |
+| `addons`・`features`・`refs`・`framework` 相当                                                   | ✅   | framework はレンダラー + フレームワークのプリセット。`addons` に Storybook のアドオン名（`@storybook/addon-themes` など）を書いても、同梱の自前版か内蔵機能になる |
+| `staticDirs`（`{ from, to }` を含む複数）                                                        | ✅   | Storybook と同じ。省くと `public/` があればそれ                                                                                                                   |
+| `previewHead`・`previewBody`・`managerHead`（文字列か関数）                                      | ✅   | アドオンのプリセットからは足さない                                                                                                                                |
+| `env`・`STORYBOOK_` で始まる環境変数を preview に渡す                                            | ✅   | dev でも `process.env.*` と素の名前の `define` が効くようにした（`import.meta.env.*` はビルドだけ）                                                               |
+| `tags`（`defaultFilterSelection`・`hideFromSidebar`・`hideFromAutodocs`・`hideFromFilterPanel`） | ✅   | 組み込みタグの設定も同じ形                                                                                                                                        |
+| `docs.defaultName`・`docs.docsMode`                                                              | ✅   | `docs` に配列（glob）でなくオブジェクトを書く                                                                                                                     |
+| `logLevel`・`core.disableTelemetry`                                                              | ✅   | テレメトリは元から送らない                                                                                                                                        |
+| `security`（`insecureIframeMessaging` など）                                                     | 🟡   | postMessage は同じ origin だけ受ける（緩める設定は無い）                                                                                                          |
+| `indexers`（独自のストーリー形式）                                                               | ❌   |                                                                                                                                                                   |
+| `build.test`（テスト用に軽いビルド）                                                             | ✅   | `disableMDXEntries`・`disableAutoDocs`・`disableDocgen`・`disabledAddons`。sourcemap の項目は対象が無い                                                           |
+| `typescript.reactDocgen: false`（docgen を切る）                                                 | ✅   | ほかの `typescript` の値は読まない                                                                                                                                |
+| `viteFinal`・`webpackFinal`・`swc`・`babel`                                                      | ➖   | Bun が TypeScript を直接読む。束ねの設定は bunfig.toml のプラグイン                                                                                               |
 
 ## CLI
 
-| Storybook の機能                                                                   | 状態 | メモ                                 |
-| ---------------------------------------------------------------------------------- | ---- | ------------------------------------ |
-| `dev`・`build`・`index`（`storybook index`）・`init`                               | ✅   |                                      |
-| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`           | ✅   |                                      |
-| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci` | ❌   |                                      |
-| `--quiet`・`--loglevel`                                                            | ❌   |                                      |
-| `--docs`（Docs だけのモード）                                                      | ❌   |                                      |
-| `--test`（ビルドを軽くする）・`--preview-url`・`--stats-json`                      | ❌   |                                      |
-| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`             | ➖   | Storybook 本体の版上げ用。対象が無い |
+| Storybook の機能                                                                                           | 状態 | メモ                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `dev`・`build`・`index`（`storybook index`）・`init`                                                       | ✅   |                                                            |
+| `-p` / `--port`・`--host`・`-o` / `--output-dir`・`--open` / `--no-open`                                   | ✅   |                                                            |
+| `--exact-port`（空いていなければ落ちる）・`--initial-path`・`--smoke-test`・`--ci`・`--https`（`--ssl-*`） | ✅   |                                                            |
+| `--quiet`・`--loglevel`・`--debug`                                                                         | ✅   |                                                            |
+| `--docs`（Docs だけのモード）                                                                              | ✅   |                                                            |
+| `--stats-json`                                                                                             | ✅   | build だけ。Bun の metafile を `preview-stats.json` に書く |
+| `--test`（ビルドを軽くする）                                                                               | ✅   |                                                            |
+| `--preview-only`・`-c` / `--config-dir`                                                                    | ❌   | `--preview-url` は Storybook 11 に無い                     |
+| `upgrade`・`migrate`・`automigrate`・`doctor`・`add`・`remove`・`info`                                     | ➖   | Storybook 本体の版上げ用。対象が無い                       |
 
 ## 画面（manager）
 
@@ -91,28 +94,30 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 ## Docs
 
-| Storybook の機能                                                                                         | 状態 | メモ                                              |
-| -------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------- |
-| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                   |
-| MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | 設定の最上位に書く。このときは @mdx-js/mdx で変換 |
-| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                 |
-| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ❌   | デザイントークンのページでよく使う                |
-| ブロック Markdown・Unstyled・Wrapper、フック `useOf`                                                     | ❌   |                                                   |
-| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ❌   |                                                   |
-| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                       |
-| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない） |
+| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autodocs（`autodocs` タグ）・MDX・Markdown のページ・JSDoc の説明                                        | ✅   |                                                                                                                                                                                                                                              |
+| docgen（コンポーネントの props から argTypes・Controls・表・説明を作る）                                 | 🟡   | React・Preact・hono/jsx・Vue（`<script setup>`）。JSDoc は最初の `@タグ` まで、`@default` も読む。型はソースの文字から読む（型検査はしない）ので、ジェネリクスや外部パッケージの型は名前のまま。dev は起動時に読む。Svelte・Lit・HTML は無し |
+| MDX の remark / rehype プラグイン（docs アドオンの `mdxPluginOptions`）                                  | ✅   | MDX アドオンの options に書く。このときは @mdx-js/mdx で変換                                                                                                                                                                                 |
+| ブロック Meta・Title・Subtitle・Description・Primary・Canvas・Story・Stories・ArgTypes・Controls・Source | ✅   | Controls は表だけ                                                                                                                                                                                                                            |
+| ブロック ColorPalette / ColorItem・IconGallery / IconItem・Typeset                                       | ✅   |                                                                                                                                                                                                                                              |
+| ブロック Markdown・Unstyled・Wrapper・Heading・Subheading・Anchor、見出しの id                           | ✅   | Markdown は marked を同梱（使うときだけ読む）                                                                                                                                                                                                |
+| フック `useOf`                                                                                           | ❌   | React で自作ブロックを書く API。ブロックが DOM なので未対応                                                                                                                                                                                  |
+| 目次（`parameters.docs.toc`・TableOfContents）                                                           | ✅   | tocbot ではなく自前。`unsafeTocbotOptions` は無視                                                                                                                                                                                            |
+| `parameters.docs.page` / `container` / `description` / `story.inline・height` / `canvas.sourceState`     | 🟡   | `canvas.sourceState` はある                                                                                                                                                                                                                  |
+| Code パネル（`parameters.docs.codePanel`）                                                               | 🟡   | Code タブは常に出る（パラメーターで出し分けない）                                                                                                                                                                                            |
 
 ## テスト
 
-| Storybook の機能                                                                             | 状態 | メモ                                                           |
-| -------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------- |
-| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`                                             |
-| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                                                                |
-| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値              |
-| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある                                             |
-| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                                                                |
-| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない） |
-| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から                                            |
+| Storybook の機能                                                                             | 状態 | メモ                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `web-catalog/test`                                                                                                            |
+| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   |                                                                                                                               |
+| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値                                                                             |
+| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | 🟡   | モックの戻しはある                                                                                                            |
+| Vitest アドオン相当（`web-catalog/vitest`）・ポータブルストーリー（`composeStories`）        | ✅   |                                                                                                                               |
+| test-runner 相当（`web-catalog test`）・ビジュアルテスト                                     | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない）。ビジュアルテストは `parameters.chromatic` の modes なども読む |
+| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ❌   | Storybook 10.5 から                                                                                                           |
 
 ## 共有・AI
 
@@ -128,24 +133,24 @@ Storybook の最新版にある機能を洗い出し、web-catalog でどうな�
 
 Storybook 公式のフレームワークのパッケージと比べる。web-catalog は Next.js 本体を動かさず、Bun のプラグインでモジュールをモックに差し替える（[get-started/frameworks/](./get-started/frameworks/index.md)）。Storybook も Next.js 本体は動かさず、webpack / Vite で同じことをしている。
 
-| Storybook の機能                                                                                                                  | 状態 | メモ                                                                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js: `next/navigation`・`next/router` のモックと `parameters.nextjs.navigation` / `router`                                    | ✅   |                                                                                                                                                    |
-| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | ❌   | 今は `next/navigation` を常に App Router として扱う                                                                                                |
-| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | 🟡   | `web-catalog/nextjs/navigation` などはあるが、`headers` / `cookies` を parameters で渡す独自の形。Storybook の `headers().set()` の形に揃える      |
-| Next.js: `next/image`（ローカル・リモート）・画像の静的インポート（`logo.src`）                                                   | 🟡   | 静的インポートが無い                                                                                                                               |
-| Next.js: `next/font/google`・`next/font/local`・テストでのフォントのモック                                                        | 🟡   | Google Fonts は `<link>` を入れるだけ（Storybook はビルドのときに取ってくる）                                                                      |
-| Next.js: `next/head`・`next/script`・`next/dynamic`・Runtime config（`getConfig`）                                                | 🟡   | `getConfig` が無い                                                                                                                                 |
-| Next.js: Sass / SCSS・CSS Modules・Styled JSX・PostCSS・Tailwind                                                                  | 🟡   | CSS Modules と Tailwind v4 だけ。Sass・Styled JSX・PostCSS は無い                                                                                  |
-| Next.js: 絶対パス・モジュールの別名・サブパスの import（`#`）                                                                     | ✅   | tsconfig の `paths` と package.json の `imports`                                                                                                   |
-| Next.js: `nextConfigPath`（`next.config` の `env`・`images`・`basePath` を読む）                                                  | ❌   | `next.config` を読まない                                                                                                                           |
-| Next.js: `features.experimentalRSC`（ストーリーを Suspense で包み、非同期のサーバーコンポーネントを描く）・`parameters.react.rsc` | 🟡   | 待てるのはストーリーの `component` の 1 段だけ。Storybook と同じく Suspense で包む形に揃える                                                       |
-| SvelteKit: `$app/state`（書ける `page`・`navigating`・`updated`）・`$app/navigation`・`$app/forms` のモック                       | ✅   | `beforeEach` で書く（Storybook 11 と同じ）。`parameters.sveltekit` / `sveltekit_experimental` はエラー。`$app/stores` も `$app/state` に付いてくる |
-| SvelteKit: `@storybook/sveltekit/navigation.mock`（`link`・`setAfterNavigate`）・`forms.mock`（`formAction`・`use:enhance`）      | ✅   | `web-catalog/sveltekit/navigation.mock`・`forms.mock`。リンクのクリックは `link` に（新しい窓・download・修飾キーはブラウザ任せ）                  |
-| SvelteKit: `$app/env`・`$app/paths`・`$env/*/public`・`$lib`・`static/` をルートで配る                                            | 🟡   | `static/` は自動では配らない（`staticDirs: ['static']` と書く）。`$app/env/public` は無い                                                          |
-| SvelteKit: Docs ページで同じモックを共有するストーリーのエラー（`SvelteKitMocksSharedOnDocsPageError`）                           | ❌   |                                                                                                                                                    |
-| Nuxt（コミュニティ製 `@storybook-vue/nuxt`。Nuxt を Vite で動かし、自動インポートや `nuxt.config` は本物）                        | 🟡   | web-catalog は自動インポートを真似る作り。`nuxt.config` を読まない                                                                                 |
-| Astro                                                                                                                             | ➖   | Storybook 公式には無い（コミュニティ製の `storybook-astro` 0.2.1 のみ）。今ある分は残し、広げない                                                  |
+| Storybook の機能                                                                                                                  | 状態 | メモ                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js: `next/navigation`・`next/router` のモックと `parameters.nextjs.navigation` / `router`                                    | ✅   |                                                                                                                                                       |
+| Next.js: `parameters.nextjs.appDirectory`・`image`                                                                                | ✅   |                                                                                                                                                       |
+| Next.js: `@storybook/nextjs/*.mock`（`navigation`・`router`・`headers`・`cache`。`getRouter()`、書き込める `headers()`）          | ✅   | `web-catalog/nextjs/*.mock`。ストーリーごとにローダーで作り直し、`beforeEach` で書き込める                                                            |
+| Next.js: `next/image`（ローカル・リモート）・画像の静的インポート（`logo.src`）                                                   | ✅   | 静的インポートは `{ src, width, height, blurDataURL }`（サイズは画像のヘッダーから）                                                                  |
+| Next.js: `next/font/google`・`next/font/local`・テストでのフォントのモック                                                        | 🟡   | Google Fonts は `<link>` を入れるだけ（Storybook はビルドのときに取ってくる）                                                                         |
+| Next.js: `next/head`・`next/script`・`next/dynamic`・Runtime config（`getConfig`）                                                | 🟡   | `getConfig` が無い                                                                                                                                    |
+| Next.js: Sass / SCSS・CSS Modules・Styled JSX・PostCSS・Tailwind                                                                  | 🟡   | CSS Modules と Tailwind v4 だけ。Sass・Styled JSX・PostCSS は無い                                                                                     |
+| Next.js: 絶対パス・モジュールの別名・サブパスの import（`#`）                                                                     | ✅   | tsconfig の `paths` と package.json の `imports`                                                                                                      |
+| Next.js: `nextConfigPath`（`next.config` の `env`・`images`・`basePath` を読む）                                                  | ❌   | `next.config` を読まない                                                                                                                              |
+| Next.js: `features.experimentalRSC`（ストーリーを Suspense で包み、非同期のサーバーコンポーネントを描く）・`parameters.react.rsc` | ✅   | フラグ無しで常に有効。入れ子の async コンポーネントも描く（Suspense の代わりにストーリー全体が読み込みを待つので、`parameters.react.rsc` は要らない） |
+| SvelteKit: `$app/state`（書ける `page`・`navigating`・`updated`）・`$app/navigation`・`$app/forms` のモック                       | ✅   | `beforeEach` で書く（Storybook 11 と同じ）。`parameters.sveltekit` / `sveltekit_experimental` はエラー。`$app/stores` も `$app/state` に付いてくる    |
+| SvelteKit: `@storybook/sveltekit/navigation.mock`（`link`・`setAfterNavigate`）・`forms.mock`（`formAction`・`use:enhance`）      | ✅   | `web-catalog/sveltekit/navigation.mock`・`forms.mock`。リンクのクリックは `link` に（新しい窓・download・修飾キーはブラウザ任せ）                     |
+| SvelteKit: `$app/env`・`$app/paths`・`$env/*/public`・`$lib`・`static/` をルートで配る                                            | 🟡   | `static/` は自動では配らない（`staticDirs: ['static']` と書く）。`$app/env/public` は無い                                                             |
+| SvelteKit: Docs ページで同じモックを共有するストーリーのエラー（`SvelteKitMocksSharedOnDocsPageError`）                           | ❌   |                                                                                                                                                       |
+| Nuxt（コミュニティ製 `@storybook-vue/nuxt`。Nuxt を Vite で動かし、自動インポートや `nuxt.config` は本物）                        | 🟡   | web-catalog は自動インポートを真似る作り。`nuxt.config` を読まない                                                                                    |
+| Astro                                                                                                                             | ➖   | Storybook 公式には無い（コミュニティ製の `storybook-astro` 0.2.1 のみ）。今ある分は残し、広げない                                                     |
 
 ## ネットワークのモック・PWA
 
@@ -157,6 +162,27 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 | 部品が登録する Service Worker・PWA の manifest                                                                                                               | ✅   | Storybook と同じく特別な扱いは無い。プレビューと同じオリジンで登録される                                                                                                                                                                                                                                                           |
 | カタログ自体をオフラインで開く・インストールする（PWA 化）                                                                                                   | ➖   | Storybook に無い                                                                                                                                                                                                                                                                                                                   |
 | SvelteKit の `$app/service-worker`                                                                                                                           | ➖   | Storybook も対応しない                                                                                                                                                                                                                                                                                                             |
+
+## 人気のアドオン（npm の週間ダウンロード数順、2026-12-21 時点）
+
+UI だけのアドオンは React 無しの自前版を同梱し、`addons` に Storybook の名前を書いても自前版を読む。プレビュー側が本体のもの（MSW など）は本物をそのまま使う。
+
+| アドオン（週間 DL）                                                             | 状態 | メモ                                                                                   |
+| ------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| `@storybook/addon-docs`（3,145 万）・`@storybook/addon-a11y`（2,177 万）        | ✅   | 内蔵                                                                                   |
+| `@storybook/addon-vitest`（1,192 万）                                           | ✅   | `web-catalog/vitest`・`web-catalog test`                                               |
+| `@storybook/addon-links`（1,028 万）・`@storybook/addon-themes`（749 万）       | ✅   | 同梱の自前版                                                                           |
+| `@chromatic-com/storybook`（814 万）・`@storybook/addon-onboarding`（492 万）   | ➖   | 入れない（名前を書いても警告して飛ばす）                                               |
+| `msw-storybook-addon`（551 万）                                                 | ✅   | 本物をそのまま                                                                         |
+| `@storybook/addon-mcp`（430 万）                                                | ❌   | 「共有・AI」の表。マニフェストの後                                                     |
+| `@storybook/addon-designs`（340 万）・`storybook-addon-pseudo-states`（233 万） | ✅   | 同梱の自前版                                                                           |
+| `storybook-addon-tag-badges`（68 万）                                           | ✅   | 同梱の自前版。MDX の `MDXBadges` とツールチップのリンクは未                            |
+| `storybook-dark-mode`（65 万）・`@vueless/storybook-dark-mode`（44 万）         | ✅   | 同梱の自前版。`useDarkMode` はプレビューのフック版と React 版（`/react`）の 2 つ       |
+| `@storybook/addon-svelte-csf`（37 万）                                          | ❌   | Svelte で書くストーリー形式。インデクサーが要る                                        |
+| `storybook-addon-remix-react-router`（35 万）                                   | ✅   | 移植（Apache-2.0）。パネルは React 無しで、中身はオブジェクトインスペクターでなく JSON |
+| `@storybook/addon-coverage`（32 万）                                            | ❌   | istanbul（Vite / webpack 前提）。Bun のカバレッジで考え直す                            |
+| `storybook-addon-rtl`（20 万）                                                  | 🟡   | 同梱の i18n が `dir` を切り替える。ツールの形は違う                                    |
+| `storybook-react-i18next`（16 万）                                              | ❌   |                                                                                        |
 
 ## 実際のプロジェクトでの互換
 
@@ -192,9 +218,8 @@ Storybook 公式のフレームワークのパッケージと比べる。web-cat
 5. **Docs のブロック**: ColorPalette・IconGallery・Typeset・Markdown・Unstyled・Wrapper・`useOf`・目次、~~`subcomponents`、
    `parameters.controls` の `include` などの表示の設定~~（済み）
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `web-catalog/msw` を外す~~（済み）
-7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、Next.js の `*.mock`・`appDirectory`・RSC の Suspense・画像の静的インポート
-8. **CLI と設定**: `--exact-port`・`--initial-path`・`--smoke-test`・`--quiet` / `--loglevel`・`--docs`・`--test`、
-   `previewBody`・`managerHead`・`env`・`docs.defaultName`
+7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、~~Next.js の RSC・画像の静的インポート~~（済み）
+8. ~~**CLI と設定**~~（済み。残りは `--preview-only`・`--config-dir`・`indexers`・`security`）
 9. **Change detection** と状態の API
 10. **Manifests**
 11. Controls からの保存・ストーリーのファイルを作る
