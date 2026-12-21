@@ -19,6 +19,7 @@ import { relative } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { HOT_HOOK } from './client/preview/hot';
+import { withStorySources } from './storySources';
 
 /** Regular expression source for one path segment of a glob (`*.stories.{ts,tsx}`). */
 function segmentPattern(segment: string): string {
@@ -55,10 +56,18 @@ export function withSelfAccept(code: string, path: string): string {
 
 type Matcher = (path: string) => boolean;
 let isStory: Matcher = () => false;
+let storyRoot = '';
+let hotMode = false;
 
-/** For plugins that load story files themselves: their output, with the self-accept when `path` is a story file. */
-export function hotStory(code: string, path: string): string {
-  return isStory(path) ? withSelfAccept(code, path) : code;
+/**
+ * For plugins that load story files themselves: their output, with what our story plugin would
+ * have added when `path` is a story file: the self-accept (dev) and, given the file's own text
+ * (`original`), the registration of its stories' source (src/storySources.ts).
+ */
+export function hotStory(code: string, path: string, original?: string): string {
+  if (!isStory(path)) return code;
+  const hot = hotMode ? withSelfAccept(code, path) : code;
+  return original === undefined ? hot : withStorySources(hot, path, storyRoot, original);
 }
 
 const LOADERS: Partial<Record<string, 'js' | 'jsx' | 'ts' | 'tsx'>> = {
@@ -68,8 +77,13 @@ const LOADERS: Partial<Record<string, 'js' | 'jsx' | 'ts' | 'tsx'>> = {
   tsx: 'tsx',
 };
 
-/** Story files of `root` (matched by the config's globs) accept their own hot updates. */
-export function storyHotPlugin(root: string, globs: string[]): BunPlugin {
+/**
+ * Story files of `root` (matched by the config's globs) register their stories' source and, with
+ * `hot` (the dev server), accept their own hot updates.
+ */
+export function storyHotPlugin(root: string, globs: string[], hot = true): BunPlugin {
+  storyRoot = root;
+  hotMode = hot;
   const patterns = globs.map((g) => new Bun.Glob(g.replace(/^\.\//u, '')));
   isStory = (path) => {
     const rel = relative(root, path).replaceAll('\\', '/');
@@ -82,7 +96,9 @@ export function storyHotPlugin(root: string, globs: string[]): BunPlugin {
         const ext = /\.[cm]?(?<ext>[jt]sx?)$/u.exec(path)?.groups?.['ext'];
         const loader = ext === undefined ? undefined : LOADERS[ext];
         if (loader === undefined || !isStory(path)) return undefined;
-        return { contents: withSelfAccept(await Bun.file(path).text(), path), loader };
+        const original = await Bun.file(path).text();
+        const contents = hot ? withSelfAccept(original, path) : original;
+        return { contents: withStorySources(contents, path, root, original), loader };
       });
     },
   };
