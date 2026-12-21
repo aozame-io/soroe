@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { managerHtml } from '../src/builder';
+import { buildManager, managerHtml } from '../src/builder';
 import { loadConfig } from '../src/config';
 import {
   composeRefIndex,
@@ -147,7 +147,7 @@ test('refs from the config reach the manager page', async () => {
     expect(config.refs).toEqual([
       { id: 'ds', title: 'DS', url: 'http://localhost:7007', expanded: true },
     ]);
-    expect(await managerHtml(config, false)).toContain(
+    expect(managerHtml(config, false, await buildManager())).toContain(
       '"refs":[{"id":"ds","title":"DS","url":"http://localhost:7007","expanded":true}]',
     );
   } finally {

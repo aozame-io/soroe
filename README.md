@@ -34,6 +34,25 @@ bunx web-catalog test --visual  # さらに全ストーリーを撮って基準�
 
 `test` の見た目のオプション: `--visual`（撮って比べる）、`-u, --update`（基準画像を撮り直す）、`--snapshots <dir>`（基準画像の置き場をそのまま指定）、`--report <dir>`（レポートの置き場）、`--missing <write|fail|skip>`（基準画像が無いとき。既定は CI で fail、それ以外は write）
 
+### `build` の出力
+
+```text
+catalog-static/
+├── index.html            manager の画面
+├── iframe.html           preview（ストーリーを描く iframe）
+├── index.json            ストーリーの一覧（Storybook と同じ v5 形式。composition の refs からも読める）
+└── assets/               ここはすべてファイル名に内容のハッシュがつく
+    ├── manager-<hash>.js / .css
+    ├── iframe-<hash>.js / .css           preview の本体と、preview の CSS をまとめた 1 枚
+    ├── Button.stories-<hash>.js / .css   ストーリーのファイルごとに分割（開いたときに読む）
+    └── axe-<hash>.js                     a11y チェックを動かしたときだけ読む
+```
+
+- preview は `Bun.build` の HTML バンドル（dev サーバーと同じ道）で作る。JS・CSS とも minify・ツリーシェイキング・コード分割つき
+- 同じソースからは同じファイル名になる。中身が変わればハッシュが変わるので、`assets/` は配信側で `Cache-Control: public, max-age=31536000, immutable` にしてよい。`index.html`・`iframe.html`・`index.json` は毎回確かめさせる（`no-cache`）。`web-catalog preview` はこのとおりに返す
+- `previewHead` はバンドルせず、書いたとおりに `iframe.html` の `<head>` の最後に入れる（`staticDir` の `/fonts.css` なども書ける。dev サーバーでも同じ）
+- ソースマップは出さない（Storybook の既定と同じ）。gzip / brotli は配信側に任せる
+
 ### npm / pnpm / yarn で入れる
 
 手元に bun が無くても動く。bun の実行ファイル（`@oven/bun-<OS>-<CPU>`）を依存（optionalDependencies）として持っていて、パッケージマネージャーが OS・CPU に合う 1 つだけを入れる。`web-catalog` コマンドは Node で動く小さな起動シムで、bun を見つけて本体をその bun で動かす。
