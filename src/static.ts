@@ -2,7 +2,8 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
-import { BuildError, buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { buildManager, bundlePreview, writePreviewHtml } from './builder';
+import { BuildError } from './buildError';
 import { pruneCompileCache } from './compileCache';
 import { loadConfig, type ConfigOverrides } from './config';
 import type { CoverageFilter } from './coverage/report';

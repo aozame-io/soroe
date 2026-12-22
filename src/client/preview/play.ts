@@ -15,6 +15,7 @@ import {
 import { mountNotDestructured, type Mount } from '../../mountUtils';
 import type { Args, Parameters, PlayFunction, StoryContext } from '../../types';
 import type { PlayStatus, PlayStep, ToManager, ToPreview } from '../channel';
+import { plainText } from './plainText';
 
 export type PlayReporter = (status: PlayStatus, steps: PlayStep[], error?: string) => void;
 
@@ -27,7 +28,7 @@ class PlayCancelledError extends Error {
 }
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return plainText(error instanceof Error ? error.message : String(error));
 }
 
 export type PlayRun = {

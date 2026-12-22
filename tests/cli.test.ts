@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BuildError, bundlePreview, writePreviewHtml } from '../src/builder';
+import { bundlePreview, writePreviewHtml } from '../src/builder';
 import { cli } from '../src/cli';
 import { loadConfig } from '../src/config';
 import { encodeStories, STORIES_ENV } from '../src/devBunfig';
@@ -103,7 +103,7 @@ describe('cli', () => {
           await writePreviewHtml(config, [join(broken, 'src/Bad.stories.ts')]),
           'production',
         ),
-      ).rejects.toBeInstanceOf(BuildError);
+      ).rejects.toMatchObject({ name: 'BuildError' });
     } finally {
       await rm(broken, { recursive: true, force: true });
     }

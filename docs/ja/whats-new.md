@@ -23,13 +23,14 @@ npm view @soroe/soroe dist-tags
 
 まだ npm に無いもの:
 
+- サイドバーの[テストウィジェット](./writing-tests/index.md#the-testing-widget)。すべてのストーリーのテストも 1 つの行だけのテストも
+  実行でき、ウォッチモードとカバレッジにも対応する
+- 開発サーバーの実行中に足したストーリーファイルを、再起動せずに開ける
 - [Less と Stylus](./configure/styling-and-css.md#less-and-stylus)
-- [Vue と Svelte のコンポーネント](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)での
-  `<style lang="scss">` などのスタイルの言語
-- 開発サーバーで、ストーリーのコンポーネントの中で使っているコンポーネントと、Svelte コンポーネントの `<style>` の変更が、
-  すぐに表示される
-- Nuxt: [プロジェクトの `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt) と、そのモジュール、レイヤー、
-  自動インポート
+- [Vue と Svelte のコンポーネント](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)の
+  `<style lang="scss">` など、ほかのスタイル言語
+- 開発サーバーで、ストーリーのコンポーネントの中にあるコンポーネントと、Svelte のコンポーネントの `<style>` の編集がすぐに反映される
+- Nuxt: [プロジェクト自身の `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)。モジュール、レイヤー、自動インポートも使える
 - [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
   動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
 
@@ -80,4 +81,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: dcab0d716fe4 -->
+<!-- translated from: e9804e48eb5b -->

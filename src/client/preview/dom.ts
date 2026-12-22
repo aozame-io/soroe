@@ -4,6 +4,7 @@ import { isRecord } from '../../guards';
 import { toTheme } from '../../theming';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
+import { plainText } from './plainText';
 import { applyVision } from './vision';
 
 export function mustFind(selector: string, parent: ParentNode = document): HTMLElement {
@@ -16,12 +17,15 @@ export function toError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e));
 }
 
-export function showError(errorEl: HTMLElement, e: unknown): Error {
+/** Shows the error in place of the story, and returns what it shows. */
+export function showError(errorEl: HTMLElement, e: unknown): { message: string; stack: string } {
   const err = toError(e);
+  const message = plainText(err.message);
+  const stack = plainText(err.stack ?? '');
   errorEl.hidden = false;
-  mustFind('.soroe-error-message', errorEl).textContent = err.message;
-  mustFind('.soroe-error-stack', errorEl).textContent = err.stack ?? '';
-  return err;
+  mustFind('.soroe-error-message', errorEl).textContent = message;
+  mustFind('.soroe-error-stack', errorEl).textContent = stack;
+  return { message, stack };
 }
 
 let features: Record<string, boolean> = {};

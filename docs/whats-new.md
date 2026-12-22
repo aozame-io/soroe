@@ -24,6 +24,9 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [A testing widget](./writing-tests/index.md#the-testing-widget) in the sidebar runs the tests of all
+  stories, or of one row, with watch mode and coverage
+- Story files you add while the dev server runs can be opened without a restart
 - [Less and Stylus](./configure/styling-and-css.md#less-and-stylus)
 - `<style lang="scss">` and other style languages
   [in Vue and Svelte components](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)

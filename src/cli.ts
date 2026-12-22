@@ -4,7 +4,8 @@ import { parseArgs } from 'node:util';
 
 import type { TLSOptions } from 'bun';
 
-import { BuildError, VERSION } from './builder';
+import { VERSION } from './builder';
+import { BuildError } from './buildError';
 import { applyLogLevel, HELP, optionalValue, screenshotOptions, tlsOptions } from './cliOptions';
 import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
 import { type ConfigOverrides, loadConfig } from './config';
@@ -136,7 +137,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       ...o.overrides,
     });
     if (coverage !== undefined && o.coverageDir !== undefined) {
-      console.log(coverage);
+      console.log(coverage.table);
       log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
     }
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];

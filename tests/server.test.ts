@@ -49,8 +49,10 @@ test('picks up new stories and notifies clients over websocket', async () => {
   ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
   await opened.promise;
   const received = Promise.withResolvers<unknown>();
-  ws.addEventListener('message', (e) => received.resolve(JSON.parse(String(e.data))), {
-    once: true,
+  ws.addEventListener('message', (e) => {
+    const msg: unknown = JSON.parse(String(e.data));
+    // every page first gets the state of the test widget
+    if (isRecord(msg) && msg['type'] !== 'tests') received.resolve(msg);
   });
   await Bun.write(
     join(dir, 'src/Hello.stories.ts'),
@@ -121,7 +123,8 @@ async function socket(): Promise<{ next: () => Promise<Record<string, unknown>>;
   let waiting: ((m: Record<string, unknown>) => void) | undefined;
   ws.addEventListener('message', (e) => {
     const m: unknown = JSON.parse(String(e.data));
-    if (!isRecord(m)) return;
+    // every page first gets the state of the test widget
+    if (!isRecord(m) || m['type'] === 'tests') return;
     if (waiting === undefined) queue.push(m);
     else {
       waiting(m);
