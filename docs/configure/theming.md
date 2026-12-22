@@ -39,6 +39,66 @@ pass. The variable names are Storybook's:
 `themes.light` and `themes.dark` from `@soroe/soroe/theming` are the two complete base themes, and
 `themes.normal` follows the operating system (the default).
 
+## Fonts
+
+The catalog UI comes with Geist and Geist Mono for Latin text, named `"Soroe Sans"` and `"Soroe Mono"`.
+Japanese, Chinese and other scripts use the system's fonts. `fontBase` and `fontCode` replace them, and a
+font your theme does not name is not downloaded. Your stories are not affected: they use your own styles.
+
+To show the same Japanese font on every computer, add it as a web font. The packages of
+[Fontsource](https://fontsource.org) are split into small files, and a browser downloads only those with the
+characters on the page:
+
+```sh
+bun add -d @fontsource-variable/noto-sans-jp
+```
+
+Copy the package into the catalog, and link its stylesheet from the UI and from the canvas:
+
+```ts file=soroe.config.ts project=fonts
+import { defineConfig } from '@soroe/soroe';
+
+const font = '<link rel="stylesheet" href="./fonts/noto-sans-jp/index.css" />';
+
+export default defineConfig({
+  staticDirs: [
+    { from: './node_modules/@fontsource-variable/noto-sans-jp', to: '/fonts/noto-sans-jp' },
+  ],
+  managerHead: font,
+  previewHead: font,
+});
+```
+
+Then name the font after Soroe's own, which stays in use for Latin text:
+
+```ts file=.soroe/manager.ts project=fonts
+import { addons } from '@soroe/soroe/manager';
+import { create, themes } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    ...themes.normal,
+    fontBase: '"Soroe Sans", "Noto Sans JP Variable", sans-serif',
+    fontCode: '"Soroe Mono", "Noto Sans JP Variable", monospace',
+  }),
+});
+```
+
+Your components can use the same font, because `previewHead` loads it in the canvas too. Name it in their
+own CSS, as in your app. If your app already loads its fonts from CSS that `.soroe/preview.ts` imports, stories
+show them without `previewHead`:
+
+```css
+body {
+  font-family: 'Noto Sans JP Variable', sans-serif;
+}
+```
+
+The files are copied as they are, so this adds almost nothing to the build time. The catalog grows by
+the size of the package (about 5 MB for Noto Sans JP). Chinese works the same way, for example with
+`@fontsource-variable/noto-sans-sc`. For docs pages, set the same `fontBase` and `fontCode` in
+`parameters.docs.theme`, below.
+
 ## Docs pages
 
 Docs pages are light by default. Give them a theme with `parameters.docs.theme`:

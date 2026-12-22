@@ -21,7 +21,7 @@
   nav {
     display: flex;
     gap: 16px;
-    font-family: system-ui, sans-serif;
+    font-family: 'Noto Sans JP Variable', system-ui, sans-serif;
   }
 
   a[aria-current='page'] {

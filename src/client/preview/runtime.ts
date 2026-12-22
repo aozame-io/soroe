@@ -14,7 +14,7 @@ import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../t
 import { parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
-import { setLocale } from '../i18n';
+import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
@@ -155,7 +155,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
-        void setLocale(msg.locale ?? 'en'); // docs pages wait for it
+        showLocale(msg.locale ?? 'en');
         void run(() => controller.select(msg.id, msg.viewMode, msg, msg.globals));
         break;
       }

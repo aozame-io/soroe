@@ -16,7 +16,7 @@
   --soroe-text-2xl: 32px;
   --soroe-weight-normal: 400;
   --soroe-weight-medium: 600;
-  --soroe-weight-bold: 700;
+  --soroe-weight-bold: 600;
   --soroe-space-2xs: 2px;
   --soroe-space-xs: 4px;
   --soroe-space-s: 6px;
@@ -42,9 +42,16 @@
   --soroe-motion-fast: 0.15s;
   --soroe-motion-slow: 0.25s;
   --soroe-motion-loop: 1.5s;
+
+  /*
+   * Latin: ./fonts.css. system-ui is last, because on a Japanese Windows it is Yu Gothic UI, whose
+   * kana are squeezed. In the code font BIZ UDGothic keeps Japanese in fixed widths.
+   */
   --soroe-font:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  --soroe-font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+    "Soroe Sans", -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Hiragino Sans",
+    "Noto Sans JP", "Noto Sans CJK JP", "BIZ UDPGothic", meiryo, system-ui, sans-serif;
+  --soroe-font-mono:
+    "Soroe Mono", ui-monospace, "SFMono-Regular", menlo, consolas, "BIZ UDGothic", monospace;
 }
 
 :root,
@@ -123,4 +130,18 @@
   --soroe-code-tag: var(--soroe-base-red-300);
   --soroe-code-attr: var(--soroe-base-blue-300);
   --soroe-shadow-m: 0 6px 24px rgb(0 0 0 / 40%);
+}
+
+/*
+ * Chinese has its own shapes for many of the same characters. The preview keeps the project's `lang`,
+ * so there the catalog's language is in an attribute (src/client/preview/runtime.ts).
+ */
+:root:lang(zh),
+[data-soroe-locale="zh-CN"] {
+  --soroe-font:
+    "Soroe Sans", -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "PingFang SC",
+    "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --soroe-font-mono:
+    "Soroe Mono", ui-monospace, "SFMono-Regular", menlo, consolas, "PingFang SC", "Noto Sans SC",
+    "Microsoft YaHei", monospace;
 }

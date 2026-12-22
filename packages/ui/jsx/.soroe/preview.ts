@@ -1,5 +1,6 @@
 import type { Preview } from '@soroe/soroe';
 
+import '../../src/tokens/fonts.css';
 import '../../src/tokens.css';
 import { withSurface } from '../stories/withSurface';
 
