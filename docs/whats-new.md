@@ -1,7 +1,8 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later. That version is a
+"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later one than that.
+0.1.0-alpha.1 is a
 [pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
 it by its tag:
 
@@ -19,6 +20,20 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-alpha.1
+
+Not in a version on npm yet when this was written:
+
+- [Controls on docs pages](./writing-docs/autodocs.md#args-table): change the first story's args where
+  you read about them, also with the `<Controls>` block in MDX
+- Lists of [passed and inconclusive checks](./writing-tests/accessibility-testing.md#seeing-the-problem) in
+  the Accessibility panel
+- [Device lists](./essentials/viewport.md#device-lists) for the viewport tool
+- [`Story.run()`](./api/portable-stories.md#running-a-story) in unit tests, with loaders and the full play
+  context
+- [Private catalogs](./sharing/composition.md#private-catalogs), with a sign-in button in the sidebar
+- An [RTL addon](./addons/bundled/rtl.md), for `storybook-addon-rtl`
+
 ## 0.1.0-alpha.1
 
 Added since 0.0.2:
@@ -29,11 +44,6 @@ Added since 0.0.2:
   the story file, or make a new story from it
 - [Marks on the stories you changed](./get-started/browse-stories.md#sidebar), from the git diff, and a
   [menu on each sidebar row](./get-started/browse-stories.md#the-row-menu)
-- [Controls on docs pages](./writing-docs/autodocs.md#args-table): change the first story's args where
-  you read about them, also with the `<Controls>` block in MDX
-- Lists of [passed and inconclusive checks](./writing-tests/accessibility-testing.md#seeing-the-problem) in
-  the Accessibility panel
-- [Device lists](./essentials/viewport.md#device-lists) for the viewport tool
 - Stories in an iframe of their own on docs pages, with
   [`docs.story`](./writing-docs/autodocs.md#customizing-the-page), and
   [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) to hide the Code tab
@@ -58,8 +68,6 @@ Added since 0.0.2:
 ### Testing
 
 - [Vitest runs per theme, locale or viewport](./writing-tests/integrations/vitest.md#once-per-theme-locale-or-viewport)
-- [`Story.run()`](./api/portable-stories.md#running-a-story) in unit tests, with loaders and the full play
-  context
 - [Unhandled errors](./writing-tests/interaction-testing.md#unhandled-errors) fail a story
 
 ### AI agents
@@ -73,8 +81,6 @@ Added since 0.0.2:
   [`security`](./api/main-config.md#security) option
 - [Catalogs of your dependencies](./sharing/composition.md#catalogs-of-your-dependencies) are composed
   by themselves
-- [Private catalogs](./sharing/composition.md#private-catalogs), with a sign-in button in the sidebar
-- An [RTL addon](./addons/bundled/rtl.md), for `storybook-addon-rtl`
 - A bundled [MSW addon](./writing-stories/mocking-data-and-modules/mocking-network-requests.md). With
   0.0.2, install `msw-storybook-addon` as
   [its documentation](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)

@@ -43,7 +43,7 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 ## Device lists
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 `@soroe/soroe/viewport` exports the lists Storybook has in `storybook/viewport`: `MINIMAL_VIEWPORTS` (the
 default menu) and `INITIAL_VIEWPORTS`, with phones and tablets such as `iphone14` or `ipad11p`.

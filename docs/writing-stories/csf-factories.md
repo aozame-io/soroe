@@ -115,7 +115,7 @@ the catalog, use [portable stories](../api/portable-stories.md).
 
 ## Running a story in a test
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 `<Story>.run()` renders the story and runs it to the end: loaders, `beforeEach`, the play function,
 `afterEach`. It needs a DOM and the renderer, which you pass once:

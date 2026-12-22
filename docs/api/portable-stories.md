@@ -26,7 +26,7 @@ A composed story is a function `(extraArgs?) => renderResult` with these propert
 
 ## Running a story
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 `await story.run(context?)` runs the whole story as the catalog does: loaders, `beforeEach`, render,
 play function, `afterEach`, and the accessibility check when `parameters.a11y.test` is `'error'`. The
