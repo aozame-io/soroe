@@ -20,6 +20,12 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## Next release
+
+Not on npm yet:
+
+- A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
+
 ## 0.1.0-alpha.4
 
 Added since 0.0.3:

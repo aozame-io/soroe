@@ -64,6 +64,8 @@ function SizeField({ label, short, value, disabled, onChange }: SizeFieldProps) 
 
 type ViewportBarProps = {
   size: Size;
+  /** The size of a device, which is not changed: only a size of one's own is. */
+  fixed: boolean;
   /** The story sets the viewport. */
   locked: boolean;
   /** The ratio that is kept: `''`, `keep` or one of `RATIOS`. */
@@ -78,25 +80,31 @@ type ViewportBarProps = {
 };
 
 export function ViewportBar(props: ViewportBarProps) {
-  const { size, locked, ratio, onSize, onRatio, onRotate, device, back, onBack } = props;
+  const { size, fixed, locked, ratio, onSize, onRatio, onRotate, device, back, onBack } = props;
   const lockedText = t('Set by this story (globals)');
   return (
     <div class={s['bar']} role="group" aria-label={t('Viewport size')}>
-      <SizeField
-        label={t('Viewport width')}
-        short={t('W')}
-        value={size.w}
-        disabled={locked}
-        onChange={(w) => onSize('w', w)}
-      />
-      <span aria-hidden="true">×</span>
-      <SizeField
-        label={t('Viewport height')}
-        short={t('H')}
-        value={size.h}
-        disabled={locked}
-        onChange={(h) => onSize('h', h)}
-      />
+      {fixed ? (
+        <span class={s['fixed-size']}>{`${String(size.w)} × ${String(size.h)}`}</span>
+      ) : (
+        <>
+          <SizeField
+            label={t('Viewport width')}
+            short={t('W')}
+            value={size.w}
+            disabled={locked}
+            onChange={(w) => onSize('w', w)}
+          />
+          <span aria-hidden="true">×</span>
+          <SizeField
+            label={t('Viewport height')}
+            short={t('H')}
+            value={size.h}
+            disabled={locked}
+            onChange={(h) => onSize('h', h)}
+          />
+        </>
+      )}
       <ToolButton
         icon={<RotateDeviceIcon />}
         label={locked ? lockedText : t('Rotate viewport')}
@@ -104,20 +112,24 @@ export function ViewportBar(props: ViewportBarProps) {
         disabled={locked}
       />
       <DeviceTools {...device} />
-      <ToolSeparator />
-      <ToolSelect
-        label={t('Aspect ratio')}
-        title={locked ? lockedText : t('Keep the ratio of width and height')}
-        prefix={<Icon name={AspectRatioIcon} />}
-        items={[
-          { value: '', title: t('Free ratio') },
-          { value: 'keep', title: t('Keep the current ratio') },
-          ...RATIOS.map((id) => ({ value: id, title: id })),
-        ]}
-        value={ratio}
-        disabled={locked}
-        onChange={onRatio}
-      />
+      {fixed ? null : (
+        <>
+          <ToolSeparator />
+          <ToolSelect
+            label={t('Aspect ratio')}
+            title={locked ? lockedText : t('Keep the ratio of width and height')}
+            prefix={<Icon name={AspectRatioIcon} />}
+            items={[
+              { value: '', title: t('Free ratio') },
+              { value: 'keep', title: t('Keep the current ratio') },
+              ...RATIOS.map((id) => ({ value: id, title: id })),
+            ]}
+            value={ratio}
+            disabled={locked}
+            onChange={onRatio}
+          />
+        </>
+      )}
       {back === undefined ? null : (
         <ToolButton
           icon={<UndoIcon />}

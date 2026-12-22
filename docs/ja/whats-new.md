@@ -20,6 +20,12 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 次のリリース {#next-release}
+
+まだ npm にはありません:
+
+- ビューポートで端末を選んでいる間は、サイズが変わらない。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選ぶ
+
 ## 0.1.0-alpha.4 {#010-alpha4}
 
 0.0.3 から増えたもの:
@@ -150,4 +156,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 902a4982e1c0 -->
+<!-- translated from: ecf505d85143 -->

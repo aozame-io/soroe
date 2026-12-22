@@ -48,8 +48,8 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._
 
-Pick a device, or **Custom size** to start from the canvas as it is. Then change the size in one of
-these ways:
+A device from the menu keeps its size; you can only rotate it. To try other sizes, choose **Custom size**. It
+starts from the device you had, or from the canvas as it is. Then change the size in one of these ways:
 
 - **Drag** the right edge, the bottom edge or the corner of the preview.
 - **Type** the width and the height above the canvas. ↑ and ↓ change a number by 1, or by 10 with Shift.
@@ -57,13 +57,13 @@ these ways:
 
 The bar above the canvas also has:
 
-- a rotate button, which swaps width and height;
+- a rotate button, which swaps width and height, for a device too;
 - the aspect ratio. Choose **Keep the current ratio**, or one such as 16:9, and the other side follows
   every change;
 - a button back to the device you started from.
 
 A side can be from 40 to 9999 pixels. The size is part of the URL, so a reload or a shared link keeps it.
-The kept ratio is not. The fields and edges are locked in a story that sets the viewport itself.
+The kept ratio is not. The size is locked in a story that sets the viewport itself.
 
 ## Device frame
 
@@ -93,7 +93,7 @@ With the frame on, the device can be seen from another side:
 - **Angle**: pick a side, such as from the left or from above. The story keeps working at that angle.
 
 The device turns up to 75 degrees each way. The angle lasts until the page is reloaded, and is not part of the
-URL. To drag the edges again, go back to the front.
+URL. To drag the edges of a custom size again, go back to the front.
 
 This shows the shape of the screen in perspective. It does not show how a real panel's colors and brightness
 change at an angle.
