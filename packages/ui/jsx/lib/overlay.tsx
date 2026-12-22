@@ -4,14 +4,10 @@ import { useEffect, useId, useRef, type ReactNode } from '#jsx';
 
 import type { IconRef } from '../../src/icons';
 import { Button, IconButton } from '../button';
-import { holdBeside } from './popup';
+import { AUTO, holdBeside, MANUAL } from './popup';
 import { holdTooltip } from './tooltip';
 
 import s from './overlay.module.css';
-
-/** `popover`, which the types of the frameworks do not agree on. */
-const AUTO: Record<string, string> = { popover: 'auto' };
-const MANUAL: Record<string, string> = { popover: 'manual' };
 
 export type TooltipProps = {
   /** A few words more. Nothing that the user has to know: touch screens may not show it. */

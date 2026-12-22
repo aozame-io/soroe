@@ -1,52 +1,20 @@
 /** The compiled JSX components, in each framework: on the server, and in a real Chrome. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { buildUi, fixedName, fixNames, FRAMEWORKS, type Framework } from '../build';
-import { bundlePage } from './bundlePage';
+import { fixedName, fixNames, FRAMEWORKS } from '../build';
+import { openPages, type Pages } from './openPages';
 
 warmChrome();
 
-let dir: string;
+let pages: Pages;
 let view: Bun.WebView;
-/** Serves the folder: a page opened as a file may not load modules. */
-let server: Bun.Server<undefined>;
-const pages = new Map<Framework, string>();
-
 beforeAll(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'soroe-ui-'));
-  await buildUi(dir);
-  for (const framework of FRAMEWORKS) {
-    const file = join(dir, `page-${framework}.js`);
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    await Bun.write(file, await bundlePage(framework, dir));
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    const page = (await import(file)) as { html: () => string };
-    pages.set(framework, page.html());
-  }
-  server = Bun.serve({
-    port: 0,
-    fetch: (request) => new Response(Bun.file(join(dir, new URL(request.url).pathname))),
-  });
-  const path = process.env['BUN_CHROME_PATH'];
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  view = new Bun.WebView({
-    backend:
-      path === undefined || path === ''
-        ? { type: 'chrome', url: false, argv }
-        : { type: 'chrome', url: false, path, argv },
-    width: 800,
-    height: 600,
-  });
+  pages = await openPages();
+  ({ view } = pages);
 });
-afterAll(async () => {
-  view.close();
-  await server.stop(true);
-  await rm(dir, { recursive: true, force: true });
-});
+afterAll(() => pages.close());
 
 test('class names say the file once', () => {
   expect(['btn', 'icon-btn'].map((n) => fixedName('button', n))).toEqual([
@@ -85,12 +53,12 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
           tags.push([el.tagName, ...attributes].join(' '));
         },
       })
-      .transform(pages.get(framework) ?? '');
+      .transform(pages.html.get(framework) ?? '');
     return tags;
   });
   expect(seen[0]).toEqual(seen[1] ?? []);
-  const css = await Bun.file(join(dir, 'styles.css')).text();
-  const classes = [...(pages.get('react') ?? '').matchAll(/class="(?<names>[^"]*)"/gu)]
+  const css = await Bun.file(join(pages.dir, 'styles.css')).text();
+  const classes = [...(pages.html.get('react') ?? '').matchAll(/class="(?<names>[^"]*)"/gu)]
     .flatMap((m) => (m.groups?.['names'] ?? '').split(' '))
     .filter((name) => name !== 'mine');
   expect(classes).toContain('soroe-dialog-is-wide');
@@ -99,29 +67,13 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
 
 describe.each(FRAMEWORKS)('%s', (framework) => {
   const open = () => view.evaluate<boolean>('document.querySelector("dialog").open');
-  const state = async (): Promise<unknown> => {
-    // The frameworks draw after the event, in a later task
-    await view.evaluate(
-      'new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))',
-    );
-    return JSON.parse(
-      await view.evaluate<string>('document.querySelector("main > output").textContent'),
-    );
-  };
-  const load = async (script: string): Promise<void> => {
-    await Bun.write(
-      join(dir, `${framework}.html`),
-      `<!doctype html><html lang="en"><link rel="stylesheet" href="styles.css"><body><div id="root">${pages.get(framework) ?? ''}</div>${script}`,
-    );
-    await view.navigate(`${server.url.href}${framework}.html`);
-  };
-
-  const START = `<script type="module">import { start } from './page-${framework}.js'; start(document.getElementById('root'));</script>`;
+  const state = () => pages.read('main > output');
+  const load = (isStarted = true) => pages.load(framework, isStarted);
 
   test.skipIf(framework === 'preact')(
     'without client JavaScript, the buttons open and close the dialog',
     async () => {
-      await load('');
+      await load(false);
       expect(await open()).toBe(false);
       await view.click('#open');
       expect(await open()).toBe(true);
@@ -132,7 +84,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   );
 
   test('hydrated, fields and buttons report what the user does', async () => {
-    await load(START);
+    await load();
     expect(await state()).toEqual({ name: '', on: false, clicks: 0, closed: false });
     await view.click('#name');
     await view.type('abc');
@@ -148,7 +100,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   });
 
   test('tabs, tools and menus keep what the user chose', async () => {
-    await load(START);
+    await load();
     const bar = async (): Promise<unknown> => {
       await state();
       return JSON.parse(await view.evaluate<string>('document.querySelector("#bar").textContent'));
@@ -171,10 +123,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.evaluate(`document.querySelector('[aria-label="Grid"]').click()`);
     expect(await bar()).toMatchObject({ grid: false });
     expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
-    expect(await has('[role="listbox"]')).toBe(true);
+    expect(await has('[role="listbox"]:not(#gallery *)')).toBe(true);
     await view.click('[role="option"][data-value="dark"]');
     expect(await bar()).toMatchObject({ theme: 'dark' });
-    expect(await has('[role="listbox"]')).toBe(false);
+    expect(await has('[role="listbox"]:not(#gallery *)')).toBe(false);
     expect(await has('[data-tool="Theme"][aria-expanded="false"][aria-label="Theme: Dark"]')).toBe(
       true,
     );
@@ -188,7 +140,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   });
 
   test('a menu works with the keyboard', async () => {
-    await load(START);
+    await load();
     const focused = () => view.evaluate<string>('document.activeElement.textContent');
     await state(); // Preact and React add the listeners after the first paint
     await view.evaluate('document.querySelector("summary[aria-haspopup]").focus()');
@@ -205,55 +157,8 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await state()).toMatchObject({ clicks: 10 });
   });
 
-  test('the other components of the library report what the user does', async () => {
-    await load(START);
-    await state();
-    const gallery = async (): Promise<unknown> => {
-      await state();
-      return JSON.parse(
-        await view.evaluate<string>('document.querySelector("#gallery > output").textContent'),
-      );
-    };
-    const press = (...names: string[]) =>
-      view.evaluate(`${JSON.stringify(names)}.forEach((name) =>
-        [...document.querySelectorAll('#gallery :is(button, a, input)')]
-          .find((el) => (el.ariaLabel ?? el.textContent) === name || el.value === name).click())`);
-    await press('Clear', 'More copies', 'More copies', 'm', 'Bold', 'Next', 'Remove new');
-    expect(await gallery()).toEqual({
-      words: '',
-      copies: '2',
-      volume: 40,
-      price: [20, 60],
-      size: 'm',
-      bold: true,
-      page: 3,
-      tags: ['docs'],
-      toast: true,
-    });
-    await view.evaluate('document.querySelector("#gallery [type=range]").focus()');
-    await view.press('ArrowRight');
-    await press('Close the toast', 'Show password');
-    expect(await gallery()).toMatchObject({ volume: 41, toast: false });
-    const seen = (selector: string) =>
-      view.evaluate<boolean>(
-        `document.querySelector(${JSON.stringify(selector)}).checkVisibility()`,
-      );
-    expect(
-      await view.evaluate<string>(
-        `document.querySelector('#gallery [aria-label="Password"]').type`,
-      ),
-    ).toBe('text');
-    expect(await seen('[popover="auto"]')).toBe(false);
-    await press('Size…');
-    expect(await seen('[popover="auto"]')).toBe(true);
-    await view.press('Tab');
-    await view.evaluate(`document.querySelector('[aria-label="Share"]').focus()`);
-    await state();
-    expect(await seen('[role="tooltip"]')).toBe(true);
-  });
-
   test('a small app of only these components: a form, tabs, a table and a notice', async () => {
-    await load(START);
+    await load();
     const text = async (selector: string): Promise<string> => {
       await state();
       return view.evaluate<string>(`document.querySelector(${JSON.stringify(selector)}).innerText`);

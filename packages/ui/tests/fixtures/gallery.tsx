@@ -6,6 +6,8 @@ import {
   Breadcrumbs,
   CodeBlock,
   CodeField,
+  ComboBox,
+  CommandPalette,
   ConfirmDialog,
   CopyButton,
   DataList,
@@ -15,13 +17,16 @@ import {
   FileField,
   Grid,
   IconButton,
+  ListBox,
   Meter,
+  MultiSelect,
   NavList,
   NumberField,
   Pagination,
   PasswordField,
   Popover,
   RangeSlider,
+  RichSelect,
   SearchField,
   SegmentedControl,
   Separator,
@@ -34,10 +39,14 @@ import {
   ToggleButton,
   Tooltip,
   VisuallyHidden,
+  type ListItem,
 } from '../../jsx/index';
 
 type UseState = <T>(first: T) => [T, (next: T) => void];
 const valueOf = (event: unknown) => (event as { target: HTMLInputElement }).target.value;
+
+const FRUITS = ['Apple', 'Banana', 'Cherry'].map((title) => ({ id: title, title }));
+const found = { items: FRUITS, countText: String, openLabel: 'Open the list' };
 
 export function createGallery(useState: UseState) {
   return function Gallery() {
@@ -50,6 +59,10 @@ export function createGallery(useState: UseState) {
     const [page, setPage] = useState(2);
     const [tags, setTags] = useState(['new', 'docs']);
     const [toast, setToast] = useState(true);
+    const [one, setOne] = useState<ListItem | undefined>(undefined);
+    const [some, setSome] = useState<ListItem[]>([]);
+    const [rich, setRich] = useState('Apple');
+    const [listed, setListed] = useState<string[]>([]);
     const names = [{ title: 'Home', href: '#home' }, { title: 'Docs' }];
     return (
       <section id="gallery">
@@ -70,6 +83,30 @@ export function createGallery(useState: UseState) {
           max={2}
           value={copies}
           onInput={(e: unknown) => setCopies(valueOf(e))}
+        />
+        <ComboBox aria-label="Fruit" {...found} value={one} onChange={setOne} />
+        <MultiSelect
+          aria-label="Fruits"
+          {...found}
+          chosenLabel="Chosen fruits"
+          removeLabel={(title) => `Take away ${title}`}
+          value={some}
+          onChange={setSome}
+        />
+        <RichSelect
+          placeholder="Choose"
+          aria-label="Rich"
+          items={FRUITS}
+          value={rich}
+          onChange={setRich}
+        />
+        <ListBox label="Listed" items={FRUITS} multiple selected={listed} onChange={setListed} />
+        <CommandPalette
+          id="palette"
+          title="Commands"
+          searchLabel="Find a command"
+          countText={String}
+          commands={[{ id: 'size', title: 'Large', onRun: () => setSize('l') }]}
         />
         <Fieldset legend="Files" hint="PNG">
           <FileField aria-label="Pictures" />
@@ -150,6 +187,9 @@ export function createGallery(useState: UseState) {
         ) : null}
         <output>
           {JSON.stringify({ words, copies, volume, price, size, bold, page, tags, toast })}
+        </output>
+        <output id="chosen">
+          {JSON.stringify([one?.id ?? null, some.map(({ id }) => id), rich, listed])}
         </output>
       </section>
     );
