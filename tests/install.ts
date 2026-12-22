@@ -201,7 +201,7 @@ async function main(): Promise<void> {
       SOROE_DEBUG: '1',
     })`node_modules/.bin/soroe --version 2>&1`.text();
     process.stdout.write(out);
-    assertIncludes(out, `using bun from path: ${await realpath(realBun)}`, '--version のログ');
+    assertIncludes(out, `using bun from path: ${realBun}`, '--version のログ');
     console.log('ok: PATH の bun');
   }
 
@@ -219,7 +219,7 @@ async function main(): Promise<void> {
   if (offline.exitCode === 0) fail('bun が無いのに動いてしまいました');
   const offlineLog = offline.stderr.toString();
   process.stdout.write(offlineLog);
-  assertIncludes(offlineLog, 'bun を取ってこられませんでした', '取ってこられないときの案内');
+  assertIncludes(offlineLog, 'Downloading Bun failed', '取ってこられないときの案内');
   assertIncludes(offlineLog, 'npm i -D @oven/bun-', '取ってこられないときの案内');
   console.log('ok: 取ってこられないときの案内');
 
