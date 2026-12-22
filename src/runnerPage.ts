@@ -3,7 +3,7 @@ import { SKIP_A11Y_FLAG } from './client/preview/a11y';
 import type { StoryResult } from './client/preview/recorder';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
-import { withTimeout } from './timeout';
+import { timeoutMessage, withTimeout } from './timeout';
 import type { IndexEntry } from './types';
 
 function isStoryResult(value: unknown): value is StoryResult {
@@ -61,12 +61,14 @@ export async function runStory(
   flags: RunFlags,
 ): Promise<StoryResult> {
   let result = await runOne(view, entry, timeout, flags);
+  // The story hangs. Its evaluate() is still pending, so the page is there (a page that goes away
+  // rejects it) but answers nothing more: asking whether it is ready would only wait again.
+  if (result.error === timeoutMessage(entry.id, timeout)) return result;
   // A form submitting, or msw while its service worker is not in control yet, reloads the page: not
   // the story's fault. With several pages msw can reload a page more than once, until the worker that
   // another page registered is active.
   for (let reloads = 0; reloads < MAX_RELOADS && result.status !== 'passed'; reloads += 1) {
-    // A failure that does not name the reload gets one more try, only if the page is gone. (Asking
-    // every time would make a story that hangs wait for its timeout again and again.)
+    // A failure that does not name the reload gets one more try, only if the page is gone.
     // oxlint-disable-next-line no-await-in-loop -- 読み込み直しが終わるのを待ってから、順にやり直す
     if (!navigated(result) && (reloads > 0 || (await runtimeReady(view)))) break;
     // oxlint-disable-next-line no-await-in-loop -- 同上
@@ -84,7 +86,7 @@ async function runOne(
   { visual, a11y }: RunFlags,
 ): Promise<StoryResult> {
   try {
-    await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
+    await withTimeout(waitForRuntime(view, timeout), timeout, `the preview of ${entry.id}`);
     // Set per story: a page that reloaded has lost them.
     await view.evaluate(
       `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)}, globalThis.${SKIP_A11Y_FLAG} = ${String(!a11y)})`,

@@ -50,8 +50,9 @@ export type ThemeVars = {
 };
 
 const FONT_BASE =
-  "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif";
-const FONT_CODE = "ui-monospace, 'SFMono-Regular', menlo, consolas, monospace";
+  "'Soroe Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', meiryo, system-ui, sans-serif";
+const FONT_CODE =
+  "'Soroe Mono', ui-monospace, 'SFMono-Regular', menlo, consolas, 'BIZ UDGothic', monospace";
 
 const light: ThemeVars = {
   base: 'light',
@@ -169,8 +170,9 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
     '--soroe-accent': t.colorSecondary,
     '--soroe-accent-soft': `color-mix(in srgb, ${t.colorSecondary} ${t.base === 'dark' ? '14%' : '8%'}, transparent)`,
     '--soroe-on-accent': t.textInverseColor,
-    '--soroe-font': t.fontBase,
-    '--soroe-font-mono': t.fontCode,
+    // Soroe's own fonts stay with the stylesheet, which has others for Chinese
+    ...(t.fontBase === FONT_BASE ? {} : { '--soroe-font': t.fontBase }),
+    ...(t.fontCode === FONT_CODE ? {} : { '--soroe-font-mono': t.fontCode }),
     '--soroe-preview-bg': t.appPreviewBg,
     '--soroe-bar-bg': t.barBg,
     '--soroe-bar-text': t.barTextColor,

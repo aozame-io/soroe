@@ -30,6 +30,6 @@ const { total, items } = useCart();
 }
 
 .total {
-  font-family: system-ui, sans-serif;
+  font-family: 'Noto Sans JP Variable', system-ui, sans-serif;
 }
 </style>

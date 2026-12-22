@@ -35,6 +35,7 @@ npm view @soroe/soroe dist-tags
 - カタログの操作がすべて[キーボード](./get-started/browse-stories.md)だけでできます。サイドバーの矢印キーから、
   [ハイライトした要素](./essentials/highlight.md)のメニューまで
 - MDX の[ほかのページへのリンク](./writing-docs/mdx.md#links-to-other-pages)。`?path=/docs/…` の形で書きます
+- カタログの UI の新しい書体と、[好きなフォントへの変え方](./configure/theming.md#fonts)
 
 ## 0.0.3 {#003}
 
@@ -135,4 +136,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: d758b38f671e -->
+<!-- translated from: 00055483a3da -->

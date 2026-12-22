@@ -38,7 +38,7 @@ test('static build produces a self-contained catalog', async () => {
   // only the pages, the index and the manifests keep stable names; everything else is
   // content-hashed in assets/
   const unhashed = res.files.filter(
-    (f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css)$/u.test(f) && !f.startsWith('services/'),
+    (f) => !/^assets\/[\w.-]+-[a-z0-9]{8}\.(js|css|woff2)$/u.test(f) && !f.startsWith('services/'),
   );
   expect(unhashed).toEqual([
     'iframe.html',
