@@ -86,8 +86,12 @@ kbd {
 }
 
 #app {
+  position: relative;
   display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr;
+
+  /* As high as the window, not as the story list: the list scrolls */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(100px, 1fr);
   height: 100vh;
   overflow: hidden;
 }
@@ -103,6 +107,58 @@ kbd {
   min-width: 0;
   background: var(--bg);
   border-right: 1px solid var(--border);
+}
+
+/* Lies over the sidebar's border; positioned against the sidebar's grid column */
+.soroe-sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 5;
+  grid-column: 1 / 2;
+  width: 8px;
+  touch-action: none;
+  cursor: col-resize;
+  outline: 0;
+}
+
+.soroe-sidebar-resizer[hidden] {
+  display: none;
+}
+
+.soroe-sidebar-resizer::after {
+  position: absolute;
+  inset: 0 3px;
+  content: "";
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.soroe-sidebar-resizer:hover::after,
+.soroe-sidebar-resizer:focus-visible::after,
+.is-resizing-sidebar .soroe-sidebar-resizer::after {
+  opacity: 1;
+}
+
+.soroe-sidebar-resizer:focus-visible::after {
+  inset: 0 2px;
+}
+
+#app.no-sidebar .soroe-sidebar-resizer {
+  right: auto;
+  left: 0;
+}
+
+#app.is-resizing-sidebar {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* the canvas would swallow the pointer */
+.is-resizing-sidebar iframe {
+  pointer-events: none;
 }
 
 .soroe-brand {
@@ -1156,7 +1212,8 @@ input[type="range"].soroe-input {
 }
 
 @media (width <= 760px) {
-  #app {
+  #app,
+  #app.no-sidebar {
     grid-template-columns: 1fr;
   }
 
@@ -1168,6 +1225,7 @@ input[type="range"].soroe-input {
     box-shadow: 0 0 24px rgb(0 0 0 / 20%);
   }
 
+  .soroe-sidebar-resizer,
   #app.no-sidebar .soroe-sidebar {
     display: none;
   }

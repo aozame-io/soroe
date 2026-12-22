@@ -1,7 +1,8 @@
 /** Layout options of `addons.setConfig()` (Storybook's names) and the panel resizer. */
+import { applyNavSize } from './navSize';
 import { getConfig, setConfig } from './registry';
 import { state, store } from './state';
-import { app as root, iframe, main as mainEl, resizer } from './ui';
+import { iframe, main as mainEl, resizer } from './ui';
 import type { LayoutParams } from './urlParams';
 
 const unset = (key: string): boolean => store.get(key) === undefined;
@@ -17,7 +18,7 @@ function size(name: string, stored: unknown, fallback: number | undefined): void
  */
 export function applyManagerConfig(initial = false): void {
   const c = getConfig();
-  if (c.navSize !== undefined) root.style.setProperty('--sidebar-w', `${c.navSize}px`);
+  applyNavSize(c.navSize);
   size('--panel-h', store.get('panelH'), c.bottomPanelHeight);
   size('--panel-w', store.get('panelW'), c.rightPanelWidth);
   if (!initial) return;

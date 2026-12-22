@@ -32,6 +32,7 @@ import { rowMenuButton } from './rowMenu';
 import { registerSettings } from './settings';
 import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
+import { listenToSidebarResizer } from './sidebarResizer';
 import { treeStatuses } from './sidebarStatus';
 import { ancestorKeys, buildTree, filterEntries, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
@@ -181,6 +182,7 @@ search.addEventListener('keydown', (e) => {
 });
 
 listenToResizer();
+listenToSidebarResizer(app);
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
