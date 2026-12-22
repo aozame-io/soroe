@@ -189,7 +189,9 @@ export const one = <p>${use}</p>;`.replace(
   for (const framework of FRAMEWORKS) {
     // oxlint-disable no-await-in-loop -- 同じフォルダに書いて、1 つずつ見る
     expect(await check(framework, '<SearchIcon label="Find" />')).toBe('');
-    expect(await check(framework, '<SearchIcon size={true} />'), framework).toContain('size');
+    expect(await check(framework, '<SearchIcon size={true} />'), framework).toContain(
+      "Type 'boolean' is not assignable",
+    );
     const dts = await Bun.file(join(packed(), `${framework}.d.ts`)).text();
     expect(dts).toMatch(
       /\/\*\* !\[\]\(data:image\/svg\+xml;base64,[\w+/=]+\) Find, [^*]+ \*\/\nexport declare const SearchIcon: Icon;/u,
