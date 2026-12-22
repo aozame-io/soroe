@@ -28,6 +28,10 @@ npm view @soroe/soroe dist-tags
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
 - 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
+- [文档页面](./writing-docs/autodocs.md)会跟随目录界面的浅色或深色主题，跟随界面的故事背后的页面也是如此
+- 背景工具中的灰色改名为“浅灰色”和“深灰色”，不再容易与[深色模式](./addons/bundled/dark-mode.md)混淆
+- [自定义 Soroe UI 的外观](./ui/theming.md#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
+  用 `size` 和 `accent` 修改[单个组件](./ui/theming.md#change-one-component)
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -148,4 +152,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: ba0946dc138e -->
+<!-- translated from: c831f5d919d8 -->

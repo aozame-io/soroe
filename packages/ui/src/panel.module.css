@@ -31,7 +31,7 @@
 
 .log-name {
   font-weight: var(--soroe-weight-bold);
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
 }
 
 .log-text {

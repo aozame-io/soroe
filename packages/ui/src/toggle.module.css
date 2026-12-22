@@ -1,7 +1,7 @@
 button.toggle[aria-pressed="true"] {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
   background: var(--soroe-accent-soft);
-  border-color: var(--soroe-accent);
+  border-color: var(--soroe-accent-text);
 }
 
 .segments {
@@ -35,13 +35,13 @@ button.toggle[aria-pressed="true"] {
 }
 
 .segment input:checked + .title {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
   background: var(--soroe-surface-raised);
-  border-color: var(--soroe-accent);
+  border-color: var(--soroe-accent-text);
 }
 
 .segment input:focus-visible + .title {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 1px;
 }
 

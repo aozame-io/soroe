@@ -1,6 +1,15 @@
 /** @jsxImportSource #jsx */
 /** An app in a provider, with a switch inside that changes the language and the theme. */
-import { Calendar, DateField, ja, UiProvider, Slider, useUi } from '../../jsx/index';
+import {
+  Button,
+  Calendar,
+  DateField,
+  ja,
+  UiProvider,
+  Slider,
+  Switch,
+  useUi,
+} from '../../jsx/index';
 
 const DAY = '2026-12-10';
 const nothing = (): void => undefined;
@@ -15,7 +24,7 @@ function Still() {
   tell();
   return <p>Still</p>;
 }
-function Switch() {
+function ChooseUi() {
   const { locale, theme, setLocale, setTheme } = useUi();
   return (
     <p>
@@ -37,7 +46,7 @@ export function ProviderGallery() {
   return (
     <section id="provider">
       <UiProvider locale="en-US" words={{ ja }}>
-        <Switch />
+        <ChooseUi />
         <Still />
         <Calendar today="2026-12-22" value={DAY} onChange={nothing} />
         <DateField aria-label="Provided" value={DAY} onChange={nothing} />
@@ -45,6 +54,22 @@ export function ProviderGallery() {
         <Slider aria-label="Provided amount" value={70} onChange={nothing} />
         <UiProvider theme="light">
           <p id="inner">Always light</p>
+        </UiProvider>
+      </UiProvider>
+      <UiProvider tokens={{ accent: { light: '#0f7b4d', dark: '#ffe45e' }, radius: 10 }}>
+        <Button id="own" tone="primary">
+          Own
+        </Button>
+        <UiProvider theme="dark" tokens={{ danger: '#ffd0d0' }}>
+          <Button id="own-dark" tone="primary">
+            Own, dark
+          </Button>
+          <Button id="own-danger" tone="danger">
+            Own danger
+          </Button>
+          <Switch checked onChange={nothing}>
+            Own switch
+          </Switch>
         </UiProvider>
       </UiProvider>
     </section>

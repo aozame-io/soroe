@@ -3,6 +3,7 @@
 import type { ComponentProps } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { lookOf, type LookProps } from '../look';
 import { useLocale, useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
 
@@ -14,6 +15,8 @@ type RangeProps = Omit<
   | 'role'
   | 'list'
   | 'className'
+  | 'size'
+  | 'style'
   | 'value'
   | 'defaultValue'
   | 'onChange'
@@ -21,13 +24,14 @@ type RangeProps = Omit<
   | 'min'
   | 'max'
   | 'step'
-> & {
-  min?: number;
-  max?: number;
-  step?: number;
-  /** The value in words, with its unit: `(value) => value + ' px'`. Shown, and read. */
-  format?: (value: number) => string;
-};
+> &
+  LookProps & {
+    min?: number;
+    max?: number;
+    step?: number;
+    /** The value in words, with its unit: `(value) => value + ' px'`. Shown, and read. */
+    format?: (value: number) => string;
+  };
 
 /** The line, and the part of it that is chosen. */
 function Track({ from, to }: { from: number; to: number }) {
@@ -61,11 +65,15 @@ export function Slider({
   max = 100,
   step = 1,
   format: own,
+  size,
+  accent,
+  className,
+  style,
   ...props
 }: SliderProps) {
   const format = useFormat(own);
   return (
-    <span className={s['slider']}>
+    <span {...lookOf(s['slider'], { size, accent, className, style })}>
       <span className={s['rail']}>
         <Track from={0} to={percent(value, min, max)} />
         <input
@@ -106,6 +114,10 @@ export function RangeSlider({
   max = 100,
   step = 1,
   format: own,
+  size,
+  accent,
+  className,
+  style,
   ...props
 }: RangeSliderProps) {
   const format = useFormat(own);
@@ -122,7 +134,11 @@ export function RangeSlider({
   };
   const ends = [0, 1] as const;
   return (
-    <span className={s['slider']} role="group" aria-label={label}>
+    <span
+      {...lookOf(s['slider'], { size, accent, className, style })}
+      role="group"
+      aria-label={label}
+    >
       <span className={s['rail']}>
         <Track from={percent(low, min, max)} to={percent(high, min, max)} />
         {ends.map((end) => (

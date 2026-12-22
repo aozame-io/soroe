@@ -115,7 +115,7 @@ const READ: [string, string][] = [
     [fg, `${fg}-soft`],
   ]),
   ...Object.keys(TOKENS.code).map((fg): [string, string] => [fg, '--soroe-surface']),
-  ['--soroe-on-accent', '--soroe-danger'],
+  ['--soroe-on-danger', '--soroe-danger'],
   ['--soroe-bar-text', '--soroe-bar-bg'],
   ['--soroe-bar-hover', '--soroe-bar-bg'],
   ['--soroe-input-text', '--soroe-input-bg'],

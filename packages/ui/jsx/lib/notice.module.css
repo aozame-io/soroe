@@ -9,7 +9,7 @@
 }
 
 .notice > svg {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
 }
 
 .notice.is-success {

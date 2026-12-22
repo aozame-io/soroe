@@ -13,10 +13,14 @@ export const TOKENS = {
     '--soroe-text': '本文',
     '--soroe-text-muted': '補助の文字。説明・件数・表の見出し',
     '--soroe-accent': '選択中・有効・フォーカス、リンク',
+    '--soroe-accent-text':
+      'アクセント色の文字と、フォーカスの線。明るい色を選んだアプリでは暗くなる',
     '--soroe-accent-soft': '有効なものの背景、入力欄のフォーカスの輪',
     '--soroe-on-accent': 'アクセント色の上の文字とアイコン',
+    '--soroe-accent-lightness': '自分のアクセント色を文字にするときの明るさ。部品だけが使う',
     '--soroe-danger': '失敗・壊れている・入力の間違い',
     '--soroe-danger-soft': '失敗の文字の背景',
+    '--soroe-on-danger': '失敗の色で塗ったボタンの上の文字',
     '--soroe-success': '成功・完了',
     '--soroe-success-soft': '成功の文字の背景',
     '--soroe-warning': '確認が要る、または実行中',
@@ -82,6 +86,7 @@ export const TOKENS = {
     '--soroe-control-s': '行の中に置く部品の高さ',
     '--soroe-control-m': 'ボタン・入力欄・行の高さ',
     '--soroe-control-l': 'ツールバーのボタンの高さ',
+    '--soroe-control-xl': '`size="l"` のボタンと入力欄の高さ',
   },
   radius: {
     '--soroe-radius-s': 'ボタンと行',

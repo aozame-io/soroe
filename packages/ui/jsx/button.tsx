@@ -4,27 +4,21 @@ import type { ComponentProps } from '#jsx';
 
 import { cx } from '../src/dom';
 import { Icon, type IconLike } from './icon';
+import { lookOf, type Look } from './look';
 
 import s from '../src/button.module.css';
 
 /** `primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone. */
 export type ButtonTone = 'neutral' | 'primary' | 'danger';
 
-type ButtonLook = {
+type ButtonLook = Look & {
   tone?: ButtonTone;
   /** No line around it until it is pointed at: for a bar, a row, or beside a more important one. */
   quiet?: boolean;
-  /** `s` for rows and narrow bars. */
-  size?: 's' | 'm';
 };
 
-const lookClass = ({ tone, quiet, size }: Required<ButtonLook>): string | undefined =>
-  cx(
-    s['btn'],
-    tone !== 'neutral' && s[`is-${tone}`],
-    quiet && s['is-quiet'],
-    size === 's' && s['is-small'],
-  );
+const baseClass = (tone: ButtonTone, quiet: boolean): string | undefined =>
+  cx(s['btn'], tone !== 'neutral' && s[`is-${tone}`], quiet && s['is-quiet']);
 
 export type ButtonProps = ComponentProps<'button'> &
   ButtonLook & {
@@ -45,8 +39,10 @@ function command(opens?: string, closes?: string): Record<string, string> {
 export function Button({
   tone = 'neutral',
   quiet = false,
-  size = 'm',
+  size,
+  accent,
   className,
+  style,
   opens,
   closes,
   ...props
@@ -56,7 +52,7 @@ export function Button({
       type="button"
       {...command(opens, closes)}
       {...props}
-      className={cx(lookClass({ tone, quiet, size }), className)}
+      {...lookOf(baseClass(tone, quiet), { size, accent, className, style })}
     />
   );
 }
@@ -67,33 +63,44 @@ export type ButtonLinkProps = ComponentProps<'a'> & ButtonLook & { href: string 
 export function ButtonLink({
   tone = 'neutral',
   quiet = false,
-  size = 'm',
+  size,
+  accent,
   className,
+  style,
   children,
   ...props
 }: ButtonLinkProps) {
   return (
-    <a {...props} className={cx(lookClass({ tone, quiet, size }), className)}>
+    <a {...props} {...lookOf(baseClass(tone, quiet), { size, accent, className, style })}>
       {children}
     </a>
   );
 }
 
-export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
-  icon: IconLike;
-  /** The accessible name and the tooltip. */
-  label: string;
-};
+export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> &
+  Look & {
+    icon: IconLike;
+    /** The accessible name and the tooltip. */
+    label: string;
+  };
 
 /** A small button with only an icon, inside a row or a table. */
-export function IconButton({ icon, label, className, ...props }: IconButtonProps) {
+export function IconButton({
+  icon,
+  label,
+  size,
+  accent,
+  className,
+  style,
+  ...props
+}: IconButtonProps) {
   return (
     <button
       type="button"
       title={label}
       aria-label={label}
       {...props}
-      className={cx(s['icon-btn'], className)}
+      {...lookOf(s['icon-btn'], { size, accent, className, style })}
     >
       <Icon name={icon} />
     </button>

@@ -56,7 +56,7 @@
 }
 
 .menu-item:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: -2px;
 }
 
@@ -77,14 +77,14 @@
 }
 
 .menu-item input:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 1px;
 }
 
 .menu-check {
   display: inline-flex;
   width: var(--soroe-icon-m);
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
 }
 
 .menu-title {

@@ -1,0 +1,43 @@
+/*
+ * The look of one component: `size` and `accent`. They set the variables that everything in it is drawn
+ * with, so no component has a rule of its own for them, and a theme that changes the sizes changes these
+ * too. Twice the class, to win over the `font: inherit` of a control.
+ */
+.look.is-s {
+  --soroe-control-m: var(--soroe-control-s);
+  --soroe-icon-m: var(--soroe-icon-s);
+  --soroe-space-m: var(--soroe-space-s);
+
+  font-size: var(--soroe-text-s);
+}
+
+.look.is-l {
+  --soroe-control-m: var(--soroe-control-xl);
+  --soroe-control-s: var(--soroe-control-l);
+  --soroe-icon-m: var(--soroe-icon-l);
+  --soroe-space-m: var(--soroe-space-l);
+
+  font-size: var(--soroe-text-l);
+}
+
+/*
+ * `--soroe-accent` is on the element itself. What goes with it, as in ../jsx/lib/tokens.ts for a whole app: a
+ * variable takes the values from where it is written.
+ */
+.has-accent {
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 12%, transparent);
+
+  /* 4.5:1 on every surface, whatever the color is */
+  --soroe-accent-text: oklch(from var(--soroe-accent) var(--soroe-accent-lightness) c h);
+  --soroe-bar-selected: var(--soroe-accent-text);
+  --soroe-switch-on: var(--soroe-accent);
+  --soroe-switch-knob: var(--soroe-on-accent);
+
+  /* 1 or 0, for white or black: whichever has more contrast, which changes at a luminance of 0.179 */
+  --soroe-on-accent: color(
+    from var(--soroe-accent) srgb-linear
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+      clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e6, 1)
+  );
+}

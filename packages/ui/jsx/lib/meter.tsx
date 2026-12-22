@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { cx } from '../../src/dom';
+import { lookOf, type LookProps } from '../look';
 
 import s from './meter.module.css';
 
-export type MeterProps = {
+export type MeterProps = Omit<LookProps, 'size'> & {
   /** What is measured, for screen readers. */
   label: string;
   value: number;
@@ -17,10 +18,10 @@ export type MeterProps = {
 };
 
 /** How much there is of something that has an end: storage, a quota. For work that goes on, `Progress`. */
-export function Meter({ label, value, min = 0, max, text, tone = 'neutral' }: MeterProps) {
+export function Meter({ label, value, min = 0, max, text, tone = 'neutral', ...look }: MeterProps) {
   const now = Math.min(Math.max(value, min), max);
   return (
-    <div className={cx(s['meter'], tone !== 'neutral' && s[`is-${tone}`])}>
+    <div {...lookOf(cx(s['meter'], tone !== 'neutral' && s[`is-${tone}`]), look)}>
       <svg
         className={s['bar']}
         viewBox="0 0 100 1"

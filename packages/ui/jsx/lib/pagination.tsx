@@ -4,13 +4,14 @@ import { ChevronLeftIcon, ChevronRightIcon, type Icon as Drawing } from '#icons'
 
 import { ariaBool } from '../aria';
 import { Icon } from '../icon';
+import { lookOf, type LookProps } from '../look';
 import { useLocale, useWords } from './context';
 import { pagesToShow } from './pages';
 import { digitsIn } from './typing';
 
 import s from './pagination.module.css';
 
-export type PaginationProps = {
+export type PaginationProps = LookProps & {
   /** The name of this part of the page: `Pages`. */
   label: string;
   /** For the digits of the pages: `ar-EG`. Left out, those of the provider. */
@@ -32,6 +33,7 @@ export function Pagination(props: PaginationProps) {
   const words = useWords();
   const { previousLabel = words.previousPage, nextLabel = words.nextPage } = props;
   const { label, page, count, href, onChange } = props;
+  const { size, accent, className, style } = props;
   const digits = digitsIn(useLocale(props.locale));
   const to = (n: number) => ({
     href: href(n),
@@ -52,7 +54,7 @@ export function Pagination(props: PaginationProps) {
       </a>
     );
   return (
-    <nav aria-label={label}>
+    <nav {...lookOf(undefined, { size, accent, className, style })} aria-label={label}>
       <ul className={s['pages']}>
         <li>{end(page - 1, previousLabel, ChevronLeftIcon)}</li>
         {pagesToShow(page, count).map((n, i) => (

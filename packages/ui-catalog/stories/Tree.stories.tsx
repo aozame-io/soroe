@@ -120,9 +120,10 @@ export const Thousands: StoryObj<TreeProps> = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await userEvent.keyboard('{End}');
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Story 499.9'));
-    await waitFor(() => expect(canvas.getByRole('tree')).not.toHaveAttribute('aria-busy'), {
-      timeout: 10_000,
-    });
+    // 5,500 rows: a busy machine takes longer than the usual second
+    const slow = { timeout: 10_000 };
+    const busy = (): boolean => canvas.getByRole('tree').hasAttribute('aria-busy');
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('Story 499.9'), slow);
+    await waitFor(() => expect(busy()).toBe(false), slow);
   },
 };

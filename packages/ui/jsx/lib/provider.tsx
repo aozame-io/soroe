@@ -1,10 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import {
   LocaleContext,
   NO_PROVIDER,
+  TokensContext,
   UiContext,
   useUi,
   useWords,
@@ -14,6 +15,7 @@ import {
 } from './context';
 import { directionOf } from './dates';
 import { providerStyles } from './providerStyles';
+import { tokenStyle, type Tokens } from './tokens';
 import { wordsFor, type WordsByLanguage } from './words';
 
 import s from './provider.module.css';
@@ -25,6 +27,11 @@ export type UiProviderProps = {
   dir?: 'ltr' | 'rtl' | undefined;
   /** `system` follows the setting of the device. Left out it is light, or that of the provider around. */
   theme?: Theme | undefined;
+  /**
+   * The app's own colors, corners and fonts: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`. The text on
+   * a color and the pale one behind text come with it. A provider inside keeps them.
+   */
+  tokens?: Tokens | undefined;
   /** What the components say themselves, by language: `{ ja }`. Else it is English. */
   words?: WordsByLanguage | undefined;
   /** Called when the app changed one with `useUi`, to keep it for the next visit. */
@@ -44,6 +51,7 @@ const THEME = 'data-soroe-theme';
  */
 export function UiProvider({
   dir,
+  tokens,
   words,
   onChange,
   nonce,
@@ -53,6 +61,7 @@ export function UiProvider({
 }: UiProviderProps) {
   const outer = useUi();
   const outerWords = useWords();
+  const outerStyle = useContext(TokensContext);
   const isOutermost = outer === NO_PROVIDER;
   const given = { locale: props.locale ?? outer.locale, theme: props.theme ?? outer.theme };
   /** What was chosen inside, until the app gives something else than it did then. */
@@ -87,23 +96,38 @@ export function UiProvider({
       else page.setAttribute(THEME, before);
     };
   }, [isOutermost, theme]);
+  const style = useMemo(
+    () => (tokens === undefined ? outerStyle : { ...outerStyle, ...tokenStyle(tokens) }),
+    [outerStyle, tokens],
+  );
+  useEffect(() => {
+    if (!isOutermost || style === undefined) return undefined;
+    const page = document.documentElement.style;
+    for (const [name, value] of Object.entries(style)) page.setProperty(name, value);
+    return () => {
+      for (const name of Object.keys(style)) page.removeProperty(name);
+    };
+  }, [isOutermost, style]);
   const ownWords = words === undefined ? outerWords : wordsFor(locale, words);
   return (
     <UiContext.Provider value={ui}>
       <LocaleContext.Provider value={locale}>
         <WordsContext.Provider value={ownWords}>
-          <div
-            className={s['provider']}
-            lang={locale}
-            dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
-            data-soroe-theme={theme}
-          >
-            {isOutermost && styles && providerStyles !== '' ? (
-              // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
-              <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
-            ) : null}
-            {children}
-          </div>
+          <TokensContext.Provider value={style}>
+            <div
+              className={s['provider']}
+              lang={locale}
+              dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
+              data-soroe-theme={theme}
+              style={style}
+            >
+              {isOutermost && styles && providerStyles !== '' ? (
+                // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
+                <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
+              ) : null}
+              {children}
+            </div>
+          </TokensContext.Provider>
         </WordsContext.Provider>
       </LocaleContext.Provider>
     </UiContext.Provider>

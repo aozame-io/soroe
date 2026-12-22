@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { takeKey, type ListKeyEvent } from '../listNav';
+import { lookOf, type LookProps } from '../look';
 import { directionOf } from './dates';
 import type { FieldEvent } from './input';
 import {
@@ -22,12 +23,11 @@ import {
 import s from './partsField.module.css';
 
 export type PartLabels = Partial<Record<PartName, string>>;
-export type PartsProps = {
+export type PartsProps = LookProps & {
   /** Given by a `FormField`, whose label then names every part. */
   id?: string;
   'aria-label'?: string | undefined;
   'aria-describedby'?: string | undefined;
-  className?: string | undefined;
   invalid?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -81,6 +81,7 @@ function hintOf(name: string, length: number): { hint: string; width: number } {
 export function PartsField(props: OwnProps) {
   const { id: given, locale, typing, digits, value, onChange, min, max, partLabels, name } = props;
   const { invalid = false, required = false, disabled = false, 'aria-label': label } = props;
+  const { size, accent, className, style } = props;
   const ownId = useId();
   const id = given ?? ownId;
   const groupRef = useRef<HTMLSpanElement>(null);
@@ -243,11 +244,9 @@ export function PartsField(props: OwnProps) {
   return (
     <span
       ref={groupRef}
-      className={cx(
-        s['parts'],
-        (invalid || isWrong) && s['is-invalid'],
-        disabled && s['is-disabled'],
-        props.className,
+      {...lookOf(
+        cx(s['parts'], (invalid || isWrong) && s['is-invalid'], disabled && s['is-disabled']),
+        { size, accent, className, style },
       )}
       role="group"
       lang={locale}

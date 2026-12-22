@@ -34,6 +34,12 @@ Not on npm yet:
 - Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
 - A search that shows thousands of stories, and a sidebar with all of them open, appear at once
 - Soroe UI's [`Tree`](./ui/components/data.md) takes rows of your own and thousands of items
+- [Docs pages](./writing-docs/autodocs.md) follow the light or dark theme of the catalog UI, and so does the page behind
+  stories that follow it
+- The background tool names the grays "Light gray" and "Dark gray", so that they are not taken for the
+  [dark mode](./addons/bundled/dark-mode.md)
+- [Your own look for Soroe UI](./ui/theming.md#your-own-colors): colors, corners, sizes and fonts as `tokens` of `UiProvider`,
+  and a `size` and an `accent` for [one component](./ui/theming.md#change-one-component)
 
 ## 0.1.0-alpha.4
 

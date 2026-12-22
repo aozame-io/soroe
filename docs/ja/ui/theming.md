@@ -81,46 +81,85 @@ export default function DarkPart() {
 
 ## 自分の色を使う {#your-own-colors}
 
-自分の CSS に、ライトとダーク、使うなら `system` の変数を書きます。自分の CSS はレイヤーに入っていないので、こちらが勝ちます。
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_
+
+`UiProvider` に `tokens` を渡します。色、角丸、大きさ、書体を決められます。色は、両方のテーマで同じ 1 つの値か、テーマごとの値で書きます。
+
+```tsx file=src/OwnLook.tsx live
+import { Button, Stack, Switch, UiProvider, type Tokens } from '@soroe/ui/react';
+
+const tokens: Tokens = {
+  accent: { light: '#0f7b4d', dark: '#5fd39f' },
+  radius: 10,
+  controlHeight: 36,
+};
+
+export default function OwnLook() {
+  return (
+    <UiProvider tokens={tokens}>
+      <Stack row>
+        <Button tone="primary">Save</Button>
+        <Button>Cancel</Button>
+        <Switch defaultChecked>Notifications</Switch>
+      </Stack>
+    </UiProvider>
+  );
+}
+```
+
+- 色を 1 つ決めると、組になる色も決まります。その色の上の文字（黒と白のうち、コントラストが高いほう）、文字の後ろに敷く薄い色、
+  文字として読める明るさにした `accentText` です。自分で渡せば、そちらを使います。
+- `radius`、`controlHeight`、`fontSize` は px です。1 段小さいものと大きいものも合わせて変わります。
+  `iconStroke` は[アイコン](./icons.md)の線の太さです。
+- 中に置いた `UiProvider` にも引き継がれ、そこで渡したトークンだけが変わります。
+- トークンを変えても、中の部品は描き直しません。オブジェクトは、コンポーネントの外か state に置いてください。
+
+スイッチやスライダーのように色だけが目印になる所では、ページの背景と 3:1 以上の差が必要です。明るい黄色で足りるのはダークテーマだけなので、
+ライトには濃い色を渡してください。Soroe の[カラーピッカー](../essentials/color-picker.md)と[アクセシビリティテスト](../writing-tests/accessibility-testing.md)で
+確かめられます。
+
+トークンは `style` 属性に書き出されます。Content-Security-Policy で禁止しているときは、CSS で書いてください。
+
+### CSS で書く {#in-css}
+
+自分の CSS に変数を書くこともできます。ライトとダーク、使うなら `system` の分も書きます。自分の CSS はレイヤーに入っていないので、こちらが勝ちます。
 
 ```css
 :root,
 [data-soroe-theme] {
   --soroe-accent: #0f7b4d;
   --soroe-on-accent: #fff;
-  --soroe-switch-on: #0f7b4d;
 }
 
 [data-soroe-theme='dark'] {
   --soroe-accent: #5fd39f;
   --soroe-on-accent: #0f1012;
-  --soroe-switch-on: #5fd39f;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-soroe-theme='system'] {
     --soroe-accent: #5fd39f;
     --soroe-on-accent: #0f1012;
-    --soroe-switch-on: #5fd39f;
   }
 }
 ```
 
-`:root` に書くだけでは足りません。`UiProvider` は自分の要素にテーマを付けるので、そちらの値のほうが近くなるからです。
-
-はじめから入っている色には十分なコントラストがありますが、自分の色にあるとは限りません。乗せる相手の色と比べてください。文字（`--soroe-accent` の上の
-`--soroe-on-accent`、`--soroe-bg` と `--soroe-surface` の上の `--soroe-accent`）は 4.5:1 以上、入力欄やスイッチの縁は 3:1 以上が必要です。Soroe の
-[カラーピッカー](../essentials/color-picker.md)と[アクセシビリティテスト](../writing-tests/accessibility-testing.md)で確かめられます。
+`:root` に書くだけでは足りません。`UiProvider` は自分の要素にテーマを付けるので、そちらの値のほうが近くなるからです。CSS で書くと、組になる色は計算されません。
+`--soroe-accent` の上の `--soroe-on-accent` と、`--soroe-bg` と `--soroe-surface` の上の `--soroe-accent-text`（書かなければアクセント色と同じ）が、4.5:1 以上あるかを
+確かめてください。
 
 ## 変数の一覧 {#the-variables}
 
 色:
 
-- `--soroe-bg`、`--soroe-surface`、`--soroe-surface-hover`: ページ、その上に乗る面、ポインターの下の行
+- `--soroe-bg`、`--soroe-surface`、`--soroe-surface-raised`、`--soroe-surface-hover`: ページ、その上に乗る面、さらに上に重なるカードやメニュー
+  （ダークでは少し明るい）、ポインターの下の行
 - `--soroe-text`、`--soroe-text-muted`: 文字と、補足の文字
 - `--soroe-border`: 線と箱の縁
-- `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`: 主な色、文字の後ろに敷く薄い色、主な色の上の文字
-- `--soroe-success`、`--soroe-warning`、`--soroe-danger` と、それぞれの `-soft`: 状態の色。飾りには使いません
+- `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`、`--soroe-accent-text`: 主な色、文字の後ろに敷く薄い色、主な色の上の文字、
+  文字に使う主な色（変えなければ主な色と同じ）
+- `--soroe-success`、`--soroe-warning`、`--soroe-danger` と、それぞれの `-soft`: 状態の色。飾りには使いません。`--soroe-on-danger` は
+  `--soroe-danger` の上の文字です
 - `--soroe-button-bg`、`--soroe-button-border`、`--soroe-input-bg`、`--soroe-input-border`、`--soroe-input-text`、
   `--soroe-switch-on`、`--soroe-switch-off`、`--soroe-switch-knob`: 1 種類の部品だけの色
 
@@ -128,9 +167,9 @@ export default function DarkPart() {
 
 - `--soroe-space-2xs` から `--soroe-space-3xl`: 2、4、6、8、12、16、24、32px
 - `--soroe-text-s` から `--soroe-text-2xl`: 12、14、16、20、32px
-- `--soroe-weight-normal`、`--soroe-weight-medium`、`--soroe-weight-bold`: 400、600、700
+- `--soroe-weight-normal`、`--soroe-weight-medium`、`--soroe-weight-bold`: 400、600、600
 - `--soroe-radius-s`、`--soroe-radius-m`、`--soroe-radius-input`、`--soroe-radius-full`: 角丸
-- `--soroe-control-s`、`--soroe-control-m`、`--soroe-control-l`: 部品の高さ。24、28、32px
+- `--soroe-control-s`、`--soroe-control-m`、`--soroe-control-l`、`--soroe-control-xl`: 部品の高さ。24、28、32、40px
 - `--soroe-shadow-s`、`--soroe-shadow-m`: 影
 - `--soroe-motion-fast`、`--soroe-motion-slow`、`--soroe-motion-loop`: 動きの長さ。システムで動きを減らす設定にしている人には、
   すべて 0 になります
@@ -142,7 +181,8 @@ export default function DarkPart() {
 
 ## 書体 {#fonts}
 
-はじめはシステムの書体です。自分の書体を使うときは、読み込んでから変数を書きます。
+はじめはシステムの書体です。自分の書体を使うときは、読み込んでから、[トークン](#your-own-colors)の `font` と
+`fontMono` に渡すか、変数を書きます。
 
 ```css
 :root {
@@ -155,14 +195,38 @@ export default function DarkPart() {
 
 ## 部品を 1 つだけ変える {#change-one-component}
 
-ほとんどの部品は `className` を受け取ります。幅など、ページの中での置き方を変えるのに使います。
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_
 
-```tsx file=src/WideButton.tsx
-import { Button } from '@soroe/ui/react';
+ボタンや入力欄など、ほとんどの操作部品は `size`（`s`、`m`、`l`）と `accent` を受け取ります。リンク、タブ、進み具合のバー、メーター、カレンダーが受け取るのは
+`accent` だけです。
 
-export const WideButton = () => <Button className="full-width">Continue</Button>;
+```tsx file=src/OwnButtons.tsx live
+import { Button, Stack, TextField } from '@soroe/ui/react';
+
+export default function OwnButtons() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button size="s">Small</Button>
+        <Button>Medium</Button>
+        <Button size="l" tone="primary">
+          Large
+        </Button>
+        <Button tone="primary" accent={{ light: '#b3261e', dark: '#ffb4ab' }}>
+          Another color
+        </Button>
+      </Stack>
+      <TextField aria-label="City" size="l" style={{ maxWidth: '20rem' }} />
+    </Stack>
+  );
+}
 ```
+
+色の上の文字は、`tokens` と同じように自動で黒か白になります。`accent` は、ログインに使うサービスの色のように、何かを伝えるために使います。アプリ全体の見た目は `tokens` で
+決めてください。
+
+`className` と `style` は、幅など、ページの中での置き方のために使います。`accent` と一緒に使う `style` は、オブジェクトで書いてください。
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。中の作りの都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 85e51843686b -->
+<!-- translated from: 99746fed3bc2 -->
