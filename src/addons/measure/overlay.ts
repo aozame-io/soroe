@@ -88,7 +88,9 @@ function createOverlay(options: HoverOptions): Overlay {
     padding: '0.25em 0.5em',
     font: '12px/1.4 ui-monospace, Menlo, monospace',
     color: '#fff',
-    whiteSpace: 'pre',
+    whiteSpace: 'pre-wrap',
+    maxWidth: 'calc(100vw - 32px)',
+    boxSizing: 'border-box',
     background: 'rgb(29 35 48 / 95%)',
     borderRadius: '0.33em',
   });

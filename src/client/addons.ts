@@ -8,9 +8,16 @@
  */
 import { isRecord, stringOr } from '../guards';
 import type { Globals, Parameters } from '../types';
+import { DEVICE_VIEWPORTS } from './viewportDevices';
 
 export type Background = { name: string; value: string };
-export type Viewport = { name: string; styles: { width: string; height: string }; type?: string };
+export type Viewport = {
+  name: string;
+  styles: { width: string; height: string };
+  type?: string;
+  /** The heading it is listed under in the toolbar's menu. */
+  group?: string;
+};
 
 export const DEFAULT_BACKGROUNDS: Record<string, Background> = {
   light: { name: 'light', value: '#F8F8F8' },
@@ -23,6 +30,13 @@ export const MINIMAL_VIEWPORTS: Record<string, Viewport> = {
   tablet: { name: 'Tablet', styles: { height: '1112px', width: '834px' }, type: 'tablet' },
   desktop: { name: 'Desktop', styles: { height: '1024px', width: '1280px' }, type: 'desktop' },
 };
+
+/** The menu of a project that sets no `parameters.viewport.options`: Storybook's sizes, then devices. */
+const DEFAULT_VIEWPORTS: Record<string, Viewport> = { ...MINIMAL_VIEWPORTS, ...DEVICE_VIEWPORTS };
+
+/** Storybook's smallest size that can be dragged or typed, and the largest its URLs can hold. */
+export const MIN_SIDE = 40;
+export const MAX_SIDE = 9999;
 
 function section(parameters: Parameters, key: string): Record<string, unknown> {
   const value: unknown = parameters[key];
@@ -85,7 +99,7 @@ export function viewportDisabled(parameters: Parameters): boolean {
 }
 
 export function viewportOptions(parameters: Parameters): Record<string, Viewport> {
-  return optionsOf(section(parameters, 'viewport')['options'], isViewport) ?? MINIMAL_VIEWPORTS;
+  return optionsOf(section(parameters, 'viewport')['options'], isViewport) ?? DEFAULT_VIEWPORTS;
 }
 
 export function viewportGlobal(globals: Globals): {
@@ -118,8 +132,9 @@ export function viewportSize(
   const free = FREE_SIZE.exec(value)?.groups;
   const width = option?.styles.width ?? free?.['w'];
   const height = option?.styles.height ?? free?.['h'];
-  const w = width === undefined ? undefined : px(width);
-  const h = height === undefined ? undefined : px(height);
+  let w = width === undefined ? undefined : px(width);
+  let h = height === undefined ? undefined : px(height);
   if (w === undefined || h === undefined) return undefined;
+  if (option === undefined) [w, h] = [Math.max(w, MIN_SIDE), Math.max(h, MIN_SIDE)];
   return isRotated ? { w: h, h: w } : { w, h };
 }

@@ -1,10 +1,11 @@
 # Viewport
 
-The viewport tool resizes the canvas to a device size, so you can check responsive layouts. The
-settings follow Storybook 9's shape.
+The viewport tool shows a story at the size of a device, or at any size you drag or type, so you can
+check responsive layouts. The settings follow Storybook's shape.
 
 By default the menu offers small mobile (320×568), large mobile (414×896), tablet (834×1112) and desktop
-(1280×1024). Replace the list with `parameters.viewport.options`:
+(1280×1024), and below them [real devices](#device-lists). Replace the list with
+`parameters.viewport.options`:
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -23,8 +24,10 @@ const preview: Preview = {
 export default preview;
 ```
 
-The selection is the `viewport` global, `{ value: '<id>', isRotated: boolean }`. The rotate button swaps
-width and height.
+An option can also have a `group`, the heading it is listed under.
+
+The selection is the `viewport` global, `{ value: '<id>', isRotated: boolean }`. A size of your own is
+written `'<width>-<height>'`, such as `'390-700'`.
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -41,12 +44,41 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` removes the tool for some stories.
 
+## Any size
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+Pick a device, or **Custom size** to start from the canvas as it is. Then change the size in one of
+these ways:
+
+- **Drag** the right edge, the bottom edge or the corner of the preview.
+- **Type** the width and the height above the canvas. ↑ and ↓ change a number by 1, or by 10 with Shift.
+- **Use the keyboard** on an edge: focus it and press the arrow keys for steps of 10, or of 50 with Shift.
+
+The bar above the canvas also has:
+
+- a rotate button, which swaps width and height;
+- the aspect ratio. Choose **Keep the current ratio**, or one such as 16:9, and the other side follows
+  every change;
+- a button back to the device you started from.
+
+A side can be from 40 to 9999 pixels. The size is part of the URL, so a reload or a shared link keeps it.
+The kept ratio is not. The fields and edges are locked in a story that sets the viewport itself.
+
 ## Device lists
 
 _Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
-`@soroe/soroe/viewport` exports the lists Storybook has in `storybook/viewport`: `MINIMAL_VIEWPORTS` (the
-default menu) and `INITIAL_VIEWPORTS`, with phones and tablets such as `iphone14` or `ipad11p`.
+`@soroe/soroe/viewport` exports these lists:
+
+- `DEVICE_VIEWPORTS`: the real devices of the default menu, from the iPhone 18 Pro and the Pixel 11 to
+  iPads, foldables, MacBooks and monitors. _Added after 0.0.3._
+- `MINIMAL_VIEWPORTS`: the four sizes at the top of the default menu, as in Storybook.
+- `INITIAL_VIEWPORTS`: the phones and tablets that Storybook has in `storybook/viewport`, such as
+  `iphone14` or `ipad11p`.
+
+A size is the whole screen in CSS pixels at the default display scale. A browser's own bars take some of
+it on a real device.
 
 ```tsx file=.soroe/preview.tsx project=devices
 import type { Preview } from '@soroe/soroe';

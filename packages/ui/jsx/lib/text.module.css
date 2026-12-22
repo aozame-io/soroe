@@ -16,6 +16,26 @@
   outline-offset: 2px;
 }
 
+/* On the line of the triangle, whatever a heading looks like on the page */
+.disclosure > summary > * {
+  display: inline;
+  margin: 0;
+  font: inherit;
+}
+
+.accordion {
+  border-top: 1px solid var(--soroe-border);
+}
+
+.accordion > .disclosure {
+  padding: var(--soroe-space-m) 0;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.accordion > .disclosure > summary {
+  width: auto;
+}
+
 .disclosure > div {
   padding-top: var(--soroe-space-m);
 }

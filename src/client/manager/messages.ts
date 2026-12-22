@@ -10,6 +10,7 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
+import { keptGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
@@ -61,8 +62,10 @@ export function handlePreviewMessage(
       syncA11y(app, true);
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;
+      state.locales = msg.locales ?? {};
       state.globals = { ...msg.initialGlobals, ...state.globals };
       applyUrlGlobals();
+      Object.assign(state.globals, keptGlobals());
       applyViewport();
       app.renderToolbar();
       dispatchEvent(SET_GLOBALS, [{ globals: state.globals, globalTypes: msg.globalTypes }]);

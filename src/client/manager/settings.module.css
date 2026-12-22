@@ -1,4 +1,4 @@
-/* settings pages (?path=/settings/about, /settings/shortcuts) */
+/* settings pages (?path=/settings/<tab>) */
 .settings {
   display: flex;
   flex-direction: column;
@@ -44,9 +44,18 @@
 }
 
 .shortcuts h1,
-.language h1 {
+.choices-page h1 {
   margin: 0 0 var(--soroe-space-xl);
   font-size: var(--soroe-text-xl);
+}
+
+.setting + .setting {
+  margin-top: var(--soroe-space-2xl);
+}
+
+.setting h2 {
+  margin: 0 0 var(--soroe-space-s);
+  font-size: var(--soroe-text-l);
 }
 
 .shortcut-grid {

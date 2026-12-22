@@ -10,7 +10,7 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                       | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.grid`                                       | `{ cellSize?, disable? }`                                                         | [Backgrounds](../essentials/backgrounds.md)                                                               |
 | `backgrounds.disable`                                    | `true` でツールを消す                                                             | [Backgrounds](../essentials/backgrounds.md)                                                               |
-| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type } }`                             | [ビューポート](../essentials/viewport.md)                                                                 |
+| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                      | [ビューポート](../essentials/viewport.md)                                                                 |
 | `viewport.disable`                                       | `true` でツールを消す                                                             | [ビューポート](../essentials/viewport.md)                                                                 |
 | `controls`                                               | `{ expanded, sort, include, exclude, matchers, disableSaveFromUI, … }`            | [コントロール](../essentials/controls.md#configuring-the-panel)                                           |
 | `highlight.disable`                                      | `true` でハイライトを無効にする                                                   | [Highlight](../essentials/highlight.md)                                                                   |
@@ -39,4 +39,4 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `nextjs`                                                 | `{ navigation, router, headers, cookies, draftMode }`                             | [Next.js](../get-started/frameworks/nextjs.md)                                                            |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                                                 |
 
-<!-- translated from: e8df934b8a52 -->
+<!-- translated from: 4264f7a77cf1 -->

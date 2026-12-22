@@ -2,7 +2,7 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
 "Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
-0.1.0-alpha.2 or later. A plain install gives you 0.0.3:
+0.1.0-alpha.2 or later. "Added after 0.0.3" is not on npm yet. A plain install gives you 0.0.3:
 
 ```sh
 bun add -d @soroe/soroe
@@ -23,6 +23,9 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 Not on npm yet:
 
 - [Compare each story before and after a change](./sharing/compare.md), with a slider, side by side, or as a difference
+- [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
+  height, and keep the aspect ratio
+- [Real devices](./essentials/viewport.md#device-lists) in the viewport menu, from phones to monitors
 - [Rulers](./essentials/measure-and-outline.md#rulers) in Measure: drag to measure, the gap between two elements, guide lines
 - A [color picker](./essentials/color-picker.md) that names the matching CSS variables and the contrast
 

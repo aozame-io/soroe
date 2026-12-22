@@ -11,6 +11,7 @@ import {
   viewportGlobal,
   MINIMAL_VIEWPORTS,
   viewportOptions,
+  viewportSize,
   type Viewport,
 } from '../addons';
 import { t } from '../i18n';
@@ -18,6 +19,7 @@ import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
 import { toggleOutline } from './outline';
 import { globalOf, state } from './state';
+import { freeSize } from './viewportResize';
 
 import s from './tools.module.css';
 
@@ -85,42 +87,65 @@ const nameOf = (key: string, v: Viewport): string =>
       }[key] ?? v.name)
     : v.name;
 
-/** `globals.viewport = { value, isRotated }`, options from `parameters.viewport.options`. */
+/** A heading of the list: Soroe's own ones in the UI's language, the project's as written. */
+function groupOf({ group }: Viewport): string | undefined {
+  const own: Record<string, string> = {
+    'Android phones': t('Android phones'),
+    Foldables: t('Foldables'),
+    'Other tablets': t('Other tablets'),
+    Laptops: t('Laptops'),
+    Monitors: t('Monitors'),
+  };
+  return group === undefined ? undefined : (own[group] ?? group);
+}
+
+const dimensions = (width: string, height: string): string =>
+  `${width}×${height}`.replaceAll('px', '');
+
+/** The item that starts a size of one's own; while there is one, its value stands here. */
+const FREE = 'free';
+
+/**
+ * `globals.viewport = { value, isRotated }`, options from `parameters.viewport.options`. The size
+ * itself is changed next to the preview (./viewportFrame.tsx).
+ */
 export function ViewportTools({ app }: { app: App }) {
   if (viewportDisabled(state.parameters)) return null;
   const options = viewportOptions(state.parameters);
   const { value: raw, locked } = globalOf('viewport');
-  const current = viewportGlobal({ viewport: raw });
-  const set = (patch: { value?: string | undefined; isRotated?: boolean }): void => {
-    app.setGlobals({ viewport: { ...current, ...patch } });
-  };
+  const { value, isRotated } = viewportGlobal({ viewport: raw });
+  const size = viewportSize({ viewport: { value } }, state.parameters);
+  const free = size !== undefined && value !== undefined && !Object.hasOwn(options, value);
   return (
-    <>
-      <ToolSelect
-        label={t('Viewport')}
-        title={locked ? t('Set by this story (globals)') : t('Change the size of the preview')}
-        prefix={<Icon name="viewport" />}
-        items={[
-          { value: '', title: t('Reset viewport') },
-          ...Object.entries(options).map(([value, v]) => ({
-            value,
-            title: `${nameOf(value, v)} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
-          })),
-        ]}
-        value={current.value}
-        disabled={locked}
-        onChange={(v) => set({ value: v === '' ? undefined : v })}
-      />
-      {current.value === undefined ? null : (
-        <ToolButton
-          icon="rotate"
-          label={locked ? t('Set by this story (globals)') : t('Rotate viewport')}
-          onClick={() => set({ isRotated: !current.isRotated })}
-          active={current.isRotated}
-          disabled={locked}
-        />
-      )}
-    </>
+    <ToolSelect
+      label={t('Viewport')}
+      title={locked ? t('Set by this story (globals)') : t('Change the size of the preview')}
+      prefix={<Icon name="viewport" />}
+      items={[
+        { value: '', title: t('Reset viewport') },
+        {
+          value: FREE,
+          title: t('Custom size'),
+          detail: free ? dimensions(String(size.w), String(size.h)) : undefined,
+        },
+        ...Object.entries(options).map(([key, v]) => ({
+          value: key,
+          title: nameOf(key, v),
+          detail: dimensions(v.styles.width, v.styles.height),
+          group: groupOf(v),
+        })),
+      ]}
+      value={free ? FREE : value}
+      disabled={locked}
+      onChange={(v) =>
+        app.setGlobals({
+          viewport:
+            v === ''
+              ? { value: undefined, isRotated: false }
+              : { value: v === FREE ? freeSize() : v, isRotated },
+        })
+      }
+    />
   );
 }
 

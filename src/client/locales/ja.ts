@@ -44,6 +44,7 @@ export const ja = {
   'Apply a grid to the preview': 'プレビューにグリッドを表示',
   'Apply outlines to the preview': 'プレビューの要素に枠線を表示',
   'Automatic ({language})': '自動（{language}）',
+  'Automatic ({mode})': '自動（{mode}）',
   'Back to review': 'レビューに戻る',
   Background: '背景',
   'Because this is AI-curated, results may be inaccurate or incomplete.':
@@ -174,6 +175,8 @@ export const ja = {
   'Focus preview area': 'プレビューにフォーカス',
   'Focus search': '検索にフォーカス',
   'Focus sidebar': 'サイドバーにフォーカス',
+  'For stories that follow the dark mode addon. The catalog UI is not affected.':
+    'ダークモードのアドオンに対応したストーリーに効きます。カタログの画面は変わりません。',
   'Go back': '1 つ戻る',
   'Go forward': '1 つ進む',
   'Go full screen': '全画面表示',
@@ -192,6 +195,8 @@ export const ja = {
   'Hide addon panel': 'アドオンパネルを隠す',
   'Highlight elements with accessibility test results':
     'アクセシビリティのチェックで見つかった要素を強調表示',
+  'How to declare languages': '言語を登録する方法',
+  'How to declare themes': 'テーマを登録する方法',
   Include: '含める',
   'Include {kind}: {title}': '{kind}を含める: {title}',
   Inconclusive: '要確認',
@@ -201,9 +206,12 @@ export const ja = {
   'just now': 'たった今',
   'Keyboard shortcuts': 'キーボードショートカット',
   Language: '言語',
+  'Language of the catalog UI': 'カタログの画面の言語',
+  'Language of the components': 'コンポーネントの言語',
   'Large mobile': 'モバイル（大）',
   'Learn how to resolve this violation': 'この違反の直し方を見る',
   Light: 'ライト',
+  'Light or dark components': 'コンポーネントのライト / ダーク',
   'Link copied': 'リンクをコピーしました',
   'Loader invoked': 'ローダー呼び出し',
   'Loader settled': 'ローダー完了',
@@ -298,6 +306,7 @@ export const ja = {
   'Run tests to see the coverage': 'テストを実行するとカバレッジが表示されます',
   'Running tests…': 'テストを実行中…',
   'Running…': '実行中…',
+  'Same as the catalog UI': 'カタログの画面と同じ',
   'Save changes': '変更を保存',
   'Save changes to story': '変更をストーリーに保存',
   'Search stories': 'ストーリーを検索',
@@ -368,11 +377,19 @@ export const ja = {
   'Testing… {done}/{total}': 'テスト中… {done}/{total}',
   'The browser blocked the sign-in window. Allow pop-ups for this page.':
     'サインインの画面がブラウザーにブロックされました。このページのポップアップを許可してください。',
-  'The language of the catalog UI. Stories are not affected.':
-    'カタログの画面の言語です。ストーリーには影響しません。',
+  'The catalog UI is not affected. Stories that set their own language keep it.':
+    'カタログの画面は変わりません。ストーリー側で言語を決めている場合は、そちらが優先されます。',
+  'The catalog UI is not affected. Stories that set their own theme keep it.':
+    'カタログの画面は変わりません。ストーリー側でテーマを決めている場合は、そちらが優先されます。',
   Theme: 'テーマ',
   'Theme (fixed by the story: {name})': 'テーマ（ストーリー側で {name} に固定）',
+  'Theme of the catalog UI': 'カタログの画面のテーマ',
+  'Theme of the components': 'コンポーネントのテーマ',
   'This page comes from “{title}”.': 'このページは「{title}」のものです。',
+  'This project has not declared any languages for its components.':
+    'このプロジェクトには、コンポーネントの言語が登録されていません。',
+  'This project has not declared any themes for its components.':
+    'このプロジェクトには、コンポーネントのテーマが登録されていません。',
   'This review shows the {n} stories most relevant for you to spot-check right now.':
     'いま確認しておきたいストーリーを {n} 件表示しています。',
   'This review shows the {n} story most relevant for you to spot-check right now.':
@@ -414,6 +431,8 @@ export const ja = {
   'You are on soroe {version}.': 'soroe {version} を使っています。',
   'You modified this story. Do you want to save your changes?':
     'ストーリーを変更しました。変更を保存しますか？',
+  'Your components are not affected.': 'コンポーネントは変わりません。',
+  'Your components have a setting of their own.': 'コンポーネントのテーマは別に設定できます。',
   'Zoom in': '拡大',
   'Zoom out': '縮小',
   '{i} of {n}': '{i} / {n}',
@@ -438,6 +457,25 @@ export const ja = {
   '{n}d ago': '{n} 日前',
   '{n}h ago': '{n} 時間前',
   '{n}m ago': '{n} 分前',
+  'Android phones': 'Android スマートフォン',
+  'Aspect ratio': '縦横比',
+  'Back to {name}': '{name} に戻す',
+  'Custom size': '自由なサイズ',
+  'Drag or use the arrow keys to resize': 'ドラッグか矢印キーでサイズを変更',
+  Foldables: '折りたたみ',
+  'Free ratio': '比率を固定しない',
+  H: '高さ',
+  'Keep the current ratio': '今の比率を保つ',
+  'Keep the ratio of width and height': '幅と高さの比率を保つ',
+  Laptops: 'ノートパソコン',
+  Monitors: 'モニター',
+  'Other tablets': 'その他のタブレット',
+  'Viewport height': 'ビューポートの高さ',
+  'Viewport height handle': 'ビューポートの高さのつまみ',
+  'Viewport size': 'ビューポートのサイズ',
+  'Viewport width': 'ビューポートの幅',
+  'Viewport width handle': 'ビューポートの幅のつまみ',
+  W: '幅',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

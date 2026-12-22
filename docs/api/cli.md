@@ -34,6 +34,7 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `--preview-only`             | `dev`, `build`   | The canvas without the catalog UI ([below](#preview-only))                                             |
 | `--compare <url>`            | `dev`, `build`   | Compares stories with the catalog at this address, before and after ([Compare](../sharing/compare.md)) |
 | `--test`                     | `build`          | Leaves docs pages and docgen out, for a catalog that only runs tests (`build.test` in the config)      |
+| `--check`                    | `build`          | Reports whether the catalog builds, and writes no output ([below](#check-the-build))                   |
 | `--ci`                       | `dev`, `preview` | CI mode: never opens a browser                                                                         |
 | `--smoke-test`               | `dev`            | Exits once the server has started: 0, or 1 when stories failed to index                                |
 | `--stats-json [dir]`         | `build`          | Writes Bun's bundle metafile of the preview as `preview-stats.json` (default: the output folder)       |
@@ -93,6 +94,35 @@ _Added after 0.0.2 ([what's new](../whats-new.md))._
 `iframe.html?navigator=true` shows a plain list of the stories beside the canvas; `--open` opens that
 page. `build` writes everything except `index.html` and its assets, which is enough for
 [embedded stories](../sharing/embed.md) and tests.
+
+## Check the build
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+```sh
+bunx soroe build --check
+```
+
+`--check` runs the same build as `soroe build` and exits with code 0, or 1 with the errors. It writes no
+output, and an output folder from an earlier build stays as it is. Use it in CI on every change, and run
+the full build only where you need the files ([CI example](../writing-tests/in-ci.md#check-the-build)).
+
+It fails on whatever fails the build:
+
+- an error in the config
+- a story file that can't be indexed, or two stories with the same id
+- an import that can't be resolved, or a name the module doesn't export
+- a syntax error in a story, component, stylesheet, MDX page or manager addon
+
+It does not catch:
+
+- stories that throw when they render, failing play functions and accessibility problems:
+  `soroe test` does
+- type errors: run `tsc`
+- problems that only come up while writing, such as a full disk
+
+It takes about as long as a build, because it leaves none of the build's steps out. What you save is the
+output. The other build flags work with it; `--stats-json` needs a folder.
 
 ## Differs from Storybook
 

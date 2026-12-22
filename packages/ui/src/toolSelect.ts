@@ -12,6 +12,10 @@ export type SelectItem = {
   value: string;
   title: string;
   description?: string | undefined;
+  /** Shown at the end of the row, such as a size. */
+  detail?: string | undefined;
+  /** The heading above it. Items of one group stand next to each other. */
+  group?: string | undefined;
   /** What the list shows instead of the title, such as a name with a badge. */
   content?: Child;
 };
@@ -46,17 +50,35 @@ function place(list: HTMLElement, button: HTMLElement): void {
   list.style.maxHeight = `${Math.max(80, innerHeight - at.bottom - 12)}px`;
 }
 
-/** The option a key moves to: arrows, Home, End, or the next one that starts with the letter. */
-function optionForKey(options: HTMLElement[], key: string): HTMLElement | undefined {
+/** Letters typed one soon after the other: `gal` finds "Galaxy". */
+const TYPING_MS = 700;
+let typed = { text: '', at: 0 };
+
+const isTyping = (now: number): boolean => typed.text !== '' && now - typed.at < TYPING_MS;
+
+/** The next option that starts with what was typed; one letter again and again goes through them. */
+function optionForText(options: HTMLElement[], key: string, now: number): HTMLElement | undefined {
+  const text = (isTyping(now) ? typed.text : '') + key.toLowerCase();
+  typed = { text, at: now };
+  const again = text === text.charAt(0).repeat(text.length);
+  const wanted = again ? text.charAt(0) : text;
+  const at = options.findIndex((o) => o.matches(':focus')) + (again ? 1 : 0);
+  return [...options.slice(at), ...options.slice(0, at)].find((o) =>
+    (o.dataset['title'] ?? '').toLowerCase().startsWith(wanted),
+  );
+}
+
+/** The option a key moves to: arrows, Home, End, or one that starts with the typed letters. */
+function optionForKey(
+  options: HTMLElement[],
+  { key, timeStamp }: KeyboardEvent,
+): HTMLElement | undefined {
   const at = options.findIndex((o) => o.matches(':focus'));
   if (key === 'ArrowDown') return options[Math.min(at + 1, options.length - 1)];
   if (key === 'ArrowUp') return options[at === -1 ? options.length - 1 : Math.max(at - 1, 0)];
   if (key === 'Home') return options[0];
   if (key === 'End') return options.at(-1);
-  if (key.length !== 1 || key === ' ') return undefined;
-  return [...options.slice(at + 1), ...options.slice(0, at + 1)].find((o) =>
-    o.textContent.toLowerCase().startsWith(key.toLowerCase()),
-  );
+  return key.length === 1 ? optionForText(options, key, timeStamp) : undefined;
 }
 
 function onListKey(options: HTMLElement[], e: KeyboardEvent): void {
@@ -67,15 +89,36 @@ function onListKey(options: HTMLElement[], e: KeyboardEvent): void {
   else if (e.key === 'Escape') {
     e.preventDefault();
     closeToButton();
-  } else if (e.key === 'Enter' || e.key === ' ') {
+  } else if (e.key === 'Enter' || (e.key === ' ' && !isTyping(e.timeStamp))) {
     e.preventDefault();
     options.find((o) => o === document.activeElement)?.click();
   } else {
-    const next = optionForKey(options, e.key);
+    const next = optionForKey(options, e);
     if (next === undefined) return;
     e.preventDefault();
     next.focus();
   }
+}
+
+/** The options, with those of a group in a box that has its heading. */
+function grouped(items: readonly SelectItem[], options: HTMLElement[]): HTMLElement[] {
+  const rows: HTMLElement[] = [];
+  let box: HTMLElement | undefined;
+  for (const [i, option] of options.entries()) {
+    const group = items[i]?.group;
+    if (group === undefined) rows.push(option);
+    else if (group === items[i - 1]?.group) box?.append(option);
+    else {
+      box = h(
+        'div',
+        { class: s['select-group'], role: 'group', 'aria-label': group },
+        h('div', { class: s['select-heading'], 'aria-hidden': 'true' }, group),
+        option,
+      );
+      rows.push(box);
+    }
+  }
+  return rows;
 }
 
 /** Opens the list below `button`, or closes it when it is open. */
@@ -83,6 +126,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
   const wasOpen = opened?.button === button;
   close();
   if (wasOpen) return;
+  typed = { text: '', at: 0 };
   const options = o.items.map((it) => {
     const selected = it.value === (o.value ?? '');
     return h(
@@ -94,6 +138,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
         title: it.description,
         'aria-selected': String(selected),
         'data-value': it.value,
+        'data-title': it.title,
         onClick: () => {
           closeToButton();
           if (!selected) o.onChange(it.value);
@@ -101,6 +146,9 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
       },
       h('span', { class: m['menu-check'] }, selected ? icon('check') : null),
       it.content ?? it.title,
+      // the space keeps the two apart in the option's name
+      it.detail === undefined ? null : ' ',
+      it.detail === undefined ? null : h('span', { class: s['select-detail'] }, it.detail),
     );
   });
   const list = h(
@@ -119,7 +167,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
         if (!(to instanceof Node && list.contains(to))) close();
       },
     },
-    options,
+    grouped(o.items, options),
   );
   document.body.append(list);
   opened = { button, label: o.label, list };

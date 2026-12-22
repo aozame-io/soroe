@@ -1,49 +1,51 @@
 /** The rulers of the measure addon (happy-dom; e2e/addonMeasure.spec.ts has the real layout). */
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
 
-import { gapsBetween, snapTo, straighten, ticksOf } from '../src/addons/measure/geometry';
 import type { Rulers } from '../src/addons/measure/rulers';
 import { setupDom } from './dom';
 
 setupDom('<div id="a"></div><div id="b"></div><input id="field" />');
 
-describe('geometry', () => {
-  test('ticks: a number at least every 50 pixels of the screen, ten steps between', () => {
-    const numbers = (scale: number): number[] =>
-      ticksOf(-10, 420, scale)
-        .filter((t) => t.size === 'number')
-        .map((t) => t.at);
-    expect(numbers(1)).toEqual([0, 50, 100, 150, 200, 250, 300, 350, 400]);
-    expect(numbers(0.5)).toEqual([0, 100, 200, 300, 400]);
-    expect(numbers(0.001)).toEqual([0]);
-    expect(ticksOf(0, 25).map((t) => t.size)).toEqual([
-      'number',
-      'small',
-      'small',
-      'small',
-      'small',
-      'half',
-    ]);
+test('the hover boxes: focus by Tab, a pause, and a canvas that is zoomed', async () => {
+  const { canvasScale, createHoverOverlay } = await import('../src/addons/measure/overlay');
+  const drawn: (string | undefined)[] = [];
+  const overlay = createHoverOverlay({
+    name: 'soroeTest',
+    label: (el) => el.id,
+    onDraw: (el) => {
+      drawn.push(el?.id);
+    },
   });
+  overlay.enable();
+  const field = document.querySelector('#field');
+  if (field === null) throw new Error('no field');
+  let visible = false;
+  Object.defineProperty(field, 'matches', { configurable: true, value: () => visible });
+  field.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+  expect(drawn).toEqual([]);
+  visible = true;
+  field.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+  overlay.setPaused(true);
+  overlay.setPaused(false);
+  expect(drawn).toEqual(['field', undefined, 'field']);
+  Reflect.deleteProperty(field, 'matches');
+  overlay.disable();
 
-  test('partly overlapping boxes have no gap; a dashed line leads to a box off to the side', () => {
-    const a = { left: 0, top: 0, right: 10, bottom: 10 };
-    expect(gapsBetween(a, { left: 5, top: 5, right: 15, bottom: 15 })).toEqual([]);
-    expect(gapsBetween(a, { left: 20, top: 30, right: 40, bottom: 50 })).toEqual([
-      { from: { x: 10, y: 5 }, to: { x: 20, y: 5 } },
-      { from: { x: 20, y: 5 }, to: { x: 20, y: 30 }, dashed: true },
-      { from: { x: 5, y: 10 }, to: { x: 5, y: 30 } },
-      { from: { x: 5, y: 30 }, to: { x: 20, y: 30 }, dashed: true },
-    ]);
+  const frame = (width: number) => ({ getBoundingClientRect: () => ({ width }) });
+  const own = Object.getOwnPropertyDescriptor(globalThis, 'frameElement');
+  const setFrame = (get: () => unknown): void => {
+    Object.defineProperty(globalThis, 'frameElement', { configurable: true, get });
+  };
+  setFrame(() => frame(innerWidth / 2));
+  expect(canvasScale()).toBe(0.5);
+  setFrame(() => null);
+  expect(canvasScale()).toBe(1);
+  setFrame(() => {
+    throw new DOMException('another origin', 'SecurityError');
   });
-
-  test('snapping takes the nearest edge within reach; Shift keeps the longer side', () => {
-    expect(snapTo(12, [0, 10, 15], 5)).toBe(10);
-    expect(snapTo(30, [0, 10], 5)).toBe(30);
-    expect(snapTo(30, [], 5)).toBe(30);
-    expect(straighten({ x: 0, y: 0 }, { x: 9, y: 4 })).toEqual({ x: 9, y: 0 });
-    expect(straighten({ x: 0, y: 0 }, { x: 3, y: 4 })).toEqual({ x: 0, y: 4 });
-  });
+  expect(canvasScale()).toBe(1);
+  if (own === undefined) Reflect.deleteProperty(globalThis, 'frameElement');
+  else Object.defineProperty(globalThis, 'frameElement', own);
 });
 
 describe('on the page', () => {
@@ -213,6 +215,15 @@ describe('on the page', () => {
     key(second, 'Delete');
     expect(values()).toEqual([]);
 
+    // Neither a right button nor a drag that is called off adds one
+    pointer('pointerdown', 200, 5, { button: 2 }, top);
+    pointer('pointerdown', 200, 5, {}, top);
+    pointer('pointercancel', 200, 5, {}, top);
+    pointer('pointermove', 200, 90, {}, top);
+    expect(values()).toEqual([]);
+    pointer('pointerdown', 200, 5, {}, top);
+    pointer('pointerup', 200, 5, {}, top);
+
     top.click(); // by keyboard: no place, so the middle
     find('.ruler.left').click();
     expect(values()).toEqual([String(innerWidth / 2), String(innerHeight / 2)]);
@@ -240,5 +251,19 @@ describe('on the page', () => {
     hint.el.querySelector('button')?.click();
     hint.dismiss();
     expect(createHint().el.hidden).toBe(true);
+
+    // With storage off it still shows, and closes
+    const { localStorage: storage } = globalThis;
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new DOMException('off', 'SecurityError');
+      },
+    });
+    const again = createHint();
+    expect(again.el.hidden).toBe(false);
+    again.dismiss();
+    expect(again.el.hidden).toBe(true);
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
   });
 });

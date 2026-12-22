@@ -1,40 +1,32 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
 import { toggleClass } from '#ui';
 
-import { themeToCssVars, toTheme } from '../../theming';
+import { themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
-import { comparing } from './compareSource';
 import type { LayoutState } from './managerConfig';
 import { storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
-import {
-  app as root,
-  canvas,
-  frameWrap,
-  renderBrand,
-  showSidebar,
-  sidebar,
-  sidebarResizer,
-} from './ui';
+import { app as root, renderBrand, showSidebar, sidebar, sidebarResizer } from './ui';
+import { DARK, uiTheme } from './uiMode';
+import { showViewport } from './viewportResize';
 
 import s from './shell.module.css';
 
-const DARK = '(prefers-color-scheme: dark)';
 let themed: string[] = [];
 
 /**
- * Applies `addons.setConfig({ theme })`. Without one the UI follows the OS setting, like
- * Storybook's default "normal" theme; there is no toggle in the UI (Storybook has none either).
+ * Applies the user's choice of light or dark and `addons.setConfig({ theme })`. Without either the
+ * UI follows the OS setting, like Storybook's default "normal" theme.
  */
 export function applyTheme(): void {
   const html = document.documentElement;
   for (const k of themed) html.style.removeProperty(k);
   themed = [];
-  const theme = toTheme(getConfig().theme);
-  html.dataset['soroeTheme'] = theme?.base ?? (matchMedia(DARK).matches ? 'dark' : 'light');
+  const { mode, theme } = uiTheme();
+  html.dataset['soroeTheme'] = mode;
   if (theme !== undefined) {
     for (const [k, v] of Object.entries(themeToCssVars(theme))) {
       html.style.setProperty(k, v);
@@ -53,47 +45,10 @@ export function watchSystemTheme(): void {
   matchMedia(DARK).addEventListener('change', applyTheme);
 }
 
-/** The width inside the padding; unlimited where nothing is laid out. */
-function roomFor(el: HTMLElement): number {
-  const { paddingLeft, paddingRight } = getComputedStyle(el);
-  const room =
-    el.clientWidth - (Number.parseFloat(paddingLeft) || 0) - (Number.parseFloat(paddingRight) || 0);
-  return room > 0 ? room : Number.POSITIVE_INFINITY;
-}
-
 /** Sizes the canvas from `globals.viewport` + `parameters.viewport` (Storybook 9 shape). */
 export function applyViewport(): void {
-  const docs = state.viewMode === 'docs';
   const globals = { ...state.globals, ...state.storyGlobals };
-  const size = docs ? undefined : viewportSize(globals, state.parameters);
-  toggleClass(canvas, s['is-fixed'], size !== undefined);
-  const zoom = docs ? 1 : state.zoom;
-  const side = comparing() === 'side';
-  const columns = side ? 2 : 1;
-  let scale = zoom;
-  let width: string;
-  let height: string;
-  if (size === undefined) {
-    // Side by side, each frame keeps the width of the whole canvas and is drawn at half the size, so
-    // that media queries see the same width as without the comparison
-    scale = zoom / columns;
-    width = `${100 / zoom}%`;
-    height = `${100 / scale}%`;
-    frameWrap.style.width = '';
-    frameWrap.style.height = '';
-  } else {
-    if (side) scale *= Math.min(1, roomFor(canvas) / (size.w * columns));
-    width = `${size.w}px`;
-    height = `${size.h}px`;
-    frameWrap.style.width = `${size.w * scale * columns}px`;
-    frameWrap.style.height = `${size.h * scale}px`;
-  }
-  toggleClass(frameWrap, s['is-side'], side);
-  for (const frame of frameWrap.querySelectorAll('iframe')) {
-    frame.style.width = width;
-    frame.style.height = height;
-    frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
-  }
+  showViewport(state.viewMode === 'docs' ? undefined : viewportSize(globals, state.parameters));
 }
 
 export function setZoom(z: number): void {

@@ -107,4 +107,29 @@ describe('toolSelect', () => {
     press('Escape');
     expect(document.activeElement).toBe(next);
   });
+
+  test('headings group the options, and typing a word finds one', () => {
+    const el = toolSelect({
+      label: 'Viewport',
+      items: [
+        { value: '', title: 'Reset' },
+        { value: 'p9', title: 'Pixel 9', detail: '412×924', group: 'Android' },
+        { value: 'g24', title: 'Galaxy S24', group: 'Android' },
+        { value: 'g26', title: 'Galaxy S26', group: 'Android' },
+        { value: 'ipad', title: 'iPad', group: 'Tablets' },
+      ],
+      value: undefined,
+      onChange: (v) => void picked.push(v),
+    });
+    document.body.append(el);
+    const options = openList(el);
+    expect(options.map((o) => o.textContent)).toContain('Pixel 9 412×924');
+    const groups = [...(list()?.querySelectorAll('[role="group"]') ?? [])];
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Android', 'Tablets']);
+    expect(groups.map((g) => g.querySelectorAll('[role="option"]').length)).toEqual([3, 1]);
+    for (const c of 'galaxy s26') press(c);
+    expect(at()).toBe('g26');
+    press('Enter');
+    expect(picked).toEqual(['g26']);
+  });
 });

@@ -1,0 +1,30 @@
+dialog.drawer {
+  width: min(360px, calc(100vw - var(--soroe-space-3xl)));
+  height: 100dvh;
+  max-height: none;
+  margin-block: 0;
+  margin-inline: auto 0;
+  border-width: 0;
+  border-radius: 0;
+}
+
+dialog.drawer.is-start {
+  margin-inline: 0 auto;
+}
+
+/* Beside the title, which comes first for screen readers */
+.close {
+  position: absolute;
+  inset-block-start: var(--soroe-space-l);
+  inset-inline-end: var(--soroe-space-l);
+}
+
+.drawer > h2 {
+  padding-inline-end: var(--soroe-control-l);
+}
+
+@media (forced-colors: active) {
+  dialog.drawer {
+    border-width: 0 0 0 1px;
+  }
+}

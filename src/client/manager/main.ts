@@ -30,7 +30,7 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
 import { listenToSearch } from './search';
-import { registerSettings } from './settings';
+import { refreshSettings, registerSettings } from './settings';
 import { sidebarData } from './sidebarData';
 import { drawSidebar } from './sidebarDraw';
 import { installSidebarMenu, installTagFilter } from './sidebarPopups';
@@ -44,6 +44,7 @@ import { renderToolbar } from './toolbarDraw';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
+import { listenToViewport } from './viewportResize';
 
 import row from './tree.module.css';
 
@@ -139,6 +140,7 @@ const app: App = {
   renderToolbar: () => {
     renderToolbar(app);
     renderCompare(app);
+    refreshSettings();
   },
   context: managerContext,
 };
@@ -168,6 +170,7 @@ listenToSearch(app);
 listenToResizer();
 listenToNarrow(app);
 listenToSidebarResizer(app);
+listenToViewport(app);
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
@@ -275,8 +278,11 @@ export async function boot(): Promise<void> {
     state.selectedId = firstStoryId();
     awaited = { id, shown: state.selectedId };
   }
-  if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
-  else app.select(state.selectedId, false);
+  if (state.selectedId === undefined || state.page !== undefined) {
+    app.renderSidebar();
+    // The story behind the page says which themes there are
+    if (state.previewReady) requestSelected(app, false);
+  } else app.select(state.selectedId, false);
   applyViewport();
   applyLayout(app);
   if (config.dev) {

@@ -1,0 +1,29 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import type { ComponentProps, ReactNode } from '#jsx';
+
+import { cx } from '../../src/dom';
+
+import s from './grid.module.css';
+
+export type GridProps = ComponentProps<'div'> & {
+  /** The least width of a column. As many as fit stand next to each other. */
+  column?: 's' | 'm' | 'l';
+};
+
+/** Things of the same kind in columns of the same width, such as `Card`s. */
+export function Grid({ column = 'm', className, ...props }: GridProps) {
+  return (
+    <div {...props} className={cx(s['grid'], column !== 'm' && s[`is-${column}`], className)} />
+  );
+}
+
+/** A line between two parts. If a heading or space can do it, take that. */
+export function Separator() {
+  return <hr className={s['line']} />;
+}
+
+/** Text for screen readers only: what the eye sees from the place or the picture. */
+export function VisuallyHidden({ children }: { children: ReactNode }) {
+  return <span className={s['hidden']}>{children}</span>;
+}
