@@ -1,14 +1,15 @@
 /**
  * The handle on the edge of the sidebar. It behaves like Storybook's: drag it to resize, drag it to
  * the edge of the window to hide the sidebar (and back to show it), or focus it and use the arrow
- * keys (Shift for bigger steps), Home (hide) and End (widest).
+ * keys (Shift for bigger steps), Home (hide) and End (widest). While the sidebar is hidden, a button
+ * takes its place.
  */
 import type { App } from './app';
-import { applyLayout } from './layout';
+import { applyLayout, toggleSidebar } from './layout';
 import { storeSidebarOpen } from './narrow';
 import { maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
 import { state, store } from './state';
-import { app as root, sidebarResizer as handle } from './ui';
+import { app as root, showSidebar, sidebar, sidebarResizer as handle } from './ui';
 
 /** Dragged this close to the edge of the window, the sidebar hides. */
 const SNAP = 30;
@@ -81,6 +82,10 @@ function widthForKey(e: KeyboardEvent): number | undefined {
 }
 
 export function listenToSidebarResizer(app: App): void {
+  showSidebar.addEventListener('click', () => {
+    toggleSidebar(app);
+    sidebar.focus(); // the button is gone
+  });
   handle.addEventListener('pointerdown', (e) => startDrag(app, e));
   handle.addEventListener('keydown', (e) => {
     const width = widthForKey(e);

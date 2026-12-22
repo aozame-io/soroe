@@ -76,7 +76,7 @@ export function renderToolbar(app: App): void {
         'sidebar',
         `${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`,
         () => toggleSidebar(app),
-        state.sidebarOpen,
+        state.sidebarOpen && !state.fullscreen,
       ),
     ),
     core('sidebar', toolSeparator()),

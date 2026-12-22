@@ -23,7 +23,7 @@ import { createActions } from './actions';
 import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
-import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
+import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
@@ -99,7 +99,7 @@ export function createController(o: ControllerOptions) {
     clear();
     root.hidden = true;
     docsRoot.hidden = false;
-    setLayout('docs');
+    startPage('docs', entry.id, 'docs');
     applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     if (isMdxEntry(entry)) {
@@ -208,7 +208,7 @@ export function createController(o: ControllerOptions) {
       args: mergeArgs(prepared.initialArgs, overrides),
     };
     current = c;
-    setLayout(prepared.parameters['layout']);
+    startPage('story', entry.id, prepared.parameters['layout']);
     post(await storyMessage(c, 'storyPrepared', renderer));
     if (mine !== token) return;
     await render(mine, true);
