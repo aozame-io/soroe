@@ -114,6 +114,9 @@ export const Default: Story = {
 export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': [] } } } };
 ```
 
+play 関数は、コンポーネントのデータが届く前に始まることがあります。確かめる前に、`findBy...` か
+[`waitFor`](../../writing-tests/interaction-testing.md) で、表示されるのを待ってください。
+
 | parameter            | 値                                                                 |
 | -------------------- | ------------------------------------------------------------------ |
 | `nuxt.route`         | `useRoute()`: `{ path, query, params, hash, name }`                |
@@ -139,4 +142,4 @@ export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': []
 - `app.head` の `title`、`meta`、`script` は使いません。
 - `import.meta.dev` は、`soroe dev` でも `false` です。
 
-<!-- translated from: 707778d67149 -->
+<!-- translated from: 477949973ac8 -->

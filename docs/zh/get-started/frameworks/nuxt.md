@@ -104,6 +104,9 @@ export const Default: Story = {
 export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': [] } } } };
 ```
 
+play 函数可能会在组件拿到数据之前开始运行。检查之前，请先用 `findBy...` 或
+[`waitFor`](../../writing-tests/interaction-testing.md) 等待内容显示出来。
+
 | 参数                 | 值                                                              |
 | -------------------- | --------------------------------------------------------------- |
 | `nuxt.route`         | `useRoute()`：`{ path, query, params, hash, name }`             |
@@ -126,4 +129,4 @@ export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': []
 - 忽略 `app.head` 的 `title`、`meta` 和 `script`。
 - `import.meta.dev` 为 `false`，在 `soroe dev` 中也是如此。
 
-<!-- translated from: 707778d67149 -->
+<!-- translated from: 477949973ac8 -->
