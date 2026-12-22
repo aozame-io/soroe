@@ -24,7 +24,7 @@ function LocaleTool(): HTMLElement | null {
   if (LOCALE_GLOBAL in globalTypes) return null;
   // Locales come from the merged story parameters (`parameters.i18n`) or the `locales` global.
   const parameters = { i18n: api.getCurrentParameter('i18n') };
-  // On a docs page there is no story to have any: those of the project.
+  // On a docs page there is no story to have the global: that of the project.
   const config =
     i18nConfigOf({ parameters, initialGlobals: globals }) ??
     i18nConfigOf({ initialGlobals: { locales: state.locales } });
@@ -32,7 +32,8 @@ function LocaleTool(): HTMLElement | null {
   const locked = Object.hasOwn(storyGlobals, LOCALE_GLOBAL);
   return toolSelect({
     label: t(locked ? 'Locale (fixed by the story)' : 'Locale'),
-    prefix: icon('globe'),
+    prefix: icon('language', 'l'),
+    iconOnly: true,
     items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
     value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,
     disabled: locked,

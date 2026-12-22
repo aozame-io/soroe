@@ -12,11 +12,21 @@ function toolOf(el: Element | null): string | undefined {
   return el.dataset['tool'] ?? el.getAttribute('aria-label') ?? undefined;
 }
 
+/** In the box, an icon has its name beside it (shell.module.css), without the shortcut. */
+function labelTools(): void {
+  for (const el of toolbar.querySelectorAll<HTMLElement>(
+    '[data-tool-box] :is(button, summary)[aria-label]',
+  ))
+    if (el.textContent.trim() === '')
+      el.dataset['label'] = el.getAttribute('aria-label')?.replace(/ \[[^\]]*\]/u, '') ?? '';
+}
+
 /** Draws the toolbar, the buttons at the end of the panel's tabs and the bar at the bottom. */
 export function renderToolbar(app: App): void {
   const before = document.activeElement;
   const focused = toolOf(before);
   render(jsx(Toolbar, { app }), toolbar);
+  labelTools();
   // Soroe's own buttons stay in place; those of addons are new elements each time
   if (focused !== undefined && before?.isConnected === false)
     [...toolbar.querySelectorAll('button')]

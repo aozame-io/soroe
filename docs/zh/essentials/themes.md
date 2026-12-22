@@ -1,6 +1,6 @@
 # 主题
 
-themes 插件会在工具栏中添加菜单，用于切换渲染组件所用的主题。请在配置中启用它，然后根据你的样式切换主题的方式选择装饰器。选择名为 `dark` 的主题时，如果你的样式没有为页面设置颜色，故事背后的页面也会变为深色。
+themes 插件会在工具栏中添加切换组件主题的工具：只有浅色和深色时是按钮，主题更多时是菜单。请在配置中启用它，然后根据你的样式切换主题的方式选择装饰器。选择名为 `dark` 的主题时，如果你的样式没有为页面设置颜色，故事背后的页面也会变为深色。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -84,4 +84,4 @@ export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 
 themes 插件改变的是组件的外观。要更改目录界面自身的主题，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: f9814c962f9c -->
+<!-- translated from: 3e481f8d0e7a -->

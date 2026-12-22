@@ -248,12 +248,9 @@ describe('manager', () => {
       // the URL has only the changed key of `brand`
       globals: { theme: 'light', outline: true, brand: { name: 'acme', dense: true } },
     });
-    const theme = toolSelectOf('Theme');
-    expect(theme.textContent).toBe('Theme: light');
-    expect(openList(theme).map((o) => o.textContent)).toEqual(['light', 'Dark']);
-    theme.click(); // closes it
-    pick(theme, '"dark"');
-    expect(toolSelectOf('Theme').textContent).toBe('Theme: Dark');
+    // Light and dark only: one button that switches
+    tool('Change components to dark mode').click();
+    expect(tool('Change components to light mode').hasAttribute('disabled')).toBe(false);
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
     expect(decodeURIComponent(location.search)).toContain(
       'globals=theme:dark;brand.dense:!true;outline:!true',
@@ -686,7 +683,7 @@ describe('manager', () => {
     expect($('.soroe-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
       true,
     );
-    expect(toolSelectOf('Theme').disabled).toBe(true);
+    expect(tool('Dark mode, set by this story').hasAttribute('disabled')).toBe(true);
     expect(toolSelectOf('Viewport').disabled).toBe(true);
     expect($('.soroe-iframe').style.width).toBe('834px');
     // Addons a story switches off leave the toolbar.
@@ -935,7 +932,10 @@ describe('manager', () => {
       viewMode: 'docs',
     });
     expect($('#app').classList.contains('no-panel')).toBe(true);
-    expect(() => tool('Zoom in')).toThrow();
+    // The same tools as on a story; one that needs a story is disabled
+    expect(tool('Zoom in').hasAttribute('disabled')).toBe(false);
+    expect(toolSelectOf('Viewport').disabled).toBe(true);
+    expect(tool('Toggle addons panel').title).toContain('(on stories only)');
     expect($('.soroe-iframe').style.width).toBe('100%');
     tool('Open canvas in new tab').click();
     // The standalone canvas keeps `false` globals; the manager URL drops them.

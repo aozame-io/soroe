@@ -35,7 +35,7 @@
   opacity: 0.5;
 }
 
-/* A toolbar scrolls sideways, which would clip the menu: fixed, at the place it would have there */
+/* A bar or a box of tools that scrolls would clip the menu: fixed, below its button (keys.ts) */
 div.popup {
   position: fixed;
   inset: auto;

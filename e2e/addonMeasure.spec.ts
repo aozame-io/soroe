@@ -12,7 +12,7 @@ async function boxOf(locator: ReturnType<CatalogPage['previewRoot']>) {
 test.describe('rulers', () => {
   test.beforeEach(async ({ catalog }) => {
     await catalog.open('react', 'path=/story/patterns-loginform--empty');
-    await catalog.tool('Rulers and measure').click();
+    await catalog.useTool('Rulers and measure');
     await expect(ruler(catalog).getByRole('button', { name: 'Horizontal ruler' })).toBeVisible();
   });
 
@@ -56,7 +56,7 @@ test.describe('rulers', () => {
       await expect(ruler(catalog).locator('.label')).toHaveCount(0);
     };
     await showGap();
-    await catalog.tool('Zoom out').click();
+    await catalog.useTool('Zoom out');
     await showGap();
   });
 
@@ -125,7 +125,7 @@ test.describe('color picker', () => {
       Object.assign(globalThis, { EyeDropper });
     });
     await catalog.open('react', 'path=/story/components-button--primary');
-    await catalog.tool('Pick a color').click();
+    await catalog.useTool('Pick a color');
     const result = catalog.page.getByRole('dialog', { name: 'Picked color' });
     await expect(result).toContainText('--acme-surface');
     await result.getByRole('button', { name: 'Pick another color' }).click();
@@ -142,7 +142,7 @@ test.describe('color picker', () => {
     await catalog.page.addInitScript(() => Reflect.deleteProperty(globalThis, 'EyeDropper'));
     await catalog.open('react', 'path=/story/components-button--secondary');
     const button = catalog.previewRoot().getByRole('button');
-    await catalog.tool('Pick a color').click();
+    await catalog.useTool('Pick a color');
     await expect(catalog.preview().locator('[data-soroe-color-picker]')).toBeVisible();
     await button.click();
     const result = catalog.page.getByRole('dialog', { name: 'Picked color' });

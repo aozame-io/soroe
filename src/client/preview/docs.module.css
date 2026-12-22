@@ -69,6 +69,7 @@
   /* Of the page: the box may be light on a dark one */
   border: 1px solid var(--docs-line);
   border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
+  filter: var(--docs-vision, none); /* vision.ts */
 }
 
 .docs-canvas[data-soroe-theme="light"] {

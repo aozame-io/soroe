@@ -91,6 +91,6 @@ export const LowContrast: Story = {
 滚动到该元素。
 
 工具栏中的**视觉模拟器**以低视力或色觉异常者可能看到的样子显示故事：模糊、对比度降低、绿色盲、红色盲、蓝色盲、全色盲和灰度。它设置的是
-globals 中的 `vision`，因此可以在故事中用 `globals: { vision: 'deuteranopia' }` 固定。
+globals 中的 `vision`，因此可以在故事中用 `globals: { vision: 'deuteranopia' }` 固定。在文档页中，只有故事会改变，周围的文字不变。
 
-<!-- translated from: 2ca08cec54e8 -->
+<!-- translated from: 680c504794da -->

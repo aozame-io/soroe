@@ -282,10 +282,13 @@ describe('vision simulator', () => {
     root.hidden = true;
     applyVision('grayscale');
     expect(document.body.style.filter).toBe('');
+    // On a docs page, its stories alone (docs.module.css)
+    expect(document.body.style.getPropertyValue('--docs-vision')).toBe('grayscale(100%)');
     root.hidden = false;
     const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
     applyVision('nope');
     applyVision('nope');
+    expect(document.body.style.getPropertyValue('--docs-vision')).toBe('');
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
     expect(document.body.style.filter).toBe('');

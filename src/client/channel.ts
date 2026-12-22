@@ -104,8 +104,12 @@ export type ToManager =
     }
   | { type: 'storyRendered'; id: string; ms: number }
   | { type: 'storyError'; id: string; message: string; stack?: string }
-  /** `ms`: the whole page with its stories, without loading its code (as for a story). */
-  | { type: 'docsRendered'; id: string; ms: number }
+  /**
+   * `ms`: the whole page with its stories, without loading its code (as for a story). `parameters`: the
+   * project's and those of the page's component, for the toolbar; a composed catalog of an older version
+   * sends none.
+   */
+  | { type: 'docsRendered'; id: string; ms: number; parameters?: Parameters }
   | { type: 'action'; id: string; name: string; args: unknown[]; time: number }
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
   | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }

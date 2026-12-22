@@ -34,6 +34,7 @@ export default preview;
 
 - `items` 可以是字符串（同时用作值和标题），也可以是 `{ value, title }` 对象。
 - `initialGlobals` 设置打开目录时的值；在 globals 的类型定义中写 `defaultValue`，可以只对单个值起到同样的作用。
+- 只有浅色和深色两项的菜单会显示为切换按钮。`theme` 的其他菜单，以及 `locale`、`lang`、`language` 的菜单，会显示图标而不是当前值（0.1.0-alpha.4 之后新增，[更新内容](../whats-new.md)）。
 - 所选的值保留在 URL 中（`globals=density:compact`）。
 
 ## 在故事中固定 globals {#pinning-globals-in-stories}
@@ -57,4 +58,4 @@ export const Compact: StoryObj<typeof meta> = { globals: { density: 'compact' } 
 
 内置工具也使用 globals：`backgrounds`、`viewport`、`measureEnabled`、`outline` 和 `vision`；插件会添加自己的值，例如 i18n 插件的 `locale`。
 
-<!-- translated from: 3200ea421074 -->
+<!-- translated from: 4c2766184730 -->

@@ -178,16 +178,32 @@ describe('addons in the manager', () => {
   });
 
   test('themes: the picker appears once a decorator announced its themes', () => {
+    const announce = (themes: string[]): void =>
+      fromPreview({
+        type: 'addonEvent',
+        event: 'storybook/themes/REGISTER_THEMES',
+        args: [{ themes, defaultTheme: 'light' }],
+      });
+    const button = (label: string): HTMLButtonElement => {
+      const el = $(`.soroe-toolbar [aria-label="${label}"]`);
+      if (!(el instanceof HTMLButtonElement)) throw new Error('not a button');
+      return el;
+    };
     expect(() => toolSelectOf('Theme')).toThrow();
-    fromPreview({
-      type: 'addonEvent',
-      event: 'storybook/themes/REGISTER_THEMES',
-      args: [{ themes: ['light', 'dark'], defaultTheme: 'light' }],
-    });
-    pick(toolSelectOf('Theme'), 'dark');
-    expect(api.getGlobals()['theme']).toBe('dark');
+    announce(['light', 'dark', 'brand']);
+    expect(toolSelectOf('Theme').textContent).toBe('');
+    pick(toolSelectOf('Theme'), 'brand');
+    expect(api.getGlobals()['theme']).toBe('brand');
     fromPreview(prepared('button--primary', { themes: { themeOverride: 'light' } }));
     expect(toolSelectOf('Theme (fixed by the story: light)').disabled).toBe(true);
+    // Only light and dark: one button that switches
+    announce(['light', 'dark']);
+    expect(button('Light mode, set by this story').disabled).toBe(true);
+    fromPreview(prepared('button--primary', {}));
+    button('Change components to dark mode').click();
+    expect(api.getGlobals()['theme']).toBe('dark');
+    button('Change components to light mode').click();
+    expect(api.getGlobals()['theme']).toBe('light');
   });
 
   test('design: the panel shows each design and figspec needs a token', async () => {

@@ -171,7 +171,7 @@ describe('a11y highlights', () => {
 describe('vision simulator', () => {
   test('sets and resets globals.vision', () => {
     pick(toolSelectOf('Vision filter'), 'deuteranopia');
-    expect(toolSelectOf('Vision filter').textContent).toBe('Deuteranopia');
+    expect(toolSelectOf('Vision filter').title).toBe('Vision filter: Deuteranopia');
     expect(boot.preview.posted.at(-1)).toMatchObject({
       type: 'setGlobals',
       globals: { vision: 'deuteranopia' },

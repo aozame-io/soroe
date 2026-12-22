@@ -1,5 +1,13 @@
 /** @jsxImportSource #jsx */
-import { GridIcon, PaletteIcon, PointerIcon, ReloadIcon, ResetIcon, RulerIcon } from '@soroe/icons';
+import {
+  GridIcon,
+  LanguageIcon,
+  PaletteIcon,
+  PointerIcon,
+  ReloadIcon,
+  ResetIcon,
+  RulerIcon,
+} from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, screen } from '@soroe/soroe/test';
 import { Tool, ToolButton, ToolMenu, ToolSelect, ToolSeparator } from '@soroe/ui/preact';
@@ -64,6 +72,27 @@ export const Select: StoryObj<Args> = {
     await userEvent.click(screen.getByRole('option', { name: 'Dark' }));
     await expect(args.onChange).toHaveBeenCalledWith('dark');
   }),
+};
+
+/** ときどき変えるだけのものは `iconOnly`。値は名前とツールチップにあり、選んでいる間は色が付く */
+export const IconOnly: StoryObj<Args> = {
+  parameters: { docs: { story: { inline: false, height: '160px' } } },
+  render: ({ onChange }) => (
+    <ToolSelect
+      label="Language"
+      prefix={<LanguageIcon />}
+      iconOnly
+      items={[
+        { value: '', title: 'Automatic' },
+        { value: 'ja', title: '日本語' },
+      ]}
+      value="ja"
+      onChange={onChange}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Language: 日本語' })).toHaveTextContent('');
+  },
 };
 
 export const Menu: StoryObj<Args> = {

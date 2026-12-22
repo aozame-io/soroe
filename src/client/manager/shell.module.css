@@ -166,26 +166,98 @@
   display: flex;
   gap: var(--soroe-space-2xs);
   align-items: center;
+  min-width: 0;
   padding: 0 var(--soroe-space-m);
-  overflow: auto hidden;
-  overscroll-behavior-x: contain; /* else a swipe past the end goes back a page */
   color: var(--soroe-bar-text);
-  scrollbar-width: none;
-
-  /* A shade at an end that hides more tools: the first two layers scroll with the tools, over the shades */
-  background:
-    linear-gradient(to right, var(--soroe-bar-bg) 50%, transparent) left / 48px 100% no-repeat local,
-    linear-gradient(to left, var(--soroe-bar-bg) 50%, transparent) right / 48px 100% no-repeat local,
-    linear-gradient(to right, color-mix(in srgb, var(--soroe-text) 24%, transparent), transparent)
-      left / 16px 100% no-repeat,
-    linear-gradient(to left, color-mix(in srgb, var(--soroe-text) 24%, transparent), transparent)
-      right / 16px 100% no-repeat,
-    var(--soroe-bar-bg);
+  background: var(--soroe-bar-bg);
   border-bottom: 1px solid var(--soroe-border);
+}
+
+/* What moves into the box of "More tools" as one (toolbarOverflow.ts) */
+.tool-slot {
+  display: inline-flex;
+  flex: none;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
 }
 
 .spacer {
   flex: 1;
+}
+
+.more-tools {
+  position: relative;
+  flex: none;
+}
+
+.tool-box {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: var(--soroe-layer-menu);
+  display: grid;
+  gap: var(--soroe-space-2xs);
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 96px);
+  padding: var(--soroe-space-s);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.tool-box[hidden] {
+  display: none;
+}
+
+.tool-box .tool-slot {
+  display: grid;
+}
+
+/* a line between tools */
+.tool-box .tool-slot > span:empty {
+  display: none;
+}
+
+/* toolbarDraw.ts takes the text from the tool's name */
+.tool-box [data-label] {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+  padding: 0 var(--soroe-space-m);
+}
+
+/* what is not a button, such as the render time */
+.tool-box .tool-note {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--soroe-control-l);
+  padding: 0 var(--soroe-space-m);
+}
+
+.tool-box .tool-note::before {
+  content: attr(title);
+}
+
+/* the chevron of a tool that opens a list */
+.tool-box [data-label] > :last-child:not(:first-child) {
+  order: 1;
+  margin-inline-start: auto;
+}
+
+.tool-box [data-label]::after {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  content: attr(data-label);
 }
 
 .banner {
