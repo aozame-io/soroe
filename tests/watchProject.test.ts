@@ -58,7 +58,10 @@ describe('watchProject', () => {
 
     await rm(join(root, 'src'), { recursive: true });
     await until(seen, 'src');
-    // created again right away (Bun reports one event for both): watched again
+    // The event is reported before the watcher has looked at the folder: let it see that it is gone.
+    // (Created before that, it counts as replaced, which the next test is about.)
+    await Bun.sleep(20);
+    // created again soon after (Bun reports one event for both): watched again
     await mkdir(join(root, 'src'));
     await Bun.sleep(100);
     await writeFile(join(root, 'src/c.stories.ts'), '');
