@@ -89,6 +89,7 @@ describe('settings pages', () => {
     key('b', { code: 'KeyB', altKey: true }, panel);
     await flush();
     expect(panel.getAttribute('aria-invalid')).toBe('true');
+    expect(panel.classList.contains('is-error')).toBe(true);
     panel.dispatchEvent(new Event('blur'));
     await flush();
     expect(panel.value).toBe('Alt A');
@@ -127,6 +128,8 @@ describe('settings pages', () => {
     $$('.soroe-settings .soroe-tab')[0]?.click();
     expect(path()).toBe('/settings/about');
     expect($('.soroe-about').textContent).toContain('You are on soroe 0.0.9.');
+    // the name `soroe` is not ours on npm
+    expect($('.soroe-about a').getAttribute('href')).toBe('https://aozame-io.github.io/soroe/');
     key('Escape');
     expect(app().classList.contains('is-page')).toBe(false);
     expect(path()).toBe('/story/button--primary');

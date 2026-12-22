@@ -53,6 +53,28 @@ describe('manager in Japanese', () => {
     await flush();
     expect(uiLocale()).toBe('ja');
     expect(reload).toHaveBeenCalledTimes(2);
+    const { store } = await import('../src/client/manager/state');
+    expect(store.get('locale')).toBeNull();
+  });
+
+  test('each name is read in its own language, and the kept one is chosen', async () => {
+    expect(radios().map((el) => el.closest('label')?.getAttribute('lang') ?? '')).toEqual([
+      '',
+      'en',
+      'ja',
+      'zh-CN',
+    ]);
+    expect($$('[role="tabpanel"] [role="radiogroup"] input')).toHaveLength(4);
+    const { store } = await import('../src/client/manager/state');
+    store.set('locale', 'en');
+    $('[data-page="settings"] [role="tab"]').click();
+    await flush();
+    $$('[data-page="settings"] [role="tab"]')
+      .find((el) => el.textContent === '言語')
+      ?.click();
+    await flush();
+    expect(radios().map((el) => el.checked)).toEqual([false, true, false, false]);
+    store.set('locale', null);
   });
 
   test('the preview is told the language', async () => {
