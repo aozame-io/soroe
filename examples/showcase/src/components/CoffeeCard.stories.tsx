@@ -17,6 +17,7 @@ const meta = {
       feature: 'Objects as controls, and generated docs',
       steps: [
         'Controls: edit the coffee as JSON, for example its price or color.',
+        'Press I, then hover the card: fonts, colors and contrast of each element.',
         'Docs, above the stories: the page is made from the types and comments in the code.',
         'Code: the source of the story you see, with your values in it.',
       ],

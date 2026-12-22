@@ -14,6 +14,7 @@ export default defineConfig({
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/react-i18next',
     '@soroe/soroe/addons/pseudo-states',
+    '@soroe/soroe/addons/devtools',
     '@soroe/soroe/addons/tag-badges',
     '@soroe/soroe/addons/design',
     '@soroe/soroe/addons/links',

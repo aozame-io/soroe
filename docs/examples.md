@@ -20,6 +20,7 @@ coffee shop with the React [addons](./addons/index.md) turned on. A **Try this**
   [routes](./addons/bundled/react-router.md)
 - [pseudo states](./addons/bundled/pseudo-states.md), [designs](./addons/bundled/design.md),
   [tag badges](./addons/bundled/tag-badges.md) and [links](./addons/bundled/links.md)
+- [DevTools-like tools](./addons/bundled/devtools.md): styles under the pointer, reduced motion, the console
 - [MDX pages](./writing-docs/mdx.md), and the Vue and Svelte catalogs
   [in the same sidebar](./sharing/composition.md)
 

@@ -13,7 +13,12 @@ addons.setConfig({
   navSize: 240,
   bottomPanelHeight: 320,
   // Room for the addons' menus on a laptop screen: badges show in the sidebar and on docs pages
-  toolbar: { renderTime: { hidden: true } },
+  // (Alt+R draws the story again, Alt+F goes full screen)
+  toolbar: {
+    renderTime: { hidden: true },
+    remount: { hidden: true },
+    fullscreen: { hidden: true },
+  },
   tagBadges: [
     {
       tags: { prefix: 'status' },

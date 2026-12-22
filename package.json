@@ -1,6 +1,6 @@
 {
   "name": "@soroe/soroe",
-  "version": "0.0.2",
+  "version": "0.1.0-alpha.1",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "keywords": [
     "storybook-alternative",
@@ -54,6 +54,8 @@
     "./addons/links/preview": "./src/addons/links/preview.ts",
     "./addons/pseudo-states/manager": "./src/addons/pseudoStates/manager.ts",
     "./addons/pseudo-states/preview": "./src/addons/pseudoStates/preview.ts",
+    "./addons/devtools/manager": "./src/addons/devtools/manager.ts",
+    "./addons/devtools/preview": "./src/addons/devtools/preview.ts",
     "./addons/dark-mode": "./src/addons/darkMode/index.ts",
     "./addons/dark-mode/manager": "./src/addons/darkMode/manager.ts",
     "./addons/dark-mode/preview": "./src/addons/darkMode/preview.ts",

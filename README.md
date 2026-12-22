@@ -55,8 +55,9 @@ bunx soroe test --visual   # also compare screenshots with the approved ones
 [Migrate from Storybook](docs/migration.md) the steps for an existing Storybook project.
 
 > [!NOTE]
-> Soroe is young: versions are 0.0.x and can change from one release to the next. The documentation
-> follows the source, which can be ahead of npm. [What's new](docs/whats-new.md) lists the differences.
+> Soroe is young and can change from one release to the next. The commands above install 0.0.2. This
+> documentation describes 0.1.0-alpha.1 and later, a pre-release: install `@soroe/soroe@alpha` to use
+> everything in it. [What's new](docs/whats-new.md) lists the differences.
 
 ## Write a story
 
