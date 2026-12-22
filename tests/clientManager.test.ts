@@ -920,6 +920,29 @@ describe('manager', () => {
     expect(document.title).toContain('Primary');
   });
 
+  test('panel buttons: move to the right / bottom, and hide', () => {
+    const app = $('#app');
+    const position = $('.soroe-panel-position');
+    const inPanel = (label: string): HTMLElement =>
+      $(`.soroe-panel-tools [aria-label^="${label}"]`);
+    expect(position.title).toBe('Move addon panel to right [Alt D]');
+    position.focus();
+    position.click();
+    expect(app.classList.contains('panel-right')).toBe(true);
+    expect(localStorage.getItem('soroe:panelPosition')).toBe('"right"');
+    // the same button, still focused, now moves it back
+    expect(document.activeElement).toBe(position);
+    expect(position.title).toBe('Move addon panel to bottom [Alt D]');
+    inPanel('Move addon panel to bottom').click();
+    expect(app.classList.contains('panel-right')).toBe(false);
+
+    inPanel('Hide addon panel').click();
+    expect(app.classList.contains('no-panel')).toBe(true);
+    expect(document.activeElement).toBe(tool('Toggle addons panel'));
+    tool('Toggle addons panel').click();
+    expect(app.classList.contains('no-panel')).toBe(false);
+  });
+
   test('panel resizer', () => {
     const resizer = $('.soroe-resizer');
     resizer.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true }));

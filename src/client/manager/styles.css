@@ -553,6 +553,20 @@ kbd {
   border-top: 1px solid var(--border);
 }
 
+.soroe-panel-bar {
+  display: flex;
+  flex: none;
+  background: var(--bar-bg, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+.soroe-panel-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 6px;
+}
+
 .soroe-tabs {
   display: flex;
   flex: none;
@@ -561,6 +575,13 @@ kbd {
   overflow-x: auto;
   background: var(--bar-bg, var(--surface));
   border-bottom: 1px solid var(--border);
+}
+
+/* the tabs scroll when the panel is narrow; the buttons stay */
+.soroe-panel-bar .soroe-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
 }
 
 .soroe-tab {
@@ -1256,26 +1277,35 @@ input[type="range"].soroe-input {
   overflow: hidden;
 }
 
-#app.panel-right .soroe-main {
-  grid-template-rows: var(--toolbar-h) 1fr;
-  grid-template-columns: 1fr 5px var(--panel-w);
+/* not in a narrow window: there is no room beside the canvas, so the panel stays below it */
+@media (width > 760px) {
+  #app.panel-right .soroe-main {
+    grid-template-rows: var(--toolbar-h) 1fr;
+    grid-template-columns: 1fr 5px var(--panel-w);
+  }
+
+  #app.panel-right.no-panel .soroe-main {
+    grid-template-columns: 1fr 0 0;
+  }
+
+  #app.panel-right .soroe-toolbar {
+    grid-column: 1 / -1;
+  }
+
+  #app.panel-right .soroe-resizer {
+    cursor: col-resize;
+  }
+
+  #app.panel-right .soroe-panel {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
 }
 
-#app.panel-right.no-panel .soroe-main {
-  grid-template-columns: 1fr 0 0;
-}
-
-#app.panel-right .soroe-toolbar {
-  grid-column: 1 / -1;
-}
-
-#app.panel-right .soroe-resizer {
-  cursor: col-resize;
-}
-
-#app.panel-right .soroe-panel {
-  border-top: 0;
-  border-left: 1px solid var(--border);
+@media (width <= 760px) {
+  .soroe-panel-position {
+    display: none;
+  }
 }
 
 .soroe-a11y-list {

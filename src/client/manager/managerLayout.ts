@@ -48,9 +48,12 @@ export function applyUrlLayout(p: LayoutParams): void {
   if (p.shortcuts !== undefined) setConfig({ enableShortcuts: p.shortcuts });
 }
 
+/** Same width as in styles.css: a narrow window shows the panel below the canvas anyway. */
+const NARROW = '(max-width: 760px)';
+
 function move(ev: PointerEvent): void {
   const rect = mainEl.getBoundingClientRect();
-  if (state.panelPosition === 'right') {
+  if (state.panelPosition === 'right' && !matchMedia(NARROW).matches) {
     const width = Math.min(rect.width - 160, Math.max(200, rect.right - ev.clientX));
     mainEl.style.setProperty('--panel-w', `${width}px`);
   } else {
