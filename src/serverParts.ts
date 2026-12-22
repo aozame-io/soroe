@@ -3,12 +3,17 @@ import type { HTMLBundle, Server } from 'bun';
 
 import { isRecord } from './guards';
 
+/** A page's socket. Only pages this server made (they know the token) may send to it. */
+export type SocketData = { trusted: boolean };
+/** Tells `Bun.serve` the type (the value is not used). */
+export const SOCKET_DATA: SocketData = { trusted: false };
+
 export function listen(
-  serve: (port: number) => Server<undefined>,
+  serve: (port: number) => Server<SocketData>,
   base: number,
   exact: boolean,
-): Server<undefined> {
-  const attempt = (port: number): Server<undefined> => {
+): Server<SocketData> {
+  const attempt = (port: number): Server<SocketData> => {
     try {
       return serve(port);
     } catch (error) {

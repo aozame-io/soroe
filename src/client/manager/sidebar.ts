@@ -37,6 +37,8 @@ export type SidebarProps = {
   statuses?: Map<string, RowStatus> | undefined;
   /** The modified filter is on: modified rows show their change icon. */
   modifiedFilter?: boolean | undefined;
+  /** The ⋯ button of a row (dev server only). */
+  rowMenu?: ((n: TreeNode, isRoot: boolean) => HTMLElement | null) | undefined;
   onSelect: (entryId: string) => void;
   onToggle: (key: string) => void;
 };
@@ -61,6 +63,10 @@ function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'
 const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string | undefined =>
   p.options?.renderAriaLabel?.(itemOf(n, type));
 
+/** A row: the entry, its ⋯ button, and the toggle of a story's tests. */
+const row = (node: HTMLElement, n: TreeNode, p: SidebarProps, isRoot = false): HTMLElement =>
+  h('div', { class: 'soroe-row' }, node, p.rowMenu?.(n, isRoot) ?? null);
+
 const rootId = (key: string): string =>
   key
     .toLowerCase()
@@ -76,12 +82,17 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
   const li = h(
     'li',
     { role: 'treeitem', 'aria-expanded': String(open), class: 'soroe-root' },
-    h(
-      'button',
-      { class: 'soroe-node soroe-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
-      h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
-      nodeLabel(n, p, 'root'),
-      statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
+    row(
+      h(
+        'button',
+        { class: 'soroe-node soroe-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
+        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+        nodeLabel(n, p, 'root'),
+        statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
+      ),
+      n,
+      p,
+      true,
     ),
   );
   if (open)
@@ -93,6 +104,11 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
       ),
     );
   return li;
+}
+
+function withToggle(el: HTMLElement, toggle: HTMLElement): HTMLElement {
+  el.append(toggle);
+  return el;
 }
 
 function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HTMLElement {
@@ -119,17 +135,15 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
     statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
   );
   if (n.children.length === 0)
-    return h('li', { role: 'treeitem', 'aria-selected': String(selected) }, link);
+    return h('li', { role: 'treeitem', 'aria-selected': String(selected) }, row(link, n, p));
   // A story with tests expands like a component (open while one of its tests is selected).
   const testSelected = n.children.some((c) => c.id === p.selectedId);
   const open = p.matches !== null || testSelected || p.expanded.has(n.key);
   const li = h(
     'li',
     { role: 'treeitem', 'aria-selected': String(selected), 'aria-expanded': String(open) },
-    h(
-      'div',
-      { class: 'soroe-leaf-row' },
-      link,
+    withToggle(
+      row(link, n, p),
       h(
         'button',
         {
@@ -162,18 +176,22 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
   const li = h(
     'li',
     { role: 'treeitem', 'aria-expanded': String(open) },
-    h(
-      'button',
-      {
-        class: `soroe-node soroe-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
-        style: pad,
-        'aria-label': ariaLabel(n, p, n.kind),
-        onClick: () => p.onToggle(n.key),
-      },
-      h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
-      icon(n.kind === 'component' ? 'component' : 'folder', 14),
-      nodeLabel(n, p, n.kind),
-      statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
+    row(
+      h(
+        'button',
+        {
+          class: `soroe-node soroe-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+          style: pad,
+          'aria-label': ariaLabel(n, p, n.kind),
+          onClick: () => p.onToggle(n.key),
+        },
+        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+        icon(n.kind === 'component' ? 'component' : 'folder', 14),
+        nodeLabel(n, p, n.kind),
+        statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
+      ),
+      n,
+      p,
     ),
   );
   if (open)

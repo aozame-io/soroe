@@ -20,11 +20,11 @@ const KEY = Symbol.for('soroe.preview.statuses');
 
 function create(): PreviewStatuses {
   const shared = createSharedStatuses();
-  shared.onLocalChange((statuses) => {
-    emit(STATUS_STATE_EVENT, statuses, 'preview');
+  shared.onStateChange((statuses, _previous, source) => {
+    if (source === undefined) emit(STATUS_STATE_EVENT, statuses, 'preview');
   });
   on(STATUS_STATE_EVENT, (statuses: unknown, source: unknown) => {
-    if (source !== 'preview') shared.setState(toStatuses(statuses), true);
+    if (source !== 'preview') shared.setState(toStatuses(statuses), 'manager');
   });
   emit(STATUS_REQUEST_EVENT);
   return createStatusStore(shared);

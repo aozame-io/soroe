@@ -116,7 +116,7 @@ describe('soroe tools', () => {
     const bad = await tools('docs', 'show', '--id', 'x', '--bogus', '1');
     expect(bad.code).toBe(1);
     expect(bad.out).toContain('- Unknown flag `--bogus`.');
-    expect(bad.out).toContain('Valid flags: `--id`.');
+    expect(bad.out).toContain('Valid flags: `--id`, `--storybookId`.');
     const required = await tools('docs', 'show');
     expect(required.out).toContain('- `id`: required');
     const bare = await tools('docs', 'list', 'extra');

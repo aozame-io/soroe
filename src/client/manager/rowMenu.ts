@@ -1,0 +1,170 @@
+/**
+ * The ⋯ menu of sidebar rows (dev server only), with Storybook's entries: open the story file in the
+ * editor, copy the story name, and expand or collapse everything in a section. Ctrl/⌘+Shift+U opens
+ * it for the focused row, or for the selected story.
+ */
+import './rowMenu.css';
+import type { App } from './app';
+import { h, icon, type IconName } from './dom';
+import { openInEditor } from './openInEditor';
+import { refEntryOf } from './refs';
+import { getConfig } from './registry';
+import { shortcutLabel } from './shortcuts';
+import type { TreeNode } from './sidebarTree';
+import { config, state, store } from './state';
+import { copy, sidebarBody } from './ui';
+
+type OpenedBy = 'pointer' | 'keyboard';
+type Item = { title: string; icon: IconName; run: () => void; keys?: string | undefined };
+
+const GO_TO: Partial<Record<TreeNode['kind'], string>> = {
+  docs: 'Go to page',
+  story: 'Go to story',
+  test: 'Go to test',
+};
+
+const ids = (n: TreeNode): string[] => [
+  ...(n.id === undefined ? [] : [n.id]),
+  ...n.children.flatMap(ids),
+];
+
+/** The file behind a row: the entry's own, or a component's first one. */
+function fileOf(n: TreeNode): string | undefined {
+  const id = n.id ?? (n.kind === 'component' ? ids(n)[0] : undefined);
+  return id === undefined ? undefined : state.index.entries[id]?.importPath;
+}
+
+const branches = (n: TreeNode): string[] =>
+  n.children.flatMap((c) => (c.id === undefined ? [c.key, ...branches(c)] : []));
+
+function expandItem(app: App, n: TreeNode): Item[] {
+  const keys = branches(n);
+  if (keys.length === 0) return [];
+  const collapse = keys.every((k) => state.expanded.has(k));
+  const run = (): void => {
+    for (const k of keys) {
+      if (collapse) state.expanded.delete(k);
+      else state.expanded.add(k);
+    }
+    store.set('expanded', [...state.expanded]);
+    app.renderSidebar();
+  };
+  return [{ title: collapse ? 'Collapse all' : 'Expand all', icon: 'expand', run }];
+}
+
+function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): Item[] {
+  const { id } = n;
+  const out: Item[] = [];
+  const goTo = GO_TO[n.kind];
+  if (openedBy === 'keyboard' && id !== undefined && goTo !== undefined)
+    out.push({
+      title: goTo,
+      icon: n.kind === 'docs' ? 'docs' : 'story',
+      run: () => app.select(id),
+    });
+  const file = fileOf(n);
+  if (file !== undefined) {
+    const keys = getConfig().enableShortcuts === false ? undefined : shortcutLabel('openInEditor');
+    const run = (): void => void openInEditor({ file });
+    out.push({ title: 'Open in editor', icon: 'editor', keys, run });
+  }
+  if (id !== undefined && n.kind !== 'docs') {
+    const name = state.index.entries[id]?.exportName ?? '';
+    const run = (): void => void copy(name, 'Story name copied');
+    out.push({ title: 'Copy story name', icon: 'copy', run });
+  }
+  return isRoot ? [...out, ...expandItem(app, n)] : out;
+}
+
+let close = (): void => undefined;
+
+/** Shows the menu under the button. It is outside the tree, which is redrawn at any time. */
+function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: OpenedBy): void {
+  close();
+  const entries = items(app, n, isRoot, by).map((it) =>
+    h(
+      'button',
+      {
+        class: 'soroe-menu-item soroe-menu-action',
+        role: 'menuitem',
+        onClick: () => {
+          close();
+          it.run();
+        },
+      },
+      icon(it.icon, 14),
+      h('span', { class: 'soroe-menu-title' }, it.title),
+      it.keys === undefined ? null : h('kbd', null, it.keys),
+    ),
+  );
+  const menu = h(
+    'div',
+    { class: 'soroe-menu-body soroe-row-menu', role: 'menu', 'aria-label': 'Context menu' },
+    entries,
+  );
+  const onPointer = (e: Event): void => {
+    if (e.target instanceof Node && !menu.contains(e.target)) close();
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (e.key === 'Escape') {
+      close();
+      button.focus();
+    } else if (step === undefined) return;
+    else {
+      const at = entries.findIndex((el) => el.contains(document.activeElement));
+      entries.at((at + step) % entries.length)?.focus();
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  close = () => {
+    menu.remove();
+    button.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', onPointer, true);
+    document.removeEventListener('keydown', onKey, true);
+    close = () => undefined;
+  };
+  document.addEventListener('pointerdown', onPointer, true);
+  document.addEventListener('keydown', onKey, true);
+  button.setAttribute('aria-expanded', 'true');
+  document.body.append(menu);
+  // Under the button (above it at the bottom of the window), right edges aligned where they fit
+  const { right, top, bottom } = button.getBoundingClientRect();
+  const { offsetWidth: width, offsetHeight: height } = menu;
+  const below = bottom + 2 + height <= innerHeight;
+  menu.style.left = `${String(Math.max(8, right - width))}px`;
+  menu.style.top = `${String(below ? bottom + 2 : Math.max(8, top - 2 - height))}px`;
+  if (by === 'keyboard') entries[0]?.focus();
+}
+
+const openers = new WeakMap<HTMLElement, (by: OpenedBy) => void>();
+
+/** The ⋯ button of a row, or `null` for a row without a menu (built catalogs, composed ones, groups). */
+export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLElement | null {
+  const first = ids(n)[0];
+  if (!config.dev || (first !== undefined && refEntryOf(first) !== undefined)) return null;
+  if (items(app, n, isRoot, 'pointer').length === 0) return null;
+  const button = h(
+    'button',
+    {
+      class: 'soroe-tool soroe-row-menu-button',
+      title: 'Open context menu',
+      'aria-label': 'Open context menu',
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      onClick: () => openers.get(button)?.('pointer'),
+    },
+    icon('ellipsis', 14),
+  );
+  openers.set(button, (by) => open(app, n, isRoot, button, by));
+  return button;
+}
+
+/** Opens the menu of the focused row, or of the selected story. */
+export function openRowMenu(): void {
+  const focused = document.activeElement?.closest<HTMLElement>('.soroe-sidebar-body .soroe-node');
+  const row = focused ?? sidebarBody.querySelector<HTMLElement>('.is-selected');
+  const button = row?.parentElement?.querySelector<HTMLElement>(':scope > .soroe-row-menu-button');
+  if (button instanceof HTMLElement) openers.get(button)?.('keyboard');
+}

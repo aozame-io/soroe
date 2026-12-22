@@ -20,7 +20,7 @@ function once<T>(make: () => Promise<T>): () => Promise<T> {
 export function toolSources(
   load: () => Promise<Loaded>,
   files?: () => Promise<ManifestFiles>,
-): Pick<ToolContext, 'catalog' | 'project'> {
+): Pick<ToolContext, 'catalog' | 'project' | 'refs'> {
   const loaded = once(load);
   const manifests =
     files ??
@@ -43,5 +43,9 @@ export function toolSources(
     const all = await manifests();
     return loadCatalog((path) => Promise.resolve(all.get(path)));
   });
-  return { catalog, project };
+  const refs = once(async () => {
+    const { config } = await loaded();
+    return config.refs;
+  });
+  return { catalog, project, refs };
 }

@@ -1,22 +1,16 @@
-/** Tag badges: the badge elements, the sidebar label functions and the toolbar tool. */
+/** Tag badges: the sidebar label functions and the toolbar tool. */
 import { addons, type API, h, type SidebarItem } from '../../manager';
+import { renderBadge } from './badge';
 import {
-  type Badge,
-  type BadgeContext,
   type BadgeEntry,
   badgesFor,
-  badgeStyle,
   defaultConfig,
   KEY,
   OPTIONS_KEY,
   type ShownBadge,
-  styleText,
   type TagBadgeParameters,
   type TagBadgesOptions,
-  tooltipText,
 } from './shared';
-
-const COMPACT_WIDTH = 40;
 
 export function readConfig(): TagBadgeParameters {
   const value = addons.getConfig()[KEY];
@@ -36,42 +30,6 @@ function sidebarBadge(item: SidebarItem): ShownBadge | undefined {
   seen.set(item.id, item);
   const parent = item.parent === undefined ? undefined : seen.get(item.parent);
   return badgesFor(readConfig(), 'sidebar', item, parent)[0];
-}
-
-/** A badge element. */
-export function renderBadge(badge: Badge, context: BadgeContext, compact = false): HTMLElement {
-  const base: Record<string, string | number> = {
-    display: 'inline-block',
-    flexShrink: 0,
-    fontSize: 11,
-    lineHeight: '12px',
-    fontWeight: 700,
-    borderRadius: '3em',
-    padding: context === 'sidebar' ? '3px 8px' : '4px 12px',
-    backgroundColor: 'var(--surface-2)',
-    color: 'var(--text)',
-    whiteSpace: 'nowrap',
-  };
-  if (context === 'sidebar')
-    Object.assign(base, { overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' });
-  if (compact)
-    Object.assign(base, {
-      width: `${String(COMPACT_WIDTH)}px`,
-      padding: '3px 6px',
-      textAlign: 'center',
-    });
-  const tooltip = tooltipText(badge.tooltip);
-  const text = compact ? (badge.shortText ?? badge.text) : badge.text;
-  return h(
-    'span',
-    {
-      class: 'soroe-tag-badge',
-      style: styleText({ ...base, ...badgeStyle(badge.style) }),
-      title: context === 'sidebar' ? (compact ? badge.text : undefined) : tooltip,
-      'data-context': context,
-    },
-    text,
-  );
 }
 
 /** Sidebar `renderLabel`: the name followed by the entry's badge (`undefined` when it has none). */

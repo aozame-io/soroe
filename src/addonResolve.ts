@@ -15,6 +15,7 @@ import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
+import type { ServerChannel } from './serverChannel';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -28,6 +29,8 @@ export type ResolvedAddon = {
    * when the project has `.mdx` files.
    */
   mdxCompiler?: (() => Promise<unknown>) | undefined;
+  /** The preset's `experimental_serverChannel(channel, options)`: runs in the dev server at start. */
+  serverChannel?: ((channel: ServerChannel) => Promise<unknown>) | undefined;
 };
 
 /**
@@ -69,6 +72,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   'storybook-addon-tag-badges': '@soroe/soroe/addons/tag-badges',
   'storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
   '@vueless/storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
+  '@storybook/addon-mcp': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -175,6 +179,7 @@ async function applyPreset(
       ),
     );
   const mdx = preset['mdxCompiler'];
+  const channelHook = preset['experimental_serverChannel'];
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
@@ -182,6 +187,12 @@ async function applyPreset(
       ? {
           mdxCompiler: (): Promise<unknown> =>
             Promise.resolve(Reflect.apply(mdx, preset, [options])),
+        }
+      : {}),
+    ...(typeof channelHook === 'function'
+      ? {
+          serverChannel: (channel: ServerChannel): Promise<unknown> =>
+            Promise.resolve(Reflect.apply(channelHook, preset, [channel, options])),
         }
       : {}),
   };

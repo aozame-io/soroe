@@ -1,8 +1,8 @@
 /**
  * Storybook's status store (`experimental_getStatusStore`): per story and per status type (one
  * per addon or tool), a status such as `status-value:error` that the sidebar shows as an icon and
- * that the filter panel can filter by. The manager and the preview each hold a copy and send every
- * change to the other side, so either side can set statuses and read all of them.
+ * that the filter panel can filter by. The manager, the preview and the dev server each hold a copy
+ * and send every change to the others, so any side can set statuses and read all of them.
  */
 import { isRecord } from './guards';
 
@@ -106,24 +106,26 @@ export type FullStatusStore = StatusStore & {
   typeId: undefined;
 };
 
+/** Where a change came from: another side's copy of the store, or `undefined` for this one. */
+export type StatusSource = 'preview' | 'manager' | 'server' | undefined;
+
 type StateListener = (
   state: StatusesByStoryIdAndTypeId,
   previous: StatusesByStoryIdAndTypeId,
+  source: StatusSource,
 ) => void;
 
-/** The state both sides share (Storybook's UniversalStore, reduced to what statuses need). */
+/** The state all sides share (Storybook's UniversalStore, reduced to what statuses need). */
 export type SharedStatuses = {
   getState: () => StatusesByStoryIdAndTypeId;
-  /** Replaces the state; `remote` marks a copy received from the other side (not sent back). */
+  /** Replaces the state; `source` names the side a change was received from (not sent back to it). */
   setState: (
     next:
       | StatusesByStoryIdAndTypeId
       | ((state: StatusesByStoryIdAndTypeId) => StatusesByStoryIdAndTypeId),
-    remote?: boolean,
+    source?: StatusSource,
   ) => void;
   onStateChange: (listener: StateListener) => () => void;
-  /** Local changes, for the side's own sync code. */
-  onLocalChange: (listener: (state: StatusesByStoryIdAndTypeId) => void) => () => void;
   select: (statuses: Status[]) => void;
   onSelectStatuses: (listener: (statuses: Status[]) => void) => () => void;
 };
@@ -148,19 +150,16 @@ function listeners<T extends unknown[]>(): {
 
 export function createSharedStatuses(): SharedStatuses {
   let state: StatusesByStoryIdAndTypeId = {};
-  const changes = listeners<[StatusesByStoryIdAndTypeId, StatusesByStoryIdAndTypeId]>();
-  const local = listeners<[StatusesByStoryIdAndTypeId]>();
+  const changes = listeners<Parameters<StateListener>>();
   const selects = listeners<[Status[]]>();
   return {
     getState: () => state,
-    setState: (next, remote = false) => {
+    setState: (next, source) => {
       const previous = state;
       state = typeof next === 'function' ? next(state) : next;
-      changes.call(state, previous);
-      if (!remote) local.call(state);
+      changes.call(state, previous, source);
     },
     onStateChange: changes.add,
-    onLocalChange: local.add,
     select: selects.call,
     onSelectStatuses: selects.add,
   };
@@ -191,7 +190,9 @@ export function createStatusStore(shared: SharedStatuses): {
   getStatusStoreByTypeId: (typeId: StatusTypeId) => StatusStoreByTypeId;
 } {
   const onAllStatusChange: StatusStore['onAllStatusChange'] = (listener) =>
-    shared.onStateChange(listener);
+    shared.onStateChange((state, previous) => {
+      listener(state, previous);
+    });
   const fullStatusStore: FullStatusStore = {
     getAll: shared.getState,
     set: (statuses) => {

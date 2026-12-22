@@ -48,6 +48,55 @@ Paths returned by a preset are relative to the preset file. Other preset functio
 (`viteFinal`, `webpackFinal`, `babel`, `managerHead`...) are not called: Bun does the bundling, and
 bundler plugins go in `bunfig.toml`.
 
+## Running in the dev server
+
+`experimental_serverChannel(channel, options)` runs once when `soroe dev` starts, as in Storybook.
+`channel` has `on`, `once`, `off` and `emit`: events that the addon emits in the catalog UI arrive here,
+and events emitted here arrive in the UI and the canvas. Return the channel. Built catalogs have no
+server, so it does not run there.
+
+```ts file=addons/lint/preset.ts
+import { experimental_getStatusStore, type ServerChannel } from '@soroe/soroe/core-server';
+
+export const managerEntries = (entries: string[] = []) => [...entries, './manager.ts'];
+
+export const experimental_serverChannel = (channel: ServerChannel) => {
+  const statuses = experimental_getStatusStore('acme/lint');
+  channel.on('acme/lint/run', (storyId: string) => {
+    statuses.set([
+      {
+        storyId,
+        typeId: 'acme/lint',
+        value: 'status-value:success',
+        title: 'Lint',
+        description: '',
+      },
+    ]);
+    channel.emit('acme/lint/done', storyId);
+  });
+  return channel;
+};
+```
+
+```ts file=addons/lint/manager.ts
+import { addons, h, types } from '@soroe/soroe/manager';
+
+addons.register('acme/lint', (api) => {
+  addons.add('acme/lint/tool', {
+    type: types.TOOL,
+    title: 'Lint',
+    render: () =>
+      h(
+        'button',
+        { onClick: () => api.emit('acme/lint/run', api.getCurrentStoryData()?.id) },
+        'Lint this story',
+      ),
+  });
+});
+```
+
+Only pages that the dev server itself served can send events to it.
+
 ## Compiling MDX
 
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function

@@ -126,11 +126,20 @@ export function filterableEntries(index: StoryIndex): IndexEntry[] {
 
 /** The index the sidebar shows: config rules, then the user's tag filters. */
 export function sidebarIndex(): StoryIndex {
-  const entries = filterableEntries(state.index).filter(
-    (e) => matchesTags(e, state.tagFilters) && matchesStatuses(e),
+  return withEntries(
+    filterableEntries(state.index).filter(
+      (e) => matchesTags(e, state.tagFilters) && matchesStatuses(e),
+    ),
   );
-  return { ...state.index, entries: Object.fromEntries(entries.map((e) => [e.id, e])) };
 }
+
+/** The same without the filters. */
+export const unfilteredIndex = (): StoryIndex => withEntries(filterableEntries(state.index));
+
+const withEntries = (entries: IndexEntry[]): StoryIndex => ({
+  ...state.index,
+  entries: Object.fromEntries(entries.map((e) => [e.id, e])),
+});
 
 /** `tags=` for the URL: unset while the selection is the default one. */
 export function tagsParam(): string | undefined {

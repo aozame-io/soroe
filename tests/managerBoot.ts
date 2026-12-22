@@ -36,7 +36,17 @@ export const key = (
 };
 export const path = (): string | null => new URLSearchParams(location.search).get('path');
 
-const devListeners: ((ev: { data: string }) => void)[] = [];
+type SocketListener = (ev: { data: string }) => void;
+const devListeners: SocketListener[] = [];
+const openListeners: SocketListener[] = [];
+
+/** What the manager sent to the dev server (only with a `wsToken` in the page's config). */
+export const sentToDevServer: unknown[] = [];
+
+/** The dev server's socket opened. */
+export function devSocketOpened(): void {
+  for (const listener of openListeners) listener({ data: '' });
+}
 
 /** A message of the dev server's socket, as the manager gets it. */
 export async function devMessage(msg: unknown): Promise<void> {
@@ -80,8 +90,14 @@ export async function bootManager(o: {
   Element.prototype.scrollIntoView = () => undefined;
   Object.assign(globalThis, {
     WebSocket: class {
-      addEventListener(type: string, listener: (ev: { data: string }) => void): void {
+      static readonly OPEN = 1;
+      readonly readyState = 1;
+      addEventListener(type: string, listener: SocketListener): void {
         if (type === 'message') devListeners.push(listener);
+        if (type === 'open') openListeners.push(listener);
+      }
+      send(data: string): void {
+        sentToDevServer.push(JSON.parse(data));
       }
     },
   });

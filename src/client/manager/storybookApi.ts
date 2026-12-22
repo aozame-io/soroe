@@ -114,6 +114,7 @@ export type Notification = {
 type StateUpdate<S> = S | ((previous: S | undefined) => S);
 /** The subset of Storybook's manager `API` that this UI implements. */
 export type API = StatusFilterApi & {
+  clearStatuses: () => void;
   getCurrentStoryData: () => StoryData | undefined;
   // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- Storybook と同じ型。値の形は呼び出し側（アドオン）が知っている
   getCurrentParameter: <S = unknown>(key: string) => S | undefined;
@@ -137,7 +138,6 @@ export type API = StatusFilterApi & {
   once: (event: string, listener: Listener) => () => void;
   getChannel: () => Channel;
   setAddonShortcut: (addonId: string, shortcut: AddonShortcut) => Promise<AddonShortcut>;
-  /** Core bindings, with the user's changes from the shortcuts page. */
   getShortcutKeys: () => Record<string, KeyCollection>;
   /** Opens a file of the project in the editor (dev server only). */
   openInEditor: (payload: OpenInEditorPayload) => Promise<OpenInEditorResult>;

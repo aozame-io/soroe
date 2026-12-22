@@ -46,6 +46,7 @@
     "./manager": "./src/manager.ts",
     "./preview-api": "./src/previewApi.ts",
     "./core-events": "./src/coreEvents.ts",
+    "./core-server": "./src/coreServer.ts",
     "./highlight": "./src/highlightApi.ts",
     "./theming": "./src/theming.ts",
     "./storybook-compat": "./src/compat/bunPlugin.ts",

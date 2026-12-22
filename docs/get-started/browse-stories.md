@@ -57,21 +57,26 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 
 Addons you install can add panels of their own, such as Design for a design file.
 
+## The row menu
+
+In the dev server, the ⋯ button of a sidebar row opens a menu: open the file in your editor, copy the
+name of the story, and expand or collapse everything in a section.
+
 ## Keyboard shortcuts
 
 The defaults follow Storybook's. On macOS they use ⌥ and ⌘, elsewhere Alt and Ctrl.
 
-| Keys            | Action                                     | Keys              | Action                           |
-| --------------- | ------------------------------------------ | ----------------- | -------------------------------- |
-| `⌥ S`           | Show or hide the sidebar                   | `⌥ ↑` / `⌥ ↓`     | Previous / next component        |
-| `⌥ A`           | Show or hide the addon panel               | `⌥ ←` / `⌥ →`     | Previous / next story            |
-| `⌥ D`           | Move the panel to the bottom or right      | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | Collapse / expand the whole tree |
-| `⌥ T`           | Show or hide the toolbar                   | `⌥ R`             | Remount the story                |
-| `⌥ F`           | Full screen (`Esc` leaves it)              | `⌥ ⇧ I`           | Open the canvas in a new tab     |
-| `⌘ K`           | Search                                     | `⌥ ⇧ L`           | Copy the story link              |
-| `1` / `2` / `3` | Focus the sidebar / canvas / panel         | `⌥ ⇧ E`           | Open in editor (dev server only) |
-| `⌘ ,`           | About page                                 | `⌘ ⇧ ,`           | Keyboard shortcuts page          |
-| `F6` / `⇧ F6`   | Move between the sidebar, canvas and panel |                   |                                  |
+| Keys            | Action                                     | Keys              | Action                              |
+| --------------- | ------------------------------------------ | ----------------- | ----------------------------------- |
+| `⌥ S`           | Show or hide the sidebar                   | `⌥ ↑` / `⌥ ↓`     | Previous / next component           |
+| `⌥ A`           | Show or hide the addon panel               | `⌥ ←` / `⌥ →`     | Previous / next story               |
+| `⌥ D`           | Move the panel to the bottom or right      | `⌘ ⇧ ↑` / `⌘ ⇧ ↓` | Collapse / expand the whole tree    |
+| `⌥ T`           | Show or hide the toolbar                   | `⌥ R`             | Remount the story                   |
+| `⌥ F`           | Full screen (`Esc` leaves it)              | `⌥ ⇧ I`           | Open the canvas in a new tab        |
+| `⌘ K`           | Search                                     | `⌥ ⇧ L`           | Copy the story link                 |
+| `1` / `2` / `3` | Focus the sidebar / canvas / panel         | `⌥ ⇧ E`           | Open in editor (dev server only)    |
+| `⌘ ,`           | About page                                 | `⌘ ⇧ ,`           | Keyboard shortcuts page             |
+| `F6` / `⇧ F6`   | Move between the sidebar, canvas and panel | `⌘ ⇧ U`           | Open the row menu (dev server only) |
 
 Change them on the Keyboard shortcuts page (`?path=/settings/shortcuts`): click a field and press the
 new keys, or press `Backspace` to go back to the default. Your choices are saved in the browser.
