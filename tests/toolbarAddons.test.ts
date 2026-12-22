@@ -126,10 +126,25 @@ describe('Pseudo states', () => {
     tick(second, 1);
     expect(Object.values(globals['pseudo'] ?? {})).toEqual([true, true]);
     const third = menu();
+    expect([...third.querySelectorAll('input')].slice(0, 3).map((box) => box.checked)).toEqual([
+      true,
+      true,
+      false,
+    ]);
     expect(third.open).toBe(true);
     globalThis.dispatchEvent(new Event('blur'));
     expect(third.open).toBe(false);
     expect(menu().open).toBe(false);
+  });
+
+  test('a story that sets it itself keeps it: nothing to open', () => {
+    const open = menu();
+    open.open = true;
+    storyGlobals = { pseudo: { hover: true } };
+    expect(menu().open).toBe(false);
+    storyGlobals = {};
+    open.open = false;
+    menu();
   });
 
   test('closed by the user, it stays closed; without its focus, that is left where it is', async () => {

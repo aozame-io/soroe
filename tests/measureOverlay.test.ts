@@ -149,6 +149,24 @@ describe('the boxes of an element', () => {
   });
 });
 
+test('Measure left on while the rulers load has them once they are there', async () => {
+  const { default: addon } = await import('../src/addons/measure/preview');
+  let rendered: ((ctx: StoryContext) => unknown) | undefined;
+  addon.setup?.({
+    onStoryRendered: (fn: typeof rendered) => {
+      rendered = fn;
+    },
+    onStoryCleanup: () => undefined,
+  } as unknown as PreviewApi);
+  const show = (measureEnabled: boolean): void => {
+    rendered?.({ globals: { measureEnabled }, viewMode: 'story' } as unknown as StoryContext);
+  };
+  show(true);
+  await waitFor(() => document.querySelector('[data-soroe-ruler]') !== null);
+  show(false);
+  expect(document.querySelector('[data-soroe-ruler]')).toBeNull();
+});
+
 test('Measure follows its global: boxes and rulers on stories, nothing on docs pages', async () => {
   const { default: addon } = await import('../src/addons/measure/preview');
   expect(addon.initialGlobals).toEqual({ measureEnabled: false });

@@ -83,7 +83,7 @@ test('links: the title and name on the element clicked, or around it', async () 
   expect(click('<a href="#" data-sb-kind="Card" data-sb-story="Big"><b>x</b></a>')).toBe(false);
   expect(click('<b data-soroe-title="Card">x</b>')).toBe(false);
   expect(click('<b data-sb-story="Small">x</b>')).toBe(false);
-  expect(opened).toEqual([
+  expect(opened).toStrictEqual([
     { title: 'Card', name: 'Big' },
     { title: 'Card' },
     { title: 'Here', name: 'Small' },

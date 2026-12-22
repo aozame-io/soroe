@@ -86,7 +86,7 @@ test('elements drawn later get it too, however deep, until the story goes', asyn
   expect(classes('later')).toBe('');
 });
 
-test('styles: each rule is copied once, also in @media and nested ones', () => {
+test('styles: each rule is copied once, also in @media', () => {
   document.head.innerHTML = `<style>
     .first:hover { color: red }
     .plain { color: blue }
