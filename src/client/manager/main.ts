@@ -1,5 +1,4 @@
-import { jsx } from '#preact';
-import { h } from '#ui';
+import { jsx, render } from '#preact';
 
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. */
@@ -7,13 +6,14 @@ import { stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
-import { currentLocale, setLocale, t } from '../i18n';
+import { currentLocale, setLocale } from '../i18n';
 import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
+import { IndexErrors } from './indexErrors';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
@@ -22,7 +22,7 @@ import { handlePreviewMessage, requestSelected } from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
-import { refLoginBlocks } from './refLogin';
+import { RefLogins } from './refLogin';
 import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
@@ -31,12 +31,11 @@ import { listenToSearch } from './search';
 import { registerSettings } from './settings';
 import { sidebarData } from './sidebarData';
 import { drawSidebar } from './sidebarDraw';
-import { installSidebarMenu } from './sidebarMenu';
+import { installSidebarMenu, installTagFilter } from './sidebarPopups';
 import { listenToSidebarResizer } from './sidebarResizer';
 import { ancestorKeys, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
 import { sidebarIndex } from './tagFilter';
-import { installTagFilter } from './tagFilterPanel';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
 import { renderToolbar } from './toolbarDraw';
@@ -128,7 +127,7 @@ const app: App = {
           app.renderSidebar();
         },
       },
-      state.query === '' ? refLoginBlocks(() => void onSignedIn()) : [],
+      state.query === '' ? jsx(RefLogins, { onSignedIn: () => void onSignedIn() }) : null,
     );
   },
   renderPanel: () => renderPanel(app),
@@ -206,10 +205,7 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   }
   if (msg['type'] === 'error') {
     banner.hidden = false;
-    banner.replaceChildren(
-      h('strong', null, t('Story index failed')),
-      h('pre', null, (stringArray(msg['errors']) ?? []).join('\n\n')),
-    );
+    render(jsx(IndexErrors, { errors: stringArray(msg['errors']) ?? [] }), banner);
     return;
   }
   banner.hidden = true;
