@@ -1106,6 +1106,14 @@ input[type="range"].soroe-input {
   box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
 }
 
+/* The toolbar scrolls sideways, which would clip the menu: fixed, at the place it would have there */
+.soroe-toolbar .soroe-menu-body {
+  position: fixed;
+  top: auto;
+  left: auto;
+  margin-top: 4px;
+}
+
 .soroe-menu-item {
   display: flex;
   gap: 8px;

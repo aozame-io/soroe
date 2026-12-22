@@ -1,0 +1,83 @@
+# DevTools
+
+_Added after 0.0.2_
+
+The devtools addon brings a few things from the browser's DevTools into the catalog: styles of the
+element under the pointer, media features such as dark mode and reduced motion, slower animations, and
+the console. They work for people who never open DevTools, and a link carries the settings along.
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
+```
+
+**Differs from Storybook:** Storybook has no such addon.
+
+## Inspect
+
+Press the **Inspect** button (shortcut `I`) and hover an element. Next to its size and its margin,
+border and padding, you see:
+
+- font, text color and background color;
+- the contrast of the text with its background, and the WCAG level it reaches (`✕ AA` when it fails).
+  It is left out where the background is not a plain color, such as an image or a gradient;
+- the CSS variables named by the rules that match the element, with their values. A rule that another
+  one overrides is included.
+
+It is the `inspect` global.
+
+## Rendering
+
+The **Rendering** menu shows the story under other conditions:
+
+| Choice          | `globals.rendering`                | What it changes                             |
+| --------------- | ---------------------------------- | ------------------------------------------- |
+| Color scheme    | `colorScheme: 'light'` or `'dark'` | `prefers-color-scheme` and `light-dark()`   |
+| Reduced motion  | `reducedMotion: 'reduce'`          | `prefers-reduced-motion`                    |
+| More contrast   | `contrast: 'more'`                 | `prefers-contrast`                          |
+| Print styles    | `media: 'print'`                   | `@media print` and `@media screen`          |
+| Animation speed | `animationSpeed: 0.1` (`0` stops)  | CSS animations, transitions, `el.animate()` |
+
+The choices are in the URL, so a copied link opens the story the same way. A story can also fix them:
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = { component: Button, args: { label: 'Button' } } satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Dark: Story = { globals: { rendering: { colorScheme: 'dark' } } };
+export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } } };
+```
+
+This also works in `soroe test`, and as globals of a [visual test mode](../../writing-tests/visual-testing.md).
+
+### How it works, and its limits
+
+A page cannot change what the browser reports, as DevTools does. The addon changes the page instead: it
+rewrites the media queries of the style sheets, answers `matchMedia()` itself, and sets the speed of
+running animations. So these are not covered:
+
+- style sheets from another origin, which the browser does not let the page read;
+- rules a library adds with `insertRule()` after the story rendered, until it renders again;
+- `matchMedia()` called at the top level of the preview file, which runs before the addon starts;
+- `color-scheme: light dark` on an element other than the root;
+- animations driven by JavaScript timers or `requestAnimationFrame`;
+- docs pages, where all stories share one page.
+
+Slowing down the CPU or the network needs DevTools itself. For slow responses, use `delay()` in an
+[MSW handler](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md).
+
+## Console
+
+The **Console** panel lists what the current story writes with `console.log()`, `info()`, `warn()`,
+`error()` and `debug()`, and errors nothing caught. It keeps the last 200 messages and starts empty for
+each story. The messages still go to the browser's console, where the addon is now named as their source.
+
+## Turning it off for a story
+
+`parameters: { devtools: { disable: true } }` hides the two tools and the panel.

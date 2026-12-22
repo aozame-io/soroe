@@ -1,0 +1,166 @@
+/**
+ * Shows the canvas under other conditions (dark color scheme, reduced motion, more contrast, print,
+ * slower animations), like the Rendering and Animations tabs of the browser's DevTools.
+ *
+ * DevTools tells the browser what to report; a page cannot, so this changes the page instead: the
+ * media queries of its style sheets, `matchMedia`, `color-scheme` on the root element, and the
+ * playback rate of its animations. Everything is put back when the conditions are turned off.
+ */
+import { emulatedMatchMedia } from './matchMedia';
+import { emulateQuery } from './mediaQuery';
+import type { Rendering } from './shared';
+import { innerRules, rulesOf, sheetsOf, styleRoots } from './styleSheets';
+
+export type Emulator = { apply: (rendering: Rendering) => void };
+
+/** Media queries of the page as they were written, for those that were changed. */
+function createMediaRewriter() {
+  // Held strongly while in use: the browser may otherwise make a new object for the same list.
+  const lists = new Map<MediaList, string>();
+  const sources = new Map<Element, string>();
+
+  const rewriteList = (list: MediaList, rendering: Rendering): void => {
+    const original = lists.get(list) ?? list.mediaText;
+    const next = emulateQuery(original, rendering);
+    if (next !== original) lists.set(list, original);
+    if (lists.has(list) && list.mediaText !== next) list.mediaText = next;
+  };
+
+  const rewriteSheet = (sheet: CSSStyleSheet, rendering: Rendering): void => {
+    rewriteList(sheet.media, rendering);
+    rewriteRules(rulesOf(sheet), rendering);
+  };
+
+  const rewriteRules = (rules: CSSRule[], rendering: Rendering): void => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule) rewriteList(rule.media, rendering);
+      if (rule instanceof CSSImportRule) {
+        rewriteList(rule.media, rendering);
+        if (rule.styleSheet !== null) rewriteSheet(rule.styleSheet, rendering);
+      }
+      rewriteRules(innerRules(rule), rendering);
+    }
+  };
+
+  return {
+    rewrite(rendering: Rendering): void {
+      for (const root of styleRoots()) {
+        for (const sheet of sheetsOf(root)) rewriteSheet(sheet, rendering);
+        // <picture><source media="(prefers-color-scheme: dark)">
+        for (const el of root.querySelectorAll('source[media]')) {
+          const original = sources.get(el) ?? el.getAttribute('media') ?? '';
+          const next = emulateQuery(original, rendering);
+          if (next !== original) sources.set(el, original);
+          if (sources.has(el) && el.getAttribute('media') !== next) el.setAttribute('media', next);
+        }
+      }
+    },
+    restore(): void {
+      for (const [list, original] of lists) list.mediaText = original;
+      for (const [el, original] of sources) el.setAttribute('media', original);
+      lists.clear();
+      sources.clear();
+    },
+  };
+}
+
+/** `color-scheme: light dark` leaves the choice to the browser; this makes it for `light-dark()` and form controls. */
+function createSchemeOverride() {
+  let before: string | undefined;
+  return (scheme: Rendering['colorScheme']): void => {
+    const { style } = document.documentElement;
+    if (before !== undefined) style.colorScheme = before;
+    before = undefined;
+    if (scheme === undefined) return;
+    const meta = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+    const declared = getComputedStyle(document.documentElement).colorScheme;
+    const choice = declared === 'normal' || declared === '' ? (meta ?? '') : declared;
+    if (!choice.includes('light') || !choice.includes('dark')) return;
+    before = style.colorScheme;
+    style.colorScheme = scheme;
+  };
+}
+
+/** Sets the speed of every running animation on each frame, as new ones can start at any time. */
+function createAnimationSpeed() {
+  const rates = new Map<Animation, number>();
+  let speed = 1;
+  let frame: number | undefined;
+  const tick = (): void => {
+    const running = new Set(styleRoots().flatMap((root) => root.getAnimations()));
+    for (const animation of rates.keys()) if (!running.has(animation)) rates.delete(animation);
+    for (const animation of running) {
+      const normal = rates.get(animation) ?? animation.playbackRate;
+      rates.set(animation, normal);
+      if (animation.playbackRate !== normal * speed) animation.updatePlaybackRate(normal * speed);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  return (next: number): void => {
+    speed = next;
+    if (next !== 1) {
+      if (frame === undefined) tick();
+      return;
+    }
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+    for (const [animation, normal] of rates) animation.updatePlaybackRate(normal);
+    rates.clear();
+  };
+}
+
+const HAS_STYLES = 'style, link, source';
+
+/** Whether added nodes may bring style sheets: also custom elements, for their shadow roots. */
+const bringsStyles = (node: Node): boolean =>
+  node instanceof Element &&
+  (node.matches(HAS_STYLES) ||
+    node.querySelector(HAS_STYLES) !== null ||
+    [node, ...node.querySelectorAll('*')].some((el) => el.shadowRoot !== null));
+
+export function createEmulator(): Emulator {
+  let current: Rendering = {};
+  const media = createMediaRewriter();
+  const setScheme = createSchemeOverride();
+  const setSpeed = createAnimationSpeed();
+  const query = emulatedMatchMedia(globalThis.matchMedia.bind(globalThis), (text) =>
+    emulateQuery(text, current),
+  );
+  globalThis.matchMedia = query.matchMedia;
+
+  const isOn = (): boolean =>
+    [current.colorScheme, current.reducedMotion, current.contrast, current.media].some(
+      (v) => v !== undefined,
+    );
+  const rewrite = (): void => {
+    if (isOn()) media.rewrite(current);
+  };
+  // Styles that arrive while the story is on screen (lazy components, CSS-in-JS, hot updates)
+  const observer = new MutationObserver((records) => {
+    if (records.some((r) => [...r.addedNodes].some((n) => bringsStyles(n)))) rewrite();
+  });
+  const onLoad = (event: Event): void => {
+    if (event.target instanceof HTMLLinkElement) rewrite();
+  };
+
+  return {
+    apply(rendering) {
+      const changed = JSON.stringify(rendering) !== JSON.stringify(current);
+      current = rendering;
+      // Called before and after each render: the second time finds the styles the story brought.
+      rewrite();
+      if (!changed) return;
+      if (isOn()) {
+        observer.observe(document, { childList: true, subtree: true });
+        document.addEventListener('load', onLoad, true);
+      } else {
+        observer.disconnect();
+        document.removeEventListener('load', onLoad, true);
+        media.restore();
+      }
+      setScheme(rendering.colorScheme);
+      setSpeed(rendering.animationSpeed ?? 1);
+      query.update();
+    },
+  };
+}
