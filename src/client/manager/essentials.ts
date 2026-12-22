@@ -3,6 +3,7 @@
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
+import { isRecord } from '../../guards';
 import { listenToA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { isChanged, renderControls, visibleRows } from './controls';
@@ -114,7 +115,15 @@ function registerPanels(app: App): void {
       render: () => a11yView(app),
     });
   }
-  addPanel({ id: 'code', title: 'Code', order: 50, render: () => codeView() });
+  addPanel({
+    id: 'code',
+    title: 'Code',
+    order: 50,
+    // As in Storybook 11: shown unless `parameters.docs.codePanel` is false
+    match: ({ parameters }) =>
+      !(isRecord(parameters['docs']) && parameters['docs']['codePanel'] === false),
+    render: () => codeView(),
+  });
 }
 
 function registerTools(app: App): void {

@@ -12,13 +12,9 @@ import type { IndexEntry } from '../../types';
  * ```
  */
 import { dedent, highlightInto } from '../highlight';
-import {
-  componentDescription,
-  copyButton,
-  sourceShown,
-  subtitleOf,
-  type CanvasAction,
-} from '../preview/docs';
+import { componentDescription, sourceShown, subtitleOf, type CanvasAction } from '../preview/docs';
+import type { StoryFrame } from '../preview/docsFrame';
+import { copyButton } from '../preview/docsParts';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
@@ -128,25 +124,35 @@ type CanvasProps = Of & {
    */
   sourceState?: 'hidden' | 'shown' | 'none';
   additionalActions?: readonly CanvasAction[];
+  /** Props of the `<Story>` inside: `{ inline, height }`. */
+  story?: StoryFrame;
 };
 
 /** The story with "Show code" (and the buttons in `additionalActions`). */
 export const Canvas = block((props: CanvasProps): Node => {
   const story = storyOf(props.of, '<Canvas>');
   if (story instanceof HTMLElement) return story;
-  const { sourceState, additionalActions } = props;
+  const { sourceState, additionalActions, story: frame } = props;
   return activeScope().story(story, {
     heading: false,
+    frame,
     ...(sourceState === undefined ? {} : { source: sourceShown(sourceState) }),
     ...(additionalActions === undefined ? {} : { actions: additionalActions }),
   });
 });
 
-/** Just the rendered story. */
-export const Story = block((props: Of): Node => {
+/**
+ * Just the rendered story. `inline={false}` renders it in an iframe of its own, `height` sets its
+ * (minimum) height; both default to `parameters.docs.story`.
+ */
+export const Story = block((props: Of & StoryFrame): Node => {
   const story = storyOf(props.of, '<Story>');
   if (story instanceof HTMLElement) return story;
-  return activeScope().story(story, { heading: false, source: false });
+  return activeScope().story(story, {
+    heading: false,
+    source: false,
+    frame: { inline: props.inline, height: props.height },
+  });
 });
 
 /** First story of the attached file. */

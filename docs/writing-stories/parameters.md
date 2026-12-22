@@ -59,17 +59,17 @@ Decorators, loaders, render and play functions receive the merged parameters in 
 
 ## Built-in parameters
 
-| Parameter     | Used by                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| `layout`      | `'padded'` (default), `'centered'` or `'fullscreen'` ([Story layout](../configure/story-layout.md))      |
-| `actions`     | `argTypesRegex` ([Actions](../essentials/actions.md))                                                    |
-| `backgrounds` | `options`, `grid`, `disable` ([Backgrounds](../essentials/backgrounds.md))                               |
-| `viewport`    | `options`, `disable` ([Viewport](../essentials/viewport.md))                                             |
-| `a11y`        | `test`, `rules`, `disable` ([Accessibility tests](../writing-tests/accessibility-testing.md))            |
-| `docs`        | `description`, `source`, `canvas`, `theme`, `disable` ([Writing docs](../writing-docs/index.md))         |
-| `test`        | `mockReset`, `clearMocks`, `restoreMocks` ([Interaction tests](../writing-tests/interaction-testing.md)) |
-| `visual`      | `modes`, `viewports`, `mask`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))        |
-| `highlight`   | `disable` ([Highlight](../essentials/highlight.md))                                                      |
+| Parameter     | Used by                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`      | `'padded'` (default), `'centered'` or `'fullscreen'` ([Story layout](../configure/story-layout.md))                                          |
+| `actions`     | `argTypesRegex` ([Actions](../essentials/actions.md))                                                                                        |
+| `backgrounds` | `options`, `grid`, `disable` ([Backgrounds](../essentials/backgrounds.md))                                                                   |
+| `viewport`    | `options`, `disable` ([Viewport](../essentials/viewport.md))                                                                                 |
+| `a11y`        | `test`, `rules`, `disable` ([Accessibility tests](../writing-tests/accessibility-testing.md))                                                |
+| `docs`        | `description`, `source`, `canvas`, `story`, `codePanel`, `theme`, `disable` ([Writing docs](../writing-docs/index.md))                       |
+| `test`        | `mockReset`, `clearMocks`, `restoreMocks`, `dangerouslyIgnoreUnhandledErrors` ([Interaction tests](../writing-tests/interaction-testing.md)) |
+| `visual`      | `modes`, `viewports`, `mask`, `threshold`... ([Visual tests](../writing-tests/visual-testing.md))                                            |
+| `highlight`   | `disable` ([Highlight](../essentials/highlight.md))                                                                                          |
 
 Addons add their own, such as `msw`, `i18n`, `pseudo`, `themes`, `design` and the framework parameters
 (`nextjs`, `nuxt`, `sveltekit`). The [parameters reference](../api/parameters.md) lists them all.

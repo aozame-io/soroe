@@ -12,7 +12,8 @@ import {
 import type { IndexEntry, RendererModule } from '../src/types';
 import { setupDom } from './dom';
 
-setupDom();
+// A story in an iframe (`docs.story.inline: false`) is not loaded, and that is fine here
+setupDom('', { handleDisabledFileLoadingAsSuccess: true });
 
 export const vanilla = {
   render: vanillaRender,
