@@ -4,21 +4,27 @@
  * 例のカタログを静的にビルドして配信し、ヘッドレス Chrome で docs/images/*.png に書き出す。
  * 静的ビルドで撮るのは、dev だけの表示（git の変更の印など）が手元の状態しだいで写り込むのを防ぐため。
  * OS とフォントで画素が変わるので CI では回さない。UI の見た目を変えたら手で撮り直してコミットする。
- * 使い方: bun scripts/screenshots.ts [撮る画像の名前...]（省くと全部）
+ * ギャラリーの画面写真（site/gallery/*.jpg）も撮る。公開プロジェクトの分は、先に `mise run site:catalogs` でビルドしておく。
+ * 使い方: bun scripts/screenshots.ts [撮る画像の名前...]（省くと全部。gallery/<id> か、まとめて gallery）
  */
-import { mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
 import { chromium, type Browser, type Page } from '@playwright/test';
 
+import { CATALOG_DIR, OPEN_SOURCE, SAMPLES } from '../site/gallery';
+import { DEMOS } from '../site/meta';
+
 type Shot = {
-  /** docs/images/<name>.png */
+  /** docs/images/<name>.png。`gallery/<id>` は site/gallery/<id>.jpg（一覧に小さく並べる） */
   name: string;
   /** カタログの URL の `?` より後ろ */
   query: string;
   /** 撮るカタログ。省くと EXAMPLE */
   example?: string;
+  /** `example` の代わりに、ビルド済みのカタログ（リポジトリからのパス）を撮る */
+  built?: string;
   colorScheme?: 'light' | 'dark';
   /** 開くアドオンパネルのタブ */
   panel?: string;
@@ -65,11 +71,23 @@ const SHOTS: Shot[] = [
     waitFor: 'Form elements must have labels',
   },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
+  ...SAMPLES.map(({ id, shot }) => ({
+    name: `gallery/${id}`,
+    query: `${shot}&panel=false`,
+    example: DEMOS[id] ?? EXAMPLE,
+  })),
+  ...OPEN_SOURCE.map(({ id, shot }) => ({
+    name: `gallery/${id}`,
+    query: `${shot}&panel=false`,
+    built: `site/.vitepress/${CATALOG_DIR}/${id}`,
+  })),
 ];
 
 const root = resolve(import.meta.dir, '..');
 const only = process.argv.slice(2);
-const shots = only.length === 0 ? SHOTS : SHOTS.filter((s) => only.includes(s.name));
+const isWanted = ({ name }: Shot): boolean =>
+  only.includes(name) || only.includes(name.split('/')[0] ?? name);
+const shots = only.length === 0 ? SHOTS : SHOTS.filter(isWanted);
 if (shots.length === 0) {
   console.error(`撮れる画像: ${SHOTS.map((s) => s.name).join(', ')}`);
   process.exit(2);
@@ -94,20 +112,27 @@ async function settle(page: Page, shot: Shot): Promise<void> {
   });
 }
 
+const folderOf = ({ built, example = EXAMPLE }: Shot): string => basename(built ?? example);
+
 async function take(browser: Browser, base: string, shot: Shot): Promise<void> {
+  const isThumbnail = shot.name.startsWith('gallery/');
   const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 2,
+    viewport: isThumbnail ? { width: 960, height: 600 } : { width: 1440, height: 900 },
+    deviceScaleFactor: isThumbnail ? 1 : 2,
     colorScheme: shot.colorScheme ?? 'light',
     reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(10_000);
-  await page.goto(`${base}/${basename(shot.example ?? EXAMPLE)}/?${shot.query}`);
+  await page.goto(`${base}/${folderOf(shot)}/?${shot.query}`);
   await settle(page, shot);
-  const path = join(root, 'docs/images', `${shot.name}.png`);
-  await page.screenshot({ path, animations: 'disabled' });
+  const file = isThumbnail ? `site/${shot.name}.jpg` : `docs/images/${shot.name}.png`;
+  await page.screenshot({
+    path: join(root, file),
+    animations: 'disabled',
+    ...(isThumbnail ? { type: 'jpeg', quality: 80 } : {}),
+  });
   await page.close();
-  console.log(`docs/images/${shot.name}.png`);
+  console.log(file);
 }
 
 /** ビルドしたカタログを空いているポートで配る。 */
@@ -128,7 +153,9 @@ const browser = await chromium.launch(
   chrome === undefined || chrome === '' ? {} : { executablePath: chrome },
 );
 try {
-  const examples = new Set(shots.map((s) => s.example ?? EXAMPLE));
+  const examples = new Set(
+    shots.flatMap(({ built, example }) => (built === undefined ? [example ?? EXAMPLE] : [])),
+  );
   // ショーケースのサイドバーには、隣に置いた Vue と Svelte のカタログも並ぶ（refs）
   if (examples.has(SHOWCASE.example)) examples.add('examples/apps/vue').add('examples/apps/svelte');
   await Promise.all(
@@ -136,6 +163,13 @@ try {
       Bun.$`bun src/cli.ts build --cwd ${example} -o ${join(work, basename(example))}`
         .cwd(root)
         .quiet(),
+    ),
+  );
+  await Promise.all(
+    shots.flatMap(({ built }) =>
+      built === undefined
+        ? []
+        : [cp(join(root, built), join(work, basename(built)), { recursive: true })],
     ),
   );
   const server = serve(work);

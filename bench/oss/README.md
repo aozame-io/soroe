@@ -16,6 +16,9 @@ static builds and compared.
 
 Latest results: [RESULTS.md](RESULTS.md).
 
+The repositories and commits are in `sources.ts`. The [gallery](../../docs/gallery.md) of the website publishes some of
+these catalogs (`scripts/siteCatalogs.ts`), so a new commit there changes the site too.
+
 ## Run
 
 ```sh
@@ -44,6 +47,7 @@ Storybook nor soroe shows it until reload. Its edit is in `accordion-item-trigge
 
 - ark: `with-collapsible.vue` imports `Collapsible.module.css` with the wrong case (fails on Linux).
 - rac: `react-aria-components` pinned to 1.23.0 (the lockfile's 1.14 lacks subpath exports; Storybook fails too).
+  `locks/rac-tw.yarn.lock` is the Tailwind starter's lockfile with that version.
 - radix: `radio-group.stories.module.css` has a stray `,` line, which Bun's CSS parser rejects.
 
 ## Overlays (what a user writes instead of `.storybook/main.ts`)

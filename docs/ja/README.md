@@ -14,6 +14,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [ストーリーとは](./get-started/whats-a-story.md)
 - [ストーリーを見る](./get-started/browse-stories.md)
 - [実際に動く例](./examples.md)
+- [ギャラリー](./gallery.md)
 - [フレームワーク](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md)、
   [Preact](./get-started/frameworks/preact.md)、[Vue](./get-started/frameworks/vue.md)、
   [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
@@ -143,4 +144,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 5d50d43aa11a -->
+<!-- translated from: a738806e7042 -->
