@@ -32,9 +32,10 @@ export type ToolButtonProps = {
   /** The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`. */
   label: string;
   onClick: () => void;
-  /** On or off. */
-  active?: boolean;
+  /** On or off, for a tool that stays pressed. Leave it out for one that only does something. */
+  active?: boolean | undefined;
   disabled?: boolean;
+  className?: string | undefined;
 };
 
 /** A button of a bar with only an icon. */
@@ -42,15 +43,17 @@ export function ToolButton({
   icon,
   label,
   onClick,
-  active = false,
+  active,
   disabled = false,
+  className,
 }: ToolButtonProps) {
   return (
     <Tool
       title={label}
       aria-label={label}
-      aria-pressed={ariaBool(active)}
+      aria-pressed={active === undefined ? undefined : ariaBool(active)}
       disabled={disabled}
+      className={className}
       onClick={onClick}
     >
       <Icon name={icon} size="l" />

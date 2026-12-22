@@ -181,8 +181,15 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await has('[aria-label="Grid"][aria-pressed="true"]')).toBe(true);
     expect(await has('[role="menuitemcheckbox"][aria-checked="true"] svg')).toBe(true);
 
+    expect(await has('.mine[aria-label="Hide"]:not([aria-pressed])')).toBe(true);
+
     await view.click('[data-tool="Theme"]');
     expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
+    // The bar drawn again under the open list
+    await view.evaluate(`document.querySelector('[aria-label="Grid"]').click()`);
+    expect(await bar()).toMatchObject({ grid: false });
+    expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
+    expect(await has('[role="listbox"]')).toBe(true);
     await view.click('[role="option"][data-value="dark"]');
     expect(await bar()).toMatchObject({ theme: 'dark' });
     expect(await has('[role="listbox"]')).toBe(false);

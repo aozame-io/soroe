@@ -38,6 +38,7 @@ export function createBar(useState: UseState) {
           onSelect={setTab}
         />
         <ToolButton icon="grid" label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton icon="close" label="Hide" className="mine" onClick={() => setTab('a')} />
         <ToolSeparator />
         <ToolSelect label="Theme" items={THEMES} value={theme} onChange={setTheme} />
         <ToolMenu
