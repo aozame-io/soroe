@@ -13,6 +13,8 @@ import { internal_fullStatusStore as fullStatusStore } from './statusApi';
 import { sidebarIndex, unfilteredIndex } from './tagFilter';
 
 export type SidebarData = {
+  /** The entries the tree is made of. */
+  index: StoryIndex;
   tree: TreeNode[];
   statuses: Map<string, RowStatus>;
   matches: Set<string> | null;
@@ -35,7 +37,7 @@ const treeData = keepLast(
     _filters: string,
     all: ReturnType<typeof fullStatusStore.getAll>,
     _showRoots: boolean | undefined,
-  ): Omit<SidebarData, 'matches'> & { index: StoryIndex } => {
+  ): Omit<SidebarData, 'matches'> => {
     const index = sidebarIndex();
     const tree = buildTree(index, unfilteredIndex(), rootRules());
     return { index, tree, statuses: treeStatuses(tree, all) };
@@ -52,5 +54,5 @@ export function sidebarData(): SidebarData {
     fullStatusStore.getAll(),
     getConfig().sidebar?.showRoots,
   );
-  return { tree, statuses, matches: matchesOf(index, state.query) };
+  return { index, tree, statuses, matches: matchesOf(index, state.query) };
 }

@@ -8,6 +8,7 @@ import type {
   A11yResults,
   PlayStatus,
   PlayStep,
+  Reveal,
   StorySource,
   ViewMode,
 } from '../channel';
@@ -107,6 +108,8 @@ export type State = {
   error: { message: string; stack?: string | undefined } | undefined;
   renderMs: number | undefined;
   query: string;
+  /** What to show on the docs page that is opened next, from a search result. */
+  reveal: Reveal | undefined;
   expanded: Set<string>;
   /** Id of the panel the user picked last (kept even while a story hides that panel). */
   panelTab: string;
@@ -152,6 +155,7 @@ export const state: State = {
   error: undefined,
   renderMs: undefined,
   query: '',
+  reveal: undefined,
   expanded: new Set(stringArray(store.get('expanded'))),
   panelTab: stringOr(store.get('panelTab'), 'controls'),
   activePanel: undefined,

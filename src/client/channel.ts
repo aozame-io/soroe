@@ -15,6 +15,9 @@ export type Overrides = {
   urlArgs?: Args;
 };
 
+/** Words found by the search on docs page `id`, under a heading or a prop's name (or neither). */
+export type Reveal = { id: string; words: string[]; under: string };
+
 export type ToPreview =
   | (Overrides & {
       type: 'selectStory';
@@ -23,6 +26,7 @@ export type ToPreview =
       globals?: Globals;
       /** The language of the UI, for the texts of docs pages (default English). */
       locale?: Locale;
+      reveal?: Reveal;
     })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }

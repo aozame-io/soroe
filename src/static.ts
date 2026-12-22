@@ -11,7 +11,10 @@ import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { managerHtml } from './managerHtml';
+import { collectManifest } from './manifest/build';
 import { buildManifests } from './manifest/files';
+import { buildSearch } from './search/build';
+import { SEARCH_FILE } from './search/parts';
 import { copyStaticDirs } from './staticDirs';
 import type { StoryIndex } from './types';
 
@@ -69,8 +72,16 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
   if (!config.previewOnly) await writeManagerEntry(config);
-  // Storybook 11's manifests for AI agents and those of addons, read from the sources while Bun bundles
-  const manifests = buildManifests(config, index);
+  // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`) and
+  // those of addons, read from the sources while Bun bundles
+  const collected =
+    config.features.componentsManifest === false ? undefined : collectManifest(config, index);
+  const manifests = buildManifests(config, index, collected);
+  // What the sidebar's search finds in docs pages and descriptions (nobody searches a test build)
+  const search =
+    config.previewOnly || config.testBuild !== undefined
+      ? undefined
+      : (async () => buildSearch(config, index, await collected))();
   const [preview, manager, astro] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
     config.previewOnly ? undefined : buildManager(config),
@@ -90,6 +101,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...preview.files,
     ...astro,
     ...(await manifests),
+    ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
   ];
   if (check !== true) await writeOutput(config, output);
 
