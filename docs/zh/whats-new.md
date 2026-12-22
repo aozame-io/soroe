@@ -21,6 +21,7 @@ npm view @soroe/soroe dist-tags
 
 尚未发布到 npm：
 
+- 在视口菜单中选择设备后，其尺寸固定不变。选择**自定义尺寸**即可[更改](./essentials/viewport.md#any-size)
 - 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML、CSS 和 JavaScript 功能
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
@@ -146,4 +147,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9fe7b38cab3c -->
+<!-- translated from: 7ee2c209f978 -->

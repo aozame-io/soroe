@@ -123,6 +123,7 @@ describe('device angle', () => {
     expect(turned()).toBe('');
 
     // Without the drag, the story is within reach at any angle; the edges are not
+    pick(toolSelectOf('Viewport'), 'free');
     button('Turn the device by dragging').click();
     expect(handle('width')).not.toBeNull();
     pick(toolSelectOf('Angle'), 'corner');
@@ -138,7 +139,25 @@ describe('device angle', () => {
   });
 });
 
+describe('a device', () => {
+  test('keeps its size: it can only be turned, until a custom size starts from it', async () => {
+    const free = '[aria-label="Viewport size"] input, .soroe-viewport-handles > *';
+    expect($$(free)).toHaveLength(0);
+    expect($('.soroe-fixed-size').textContent).toBe('402 × 874');
+    expect($('[aria-label="Viewport size"]').textContent).not.toContain('Aspect ratio');
+    button('Rotate viewport').click();
+    await flush();
+    expect($('.soroe-fixed-size').textContent).toBe('874 × 402');
+    button('Rotate viewport').click();
+    pick(toolSelectOf('Viewport'), 'free');
+    expect(viewport()).toEqual({ value: '402-874', isRotated: false });
+    expect($$(free)).toHaveLength(5);
+  });
+});
+
 describe('viewport size', () => {
+  beforeEach(() => pick(toolSelectOf('Viewport'), 'free'));
+
   test('the menu has the devices under headings, with their sizes', () => {
     const texts = openList(toolSelectOf('Viewport')).map((o) => o.textContent);
     toolSelectOf('Viewport').click();
@@ -177,7 +196,6 @@ describe('viewport size', () => {
   });
 
   test('goes back to the device it started from', () => {
-    type('width', '500');
     button('Back to iPhone 17').click();
     expect(viewport()).toEqual({ value: 'iphone17', isRotated: false });
     expect(() => button('Back to iPhone 17')).toThrow();
@@ -217,6 +235,7 @@ describe('viewport size', () => {
     type('width', '200');
     expect(size()).toBe('200px 320px');
     pick(toolSelectOf('Viewport'), 'pixel9');
+    pick(toolSelectOf('Viewport'), 'free');
     expect(toolSelectOf('Aspect ratio').textContent).toBe('Aspect ratio');
   });
 
@@ -232,7 +251,7 @@ describe('viewport size', () => {
     pointer(edge, 'pointerdown', 705, 100);
     pointer(edge, 'pointermove', 755, 300);
     expect(size()).toBe('502px 874px');
-    expect(viewport()).toEqual({ value: 'iphone17', isRotated: false }); // until it is let go
+    expect(viewport()).toEqual({ value: '402-874', isRotated: false }); // until it is let go
     pointer(edge, 'pointerup', 755, 300);
     expect(viewport()).toEqual({ value: '502-874', isRotated: false });
     pointer(edge, 'pointermove', 900, 300);
@@ -263,7 +282,8 @@ describe('viewport size', () => {
       booted.preview.win,
     );
     expect(size()).toBe('834px 1112px');
-    expect(field('width').disabled).toBe(true);
+    expect($$('[aria-label="Viewport size"] input')).toHaveLength(0);
+    expect(button('Set by this story (globals)')).toHaveProperty('disabled', true);
     expect($$('.soroe-viewport-handles > *')).toHaveLength(0);
   });
 });
