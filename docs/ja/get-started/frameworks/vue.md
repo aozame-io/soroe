@@ -25,7 +25,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 
 `<script setup>`、`<script lang="ts">`、Options API、`<style scoped>` が使えます。`defineProps<Props>()` には、ほかの
 ファイルからインポートした型を使えます。`@vitejs/plugin-vue` と同じく、プロジェクトに `typescript` があれば、パッケージの型の
-`extends` も含みます。`<style lang="scss">` のようなスタイルの言語は使えません。
+`extends` も含みます。 `<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)は、コンパイラーを入れれば使えます。
 
 ```vue file=src/components/AppButton.vue
 <script setup lang="ts">
@@ -110,4 +110,4 @@ export const WithTemplate: Story = {
 
 デコレーターは、上の例のように、`<story />` のプレースホルダーを持つコンポーネントを返せます。
 
-<!-- translated from: 1b92929436b4 -->
+<!-- translated from: 4abbf8aeaaf3 -->

@@ -19,14 +19,21 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-alpha.1 より後 {#after-0-1-0-alpha-1}
+## 0.1.0-alpha.1 より後 {#after-010-alpha1}
 
 まだ npm に無いもの:
 
+- [Less と Stylus](./configure/styling-and-css.md#less-and-stylus)
+- [Vue と Svelte のコンポーネント](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)での
+  `<style lang="scss">` などのスタイルの言語
+- 開発サーバーで、ストーリーのコンポーネントの中で使っているコンポーネントと、Svelte コンポーネントの `<style>` の変更が、
+  すぐに表示される
+- Nuxt: [プロジェクトの `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt) と、そのモジュール、レイヤー、
+  自動インポート
 - [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
   動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
 
-## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
+## 0.1.0-alpha.1 {#010-alpha1}
 
 0.0.2 から増えたもの:
 
@@ -73,4 +80,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 529c70e5049b -->
+<!-- translated from: dcab0d716fe4 -->

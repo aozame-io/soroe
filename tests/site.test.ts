@@ -1,7 +1,7 @@
 /** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
 
-import { joinCjkLines, sidebarFromReadme, siteHref } from '../site/docs';
+import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
 import { translationOf } from '../site/locales';
 import { isCurrent, stamp } from '../site/translations';
 
@@ -103,5 +103,32 @@ describe('siteHref', () => {
     ['examples.md', 'https://aozame-io.github.io/soroe/demo/vue/', '/demo/vue/'],
   ])('%s の %s は %s へ', (page, href, to) => {
     expect(siteHref(page, href)).toBe(to);
+  });
+});
+
+describe('見出しへのリンク', () => {
+  test.each([
+    ["Your project's Nuxt", 'your-projects-nuxt'],
+    ['next.config', 'nextconfig'],
+    ['Bundler plugins (bunfig.toml)', 'bundler-plugins-bunfigtoml'],
+    ['Vue, Svelte and MDX: the compile cache', 'vue-svelte-and-mdx-the-compile-cache'],
+    ['A & B', 'a--b'],
+  ])('id は GitHub と同じ: %s → %s', (heading, id) => {
+    expect(slugify(heading)).toBe(id);
+  });
+
+  test('行き先の見出しが無いリンクだけを挙げる', () => {
+    const pages = new Map([
+      [
+        'faq.html',
+        '<h2 id="a"><a href="#a"></a><a href="./api/cli#b"></a><a href="/soroe/api/#c"></a><a href="./api/cli.html#x"></a><a href="https://bun.sh/#y"></a>',
+      ],
+      ['api/cli.html', '<h2 id="b"><a href="../faq#z"></a>'],
+      ['api/index.html', '<h2 id="c">'],
+    ]);
+    expect(deadAnchors(pages)).toEqual([
+      'faq.html の ./api/cli.html#x の行き先が無い',
+      'api/cli.html の ../faq#z の行き先が無い',
+    ]);
   });
 });

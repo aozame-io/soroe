@@ -45,6 +45,8 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
 `vite-plugin-svelte` と同じく、パッケージはまず `svelte` のエクスポート条件で解決するので、その条件だけを公開している
 コンポーネントライブラリ（`"svelte": "./dist/index.js"`）も動きます。
 
+`<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)は、コンパイラーを入れれば使えます。
+
 `$props()` の型、その中のコメント、既定値から、[args の表](../../writing-docs/autodocs.md#docgen)とコントロールが作られます。
 `<!-- @component -->` のコメントはコンポーネントの説明になります。
 
@@ -174,4 +176,4 @@ export const BigSteps: Story = {
 デコレーターも `{ Component, props }` を返せます。そのコンポーネントは、ストーリーを `children` スニペットとして受け取り、
 `{@render children()}` で配置します。
 
-<!-- translated from: 83d28516fc6f -->
+<!-- translated from: 0c03608a3e8c -->

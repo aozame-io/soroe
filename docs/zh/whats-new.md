@@ -17,13 +17,17 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-alpha.1 之后 {#after-0-1-0-alpha-1}
+## 0.1.0-alpha.1 之后 {#after-010-alpha1}
 
 npm 上尚未提供：
 
+- [Less 和 Stylus](./configure/styling-and-css.md#less-and-stylus)
+- [Vue 和 Svelte 组件中](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)的 `<style lang="scss">` 等样式语言
+- 在开发服务器中，对故事组件内部所用组件的编辑，以及对 Svelte 组件 `<style>` 的编辑会立即显示
+- Nuxt：[项目的 `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)及其模块、layer 和自动导入
 - [DevTools 插件](./addons/bundled/devtools.md)：所指元素的样式和对比度、深色模式、减少动态效果、打印样式、放慢动画，以及“控制台”面板
 
-## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
+## 0.1.0-alpha.1 {#010-alpha1}
 
 自 0.0.2 以来新增：
 
@@ -69,4 +73,4 @@ npm 上尚未提供：
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 529c70e5049b -->
+<!-- translated from: dcab0d716fe4 -->

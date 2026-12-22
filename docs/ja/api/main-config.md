@@ -131,7 +131,7 @@ export default labelsPlugin;
 項目は `exportName` を持ち、Storybook と同じく、`name`、`title`、`metaId`、`tags`、`metaTags`（ドキュメントページのタグ）、
 `importPath` を付けられます。
 
-## Storybook の `main.ts` との比較 {#compared-with-storybook-s-main-ts}
+## Storybook の `main.ts` との比較 {#compared-with-storybooks-maints}
 
 | Storybook                                                           | Soroe                                                                                                                  |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

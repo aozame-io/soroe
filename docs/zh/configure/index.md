@@ -24,7 +24,7 @@ export default defineConfig({
 `.soroe/preview.tsx` 也可以是项目根目录中的 `catalog.preview.ts(x)`，或在配置中用 `preview` 设置的任意路径。所有选项见[主配置参考](../api/main-config.md)，预览文件的
 所有导出见[预览参考](../api/preview.md)。
 
-## 打包器插件：`bunfig.toml` {#bundler-plugins-bunfig-toml}
+## 打包器插件：`bunfig.toml` {#bundler-plugins-bunfigtoml}
 
 Bun 的开发服务器只从 `bunfig.toml` 读取打包器插件，因此处理 `.vue` 和 `.svelte` 文件、Tailwind CSS 或元框架的插件都写在这里。`soroe build` 读取同一个列表，所以
 只需配置一次：

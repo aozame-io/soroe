@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 
-import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref } from '../docs';
+import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
 import { BASE, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
@@ -109,6 +109,7 @@ export default defineConfig({
   },
   markdown: {
     languageAlias: { svg: 'xml' },
+    anchor: { slugify },
     config(md) {
       // VitePress がリンクを読み替える前に、docs/ の外を指すものと例のカタログの行き先を直す
       md.core.ruler.push('soroe-docs', (state) => {

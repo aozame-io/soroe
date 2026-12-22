@@ -3,11 +3,11 @@
 `@soroe/soroe` 中用于在目录之外使用故事的函数，通常用于单元测试。带有完整示例的指南见
 [在单元测试中使用故事](../writing-tests/integrations/stories-in-unit-tests.md)。
 
-## `composeStories(module, options?)` {#composestories-module-options}
+## `composeStories(module, options?)` {#composestoriesmodule-options}
 
 接收故事模块（`import * as stories from './Button.stories'`），返回一个对象，其中每个故事导出对应一个合成后的故事。
 
-## `composeStory(story, meta, options?)` {#composestory-story-meta-options}
+## `composeStory(story, meta, options?)` {#composestorystory-meta-options}
 
 用故事的 meta 合成单个故事。
 
@@ -22,7 +22,7 @@
 合成后的故事是函数 `(extraArgs?) => renderResult`，带有以下属性：`id`、`storyName`、`args`、`argTypes`、`parameters`、`tags` 和
 `play({ canvasElement, args? })`。
 
-## `setProjectAnnotations(preview)` {#setprojectannotations-preview}
+## `setProjectAnnotations(preview)` {#setprojectannotationspreview}
 
 将预览文件的注解应用于之后的所有 `composeStories` 调用。传入数组可以包含插件的预览模块：`setProjectAnnotations([addonPreview, preview])`。
 `definePreview()` 的结果可以原样传入。

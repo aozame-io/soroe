@@ -22,7 +22,7 @@ export default preview;
 }
 ```
 
-支持 CSS Modules（`*.module.css`、`*.module.scss`）：默认导入是类名的映射。
+支持 CSS Modules（`*.module.css`，以及 `*.module.scss`、`.less` 或 `.styl`）：默认导入是类名的映射。
 
 ## Sass {#sass}
 
@@ -35,6 +35,43 @@ bun add -d sass          # or sass-embedded
 ```
 
 `@use` 可以找到 partial、包中的文件（`@use 'pkg/theme'`，也可以写 `~pkg/theme`）以及 `tsconfig.json` 的 `paths` 别名。更改 partial 时，画布无需重新加载即可更新。
+
+## Less 和 Stylus {#less-and-stylus}
+
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+`.less`、`.styl` 和 `.stylus` 文件同样用项目自己的编译器编译：
+
+```sh
+bun add -d less          # or stylus
+```
+
+Less 查找 `@import` 的方式与 Sass 相同，包括包和 `tsconfig.json` 的别名。Stylus 可以找到相对路径和 `node_modules` 中的文件，但不支持别名；与 Vite 一样，
+如果某个文件被另一个文件导入，其中的 `url()` 相对于执行导入的文件。
+
+## Vue 和 Svelte 组件中的样式 {#styles-in-vue-and-svelte-components}
+
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+`.vue` 和 `.svelte` 文件中的 `<style lang="scss">` 用同样的编译器编译。`lang` 可以是 `scss`、`sass`、`less`、`styl`、`stylus` 或 `postcss`。无论是否有 `lang`，
+项目的 [PostCSS 配置](#postcss)也会作用于这些样式。
+
+```svelte nocheck
+<button class="save">Save</button>
+
+<style lang="scss">
+  @use './theme';
+
+  .save {
+    &:hover {
+      color: theme.$accent;
+    }
+  }
+</style>
+```
+
+不会读取 `vite.config` 的设置（`css.preprocessorOptions`）和 `svelte.config.js` 的 `preprocess` 选项：依赖 `additionalData` 的文件必须用 `@use` 或 `@import` 导入
+所需的内容。
 
 ## PostCSS {#postcss}
 
@@ -99,10 +136,10 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 其他预处理器 {#other-preprocessors}
 
-不会直接编译 Less 和 Stylus，也不会编译 Vue 和 Svelte 文件中的 `<style lang="scss">`。可以把任何能处理它们的 Bun 插件添加到 `[serve.static] plugins`。
+可以把任何能处理其他语言的 Bun 插件添加到 `[serve.static] plugins`。
 
 ## 字体和 `<head>` 内容 {#fonts-and-head-content}
 
 要加载网络字体或向画布的 `<head>` 添加标签，参见[图片、字体和资源](./images-and-assets.md)。
 
-<!-- translated from: 7750930e435e -->
+<!-- translated from: 0f300af75ba8 -->
