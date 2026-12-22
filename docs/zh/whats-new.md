@@ -1,10 +1,9 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本，标有“0.1.0-alpha.1 之后新增”的章节需要 0.1.0-alpha.2 或更高版本。这两个版本都是
-[预发布版本](./get-started/install.md#pre-releases)：普通安装得到的仍是 0.0.2，因此请用标签来安装：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本。普通安装得到的是 0.0.3：
 
 ```sh
-bun add -d @soroe/soroe@alpha
+bun add -d @soroe/soroe
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -14,8 +13,16 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
+要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.0.3 {#003}
+
+预发布版本 [0.1.0-alpha.1](#010-alpha1)、[0.1.0-alpha.2](#010-alpha2) 和 [0.1.0-alpha.3](#010-alpha3) 中的全部新增内容（见下文列表），现已包含在默认版本中。
+
+自 0.1.0-alpha.3 以来的修复：
+
+- 在 `tsconfig.json` 中将 `jsx` 设为 `react` 或使用 `jsxFactory` 的项目里，故事现在可以正常渲染
 
 ## 0.1.0-alpha.3 {#010-alpha3}
 
@@ -102,4 +109,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b7315b9e9d47 -->
+<!-- translated from: 55d82b551ddb -->

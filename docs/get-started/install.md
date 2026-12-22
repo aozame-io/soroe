@@ -30,13 +30,12 @@ Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML whe
 
 Only the first one is required. Every release publishes all four with the same version, so keep them
 on the same one. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
-lists what these pages describe that the default version, 0.0.2, does not have.
+lists what each release adds.
 
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. 0.1.0-alpha.3 is one of them, and has the features marked "Added after 0.0.2" and
-"Added after 0.1.0-alpha.1". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+one. 0.1.0-alpha.3 is one of them. There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
 to try upcoming changes early:
 
 ```sh

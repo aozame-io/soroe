@@ -1,13 +1,11 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" need
-0.1.0-alpha.2 or later. These versions are
-[pre-releases](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
-the newest one by its tag:
+"Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
+0.1.0-alpha.2 or later. A plain install gives you 0.0.3:
 
 ```sh
-bun add -d @soroe/soroe@alpha
+bun add -d @soroe/soroe
 ```
 
 To see which version you have, and which ones npm has:
@@ -17,8 +15,17 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
+To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## 0.0.3
+
+Everything that came in the pre-releases [0.1.0-alpha.1](#010-alpha1), [0.1.0-alpha.2](#010-alpha2) and
+[0.1.0-alpha.3](#010-alpha3), listed below, is now in the default version.
+
+Fixed since 0.1.0-alpha.3:
+
+- Stories render in projects whose `tsconfig.json` sets `jsx` to `react`, or uses a `jsxFactory`
 
 ## 0.1.0-alpha.3
 

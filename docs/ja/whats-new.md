@@ -1,12 +1,11 @@
 # 新着情報
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
-書いてある節には 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.1.0-alpha.2 以降が
-必要です。どちらも[プレリリース](./get-started/install.md#pre-releases)で、普通に
-入れると 0.0.2 になるので、タグを付けて入れてください:
+書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
+0.1.0-alpha.2 以降が必要です。普通に入れると 0.0.3 になります:
 
 ```sh
-bun add -d @soroe/soroe@alpha
+bun add -d @soroe/soroe
 ```
 
 お使いのバージョンと、npm にあるバージョンを確かめるには:
@@ -16,8 +15,17 @@ bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
+リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.0.3 {#003}
+
+プレリリースの [0.1.0-alpha.1](#010-alpha1)、[0.1.0-alpha.2](#010-alpha2)、[0.1.0-alpha.3](#010-alpha3) で増えたもの
+（下の一覧）が、すべて既定のバージョンに入りました。
+
+0.1.0-alpha.3 から直したもの:
+
+- `tsconfig.json` の `jsx` が `react` のプロジェクトや、`jsxFactory` を使うプロジェクトでも、ストーリーが描画される
 
 ## 0.1.0-alpha.3 {#010-alpha3}
 
@@ -109,4 +117,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b7315b9e9d47 -->
+<!-- translated from: 55d82b551ddb -->
