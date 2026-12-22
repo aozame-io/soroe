@@ -3,7 +3,6 @@ import { t } from '../../client/i18n';
 import { stringOr } from '../../guards';
 import {
   addons,
-  h,
   icon,
   toolSelect,
   types,
@@ -28,7 +27,7 @@ function LocaleTool(): HTMLElement | null {
   const locked = Object.hasOwn(storyGlobals, LOCALE_GLOBAL);
   return toolSelect({
     label: t(locked ? 'Locale (fixed by the story)' : 'Locale'),
-    prefix: h('span', { class: 'soroe-select-icon' }, icon('globe', 16)),
+    prefix: icon('globe'),
     items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
     value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,
     disabled: locked,

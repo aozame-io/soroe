@@ -5,11 +5,11 @@
  * takes its place.
  */
 import type { App } from './app';
-import { applyLayout, toggleSidebar } from './layout';
+import { applyLayout, revealSidebar } from './layout';
 import { storeSidebarOpen } from './narrow';
 import { maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
 import { state, store } from './state';
-import { app as root, showSidebar, sidebar, sidebarResizer as handle } from './ui';
+import { app as root, showSidebar, sidebarResizer as handle } from './ui';
 
 /** Dragged this close to the edge of the window, the sidebar hides. */
 const SNAP = 30;
@@ -83,8 +83,7 @@ function widthForKey(e: KeyboardEvent): number | undefined {
 
 export function listenToSidebarResizer(app: App): void {
   showSidebar.addEventListener('click', () => {
-    toggleSidebar(app);
-    sidebar.focus(); // the button is gone
+    revealSidebar(app);
   });
   handle.addEventListener('pointerdown', (e) => startDrag(app, e));
   handle.addEventListener('keydown', (e) => {

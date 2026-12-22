@@ -113,7 +113,7 @@ describe('sidebar resizer', () => {
     expect(isHidden()).toBe(true);
   });
 
-  test('a button on the edge brings the hidden sidebar back, also without the toolbar', () => {
+  test('a button brings the hidden sidebar back, also without the toolbar', () => {
     const button = $('.soroe-show-sidebar');
     expect(button.hidden).toBe(true);
     booted.api.toggleToolbar(false);
@@ -128,11 +128,24 @@ describe('sidebar resizer', () => {
     booted.api.toggleFullscreen(true);
     expect(button.hidden).toBe(false);
     booted.api.toggleToolbar(true);
-    expect(button.hidden).toBe(true);
     // the toolbar's button leaves full screen
     $('.soroe-toolbar [aria-label^="Toggle sidebar"]').click();
     expect(isHidden()).toBe(false);
     expect(booted.api.getIsFullscreen()).toBe(false);
+  });
+
+  test('the edge button also stands in for a toolbar button hidden by the config', () => {
+    const standsIn = (): boolean => $('#app').classList.contains('no-sidebar-tool');
+    expect(standsIn()).toBe(false);
+    booted.api.setOptions({ toolbar: { sidebar: { hidden: true } } });
+    booted.api.toggleNav(false);
+    expect(standsIn()).toBe(true);
+    booted.api.toggleFullscreen(true);
+    expect(standsIn()).toBe(false); // nothing over the canvas
+    booted.api.toggleFullscreen(false);
+    booted.api.setOptions({ toolbar: { sidebar: { hidden: false } } });
+    booted.api.toggleNav(true);
+    expect(standsIn()).toBe(false);
   });
 
   test('has no handle in full screen or where layoutCustomisations hides the sidebar', () => {
