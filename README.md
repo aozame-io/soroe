@@ -20,8 +20,8 @@ isolation, with the stories you already write for Storybook.
   Story files are indexed without running them ([speed](#speed)).
 - **Many renderers**: React 18/19, Preact, Vue 3, Svelte 5, Lit, hono/jsx, plain HTML and Web
   Components, plus Next.js, Nuxt, SvelteKit and Astro projects. Or bring your own renderer.
-- **Light to install**: the catalog UI uses no framework, and the testing libraries are bundled in
-  the package, so installing it adds no dependencies.
+- **Light to install**: the catalog UI is small, and it and the testing libraries are bundled in the
+  package, so installing it adds no dependencies.
 - **Testing included**: interaction tests, accessibility checks and visual regression tests, run in
   headless Chrome with `soroe test`, or with Vitest and bun test.
 

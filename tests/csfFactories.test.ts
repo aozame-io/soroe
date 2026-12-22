@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { renderTree, type SidebarProps } from '../src/client/manager/sidebar';
+import { renderTree, type SidebarProps } from '../src/client/manager/sidebarDraw';
 import { buildTree } from '../src/client/manager/sidebarTree';
 import { prepareStory, storiesOf } from '../src/compose';
 import { definePreview, extendInput } from '../src/csfFactories';
