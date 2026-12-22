@@ -1,5 +1,9 @@
 /** Puts a popup beside what it belongs to, where there is room, and keeps it there. */
 
+/** `popover`, which the types of the frameworks do not agree on. */
+export const AUTO: Record<string, string> = { popover: 'auto' };
+export const MANUAL: Record<string, string> = { popover: 'manual' };
+
 const GAP = 6;
 const px = (n: number): string => `${String(Math.round(n))}px`;
 
@@ -56,3 +60,40 @@ export function holdBeside(
     removeEventListener('resize', place);
   };
 }
+
+/** Keeps a `popover` beside the element before it while it is open. Returns what lets it go. */
+export function holdPopover(
+  panel: HTMLElement,
+  align: 'start' | 'center' | 'end',
+  onToggle?: (isOpen: boolean) => void,
+): () => void {
+  let letGo: (() => void) | undefined;
+  const toggled = (): void => {
+    letGo?.();
+    const anchor = panel.previousElementSibling;
+    const isOpen = panel.matches(':popover-open') && anchor !== null;
+    letGo = isOpen ? holdBeside(panel, anchor, { side: 'below', align }) : undefined;
+    onToggle?.(isOpen);
+  };
+  panel.addEventListener('toggle', toggled);
+  return () => {
+    panel.removeEventListener('toggle', toggled);
+    letGo?.();
+  };
+}
+
+/** Shows the list of a field below it, at least as wide, with the item at the keys in sight. */
+export function showBeside(popup: HTMLElement | null, field: HTMLElement | null) {
+  if (popup === null || field === null) return undefined;
+  popup.showPopover();
+  popup.style.minWidth = px(field.offsetWidth);
+  const letGo = holdBeside(popup, field, { side: 'below', align: 'start' });
+  popup.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest' });
+  return () => {
+    letGo();
+    if (popup.isConnected) popup.hidePopover();
+  };
+}
+
+/** For `onMouseDown`: pressing something of a field leaves the focus where the words are typed. */
+export const keepFocus = (e: { preventDefault: () => void }): void => e.preventDefault();

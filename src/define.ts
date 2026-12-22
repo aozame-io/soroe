@@ -245,6 +245,7 @@ export type Features = Partial<
   Record<
     | 'actions'
     | 'backgrounds'
+    | 'colorPicker'
     | 'componentsManifest'
     | 'controls'
     | 'highlight'

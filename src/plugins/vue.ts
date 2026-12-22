@@ -33,26 +33,34 @@ import { scopeId, setupVueStyles, styleImports } from './vueStyles';
 
 /**
  * Lets `defineProps<Props>()` use types imported from other files, as `@vitejs/plugin-vue` does.
- * With the project's own `typescript` (registered the way `vue/compiler-sfc` does) the compiler
- * resolves package imports too; without it, relative imports are still read through this `fs`.
+ * Relative imports are read through this `fs`; for package imports the compiler also asks for the
+ * project's own `typescript` (`registerTypeScript`).
  */
 const SFC_FS = {
-  fileExists: (file: string): boolean =>
-    statSync(file, { throwIfNoEntry: false })?.isFile() === true,
+  fileExists: (file: string): boolean => {
+    try {
+      return statSync(file).isFile();
+    } catch {
+      return false; // also a path below a file: the search for tsconfig.json starts there
+    }
+  },
   readFile: (file: string): string | undefined => {
     try {
-      return readFileSync(file, 'utf8');
+      return readFileSync(file, 'utf8').replace(/^\uFEFF/u, '');
     } catch {
       return undefined;
     }
   },
-  realpath: (file: string): string => realpathSync(file),
+  realpath: (file: string): string => {
+    try {
+      return realpathSync(file);
+    } catch {
+      return file;
+    }
+  },
 };
-let typescriptRegistered = false;
 type TypeScript = ReturnType<Parameters<typeof registerTS>[0]>;
 type SfcFs = typeof SFC_FS;
-/** The registered `typescript`'s `sys` (what the compiler reads files through when it has one). */
-let typescriptSys: SfcFs | undefined;
 
 /** Project files the compiler read so far: its type cache is dropped for them before a recorded compile. */
 const typeFiles = new Set<string>();
@@ -63,11 +71,9 @@ const typeFiles = new Set<string>();
  * all of them again.
  */
 function recordingFs(
-  base: SfcFs | undefined,
   read: (path: string) => void,
   compiler: { invalidateTypeCache: (file: string) => void },
-): SfcFs | undefined {
-  if (base === undefined) return undefined;
+): SfcFs {
   for (const file of typeFiles) compiler.invalidateTypeCache(file);
   const seen = (file: string): string => {
     // package types are left cached: they change only with the lockfile, which the cache key has
@@ -76,30 +82,34 @@ function recordingFs(
     return file;
   };
   return {
-    fileExists: (file) => base.fileExists(seen(file)),
-    readFile: (file) => base.readFile(seen(file)),
-    realpath: base.realpath,
+    fileExists: (file) => SFC_FS.fileExists(seen(file)),
+    readFile: (file) => SFC_FS.readFile(seen(file)),
+    realpath: SFC_FS.realpath,
   };
 }
 
-function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: string): boolean {
-  if (typescriptRegistered) return true;
+let typescriptRegistered = false;
+
+/**
+ * Gives the compiler the project's `typescript` (as `vue/compiler-sfc` does). The compiler asks for
+ * it at every imported type but uses it only for those of packages, and loading it takes longer
+ * than building a small catalog: it is loaded when the compiler first reads something from it.
+ */
+function registerTypeScript(compiler: { registerTS: typeof registerTS }, from: string): void {
+  if (typescriptRegistered) return;
   const load = createRequire(join(from, 'noop.js'));
   try {
     const path = load.resolve('typescript');
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- require() は any。vue/compiler-sfc も同じく typescript を require して渡す
-    const ts = load(path) as TypeScript;
-    compiler.registerTS(() => ts);
-    typescriptSys = {
-      fileExists: (file) => ts.sys.fileExists(file),
-      readFile: (file) => ts.sys.readFile(file),
-      realpath: (file) => ts.sys.realpath?.(file) ?? file,
-    };
+    const lazy: object = new Proxy(
+      {},
+      { get: (_target, key): unknown => Reflect.get(load(path), key) },
+    );
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- typescript そのものとして使われる Proxy
+    compiler.registerTS(() => lazy as TypeScript);
     typescriptRegistered = true;
   } catch {
     // not installed (yet): looked up again for the next file
   }
-  return typescriptRegistered;
 }
 
 /** Compiles one SFC. `source` lets a wrapping plugin (Nuxt's auto-imports) change it first. */
@@ -110,10 +120,8 @@ export async function compileSfc(
 ): Promise<{ code: string; ts: boolean }> {
   const compiler = await import('@vue/compiler-sfc');
   const { compileScript, compileTemplate, parse } = compiler;
-  // typescript's own `sys` is the fs when it is there: its module resolution needs more than SFC_FS
-  const base = registerTypeScript(compiler, dirname(path)) ? typescriptSys : SFC_FS;
-  const fs =
-    read === undefined ? (base === SFC_FS ? SFC_FS : undefined) : recordingFs(base, read, compiler);
+  registerTypeScript(compiler, dirname(path));
+  const fs = read === undefined ? SFC_FS : recordingFs(read, compiler);
   const text = source ?? (await Bun.file(path).text());
   // No source maps: the parts are joined into one module, and Bun maps the result
   const { descriptor, errors } = parse(text, { filename: path, sourceMap: false });
@@ -136,7 +144,7 @@ export async function compileSfc(
       genDefaultAs: '_sfc_main',
       sourceMap: false,
       templateOptions: { compilerOptions: { sourceMap: false } },
-      ...(fs === undefined ? {} : { fs }),
+      fs,
       // With <script setup> the template is compiled into setup() itself
       inlineTemplate: descriptor.scriptSetup !== null,
     });

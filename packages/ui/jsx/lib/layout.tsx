@@ -23,7 +23,17 @@ export function Separator() {
   return <hr className={s['line']} />;
 }
 
+export type VisuallyHiddenProps = {
+  children: ReactNode;
+  /** What changes in it is read at once. Keep it on the page while it is empty. */
+  status?: boolean;
+};
+
 /** Text for screen readers only: what the eye sees from the place or the picture. */
-export function VisuallyHidden({ children }: { children: ReactNode }) {
-  return <span className={s['hidden']}>{children}</span>;
+export function VisuallyHidden({ children, status = false }: VisuallyHiddenProps) {
+  return (
+    <span className={s['hidden']} role={status ? 'status' : undefined}>
+      {children}
+    </span>
+  );
 }

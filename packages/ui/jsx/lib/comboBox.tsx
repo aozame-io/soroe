@@ -1,0 +1,178 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { useEffect, useRef, type ReactNode } from '#jsx';
+
+import { IconButton } from '../button';
+import { TextField } from '../field';
+import { VisuallyHidden } from './layout';
+import type { ListItem } from './listNav';
+import { Options } from './options';
+import { keepFocus, MANUAL, showBeside } from './popup';
+import { Tags } from './tags';
+import { useCombo } from './useCombo';
+
+import s from './choose.module.css';
+
+type FieldProps<T extends ListItem> = {
+  /** Given by a `FormField`. */
+  id?: string;
+  'aria-label'?: string;
+  'aria-describedby'?: string | undefined;
+  invalid?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  /** What there is to choose. With `onSearch`, what was found for the words so far. */
+  items: readonly T[];
+  /** Finds the items elsewhere, such as on a server. Called for each change of the words. */
+  onSearch?: (text: string) => void;
+  /** `Searching`, while the items are on their way. */
+  loading?: string | undefined;
+  /** What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`. */
+  countText: (count: number) => string;
+  /** The name of the button that opens the list: `Show the list`. */
+  openLabel: string;
+};
+
+/** The field with its list, for both of the components below. */
+function Field<T extends ListItem>(
+  props: FieldProps<T> & {
+    combo: ReturnType<typeof useCombo<T>>;
+    value: string;
+    selected: readonly string[];
+    multiple?: boolean;
+    children?: ReactNode;
+  },
+) {
+  const { combo, value, selected, children, loading, countText, openLabel } = props;
+  const { id, invalid = false, required = false, disabled = false, placeholder = '' } = props;
+  const field = useRef<HTMLSpanElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const { open } = combo;
+  useEffect(() => (open ? showBeside(popup.current, field.current) : undefined), [open]);
+  const count = combo.shown.length;
+  const status = loading ?? countText(count);
+  const isEmpty = loading !== undefined || count === 0;
+  return (
+    <span className={s['choose']}>
+      {children}
+      <span ref={field} className={s['input-row']}>
+        <TextField
+          {...combo.input}
+          {...(id === undefined ? {} : { id })}
+          className={s['input']}
+          aria-label={props['aria-label']}
+          aria-describedby={props['aria-describedby']}
+          invalid={invalid}
+          required={required}
+          disabled={disabled}
+          placeholder={placeholder}
+          value={value}
+        />
+        <IconButton
+          className={s['toggle']}
+          icon="chevron"
+          label={openLabel}
+          tabIndex={-1}
+          disabled={disabled}
+          onMouseDown={keepFocus}
+          onClick={(e: { currentTarget: unknown }) => {
+            if (e.currentTarget instanceof Element)
+              e.currentTarget.parentElement?.querySelector('input')?.focus();
+            combo.toggle();
+          }}
+        />
+      </span>
+      <div {...MANUAL} ref={popup} className={s['popup']}>
+        <Options
+          {...combo.list}
+          aria-label={props['aria-label'] ?? openLabel}
+          aria-multiselectable={props.multiple === true ? 'true' : undefined}
+          aria-busy={loading === undefined ? undefined : 'true'}
+          selected={selected}
+          onMouseDown={keepFocus}
+        />
+        {isEmpty ? (
+          <div className={s['status']} aria-hidden="true">
+            {status}
+          </div>
+        ) : null}
+      </div>
+      {/* Always there: a screen reader only reads what changes in an element it already knows */}
+      <VisuallyHidden status>{open ? status : null}</VisuallyHidden>
+    </span>
+  );
+}
+
+export type ComboBoxProps<T extends ListItem = ListItem> = FieldProps<T> & {
+  value: T | undefined;
+  /** `undefined` when the field is emptied. */
+  onChange: (value: T | undefined) => void;
+};
+
+/**
+ * Finds one item in a long list by typing. Words that are not in the list are not kept: when the
+ * focus leaves, the field shows what was chosen.
+ */
+export function ComboBox<T extends ListItem>({ value, onChange, ...props }: ComboBoxProps<T>) {
+  const combo = useCombo<T>({
+    items: props.items,
+    onSearch: props.onSearch,
+    onChoose: onChange,
+    onEmptied: () => {
+      if (value !== undefined) onChange(undefined);
+    },
+  });
+  return (
+    <Field
+      {...props}
+      combo={combo}
+      value={combo.text ?? value?.title ?? ''}
+      selected={value === undefined ? [] : [value.id]}
+    />
+  );
+}
+
+export type MultiSelectProps<T extends ListItem = ListItem> = FieldProps<T> & {
+  /** The name of the list of what is chosen: `Chosen`. */
+  chosenLabel: string;
+  removeLabel: (title: string) => string;
+  value: readonly T[];
+  onChange: (value: T[]) => void;
+};
+
+/** Finds several items in a long list. What is chosen shows above the field, to be taken away. */
+export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
+  const { chosenLabel, removeLabel, value, onChange, ...field } = props;
+  const without = (id: string): T[] => value.filter((item) => item.id !== id);
+  const combo = useCombo<T>({
+    items: field.items,
+    onSearch: field.onSearch,
+    keepOpen: true,
+    onChoose: (item) => {
+      const others = without(item.id);
+      onChange(others.length < value.length ? others : [...value, item]);
+    },
+    onBack: () => onChange(value.slice(0, -1)),
+  });
+  return (
+    <Field
+      {...field}
+      multiple
+      combo={combo}
+      value={combo.text ?? ''}
+      selected={value.map(({ id }) => id)}
+    >
+      <span className={s['chosen']}>
+        {value.length === 0 ? null : (
+          <Tags
+            label={chosenLabel}
+            items={value}
+            removeLabel={removeLabel}
+            onRemove={(id) => onChange(without(id))}
+          />
+        )}
+      </span>
+    </Field>
+  );
+}

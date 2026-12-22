@@ -1,0 +1,86 @@
+/* A toolbar scrolls sideways, which would clip the box: fixed, at the place it would have there */
+.result {
+  position: fixed;
+  top: auto;
+  left: auto;
+  gap: var(--soroe-space-m);
+  width: 320px;
+  max-width: calc(100vw - 2 * var(--soroe-space-m));
+  padding: var(--soroe-space-l);
+  margin-top: var(--soroe-space-xs);
+  font-size: var(--soroe-text-m);
+}
+
+.head {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.head > strong {
+  flex: 1;
+}
+
+/* A checkerboard shows through a color that is not opaque */
+.swatch {
+  flex: none;
+  width: var(--soroe-control-l);
+  height: var(--soroe-control-l);
+  overflow: hidden;
+  forced-color-adjust: none;
+  background: repeating-conic-gradient(var(--soroe-border) 0 25%, var(--soroe-surface) 0 50%) 0 0 /
+    12px 12px;
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.swatch.is-small {
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+}
+
+.swatch > span {
+  display: block;
+  height: 100%;
+}
+
+.title {
+  margin: var(--soroe-space-xs) 0 0;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text-muted);
+}
+
+.rows {
+  display: grid;
+  gap: var(--soroe-space-2xs);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+}
+
+.name {
+  flex: none;
+  width: 48px;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  overflow-wrap: anywhere;
+}
+
+.against {
+  flex: 1;
+}

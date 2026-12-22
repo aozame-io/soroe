@@ -33,7 +33,7 @@ export default defineConfig({
 | `addons`                | 包名、路径或 `{ name, options }`                                                                                                                       | [插件](../addons/index.md)                                                 |
 | `experimental_indexers` | `(existing) => Indexer[]`：如何把其他格式的文件变为故事                                                                                                | [故事索引器](#story-indexers)                                              |
 | `typescript`            | `{ reactDocgen: false }` 关闭 docgen                                                                                                                   | [Docgen](../writing-docs/autodocs.md#docgen)                               |
-| `features`              | `{ actions, backgrounds, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`，默认均为 `true`               | [基本功能](../essentials/index.md)、[清单](../ai/manifests.md)             |
+| `features`              | `{ actions, backgrounds, colorPicker, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`，默认均为 `true`  | [基本功能](../essentials/index.md)、[清单](../ai/manifests.md)             |
 | `tags`                  | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                        | [标签](../writing-stories/tags.md)                                         |
 | `managerMode`           | `'light'`（默认）或 `'react'`                                                                                                                          | [Storybook 插件](../addons/storybook-addons.md)                            |
 | `refs`                  | `{ [id]: { title, url, expanded?, disable? } \| false }`。带有 `storybook.url` 的依赖包会自动添加                                                      | [组合](../sharing/composition.md)                                          |
@@ -141,4 +141,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 485082ef63c3 -->
+<!-- translated from: 9a5011edc877 -->

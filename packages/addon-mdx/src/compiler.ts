@@ -1,8 +1,8 @@
 /**
  * MDX → JS. satteri (Rust) by default: ~30× faster than @mdx-js/mdx with the same output.
- * With compile options (remark / rehype plugins…) @mdx-js/mdx, the compiler they are written for.
+ * With compile options (remark / rehype plugins…) @mdx-js/mdx, the compiler they are written for;
+ * `remark-gfm` alone, which Storybook's docs add for tables, stays with satteri: it has GFM built in.
  */
-import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Compiles one page. Relative imports in the result are absolute paths. */
@@ -30,12 +30,12 @@ const fn = (mod: unknown, key: string): Run | undefined => {
   };
 };
 
-function satteri(mdxToJs: Run): MdxCompiler {
+function satteri(mdxToJs: Run, gfm: boolean): MdxCompiler {
   return async (source, { file, jsxImportSource }) => {
     const out: unknown = await mdxToJs(source, {
       jsxImportSource,
       // On by default in satteri; off in @mdx-js/mdx and in Storybook (without remark-gfm).
-      features: { gfm: false, frontmatter: false },
+      features: { gfm, frontmatter: false },
     });
     const code = isRecord(out) ? String(out['code']) : '';
     // No baseUrl option: relative imports are resolved against the page here. Only in the module's
@@ -45,7 +45,9 @@ function satteri(mdxToJs: Run): MdxCompiler {
     return (
       head.replaceAll(MODULE_SPEC, (_m, start: string, _q: string, spec: string) => {
         const isRelative = spec.startsWith('./') || spec.startsWith('../');
-        return `${start}${JSON.stringify(isRelative ? join(dirname(file), spec) : spec)}`;
+        // through a URL, as @mdx-js/mdx's `baseUrl` does: a query (Vite's `?raw`) goes away
+        const path = isRelative ? fileURLToPath(new URL(spec, pathToFileURL(file))) : spec;
+        return `${start}${JSON.stringify(path)}`;
       }) + (body === -1 ? '' : code.slice(body))
     );
   };
@@ -66,6 +68,23 @@ function mdxJs(compile: Run, options: CompileOptions): MdxCompiler {
   };
 }
 
+/** True for `{ remarkPlugins: [remarkGfm] }`: remark-gfm's own function, without options. */
+function onlyGfm(options: CompileOptions): boolean {
+  const { remarkPlugins, ...others } = options;
+  if (Object.keys(others).length > 0 || !Array.isArray(remarkPlugins)) return false;
+  const plugins: unknown[] = remarkPlugins;
+  const entry: unknown[] = Array.isArray(plugins[0]) ? plugins[0] : plugins.slice(0, 1);
+  const [plugin] = entry;
+  return (
+    plugins.length === 1 &&
+    entry.length === 1 && // more: its options
+    typeof plugin === 'function' &&
+    plugin.name === 'remarkGfm' &&
+    // what the package does and a plugin that only has its name would not
+    String(plugin).includes('micromarkExtensions')
+  );
+}
+
 /** Literal imports, so that tools that follow imports (knip, bundlers) see both packages. */
 const IMPORTS = {
   satteri: () => import('satteri'),
@@ -82,10 +101,11 @@ export async function createMdxCompiler(
   load: Importer = (spec) => IMPORTS[spec](),
 ): Promise<MdxCompiler> {
   const errors: string[] = [];
-  if (Object.keys(options).length === 0) {
+  const gfm = onlyGfm(options);
+  if (gfm || Object.keys(options).length === 0) {
     try {
       const run = fn(await load('satteri'), 'mdxToJs');
-      if (run !== undefined) return satteri(run);
+      if (run !== undefined) return satteri(run, gfm);
       errors.push('satteri: no mdxToJs export');
     } catch (error) {
       errors.push(`satteri: ${String(error)}`);
@@ -99,7 +119,7 @@ export async function createMdxCompiler(
     errors.push(`@mdx-js/mdx: ${String(error)}`);
   }
   const why =
-    Object.keys(options).length > 0
+    Object.keys(options).length > 0 && !gfm
       ? 'mdxPluginOptions need @mdx-js/mdx'
       : 'satteri could not be loaded on this platform';
   throw new Error(

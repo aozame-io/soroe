@@ -80,6 +80,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [概要](./essentials/index.md)
 - [アクション](./essentials/actions.md)
 - [Backgrounds](./essentials/backgrounds.md)
+- [カラーピッカー](./essentials/color-picker.md)
 - [コントロール](./essentials/controls.md)
 - [Highlight](./essentials/highlight.md)
 - [Measure と Outline](./essentials/measure-and-outline.md)
@@ -146,4 +147,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: c9ed252a5d61 -->
+<!-- translated from: 8bbb334c69de -->

@@ -15,6 +15,7 @@ export default defineConfig({
 | ------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------- |
 | [アクション](./actions.md)                        | `actions`            | アクションパネル                                                                            |
 | [Backgrounds](./backgrounds.md)                   | `backgrounds`        | ツールバー                                                                                  |
+| [カラーピッカー](./color-picker.md)               | `colorPicker`        | ツールバー                                                                                  |
 | [コントロール](./controls.md)                     | `controls`           | コントロールパネル                                                                          |
 | [Highlight](./highlight.md)                       | `highlight`          | アドオンと a11y のための API                                                                |
 | インタラクション                                  | `interactions`       | インタラクションパネル（[インタラクションテスト](../writing-tests/interaction-testing.md)） |
@@ -25,4 +26,4 @@ export default defineConfig({
 [Themes](./themes.md) は、Storybook では essentials の一部ですが別のパッケージです。Soroe では、ほかの
 [同梱のアドオン](../addons/index.md#bundled-addons)と同じく、`addons` に書いて使います。
 
-<!-- translated from: 036e5bdce17c -->
+<!-- translated from: 511ee3076880 -->

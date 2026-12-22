@@ -38,7 +38,7 @@ addons.setConfig({
 | `layoutCustomisations`                | Functions that decide the layout per story (below)                                     |
 
 Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
-`storybook/viewport`, `storybook/measure-addon/tool`, `fullscreen`, `eject`, `copy`, `addons`,
+`storybook/viewport`, `storybook/measure-addon/tool`, `soroe/color-picker/tool`, `fullscreen`, `eject`, `copy`, `addons`,
 `renderTime`, and those of addons.
 
 ## Language

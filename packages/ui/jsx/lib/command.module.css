@@ -1,0 +1,18 @@
+dialog.palette {
+  width: min(560px, calc(100vw - 2 * var(--soroe-space-xl)));
+  margin-top: 12dvh;
+}
+
+.palette .field {
+  max-width: none;
+  margin-top: var(--soroe-space-m);
+}
+
+.list {
+  height: min(320px, 50dvh);
+  margin: var(--soroe-space-m) calc(-1 * var(--soroe-space-xs)) 0;
+}
+
+.none {
+  color: var(--soroe-text-muted);
+}

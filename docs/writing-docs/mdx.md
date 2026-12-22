@@ -19,7 +19,7 @@ export default defineConfig({
 Without the addon, `.mdx` files are left out of the catalog (with a warning). A main.ts copied from
 Storybook that lists `@storybook/addon-docs` (with its options) uses this addon when it is installed. The addon compiles
 pages with `satteri`, an MDX compiler written in Rust, and with `@mdx-js/mdx` when
-[remark / rehype plugins](#remark-and-rehype-plugins) are configured. Both render the same pages;
+[remark / rehype plugins](#remark-and-rehype-plugins) other than `remark-gfm` are configured. Both render the same pages;
 satteri is much faster (measured on 4 cores, Bun 1.5.0):
 
 |                                     | `@mdx-js/mdx` 3.1.1         | `satteri` 0.11.7          |
@@ -109,8 +109,8 @@ framework, so pass content to your components through props.
 ## remark and rehype plugins
 
 Pass plugins as you would to Storybook's docs addon, with `mdxPluginOptions` in the addon's options.
-satteri cannot run them, so MDX is then compiled with `@mdx-js/mdx`; install it
-(`bun add -d @mdx-js/mdx remark-gfm`):
+`remark-gfm` on its own (tables, strikethrough, task lists, footnotes) needs nothing but itself
+(`bun add -d remark-gfm`): satteri has the same syntax built in and stays the compiler.
 
 ```ts nocheck
 import { defineConfig } from '@soroe/soroe';
@@ -125,6 +125,9 @@ export default defineConfig({
   ],
 });
 ```
+
+satteri cannot run other plugins, or `remark-gfm` with options. MDX is then compiled with
+`@mdx-js/mdx`; install it as well (`bun add -d @mdx-js/mdx`).
 
 ## Notes
 

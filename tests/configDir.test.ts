@@ -104,7 +104,7 @@ describe('framework', () => {
     const vite = await load(`{ framework: '@storybook/vue3-vite' }`);
     expect([vite.renderer, vite.strictMode]).toEqual(['vue', false]);
     // neither is loaded as an addon, and `renderer` wins
-    expect(vite.addons.map((a) => a.id)).toEqual(['measure']);
+    expect(vite.addons.map((a) => a.id)).toEqual(['measure', 'colorPicker']);
     const both = await load(`{ renderer: 'lit', framework: 'react' }`);
     expect(both.renderer).toBe('lit');
   });
