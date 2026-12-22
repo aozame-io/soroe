@@ -1,11 +1,12 @@
 /** @jsxImportSource #jsx */
 /** A page made with every JSX component. `jsx.test.ts` compiles it for each framework. */
+import { CheckIcon } from '@soroe/icons';
+
 import {
   Button,
   Dialog,
   DialogActions,
   Empty,
-  Icon,
   Kbd,
   Menu,
   MenuItem,
@@ -46,7 +47,7 @@ export function createPage(useState: UseState) {
           On
         </Switch>
         <Button id="count" className="mine" onClick={() => setClicks(clicks + 1)}>
-          <Icon name="check" size="s" />
+          <CheckIcon />
           Count
         </Button>
         <Button id="open" opens="ask">

@@ -30,6 +30,7 @@ export default function Links() {
 `NavList` 显示各个页面，页面之下还可以有页面。请用 `current` 标记当前打开的页面。
 
 ```tsx file=src/MainMenu.tsx live
+import { FileTextIcon, SettingsIcon } from '@soroe/icons/react';
 import { NavList } from '@soroe/ui/react';
 
 export default function MainMenu() {
@@ -37,11 +38,11 @@ export default function MainMenu() {
     <NavList
       label="Main menu"
       items={[
-        { title: 'Orders', href: '#orders', icon: 'docs', current: true },
+        { title: 'Orders', href: '#orders', icon: <FileTextIcon />, current: true },
         {
           title: 'Settings',
           href: '#settings',
-          icon: 'cog',
+          icon: <SettingsIcon />,
           items: [
             { title: 'Shop', href: '#settings-shop' },
             { title: 'Members', href: '#settings-members' },
@@ -177,4 +178,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 38ec665aa58f -->
+<!-- translated from: 401ccf7ee5d3 -->

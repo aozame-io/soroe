@@ -1,8 +1,9 @@
 /** @jsxImportSource #jsx */
+import { GridIcon, PaletteIcon, PointerIcon, ReloadIcon, RulerIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, screen } from '@soroe/soroe/test';
 
-import { Icon, ToolButton, ToolMenu, ToolSelect, ToolSeparator } from '../index';
+import { ToolButton, ToolMenu, ToolSelect, ToolSeparator } from '../index';
 
 import s from '../../stories/layout.module.css';
 
@@ -24,10 +25,10 @@ export default meta;
 export const Buttons: StoryObj<Args> = {
   render: ({ onClick }) => (
     <div className={s['row']}>
-      <ToolButton icon="reload" label="Remount" onClick={onClick} />
+      <ToolButton icon={<ReloadIcon />} label="Remount" onClick={onClick} />
       <ToolSeparator />
-      <ToolButton icon="grid" label="Grid" active onClick={onClick} />
-      <ToolButton icon="ruler" label="Measure" disabled onClick={onClick} />
+      <ToolButton icon={<GridIcon />} label="Grid" active onClick={onClick} />
+      <ToolButton icon={<RulerIcon />} label="Measure" disabled onClick={onClick} />
     </div>
   ),
   play: async ({ canvas, userEvent, args }) => {
@@ -42,7 +43,7 @@ export const Select: StoryObj<Args> = {
   render: ({ onChange }) => (
     <ToolSelect
       label="Theme"
-      prefix={<Icon name="palette" />}
+      prefix={<PaletteIcon />}
       items={[
         { value: 'light', title: 'Light' },
         { value: 'dark', title: 'Dark' },
@@ -64,7 +65,7 @@ export const Menu: StoryObj<Args> = {
   parameters: { docs: { story: { inline: false, height: '160px' } } },
   render: ({ onChange }) => (
     <ToolMenu
-      icon="pointer"
+      icon={<PointerIcon />}
       label="Pseudo states"
       items={[
         { id: 'hover', title: ':hover', checked: true },

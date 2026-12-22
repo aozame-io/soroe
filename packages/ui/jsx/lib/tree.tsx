@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -89,7 +90,7 @@ export function Tree({ label, items, expanded, onExpand, selected, onSelect }: T
         >
           <span style={{ width: `calc(${String(level - 1)} * var(--soroe-space-xl))` }} />
           <span className={cx(s['arrow'], expanded.includes(id) && s['is-open'])}>
-            {item.children === undefined ? null : <Icon name="chevron" size="s" />}
+            {item.children === undefined ? null : <Icon name={ChevronRightIcon} size="s" />}
           </span>
           {item.icon === undefined ? null : <Icon name={item.icon} />}
           <span>{title}</span>

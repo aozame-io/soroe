@@ -1,10 +1,11 @@
 /** @jsxImportSource #jsx */
+import { SquareIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 
 import { useState } from '#jsx';
 
-import { Icon, SegmentedControl, ToggleButton, type SegmentedControlProps } from '../index';
+import { SegmentedControl, ToggleButton, type SegmentedControlProps } from '../index';
 
 /**
  * 少ない中から 1 つを選び、すぐに効かせます。
@@ -37,7 +38,7 @@ function Bold() {
   const [on, setOn] = useState(false);
   return (
     <ToggleButton pressed={on} onChange={setOn}>
-      <Icon name="outline" />
+      <SquareIcon />
       Outline
     </ToggleButton>
   );

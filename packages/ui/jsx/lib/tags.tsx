@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CloseIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
@@ -40,7 +41,7 @@ export function Tags<Id extends string>({
           <span className={s['title']}>{title}</span>
           {onRemove === undefined ? null : (
             <IconButton
-              icon="close"
+              icon={<CloseIcon />}
               label={(removeLabel ?? words.remove)(title)}
               onClick={(e: { currentTarget: unknown }) => {
                 focusNext(e.currentTarget);

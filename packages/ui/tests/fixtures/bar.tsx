@@ -1,5 +1,7 @@
 /** @jsxImportSource #jsx */
 /** A bar with tabs and menus: the JSX components that keep something open. For `jsx.test.ts`. */
+import { CloseIcon, GridIcon, PointerIcon, ResetIcon } from '@soroe/icons';
+
 import {
   MenuBody,
   MenuField,
@@ -37,12 +39,17 @@ export function createBar(useState: UseState) {
           selected={tab}
           onSelect={setTab}
         />
-        <ToolButton icon="grid" label="Grid" active={grid} onClick={() => setGrid(!grid)} />
-        <ToolButton icon="close" label="Hide" className="mine" onClick={() => setTab('a')} />
+        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton
+          icon={<CloseIcon />}
+          label="Hide"
+          className="mine"
+          onClick={() => setTab('a')}
+        />
         <ToolSeparator />
         <ToolSelect label="Theme" items={THEMES} value={theme} onChange={setTheme} />
         <ToolMenu
-          icon="pointer"
+          icon={<PointerIcon />}
           label="States"
           items={[{ id: 'hover', title: ':hover', checked: hover }]}
           onToggle={(_, on) => setHover(on)}
@@ -54,7 +61,7 @@ export function createBar(useState: UseState) {
         <MenuBody>
           <MenuItem title="Show grid" checked={grid} keys="G" onClick={() => setGrid(!grid)} />
           <MenuSeparator />
-          <MenuItem title="Reset" icon="reset" onClick={() => setTheme('')} />
+          <MenuItem title="Reset" icon={<ResetIcon />} onClick={() => setTheme('')} />
         </MenuBody>
         <output id="bar">{JSON.stringify({ tab, theme, hover, grid })}</output>
       </section>

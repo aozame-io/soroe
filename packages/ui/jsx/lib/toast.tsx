@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CloseIcon } from '#icons';
 import { useEffect, useRef, useState } from '#jsx';
 
 import { IconButton } from '../button';
@@ -44,7 +45,7 @@ export function Toast({ onClose, closeLabel, seconds = 6, actions, ...props }: T
         actions={
           <>
             {actions}
-            <IconButton icon="close" label={closeLabel ?? words.close} onClick={onClose} />
+            <IconButton icon={<CloseIcon />} label={closeLabel ?? words.close} onClick={onClose} />
           </>
         }
       />

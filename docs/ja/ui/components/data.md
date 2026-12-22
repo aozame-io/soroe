@@ -124,6 +124,7 @@ export default function Customer() {
 ## フォルダー {#folders}
 
 ```tsx file=src/Files.tsx live
+import { FolderIcon } from '@soroe/icons/react';
 import { Tree, type TreeItem } from '@soroe/ui/react';
 import { useState } from 'react';
 
@@ -131,7 +132,7 @@ const FILES: TreeItem[] = [
   {
     id: 'photos',
     title: 'Photos',
-    icon: 'folder',
+    icon: <FolderIcon />,
     children: [
       { id: 'shop', title: 'shop.jpg' },
       { id: 'team', title: 'team.jpg' },
@@ -253,4 +254,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: a5201890af02 -->
+<!-- translated from: 985efcae7714 -->

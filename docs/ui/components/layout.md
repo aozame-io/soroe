@@ -76,27 +76,4 @@ or from a picture.
 
 ## Icons
 
-```tsx file=src/Icons.tsx live
-import { Icon, Stack } from '@soroe/ui/react';
-
-const heart = {
-  svg: '<path d="M8 13.5 2.7 8.3a3.2 3.2 0 0 1 4.5-4.5l.8.8.8-.8a3.2 3.2 0 0 1 4.5 4.5Z"/>',
-};
-
-export default function Icons() {
-  return (
-    <Stack row>
-      <Icon name="search" />
-      <Icon name="cog" size="l" />
-      <Icon name={heart} />
-    </Stack>
-  );
-}
-```
-
-- An icon has the color of the text around it, and no name for screen readers. The text beside it gives the name, or the `label` of an `IconButton`
-- For your own, pass `{ svg }`: what is inside of an `<svg>` of 16×16, drawn with lines. It goes into the page as it is, so never
-  put anything in it that comes from a user
-- All built-in icons are in the [Soroe UI catalog](https://aozame-io.github.io/soroe/demo/ui/). They were drawn for the screens of Soroe, so many everyday ones are missing
-
-<!-- props: Icon -->
+Icons are a package of their own, `@soroe/icons`: [Icons](../icons.md) has the list, and how to use them in these components.

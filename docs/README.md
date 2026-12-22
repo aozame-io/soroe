@@ -133,6 +133,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Install](./ui/install.md)
 - [Theming](./ui/theming.md)
 - [Forms](./ui/forms.md)
+- [Icons](./ui/icons.md)
 - [Languages and countries](./ui/languages.md)
 - [Accessibility](./ui/accessibility.md)
 - [Components](./ui/components/index.md): [Buttons](./ui/components/buttons.md),

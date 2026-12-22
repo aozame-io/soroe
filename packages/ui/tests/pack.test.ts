@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
+import { packIcons } from '../../icons/pack';
+import { info, search } from '../../icons/src/drawings';
 import { packUi } from '../pack';
 
 warmChrome();
@@ -17,6 +19,7 @@ beforeAll(async () => {
   app = await mkdtemp(join(tmpdir(), 'soroe-react-app-'));
   await cp(join(import.meta.dir, 'fixtures/reactApp'), app, { recursive: true });
   await packUi(join(app, 'node_modules/@soroe/ui'));
+  await packIcons(join(app, 'node_modules/@soroe/icons'));
   await mkdir(join(app, 'node_modules/@types'), { recursive: true });
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
@@ -105,6 +108,17 @@ test('a component brings its own styles, and not those of the others', async () 
   expect(css).toContain('.soroe-button-btn');
   expect(css).toContain('--soroe-accent:');
   expect(css).not.toContain('.soroe-table');
+});
+
+test('a component brings only the icons it draws itself', async () => {
+  const entry = join(app, 'icons.ts');
+  await Bun.write(entry, "import { Notice } from '@soroe/ui/react';\nconsole.log(Notice);\n");
+  const { outputs } = await Bun.build({ entrypoints: [entry], external: ['react', 'react/*'] });
+  const js = await outputs.find(({ path }) => path.endsWith('.js'))?.text();
+  expect(js).toContain(info);
+  expect(js).not.toContain(search);
+  // Soroe's own screens have icons with a name (iconNames.soroe.ts), and need them all
+  expect(js).not.toContain('eyedropper');
 });
 
 test('hono/jsx on a server without a bundler: the provider writes the styles, once', async () => {

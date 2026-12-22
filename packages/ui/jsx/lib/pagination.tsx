@@ -1,5 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronLeftIcon, ChevronRightIcon, type Icon as Drawing } from '#icons';
+
 import { ariaBool } from '../aria';
 import { Icon } from '../icon';
 import { useLocale, useWords } from './context';
@@ -39,7 +41,7 @@ export function Pagination(props: PaginationProps) {
       onChange(n);
     },
   });
-  const end = (n: number, name: string, icon: 'back' | 'chevron') =>
+  const end = (n: number, name: string, icon: Drawing) =>
     n < 1 || n > count ? (
       <span className={s['page']} aria-disabled={ariaBool(true)} role="link" aria-label={name}>
         <Icon name={icon} />
@@ -52,7 +54,7 @@ export function Pagination(props: PaginationProps) {
   return (
     <nav aria-label={label}>
       <ul className={s['pages']}>
-        <li>{end(page - 1, previousLabel, 'back')}</li>
+        <li>{end(page - 1, previousLabel, ChevronLeftIcon)}</li>
         {pagesToShow(page, count).map((n, i) => (
           <li key={n ?? `gap-${String(i)}`}>
             {n === null ? (
@@ -64,7 +66,7 @@ export function Pagination(props: PaginationProps) {
             )}
           </li>
         ))}
-        <li>{end(page + 1, nextLabel, 'chevron')}</li>
+        <li>{end(page + 1, nextLabel, ChevronRightIcon)}</li>
       </ul>
     </nav>
   );

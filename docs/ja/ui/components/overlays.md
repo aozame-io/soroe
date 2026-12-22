@@ -14,6 +14,7 @@ _0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
 ## 操作の一覧 {#a-list-of-actions}
 
 ```tsx file=src/OrderMenu.tsx live=240
+import { LinkIcon, TrashIcon } from '@soroe/icons/react';
 import { Menu, MenuItem, MenuSeparator } from '@soroe/ui/react';
 import { useState } from 'react';
 
@@ -21,16 +22,16 @@ export default function OrderMenu() {
   const [starred, setStarred] = useState(false);
   return (
     <Menu label="Actions">
-      <MenuItem title="Copy the link" icon="link" onClick={() => {}} />
+      <MenuItem title="Copy the link" icon={<LinkIcon />} onClick={() => {}} />
       <MenuItem title="Starred" checked={starred} onClick={() => setStarred(!starred)} />
       <MenuSeparator />
-      <MenuItem title="Delete…" icon="clear" onClick={() => {}} />
+      <MenuItem title="Delete…" icon={<TrashIcon />} onClick={() => {}} />
     </Menu>
   );
 }
 ```
 
-`icon` を渡すと、ボタンにはアイコンが出て、ラベルは名前になります。例: `icon={<Icon name="ellipsis" />}`。一覧の中では、何のメニューかを
+`icon` を渡すと、ボタンにはアイコンが出て、ラベルは名前になります。例: `icon={<EllipsisIcon />}`。一覧の中では、何のメニューかを
 書いてください。例: `label={'Actions for ' + name}`
 
 `checked` のある項目はオンとオフを切り替え、メニューは開いたままです。値を選ぶなら [`Select`](./choosing.md) を使ってください。
@@ -83,6 +84,7 @@ export default function Rename() {
 `ConfirmDialog` は、何もしないほうのボタンにフォーカスがある状態で開きます。
 
 ```tsx file=src/DeleteFile.tsx live=260
+import { TrashIcon } from '@soroe/icons/react';
 import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
 import { useRef, useState } from 'react';
 
@@ -94,7 +96,7 @@ export default function DeleteFile() {
       <Menu label="Report.pdf">
         <MenuItem
           title="Delete…"
-          icon="clear"
+          icon={<TrashIcon />}
           onClick={() => around.current?.querySelector('dialog')?.showModal()}
         />
       </Menu>
@@ -184,6 +186,7 @@ export default function PublishHint() {
 `CommandPalette` は、打って操作を探します。ボタンと、アプリのショートカットで開けるようにします。
 
 ```tsx file=src/Commands.tsx live=420
+import { MoonIcon, PlusIcon, SearchIcon } from '@soroe/icons/react';
 import { Button, CommandPalette, Kbd, type Command } from '@soroe/ui/react';
 import { useEffect, useState } from 'react';
 
@@ -193,9 +196,9 @@ export default function Commands() {
   const [last, setLast] = useState('nothing yet');
   const run = (title: string) => () => setLast(title);
   const commands: Command[] = [
-    { id: 'new', title: 'New order', icon: 'plus', keys: 'N', onRun: run('New order') },
-    { id: 'find', title: 'Find a customer', icon: 'search', onRun: run('Find a customer') },
-    { id: 'dark', title: 'Dark theme', icon: 'moon', onRun: run('Dark theme') },
+    { id: 'new', title: 'New order', icon: <PlusIcon />, keys: 'N', onRun: run('New order') },
+    { id: 'find', title: 'Find a customer', icon: <SearchIcon />, onRun: run('Find a customer') },
+    { id: 'dark', title: 'Dark theme', icon: <MoonIcon />, onRun: run('Dark theme') },
   ];
 
   useEffect(() => {
@@ -225,4 +228,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 021b96b26eb1 -->
+<!-- translated from: 1dd93b515229 -->

@@ -1,8 +1,9 @@
 /** @jsxImportSource #jsx */
+import { CopyIcon, EllipsisIcon, PencilIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
 
-import { Icon, Menu, MenuItem, MenuSeparator, type MenuProps } from '../index';
+import { Menu, MenuItem, MenuSeparator, type MenuProps } from '../index';
 
 import s from '../../stories/layout.module.css';
 
@@ -23,8 +24,8 @@ const meta: Meta<Args> = {
   render: ({ onDuplicate, ...args }) => (
     <div className={s['menu']}>
       <Menu {...args}>
-        <MenuItem title="Duplicate" icon="copy" onClick={onDuplicate} />
-        <MenuItem title="Rename" icon="editor" onClick={onDuplicate} />
+        <MenuItem title="Duplicate" icon={<CopyIcon />} onClick={onDuplicate} />
+        <MenuItem title="Rename" icon={<PencilIcon />} onClick={onDuplicate} />
         <MenuSeparator />
         <MenuItem title="Show details" checked onClick={onDuplicate} />
       </Menu>
@@ -60,4 +61,4 @@ export const Keyboard: StoryObj<Args> = {
     await expect(canvas.getByText('Actions')).toHaveFocus();
   },
 };
-export const IconOnly: StoryObj<Args> = { args: { icon: <Icon name="ellipsis" /> } };
+export const IconOnly: StoryObj<Args> = { args: { icon: <EllipsisIcon /> } };

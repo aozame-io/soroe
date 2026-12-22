@@ -13,6 +13,13 @@
     "./tokens.css": "./src/tokens.css"
   },
   "imports": {
+    "#icon-names": {
+      "react": "./jsx/iconNames.library.ts",
+      "hono": "./jsx/iconNames.library.ts",
+      "preact": "./jsx/iconNames.library.ts",
+      "default": "./jsx/iconNames.soroe.ts"
+    },
+    "#icons": "@soroe/icons",
     "#jsx": {
       "react": "./jsx/runtime.react.ts",
       "hono": "./jsx/runtime.hono.ts",
