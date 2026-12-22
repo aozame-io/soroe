@@ -24,6 +24,40 @@ loader needs Bun to read. The plugin sets `test.include` to your stories and reg
 the end of each stories file, without changing the file. Results read like
 `src/Button.stories.tsx > Components/Button > Primary`.
 
+### Once per theme, locale or viewport
+
+`initialGlobals` sets [globals](../../essentials/toolbars-and-globals.md) for every story of the run,
+over the ones in your preview file. Define one Vitest project per value to test every story in each:
+
+```ts nocheck
+import { soroeTest } from '@soroe/soroe/vitest';
+import { defineConfig } from 'vitest/config';
+
+const project = (name: string, initialGlobals: Record<string, unknown>) => ({
+  plugins: [soroeTest({ initialGlobals })],
+  test: { name, environment: 'happy-dom' },
+});
+
+export default defineConfig({
+  test: {
+    projects: [
+      project('light', { theme: 'light' }),
+      project('dark', { theme: 'dark' }),
+      project('arabic', { locale: 'ar' }),
+    ],
+  },
+});
+```
+
+`bunx --bun vitest --project dark` runs one of them. A story's own `globals` still win. The values end
+up in the test files as JSON, so keep them plain.
+
+### Browser mode
+
+In Vitest's browser mode (Vitest 4 or later), the page is resized to the `viewport` global before each
+story, for example `initialGlobals: { viewport: { value: 'mobile1' } }`, and to 1200 × 900 without one.
+happy-dom has no layout, so there the viewport changes nothing.
+
 ## bun test
 
 No Vitest needed: register a DOM with happy-dom before the tests, and call `testAllStories()`.
@@ -48,16 +82,17 @@ await testAllStories({ tags: { exclude: ['experimental'] } });
 
 To test a single file, use `testStories(await import('./src/components/Button.stories'))`.
 
-Addons' preview parts and module mocks apply in bun test like in the catalog. For MSW, see
+Addons' preview parts apply in both, like in the catalog; module mocks apply in bun test. For MSW, see
 [Mocking network requests](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md#in-bun-test).
 
 ## Options
 
 Both take the same options:
 
-| Option         | Meaning                                          |
-| -------------- | ------------------------------------------------ |
-| `tags.include` | Only stories with at least one of these tags     |
-| `tags.exclude` | Leave out stories with any of these tags         |
-| `tags.skip`    | Report stories with any of these tags as skipped |
-| `a11y`         | `false` turns the accessibility check off        |
+| Option           | Meaning                                                |
+| ---------------- | ------------------------------------------------------ |
+| `tags.include`   | Only stories with at least one of these tags           |
+| `tags.exclude`   | Leave out stories with any of these tags               |
+| `tags.skip`      | Report stories with any of these tags as skipped       |
+| `a11y`           | `false` turns the accessibility check off              |
+| `initialGlobals` | Globals for every story of the run, over the preview's |

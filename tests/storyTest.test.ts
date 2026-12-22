@@ -10,8 +10,10 @@ import { loadConfig } from '../src/config';
 import { fn, isMock } from '../src/fn';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
 import * as vanilla from '../src/renderers/vanilla';
+import { spyOn } from '../src/spy';
 import {
   prepareStories,
+  projectPreview,
   registerStoryTests,
   runStory,
   testMode,
@@ -161,6 +163,70 @@ describe('runStory', () => {
     expect(seen).toEqual(['dark']);
   });
 
+  test('initialGlobals of the run win over the preview, the story globals over both', async () => {
+    const seen: unknown[] = [];
+    const sizes: number[][] = [];
+    const preview = {
+      globalTypes: { density: { defaultValue: 'compact' } },
+      initialGlobals: { theme: 'light', locale: 'en' },
+      decorators: [
+        (Story: () => unknown, { globals }: { globals: Record<string, unknown> }) => {
+          seen.push([globals['theme'], globals['locale'], globals['density']]);
+          return Story();
+        },
+      ],
+    };
+    const { api, tests } = recorder();
+    registerStoryTests(
+      {
+        default: { title: 'Globals', render: () => '<b>x</b>' },
+        Plain: {},
+        Pinned: { globals: { theme: 'contrast', viewport: { value: 'tablet', isRotated: true } } },
+        Off: { parameters: { viewport: { disable: true } } },
+      },
+      {
+        ...api,
+        renderer: vanilla,
+        preview,
+        initialGlobals: { theme: 'dark', viewport: { value: 'mobile1' } },
+        setViewport: async (width, height) => {
+          sizes.push([width, height]);
+        },
+      },
+    );
+    // oxlint-disable-next-line no-await-in-loop -- 記録の順番を見るので 1 つずつ走らせる
+    for (const t of tests) await t.run();
+    expect(seen).toEqual([
+      ['dark', 'en', 'compact'],
+      ['contrast', 'en', 'compact'],
+      ['dark', 'en', 'compact'],
+    ]);
+    // The story's own viewport, rotated; Storybook's 1200 × 900 without one
+    expect(sizes).toEqual([
+      [320, 568],
+      [1112, 834],
+      [1200, 900],
+    ]);
+  });
+
+  test('spies are restored before each story, unless parameters.test says otherwise', async () => {
+    const target = { value: () => 'real' };
+    const [plain, kept] = prepareStories(
+      {
+        default: { title: 'Spies', render: () => '<b>x</b>' },
+        Plain: {},
+        Kept: { parameters: { test: { restoreMocks: false } } },
+      },
+      { renderer: vanilla },
+    );
+    if (plain === undefined || kept === undefined) throw new Error('no story');
+    spyOn(target, 'value').mockReturnValue('mocked');
+    await runStory(kept, { renderer: vanilla });
+    expect(target.value()).toBe('mocked');
+    await runStory(plain, { renderer: vanilla });
+    expect(target.value()).toBe('real');
+  });
+
   test('fails on accessibility violations when a11y.test is error, unless turned off', async () => {
     const [prepared] = prepareStories(
       {
@@ -175,21 +241,48 @@ describe('runStory', () => {
   });
 });
 
+test('projectPreview: addons first, the same object for the same modules', () => {
+  const addon = { default: { initialGlobals: { theme: 'light', locale: 'en' } } };
+  const named = { parameters: { layout: 'centered' } };
+  const user = { default: { initialGlobals: { theme: 'dark' } } };
+  const preview = projectPreview([addon, named], user);
+  expect(preview).toMatchObject({
+    initialGlobals: { theme: 'dark', locale: 'en' },
+    parameters: { layout: 'centered' },
+  });
+  expect(projectPreview([addon, named], user)).toBe(preview);
+  expect(projectPreview([], undefined)).toMatchObject({ initialGlobals: {} });
+});
+
 describe('vitest plugin', () => {
   test('points test.include at the stories globs and appends the footer to stories files', async () => {
     const root = join(examples, 'react');
-    const plugin = soroeTest({ cwd: root, tags: { skip: ['wip'] } });
+    const plugin = soroeTest({
+      cwd: root,
+      tags: { skip: ['wip'] },
+      initialGlobals: { theme: 'dark' },
+    });
     expect(plugin.transform('x', join(root, 'src/components/Button.stories.tsx'))).toBeUndefined();
-    const { test: settings } = await plugin.config({ root: examples });
+    const { test: settings, optimizeDeps } = await plugin.config({ root: examples });
+    // What Vite can't discover in browser mode, because a package imports it
+    expect(optimizeDeps.include).toContain('react-dom/client');
+    expect(optimizeDeps.include).toContain('@soroe/addon-a11y > axe-core');
     expect(settings.include).toEqual(['react/src/**/*.stories.{ts,tsx}']);
     const out = plugin.transform(
       'const a = 1;',
       `${join(root, 'src/components/Button.stories.tsx')}?v=1`,
     );
     expect(out?.code).toStartWith('const a = 1;\n');
-    expect(out?.code).toContain(`import * as __wcSelf from "./Button.stories.tsx";`);
+    expect(out?.code).toContain(`import * as __wcSelf from "./Button.stories.tsx?soroe-exports";`);
     expect(out?.code).toContain('"title":"components/Button"');
     expect(out?.code).toContain('"skip":["wip"]');
+    expect(out?.code).toContain('"initialGlobals":{"theme":"dark"}');
+    // Addon previews (a11y checks, locale decorators) are part of the preview
+    expect(out?.code).toContain('import * as __wcAddon0 from ');
+    // The copy the footer imports registers nothing, or browser mode would test every story twice
+    expect(
+      plugin.transform('x', join(root, 'src/components/Button.stories.tsx?soroe-exports')),
+    ).toBeUndefined();
     expect(plugin.transform('x', join(root, 'src/components/Button.tsx'))).toBeUndefined();
     expect(plugin.transform('x', join(root, 'node_modules/x/a.stories.tsx'))).toBeUndefined();
     expect(plugin.transform('x', join(examples, 'vanilla/src/Alert.stories.ts'))).toBeUndefined();
@@ -201,7 +294,7 @@ describe('vitest plugin', () => {
     expect(settings.include.length).toBeGreaterThan(0);
     const config = await loadConfig(join(examples, 'lit'));
     const footer = storyTestFooter(join(config.root, 'src/TagInput.stories.ts'), config);
-    expect(footer).toContain('const __wcPreview = undefined;');
+    expect(footer).toContain('const __wcUser = undefined;');
     expect(footer).toContain('"title":"TagInput"');
   });
 });
