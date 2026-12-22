@@ -61,6 +61,9 @@ const SCREENS: Record<string, Screen> = {
   Controls: {},
   Actions: { open: panel(/^Actions/u) },
   Interactions: { open: panel(/^Interactions/u) },
+  Accessibility: { open: panel(/^Accessibility/u) },
+  Code: { open: panel(/^Code/u) },
+  Console: { open: panel(/^Console/u) },
   'the settings menu': {
     open: ({ page }) => page.getByRole('button', { name: 'Settings' }).click(),
   },
