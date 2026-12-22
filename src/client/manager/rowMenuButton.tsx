@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { EllipsisIcon } from '#icons';
 import { Icon, Tool } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -27,7 +28,7 @@ export function RowMenuButton({ app, n, isRoot, current }: RowMenuButtonProps) {
       }}
       onClick={(e) => openRowMenuFrom(e.currentTarget)}
     >
-      <Icon name="ellipsis" />
+      <Icon name={EllipsisIcon} />
     </Tool>
   );
 }
