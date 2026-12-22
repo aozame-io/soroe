@@ -1,5 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import {
+  ChevronUpIcon,
+  CircleXIcon,
+  PlayIcon,
+  TrashIcon,
+  WarningIcon,
+  type Icon as Drawing,
+} from '#icons';
 /** The bar of the testing widget (./testWidget.ts): run all tests, unfold the rest, filter, clear. */
 import { cx } from '#ui';
 import { Button, Icon, ToggleButton, Tool } from '#ui/jsx';
@@ -17,7 +25,7 @@ const KINDS = [
   {
     value: 'status-value:error',
     name: 'errors',
-    icon: 'fail',
+    icon: CircleXIcon,
     filter: 'error',
     label: 'Filter main navigation to show {n} tests with errors',
     show: 'Filter sidebar to show {n} tests with errors',
@@ -26,13 +34,13 @@ const KINDS = [
   {
     value: 'status-value:warning',
     name: 'warnings',
-    icon: 'warn',
+    icon: WarningIcon,
     filter: 'warning',
     label: 'Filter main navigation to show {n} tests with warnings',
     show: 'Filter sidebar to show {n} tests with warnings',
     clear: 'Clear test warning filter',
   },
-] as const satisfies { value: StatusValue; [key: string]: string }[];
+] as const satisfies { value: StatusValue; icon: Drawing; [key: string]: unknown }[];
 
 function RunAll({ running }: { running: boolean }) {
   return (
@@ -44,7 +52,7 @@ function RunAll({ running }: { running: boolean }) {
       disabled={running}
       onClick={() => command({ action: 'run', triggeredBy: 'run-all' })}
     >
-      <Icon name="play" />
+      <Icon name={PlayIcon} />
       {t(running ? 'Running…' : 'Run tests')}
     </Button>
   );
@@ -109,7 +117,7 @@ export function TestBar(props: TestBarProps) {
           aria-controls={controls}
           onClick={onToggle}
         >
-          <Icon name="up" />
+          <Icon name={ChevronUpIcon} />
         </Tool>
       ) : null}
       {KINDS.map((kind) => {
@@ -126,7 +134,7 @@ export function TestBar(props: TestBarProps) {
           disabled={running}
           onClick={onClear}
         >
-          <Icon name="clear" />
+          <Icon name={TrashIcon} />
         </Tool>
       )}
     </>

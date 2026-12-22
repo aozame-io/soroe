@@ -1,5 +1,16 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import {
+  CompareIcon,
+  ExpandIcon,
+  ExternalIcon,
+  LinkIcon,
+  PanelBottomIcon,
+  PanelLeftIcon,
+  PanelRightIcon,
+  PencilIcon,
+  ReloadIcon,
+} from '#icons';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { ComponentChildren } from '#preact';
 import { Badge, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
@@ -79,7 +90,7 @@ export function Toolbar({ app }: { app: App }) {
       {bar ? null : (
         <Core id="sidebar">
           <ToolButton
-            icon="sidebar"
+            icon={<PanelLeftIcon />}
             label={`${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`}
             onClick={() => toggleSidebar(app)}
             active={sidebarShown}
@@ -105,7 +116,7 @@ export function Toolbar({ app }: { app: App }) {
       {canCompare() ? (
         <Core id="compare">
           <ToolButton
-            icon="compare"
+            icon={<CompareIcon />}
             label={t('Compare before and after')}
             onClick={() => toggleCompare(app)}
             active={state.compare !== undefined}
@@ -114,14 +125,14 @@ export function Toolbar({ app }: { app: App }) {
       ) : null}
       <Core id="remount">
         <ToolButton
-          icon="reload"
+          icon={<ReloadIcon />}
           label={`${t('Remount component')} [${shortcutLabel('remount')}]`}
           onClick={() => app.post({ type: 'rerun' })}
         />
       </Core>
       <Core id="fullscreen">
         <ToolButton
-          icon="expand"
+          icon={<ExpandIcon />}
           label={`${t('Go full screen')} [${shortcutLabel('fullScreen')}]`}
           onClick={() => toggleFullscreen(app)}
           active={state.fullscreen}
@@ -129,7 +140,7 @@ export function Toolbar({ app }: { app: App }) {
       </Core>
       <Core id="eject">
         <ToolButton
-          icon="external"
+          icon={<ExternalIcon />}
           label={t('Open canvas in new tab')}
           onClick={() => {
             globalThis.open(iframeUrl(), '_blank');
@@ -138,7 +149,7 @@ export function Toolbar({ app }: { app: App }) {
       </Core>
       <Core id="copy">
         <ToolButton
-          icon="link"
+          icon={<LinkIcon />}
           label={t('Copy link')}
           onClick={() => void copy(location.href, t('Link copied'))}
         />
@@ -146,7 +157,7 @@ export function Toolbar({ app }: { app: App }) {
       {selectedFile() === undefined ? null : (
         <Core id="open-in-editor">
           <ToolButton
-            icon="editor"
+            icon={<PencilIcon />}
             label={`${t('Open in editor')} [${shortcutLabel('openInEditor')}]`}
             onClick={openSelectedInEditor}
           />
@@ -155,7 +166,7 @@ export function Toolbar({ app }: { app: App }) {
       {story && !bar ? (
         <Core id="addons">
           <ToolButton
-            icon={onRight() ? 'panelRight' : 'panel'}
+            icon={onRight() ? <PanelRightIcon /> : <PanelBottomIcon />}
             label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
             onClick={() => togglePanel(app)}
             active={state.panelOpen}

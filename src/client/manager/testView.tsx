@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { EyeIcon, PlayIcon, StopIcon } from '#icons';
 /**
  * "Run component tests": the title with what is going on, the buttons, and a line each for
  * interactions, coverage and accessibility. In the widget at the bottom of the sidebar for all
@@ -78,7 +79,7 @@ function RunButton({ tests, scope }: ScopedProps) {
           })
         }
       >
-        <Icon name="play" />
+        <Icon name={PlayIcon} />
       </Tool>
     );
   const done = tests.run.success + tests.run.error;
@@ -95,7 +96,7 @@ function RunButton({ tests, scope }: ScopedProps) {
       style={{ '--percentage': `${String(percentage)}%` }}
       onClick={() => command({ action: 'cancel' })}
     >
-      <Icon name="stop" />
+      <Icon name={StopIcon} />
     </Tool>
   );
 }
@@ -113,7 +114,7 @@ function WatchButton({ tests }: { tests: TestWidgetState }) {
       disabled={running}
       onClick={() => command({ action: 'watch', to: !tests.watching })}
     >
-      <Icon name="eye" />
+      <Icon name={EyeIcon} />
     </Tool>
   );
 }

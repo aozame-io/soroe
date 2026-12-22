@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Buttons at the end of the addon panel's tab bar: move it to the right / bottom, and hide it. */
+import { CloseIcon, PanelBottomIcon, PanelRightIcon } from '#icons';
 import { ToolButton } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -18,13 +19,13 @@ export function PanelTools({ app }: { app: App }) {
   return (
     <>
       <ToolButton
-        icon={right ? 'panel' : 'panelRight'}
+        icon={right ? <PanelBottomIcon /> : <PanelRightIcon />}
         label={`${position} [${shortcutLabel('panelPosition')}]`}
         className={s['panel-position']}
         onClick={() => togglePanelPosition(app)}
       />
       <ToolButton
-        icon="close"
+        icon={<CloseIcon />}
         label={`${t('Hide addon panel')} [${shortcutLabel('togglePanel')}]`}
         onClick={() => togglePanel(app)}
       />

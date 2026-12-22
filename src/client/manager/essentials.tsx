@@ -5,6 +5,7 @@
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
+import { ResetIcon, ZoomInIcon, ZoomOutIcon } from '#icons';
 import { ToolButton, ToolSeparator } from '#ui/jsx';
 
 import { isRecord } from '../../guards';
@@ -85,13 +86,17 @@ function registerTools(app: App): void {
     match: isStory,
     render: () => (
       <>
-        <ToolButton icon="zoomIn" label={t('Zoom in')} onClick={() => setZoom(state.zoom * 1.25)} />
         <ToolButton
-          icon="zoomOut"
+          icon={<ZoomInIcon />}
+          label={t('Zoom in')}
+          onClick={() => setZoom(state.zoom * 1.25)}
+        />
+        <ToolButton
+          icon={<ZoomOutIcon />}
           label={t('Zoom out')}
           onClick={() => setZoom(state.zoom / 1.25)}
         />
-        <ToolButton icon="zoomReset" label={t('Reset zoom')} onClick={() => setZoom(1)} />
+        <ToolButton icon={<ResetIcon />} label={t('Reset zoom')} onClick={() => setZoom(1)} />
         <ToolSeparator />
       </>
     ),
