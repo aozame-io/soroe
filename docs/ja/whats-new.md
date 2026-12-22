@@ -32,6 +32,7 @@ npm view @soroe/soroe dist-tags
 - [カラーピッカー](./essentials/color-picker.md)。同じ色の CSS 変数とコントラストも出ます
 - カタログの操作がすべて[キーボード](./get-started/browse-stories.md)だけでできます。サイドバーの矢印キーから、
   [ハイライトした要素](./essentials/highlight.md)のメニューまで
+- カタログの UI の新しい書体と、[好きなフォントへの変え方](./configure/theming.md#fonts)
 
 ## 0.0.3 {#003}
 
@@ -132,4 +133,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: bdfa6675743f -->
+<!-- translated from: 3c36e007c5e9 -->
