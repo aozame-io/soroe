@@ -1,0 +1,22 @@
+name: Feature request or Storybook difference
+description: Something Soroe lacks, or does differently from Storybook
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Japanese is welcome too. 日本語でも大丈夫です。
+
+        Soroe follows Storybook's behavior where it can. The [migration guide](https://github.com/aozame-io/soroe/blob/main/docs/migration.md#5-check-the-differences) lists the known differences.
+  - type: textarea
+    id: request
+    attributes:
+      label: What do you need?
+      description: What you want to do, and what Soroe does today.
+    validations:
+      required: true
+  - type: textarea
+    id: storybook
+    attributes:
+      label: How does Storybook do it?
+      description: If Storybook or one of its addons has this, link to its docs or paste an example.

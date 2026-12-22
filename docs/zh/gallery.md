@@ -7,7 +7,8 @@
 这些开源目录由我们从公开仓库自行构建，用来展示它们的故事可以在 Soroe 中运行。这些项目并未使用、审阅或认可 Soroe。
 名称和商标归各自所有者所有。每个目录都附有其中所有内容的许可证和声明，部分故事会从其他网站加载图片。
 
-如果你是其中某个项目的维护者，希望修改或移除对应的目录，请在 GitHub 上联系 [aozame-io](https://github.com/aozame-io)。
+如果你是其中某个项目的维护者，希望修改或移除对应的目录，请[提交 issue](https://github.com/aozame-io/soroe/issues/new/choose)，
+或在 GitHub 上联系 [aozame-io](https://github.com/aozame-io)。
 :::
 
 <div class="soroe-github-only">
@@ -24,4 +25,4 @@
 配置位于 [`bench/oss/overlays`](../../bench/oss/overlays)，项目所需的[少量修正](../../bench/oss/README.md#project-patches-applied-for-both-tools)也在一起。
 要在自己的项目中尝试，请参阅[从 Storybook 迁移](./migration.md)。
 
-<!-- translated from: 3f86cb81ab48 -->
+<!-- translated from: cf9c49975a48 -->
