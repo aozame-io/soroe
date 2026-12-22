@@ -35,6 +35,7 @@ import { inlineAssets, serveStyle } from '../styles/dev';
 import { styleBlockSource } from '../styles/languages';
 import { findPostcssConfig } from '../styles/postcssConfig';
 import { compileSvelteStories, isStoriesFile } from '../svelteCsf/compile';
+import { directImports } from './barrelImports';
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 
@@ -135,10 +136,13 @@ async function preprocessStyle(source: string, path: string, root: string): Prom
 export function setupSvelte(build: PluginBuilder): void {
   // Every bare import of the build comes here: answers are kept per importing folder
   const resolved = new Map<string, string | undefined>();
-  build.onResolve({ filter: BARE }, ({ path, importer }) => {
+  const svelteFile = (path: string, importer: string): string | undefined => {
     const key = `${path}\0${dirname(importer)}`;
     if (!resolved.has(key)) resolved.set(key, svelteExport(path, importer));
-    const file = resolved.get(key);
+    return resolved.get(key);
+  };
+  build.onResolve({ filter: BARE }, ({ path, importer }) => {
+    const file = svelteFile(path, importer);
     return file === undefined ? undefined : { path: file };
   });
   const root = pluginRoot(build);
@@ -164,7 +168,7 @@ export function setupSvelte(build: PluginBuilder): void {
         ...(dev && !external ? { cssHash: hashOfCss } : {}),
       });
       styles = result.css?.code ?? '';
-      return result.js.code;
+      return directImports(result.js.code, (spec) => svelteFile(spec, path));
     };
     const compiled = (read: (file: string) => void): string =>
       isStoriesFile(path)
@@ -204,7 +208,10 @@ export function setupSvelte(build: PluginBuilder): void {
     return cached(root, ['svelte-module', VERSION, path, source], async () => {
       const js = path.endsWith('.ts') ? await transpiler.transform(source) : source;
       const result = compileModule(js, { filename: path, generate: 'client' });
-      return { contents: result.js.code, loader: 'js' };
+      return {
+        contents: directImports(result.js.code, (spec) => svelteFile(spec, path)),
+        loader: 'js',
+      };
     });
   });
 }

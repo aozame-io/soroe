@@ -64,6 +64,44 @@ test('satteri: relative imports resolved in the module head only, no GFM (like S
   expect(code).not.toContain('_components.table');
 });
 
+/** What remark-gfm's function looks like: named so, and it fills `micromarkExtensions`. */
+function remarkGfm() {
+  const micromarkExtensions: unknown[] = [];
+  return { micromarkExtensions };
+}
+
+test.each([[remarkGfm], [[remarkGfm]]])(
+  'remark-gfm alone stays with satteri, which has GFM built in (%#)',
+  async (plugin) => {
+    const compile = await createMdxCompiler({ remarkPlugins: [plugin] }, only('satteri'));
+    const code = await compile('| x |\n|---|\n| ~~1~~ |', opts);
+    expect(code).toContain('_components.table');
+    expect(code).toContain('_components.del');
+  },
+);
+
+const namesake = Object.defineProperty(() => undefined, 'name', { value: 'remarkGfm' });
+test.each([
+  ['remark-gfm with options', { remarkPlugins: [[remarkGfm, { singleTilde: false }]] }],
+  ['another remark plugin beside it', { remarkPlugins: [remarkGfm, shout] }],
+  ['a rehype plugin beside it', { remarkPlugins: [remarkGfm], rehypePlugins: [shout] }],
+  ['a plugin that only has its name', { remarkPlugins: [namesake] }],
+])('%s needs @mdx-js/mdx', async (_what, options) => {
+  await expect(createMdxCompiler(options, only('satteri'))).rejects.toThrow(
+    'mdxPluginOptions need @mdx-js/mdx',
+  );
+});
+
+test.each(['satteri', '@mdx-js/mdx'])(
+  "%s: a relative import with a query (Vite's ?raw) loses it",
+  async (name) => {
+    const compile = await createMdxCompiler({}, only(name));
+    const code = await compile("import t from './a.md?raw';", opts);
+    expect(code).toContain(join(page, '../a.md'));
+    expect(code).not.toContain('?raw');
+  },
+);
+
 /** A remark plugin (unified attacher) that upper-cases every text node. */
 function shout() {
   const visit = (node: { type: string; value?: string; children?: unknown[] }): void => {

@@ -18,7 +18,7 @@ export default defineConfig({
 
 アドオンが無ければ、`.mdx` ファイルは（警告を出して）カタログから外れます。Storybook から写した main.ts に
 `@storybook/addon-docs`（とそのオプション）があり、このアドオンが入っていれば、こちらが使われます。ページのコンパイルには、
-Rust で書かれた MDX コンパイラー `satteri` を、[remark / rehype プラグイン](#remark-and-rehype-plugins)を設定した場合は
+Rust で書かれた MDX コンパイラー `satteri` を、`remark-gfm` 以外の [remark / rehype プラグイン](#remark-and-rehype-plugins)を設定した場合は
 `@mdx-js/mdx` を使います。どちらも同じページを描画しますが、satteri の方がずっと高速です（4 コア、Bun 1.5.0 で計測）。
 
 |                                     | `@mdx-js/mdx` 3.1.1            | `satteri` 0.11.7             |
@@ -106,9 +106,9 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 ## remark と rehype のプラグイン {#remark-and-rehype-plugins}
 
-Storybook の docs アドオンと同じく、アドオンのオプションの `mdxPluginOptions` でプラグインを渡します。satteri はこれらを
-実行できないので、MDX は `@mdx-js/mdx` でコンパイルされます。先に入れてください
-（`bun add -d @mdx-js/mdx remark-gfm`）。
+Storybook の docs アドオンと同じく、アドオンのオプションの `mdxPluginOptions` でプラグインを渡します。
+`remark-gfm` だけ（表、打ち消し線、タスクリスト、脚注）なら、入れるのはそれだけです（`bun add -d remark-gfm`）。
+同じ記法が satteri に組み込まれているので、コンパイラーは satteri のままです。
 
 ```ts nocheck
 import { defineConfig } from '@soroe/soroe';
@@ -124,9 +124,12 @@ export default defineConfig({
 });
 ```
 
+ほかのプラグインや、オプション付きの `remark-gfm` は satteri では実行できません。その場合 MDX は `@mdx-js/mdx` で
+コンパイルされるので、これも入れてください（`bun add -d @mdx-js/mdx`）。
+
 ## 補足 {#notes}
 
 - 開発サーバーで MDX ファイルを保存すると、そのページだけをコンパイルし直して描画します。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーは自分のレンダラーが描画します。
 
-<!-- translated from: f0ca4ec29933 -->
+<!-- translated from: 05d559266998 -->

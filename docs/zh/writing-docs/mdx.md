@@ -16,7 +16,7 @@ export default defineConfig({
 ```
 
 没有这个插件时，`.mdx` 文件不会进入目录（并显示警告）。从 Storybook 复制来的 main.ts 中如果列出了 `@storybook/addon-docs`（及其选项），
-并且安装了本插件，就会使用本插件。页面由用 Rust 编写的 MDX 编译器 `satteri` 编译；配置了
+并且安装了本插件，就会使用本插件。页面由用 Rust 编写的 MDX 编译器 `satteri` 编译；配置了 `remark-gfm` 以外的
 [remark / rehype 插件](#remark-and-rehype-plugins)时则使用 `@mdx-js/mdx`。两者渲染出的页面相同，但 satteri 快得多（在 4 核、Bun 1.5.0
 上测得）：
 
@@ -104,8 +104,9 @@ You can place a <Button label="real button" /> right in a paragraph.
 
 ## remark 和 rehype 插件 {#remark-and-rehype-plugins}
 
-与 Storybook 的 docs 插件一样，通过插件选项中的 `mdxPluginOptions` 传入。satteri 无法运行它们，因此这时 MDX 由 `@mdx-js/mdx` 编译，请先
-安装（`bun add -d @mdx-js/mdx remark-gfm`）：
+与 Storybook 的 docs 插件一样，通过插件选项中的 `mdxPluginOptions` 传入。
+如果只用 `remark-gfm`（表格、删除线、任务列表、脚注），只需安装它本身（`bun add -d remark-gfm`）：satteri 内置了相同的语法，
+编译器仍然是 satteri。
 
 ```ts nocheck
 import { defineConfig } from '@soroe/soroe';
@@ -121,9 +122,12 @@ export default defineConfig({
 });
 ```
 
+satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。这时 MDX 由 `@mdx-js/mdx` 编译，请一并安装
+（`bun add -d @mdx-js/mdx`）。
+
 ## 说明 {#notes}
 
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: f0ca4ec29933 -->
+<!-- translated from: 05d559266998 -->

@@ -34,8 +34,8 @@ The [MDX](https://github.com/aozame-io/soroe/blob/main/docs/writing-docs/mdx.md)
 [doc blocks](https://github.com/aozame-io/soroe/blob/main/docs/writing-docs/doc-blocks.md) pages have the
 details.
 
-remark / rehype plugins use Storybook's option names. They need `@mdx-js/mdx`
-(`bun add -d @mdx-js/mdx remark-gfm`), which then compiles the pages instead of satteri:
+remark / rehype plugins use Storybook's option names. `remark-gfm`
+on its own (tables, strikethrough, task lists, footnotes) works as it is, because satteri has it built in:
 
 ```ts
 import { defineConfig } from '@soroe/soroe';
@@ -50,6 +50,9 @@ export default defineConfig({
   ],
 });
 ```
+
+Other plugins, or `remark-gfm` with options, need `@mdx-js/mdx` (`bun add -d @mdx-js/mdx`), which then
+compiles the pages instead of satteri.
 
 ## License
 
