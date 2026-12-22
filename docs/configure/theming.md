@@ -101,7 +101,9 @@ the size of the package (about 5 MB for Noto Sans JP). Chinese works the same wa
 
 ## Docs pages
 
-Docs pages are light by default. Give them a theme with `parameters.docs.theme`:
+Docs pages are light or dark as the catalog is. The box behind each story stays light, unless the
+[theme](../essentials/themes.md) picked for the components is called `dark`: components without a dark mode would have
+black text on it. To give the pages a theme of their own, whatever the catalog uses, set `parameters.docs.theme`:
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -111,6 +113,8 @@ const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 
 export default preview;
 ```
+
+Differs from Storybook: there, docs pages are light until you set a theme.
 
 To switch the theme of your components rather than of the catalog, see
 [Themes](../essentials/themes.md).

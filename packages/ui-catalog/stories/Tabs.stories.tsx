@@ -5,6 +5,8 @@ import { Badge, Muted, Tab, TabList, TabPanel, Tabs, type TabsProps } from '@sor
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 同じ場所で表示を切り替えます。いつも 1 つだけ選ばれています。
  *
@@ -28,11 +30,11 @@ const meta: Meta<TabsProps> = {
 export default meta;
 
 export const Default: StoryObj<TabsProps> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('tab', { selected: true })).toHaveTextContent('Controls');
     await userEvent.click(canvas.getByRole('tab', { name: 'Actions' }));
     await expect(args.onSelect).toHaveBeenCalledWith('actions');
-  },
+  }),
 };
 
 const VIEWS = ['First', 'Second', 'Third'].map((title) => ({ id: title.toLowerCase(), title }));
@@ -50,7 +52,7 @@ function Views() {
 }
 export const Keyboard: StoryObj<TabsProps> = {
   render: () => <Views />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('tab', { name: 'First' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
@@ -62,7 +64,7 @@ export const Keyboard: StoryObj<TabsProps> = {
     await expect(await canvas.findByRole('tabpanel', { name: 'First' })).toBeVisible();
     await userEvent.tab({ shift: true });
     await expect(canvas.getByRole('tab', { name: 'First' })).not.toHaveFocus();
-  },
+  }),
 };
 
 function OwnTabs() {
@@ -81,11 +83,11 @@ function OwnTabs() {
 /** `Tabs` の引数で足りないときは、`TabList` と `Tab` で組む。 */
 export const Own: StoryObj<TabsProps> = {
   render: () => <OwnTabs />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: /Errors/u }));
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() =>
       expect(canvas.getByRole('tab', { name: /Passes/u, selected: true })).toHaveFocus(),
     );
-  },
+  }),
 };

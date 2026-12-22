@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import { Progress, Spinner, Stack, type ProgressProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 待っている間に出します。どこまで進んだか分かるなら `Progress`、分からないなら `Spinner`。
  *
@@ -16,9 +18,9 @@ const meta: Meta<ProgressProps> = {
 export default meta;
 
 export const Default: StoryObj<ProgressProps> = {
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('progressbar', { name: 'Tests' })).toHaveValue(12);
-  },
+  }),
 };
 export const Unknown: StoryObj<ProgressProps> = { render: () => <Spinner label="Loading" /> };
 export const WithText: StoryObj<ProgressProps> = {

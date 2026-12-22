@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import { Meter, Skeleton, Spinner, Stack, type MeterProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 終わりのある量が、いまどれだけかを見せます。空き容量や、使った回数など。
  *
@@ -20,11 +22,11 @@ const meta: Meta<MeterProps> = {
 export default meta;
 
 export const Default: StoryObj<MeterProps> = {
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     const meter = canvas.getByRole('meter', { name: 'Storage' });
     await expect(meter).toHaveAttribute('aria-valuenow', '3');
     await expect(meter).toHaveAttribute('aria-valuetext', '3 of 5 GB');
-  },
+  }),
 };
 export const Full: StoryObj<MeterProps> = {
   args: { value: 5, text: '5 of 5 GB: full', tone: 'danger' },

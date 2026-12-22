@@ -102,7 +102,7 @@ export function createController(o: ControllerOptions) {
     startPage('docs', entry.id, 'docs');
     docsId = entry.id;
     const timer = docsTimer(post);
-    let parameters = applyToDocs(docsRoot, globals, preview);
+    let parameters = applyToDocs(globals, preview);
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs({ ...docsOptions(entry), onLoaded: timer.start });
     } else if (entry.html === undefined) {
@@ -111,7 +111,7 @@ export function createController(o: ControllerOptions) {
       timer.start();
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
-      parameters = applyToDocs(docsRoot, globals, preview, meta);
+      parameters = applyToDocs(globals, preview, meta);
       // Storybook's `parameters.docs.page`: the project's own autodocs page
       const page = docsPage(preview, meta);
       docsCleanup = await (page === undefined

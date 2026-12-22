@@ -48,12 +48,27 @@
   margin: 0;
 }
 
+/*
+ * A dark theme of the components: a dark page and white text, for a project that colors only its
+ * components. In a layer, so that anything the project sets wins.
+ */
+@layer soroe-page {
+  :root[data-soroe-dark] {
+    color-scheme: dark;
+  }
+
+  :root[data-soroe-dark] body {
+    /* stylelint-disable-next-line soroe/known-tokens -- the dark surface, while the page has the light tokens */
+    background: var(--soroe-base-gray-850);
+  }
+}
+
 body[data-soroe-outline] #storybook-root * {
   outline: 1px solid color-mix(in srgb, var(--soroe-danger) 60%, transparent) !important;
 }
 
 /* background-size comes from the story's parameters: dom.ts */
-body[data-soroe-grid] {
+[data-soroe-grid] {
   background-image:
     linear-gradient(color-mix(in srgb, var(--soroe-accent) 12%, transparent) 1px, transparent 1px),
     linear-gradient(
@@ -93,7 +108,7 @@ body[data-soroe-grid] {
   font-family: var(--soroe-font);
 }
 
-/* `parameters.docs.theme`; without one the page's own background shows */
+/* `parameters.docs.theme`, or dark as the UI is; else the page's own background shows */
 #docs-root[data-soroe-theme] {
   background: var(--soroe-surface);
 }

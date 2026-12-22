@@ -2,6 +2,7 @@
 import { t } from '../../client/i18n';
 import { onDocsPage, storyOnly } from '../../client/manager/storyOnly';
 import { addons, toolButton, types, useGlobals } from '../../manager';
+import { INSPECT_GLOBAL } from '../devtools/shared';
 import { MEASURE_GLOBAL } from './shared';
 
 const ADDON_ID = 'storybook/measure-addon';
@@ -21,7 +22,10 @@ function MeasureTool(toggle: () => void): HTMLElement {
 addons.register(ADDON_ID, (api) => {
   const toggle = (): void => {
     if (Object.hasOwn(api.getStoryGlobals(), MEASURE_GLOBAL)) return;
-    api.updateGlobals({ [MEASURE_GLOBAL]: api.getGlobals()[MEASURE_GLOBAL] !== true });
+    const globals = api.getGlobals();
+    // Inspect (devtools addon) draws on the hovered element too: one at a time
+    const other = globals[INSPECT_GLOBAL] === true ? { [INSPECT_GLOBAL]: false } : {};
+    api.updateGlobals({ [MEASURE_GLOBAL]: globals[MEASURE_GLOBAL] !== true, ...other });
   };
   void api.setAddonShortcut('measure', {
     label: `${t('Toggle Measure')} [M]`,

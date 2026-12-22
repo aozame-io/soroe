@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 import { SearchField, type SearchFieldProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 検索の言葉を入れる欄です。
  *
@@ -19,7 +21,7 @@ export default meta;
 
 export const Default: StoryObj<SearchFieldProps> = {
   args: { onInput: fn() },
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole('searchbox', { name: 'Search' });
     await expect(canvas.queryByRole('button', { name: 'Clear' })).toBeNull();
     await userEvent.type(field, 'tab');
@@ -29,7 +31,7 @@ export const Default: StoryObj<SearchFieldProps> = {
     await expect(args.onInput).toHaveBeenCalledTimes(4);
     await userEvent.type(field, 'x{Escape}');
     await expect(field).toHaveValue('');
-  },
+  }),
 };
 export const Filled: StoryObj<SearchFieldProps> = { args: { defaultValue: 'button' } };
 export const Disabled: StoryObj<SearchFieldProps> = { args: { disabled: true } };

@@ -36,7 +36,7 @@ button.toggle[aria-pressed="true"] {
 
 .segment input:checked + .title {
   color: var(--soroe-accent);
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border-color: var(--soroe-accent);
 }
 

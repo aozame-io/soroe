@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { FormField, Popover, TextField, type PopoverProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * ボタンの横に出る、小さい面です。少しの設定や、言葉の説明を入れます。
  *
@@ -31,7 +33,7 @@ const meta: Meta<PopoverProps> = {
 export default meta;
 
 export const Default: StoryObj<PopoverProps> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Size…' });
     await userEvent.click(button);
     const panel = await canvas.findByRole('dialog', { name: 'Size' });
@@ -41,13 +43,13 @@ export const Default: StoryObj<PopoverProps> = {
     });
     await userEvent.click(button);
     await expect(panel).not.toBeVisible();
-  },
+  }),
 };
 /** 開いたままの見本。色やはみ出しを、自動の検査でも見る。 */
 export const Open: StoryObj<PopoverProps> = {
   args: { icon: <SettingsIcon />, label: 'Size' },
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Size' }));
     await expect(await canvas.findByRole('textbox', { name: 'Width' })).toBeVisible();
-  },
+  }),
 };

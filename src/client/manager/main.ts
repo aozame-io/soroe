@@ -257,12 +257,12 @@ export async function boot(): Promise<void> {
   void Promise.allSettled([index]); // a failure is reported where the index is awaited, below
   await startUi();
   startAddons(app);
-  applyTheme();
-  watchSystemTheme();
+  applyTheme(app);
+  watchSystemTheme(app);
   applyManagerConfig(true);
   onConfig(() => {
     drawToolbarOnce(() => {
-      applyTheme();
+      applyTheme(app);
       applyManagerConfig();
       applyLayout(app);
       app.renderSidebar();

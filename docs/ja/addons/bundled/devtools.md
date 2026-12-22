@@ -24,7 +24,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
   単色でない場合は表示しません
 - 要素に一致するルールで使っている CSS 変数とその値。ほかのルールで上書きされたルールの分も含みます
 
-globals の `inspect` です。
+globals の `inspect` です。検査と[計測（Measure）](../../essentials/measure-and-outline.md)は、どちらか一方だけが動きます。
+片方をオンにすると、もう片方はオフになります。
 
 ## 表示環境（Rendering） {#rendering}
 
@@ -81,4 +82,4 @@ CPU やネットワークを遅くするには、DevTools そのものが必要�
 
 `parameters: { devtools: { disable: true } }` で、2 つのツールとパネルを隠します。
 
-<!-- translated from: d5f773a74803 -->
+<!-- translated from: 76662a6e6a28 -->

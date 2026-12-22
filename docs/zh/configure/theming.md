@@ -88,7 +88,7 @@ body {
 
 ## 文档页 {#docs-pages}
 
-文档页默认为浅色。用 `parameters.docs.theme` 为其设置主题：
+文档页面与目录界面一样，为浅色或深色。故事背后的方框保持浅色，因为没有深色模式的组件会在深色背景上显示黑色文字；为组件选择名为 `dark` 的[主题](../essentials/themes.md)时，方框也会变为深色。如果要让页面使用自己的主题，不受目录界面影响，请设置 `parameters.docs.theme`：
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -99,6 +99,8 @@ const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 export default preview;
 ```
 
+**与 Storybook 的区别**：在 Storybook 中，设置主题之前文档页面始终为浅色。
+
 如果要切换的是组件而不是目录的主题，参见[主题](../essentials/themes.md)。
 
-<!-- translated from: 419caf0f69d8 -->
+<!-- translated from: 428182bc3cdf -->

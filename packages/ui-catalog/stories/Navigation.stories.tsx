@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import { Breadcrumbs, NavList, SkipLink, Steps, type NavItem } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 type Args = { items: readonly NavItem[] };
 
 /**
@@ -35,13 +37,13 @@ export default meta;
 
 export const List: StoryObj<Args> = {
   render: ({ items }) => <NavList label="Guide" items={items} />,
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('navigation', { name: 'Guide' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'Install' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-  },
+  }),
 };
 export const Trail: StoryObj<Args> = {
   render: () => (
@@ -67,11 +69,11 @@ export const InSteps: StoryObj<Args> = {
       ]}
     />
   ),
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     const [first, second] = canvas.getAllByRole('listitem');
     await expect(first).toHaveTextContent('AddressDone');
     await expect(second).toHaveAttribute('aria-current', 'step');
-  },
+  }),
 };
 export const Skip: StoryObj<Args> = {
   render: () => (
@@ -80,8 +82,8 @@ export const Skip: StoryObj<Args> = {
       <main id="content">The content.</main>
     </>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
-  },
+  }),
 };

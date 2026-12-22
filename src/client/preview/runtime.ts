@@ -7,7 +7,6 @@ import { readAnnotations } from '../../annotations';
 import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
 import { setHiddenFromAutodocs } from '../../docsStories';
 import { isRecord } from '../../guards';
-import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
@@ -16,8 +15,10 @@ import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
+import { setUpAddons } from './addonSetup';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
+import { docsTheme } from './docsTheme';
 import { isTyping, mustFind, setFeatures } from './dom';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
@@ -49,16 +50,6 @@ async function run(task: () => Promise<void>): Promise<void> {
   } catch (error) {
     console.error(error);
   }
-}
-
-function setupOf(addon: unknown): PreviewAddon['setup'] {
-  if (typeof addon !== 'object' || addon === null) return undefined;
-  const setup: unknown = Reflect.get(addon, 'setup');
-  return typeof setup === 'function'
-    ? (api) => {
-        Reflect.apply(setup, addon, [api]);
-      }
-    : undefined;
 }
 
 export type Preview = {
@@ -139,19 +130,14 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   });
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);
-  for (const addon of addons) {
-    try {
-      setupOf(addon)?.(previewApi);
-    } catch (error) {
-      console.error('[soroe] addon setup failed', error);
-    }
-  }
+  setUpAddons(addons);
 
   const select = revealing(controller);
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
         showLocale(msg.locale ?? 'en');
+        docsTheme.follow(msg.colorMode ?? 'light');
         void run(() => select(msg));
         break;
       }
@@ -165,6 +151,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       }
       case 'setGlobals': {
         void run(() => controller.setGlobals(msg.globals));
+        break;
+      }
+      case 'setColorMode': {
+        docsTheme.follow(msg.mode);
         break;
       }
       case 'indexChanged': {

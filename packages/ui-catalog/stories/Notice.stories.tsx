@@ -6,6 +6,8 @@ import { Button, IconButton, Notice, NoticeArea, Stack, type NoticeProps } from 
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 見落としてほしくない 1 文です。関係のある場所の、すぐ上に置きます。
  *
@@ -44,10 +46,10 @@ export const WithAction: StoryObj<NoticeProps & { onReload: () => void }> = {
       The page is out of date.
     </Notice>
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Reload' }));
     await expect(args.onReload).toHaveBeenCalledOnce();
-  },
+  }),
 };
 
 function Saving() {
@@ -72,9 +74,9 @@ function Saving() {
 }
 export const ForAWhile: StoryObj<NoticeProps> = {
   render: () => <Saving />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(await canvas.findByText('Everything is saved.')).toBeVisible();
-  },
+  }),
 };

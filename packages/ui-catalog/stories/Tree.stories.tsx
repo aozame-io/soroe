@@ -6,6 +6,8 @@ import { Dot, Tree, type TreeItem, type TreeProps, type TreeRow } from '@soroe/u
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 const FILES: TreeItem[] = [
   {
     id: 'src',
@@ -58,7 +60,7 @@ function Files({ expanded: first, selected: chosen, ...props }: TreeProps) {
 
 export const Default: StoryObj<TreeProps> = {
   render: (args) => <Files {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const item = (name: string) => canvas.getByRole('treeitem', { name });
     await userEvent.tab();
     await expect(item('keys.ts')).toHaveFocus();
@@ -72,7 +74,7 @@ export const Default: StoryObj<TreeProps> = {
     await waitFor(() => expect(item('button.tsx')).toHaveAttribute('aria-selected', 'true'));
     await userEvent.click(canvas.getByText('docs'));
     await waitFor(() => expect(item('docs')).toHaveAttribute('aria-expanded', 'true'));
-  },
+  }),
 };
 
 /** 状態の印やリンクを、行の中に置けます。名前にする要素は `nameId` で教えます。 */

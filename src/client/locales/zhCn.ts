@@ -47,7 +47,6 @@ export const zhCn: Messages = {
   'Automatic ({language})': '自动（{language}）',
   'Automatic ({mode})': '自动（{mode}）',
   'Back to review': '返回审查',
-  Background: '背景',
   'Because this is AI-curated, results may be inaccurate or incomplete.':
     '内容由 AI 挑选，可能不准确或不完整。',
   'Blurred vision': '视力模糊',
@@ -56,7 +55,9 @@ export const zhCn: Messages = {
   'Cannot save arg "{name}": its value cannot be written as code.':
     '无法保存 arg“{name}”：其值无法写成代码。',
   'Can’t clear statuses while tests are running': '测试运行时无法清除状态',
-  'Change the background of the preview': '更改预览背景',
+  'Change the color behind the story': '更改故事背后的颜色',
+  'Light gray': '浅灰色',
+  'Dark gray': '深灰色',
   'Change the size of the preview': '更改预览尺寸',
   'Change components to dark mode': '将组件切换到深色模式',
   'Change components to light mode': '将组件切换到浅色模式',

@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { Button, Dialog, DialogActions, type DialogProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 続ける前に答えが要るときだけ使います。
  *
@@ -33,12 +35,12 @@ const meta: Meta<DialogProps> = {
 export default meta;
 
 export const Default: StoryObj<DialogProps> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete…' }));
     const shown = await canvas.findByRole('dialog', { name: 'Delete the file?' });
     await expect(shown).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(shown).not.toBeVisible());
-  },
+  }),
 };
 export const Wide: StoryObj<DialogProps> = { args: { id: 'delete-wide', wide: true } };

@@ -46,7 +46,6 @@ export const ja = {
   'Automatic ({language})': '自動（{language}）',
   'Automatic ({mode})': '自動（{mode}）',
   'Back to review': 'レビューに戻る',
-  Background: '背景',
   'Because this is AI-curated, results may be inaccurate or incomplete.':
     'AI が選んだため、不正確な点や抜けがある可能性があります。',
   'Blurred vision': 'かすみ目',
@@ -55,7 +54,9 @@ export const ja = {
   'Cannot save arg "{name}": its value cannot be written as code.':
     'arg「{name}」の値はコードとして書き出せないため、保存できません。',
   'Can’t clear statuses while tests are running': 'テストの実行中はステータスをクリアできません',
-  'Change the background of the preview': 'プレビューの背景を変更',
+  'Change the color behind the story': 'ストーリーの後ろの色を変更',
+  'Light gray': '明るい灰色',
+  'Dark gray': '濃い灰色',
   'Change the size of the preview': 'プレビューのサイズを変更',
   'Change components to dark mode': 'コンポーネントをダークモードに切り替え',
   'Change components to light mode': 'コンポーネントをライトモードに切り替え',
@@ -99,7 +100,7 @@ export const ja = {
   'Pick another color': 'ほかの色を取る',
   'Click to pick a color. Esc cancels.': 'クリックで色を取ります。Esc でやめます。',
   'Text color': '文字の色',
-  'Background color': '背景の色',
+  'Background color': '背景色',
   'Fill color': '塗りの色',
   'Stroke color': '線の色',
   'CSS variables': 'CSS 変数',

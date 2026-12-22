@@ -144,6 +144,25 @@ describe('preview', () => {
     expect(html.classList.contains('light')).toBe(true);
   });
 
+  test('a docs page is drawn again when the mode changes, and only then', async () => {
+    writeStore({ current: 'light' });
+    const { decorators } = await import('../src/addons/darkMode/preview');
+    const { emit, off, on } = await import('../src/client/preview/hub');
+    let drawn = 0;
+    const count = (): void => {
+      drawn += 1;
+    };
+    on('updateGlobals', count);
+    decorators[0]?.(() => 'story', { parameters: {} } as unknown as StoryContext);
+    emit(DARK_MODE_EVENT_NAME, false);
+    expect(drawn).toBe(0);
+    emit(DARK_MODE_EVENT_NAME, true);
+    // The UI says it again when the page is there
+    emit(DARK_MODE_EVENT_NAME, true);
+    expect(drawn).toBe(1);
+    off('updateGlobals', count);
+  });
+
   test('useDarkMode: the saved mode, then DARK_MODE events', async () => {
     writeStore({ current: 'dark' });
     const { useDarkMode } = await import('../src/addons/darkMode/index');
@@ -154,6 +173,28 @@ describe('preview', () => {
     runEffects();
     emit(DARK_MODE_EVENT_NAME, false);
     expect(withHooks('d', context, useDarkMode)).toBe(false);
+  });
+
+  test('what is behind a story that follows the mode is dark with it', async () => {
+    writeStore({ current: 'dark' });
+    const { useDarkMode } = await import('../src/addons/darkMode/index');
+    const { withHooks } = await import('../src/previewHooks');
+    const box = document.createElement('div');
+    box.className = 'sbdocs-preview';
+    box.dataset['soroeTheme'] = 'light';
+    const canvasElement = document.createElement('div');
+    box.append(canvasElement);
+    const docs = { id: 'x--docs', viewMode: 'docs', canvasElement } as unknown as StoryContext;
+    withHooks('d', docs, useDarkMode);
+    expect(box.dataset['soroeTheme']).toBe('dark');
+    // With `parameters.docs.theme` the box is that of the page
+    delete box.dataset['soroeTheme'];
+    withHooks('d', docs, useDarkMode);
+    expect(box.dataset['soroeTheme']).toBeUndefined();
+    const alone = { id: 'x--alone', viewMode: 'story', canvasElement } as unknown as StoryContext;
+    withHooks('d', alone, useDarkMode);
+    expect(document.documentElement.dataset['soroeDark']).toBe('');
+    delete document.documentElement.dataset['soroeDark'];
   });
 
   test('useDarkMode follows the OS until a mode is saved', async () => {

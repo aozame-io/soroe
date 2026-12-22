@@ -7,3 +7,9 @@
   color: var(--soroe-text);
   background: var(--soroe-surface);
 }
+
+/* A story on its own fills the page. On a docs page it is as high as it is */
+/* stylelint-disable-next-line soroe/modules-only -- the page of Soroe, not of a component */
+:global(#storybook-root) .surface {
+  min-height: 100vh;
+}

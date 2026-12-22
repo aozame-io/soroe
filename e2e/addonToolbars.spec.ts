@@ -56,7 +56,7 @@ test.describe('addon-toolbars', () => {
     await catalog.open('react', 'path=/story/components-button--on-dark');
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
     await expect(catalog.tool('Dark mode, set by this story')).toBeDisabled();
-    await expect(catalog.toolSelect('Background')).toBeDisabled();
+    await expect(catalog.toolSelect('Background color')).toBeDisabled();
     await catalog.navigateToStory('components-button--primary');
     await expect(catalog.tool('Change components to dark mode')).toBeEnabled();
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute(
