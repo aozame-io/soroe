@@ -2,7 +2,8 @@
  * 依存の指定が揃っているかを見る（`mise run lint:deps`）。
  *
  *   1. **版は直指定**（`19.3.1`）。`^` を書かない——package.json を読んだだけで何が入るか
- *      分かる状態を保つ。上げるのは `mise run update:deps` の 1 経路にする
+ *      分かる状態を保つ。上げるのは Dependabot の週 1 の PR
+ *      （.github/dependabot.yml）か `mise run update:deps`
  *   2. ただし peerDependencies は「使う側に求める範囲」なので範囲で書く（`>=18`）
  *   3. dependencies（使う側の node_modules に入るもの）は `^` で書く。直指定だと、使う側が
  *      同じパッケージの近い版を持っているだけで 2 つ目のコピーが入り、インストールが重くなる。
