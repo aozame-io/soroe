@@ -11,6 +11,8 @@ import s from './controls.module.css';
 type Set = (value: unknown) => void;
 type Input = {
   id: string;
+  /** The name of the arg, which is in another cell. */
+  name: string;
   value: unknown;
   config: ControlConfig;
   options: readonly unknown[];
@@ -29,7 +31,7 @@ function label(config: ControlConfig, option: unknown): string {
   return config.labels?.[key] ?? key;
 }
 
-function booleanInput({ id, value, set }: Input): HTMLElement {
+function booleanInput({ id, name, value, set }: Input): HTMLElement {
   const words = h('span', null, value === true ? 'True' : 'False');
   return h(
     'label',
@@ -37,6 +39,7 @@ function booleanInput({ id, value, set }: Input): HTMLElement {
     h('input', {
       type: 'checkbox',
       id,
+      'aria-label': name,
       checked: value === true,
       onChange: (e) => {
         words.textContent = checkedOf(e) ? 'True' : 'False';
@@ -48,12 +51,13 @@ function booleanInput({ id, value, set }: Input): HTMLElement {
   );
 }
 
-function numberInput({ id, value, config, set }: Input): HTMLElement {
+function numberInput({ id, name, value, config, set }: Input): HTMLElement {
   const range = config.type === 'range';
   const out = range ? h('output', { class: s['range-value'] }, text(value)) : null;
   const input = h('input', {
     type: range ? 'range' : 'number',
     id,
+    'aria-label': name,
     class: f['input'],
     value: text(value),
     min: config.min,
@@ -68,9 +72,11 @@ function numberInput({ id, value, config, set }: Input): HTMLElement {
   return h('div', { class: s['row'] }, input, out);
 }
 
-function colorInput({ value, config, set }: Input): HTMLElement {
+function colorInput({ id, name, value, config, set }: Input): HTMLElement {
   const hex = typeof value === 'string' && HEX.test(value) ? value : '#000000';
   const field = h('input', {
+    id,
+    'aria-label': name,
     class: f['input'],
     value: text(value),
     placeholder: '#rrggbb',
@@ -78,6 +84,7 @@ function colorInput({ value, config, set }: Input): HTMLElement {
   });
   const picker = h('input', {
     type: 'color',
+    'aria-label': t('Color picker for {name}', { name }),
     value: hex,
     onInput: (e) => {
       field.value = valueOf(e);
@@ -87,6 +94,7 @@ function colorInput({ value, config, set }: Input): HTMLElement {
   const swatches = (config.presetColors ?? []).map((pc) => {
     const { color, title } = typeof pc === 'string' ? { color: pc, title: pc } : pc;
     return h('button', {
+      type: 'button',
       class: s['swatch'],
       style: `background:${color}`,
       title: title ?? color,
@@ -97,7 +105,7 @@ function colorInput({ value, config, set }: Input): HTMLElement {
   return h('div', { class: cx(s['row'], s['color']) }, picker, field, ...swatches);
 }
 
-function dateInput({ value, set }: Input): HTMLElement {
+function dateInput({ id, name, value, set }: Input): HTMLElement {
   const d =
     typeof value === 'number' || typeof value === 'string' || value instanceof Date
       ? new Date(value)
@@ -105,13 +113,15 @@ function dateInput({ value, set }: Input): HTMLElement {
   const v = d !== undefined && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
   return h('input', {
     type: 'date',
+    id,
+    'aria-label': name,
     class: f['input'],
     value: v,
     onChange: (e) => set(new Date(valueOf(e)).getTime()),
   });
 }
 
-function selectInput({ id, value, config, options, set }: Input): HTMLElement {
+function selectInput({ id, name, value, config, options, set }: Input): HTMLElement {
   const multi = config.type === 'multi-select';
   const selected = Array.isArray(value) ? (value as unknown[]) : [value];
   return h(
@@ -119,6 +129,7 @@ function selectInput({ id, value, config, options, set }: Input): HTMLElement {
     {
       class: f['input'],
       id,
+      'aria-label': name,
       multiple: multi,
       onChange: (e) => {
         if (!(e.target instanceof HTMLSelectElement)) return;
@@ -137,7 +148,7 @@ function selectInput({ id, value, config, options, set }: Input): HTMLElement {
   );
 }
 
-function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
+function optionsInput({ id, name, value, config, options, set }: Input): HTMLElement {
   const isCheck = config.type.includes('check');
   // Kept up to date here: the inputs stay on the page while the user goes through them
   let current: unknown[] = isCheck ? (Array.isArray(value) ? (value as unknown[]) : []) : [value];
@@ -147,7 +158,11 @@ function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
   };
   return h(
     'div',
-    { class: cx(f['options'], config.type.startsWith('inline') && f['is-inline']) },
+    {
+      class: cx(f['options'], config.type.startsWith('inline') && f['is-inline']),
+      role: isCheck ? 'group' : 'radiogroup',
+      'aria-label': name,
+    },
     ...options.map((o) =>
       h(
         'label',
@@ -164,30 +179,39 @@ function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
   );
 }
 
-function objectInput({ value, set }: Input): HTMLElement {
+function objectInput({ id, name, value, set }: Input): HTMLElement {
   const area = h('textarea', {
     class: cx(f['input'], f['is-code']),
+    id,
+    'aria-label': name,
+    'aria-describedby': `${id}-error`,
     spellcheck: 'false',
     rows: '3',
   });
+  const error = h('div', { id: `${id}-error`, class: s['error'], role: 'alert' });
+  const mark = (invalid: boolean): void => {
+    toggleClass(area, f['is-invalid'], invalid);
+    area.ariaInvalid = String(invalid);
+    error.textContent = invalid ? t('This is not valid JSON, so it was not applied.') : '';
+  };
   area.value = value === undefined ? '' : JSON.stringify(value, null, 2);
   area.addEventListener('change', () => {
     try {
       const parsed: unknown = area.value.trim() === '' ? undefined : JSON.parse(area.value);
       set(parsed);
-      toggleClass(area, f['is-invalid'], false);
+      mark(false);
     } catch {
-      toggleClass(area, f['is-invalid'], true);
+      mark(true);
     }
   });
-  return area;
+  return h('div', null, area, error);
 }
 
-function textInput({ id, value, set }: Input): HTMLElement {
+function textInput({ id, name, value, set }: Input): HTMLElement {
   const input =
     typeof value === 'string' && value.includes('\n')
-      ? h('textarea', { class: f['input'], rows: '3' })
-      : h('input', { class: f['input'], id, type: 'text' });
+      ? h('textarea', { class: f['input'], id, 'aria-label': name, rows: '3' })
+      : h('input', { class: f['input'], id, 'aria-label': name, type: 'text' });
   input.value = text(value);
   input.placeholder = value === undefined ? t('Edit string…') : '';
   input.addEventListener('input', () => set(input.value));
@@ -229,6 +253,7 @@ export function controlFor(
   if (config === undefined) return muted('—');
   return INPUTS[config.type]({
     id: `ctl-${idPrefix}${key}`,
+    name: at.name ?? key,
     value,
     config,
     options: at.options ?? [],

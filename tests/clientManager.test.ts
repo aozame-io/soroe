@@ -889,7 +889,7 @@ describe('manager', () => {
     key('Escape');
 
     key('1', { code: 'Digit1' });
-    expect(document.activeElement?.classList.contains('soroe-node')).toBe(true);
+    expect(document.activeElement?.getAttribute('role')).toBe('treeitem');
     key('2', { code: 'Digit2' });
     key('3', { code: 'Digit3' });
 

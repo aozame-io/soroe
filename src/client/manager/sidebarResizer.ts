@@ -9,7 +9,8 @@ import { toggleClass } from '#ui';
 import type { App } from './app';
 import { applyLayout, revealSidebar } from './layout';
 import { storeSidebarOpen } from './narrow';
-import { maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
+import { DEFAULT_NAV, maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
+import { getConfig } from './registry';
 import { state, store } from './state';
 import { app as root, showSidebar, sidebarResizer as handle } from './ui';
 
@@ -83,6 +84,19 @@ function widthForKey(e: KeyboardEvent): number | undefined {
       return undefined;
     }
   }
+}
+
+/** Wide enough for long names, where the window has the room. */
+const WIDE_NAV = 480;
+const wideNav = (): number => Math.min(WIDE_NAV, maxNavWidth());
+
+export const isNavWide = (): boolean => state.sidebarOpen && navWidth() >= wideNav();
+
+/** Without dragging: a wide sidebar, or back to the usual width. */
+export function toggleWideNav(app: App): void {
+  setNavWidth(isNavWide() ? (getConfig().navSize ?? DEFAULT_NAV) : wideNav());
+  setOpen(app, true);
+  save();
 }
 
 export function listenToSidebarResizer(app: App): void {

@@ -1,10 +1,20 @@
+import { t } from '../i18n';
 import type { App } from './app';
 import { debounce } from './dom';
 import { closeNarrowSidebar } from './narrowSidebar';
+import { sidebarData } from './sidebarData';
 import { state } from './state';
-import { search, sidebarBody } from './ui';
+import { liveText, search, sidebarBody } from './ui';
 
 import tree from './tree.module.css';
+
+/** The tree changes away from the search box, so a screen reader is told. */
+function resultsText(): string {
+  const { matches } = sidebarData();
+  if (matches === null) return '';
+  if (matches.size === 0) return t('No stories match your search.');
+  return t(matches.size === 1 ? '{n} result' : '{n} results', { n: matches.size });
+}
 
 /** The search box over the sidebar: filters while typing, Enter opens the first match, Escape clears. */
 export function listenToSearch(app: App): void {
@@ -13,6 +23,7 @@ export function listenToSearch(app: App): void {
     debounce(() => {
       state.query = search.value;
       app.renderSidebar();
+      liveText.textContent = resultsText();
     }, 60),
   );
   search.addEventListener('keydown', (e) => {

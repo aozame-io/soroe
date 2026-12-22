@@ -26,8 +26,12 @@ export class CatalogPage {
 
   /** 例のカタログを開く。`query` は `?` より後ろ（`path=/story/...&args=...` など）。 */
   async open(catalog: Catalog, query = ''): Promise<void> {
-    await this.page.goto(`${urlOf(catalog, this.mode)}/${query === '' ? '' : `?${query}`}`);
+    await this.page.goto(`${this.url(catalog)}/${query === '' ? '' : `?${query}`}`);
     await this.waitUntilLoaded();
+  }
+
+  url(catalog: Catalog): string {
+    return urlOf(catalog, this.mode);
   }
 
   /** サイドバーが出て、選んだストーリー（か docs）が描画し終わるまで待つ。 */

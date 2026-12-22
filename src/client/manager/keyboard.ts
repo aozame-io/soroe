@@ -11,6 +11,8 @@ import {
   toggleSidebar,
   toggleToolbar,
 } from './layout';
+import { isNarrow } from './narrow';
+import { closeNarrowSidebar } from './narrowSidebar';
 import { openSelectedInEditor } from './openInEditor';
 import { rootRules } from './refs';
 import { findShortcut, getConfig } from './registry';
@@ -20,10 +22,9 @@ import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebarTree';
 import { state, store } from './state';
 import { sidebarIndex } from './tagFilter';
-import { copy, iframe, panelBody, search, sidebarBody } from './ui';
+import { focusTree } from './treeKeys';
+import { copy, iframe, panelBody, search } from './ui';
 import { iframeUrl } from './url';
-
-import tree from './tree.module.css';
 
 function visibleLeaves(): IndexEntry[] {
   const index = sidebarIndex();
@@ -68,8 +69,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
       search.focus();
       search.select();
     },
-    focusNav: () =>
-      sidebarBody.querySelector<HTMLElement>(`.${tree['is-selected']}, .${tree['node']}`)?.focus(),
+    focusNav: () => void focusTree(),
     focusIframe: () => iframe.focus(),
     focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
     prevComponent: () => stepComponent(app, -1),
@@ -91,6 +91,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     goToNextLandmark: () => moveLandmark(1),
     escape: () => {
       if (isSettings(state.page)) closeSettings(app);
+      else if (isNarrow() && state.sidebarOpen) closeNarrowSidebar(app);
       else exitFullscreen(app);
     },
   };

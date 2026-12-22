@@ -10,9 +10,12 @@ import { Icon, MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
 import { t } from '../i18n';
 import type { App } from './app';
 import { actions } from './keyboard';
+import { toggleLargePanel } from './panelResizer';
+import { isPanelLarge } from './panelSize';
 import { getConfig, registry } from './registry';
 import { openSettings } from './settings';
 import { keysLabel, shortcutLabel, type ShortcutAction } from './shortcuts';
+import { isNavWide, toggleWideNav } from './sidebarResizer';
 import { state } from './state';
 
 import s from './sidebarMenu.module.css';
@@ -46,6 +49,12 @@ function items(app: App): Item[][] {
       item(t('Show sidebar'), 'toggleNav', state.sidebarOpen),
       item(t('Show toolbar'), 'toolbar', state.toolbarOpen),
       item(t('Show addons panel'), 'togglePanel', state.panelOpen),
+      { title: t('Wide sidebar'), run: () => toggleWideNav(app), checked: isNavWide() },
+      {
+        title: t('Large addons panel'),
+        run: () => toggleLargePanel(app),
+        checked: isPanelLarge(),
+      },
       item(t('Previous component or page'), 'prevComponent'),
       item(t('Next component or page'), 'nextComponent'),
       item(t('Previous story'), 'prevStory'),

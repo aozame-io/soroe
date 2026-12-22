@@ -144,7 +144,6 @@ function Filters({ change, changeStatuses }: FiltersProps) {
       <div class={s['filter-head']}>
         {active() === 0 ? (
           <Button
-            key="all"
             id="select-all"
             onClick={() => change({ included: tagItems.map((i) => i.id), excluded: [] })}
           >
@@ -152,7 +151,6 @@ function Filters({ change, changeStatuses }: FiltersProps) {
           </Button>
         ) : (
           <Button
-            key="none"
             id="deselect-all"
             onClick={() => {
               changeStatuses({ included: [], excluded: [] });
@@ -209,6 +207,7 @@ export function TagFilter({ app, open, setOpen }: TagFilterProps) {
   return (
     <>
       <Tool
+        aria-haspopup="dialog"
         aria-expanded={open ? 'true' : 'false'}
         aria-label={label}
         title={label}

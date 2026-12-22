@@ -180,7 +180,7 @@ describe('sidebar menu', () => {
     const titles = $$('.soroe-sidebar-menu .soroe-menu-title').map((t) => t.textContent);
     expect(titles.join(' | ')).toBe(
       'About soroe | Keyboard shortcuts | Language | Show sidebar | Show toolbar | Show addons panel | ' +
-        'Previous component or page | Next component or page | Previous story | Next story | ' +
+        'Wide sidebar | Large addons panel | Previous component or page | Next component or page | Previous story | Next story | ' +
         'Collapse all | Say hi',
     );
     expect(item('Show toolbar').getAttribute('aria-checked')).toBe('true');
@@ -215,13 +215,13 @@ describe('F6 landmarks', () => {
   test('moves the focus between sidebar, preview and panel, skipping hidden ones', () => {
     (document.activeElement as HTMLElement | null)?.blur();
     key('F6');
-    expect(document.activeElement?.classList.contains('soroe-leaf')).toBe(true);
+    expect(document.activeElement?.getAttribute('role')).toBe('treeitem');
     key('F6');
     expect(document.activeElement).toBe($('.soroe-iframe'));
     key('F6');
     expect(document.activeElement).toBe($('.soroe-panel'));
     key('F6');
-    expect(document.activeElement?.classList.contains('soroe-leaf')).toBe(true);
+    expect(document.activeElement?.getAttribute('role')).toBe('treeitem');
     key('F6', { shiftKey: true });
     expect(document.activeElement).toBe($('.soroe-panel'));
     (document.activeElement as HTMLElement | null)?.blur();
@@ -229,6 +229,9 @@ describe('F6 landmarks', () => {
     expect(document.activeElement).toBe($('.soroe-panel'));
     // on a page, the page is the main landmark
     key(',', { code: 'Comma', ctrlKey: true });
+    expect(document.activeElement).toBe($('.soroe-page'));
+    key('F6');
+    expect(document.activeElement?.getAttribute('role')).toBe('treeitem');
     key('F6', { shiftKey: true });
     expect(document.activeElement).toBe($('.soroe-page'));
     key('Escape');

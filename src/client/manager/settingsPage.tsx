@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
+import { useEffect, useRef } from '#preact';
 import { ButtonLink, Choice, Choices, Icon, Muted, Tabs, Tool } from '#ui/jsx';
 
 import { isLocale, LANGUAGES, t } from '../i18n';
@@ -81,9 +82,16 @@ type SettingsPageProps = {
 
 export function SettingsPage({ tab, tabs, onSelect, onShowSidebar, onClose }: SettingsPageProps) {
   const Page = PAGES[tab];
+  const barRef = useRef<HTMLDivElement>(null);
+  // The row of tabs scrolls in a narrow window
+  useEffect(() => {
+    barRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
   return (
     <div class={s['settings']} data-page="settings">
-      <div class={s['settings-bar']}>
+      <div ref={barRef} class={s['settings-bar']}>
         {/* The canvas's toolbar is not on this page */}
         <Tool
           className={shell['sidebar-tool']}

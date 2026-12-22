@@ -119,7 +119,6 @@ export const ja = {
   Dismiss: '閉じる',
   Documentation: 'ドキュメント',
   'Drag or use ← → to resize': 'ドラッグまたは ← → キーで幅を変更',
-  'Drag to resize': 'ドラッグしてサイズを変更',
   'Edit string…': '文字列を入力…',
   Exclude: '除外',
   'Exclude {kind}: {title}': '{kind}を除外: {title}',
@@ -412,6 +411,16 @@ export const ja = {
   '{n}d ago': '{n} 日前',
   '{n}h ago': '{n} 時間前',
   '{n}m ago': '{n} 分前',
+  'Drag or use the arrow keys to resize': 'ドラッグか矢印キーでサイズを変更',
+  'Addon panel resize handle': 'アドオンパネルのサイズを変えるハンドル',
+  'Wide sidebar': 'サイドバーを広くする',
+  'Large addons panel': 'アドオンパネルを大きくする',
+  'Another command already has these keys.': 'このキーはほかのコマンドで使われています。',
+  'Color picker for {name}': '{name} の色を選ぶ',
+  'This is not valid JSON, so it was not applied.': 'JSON として正しくないため、反映していません。',
+  '{n} result': '{n} 件見つかりました',
+  '{n} results': '{n} 件見つかりました',
+  Toolbar: 'ツールバー',
 } as const satisfies Record<string, string>;
 
 export type MessageKey = keyof typeof ja;

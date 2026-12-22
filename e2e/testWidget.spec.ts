@@ -25,7 +25,7 @@ test.describe('testing widget', () => {
     const row = catalog.page.locator(`${part('row')}:has(> ${part('node')})`).first();
     await row.hover();
     await row.getByRole('button', { name: 'Open context menu' }).click();
-    const menu = catalog.page.getByRole('menu', { name: 'Context menu' });
+    const menu = catalog.page.getByRole('dialog', { name: 'Context menu' });
     await menu.getByRole('button', { name: 'Start test run' }).click();
     await expect(menu).toContainText(/Testing…|Starting…/u);
     await expect(menu).toContainText(/Ran \d+ tests? just now/u, { timeout: 20_000 });

@@ -8,7 +8,6 @@ import type { App } from './app';
 import { togglePanel, togglePanelPosition } from './layout';
 import { shortcutLabel } from './shortcuts';
 import { state } from './state';
-import { toolbar } from './ui';
 
 import s from './shell.module.css';
 
@@ -27,13 +26,7 @@ export function PanelTools({ app }: { app: App }) {
       <ToolButton
         icon="close"
         label={`${t('Hide addon panel')} [${shortcutLabel('togglePanel')}]`}
-        onClick={() => {
-          togglePanel(app);
-          // The button is gone with the panel: go on from the one that brings it back
-          toolbar
-            .querySelector<HTMLElement>(`[aria-label^="${t('Toggle addons panel')}"]`)
-            ?.focus();
-        }}
+        onClick={() => togglePanel(app)}
       />
     </>
   );

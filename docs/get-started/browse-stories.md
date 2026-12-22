@@ -102,6 +102,14 @@ Change them on the Keyboard shortcuts page (`?path=/settings/shortcuts`): click 
 new keys, or press `Backspace` to go back to the default. Your choices are saved in the browser.
 `F6` cannot be changed.
 
+Everything in the catalog works without a mouse (added after 0.1.0-alpha.3):
+
+- **Sidebar tree**: `↑` and `↓` go through the rows, `→` opens a group or goes into it, `←` closes it
+  or goes to its parent, `Enter` opens a story. `Tab` goes on to the row's menu button.
+- **Edges of the sidebar and the panel**: focus the edge and press the arrow keys, with `⇧` for bigger
+  steps. **Wide sidebar** and **Large addons panel** in the gear menu do the same without dragging.
+- **Menus**: the arrow keys and first letters move, `Esc` closes the menu and goes back to its button.
+
 ## Light and dark
 
 The catalog follows your operating system's light or dark setting. To brand it or force one scheme,

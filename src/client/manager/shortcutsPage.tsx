@@ -67,11 +67,13 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
   /** The keys to save when the field is left. The event that leaves it can come before a redraw. */
   const pendingRef = useRef<KeyCollection | undefined>(undefined);
   const onKeyDown = (e: KeyboardEvent & { currentTarget: HTMLInputElement }): void => {
+    if (e.key === 'Tab') return; // to the next field, which saves this one
     e.preventDefault();
     e.stopPropagation();
     if (e.key === 'Backspace') {
       restoreShortcut(id);
-      e.currentTarget.blur();
+      pendingRef.current = undefined;
+      setEditing({ mark: 'valid' });
       return;
     }
     const keys = eventToShortcut({
@@ -86,6 +88,7 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
     pendingRef.current = taken ? undefined : keys;
     setEditing({ typed: keysLabel(keys), ...(taken ? { mark: 'error' } : {}) });
   };
+  const errorId = `soroe-shortcut-error-${id}`;
   return (
     <div class={s['shortcut-row']}>
       <span>{label}</span>
@@ -93,6 +96,7 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
         class={cx(s['shortcut-input'], mark === 'error' && s['is-error'])}
         aria-label={label}
         aria-invalid={mark === 'error' ? 'true' : 'false'}
+        aria-describedby={mark === 'error' ? errorId : undefined}
         value={typed ?? keysLabel(keysOf(id, defaults))}
         placeholder={t('Type keys')}
         spellcheck={false}
@@ -112,6 +116,11 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
       <span class={s['shortcut-mark']} aria-hidden="true">
         {mark === 'valid' ? '✓' : ''}
       </span>
+      {mark === 'error' ? (
+        <span id={errorId} class={s['shortcut-error']} role="alert">
+          {t('Another command already has these keys.')}
+        </span>
+      ) : null}
     </div>
   );
 }
