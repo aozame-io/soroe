@@ -18,6 +18,8 @@ export type ColorPickerProps = {
   onChange: (value: string) => void;
   /** The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`. */
   partLabels: { h: string; s: string; v: string; hex: string };
+  /** For the digits that screen readers hear: `ar-EG`. */
+  locale?: string;
   /** Colors to take at once, such as those of the brand. */
   swatches?: Swatches;
 };
@@ -25,7 +27,6 @@ export type ColorPickerProps = {
 const NONE: Swatches = [];
 const PARTS = ['h', 's', 'v'] as const;
 const MAX = { h: 360, s: 100, v: 100 };
-const UNIT = { h: '°', s: '%', v: '%' };
 const STOPS = [0, 1, 2, 3, 4, 5, 6];
 
 /** Any color, by its hue, saturation and brightness, or by its code. */
@@ -34,6 +35,7 @@ export function ColorPicker({
   value,
   onChange,
   partLabels,
+  locale = 'en',
   swatches = NONE,
 }: ColorPickerProps) {
   const id = useId();
@@ -42,6 +44,10 @@ export function ColorPicker({
   const [typed, setTyped] = useState<string | undefined>(undefined);
   const color = parseHex(value) ?? '#000000';
   const hsv = moved !== undefined && hexOf(moved) === color ? moved : hsvOf(color);
+  const words = {
+    turn: new Intl.NumberFormat(locale, { style: 'unit', unit: 'degree', unitDisplay: 'narrow' }),
+    share: new Intl.NumberFormat(locale, { style: 'unit', unit: 'percent' }),
+  };
   /** The colors along a slider. */
   const along = (part: (typeof PARTS)[number]): string[] =>
     STOPS.map((stop) => {
@@ -70,7 +76,7 @@ export function ColorPicker({
             max={MAX[part]}
             value={Math.round(hsv[part])}
             aria-label={partLabels[part]}
-            aria-valuetext={String(Math.round(hsv[part])) + UNIT[part]}
+            aria-valuetext={words[part === 'h' ? 'turn' : 'share'].format(Math.round(hsv[part]))}
             onInput={(e: FieldEvent) => {
               const next = { ...hsv, [part]: Number(inputOf(e)?.value) };
               setMoved(next);
@@ -87,6 +93,7 @@ export function ColorPicker({
           className={s['hex']}
           aria-label={partLabels.hex}
           autoComplete="off"
+          dir="ltr"
           invalid={typed !== undefined && parseHex(typed) === undefined}
           value={typed ?? color}
           onInput={(e: FieldEvent) => {

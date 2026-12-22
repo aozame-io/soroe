@@ -1,5 +1,4 @@
 /* At the end of a row: the list grows to the other side */
 .is-end {
-  right: 0;
-  left: auto;
+  inset-inline: auto 0;
 }

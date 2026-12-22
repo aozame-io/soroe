@@ -39,7 +39,8 @@ export function FormField({ id: given, label, required, hint, error, children }:
   const invalid = isShown(error);
   return (
     <div className={s['form-field']}>
-      <label className={s['label']} htmlFor={id}>
+      {/* Named, for a control of several parts, such as a date */}
+      <label className={s['label']} id={`${id}-label`} htmlFor={id}>
         {label}
         {required === undefined ? null : <span className={s['required']}>{required}</span>}
       </label>

@@ -11,6 +11,7 @@ const { jsx, render } = await import('#preact');
 const { useState } = await import('#jsx');
 const ui = await import('../packages/ui/jsx/index');
 const dates = await import('../packages/ui/jsx/lib/dates');
+const calendars = await import('../packages/ui/jsx/lib/calendars');
 
 afterEach(() => render(null, document.body));
 const draw = async (view: ComponentChildren): Promise<void> => {
@@ -32,7 +33,7 @@ const click = async (selector: string): Promise<void> => {
 test('the keys of a calendar', () => {
   const from = '2026-12-22'; // a Tuesday
   const to = (key: string, shift = false, rtl = false): string | undefined =>
-    dates.dayAt(key, from, { shift, rtl, weekStart: 1 });
+    calendars.dayAt(key, from, { shift, rtl, weekStart: 1 });
   expect(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map((key) => to(key))).toEqual([
     '2026-12-21',
     '2026-12-23',
@@ -52,8 +53,8 @@ test('the keys of a calendar', () => {
 test('the days stay in the years a date field has', () => {
   expect(dates.addDays('0001-01-01', -1)).toBe('0001-01-01');
   expect(dates.addDays('9999-12-31', 1)).toBe('9999-12-31');
-  expect(dates.addMonths('0001-01-05', -1)).toBe('0001-01-01');
-  expect(dates.addMonths('9999-12-05', 1)).toBe('9999-12-31');
+  expect(calendars.addMonths('0001-01-05', -1)).toBe('0001-01-01');
+  expect(calendars.addMonths('9999-12-05', 1)).toBe('9999-12-31');
   expect(dates.within('2026-01-05', '2026-01-10')).toBe('2026-01-10');
   expect(dates.within('2026-01-05', undefined, '2026-01-01')).toBe('2026-01-01');
   expect(dates.localToday(new Date(2026, 0, 2, 23, 59))).toBe('2026-01-02');
@@ -190,9 +191,9 @@ describe('the fields', () => {
     const value = { start: '2026-12-10', end: '2026-12-01' };
     const labels = { openLabel: 'Open', endLabels: ['From', 'To'], hints: ['1', '2'] } as const;
     await draw(jsx(ui.DateRangePicker, { ...LABELS, ...labels, value, onChange }));
-    expect(get('input[aria-label="From"]').getAttribute('aria-invalid')).toBe('true');
-    type('To', '2026-12-12');
-    type('From', '');
+    expect(get('input[aria-label="day From"]').getAttribute('aria-invalid')).toBe('true');
+    type('day To', '12');
+    type('month From', '');
     await click('[data-day="2026-12-20"]');
     await click('[data-day="2026-12-21"]');
     expect(onChange.mock.calls).toEqual([

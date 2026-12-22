@@ -101,6 +101,7 @@ export type CodeFieldProps = FieldProps & {
 export function CodeField({ length = 6, ...props }: CodeFieldProps) {
   return (
     <TextField
+      dir="ltr"
       inputMode="numeric"
       autoComplete="one-time-code"
       pattern={`[0-9]{${String(length)}}`}

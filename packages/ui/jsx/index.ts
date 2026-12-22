@@ -78,6 +78,7 @@ export {
   type DateRange,
   type RangeCalendarProps,
 } from './lib/calendar';
+export { todayIn } from './lib/dates';
 export { DateField, TimeField, type DateFieldProps, type TimeFieldProps } from './lib/dateField';
 export {
   DatePicker,

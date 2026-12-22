@@ -45,7 +45,7 @@
 /* Clicks go through where there is no notice */
 .notices {
   position: fixed;
-  right: var(--soroe-space-xl);
+  inset-inline-end: var(--soroe-space-xl);
   bottom: var(--soroe-space-xl);
   z-index: var(--soroe-layer-popup);
   display: grid;
