@@ -1,6 +1,7 @@
 /** The menu the highlight overlay opens when a highlighted element with a `menu` is clicked. */
 import type { HighlightIcon, HighlightMenuItem } from '../../highlightApi';
-import { type Box, MAX_Z_INDEX, menuFor } from './highlightBoxes';
+import { type Box, MAX_Z_INDEX, menuFor, type Point } from './highlightBoxes';
+import { boxLabel, keepMenuFocus } from './highlightKeys';
 
 export const MENU_ID = 'storybook-highlights-menu';
 
@@ -18,7 +19,9 @@ const MENU_CSS = `
 #${MENU_ID} li{padding:0 4px;margin:0}
 #${MENU_ID} li>:not(ul){display:flex;align-items:center;gap:8px;padding:8px;margin:0;border-radius:4px}
 #${MENU_ID} button{width:100%;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
-#${MENU_ID} button:hover{background:rgb(2 156 253/7%);color:#029cfd}
+#${MENU_ID} button:hover{background:rgb(2 156 253/7%);color:#0b5cad}
+#${MENU_ID} button:focus-visible,#${MENU_ID}:focus-visible{outline:2px solid #0b5cad;outline-offset:-2px}
+[data-highlight-id]:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #0b5cad!important}
 #${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:16px}
 #${MENU_ID} svg{flex-shrink:0;color:#73828c}
 #${MENU_ID} .menu-list{border-top:1px solid rgb(38 85 115/15%)}
@@ -120,17 +123,26 @@ function menuItem(box: Box, item: HighlightMenuItem, actions: MenuActions): HTML
   ]);
 }
 
-/** Fills the menu for the clicked boxes; `undefined` when nothing is open. */
+type OpenMenu = { point: Point; targets: Box[]; selected: Box | undefined };
+
+/** Fills the menu for the chosen boxes; `undefined` when nothing is open. */
 export function renderMenu(
   root: HTMLElement,
-  open: { point: { x: number; y: number }; targets: Box[]; selected: Box | undefined } | undefined,
+  open: OpenMenu | undefined,
   actions: MenuActions,
 ): void {
   let menu = root.querySelector<HTMLElement>(`#${MENU_ID}`);
   if (menu === null) {
-    menu = el('div', { id: MENU_ID, role: 'menu', popover: 'manual' });
+    menu = el('div', { id: MENU_ID, role: 'dialog', tabindex: '-1', popover: 'manual' });
     root.append(el('style', {}, [MENU_CSS]), menu);
   }
+  const shown = menu;
+  keepMenuFocus(shown, () => {
+    fillMenu(shown, open, actions);
+  });
+}
+
+function fillMenu(menu: HTMLElement, open: OpenMenu | undefined, actions: MenuActions): void {
   menu.replaceChildren();
   if (open === undefined || open.targets.length === 0) {
     hidePopover(menu);
@@ -138,6 +150,8 @@ export function renderMenu(
     return;
   }
   const list = open.selected === undefined ? open.targets : [open.selected];
+  const [first] = list;
+  if (first !== undefined) menu.setAttribute('aria-label', boxLabel(first.element));
   menu.append(elementList(list, open.selected, actions));
   const [single] = list.length === 1 ? list : [];
   const groups = single === undefined ? [] : menuFor(single);

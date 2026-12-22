@@ -23,6 +23,12 @@ export type Box = Highlight & {
 
 export type Point = { x: number; y: number };
 
+/** Page coordinates of a mouse event (`pageX` is the same, but not every DOM implements it). */
+export const pagePoint = (e: MouseEvent): Point => ({
+  x: e.clientX + window.scrollX,
+  y: e.clientY + window.scrollY,
+});
+
 /** Hit areas are at least this big, so tiny elements can still be clicked (as in Storybook). */
 const MIN_TOUCH_AREA_SIZE = 28;
 export const MAX_Z_INDEX = 2_147_483_647;

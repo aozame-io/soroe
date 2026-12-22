@@ -138,6 +138,7 @@ These pages are written in Japanese:
 
 - [PLAN.md](./PLAN.md): design decisions
 - [STORYBOOK-PARITY.md](./STORYBOOK-PARITY.md): feature-by-feature comparison with Storybook
+- [ACCESSIBILITY.md](./ACCESSIBILITY.md): how Soroe's own screens meet WCAG 2.2 AA, criterion by criterion
 - [_translations.md](./_translations.md): how the Japanese and Chinese pages are kept up to date
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and

@@ -35,5 +35,8 @@ export function hideButtons(): void {
 `menu` adds a popover when an outlined element is clicked, with items of your own. Highlights are drawn
 in the top layer, above dialogs and popovers, and are removed when another story is selected.
 
+With the keyboard, Tab goes to each highlighted element that has a menu. Enter or Space opens the menu, and
+Escape closes it.
+
 Turn it off for some stories with `parameters.highlight.disable`, or everywhere with
 `features: { highlight: false }`.

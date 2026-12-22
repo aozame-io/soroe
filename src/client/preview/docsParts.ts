@@ -1,7 +1,7 @@
 /** DOM building blocks for the auto-generated docs page. */
 import { groupByCategory } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
-import { t } from '../i18n';
+import { t, uiLang } from '../i18n';
 
 import a from './argsTable.module.css';
 import s from './docs.module.css';
@@ -52,9 +52,9 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   const head = h(
     'tr',
     {},
-    h('th', {}, t('Name')),
-    h('th', {}, t('Description')),
-    h('th', {}, t('Default')),
+    h('th', uiLang(), t('Name')),
+    h('th', uiLang(), t('Description')),
+    h('th', uiLang(), t('Default')),
   );
   const bodies = [...groupByCategory(rows)].map(([category, items]) => {
     const body = h('tbody');
@@ -122,7 +122,7 @@ export function markdownish(text: string): HTMLElement {
 
 /** A "Copy" button for code (Storybook's source blocks have one). */
 export function copyButton(code: string, label = t('Copy')): HTMLButtonElement {
-  const button = h('button', { type: 'button', class: s['docs-copy'] }, label);
+  const button = h('button', { type: 'button', class: s['docs-copy'], ...uiLang() }, label);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(code);

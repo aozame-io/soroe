@@ -35,7 +35,9 @@ export function hideButtons(): void {
 `menu` を渡すと、囲んだ要素をクリックしたときに、自分の項目を並べたポップオーバーが出ます。ハイライトは、ダイアログや
 ポップオーバーより手前のトップレイヤーに描かれ、別のストーリーを選ぶと消えます。
 
+キーボードでは、メニューのある要素に Tab で移り、Enter かスペースでメニューを開き、Escape で閉じます。
+
 一部のストーリーで無効にするには `parameters.highlight.disable` を、全体で無効にするには
 `features: { highlight: false }` を使います。
 
-<!-- translated from: 99cfc06a12b9 -->
+<!-- translated from: 3a25703c44a5 -->
