@@ -22,9 +22,9 @@ import { findBun, minBunVersion, platformPackages, systemProbe } from './findBun
 if ('pnp' in process.versions) {
   console.error(
     [
-      "soroe: Yarn の Plug'n'Play（PnP）では動きません。bun が zip の中のファイルを読めないためです。",
+      "soroe: Yarn Plug'n'Play (PnP) is not supported, because Bun cannot read files inside zip archives.",
       '',
-      '  .yarnrc.yml に次の 1 行を書いて、yarn install し直してください。',
+      '  Add this line to .yarnrc.yml and run yarn install again:',
       '    nodeLinker: node-modules',
     ].join('\n'),
   );
@@ -86,8 +86,9 @@ for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) {
 }
 
 child.on('error', (error) => {
-  console.error(`soroe: bun を起動できませんでした（${found.path}）: ${error.message}`);
-  if (found.source === 'env') console.error('  環境変数 SOROE_BUN の指すパスを確かめてください。');
+  console.error(`soroe: could not start Bun (${found.path}): ${error.message}`);
+  if (found.source === 'env')
+    console.error('  Check the path in the SOROE_BUN environment variable.');
   process.exit(1);
 });
 

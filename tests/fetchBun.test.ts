@@ -161,7 +161,7 @@ describe('fetchBun', () => {
     expect(t.calls).toEqual([
       ['pack', '@oven/bun-linux-x64@1.5.0', '--silent', '--ignore-scripts'],
     ]);
-    expect(t.logs.join('\n')).toContain('約 159 MB');
+    expect(t.logs.join('\n')).toContain('about 159 MB');
     // 作業ディレクトリは残さない
     expect(readdir(t.cache)).toEqual(['bun-1.5.0']);
 
@@ -185,7 +185,7 @@ describe('fetchBun', () => {
     const t = io(pkg());
     const wrong = dist(Buffer.from('something else'));
     expect(() => fetchBun(t.env, { dist: wrong, names })).toThrow(
-      'ハッシュが soroe に書かれたものと違います',
+      'does not match the hash pinned in soroe',
     );
     expect(readdir(t.cache)).toEqual([]);
   });
@@ -195,17 +195,17 @@ describe('fetchBun', () => {
       npm: () => ({ status: 1, stdout: '', stderr: ' E403 Forbidden \n' }),
     });
     expect(() => fetchBun(failing.env, { dist: dist(pkg()), names })).toThrow(
-      'npm pack @oven/bun-linux-x64@1.5.0 に失敗しました\nE403 Forbidden',
+      'npm pack @oven/bun-linux-x64@1.5.0 failed\nE403 Forbidden',
     );
 
     const empty = tgz(tarEntry('package/package.json', '{}'));
     const t = io(empty);
     expect(() => fetchBun(t.env, { dist: dist(empty), names })).toThrow(
-      'bun の実行ファイルがありません',
+      'does not contain the Bun executable',
     );
 
     expect(() => fetchBun(t.env, { dist: dist(empty), names: [] })).toThrow(
-      'この環境向けの bun 1.5.0 の配布がありません',
+      'Bun 1.5.0 is not available for this platform',
     );
   });
 });

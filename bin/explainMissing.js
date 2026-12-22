@@ -18,7 +18,7 @@ import { platformPackages, STUB_MAX_BYTES } from './findBun.js';
  * @returns {string}
  */
 export function explainMissing(probe, { from, minVersion }, fetchError) {
-  const lines = [`soroe: bun ${minVersion} 以上が見つかりませんでした。`, ''];
+  const lines = [`soroe: could not find Bun ${minVersion} or later.`, ''];
   const target = `${probe.platform}-${probe.arch}${probe.platform === 'linux' && probe.isMusl() ? '-musl' : ''}`;
   const packages = platformPackages(probe.platform, probe.arch, probe.isMusl());
 
@@ -26,16 +26,16 @@ export function explainMissing(probe, { from, minVersion }, fetchError) {
   const pathVersion = onPath === undefined ? undefined : probe.versionOf(onPath);
   if (onPath !== undefined && pathVersion !== undefined) {
     lines.push(
-      `■ PATH の bun（${onPath}）は ${pathVersion} で、${minVersion} より古いので使いません。`,
-      '    bun upgrade で上げてください。',
+      `- The bun on your PATH (${onPath}) is ${pathVersion}, older than ${minVersion}.`,
+      '    Update it with: bun upgrade',
       '',
     );
   }
 
   if (packages.length === 0) {
     lines.push(
-      `■ この環境（${target}）向けの bun の配布はありません。`,
-      '    bun が動く環境（macOS・Linux・Windows・FreeBSD の x64 / arm64）で使ってください。',
+      `- Bun is not available for this platform (${target}).`,
+      '    It runs on macOS, Linux, Windows and FreeBSD, on x64 and arm64.',
       '',
     );
   } else {
@@ -43,11 +43,11 @@ export function explainMissing(probe, { from, minVersion }, fetchError) {
     const linked = bunPkg === undefined ? undefined : join(dirname(bunPkg), 'bin', 'bun.exe');
     if (linked !== undefined && (probe.sizeOf(linked) ?? 0) <= STUB_MAX_BYTES) {
       lines.push(
-        '■ bun パッケージは入っていますが、その postinstall が止められています（pnpm の既定・--ignore-scripts）。',
-        '    pnpm なら bun のビルドを許可して入れ直してください:',
-        '      pnpm approve-builds            （対話で bun を選ぶ）',
-        '      pnpm install --allow-build=bun （1 回だけ許可する）',
-        '    npm / yarn なら --ignore-scripts を付けずに入れ直してください。',
+        '- The bun package is installed, but its postinstall script was blocked (pnpm does so by default, as does --ignore-scripts).',
+        '    With pnpm, allow it to run:',
+        '      pnpm approve-builds              (choose bun in the list)',
+        '      pnpm install --allow-build=bun   (allow it once)',
+        '    With npm or yarn, install again without --ignore-scripts.',
         '',
       );
     }
@@ -58,18 +58,18 @@ export function explainMissing(probe, { from, minVersion }, fetchError) {
           ? fetchError
           : '';
     lines.push(
-      '■ bun を取ってこられませんでした（npm pack で npm のレジストリから取ります）。',
+      '- Downloading Bun failed (it comes from the npm registry, through npm pack).',
       ...(reason === '' ? [] : reason.split('\n').map((l) => `    ${l}`)),
-      '    ネットワークに出られない CI などでは、どれか 1 つで先に用意してください:',
-      `      依存に入れる:   npm i -D ${packages[0] ?? ''}@${minVersion}（${packages[0] ?? ''} は今の OS・CPU 用）`,
-      '      キャッシュを置く: SOROE_CACHE_DIR に、取ってきた bun を置いたディレクトリを指定',
+      '    Where there is no network access, such as some CI, provide it in one of these ways:',
+      `      as a dependency: npm i -D ${packages[0] ?? ''}@${minVersion} (the package for this OS and CPU)`,
+      '      from a cache: set SOROE_CACHE_DIR to a directory that already holds the download',
       '',
     );
   }
 
   lines.push(
-    '■ 自分で bun を入れて PATH に置いても動きます: https://bun.com/docs/installation',
-    '    bun の場所を直接指定するなら SOROE_BUN=/path/to/bun',
+    '- Or install Bun yourself and put it on your PATH: https://bun.com/docs/installation',
+    '    To use a Bun somewhere else, set SOROE_BUN=/path/to/bun',
   );
   return lines.join('\n');
 }

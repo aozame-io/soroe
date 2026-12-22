@@ -140,7 +140,7 @@ export function fetchBun(io, { dist, names }) {
     ? [...names.filter((n) => n.endsWith('-baseline')), ...names]
     : names;
   const name = ordered.find((n) => n in dist.packages);
-  if (name === undefined) throw new Error(`この環境向けの bun ${dist.version} の配布がありません`);
+  if (name === undefined) throw new Error(`Bun ${dist.version} is not available for this platform`);
   const entry = dist.packages[name];
   const dir = cacheDir(io.env, io.platform, io.home);
   const target = cachedPath(dir, dist.version, name, io.platform);
@@ -148,24 +148,24 @@ export function fetchBun(io, { dist, names }) {
 
   const mb = Math.round((entry?.unpackedSize ?? 0) / 1e6);
   io.log(
-    `soroe: bun ${dist.version} が見つからないので ${name} を取ってきます（展開して約 ${String(mb)} MB。初回だけ）`,
+    `soroe: no suitable Bun found, downloading ${name}@${dist.version} (about ${String(mb)} MB unpacked, first run only)`,
   );
-  io.log(`  置き場所: ${target}`);
+  io.log(`  to ${target}`);
   mkdirSync(dir, { recursive: true });
   const work = mkdtempSync(join(dir, '.download-'));
   try {
     const res = io.npm(work, ['pack', `${name}@${dist.version}`, '--silent', '--ignore-scripts']);
     if (res.status !== 0)
-      throw new Error(`npm pack ${name}@${dist.version} に失敗しました\n${res.stderr.trim()}`);
+      throw new Error(`npm pack ${name}@${dist.version} failed\n${res.stderr.trim()}`);
     const file = res.stdout.trim().split('\n').at(-1) ?? '';
     const tgz = readFileSync(join(work, file));
     if (!matchesIntegrity(tgz, entry?.integrity ?? ''))
       throw new Error(
-        `${name}@${dist.version} のハッシュが soroe に書かれたものと違います。使わずに止めます`,
+        `${name}@${dist.version} does not match the hash pinned in soroe, so it was not used`,
       );
     const exe = extractFile(tgz, `package/bin/${io.platform === 'win32' ? 'bun.exe' : 'bun'}`);
     if (exe === undefined)
-      throw new Error(`${name}@${dist.version} の中に bun の実行ファイルがありません`);
+      throw new Error(`${name}@${dist.version} does not contain the Bun executable`);
     // 書きかけを掴ませないよう、同じディレクトリに書いてから名前を変える
     mkdirSync(join(target, '..'), { recursive: true });
     const partial = join(work, 'bun.partial');
