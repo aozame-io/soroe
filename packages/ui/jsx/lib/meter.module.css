@@ -1,0 +1,35 @@
+.meter {
+  display: flex;
+  gap: var(--soroe-space-l);
+  align-items: center;
+}
+
+.bar {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 80px;
+  height: 10px;
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-full);
+  fill: var(--soroe-accent);
+}
+
+.bar:dir(rtl) {
+  scale: -1 1;
+}
+
+.is-warning .bar {
+  fill: var(--soroe-warning);
+}
+
+.is-danger .bar {
+  fill: var(--soroe-danger);
+}
+
+@media (forced-colors: active) {
+  .meter .bar {
+    background: Canvas;
+    fill: Highlight;
+  }
+}

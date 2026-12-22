@@ -8,6 +8,8 @@
 import type { Viewport } from './client/addons';
 
 export { MINIMAL_VIEWPORTS, type Viewport } from './client/addons';
+/** Soroe's own, longer list: the devices of the default menu. */
+export { DEVICE_VIEWPORTS } from './client/viewportDevices';
 
 const device = (
   name: string,

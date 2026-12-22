@@ -43,7 +43,15 @@ export const iframe = h('iframe', {
 export const compareLayer = h('div', { class: c['layer'], hidden: true });
 export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: true });
 export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe, compareLayer);
-export const canvas = h('div', { class: s['canvas'] }, frameWrap);
+/** The handles around the preview while it has a fixed size (./viewportFrame.tsx draws them). */
+export const viewportHandles = h('div', { class: s['viewport-handles'] });
+export const canvas = h(
+  'div',
+  { class: s['canvas'] },
+  h('div', { class: s['frame-box'] }, frameWrap, viewportHandles),
+);
+/** The size fields above the canvas (./viewportFrame.tsx draws them). */
+export const viewportBar = h('div');
 export const banner = h('div', { class: s['banner'], role: 'alert', hidden: true });
 export const toolbar = h('div', { class: s['toolbar'], role: 'toolbar' });
 export const panelTabs = tabList({ class: s['panel-tabs'] });
@@ -75,7 +83,13 @@ export const main = h(
   'main',
   { class: s['main'] },
   toolbar,
-  h('div', { class: s['canvas-area'] }, compareBar, canvas, banner),
+  h(
+    'div',
+    { class: s['canvas-area'] },
+    h('div', { class: s['canvas-bars'] }, compareBar, viewportBar),
+    canvas,
+    banner,
+  ),
   resizer,
   panel,
 );

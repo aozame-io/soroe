@@ -46,6 +46,7 @@ import { listenToTreeKeys, syncTreeStop } from './treeKeys';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
+import { listenToViewport } from './viewportResize';
 
 import row from './tree.module.css';
 
@@ -173,6 +174,7 @@ listenToResizer();
 listenToTreeKeys();
 listenToNarrow(app);
 listenToSidebarResizer(app);
+listenToViewport(app);
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {

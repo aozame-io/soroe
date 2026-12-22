@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本。普通安装得到的是 0.0.3：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”的内容尚未发布到 npm。普通安装得到的是 0.0.3：
 
 ```sh
 bun add -d @soroe/soroe
@@ -21,6 +21,8 @@ npm view @soroe/soroe dist-tags
 尚未发布到 npm：
 
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
+- [任意视口尺寸](./essentials/viewport.md#any-size)：拖动预览的边缘，输入宽度和高度，并可锁定宽高比
+- 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
 
 ## 0.0.3 {#003}
 
@@ -115,4 +117,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 846acdaae7dd -->
+<!-- translated from: f1aefa6aba8b -->

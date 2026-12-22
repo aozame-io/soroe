@@ -21,6 +21,8 @@ const ICONS = {
   sidebar: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12"/>',
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',
+  ratio: '<rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M4 8V6h2M12 8v2h-2"/>',
+  undo: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
   chevrons: '<path d="m3.5 4 4 4-4 4M8.5 4l4 4-4 4"/>',
   up: '<path d="m4 10 4-4 4 4"/>',
@@ -54,6 +56,8 @@ const ICONS = {
   sun: '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/>',
   moon: '<path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z"/>',
   editor: '<path d="m10.5 2.5 3 3-8 8h-3v-3z"/><path d="m9 4 3 3"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  minus: '<path d="M3 8h10"/>',
   check: '<path d="m3 8.5 3 3 7-7"/>',
   pass: '<circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.8 1.8 3.2-3.5"/>',
   fail: '<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>',

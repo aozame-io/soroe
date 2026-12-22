@@ -1,6 +1,7 @@
 import { sb, type Preview } from '@soroe/soroe';
 import { mswLoader } from '@soroe/soroe/addons/msw/csf3';
 import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
+import { DEVICE_VIEWPORTS } from '@soroe/soroe/viewport';
 
 import '../src/showcase.css';
 import i18n from './i18next';
@@ -39,6 +40,7 @@ const preview: Preview = {
         phone: { name: 'Phone', styles: { width: '390px', height: '844px' }, type: 'mobile' },
         tablet: { name: 'Tablet', styles: { width: '820px', height: '1180px' }, type: 'tablet' },
         desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' }, type: 'desktop' },
+        ...DEVICE_VIEWPORTS,
       },
     },
   },

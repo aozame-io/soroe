@@ -9,7 +9,7 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                       | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `backgrounds.grid`                                       | `{ cellSize?, disable? }`                                                         | [Backgrounds](../essentials/backgrounds.md)                                             |
 | `backgrounds.disable`                                    | `true` 移除该工具                                                                 | [Backgrounds](../essentials/backgrounds.md)                                             |
-| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type } }`                             | [视口](../essentials/viewport.md)                                                       |
+| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type, group } }`                      | [视口](../essentials/viewport.md)                                                       |
 | `viewport.disable`                                       | `true` 移除该工具                                                                 | [视口](../essentials/viewport.md)                                                       |
 | `controls`                                               | `{ expanded, sort, include, exclude, matchers, disableSaveFromUI, … }`            | [控件](../essentials/controls.md#configuring-the-panel)                                 |
 | `highlight.disable`                                      | `true` 关闭高亮                                                                   | [Highlight](../essentials/highlight.md)                                                 |
@@ -38,4 +38,4 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `nextjs`                                                 | `{ navigation, router, headers, cookies, draftMode }`                             | [Next.js](../get-started/frameworks/nextjs.md)                                          |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                               |
 
-<!-- translated from: e8df934b8a52 -->
+<!-- translated from: 4264f7a77cf1 -->

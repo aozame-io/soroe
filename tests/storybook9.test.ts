@@ -13,6 +13,7 @@ import {
 import type { PlayStatus, PlayStep, ToManager } from '../src/client/channel';
 import { matchShortcut, shortcutLabel } from '../src/client/manager/shortcuts';
 import { createPlaySession, runPlay } from '../src/client/preview/play';
+import { DEVICE_VIEWPORTS } from '../src/client/viewportDevices';
 import { expect as sbExpect } from '../src/test';
 import { sleep, waitFor } from '../src/testing';
 import type { PlayFunction, StoryContext } from '../src/types';
@@ -58,8 +59,10 @@ describe('backgrounds (Storybook 9 shape)', () => {
 });
 
 describe('viewport (Storybook 9 shape)', () => {
-  test('defaults to the minimal viewports', () => {
-    expect(viewportOptions({})).toBe(MINIMAL_VIEWPORTS);
+  test("defaults to Storybook's minimal viewports, then real devices", () => {
+    const options = Object.entries(viewportOptions({}));
+    expect(options.slice(0, 4)).toEqual(Object.entries(MINIMAL_VIEWPORTS));
+    expect(Object.fromEntries(options.slice(4))).toEqual(DEVICE_VIEWPORTS);
     expect(viewportSize({ viewport: { value: 'mobile1' } }, {})).toEqual({ w: 320, h: 568 });
   });
 
@@ -69,6 +72,7 @@ describe('viewport (Storybook 9 shape)', () => {
       h: 320,
     });
     expect(viewportSize({ viewport: '500-300' }, {})).toEqual({ w: 500, h: 300 });
+    expect(viewportSize({ viewport: '5-300' }, {})).toEqual({ w: 40, h: 300 });
     expect(viewportSize({ viewport: { value: 'responsive' } }, {})).toBeUndefined();
     expect(viewportSize({}, {})).toBeUndefined();
     expect(viewportSize({ viewport: '50%-100%' }, {})).toBeUndefined();

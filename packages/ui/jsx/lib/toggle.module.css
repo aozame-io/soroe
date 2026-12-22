@@ -1,0 +1,65 @@
+button.toggle[aria-pressed="true"] {
+  color: var(--soroe-accent);
+  background: var(--soroe-accent-soft);
+  border-color: var(--soroe-accent);
+}
+
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-2xs);
+  padding: var(--soroe-space-2xs);
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-m);
+}
+
+.segment {
+  position: relative;
+  cursor: pointer;
+}
+
+.segment input {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+}
+
+.title {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-l);
+  border: 1px solid transparent;
+  border-radius: var(--soroe-radius-s);
+}
+
+.segment input:checked + .title {
+  color: var(--soroe-accent);
+  background: var(--soroe-surface);
+  border-color: var(--soroe-accent);
+}
+
+.segment input:focus-visible + .title {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: 1px;
+}
+
+.segment input:disabled + .title {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (forced-colors: active) {
+  button.toggle[aria-pressed="true"],
+  .segment input:checked + .title {
+    color: HighlightText;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .segment input:disabled + .title {
+    color: GrayText;
+    opacity: 1;
+  }
+}
