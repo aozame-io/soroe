@@ -43,6 +43,8 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
 
 与 `vite-plugin-svelte` 一样，解析包时优先使用其 `svelte` 导出条件，因此只提供该条件的组件库（`"svelte": "./dist/index.js"`）也能使用。
 
+安装相应的编译器后，可以使用 `<style lang="scss">` 等[样式语言](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)。
+
 `$props()` 的类型、其中的注释和默认值用于生成 [args 表](../../writing-docs/autodocs.md#docgen)和控件。`<!-- @component -->` 注释是组件的说明。
 
 为 TypeScript 声明一次 `.svelte` 的导入：
@@ -162,4 +164,4 @@ export const BigSteps: Story = {
 
 装饰器也可以返回 `{ Component, props }`。该组件以 `children` snippet 的形式接收故事，用 `{@render children()}` 放置它。
 
-<!-- translated from: 83d28516fc6f -->
+<!-- translated from: 0c03608a3e8c -->

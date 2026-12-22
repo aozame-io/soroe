@@ -19,7 +19,7 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-alpha.1 より後 {#after-0-1-0-alpha-1}
+## 0.1.0-alpha.1 より後 {#after-010-alpha1}
 
 まだ npm に無いもの:
 
@@ -34,7 +34,7 @@ npm view @soroe/soroe dist-tags
 - [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
   動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
 
-## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
+## 0.1.0-alpha.1 {#010-alpha1}
 
 0.0.2 から増えたもの:
 

@@ -83,3 +83,28 @@ export function joinCjkLines(tokens: { type: string; content: string }[]): void 
     if (token.type === 'softbreak' && BETWEEN_CJK.test(`${before}\n${after}`)) token.type = 'text';
   }
 }
+
+/** 見出しの id。docs/ の `#…` は GitHub で開けるように書くので、サイトも GitHub と同じ作り方にする */
+export const slugify = (heading: string): string =>
+  heading
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+    .replaceAll(' ', '-');
+
+/** サイトのページ（パス → HTML）にある、行き先の見出しが無い `#…` のリンク。`base` はサイトを置くパス */
+export function deadAnchors(pages: ReadonlyMap<string, string>, base: string): string[] {
+  const dead: string[] = [];
+  for (const [page, html] of pages) {
+    for (const [, path = '', hash = ''] of html.matchAll(/<a [^>]*?href="([^"#]*)#([^"]+)"/gu)) {
+      if (/^[a-z]+:/iu.test(path)) continue;
+      const from = path === '' ? page : posix.join(posix.dirname(page), path);
+      const site = path.startsWith(base) ? path.slice(base.length) : from;
+      const target = `${site.replace(/(?:(^|\/)|\.html)$/u, (_, dir) => (dir === undefined ? '' : `${dir}index`))}.html`;
+      if (pages.get(target)?.includes(`id="${decodeURIComponent(hash)}"`) !== true) {
+        dead.push(`${page} の ${path}#${hash} の行き先が無い`);
+      }
+    }
+  }
+  return [...new Set(dead)];
+}

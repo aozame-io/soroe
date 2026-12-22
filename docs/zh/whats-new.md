@@ -17,7 +17,7 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-alpha.1 之后 {#after-0-1-0-alpha-1}
+## 0.1.0-alpha.1 之后 {#after-010-alpha1}
 
 npm 上尚未提供：
 
@@ -29,7 +29,7 @@ npm 上尚未提供：
 - Nuxt：[项目自己的 `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)，包括其模块、层和自动导入
 - [DevTools 插件](./addons/bundled/devtools.md)：所指元素的样式和对比度、深色模式、减少动态效果、打印样式、放慢动画，以及“控制台”面板
 
-## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
+## 0.1.0-alpha.1 {#010-alpha1}
 
 自 0.0.2 以来新增：
 

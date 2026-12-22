@@ -3,7 +3,7 @@
 Soroe は Component Story Format のファイルを読み、Storybook と同じストーリーの id を使い、同じ API を自分のモジュール名で
 提供します。Storybook のプロジェクトを移す作業のほとんどは、2 つの設定ファイルの移動とインポートの書き換えです。
 
-## 1. インストールし、ストーリーはそのまま使う {#_1-install-and-keep-your-stories-where-they-are}
+## 1. インストールし、ストーリーはそのまま使う {#1-install-and-keep-your-stories-where-they-are}
 
 ```sh
 bun add -d @soroe/soroe
@@ -24,7 +24,7 @@ export default defineConfig({
 残しても `docs` に移しても構いません。メタフレームワークでは、`renderer` を設定する代わりにプリセットをスプレッドします
 （[フレームワーク](./get-started/frameworks/index.md)）。
 
-## 2. 設定ファイルを移す {#_2-move-the-config-files}
+## 2. 設定ファイルを移す {#2-move-the-config-files}
 
 | Storybook                      | Soroe                                                                                                                                                                                                                                                               |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ export default defineConfig({
 | `staticDirs: ['public']`       | `staticDirs: ['public']`（`public/` は自動で使われるので、書かなくてもよい）                                                                                                                                                                                        |
 | `viteFinal` / `webpackFinal`   | `bunfig.toml` の Bun プラグイン（[設定](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` は tsconfig の `paths` に書く。Bun 1.5 では、プラグインが解決したファイルに、そのフォルダの tsconfig（`experimentalDecorators` など）が適用されないため |
 
-## 3. インポートを書き換える {#_3-rewrite-imports}
+## 3. インポートを書き換える {#3-rewrite-imports}
 
 | Storybook                                                                     | Soroe                                                                        |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -63,7 +63,7 @@ export default defineConfig({
 同じルールが `@soroe/` の下にあります。`no-renderer-packages` ルールは、残っている `@storybook/<renderer>` のインポートを
 見つけます。
 
-## 4. アドオン {#_4-addons}
+## 4. アドオン {#4-addons}
 
 `addons` のリストはそのままで構いません。下の名前は、パッケージを入れなくても認識します
 （[Storybook のアドオン名](./addons/index.md#storybook-addon-names)）。
@@ -81,7 +81,7 @@ export default defineConfig({
 | ほかの React のアドオン                                                                         | [互換モード](./addons/storybook-addons.md)で使うか、移植する（[アドオンを書く](./addons/writing-addons.md)）                                                                |
 | `@chromatic-com/storybook`                                                                      | 対応するものは無い。`parameters.chromatic` も読む[ビジュアルテスト](./writing-tests/visual-testing.md)を使う                                                                |
 
-## 5. 違いを確かめる {#_5-check-the-differences}
+## 5. 違いを確かめる {#5-check-the-differences}
 
 - **props の型は Soroe 独自の [docgen](./writing-docs/autodocs.md#docgen) が読みます**。TypeScript の型検査は使わないので、
   ジェネリクスと条件型は名前で表示し、パッケージから受け継いだ props は省きます。必要なら `argTypes` に書いてください。
@@ -93,7 +93,7 @@ export default defineConfig({
 
 まだ使えない機能は各ページの最後に書いてあり、[互換性の表](../STORYBOOK-PARITY.md)（日本語）にまとめてあります。
 
-## 6. 両方を並べて使う {#_6-run-both-side-by-side}
+## 6. 両方を並べて使う {#6-run-both-side-by-side}
 
 Storybook との互換を保つためにストーリーで変えるのは、インポートのパスだけです。移行の間は同じファイルを両方のツールで
 使い続けられます。型だけのインポート（`import type { Meta } from '@storybook/react-vite'`）はそのままで動き、互換プラグインが、

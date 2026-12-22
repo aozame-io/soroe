@@ -23,7 +23,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 ```
 
 支持 `<script setup>`、`<script lang="ts">`、选项式 API 和 `<style scoped>`。`defineProps<Props>()` 可以使用从其他文件导入的类型；与 `@vitejs/plugin-vue` 一样，项目中安装了 `typescript` 时，还可以
-`extends` 包中的类型。不支持 `<style lang="scss">` 等样式语言。
+`extends` 包中的类型。安装相应的编译器后，可以使用 `<style lang="scss">` 等[样式语言](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)。
 
 ```vue file=src/components/AppButton.vue
 <script setup lang="ts">
@@ -107,4 +107,4 @@ export const WithTemplate: Story = {
 
 如上所示，装饰器可以返回带有 `<story />` 占位符的组件。
 
-<!-- translated from: 1b92929436b4 -->
+<!-- translated from: 4abbf8aeaaf3 -->

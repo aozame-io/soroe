@@ -23,7 +23,7 @@ export default preview;
 }
 ```
 
-CSS Modules（`*.module.css`、`*.module.scss`）も使えます。デフォルトインポートはクラス名の対応表になります。
+CSS Modules（`*.module.css` と、`*.module.scss`・`.less`・`.styl`）も使えます。デフォルトインポートはクラス名の対応表になります。
 
 ## Sass {#sass}
 
@@ -37,6 +37,45 @@ bun add -d sass          # or sass-embedded
 
 `@use` は、パーシャル、パッケージ内のファイル（`@use 'pkg/theme'`、`~pkg/theme` も可）、`tsconfig.json` の `paths` の
 エイリアスを解決します。パーシャルを変更すると、再読み込みせずにキャンバスが更新されます。
+
+## Less と Stylus {#less-and-stylus}
+
+_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+`.less`、`.styl`、`.stylus` のファイルも、同じようにプロジェクトのコンパイラーでコンパイルします。
+
+```sh
+bun add -d less          # or stylus
+```
+
+Less の `@import` は、パッケージと `tsconfig.json` のエイリアスも含めて、Sass と同じように解決します。Stylus が解決するのは
+相対パスと `node_modules` のファイルで、エイリアスは解決しません。また Stylus では、ほかのファイルからインポートされた
+ファイルの `url()` は、Vite と同じく、インポートした側のファイルからの相対パスになります。
+
+## Vue と Svelte のコンポーネントのスタイル {#styles-in-vue-and-svelte-components}
+
+_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+`.vue` と `.svelte` のファイルの `<style lang="scss">` も、同じコンパイラーでコンパイルします。`lang` には `scss`、`sass`、
+`less`、`styl`、`stylus`、`postcss` を指定できます。プロジェクトの [PostCSS の設定](#postcss)は、`lang` の有無にかかわらず、
+これらのスタイルにも適用します。
+
+```svelte nocheck
+<button class="save">Save</button>
+
+<style lang="scss">
+  @use './theme';
+
+  .save {
+    &:hover {
+      color: theme.$accent;
+    }
+  }
+</style>
+```
+
+`vite.config` の設定（`css.preprocessorOptions`）と、`svelte.config.js` の `preprocess` オプションは読みません。
+`additionalData` に頼っているファイルでは、必要なものを `@use` か `@import` で読み込んでください。
 
 ## PostCSS {#postcss}
 
@@ -106,12 +145,11 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## ほかのプリプロセッサー {#other-preprocessors}
 
-Less と Stylus は標準ではコンパイルしません。Vue と Svelte のファイルの `<style lang="scss">` も同じです。対応する Bun
-プラグインがあれば、`[serve.static] plugins` に追加できます。
+ほかの言語を扱う Bun プラグインがあれば、`[serve.static] plugins` に追加できます。
 
 ## フォントと `<head>` の内容 {#fonts-and-head-content}
 
 Web フォントを読み込んだり、キャンバスの `<head>` にタグを足したりする方法は、
 [画像・フォント・アセット](./images-and-assets.md)にあります。
 
-<!-- translated from: 7750930e435e -->
+<!-- translated from: 0f300af75ba8 -->

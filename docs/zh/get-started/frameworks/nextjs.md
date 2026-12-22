@@ -21,7 +21,7 @@ env = "NEXT_PUBLIC_*"
 列表是从那里读取的。使用 Tailwind CSS 时，其 PostCSS 插件与在 Next.js 中一样可用，也可以在同一列表中添加 `"bun-plugin-tailwind"`（参见
 [样式与 CSS](../../configure/styling-and-css.md)）。
 
-## next.config {#next-config}
+## next.config {#nextconfig}
 
 _0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
 

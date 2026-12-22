@@ -23,7 +23,7 @@ env = "NEXT_PUBLIC_*"
 開発サーバーはそこから起動してください。Tailwind CSS は Next.js と同じく PostCSS プラグインで動きます。同じリストに
 `"bun-plugin-tailwind"` を足しても構いません（[スタイルと CSS](../../configure/styling-and-css.md)）。
 
-## next.config {#next-config}
+## next.config {#nextconfig}
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 

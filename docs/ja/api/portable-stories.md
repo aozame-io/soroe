@@ -3,12 +3,12 @@
 ストーリーをカタログの外、主に単体テストで使うための、`@soroe/soroe` の関数です。完全な例は
 [単体テストでストーリーを使う](../writing-tests/integrations/stories-in-unit-tests.md)にあります。
 
-## `composeStories(module, options?)` {#composestories-module-options}
+## `composeStories(module, options?)` {#composestoriesmodule-options}
 
 ストーリーのモジュール（`import * as stories from './Button.stories'`）を受け取り、エクスポートごとに合成済みの
 ストーリーを 1 つずつ持つオブジェクトを返します。
 
-## `composeStory(story, meta, options?)` {#composestory-story-meta-options}
+## `composeStory(story, meta, options?)` {#composestorystory-meta-options}
 
 1 つのストーリーを meta と合成します。
 
@@ -23,7 +23,7 @@
 合成済みのストーリーは関数 `(extraArgs?) => renderResult` で、`id`、`storyName`、`args`、`argTypes`、`parameters`、`tags`、
 `play({ canvasElement, args? })` のプロパティを持ちます。
 
-## `setProjectAnnotations(preview)` {#setprojectannotations-preview}
+## `setProjectAnnotations(preview)` {#setprojectannotationspreview}
 
 プレビューファイルのアノテーションを、以降のすべての `composeStories` に適用します。アドオンのプレビューモジュールも
 含めるには、配列で渡します: `setProjectAnnotations([addonPreview, preview])`。`definePreview()` の結果はそのまま渡せます。

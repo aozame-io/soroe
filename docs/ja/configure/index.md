@@ -25,7 +25,7 @@ export default defineConfig({
 使えます。[メイン設定のリファレンス](../api/main-config.md)にすべてのオプションが、
 [プレビューのリファレンス](../api/preview.md)にプレビューファイルのすべてのエクスポートがあります。
 
-## バンドラーのプラグイン: `bunfig.toml` {#bundler-plugins-bunfig-toml}
+## バンドラーのプラグイン: `bunfig.toml` {#bundler-plugins-bunfigtoml}
 
 Bun の開発サーバーは、バンドラーのプラグインを `bunfig.toml` からしか読みません。そのため、`.vue` や `.svelte` ファイル、
 Tailwind CSS、メタフレームワークのプラグインはここに書きます。`soroe build` も同じリストを読むので、設定は 1 か所で済みます。

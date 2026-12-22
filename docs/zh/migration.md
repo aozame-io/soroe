@@ -3,7 +3,7 @@
 Soroe 读取 Component Story Format 文件，使用与 Storybook 相同的故事 id，并以自己的模块名提供相同的 API。迁移 Storybook 项目，
 主要就是移动两个配置文件并改写导入。
 
-## 1. 安装，故事文件保持原位 {#_1-install-and-keep-your-stories-where-they-are}
+## 1. 安装，故事文件保持原位 {#1-install-and-keep-your-stories-where-they-are}
 
 ```sh
 bun add -d @soroe/soroe
@@ -23,7 +23,7 @@ export default defineConfig({
 `{ directory, files, titlePrefix }` 条目的行为与 Storybook 相同，MDX 文件可以留在 `stories` 中，也可以移到 `docs`。
 如果使用元框架，请展开它的预设，而不是设置 `renderer`（[框架](./get-started/frameworks/index.md)）。
 
-## 2. 移动配置文件 {#_2-move-the-config-files}
+## 2. 移动配置文件 {#2-move-the-config-files}
 
 | Storybook                      | Soroe                                                                                                                                                                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ export default defineConfig({
 | `staticDirs: ['public']`       | `staticDirs: ['public']`（也可以不写：`public/` 会自动使用）                                                                                                                                                                        |
 | `viteFinal` / `webpackFinal`   | `bunfig.toml` 中的 Bun 插件（[配置](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` 请写成 tsconfig 的 `paths`：在 Bun 1.5 中，由插件解析的文件不会应用其所在文件夹的 tsconfig（例如 `experimentalDecorators`） |
 
-## 3. 改写导入 {#_3-rewrite-imports}
+## 3. 改写导入 {#3-rewrite-imports}
 
 | Storybook                                                                     | Soroe                                                      |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -61,7 +61,7 @@ export default defineConfig({
 如果使用 `eslint-plugin-storybook`，请换成 [`@soroe/eslint-plugin`](./configure/integration/eslint-plugin.md)：规则相同，前缀为
 `@soroe/`。其中的 `no-renderer-packages` 规则会找出尚未改写的 `@storybook/<renderer>` 导入。
 
-## 4. 插件 {#_4-addons}
+## 4. 插件 {#4-addons}
 
 `addons` 列表可以保持不变：下面这些名称无需安装对应的包就能识别
 （[Storybook 插件名称](./addons/index.md#storybook-addon-names)）。
@@ -79,7 +79,7 @@ export default defineConfig({
 | 其他 React 插件                                                                               | 使用[兼容模式](./addons/storybook-addons.md)，或进行移植（[编写插件](./addons/writing-addons.md)）                                       |
 | `@chromatic-com/storybook`                                                                    | 没有对应功能。请使用[视觉测试](./writing-tests/visual-testing.md)，它也会读取 `parameters.chromatic`                                     |
 
-## 5. 检查差异 {#_5-check-the-differences}
+## 5. 检查差异 {#5-check-the-differences}
 
 - **props 的类型由 Soroe 自己的 [docgen](./writing-docs/autodocs.md#docgen) 读取**，不使用 TypeScript 类型检查器：泛型和条件类型以名称显示，
   组件从包中继承的 props 会被省略。需要时请在 `argTypes` 中描述它们。
@@ -89,7 +89,7 @@ export default defineConfig({
 
 尚未提供的功能列在各页末尾，完整列表见[兼容性表](../STORYBOOK-PARITY.md)（日文）。
 
-## 6. 两个工具并行使用 {#_6-run-both-side-by-side}
+## 6. 两个工具并行使用 {#6-run-both-side-by-side}
 
 为了保持与 Storybook 兼容，除导入路径外，故事无需任何改动。迁移期间，两个工具可以继续使用同一批文件：仅类型的导入
 （`import type { Meta } from '@storybook/react-vite'`）不需要处理，兼容插件会把 `storybook/test`、`storybook/preview-api` 等

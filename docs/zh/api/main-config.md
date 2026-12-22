@@ -122,7 +122,7 @@ export default labelsPlugin;
 
 与 Storybook 一样，条目包含 `exportName`，以及可选的 `name`、`title`、`metaId`、`tags`、`metaTags`（文档页的标签）和 `importPath`。
 
-## 与 Storybook 的 `main.ts` 比较 {#compared-with-storybook-s-main-ts}
+## 与 Storybook 的 `main.ts` 比较 {#compared-with-storybooks-maints}
 
 | Storybook                                                     | Soroe                                                                                              |
 | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
