@@ -10,6 +10,9 @@ const STAGES = ['alpha', 'beta', 'rc'] as const;
 /** 正式版の段。同じ x.y.z なら alpha(0) < beta(1) < rc(2) < 正式版(3) */
 const FINAL = STAGES.length;
 
+/** プレリリースの番号は 1 から始める（alpha.1・beta.1・rc.1） */
+const FIRST = 1;
+
 /** 版を分けたもの。stage は alpha=0・beta=1・rc=2・正式版=3、n はプレリリースの番号（正式版は 0） */
 export type Parsed = { x: number; y: number; z: number; stage: number; n: number };
 
@@ -39,13 +42,24 @@ export function distTag(version: string): string {
   return /-(?<stage>alpha|beta|rc)\./u.exec(version)?.groups?.['stage'] ?? 'latest';
 }
 
+/** 一般公開の前に出してよい版か。0.0.x（とそのプレリリース）と、0.1.0 のプレリリースだけ（正式版の 0.1.0 は一般公開のとき） */
+export function allowedBeforePublic(version: string): boolean {
+  return version.startsWith('0.0.') || version.startsWith('0.1.0-');
+}
+
+/** npm version は段の最初を .0 にするので、最初の番号に直す（0.0.3-alpha.0 → 0.0.3-alpha.1）。ほかはそのまま */
+export function firstOfStage(version: string): string {
+  return version.replace(/(?<=-(?:alpha|beta|rc)\.)0$/u, String(FIRST));
+}
+
 /**
  * 前の版から次に出してよい版か。版を飛ばさず、戻らず、1 段だけ進むものだけを通す。
- *   正式版 x.y.z の次: x.y.(z+1)、またはそのプレリリースの .0（x.y.(z+1)-alpha.0 / -beta.0 / -rc.0）。
- *     一般公開（publicRelease）のあとは x.(y+1).0・(x+1).0.0 とそのプレリリースの .0 も
- *   プレリリース x.y.z-段.N の次: 同じ段の N+1、後ろの段の .0（alpha → beta / rc、beta → rc）、正式版 x.y.z
+ *   正式版 x.y.z の次: x.y.(z+1)、またはそのプレリリースの .1（x.y.(z+1)-alpha.1 / -beta.1 / -rc.1）。
+ *     x.(y+1).0・(x+1).0.0 とそのプレリリースの .1 も（一般公開（publicRelease）の前は allowedBeforePublic のものだけ）
+ *   プレリリース x.y.z-段.N の次: 同じ段の N+1、後ろの段の .1（alpha → beta / rc、beta → rc）、正式版 x.y.z
  */
 export function validStep(prev: string, next: string, publicRelease: boolean): boolean {
+  if (!publicRelease && !allowedBeforePublic(next)) return false;
   const p = parse(prev);
   const n = parse(next);
   if (p.stage < FINAL) {
@@ -53,12 +67,11 @@ export function validStep(prev: string, next: string, publicRelease: boolean): b
     if (n.x !== p.x || n.y !== p.y || n.z !== p.z) return false;
     if (n.stage === FINAL) return true;
     if (n.stage === p.stage && n.n === p.n + 1) return true;
-    return n.stage > p.stage && n.n === 0;
+    return n.stage > p.stage && n.n === FIRST;
   }
-  // 正式版から: 次の x.y.z のどれかで、プレリリースなら .0 から
-  if (n.stage !== FINAL && n.n !== 0) return false;
+  // 正式版から: 次の x.y.z のどれかで、プレリリースなら .1 から
+  if (n.stage !== FINAL && n.n !== FIRST) return false;
   if (n.x === p.x && n.y === p.y && n.z === p.z + 1) return true;
-  if (!publicRelease) return false;
   if (n.x === p.x && n.y === p.y + 1 && n.z === 0) return true;
   return n.x === p.x + 1 && n.y === 0 && n.z === 0;
 }
