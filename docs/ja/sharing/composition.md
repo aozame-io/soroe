@@ -22,6 +22,8 @@ export default defineConfig({
 - `expanded: false` にすると、ref をサイドバーで閉じた状態から始めます。
 - 相手のカタログは、`index.json`（Storybook 6 なら `stories.json`）へのクロスオリジンのリクエストを許可している必要があります。
   Soroe の開発サーバーと `soroe preview` は最初から許可しています。
+- 相手が Soroe のビルドで、ログインなしで読める `soroe-search.json`（0.0.3 より後に追加）があれば、そのドキュメントと
+  説明の中も検索できます。
 - キャンバスは ref 自身の `iframe.html` を読み込みます。コントロールなどのパネルは相手のカタログのものなので、パネルには、
   そちらでストーリーを開くリンクが出ます。
 - 読み込めない ref はサイドバーに出ず、ブラウザーのコンソールに警告が出ます。
@@ -74,4 +76,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: c9efa4820229 -->
+<!-- translated from: bbcf21919d2c -->

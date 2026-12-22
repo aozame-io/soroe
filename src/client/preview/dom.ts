@@ -120,3 +120,10 @@ export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {
   }
   el.style.colorScheme = theme?.base ?? '';
 }
+
+const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/u;
+
+/** Keys pressed there are text, not shortcuts. */
+export function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
+}

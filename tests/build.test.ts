@@ -47,6 +47,7 @@ test('static build produces a self-contained catalog', async () => {
     'manifests/components.html',
     'manifests/components.json',
     'manifests/docs.json',
+    'soroe-search.json',
   ]);
   // story files are code-split into lazy chunks
   expect(res.files.some((f) => f.startsWith('assets/Button.stories-'))).toBe(true);

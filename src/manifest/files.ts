@@ -5,7 +5,7 @@
  */
 import type { ResolvedConfig } from '../config';
 import type { StoryIndex } from '../types';
-import { collectManifest, type DocPage } from './build';
+import { collectManifest, type Collected, type DocPage } from './build';
 import { componentsHtml } from './html';
 
 export const COMPONENTS_MANIFEST = 'manifests/components.json';
@@ -59,9 +59,10 @@ const mdxFile = (key: string, pages: DocPage[]): string =>
 export async function buildManifests(
   config: ResolvedConfig,
   index: StoryIndex,
+  collected: Promise<Collected> = collectManifest(config, index),
 ): Promise<ManifestFiles> {
   const t0 = performance.now();
-  const { components, docs } = await collectManifest(config, index);
+  const { components, docs } = await collected;
   const files: ManifestFiles = new Map();
   const entries: Record<string, unknown> = {};
   for (const c of components) {

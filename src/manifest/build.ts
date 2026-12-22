@@ -40,6 +40,8 @@ export type ComponentDocs = {
   jsDocTags: Record<string, string[]>;
   reactDocgenTypescript?: DocgenInfo | undefined;
   apiDescription?: string | undefined;
+  /** Props, events, slots and the like, by name, for the sidebar's search (not in the manifests). */
+  members?: { name: string; description: string }[] | undefined;
   renderer?: string | undefined;
   stories: StoryDoc[];
   docs: DocPage[];
@@ -60,7 +62,7 @@ export type DocPage = {
 const errorOf = (e: unknown): ManifestError =>
   e instanceof Error ? { name: e.name, message: e.message } : { name: 'Error', message: String(e) };
 
-const isManifest = (e: IndexEntry): boolean => e.tags.includes('manifest');
+export const isManifest = (e: IndexEntry): boolean => e.tags.includes('manifest');
 
 /** The component part of an entry id (`components-button--primary` → `components-button`). */
 const componentId = (id: string): string => id.split('--')[0] ?? id;
@@ -138,15 +140,21 @@ async function docPage(config: ResolvedConfig, e: IndexEntry): Promise<DocPage> 
   };
 }
 
-/** What the manifests are made of: each component with its stories, and the docs pages. */
+export type Collected = { components: ComponentDocs[]; docs: DocPage[] };
+
+/**
+ * What the manifests are made of: each component with its stories, and the docs pages. `include`
+ * picks other entries than those of the manifests.
+ */
 export async function collectManifest(
   config: ResolvedConfig,
   index: StoryIndex,
-): Promise<{ components: ComponentDocs[]; docs: DocPage[] }> {
+  include: (e: IndexEntry) => boolean = isManifest,
+): Promise<Collected> {
   const kind = rendererKind(config);
   const groups = new Map<string, IndexEntry[]>();
   for (const e of Object.values(index.entries)) {
-    if (e.type !== 'story' || e.subtype === 'test' || !isManifest(e)) continue;
+    if (e.type !== 'story' || e.subtype === 'test' || !include(e)) continue;
     const id = componentId(e.id);
     groups.set(id, [...(groups.get(id) ?? []), e]);
   }
@@ -166,7 +174,7 @@ export async function collectManifest(
   const pages = Object.values(index.entries).filter(
     (e) =>
       e.type === 'docs' &&
-      isManifest(e) &&
+      include(e) &&
       (e.tags.includes('attached-mdx') ||
         e.tags.includes('unattached-mdx') ||
         e.html !== undefined),
