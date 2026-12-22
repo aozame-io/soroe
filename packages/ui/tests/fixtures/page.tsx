@@ -14,6 +14,7 @@ import {
 } from '../../jsx/index';
 import { TaskApp } from '../../jsx/stories/taskApp';
 import { createBar } from './bar';
+import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
 
 /** The field that fired an event, whichever type the framework gives the event. */
@@ -24,6 +25,7 @@ type UseState = <T>(first: T) => [T, (next: T) => void];
 export function createPage(useState: UseState) {
   const Bar = createBar(useState);
   const Gallery = createGallery(useState);
+  const DataGallery = createDataGallery(useState);
   return function Page() {
     const [name, setName] = useState('');
     const [on, setOn] = useState(false);
@@ -72,6 +74,7 @@ export function createPage(useState: UseState) {
         <TaskApp />
         <output>{JSON.stringify({ name, on, clicks, closed })}</output>
         <Gallery />
+        <DataGallery />
       </main>
     );
   };
