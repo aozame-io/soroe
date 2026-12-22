@@ -162,7 +162,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         break;
       }
       case 'rerun': {
-        void run(() => controller.rerun());
+        void run(() => controller.rerun(msg.autoplay));
         break;
       }
       case 'addonEvent': {
@@ -214,7 +214,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
     const urlArgs = parseArgsParam(params.get('args'));
     const urlGlobals = urlGlobalsOver(globals, parseArgsParam(params.get('globals')));
-    await controller.select(id, viewMode, { urlArgs }, urlGlobals);
+    // As in Storybook, an embedded story does not play
+    const autoplay = params.get('embed') !== 'true';
+    await controller.select(id, viewMode, { urlArgs, autoplay }, urlGlobals);
   }
 
   // Expose for automation / test runners.

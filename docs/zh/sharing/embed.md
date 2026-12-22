@@ -14,6 +14,8 @@
 按照与目录 URL 相同的格式添加 `args=` 和 `globals=` 可以选择状态，例如
 `&args=label:Buy+now&globals=backgrounds.value:dark`。
 
+添加 `embed=true` 可以只显示故事而不运行其 play 函数，与 Storybook 相同。
+
 ## 以精简界面嵌入目录 {#embedding-the-catalog-with-a-reduced-ui}
 
 要嵌入完整的目录但隐藏部分界面，请用以下查询参数（与 Storybook 相同）打开 `index.html`。它们只对这次访问生效，不会保存。
@@ -36,4 +38,4 @@
 文档页也由同一个 `iframe.html` 渲染，加上 `viewMode=docs` 即可：
 `iframe.html?id=components-button--docs&viewMode=docs`。
 
-<!-- translated from: c0e58dfc3459 -->
+<!-- translated from: 8f40fca16ec3 -->

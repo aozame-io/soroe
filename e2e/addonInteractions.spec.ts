@@ -58,6 +58,49 @@ test.describe('addon-interactions', () => {
     await expect(catalog.previewRoot()).toContainText('Enter a valid email');
   });
 
+  test('should wait for the user when stories are not to run on opening', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.open('react', 'path=/story/components-forms-textfield--typing');
+    await catalog.viewAddonPanel('Interactions');
+    const panel = catalog.panelContent();
+    const status = panel.locator(part('play-status'));
+    const input = catalog.previewRoot().locator('input');
+    const run = page.getByRole('button', { name: 'Run interactions' });
+    await expect(status).toHaveText('Pass');
+    await expect(run).toHaveCount(0);
+    await panel.getByText('Run when a story opens').click();
+
+    // 開き直しても覚えている
+    await page.reload();
+    await expect(status).toHaveText('Paused');
+    await expect(input).toHaveValue('');
+    await run.click();
+    await expect(status).toHaveText('Pass');
+    await expect(input).toHaveValue('hello');
+    await expect(run).toHaveCount(0);
+
+    // 再マウントで最初の姿に戻り、パネルのボタンでも動く
+    await page.getByRole('button', { name: /^Remount component/u }).click();
+    await expect(status).toHaveText('Paused');
+    await expect(input).toHaveValue('');
+    await panel.getByRole('button', { name: 'Run', exact: true }).click();
+    await expect(input).toHaveValue('hello');
+
+    // mount() を play の中で呼ぶストーリーも、最初の操作の前まで描く
+    await catalog.navigateToStory('components-forms-textfield--prefilled');
+    await expect(input).toHaveValue('web');
+    await expect(status).toHaveText('Paused');
+  });
+
+  test('should not play in an embedded story', async ({ catalog }) => {
+    const story = `${catalog.url('react')}/iframe.html?id=components-forms-textfield--typing`;
+    const input = catalog.page.locator('#storybook-root input');
+    await catalog.page.goto(story);
+    await expect(input).toHaveValue('hello');
+    await catalog.page.goto(`${story}&embed=true`);
+    await expect(input).toHaveValue('');
+  });
+
   test('should mark the tab of a story with a play function', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await expect(

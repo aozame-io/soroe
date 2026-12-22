@@ -14,6 +14,8 @@
 カタログの URL と同じ形式で `args=` と `globals=` を足すと、状態を選べます。例:
 `&args=label:Buy+now&globals=backgrounds.value:dark`
 
+`embed=true` を足すと、Storybook と同じく、play 関数を動かさずにストーリーを表示します。
+
 ## UI を減らしてカタログを埋め込む {#embedding-the-catalog-with-a-reduced-ui}
 
 UI の一部を隠したカタログ全体を埋め込むには、`index.html` を次のクエリパラメーター（Storybook と同じ）付きで開きます。
@@ -37,4 +39,4 @@ UI の一部を隠したカタログ全体を埋め込むには、`index.html` �
 ドキュメントページも、同じ `iframe.html` を `viewMode=docs` 付きで開くと描画されます:
 `iframe.html?id=components-button--docs&viewMode=docs`
 
-<!-- translated from: c0e58dfc3459 -->
+<!-- translated from: 8f40fca16ec3 -->
