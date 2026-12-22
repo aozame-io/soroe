@@ -6,7 +6,7 @@
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { IndexEntry } from '../src/types';
-import { deliver, fakeWindow, flush, setupDom, urlOf } from './dom';
+import { deliver, fakeWindow, flush, openList, pick, setupDom, toolSelectOf, urlOf } from './dom';
 
 const REFS = [
   { id: 'design', title: 'Design', url: 'https://design.example', expanded: true },
@@ -244,13 +244,15 @@ describe('manager', () => {
       viewMode: 'story',
       globals: { theme: 'light', outline: true },
     });
-    const theme = $('select[aria-label="Theme"]', 'select');
-    expect([...theme.options].map((o) => o.textContent)).toEqual(['Theme: light', 'Theme: Dark']);
-    theme.value = '"dark"';
-    change(theme);
+    const theme = toolSelectOf('Theme');
+    expect(theme.textContent).toBe('Theme: light');
+    expect(openList(theme).map((o) => o.textContent)).toEqual(['light', 'Dark']);
+    theme.click(); // closes it
+    pick(theme, '"dark"');
+    expect(toolSelectOf('Theme').textContent).toBe('Theme: Dark');
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
     expect(decodeURIComponent(location.search)).toContain('globals=theme:dark;outline:!true');
-    expect($('select[aria-label="locale"]')).toBeDefined();
+    expect(toolSelectOf('locale')).toBeDefined();
   });
 
   test('storiesUpdated (hot-updated stories) selects the story again', () => {
@@ -669,13 +671,13 @@ describe('manager', () => {
       argTypes: ARG_TYPES,
       storyGlobals: { backgrounds: 'brand', outline: true, viewport: 'tablet', theme: 'dark' },
     });
-    expect($('select[aria-label="Background"]', 'select').disabled).toBe(true);
+    expect(toolSelectOf('Background').disabled).toBe(true);
     expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
     expect($('.soroe-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
       true,
     );
-    expect($('select[aria-label="Theme"]', 'select').disabled).toBe(true);
-    expect($('select[aria-label="Viewport"]', 'select').disabled).toBe(true);
+    expect(toolSelectOf('Theme').disabled).toBe(true);
+    expect(toolSelectOf('Viewport').disabled).toBe(true);
     expect($('.soroe-iframe').style.width).toBe('834px');
     // Addons a story switches off leave the toolbar.
     fromPreview({
@@ -683,10 +685,10 @@ describe('manager', () => {
       argTypes: ARG_TYPES,
       parameters: { backgrounds: { disable: true }, viewport: { disable: true } },
     });
-    expect(() => $('select[aria-label="Background"]')).toThrow();
-    expect(() => $('select[aria-label="Viewport"]')).toThrow();
+    expect(() => toolSelectOf('Background')).toThrow();
+    expect(() => toolSelectOf('Viewport')).toThrow();
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
-    expect($('select[aria-label="Background"]', 'select').disabled).toBe(false);
+    expect(toolSelectOf('Background').disabled).toBe(false);
     fromPreview({ type: 'docsRendered', id: 'components-button--docs' });
   });
 
@@ -700,18 +702,16 @@ describe('manager', () => {
     tool('Reset zoom').click();
     expect(iframe.style.transform).toBe('');
 
-    const bg = $('select[aria-label="Background"]', 'select');
-    expect([...bg.options].map((o) => o.value)).toEqual(['', 'brand']);
-    bg.value = 'brand';
-    change(bg);
+    const bg = toolSelectOf('Background');
+    expect(openList(bg).map((o) => o.textContent)).toEqual(['Reset background', 'Brand']);
+    bg.click();
+    pick(bg, 'brand');
     expect(lastPost()).toMatchObject({
       type: 'setGlobals',
       globals: { backgrounds: { value: 'brand', grid: false } },
     });
     expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
-    const bg2 = $('select[aria-label="Background"]', 'select');
-    bg2.value = '';
-    change(bg2);
+    pick(toolSelectOf('Background'), '');
     expect(lastPost()).toMatchObject({ globals: { backgrounds: { grid: false } } });
 
     tool('Apply a grid').click();
@@ -719,9 +719,7 @@ describe('manager', () => {
     tool('Apply outlines').click();
     expect(lastPost()).toMatchObject({ globals: { outline: false } });
 
-    const vp = $('select[aria-label="Viewport"]', 'select');
-    vp.value = 'mobile1';
-    change(vp);
+    pick(toolSelectOf('Viewport'), 'mobile1');
     expect(iframe.style.width).toBe('320px');
     expect($('.soroe-canvas').classList.contains('is-fixed')).toBe(true);
     tool('Zoom in').click();
@@ -733,9 +731,7 @@ describe('manager', () => {
     expect(lastPost()).toMatchObject({
       globals: { viewport: { value: 'mobile1', isRotated: false } },
     });
-    const vp2 = $('select[aria-label="Viewport"]', 'select');
-    vp2.value = '';
-    change(vp2);
+    pick(toolSelectOf('Viewport'), '');
     expect(iframe.style.width).toBe('100%');
     expect(() => tool('Rotate viewport')).toThrow();
   });

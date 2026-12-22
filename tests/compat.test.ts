@@ -227,7 +227,7 @@ describe('React addons in the manager (happy-dom)', () => {
     });
     expect(pings).toEqual([7]);
     expect(pEl.querySelector('p')?.textContent).toBe('hello 1');
-    expect(pEl.querySelector('select')?.value).toBe('a');
+    expect(pEl.querySelector('.soroe-select')?.textContent).toBe('A');
     fake.globals['theme'] = 'light';
   });
 

@@ -42,22 +42,49 @@ test.describe('sidebar width', () => {
     expect(await sidebarWidth(page)).toBe(300);
   });
 
-  test('should offer a button to show the hidden sidebar, on every page', async ({ catalog }) => {
+  for (const width of [1280, 390]) {
+    test(`should show the hidden sidebar from the header, ${width}px wide`, async ({ catalog }) => {
+      const { page } = catalog;
+      const sidebar = page.locator('.soroe-sidebar');
+      const edge = page.locator('.soroe-show-sidebar');
+      const cases = [
+        ['/story/components-button--primary', /^Toggle sidebar/u],
+        ['/docs/components-button--docs', /^Toggle sidebar/u],
+        ['/settings/about', /^Show sidebar/u],
+      ] as const;
+      await page.setViewportSize({ width, height: 700 });
+      // The choice is kept for the next pages. A narrow window starts without the sidebar
+      if (width > 760) await page.locator('body').press('Alt+s');
+      for (const [path, name] of cases) {
+        /* oxlint-disable no-await-in-loop -- 1 つのページで順番に開く */
+        await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
+        const button = page.getByRole('button', { name });
+        await expect(button).toBeInViewport({ ratio: 1 });
+        await expect(sidebar).toBeHidden();
+        await expect(edge).toBeHidden();
+        const contentWidth = await page.locator('#app').evaluate((el) => el.scrollWidth);
+        expect(contentWidth).toBe(width); // else the button could be scrolled out of sight
+        await button.click();
+        await expect(sidebar).toBeVisible();
+        await page.locator('body').press('Alt+s');
+        await expect(sidebar).toBeHidden();
+        /* oxlint-enable no-await-in-loop */
+      }
+    });
+  }
+
+  test('should offer a button on the edge when the toolbar is hidden', async ({ catalog }) => {
     const { page } = catalog;
     const sidebar = page.locator('.soroe-sidebar');
-    const show = page.getByRole('button', { name: /^Show sidebar/u });
-    await expect(show).toBeHidden();
-    await page.locator('body').press('Alt+t'); // no toolbar
+    const edge = page.locator('.soroe-show-sidebar');
     await page.locator('body').press('Alt+s');
     await expect(sidebar).toBeHidden();
+    await expect(edge).toBeHidden();
+    await page.locator('body').press('Alt+t'); // no toolbar
     await page.reload();
-    await show.click();
+    await edge.click();
     await expect(sidebar).toBeVisible();
-    await page.locator('body').press('Alt+s');
-    await page.goto(`${urlOf('react', catalog.mode)}/?path=/settings/about`);
-    await show.click();
-    await expect(sidebar).toBeVisible();
-    await expect(show).toBeHidden();
+    await expect(edge).toBeHidden();
   });
 
   test('should resize with the arrow keys', async ({ catalog }) => {

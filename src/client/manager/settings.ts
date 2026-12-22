@@ -5,11 +5,13 @@
 import { isLocale, LANGUAGES, t } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
+import { revealSidebar } from './layout';
 import { automaticLocale } from './locale';
 import { addPage, renderPage, showPage } from './pages';
 import { getConfig } from './registry';
 import { renderShortcutsPage } from './shortcutsPage';
 import { config, state, store } from './state';
+import { showSidebarLabel } from './ui';
 import { syncUrl } from './url';
 
 export type SettingsTab = 'about' | 'shortcuts' | 'language';
@@ -113,6 +115,17 @@ function view(app: App, tab: SettingsTab): Node {
     h(
       'div',
       { class: 'soroe-settings-bar' },
+      // The canvas's toolbar is not on this page
+      h(
+        'button',
+        {
+          class: 'soroe-tool soroe-settings-sidebar',
+          title: showSidebarLabel(),
+          'aria-label': showSidebarLabel(),
+          onClick: () => revealSidebar(app),
+        },
+        icon('sidebar'),
+      ),
       h(
         'div',
         { class: 'soroe-tabs', role: 'tablist' },

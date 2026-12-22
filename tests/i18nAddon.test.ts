@@ -9,6 +9,7 @@ import { loadAddons } from '../src/client/manager/storybookApi';
 import { UPDATE_GLOBALS } from '../src/coreEvents';
 import type { API } from '../src/manager';
 import type { StoryContext } from '../src/types';
+import { openList, pick } from './dom';
 
 beforeAll(() => {
   GlobalRegistrator.register({ url: 'http://localhost:6006/' });
@@ -51,29 +52,30 @@ describe('manager: Locale tool', () => {
     visibleTools(ctx, 'start')
       .find((t) => t.id === 'soroe/i18n/tool')
       ?.render(ctx) ?? null;
-  const select = (): HTMLSelectElement => {
+  const select = (): HTMLButtonElement => {
     const el = render();
-    const found = el instanceof HTMLElement ? el.querySelector('select') : null;
-    if (found === null) throw new Error('no select');
+    const found = el instanceof HTMLElement ? el : null;
+    if (!(found instanceof HTMLButtonElement)) throw new Error('no select');
     return found;
   };
 
   test('lists the locales, starts on the default and updates globals.locale', () => {
     const s = select();
-    expect([...s.options].map((o) => o.textContent)).toEqual(['English', 'العربية']);
-    expect(s.value).toBe('en');
+    expect(s.textContent).toBe('English');
+    expect(openList(s).map((o) => o.textContent)).toEqual(['English', 'العربية']);
+    s.click();
     expect(s.disabled).toBe(false);
-    s.value = 'ar';
-    s.dispatchEvent(new Event('change'));
+    pick(s, 'ar');
+    s.remove();
     expect(globals['locale']).toBe('ar');
     expect(emitted).toEqual([[LOCALE_CHANGED, 'ar']]);
-    expect(select().value).toBe('ar');
+    expect(select().getAttribute('aria-label')).toBe('Locale: العربية');
   });
 
   test('a story that fixes the locale locks the menu', () => {
     storyGlobals = { locale: 'ar' };
     expect(select().disabled).toBe(true);
-    expect(select().getAttribute('aria-label')).toBe('Locale (fixed by the story)');
+    expect(select().getAttribute('aria-label')).toStartWith('Locale (fixed by the story)');
     storyGlobals = {};
   });
 

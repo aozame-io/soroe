@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { createElement } from 'react';
 
-import { setupDom } from './dom';
+import { pick, setupDom } from './dom';
 
 const flush = () => Bun.sleep(20);
 
@@ -95,12 +95,12 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
     host.querySelector<HTMLButtonElement>('.hide')?.click();
     await flush();
     expect(host.querySelector('.hide')).toBeNull();
-    const select = host.querySelector('select');
-    if (select !== null) {
-      select.value = 'b';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    const select = host.querySelector<HTMLElement>('.soroe-select');
+    if (select === null) throw new Error('no select');
+    pick(select, 'b');
     await flush();
+    expect(select.textContent).toBe('B');
+    expect(select.getAttribute('aria-label')).toBe('Pick: B');
     expect(picked).toEqual(['b', 'change b']);
     reactRoot.unmount();
     host.remove();

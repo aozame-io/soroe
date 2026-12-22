@@ -3,8 +3,9 @@
 ## Width
 
 Drag the right edge of the sidebar to resize it. Dragged all the way to the left, the sidebar hides.
-A button on the left edge of the window then brings it back, as does dragging from that edge. The
-edge also takes the keyboard: focus it with Tab, then use ← and → (with Shift for bigger steps), Home
+The sidebar button at the start of the toolbar then brings it back, as does dragging from the left
+edge of the window. While the toolbar is hidden too, a button appears on that edge instead. The
+sidebar's edge also takes the keyboard: focus it with Tab, then use ← and → (with Shift for bigger steps), Home
 to hide the sidebar and End for the widest size. The width is kept in the browser. Before anyone
 drags it, it is `navSize` from [Features and behavior](./features-and-behavior.md).
 

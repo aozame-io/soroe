@@ -232,6 +232,7 @@ export const zhCn: Messages = {
   Rerun: '重新运行',
   Reset: '重置',
   'Reset all controls': '重置所有控件',
+  'Reset background': '重置背景',
   'Reset changes': '重置更改',
   'Reset color filter': '重置滤镜',
   'Reset filters': '重置筛选',

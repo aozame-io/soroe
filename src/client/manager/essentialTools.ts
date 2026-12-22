@@ -12,8 +12,9 @@ import {
 import { t } from '../i18n';
 import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
-import { h, valueOf } from './dom';
+import { h, icon } from './dom';
 import { globalOf, state } from './state';
+import { toolSelect } from './toolSelect';
 import { toolButton } from './widgets';
 
 type Item = HTMLElement | null;
@@ -29,29 +30,20 @@ export function backgroundTools(app: App): Item[] {
   };
   const swatch =
     current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
-  const picker = h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
+  const picker = toolSelect({
+    label: t('Background'),
+    title: locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
+    prefix: h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
+    items: [
+      { value: '', title: t('Reset background') },
+      ...Object.entries(options).map(([value, b]) => ({ value, title: b.name })),
+    ],
+    value: current.value,
+    disabled: locked,
+    onChange: (v) => {
+      set({ value: v === '' ? undefined : v });
     },
-    h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
-    h(
-      'select',
-      {
-        'aria-label': t('Background'),
-        disabled: locked,
-        onChange: (e) => {
-          const v = valueOf(e);
-          set({ value: v === '' ? undefined : v });
-        },
-      },
-      h('option', { value: '' }, t('Background')),
-      Object.entries(options).map(([key, b]) =>
-        h('option', { value: key, selected: current.value === key }, b.name),
-      ),
-    ),
-  );
+  });
   const grid = toolButton(
     'grid',
     locked ? t('Set by this story (globals)') : t('Apply a grid to the preview'),
@@ -98,32 +90,23 @@ export function viewportTools(app: App): Item[] {
   const set = (patch: { value?: string | undefined; isRotated?: boolean }): void => {
     app.setGlobals({ viewport: { ...current, ...patch } });
   };
-  const select = h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : t('Change the size of the preview'),
+  const select = toolSelect({
+    label: t('Viewport'),
+    title: locked ? t('Set by this story (globals)') : t('Change the size of the preview'),
+    prefix: icon('viewport'),
+    items: [
+      { value: '', title: t('Reset viewport') },
+      ...Object.entries(options).map(([value, v]) => ({
+        value,
+        title: `${nameOf(value, v)} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
+      })),
+    ],
+    value: current.value,
+    disabled: locked,
+    onChange: (v) => {
+      set({ value: v === '' ? undefined : v });
     },
-    h(
-      'select',
-      {
-        'aria-label': t('Viewport'),
-        disabled: locked,
-        onChange: (e) => {
-          const v = valueOf(e);
-          set({ value: v === '' ? undefined : v });
-        },
-      },
-      h('option', { value: '', selected: current.value === undefined }, t('Reset viewport')),
-      Object.entries(options).map(([key, v]) =>
-        h(
-          'option',
-          { value: key, selected: current.value === key },
-          `${nameOf(key, v)} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
-        ),
-      ),
-    ),
-  );
+  });
   const rotate =
     current.value === undefined
       ? null
@@ -141,34 +124,22 @@ export function viewportTools(app: App): Item[] {
 export function visionTool(app: App): HTMLElement {
   const { value, locked } = globalOf('vision');
   const current = typeof value === 'string' ? value : undefined;
-  return h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Vision filter set by story globals') : t('Change vision filter'),
+  return toolSelect({
+    label: locked ? t('Vision filter set by story globals') : t('Vision filter'),
+    title: locked ? t('Vision filter set by story globals') : t('Change vision filter'),
+    prefix: icon('eye'),
+    items: [
+      { value: '', title: t('Reset color filter') },
+      ...Object.entries(VISION_FILTERS).map(([key, f]) => ({
+        value: key,
+        title: t(f.label),
+        description: f.description === undefined ? undefined : t(f.description),
+      })),
+    ],
+    value: current,
+    disabled: locked,
+    onChange: (v) => {
+      app.setGlobals({ vision: v === '' ? undefined : v });
     },
-    h(
-      'select',
-      {
-        'aria-label': locked ? t('Vision filter set by story globals') : t('Vision filter'),
-        disabled: locked,
-        onChange: (e) => {
-          const v = valueOf(e);
-          app.setGlobals({ vision: v === '' ? undefined : v });
-        },
-      },
-      h('option', { value: '', selected: current === undefined }, t('Reset color filter')),
-      Object.entries(VISION_FILTERS).map(([key, f]) =>
-        h(
-          'option',
-          {
-            value: key,
-            selected: current === key,
-            title: f.description === undefined ? '' : t(f.description),
-          },
-          t(f.label),
-        ),
-      ),
-    ),
-  );
+  });
 }
