@@ -8,6 +8,7 @@ import light from '../../../docs/images/showcase-light.png';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
 import type { ThemeConfig } from '../config';
+import { Gallery } from './Gallery';
 
 import './style.css';
 
@@ -66,4 +67,10 @@ const Layout = defineComponent(() => {
     });
 });
 
-export default { extends: DefaultTheme, Layout } satisfies Theme;
+export default {
+  extends: DefaultTheme,
+  Layout,
+  enhanceApp({ app }) {
+    app.component('CatalogGallery', Gallery); // docs/gallery.md
+  },
+} satisfies Theme;

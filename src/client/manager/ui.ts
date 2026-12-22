@@ -78,7 +78,7 @@ export const searchRow = h(
   h(
     'div',
     { class: 'soroe-search-wrap' },
-    icon('search', 14),
+    icon('search', 16),
     search,
     h('kbd', null, shortcutLabel('search')),
   ),

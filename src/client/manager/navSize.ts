@@ -7,7 +7,7 @@ export const MIN_NAV = 240;
 const MIN_CONTENT = 100;
 const MIN_BOTTOM_PANEL = 360;
 /** Same as `--sidebar-w` in styles.css. */
-const DEFAULT_NAV = 260;
+const DEFAULT_NAV = 300;
 
 let width = DEFAULT_NAV;
 

@@ -68,7 +68,7 @@ function one(value: StatusValue): HTMLElement | null {
       title: t(STATUS_DESCRIPTIONS[value]),
       'data-status': statusValueShortName(value),
     },
-    icon(name, 14),
+    icon(name, 16),
   );
 }
 

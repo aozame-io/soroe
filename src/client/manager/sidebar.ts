@@ -46,6 +46,9 @@ export type SidebarProps = {
   onToggle: (key: string) => void;
 };
 
+/** Of each level: a chevron and its gap, so an entry's icon is under its parent's. */
+const INDENT = 20;
+
 function hasMatch(n: TreeNode, matches: Set<string>): boolean {
   return (n.id !== undefined && matches.has(n.id)) || n.children.some((c) => hasMatch(c, matches));
 }
@@ -90,7 +93,7 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
       h(
         'button',
         { class: 'soroe-node soroe-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
-        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
+        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 14)),
         nodeLabel(n, p, 'root'),
         statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
       ),
@@ -118,7 +121,7 @@ function withToggle(el: HTMLElement, toggle: HTMLElement): HTMLElement {
 function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HTMLElement {
   const selected = id === p.selectedId;
   const kind = n.kind === 'docs' ? 'docs' : 'story';
-  const pad = `padding-left:${String(8 + depth * 14)}px`;
+  const pad = `padding-left:${String(8 + depth * INDENT)}px`;
   const link = h(
     'a',
     {
@@ -134,7 +137,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
         p.onSelect(id);
       },
     },
-    icon(n.kind === 'test' ? 'test' : kind, 14),
+    icon(n.kind === 'test' ? 'test' : kind, 16),
     nodeLabel(n, p, n.kind),
     statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
   );
@@ -155,7 +158,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
           'aria-label': t(open ? 'Collapse tests' : 'Expand tests'),
           onClick: () => p.onToggle(n.key),
         },
-        icon('chevron', 12),
+        icon('chevron', 14),
       ),
     ),
   );
@@ -173,7 +176,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
 function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | null {
   if (p.matches !== null && !hasMatch(n, p.matches)) return null;
   if (n.id !== undefined) return renderLeaf(n, n.id, p, depth);
-  const pad = `padding-left:${String(8 + depth * 14)}px`;
+  const pad = `padding-left:${String(8 + depth * INDENT)}px`;
 
   // As in Storybook, any branch can be collapsed, even the one holding the selected story.
   const open = p.matches !== null || p.expanded.has(n.key);
@@ -189,8 +192,8 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
           'aria-label': ariaLabel(n, p, n.kind),
           onClick: () => p.onToggle(n.key),
         },
-        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 12)),
-        icon(n.kind === 'component' ? 'component' : 'folder', 14),
+        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 14)),
+        icon(n.kind === 'component' ? 'component' : 'folder', 16),
         nodeLabel(n, p, n.kind),
         statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
       ),

@@ -84,7 +84,7 @@ function RouterPanel(api: API): HTMLElement {
       'div',
       { class: 'soroe-actions-head' },
       h('span', { class: 'soroe-muted' }, t('{n} events', { n: events.length })),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), t('Clear')),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 16), t('Clear')),
     ),
     list,
   );

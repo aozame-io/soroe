@@ -18,6 +18,7 @@ docs/.snippets
 site/.vitepress/cache
 site/.vitepress/dist
 site/.vitepress/channels
+site/.vitepress/catalogs
 
 # bench/: measured numbers stay out of git (rerun the scripts)
 bench/results*/

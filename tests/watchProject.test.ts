@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { mkdirSync, rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,5 +63,15 @@ describe('watchProject', () => {
     await Bun.sleep(100);
     await writeFile(join(root, 'src/c.stories.ts'), '');
     await until(seen, join('src', 'c.stories.ts'));
+  });
+
+  test('watches a folder again when it was replaced before the removal was noticed', async () => {
+    const seen = await project();
+    // in one tick: by the time the event is handled, the new folder is already there
+    rmSync(join(root, 'src'), { recursive: true });
+    mkdirSync(join(root, 'src'));
+    await Bun.sleep(100);
+    await writeFile(join(root, 'src/d.stories.ts'), '');
+    await until(seen, join('src', 'd.stories.ts'));
   });
 });

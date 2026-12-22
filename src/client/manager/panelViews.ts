@@ -65,7 +65,7 @@ export function actionsView(app: App): HTMLElement {
       'div',
       { class: 'soroe-actions-head' },
       h('span', { class: 'soroe-muted' }, t('{n} calls', { n: total })),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), t('Clear')),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 16), t('Clear')),
     ),
     list,
   );
@@ -143,7 +143,7 @@ export function interactionsView(app: App): HTMLElement {
       h(
         'button',
         { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
-        icon('reload', 14),
+        icon('reload', 16),
         t('Rerun'),
       ),
     ),
@@ -176,7 +176,7 @@ export function codeView(): HTMLElement {
       h(
         'button',
         { class: 'soroe-btn soroe-copy', onClick: () => void copy(code, t('Copied')) },
-        icon('copy', 14),
+        icon('copy', 16),
         t('Copy'),
       ),
     ),
