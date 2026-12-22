@@ -1,6 +1,6 @@
 {
   "name": "@soroe/icons",
-  "version": "0.0.3",
+  "version": "0.1.0-alpha.4",
   "private": true,
   "description": "Icons for Preact, React and hono/jsx, one component each: an app gets only those it imports",
   "keywords": [
@@ -22,6 +22,7 @@
   "type": "module",
   "exports": {
     ".": "./src/icons.ts",
+    "./drawings": "./src/drawings.ts",
     "./list": "./list.ts"
   },
   "imports": {

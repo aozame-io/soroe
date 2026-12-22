@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { AspectRatioIcon, RotateDeviceIcon, UndoIcon } from '#icons';
 /** The size fields above the canvas and the handles around the preview (./viewportResize.ts). */
 import { useState } from '#preact';
 import { Icon, TextField, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
@@ -97,7 +98,7 @@ export function ViewportBar(props: ViewportBarProps) {
         onChange={(h) => onSize('h', h)}
       />
       <ToolButton
-        icon="rotate"
+        icon={<RotateDeviceIcon />}
         label={locked ? lockedText : t('Rotate viewport')}
         onClick={onRotate}
         disabled={locked}
@@ -107,7 +108,7 @@ export function ViewportBar(props: ViewportBarProps) {
       <ToolSelect
         label={t('Aspect ratio')}
         title={locked ? lockedText : t('Keep the ratio of width and height')}
-        prefix={<Icon name="ratio" />}
+        prefix={<Icon name={AspectRatioIcon} />}
         items={[
           { value: '', title: t('Free ratio') },
           { value: 'keep', title: t('Keep the current ratio') },
@@ -118,7 +119,11 @@ export function ViewportBar(props: ViewportBarProps) {
         onChange={onRatio}
       />
       {back === undefined ? null : (
-        <ToolButton icon="undo" label={t('Back to {name}', { name: back })} onClick={onBack} />
+        <ToolButton
+          icon={<UndoIcon />}
+          label={t('Back to {name}', { name: back })}
+          onClick={onBack}
+        />
       )}
     </div>
   );

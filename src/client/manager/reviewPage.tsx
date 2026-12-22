@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, WarningIcon } from '#icons';
 /**
  * The review page (`?path=/review/`): the review's title and summary, its groups of stories as
  * live previews, and banners for a newer review and for files changed since this one was made.
@@ -85,13 +86,13 @@ function Banner({ view }: { view: ReviewView }) {
   if (view.review?.stale !== true) return null;
   return (
     <div class={cx(s['review-banner'], s['is-stale'])} role="status">
-      <Icon name="warn" />
+      <Icon name={WarningIcon} />
       <span>{t('Code changes detected. This review may be stale.')}</span>
       <Button
         title={t('Copy prompt to refresh this review')}
         onClick={() => void copy(REFRESH_PROMPT, t('Prompt copied'))}
       >
-        <Icon name="copy" />
+        <Icon name={CopyIcon} />
         {t('Copy prompt')}
       </Button>
     </div>
@@ -121,7 +122,7 @@ function Group({ view, group, first }: GroupProps) {
           title={t('Collapse')}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <Icon name="chevron" size="l" />
+          <Icon name={ChevronRightIcon} size="l" />
         </Tool>
       </header>
       <p class={s['review-rationale']}>{group.rationale}</p>
@@ -157,7 +158,7 @@ function Review({ view, review }: { view: ReviewView; review: NonNullable<Review
           aria-label={t('Close review screen')}
           onClick={view.close}
         >
-          <Icon name="back" size="l" />
+          <Icon name={ChevronLeftIcon} size="l" />
         </Tool>
         <div>
           <h1>{review.title}</h1>

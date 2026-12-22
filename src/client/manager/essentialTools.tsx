@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Backgrounds (with grid), outline and viewport tools, in Storybook 9's globals shapes. */
+import { EyeIcon, GridIcon, SmartphoneIcon, SquareDashedIcon } from '#icons';
 import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
 
 import {
@@ -51,7 +52,7 @@ export function BackgroundTools({ app }: { app: App }) {
         onChange={(v) => set({ value: v === '' ? undefined : v })}
       />
       <ToolButton
-        icon="grid"
+        icon={<GridIcon />}
         label={locked ? t('Set by this story (globals)') : t('Apply a grid to the preview')}
         onClick={() => set({ grid: !current.grid })}
         active={current.grid}
@@ -65,7 +66,7 @@ export function OutlineTool({ app }: { app: App }) {
   const { value, locked } = globalOf('outline');
   return (
     <ToolButton
-      icon="outline"
+      icon={<SquareDashedIcon />}
       label={
         locked ? t('Set by this story (globals)') : `${t('Apply outlines to the preview')} [alt O]`
       }
@@ -120,7 +121,7 @@ export function ViewportTools({ app }: { app: App }) {
     <ToolSelect
       label={t('Viewport')}
       title={locked ? t('Set by this story (globals)') : t('Change the size of the preview')}
-      prefix={<Icon name="viewport" />}
+      prefix={<Icon name={SmartphoneIcon} />}
       items={[
         { value: '', title: t('Reset viewport') },
         {
@@ -157,7 +158,7 @@ export function VisionTool({ app }: { app: App }) {
     <ToolSelect
       label={locked ? t('Vision filter set by story globals') : t('Vision filter')}
       title={locked ? t('Vision filter set by story globals') : t('Change vision filter')}
-      prefix={<Icon name="eye" />}
+      prefix={<Icon name={EyeIcon} />}
       items={[
         { value: '', title: t('Reset color filter') },
         ...Object.entries(VISION_FILTERS).map(([key, f]) => ({

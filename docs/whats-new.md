@@ -2,10 +2,12 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
 "Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
-0.1.0-alpha.2 or later. "Added after 0.0.3" is not on npm yet. A plain install gives you 0.0.3:
+0.1.0-alpha.2 or later. "Added after 0.0.3" and "Added after 0.1.0-alpha.3" need
+0.1.0-alpha.4 or later, a pre-release that you install as `@alpha`. A plain install gives you 0.0.3:
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.3
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
 ```
 
 To see which version you have, and which ones npm has:
@@ -21,6 +23,14 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 ## Next release
 
 Not on npm yet:
+
+- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
+  browsers do not support widely yet
+- Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
+
+## 0.1.0-alpha.4
+
+Added since 0.0.3:
 
 - [Search in docs and descriptions](./get-started/browse-stories.md#search-in-docs-and-descriptions): the sidebar's search
   also finds the text of MDX and Markdown pages, components, props and tags, and opens the page at that place
@@ -40,9 +50,15 @@ Not on npm yet:
 - [The keyboard](./get-started/browse-stories.md) reaches everything in the catalog, from the arrow keys in the
   sidebar to the menus of [highlighted elements](./essentials/highlight.md)
 - [Links to other pages](./writing-docs/mdx.md#links-to-other-pages) in MDX, written as `?path=/docs/…`
-- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
-  browsers do not support widely yet
 - A new typeface for the catalog UI, and [how to use your own fonts](./configure/theming.md#fonts)
+- [`soroe build --check`](./api/cli.md#check-the-build) finds out whether the catalog builds, without writing files
+- [Settings for your components](./configure/features-and-behavior.md#theme): their language, and light or dark, apart
+  from the catalog UI
+- Catalogs open and build faster, and search is quicker with thousands of stories
+
+Fixed:
+
+- After a story that never finishes, `soroe test` runs the rest of the stories
 
 ## 0.0.3
 

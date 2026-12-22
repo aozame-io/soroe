@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { CheckIcon, PlusIcon, ResetIcon } from '#icons';
 import { useState } from '#preact';
 import { Button, Icon } from '#ui/jsx';
 
@@ -24,18 +25,18 @@ export function SaveBar({ app }: { app: App }) {
       <span>{t('You modified this story. Do you want to save your changes?')}</span>
       <div class={s['save-actions']}>
         <Button title={t('Save changes to story')} disabled={saving} onClick={() => void update()}>
-          <Icon name="check" />
+          <Icon name={CheckIcon} />
           {t('Update story')}
         </Button>
         <Button
           title={t('Create new story with these settings')}
           onClick={() => openModal((close) => <CreateStoryDialog app={app} close={close} />)}
         >
-          <Icon name="added" />
+          <Icon name={PlusIcon} />
           {t('Create new story')}
         </Button>
         <Button title={t('Reset changes')} onClick={() => app.post({ type: 'resetArgs' })}>
-          <Icon name="reset" />
+          <Icon name={ResetIcon} />
           {t('Reset')}
         </Button>
       </div>

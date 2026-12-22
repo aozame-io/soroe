@@ -1,12 +1,14 @@
 /** @jsxImportSource #jsx */
-import { CopyIcon } from '@soroe/icons';
+import { BellIcon, CopyIcon, HeartIcon, SettingsIcon, type IconProps } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, spyOn } from '@soroe/soroe/test';
 
+import { cx } from '../../src/dom';
 import { Button, IconButton, NavList } from '../index';
 import { IconList } from './iconList';
 
 import s from '../../stories/layout.module.css';
+import lines from './iconList.module.css';
 
 /**
  * `@soroe/icons` のアイコン全部です。英語の言葉で探して、押すと import の 1 行をコピーします。
@@ -73,6 +75,33 @@ export const InComponents: StoryObj = {
           { title: 'Stars', href: '#stars', icon: <Star /> },
         ]}
       />
+    </div>
+  ),
+};
+
+/** 大きさ・色・線の太さ・読み上げの名前は、1 つずつ props で変えられます。書かなければ、周りの文字に合います。 */
+export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strokeWidth'>> = {
+  args: { size: 32, color: 'var(--soroe-accent)', strokeWidth: 1.3, label: 'Favorite' },
+  argTypes: {
+    size: { control: { type: 'range', min: 12, max: 96 } },
+    color: { control: 'color' },
+    strokeWidth: { control: { type: 'range', min: 0.8, max: 2.4, step: 0.1 } },
+    label: { control: 'text' },
+  },
+  render: (args) => <HeartIcon {...args} />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Favorite' })).toBeVisible();
+  },
+};
+/** まとめて変えるときは CSS で。色は `color`、線は `--soroe-icon-stroke` を、囲む要素に付けます。 */
+export const InATheme: StoryObj = {
+  render: () => (
+    <div className={s['row']}>
+      {[lines['is-thin'], lines['is-normal'], lines['is-thick']].map((line) => (
+        <span key={line} className={cx(lines['theme'], line)}>
+          <BellIcon /> <SettingsIcon /> <HeartIcon />
+        </span>
+      ))}
     </div>
   ),
 };

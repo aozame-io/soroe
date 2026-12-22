@@ -1,6 +1,6 @@
 {
   "name": "@soroe/soroe",
-  "version": "0.0.3",
+  "version": "0.1.0-alpha.4",
   "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
   "keywords": [
     "storybook-alternative",
@@ -107,6 +107,7 @@
     "#icon-names": "./packages/ui/jsx/iconNames.soroe.ts",
     "#icon-runtime": "./packages/icons/src/runtime.soroe.ts",
     "#icons": "./packages/icons/src/icons.ts",
+    "#icons/drawings": "./packages/icons/src/drawings.ts",
     "#internal/*": "./src/*",
     "#jsx": "./packages/ui/jsx/runtime.soroe.ts",
     "#jsx/*": "./packages/ui/jsx/runtime.soroe.ts",

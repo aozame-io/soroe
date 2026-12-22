@@ -30,9 +30,49 @@ export default function Signature() {
 
 Preact 请从 `@soroe/icons/preact` 导入，hono/jsx 请从 `@soroe/icons/hono` 导入。React 的服务器组件也可以绘制图标，这时不会向浏览器发送图标的 JavaScript。
 
-- 图标的大小和颜色与周围文字相同。只有在不合适的地方才需要传入 `size`（像素或 CSS 长度）
-- 屏幕阅读器会跳过图标，因为旁边的文字已经说明了意思。没有文字时，请给图标加上 `label`，或使用自带 `label` 的 [`IconButton`](./components/buttons.md)
-- `strokeWidth` 是线条的粗细，省略时为 1.3。传入的其他内容（`className`、`style`、`id` 等）都会加到 `<svg>` 上
+## 大小、颜色和线条 {#size-color-and-line}
+
+不做任何设置时，图标会跟随周围的文字。要一次更改多个图标，请在外层元素（例如你的主题）上使用 CSS。只更改一个时，请使用它的属性：
+
+| 属性          | 省略时                     | 更改元素内的所有图标  |
+| ------------- | -------------------------- | --------------------- |
+| `size`        | 与文字一样大（`1em`）      | `font-size`           |
+| `color`       | 文字的颜色                 | `color`               |
+| `strokeWidth` | 1.3（以 16×16 的网格为准） | `--soroe-icon-stroke` |
+
+```tsx file=src/Ratings.tsx live
+import { HeartIcon, StarIcon } from '@soroe/icons/react';
+
+export default function Ratings() {
+  return (
+    <p style={{ fontSize: 24, color: 'teal' }}>
+      <StarIcon /> <StarIcon fill="currentColor" /> <StarIcon size={40} strokeWidth={0.8} />{' '}
+      <HeartIcon label="Favorite" color="crimson" />
+    </p>
+  );
+}
+```
+
+让整个应用的线条更粗：
+
+```css
+:root {
+  --soroe-icon-stroke: 1.5;
+}
+```
+
+深色模式和其他主题不需要额外设置：图标随文字一起变化，不会重新渲染。传入的其他内容（`className`、`style`、`id` 等）都会加到 `<svg>` 上。
+
+要填充闭合的形状（例如选中的星形），请传入 `fill="currentColor"`。在从右向左阅读的语言中，箭头不会自动翻转，请在 CSS 中配合 `:dir(rtl)` 使用 `scale: -1 1`。
+
+## 无障碍 {#accessibility}
+
+- **文字旁边的图标**不需要任何设置。文字已经说明了意思，所以屏幕阅读器会跳过它
+- **只有图标的按钮**，名称写在按钮上，而不是图标上：`<IconButton icon={<TrashIcon />} label="Delete" />`，自己的 `<button>` 则使用 `aria-label`
+- **单独表达意思的图标**（例如表示收藏的星形）需要 `label`。请写含义而不是外观：写“收藏”，而不是“星形”
+- **颜色**：需要让人看懂的图标，与背景的对比度至少为 3:1（WCAG 1.4.11）。不要只用颜色表达意思
+- **细线**不容易看清。在 16px 时，`strokeWidth` 小于 1 的线条比一个像素还细，请只用于大图标
+- **高对比度**：当系统替换颜色时，无论 `color` 是什么，图标都会使用文字的颜色
 
 ## 在 Soroe UI 中使用 {#in-soroe-ui}
 
@@ -91,4 +131,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 39c5d6e7f9ed -->
+<!-- translated from: 02a485dd4962 -->

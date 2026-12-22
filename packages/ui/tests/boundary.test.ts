@@ -21,12 +21,12 @@ const components = inJsx.filter((file) => /^(?:lib\/)?\w+\.tsx?$/u.test(file));
 const bare = (text: string): string =>
   text.replaceAll(/\/\*[\s\S]*?\*\//gu, '').replaceAll(/\/\/.*$/gmu, '');
 
-test('imports only its own files, and keeps nothing and loads nothing', () => {
+test('imports only its own files and the drawings of the icons, and keeps nothing and loads nothing', () => {
   const wrong = [...code].flatMap(([file, text]) =>
     [
       ...[...text.matchAll(/from '(?<spec>[^']+)'/gu)]
         .map((m) => m.groups?.['spec'] ?? '')
-        .filter((spec) => !/^\.\/[\w.]+$/u.test(spec)),
+        .filter((spec) => !/^(?:\.\/[\w.]+|#icons\/drawings)$/u.test(spec)),
       ...(bare(text).match(/\b(?:localStorage|sessionStorage|fetch)\b/gu) ?? []),
     ].map((found) => `${file}: ${found}`),
   );

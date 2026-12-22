@@ -93,8 +93,12 @@ export const help =
 export const warning = 'M8 2.2 14.2 13H1.8ZM8 6.5v3M8 11.3v.1';
 export const ban = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM3.8 3.8l8.4 8.4';
 export const circle = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z';
+export const dot =
+  'M9.8 8a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0ZM8.6 8a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0Z';
 export const square =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5Z';
+export const squareDashed =
+  'M2 4.5V3a1 1 0 0 1 1-1h1.5M7 2h2M11.5 2H13a1 1 0 0 1 1 1v1.5M14 7v2M14 11.5V13a1 1 0 0 1-1 1h-1.5M9 14H7M4.5 14H3a1 1 0 0 1-1-1v-1.5M2 9V7M5.5 5.5h5v5h-5Z';
 export const squareCheck =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5ZM5.3 8.2l2 2 3.5-4';
 export const loader =
@@ -129,7 +133,7 @@ export const thumbsDown =
 export const smile =
   'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM5.5 9.5a3 3 0 0 0 5 0M6 6.2v.1M10 6.2v.1';
 export const atSign =
-  'M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10.5 5.5V9a1.8 1.8 0 0 0 3.5-.6V8a6 6 0 1 0-2.4 4.8';
+  'M9.8 8a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0ZM8.6 8a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0ZM10.5 5.5V9a1.8 1.8 0 0 0 3.5-.6V8a6 6 0 1 0-2.4 4.8';
 
 // Files and content
 export const file = 'M3.5 2h6l3 3v9h-9ZM9.5 2v3h3';
@@ -169,6 +173,9 @@ export const palette =
 export const eyedropper =
   'M9 4.5l2.5 2.5L6 12.5l-3 1 1-3zM8 3.5l4.5 4.5M10.2 5.8l2-2a1.2 1.2 0 0 0-1.7-1.7L8.5 4';
 export const ruler = 'M2 11l9-9 3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8';
+export const angle = 'M3 2.5v11h11M3 8a5.5 5.5 0 0 1 5.5 5.5M3 13.5l8-8';
+export const rotate3d =
+  'M14.5 8c0 1.5-2.9 2.8-6.5 2.8S1.5 9.5 1.5 8 4.4 5.2 8 5.2 14.5 6.5 14.5 8ZM8 1.5c1.6 0 2.8 2.9 2.8 6.5S9.6 14.5 8 14.5 5.2 11.6 5.2 8 6.4 1.5 8 1.5Z';
 
 // Layout
 export const home = 'M2 7.5 8 2l6 5.5M3.5 6.2V13.5h9V6.2M6.5 13.5V9.5h3v4';
@@ -181,6 +188,8 @@ export const columns =
   'M3 2.5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM8 2.5v11';
 export const layout =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5ZM2.5 6h11M6 6v7.5';
+export const aspectRatio =
+  'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4 8V6h2M12 8v2h-2';
 export const panelLeft =
   'M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1ZM6 2v12';
 export const panelRight =
@@ -200,6 +209,8 @@ export const smartphone =
   'M5.5 1.5h5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-10a1.5 1.5 0 0 1 1.5-1.5ZM7 12.5h2';
 export const devices =
   'M3 10.5v-7h10V6M1.5 10.5h7v2h-6zM11.5 7.5h2a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-4.5a1 1 0 0 1 1-1Z';
+export const rotateDevice =
+  'M5 2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM1.5 8a6.5 6.5 0 0 0 1 3.5M14.5 8a6.5 6.5 0 0 0-1-3.5';
 export const pointer = 'M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5z';
 export const keyboard =
   'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4.5 10h7M4.1 6.3h.4v.4h-.4ZM6.6 6.3h.4v.4h-.4ZM9.1 6.3h.4v.4h-.4ZM11.6 6.3h.4v.4h-.4Z';
@@ -228,6 +239,8 @@ export const sparkles =
 // Media
 export const play = 'M4.5 2.8v10.4L13 8Z';
 export const pause = 'M5.5 3v10M10.5 3v10';
+export const stop =
+  'M5.2 4h5.6A1.2 1.2 0 0 1 12 5.2v5.6a1.2 1.2 0 0 1-1.2 1.2H5.2A1.2 1.2 0 0 1 4 10.8V5.2A1.2 1.2 0 0 1 5.2 4Z';
 export const skipBack = 'M12.5 3v10L5 8ZM3.5 3v10';
 export const skipForward = 'M3.5 3v10L11 8ZM12.5 3v10';
 export const volume = 'M2 6h2.5L8 3v10l-3.5-3H2ZM10.5 5.8a3 3 0 0 1 0 4.4M12.3 3.8a6 6 0 0 1 0 8.4';

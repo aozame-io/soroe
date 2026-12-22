@@ -71,6 +71,7 @@ export const TOKENS = {
     '--soroe-space-3xl': 'ページのまわり',
   },
   icon: {
+    '--soroe-icon-stroke': '線の太さ。16×16 のマスでの値で、アイコンと一緒に大きくなる',
     '--soroe-icon-s': 'ラベルつきのボタンの中',
     '--soroe-icon-m': '単独、または行の中',
     '--soroe-icon-l': '大きな部品の中',
