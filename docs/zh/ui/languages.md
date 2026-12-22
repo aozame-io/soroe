@@ -40,7 +40,8 @@ export function AppDatePicker({
 
 ## 日期 {#dates}
 
-日历接受 `locale`。月份和星期的名称以及一周的第一天都由它决定。不会加载任何语言数据，因为浏览器已经自带。
+日历接受 `locale`。月份和星期的名称、数字、周末以及一周的第一天都由它决定。不会加载任何语言数据，因为浏览器已经自带。
+请连同国家或地区一起写，用 `en-GB` 而不是 `en`：一周在美国从星期日开始，在英国从星期一开始。
 
 ```tsx file=src/Calendars.tsx live
 import { Calendar, Stack } from '@soroe/ui/react';
@@ -73,7 +74,37 @@ export default function Calendars() {
 
 - 如果一周从别的日子开始，请设置 `weekStart`，0 为星期日，6 为星期六
 - 无论用户看到什么，值始终是 `2026-12-22` 和 `09:30` 这样的文本。它们没有时区，所以生日不会偏移一天
-- `DateField` 和 `TimeField` 是浏览器自带的输入框。年月日的顺序、12 或 24 小时制取决于用户的设置，而不是应用的语言
+- 其他历法也写在 `locale` 中：日本年号用 `ja-JP-u-ca-japanese`，伊斯兰历用 `ar-SA-u-ca-islamic-umalqura`。值仍然是 `2026-12-22`
+
+给 `DateField` 和 `TimeField` 传入 `locale` 后，就按当地的习惯输入：顺序、数字、历法，以及 12 或 24 小时制。不传时，它们是浏览器自带的
+输入框，取决于用户的设置，而不是应用的语言。
+
+```tsx file=src/Typed.tsx live
+import { DateField, FormField, Stack, TimeField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Typed() {
+  const [day, setDay] = useState<string | undefined>('2026-12-22');
+  const [time, setTime] = useState<string | undefined>('21:05');
+  return (
+    <Stack>
+      <FormField label="Datum">
+        {(control) => <DateField {...control} locale="de-DE" value={day} onChange={setDay} />}
+      </FormField>
+      <FormField label="日付">
+        {(control) => (
+          <DateField {...control} locale="ja-JP-u-ca-japanese" value={day} onChange={setDay} />
+        )}
+      </FormField>
+      <FormField label="Time">
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+`Pagination` 和 `ColorPicker` 接受 `locale`，用于其中的数字。`NumberField` 是浏览器自带的输入框，所以小数点的写法取决于浏览器。
 
 全部相关组件请看[日期和时间](./components/dates.md)。
 
@@ -104,4 +135,4 @@ export default function RightToLeft() {
 
 在自己的 CSS 中，请写 `margin-inline-start` 而不是 `margin-left`，这样你的部分也会一起反转。
 
-<!-- translated from: f722653862a6 -->
+<!-- translated from: 3a31ce74fcc6 -->

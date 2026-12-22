@@ -71,6 +71,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'How many there are.': '全部でいくつあるか。',
   'The address of a page. Links work before any client JavaScript, and in a new tab.':
     'ページのアドレス。クライアントの JavaScript より先に使えて、新しいタブでも開けます。',
+  'For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3.':
+    'ページの数字のため。例: `ar-EG`。省くと 1、2、3 です。',
   'To change the page without loading: it takes the place of following the link.':
     '読み込み直さずにページを変えるとき。リンクで移動する代わりに呼ばれます。',
   'How many lines of text will be here.': 'ここに入る文字の行数。',
@@ -138,29 +140,44 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The id of what is chosen.': '選んだものの id。',
   'Shown while nothing is chosen: `Choose one`.': '何も選んでいない間に出る言葉。例: `Choose one`',
   'Its name in a form that is sent.': '送るフォームの中での名前。',
-  'The language of the months and the days: `ja`.': '月と曜日の言語。例: `ja`',
+  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
+    '言語と国。例: `ja-JP`。言葉、数字、週の始まりの曜日、休みの曜日、暦がこれで決まります。ほかの暦は `ja-JP-u-ca-japanese` のように書きます。',
   'The day that is chosen: `2026-12-22`.': '選んだ日。例: `2026-12-22`',
   'The first and the last day that can be chosen: `2026-12-22`.':
     '選べる最初の日と最後の日。例: `2026-12-22`',
   'Whether a day cannot be chosen, such as one that is taken.':
     'その日が選べないか。もう埋まっている日などです。',
-  'The day a week begins with, 0 for Sunday. Else as usual for the language.':
-    '週の始まりの曜日。日曜が 0。省くと、その言語でふつうの曜日になります。',
-  'For a page that is drawn on a server, which may be a day ahead of the user.':
-    'サーバーで描くページのため。サーバーは、使う人より 1 日進んでいることがあります。',
+  'The day a week begins with, 0 for Sunday. Else as usual in the country.':
+    '週の始まりの曜日。日曜が 0。省くと、その国でふつうの曜日になります。',
+  'For a page that is drawn on a server, which may be a day ahead of the user: see `todayIn`.':
+    'サーバーで描くページのため。サーバーは、使う人より 1 日進んでいることがあります。`todayIn` を使います。',
+  'What is special about a day, such as the name of a holiday. It gets a dot, and is written below.':
+    '祝日の名前など、その日のこと。日に点が付き、下に名前が出ます。',
   'While it is typed, one end or both may be missing.':
     '打っている間は、片方か両方が無いことがあります。',
   'Called with both ends, in their order.': '両端が、日付の順で渡されます。',
   "What to do, for the first and for the second day: `['Choose the first day', 'Choose the last day']`.":
     "1 日目と 2 日目に、何をすればよいか。例: `['Choose the first day', 'Choose the last day']`",
-  'As `2026-12-22`. `undefined` while it is empty, or not yet a whole date.':
-    '`2026-12-22` の形。空のとき、まだ日付になっていないときは `undefined` です。',
+  'Given by a `FormField`, whose label then names every part.':
+    '`FormField` が渡します。そのラベルが、どの部分の名前にも付きます。',
+  'Its name in a form that is sent, with the value as in `value`.':
+    '送るフォームの中での名前。値は `value` と同じ形です。',
+  "The names of the parts for screen readers. Else the browser's words in that language.":
+    '部分ごとの名前。読み上げソフト用です。省くと、その言語でのブラウザーの言葉になります。',
+  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is the browser's own field, as the user has set it.":
+    '日付の打ち方を決める言語と国。例: `de-DE`。`-u-ca-` を付けると暦も決まります。例: `ja-JP-u-ca-japanese`。省くとブラウザーの欄になり、使う人の設定に合います。',
+  '`bday` lets the browser fill in the birthday.':
+    '`bday` なら、ブラウザーが誕生日を入れられます。',
+  'The language and the country that say whether there are 12 or 24 hours. Left out, the browser.':
+    '12 時間か 24 時間かを決める言語と国。省くとブラウザーが決めます。',
   'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
     '時刻の刻み（秒）。60 より小さいと、欄に秒も出ます。',
   'The name of the button that opens the calendar: `Open the calendar`.':
     'カレンダーを開くボタンの名前。例: `Open the calendar`',
   'As `2026-12-22`. `undefined` while there is no whole date.':
     '`2026-12-22` の形。日付になっていない間は `undefined` です。',
+  "The names of the parts that are typed. Else the browser's words in that language.":
+    '打つ部分ごとの名前。省くと、その言語でのブラウザーの言葉になります。',
   "The names of the two fields: `['From', 'To']`.": "2 つの欄の名前。例: `['From', 'To']`",
   'The first one names the row.': '最初の列が、行の名前になります。',
   'Already in their order: sorting is up to you, or to your server.':
@@ -185,6 +202,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'As `#5b5bd6`.': '`#5b5bd6` の形。',
   "The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`.":
     "部分ごとの名前。例: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`",
+  'For the digits that screen readers hear: `ar-EG`.':
+    '読み上げソフトが読む数字のため。例: `ar-EG`。',
   'Colors to take at once, such as those of the brand.': 'すぐに選べる色。ブランドの色など。',
   'What to put in it: `Drop pictures here, or choose them`.':
     '何を入れる所か。例: `Drop pictures here, or choose them`',

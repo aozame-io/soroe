@@ -22,7 +22,7 @@ import {
 import { useState } from 'react';
 
 const calendar = {
-  locale: 'en',
+  locale: 'en-US',
   previousLabel: 'Previous month',
   nextLabel: 'Next month',
   openLabel: 'Open the calendar',
@@ -36,7 +36,9 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
+        {(control) => (
+          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
+        )}
       </FormField>
       <FormField label="Visit">
         {(control) => (
@@ -44,7 +46,7 @@ export default function Booking() {
         )}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
         <DateRangePicker
@@ -82,7 +84,7 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en"
+      locale="en-US"
       previousLabel="Previous month"
       nextLabel="Next month"
       today="2026-12-22"
@@ -99,9 +101,39 @@ export default function Appointment() {
 カレンダーでは選べませんが、`DatePicker` に打つことはできます。値を確かめて、`FormField` の `error` で伝えてください。
 
 `today` が無いと、カレンダーは端末の今日に印を付けます。サーバーでページを描くなら、使う人の今日を渡してください。サーバーは別の
-タイムゾーンにあるかもしれません。
+タイムゾーンにあるかもしれません。例: `today={todayIn('Asia/Tokyo')}`
 
 <!-- props: Calendar RangeCalendar -->
+
+## 祝日 {#holidays}
+
+Soroe UI は祝日の一覧を持っていません。国ごとに違い、変わることもあるからです。分かっている祝日を `noteOf` で渡すと、その日に点が
+付きます。名前はカレンダーの下に出て、読み上げソフトでも読まれます。
+
+```tsx file=src/Holidays.tsx live
+import { Calendar } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const HOLIDAYS: Record<string, string> = {
+  '2026-12-25': 'Christmas Day',
+  '2026-12-28': 'Boxing Day (substitute day)',
+};
+
+export default function Holidays() {
+  const [day, setDay] = useState<string>();
+  return (
+    <Calendar
+      locale="en-GB"
+      previousLabel="Previous month"
+      nextLabel="Next month"
+      today="2026-12-22"
+      noteOf={(date) => HOLIDAYS[date]}
+      value={day}
+      onChange={setDay}
+    />
+  );
+}
+```
 
 ## カレンダーのキー操作 {#keys-in-a-calendar}
 
@@ -110,4 +142,4 @@ export default function Appointment() {
 - Page Up と Page Down: 前の月と次の月。Shift と一緒なら 1 年
 - Enter か Space: その日を選ぶ
 
-<!-- translated from: f75926051646 -->
+<!-- translated from: 0e3ccdc9eac3 -->

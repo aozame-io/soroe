@@ -42,8 +42,9 @@ export function AppDatePicker({
 
 ## 日付 {#dates}
 
-カレンダーは `locale` を受け取ります。月と曜日の名前、週の始まりの曜日は、これで決まります。言語のデータは読み込みません。
-ブラウザーが持っているからです。
+カレンダーは `locale` を受け取ります。月と曜日の名前、数字、週末、週の始まりの曜日は、これで決まります。言語のデータは
+読み込みません。ブラウザーが持っているからです。`en` ではなく `en-GB` のように、国まで書いてください。週の始まりは、
+アメリカでは日曜、イギリスでは月曜です。
 
 ```tsx file=src/Calendars.tsx live
 import { Calendar, Stack } from '@soroe/ui/react';
@@ -76,8 +77,39 @@ export default function Calendars() {
 
 - 週の始まりが違うときは、`weekStart` に 0（日曜）から 6（土曜）で書きます
 - 値は、画面にどう出ていても `2026-12-22` や `09:30` の形の文字列です。タイムゾーンが無いので、誕生日が 1 日ずれることはありません
-- `DateField` と `TimeField` はブラウザーの欄です。年月日の順や、12 時間か 24 時間かは、アプリの言語ではなく、使う人の設定に
-  合います
+- ほかの暦も `locale` に書きます。和暦は `ja-JP-u-ca-japanese`、イスラム暦は `ar-SA-u-ca-islamic-umalqura` です。値は
+  `2026-12-22` のままです
+
+`DateField` と `TimeField` に `locale` を渡すと、その国の順、数字、暦、12 時間か 24 時間かで打てます。渡さないとブラウザーの欄に
+なり、アプリの言語ではなく、使う人の設定に合います。
+
+```tsx file=src/Typed.tsx live
+import { DateField, FormField, Stack, TimeField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Typed() {
+  const [day, setDay] = useState<string | undefined>('2026-12-22');
+  const [time, setTime] = useState<string | undefined>('21:05');
+  return (
+    <Stack>
+      <FormField label="Datum">
+        {(control) => <DateField {...control} locale="de-DE" value={day} onChange={setDay} />}
+      </FormField>
+      <FormField label="日付">
+        {(control) => (
+          <DateField {...control} locale="ja-JP-u-ca-japanese" value={day} onChange={setDay} />
+        )}
+      </FormField>
+      <FormField label="Time">
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+`Pagination` と `ColorPicker` は、数字のために `locale` を受け取ります。`NumberField` はブラウザーの欄なので、小数点の書き方は
+ブラウザーに合います。
 
 ほかの部品は[日付と時刻](./components/dates.md)にあります。
 
@@ -108,4 +140,4 @@ export default function RightToLeft() {
 
 自分の CSS では、`margin-left` の代わりに `margin-inline-start` を使うと、一緒に向きが変わります。
 
-<!-- translated from: f722653862a6 -->
+<!-- translated from: 3a31ce74fcc6 -->

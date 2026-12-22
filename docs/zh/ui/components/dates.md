@@ -22,7 +22,7 @@ import {
 import { useState } from 'react';
 
 const calendar = {
-  locale: 'en',
+  locale: 'en-US',
   previousLabel: 'Previous month',
   nextLabel: 'Next month',
   openLabel: 'Open the calendar',
@@ -36,7 +36,9 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
+        {(control) => (
+          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
+        )}
       </FormField>
       <FormField label="Visit">
         {(control) => (
@@ -44,7 +46,7 @@ export default function Booking() {
         )}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
         <DateRangePicker
@@ -81,7 +83,7 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en"
+      locale="en-US"
       previousLabel="Previous month"
       nextLabel="Next month"
       today="2026-12-22"
@@ -97,9 +99,40 @@ export default function Appointment() {
 
 它们在日历中不能选择，但仍可以输入到 `DatePicker` 中。请检查值，并在 `FormField` 中显示 `error`。
 
-没有 `today` 时，日历会标记设备上的今天。如果页面由服务器绘制，请传入用户所在地的今天，因为服务器可能在另一个时区。
+没有 `today` 时，日历会标记设备上的今天。如果页面由服务器绘制，请传入用户所在地的今天，因为服务器可能在另一个时区：
+`today={todayIn('Asia/Tokyo')}`。
 
 <!-- props: Calendar RangeCalendar -->
+
+## 节假日 {#holidays}
+
+Soroe UI 不带节假日列表，因为各国不同，而且会变化。请用 `noteOf` 传入你知道的节假日。那一天会有一个圆点，名称显示在日历下方，
+屏幕阅读器也会朗读：
+
+```tsx file=src/Holidays.tsx live
+import { Calendar } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const HOLIDAYS: Record<string, string> = {
+  '2026-12-25': 'Christmas Day',
+  '2026-12-28': 'Boxing Day (substitute day)',
+};
+
+export default function Holidays() {
+  const [day, setDay] = useState<string>();
+  return (
+    <Calendar
+      locale="en-GB"
+      previousLabel="Previous month"
+      nextLabel="Next month"
+      today="2026-12-22"
+      noteOf={(date) => HOLIDAYS[date]}
+      value={day}
+      onChange={setDay}
+    />
+  );
+}
+```
 
 ## 日历中的按键 {#keys-in-a-calendar}
 
@@ -108,4 +141,4 @@ export default function Appointment() {
 - Page Up 和 Page Down：上个月和下个月；同时按 Shift 则为一年
 - Enter 或空格：选择这一天
 
-<!-- translated from: f75926051646 -->
+<!-- translated from: 0e3ccdc9eac3 -->

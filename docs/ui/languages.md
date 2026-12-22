@@ -45,8 +45,9 @@ Japanese characters.
 
 ## Dates
 
-Calendars take a `locale`. The names of the months and the days, and the first day of the week, follow from it. No
-language data is loaded: the browser has it.
+Calendars take a `locale`: the names of the months and the days, the digits, the weekend and the first day of the
+week follow from it. No language data is loaded: the browser has it. Write the country too, `en-GB` and not `en`,
+because a week begins on Sunday in the United States and on Monday in the United Kingdom.
 
 ```tsx file=src/Calendars.tsx live
 import { Calendar, Stack } from '@soroe/ui/react';
@@ -80,8 +81,38 @@ export default function Calendars() {
 - A week begins on another day than usual? Set `weekStart`, from 0 for Sunday to 6 for Saturday
 - Values are always text such as `2026-12-22` and `09:30`, whatever the user sees. They have no time zone, so
   a birthday never moves by a day
-- `DateField` and `TimeField` are the fields of the browser. The order of day, month and year, and 12 or 24 hours, follow the settings of
-  the user, not the language of your app
+- Another calendar is part of the `locale`: `ja-JP-u-ca-japanese` for the Japanese years, `ar-SA-u-ca-islamic-umalqura`
+  for the Islamic months. The value stays `2026-12-22`
+
+With a `locale`, `DateField` and `TimeField` are typed the way that country does: in its order, its digits, its calendar, and with 12 or
+24 hours. Without one, they are the browser's own fields, which follow the settings of the user and not the language of your app.
+
+```tsx file=src/Typed.tsx live
+import { DateField, FormField, Stack, TimeField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Typed() {
+  const [day, setDay] = useState<string | undefined>('2026-12-22');
+  const [time, setTime] = useState<string | undefined>('21:05');
+  return (
+    <Stack>
+      <FormField label="Datum">
+        {(control) => <DateField {...control} locale="de-DE" value={day} onChange={setDay} />}
+      </FormField>
+      <FormField label="日付">
+        {(control) => (
+          <DateField {...control} locale="ja-JP-u-ca-japanese" value={day} onChange={setDay} />
+        )}
+      </FormField>
+      <FormField label="Time">
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+      </FormField>
+    </Stack>
+  );
+}
+```
+
+`Pagination` and `ColorPicker` take a `locale` for their digits. `NumberField` is a field of the browser, so its decimal point follows the browser.
 
 See [Dates and times](./components/dates.md) for all of them.
 

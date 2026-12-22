@@ -22,7 +22,7 @@ import {
 import { useState } from 'react';
 
 const calendar = {
-  locale: 'en',
+  locale: 'en-US',
   previousLabel: 'Previous month',
   nextLabel: 'Next month',
   openLabel: 'Open the calendar',
@@ -36,7 +36,9 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
+        {(control) => (
+          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
+        )}
       </FormField>
       <FormField label="Visit">
         {(control) => (
@@ -44,7 +46,7 @@ export default function Booking() {
         )}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
         <DateRangePicker
@@ -82,7 +84,7 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en"
+      locale="en-US"
       previousLabel="Previous month"
       nextLabel="Next month"
       today="2026-12-22"
@@ -99,9 +101,39 @@ export default function Appointment() {
 They cannot be chosen in the calendar, but they can still be typed into a `DatePicker`. Check the value, and show an `error` in its `FormField`.
 
 Without `today`, a calendar marks the day of the device. If your server draws the page, give it the day of the
-user, because the server may be in another time zone.
+user, because the server may be in another time zone: `today={todayIn('Asia/Tokyo')}`.
 
 <!-- props: Calendar RangeCalendar -->
+
+## Holidays
+
+There is no list of holidays in Soroe UI, because they differ by country and change. Give the ones you know with `noteOf`.
+The day gets a dot, and its note is shown below the calendar and read by screen readers:
+
+```tsx file=src/Holidays.tsx live
+import { Calendar } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const HOLIDAYS: Record<string, string> = {
+  '2026-12-25': 'Christmas Day',
+  '2026-12-28': 'Boxing Day (substitute day)',
+};
+
+export default function Holidays() {
+  const [day, setDay] = useState<string>();
+  return (
+    <Calendar
+      locale="en-GB"
+      previousLabel="Previous month"
+      nextLabel="Next month"
+      today="2026-12-22"
+      noteOf={(date) => HOLIDAYS[date]}
+      value={day}
+      onChange={setDay}
+    />
+  );
+}
+```
 
 ## Keys in a calendar
 

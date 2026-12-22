@@ -68,6 +68,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'How many there are.': '总页数。',
   'The address of a page. Links work before any client JavaScript, and in a new tab.':
     '某一页的地址。链接在客户端 JavaScript 加载之前就能使用，也能在新标签页中打开。',
+  'For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3.':
+    '用于页码的数字：`ar-EG`。省略时为 1、2、3。',
   'To change the page without loading: it takes the place of following the link.':
     '用于不重新加载就切换页面：它会代替跟随链接。',
   'How many lines of text will be here.': '这里将有几行文字。',
@@ -131,28 +133,42 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The id of what is chosen.': '已选项的 id。',
   'Shown while nothing is chosen: `Choose one`.': '尚未选择时显示的文字：`Choose one`。',
   'Its name in a form that is sent.': '在发送的表单中的名称。',
-  'The language of the months and the days: `ja`.': '月份和星期的语言：`ja`。',
+  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
+    '语言和地区：`ja-JP`。它决定文字、数字、一周的第一天、休息日和历法。其他历法写作 `ja-JP-u-ca-japanese`。',
   'The day that is chosen: `2026-12-22`.': '选中的日期：`2026-12-22`。',
   'The first and the last day that can be chosen: `2026-12-22`.':
     '可以选择的第一天和最后一天：`2026-12-22`。',
   'Whether a day cannot be chosen, such as one that is taken.':
     '某一天是否不能选择，例如已被占用。',
-  'The day a week begins with, 0 for Sunday. Else as usual for the language.':
-    '一周从哪天开始，0 为星期日。省略时按该语言的习惯。',
-  'For a page that is drawn on a server, which may be a day ahead of the user.':
-    '用于在服务器上绘制的页面，服务器可能比用户早一天。',
+  'The day a week begins with, 0 for Sunday. Else as usual in the country.':
+    '一周从哪天开始，0 为星期日。省略时按当地的习惯。',
+  'For a page that is drawn on a server, which may be a day ahead of the user: see `todayIn`.':
+    '用于在服务器上绘制的页面，服务器可能比用户早一天：请看 `todayIn`。',
+  'What is special about a day, such as the name of a holiday. It gets a dot, and is written below.':
+    '这一天的特别之处，例如节假日的名称。会显示圆点，并写在下方。',
   'While it is typed, one end or both may be missing.': '输入过程中，一端或两端可能没有值。',
   'Called with both ends, in their order.': '以先后顺序传入两端。',
   "What to do, for the first and for the second day: `['Choose the first day', 'Choose the last day']`.":
     "选择第一天和第二天时的说明：`['Choose the first day', 'Choose the last day']`。",
-  'As `2026-12-22`. `undefined` while it is empty, or not yet a whole date.':
-    '形如 `2026-12-22`。为空或尚不是完整日期时为 `undefined`。',
+  'Given by a `FormField`, whose label then names every part.':
+    '由 `FormField` 提供，它的标签会成为每个部分的名称。',
+  'Its name in a form that is sent, with the value as in `value`.':
+    '在发送的表单中的名称，值的形式与 `value` 相同。',
+  "The names of the parts for screen readers. Else the browser's words in that language.":
+    '各部分的名称，供屏幕阅读器使用。省略时使用浏览器在该语言中的说法。',
+  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is the browser's own field, as the user has set it.":
+    '决定日期输入方式的语言和地区：`de-DE`。加上 `-u-ca-` 还可以指定历法：`ja-JP-u-ca-japanese`。省略时为浏览器自带的输入框，取决于用户的设置。',
+  '`bday` lets the browser fill in the birthday.': '使用 `bday` 时，浏览器可以填入生日。',
+  'The language and the country that say whether there are 12 or 24 hours. Left out, the browser.':
+    '决定使用 12 还是 24 小时制的语言和地区。省略时由浏览器决定。',
   'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
     '时间的间隔，以秒为单位。小于 60 时，输入框中也会有秒。',
   'The name of the button that opens the calendar: `Open the calendar`.':
     '打开日历的按钮的名称：`Open the calendar`。',
   'As `2026-12-22`. `undefined` while there is no whole date.':
     '形如 `2026-12-22`。没有完整日期时为 `undefined`。',
+  "The names of the parts that are typed. Else the browser's words in that language.":
+    '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
   "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
   'The first one names the row.': '第一列是行的名称。',
   'Already in their order: sorting is up to you, or to your server.':
@@ -176,6 +192,7 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'As `#5b5bd6`.': '形如 `#5b5bd6`。',
   "The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`.":
     "各部分的名称：`{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`。",
+  'For the digits that screen readers hear: `ar-EG`.': '用于屏幕阅读器朗读的数字：`ar-EG`。',
   'Colors to take at once, such as those of the brand.': '可以直接选用的颜色，例如品牌色。',
   'What to put in it: `Drop pictures here, or choose them`.':
     '要放入什么：`Drop pictures here, or choose them`。',
