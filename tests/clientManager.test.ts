@@ -696,7 +696,10 @@ describe('manager', () => {
     expect(() => toolSelectOf('Viewport')).toThrow();
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
     expect(toolSelectOf('Background').disabled).toBe(false);
-    fromPreview({ type: 'docsRendered', id: 'components-button--docs' });
+    // A docs page that finishes after a story was opened does not change the story's time
+    fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
+    fromPreview({ type: 'docsRendered', id: 'components-button--docs', ms: 34 });
+    expect($('[title="Render time"]').textContent).toBe('12 ms');
   });
 
   test('toolbar: zoom, background, grid, outline, viewport, rotate', () => {
