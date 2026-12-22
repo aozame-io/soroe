@@ -111,6 +111,26 @@ test('runs every story and reports render errors, play failures and a11y errors'
   expect(printed).toContain('(image-alt)');
 }, 60_000);
 
+test('a catalog UI that does not build fails the tests, as it fails build --check', async () => {
+  const manager = join(dir, '.soroe/manager.ts');
+  await Bun.write(manager, `import './no-addon';\n`);
+  try {
+    for (const command of [
+      ['test', 'pass'],
+      ['build', '--check'],
+    ]) {
+      out.length = 0;
+      process.exitCode = 0;
+      // oxlint-disable-next-line no-await-in-loop -- 同じ出力と終了コードを順に見る
+      await cli([...command, '--cwd', dir, '--renderer', 'vanilla']);
+      expect(process.exitCode).toBe(1);
+      expect(out.join('\n')).toContain('./no-addon');
+    }
+  } finally {
+    await rm(manager);
+  }
+}, 60_000);
+
 test('the CLI filters stories and sets the exit code', async () => {
   out.length = 0;
   await cli(['test', 'pass', '--cwd', dir, '--renderer', 'vanilla']);
