@@ -15,7 +15,8 @@ export function classNames(css: string): Set<string> {
   const selectors = css
     .replaceAll(/\/\*[\s\S]*?\*\//gu, '')
     .replaceAll(/@import[^;]+;/gu, '')
-    .replaceAll(/\{[^{}]*\}/gu, '{}');
+    .replaceAll(/\{[^{}]*\}/gu, '{}')
+    .replaceAll(/:global\([^)]*\)/gu, '');
   return new Set([...selectors.matchAll(CLASS)].map((m) => m.groups?.['name'] ?? ''));
 }
 

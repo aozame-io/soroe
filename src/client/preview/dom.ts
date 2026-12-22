@@ -1,7 +1,7 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
 import { unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
-import { toTheme } from '../../theming';
+import { themes, themeToCssVars, toTheme } from '../../theming';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
 import type { ViewMode } from '../channel';
@@ -24,8 +24,8 @@ export function showError(errorEl: HTMLElement, e: unknown): { message: string; 
   const message = plainText(err.message);
   const stack = plainText(err.stack ?? '');
   errorEl.hidden = false;
-  mustFind('.soroe-error-message', errorEl).textContent = message;
-  mustFind('.soroe-error-stack', errorEl).textContent = stack;
+  mustFind('#error-message', errorEl).textContent = message;
+  mustFind('#error-stack', errorEl).textContent = stack;
   return { message, stack };
 }
 
@@ -59,13 +59,14 @@ export function setFeatures(next: Record<string, boolean>): void {
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
   const backgrounds = features['backgrounds'] !== false;
   document.body.style.background = backgrounds ? (backgroundColor(globals, parameters) ?? '') : '';
-  document.body.classList.toggle(
-    'soroe-outline',
+  document.body.toggleAttribute(
+    'data-soroe-outline',
     features['outline'] !== false && globals['outline'] === true,
   );
   const grid = backgrounds && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
-  document.body.classList.toggle('soroe-grid', grid);
-  document.body.style.setProperty('--soroe-grid-size', `${String(gridCellSize(parameters))}px`);
+  document.body.toggleAttribute('data-soroe-grid', grid);
+  const cell = `${String(gridCellSize(parameters))}px`;
+  if (grid) document.body.style.setProperty('background-size', `${cell} ${cell}`, 'important');
   applyVision(globals['vision']);
 }
 
@@ -93,16 +94,6 @@ export function startPage(view: ViewMode, id: string, layout: unknown): void {
   document.documentElement.scrollLeft = 0;
 }
 
-const DOCS_VARS = [
-  '--docs-text',
-  '--docs-muted',
-  '--docs-border',
-  '--docs-accent',
-  '--docs-content-bg',
-  '--docs-hover-bg',
-  '--docs-bg',
-];
-
 function docsThemeOf(value: unknown): unknown {
   const annotations = unwrapFactory(value);
   const params = isRecord(annotations) ? annotations['parameters'] : undefined;
@@ -116,19 +107,11 @@ function docsThemeOf(value: unknown): unknown {
  */
 export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {
   const theme = toTheme(layers.map((l) => docsThemeOf(l)).findLast((t) => t !== undefined));
-  const vars: Record<string, string> =
-    theme === undefined
-      ? {}
-      : {
-          '--docs-text': theme.textColor,
-          '--docs-muted': theme.textMutedColor,
-          '--docs-border': theme.appBorderColor,
-          '--docs-accent': theme.colorSecondary,
-          '--docs-content-bg': theme.appContentBg,
-          '--docs-hover-bg': theme.appHoverBg,
-          '--docs-bg': theme.appContentBg,
-        };
-  for (const k of DOCS_VARS) el.style.removeProperty(k);
-  for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v);
+  for (const k of Object.keys(themeToCssVars(themes.light))) el.style.removeProperty(k);
+  if (theme === undefined) delete el.dataset['soroeTheme'];
+  else {
+    el.dataset['soroeTheme'] = theme.base;
+    for (const [k, v] of Object.entries(themeToCssVars(theme))) el.style.setProperty(k, v);
+  }
   el.style.colorScheme = theme?.base ?? '';
 }

@@ -19,6 +19,8 @@ import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } fr
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
+import css from './docs.module.css';
+
 export type DocsOptions = {
   mod: CsfModule;
   entry: IndexEntry;
@@ -104,9 +106,9 @@ function header(o: DocsOptions): HTMLElement {
   return h(
     'header',
     {},
-    h('p', { class: 'soroe-docs-kicker' }, parts.slice(0, -1).join(' / ')),
+    h('p', { class: css['docs-kicker'] }, parts.slice(0, -1).join(' / ')),
     h('h1', {}, parts.at(-1) ?? o.entry.title),
-    subtitle === undefined ? null : h('p', { class: 'soroe-docs-subtitle' }, subtitle),
+    subtitle === undefined ? null : h('p', { class: css['docs-subtitle'] }, subtitle),
     componentDescription(parameters, component, o.entry.description),
   );
 }
@@ -154,24 +156,28 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
 
   const open = h(
     'a',
-    { href: '#', class: 'soroe-docs-open', title: t('Open story') },
+    { href: '#', class: css['docs-open'], title: t('Open story') },
     `${t('Open')} ↗`,
   );
   open.addEventListener('click', (e) => {
     e.preventDefault();
     o.onNavigate(s.id);
   });
-  const mount = h('div', { class: 'soroe-docs-mount sb-unstyled' });
+  const mount = h('div', { class: `docs-story sb-unstyled ${css['docs-mount']}` });
   const framed = frameStory(mount, s, params.story, show.frame);
   const layout = stringOr(prepared.parameters['layout'], 'padded');
   const el = h(
     'section',
-    { class: 'soroe-docs-story', id: `anchor--${s.id}` },
+    { class: css['docs-story'], id: `anchor--${s.id}` },
     show.heading === false
       ? null
-      : h('div', { class: 'soroe-docs-story-head' }, h('h3', {}, s.name), open),
+      : h('div', { class: css['docs-story-head'] }, h('h3', {}, s.name), open),
     show.heading === false ? null : description(params, 'story', s.description),
-    h('div', { class: 'soroe-docs-canvas', 'data-layout': layout }, mount),
+    h(
+      'div',
+      { class: `sbdocs sbdocs-preview ${css['docs-canvas']}`, 'data-layout': layout },
+      mount,
+    ),
     actionBar(show.actions),
   );
   const source =
@@ -195,7 +201,7 @@ function appendSource(
   prepared: PreparedStory,
   open: boolean,
 ): () => Promise<void> {
-  const details = h('details', { class: 'soroe-docs-source' });
+  const details = h('details', { class: css['docs-source'] });
   details.open = open;
   return async () => {
     const args = o.args.of(prepared);
@@ -217,7 +223,7 @@ function appendSource(
 /** Renders the docs page and returns a cleanup function that unmounts every story. */
 export async function renderDocs(options: DocsOptions): Promise<() => void> {
   const o: DocsPage = { ...options, args: createDocsArgs(options.edits) };
-  const page = h('article', { class: 'soroe-docs' }, header(o));
+  const page = h('article', { class: css['docs'] }, header(o));
   o.container.append(page);
 
   const modules = o.modules ?? new Map([[o.entry.importPath, o.mod]]);

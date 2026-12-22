@@ -1,0 +1,26 @@
+/* The colors of highlight.ts */
+.tk-comment {
+  font-style: italic;
+  color: var(--soroe-code-comment);
+}
+
+.tk-string {
+  color: var(--soroe-code-string);
+}
+
+.tk-keyword {
+  color: var(--soroe-code-keyword);
+}
+
+.tk-number {
+  color: var(--soroe-code-number);
+}
+
+.tk-tag {
+  color: var(--soroe-code-tag);
+}
+
+.tk-attr,
+.tk-prop {
+  color: var(--soroe-code-attr);
+}

@@ -194,7 +194,7 @@ describe('docs parameters', () => {
       preview: { parameters: { docs: { container: Container }, layout: 'padded' } },
       content: attached(() => jsx('p', { children: 'inside' })),
     });
-    expect(out.querySelector('.soroe-docs-container .sbdocs-content p')?.textContent).toBe(
+    expect(out.querySelector('[data-docs-container] .sbdocs-content p')?.textContent).toBe(
       'inside',
     );
     expect(got['set']).toEqual([{ globals: { theme: 'dark' }, globalTypes: {} }]);

@@ -96,7 +96,7 @@ export function jsx(type: unknown, props: Props): Node {
     }
     if (islands !== undefined) return islands.render(type, props);
     const mount = document.createElement('span');
-    mount.className = 'soroe-mdx-component';
+    mount.dataset['mdxComponent'] = '';
     activeScope().mountComponent(mount, () => Reflect.apply(type, undefined, [props]));
     return mount;
   }

@@ -3,22 +3,25 @@ import { groupByCategory } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
 import { t } from '../i18n';
 
+import a from './argsTable.module.css';
+import s from './docs.module.css';
+
 type Child = Node | string | null | undefined;
 
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
-  attrs: Record<string, string> = {},
+  attrs: Record<string, string | undefined> = {},
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined) el.setAttribute(k, v);
   for (const c of children) if (c !== null && c !== undefined) el.append(c);
   return el;
 }
 
 /** HTML produced at index time by Bun.markdown (GFM tag filter on) from the project's own source comments. */
 export function rendered(html: string): HTMLElement {
-  const wrap = h('div', { class: 'soroe-docs-desc' });
+  const wrap = h('div', { 'data-part': 'description' });
   wrap.innerHTML = html;
   return wrap;
 }
@@ -56,7 +59,7 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   const bodies = [...groupByCategory(rows)].map(([category, items]) => {
     const body = h('tbody');
     if (category !== '')
-      body.append(h('tr', { class: 'soroe-args-category' }, h('td', { colspan: '3' }, category)));
+      body.append(h('tr', { class: a['args-category'] }, h('td', { colspan: '3' }, category)));
     for (const [key, at] of items) {
       const type = typeSummary(at);
       body.append(
@@ -67,13 +70,13 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
             'td',
             {},
             h('code', {}, at.name ?? key),
-            isRequired(at) ? h('span', { class: 'soroe-required' }, '*') : null,
+            isRequired(at) ? h('span', { class: a['args-required'] }, '*') : null,
           ),
           h(
             'td',
             {},
             at.description ?? '',
-            type === undefined ? null : h('div', { class: 'soroe-type' }, h('code', {}, type)),
+            type === undefined ? null : h('div', { class: a['args-type'] }, h('code', {}, type)),
           ),
           h('td', {}, h('code', {}, defaultSummary(at, args[key]))),
         ),
@@ -83,8 +86,8 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   });
   return h(
     'div',
-    { class: 'soroe-args-wrap' },
-    h('table', { class: 'soroe-args-table' }, h('thead', {}, head), ...bodies),
+    { class: a['args-wrap'] },
+    h('table', { class: a['args-table'] }, h('thead', {}, head), ...bodies),
   );
 }
 
@@ -103,7 +106,7 @@ function inlineNode(tok: string): Node | string {
 
 /** Tiny safe markdown for runtime strings: paragraphs, `code`, **bold**, [links](https://...). */
 export function markdownish(text: string): HTMLElement {
-  const wrap = h('div', { class: 'soroe-docs-desc' });
+  const wrap = h('div', { 'data-part': 'description' });
   for (const para of text.trim().split(/\n{2,}/u)) {
     const p = h('p');
     let last = 0;
@@ -119,7 +122,7 @@ export function markdownish(text: string): HTMLElement {
 
 /** A "Copy" button for code (Storybook's source blocks have one). */
 export function copyButton(code: string, label = t('Copy')): HTMLButtonElement {
-  const button = h('button', { type: 'button', class: 'soroe-docs-copy' }, label);
+  const button = h('button', { type: 'button', class: s['docs-copy'] }, label);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(code);
@@ -140,11 +143,11 @@ export type CanvasAction = { title: string; onClick: () => void };
 /** The buttons under a story, if it has any. */
 export function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
   if (actions === undefined || actions.length === 0) return null;
-  const bar = h('div', { class: 'soroe-docs-actions' });
-  for (const a of actions) {
-    const button = h('button', { type: 'button' }, a.title);
+  const bar = h('div', { class: s['docs-actions'] });
+  for (const action of actions) {
+    const button = h('button', { type: 'button' }, action.title);
     button.addEventListener('click', () => {
-      a.onClick();
+      action.onClick();
     });
     bar.append(button);
   }

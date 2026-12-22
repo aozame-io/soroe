@@ -6,6 +6,8 @@ import { readAnnotations } from '../../annotations';
 import { isRecord, stringOr } from '../../guards';
 import { t } from '../i18n';
 
+import s from './toc.module.css';
+
 export type TocParameters = {
   /** Where to look for headings (default: the docs page). */
   contentsSelector?: string | undefined;
@@ -39,13 +41,13 @@ export function tocParameters(preview: unknown, meta: unknown): TocParameters | 
 }
 
 // Story contents are never part of the page's outline
-const IN_STORY = '.soroe-docs-mount *, .soroe-mdx-component *';
+const IN_STORY = '.docs-story *, [data-mdx-component] *';
 
 type Item = { heading: HTMLElement; level: number; link: HTMLAnchorElement };
 
 function link(heading: HTMLElement): HTMLAnchorElement {
   const a = document.createElement('a');
-  a.className = 'soroe-toc-link';
+  a.className = s['toc-link'] ?? '';
   a.href = `#${heading.id}`;
   a.textContent = heading.textContent;
   a.addEventListener('click', (e) => {
@@ -118,10 +120,10 @@ function follow(items: Item[]): () => void {
  */
 export function addTableOfContents(article: HTMLElement, p: TocParameters): () => void {
   const layout = document.createElement('div');
-  layout.className = 'soroe-docs-with-toc';
+  layout.className = s['with-toc'] ?? '';
   article.replaceWith(layout);
   const aside = document.createElement('aside');
-  aside.className = 'soroe-toc';
+  aside.className = s['toc'] ?? '';
   layout.append(article, aside);
   if (p.disable === true) return () => undefined;
 
@@ -130,7 +132,7 @@ export function addTableOfContents(article: HTMLElement, p: TocParameters): () =
     .map((heading) => ({ heading, level: Number(heading.tagName.slice(1)), link: link(heading) }));
   const title = document.createElement('h2');
   title.id = 'table-of-contents';
-  title.className = p.title === undefined || p.title === null ? 'soroe-sr-only' : 'soroe-toc-title';
+  title.className = (typeof p.title === 'string' ? s['toc-title'] : s['sr-only']) ?? '';
   title.textContent = p.title ?? t('Table of contents');
   const nav = document.createElement('nav');
   nav.setAttribute('aria-labelledby', title.id);

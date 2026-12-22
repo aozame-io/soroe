@@ -53,7 +53,7 @@ describe("Storybook's blocks in React", () => {
     const out = await page({ content: attached(() => jsx(Header, {}), mod), mod });
     expect(out.querySelector('h1')?.textContent).toBe('Button');
     expect(out.querySelector('.soroe-docs-subtitle')?.textContent).toBe('Component subtitle');
-    expect(out.querySelector('.soroe-docs-desc')?.textContent).toBe('From parameters');
+    expect(out.querySelector('[data-part="description"]')?.textContent).toBe('From parameters');
     expect(out.querySelector('.soroe-docs-story')).not.toBeNull();
     expect(out.querySelector('strong')?.textContent).toBe('md');
   });
@@ -142,7 +142,7 @@ describe('blocks shared with MDX', () => {
     });
     expect(out.querySelector('h1')?.textContent).toBe('Button');
     expect(out.querySelector('.soroe-docs-subtitle')?.textContent).toBe('From docs.subtitle');
-    expect(out.querySelector('.soroe-docs-desc')?.textContent).toBe('Meta JSDoc');
+    expect(out.querySelector('[data-part="description"]')?.textContent).toBe('Meta JSDoc');
   });
 
   test('Canvas: sourceState, docs.canvas.sourceState and additionalActions; Source copies', async () => {

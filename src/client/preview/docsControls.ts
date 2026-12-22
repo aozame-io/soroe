@@ -18,6 +18,8 @@ import {
 import type { DocsPage } from './docs';
 import { h } from './docsParts';
 
+import s from './argsTable.module.css';
+
 /** Tables made so far: two of the same story on a page must not share the ids of their inputs. */
 let tables = 0;
 
@@ -27,7 +29,7 @@ function interactive(o: DocsPage, prepared: PreparedStory, argTypes: ArgTypes): 
   const { controls } = prepared.parameters;
   const shown = serializeArgTypes(argTypes);
   const initialArgs = serializeArgs(prepared.initialArgs);
-  const wrap = h('div', { class: 'soroe-docs-controls' });
+  const wrap = h('div', { class: s['args-controls'] });
   const draw = (): void => {
     const props: ControlsProps = {
       options: {

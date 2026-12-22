@@ -1,6 +1,10 @@
+import { toggleClass } from '#ui/dom';
+
 /** How a docs page puts a story on the page: `parameters.docs.story` (`inline`, `height`). */
 import { isRecord, stringOr } from '../../guards';
 import { h } from './docsParts';
+
+import s from './docs.module.css';
 
 /** How a story is put on the page, as Storybook's `<Story inline height>`. */
 export type StoryFrame = { inline?: boolean | undefined; height?: string | number | undefined };
@@ -31,7 +35,7 @@ export function frameStory(
     }
     return false;
   }
-  mount.classList.add('is-framed');
+  toggleClass(mount, s['is-framed'], true);
   mount.style.height = height ?? cssSize(own['iframeHeight']) ?? '100px';
   const params = new URLSearchParams({ viewMode: 'story', id: story.id });
   mount.append(

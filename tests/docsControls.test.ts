@@ -187,7 +187,7 @@ describe('the autodocs page', () => {
       'size',
     ]);
     const none = await docs(csf({ ...parameters({ include: [] }) }));
-    expect(find(none, '.soroe-docs-empty').textContent).toContain('No inputs');
+    expect(find(none, '.soroe-args-empty').textContent).toContain('No inputs');
   });
 });
 
@@ -206,7 +206,7 @@ describe('MDX pages', () => {
       ],
       { mod },
     );
-    const [first, second] = [...el.querySelectorAll('.soroe-docs-controls')];
+    const [first, second] = [...el.querySelectorAll('.soroe-args-controls')];
     if (first === undefined || second === undefined) throw new Error('no tables');
     type(input(first, 'label'), 'both');
     await rendered(() => {

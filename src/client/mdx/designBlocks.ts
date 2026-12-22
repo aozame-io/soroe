@@ -6,11 +6,13 @@
 import { t } from '../i18n';
 import { append, block } from './jsx-runtime';
 
+import s from './designBlocks.module.css';
+
 type Children = { children?: unknown };
 
-function div(className: string, ...children: unknown[]): HTMLElement {
+function div(className: string | undefined, ...children: unknown[]): HTMLElement {
   const node = document.createElement('div');
-  if (className !== '') node.className = className;
+  if (className !== undefined) node.className = className;
   for (const child of children) append(node, child);
   return node;
 }
@@ -19,21 +21,21 @@ function div(className: string, ...children: unknown[]): HTMLElement {
 export type Colors = string[] | Record<string, string>;
 
 function swatchLabel(label: string, color?: string): HTMLElement {
-  const text = div('', label);
+  const text = div(undefined, label);
   if (color !== undefined) {
     const value = document.createElement('span');
     value.textContent = color;
     text.append(value);
   }
-  const node = div('soroe-swatch-label', text);
+  const node = div(s['swatch-label'], text);
   node.title = label;
   return node;
 }
 
 function swatch(color: string): HTMLElement {
-  const node = div('soroe-swatch');
+  const node = div(s['swatch']);
   node.title = color;
-  node.style.setProperty('--soroe-swatch', color);
+  node.style.setProperty('--swatch', color);
   return node;
 }
 
@@ -42,13 +44,13 @@ function specimen(colors: Colors): HTMLElement {
     ? colors.map((c) => [c, c])
     : Object.entries(colors).map(([label, c]) => [label, c, c]);
   return div(
-    'soroe-swatch-specimen',
+    s['swatch-specimen'],
     div(
-      'soroe-swatch-colors',
+      s['swatch-colors'],
       entries.map(([, color]) => swatch(color)),
     ),
     div(
-      'soroe-swatch-labels',
+      s['swatch-labels'],
       entries.map(([label, , value]) => swatchLabel(label, value)),
     ),
   );
@@ -58,24 +60,24 @@ function specimen(colors: Colors): HTMLElement {
 export const ColorItem = block(
   (props: { title?: string; subtitle?: string; colors: Colors }): Node =>
     div(
-      'soroe-color-item',
+      s['color-item'],
       div(
-        'soroe-color-description',
-        div('soroe-color-title', props.title),
-        div('soroe-color-subtitle', props.subtitle),
+        s['color-description'],
+        div(s['color-title'], props.title),
+        div(s['color-subtitle'], props.subtitle),
       ),
-      div('soroe-swatches', specimen(props.colors)),
+      div(s['swatches'], specimen(props.colors)),
     ),
 );
 
 /** A color table whose rows are `ColorItem` children. */
 export const ColorPalette = block((props: Children): Node =>
   div(
-    'docblock-colorpalette sb-unstyled soroe-color-palette',
+    `docblock-colorpalette sb-unstyled ${s['color-palette']}`,
     div(
-      'soroe-color-heading',
-      div('soroe-color-name', t('Name')),
-      div('soroe-color-swatches', t('Swatches')),
+      s['color-heading'],
+      div(s['color-name'], t('Name')),
+      div(s['color-swatches'], t('Swatches')),
     ),
     props.children,
   ),
@@ -83,16 +85,12 @@ export const ColorPalette = block((props: Children): Node =>
 
 /** One icon of an `IconGallery`: its children are the icon, `name` the caption. */
 export const IconItem = block((props: Children & { name: string }): Node =>
-  div(
-    'soroe-icon-item',
-    div('soroe-icon-specimen', props.children),
-    div('soroe-icon-label', props.name),
-  ),
+  div(s['icon-item'], div(s['icon-specimen'], props.children), div(s['icon-label'], props.name)),
 );
 
 /** A grid of `IconItem` children. */
 export const IconGallery = block((props: Children): Node =>
-  div('docblock-icongallery sb-unstyled soroe-icon-gallery', props.children),
+  div(`docblock-icongallery sb-unstyled ${s['icon-gallery']}`, props.children),
 );
 
 export type TypesetProps = {
@@ -110,13 +108,13 @@ export const Typeset = block((props: TypesetProps): Node => {
       ? 'Was he a beast if music could move him so?'
       : props.sampleText;
   return div(
-    'docblock-typeset sb-unstyled soroe-typeset',
+    `docblock-typeset sb-unstyled ${s['typeset']}`,
     props.fontSizes.map((size) => {
-      const sample = div('soroe-type-sample', text);
+      const sample = div(s['type-sample'], text);
       if (props.fontFamily !== undefined) sample.style.fontFamily = props.fontFamily;
       sample.style.fontSize = typeof size === 'number' ? `${String(size)}px` : size;
       if (props.fontWeight !== undefined) sample.style.fontWeight = String(props.fontWeight);
-      return div('soroe-type-specimen', div('soroe-type-label', String(size)), sample);
+      return div(s['type-specimen'], div(s['type-label'], String(size)), sample);
     }),
   );
 });
@@ -126,7 +124,7 @@ export const Unstyled = block((props: Children): Node => div('sb-unstyled', prop
 
 /** Children in a sans-serif font. */
 export const Wrapper = block((props: Children): Node => {
-  const node = div('', props.children);
+  const node = div(undefined, props.children);
   node.style.fontFamily = 'sans-serif';
   return node;
 });

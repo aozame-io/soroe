@@ -33,12 +33,18 @@ export default {
     {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
-      files: ['packages/ui/**/*.css', 'src/**/*.module.css'],
+      files: ['packages/ui/**/*.css', 'src/**/*.css'],
       rules: {
+        'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
         'soroe/token-values': true,
         'soroe/known-tokens': true,
         'soroe/modules-only': true,
       },
+    },
+    {
+      // ページの土台だけの、ふつうの CSS。トークンの読み込み・リセットと、Storybook と同じ名前（sb-*・id）だけを書く
+      files: ['src/client/manager/styles.css', 'src/client/preview/styles.css'],
+      rules: { 'soroe/modules-only': null },
     },
     {
       // トークンそのもの。値を書いてよいのはここだけ

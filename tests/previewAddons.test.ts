@@ -10,7 +10,7 @@ import type { IndexEntry } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 
 setupDom(`<div id="storybook-root"></div><div id="docs-root" hidden></div>
-<div id="error-display" hidden><pre class="soroe-error-message"></pre><pre class="soroe-error-stack"></pre></div>`);
+<div id="error-display" hidden><pre id="error-message"></pre><pre id="error-stack"></pre></div>`);
 
 const story = (name: string, more: Partial<IndexEntry> = {}): IndexEntry => ({
   id: `card--${name.toLowerCase()}`,

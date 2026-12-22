@@ -54,13 +54,14 @@ body.dark {
 
 /* The docs pages turn dark too */
 body.dark #docs-root {
-  --docs-bg: var(--page);
-  --docs-content-bg: var(--page);
-  --docs-text: var(--text);
-  --docs-muted: var(--muted);
-  --docs-border: var(--line);
-  --docs-accent: var(--accent);
-  --docs-hover-bg: var(--surface);
+  --soroe-surface: var(--page);
+  --soroe-surface-hover: var(--surface);
+  --soroe-text: var(--text);
+  --soroe-text-muted: var(--muted);
+  --soroe-border: var(--line);
+  --soroe-accent: var(--accent);
+
+  background: var(--page);
 }
 
 .app {

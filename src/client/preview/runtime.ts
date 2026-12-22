@@ -68,8 +68,8 @@ export type Preview = {
   hotUpdate: (updated: Record<string, CsfModule>) => Promise<void>;
 };
 
-const entriesOf = (index: StoryIndex, paths: Set<string>): string =>
-  JSON.stringify(Object.values(index.entries).filter((e) => paths.has(e.importPath)));
+const entriesOf = (index: StoryIndex, paths?: Set<string>): string =>
+  JSON.stringify(Object.values(index.entries).filter((e) => paths?.has(e.importPath) !== false));
 
 export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer } = options;
@@ -101,6 +101,13 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     if (!embedded) return controller.refresh();
     post({ type: 'storiesUpdated' });
     return Promise.resolve();
+  };
+  /** Reads the index again, and shows the story again when what it says about `paths` changed. */
+  const reindex = async (paths?: Set<string>): Promise<void> => {
+    const before = entriesOf(index, paths);
+    const next = await fetchIndex();
+    index.entries = next.entries;
+    if (entriesOf(index, paths) !== before) await refresh();
   };
   const globals = {
     backgrounds: undefined,
@@ -157,6 +164,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       }
       case 'setGlobals': {
         void run(() => controller.setGlobals(msg.globals));
+        break;
+      }
+      case 'indexChanged': {
+        void run(reindex);
         break;
       }
       case 'rerun': {
@@ -273,13 +284,10 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       const paths = new Set(Object.keys(updated));
       for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
       // Render the new code right away; the index (names, source snippets) follows from the server.
-      const before = entriesOf(index, paths);
       const mounted = document.querySelector<HTMLElement>('#storybook-root');
       if (renderer.remountOnUpdate === true && mounted !== null) renderer.unmount(mounted);
       await refresh();
-      const next = await fetchIndex();
-      index.entries = next.entries;
-      if (entriesOf(index, paths) !== before) await refresh();
+      await reindex(paths);
     },
   };
 }

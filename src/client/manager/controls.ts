@@ -1,4 +1,4 @@
-import { h } from '#ui/dom';
+import { cx, h, toggleClass } from '#ui/dom';
 import { empty } from '#ui/feedback';
 import { icon } from '#ui/icons';
 
@@ -15,6 +15,9 @@ import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes } from '../i18n';
 import { controlFor } from './controlInputs';
+
+import b from '#ui/button.module.css';
+import s from './controls.module.css';
 
 export type ControlsProps = {
   /** `parameters.controls`: `expanded`, `sort` and `presetColors` are read here. */
@@ -42,7 +45,7 @@ function typeSummary(at: ArgType): string {
 }
 
 function resetButton(title: string, onClick: () => void): HTMLElement {
-  const button = h('button', { class: 'soroe-icon-btn', title }, icon('reset'));
+  const button = h('button', { class: b['icon-btn'], title }, icon('reset'));
   button.addEventListener('click', () => {
     button.focus(); // Safari leaves the focus in the input, which would then keep its old value
     onClick();
@@ -57,25 +60,25 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
   const type = typeSummary(at);
   return h(
     'tr',
-    { class: changed ? 'is-changed' : '', 'data-arg': key },
+    { class: cx(changed && s['is-changed']), 'data-arg': key },
     h(
       'td',
-      { class: 'soroe-col-name' },
+      { class: s['col-name'] },
       h('span', null, at.name ?? key),
-      required ? h('span', { class: 'soroe-required', title: t('Required') }, '*') : null,
+      required ? h('span', { class: s['required'], title: t('Required') }, '*') : null,
     ),
     expanded
       ? h(
           'td',
-          { class: 'soroe-col-desc' },
+          { class: s['col-desc'] },
           at.description ?? '',
-          type === '' ? null : h('div', { class: 'soroe-type' }, h('code', null, type)),
+          type === '' ? null : h('div', { class: s['type'] }, h('code', null, type)),
         )
       : null,
     expanded
       ? h(
           'td',
-          { class: 'soroe-col-default' },
+          { class: s['col-default'] },
           at.table?.defaultValue?.summary === undefined
             ? '-'
             : h('code', null, at.table.defaultValue.summary),
@@ -83,12 +86,12 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       : null,
     h(
       'td',
-      { class: 'soroe-col-control' },
+      { class: s['col-control'] },
       controlFor(key, at, value, (v) => p.onChange({ [key]: v }), p.idPrefix),
     ),
     h(
       'td',
-      { class: 'soroe-col-reset' },
+      { class: s['col-reset'] },
       // Always rendered and shown by CSS: while typing, only the row's is-changed class is updated.
       resetButton(t('Reset {name}', { name: key }), () => p.onReset([key])),
     ),
@@ -122,7 +125,7 @@ export function keepWhileTyping(
   if (!typing) return false;
   for (const tr of table.querySelectorAll<HTMLElement>('tbody tr[data-arg]')) {
     const key = tr.dataset['arg'] ?? '';
-    tr.classList.toggle('is-changed', isChanged(p.args[key], p.initialArgs[key]));
+    toggleClass(tr, s['is-changed'], isChanged(p.args[key], p.initialArgs[key]));
   }
   return true;
 }
@@ -171,14 +174,15 @@ export function renderControls(p: ControlsProps): HTMLElement {
     h('th', null, t('Control')),
     h(
       'th',
-      { class: 'soroe-col-reset' },
+      { class: s['col-reset'] },
       resetButton(t('Reset all controls'), () => p.onReset()),
     ),
   );
   const table = h(
     'table',
     {
-      class: expanded ? 'soroe-controls is-expanded' : 'soroe-controls',
+      class: cx(s['controls'], expanded && s['is-expanded']),
+      'data-docs': p.idPrefix === undefined ? null : '',
       'data-rows': rowKeys(rows),
     },
     h('thead', null, head),
@@ -187,7 +191,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
     const body = h('tbody');
     if (cat !== '')
       body.append(
-        h('tr', { class: 'soroe-category' }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
+        h('tr', { class: s['category'] }, h('td', { colspan: expanded ? '5' : '3' }, cat)),
       );
     for (const [key, at] of items)
       body.append(row(p, key, withPresetColors(at, presetColors), expanded));

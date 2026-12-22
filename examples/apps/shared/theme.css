@@ -25,7 +25,7 @@
  */
 .app-root[data-theme="dark"],
 body:has(#storybook-root:not([hidden]) .app-root[data-theme="dark"]),
-.soroe-docs-canvas:has(.app-root[data-theme="dark"]) {
+.sbdocs-preview:has(.app-root[data-theme="dark"]) {
   --c-bg: #14161b;
   --c-fg: #e8eaee;
   --c-muted: #a3a9b4;
@@ -39,7 +39,7 @@ body:has(#storybook-root:not([hidden]) .app-root[data-theme="dark"]),
 }
 
 body:has(#storybook-root:not([hidden]) .app-root[data-theme="dark"]),
-.soroe-docs-canvas:has(.app-root[data-theme="dark"]) {
+.sbdocs-preview:has(.app-root[data-theme="dark"]) {
   background: var(--c-bg);
 }
 

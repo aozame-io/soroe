@@ -35,7 +35,7 @@ const roots = new Set<Root>();
 /** DOM built outside React (doc blocks, MDX) inside a React tree. */
 export function DomNode({ node }: { node: Node }): ReactNode {
   return createElement('span', {
-    className: 'soroe-mdx-dom',
+    'data-soroe-mdx-dom': '',
     style: { display: 'contents' },
     ref: (el: HTMLElement | null) => {
       if (el !== null && node.parentNode !== el) el.replaceChildren(node);
@@ -102,7 +102,7 @@ function portal(p: Pending, i: number): ReactNode {
 
 function host(): HTMLElement {
   const el = document.createElement('span');
-  el.className = 'soroe-mdx-component';
+  el.dataset['mdxComponent'] = '';
   el.style.display = 'contents';
   return el;
 }

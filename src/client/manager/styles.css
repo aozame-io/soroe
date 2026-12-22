@@ -1,6 +1,5 @@
 /* The only ordinary CSS of the catalog UI: the tokens, and what every element starts from. The rest is in *.module.css. */
 @import url("../../../packages/ui/src/tokens.css");
-@import url("../controls.css");
 
 * {
   box-sizing: border-box;
@@ -40,38 +39,4 @@ pre,
 kbd {
   font-family: var(--soroe-font-mono);
   font-size: var(--soroe-text-s);
-}
-
-/* The colors of ../highlight.ts */
-.soroe-tk-comment {
-  font-style: italic;
-  color: var(--soroe-code-comment);
-}
-
-.soroe-tk-string {
-  color: var(--soroe-code-string);
-}
-
-.soroe-tk-keyword {
-  color: var(--soroe-code-keyword);
-}
-
-.soroe-tk-number {
-  color: var(--soroe-code-number);
-}
-
-.soroe-tk-tag {
-  color: var(--soroe-code-tag);
-}
-
-.soroe-tk-attr,
-.soroe-tk-prop {
-  color: var(--soroe-code-attr);
-}
-
-@media (width <= 760px) {
-  .soroe-col-desc,
-  .soroe-col-default {
-    display: none;
-  }
 }

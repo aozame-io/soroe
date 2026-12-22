@@ -14,7 +14,7 @@ test.describe('addon-docs', () => {
   test('should edit the args of the primary story on the page', async ({ catalog }) => {
     await catalog.open('vanilla', 'path=/docs/html-alert--docs');
     const docs = catalog.docsRoot();
-    const primary = docs.locator('.soroe-docs-story').first().getByRole('alert');
+    const primary = docs.locator('section[id^="anchor--"]').first().getByRole('alert');
     const label = docs.locator('[data-arg="message"]');
     const before = await primary.textContent();
     await label.locator('input').fill('Edited here');
