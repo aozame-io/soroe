@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import type { TreeItem, TreeRow } from '../packages/ui/jsx/soroe';
-import { flush, setupDom, waitFor } from './dom';
+import { setupDom, waitFor } from './dom';
 import { all, clear, draw, one } from './stage';
 
 setupDom();
@@ -17,6 +17,13 @@ const key = (el: Element, name: string, more: KeyboardEventInit = {}): boolean =
   );
 const rows = (): HTMLElement[] => all('[role="treeitem"]');
 const row = (id: string): HTMLElement => one(`[data-item="${id}"]`);
+/** Puts the focus on a row. The tree listens for it a moment after it was drawn. */
+const goInto = (id: string): Promise<void> =>
+  waitFor(() => {
+    row(id).blur();
+    row(id).focus();
+    return row(id).tabIndex === 0;
+  });
 
 describe('content of its own', () => {
   const items = [
@@ -70,10 +77,8 @@ describe('content of its own', () => {
 
   test('a row has the name it is told, and only the current one has tab stops', async () => {
     drawTree();
-    await flush();
     expect(row('x').getAttribute('aria-labelledby')).toBe('name-x');
-    row('x').focus();
-    await waitFor(() => row('x').tabIndex === 0);
+    await goInto('x');
     expect(all('[tabindex="0"]').map((el) => el.closest('li')?.dataset['item'])).toEqual([
       'x',
       'x',
@@ -82,9 +87,7 @@ describe('content of its own', () => {
 
   test('another choice takes the Tab key with it', async () => {
     drawTree();
-    await flush();
-    row('x').focus();
-    await waitFor(() => row('x').tabIndex === 0);
+    await goInto('x');
     drawTree({ selected: 'readme' });
     expect(row('readme').tabIndex).toBe(0);
     expect(row('x').tabIndex).toBe(-1);
