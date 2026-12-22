@@ -168,6 +168,55 @@ describe('cli options', () => {
     expect(out.filter((l) => l.includes('built')).length).toBe(1);
   });
 
+  test('build --check runs the whole build, fails like it, and leaves the output folder alone', async () => {
+    capture();
+    const outDir = join(dir, 'checked');
+    const check = ['build', '--check', '--cwd', dir, '--renderer', 'vanilla', '-o', outDir];
+    await cli(check);
+    expect(process.exitCode).toBe(0);
+    expect(out.join('\n')).toContain('nothing written');
+    expect(await Bun.file(join(outDir, 'iframe.html')).exists()).toBe(false);
+
+    // An earlier build stays, whether the check passes or fails
+    await Bun.write(join(outDir, 'keep.txt'), 'kept');
+    await cli(check);
+    const broken: [file: string, code: string, message: string][] = [
+      ['src/Syntax.stories.ts', 'export default {', 'Syntax.stories.ts'],
+      [
+        'src/Missing.stories.ts',
+        `import './nowhere';\nexport default { title: 'Missing' };\nexport const A = {};\n`,
+        './nowhere',
+      ],
+      ['.soroe/manager.ts', `import './no-addon';\n`, './no-addon'],
+    ];
+    for (const [file, code, message] of broken) {
+      process.exitCode = 0;
+      out.length = 0;
+      /* oxlint-disable no-await-in-loop -- 壊れたファイルを 1 つずつ置いて試す */
+      await Bun.write(join(dir, file), code);
+      await cli(check);
+      await rm(join(dir, file));
+      /* oxlint-enable no-await-in-loop */
+      expect(process.exitCode).toBe(1);
+      expect(out.join('\n')).toContain(message);
+      expect(out.join('\n')).not.toContain('nothing written');
+    }
+    expect(await Array.fromAsync(new Bun.Glob('**/*').scan(outDir))).toEqual(['keep.txt']);
+  });
+
+  test('build --check writes --stats-json only into a folder of its own', async () => {
+    capture();
+    const args = ['build', '--check', '--cwd', dir, '--renderer', 'vanilla', '--stats-json'];
+    await cli(args);
+    expect(process.exitCode).toBe(1);
+    expect(out.join('\n')).toContain('give --stats-json a folder');
+    process.exitCode = 0;
+    const stats = join(dir, 'check-stats');
+    await cli([...args, stats]);
+    expect(process.exitCode).toBe(0);
+    expect(await Bun.file(join(stats, 'preview-stats.json')).exists()).toBe(true);
+  });
+
   test('--no-open is accepted with a warning', async () => {
     capture();
     await cli(['index', '--cwd', dir, '--renderer', 'vanilla', '--no-open']);

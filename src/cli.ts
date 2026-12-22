@@ -24,6 +24,7 @@ type Options = {
   exactPort: boolean;
   initialPath: string | undefined;
   smokeTest: boolean;
+  check: boolean;
   statsJson: string | boolean | undefined;
   tls: TLSOptions | undefined;
   browser: string | undefined;
@@ -120,7 +121,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   dev,
   build: async (o) => {
     const { buildStatic } = await import('./static');
-    await buildStatic({ cwd: o.cwd, statsJson: o.statsJson, ...o.overrides });
+    await buildStatic({ cwd: o.cwd, statsJson: o.statsJson, check: o.check, ...o.overrides });
   },
   preview: servePreview,
   index: printIndex,
@@ -189,6 +190,7 @@ async function main(args: string[]): Promise<void> {
       docs: { type: 'boolean', default: false },
       'preview-only': { type: 'boolean', default: false },
       test: { type: 'boolean', default: false },
+      check: { type: 'boolean', default: false },
       'smoke-test': { type: 'boolean', default: false },
       'stats-json': { type: 'string' },
       loglevel: { type: 'string' },
@@ -231,6 +233,7 @@ async function main(args: string[]): Promise<void> {
     open: values.open && !values.ci && !values['smoke-test'],
     exactPort: values['exact-port'],
     initialPath: values['initial-path'],
+    check: values.check,
     smokeTest: values['smoke-test'],
     statsJson: values['stats-json'] === '' ? true : values['stats-json'],
     tls: values.https ? tlsOptions(values) : undefined,

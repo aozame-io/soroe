@@ -5,7 +5,7 @@ import { writeManagerEntry } from './addonEntries';
 import { buildManager, bundlePreview, writePreviewHtml } from './builder';
 import { BuildError } from './buildError';
 import { pruneCompileCache } from './compileCache';
-import { loadConfig, type ConfigOverrides } from './config';
+import { loadConfig, type ConfigOverrides, type ResolvedConfig } from './config';
 import type { CoverageFilter } from './coverage/report';
 import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
@@ -21,11 +21,11 @@ export type BuildResult = {
   root: string;
   coverage: CoverageFilter;
   index: StoryIndex;
+  /** Paths in the output (with `check`: the ones a build would write). */
   files: string[];
   ms: number;
 };
 
-/** Build a fully static catalog (deployable to any static host). */
 export type BuildOptions = ConfigOverrides & {
   cwd?: string | undefined;
   quiet?: boolean | undefined;
@@ -33,10 +33,32 @@ export type BuildOptions = ConfigOverrides & {
   statsJson?: string | boolean | undefined;
   /** Build for `test --coverage` (see `bundlePreview`). */
   coverage?: boolean | undefined;
+  /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
+  check?: boolean | undefined;
 };
 
+/** Replaces the output folder. */
+async function writeOutput(
+  { outDir, staticDirs }: ResolvedConfig,
+  output: [path: string, data: Blob | string][],
+): Promise<void> {
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  await copyStaticDirs(staticDirs, outDir);
+  await Promise.all(
+    output.map(async ([path, data]) => {
+      const full = join(outDir, path);
+      await mkdir(dirname(full), { recursive: true });
+      await Bun.write(full, data);
+    }),
+  );
+}
+
+/** Build a fully static catalog (deployable to any static host). */
 export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
-  const { cwd, quiet, statsJson, coverage, ...overrides } = opts;
+  const { cwd, quiet, statsJson, coverage, check, ...overrides } = opts;
+  if (check === true && statsJson === true)
+    throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
   const config = await loadConfig(cwd, overrides);
   const { index, files, errors } = await buildIndex(config);
@@ -59,25 +81,19 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
 
   // the compile cache keeps what this build used (edits would otherwise pile up in it)
   await pruneCompileCache(config.root);
-  await rm(config.outDir, { recursive: true, force: true });
-  await mkdir(config.outDir, { recursive: true });
-  await copyStaticDirs(config.staticDirs, config.outDir);
 
-  const written: string[] = [];
-  const write = async (path: string, data: Blob | string): Promise<void> => {
-    const full = join(config.outDir, path);
-    await mkdir(dirname(full), { recursive: true });
-    await Bun.write(full, data);
-    written.push(path);
-  };
-  await Promise.all([
-    ...(manager === undefined ? [] : [write('index.html', managerHtml(config, false, manager))]),
-    write('iframe.html', preview.html),
-    write('index.json', JSON.stringify(index)),
-    ...[...(manager?.files ?? []), ...preview.files].map(([path, blob]) => write(path, blob)),
-    ...[...astro].map(([path, json]) => write(path, json)),
-    ...[...((await manifests) ?? [])].map(([path, text]) => write(path, text)),
-  ]);
+  const output: [path: string, data: Blob | string][] = [
+    ...(manager === undefined
+      ? []
+      : [['index.html', managerHtml(config, false, manager)] as [string, string]]),
+    ['iframe.html', preview.html],
+    ['index.json', JSON.stringify(index)],
+    ...(manager?.files ?? []),
+    ...preview.files,
+    ...astro,
+    ...((await manifests) ?? []),
+  ];
+  if (check !== true) await writeOutput(config, output);
 
   if (statsJson !== undefined && statsJson !== false) {
     const file = join(
@@ -92,11 +108,14 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const ms = Math.round(performance.now() - t0);
   if (quiet !== true) {
     const stories = Object.values(index.entries).filter((e) => e.type === 'story').length;
-    const total = written.reduce((sum, p) => sum + Bun.file(join(config.outDir, p)).size, 0);
-    const out = relative(process.cwd(), config.outDir);
+    const total = output.reduce((sum, [, data]) => sum + new Blob([data]).size, 0);
     const detail = log.dim(`(${(total / 1024).toFixed(0)} KB, ${ms} ms)`);
+    const out = relative(process.cwd(), config.outDir);
+    const count = log.bold(String(stories));
     log.info(
-      `built ${log.bold(String(stories))} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
+      check === true
+        ? `checked ${count} stories: the catalog builds, nothing written ${detail}`
+        : `built ${count} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
   }
   return {
@@ -104,7 +123,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     root: config.root,
     coverage: config.coverage,
     index,
-    files: written.toSorted(),
+    files: output.map(([path]) => path).toSorted(),
     ms,
   };
 }

@@ -32,6 +32,29 @@ jobs:
 
 GitHub 的 Ubuntu 运行器已包含 Chrome。使用其他镜像时，请安装 Chrome 或 Chromium，并设置 `BUN_CHROME_PATH`。
 
+## 检查能否构建 {#check-the-build}
+
+_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
+
+如果不是每次更改都运行 `soroe test`，至少应检查目录仍然能够构建。这不需要浏览器，也不会留下文件：
+
+```yaml
+name: Catalog
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe build --check
+```
+
+只在需要文件时才构建它们，例如[发布时](../sharing/publish.md#hosting)。运行 `soroe test` 的任务不需要再做这项检查：测试会先构建目录，构建失败时测试也会失败。
+另请参阅[这项检查能发现和不能发现的问题](../api/cli.md#check-the-build)。
+
 ## 速度 {#speed}
 
 CI 任务中最慢的部分通常是安装工具，而不是目录本身：小型目录的静态构建远不到一秒。有两种方法可以让安装保持快速：
@@ -72,4 +95,4 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: a7d353c7c693 -->
+<!-- translated from: 7384efcfe62e -->
