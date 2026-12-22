@@ -17,6 +17,7 @@ import { useEffect } from 'preact/hooks';
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { valueSource } from './valueSource';
 
 type State = { generation: number; failed: boolean };
 const roots = new WeakMap<HTMLElement, State>();
@@ -110,6 +111,9 @@ function displayName(c: unknown): string | undefined {
   return typeof named === 'string' && named !== '' ? named : undefined;
 }
 
+const elementSource = (v: unknown): string | undefined =>
+  isValidElement(v) ? `<${displayName(v.type) ?? '...'} />` : undefined;
+
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
   const tag = displayName(component);
   if (tag === undefined) return undefined;
@@ -120,8 +124,7 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
       if (typeof v === 'function') return `${k}={() => {}}`;
       if (v === true) return k;
       if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-      if (isValidElement(v)) return `${k}={<${displayName(v.type) ?? '...'} />}`;
-      return `${k}={${JSON.stringify(v)}}`;
+      return `${k}={${valueSource(v, elementSource)}}`;
     });
   const attrs = props.length > 0 ? ` ${props.join(' ')}` : '';
   if (children === undefined || children === null) return `<${tag}${attrs} />`;
