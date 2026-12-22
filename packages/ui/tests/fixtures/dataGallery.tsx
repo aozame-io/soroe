@@ -1,6 +1,15 @@
 /** @jsxImportSource #jsx */
 /** The components for a lot of things: a table, a tree and a long list, with what they report. */
-import { DataTable, Tree, VirtualList, type Column, type Sort } from '../../jsx/index';
+import {
+  ColorPicker,
+  DataTable,
+  DropZone,
+  SortableList,
+  Tree,
+  VirtualList,
+  type Column,
+  type Sort,
+} from '../../jsx/index';
 
 type UseState = <T>(first: T) => [T, (next: T) => void];
 
@@ -24,6 +33,9 @@ export function createDataGallery(useState: UseState) {
     const [rows, setRows] = useState<string[]>([]);
     const [open, setOpen] = useState<string[]>([]);
     const [item, setItem] = useState<string | undefined>(undefined);
+    const [color, setColor] = useState('#808080');
+    const [files, setFiles] = useState<string[]>([]);
+    const [order, setOrder] = useState(TREE);
     return (
       <section id="data">
         <DataTable
@@ -48,6 +60,29 @@ export function createDataGallery(useState: UseState) {
         <VirtualList label="Lines" items={LINES} itemHeight={20} height={100}>
           {({ id }) => <button type="button">{id}</button>}
         </VirtualList>
+        <ColorPicker
+          label="Accent"
+          partLabels={{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }}
+          value={color}
+          onChange={setColor}
+        />
+        <DropZone
+          title="Pictures here"
+          accept="image/*"
+          multiple
+          onFiles={(added) => setFiles(added.map(({ name }) => name))}
+          onRefuse={(refused) => setFiles(refused.map(({ name }) => `not ${name}`))}
+        />
+        <SortableList
+          label="Order"
+          items={order}
+          onOrder={setOrder}
+          moveLabel={(title) => `Move ${title}`}
+          upLabel="Up"
+          downLabel="Down"
+          movedText={(title, place) => `${title} ${String(place)}`}
+        />
+        <output id="made">{JSON.stringify([color, files, order.map(({ title }) => title)])}</output>
         <output>{JSON.stringify([sort ?? null, rows, open, item ?? null])}</output>
       </section>
     );
