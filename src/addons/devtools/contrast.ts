@@ -1,10 +1,10 @@
 /** Contrast of an element's text against what is behind it (WCAG 2), like the DevTools inspector. */
-type Rgba = [r: number, g: number, b: number, a: number];
+export type Rgba = [r: number, g: number, b: number, a: number];
 
 let context: CanvasRenderingContext2D | null | undefined;
 
 /** Any CSS color (`oklch(…)` too) as sRGB bytes and an alpha of 0–1, painted by the browser. */
-function toRgba(color: string): Rgba | undefined {
+export function toRgba(color: string): Rgba | undefined {
   context ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext(
     '2d',
     { willReadFrequently: true },

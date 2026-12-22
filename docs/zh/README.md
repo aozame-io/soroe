@@ -79,6 +79,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [概述](./essentials/index.md)
 - [操作](./essentials/actions.md)
 - [Backgrounds](./essentials/backgrounds.md)
+- [颜色拾取器](./essentials/color-picker.md)
 - [控件](./essentials/controls.md)
 - [Highlight](./essentials/highlight.md)
 - [Measure 与 Outline](./essentials/measure-and-outline.md)
@@ -143,4 +144,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: cc5f2b8c5cfd -->
+<!-- translated from: 546c0da37252 -->

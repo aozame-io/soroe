@@ -38,6 +38,8 @@ const ICONS = {
     '<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-2 2.2-2 9.8 0 12M8 2c2 2.2 2 9.8 0 12"/>',
   copy: '<rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M3 10.5V2.5h8"/>',
   ruler: '<path d="m2 11 9-9 3 3-9 9z"/><path d="m5 8 1.5 1.5M7 6l1 1M9 4l1.5 1.5M4 10l.8.8"/>',
+  eyedropper:
+    '<path d="m9 4.5 2.5 2.5L6 12.5l-3 1 1-3z"/><path d="m8 3.5 4.5 4.5M10.2 5.8l2-2a1.2 1.2 0 0 0-1.7-1.7L8.5 4"/>',
   pointer: '<path d="M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5z"/>',
   palette:
     '<path d="M8 2a6 6 0 1 0 0 12c1 0 1.4-.7 1-1.5-.5-1 .1-2 1.2-2H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2Z"/><circle cx="5" cy="7" r=".8"/><circle cx="7.5" cy="4.8" r=".8"/><circle cx="10.5" cy="5.5" r=".8"/>',

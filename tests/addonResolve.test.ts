@@ -3,17 +3,20 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BUILTIN_ADDONS, resolveAddons } from '../src/addonResolve';
+import { BUILTIN_ADDONS, type ResolvedAddon, resolveAddons } from '../src/addonResolve';
 import { loadConfig } from '../src/config';
 
 const tmp = join(tmpdir(), `soroe-addon-resolve-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
 
+/** The addon of the list, after the ones that are built in. */
+const last = (addons: ResolvedAddon[]): ResolvedAddon | undefined => addons.at(-1);
+
 describe('addon resolution', () => {
   test('core addons are on unless a feature turns them off', async () => {
     const all = await resolveAddons(tmp, [], {});
     expect(all.map((a) => a.id)).toEqual(BUILTIN_ADDONS.map((a) => a.id));
-    expect(await resolveAddons(tmp, [], { measure: false })).toEqual([]);
+    expect(await resolveAddons(tmp, [], { measure: false, colorPicker: false })).toEqual([]);
   });
 
   test('the optional addons are registered by package name, as in Storybook', async () => {
@@ -31,6 +34,7 @@ describe('addon resolution', () => {
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries, a.previewAnnotations])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')], [join(src, 'measure/preview.ts')]],
+      ['colorPicker', [join(src, 'colorPicker/manager.ts')], [join(src, 'colorPicker/preview.ts')]],
       ['@soroe/soroe/addons/themes', [join(src, 'themes/manager.ts')], []],
       [
         '@soroe/soroe/addons/pseudo-states',
@@ -65,6 +69,7 @@ describe('addon resolution', () => {
     const src = join(import.meta.dir, '../src/addons');
     expect(addons.map((a) => [a.id, a.managerEntries])).toEqual([
       ['measure', [join(src, 'measure/manager.ts')]],
+      ['colorPicker', [join(src, 'colorPicker/manager.ts')]],
       ['@soroe/soroe/addons/pseudo-states', [join(src, 'pseudoStates/manager.ts')]],
       ['@soroe/soroe/addons/links', []],
       ['@soroe/soroe/addons/design', [join(src, 'design/manager.ts')]],
@@ -84,7 +89,7 @@ describe('addon resolution', () => {
 
   test("Storybook's a11y addon name loads @soroe/addon-a11y when it is installed", async () => {
     const repo = join(import.meta.dir, '..');
-    const [, a11y] = await resolveAddons(repo, ['@storybook/addon-a11y'], {});
+    const a11y = last(await resolveAddons(repo, ['@storybook/addon-a11y'], {}));
     expect(a11y?.id).toBe('@soroe/addon-a11y');
     expect(a11y?.previewAnnotations).toEqual([join(repo, 'packages/addon-a11y/src/preview.ts')]);
     expect(a11y?.managerEntries).toEqual([]);
@@ -101,20 +106,20 @@ describe('addon resolution', () => {
       }),
     );
     await Bun.write(join(pkg, 'manager.js'), 'export {};');
-    const [, real] = await resolveAddons(root, ['@storybook/addon-themes'], {}, 'react');
+    const real = last(await resolveAddons(root, ['@storybook/addon-themes'], {}, 'react'));
     expect(real?.id).toBe('@storybook/addon-themes');
     expect(real?.managerEntries[0]).toEndWith('addon-themes/manager.js');
-    const [, light] = await resolveAddons(root, ['@storybook/addon-themes'], {});
+    const light = last(await resolveAddons(root, ['@storybook/addon-themes'], {}));
     expect(light?.id).toBe('@soroe/soroe/addons/themes');
-    const [, fallback] = await resolveAddons(tmp, ['@storybook/addon-links'], {}, 'react');
+    const fallback = last(await resolveAddons(tmp, ['@storybook/addon-links'], {}, 'react'));
     expect(fallback?.id).toBe('@soroe/soroe/addons/links');
   });
 
   test('msw-storybook-addon: the installed package, or else the bundled addon', async () => {
     const repo = join(import.meta.dir, '..');
-    const [, real] = await resolveAddons(repo, ['msw-storybook-addon'], {});
+    const real = last(await resolveAddons(repo, ['msw-storybook-addon'], {}));
     expect(real?.id).toBe('msw-storybook-addon');
-    const [, own] = await resolveAddons(tmp, ['msw-storybook-addon'], {});
+    const own = last(await resolveAddons(tmp, ['msw-storybook-addon'], {}));
     expect(own?.id).toBe('@soroe/soroe/addons/msw');
     expect(own?.previewAnnotations).toEqual([join(repo, 'src/addons/msw/preview.ts')]);
   });
@@ -164,7 +169,7 @@ describe('addon resolution', () => {
     );
     await Bun.write(join(root, 'x/preview.ts'), 'export {};');
     const config = await loadConfig(root);
-    expect(config.addons.map((a) => a.id)).toEqual(['./x']);
+    expect(config.addons.map((a) => a.id)).toEqual(['colorPicker', './x']);
     // The Accessibility panel is off without @soroe/addon-a11y
     expect(config.features).toEqual({ measure: false, a11y: false });
     expect(config.tags).toEqual({

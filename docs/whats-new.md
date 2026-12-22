@@ -23,6 +23,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 Not on npm yet:
 
 - [Compare each story before and after a change](./sharing/compare.md), with a slider, side by side, or as a difference
+- [Rulers](./essentials/measure-and-outline.md#rulers) in Measure: drag to measure, the gap between two elements, guide lines
+- A [color picker](./essentials/color-picker.md) that names the matching CSS variables and the contrast
 
 ## 0.0.3
 

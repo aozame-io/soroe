@@ -37,7 +37,7 @@ addons.setConfig({
 | `layoutCustomisations`                | ストーリーごとにレイアウトを決める関数（下記）                                            |
 
 ツールバーの id: `sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
-`storybook/viewport`、`storybook/measure-addon/tool`、`fullscreen`、`eject`、`copy`、`addons`、
+`storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、`copy`、`addons`、
 `renderTime` と、アドオンのもの。
 
 ## 言語 {#language}
@@ -82,4 +82,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: dc73e03526d2 -->
+<!-- translated from: e790c04675f0 -->

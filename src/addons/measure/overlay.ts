@@ -43,11 +43,26 @@ function place(el: HTMLElement, x: number, y: number, w: number, h: number): voi
 
 export type BoxSides = { margin: Sides; border: Sides; padding: Sides };
 
+/** How large a pixel of this page is on the screen: the catalog zooms by scaling the canvas. */
+export function canvasScale(): number {
+  try {
+    const frame = globalThis.frameElement;
+    const width = frame?.getBoundingClientRect().width ?? 0;
+    return width > 0 && innerWidth > 0 ? width / innerWidth : 1;
+  } catch {
+    return 1; // a page of another origin
+  }
+}
+
 export type HoverOptions = {
   /** `data-*` attribute (camelCase) that marks the overlay. */
   name: string;
   /** What the label says about an element. */
   label: (target: Element, boxes: BoxSides) => string | Node;
+  /** How far the label stays from the edges of the window. */
+  inset?: number;
+  /** Told what is drawn on, on every drawing. */
+  onDraw?: (target: Element | null) => void;
 };
 
 /** `10` when all sides are equal, else `top right bottom left`. */
@@ -70,15 +85,16 @@ function createOverlay(options: HoverOptions): Overlay {
   const label = document.createElement('div');
   Object.assign(label.style, {
     position: 'absolute',
-    padding: '3px 6px',
+    padding: '0.25em 0.5em',
     font: '12px/1.4 ui-monospace, Menlo, monospace',
     color: '#fff',
     whiteSpace: 'pre',
     background: 'rgb(29 35 48 / 95%)',
-    borderRadius: '4px',
+    borderRadius: '0.33em',
   });
   const draw = (target: Element | null): void => {
     el.replaceChildren();
+    options.onDraw?.(target);
     if (target === null) return;
     const cs = getComputedStyle(target);
     const r = target.getBoundingClientRect();
@@ -111,20 +127,29 @@ function createOverlay(options: HoverOptions): Overlay {
       Math.max(0, r.width - b.left - b.right - p.left - p.right),
       Math.max(0, r.height - b.top - b.bottom - p.top - p.bottom),
     );
+    label.style.fontSize = `${String(12 / canvasScale())}px`; // readable in a small canvas
     label.replaceChildren(options.label(target, { margin: m, border: b, padding: p }));
     el.append(margin, border, padding, content, label);
     const { offsetWidth: width, offsetHeight: height } = label;
     const below = r.bottom + m.bottom + 4;
-    const left = Math.max(4, Math.min(r.left, innerWidth - width - 4));
-    const top = below + height < innerHeight ? below : Math.max(4, r.top - m.top - height - 4);
+    const inset = (options.inset ?? 4) / canvasScale();
+    const left = Math.max(inset, Math.min(r.left, innerWidth - width - 4));
+    const top = below + height < innerHeight ? below : Math.max(inset, r.top - m.top - height - 4);
     Object.assign(label.style, { left: `${left}px`, top: `${top}px` });
   };
   return { el, draw };
 }
 
-/** The element at a point, also inside open shadow roots. */
-function elementAt(x: number, y: number): Element | null {
+const isRuler = (el: Element): boolean => el instanceof HTMLElement && 'soroeRuler' in el.dataset;
+
+/**
+ * The element at a point, also inside open shadow roots. The rulers are not part of the story: there
+ * is nothing at a point that they cover, or what is below them with `through`.
+ */
+export function elementAt(x: number, y: number, through = false): Element | null {
   let found = document.elementFromPoint(x, y);
+  if (found !== null && isRuler(found))
+    found = through ? (document.elementsFromPoint(x, y).find((el) => !isRuler(el)) ?? null) : null;
   while (found?.shadowRoot) {
     const inner = found.shadowRoot.elementFromPoint(x, y);
     if (inner === null || inner === found) break;
@@ -133,38 +158,58 @@ function elementAt(x: number, y: number): Element | null {
   return found;
 }
 
-export type HoverOverlay = { enable: () => void; disable: () => void };
+export type HoverOverlay = {
+  enable: () => void;
+  disable: () => void;
+  /** Hides the boxes while something else is shown in their place. */
+  setPaused: (paused: boolean) => void;
+};
 
-/** Draws the overlay on the element under the pointer while enabled. */
+/** Draws the overlay on the element under the pointer, or the one the Tab key went to, while enabled. */
 export function createHoverOverlay(options: HoverOptions): HoverOverlay {
   let overlay: Overlay | undefined;
   let last: Element | null = null;
+  let paused = false;
+  const redraw = (): void => overlay?.draw(paused ? null : last);
   const onMove = (e: PointerEvent): void => {
     const target = elementAt(e.clientX, e.clientY);
     if (target === last || overlay === undefined) return;
     last = target === document.documentElement || target === document.body ? null : target;
-    overlay.draw(last);
+    redraw();
   };
   const onLeave = (): void => {
     last = null;
-    overlay?.draw(null);
+    redraw();
   };
-  const redraw = (): void => overlay?.draw(last);
+  const onFocus = (e: FocusEvent): void => {
+    const [target] = e.composedPath();
+    if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
+    if (e.target instanceof Element && isRuler(e.target)) return;
+    last = target;
+    redraw();
+  };
   return {
+    setPaused(next): void {
+      paused = next;
+      redraw();
+    },
     enable(): void {
       if (overlay !== undefined) return;
       overlay = createOverlay(options);
       document.body.append(overlay.el);
       document.addEventListener('pointermove', onMove);
       document.addEventListener('pointerleave', onLeave);
+      document.addEventListener('focusin', onFocus);
       globalThis.addEventListener('scroll', redraw, true);
     },
     disable(): void {
       overlay?.el.remove();
       overlay = undefined;
       last = null;
+      paused = false;
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('focusin', onFocus);
       globalThis.removeEventListener('scroll', redraw, true);
     },
   };

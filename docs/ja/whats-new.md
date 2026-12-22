@@ -23,6 +23,8 @@ npm view @soroe/soroe dist-tags
 まだ npm にはありません:
 
 - [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
+- Measure の[ルーラー](./essentials/measure-and-outline.md#rulers)。ドラッグでの計測、2 つの要素の間の距離、ガイド線
+- [カラーピッカー](./essentials/color-picker.md)。同じ色の CSS 変数とコントラストも出ます
 
 ## 0.0.3 {#003}
 
@@ -123,4 +125,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 846acdaae7dd -->
+<!-- translated from: 83f60e04aac8 -->

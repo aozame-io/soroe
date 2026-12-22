@@ -15,6 +15,7 @@ export default defineConfig({
 | ----------------------------------------------- | -------------------- | --------------------------------------------------------------------------------- |
 | [Actions](./actions.md)                         | `actions`            | Actions panel                                                                     |
 | [Backgrounds](./backgrounds.md)                 | `backgrounds`        | Toolbar                                                                           |
+| [Color picker](./color-picker.md)               | `colorPicker`        | Toolbar                                                                           |
 | [Controls](./controls.md)                       | `controls`           | Controls panel                                                                    |
 | [Highlight](./highlight.md)                     | `highlight`          | API for addons and a11y                                                           |
 | Interactions                                    | `interactions`       | Interactions panel ([Interaction tests](../writing-tests/interaction-testing.md)) |

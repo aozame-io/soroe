@@ -146,7 +146,7 @@ describe('addons in the manager', () => {
   });
 
   test('measure: the tool and its M shortcut toggle the global', () => {
-    const tool = $('.soroe-toolbar [title="Measure on hover [M]"]');
+    const tool = $('.soroe-toolbar [title="Rulers and measure [M]"]');
     tool.click();
     expect(posts('setGlobals').at(-1)).toMatchObject({ globals: { measureEnabled: true } });
     key('m', { code: 'KeyM' });

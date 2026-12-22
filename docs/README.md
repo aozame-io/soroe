@@ -80,6 +80,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Overview](./essentials/index.md)
 - [Actions](./essentials/actions.md)
 - [Backgrounds](./essentials/backgrounds.md)
+- [Color picker](./essentials/color-picker.md)
 - [Controls](./essentials/controls.md)
 - [Highlight](./essentials/highlight.md)
 - [Measure & outline](./essentials/measure-and-outline.md)

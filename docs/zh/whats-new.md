@@ -21,6 +21,8 @@ npm view @soroe/soroe dist-tags
 尚未发布到 npm：
 
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
+- Measure 中的[标尺](./essentials/measure-and-outline.md#rulers)：拖动测量、两个元素的间距、参考线
+- [颜色拾取器](./essentials/color-picker.md)：同时显示匹配的 CSS 变量和对比度
 
 ## 0.0.3 {#003}
 
@@ -115,4 +117,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 846acdaae7dd -->
+<!-- translated from: 83f60e04aac8 -->

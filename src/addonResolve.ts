@@ -51,6 +51,11 @@ export const BUILTIN_ADDONS: readonly ResolvedAddon[] = [
     managerEntries: [ownPath('#internal/addons/measure/manager')],
     previewAnnotations: [ownPath('#internal/addons/measure/preview')],
   },
+  {
+    id: 'colorPicker',
+    managerEntries: [ownPath('#internal/addons/colorPicker/manager')],
+    previewAnnotations: [ownPath('#internal/addons/colorPicker/preview')],
+  },
 ];
 
 /** The MDX addon (a separate package, like the MDX part of Storybook's docs addon). */
