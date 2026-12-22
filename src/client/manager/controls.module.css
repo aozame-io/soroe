@@ -99,6 +99,11 @@ tbody tr:not(.is-changed) .col-reset button {
   align-items: center;
 }
 
+.error:not(:empty) {
+  margin-top: var(--soroe-space-xs);
+  color: var(--soroe-danger);
+}
+
 .range-value {
   min-width: 32px;
   font-family: var(--soroe-font-mono);

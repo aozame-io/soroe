@@ -7,7 +7,7 @@ import { applyLayout } from './layout';
 import { isNarrow, NARROW } from './narrow';
 import { getConfig } from './registry';
 import { state, store } from './state';
-import { main as mainEl } from './ui';
+import { app as root, main as mainEl } from './ui';
 
 export function closeNarrowSidebar(app: App): void {
   if (!isNarrow() || !state.sidebarOpen) return;
@@ -16,9 +16,9 @@ export function closeNarrowSidebar(app: App): void {
 }
 
 export function listenToNarrow(app: App): void {
-  // The backdrop is a pseudo-element of <main>, so only a tap on it has <main> itself as target
-  mainEl.addEventListener('click', (e) => {
-    if (e.target === mainEl) closeNarrowSidebar(app);
+  // The backdrop is on <main>, which is inert below it: the tap reaches what holds <main>
+  root.addEventListener('click', (e) => {
+    if (e.target === mainEl || e.target === root) closeNarrowSidebar(app);
   });
   matchMedia(NARROW).addEventListener('change', () => {
     const stored = store.get('sidebarOpen');

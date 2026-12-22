@@ -62,9 +62,15 @@
   background: var(--soroe-surface-hover);
 }
 
-.node:focus-visible {
+.node:focus-visible,
+[role="treeitem"]:focus-visible > .row > .node {
   outline: 2px solid var(--soroe-accent);
   outline-offset: -2px;
+}
+
+/* The focus is on the whole row with its children; the ring goes around the row itself */
+[role="treeitem"] {
+  outline: 0;
 }
 
 /* top-level groups as section headers (setConfig sidebar.showRoots, on by default) */
@@ -172,4 +178,8 @@
 
 .row:has(> .test-toggle) > .row-menu-button {
   right: 28px;
+}
+
+[role="treeitem"]:focus-visible > .row > .row-menu-button {
+  opacity: 1;
 }

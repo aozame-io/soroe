@@ -27,23 +27,27 @@ type RowMenuProps = {
 
 /** What the ⋯ menu of a sidebar row shows (./rowMenu.ts). */
 export function RowMenu({ app, items, scope, close }: RowMenuProps) {
+  const entries = items.map(({ run, ...item }) => (
+    <MenuItem
+      key={item.title}
+      {...item}
+      onClick={() => {
+        close();
+        run();
+      }}
+    />
+  ));
+  if (scope === undefined) return entries;
   return (
     <>
-      {scope === undefined ? null : (
-        <div class={s['test-section']} role="group" aria-label={t('Component tests')}>
-          <TestView app={app} scope={scope} />
+      <div class={s['test-section']} role="group" aria-label={t('Component tests')}>
+        <TestView app={app} scope={scope} />
+      </div>
+      {entries.length === 0 ? null : (
+        <div role="menu" aria-label={t('Context menu')}>
+          {entries}
         </div>
       )}
-      {items.map(({ run, ...item }) => (
-        <MenuItem
-          key={item.title}
-          {...item}
-          onClick={() => {
-            close();
-            run();
-          }}
-        />
-      ))}
     </>
   );
 }

@@ -9,7 +9,7 @@ import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../statusStore';
 import { t } from '../i18n';
 import type { SidebarItem, SidebarOptions } from './sidebarOptions';
 import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';
-import type { TreeNode } from './sidebarTree';
+import { rowId, type TreeNode } from './sidebarTree';
 import { Dom } from './view';
 
 import s from './tree.module.css';
@@ -91,7 +91,9 @@ function chevron({ open = false }: RowProps) {
 function header(p: RowProps) {
   return (
     <button
+      id={rowId(p.n)}
       type="button"
+      tabIndex={-1}
       class={cx(s['node'], s['root-label'])}
       onClick={() => p.rows.onToggle(`root:${p.n.key}`)}
     >
@@ -106,7 +108,9 @@ function branch(p: RowProps) {
   const { n, rows } = p;
   return (
     <button
+      id={rowId(n)}
       type="button"
+      tabIndex={-1}
       class={cx(
         s['node'],
         s['branch'],
@@ -130,6 +134,8 @@ function leaf(p: RowProps, id: string) {
   const kind = n.kind === 'docs' ? 'docs' : 'story';
   return (
     <a
+      id={rowId(n)}
+      tabIndex={-1}
       class={cx(
         s['node'],
         s['leaf'],
@@ -159,6 +165,7 @@ function testToggle({ n, rows, open = false }: RowProps) {
   return (
     <button
       type="button"
+      tabIndex={-1}
       class={cx(s['test-toggle'], s['chevron'], open && s['is-open'])}
       aria-label={t(open ? 'Collapse tests' : 'Expand tests')}
       onClick={() => rows.onToggle(n.key)}

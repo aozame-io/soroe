@@ -1,0 +1,123 @@
+/**
+ * Soroe 自身の画面が WCAG 2.2 AA を外れていないかを、axe で画面ごとに、明暗の両方で見る。
+ * ストーリーの中身（利用者の部品）は対象外。キーボードの動きは keyboard.spec.ts で見る。
+ */
+import { readFile } from 'node:fs/promises';
+
+import type { Page } from '@playwright/test';
+
+import { type CatalogPage, expect, test } from './fixtures';
+
+const AXE = new URL('../node_modules/axe-core/axe.min.js', import.meta.url);
+const ROW_RULES = new Set(['label-content-name-mismatch', 'target-size']);
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+declare global {
+  /** axe をページに入れると、ここに出る。 */
+  var axe: {
+    run: (
+      root: Document,
+      options: object,
+    ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
+  };
+}
+
+type Violation = { id: string; targets: string[] };
+
+/** 開いている画面の違反。`frame` を渡すと、その中（preview が描く docs ページなど）を見る。 */
+async function violations(page: Page, frame?: string): Promise<Violation[]> {
+  const target =
+    frame === undefined ? page.mainFrame() : page.frame({ url: new RegExp(frame, 'u') });
+  if (target === null) throw new Error(`no frame ${frame ?? ''}`);
+  // 開く・閉じるの動きが終わってから、色を読む
+  await target.evaluate(async () => {
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+  });
+  await target.evaluate(await readFile(AXE, 'utf8'));
+  const found = await target.evaluate(async (runOnly) => {
+    const { violations: all } = await globalThis.axe.run(document, { iframes: false, runOnly });
+    return all.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target.join(' ')) }));
+  }, RULES);
+  return found
+    .map(({ id, targets }) => ({
+      id,
+      // ツリーの行は子の行も中に持つので、行 1 本を見る規則は当たらない。名前は自分の行の文字だけで正しく、
+      // 高さは 28px ある（開いたメニューの下になると、残りの面積で小さいと言われる）
+      targets: targets.filter((at) => !ROW_RULES.has(id) || !at.startsWith('li[aria-labelledby')),
+    }))
+    .filter(({ targets }) => targets.length > 0);
+}
+
+const STORY = 'path=/story/components-button--primary';
+type Screen = { query?: string; open?: (catalog: CatalogPage) => Promise<void> };
+
+const panel =
+  (name: RegExp) =>
+  async ({ page }: CatalogPage): Promise<void> => {
+    await page.getByRole('tab', { name }).click();
+  };
+
+const SCREENS: Record<string, Screen> = {
+  Controls: {},
+  Actions: { open: panel(/^Actions/u) },
+  Interactions: { open: panel(/^Interactions/u) },
+  Accessibility: { open: panel(/^Accessibility/u) },
+  Code: { open: panel(/^Code/u) },
+  Console: { open: panel(/^Console/u) },
+  'the settings menu': {
+    open: ({ page }) => page.getByRole('button', { name: 'Settings' }).click(),
+  },
+  'the tag filter': {
+    open: ({ page }) => page.getByRole('button', { name: /tag filter/iu }).click(),
+  },
+  'a search without results': {
+    open: async (catalog) => {
+      await catalog.search().fill('zzzz');
+      await expect(catalog.page.getByText('No stories match').first()).toBeVisible();
+    },
+  },
+  'a list of the toolbar': {
+    open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
+  },
+  'the about page': { query: 'path=/settings/about' },
+  'the shortcuts page': { query: 'path=/settings/shortcuts' },
+  'the language page': { query: 'path=/settings/language' },
+  'the theme page': { query: 'path=/settings/theme' },
+};
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`accessibility (${colorScheme})`, () => {
+    test.use({ colorScheme });
+
+    for (const [name, { query = STORY, open }] of Object.entries(SCREENS))
+      test(`${name} should have no WCAG 2.2 AA violation`, async ({ catalog }) => {
+        if (query === STORY) await catalog.open('react', query);
+        else {
+          await catalog.page.goto(`${catalog.url('react')}/?${query}`);
+          await expect(catalog.page.getByRole('heading', { level: 1 })).toBeVisible();
+        }
+        await open?.(catalog);
+        expect(await violations(catalog.page)).toEqual([]);
+      });
+
+    test('a row menu should have no WCAG 2.2 AA violation', async ({ catalog, mode }) => {
+      test.skip(mode === 'build', 'the row menu is only on the dev server');
+      await catalog.open('react', STORY);
+      await catalog.page.keyboard.press('Control+Shift+U');
+      await expect(catalog.page.getByRole('menuitem').first()).toBeFocused();
+      expect(await violations(catalog.page)).toEqual([]);
+    });
+  });
+}
+
+test('a docs page should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.open('react', 'path=/docs/components-button--docs');
+  expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});
+
+test('a story that does not exist should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.page.goto(`${catalog.url('react')}/?path=/story/components-button--none`);
+  await expect(catalog.toolbar()).toBeVisible();
+  expect(await violations(catalog.page)).toEqual([]);
+  expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});

@@ -18,11 +18,12 @@ import { IndexErrors } from './indexErrors';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
-import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLayout';
+import { applyManagerConfig, applyUrlLayout } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import { listenToResizer } from './panelResizer';
 import { keepTabsInRow } from './panelTabsOverflow';
 import { RefLogins } from './refLogin';
 import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
@@ -41,6 +42,7 @@ import { sidebarIndex } from './tagFilter';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
 import { renderToolbar } from './toolbarDraw';
+import { listenToTreeKeys, syncTreeStop } from './treeKeys';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
@@ -132,6 +134,7 @@ const app: App = {
       },
       state.query === '' ? jsx(RefLogins, { onSignedIn: () => void onSignedIn() }) : null,
     );
+    syncTreeStop();
   },
   renderPanel: () => {
     renderPanel(app);
@@ -168,6 +171,7 @@ globalThis.addEventListener('popstate', () => {
 
 listenToSearch(app);
 listenToResizer();
+listenToTreeKeys();
 listenToNarrow(app);
 listenToSidebarResizer(app);
 listenToViewport(app);

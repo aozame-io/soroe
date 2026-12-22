@@ -160,7 +160,9 @@ function view(app: App): ReviewView {
 export function registerReview(app: App): void {
   appRef = app;
   entryButton.title = t('Open the curated review to spot-check your changes');
-  addPage('review', REVIEW_PATH, () => jsx(ReviewPage, { view: view(app) }));
+  addPage('review', { url: REVIEW_PATH, title: t('Review') }, () =>
+    jsx(ReviewPage, { view: view(app) }),
+  );
   entryButton.addEventListener('click', () => openReview(app));
   if (config.dev) void loadReview();
 }

@@ -80,7 +80,8 @@ export default {
       ],
       // 例の bunfig.toml に書く Tailwind のプラグインと、
       // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
-      ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react', 'vue-router'],
+      // axe-core は packages/addon-a11y の依存。e2e/accessibility.spec.ts が同じものを読む
+      ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react', 'vue-router', 'axe-core'],
       // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する。
       // #app/*・#build/* と vue-router は、利用者のプロジェクトの Nuxt が持つ（型は types/nuxt.d.ts）
       ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components', /^#(?:app|build)\//u],

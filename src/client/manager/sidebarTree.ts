@@ -194,3 +194,6 @@ export function ancestorKeys(title: string): string[] {
     .filter((s) => s !== '');
   return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }
+
+/** The id of a row's link or button, which names the row. An id may not hold spaces. */
+export const rowId = (n: TreeNode): string => `soroe-row-${encodeURIComponent(n.key)}`;

@@ -128,7 +128,12 @@
 /* main */
 .main {
   display: grid;
-  grid-template-rows: var(--toolbar-h) 1fr 5px var(--panel-h);
+
+  /* In a low window, such as at 400% zoom, the panel leaves some of the canvas (panelSize.ts too) */
+  grid-template-rows: var(--toolbar-h) minmax(0, 1fr) 5px min(
+      var(--panel-h),
+      max(80px, 100% - 120px)
+    );
   grid-template-columns: minmax(0, 1fr); /* the row of tools scrolls in a narrow window */
   min-width: 0;
   min-height: 0;
@@ -295,12 +300,15 @@
 }
 
 .resizer {
+  touch-action: none;
   cursor: row-resize;
+  outline: 0;
   background: var(--soroe-border);
   opacity: 0.5;
 }
 
-.resizer:hover {
+.resizer:hover,
+.resizer:focus-visible {
   background: var(--soroe-accent);
   opacity: 1;
 }
@@ -347,6 +355,18 @@
 .panel-body {
   flex: 1;
   overflow: auto;
+  scroll-padding-top: calc(
+    2 * var(--soroe-space-2xl)
+  ); /* the head of the Controls table stays on top */
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .toast {

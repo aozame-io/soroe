@@ -66,7 +66,7 @@
 }
 
 .play li.is-pending {
-  opacity: 0.45;
+  color: var(--soroe-text-muted);
 }
 
 .code {
@@ -106,5 +106,4 @@
   color: var(--soroe-text-muted);
   text-align: right;
   user-select: none;
-  opacity: 0.6;
 }
