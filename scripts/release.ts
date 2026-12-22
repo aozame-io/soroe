@@ -4,11 +4,12 @@
  *
  *   bun scripts/release.ts version <上げ方>   全パッケージの version を一緒に上げる（mise run release:version）。上げ方は
  *                                             patch / minor / major / alpha / beta / rc / x.y.z / x.y.z-beta.N など
- *                                             （alpha・beta・rc はその段のプレリリース。例: 0.0.1 → beta → 0.0.2-beta.1 → beta →
- *                                             0.0.2-beta.2 → rc → 0.0.2-rc.1 → patch → 0.0.2）
+ *                                             （alpha・beta・rc はその段のプレリリース。例: 0.0.2 と 0.1.0-alpha.3 が
+ *                                             出ていれば、alpha → 0.1.0-alpha.4、patch → 0.0.3）
  *   bun scripts/release.ts check              全パッケージの version が本体と同じか確かめる（lint:deps）
- *   bun scripts/release.ts step <前の版>      本体の version が前の版から正しく 1 段だけ進んだか確かめる（数字が飛んだら落とす）
- *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無ければ飛ばす）
+ *   bun scripts/release.ts step <前の版>      本体の version が、前の版と npm に出ている版の次に出してよい版か確かめる
+ *                                             （数字が飛んだら落とす。決まりは releaseVersion.ts の allowedNext）
+ *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無いか npm を読めなければ飛ばす）
  *   bun scripts/release.ts plan               本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
  *   bun scripts/release.ts publish            まだ出ていないパッケージを npm に出す。本体が先
  *   bun scripts/release.ts retag              正式版を出したら、それより古い版を指す alpha・beta・rc の dist-tag をその版に寄せる
@@ -20,27 +21,28 @@
  */
 /* oxlint-disable no-await-in-loop -- パッケージは 1 つずつ順に確かめて出す（本体が先。並べると順序が崩れ、どこで落ちたか読めない） */
 import { appendFile, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import {
   annotate,
   distTags,
-  exists,
-  latestPublished,
+  filesPresent,
+  mainVersion,
   manifest,
   missingFromRegistry,
   packages,
   packagesAligned,
-  parseManifest,
+  publishedVersions,
   registryStatus,
   syncSourceVersion,
 } from './releasePackages';
 import {
   allowedBeforePublic,
+  allowedNext,
   distTag,
-  firstOfStage,
+  nextVersion,
   olderThanRelease,
-  validStep,
+  previousOf,
   VERSION_RE,
 } from './releaseVersion';
 
@@ -73,34 +75,51 @@ async function check(): Promise<boolean> {
   return packagesAligned(name, version);
 }
 
-async function step(prev: string | undefined): Promise<boolean> {
+/** 本体の版が、出ている版の次に出してよい版か。落とすときは理由を出す */
+async function follows(published: string[]): Promise<boolean> {
   const { version: next } = await manifest('.');
-  if (prev === undefined || prev === '') {
-    // まだ何も出ていない: 最初の版は 0.0.1 だけ
-    if (next === '0.0.1') return true;
-    annotate(`最初の版は 0.0.1（いま: ${next}）`, 'package.json');
-    return false;
-  }
-  if (next === prev || validStep(prev, next, PUBLIC_RELEASE)) return true;
+  if (allowedNext(published, next, PUBLIC_RELEASE)) return true;
   annotate(
-    `${prev} の次に ${next} は出せない（数字が飛んでいるか、戻っている）。mise run release:version -- <patch|alpha|beta|rc> で上げる`,
+    `${next} は出せない（数字が飛んでいるか、戻っているか、もう出ている）。mise run release:version -- <patch|alpha|beta|rc> で上げる`,
     'package.json',
   );
   return false;
 }
 
+async function step(prev: string | undefined): Promise<boolean> {
+  const { version: next } = await manifest('.');
+  if (next === prev) return true;
+  const published = await publishedVersions();
+  // 前の版（main の版）は、マージされただけでまだ npm に無いことがある
+  return follows(prev === undefined || prev === '' ? published : [...published, prev]);
+}
+
 async function stepMain(): Promise<boolean> {
-  const shown = await Bun.$`git show origin/main:package.json`.quiet().nothrow();
-  if (shown.exitCode !== 0) {
+  const base = await mainVersion();
+  if (base === undefined) {
     console.log('origin/main が無いので版の進み方は見ない');
     return true;
   }
-  const base = parseManifest(shown.stdout.toString(), 'origin/main:package.json');
-  return step(base.version);
+  const { version } = await manifest('.');
+  if (version === base) return true;
+  try {
+    return await step(base);
+  } catch (error) {
+    // 手元の検査は npm に届かなくても通す。PR（release-gate.yml）と Release では落とす
+    console.log(`版の進み方は見ない: ${String(error)}`);
+    return true;
+  }
+}
+
+/** Release での確かめ。本体だけ出て止まったときは、同じ版で続きから出せるように通す */
+async function stepPublished(): Promise<boolean> {
+  const { version } = await manifest('.');
+  const published = await publishedVersions();
+  return published.includes(version) || follows(published);
 }
 
 /** npm version は package.json の書式を保ったまま version だけを書き換える（タグは Actions が打つ） */
-async function npmVersion(args: string[], cwd = '.'): Promise<void> {
+async function npmVersion(args: string[], cwd: string): Promise<void> {
   await Bun.$`npm version ${args} --no-git-tag-version --ignore-scripts --no-workspaces-update`
     .cwd(cwd)
     .quiet();
@@ -112,18 +131,14 @@ async function bump(how: string | undefined): Promise<number> {
     return 2;
   }
   const { version: current } = await manifest('.');
-  // 次の版の計算は npm の semver に任せる（本体で計算して、その版をほかのパッケージにそのまま書く）
-  await npmVersion(['alpha', 'beta', 'rc'].includes(how) ? ['prerelease', '--preid', how] : [how]);
-  const { version: raw } = await manifest('.');
-  const next = ['alpha', 'beta', 'rc'].includes(how) ? firstOfStage(raw) : raw;
-  if (next !== raw) await npmVersion([next]);
-  if (!VERSION_RE.test(next)) {
-    await npmVersion([current, '--allow-same-version']);
-    console.error(`${next} は出せない形（x.y.z か x.y.z-(alpha|beta|rc).N）。元に戻した`);
+  // main の版は、マージされただけでまだ npm に無いことがあるので足す
+  const known = [...(await publishedVersions()), (await mainVersion()) ?? current];
+  const next = nextVersion(known, how, PUBLIC_RELEASE);
+  if (next === undefined) {
+    console.error(`${how} で上げられる版が無い（決まりは docs/RELEASE.md の「版の上げ方」）`);
     return 2;
   }
   for (const dir of await packages()) {
-    if (dir === '.') continue;
     await npmVersion([next, '--allow-same-version'], dir);
     await syncSourceVersion(dir, next);
   }
@@ -142,8 +157,7 @@ async function appendEnvFile(variable: string, text: string): Promise<void> {
 }
 
 async function plan(): Promise<boolean> {
-  // npm に出ている一番新しい版から、正しく 1 段だけ進んでいるか（まだ何も無ければ 0.0.1 だけ）
-  if (!(await check()) || !(await step(await latestPublished()))) return false;
+  if (!(await check()) || !(await stepPublished())) return false;
   const { name, version } = await manifest('.');
   const status = await registryStatus('.');
   if (status !== 200 && status !== 404) {
@@ -162,26 +176,9 @@ async function plan(): Promise<boolean> {
   return true;
 }
 
-/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため） */
-async function filesPresent(dirs: string[]): Promise<boolean> {
-  let ok = true;
-  for (const dir of dirs) {
-    const { files } = await manifest(dir);
-    for (const path of files) {
-      if (await exists(join(dir, path))) continue;
-      annotate(
-        `files の ${path} が無い（生成物なら mise の postinstall で作られるはず）`,
-        `${dir}/package.json`,
-      );
-      ok = false;
-    }
-  }
-  return ok;
-}
-
 async function publishAll(): Promise<boolean> {
-  // 公開の直前にもう一度、npm に出ている一番新しい版から数字を飛ばさずに進んでいるかを見る（飛んでいたら何も出さない）
-  if (!(await check()) || !(await step(await latestPublished()))) return false;
+  // 公開の直前にもう一度、npm に出ている版の次に出してよい版かを見る（だめなら何も出さない）
+  if (!(await check()) || !(await stepPublished())) return false;
   // 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）
   const dirs = await packages();
   if (!(await filesPresent(dirs))) return false;
@@ -264,10 +261,13 @@ async function createRelease(): Promise<boolean> {
   }
   // プレリリース（-alpha / -beta / -rc）と、一般公開（0.1.0）までの 0.0.x は GitHub でもプレリリースにする
   const flags = version.includes('-') || version.startsWith('0.0.') ? ['--prerelease'] : [];
+  // ノートはすぐ下の版からの差分にする（0.1.0-alpha.3 のあとに出した 0.0.3 なら 0.0.2 から）
+  const prev = previousOf(await publishedVersions(), version);
+  const since = prev === undefined ? [] : ['--notes-start-tag', `v${prev}`];
   // タグを打つ commit（release.yml が CI の通った commit を RELEASE_SHA で渡す）
   const releaseSha = process.env['RELEASE_SHA'] ?? '';
   const sha = releaseSha === '' ? (process.env['GITHUB_SHA'] ?? '') : releaseSha;
-  await Bun.$`gh release create ${tag} --target ${sha} --title ${tag} --generate-notes ${flags}`;
+  await Bun.$`gh release create ${tag} --target ${sha} --title ${tag} --generate-notes ${since} ${flags}`;
   return true;
 }
 

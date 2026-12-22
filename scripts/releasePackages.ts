@@ -5,8 +5,6 @@
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { newest } from './releaseVersion';
-
 export type Manifest = {
   name: string;
   version: string;
@@ -31,7 +29,7 @@ function stringEntries(value: unknown): Record<string, string> {
 }
 
 /** package.json の文字列を読む（name・version が無ければ止める） */
-export function parseManifest(text: string, where: string): Manifest {
+function parseManifest(text: string, where: string): Manifest {
   const raw: unknown = JSON.parse(text);
   if (!isRecord(raw) || typeof raw['name'] !== 'string' || typeof raw['version'] !== 'string')
     throw new Error(`${where}: name と version が要る`);
@@ -72,7 +70,7 @@ export async function packages(): Promise<string[]> {
 }
 
 /** ファイルでもディレクトリでも、あれば true */
-export async function exists(path: string): Promise<boolean> {
+async function exists(path: string): Promise<boolean> {
   try {
     await access(path);
     return true;
@@ -113,6 +111,28 @@ export async function packagesAligned(name: string, version: string): Promise<bo
   return ok;
 }
 
+/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため） */
+export async function filesPresent(dirs: string[]): Promise<boolean> {
+  let ok = true;
+  const declared = await Promise.all(
+    dirs.map(async (dir) => {
+      const { files } = await manifest(dir);
+      return Promise.all(
+        files.map(async (path) => ({ dir, path, found: await exists(join(dir, path)) })),
+      );
+    }),
+  );
+  for (const { dir, path, found } of declared.flat()) {
+    if (found) continue;
+    annotate(
+      `files の ${path} が無い（生成物なら mise の postinstall で作られるはず）`,
+      `${dir}/package.json`,
+    );
+    ok = false;
+  }
+  return ok;
+}
+
 const REGISTRY = 'https://registry.npmjs.org';
 
 /** スコープの / は %2f にする */
@@ -143,18 +163,28 @@ export async function missingFromRegistry(): Promise<string[]> {
   return names.map(({ name, version }) => `${name}@${version}`);
 }
 
-/** npm に出ている本体の版のうち一番新しいもの。まだ 1 つも無い（読めない）ときは undefined */
-export async function latestPublished(): Promise<string | undefined> {
+/**
+ * npm に出ている本体の版の全部。まだパッケージが無ければ空。
+ * 読めないときは止める（空として扱うと、版の進み方の検査が別の答えになる）
+ */
+export async function publishedVersions(): Promise<string[]> {
   const { name } = await manifest('.');
-  try {
-    const res = await fetch(`${REGISTRY}/${encoded(name)}`);
-    if (!res.ok) return undefined;
-    const meta: unknown = await res.json();
-    const versions = isRecord(meta) && isRecord(meta['versions']) ? meta['versions'] : {};
-    return newest(Object.keys(versions));
-  } catch {
-    return undefined;
-  }
+  const res = await fetch(`${REGISTRY}/${encoded(name)}`, {
+    headers: { 'Cache-Control': 'no-cache' },
+  });
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`${name} の版を npm から読めない（HTTP ${String(res.status)}）`);
+  const meta: unknown = await res.json();
+  if (!isRecord(meta) || !isRecord(meta['versions']))
+    throw new Error(`${name} の版を npm から読めない（versions が無い）`);
+  return Object.keys(meta['versions']);
+}
+
+/** origin/main の本体の版。origin/main が無ければ undefined */
+export async function mainVersion(): Promise<string | undefined> {
+  const shown = await Bun.$`git show origin/main:package.json`.quiet().nothrow();
+  if (shown.exitCode !== 0) return undefined;
+  return parseManifest(shown.stdout.toString(), 'origin/main:package.json').version;
 }
 
 /** パッケージの dist-tag（公開パッケージの dist-tag は認証なしで読める） */

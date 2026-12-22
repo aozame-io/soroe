@@ -47,18 +47,13 @@ export function allowedBeforePublic(version: string): boolean {
   return version.startsWith('0.0.') || version.startsWith('0.1.0-');
 }
 
-/** npm version は段の最初を .0 にするので、最初の番号に直す（0.0.3-alpha.0 → 0.0.3-alpha.1）。ほかはそのまま */
-export function firstOfStage(version: string): string {
-  return version.replace(/(?<=-(?:alpha|beta|rc)\.)0$/u, String(FIRST));
-}
-
 /**
- * 前の版から次に出してよい版か。版を飛ばさず、戻らず、1 段だけ進むものだけを通す。
+ * 1 つの並びの中で、前の版から次に出してよい版か（並びの選び方は allowedNext）。版を飛ばさず、戻らず、1 段だけ進むものだけを通す。
  *   正式版 x.y.z の次: x.y.(z+1)、またはそのプレリリースの .1（x.y.(z+1)-alpha.1 / -beta.1 / -rc.1）。
  *     x.(y+1).0・(x+1).0.0 とそのプレリリースの .1 も（一般公開（publicRelease）の前は allowedBeforePublic のものだけ）
  *   プレリリース x.y.z-段.N の次: 同じ段の N+1、後ろの段の .1（alpha → beta / rc、beta → rc）、正式版 x.y.z
  */
-export function validStep(prev: string, next: string, publicRelease: boolean): boolean {
+function validStep(prev: string, next: string, publicRelease: boolean): boolean {
   if (!publicRelease && !allowedBeforePublic(next)) return false;
   const p = parse(prev);
   const n = parse(next);
@@ -92,6 +87,71 @@ export function newest(versions: Iterable<string>): string | undefined {
     if (best === undefined || newer(parse(v), parse(best))) best = v;
   }
   return best;
+}
+
+/** 出ている版のうち、その版のすぐ下のもの（リリースノートもここからの差分にする）。無ければ undefined */
+export function previousOf(published: Iterable<string>, version: string): string | undefined {
+  const target = parse(version);
+  return newest([...published].filter((v) => newer(target, parse(v))));
+}
+
+/** 出ている版のうち一番新しい正式版 */
+function newestStable(published: readonly string[]): string | undefined {
+  return newest(published.filter((v) => !v.includes('-')));
+}
+
+/**
+ * いま出ている版に対して、次に出してよい版か。正式版とプレリリースは別々に進める
+ * （0.1.0-alpha.3 を出したあとでも、正式版の 0.0.3 を出せる。そのあとの alpha は 0.1.0-alpha.4）。
+ *   正式版: 出ている正式版のどれよりも新しい（latest が戻らない）
+ *   プレリリース: 出ている版のどれよりも新しい（alpha・beta・rc の dist-tag が戻らない）
+ * どちらも、すぐ下の版から 1 段だけ進んでいること。まだ何も出ていなければ 0.0.1 だけ
+ */
+export function allowedNext(
+  published: readonly string[],
+  next: string,
+  publicRelease: boolean,
+): boolean {
+  if (!VERSION_RE.test(next)) return false;
+  if (newest(published) === undefined) return next === '0.0.1';
+  const floor = next.includes('-') ? newest(published) : newestStable(published);
+  if (floor !== undefined && !newer(parse(next), parse(floor))) return false;
+  const prev = previousOf(published, next);
+  return prev !== undefined && validStep(prev, next, publicRelease);
+}
+
+/** 上げ方（patch・minor・major・alpha・beta・rc）から考えられる版。先のものから順に試す */
+function candidates(published: readonly string[], how: string): string[] {
+  const top = newest(published);
+  if (top === undefined) return ['0.0.1'];
+  const { x, y, z, stage, n } = parse(top);
+  const wanted = (STAGES as readonly string[]).indexOf(how);
+  if (wanted !== -1) {
+    if (stage === FINAL)
+      return [`${String(x)}.${String(y)}.${String(z + 1)}-${how}.${String(FIRST)}`];
+    const number = wanted === stage ? n + 1 : FIRST;
+    return [`${String(x)}.${String(y)}.${String(z)}-${how}.${String(number)}`];
+  }
+  const stable = parse(newestStable(published) ?? '0.0.0');
+  if (how === 'major') return [`${String(stable.x + 1)}.0.0`];
+  if (how === 'minor') return [`${String(stable.x)}.${String(stable.y + 1)}.0`];
+  // patch: 試していたプレリリースを正式版にする。まだ出せないなら、正式版のパッチを上げる
+  return [
+    `${String(x)}.${String(y)}.${String(z)}`,
+    `${String(stable.x)}.${String(stable.y)}.${String(stable.z + 1)}`,
+  ];
+}
+
+const HOWS = new Set<string>(['patch', 'minor', 'major', ...STAGES]);
+
+/** 上げ方か版の指定から、次に出す版を決める。出してよい版が無ければ undefined */
+export function nextVersion(
+  published: readonly string[],
+  how: string,
+  publicRelease: boolean,
+): string | undefined {
+  const tried = HOWS.has(how) ? candidates(published, how) : [how];
+  return tried.find((v) => allowedNext(published, v, publicRelease));
 }
 
 /** a が b より古いか（a はプレリリースでもよい、b は正式版）。x.y.z を数で比べ、同じならプレリリースのほうが古い */
