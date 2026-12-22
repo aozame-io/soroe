@@ -8,7 +8,15 @@ import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, GlobalType } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
-import { choiceToRestore, keepChoice, sameValue } from './componentChoices';
+import { closestLocale } from './closestLocale';
+import {
+  followsBrowser,
+  forgetChoice,
+  hasChoice,
+  keepChoice,
+  keptChoice,
+  sameValue,
+} from './componentChoices';
 import { type ComponentSetting, registry } from './registry';
 import { state } from './state';
 import { currentApi } from './storybookApi';
@@ -25,6 +33,43 @@ function itemsOf(name: string): { value: unknown; title: string }[] {
   return name === LOCALE_GLOBAL
     ? Object.entries(state.locales).map(([value, title]) => ({ value, title }))
     : [];
+}
+
+/** The components' language for this browser: the closest one, else the project's own. */
+function automaticLocale(): unknown {
+  const offered = itemsOf(LOCALE_GLOBAL)
+    .map(({ value }) => value)
+    .filter((value): value is string => typeof value === 'string');
+  return closestLocale(navigator.languages, offered) ?? state.initialGlobals[LOCALE_GLOBAL];
+}
+
+const AUTOMATIC = 'automatic';
+
+/** Adds "Automatic" to the languages, where the browser decides until the user does. */
+function withAutomatic(app: App, setting: ComponentSetting): ComponentSetting {
+  if (!followsBrowser(LOCALE_GLOBAL)) return setting;
+  const locale = automaticLocale();
+  const found = itemsOf(LOCALE_GLOBAL).find(({ value }) => sameValue(value, locale));
+  const title = t('Automatic ({language})', { language: found?.title ?? String(locale) });
+  const isAutomatic = !hasChoice(LOCALE_GLOBAL) && sameValue(state.globals[LOCALE_GLOBAL], locale);
+  return {
+    ...setting,
+    options: [{ value: AUTOMATIC, title }, ...setting.options],
+    value: isAutomatic ? AUTOMATIC : setting.value,
+    choose: (key) => {
+      if (key !== AUTOMATIC) {
+        setting.choose(key);
+        return;
+      }
+      forgetChoice(LOCALE_GLOBAL);
+      setGlobal(app, LOCALE_GLOBAL, locale);
+    },
+  };
+}
+
+function setGlobal(app: App, name: string, value: unknown): void {
+  app.setGlobals({ [name]: value });
+  if (name === LOCALE_GLOBAL) currentApi()?.emit(LOCALE_CHANGED, value);
 }
 
 function settingOf(app: App, name: string, label: string, description: string): ComponentSetting {
@@ -47,8 +92,7 @@ function settingOf(app: App, name: string, label: string, description: string): 
       const item = items[Number(key)];
       if (item === undefined) return;
       keepChoice(name, item.value);
-      app.setGlobals({ [name]: item.value });
-      if (name === LOCALE_GLOBAL) currentApi()?.emit(LOCALE_CHANGED, item.value);
+      setGlobal(app, name, item.value);
     },
   };
 }
@@ -64,7 +108,7 @@ export const languageSettings = (app: App): ComponentSetting[] =>
       t('Language of the components'),
       t('The catalog UI is not affected. Stories that set their own language keep it.'),
     ),
-  ]);
+  ]).map((setting) => withAutomatic(app, setting));
 
 export const themeSettings = (app: App): ComponentSetting[] =>
   offered([
@@ -77,11 +121,18 @@ export const themeSettings = (app: App): ComponentSetting[] =>
     ...[...registry().themeSettings.values()].flatMap((read) => read() ?? []),
   ]).toSorted((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
-/** The choices kept from the last visit, for a preview that has just said what it offers. */
-export const keptGlobals = (): Globals =>
-  Object.fromEntries(
-    [LOCALE_GLOBAL, THEME_GLOBAL].flatMap((name) => {
+/**
+ * What a preview that has just said what it offers starts with: the choices kept from the last visit,
+ * and the browser's language where the project asks for it. Globals in `set` (the link's, or those in
+ * use when the canvas is loaded again) stay.
+ */
+export function startingGlobals(set: Globals): Globals {
+  const names = [LOCALE_GLOBAL, THEME_GLOBAL].filter((name) => !Object.hasOwn(set, name));
+  return Object.fromEntries(
+    names.flatMap((name) => {
       const values = itemsOf(name).map(({ value }) => value);
-      return Object.entries(choiceToRestore(name, values));
+      const automatic = followsBrowser(name) ? { [name]: automaticLocale() } : {};
+      return Object.entries({ ...automatic, ...keptChoice(name, values) });
     }),
   );
+}

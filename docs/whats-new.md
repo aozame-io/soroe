@@ -20,6 +20,13 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-alpha.4
+
+Not on npm yet:
+
+- [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
+  `componentLocale: 'browser'`
+
 ## 0.1.0-alpha.4
 
 Added since 0.0.3:

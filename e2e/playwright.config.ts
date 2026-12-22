@@ -39,8 +39,8 @@ export default defineConfig<CatalogOptions>({
   projects: modes.map((mode) => ({
     name: mode,
     use: { mode },
-    // HMR はファイルを書き換えて dev サーバーが追いつくかを見るので、dev でだけ回す
-    ...(mode === 'build' ? { testIgnore: '**/hmr.spec.ts' } : {}),
+    // e2e/fixtures/hmr を使う spec は dev でだけ回す（ファイルを書き換えて dev サーバーが追いつくかを見るもの）
+    ...(mode === 'build' ? { testIgnore: ['**/hmr.spec.ts', '**/managerFirstVisit.spec.ts'] } : {}),
   })),
   webServer: modes.flatMap((mode) =>
     CATALOGS.filter((c) => SERVERS[c].port[mode] !== 0).map((c) => ({
