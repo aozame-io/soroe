@@ -12,6 +12,8 @@ import { join, relative, resolve } from 'node:path';
 import { englishPages, sidebarFromReadme } from '../site/docs';
 import { LOCALES, translationOf } from '../site/locales';
 import { isCurrent, stamp } from '../site/translations';
+import { DESCRIPTIONS } from '../site/ui/markdown';
+import { describeUi } from '../site/ui/props';
 import { parseBlocks } from './docsSnippets';
 
 const DOCS = resolve(import.meta.dir, '../docs');
@@ -75,13 +77,27 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
   return report;
 }
 
+/** Soroe UI の props の説明のうち、訳がまだ無いもの（表には英語のまま出る）。部品のソースのコメントなので、直すと訳も変わる */
+export function untranslatedProps(): string[] {
+  const used = [...describeUi().values()].flatMap(({ props }) =>
+    props.map(({ description }) => description),
+  );
+  // `Copy` のような、コードだけの説明は訳さない
+  const all = new Set(used.filter((text) => text.replaceAll(/`[^`]*`/gu, '').trim() !== ''));
+  return Object.entries(DESCRIPTIONS).flatMap(([code, known]) =>
+    [...all]
+      .filter((text) => !(text in known))
+      .map((text) => `site/ui/props${code === 'ja' ? 'Ja' : 'Zh'}.ts に訳が無い: ${text}`),
+  );
+}
+
 export async function inspectTranslations(): Promise<Report> {
   // 目次はサイトのページではないが、サイドバーの元なので訳す
   const english = ['README.md', ...(await englishPages(DOCS))];
   const reports = await Promise.all(Object.keys(LOCALES).map((code) => inspect(code, english)));
   return {
     problems: reports.flatMap(({ problems }) => problems),
-    notices: reports.flatMap(({ notices }) => notices),
+    notices: [...reports.flatMap(({ notices }) => notices), ...untranslatedProps()],
     current: reports.flatMap(({ current }) => current),
   };
 }

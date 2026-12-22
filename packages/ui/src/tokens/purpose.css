@@ -55,7 +55,8 @@
 }
 
 :root,
-[data-soroe-theme="light"] {
+[data-soroe-theme="light"],
+[data-soroe-theme="system"] {
   --soroe-bg: var(--soroe-base-gray-50);
   --soroe-surface: var(--soroe-base-gray-0);
   --soroe-surface-hover: var(--soroe-base-gray-100);

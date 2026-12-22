@@ -7,10 +7,13 @@ export {
   jsx,
   jsxDEV,
   jsxs,
+  createContext,
+  useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type JSX,
 } from '../../../vendor/preact';
-export type { ComponentProps, ReactNode } from './runtime.preact';
+export type { ComponentProps, ReactElement, ReactNode } from './runtime.preact';

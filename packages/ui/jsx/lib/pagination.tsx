@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import { ariaBool } from '../aria';
 import { Icon } from '../icon';
+import { useLocale, useWords } from './context';
 import { pagesToShow } from './pages';
 import { digitsIn } from './typing';
 
@@ -10,10 +11,10 @@ import s from './pagination.module.css';
 export type PaginationProps = {
   /** The name of this part of the page: `Pages`. */
   label: string;
-  /** For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3. */
+  /** For the digits of the pages: `ar-EG`. Left out, those of the provider. */
   locale?: string;
-  previousLabel: string;
-  nextLabel: string;
+  previousLabel?: string;
+  nextLabel?: string;
   /** The page that is open, from 1. */
   page: number;
   /** How many there are. */
@@ -26,8 +27,10 @@ export type PaginationProps = {
 
 /** The ways to the other pages of a long list. */
 export function Pagination(props: PaginationProps) {
-  const { label, previousLabel, nextLabel, page, count, href, onChange } = props;
-  const digits = digitsIn(props.locale ?? 'en');
+  const words = useWords();
+  const { previousLabel = words.previousPage, nextLabel = words.nextPage } = props;
+  const { label, page, count, href, onChange } = props;
+  const digits = digitsIn(useLocale(props.locale));
   const to = (n: number) => ({
     href: href(n),
     onClick: (e: ClickEvent) => {

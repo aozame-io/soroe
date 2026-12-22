@@ -5,6 +5,7 @@ import { useId, useState } from '#jsx';
 import { ariaBool } from '../aria';
 import { TextField } from '../field';
 import { hexOf, hsvOf, parseHex, type Hsv } from './color';
+import { useLocale, useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
 
 import s from './colorPicker.module.css';
@@ -17,7 +18,7 @@ export type ColorPickerProps = {
   value: string;
   onChange: (value: string) => void;
   /** The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`. */
-  partLabels: { h: string; s: string; v: string; hex: string };
+  partLabels?: { h: string; s: string; v: string; hex: string };
   /** For the digits that screen readers hear: `ar-EG`. */
   locale?: string;
   /** Colors to take at once, such as those of the brand. */
@@ -35,16 +36,24 @@ export function ColorPicker({
   value,
   onChange,
   partLabels,
-  locale = 'en',
+  locale: own,
   swatches = NONE,
 }: ColorPickerProps) {
+  const locale = useLocale(own);
+  const words = useWords();
+  const names = partLabels ?? {
+    h: words.hue,
+    s: words.saturation,
+    v: words.brightness,
+    hex: words.colorCode,
+  };
   const id = useId();
   /** What the sliders say. A gray has no hue and black no saturation, but they stay where they are. */
   const [moved, setMoved] = useState<Hsv | undefined>(undefined);
   const [typed, setTyped] = useState<string | undefined>(undefined);
   const color = parseHex(value) ?? '#000000';
   const hsv = moved !== undefined && hexOf(moved) === color ? moved : hsvOf(color);
-  const words = {
+  const numbers = {
     turn: new Intl.NumberFormat(locale, { style: 'unit', unit: 'degree', unitDisplay: 'narrow' }),
     share: new Intl.NumberFormat(locale, { style: 'unit', unit: 'percent' }),
   };
@@ -75,8 +84,8 @@ export function ColorPicker({
             type="range"
             max={MAX[part]}
             value={Math.round(hsv[part])}
-            aria-label={partLabels[part]}
-            aria-valuetext={words[part === 'h' ? 'turn' : 'share'].format(Math.round(hsv[part]))}
+            aria-label={names[part]}
+            aria-valuetext={numbers[part === 'h' ? 'turn' : 'share'].format(Math.round(hsv[part]))}
             onInput={(e: FieldEvent) => {
               const next = { ...hsv, [part]: Number(inputOf(e)?.value) };
               setMoved(next);
@@ -91,7 +100,7 @@ export function ColorPicker({
         </svg>
         <TextField
           className={s['hex']}
-          aria-label={partLabels.hex}
+          aria-label={names.hex}
           autoComplete="off"
           dir="ltr"
           invalid={typed !== undefined && parseHex(typed) === undefined}

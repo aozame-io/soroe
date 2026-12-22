@@ -3,10 +3,9 @@
 import type { ComponentProps, ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
-import type { IconRef } from '../src/icons';
 import type { MenuItem as ToolMenuItem } from '../src/toolbar';
 import { ariaBool } from './aria';
-import { Icon } from './icon';
+import { Icon, type IconLike } from './icon';
 import { MenuBody, MenuCheckbox, MenuDetails } from './menu';
 
 import s from '../src/toolbar.module.css';
@@ -28,7 +27,7 @@ export function Tool({ active = false, className, ...props }: ToolProps) {
 }
 
 export type ToolButtonProps = {
-  icon: IconRef;
+  icon: IconLike;
   /** The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`. */
   label: string;
   onClick: () => void;
@@ -67,7 +66,7 @@ export function ToolSeparator() {
 }
 
 export type ToolMenuProps = {
-  icon: IconRef;
+  icon: IconLike;
   label: string;
   items: readonly ToolMenuItem[];
   onToggle: (id: string, checked: boolean) => void;

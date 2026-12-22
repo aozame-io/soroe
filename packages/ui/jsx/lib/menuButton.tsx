@@ -3,6 +3,7 @@
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { Icon, type IconLike } from '../icon';
 import { MenuBody, MenuDetails } from '../menu';
 
 import b from '../../src/button.module.css';
@@ -12,7 +13,7 @@ export type MenuProps = {
   /** The text of the button. */
   label: string;
   /** Shown in place of the label, which becomes the accessible name and the tooltip. */
-  icon?: ReactNode;
+  icon?: IconLike | undefined;
   /** The side of the button that the list lines up with. */
   align?: 'start' | 'end';
   /** `MenuItem`s and `MenuSeparator`s. */
@@ -33,7 +34,7 @@ export function Menu({ label, icon, align = 'start', children }: MenuProps) {
         aria-label={name}
         aria-haspopup="menu"
       >
-        {icon ?? label}
+        {icon === undefined ? label : <Icon name={icon} />}
       </summary>
       <MenuBody aria-label={label} className={cx(align === 'end' && s['is-end'])}>
         {children}

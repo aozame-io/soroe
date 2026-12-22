@@ -16,6 +16,8 @@ import { TaskApp } from '../../jsx/stories/taskApp';
 import { createBar } from './bar';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
+import { IconGallery } from './iconGallery';
+import { ProviderGallery } from './providerGallery';
 
 /** The field that fired an event, whichever type the framework gives the event. */
 const field = (event: unknown) => (event as { currentTarget: HTMLInputElement }).currentTarget;
@@ -75,6 +77,8 @@ export function createPage(useState: UseState) {
         <output>{JSON.stringify({ name, on, clicks, closed })}</output>
         <Gallery />
         <DataGallery />
+        <ProviderGallery />
+        <IconGallery />
       </main>
     );
   };

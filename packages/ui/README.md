@@ -35,6 +35,10 @@ export function Invite() {
 - Put `UiProvider` around the app once, inside `<body>`. When hono renders on a server without a
   bundler for CSS, it writes the styles into the page. Everywhere else the bundler brings them, and
   `UiProvider` adds none.
+- Give it the language, the country and the theme of your app:
+  `<UiProvider locale="ja-JP" theme="system" words={{ ja }}>`. The components speak English; `ja` and
+  `zhHans` are ready to import, and any other language is an object of the same shape. Inside,
+  `useUi()` returns `{ locale, theme, setLocale, setTheme }` for a switch in your header.
 - A bundler keeps only the components you use, and only their styles.
 - With a strict Content-Security-Policy, give the nonce of `style-src` to hono's provider:
   `<UiProvider nonce={nonce}>`.

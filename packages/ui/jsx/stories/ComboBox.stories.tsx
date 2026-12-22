@@ -5,7 +5,7 @@ import { expect, waitFor } from '@soroe/soroe/test';
 import { useState } from '#jsx';
 
 import { ComboBox, FormField, MultiSelect, type ComboBoxProps, type ListItem } from '../index';
-import { COUNTRIES, countText } from './countries';
+import { COUNTRIES } from './countries';
 
 /**
  * 長い一覧から、打って探して選ぶ欄です。いくつも選ぶなら `MultiSelect`。
@@ -18,7 +18,7 @@ import { COUNTRIES, countText } from './countries';
 const meta: Meta<ComboBoxProps> = {
   title: '部品/ComboBox',
   component: ComboBox,
-  args: { items: COUNTRIES, countText, openLabel: 'Show the list', placeholder: 'Type to find' },
+  args: { items: COUNTRIES, placeholder: 'Type to find' },
   argTypes: { items: { control: false } },
 };
 export default meta;
@@ -43,7 +43,6 @@ function Countries(props: ComboBoxProps) {
           value={value}
           onChange={setValue}
           chosenLabel="Chosen countries"
-          removeLabel={(title) => `Remove ${title}`}
         />
       )}
     </FormField>

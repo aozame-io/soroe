@@ -3,8 +3,7 @@
 import type { ComponentProps } from '#jsx';
 
 import { cx } from '../src/dom';
-import type { IconRef } from '../src/icons';
-import { Icon } from './icon';
+import { Icon, type IconLike } from './icon';
 
 import s from '../src/button.module.css';
 
@@ -81,7 +80,7 @@ export function ButtonLink({
 }
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children'> & {
-  icon: IconRef;
+  icon: IconLike;
   /** The accessible name and the tooltip. */
   label: string;
 };

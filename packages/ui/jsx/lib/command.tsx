@@ -5,6 +5,7 @@ import { useId, useState } from '#jsx';
 import { Dialog } from '../dialog';
 import { TextField } from '../field';
 import { Kbd } from '../kbd';
+import { useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
 import { VisuallyHidden } from './layout';
 import {
@@ -36,7 +37,7 @@ export type CommandPaletteProps = {
   searchLabel: string;
   commands: readonly Command[];
   /** What is said, and shown when there is none. */
-  countText: (count: number) => string;
+  countText?: (count: number) => string;
 };
 
 const shortcut = ({ keys }: Command) => (keys === undefined ? null : <Kbd>{keys}</Kbd>);
@@ -49,6 +50,8 @@ export function CommandPalette({
   commands,
   countText,
 }: CommandPaletteProps) {
+  const words = useWords();
+  const countOf = countText ?? words.found;
   const listId = useId();
   const [text, setText] = useState('');
   const [active, setActive] = useState<string | undefined>(undefined);
@@ -110,10 +113,10 @@ export function CommandPalette({
       />
       {shown.length === 0 ? (
         <div className={s['none']} aria-hidden="true">
-          {countText(0)}
+          {countOf(0)}
         </div>
       ) : null}
-      <VisuallyHidden status>{text === '' ? null : countText(shown.length)}</VisuallyHidden>
+      <VisuallyHidden status>{text === '' ? null : countOf(shown.length)}</VisuallyHidden>
     </Dialog>
   );
 }
