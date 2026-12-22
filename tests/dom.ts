@@ -36,6 +36,10 @@ export function setupDom(body = '', settings: BrowserSettings = {}): void {
 /** Waits for queued microtasks, timers and animation frames (happy-dom runs rAF on a timer). */
 export async function flush(ms = 20): Promise<void> {
   await Bun.sleep(ms);
+  // On a slow machine many timers are due at once, and those that they start come after this one:
+  // the effects of Preact are the second of two
+  await Bun.sleep(1);
+  await Bun.sleep(1);
 }
 
 /** The URL a `fetch` stand-in was called with. */

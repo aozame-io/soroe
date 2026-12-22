@@ -1,0 +1,73 @@
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-l);
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.row.is-dragged {
+  background: var(--soroe-surface-hover);
+}
+
+/* Where it goes when it is let go */
+.row.is-before::before,
+.row.is-after::after {
+  position: absolute;
+  inset-inline: 0;
+  content: "";
+  border-top: 2px solid var(--soroe-accent);
+}
+
+.row.is-before::before {
+  top: -2px;
+}
+
+.row.is-after::after {
+  bottom: -2px;
+}
+
+.handle {
+  touch-action: none;
+  cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle[aria-pressed="true"] {
+  color: var(--soroe-accent);
+  background: var(--soroe-accent-soft);
+}
+
+.handle > svg {
+  stroke-width: 2.4;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row.is-dragged > .content {
+  opacity: 0.5;
+}
+
+.buttons {
+  display: inline-flex;
+}
+
+.down > svg {
+  rotate: 180deg;
+}
