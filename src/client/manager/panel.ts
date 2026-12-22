@@ -5,9 +5,14 @@ import { errorBox } from '#ui';
 import type { App } from './app';
 import { applyLayout } from './layout';
 import { PanelTabs } from './panelTabs';
+import { RefPanel } from './refPanel';
+import { refEntryOf } from './refs';
 import { visiblePanels } from './registry';
+import { slot } from './slot';
 import { state } from './state';
 import { panelBody, panelTabs } from './ui';
+
+const body = slot(panelBody);
 
 export function renderPanel(app: App): void {
   const ctx = app.context();
@@ -16,25 +21,26 @@ export function renderPanel(app: App): void {
   render(jsx(PanelTabs, { app, panels, active }), panelTabs);
   state.activePanel = active?.id;
   applyLayout(app);
+  const ref = refEntryOf(state.selectedId);
+  if (ref !== undefined) {
+    body.show(jsx(RefPanel, { entry: ref }));
+    return;
+  }
   if (active === undefined) {
-    panelBody.replaceChildren();
+    body.clear();
     delete panelBody.dataset['panel'];
     return;
   }
   // A panel only gets to keep its previous DOM when it drew it.
   if (panelBody.dataset['panel'] !== active.id) {
-    panelBody.replaceChildren();
+    body.clear();
     panelBody.dataset['panel'] = active.id;
     panelBody.scrollTop = 0;
   }
   try {
-    const out = active.render(ctx, panelBody);
-    // Returning the node that is already shown keeps it (and its state) in place.
-    const kept =
-      out instanceof Node && out.parentNode === panelBody && panelBody.childNodes.length === 1;
-    if (!kept) panelBody.replaceChildren(out ?? '');
+    body.show(active.render(ctx, panelBody));
   } catch (error) {
     console.error(`[soroe] panel "${active.id}" failed to render`, error);
-    panelBody.replaceChildren(errorBox(String(error)));
+    body.show(errorBox(String(error)));
   }
 }

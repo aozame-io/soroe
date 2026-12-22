@@ -23,16 +23,7 @@ import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
 import { refLoginBlocks } from './refLogin';
-import {
-  isShowingRef,
-  loadRefs,
-  pointCanvas,
-  refEntryOf,
-  refTitles,
-  refIndexEntries,
-  renderRefPanel,
-  rootRules,
-} from './refs';
+import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
@@ -140,11 +131,7 @@ const app: App = {
       state.query === '' ? refLoginBlocks(() => void onSignedIn()) : [],
     );
   },
-  renderPanel: () => {
-    renderPanel(app);
-    const ref = refEntryOf(state.selectedId);
-    if (ref !== undefined) renderRefPanel(ref);
-  },
+  renderPanel: () => renderPanel(app),
   renderToolbar: () => renderToolbar(app),
   context: managerContext,
 };
