@@ -29,6 +29,17 @@ export type Locale = {
   };
   /** npm の正式版でないものを見ているときの断り書き（site/channels.ts） */
   channel: { prerelease: string; unreleased: string; released: string };
+  /** Soroe UI のガイド（docs/ui/）の props の表と、動く見本の名前 */
+  ui: {
+    prop: string;
+    type: string;
+    fallback: string;
+    description: string;
+    required: string;
+    /** `{element}` に HTML の要素の名前が入る */
+    element: string;
+    example: string;
+  };
   /** 原文が変わったのに訳が追いついていないページの上に出す */
   outdated: { text: string; link: string };
   theme: DefaultTheme.Config;
@@ -61,6 +72,15 @@ export const ENGLISH = {
       'These pages describe the main branch, which may have features that are not on npm yet.',
     released: 'See the released version',
   },
+  ui: {
+    prop: 'Prop',
+    type: 'Type',
+    fallback: 'Default',
+    description: 'Description',
+    required: 'required',
+    element: 'It also takes the attributes of `<{element}>`.',
+    example: 'Live example: {name}',
+  },
 } satisfies Partial<Locale>;
 
 export const LOCALES: Record<string, Locale> = {
@@ -89,6 +109,15 @@ export const LOCALES: Record<string, Locale> = {
       unreleased:
         '開発中の main ブランチのドキュメントです。まだ npm にない機能が載っていることがあります。',
       released: '公開済みの版を見る',
+    },
+    ui: {
+      prop: 'プロップ',
+      type: '型',
+      fallback: '既定値',
+      description: '説明',
+      required: '必須',
+      element: 'ほかに、`<{element}>` の属性も受け取ります。',
+      example: '動く見本: {name}',
     },
     outdated: {
       text: 'このページの訳は、英語版の最近の変更にまだ追いついていません。',
@@ -150,6 +179,15 @@ export const LOCALES: Record<string, Locale> = {
       prerelease: '本文档对应预发布版本 {version}。安装命令：',
       unreleased: '本文档对应开发中的 main 分支，可能包含尚未发布到 npm 的功能。',
       released: '查看已发布的版本',
+    },
+    ui: {
+      prop: '属性',
+      type: '类型',
+      fallback: '默认值',
+      description: '说明',
+      required: '必填',
+      element: '此外还接受 `<{element}>` 的属性。',
+      example: '实时示例：{name}',
     },
     outdated: {
       text: '本页译文尚未跟上英文版的最新改动。',
