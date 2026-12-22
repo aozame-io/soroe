@@ -1,7 +1,9 @@
 /** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
 
-import { sidebarFromReadme, siteHref } from '../site/docs';
+import { joinCjkLines, sidebarFromReadme, siteHref } from '../site/docs';
+import { translationOf } from '../site/locales';
+import { isCurrent, stamp } from '../site/translations';
 
 describe('sidebarFromReadme', () => {
   test('見出しごとにリンクを拾い、サイトに載せないページと外のリンクは落とす', () => {
@@ -25,6 +27,54 @@ describe('sidebarFromReadme', () => {
         ],
       },
     ]);
+  });
+
+  test('訳の目次は、その言語のページへつなぐ', () => {
+    const readme =
+      '## はじめに\n- [インストール](./get-started/install.md)\n- [訳の決まり](./README.md)';
+    expect(sidebarFromReadme(readme, 'ja')).toEqual([
+      {
+        text: 'はじめに',
+        collapsed: false,
+        items: [{ text: 'インストール', link: '/ja/get-started/install.md' }],
+      },
+    ]);
+  });
+});
+
+describe('訳のページ', () => {
+  test('言語のフォルダのページだけが訳', () => {
+    expect(translationOf('ja/api/cli.md')).toEqual({ code: 'ja', source: 'api/cli.md' });
+    expect(translationOf('api/cli.md')).toBeUndefined();
+    expect(translationOf('faq.md')).toBeUndefined();
+  });
+
+  test('印は、原文が変わると合わなくなり、付け直すと入れ替わる', () => {
+    const stamped = stamp('# FAQ\n', '# よくある質問\n');
+    expect(isCurrent('# FAQ\n', stamped)).toBe(true);
+    expect(isCurrent('# FAQ!\n', stamped)).toBe(false);
+    expect(isCurrent('# FAQ\n', '# よくある質問\n')).toBe(false);
+    const again = stamp('# FAQ!\n', stamped);
+    expect(isCurrent('# FAQ!\n', again)).toBe(true);
+    expect(again.match(/translated from/gu)).toHaveLength(1);
+  });
+
+  test.each([
+    ['日本語の', '続き', '日本語の続き'],
+    ['文が終わる。', 'CSF', '文が終わる。CSF'],
+    ['日本語の', 'args', '日本語の\nargs'],
+    ['two', 'words', 'two\nwords'],
+  ])('折り返しは、日本語・中国語の字のあいだと全角の約物の隣だけ消す: %s / %s', (a, b, joined) => {
+    const tokens = [
+      { type: 'text', content: a },
+      { type: 'strong_close', content: '' },
+      { type: 'softbreak', content: '' },
+      { type: 'text', content: b },
+    ];
+    joinCjkLines(tokens);
+    expect(
+      tokens.map(({ type, content }) => (type === 'softbreak' ? '\n' : content)).join(''),
+    ).toBe(joined);
   });
 });
 

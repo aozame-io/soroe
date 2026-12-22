@@ -1,0 +1,61 @@
+# Backgrounds
+
+工具栏中的 backgrounds 工具可以更改故事背后的颜色，并绘制用于检查对齐的网格。设置的格式与 Storybook 9 相同。
+
+## 选项 {#options}
+
+在 `parameters.backgrounds.options` 中以 id 为键列出颜色：
+
+```tsx file=.soroe/preview.tsx
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    backgrounds: {
+      options: {
+        light: { name: 'Light', value: '#ffffff' },
+        dark: { name: 'Dark', value: '#1b1d24' },
+        brand: { name: 'Brand', value: '#eef0ff' },
+      },
+      grid: { cellSize: 20 },
+    },
+  },
+  // Which option is selected when the catalog opens
+  initialGlobals: { backgrounds: { value: 'light' } },
+};
+
+export default preview;
+```
+
+所选背景是 globals 中的 `backgrounds`：`{ value: '<id>', grid: boolean }`。它会保留在 URL 中（`globals=backgrounds.value:dark`）。
+
+## 每个故事的背景 {#per-story}
+
+用 `globals` 为故事固定背景。工具会显示为锁定状态：
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = { component: Button, args: { label: 'Button' } } satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const OnDark: Story = {
+  globals: { backgrounds: { value: 'dark', grid: true } },
+};
+
+export const NoBackgroundTool: Story = {
+  parameters: { backgrounds: { disable: true } },
+};
+```
+
+| 参数                        | 含义                            |
+| --------------------------- | ------------------------------- |
+| `backgrounds.options`       | `{ [id]: { name, value } }`     |
+| `backgrounds.grid.cellSize` | 网格单元的大小（像素，默认 20） |
+| `backgrounds.grid.disable`  | 移除网格开关                    |
+| `backgrounds.disable`       | 对这些故事移除该工具            |
+
+<!-- translated from: a37c624c854d -->

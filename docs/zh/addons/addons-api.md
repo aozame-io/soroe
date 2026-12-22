@@ -1,0 +1,135 @@
+# 插件 API
+
+## 管理器 {#manager}
+
+从 `@soroe/soroe/manager` 导入（在 Storybook 中为 `storybook/manager-api`）。
+
+### 注册 {#registering}
+
+- `addons.register(id, (api) => { … })` 在 UI 启动时运行一次，请在其中添加元素。
+- `addons.add(id, element)` 添加面板、工具或页面（[插件类型](./addon-types.md)）。
+- `addons.setConfig(options)` 配置 UI（[功能与行为](../configure/features-and-behavior.md)）。
+- `addons.getChannel()` 返回事件通道。
+
+### Hook {#hooks}
+
+与 React 一样，请在名称以大写字母开头的函数中调用 hook，并且每次调用的顺序都要相同。
+
+| Hook                                                        | 返回值                                                |
+| ----------------------------------------------------------- | ----------------------------------------------------- |
+| `useStorybookApi()`                                         | 下面的 API                                            |
+| `useStorybookState()`                                       | `storyId`、`viewMode`、`path` 等                      |
+| `useParameter(key, defaultValue)`                           | 所选故事的 `parameters[key]`                          |
+| `useGlobals()`                                              | `[globals, updateGlobals, storyGlobals, userGlobals]` |
+| `useGlobalTypes()`、`useArgTypes()`                         | globals 的类型定义、故事的 arg 类型                   |
+| `useArgs()`                                                 | `[args, updateArgs, resetArgs, initialArgs]`          |
+| `useAddonState(id, initial)`、`useSharedState(id, initial)` | `[state, setState]`，由管理器和预览共享               |
+| `useChannel({ event: handler })`                            | `emit`。每个调用处一个订阅，始终调用最新的处理函数    |
+
+### API {#api}
+
+传给 `register`、并由 `useStorybookApi()` 返回的 `api`：
+
+- **故事**：`getCurrentStoryData`、`getCurrentParameter`、`getData`、`selectStory(idOrTitle, name?)`、`navigate(path)`
+- **URL**：`getUrlState`、`getQueryParam`
+- **Args 和 globals**：`getGlobals`、`getStoryGlobals`、`getUserGlobals`、`getGlobalTypes`、`updateGlobals`、`updateStoryArgs`、
+  `resetStoryArgs`
+- **事件**：`emit`、`on`（返回取消订阅的函数）、`off`、`once`、`getChannel`
+- **状态和快捷键**：`getAddonState`、`setAddonState`、`setAddonShortcut`（`showInMenu: true` 还会将其列在侧边栏菜单中；用户可以在快捷键页面
+  重新绑定）、`getShortcutKeys`
+- **设置页面和编辑器**：`changeSettingsTab('about' | 'shortcuts')`、`closeSettings`、`openInEditor({ file, line?, column? })`（仅限开发
+  服务器）
+- **布局**：`togglePanel`、`togglePanelPosition`、`toggleNav`、`toggleToolbar`、`toggleFullscreen`、`getSelectedPanel`、`setSelectedPanel`
+- **通知**：`addNotification`、`clearNotification`
+
+```ts file=addons/shortcut/manager.ts
+import { addons } from '@soroe/soroe/manager';
+
+addons.register('acme/shortcut', (api) => {
+  void api.setAddonShortcut('acme/shortcut', {
+    label: 'Log the current story',
+    defaultShortcut: ['L'],
+    actionName: 'log',
+    showInMenu: true,
+    action: () => {
+      console.log(api.getCurrentStoryData()?.id);
+    },
+  });
+});
+```
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['./addons/shortcut'] });
+```
+
+### 状态 {#statuses}
+
+与 Storybook 一样，插件可以为故事设置状态。侧边栏会在每个有状态的故事上显示图标，其组件行和分组行则显示下级中最严重的状态。错误和警告还会改变
+该行的颜色。`experimental_getStatusStore(typeId)` 返回对应某个类型 id（请使用你的插件 id）的 store，包含 `set`、`unset(storyIds?)`、`getAll`、
+`onAllStatusChange` 和 `onSelect`。用其他类型 id 设置状态会抛出异常。`experimental_useStatusStore(selector?)` 用于在 `render` 函数中读取状态，
+`internal_fullStatusStore` 则包含所有类型。预览中也有同样的 store，即 `@soroe/soroe/preview-api` 的 `experimental_getStatusStore`；开发服务器中也有，
+由 `@soroe/soroe/core-server` 提供，用于[插件的服务器部分](./writing-presets.md#running-in-the-dev-server)。在任意一处的更改都会同步到其他各处。
+
+状态值为 `status-value:` 加上 `pending`、`success`、`new`、`modified`、`affected`、`reviewing`、`warning`、`error` 或 `unknown`。存在
+`storybook/change-detection` 类型的状态时，筛选面板会列出 `new`、`modified` 和 `related`（即 `affected`）；有故事处于 `reviewing` 时，也会列出它。
+`api.addStatusFilters(values, excluded)`、`removeStatusFilters`、`setAllStatusFilters` 和 `resetStatusFilters` 用于更改筛选条件。URL 会以
+`statuses=new;!related` 的形式保存它们。
+
+只要有故事处于错误或警告状态，开发服务器的侧边栏底部就会出现一个栏，为两者各显示一个按钮：按钮会显示数量，点击后只显示相应的故事。最后一个按钮
+会像 `api.clearStatuses()` 一样移除状态，但保留变更检测和审查的状态。
+
+```ts file=addons/lint-status/manager.ts
+import { addons, experimental_getStatusStore } from '@soroe/soroe/manager';
+
+addons.register('acme/lint', () => {
+  experimental_getStatusStore('acme/lint').set([
+    {
+      storyId: 'button--primary',
+      typeId: 'acme/lint',
+      value: 'status-value:warning',
+      title: 'Lint',
+      description: 'Two lint warnings',
+    },
+  ]);
+});
+```
+
+### 构建 UI {#building-ui}
+
+`render` 函数返回 DOM。`h(tag, attributes, ...children)` 创建元素；`toolButton`、`toolSelect`、`toolMenu`（复选框列表）、`toolSeparator` 和 `icon` 与
+内置工具栏的外观一致。如果要使用框架，请创建一个元素，并自行挂载到其中。
+
+## 预览 {#preview}
+
+从 `@soroe/soroe/preview-api` 导入（在 Storybook 中为 `storybook/preview-api`）。预览模块导出与预览文件相同的注解：`decorators`、`parameters`、
+`globalTypes`、`initialGlobals`、`loaders`、`beforeEach`、`afterEach`、`beforeAll`、`argTypes`、`tags`。
+
+- **Hook**，用于装饰器和 render 函数：`useArgs`、`useGlobals`、`useParameter`、`useStoryContext`、`useChannel`、`useEffect`、`useMemo`、
+  `useCallback`、`useRef`、`useState`、`useReducer`。
+- **`makeDecorator({ name, parameterName, wrapper, skipIfNoParametersOrOptions })`**，与 Storybook 相同：`withX` 作为装饰器使用（读取
+  `parameters[parameterName]`，设置 `disable: true` 时跳过），`withX(options)` 则返回一个装饰器。
+- **通道**：`addons.getChannel()`，带有 `emit`、`on`、`off` 和 `once`。事件会同时到达管理器和预览。传递的数据必须可以进行结构化克隆（不能包含函数
+  或 DOM 节点）。
+- 要在可移植故事中应用插件的预览，请将其传给 `setProjectAnnotations([addonPreview, preview])`。
+
+此外还有 `onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered` 和 `definePreviewAddon({ setup })`，它们是 Soroe 特有的。在通道上监听
+`STORY_RENDERED` 等事件效果相同，并且在 Storybook 中也能使用。
+
+## 事件 {#events}
+
+`@soroe/soroe/core-events` 导出 Storybook 的事件名称，值也相同：`STORY_CHANGED`、`STORY_PREPARED`、`STORY_RENDERED`、`STORY_FINISHED`、
+`STORY_ERRORED`、`DOCS_RENDERED`、`STORY_ARGS_UPDATED`、`GLOBALS_UPDATED`、`SET_GLOBALS`（预览就绪时触发一次，带有 `{ globals, globalTypes }`）、
+`UPDATE_STORY_ARGS`、`RESET_STORY_ARGS`、`UPDATE_GLOBALS`、`FORCE_RE_RENDER`、`FORCE_REMOUNT`、`SELECT_STORY`、`SHARED_STATE_CHANGED`、
+`SHARED_STATE_SET`。
+
+请在自己的事件前加上插件的 id（`acme/notes/highlight`）。
+
+## 与 Storybook 的区别 {#differences-from-storybook}
+
+- 在默认 UI 中，`render` 返回的是 DOM 而不是 React 元素，hook 也是 Soroe 自己的实现。React 插件可以在[兼容模式](./storybook-addons.md)下运行。
+- 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
+- 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
+
+<!-- translated from: 9e92a3534d4a -->

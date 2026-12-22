@@ -34,15 +34,15 @@ export const ManyButtons: Story = { tags: ['!dev'] };
 
 ## Built-in tags
 
-| Tag        | Applied                  | Effect                                                                               |
-| ---------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `dev`      | to everything by default | Listed in the sidebar of the catalog. Remove with `!dev` to hide                     |
-| `test`     | to everything by default | Run by `soroe test`, Vitest and bun test. Remove with `!test`                        |
-| `manifest` | to everything by default | Reserved for component manifests (not generated yet)                                 |
-| `autodocs` | by you                   | Generates a docs page for the component ([Autodocs](../writing-docs/autodocs.md))    |
-| `play-fn`  | automatically            | The story has a play function                                                        |
-| `test-fn`  | automatically            | The entry is a test written with `.test()` ([CSF Factories](./csf-factories.md))     |
-| `!visual`  | by you                   | Skips the story in visual tests ([Visual tests](../writing-tests/visual-testing.md)) |
+| Tag        | Applied                  | Effect                                                                                  |
+| ---------- | ------------------------ | --------------------------------------------------------------------------------------- |
+| `dev`      | to everything by default | Listed in the sidebar of the catalog. Remove with `!dev` to hide                        |
+| `test`     | to everything by default | Run by `soroe test`, Vitest and bun test. Remove with `!test`                           |
+| `manifest` | to everything by default | Described in the [manifests](../ai/manifests.md) for AI agents. Remove with `!manifest` |
+| `autodocs` | by you                   | Generates a docs page for the component ([Autodocs](../writing-docs/autodocs.md))       |
+| `play-fn`  | automatically            | The story has a play function                                                           |
+| `test-fn`  | automatically            | The entry is a test written with `.test()` ([CSF Factories](./csf-factories.md))        |
+| `!visual`  | by you                   | Skips the story in visual tests ([Visual tests](../writing-tests/visual-testing.md))    |
 
 To give every story a docs page, add `autodocs` in the preview file:
 

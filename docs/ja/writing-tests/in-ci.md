@@ -1,0 +1,82 @@
+# CI でのテスト
+
+`soroe test` は、カタログ全体のテストランナーです。カタログをビルドしてヘッドレス Chrome で開き、ストーリーごとに、描画し、
+play 関数と `.test()` を実行し、アクセシビリティ検査をします。ストーリーごとに 1 行を出力し、1 つでも失敗すればコード 1 で
+終了します。
+
+```sh
+bunx soroe test             # every story
+bunx soroe test button      # only stories whose id or title contains "button"
+bunx soroe test --visual    # also compare screenshots (see Visual tests)
+```
+
+Chrome は、`--browser <path>`、環境変数 `BUN_CHROME_PATH`、Bun の自動検出のどれかで見つけます。`!test` タグの付いた
+ストーリーは飛ばします。
+
+ストーリーはブラウザーの複数のページで同時に実行します。既定の数は、Storybook の test-runner と同じく CPU 数 − 1 です。
+`--maxWorkers <n>` で変えられます（`--maxWorkers 1` で 1 つずつ）。
+
+## GitHub Actions {#github-actions}
+
+```yaml
+name: UI tests
+on: [push, pull_request]
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test
+```
+
+GitHub の Ubuntu ランナーには Chrome が入っています。ほかのイメージでは、Chrome か Chromium を入れて `BUN_CHROME_PATH` を
+設定してください。
+
+## 速度 {#speed}
+
+CI のジョブで一番遅いのは、普通はカタログではなくツールのインストールです。小さなカタログの静的ビルドは 1 秒もかかりません。
+インストールを速く保つには、次の 2 つの方法があります。
+
+- 上の例のように `oven-sh/setup-bun` を使います。Soroe は `PATH` にある Bun で動きます。
+- ジョブに Node.js しか無ければ、Soroe がダウンロードした Bun を置くフォルダをキャッシュします。
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: ~/.cache/soroe
+    key: soroe-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+- run: npm ci
+- run: npx soroe test
+```
+
+### Vue・Svelte・MDX のコンパイルキャッシュ {#vue-svelte-and-mdx-the-compile-cache}
+
+Soroe は、`.vue`、`.svelte`、`.mdx` ファイルのコンパイル結果を `node_modules/.cache/soroe/compile` に残し（Storybook の webpack
+ビルダーも `node_modules/.cache` を同じように使います）、そのファイル、それが読んだファイル、ロックファイルが変わっていなければ
+再利用します。Vue や Svelte のストーリーが 600 個あると、ビルド時間の大部分がコンパイルです。4 コアではキャッシュ無しで
+3〜5 秒のビルドが 0.5〜1 秒になります。React、Preact、Lit、HTML、hono/jsx のカタログにはこの方法でコンパイルするものが無いので、
+ビルド時間はキャッシュがあっても無くても同じです。例外は `next/font/google` を使う Next.js のカタログです。
+[フォントのスタイルシート](../get-started/frameworks/nextjs.md#fonts)もここに残るので、取得し直さずに済みます。
+
+CI の実行の間で残すには、フォルダをキャッシュします。
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: node_modules/.cache/soroe/compile
+    key: soroe-compile-${{ github.sha }}
+    restore-keys: soroe-compile-
+- run: bunx soroe build
+```
+
+ビルドは使わなかった項目を取り除くので、フォルダの大きさはビルド 1 回分のままです。キャッシュ無しでビルドするには、
+`SOROE_COMPILE_CACHE=off` を設定します。
+
+## CI からカタログを公開する {#publishing-the-catalog-from-ci}
+
+[公開](../sharing/publish.md)を見てください。
+
+<!-- translated from: a7d353c7c693 -->

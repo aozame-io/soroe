@@ -306,6 +306,11 @@ description = "docs/ のコードサンプルを型チェックし、ページ�
 depends = ["setup"]
 run = "bun scripts/docsSnippets.ts"
 
+[tasks."docs:translated"]
+description = "docs/ の訳（docs/ja・docs/zh）のうち、まだ無いものと古くなったものを並べる。訳し直したら `mise run docs:translated -- docs/ja/faq.md` で今の原文に合わせた印を付ける（docs/_translations.md）"
+depends = ["setup"]
+run = "bun scripts/docsTranslations.ts"
+
 [tasks."docs:screenshots"]
 description = "README と docs/ の画面（docs/images/*.png）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする）"
 depends = ["setup"]
@@ -317,7 +322,7 @@ depends = ["setup"]
 run = "bunx --bun vitepress dev site"
 
 [tasks."site:build"]
-description = "ドキュメントサイトと、載せる例のカタログ（site/meta.ts の DEMOS）を site/.vitepress/dist にビルドする。切れたリンクと目次に無いページで落ちる"
+description = "ドキュメントサイトと、載せる例のカタログ（site/meta.ts の DEMOS）を site/.vitepress/dist にビルドする。切れたリンクと、目次に無いページ、訳と原文の食い違いで落ちる"
 depends = ["setup"]
 run = "bun scripts/site.ts"
 

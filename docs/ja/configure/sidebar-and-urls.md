@@ -1,0 +1,86 @@
+# サイドバーと URL
+
+## ルート {#width}
+
+タイトルの最初の区切りまでがルートです。既定では節の見出しとして表示され、その下にコンポーネントが並びます。普通のフォルダと
+して表示したり、最初から閉じておいたりするには、`.soroe/manager.ts` で設定します。
+
+```ts file=.soroe/manager.ts
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  sidebar: {
+    showRoots: false,
+    collapsedRoots: ['guides'],
+  },
+});
+```
+
+## 並び順 {#roots}
+
+項目は、ファイルが見つかった順に並びます。`stories` のパターンの順、パターンの中ではパスの順、ファイルの中ではストーリーを
+書いた順です（ドキュメントページが先頭）。並べ替えるには、`soroe.config.ts` で `storySort` を設定します。Storybook の
+`options.storySort` と同じ値を取り、並べ方も同じです。
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  storySort: {
+    // Introduction first, then Components (Button first inside it), then the rest
+    order: ['Introduction', 'Components', ['Button', '*'], '*'],
+    method: 'alphabetical',
+  },
+});
+```
+
+- `order` にはタイトルを並べます。子の順序は入れ子の配列で、書いていないものすべては `'*'` で表します。`'*'` の直後の配列は、
+  書いていないすべてのタイトルの子に適用されます。配列だけを渡すこともできます（`storySort: ['Introduction', '*']`）。
+- `method` は `'configure'`（ファイルの順。既定）か `'alphabetical'` です。後者は数字を数として比べ（`Item 2` は `Item 10` より
+  前）、大文字と小文字を区別しません。
+- `locales` は、名前の比較に使う言語です（例: `'ru-RU'`）。
+- `includeNames: true` にすると、タイトルの中のストーリーも名前で並べます。無ければファイルの順のままです。
+- タイトルは、その下に入れ子になったタイトルより前に来ます（`Forms` は `Forms/Input` より前）。
+- 2 つの index の項目を比べる関数 `(a, b) => number` も渡せます。
+
+## 独自のラベル {#order}
+
+`sidebar.renderLabel({ id, name, type })` は、項目に表示する文字列を返します。並べ替えのために付けた番号を取り除く、といった
+使い方ができます。
+
+```ts file=.soroe/manager.ts project=labels
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  sidebar: { renderLabel: ({ name }) => name.replace(/^\d+-/u, '') },
+});
+```
+
+## 幅 {#custom-labels}
+
+サイドバーの右端をドラッグすると幅が変わります。左端までドラッグするとサイドバーが隠れ、ウィンドウの左端から
+ドラッグすると戻ります。端はキーボードでも操作できます。Tab でフォーカスし、← と →（Shift で大きく動く）、サイドバーを
+隠す Home、最大の幅にする End を使います。幅はブラウザーに保存されます。誰もドラッグしていないうちは、
+[機能と動作](./features-and-behavior.md)の `navSize` の幅です。
+
+## URL {#urls}
+
+| URL                                            | 開くもの                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `?path=/story/<story id>`                      | ストーリー                                                          |
+| `?path=/docs/<docs id>`                        | ドキュメントページ                                                  |
+| `?path=/settings/about`、`/settings/shortcuts` | 「このツールについて」とキーボードショートカットのページ            |
+| `&args=key:value;…`                            | 変更した args（[形式](../writing-stories/args.md#args-in-the-url)） |
+| `&globals=key:value;…`                         | 変更した globals                                                    |
+| `&tags=a;!b`                                   | サイドバーのタグの絞り込み                                          |
+
+id は Storybook の規則に従う（[コンポーネントの名前](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)）ので、
+2 つのツールの間でリンクを移せます。その訪問だけレイアウトを変えるパラメーターは、
+[埋め込み](../sharing/embed.md#embedding-the-catalog-with-a-reduced-ui)にあります。
+
+## 項目を隠す {#hiding-entries}
+
+`dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
+（[タグ](../writing-stories/tags.md)）。
+
+<!-- translated from: 33ca0834a56d -->

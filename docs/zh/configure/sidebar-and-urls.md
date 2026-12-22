@@ -1,0 +1,79 @@
+# 侧边栏与 URL
+
+## 宽度 {#width}
+
+拖动侧边栏的右边缘可以调整其宽度。一直拖到最左侧时，侧边栏会隐藏；从窗口左边缘向右拖动可以重新显示。该边缘也支持键盘操作：用 Tab 键聚焦后，按 ← 和 →
+调整（同时按 Shift 则步幅更大），按 Home 隐藏侧边栏，按 End 调到最宽。宽度保存在浏览器中。在有人拖动之前，宽度为[功能与行为](./features-and-behavior.md)中的
+`navSize`。
+
+## 根 {#roots}
+
+每个标题的第一段是根。默认情况下，根显示为区域标题，其组件列在下方。可以在 `.soroe/manager.ts` 中将根显示为普通文件夹，或让其中一些默认折叠：
+
+```ts file=.soroe/manager.ts
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  sidebar: {
+    showRoots: false,
+    collapsedRoots: ['guides'],
+  },
+});
+```
+
+## 顺序 {#order}
+
+条目按文件被找到的顺序排列：先按 `stories` 中各模式的顺序，同一模式内按文件路径，同一文件内的故事按书写顺序（文档页排在最前）。在 `soroe.config.ts` 中设置
+`storySort` 可以排序，它接受的值与 Storybook 的 `options.storySort` 相同，排序方式也相同：
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  storySort: {
+    // Introduction first, then Components (Button first inside it), then the rest
+    order: ['Introduction', 'Components', ['Button', '*'], '*'],
+    method: 'alphabetical',
+  },
+});
+```
+
+- `order` 列出标题，用嵌套数组表示其子级，用 `'*'` 表示所有未列出的标题。紧跟在 `'*'` 之后的数组用于排列每个未列出标题的子级。也可以只给出数组
+  （`storySort: ['Introduction', '*']`）。
+- `method` 为 `'configure'`（文件顺序，默认）或 `'alphabetical'`。按字母顺序时，数字按数值比较（`Item 2` 在 `Item 10` 之前），且不区分大小写。
+- `locales` 设置按字母顺序比较名称时使用的语言（例如 `'ru-RU'`）。
+- `includeNames: true` 时，标题下的故事也按名称排序；否则保持文件中的顺序。
+- 标题排在其下嵌套的标题之前（`Forms` 在 `Forms/Input` 之前）。
+- 也可以改为传入比较两个索引条目的函数 `(a, b) => number`。
+
+## 自定义标签 {#custom-labels}
+
+`sidebar.renderLabel({ id, name, type })` 返回条目所显示的文本，例如可以去掉用于排序的数字前缀：
+
+```ts file=.soroe/manager.ts project=labels
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  sidebar: { renderLabel: ({ name }) => name.replace(/^\d+-/u, '') },
+});
+```
+
+## URL {#urls}
+
+| URL                                            | 打开的内容                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `?path=/story/<story id>`                      | 故事                                                                |
+| `?path=/docs/<docs id>`                        | 文档页                                                              |
+| `?path=/settings/about`、`/settings/shortcuts` | “关于”页面和键盘快捷键页面                                          |
+| `&args=key:value;…`                            | 更改过的 args（[格式](../writing-stories/args.md#args-in-the-url)） |
+| `&globals=key:value;…`                         | 更改过的 globals                                                    |
+| `&tags=a;!b`                                   | 侧边栏的标签筛选                                                    |
+
+id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)），因此链接可以在两个工具之间通用。只对单次访问更改布局的
+参数见[嵌入](../sharing/embed.md#embedding-the-catalog-with-a-reduced-ui)。
+
+## 隐藏条目 {#hiding-entries}
+
+没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
+
+<!-- translated from: 33ca0834a56d -->

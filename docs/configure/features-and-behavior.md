@@ -84,8 +84,3 @@ addons.setConfig({
 
 Built-in tools and panels are turned off in `soroe.config.ts`, with `features`
 ([Essentials](../essentials/index.md)).
-
-## Not yet supported
-
-Change detection (marking stories whose files changed in git), saving args from Controls as a new
-story, creating story files from the sidebar, and the sidebar's right-click menu.

@@ -1,0 +1,101 @@
+# Vitest と bun test
+
+すべてのストーリーを、単体テストと一緒にテストケースとして実行します。ストーリーごとに、描画し、play 関数と `.test()` を実行し、
+`parameters.a11y.test: 'error'` ならアクセシビリティ検査もします。レンダラー、プレビューファイル、`stories` の glob は
+`soroe.config.ts` から取るので、カタログと同じように描画されます。`!test` タグの付いたストーリーは対象外です。
+
+## Vitest {#vitest}
+
+`vitest.config.ts` にプラグインを足します。
+
+```ts nocheck
+import { soroeTest } from '@soroe/soroe/vitest';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [soroeTest({ tags: { skip: ['wip'] } })],
+  test: { environment: 'happy-dom' },
+});
+```
+
+Vitest は Bun で実行してください（`bunx --bun vitest`）。Soroe は TypeScript のまま配布しているため、設定を読み込むのに Bun が
+必要です。プラグインは `test.include` にストーリーを設定し、ファイルを変えずに、各ストーリーファイルの最後でテストを登録します。
+結果は `src/Button.stories.tsx > Components/Button > Primary` のように出ます。
+
+### テーマ・ロケール・ビューポートごとに実行する {#once-per-theme-locale-or-viewport}
+
+_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
+
+`initialGlobals` は、その実行のすべてのストーリーの [globals](../../essentials/toolbars-and-globals.md) を設定し、プレビュー
+ファイルのものより優先されます。すべてのストーリーをそれぞれの値でテストするには、値ごとに Vitest のプロジェクトを定義します。
+
+```ts nocheck
+import { soroeTest } from '@soroe/soroe/vitest';
+import { defineConfig } from 'vitest/config';
+
+const project = (name: string, initialGlobals: Record<string, unknown>) => ({
+  plugins: [soroeTest({ initialGlobals })],
+  test: { name, environment: 'happy-dom' },
+});
+
+export default defineConfig({
+  test: {
+    projects: [
+      project('light', { theme: 'light' }),
+      project('dark', { theme: 'dark' }),
+      project('arabic', { locale: 'ar' }),
+    ],
+  },
+});
+```
+
+`bunx --bun vitest --project dark` で、そのうちの 1 つを実行します。ストーリー自身の `globals` が最も優先されます。値は JSON として
+テストファイルに入るので、単純な値にしてください。
+
+### ブラウザーモード {#browser-mode}
+
+Vitest のブラウザーモード（Vitest 4 以降）では、ストーリーごとに、globals の `viewport` に合わせてページの大きさを変えます（例:
+`initialGlobals: { viewport: { value: 'mobile1' } }`）。無ければ 1200 × 900 です。happy-dom にはレイアウトが無いので、そこでは
+ビューポートを変えても何も変わりません。
+
+## bun test {#bun-test}
+
+Vitest は要りません。テストの前に happy-dom で DOM を登録し、`testAllStories()` を呼びます。
+
+```toml file=bunfig.toml
+[test]
+preload = ["./happydom.ts"]
+```
+
+```ts file=happydom.ts
+import { GlobalRegistrator } from '@happy-dom/global-registrator';
+
+// The URL makes relative fetch() calls work with request mocks
+GlobalRegistrator.register({ url: 'http://localhost:6006/' });
+```
+
+```ts file=stories.test.ts
+import { testAllStories } from '@soroe/soroe/bun-test';
+
+await testAllStories({ tags: { exclude: ['experimental'] } });
+```
+
+1 つのファイルだけをテストするには、`testStories(await import('./src/components/Button.stories'))` を使います。
+
+カタログと同じく、アドオンのプレビュー側はどちらでも適用されます。モジュールのモックが効くのは bun test です。MSW は
+[ネットワークリクエストのモック](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md#in-bun-test)を見て
+ください。
+
+## オプション {#options}
+
+どちらも同じオプションを取ります。
+
+| オプション       | 意味                                                             |
+| ---------------- | ---------------------------------------------------------------- |
+| `tags.include`   | これらのタグのうち少なくとも 1 つを持つストーリーだけ            |
+| `tags.exclude`   | これらのタグのどれかを持つストーリーを除く                       |
+| `tags.skip`      | これらのタグのどれかを持つストーリーを、スキップとして報告する   |
+| `a11y`           | `false` でアクセシビリティ検査を無効にする                       |
+| `initialGlobals` | その実行のすべてのストーリーの globals。プレビューのものより優先 |
+
+<!-- translated from: 4904231dac76 -->
