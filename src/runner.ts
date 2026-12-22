@@ -10,13 +10,11 @@ import { join } from 'node:path';
 import type { StoryResult } from './client/preview/recorder';
 import type { ConfigOverrides } from './config';
 import { collectCoverage, startCoverage } from './coverage/collect';
-import { isRecord } from './guards';
-import { VISUAL_TEST_FLAG } from './isVisualTest';
 import { log } from './log';
+import { runStory, waitForRuntime } from './runnerPage';
 import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
-import { withTimeout } from './timeout';
 import type { IndexEntry } from './types';
 import { isVisualFailure, type VisualResult } from './visual';
 import {
@@ -73,14 +71,6 @@ export function selectStories(
   return { run, skipped: matching.length - run.length };
 }
 
-function isStoryResult(value: unknown): value is StoryResult {
-  return (
-    isRecord(value) &&
-    typeof value['id'] === 'string' &&
-    (value['status'] === 'passed' || value['status'] === 'failed')
-  );
-}
-
 function backend(browser: string | undefined): Bun.WebView.Backend {
   const path = browser ?? process.env['BUN_CHROME_PATH'];
   // Containers / CI usually run as root, where Chrome refuses to start sandboxed.
@@ -88,88 +78,6 @@ function backend(browser: string | undefined): Bun.WebView.Backend {
   return path === undefined || path === ''
     ? { type: 'chrome', url: false, argv }
     : { type: 'chrome', url: false, path, argv };
-}
-
-async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
-  const deadline = Date.now() + timeout;
-  // oxlint-disable-next-line no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
-  while (!(await runtimeReady(view))) {
-    if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
-    // oxlint-disable-next-line no-await-in-loop -- 同上
-    await Bun.sleep(50);
-  }
-}
-
-const READY = 'typeof globalThis.__SOROE__?.test === "function"';
-/** Set on a page once a story ran on it, to tell a reloaded page from the old one. */
-const USED = '__SOROE_PAGE_USED__';
-
-async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> {
-  try {
-    return await view.evaluate<boolean>(fresh ? `${READY} && globalThis.${USED} !== true` : READY);
-  } catch {
-    // The page is navigating: not ready yet.
-    return false;
-  }
-}
-
-/** After a reload started under a story: wait for the new page, not the old one still unloading. */
-async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
-  const deadline = Date.now() + timeout;
-  // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
-  while (!(await runtimeReady(view, true)) && Date.now() < deadline) await Bun.sleep(25);
-}
-
-/** The page went away under the story (a reload), as opposed to the story failing. */
-const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
-
-/** One story, retried once on a fresh page when the page reloaded under it. */
-async function runStory(
-  view: Bun.WebView,
-  entry: IndexEntry,
-  timeout: number,
-  visual: boolean,
-): Promise<StoryResult> {
-  const result = await runOne(view, entry, timeout, visual);
-  // A service worker taking over (msw reloads a page it does not control yet) or a form
-  // submitting reloads the page: not the story's fault, so it gets one more try on the new page.
-  if (result.status === 'passed' || !(navigated(result) || !(await runtimeReady(view))))
-    return result;
-  await waitForReload(view, timeout);
-  return runOne(view, entry, timeout, visual);
-}
-
-async function runOne(
-  view: Bun.WebView,
-  entry: IndexEntry,
-  timeout: number,
-  visual: boolean,
-): Promise<StoryResult> {
-  try {
-    await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
-    // Set per story: a page that reloaded has lost them.
-    await view.evaluate(
-      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
-    );
-    const raw = await withTimeout(
-      view.evaluate(`globalThis.__SOROE__.test(${JSON.stringify(entry.id)})`),
-      timeout,
-      entry.id,
-    );
-    if (isStoryResult(raw)) return raw;
-    throw new Error('unexpected result from the preview');
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      id: entry.id,
-      status: 'failed',
-      ms: 0,
-      error: message,
-      steps: [],
-      a11y: [],
-      a11yMode: 'off',
-    };
-  }
 }
 
 /** Like Storybook's test-runner (Jest): one fewer than the CPUs, at least one. */

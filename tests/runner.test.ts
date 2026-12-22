@@ -46,10 +46,28 @@ export default { title: 'Stuck' };
 export const Hang = { loaders: [() => new Promise(() => {})], render: () => '' };
 `;
 
+/** Reloads the page three times before it renders, as msw does until its service worker is active. */
+const RELOADS = `
+export default { title: 'Reloads' };
+export const Late = {
+  loaders: [
+    () => {
+      const count = Number(sessionStorage.getItem('reloads') ?? 0);
+      if (count === 3) return {};
+      sessionStorage.setItem('reloads', String(count + 1));
+      location.reload();
+      return new Promise(() => {});
+    },
+  ],
+  render: () => '<p>late</p>',
+};
+`;
+
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-runner-'));
   await Bun.write(join(dir, 'src/Runner.stories.js'), STORIES);
   await Bun.write(join(dir, 'src/Stuck.stories.js'), STUCK);
+  await Bun.write(join(dir, 'src/Reloads.stories.js'), RELOADS);
   // The a11y checks come from @soroe/addon-a11y, installed here as a link to the workspace package
   await mkdir(join(dir, 'node_modules/@soroe'), { recursive: true });
   await symlink(
@@ -76,8 +94,9 @@ afterEach(() => {
 test('runs every story and reports render errors, play failures and a11y errors', async () => {
   const summary = await runTests({ cwd: dir, renderer: 'vanilla', timeout: 3000 });
   const byId = new Map(summary.results.map((r) => [r.id, r]));
-  expect(summary).toMatchObject({ passed: 2, failed: 4, skipped: 1 });
+  expect(summary).toMatchObject({ passed: 3, failed: 4, skipped: 1 });
   expect(byId.get('runner--pass')?.status).toBe('passed');
+  expect(byId.get('reloads--late')).toMatchObject({ status: 'passed' });
   expect(byId.get('runner--axe-todo')).toMatchObject({ status: 'passed', a11yMode: 'todo' });
   expect(byId.get('runner--render-error')).toMatchObject({
     status: 'failed',

@@ -1,0 +1,107 @@
+/** Runs one story on a page of `soroe test`, also when the page reloads under it. */
+import type { StoryResult } from './client/preview/recorder';
+import { isRecord } from './guards';
+import { VISUAL_TEST_FLAG } from './isVisualTest';
+import { withTimeout } from './timeout';
+import type { IndexEntry } from './types';
+
+function isStoryResult(value: unknown): value is StoryResult {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'string' &&
+    (value['status'] === 'passed' || value['status'] === 'failed')
+  );
+}
+
+export async function waitForRuntime(view: Bun.WebView, timeout: number): Promise<void> {
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- ページ側の準備完了を順番にポーリングするため
+  while (!(await runtimeReady(view))) {
+    if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(50);
+  }
+}
+
+const READY = 'typeof globalThis.__SOROE__?.test === "function"';
+/** Set on a page once a story ran on it, to tell a reloaded page from the old one. */
+const USED = '__SOROE_PAGE_USED__';
+
+async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> {
+  try {
+    return await view.evaluate<boolean>(fresh ? `${READY} && globalThis.${USED} !== true` : READY);
+  } catch {
+    // The page is navigating: not ready yet.
+    return false;
+  }
+}
+
+/** After a reload started under a story: wait for the new page, not the old one still unloading. */
+async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
+  const deadline = Date.now() + timeout;
+  // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
+  while (!(await runtimeReady(view, true)) && Date.now() < deadline) await Bun.sleep(25);
+}
+
+/** The page went away under the story (a reload), as opposed to the story failing. */
+const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
+
+/** How often a story starts over because its page reloaded. A story that always reloads must end. */
+const MAX_RELOADS = 10;
+
+/** One story, started over on the new page when the page reloaded under it. */
+export async function runStory(
+  view: Bun.WebView,
+  entry: IndexEntry,
+  timeout: number,
+  visual: boolean,
+): Promise<StoryResult> {
+  let result = await runOne(view, entry, timeout, visual);
+  // A form submitting, or msw while its service worker is not in control yet, reloads the page: not
+  // the story's fault. With several pages msw can reload a page more than once, until the worker that
+  // another page registered is active.
+  for (let reloads = 0; reloads < MAX_RELOADS && result.status !== 'passed'; reloads += 1) {
+    // A failure that does not name the reload gets one more try, only if the page is gone. (Asking
+    // every time would make a story that hangs wait for its timeout again and again.)
+    // oxlint-disable-next-line no-await-in-loop -- 読み込み直しが終わるのを待ってから、順にやり直す
+    if (!navigated(result) && (reloads > 0 || (await runtimeReady(view)))) break;
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await waitForReload(view, timeout);
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    result = await runOne(view, entry, timeout, visual);
+  }
+  return result;
+}
+
+async function runOne(
+  view: Bun.WebView,
+  entry: IndexEntry,
+  timeout: number,
+  visual: boolean,
+): Promise<StoryResult> {
+  try {
+    await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
+    // Set per story: a page that reloaded has lost them.
+    await view.evaluate(
+      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
+    );
+    const raw = await withTimeout(
+      view.evaluate(`globalThis.__SOROE__.test(${JSON.stringify(entry.id)})`),
+      timeout,
+      entry.id,
+    );
+    if (isStoryResult(raw)) return raw;
+    throw new Error('unexpected result from the preview');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      id: entry.id,
+      status: 'failed',
+      ms: 0,
+      error: message,
+      steps: [],
+      a11y: [],
+      a11yMode: 'off',
+    };
+  }
+}
