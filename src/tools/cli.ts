@@ -35,6 +35,7 @@ const COMMAND = 'bunx soroe tools';
 
 const OPTIONS: [string, string][] = [
   ['--cwd <path>', 'Project directory of the catalog (default: current directory)'],
+  ['-c, --config-dir <path>', 'Folder with the config, inside the project directory'],
   ['-p, --port <number>', "Port of the running dev server, for links (default: the config's port)"],
   ['--input <object>', "Raw JSON object with the tool's arguments (for complex values)"],
   ['--json', "Print the tool's result data as JSON instead of Markdown"],
@@ -47,6 +48,7 @@ type Parsed = {
   /** `--key value` flags: the text as typed, or true for a flag without a value. */
   args: Record<string, string | true>;
   cwd: string;
+  configDir: string | undefined;
   port: string | undefined;
   json: boolean;
   output: string | undefined;
@@ -68,6 +70,7 @@ function parse(tokens: string[]): Parsed {
     positionals: [],
     args: {},
     cwd: process.cwd(),
+    configDir: undefined,
     port: undefined,
     json: false,
     output: undefined,
@@ -85,6 +88,7 @@ function parse(tokens: string[]): Parsed {
       if (inline === undefined && hasValue) i += 1;
       const raw = inline ?? (hasValue ? (tokens[i] ?? '') : undefined);
       if (flag === 'cwd' && raw !== undefined) out.cwd = resolve(raw);
+      else if ((flag === 'c' || flag === 'config-dir') && raw !== undefined) out.configDir = raw;
       else if ((flag === 'p' || flag === 'port') && raw !== undefined) out.port = raw;
       else if ((flag === 'o' || flag === 'output') && raw !== undefined) out.output = raw;
       else if (flag === 'input' && raw !== undefined) out.input = raw;
@@ -166,9 +170,12 @@ function toolsetHelp(set: Toolset): string {
   ].join('\n');
 }
 
-/** The project in `cwd`, read as a build would: its config and story index. */
-async function loadProject(cwd: string): Promise<{ config: ResolvedConfig; index: StoryIndex }> {
-  const config = await loadConfig(cwd);
+/** The project, read as a build would: its config and story index. */
+async function loadProject({
+  cwd,
+  configDir,
+}: Parsed): Promise<{ config: ResolvedConfig; index: StoryIndex }> {
+  const config = await loadConfig(cwd, { configDir });
   const { index } = await buildIndex(config);
   return { config, index };
 }
@@ -227,7 +234,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
     };
   }
   const result = await tool.run(input, {
-    ...toolSources(() => loadProject(p.cwd)),
+    ...toolSources(() => loadProject(p)),
     ref,
     call: (s, t, a) =>
       `${ref(s, t)}${Object.entries(a)

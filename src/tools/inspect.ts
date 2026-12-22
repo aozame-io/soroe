@@ -27,12 +27,15 @@ type Shown = { entry: IndexEntry; result: StoryResult; view: Bun.WebView; viewpo
 type Result = Awaited<ReturnType<Tool['run']>>;
 
 /** Opens a browser on the project's built catalog, while `inside` runs. */
-async function withBrowser<T>(root: string, inside: (view: Bun.WebView) => Promise<T>): Promise<T> {
+async function withBrowser<T>(
+  { root, configDir }: Project,
+  inside: (view: Bun.WebView) => Promise<T>,
+): Promise<T> {
   const outDir = await mkdtemp(join(tmpdir(), 'soroe-inspect-'));
   let server: ReturnType<typeof Bun.serve> | undefined;
   let view: Bun.WebView | undefined;
   try {
-    await buildStatic({ cwd: root, outDir, quiet: true });
+    await buildStatic({ cwd: root, configDir, previewOnly: true, outDir, quiet: true });
     server = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     view = await openView(`${serverUrl(server)}iframe.html`, undefined, TIMEOUT);
     return await inside(view);
@@ -69,7 +72,7 @@ async function show(
   queue = done.promise;
   try {
     await previous;
-    return await withBrowser(project.root, async (view) => {
+    return await withBrowser(project, async (view) => {
       if (viewport !== undefined) await setViewport(view, viewport);
       const raw: unknown = await withTimeout(
         view.evaluate(

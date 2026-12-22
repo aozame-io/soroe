@@ -32,6 +32,7 @@ export function toolSources(
     const { config, index } = await loaded();
     return {
       root: config.root,
+      configDir: config.configDir,
       index,
       graph: once(() => storyGraph(config.root, index)),
       configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),

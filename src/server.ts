@@ -3,21 +3,22 @@ import { join, relative, resolve } from 'node:path';
 import type { Server, ServerWebSocket, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
-import { buildManager, invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
+import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
 import { changeDetection, type ChangesMessage } from './changeDetection';
+import { previewOnlyUrl } from './cliUrls';
 import { loadConfig, type ConfigOverrides } from './config';
+import { devManager, previewPage } from './devPages';
 import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from './docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from './frameworks/astro/key';
 import { astroHandler } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
-import { managerHtml } from './managerHtml';
 import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { reviewRoutes, type ReviewMessage } from './review/routes';
 import { serverLink } from './serverChannel';
-import { html, htmlBundle, listen, SOCKET_DATA, type SocketData } from './serverParts';
+import { htmlBundle, listen, SOCKET_DATA, type SocketData } from './serverParts';
 import { staticFile } from './staticDirs';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
@@ -75,10 +76,9 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
   const iframe = htmlBundle(await import(iframePath));
-  let manager = await buildManager(config);
   const token = crypto.randomUUID();
-  const page = (): string => managerHtml(config, true, manager, token);
-  let managerDoc = page();
+  const manager = await devManager(config, token);
+  const preview = previewPage(() => config);
 
   const manifests = manifestRoutes(() => ({ config, index, ready: pending?.promise, host }));
   const sockets = new Set<ServerWebSocket<SocketData>>();
@@ -108,9 +108,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       ...(tls === undefined ? {} : { tls }),
       development: { hmr: true, console: true },
       routes: {
-        '/iframe.html': iframe,
-        '/': () => html(managerDoc),
-        '/index.html': () => html(managerDoc),
+        [preview.bundlePath]: iframe,
+        '/iframe.html': preview.respond,
+        '/': manager.respond,
+        '/index.html': manager.respond,
         // Waits for an in-flight rebuild, so a preview reloaded by HMR never sees a stale index.
         // Astro projects: the preview asks the server for the HTML of `.astro` components
         [RENDER_ENDPOINT]: astroHandler(() => config),
@@ -145,7 +146,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         const manifest = await manifests.respond(req, url.pathname);
         if (manifest !== undefined) return manifest;
         // The manager's hashed files change when it is rebuilt (addons, manager file).
-        const asset = manager.files.get(url.pathname.slice(1));
+        const asset = manager.asset(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
         return staticFile(config.staticDirs, url.pathname).then((file) =>
           file === undefined ? new Response('Not found', { status: 404 }) : new Response(file),
@@ -200,7 +201,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       config = await loadConfig(cwd, overrides);
       if (JSON.stringify(config.mocks) !== before)
         log.warn('mocks changed: restart the dev server');
-      managerDoc = page();
+      manager.refresh(config);
       // The addon list may have changed: regenerate the preview entry so Bun hot-reloads it.
       await writePreviewEntry(config, files);
       log.info('config reloaded');
@@ -208,8 +209,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     // The manager is not hot-reloaded: rebuild it and have the open pages reload.
     if (managerKey() !== managerBefore || batch.some((f) => managerFiles.has(f))) {
       invalidateManager();
-      manager = await buildManager(config);
-      managerDoc = page();
+      await manager.rebuild(config);
       broadcast({ type: 'reload' });
     }
     const startedAt = performance.now();
@@ -270,7 +270,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
 
   const url = `${tls === undefined ? 'http' : 'https'}://${hostname}:${String(server.port)}/`;
   const count = Object.values(first.index.entries).filter((e) => e.type === 'story').length;
-  log.ready(url, Math.round(performance.now() - t0), count, files.length);
+  const shown = config.previewOnly ? previewOnlyUrl(url) : url;
+  log.ready(shown, Math.round(performance.now() - t0), count, files.length);
 
   return {
     url,

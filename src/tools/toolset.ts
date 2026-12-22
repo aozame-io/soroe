@@ -10,6 +10,8 @@ import type { Catalog } from './load';
 /** The project the tools look at: its story index, and the import graph of its stories. */
 export type Project = {
   root: string;
+  /** `--config-dir`, for the tools that build the catalog. */
+  configDir?: string | undefined;
   index: StoryIndex;
   graph: () => Promise<StoryGraph>;
   /** The config and preview files (absolute): a change to them can affect every story. */

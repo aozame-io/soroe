@@ -107,23 +107,6 @@ bunx soroe tools inspect a11y-tree --storyId patterns-loginform--invalid-submit
 bunx soroe tools inspect screenshot --storyId components-button--primary --viewport 375x667
 ```
 
-## Options
-
-| Option                | What it does                                                                                             |
-| --------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--cwd <path>`        | Project directory of the catalog (default: the current directory)                                        |
-| `-p, --port <number>` | Port of the running dev server, for `stories preview` and `review create` (default: the config's `port`) |
-| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it                                 |
-| `--json`              | Prints the result's data as JSON instead of Markdown                                                     |
-| `-o, --output <path>` | Writes the result to a file instead of stdout                                                            |
-| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments                                     |
-
-Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
-arguments that take a string (`--id 123` is the id `"123"`).
-
-The dev server's [MCP endpoint](./mcp.md) has the same tools. The [agent skills](./skills.md)
-tell agents when to run these tools.
-
 ## Composed catalogs
 
 When the catalog [composes others](../sharing/composition.md), `docs list` lists each one under its title
@@ -138,8 +121,26 @@ Without it they read `local`. An id that `local` lacks and exactly one other cat
 there, with a note. The tools read the [manifests](./manifests.md) that the other catalog publishes, so
 one built without them, or that needs a login, is named with the reason instead.
 
-**Differs from Storybook:** there are no `--attach` or `--config-dir` options: the tools
-always read the project in `--cwd` themselves (`--port` only says where the dev server runs).
+## Options
+
+| Option                    | What it does                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--cwd <path>`            | Project directory of the catalog (default: the current directory)                                        |
+| `-c, --config-dir <path>` | Folder with the config, inside the project directory ([CLI](../api/cli.md#a-config-folder))              |
+| `-p, --port <number>`     | Port of the running dev server, for `stories preview` and `review create` (default: the config's `port`) |
+| `--input <object>`        | The tool's arguments as one JSON object; `--key value` flags override it                                 |
+| `--json`                  | Prints the result's data as JSON instead of Markdown                                                     |
+| `-o, --output <path>`     | Writes the result to a file instead of stdout                                                            |
+| `-h, --help`              | Lists the tools, or with a tool, shows its description and arguments                                     |
+
+Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
+arguments that take a string (`--id 123` is the id `"123"`).
+
+The dev server's [MCP endpoint](./mcp.md) has the same tools. The [agent skills](./skills.md)
+tell agents when to run these tools.
+
+**Differs from Storybook:** there is no `--attach` option: the tools always read
+the project themselves (`--port` only says where the dev server runs).
 The `stories` tools follow the static imports of the
 story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph. The
 review lives in the dev server's memory, so restarting `soroe dev` clears it.
