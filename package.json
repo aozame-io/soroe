@@ -274,6 +274,7 @@
     "@mswjs/interceptors": "0.45.15",
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
+    "@soroe/addon-baseline": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

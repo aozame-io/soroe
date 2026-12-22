@@ -69,10 +69,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
   if (!config.previewOnly) await writeManagerEntry(config);
-  // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`),
-  // read from the sources while Bun bundles
-  const manifests =
-    config.features.componentsManifest === false ? undefined : buildManifests(config, index);
+  // Storybook 11's manifests for AI agents and those of addons, read from the sources while Bun bundles
+  const manifests = buildManifests(config, index);
   const [preview, manager, astro] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
     config.previewOnly ? undefined : buildManager(config),
@@ -91,7 +89,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...(manager?.files ?? []),
     ...preview.files,
     ...astro,
-    ...((await manifests) ?? []),
+    ...(await manifests),
   ];
   if (check !== true) await writeOutput(config, output);
 

@@ -98,6 +98,9 @@ export default {
     site: {},
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
+    // Baseline アドオン。preset・preview・manager は soroe が addons の名前から解決して読む（exports にある）
+    // soroe は使う側が入れている（peerDependencies）
+    'packages/addon-baseline': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
     // デザインシステム。カタログの設定・preview・ストーリー・MDX は CLI が実行時にパスで読む。
