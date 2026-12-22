@@ -6,7 +6,8 @@ import AuthorCard from './AuthorCard.astro';
 const meta = {
   title: 'Content/AuthorCard',
   component: AuthorCard,
-  args: { name: '青木 さくら', role: '編集' },
+  // カタログをサブパスに置いても画像が出るよう、public/ のファイルを相対パスで渡す
+  args: { name: '青木 さくら', role: '編集', avatar: './avatar.svg' },
 } satisfies Meta;
 
 export default meta;

@@ -13,7 +13,11 @@ import { createContext, withLoaders } from '../src/storyContext';
 import type { LoaderFunction, Preview } from '../src/types';
 
 const ENDPOINT = 'http://api.test/user';
-type StartOptions = { onUnhandledRequest?: unknown; onUnhandledFrame?: unknown };
+type StartOptions = {
+  onUnhandledRequest?: unknown;
+  onUnhandledFrame?: unknown;
+  serviceWorker?: { url: string };
+};
 const started: StartOptions[] = [];
 
 const says = (name: string): AnyHandler => http.get(ENDPOINT, () => HttpResponse.json({ name }));
@@ -128,5 +132,28 @@ export async function testMswAddon(
       ]);
     }
     expect(warned).toEqual(['api/user', 'api/user']);
+  });
+
+  test('the worker is the one next to the preview page (sub-paths), and at the root elsewhere', async () => {
+    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    started.length = 0;
+    try {
+      for (const pathname of ['/iframe.html', '/ui/iframe.html', '/ui/iframe', '/vitest/a.html']) {
+        Object.defineProperty(globalThis, 'location', { value: { pathname }, configurable: true });
+        // oxlint-disable-next-line no-await-in-loop -- `location` を 1 つずつ差し替えて見る
+        await defaultSetup();
+      }
+    } finally {
+      if (before === undefined) Reflect.deleteProperty(globalThis, 'location');
+      else Object.defineProperty(globalThis, 'location', before);
+    }
+    const next = './mockServiceWorker.js';
+    expect(started.map((options) => options.serviceWorker?.url)).toEqual([
+      next,
+      next,
+      next,
+      undefined,
+    ]);
   });
 }

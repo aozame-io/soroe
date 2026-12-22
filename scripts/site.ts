@@ -1,0 +1,63 @@
+/**
+ * 公開するサイト（ドキュメントと例のカタログ）を site/.vitepress/dist に作る（`mise run site:build`）。
+ * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
+ *
+ * 切れたリンクは VitePress が、目次（docs/README.md）に無いページと、
+ * 例のカタログの一覧（docs/examples.md）の食い違いはこのスクリプトが落とす。
+ */
+import { join, resolve } from 'node:path';
+
+import { EXCLUDED, sidebarFromReadme } from '../site/docs';
+import { DEMO_DIR, DEMOS, SITE } from '../site/meta';
+
+const root = resolve(import.meta.dir, '..');
+const docs = join(root, 'docs');
+const dist = join(root, 'site/.vitepress/dist');
+
+/** 目次に出さないページ。トップページだけ */
+const UNLISTED = new Set(['index.md']);
+
+async function problems(): Promise<string[]> {
+  const readme = await Bun.file(join(docs, 'README.md')).text();
+  const listed = new Set(
+    sidebarFromReadme(readme).flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
+  );
+  const pages = await Array.fromAsync(new Bun.Glob('**/*.md').scan({ cwd: docs }));
+  const unlisted = pages.filter(
+    (page) =>
+      !listed.has(page) &&
+      !UNLISTED.has(page) &&
+      !EXCLUDED.some((pattern) => new Bun.Glob(pattern).match(page)),
+  );
+
+  const examples = await Bun.file(join(docs, 'examples.md')).text();
+  const linked = new Set(
+    examples
+      .split(`](${SITE}${DEMO_DIR}/`)
+      .slice(1)
+      .map((rest) => rest.slice(0, rest.indexOf('/'))),
+  );
+  return [
+    ...unlisted.map((page) => `docs/${page} が目次（docs/README.md）に無い`),
+    ...Object.keys(DEMOS)
+      .filter((name) => !linked.has(name))
+      .map((name) => `例のカタログ ${name} へのリンクが docs/examples.md に無い`),
+    ...[...linked]
+      .filter((name) => !(name in DEMOS))
+      .map((name) => `docs/examples.md の ${name} が site/meta.ts の DEMOS に無い`),
+  ];
+}
+
+const found = await problems();
+if (found.length > 0) {
+  console.error(found.join('\n'));
+  process.exit(1);
+}
+
+// VitePress が dist を作り直すので、例のカタログは後から入れる
+const built = await Bun.$`bunx --bun vitepress build site`.cwd(root).nothrow();
+if (built.exitCode !== 0) process.exit(built.exitCode);
+for (const [name, dir] of Object.entries(DEMOS)) {
+  // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
+  await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)}`.cwd(root);
+}

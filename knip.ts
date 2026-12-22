@@ -89,6 +89,8 @@ export default {
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass}',
       ],
     },
+    // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む
+    site: {},
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）
     'packages/addon-a11y': {},
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）

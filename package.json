@@ -111,7 +111,8 @@
   ],
   "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "site"
   ],
   "engines": {
     "bun": ">=1.5.0"

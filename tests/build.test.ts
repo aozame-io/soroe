@@ -10,6 +10,24 @@ import { entryIds, readJson } from './helpers';
 const outDir = join(tmpdir(), `soroe-build-${process.pid}`);
 afterAll(() => rm(outDir, { recursive: true, force: true }));
 
+test('an imported image is a URL next to its script, wherever the catalog is hosted', async () => {
+  const root = join(outDir, 'image-project');
+  await Bun.write(join(root, 'src/logo.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  await Bun.write(
+    join(root, 'src/Logo.stories.ts'),
+    `import logo from './logo.svg';
+export default { title: 'Logo' };
+export const Default = { render: () => \`<img src="\${logo}">\` };`,
+  );
+  const out = join(root, 'out');
+  const res = await buildStatic({ cwd: root, outDir: out, renderer: 'vanilla', quiet: true });
+  const image = res.files.find((f) => f.endsWith('.svg')) ?? '';
+  expect(image).toMatch(/^assets\/logo-\w+\.svg$/u);
+  const script = res.files.find((f) => f.startsWith('assets/Logo.stories-')) ?? '';
+  const code = await Bun.file(join(out, script)).text();
+  expect(code).toContain(`new URL("./${image.slice('assets/'.length)}",import.meta.url).href`);
+});
+
 test('static build produces a self-contained catalog', async () => {
   const res = await buildStatic({
     cwd: join(import.meta.dir, '../examples/react'),

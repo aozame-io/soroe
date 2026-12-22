@@ -50,7 +50,10 @@
     "packages",
     "tests",
     "scripts",
-    "packages",
+    "site",
+    // glob は `.` 始まりのフォルダを飛ばすので名指しする
+    "site/.vitepress/config.ts",
+    "site/.vitepress/theme",
     "examples",
     "e2e",
     "bench",

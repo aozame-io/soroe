@@ -3,6 +3,8 @@
 [![npm](https://img.shields.io/npm/v/@soroe/soroe)](https://www.npmjs.com/package/@soroe/soroe)
 [![license](https://img.shields.io/npm/l/@soroe/soroe)](LICENSE)
 
+**[Documentation](https://aozame-io.github.io/soroe/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)**
+
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.
 

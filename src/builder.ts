@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
+import { resolveAssetUrls } from './assetUrls';
 import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
 import { isVirtual } from './customIndexer';
@@ -171,7 +172,7 @@ export async function bundlePreview(
   if (!result.success) {
     throw new BuildError(result.logs.map((l) => formatLog(l)));
   }
-  const files = new Map<string, Blob>(result.outputs.map((o) => [outputPath(o.path), o]));
+  const files = await resolveAssetUrls(result.outputs);
   const page = files.get('iframe.html');
   if (page === undefined) throw new BuildError(['Bun did not emit iframe.html']);
   files.delete('iframe.html');

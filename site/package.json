@@ -1,0 +1,10 @@
+{
+  "name": "@soroe/site",
+  "private": true,
+  "description": "The documentation site: docs/ rendered with VitePress, plus the live example catalogs",
+  "type": "module",
+  "devDependencies": {
+    "vitepress": "2.0.0-alpha.21",
+    "vue": "3.5.48"
+  }
+}

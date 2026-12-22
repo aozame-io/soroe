@@ -23,7 +23,7 @@ Serve that folder and register the addon:
 import { defineConfig } from '@soroe/soroe';
 
 export default defineConfig({
-  // mockServiceWorker.js must be served from the site root
+  // mockServiceWorker.js must end up at the root of the catalog, next to iframe.html
   staticDirs: ['public'],
   addons: ['@soroe/soroe/addons/msw'],
 });

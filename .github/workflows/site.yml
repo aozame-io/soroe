@@ -1,0 +1,72 @@
+# ドキュメントと例のカタログ（site/）を GitHub Pages に出す。https://aozame-io.github.io/soroe/
+#
+# main に入った docs・例・本体の変更をそのまま出す（ドキュメントは npm の版ではなく今のソースに合わせて書いている）。
+# PR では出さない。壊れていないかは CI の `mise run site:build` が見る。
+#
+# **最初の 1 回だけ、リポジトリの Settings → Pages → Source を「GitHub Actions」にする。** していないと deploy で落ちる。
+# 鍵は置かない（Pages への認証は OIDC）。
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'examples/**'
+      - 'packages/**'
+      - 'src/**'
+      - 'site/**'
+      - 'scripts/site.ts'
+      - 'bun.lock'
+      - 'mise.toml'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # 出している途中で止めない。続けて入ったら、待っている分は最後の 1 つだけ残る
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: サイトをビルドする
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # ページの「最終更新」を git の履歴から出すので全部取る
+          fetch-depth: 0
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
+          cache: false
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: mise run site:build
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/.vitepress/dist
+
+  deploy:
+    name: GitHub Pages に出す
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
