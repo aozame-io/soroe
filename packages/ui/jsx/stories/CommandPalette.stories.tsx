@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
 
 import { Button, CommandPalette, type CommandPaletteProps } from '../index';
-import { countText } from './countries';
 
 type Args = CommandPaletteProps & { onRun: () => void };
 
@@ -21,7 +20,6 @@ const meta: Meta<Args> = {
     id: 'commands',
     title: 'Commands',
     searchLabel: 'Find a command',
-    countText,
     onRun: fn(),
   },
   render: ({ onRun, ...args }) => (

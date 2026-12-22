@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from '#jsx';
 
 import { IconButton } from '../button';
+import { useWords } from './context';
 import { Notice, type NoticeProps } from './notice';
 
 export type ToastProps = NoticeProps & {
   /** Take it out of the `NoticeArea`: its time is over, or the user closed it. */
   onClose: () => void;
   /** The name of the button that closes it: `Close`. */
-  closeLabel: string;
+  closeLabel?: string;
   /** How long it stays, in seconds. The time stops while the pointer or the focus is on it. */
   seconds?: number;
 };
@@ -19,6 +20,7 @@ export type ToastProps = NoticeProps & {
  * something failed, stays until it is closed: nobody can be sure to read or reach it in time.
  */
 export function Toast({ onClose, closeLabel, seconds = 6, actions, ...props }: ToastProps) {
+  const words = useWords();
   const [held, setHeld] = useState(false);
   const closeRef = useRef(onClose);
   useEffect(() => {
@@ -42,7 +44,7 @@ export function Toast({ onClose, closeLabel, seconds = 6, actions, ...props }: T
         actions={
           <>
             {actions}
-            <IconButton icon="close" label={closeLabel} onClick={onClose} />
+            <IconButton icon="close" label={closeLabel ?? words.close} onClick={onClose} />
           </>
         }
       />

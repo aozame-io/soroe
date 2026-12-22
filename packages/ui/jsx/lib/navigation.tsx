@@ -3,8 +3,8 @@
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
-import type { IconRef } from '../../src/icons';
-import { Icon } from '../icon';
+import { Icon, type IconLike } from '../icon';
+import { useWords } from './context';
 
 import s from './navigation.module.css';
 
@@ -48,7 +48,7 @@ export function Breadcrumbs({ label, items }: BreadcrumbsProps) {
 export type NavItem = {
   title: ReactNode;
   href: string;
-  icon?: IconRef;
+  icon?: IconLike;
   /** The page that is shown. */
   current?: boolean;
   /** Pages below it. */
@@ -85,11 +85,12 @@ export type StepsProps = {
   items: readonly { id: string; title: ReactNode }[];
   current: string;
   /** Said after the title of a step that is behind: `Done`. */
-  doneLabel: string;
+  doneLabel?: string;
 };
 
 /** The steps of something that is done in order, and which one the user is at. */
 export function Steps({ label, items, current, doneLabel }: StepsProps) {
+  const words = useWords();
   const at = items.findIndex(({ id }) => id === current);
   return (
     <ol className={s['steps']} aria-label={label}>
@@ -99,7 +100,7 @@ export function Steps({ label, items, current, doneLabel }: StepsProps) {
             {i < at ? <Icon name="check" /> : i + 1}
           </span>
           {title}
-          {i < at ? <span className={s['step-done']}>{doneLabel}</span> : null}
+          {i < at ? <span className={s['step-done']}>{doneLabel ?? words.done}</span> : null}
         </li>
       ))}
     </ol>

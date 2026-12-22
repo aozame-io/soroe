@@ -60,7 +60,6 @@ export const InSteps: StoryObj<Args> = {
     <Steps
       label="Order"
       current="pay"
-      doneLabel="Done"
       items={[
         { id: 'address', title: 'Address' },
         { id: 'pay', title: 'Payment' },

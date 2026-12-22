@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
 import { Calendar, RangeCalendar, type DateRange } from './calendar';
+import { useLocale, useWords } from './context';
 import { DateField } from './dateField';
 import type { MonthProps } from './month';
 import type { PartLabels } from './partsField';
@@ -20,7 +21,7 @@ const NONE: PartLabels = {};
 
 type OwnProps = {
   /** The name of the button that opens the calendar: `Open the calendar`. */
-  openLabel: string;
+  openLabel?: string;
   invalid?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -30,16 +31,18 @@ type OwnProps = {
 
 /** Fields with a button at the end that opens a calendar. */
 function WithCalendar({
-  openLabel,
+  openLabel: ownLabel,
   disabled,
   children,
   renderCalendar,
 }: {
-  openLabel: string;
+  openLabel: string | undefined;
   disabled: boolean;
   children: ReactNode;
   renderCalendar: (close: () => void) => ReactNode;
 }) {
+  const words = useWords();
+  const openLabel = ownLabel ?? words.openCalendar;
   const id = useId();
   const popupRef = useRef<HTMLDivElement>(null);
   /** A calendar that opens again begins at what is chosen. */
@@ -92,6 +95,7 @@ export type DatePickerProps = MonthProps &
 
 /** A date to type, or to choose from a calendar. */
 export function DatePicker(props: DatePickerProps) {
+  const locale = useLocale(props.locale);
   const {
     id,
     openLabel,
@@ -128,7 +132,7 @@ export function DatePicker(props: DatePickerProps) {
         {...(id === undefined ? {} : { id })}
         {...(name === undefined ? {} : { name })}
         {...{ value, onChange, invalid, required, disabled }}
-        {...{ partLabels, locale: month.locale }}
+        {...{ partLabels, locale }}
         min={month.min}
         max={month.max}
         aria-label={label}
@@ -141,8 +145,8 @@ export function DatePicker(props: DatePickerProps) {
 export type DateRangePickerProps = MonthProps &
   OwnProps & {
     /** The names of the two fields: `['From', 'To']`. */
-    endLabels: readonly [string, string];
-    hints: readonly [string, string];
+    endLabels?: readonly [string, string];
+    hints?: readonly [string, string];
     value: DateRange;
     onChange: (value: DateRange) => void;
     'aria-describedby'?: string | undefined;
@@ -150,11 +154,13 @@ export type DateRangePickerProps = MonthProps &
 
 /** Two dates to type, or to choose from one calendar. Say what they are for with a `Fieldset`. */
 export function DateRangePicker(props: DateRangePickerProps) {
+  const locale = useLocale(props.locale);
+  const words = useWords();
   const { openLabel, invalid = false, required = false, disabled = false, ...rest } = props;
   const {
     value,
     onChange,
-    endLabels,
+    endLabels = [words.from, words.to],
     hints,
     'aria-describedby': hint,
     partLabels = NONE,
@@ -164,7 +170,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const isTurned = start !== undefined && end !== undefined && start > end;
   const field = (key: 'start' | 'end', label: string): ReactNode => (
     <DateField
-      {...{ required, disabled, partLabels, locale: month.locale }}
+      {...{ required, disabled, partLabels, locale }}
       invalid={invalid || isTurned}
       min={month.min}
       max={month.max}
@@ -182,7 +188,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         <RangeCalendar
           {...month}
           value={value}
-          hints={hints}
+          {...(hints === undefined ? {} : { hints })}
           onChange={(range) => {
             onChange(range);
             close();

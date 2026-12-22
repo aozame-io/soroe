@@ -6,6 +6,7 @@ import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import { addMonths, calendarOf, dayAt, monthStart, weeksOf } from './calendars';
+import { useLocale, useWords } from './context';
 import {
   dateOf,
   directionOf,
@@ -24,13 +25,13 @@ import s from './calendar.module.css';
 export type MonthProps = {
   /**
    * The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with,
-   * the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.
+   * the days off and the calendar. Left out, it is that of the provider, or of the page. Another calendar is asked for as `ja-JP-u-ca-japanese`.
    */
-  locale: string;
+  locale?: string;
   /** `Previous month` */
-  previousLabel: string;
+  previousLabel?: string;
   /** `Next month` */
-  nextLabel: string;
+  nextLabel?: string;
   /** The first and the last day that can be chosen: `2026-12-22`. */
   min?: string | undefined;
   max?: string | undefined;
@@ -57,7 +58,9 @@ type OwnProps = {
 
 /** One month as a grid. The focus is on one day at a time, and the arrows move it. */
 export function Month(props: MonthProps & OwnProps) {
-  const { locale, min, max, isOff, isSelected, isEnd = isSelected, onChoose, onReach } = props;
+  const locale = useLocale(props.locale);
+  const words = useWords();
+  const { min, max, isOff, isSelected, isEnd = isSelected, onChoose, onReach } = props;
   const { noteOf } = props;
   const { today = localToday(), weekStart = weekStartOf(locale) } = props;
   const calendar = calendarOf(locale);
@@ -130,7 +133,7 @@ export function Month(props: MonthProps & OwnProps) {
         <IconButton
           className={s['previous']}
           icon="chevron"
-          label={props.previousLabel}
+          label={props.previousLabel ?? words.previousMonth}
           aria-disabled={isLast(-1) ? 'true' : undefined}
           onClick={() => turn(-1)}
         />
@@ -140,7 +143,7 @@ export function Month(props: MonthProps & OwnProps) {
         <IconButton
           className={s['next']}
           icon="chevron"
-          label={props.nextLabel}
+          label={props.nextLabel ?? words.nextMonth}
           aria-disabled={isLast(1) ? 'true' : undefined}
           onClick={() => turn(1)}
         />

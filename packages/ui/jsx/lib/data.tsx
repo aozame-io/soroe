@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from '#jsx';
 
 import { Button } from '../button';
 import { Icon } from '../icon';
+import { useWords } from './context';
 
 import s from './data.module.css';
 
@@ -28,16 +29,17 @@ export function DataList({ items }: DataListProps) {
 export type CopyButtonProps = {
   /** What is copied. */
   text: string;
-  /** `Copy` */
-  label: string;
+  /** Else `Copy`. */
+  label?: string;
   /** Shown, and said, once it is done: `Copied`. */
-  copiedLabel: string;
+  copiedLabel?: string;
   /** When the browser does not allow it. */
   onError?: (error: unknown) => void;
 };
 
 /** Copies a text, and says that it did. */
 export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProps) {
+  const words = useWords();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
@@ -56,10 +58,10 @@ export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProp
     <span className={s['copy']}>
       <Button onClick={() => void copy()}>
         <Icon name={copied ? 'check' : 'copy'} />
-        {label}
+        {label ?? words.copy}
       </Button>
       {/* The name of the button stays: what changes in it is not read for sure */}
-      <span role="status">{copied ? copiedLabel : null}</span>
+      <span role="status">{copied ? (copiedLabel ?? words.copied) : null}</span>
     </span>
   );
 }

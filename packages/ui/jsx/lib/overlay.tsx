@@ -2,8 +2,8 @@
 /** @jsxImportSource #jsx */
 import { useEffect, useId, useRef, type ReactNode } from '#jsx';
 
-import type { IconRef } from '../../src/icons';
 import { Button, IconButton } from '../button';
+import type { IconLike } from '../icon';
 import { AUTO, holdPopover, MANUAL } from './popup';
 import { holdTooltip } from './tooltip';
 
@@ -38,7 +38,7 @@ export type PopoverProps = {
   /** The text of the button. */
   label: string;
   /** Shown in place of the label, which becomes the accessible name and the tooltip. */
-  icon?: IconRef;
+  icon?: IconLike;
   /** The name of the panel. */
   title: string;
   align?: 'start' | 'center' | 'end';

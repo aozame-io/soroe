@@ -30,7 +30,6 @@ function Removable({ items: first, ...props }: TagsProps) {
     <Tags
       {...props}
       items={items}
-      removeLabel={(title) => `Remove ${title}`}
       onRemove={(id) => setItems(items.filter((item) => item.id !== id))}
     />
   );

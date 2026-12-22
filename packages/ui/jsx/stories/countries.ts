@@ -19,6 +19,3 @@ export const COUNTRIES: ListItem[] = [
   'Thailand',
   'Vietnam',
 ].map((title) => ({ id: title, title }));
-
-export const countText = (count: number): string =>
-  count === 0 ? 'No results' : `${String(count)} result${count === 1 ? '' : 's'}`;

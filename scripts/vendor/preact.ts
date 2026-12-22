@@ -3,6 +3,6 @@
  * Read as `#preact`, also by the JSX of the files that name it as their import source. The Preact of
  * a user's project is another copy, and stays apart.
  */
-export { Component, render } from 'preact';
-export { useEffect, useId, useRef, useState } from 'preact/hooks';
+export { Component, createContext, render } from 'preact';
+export { useContext, useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 export { Fragment, jsx, jsxDEV, jsxs } from 'preact/jsx-runtime';
