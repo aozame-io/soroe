@@ -169,13 +169,14 @@ describe('save from controls', () => {
     input.value = '1 my new-story!';
     input.dispatchEvent(new Event('input'));
     expect(input.value).toBe('MyNewStory');
+    await flush();
 
     answer = () =>
       Response.json({ success: false, error: 'Story already exists.' }, { status: 422 });
     submit();
-    await waitFor(() => $('.soroe-dialog .soroe-error').textContent === 'Story already exists.');
+    await waitFor(() => $$('.soroe-dialog .soroe-error').length > 0);
+    expect($('.soroe-dialog .soroe-error').textContent).toBe('Story already exists.');
     await flush();
-    expect($('.soroe-dialog .soroe-error').hidden).toBe(false);
 
     const payload = {
       sourceStoryName: 'Primary',

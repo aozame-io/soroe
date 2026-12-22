@@ -71,12 +71,14 @@ describe('the review page', () => {
     expect($('.soroe-review-footer').textContent).toContain('the 3 stories most relevant');
   });
 
-  test('a group collapses', () => {
+  test('a group collapses', async () => {
     const toggle = $('.soroe-review-collection .soroe-tool');
     toggle.click();
+    await flush();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect($('.soroe-review-collection').classList.contains('is-collapsed')).toBe(true);
     toggle.click();
+    await flush();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
 });
@@ -165,14 +167,15 @@ describe('the dev server pushes changes', () => {
 
 describe('helpers', () => {
   test('inline Markdown keeps the rest as text', async () => {
-    const { inlineMarkdown } = await import('../src/client/manager/reviewPage');
+    const { InlineMarkdown } = await import('../src/client/manager/inlineMarkdown');
+    const { jsx, render } = await import('#preact');
     const div = document.createElement('div');
-    div.append(...inlineMarkdown('plain'));
+    render(jsx(InlineMarkdown, { text: 'plain' }), div);
     expect(div.innerHTML).toBe('plain');
   });
 
   test('how long ago', async () => {
-    const { ago } = await import('../src/client/manager/reviewPage');
+    const { ago } = await import('../src/client/manager/relativeTime');
     const now = 10 * 86_400_000;
     expect(ago(undefined, now)).toBe('');
     expect(ago(now - 59_000, now)).toBe('just now');
