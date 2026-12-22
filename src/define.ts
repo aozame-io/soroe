@@ -18,6 +18,42 @@ export type StoriesEntry =
   | string
   | { directory: string; files?: string | undefined; titlePrefix?: string | undefined };
 
+export type IndexerOptions = {
+  /** The title of the file's entries: `userTitle` behind the `titlePrefix`, or the auto-title. */
+  makeTitle: (userTitle?: string) => string;
+};
+
+/** One entry an indexer returns (Storybook's `IndexInput`). */
+export type IndexInput = {
+  type: 'story' | 'docs';
+  /** The export to render. */
+  exportName: string;
+  /** The module with the export. Default: the indexed file. `virtual:` paths need a bundler plugin. */
+  importPath?: string | undefined;
+  /** Default: from `exportName`. */
+  name?: string | undefined;
+  /** Default: the auto-title. */
+  title?: string | undefined;
+  /** The meta's `id`, when it has one. */
+  metaId?: string | undefined;
+  /** The tags of the meta followed by the story's. */
+  tags?: string[] | undefined;
+  /** The tags of the meta alone, for docs pages. Default: `tags` of the first entry. */
+  metaTags?: string[] | undefined;
+  /** The entry's id. Default: from `metaId` or `title`, and `exportName`. */
+  __id?: string | undefined;
+  /** `'test'` for a test shown under the story `parent`. */
+  subtype?: 'story' | 'test' | undefined;
+  parent?: string | undefined;
+  parentName?: string | undefined;
+};
+
+/** Reads the files whose path matches `test` into index entries (Storybook's `Indexer`). */
+export type Indexer = {
+  test: RegExp;
+  createIndex: (fileName: string, options: IndexerOptions) => Promise<IndexInput[]>;
+};
+
 export type UserConfig = {
   /**
    * Where the stories are. Auto-titles are the path after the entry's folder (for a glob, the part
@@ -86,10 +122,18 @@ export type UserConfig = {
    */
   addons?: AddonEntry[] | undefined;
   /**
+   * Indexers for other story formats, as Storybook's `experimental_indexers` in main.ts:
+   * `(existing) => [...existing, { test: /\.widgets\.ts$/, createIndex }]`. The first one whose
+   * `test` matches a file of `stories` reads it.
+   */
+  experimental_indexers?:
+    | Indexer[]
+    | ((existing: Indexer[]) => Indexer[] | Promise<Indexer[]>)
+    | undefined;
+  /**
    * The framework, as Storybook's `framework` in main.ts: an addon entry (usually a preset file)
-   * whose preview annotations come before every addon's and the project's. The meta-framework
-   * presets (`...sveltekit()`) set it. A renderer's name, or a Storybook framework package that is
-   * one here, picks the renderer: `{ name: 'react', options: { strictMode: true } }`.
+   * whose preview annotations come before every addon's and the project's. Set by the framework
+   * presets (`...sveltekit()`), not by hand.
    */
   framework?: AddonEntry | undefined;
   /**
@@ -118,32 +162,15 @@ export type UserConfig = {
   /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
    * Works with soroe and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
-   * `false` or `{ disable: true }` turns a ref off. Dependencies whose `package.json` has a `storybook.url` are added by
-   * themselves, under their package name.
+   * `false` turns a ref off.
    */
-  refs?: Record<string, RefConfig | { disable: boolean } | false> | undefined;
-  /** Storybook's `security` options for the dev server. */
-  security?: SecurityOptions | undefined;
+  refs?: Record<string, RefConfig | false> | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
   /** Storybook's `build` options: `test` is what `build --test` leaves out (all on by default). */
   build?: { test?: TestBuildOptions | undefined } | undefined;
   /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
   logLevel?: LogLevel | undefined;
-};
-
-/** Storybook's `security` in main.ts. */
-type SecurityOptions = {
-  /**
-   * Lets any website show the dev server in a frame. By default only pages of the dev server itself
-   * and of `localhost` can. Static builds are never restricted.
-   */
-  insecureRemoteIframeEmbed?: boolean | undefined;
-  /**
-   * Accepted so that a main.ts can be copied, but without effect: the catalog UI and the canvas are
-   * always on one origin and only talk to each other.
-   */
-  insecureIframeMessaging?: boolean | undefined;
 };
 
 /** `previewHead` / `previewBody` / `managerHead`: HTML, or a function from the HTML so far to the new HTML. */

@@ -21,7 +21,6 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | Option                       | Applies to       | Meaning                                                                                           |
 | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
 | `--cwd <dir>`                | all              | Project root (default: the current directory)                                                     |
-| `-c, --config-dir <dir>`     | all but `init`   | Folder with `soroe.config.*`, `preview.*` and `manager.*` ([below](#a-config-folder))             |
 | `-p, --port <n>`             | `dev`, `preview` | Port (default 6006, or `port` in the config)                                                      |
 | `--host <host>`              | `dev`, `preview` | Host name to listen on (default `localhost`)                                                      |
 | `-o, --out <dir>`            | `build`          | Output folder                                                                                     |
@@ -31,7 +30,6 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `--exact-port`               | `dev`            | Fails when the port is taken (by default the next free port is used)                              |
 | `--https`                    | `dev`, `preview` | Serves over HTTPS, with `--ssl-cert <file>` and `--ssl-key <file>` (and `--ssl-ca <file>`)        |
 | `--docs`                     | `dev`, `build`   | Only docs pages in the sidebar (`docs.docsMode`)                                                  |
-| `--preview-only`             | `dev`, `build`   | The canvas without the catalog UI ([below](#preview-only))                                        |
 | `--test`                     | `build`          | Leaves docs pages and docgen out, for a catalog that only runs tests (`build.test` in the config) |
 | `--ci`                       | `dev`, `preview` | CI mode: never opens a browser                                                                    |
 | `--smoke-test`               | `dev`            | Exits once the server has started: 0, or 1 when stories failed to index                           |
@@ -63,34 +61,9 @@ Run it with `bunx soroe`, `npx soroe`, `pnpm exec soroe` or `yarn soroe`.
 | `SOROE_DEBUG`         | `1` prints which Bun was chosen                                                                     |
 | `SOROE_GOOGLE_FONTS`  | `off` stops `next/font/google` from adding Google Fonts links                                       |
 
-## A config folder
+## Not yet supported
 
-By default the config is `soroe.config.*` in the project root, with the preview and manager files in
-`.soroe/`. `--config-dir` reads all three from one folder instead, for a project with several catalogs:
-
-```text
-.catalogs/
-  marketing/   soroe.config.ts  preview.ts
-  product/     soroe.config.ts  preview.ts  manager.ts
-```
-
-```sh
-bunx soroe dev --config-dir .catalogs/product
-```
-
-The folder is relative to the project root (`--cwd`), and several catalogs can run at the same time.
-**Differs from Storybook:** paths inside the config (`stories`, `staticDirs`...) still start at the
-project root, not at the config folder. `testAllStories` and `soroeTest` take the folder as `configDir`.
-
-## Preview only
-
-`--preview-only` skips the catalog UI. `dev` then serves `iframe.html` alone, and
-`iframe.html?navigator=true` shows a plain list of the stories beside the canvas; `--open` opens that
-page. `build` writes everything except `index.html` and its assets, which is enough for
-[embedded stories](../sharing/embed.md) and tests.
-
-## Differs from Storybook
-
-`-h` is help here, not `--host`. `--no-open` is accepted and
+Storybook's `--preview-only` and `-c, --config-dir` (the config is always
+`soroe.config.*` in `--cwd`). `-h` is help here, not `--host`. `--no-open` is accepted and
 ignored, as in Storybook 11. Commands that upgrade or repair a Storybook installation
 (`upgrade`, `migrate`, `automigrate`, `doctor`, `add`, `remove`, `info`) have no equivalent.

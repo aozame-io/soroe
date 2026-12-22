@@ -10,6 +10,7 @@ import type { experimental_AstroContainer } from 'astro/container';
 import type { loadRenderers as LoadRenderersFn } from 'astro/virtual-modules/container.js';
 
 import type { ResolvedConfig } from '../../config';
+import { isVirtual } from '../../customIndexer';
 import { isRecord } from '../../guards';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
@@ -203,11 +204,12 @@ async function storyRequests(file: string): Promise<AstroRequest[]> {
 /** Static build: the HTML of every Astro story with its initial args, as `astro/<key>.json`. */
 export async function prerenderAstro(
   config: ResolvedConfig,
-  storyFiles: string[],
+  modules: string[],
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (!usesAstro(config)) return out;
   register();
+  const storyFiles = modules.filter((f) => !isVirtual(f));
   const sources = await Promise.all(storyFiles.map((f) => Bun.file(f).text()));
   const files = storyFiles.filter((_, i) => sources[i]?.includes('.astro') === true);
   const perFile = await Promise.all(files.map((f) => storyRequests(f)));

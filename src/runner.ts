@@ -8,7 +8,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { StoryResult } from './client/preview/recorder';
-import type { ConfigOverrides } from './config';
+import type { UserConfig } from './config';
 import { collectCoverage, startCoverage } from './coverage/collect';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
@@ -27,7 +27,7 @@ import {
   type ScreenshotOptions,
 } from './visualRunner';
 
-export type TestOptions = ConfigOverrides & {
+export type TestOptions = Partial<UserConfig> & {
   cwd?: string | undefined;
   /** Only run stories whose id or title contains this text. */
   filter?: string | undefined;
@@ -215,13 +215,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
   const views: Bun.WebView[] = [];
   try {
-    const built = await buildStatic({
-      ...buildOptions,
-      previewOnly: true,
-      outDir,
-      quiet: true,
-      coverage,
-    });
+    const built = await buildStatic({ ...buildOptions, outDir, quiet: true, coverage });
     const { index } = built;
     const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });

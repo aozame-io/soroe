@@ -14,7 +14,7 @@ import type { Args, RenderResult } from '../../types';
 import { withFramework } from '../shared';
 import { asyncElement, isAsyncComponent } from './asyncComponents';
 
-export { configure, fastRefresh } from '../../renderers/react';
+export { fastRefresh } from '../../renderers/react';
 
 export const { render, unmount, sourceSnippet } = withFramework({
   render: reactRender,

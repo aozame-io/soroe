@@ -18,7 +18,6 @@ plugins = ["@soroe/soroe/nextjs/plugin"]
 env = "NEXT_PUBLIC_*"
 ```
 
-`nextjs({ strictMode: true })` renders the stories inside React's `<StrictMode>`.
 The preset looks for stories in `app/`, `src/`, `components/` and `ui/`. Start the dev server from the
 project folder, because that is where the plugin list in `bunfig.toml` is read. If you use Tailwind
 CSS, add `"bun-plugin-tailwind"` to the same list (see [Styling and CSS](../../configure/styling-and-css.md)).

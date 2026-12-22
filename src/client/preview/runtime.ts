@@ -9,7 +9,7 @@ import { isRecord } from '../../guards';
 import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
-import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
+import type { Args, RendererModule, StoryIndex } from '../../types';
 import { parseArgsParam } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
@@ -25,8 +25,6 @@ import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
   renderer: RendererModule;
-  /** `framework.options` from the config. */
-  settings?: RendererSettings;
   preview: unknown;
   /** Default exports of the addons' preview halves, in config order. */
   addons?: unknown[];
@@ -72,7 +70,6 @@ const entriesOf = (index: StoryIndex, paths: Set<string>): string =>
 
 export async function start(options: PreviewOptions): Promise<Preview> {
   const { renderer } = options;
-  renderer.configure?.(options.settings ?? {});
   const addons = options.addons ?? [];
   setFeatures(options.features ?? {});
   setHiddenFromAutodocs(options.hideFromAutodocs ?? []);
@@ -201,10 +198,6 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   // Standalone mode: iframe.html?id=button--primary&args=...
   const params = new URLSearchParams(globalThis.location.search);
   const id = params.get('id');
-  if (params.get('navigator') === 'true') {
-    const { showNavigator } = await import('./navigator');
-    showNavigator(entries, id);
-  }
   if (id !== null) {
     const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
     const args: Args = parseArgsParam(params.get('args'));

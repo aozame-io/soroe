@@ -10,6 +10,8 @@
  * plugins = ["@soroe/soroe/plugins/svelte"]
  * ```
  *
+ * Story files written in Svelte (`*.stories.svelte`) become CSF modules (svelteCsf).
+ *
  * `<script lang="ts">` is handled by the Svelte compiler itself. Component CSS is
  * injected by the component at runtime (`css: 'injected'`). As with `vite-plugin-svelte`, packages
  * resolve through their `svelte` export condition first (component libraries that ship only it).
@@ -22,8 +24,10 @@ import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { cached } from '../compileCache';
 import { pluginRoot } from '../frameworks/pluginRoot';
-import { packageDir, resolveExports } from '../frameworks/singleCopy';
+import { packageDir, resolveExports, setupSingleCopy } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
+import { hotStory } from '../storyHot';
+import { compileSvelteStories, isStoriesFile } from '../svelteCsf/compile';
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
 
@@ -74,16 +78,15 @@ export function setupSvelte(build: PluginBuilder): void {
   build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
     const source = await Bun.file(path).text();
     // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modernAst: true の版。重なった宣言の 1 つが非推奨なだけ
-    const { compile, VERSION } = await import('svelte/compiler');
-    return cached(root, ['svelte', VERSION, path, source], () => {
-      const result = compile(source, {
-        filename: path,
-        generate: 'client',
-        css: 'injected',
-        modernAst: true,
-      });
-      return { contents: result.js.code, loader: 'js' };
-    });
+    const { compile, parse, VERSION } = await import('svelte/compiler');
+    const js = (code: string): string =>
+      compile(code, { filename: path, generate: 'client', css: 'injected', modernAst: true }).js
+        .code;
+    const compiled = await cached(root, ['svelte', VERSION, path, source], () => ({
+      contents: isStoriesFile(path) ? compileSvelteStories(source, path, parse, js) : js(source),
+      loader: 'js',
+    }));
+    return { ...compiled, contents: hotStory(compiled.contents, path) };
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {
     const source = await Bun.file(path).text();
@@ -96,6 +99,13 @@ export function setupSvelte(build: PluginBuilder): void {
   });
 }
 
-const sveltePlugin: BunPlugin = { name: 'soroe:svelte', setup: setupSvelte };
+const sveltePlugin: BunPlugin = {
+  name: 'soroe:svelte',
+  setup(build) {
+    // soroe's own Svelte components (svelteCsf) use the project's copy of svelte
+    setupSingleCopy(build);
+    setupSvelte(build);
+  },
+};
 
 export default sveltePlugin;

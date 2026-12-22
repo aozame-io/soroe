@@ -399,17 +399,10 @@ describe('preview runtime', () => {
     ]);
   });
 
-  /** Waits for the page itself: how long 14 stories take depends on the machine's load. */
-  const docsRendered = async (count: number): Promise<void> => {
-    const deadline = Date.now() + 4000;
-    // oxlint-disable-next-line no-await-in-loop -- 描画が終わるまで順にポーリングする
-    while (posted('docsRendered').length < count && Date.now() < deadline) await flush(5);
-  };
-
   test('docs pages: generated, standalone markdown, and docs view mode of a story', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });
-    await docsRendered(1);
+    await flush(50);
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.hidden).toBe(false);
     expect(root().hidden).toBe(true);
@@ -422,7 +415,7 @@ describe('preview runtime', () => {
 
     // Globals re-render the whole docs page.
     deliver({ type: 'setGlobals', globals: { grid: true } });
-    await docsRendered(2);
+    await flush(50);
     expect(posted('docsRendered')).toHaveLength(2);
 
     // "Open ↗" asks the manager to navigate.

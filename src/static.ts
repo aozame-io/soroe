@@ -45,14 +45,14 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   // Every generated file has to exist before either bundle starts: otherwise the one that starts
   // first can cache the folder without the other's entry ("Could not resolve ./../preview.ts").
   const page = await writePreviewHtml(config, files);
-  if (!config.previewOnly) await writeManagerEntry(config);
+  await writeManagerEntry(config);
   // Storybook 11's manifests for AI agents (`features.componentsManifest`, on unless `false`),
   // read from the sources while Bun bundles
   const manifests =
     config.features.componentsManifest === false ? undefined : buildManifests(config, index);
   const [preview, manager, astro] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
-    config.previewOnly ? undefined : buildManager(config),
+    buildManager(config),
     prerenderAstro(config, files),
   ]);
 
@@ -70,10 +70,10 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     written.push(path);
   };
   await Promise.all([
-    ...(manager === undefined ? [] : [write('index.html', managerHtml(config, false, manager))]),
+    write('index.html', managerHtml(config, false, manager)),
     write('iframe.html', preview.html),
     write('index.json', JSON.stringify(index)),
-    ...[...(manager?.files ?? []), ...preview.files].map(([path, blob]) => write(path, blob)),
+    ...[...manager.files, ...preview.files].map(([path, blob]) => write(path, blob)),
     ...[...astro].map(([path, json]) => write(path, json)),
     ...[...((await manifests) ?? [])].map(([path, text]) => write(path, text)),
   ]);

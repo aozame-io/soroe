@@ -32,8 +32,7 @@ bunx soroe skills --all            # every skill
 bunx soroe skills ui-review --mcp  # naming the dev server's MCP tools instead of commands
 ```
 
-The skills are written for the project in `--cwd` (default: the current directory; `--config-dir` as
-in the [CLI](../api/cli.md#a-config-folder)):
+The skills are written for the project in `--cwd` (default: the current directory):
 `write-stories` names its preview file, uses CSF Factories when the preview calls `definePreview`,
 plain `Meta` / `StoryObj` types in TypeScript, and MSW's `beforeEach({ msw })` only when
 the project has the [msw addon](../writing-stories/mocking-data-and-modules/mocking-network-requests.md); `setup` starts with a table of the project (renderer,

@@ -1,8 +1,8 @@
 import { isAbsolute, join, resolve } from 'node:path';
 
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
-import { autoRefs } from './autoRefs';
 import { coverageOptions, type CoverageFilter } from './coverage/report';
+import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type {
   AddonEntry,
   Features,
@@ -11,24 +11,22 @@ import type {
   TestBuildOptions,
   UserConfig,
 } from './define';
-import { detectRenderer } from './detectRenderer';
-import { frameworkRenderer, strictMode } from './frameworkOptions';
 import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
-import { toRefConfigs, toRefs, type Ref } from './refs';
+import { toRefs, type Ref } from './refs';
 import { resolveStaticDirs, type StaticDir } from './staticDirs';
 import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
+export type { UserConfig } from './define';
+
 export type ResolvedConfig = {
   root: string;
   configFile?: string | undefined;
-  /** Absolute `--config-dir`, when the config is not in `root` itself. */
-  configDir?: string | undefined;
   preview?: string | undefined;
   /** Manager UI file (`addons.setConfig`), like `.storybook/manager.ts`. */
   manager?: string | undefined;
@@ -43,12 +41,6 @@ export type ResolvedConfig = {
   /** `build --test`: the docs pages left out (Storybook's `build.test`). */
   testBuild: { disableMDXEntries: boolean; disableAutoDocs: boolean } | undefined;
   define: Record<string, string>;
-  /** `--preview-only`: no manager UI, only `iframe.html`. */
-  previewOnly: boolean;
-  /** Storybook's `framework.options.strictMode` (React). */
-  strictMode: boolean;
-  /** Storybook's `security.insecureRemoteIframeEmbed` (dev server). */
-  insecureRemoteIframeEmbed: boolean;
   /** Absolute path to the renderer module. */
   rendererPath: string;
   /**
@@ -83,6 +75,8 @@ export type ResolvedConfig = {
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
   addons: ResolvedAddon[];
+  /** `experimental_indexers` of the addon presets, then of the config. */
+  indexers: IndexerHook[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
@@ -134,31 +128,18 @@ async function firstExisting(root: string, names: string[]): Promise<string | un
   return name === undefined ? undefined : join(root, name);
 }
 
-/** File names in a `--config-dir`, as in Storybook's `.storybook`. */
-const inDir = (name: string): string[] => ['ts', 'tsx', 'js', 'mjs'].map((e) => `${name}.${e}`);
-
-/** Command-line settings on top of the config. */
+/** Command-line settings on top of the config: `--docs` and `build --test`. */
 export type ConfigOverrides = Partial<UserConfig> & {
   docsMode?: boolean | undefined;
   test?: boolean | undefined;
-  previewOnly?: boolean | undefined;
-  /**
-   * `--config-dir`: the folder with `soroe.config.*`, `preview.*` and `manager.*`, like Storybook's
-   * `.storybook` (relative to the root). Paths in the config still start at the root.
-   */
-  configDir?: string | undefined;
 };
 
 export async function loadConfig(
   rootArg = process.cwd(),
-  { docsMode, test, previewOnly, configDir, ...overrides }: ConfigOverrides = {},
+  { docsMode, test, ...overrides }: ConfigOverrides = {},
 ): Promise<ResolvedConfig> {
   const root = resolve(rootArg);
-  const inRoot = configDir === undefined || resolve(root, configDir) === root;
-  const dir = inRoot ? root : resolve(root, configDir);
-  const configFile = await firstExisting(dir, CONFIG_FILES);
-  if (!inRoot && configFile === undefined)
-    throw new Error(`No soroe.config.ts (or .tsx, .js, .mjs) in ${dir} (--config-dir)`);
+  const configFile = await firstExisting(root, CONFIG_FILES);
   // cache-bust so that `dev` can reload the config
   const mod: unknown =
     configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
@@ -168,22 +149,14 @@ export async function loadConfig(
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
   const preview =
-    user.preview === undefined
-      ? await firstExisting(dir, inRoot ? PREVIEW_FILES : inDir('preview'))
-      : abs(user.preview);
+    user.preview === undefined ? await firstExisting(root, PREVIEW_FILES) : abs(user.preview);
   const manager =
-    user.manager === undefined
-      ? await firstExisting(dir, inRoot ? MANAGER_FILES : inDir('manager'))
-      : abs(user.manager);
-  const fromFramework = frameworkRenderer(user.framework, isBuiltinRenderer);
-  const rendererName = user.renderer ?? fromFramework ?? (await detectRenderer(root));
+    user.manager === undefined ? await firstExisting(root, MANAGER_FILES) : abs(user.manager);
+  const rendererName = user.renderer ?? (await detectRenderer(root));
   const rendererPath = resolveRenderer(rendererName, abs);
   const addons = await resolveAddons(
     root,
-    [
-      ...(user.framework === undefined || fromFramework !== undefined ? [] : [user.framework]),
-      ...(user.addons ?? []),
-    ].filter(
+    [...(user.framework === undefined ? [] : [user.framework]), ...(user.addons ?? [])].filter(
       (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),
     ),
     user.features ?? {},
@@ -197,7 +170,6 @@ export async function loadConfig(
   return {
     root,
     configFile,
-    configDir: inRoot ? undefined : dir,
     stories: storySpecs.map((s) => s.glob),
     docs,
     titleSpecs: [...storySpecs, ...docs.map((d) => toTitleSpec(d))],
@@ -216,9 +188,6 @@ export async function loadConfig(
     docsDefaultName: docsOptions.defaultName ?? 'Docs',
     docsMode: docsMode ?? docsOptions.docsMode === true,
     testBuild: test === true ? testBuild(user.build?.test) : undefined,
-    previewOnly: previewOnly === true,
-    strictMode: strictMode(user.framework),
-    insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,
     mocks: await resolveMocks(root, user.mocks ?? [], preview),
@@ -232,19 +201,19 @@ export async function loadConfig(
       !(test === true && (user.build?.test?.disableDocgen ?? true)),
     managerMode: user.managerMode ?? 'light',
     addons,
-    // As in Storybook, a catalog built for tests composes nothing
-    refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
+    indexers: [
+      ...addons.flatMap((a) => (a.indexers === undefined ? [] : [a.indexers])),
+      ...[toIndexerHook(user.experimental_indexers)].filter((h) => h !== undefined),
+    ],
+    refs: toRefs(user.refs),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),
     visualReportDir: abs(user.visual?.reportDir ?? 'catalog-visual-report'),
-    // Each config folder has its own generated files, so that two catalogs of one project can run at once
-    cacheDir: join(root, 'node_modules', '.cache', 'soroe', ...(inRoot ? [] : [hashOf(dir)])),
+    cacheDir: join(root, 'node_modules', '.cache', 'soroe'),
     logLevel: user.logLevel,
   };
 }
-
-const hashOf = (dir: string): string => `config-${Bun.hash(dir).toString(36)}`;
 
 function testBuild(o: TestBuildOptions | undefined): ResolvedConfig['testBuild'] {
   return {
@@ -259,6 +228,29 @@ function resolveRenderer(name: string, abs: (p: string) => string): string {
   if (isBuiltinRenderer(name)) return BUILTIN_RENDERERS[name];
   return name.startsWith('.') || isAbsolute(name) ? abs(name) : name;
 }
+
+async function detectRenderer(root: string): Promise<RendererName> {
+  const file = Bun.file(join(root, 'package.json'));
+  if (!(await file.exists())) return 'vanilla';
+  const pkg: unknown = await file.json();
+  if (!isRecord(pkg)) return 'vanilla';
+  const deps = {
+    ...(isRecord(pkg['dependencies']) ? pkg['dependencies'] : {}),
+    ...(isRecord(pkg['devDependencies']) ? pkg['devDependencies'] : {}),
+  };
+  // The first match wins: meta-frameworks often pull in a second one (e.g. preact/compat for React)
+  const detected = DETECT.find(([, needs]) => needs.every((dep) => dep in deps));
+  return detected?.[0] ?? 'vanilla';
+}
+
+const DETECT: [RendererName, string[]][] = [
+  ['react', ['react', 'react-dom']],
+  ['preact', ['preact']],
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['lit', ['lit']],
+  ['hono', ['hono']],
+];
 
 /** `[serve.static] plugins` from `<root>/bunfig.toml`, resolved against the project. */
 export async function bunfigPlugins(root: string): Promise<string[]> {

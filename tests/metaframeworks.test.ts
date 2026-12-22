@@ -53,7 +53,7 @@ describe('presets', () => {
     expect(nuxt().renderer).toEndWith('nuxt/renderer.ts');
     expect(sveltekit().stories?.[0]).toEqual({
       directory: 'src/lib',
-      files: '**/*.stories.{ts,js}',
+      files: '**/*.stories.{ts,js,svelte}',
     });
   });
 });

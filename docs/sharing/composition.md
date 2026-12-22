@@ -27,32 +27,4 @@ export default defineConfig({
   panel offers a link to open the story there.
 - A ref that cannot be loaded is left out of the sidebar, with a warning in the browser console.
 
-- Without a `title`, the label is made from the key (`design-system` becomes "Design System").
-- `build --test` and `soroe test` leave composed catalogs out.
-- A **dev server** can only be composed by a catalog on the same machine, unless it sets
-  [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security).
-
-## Catalogs of your dependencies
-
-A package can say where its catalog is published, in its `package.json`:
-
-```json
-{
-  "name": "@acme/design-system",
-  "storybook": { "title": "Acme design system", "url": "https://design.example.com" }
-}
-```
-
-Projects that list the package in `dependencies` or `devDependencies` then show that catalog without
-any configuration. To leave it out, or to point it somewhere else, use the package name as the key:
-
-```ts file=soroe.config.ts project=dependencies
-import { defineConfig } from '@soroe/soroe';
-
-export default defineConfig({
-  refs: {
-    '@acme/design-system': { disable: true },
-    '@acme/icons': { title: 'Icons (local)', url: 'http://localhost:7007' },
-  },
-});
-```
+**Not yet supported:** composing catalogs found in your dependencies' `package.json` automatically.

@@ -109,15 +109,14 @@ bunx soroe tools inspect screenshot --storyId components-button--primary --viewp
 
 ## Options
 
-| Option                    | What it does                                                                                             |
-| ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `--cwd <path>`            | Project directory of the catalog (default: the current directory)                                        |
-| `-c, --config-dir <path>` | Folder with the config, inside the project directory ([CLI](../api/cli.md#a-config-folder))              |
-| `-p, --port <number>`     | Port of the running dev server, for `stories preview` and `review create` (default: the config's `port`) |
-| `--input <object>`        | The tool's arguments as one JSON object; `--key value` flags override it                                 |
-| `--json`                  | Prints the result's data as JSON instead of Markdown                                                     |
-| `-o, --output <path>`     | Writes the result to a file instead of stdout                                                            |
-| `-h, --help`              | Lists the tools, or with a tool, shows its description and arguments                                     |
+| Option                | What it does                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--cwd <path>`        | Project directory of the catalog (default: the current directory)                                        |
+| `-p, --port <number>` | Port of the running dev server, for `stories preview` and `review create` (default: the config's `port`) |
+| `--input <object>`    | The tool's arguments as one JSON object; `--key value` flags override it                                 |
+| `--json`              | Prints the result's data as JSON instead of Markdown                                                     |
+| `-o, --output <path>` | Writes the result to a file instead of stdout                                                            |
+| `-h, --help`          | Lists the tools, or with a tool, shows its description and arguments                                     |
 
 Flag values are read as JSON when they parse (`--withStoryIds true` is a boolean), except for
 arguments that take a string (`--id 123` is the id `"123"`).
@@ -127,8 +126,8 @@ tell agents when to run these tools.
 
 **Not yet supported:** composed catalogs (`refs`) are not listed.
 
-**Differs from Storybook:** there is no `--attach` option: the tools always read
-the project themselves (`--port` only says where the dev server runs).
+**Differs from Storybook:** there are no `--attach` or `--config-dir` options: the tools
+always read the project in `--cwd` themselves (`--port` only says where the dev server runs).
 The `stories` tools follow the static imports of the
 story files (read by soroe, no dev server needed) where Storybook asks Vite's module graph. The
 review lives in the dev server's memory, so restarting `soroe dev` clears it.

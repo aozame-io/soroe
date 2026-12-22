@@ -1,11 +1,12 @@
 /** Reads `soroe.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 import { toAddons, toFeatures } from './addonResolve';
+import { applyIndexers, toIndexerHook } from './customIndexer';
 import type { HtmlOption, UserConfig, VisualConfig } from './define';
 import { publicEnv } from './frameworks/env';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { isLogLevel } from './log';
 import { toMockSpecs } from './mocking/modules';
-import { toRefConfigs } from './refs';
+import { toRefs } from './refs';
 import { toStaticDirEntries } from './staticDirs';
 import { toStoriesEntries } from './storiesSpec';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -32,6 +33,7 @@ export function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
+    experimental_indexers: toIndexers(value['experimental_indexers']),
     framework: toAddons([value['framework']])?.[0],
     features: toFeatures(value['features']),
     tags: toTagsOptions(value['tags']),
@@ -43,12 +45,18 @@ export function toUserConfig(value: unknown): UserConfig {
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
         : undefined,
-    refs: toRefConfigs(value['refs']),
-    security: toSecurity(value['security']),
+    refs: isRecord(value['refs'])
+      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
+      : undefined,
     visual: toVisualConfig(value['visual']),
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
     build: toBuild(value['build']),
   };
+}
+
+function toIndexers(value: unknown): UserConfig['experimental_indexers'] {
+  const hook = toIndexerHook(value);
+  return hook === undefined ? undefined : (existing) => applyIndexers(existing, [hook]);
 }
 
 function toVisualConfig(value: unknown): VisualConfig | undefined {
@@ -120,11 +128,6 @@ export function envDefines(root: string, option: UserConfig['env']): Record<stri
   return Object.fromEntries(
     Object.entries(env).map(([k, v]) => [`process.env.${k}`, JSON.stringify(v)]),
   );
-}
-
-function toSecurity(value: unknown): UserConfig['security'] {
-  if (!isRecord(value)) return undefined;
-  return { insecureRemoteIframeEmbed: value['insecureRemoteIframeEmbed'] === true };
 }
 
 function toBuild(value: unknown): UserConfig['build'] {

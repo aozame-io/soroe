@@ -153,12 +153,7 @@ async function testRun(project: Project, input: Input): Promise<RunData> {
   const picked = await pick(project, input);
   if ('status' in picked) return picked;
   try {
-    const summary = await testRunner.run({
-      cwd: project.root,
-      configDir: project.configDir,
-      only: picked.ids,
-      quiet: true,
-    });
+    const summary = await testRunner.run({ cwd: project.root, only: picked.ids, quiet: true });
     return {
       status: 'completed',
       result: toResult(summary, input.a11y),
