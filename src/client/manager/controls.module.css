@@ -1,0 +1,136 @@
+/* The controls table: the Controls panel, and <Controls> on docs pages */
+.controls {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.controls th {
+  position: sticky;
+  top: 0;
+  z-index: var(--soroe-layer-raised);
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.controls td {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.controls .category td {
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  background: var(--soroe-surface-hover);
+}
+
+.controls .col-name {
+  width: 18%;
+  font-weight: var(--soroe-weight-medium);
+  white-space: nowrap;
+}
+
+.controls:not(.is-expanded) .col-name {
+  width: 30%;
+}
+
+.is-changed .col-name span:first-child {
+  color: var(--soroe-accent);
+}
+
+.is-changed .col-name span:first-child::after {
+  content: " •";
+}
+
+.controls .col-desc {
+  width: 30%;
+  color: var(--soroe-text-muted);
+}
+
+.controls .col-default {
+  width: 14%;
+  color: var(--soroe-text-muted);
+}
+
+.col-control {
+  width: 48%;
+}
+
+.is-expanded .col-control {
+  width: 34%;
+}
+
+.controls .col-reset {
+  width: 36px;
+  text-align: right;
+}
+
+/* Per-arg reset: only for changed rows (hidden also removes it from the tab order) */
+tbody tr:not(.is-changed) .col-reset button {
+  visibility: hidden;
+}
+
+.required {
+  margin-left: var(--soroe-space-2xs);
+  color: var(--soroe-danger);
+}
+
+.type code {
+  display: inline-block;
+  padding: 0 var(--soroe-space-xs);
+  margin-top: var(--soroe-space-2xs);
+  font-size: var(--soroe-text-s);
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-s);
+}
+
+.row {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.range-value {
+  min-width: 32px;
+  font-family: var(--soroe-font-mono);
+  color: var(--soroe-text-muted);
+}
+
+.color input[type="color"] {
+  width: 32px;
+  height: var(--soroe-control-m);
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.color input:not([type="color"]) {
+  max-width: 140px;
+  font-family: var(--soroe-font-mono);
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+/* The panel in a narrow window; a docs page scrolls the table sideways instead */
+@media (width <= 760px) {
+  .controls:not([data-docs]) :is(.col-desc, .col-default) {
+    display: none;
+  }
+}

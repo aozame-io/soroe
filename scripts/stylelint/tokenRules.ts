@@ -4,7 +4,7 @@
  *
  *   soroe/token-values   色・文字・余白・角丸・影・重なり順・動きの長さを、値で直に書かせない
  *   soroe/known-tokens   無いトークンと、元の値（--soroe-base-*）を使わせない。トークンを上書きさせない
- *   soroe/modules-only   ふつうの CSS と :global を書かせない
+ *   soroe/modules-only   ふつうの CSS と :global を書かせない（Storybook の sb-unstyled を避けるときだけは通す）
  */
 /* oxlint-disable node/no-sync -- Stylelint が設定を読むときに 1 回だけ */
 import { readFileSync } from 'node:fs';
@@ -125,8 +125,9 @@ const modulesOnly = rule('soroe/modules-only', (root, report) => {
   const { first } = root;
   if (!file.endsWith('.module.css') && first !== undefined)
     report(first, 'スタイルは CSS Modules（*.module.css）に書く');
+  // 利用者が「ここは Docs の見た目を当てない」と書くクラス。Storybook と同じ名前で、ハッシュを付けられない
   root.walkRules((node) => {
-    if (/:global\b/u.test(node.selector))
+    if (/:global\b/u.test(node.selector.replaceAll(':global(.sb-unstyled *)', '')))
       report(node, ':global を使わない。部品に引数かクラスを足す');
   });
 });

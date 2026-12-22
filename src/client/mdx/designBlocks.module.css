@@ -1,0 +1,174 @@
+/* style-guide blocks (ColorPalette, IconGallery, Typeset) */
+.color-palette {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--soroe-text-m);
+  line-height: 20px;
+}
+
+.color-heading {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--soroe-space-xl);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+}
+
+.color-name,
+.color-description {
+  flex: 0 0 30%;
+}
+
+.color-swatches,
+.swatches,
+.swatch-specimen,
+.swatch,
+.swatch-label {
+  flex: 1;
+}
+
+.color-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.color-description {
+  margin-top: var(--soroe-space-xs);
+}
+
+.color-title {
+  font-weight: var(--soroe-weight-bold);
+}
+
+.color-subtitle {
+  color: var(--soroe-text-muted);
+}
+
+.swatch-specimen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--soroe-space-3xl);
+}
+
+/* the stripes show through a color that is not opaque */
+.swatch-colors {
+  display: flex;
+  height: 50px;
+  margin-bottom: var(--soroe-space-xs);
+  overflow: hidden;
+  background: repeating-linear-gradient(
+      -45deg,
+      var(--soroe-border),
+      var(--soroe-border) 1px,
+      var(--soroe-surface) 1px,
+      var(--soroe-surface) 16px
+    )
+    padding-box;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.swatch {
+  background: var(--swatch);
+}
+
+.swatch-labels {
+  display: flex;
+}
+
+.swatch-label {
+  overflow: hidden;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  line-height: 1;
+  color: var(--soroe-text-muted);
+  text-align: center;
+}
+
+.swatch-label > div {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swatch-label span {
+  display: block;
+  margin-top: var(--soroe-space-2xs);
+}
+
+.icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-auto-rows: 50px;
+  grid-auto-flow: row dense;
+  gap: var(--soroe-space-m) var(--soroe-space-xl);
+}
+
+.icon-item {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+}
+
+.icon-specimen {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.icon-specimen > img,
+.icon-specimen > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-label {
+  display: -webkit-box;
+  margin-left: var(--soroe-space-m);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: 2;
+  font-size: var(--soroe-text-s);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+}
+
+.typeset {
+  padding: var(--soroe-space-3xl) var(--soroe-space-xl);
+  margin: var(--soroe-space-2xl) 0 var(--soroe-space-3xl);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.type-specimen {
+  display: flex;
+  align-items: baseline;
+}
+
+.type-specimen:not(:last-child) {
+  margin-bottom: var(--soroe-space-xl);
+}
+
+.type-label {
+  margin-right: var(--soroe-space-3xl);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.type-sample {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+  white-space: nowrap;
+}

@@ -1,9 +1,12 @@
-import { checkedOf, h, valueOf } from '#ui/dom';
+import { checkedOf, cx, h, toggleClass, valueOf } from '#ui/dom';
 import { muted } from '#ui/feedback';
 
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t } from '../i18n';
+
+import f from '#ui/field.module.css';
+import s from './controls.module.css';
 
 type Set = (value: unknown) => void;
 type Input = {
@@ -27,10 +30,10 @@ function label(config: ControlConfig, option: unknown): string {
 }
 
 function booleanInput({ id, value, set }: Input): HTMLElement {
-  const words = h('span', { class: 'soroe-switch-label' }, value === true ? 'True' : 'False');
+  const words = h('span', null, value === true ? 'True' : 'False');
   return h(
     'label',
-    { class: 'soroe-switch' },
+    { class: f['switch'] },
     h('input', {
       type: 'checkbox',
       id,
@@ -40,18 +43,18 @@ function booleanInput({ id, value, set }: Input): HTMLElement {
         set(checkedOf(e));
       },
     }),
-    h('span', { class: 'soroe-switch-track' }),
+    h('span', { class: f['switch-track'] }),
     words,
   );
 }
 
 function numberInput({ id, value, config, set }: Input): HTMLElement {
   const range = config.type === 'range';
-  const out = range ? h('output', { class: 'soroe-range-value' }, text(value)) : null;
+  const out = range ? h('output', { class: s['range-value'] }, text(value)) : null;
   const input = h('input', {
     type: range ? 'range' : 'number',
     id,
-    class: 'soroe-input',
+    class: f['input'],
     value: text(value),
     min: config.min,
     max: config.max,
@@ -62,13 +65,13 @@ function numberInput({ id, value, config, set }: Input): HTMLElement {
       if (out !== null) out.textContent = raw;
     },
   });
-  return h('div', { class: 'soroe-row' }, input, out);
+  return h('div', { class: s['row'] }, input, out);
 }
 
 function colorInput({ value, config, set }: Input): HTMLElement {
   const hex = typeof value === 'string' && HEX.test(value) ? value : '#000000';
   const field = h('input', {
-    class: 'soroe-input',
+    class: f['input'],
     value: text(value),
     placeholder: '#rrggbb',
     onChange: (e) => set(valueOf(e)),
@@ -84,14 +87,14 @@ function colorInput({ value, config, set }: Input): HTMLElement {
   const swatches = (config.presetColors ?? []).map((pc) => {
     const { color, title } = typeof pc === 'string' ? { color: pc, title: pc } : pc;
     return h('button', {
-      class: 'soroe-swatch',
+      class: s['swatch'],
       style: `background:${color}`,
       title: title ?? color,
       'aria-label': title ?? color,
       onClick: () => set(color),
     });
   });
-  return h('div', { class: 'soroe-row soroe-color' }, picker, field, ...swatches);
+  return h('div', { class: cx(s['row'], s['color']) }, picker, field, ...swatches);
 }
 
 function dateInput({ value, set }: Input): HTMLElement {
@@ -102,7 +105,7 @@ function dateInput({ value, set }: Input): HTMLElement {
   const v = d !== undefined && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : '';
   return h('input', {
     type: 'date',
-    class: 'soroe-input',
+    class: f['input'],
     value: v,
     onChange: (e) => set(new Date(valueOf(e)).getTime()),
   });
@@ -114,7 +117,7 @@ function selectInput({ id, value, config, options, set }: Input): HTMLElement {
   return h(
     'select',
     {
-      class: 'soroe-input',
+      class: f['input'],
       id,
       multiple: multi,
       onChange: (e) => {
@@ -144,11 +147,11 @@ function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
   };
   return h(
     'div',
-    { class: `soroe-options ${config.type.startsWith('inline') ? 'is-inline' : ''}` },
+    { class: cx(f['options'], config.type.startsWith('inline') && f['is-inline']) },
     ...options.map((o) =>
       h(
         'label',
-        { class: 'soroe-option' },
+        { class: f['option'] },
         h('input', {
           type: isCheck ? 'checkbox' : 'radio',
           name: id,
@@ -162,15 +165,19 @@ function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
 }
 
 function objectInput({ value, set }: Input): HTMLElement {
-  const area = h('textarea', { class: 'soroe-input soroe-json', spellcheck: 'false', rows: '3' });
+  const area = h('textarea', {
+    class: cx(f['input'], f['is-code']),
+    spellcheck: 'false',
+    rows: '3',
+  });
   area.value = value === undefined ? '' : JSON.stringify(value, null, 2);
   area.addEventListener('change', () => {
     try {
       const parsed: unknown = area.value.trim() === '' ? undefined : JSON.parse(area.value);
       set(parsed);
-      area.classList.remove('is-invalid');
+      toggleClass(area, f['is-invalid'], false);
     } catch {
-      area.classList.add('is-invalid');
+      toggleClass(area, f['is-invalid'], true);
     }
   });
   return area;
@@ -179,8 +186,8 @@ function objectInput({ value, set }: Input): HTMLElement {
 function textInput({ id, value, set }: Input): HTMLElement {
   const input =
     typeof value === 'string' && value.includes('\n')
-      ? h('textarea', { class: 'soroe-input', rows: '3' })
-      : h('input', { class: 'soroe-input', id, type: 'text' });
+      ? h('textarea', { class: f['input'], rows: '3' })
+      : h('input', { class: f['input'], id, type: 'text' });
   input.value = text(value);
   input.placeholder = value === undefined ? t('Edit string…') : '';
   input.addEventListener('input', () => set(input.value));

@@ -143,7 +143,7 @@ export class CatalogPage {
     return this.panelContent()
       .locator('tbody tr')
       .filter({
-        has: this.page.locator('.soroe-col-name > span', { hasText: new RegExp(`^${arg}$`, 'u') }),
+        has: this.page.locator('td:first-child > span', { hasText: new RegExp(`^${arg}$`, 'u') }),
       });
   }
 }

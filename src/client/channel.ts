@@ -28,6 +28,8 @@ export type ToPreview =
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
   | { type: 'rerun' }
+  /** The dev server has a new index. */
+  | { type: 'indexChanged' }
   /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */
   | { type: 'playControl'; action: 'start' | 'back' | 'next' | 'end' | 'goto'; index?: number }
   /** Accessibility checks only run while the Accessibility tab is open (or in `soroe test`). */
@@ -109,6 +111,7 @@ const TO_PREVIEW = new Set([
   'resetArgs',
   'setGlobals',
   'rerun',
+  'indexChanged',
   'addonEvent',
   'playControl',
   'setA11y',

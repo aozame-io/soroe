@@ -235,6 +235,8 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
   if (msg['indexChanged'] !== true) return;
   await loadIndex();
+  // The canvas reads the index when Bun gives it the new code, which can be before the server made the new one
+  app.post({ type: 'indexChanged' });
   if (state.selectedId !== undefined && !(state.selectedId in state.index.entries)) {
     const next = firstStoryId();
     if (next !== undefined) app.select(next);

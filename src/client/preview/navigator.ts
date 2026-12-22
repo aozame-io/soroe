@@ -4,6 +4,8 @@
  */
 import type { IndexEntry } from '../../types';
 
+import s from './navigator.module.css';
+
 type Branch = { title: string; active: boolean; children: (Branch | IndexEntry)[] };
 
 const isBranch = (node: Branch | IndexEntry): node is Branch => 'children' in node;
@@ -54,25 +56,6 @@ function listOf(nodes: (Branch | IndexEntry)[], current: string): HTMLUListEleme
   return list;
 }
 
-// On <html>, not <body>: layouts, backgrounds and the stories' own CSS style the body.
-const STYLES = `
-html { padding-inline-start: 300px; }
-#soroe-navigator {
-  position: fixed; inset: 0 auto 0 0; z-index: 1000; box-sizing: border-box; width: 300px;
-  overflow-y: auto; padding: 16px; border-right: 1px solid light-dark(#dfe2e6, #3a3f47);
-  background: light-dark(#f7f8fa, #1b1e23); color: light-dark(#1d2330, #e6e8eb);
-  color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif; text-align: start;
-}
-#soroe-navigator ul { margin: 0; padding: 0; list-style: none; }
-#soroe-navigator ul ul { padding-inline-start: 16px; }
-#soroe-navigator summary { padding-block: 4px; cursor: pointer; }
-#soroe-navigator a {
-  display: block; padding: 4px 8px; border-radius: 4px; color: inherit; text-decoration: none;
-}
-#soroe-navigator a:hover { background: light-dark(#e9ebef, #2a2e35); }
-#soroe-navigator a[aria-current] { background: #5b5bd6; color: #fff; }
-`;
-
 /** Adds the list to the page; without a selected entry, goes to the first one. */
 export function showNavigator(entries: IndexEntry[], current: string | null): void {
   const [first] = entries;
@@ -81,11 +64,10 @@ export function showNavigator(entries: IndexEntry[], current: string | null): vo
     return;
   }
   const nav = document.createElement('nav');
-  nav.id = 'soroe-navigator';
+  nav.className = s['navigator'] ?? '';
+  nav.dataset['soroeTheme'] = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   nav.setAttribute('aria-label', 'Story navigation');
   nav.append(listOf(toTree(entries, current).children, current));
-  const style = document.createElement('style');
-  style.textContent = STYLES;
-  document.head.append(style);
+  document.documentElement.classList.add(s['with-navigator'] ?? 'with-navigator');
   document.body.prepend(nav);
 }

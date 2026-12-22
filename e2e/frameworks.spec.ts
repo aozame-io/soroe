@@ -36,7 +36,7 @@ test.describe('framework-vanilla', () => {
     await catalog.open('vanilla', 'path=/story/html-alert--success');
     await expect(catalog.previewRoot().getByRole('alert')).toContainText('Saved successfully.');
     await catalog.viewAddonPanel('Controls');
-    await catalog.controlRow('dismissible').locator('.soroe-switch').click();
+    await catalog.controlRow('dismissible').locator('label').click();
     await expect(catalog.previewRoot().getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
   });
 

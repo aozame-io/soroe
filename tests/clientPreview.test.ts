@@ -17,7 +17,7 @@ await import('@soroe/addon-a11y/preview');
 
 const IFRAME_BODY = `<div id="storybook-root"></div>
 <div id="docs-root" hidden></div>
-<div id="error-display" hidden><h1>Failed</h1><pre class="soroe-error-message"></pre><pre class="soroe-error-stack"></pre></div>`;
+<div id="error-display" hidden><h1>Failed</h1><pre id="error-message"></pre><pre id="error-stack"></pre></div>`;
 
 setupDom(IFRAME_BODY);
 
@@ -350,8 +350,8 @@ describe('preview runtime', () => {
     });
     await flush();
     expect(document.body.style.background).toContain('#333');
-    expect(document.body.classList.contains('soroe-outline')).toBe(true);
-    expect(document.body.classList.contains('soroe-grid')).toBe(true);
+    expect(document.body.dataset['soroeOutline']).toBe('');
+    expect(document.body.dataset['soroeGrid']).toBe('');
     deliver({
       type: 'setGlobals',
       globals: { backgrounds: undefined, outline: false },
@@ -382,7 +382,7 @@ describe('preview runtime', () => {
     deliver({ type: 'selectStory', id: 'guides-page--docs', viewMode: 'docs' });
     await waitFor(() => posted('docsRendered').length > 0);
     const docs = document.querySelector('#docs-root') as HTMLElement;
-    expect(docs.querySelector('.soroe-mdx .soroe-docs-mount')?.textContent).toBe('Hi');
+    expect(docs.querySelector('.soroe-markdown .soroe-docs-mount')?.textContent).toBe('Hi');
     expect(posted('docsRendered')).toHaveLength(1);
   });
 
@@ -392,7 +392,7 @@ describe('preview runtime', () => {
     deliver({ type: 'selectStory', id: 'button--broken', viewMode: 'story' });
     await flush();
     expect(errorEl().hidden).toBe(false);
-    expect(errorEl().querySelector('.soroe-error-message')?.textContent).toBe('boom');
+    expect(errorEl().querySelector('#error-message')?.textContent).toBe('boom');
     expect(posted('storyError')[0]).toMatchObject({ id: 'button--broken', message: 'boom' });
 
     deliver({ type: 'selectStory', id: 'nope--nope', viewMode: 'story' });
@@ -436,7 +436,7 @@ describe('preview runtime', () => {
     expect(docs.hidden).toBe(false);
     expect(root().hidden).toBe(true);
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
-    expect(docs.querySelector('.soroe-docs-desc strong')?.textContent).toBe('parameters');
+    expect(docs.querySelector('[data-part="description"] strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
     expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(14);
     expect(docs.querySelector('.soroe-docs-error')?.textContent).toBe('boom');
@@ -643,6 +643,20 @@ describe('preview runtime', () => {
     await runtime.controller.refresh();
     expect(document.querySelector('#docs-root .soroe-markdown')).not.toBeNull();
     globalThis.fetch = jsonFetch(indexWith([]));
+  });
+
+  test('a new index from the server shows the story again, only when it says something else', async () => {
+    posts = [];
+    globalThis.fetch = jsonFetch(indexWith([story('added', 'Added')]));
+    deliver({ type: 'indexChanged' });
+    await flush();
+    expect(posted('storiesUpdated')).toHaveLength(1);
+    deliver({ type: 'indexChanged' });
+    await flush();
+    expect(posted('storiesUpdated')).toHaveLength(1);
+    globalThis.fetch = jsonFetch(indexWith([]));
+    deliver({ type: 'indexChanged' });
+    await flush();
   });
 
   test('hot updates take the story down first for renderers that keep mounted components', async () => {

@@ -1,7 +1,10 @@
-/* not tokens/scheme.css: the page is the project's, its color scheme too */
+/*
+ * The only ordinary CSS of the preview page: the tokens, and what is Storybook's by name (`sb-*` classes
+ * and the ids of its page), which projects style too. Docs pages are in *.module.css.
+ * Not tokens/scheme.css: the page is the project's, its color scheme too.
+ */
 @import url("../../../packages/ui/src/tokens/base.css");
 @import url("../../../packages/ui/src/tokens/purpose.css");
-@import url("../controls.css");
 
 /*
  * Layouts as in Storybook's preview page: the classes go on <body>, so a project's own
@@ -24,6 +27,7 @@
 .sb-show-main.sb-main-centered #storybook-root {
   box-sizing: border-box;
   max-height: 100%;
+  /* stylelint-disable-next-line soroe/token-values -- Storybook's value: stories keep their place */
   padding: 1rem;
   margin: auto;
 }
@@ -37,651 +41,57 @@
 .sb-show-main.sb-main-padded {
   box-sizing: border-box;
   display: block;
+  /* stylelint-disable-next-line soroe/token-values -- Storybook's value: stories keep their place */
   padding: 1rem;
   margin: 0;
 }
 
-body.soroe-outline #storybook-root * {
-  outline: 1px solid rgb(255 71 133 / 60%) !important;
+body[data-soroe-outline] #storybook-root * {
+  outline: 1px solid color-mix(in srgb, var(--soroe-danger) 60%, transparent) !important;
 }
 
-body.soroe-grid {
+/* background-size comes from the story's parameters: dom.ts */
+body[data-soroe-grid] {
   background-image:
-    linear-gradient(rgb(91 91 214 / 12%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(91 91 214 / 12%) 1px, transparent 1px) !important;
-  background-size: var(--soroe-grid-size, 20px) var(--soroe-grid-size, 20px) !important;
+    linear-gradient(color-mix(in srgb, var(--soroe-accent) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--soroe-accent) 12%, transparent) 1px,
+      transparent 1px
+    ) !important;
 }
 
 #error-display {
   position: fixed;
   inset: 0;
+  /* stylelint-disable-next-line soroe/token-values -- over whatever the project puts on the page */
   z-index: 2147483647;
-  padding: 24px;
+  padding: var(--soroe-space-2xl);
   overflow: auto;
-  font:
-    14px/1.5 ui-monospace,
-    Menlo,
-    monospace;
-  color: #8a1328;
-  background: #fff;
-}
-
-.soroe-error-stack {
-  color: #6b7380;
-}
-
-/* docs */
-
-/* Docs colors. `parameters.docs.theme` overrides them inline on #docs-root (light by default, as in Storybook). */
-#docs-root {
-  min-height: 100vh;
-  font-family:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  background: var(--docs-bg, transparent);
-
-  --docs-text: #1d2330;
-  --docs-muted: #6b7380;
-  --docs-border: #e3e6ea;
-  --docs-accent: #5b5bd6;
-  --docs-content-bg: #fff;
-  --docs-hover-bg: #f6f7f9;
-}
-
-.soroe-docs {
-  max-width: 960px;
-  padding: 32px 32px 80px;
-  margin: 0 auto;
-  line-height: 1.6;
-  color: var(--docs-text);
-}
-
-.soroe-docs h1:not(.sb-unstyled *) {
-  margin: 0 0 12px;
-  font-size: 32px;
-}
-
-.soroe-docs h2:not(.sb-unstyled *) {
-  padding-bottom: 6px;
-  margin: 40px 0 12px;
-  font-size: 14px;
-  color: var(--docs-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-bottom: 1px solid var(--docs-border);
-}
-
-.soroe-docs h3:not(.sb-unstyled *) {
-  margin: 0;
-  font-size: 17px;
-}
-
-.soroe-docs-kicker {
-  margin: 0;
-  font-size: 12px;
-  color: var(--docs-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.soroe-docs-desc code,
-.soroe-docs-story {
-  margin: 0 0 32px;
-}
-
-.soroe-docs-story-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.soroe-docs-open {
-  font-size: 12px;
-  color: var(--docs-accent);
-  text-decoration: none;
-}
-
-.soroe-docs-canvas {
-  padding: 32px;
-  overflow: auto;
-  background: var(--docs-content-bg);
-  border: 1px solid var(--docs-border);
-  border-radius: 8px 8px 0 0;
-}
-
-.soroe-docs-canvas[data-layout="centered"] .soroe-docs-mount {
-  display: flex;
-  justify-content: center;
-}
-
-.soroe-docs-mount.is-framed {
-  width: 100%;
-}
-
-.soroe-docs-mount.is-framed > iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.soroe-docs-canvas[data-layout="fullscreen"] {
-  padding: 0;
-}
-
-.soroe-docs-source {
-  position: relative;
-  background: var(--docs-hover-bg);
-  border: 1px solid var(--docs-border);
-  border-top: 0;
-  border-radius: 0 0 8px 8px;
-}
-
-.soroe-docs-source summary {
-  padding: 6px 12px;
-  font-size: 12px;
-  color: var(--docs-muted);
-  text-align: right;
-  cursor: pointer;
-}
-
-.soroe-docs-source pre {
-  padding: 12px 16px;
-  margin: 0;
-  overflow: auto;
-  font-size: 12px;
-  border-top: 1px solid var(--docs-border);
-}
-
-.soroe-docs-source .soroe-tk-comment,
-.soroe-docs-code .soroe-tk-comment {
-  font-style: italic;
-  color: #6b7380;
-}
-
-.soroe-docs-source .soroe-tk-string,
-.soroe-docs-code .soroe-tk-string {
-  color: #0a7d48;
-}
-
-.soroe-docs-source .soroe-tk-keyword,
-.soroe-docs-code .soroe-tk-keyword {
-  color: #8a3ffc;
-}
-
-.soroe-docs-source .soroe-tk-number,
-.soroe-docs-code .soroe-tk-number {
-  color: #b35c00;
-}
-
-.soroe-docs-source .soroe-tk-tag,
-.soroe-docs-code .soroe-tk-tag {
-  color: #c0264a;
-}
-
-.soroe-docs-source .soroe-tk-attr,
-.soroe-docs-source .soroe-tk-prop,
-.soroe-docs-code .soroe-tk-attr,
-.soroe-docs-code .soroe-tk-prop {
-  color: #1f5fbf;
-}
-
-.soroe-docs-error {
-  color: #d6334b;
-  white-space: pre-wrap;
-}
-
-.soroe-args-wrap {
-  margin: 0 0 24px;
-  overflow-x: auto;
-}
-
-.soroe-args-table {
-  width: 100%;
-  font-size: 14px;
-  border-collapse: collapse;
-}
-
-.soroe-args-table th {
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--docs-muted);
-  text-align: left;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--docs-border);
-}
-
-.soroe-args-table td {
-  padding: 10px 12px;
-  vertical-align: top;
-  border-bottom: 1px solid var(--docs-border);
-}
-
-.soroe-args-table .soroe-args-category td {
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--docs-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.soroe-args-table .soroe-type {
-  margin-top: 4px;
-}
-
-.soroe-required {
-  color: #d6334b;
-}
-
-/* <Controls>: the manager's controls table in the docs page's colors */
-.soroe-docs-controls {
-  margin: 0 0 24px;
-  overflow-x: auto;
-  font-size: 14px;
-
-  --soroe-surface: var(--docs-content-bg);
-  --soroe-surface-hover: var(--docs-hover-bg);
-  --soroe-border: var(--docs-border);
-  --soroe-text-muted: var(--docs-muted);
-  --soroe-accent: var(--docs-accent);
-  --soroe-accent-soft: color-mix(in srgb, var(--docs-accent) 20%, transparent);
-  --soroe-switch-off: var(--docs-border);
-  --soroe-switch-on: var(--docs-accent);
-  --soroe-input-bg: var(--docs-content-bg);
-  --soroe-input-border: var(--docs-border);
-  --soroe-input-text: var(--docs-text);
-}
-
-.soroe-docs-controls :is(input, select, textarea) {
-  box-sizing: border-box;
-  font: inherit;
-}
-
-.soroe-docs-controls .soroe-controls th {
-  position: static;
-}
-
-.soroe-args-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--docs-border);
-}
-
-.soroe-args-tab {
-  padding: 8px 12px;
-  font: inherit;
-  font-size: 14px;
-  color: var(--docs-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-}
-
-.soroe-args-tab[aria-selected="true"] {
-  color: var(--docs-accent);
-  border-bottom-color: var(--docs-accent);
-}
-
-.soroe-docs-empty {
-  color: var(--docs-muted);
-}
-
-/* markdown pages */
-.soroe-markdown a:not(.sb-unstyled *) {
-  color: var(--docs-accent);
-}
-
-.soroe-markdown h1 a:not(.sb-unstyled *),
-.soroe-markdown h2 a:not(.sb-unstyled *),
-.soroe-markdown h3 a:not(.sb-unstyled *) {
-  color: inherit;
-  text-decoration: none;
-}
-
-.soroe-markdown h2:not(.sb-unstyled *) {
-  font-size: 22px;
-  color: var(--docs-text);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.soroe-markdown pre:not(.sb-unstyled *) {
-  padding: 12px 16px;
-  overflow: auto;
-  background: var(--docs-hover-bg);
-  border: 1px solid var(--docs-border);
-  border-radius: 8px;
-}
-
-.soroe-markdown code:not(.sb-unstyled *) {
-  padding: 1px 5px;
-  font-size: 12px;
-  background: var(--docs-hover-bg);
-  border-radius: 3px;
-}
-
-.soroe-markdown pre code:not(.sb-unstyled *) {
-  padding: 0;
-  background: none;
-}
-
-.soroe-markdown table:not(.sb-unstyled *) {
-  border-collapse: collapse;
-}
-
-.soroe-markdown th:not(.sb-unstyled *),
-.soroe-markdown td:not(.sb-unstyled *) {
-  padding: 6px 12px;
-  text-align: left;
-  border: 1px solid var(--docs-border);
-}
-
-.soroe-markdown blockquote:not(.sb-unstyled *) {
-  padding: 4px 16px;
-  margin: 0;
-  color: var(--docs-muted);
-  background: var(--docs-hover-bg);
-  border-left: 4px solid var(--docs-accent);
-}
-
-/* more specific overrides: last, so the order matches their specificity */
-.soroe-docs td code:not(.sb-unstyled *) {
-  padding: 1px 5px;
-  font-size: 12px;
-  background: var(--docs-hover-bg);
-  border-radius: 3px;
+  font: var(--soroe-text-m)/1.5 var(--soroe-font-mono);
+  color: var(--soroe-danger);
+  background: var(--soroe-surface);
 }
 
 #error-display h1 {
-  margin: 0 0 8px;
-  font:
-    700 16px/1.4 ui-sans-serif,
-    system-ui,
-    sans-serif;
+  margin: 0 0 var(--soroe-space-m);
+  font: var(--soroe-weight-bold) var(--soroe-text-l)/1.4 var(--soroe-font);
 }
 
 #error-display pre {
   white-space: pre-wrap;
 }
 
-.soroe-docs-subtitle {
-  margin: -8px 0 16px;
-  font-size: 18px;
-  color: var(--docs-muted);
+#error-display #error-stack {
+  color: var(--soroe-text-muted);
 }
 
-/* style-guide blocks (ColorPalette, IconGallery, Typeset) */
-.soroe-color-palette {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  line-height: 20px;
+#docs-root {
+  min-height: 100vh;
+  font-family: var(--soroe-font);
 }
 
-.soroe-color-heading {
-  display: flex;
-  align-items: center;
-  padding-bottom: 20px;
-  font-weight: 700;
-  color: var(--docs-muted);
-}
-
-.soroe-color-name,
-.soroe-color-description {
-  flex: 0 0 30%;
-}
-
-.soroe-color-swatches,
-.soroe-swatches,
-.soroe-swatch-specimen,
-.soroe-swatch,
-.soroe-swatch-label {
-  flex: 1;
-}
-
-.soroe-color-item {
-  display: flex;
-  align-items: flex-start;
-}
-
-.soroe-color-description {
-  margin-top: 5px;
-}
-
-.soroe-color-title {
-  font-weight: 700;
-}
-
-.soroe-color-subtitle {
-  color: var(--docs-muted);
-}
-
-.soroe-swatch-specimen {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 30px;
-}
-
-.soroe-swatch-colors {
-  display: flex;
-  height: 50px;
-  margin-bottom: 5px;
-  overflow: hidden;
-  background-color: #fff;
-  background-image: repeating-linear-gradient(-45deg, #ccc, #ccc 1px, #fff 1px, #fff 16px);
-  background-clip: padding-box;
-  border: 1px solid var(--docs-border);
-  border-radius: 4px;
-}
-
-.soroe-swatch {
-  background: var(--soroe-swatch);
-}
-
-.soroe-swatch-labels {
-  display: flex;
-}
-
-.soroe-swatch-label {
-  overflow: hidden;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--docs-muted);
-  text-align: center;
-}
-
-.soroe-swatch-label > div {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.soroe-swatch-label span {
-  display: block;
-  margin-top: 2px;
-}
-
-.soroe-icon-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  grid-auto-rows: 50px;
-  grid-auto-flow: row dense;
-  gap: 8px 16px;
-}
-
-.soroe-icon-item {
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-}
-
-.soroe-icon-specimen {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  background: var(--docs-content-bg);
-  border: 1px solid var(--docs-border);
-  border-radius: 4px;
-}
-
-.soroe-icon-specimen > img,
-.soroe-icon-specimen > svg {
-  width: 20px;
-  height: 20px;
-}
-
-.soroe-icon-label {
-  display: -webkit-box;
-  margin-left: 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  -webkit-line-clamp: 2;
-  font-size: 12px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-}
-
-.soroe-typeset {
-  padding: 30px 20px;
-  margin: 25px 0 40px;
-  background: var(--docs-content-bg);
-  border: 1px solid var(--docs-border);
-  border-radius: 4px;
-}
-
-.soroe-type-specimen {
-  display: flex;
-  align-items: baseline;
-}
-
-.soroe-type-specimen:not(:last-child) {
-  margin-bottom: 1rem;
-}
-
-.soroe-type-label {
-  margin-right: 30px;
-  font-size: 12px;
-  color: var(--docs-muted);
-}
-
-.soroe-type-sample {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-/* table of contents (parameters.docs.toc) */
-.soroe-docs-with-toc {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-}
-
-.soroe-docs-with-toc > .soroe-docs {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-
-.soroe-toc {
-  flex: none;
-  width: 10rem;
-}
-
-.soroe-toc nav {
-  position: sticky;
-  top: 0;
-  max-height: 100vh;
-  padding: 4rem 0 2rem;
-  overflow-y: auto;
-  font-size: 14px;
-}
-
-.soroe-toc-title {
-  margin: 0 0 10px;
-  font-size: 0.875em;
-  font-weight: 600;
-  color: var(--docs-text);
-  text-transform: uppercase;
-}
-
-.soroe-toc ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  border-left: 2px solid var(--docs-border);
-}
-
-.soroe-toc li {
-  padding: 3px 0;
-  margin-left: 20px;
-}
-
-.soroe-toc-link {
-  color: var(--docs-text);
-  text-decoration: none;
-}
-
-.soroe-toc-link[aria-current="true"] {
-  font-weight: 600;
-  color: var(--docs-accent);
-}
-
-.soroe-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-@media (width <= 768px) {
-  .soroe-toc {
-    display: none;
-  }
-}
-
-.soroe-docs-actions {
-  display: flex;
-  gap: 4px;
-  justify-content: flex-end;
-  padding: 4px 8px;
-  background: var(--docs-hover-bg);
-  border: 1px solid var(--docs-border);
-  border-top: 0;
-}
-
-.soroe-docs-actions button,
-.soroe-docs-copy {
-  padding: 4px 8px;
-  font: inherit;
-  font-size: 12px;
-  color: var(--docs-muted);
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-
-.soroe-docs-code-block {
-  position: relative;
-}
-
-.soroe-docs-code-block .soroe-docs-copy,
-.soroe-docs-source .soroe-docs-copy {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
+/* `parameters.docs.theme`; without one the page's own background shows */
+#docs-root[data-soroe-theme] {
+  background: var(--soroe-surface);
 }

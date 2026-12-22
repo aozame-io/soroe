@@ -11,6 +11,8 @@ import type { ArgTypes, Args, Parameters, RendererModule } from '../../types';
 import { t } from '../i18n';
 import { argsTable, h } from './docsParts';
 
+import s from './argsTable.module.css';
+
 type Descriptor = string[] | RegExp | undefined;
 
 function descriptor(value: unknown): Descriptor {
@@ -62,7 +64,7 @@ export function rowsOf(argTypes: ArgTypes, settings: TableSettings): ArgTypes {
 }
 
 export const noInputs = (): HTMLElement =>
-  h('p', { class: 'soroe-docs-empty' }, t('No inputs found for this component.'));
+  h('p', { class: s['args-empty'] }, t('No inputs found for this component.'));
 
 function table(argTypes: ArgTypes, args: Args, settings: TableSettings): HTMLElement {
   const out = argsTable(rowsOf(argTypes, settings), args);
@@ -70,12 +72,12 @@ function table(argTypes: ArgTypes, args: Args, settings: TableSettings): HTMLEle
 }
 
 function tabs(panels: [string, HTMLElement][]): HTMLElement {
-  const list = h('div', { class: 'soroe-args-tabs', role: 'tablist' });
-  const wrap = h('div', { class: 'soroe-args-tabbed' }, list);
+  const list = h('div', { class: s['args-tabs'], role: 'tablist' });
+  const wrap = h('div', {}, list);
   panels.forEach(([name, panel], i) => {
     const tab = h(
       'button',
-      { type: 'button', role: 'tab', 'aria-selected': String(i === 0), class: 'soroe-args-tab' },
+      { type: 'button', role: 'tab', 'aria-selected': String(i === 0), class: s['args-tab'] },
       name,
     );
     panel.setAttribute('role', 'tabpanel');

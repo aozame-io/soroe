@@ -1,0 +1,203 @@
+/* Docs pages: autodocs, MDX and Markdown. Text inside `sb-unstyled` (stories, <Unstyled>) keeps the project's styles. */
+.docs {
+  max-width: 960px;
+  padding: var(--soroe-space-3xl) var(--soroe-space-3xl) calc(2 * var(--soroe-space-3xl));
+  margin: 0 auto;
+  line-height: 1.6;
+  color: var(--soroe-text);
+}
+
+.docs h1:not(:global(.sb-unstyled *)) {
+  margin: 0 0 var(--soroe-space-l);
+  font-size: var(--soroe-text-2xl);
+}
+
+.docs h2:not(:global(.sb-unstyled *)) {
+  padding-bottom: var(--soroe-space-s);
+  margin: var(--soroe-space-3xl) 0 var(--soroe-space-l);
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.docs h3:not(:global(.sb-unstyled *)) {
+  margin: 0;
+  font-size: var(--soroe-text-l);
+}
+
+.docs-kicker {
+  margin: 0;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.docs-subtitle {
+  margin: calc(-1 * var(--soroe-space-m)) 0 var(--soroe-space-xl);
+  font-size: var(--soroe-text-l);
+  color: var(--soroe-text-muted);
+}
+
+.docs-story {
+  margin: 0 0 var(--soroe-space-3xl);
+}
+
+.docs-story-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--soroe-space-m);
+}
+
+.docs-open {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-accent);
+  text-decoration: none;
+}
+
+.docs-canvas {
+  padding: var(--soroe-space-3xl);
+  overflow: auto;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
+}
+
+.docs-canvas[data-layout="fullscreen"] {
+  padding: 0;
+}
+
+.docs-canvas[data-layout="centered"] .docs-mount {
+  display: flex;
+  justify-content: center;
+}
+
+.docs-mount.is-framed {
+  width: 100%;
+}
+
+.docs-mount.is-framed > iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.docs-source {
+  position: relative;
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-top: 0;
+  border-radius: 0 0 var(--soroe-radius-m) var(--soroe-radius-m);
+}
+
+.docs-source summary {
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  text-align: right;
+  cursor: pointer;
+}
+
+.docs-source pre {
+  padding: var(--soroe-space-l) var(--soroe-space-xl);
+  margin: 0;
+  overflow: auto;
+  font-size: var(--soroe-text-s);
+  border-top: 1px solid var(--soroe-border);
+}
+
+.docs-actions {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  justify-content: flex-end;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-top: 0;
+}
+
+.docs-actions button,
+.docs-copy {
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.docs-code-block {
+  position: relative;
+}
+
+.docs-code-block .docs-copy,
+.docs-source .docs-copy {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+}
+
+.docs-error {
+  color: var(--soroe-danger);
+  white-space: pre-wrap;
+}
+
+/* Markdown and MDX */
+.markdown a:not(:global(.sb-unstyled *)) {
+  color: var(--soroe-accent);
+}
+
+.markdown :is(h1, h2, h3) a:not(:global(.sb-unstyled *)) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.markdown h2:not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-xl);
+  color: var(--soroe-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.markdown pre:not(:global(.sb-unstyled *)) {
+  padding: var(--soroe-space-l) var(--soroe-space-xl);
+  overflow: auto;
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.markdown code:not(:global(.sb-unstyled *)),
+.docs td code:not(:global(.sb-unstyled *)) {
+  padding: 1px var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-s);
+}
+
+.markdown pre code:not(:global(.sb-unstyled *)) {
+  padding: 0;
+  background: none;
+}
+
+.markdown table:not(:global(.sb-unstyled *)) {
+  border-collapse: collapse;
+}
+
+.markdown :is(th, td):not(:global(.sb-unstyled *)) {
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  text-align: left;
+  border: 1px solid var(--soroe-border);
+}
+
+.markdown blockquote:not(:global(.sb-unstyled *)) {
+  padding: var(--soroe-space-xs) var(--soroe-space-xl);
+  margin: 0;
+  color: var(--soroe-text-muted);
+  background: var(--soroe-surface-hover);
+  border-left: 4px solid var(--soroe-accent);
+}

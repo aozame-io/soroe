@@ -4,6 +4,8 @@
  * instead of a highlighting library. Output is built with text nodes only (no innerHTML).
  */
 
+import s from './highlight.module.css';
+
 type TokenKind = 'comment' | 'string' | 'keyword' | 'number' | 'tag' | 'attr' | 'prop' | 'plain';
 
 export type Token = { kind: TokenKind; text: string };
@@ -55,7 +57,7 @@ export function highlightInto(target: HTMLElement, code: string): HTMLElement {
     ...tokenize(code).map((t) => {
       if (t.kind === 'plain') return document.createTextNode(t.text);
       const span = document.createElement('span');
-      span.className = `soroe-tk-${t.kind}`;
+      span.className = s[`tk-${t.kind}`] ?? '';
       span.textContent = t.text;
       return span;
     }),

@@ -26,15 +26,15 @@ test.describe('addon-backgrounds', () => {
       'aria-pressed',
       'true',
     );
-    await expect(catalog.previewBody()).toHaveClass(/soroe-grid/u);
+    await expect(catalog.previewBody()).toHaveAttribute('data-soroe-grid');
     await expect(catalog.previewBody()).toHaveCSS('background-image', /linear-gradient/u);
   });
 
   test('should outline elements', async ({ catalog }) => {
     await catalog.tool('Apply outlines to the preview').click();
-    await expect(catalog.previewBody()).toHaveClass(/soroe-outline/u);
+    await expect(catalog.previewBody()).toHaveAttribute('data-soroe-outline');
     await catalog.tool('Apply outlines to the preview').click();
-    await expect(catalog.previewBody()).not.toHaveClass(/soroe-outline/u);
+    await expect(catalog.previewBody()).not.toHaveAttribute('data-soroe-outline');
   });
 
   test('should keep the background when switching stories', async ({ catalog }) => {

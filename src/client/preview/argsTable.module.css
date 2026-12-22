@@ -1,0 +1,81 @@
+/* The args tables of docs pages: <ArgTypes>, and the frame of <Controls> (manager/controls.module.css) */
+.args-wrap {
+  margin: 0 0 var(--soroe-space-2xl);
+  overflow-x: auto;
+}
+
+.args-table {
+  width: 100%;
+  font-size: var(--soroe-text-m);
+  border-collapse: collapse;
+}
+
+.args-table th {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.args-table td {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  vertical-align: top;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.args-table .args-category td {
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.args-type {
+  margin-top: var(--soroe-space-xs);
+}
+
+.args-required {
+  color: var(--soroe-danger);
+}
+
+.args-controls {
+  margin: 0 0 var(--soroe-space-2xl);
+  overflow-x: auto;
+  font-size: var(--soroe-text-m);
+}
+
+/* the page scrolls, not the table */
+.args-controls table th {
+  position: static;
+}
+
+.args-tabs {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  margin-bottom: var(--soroe-space-m);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.args-tab {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  font: inherit;
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.args-tab[aria-selected="true"] {
+  color: var(--soroe-accent);
+  border-bottom-color: var(--soroe-accent);
+}
+
+.args-empty {
+  color: var(--soroe-text-muted);
+}

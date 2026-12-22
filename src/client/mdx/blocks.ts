@@ -16,21 +16,23 @@ import { t } from '../i18n';
 import type { TableSettings } from '../preview/argTypesTables';
 import { componentDescription, sourceShown, subtitleOf } from '../preview/docs';
 import type { StoryFrame } from '../preview/docsFrame';
-import { type CanvasAction, copyButton } from '../preview/docsParts';
+import { type CanvasAction, copyButton, rendered } from '../preview/docsParts';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 
+import css from '../preview/docs.module.css';
+
 type Of = { of?: unknown };
 
-function el(tag: string, className: string, text?: string): HTMLElement {
+function el(tag: string, className?: string, text?: string): HTMLElement {
   const node = document.createElement(tag);
-  node.className = className;
+  if (className !== undefined) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
 function problem(message: string): HTMLElement {
-  return el('pre', 'soroe-docs-error', message);
+  return el('pre', css['docs-error'], message);
 }
 
 function resolved(of: unknown, what: string): Resolved | HTMLElement {
@@ -67,7 +69,7 @@ export const Meta = block((props: Of & { title?: string; name?: string }): Node 
 
 export const Title = block((props: { children?: unknown }): Node => {
   const scope = activeScope();
-  const h1 = el('h1', 'soroe-docs-title');
+  const h1 = el('h1');
   if (typeof props.children === 'string') h1.textContent = props.children;
   else {
     const r = scope.resolve(undefined);
@@ -94,7 +96,7 @@ export const Subtitle = block((props: Of & { children?: unknown }): Node => {
     typeof props.children === 'string'
       ? props.children
       : subtitleOf(metaOf(props.of)?.preparedMeta.parameters ?? {});
-  return el('p', 'soroe-docs-subtitle', text ?? '');
+  return el('p', css['docs-subtitle'], text ?? '');
 });
 
 /**
@@ -107,16 +109,10 @@ export const Description = block((props: Of): Node => {
   const meta = r?.kind === 'story' ? undefined : metaOf(props.of);
   if (meta !== undefined) {
     const { parameters, component } = meta.preparedMeta;
-    return (
-      componentDescription(parameters, component, scope.entry.description) ??
-      el('div', 'soroe-docs-desc')
-    );
+    return componentDescription(parameters, component, scope.entry.description) ?? rendered('');
   }
   const html = r?.kind === 'story' ? r.entry.description : scope.entry.description;
-  const wrap = el('div', 'soroe-docs-desc');
-  // HTML produced by Bun.markdown at index time from the project's own comments (GFM tag filter on).
-  wrap.innerHTML = html ?? '';
-  return wrap;
+  return rendered(html ?? '');
 });
 
 type CanvasProps = Of & {
@@ -171,7 +167,7 @@ export const Stories = block((props: { title?: string; includePrimary?: boolean 
   if (r?.kind !== 'csf') return problem('<Stories>: add <Meta of={...} /> first.');
   const out = document.createDocumentFragment();
   const stories = props.includePrimary === true ? r.stories : r.stories.slice(1);
-  if (stories.length > 0) out.append(el('h2', '', props.title ?? t('Stories')));
+  if (stories.length > 0) out.append(el('h2', undefined, props.title ?? t('Stories')));
   for (const s of stories) out.append(scope.story(s, {}));
   return out;
 });
@@ -199,9 +195,9 @@ export const Source = block((props: Of & { code?: string; language?: string }): 
     code = activeScope().source(story);
   }
   const text = dedent(code ?? '');
-  const pre = el('pre', 'soroe-docs-code');
+  const pre = el('pre');
   pre.append(highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), text));
-  const wrap = el('div', 'soroe-docs-code-block');
+  const wrap = el('div', css['docs-code-block']);
   wrap.append(pre, copyButton(text, t('Copy code')));
   return wrap;
 });

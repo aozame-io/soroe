@@ -19,6 +19,8 @@ import { toError } from './dom';
 import { originalSource } from './storySources';
 import { addTableOfContents, tocParameters } from './toc';
 
+import css from './docs.module.css';
+
 export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
   load: (importPath: string) => Promise<CsfModule>;
   /**
@@ -184,7 +186,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   };
 
   const article = document.createElement('article');
-  article.className = 'soroe-docs soroe-markdown soroe-mdx';
+  article.className = `${css['docs']} ${css['markdown']}`;
   showScope(scope);
   const params = docsParameters(o.preview, o.page === undefined ? undefined : files[0]);
   append(
@@ -203,7 +205,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   const { container } = docsParameters(o.preview, csf);
   if (islands !== undefined && container !== undefined) {
     const wrap = document.createElement('div');
-    wrap.className = 'soroe-docs-container';
+    wrap.dataset['docsContainer'] = '';
     o.container.append(wrap);
     await islands.container(container, docsContext(ofOptions, useOf), article, wrap);
   } else o.container.append(article);

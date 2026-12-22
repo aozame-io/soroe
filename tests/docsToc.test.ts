@@ -41,7 +41,7 @@ describe('table of contents', () => {
         }),
       { mod },
     );
-    const aside = out.querySelector('.soroe-docs-with-toc > aside.soroe-toc');
+    const aside = out.querySelector('.soroe-with-toc > aside.soroe-toc');
     expect(aside?.previousElementSibling?.tagName).toBe('ARTICLE');
     const title = aside?.querySelector('h2');
     expect(title?.className).toBe('soroe-sr-only');
@@ -68,7 +68,7 @@ describe('table of contents', () => {
   test('nests by level, takes a title and other selectors; disable keeps the empty column', () => {
     const article = document.createElement('article');
     article.innerHTML =
-      '<h2 id="a">A</h2><h3 id="a1">A1</h3><h4 id="deep">D</h4><h2 id="b">B</h2><div class="soroe-docs-mount"><h2 id="s">S</h2></div><h2>no id</h2>';
+      '<h2 id="a">A</h2><h3 id="a1">A1</h3><h4 id="deep">D</h4><h2 id="b">B</h2><div class="docs-story"><h2 id="s">S</h2></div><h2>no id</h2>';
     const other = document.createElement('section');
     other.id = 'elsewhere';
     other.innerHTML = '<h2 id="x">X</h2><h2 id="y" class="no">Y</h2>';

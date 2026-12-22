@@ -5,6 +5,8 @@ import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { sourceFor } from './source';
 
+import s from './docs.module.css';
+
 /** Holds one pending async cleanup (e.g. what the story's beforeEach hooks returned). */
 export function cleanupSlot(): {
   set: (cleanup: (() => Promise<void>) | undefined) => void;
@@ -26,7 +28,7 @@ export function cleanupSlot(): {
 /** A standalone Markdown page, pre-rendered on the server by Bun.markdown. */
 export function markdownArticle(html: string): HTMLElement {
   const article = document.createElement('article');
-  article.className = 'soroe-docs soroe-markdown';
+  article.className = `${s['docs']} ${s['markdown']}`;
   article.innerHTML = html;
   return article;
 }

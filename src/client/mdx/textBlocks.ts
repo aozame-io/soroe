@@ -5,6 +5,8 @@ import { append, block } from './jsx-runtime';
 import { activeScope } from './scope';
 import { slugHeadings, type Slugger } from './slugs';
 
+import s from '../preview/docs.module.css';
+
 type HeadingProps = { children?: unknown; disableAnchor?: boolean };
 
 function heading(tag: 'h2' | 'h3', props: HeadingProps): HTMLElement {
@@ -53,14 +55,14 @@ async function renderMarkdown(target: HTMLElement, text: string, slugger: Slugge
     slugHeadings(target, slugger);
   } catch (error) {
     target.textContent = toError(error).message;
-    target.className = 'soroe-docs-error';
+    target.className = s['docs-error'] ?? '';
   }
 }
 
 /** Renders a Markdown string (for example a README imported as text). */
 export const Markdown = block((props: { children?: unknown }): Node => {
   const out = document.createElement('div');
-  out.className = 'soroe-markdown-block';
+  out.dataset['part'] = 'markdown';
   if (props.children === undefined || props.children === '') return out;
   if (typeof props.children !== 'string') throw new TypeError(NOT_A_STRING);
   const scope = activeScope();

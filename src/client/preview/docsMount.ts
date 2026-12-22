@@ -7,6 +7,8 @@ import { h } from './docsParts';
 import { toError } from './dom';
 import { plainText } from './plainText';
 
+import css from './docs.module.css';
+
 export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
 
 /** Renders the story (its place shows the error when that fails). Nothing for one in an iframe. */
@@ -17,6 +19,7 @@ async function mountStory(
   if (framed) return undefined;
   const undo = cleanupSlot();
   let gone = false;
+  let failure: HTMLElement | undefined;
   const draw = async (): Promise<void> => {
     if (gone) return;
     const args = o.withActions(prepared, o.args.of(prepared));
@@ -27,15 +30,16 @@ async function mountStory(
       const full = await withLoaders(prepared, context);
       await undo.run();
       undo.set(await runBeforeEach(prepared, full));
-      mount.querySelector(':scope > .soroe-docs-error')?.remove();
+      failure?.remove();
       await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
       // Let effects that run right after mounting (data fetching) start while these mocks are active.
       await new Promise((resolve) => {
         setTimeout(resolve, 0);
       });
     } catch (error) {
-      mount.querySelector(':scope > .soroe-docs-error')?.remove();
-      mount.append(h('pre', { class: 'soroe-docs-error' }, plainText(toError(error).message)));
+      failure?.remove();
+      failure = h('pre', { class: css['docs-error'] }, plainText(toError(error).message));
+      mount.append(failure);
       try {
         await undo.run();
       } catch (undoError) {

@@ -40,7 +40,7 @@ describe('style-guide blocks', () => {
     expect(items[0]?.querySelector('.soroe-color-subtitle')?.textContent).toBe('Main');
     const swatches = [...out.querySelectorAll<HTMLElement>('.soroe-swatch')];
     expect(swatches.map((s) => s.title)).toEqual(['#f00', 'blue', '#eee', '#333']);
-    expect(swatches[1]?.style.getPropertyValue('--soroe-swatch')).toBe('blue');
+    expect(swatches[1]?.style.getPropertyValue('--swatch')).toBe('blue');
     // An object labels each color with its key, and shows the value under it
     const labels = [...(items[1]?.querySelectorAll('.soroe-swatch-label') ?? [])];
     expect(labels.map((l) => l.textContent)).toEqual(['light#eee', 'dark#333']);
@@ -146,7 +146,7 @@ describe('text blocks', () => {
         ],
       }),
     );
-    const [md, empty] = [...out.querySelectorAll('.soroe-markdown-block')];
+    const [md, empty] = [...out.querySelectorAll('[data-part="markdown"]')];
     expect(md?.querySelector('h2')?.id).toBe('read-me');
     expect(md?.querySelector('td')?.textContent).toBe('1');
     expect(md?.querySelector('pre code .soroe-tk-keyword')?.textContent).toBe('const');

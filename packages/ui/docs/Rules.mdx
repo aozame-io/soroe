@@ -20,9 +20,9 @@ import { Meta } from '@soroe/soroe/blocks';
 
 ## CSS
 
-- スタイルは `*.module.css` に書く。ふつうの CSS はトークンだけ … **Stylelint**
-- `:global` を使わない … **Stylelint**
-- TypeScript で使うクラスは CSS にあり、CSS のクラスはどこかで使う … **boundary.test.ts**
+- スタイルは `*.module.css` に書く。ふつうの CSS は、トークンと、画面とプレビューのページの土台（`styles.css` の 2 つ）だけ … **Stylelint**
+- `:global` を使わない。Docs のページの文字の決まりが `sb-unstyled` の中を避けるときだけは別 … **Stylelint**
+- TypeScript で使うクラスは CSS にあり、CSS のクラスはどこかで使う … **cssModuleClasses.test.ts**
 - ほかの部品の中身を、外から CSS で変えない。変え方が要るなら、部品に引数を足す … **レビュー**
 
 ## 色と文字

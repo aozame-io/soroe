@@ -21,6 +21,6 @@
 
 /* The dark theme covers the whole canvas (the page, or a story's box on a docs page) */
 body:has(#storybook-root:not([hidden]) .acme-root[data-theme="dark"]),
-.soroe-docs-canvas:has(.acme-root[data-theme="dark"]) {
+.sbdocs-preview:has(.acme-root[data-theme="dark"]) {
   background: #16161d;
 }

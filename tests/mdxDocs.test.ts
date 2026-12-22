@@ -105,12 +105,12 @@ describe('MDX runtime and doc blocks', () => {
     (out.querySelector('p') as HTMLElement).click();
     expect(clicks).toEqual(['p']);
     expect((out.querySelector('p') as HTMLElement).style.color).toBe('red');
-    expect(out.querySelector('.soroe-mdx-component')?.innerHTML).toBe('<b>hey</b>');
+    expect(out.querySelector('[data-mdx-component]')?.innerHTML).toBe('<b>hey</b>');
     expect(out.querySelector('i')?.textContent).toBe('nested');
     expect(() => jsx(42, {})).toThrow('Unsupported JSX element type');
     for (const c of cleanups) c();
     cleanups = [];
-    expect(out.querySelector('.soroe-mdx-component')?.innerHTML).toBe('');
+    expect(out.querySelector('[data-mdx-component]')?.innerHTML).toBe('');
   });
 
   test('a user component that fails to render shows its error in place', async () => {
@@ -119,7 +119,7 @@ describe('MDX runtime and doc blocks', () => {
         throw new Error('component broke');
       }, {}),
     );
-    expect(out.querySelector('.soroe-mdx-component')?.textContent).toBe('component broke');
+    expect(out.querySelector('[data-mdx-component]')?.textContent).toBe('component broke');
   });
 
   test('doc blocks attached with <Meta of>', async () => {
@@ -151,20 +151,17 @@ describe('MDX runtime and doc blocks', () => {
       'Explicit',
     ]);
     expect(out.querySelector('.soroe-docs-subtitle')?.textContent).toBe('Sub');
-    expect([...out.querySelectorAll('.soroe-docs-desc')].map((d) => d.textContent)).toEqual([
-      'Page desc',
-      'Primary desc',
-      'Primary desc',
-    ]);
+    expect(
+      [...out.querySelectorAll('[data-part="description"]')].map((d) => d.textContent),
+    ).toEqual(['Page desc', 'Primary desc', 'Primary desc']);
     expect(out.querySelectorAll('.soroe-docs-story').length).toBe(6);
     expect(out.querySelector('.soroe-docs-mount my-button')?.getAttribute('label')).toBe('P');
     expect([...out.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Stories', 'All']);
     expect(out.querySelectorAll('.soroe-args-table').length).toBe(1);
-    expect(out.querySelectorAll('.soroe-docs-controls').length).toBe(1);
-    expect([...out.querySelectorAll('.soroe-docs-code')].map((c) => c.textContent)).toEqual([
-      '{ args: { label: "P" } }',
-      'const x = 1;',
-    ]);
+    expect(out.querySelectorAll('.soroe-args-controls').length).toBe(1);
+    expect(
+      [...out.querySelectorAll('.soroe-docs-code-block pre')].map((c) => c.textContent),
+    ).toEqual(['{ args: { label: "P" } }', 'const x = 1;']);
   });
 
   test('doc blocks explain what is missing', async () => {

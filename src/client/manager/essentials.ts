@@ -31,7 +31,7 @@ function controlsView(app: App, el: HTMLElement): Element | null {
     return errorBox(state.error.message);
   // Keep the focused input while typing
   const kept = el.querySelector<HTMLElement>(`.${s['controls-view']}`);
-  if (kept !== null && keepWhileTyping(el.querySelector('.soroe-controls'), state)) {
+  if (kept !== null && keepWhileTyping(el.querySelector('table[data-rows]'), state)) {
     syncSaveBar(app, kept);
     return kept;
   }
