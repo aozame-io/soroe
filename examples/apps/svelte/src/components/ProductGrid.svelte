@@ -2,7 +2,8 @@
   import { products } from '../../../shared/data';
   import ProductCard from './ProductCard.svelte';
 
-  let { currency = 'USD', onAddToCart }: { currency?: string; onAddToCart?: (id: string) => void } = $props();
+  let { currency = 'USD', onAddToCart }: { currency?: string; onAddToCart?: (id: string) => void } =
+    $props();
 </script>
 
 <div class="product-grid">

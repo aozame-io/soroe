@@ -22,7 +22,18 @@ export default defineConfig({
     '@soroe/soroe/addons/msw',
   ],
   staticDirs: ['public', '../apps/shared/public'],
-  storySort: { order: ['Welcome', 'Foundations', 'Components', 'Pages', 'Quality'] },
+  // The address without a story opens the first entry: every look of the button
+  storySort: {
+    order: [
+      'Components',
+      ['Button', ['Overview', '*'], '*'],
+      'Pages',
+      'Quality',
+      'Guide',
+      ['Welcome', '*'],
+    ],
+    includeNames: true,
+  },
   // Composition: catalogs of other frameworks in the same sidebar. They sit next to this one on the
   // website; on their own (`soroe dev`) they are not there and are left out.
   refs: {

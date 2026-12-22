@@ -1,0 +1,39 @@
+import { Meta } from '@soroe/soroe/blocks';
+
+<Meta title="デザインシステム/はじめに" />
+
+# Soroe のデザインシステム
+
+Soroe 自身の画面（管理画面と docs ページ）を作るための決まりと部品です。置き場は `packages/ui` で、
+このカタログは Soroe で作っています。`mise run dev:ui` で開きます。
+
+## 作り
+
+下の段だけを使って上の段を組み立てます。逆向きには読みません。
+
+- **元の値**（`packages/ui/src/tokens/base.css`）: `--soroe-base-*`。色そのもの。使ってよいのは次の段だけ
+- **使い道**（`packages/ui/src/tokens/purpose.css`）: `--soroe-*`。「何のための値か」の名前。テーマはここを差し替える
+- **部品**（`packages/ui/src/*.ts`）: 要素を返す関数と、その CSS Modules
+- **画面**（`src/client/`）: 部品を並べた管理画面と docs ページ
+
+フレームワークは使いません。部品はどれも、渡した値から DOM の要素を 1 つ作って返す関数です。
+
+```ts
+import { button } from '@soroe/ui';
+
+panel.append(button({ label: t('Reset'), icon: 'reset', onClick: reset }));
+```
+
+## 部品を足す
+
+1. 2 か所以上で使うか、確かめる。1 か所だけなら画面の側に置く
+2. `src/<名前>.ts` と `src/<名前>.module.css` を作り、`src/index.ts` から出す
+3. 文言は引数でもらう。部品の中に書くと、日本語と中国語に訳せない
+4. `stories/<名前>.stories.ts` に、状態ごとのストーリーと使い方を書く
+5. `mise run test:stories` で、描画・操作・アクセシビリティを確かめる
+
+## トークンを足す
+
+1. 今ある使い道で足りないか、[トークン](?path=/docs/デザインシステム-トークン--docs)を見る
+2. `tokens/purpose.css` に「何のためか」の名前で足す。色はライトとダークの両方に書く
+3. `docs/tokenNames.ts` に使いどころを 1 行書く。書き忘れは試験が落とす

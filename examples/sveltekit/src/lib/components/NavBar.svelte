@@ -11,7 +11,9 @@
 
 <nav aria-label="メイン">
   {#each links as link (link.href)}
-    <a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>{link.label}</a>
+    <a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}
+      >{link.label}</a
+    >
   {/each}
 </nav>
 

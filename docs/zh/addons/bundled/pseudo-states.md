@@ -49,9 +49,10 @@ declare module '*.css';
 
 用 `rootSelector` 可以把状态应用到故事根元素以外的其他根元素内。
 
+在故事里固定的状态也会显示在文档页上，并且只作用于该故事自己的画布。
 parameters 的键与 Storybook 的 pseudo-states 插件相同：`hover`、`active`、`focus`、`focusVisible`、`focusWithin`、`visited`、`link`、`target`。
 
 该插件读取同源的样式表，并在使用这些伪类的每条规则旁边添加基于类名的副本（`.btn:hover` 还会变为 `.btn.pseudo-hover, .pseudo-hover-all .btn`）。
 `:not(:hover)` 这样的否定形式以及 Shadow DOM 中的样式不会被改写。
 
-<!-- translated from: 6537d675e860 -->
+<!-- translated from: b1a363ed10b3 -->

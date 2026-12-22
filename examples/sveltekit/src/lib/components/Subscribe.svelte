@@ -9,9 +9,10 @@
 <form
   method="POST"
   action="?/subscribe"
-  use:enhance={() => async ({ result }) => {
-    message = result.type === 'success' ? '登録しました' : '登録できませんでした';
-  }}
+  use:enhance={() =>
+    async ({ result }) => {
+      message = result.type === 'success' ? '登録しました' : '登録できませんでした';
+    }}
 >
   <label>メール <input name="email" type="email" required /></label>
   <button>登録</button>

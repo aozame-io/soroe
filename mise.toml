@@ -31,6 +31,9 @@ shellcheck = "0.12.0"
 shfmt = "3.15.0"
 # GitHub Actions のワークフローの危ない書き方を見つける（lint:actions タスク）
 "github:zizmorcore/zizmor" = "1.33.1"
+# ワークフローの書き間違い（キー・式・ジョブやステップの参照・action の入力）と、run: のシェルを見る（lint:actions タスク）。
+# actionlint の後継（mise の registry が actionlint の代わりに勧めているもの）
+arbitre = "3.1.0"
 
 [hooks]
 # `mise install` をツールで終わらせず、依存関係まで入れる。
@@ -60,6 +63,11 @@ run = "bun scripts/vendor.ts --force"
 description = "例（React）のカタログを dev サーバーで開く（http://localhost:6006。HMR つき）"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/react"
+
+[tasks."dev:ui"]
+description = "デザインシステム（packages/ui。トークン・ルール・部品）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd packages/ui"
 
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
@@ -165,6 +173,11 @@ description = "CSS だけ検査する（stylelint。Bun の lint は CSS を読�
 depends = ["setup"]
 run = "bunx --bun stylelint --max-warnings=0 '**/*.css'"
 
+[tasks."lint:md"]
+description = "Markdown と MDX の検査（markdownlint）。切れた相対リンク・見出しの段飛ばし・言語の無いコードブロックなど。整形は bun fmt"
+depends = ["setup"]
+run = "bunx --bun markdownlint-cli2"
+
 [tasks."lint:files"]
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
 depends = ["setup"]
@@ -197,8 +210,8 @@ run = [
 ]
 
 [tasks."lint:actions"]
-description = "GitHub Actions のワークフローと Dependabot の設定に危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
-run = "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"
+description = "GitHub Actions のワークフローの書き間違い（arbitre。run: のシェルは shellcheck で）と、Dependabot の設定も含めた危ない書き方（zizmor。ネットワークを使わない検査だけ）を調べる"
+run = ["arbitre", "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"]
 
 [tasks."lint:unused"]
 description = "未使用のファイル・export・依存が無いか確かめる（knip）"
@@ -249,6 +262,7 @@ description = "例のカタログの全ストーリーをヘッドレス Chrome 
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
+  "bun src/cli.ts test --cwd packages/ui",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",
@@ -454,6 +468,7 @@ description = "CI と同じ検査を手元でまとめて回す（ネットワ�
 depends = [
   "fmt:check",
   "lint",
+  "lint:md",
   "lint:files",
   "lint:deps",
   "lint:unused",
@@ -466,4 +481,12 @@ depends = [
 
 [tasks."check:push"]
 description = "push 前の関門（pre-push）。数秒で終わるものだけ。lint と試験は main から変えたところだけ（全部は CI が回す）"
-depends = ["fmt:check", "lint:changed", "lint:files", "lint:deps", "typecheck", "test:changed"]
+depends = [
+  "fmt:check",
+  "lint:changed",
+  "lint:md",
+  "lint:files",
+  "lint:deps",
+  "typecheck",
+  "test:changed",
+]

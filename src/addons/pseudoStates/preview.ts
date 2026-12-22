@@ -126,7 +126,22 @@ function createApplier() {
   };
 }
 
+/** One per canvas of a docs page, where several stories share the page. */
+const inDocs = new WeakMap<Element, ReturnType<typeof createApplier>>();
+
 export default definePreviewAddon({
+  decorators: [
+    (Story, context) => {
+      // Docs pages have no `onStoryRendered`: apply now, and the observer marks what gets rendered.
+      if (context.viewMode === 'docs') {
+        const applier = inDocs.get(context.canvasElement) ?? createApplier();
+        inDocs.set(context.canvasElement, applier);
+        applier.apply(context);
+      }
+      const story: unknown = Story();
+      return story;
+    },
+  ],
   setup(api: PreviewApi) {
     const applier = createApplier();
     api.onStoryRendered((ctx) => {

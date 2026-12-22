@@ -50,6 +50,8 @@ declare module '*.css';
 
 Use `rootSelector` to apply states inside a different root than the story's.
 
+States fixed in a story also show on its docs page, each in its own canvas.
+
 Parameter keys are the same as in Storybook's pseudo-states addon: `hover`, `active`, `focus`,
 `focusVisible`, `focusWithin`, `visited`, `link`, `target`.
 

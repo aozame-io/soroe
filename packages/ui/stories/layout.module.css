@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--soroe-space-xl);
+}
+
+.icon {
+  display: grid;
+  gap: var(--soroe-space-m);
+  justify-items: center;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+/* a menu opens over what is around it: give it room, and its place in the page */
+.menu {
+  position: relative;
+  min-height: 160px;
+}

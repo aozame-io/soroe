@@ -115,7 +115,7 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui は画面のデザインシステムで、公開しない（private）",
   "workspaces": [
     "packages/*",
     "site"
@@ -277,10 +277,12 @@
     "lefthook": "2.3.3",
     "less": "4.9.1",
     "lit": "3.3.3",
+    "markdownlint": "0.42.2",
+    "markdownlint-cli2": "0.25.0",
     "marked": "18.4.2",
     "msw": "3.0.11",
-    "msw2": "npm:msw@2.15.0",
     "msw-storybook-addon": "3.0.4",
+    "msw2": "npm:msw@2.15.0",
     "postcss": "8.5.35",
     "postcss-import": "17.0.1",
     "preact": "11.3.0",
@@ -300,6 +302,7 @@
   },
   "overrides": {
     "css-what": "8.1.0",
-    "glob": "15.0.9"
+    "glob": "15.0.9",
+    "katex": "0.18.2"
   }
 }

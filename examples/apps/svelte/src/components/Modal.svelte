@@ -1,8 +1,22 @@
 <script lang="ts">
   import Button from './Button.svelte';
 
-  type Props = { title: string; body: string; confirmLabel?: string; destructive?: boolean; onConfirm?: () => void; onClose?: () => void };
-  let { title, body, confirmLabel = 'Confirm', destructive = false, onConfirm, onClose }: Props = $props();
+  type Props = {
+    title: string;
+    body: string;
+    confirmLabel?: string;
+    destructive?: boolean;
+    onConfirm?: () => void;
+    onClose?: () => void;
+  };
+  let {
+    title,
+    body,
+    confirmLabel = 'Confirm',
+    destructive = false,
+    onConfirm,
+    onClose,
+  }: Props = $props();
   const id = $props.id();
 </script>
 
@@ -12,7 +26,11 @@
     <p>{body}</p>
     <div class="modal__footer">
       <Button label="Cancel" onClick={onClose} />
-      <Button label={confirmLabel} variant={destructive ? 'danger' : 'primary'} onClick={onConfirm} />
+      <Button
+        label={confirmLabel}
+        variant={destructive ? 'danger' : 'primary'}
+        onClick={onConfirm}
+      />
     </div>
   </div>
 </div>
