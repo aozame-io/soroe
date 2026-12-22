@@ -26,6 +26,8 @@ npm view @soroe/soroe dist-tags
 - 不再横向滚动的[工具栏](./get-started/browse-stories.md#toolbar)：放不下的工具收进一个按钮，浅色和深色主题按一下即可切换，文档页也有与故事相同的工具栏
 - [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML、CSS 和 JavaScript 功能
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
+- 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
+- Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -146,4 +148,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: cf28d3ceae29 -->
+<!-- translated from: ba0946dc138e -->

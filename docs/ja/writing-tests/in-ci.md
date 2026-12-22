@@ -13,7 +13,7 @@ bunx soroe test --visual    # also compare screenshots (see Visual tests)
 Chrome は、`--browser <path>`、環境変数 `BUN_CHROME_PATH`、Bun の自動検出のどれかで見つけます。`!test` タグの付いた
 ストーリーは飛ばします。
 
-ストーリーはブラウザーの複数のページで同時に実行します。既定の数は、Storybook の test-runner と同じく CPU 数 − 1 です。
+ストーリーはブラウザーの複数のページで同時に実行します。既定の数は、Storybook の test-runner と同じく CPU 数 − 1 です（CPU が 2 つなら 2）。
 `--maxWorkers <n>` で変えられます（`--maxWorkers 1` で 1 つずつ）。
 
 ## GitHub Actions {#github-actions}
@@ -114,4 +114,4 @@ CI の実行の間で残すには、フォルダをキャッシュします。
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: 5d72a010f44e -->
+<!-- translated from: a9df1f45e37f -->

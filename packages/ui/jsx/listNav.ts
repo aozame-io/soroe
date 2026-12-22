@@ -1,5 +1,5 @@
 /** What the lists to choose from have in common: finding an item, and the keys that go through them. */
-import type { IconLike } from '../icon';
+import type { IconLike } from './icon';
 
 /** One thing to choose. Keep items of one `group` next to each other. */
 export type ListItem = {

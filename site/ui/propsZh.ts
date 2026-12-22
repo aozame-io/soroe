@@ -238,6 +238,17 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '用于数字：靠末端对齐，让各位数字上下对齐。',
   'What is in it, for screen readers.': '里面是什么，供屏幕阅读器使用。',
   'The ids of the items that are open.': '已展开项目的 id。',
+  'No line around it until it is pointed at: for a bar, a row, or beside a more important one.':
+    '指向它之前不显示边框。用在工具条、行里，或更重要的按钮旁边。',
+  '`s` for rows and narrow bars.': '在行里或窄的工具条里用 `s`。',
+  'Gets what is open then, and the item that was opened or closed. Without it, all stays as it is.':
+    '接收操作后展开的项目，以及被展开或关闭的项目。省略时无法展开或关闭。',
+  'Whether a letter leads to the next item that starts with it. Not where letters are shortcuts.':
+    '输入字母时，是否跳到下一个以它开头的项目。字母用作快捷键的地方请设为 `false`。',
+  'Draws the content of a row, in place of the arrow, the icon and the title. A link or a button in it does its own work: Enter on the row presses the first one. Keep the function the same while nothing changes, and the rows are not drawn again.':
+    '代替箭头、图标和标题来绘制行的内容。其中的链接和按钮各自工作，在行上按 Enter 会按下第一个。内容没有变化时传入同一个函数，就不会重新绘制各行。',
+  'The id of what names a row, when `children` puts more in it than its name.':
+    '给行命名的元素的 id。用 `children` 在行里放入名称以外的内容时使用。',
   'An item was pressed, or Enter or Space on it.': '点击了某个项目，或在上面按了 Enter 或空格。',
   'The id of the chosen item.': '已选项目的 id。',
   'What is in it. An empty list is a folder with nothing in it.':

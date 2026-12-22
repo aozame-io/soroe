@@ -8,7 +8,7 @@ import { expect, test } from 'bun:test';
 
 import { array, constantFrom, integer, tuple } from 'fast-check';
 
-import { matching, startingWith } from '../../packages/ui/jsx/lib/listNav';
+import { matching, startingWith } from '../../packages/ui/jsx/listNav';
 import { oracle } from './oracle';
 
 /** Ways to write one letter. */

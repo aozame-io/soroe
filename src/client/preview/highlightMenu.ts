@@ -1,4 +1,6 @@
 /** The menu the highlight overlay opens when a highlighted element with a `menu` is clicked. */
+import { chevronLeft, chevronRight, external, info } from '#icons/drawings';
+
 import type { HighlightIcon, HighlightMenuItem } from '../../highlightApi';
 import { type Box, MAX_Z_INDEX, menuFor, type Point } from './highlightBoxes';
 import { boxLabel, keepMenuFocus } from './highlightKeys';
@@ -6,10 +8,10 @@ import { boxLabel, keepMenuFocus } from './highlightKeys';
 export const MENU_ID = 'storybook-highlights-menu';
 
 const ICONS: Record<HighlightIcon, string> = {
-  chevronLeft: 'M9 2 4 7l5 5',
-  chevronRight: 'M5 2l5 5-5 5',
-  info: 'M7 6.5v4M7 4v.01M13 7A6 6 0 1 1 1 7a6 6 0 0 1 12 0Z',
-  shareAlt: 'M8 2h4v4M12 2 6 8M10 9v3H2V4h3',
+  chevronLeft,
+  chevronRight,
+  info,
+  shareAlt: external,
 };
 
 const MENU_CSS = `
@@ -55,9 +57,12 @@ function iconOf(name: HighlightIcon | undefined): SVGElement | null {
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('width', '14');
   svg.setAttribute('height', '14');
-  svg.setAttribute('viewBox', '0 0 14 14');
+  svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.3');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
   const path = document.createElementNS(ns, 'path');
   path.setAttribute('d', ICONS[name]);

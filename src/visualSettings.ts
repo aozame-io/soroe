@@ -8,6 +8,10 @@
  */
 import { isRecord, stringArray } from './guards';
 
+/** What to do when a story has no baseline yet. */
+export type MissingBaseline = 'write' | 'fail' | 'skip';
+export const MISSING_MODES: readonly MissingBaseline[] = ['write', 'fail', 'skip'];
+
 export type Viewport = { width: number; height: number };
 
 /**

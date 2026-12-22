@@ -44,7 +44,6 @@ import { installTestWidget, renderTestWidget } from './testWidget';
 import { refreshTexts } from './textResults';
 import { renderToolbar } from './toolbarDraw';
 import { keepToolsInRow } from './toolbarOverflow';
-import { listenToTreeKeys, syncTreeStop } from './treeKeys';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
@@ -112,7 +111,7 @@ const app: App = {
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
         selectedId: state.selectedId,
         expanded: state.expanded,
-        rowMenu: (n, isRoot) => jsx(RowMenuButton, { app, n, isRoot }),
+        rowMenu: (n, isRoot, current) => jsx(RowMenuButton, { app, n, isRoot, current }),
         onSelect: (id) => {
           app.select(id);
           closeNarrowSidebar(app);
@@ -125,7 +124,6 @@ const app: App = {
       },
       below.after,
     );
-    syncTreeStop();
   },
   renderPanel: () => {
     renderPanel(app);
@@ -162,7 +160,6 @@ globalThis.addEventListener('popstate', () => {
 
 listenToSearch(app);
 listenToResizer();
-listenToTreeKeys();
 listenToSidebarResizer(app);
 listenToViewport(app);
 

@@ -91,9 +91,31 @@ function backend(browser: string | undefined): Bun.WebView.Backend {
     : { type: 'chrome', url: false, path, argv };
 }
 
-/** Like Storybook's test-runner (Jest): one fewer than the CPUs, at least one. */
-function defaultWorkers(): number {
-  return Math.max(1, availableParallelism() - 1);
+/**
+ * Like Storybook's test-runner (Jest): one fewer than the CPUs. But two on two CPUs (small CI
+ * machines): this process only waits while the pages work, so one page would leave a CPU idle.
+ */
+export function defaultWorkers(cpus = availableParallelism()): number {
+  return cpus <= 2 ? cpus : cpus - 1;
+}
+
+/**
+ * Starts the browser while the catalog builds: that takes a few hundred milliseconds, most of them
+ * outside this process. Whatever goes wrong here is reported when the stories' own pages open, after
+ * the build, so a broken build is still the first thing said.
+ */
+function startBrowser(browser: string | undefined): { close: () => void } {
+  let view: Bun.WebView | undefined;
+  const start = async (): Promise<void> => {
+    try {
+      view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+      await view.navigate('about:blank');
+    } catch {
+      // see above
+    }
+  };
+  void start();
+  return { close: () => view?.close() };
 }
 
 export async function openView(
@@ -155,6 +177,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const outDir = await mkdtemp(join(tmpdir(), 'soroe-test-'));
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
   const views: Bun.WebView[] = [];
+  const started = startBrowser(browser);
   try {
     // The catalog UI too, though no story needs it: whatever fails `build --check` fails here, so a
     // CI job that runs the tests needs no check beside them
@@ -257,6 +280,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },
     };
   } finally {
+    started.close();
     for (const view of views) view.close();
     await server.current?.stop(true);
     await rm(outDir, { recursive: true, force: true });

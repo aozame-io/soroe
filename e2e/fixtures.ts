@@ -80,7 +80,7 @@ export class CatalogPage {
     if ((await branch.getAttribute('aria-expanded')) === 'false') {
       await branch.locator(`:scope > ${part('row')} > ${part('node')}`).click();
     }
-    await this.expandPath(branch.locator(':scope > ul'), rest);
+    await this.expandPath(branch.locator(':scope + li[role="none"] > ul'), rest);
   }
 
   search(): Locator {

@@ -32,6 +32,8 @@ Not on npm yet:
 - [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
   browsers do not support widely yet
 - Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
+- A search that shows thousands of stories, and a sidebar with all of them open, appear at once
+- Soroe UI's [`Tree`](./ui/components/data.md) takes rows of your own and thousands of items
 
 ## 0.1.0-alpha.4
 

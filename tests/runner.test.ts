@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { cli } from '../src/cli';
-import { runTests } from '../src/runner';
+import { defaultWorkers, runTests } from '../src/runner';
 import { warmChrome } from './chrome';
 
 warmChrome();
@@ -39,6 +39,10 @@ export const AxeError = {
 export const AxeTodo = { render: () => '<img src="x.png">' };
 export const Skipped = { tags: ['!test'], render: () => '' };
 `;
+
+test('one page fewer than the CPUs, but both CPUs of a small machine', () => {
+  expect([1, 2, 3, 4, 8].map((cpus) => defaultWorkers(cpus))).toEqual([1, 2, 2, 3, 7]);
+});
 
 /** In a file of its own, so that the CLI test (default timeout, 15 s) can leave it out. */
 const STUCK = `

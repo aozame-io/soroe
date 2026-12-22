@@ -42,7 +42,7 @@ soroe <command> [options]
 | `--quiet`                    | 全部             | 只显示警告和错误（`--loglevel warn`）；`dev` 仍会输出其地址                                     |
 | `--debug`                    | 全部             | 输出更多信息（`--loglevel debug`）                                                              |
 | `--browser <path>`           | `test`           | 要使用的 Chrome 或 Chromium（默认为 `BUN_CHROME_PATH` 或自动检测）                              |
-| `--maxWorkers <n>`           | `test`           | 同时运行故事的浏览器页面数（默认为 CPU 数减 1）                                                 |
+| `--maxWorkers <n>`           | `test`           | 同时运行故事的浏览器页面数（默认为 CPU 数减 1；只有 2 个 CPU 时为 2）                           |
 | `--visual`                   | `test`           | 同时将截图与基准图比较                                                                          |
 | `-u, --update`               | `test`           | 将截图写为新的基准图（隐含 `--visual`）                                                         |
 | `--snapshots <dir>`          | `test`           | 基准图文件夹，按指定路径原样使用                                                                |
@@ -124,4 +124,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: ff3a52631e41 -->
+<!-- translated from: 1275cb7cba14 -->

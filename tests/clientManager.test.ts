@@ -503,7 +503,7 @@ describe('manager', () => {
       ],
     });
     for (const label of ['Go to start', 'Go back', 'Go forward', 'Go to end']) {
-      const button = $(`.soroe-play-controls .soroe-btn[title="${label}"]`, 'button');
+      const button = $(`.soroe-play-controls .soroe-icon-btn[title="${label}"]`, 'button');
       expect(button.disabled).toBe(false);
       button.click();
     }

@@ -154,6 +154,8 @@ export const BanIcon: Icon = (props) => svg(d.ban, props);
 export const CircleIcon: Icon = (props) => svg(d.circle, props);
 /** Point, unread, changed. */
 export const DotIcon: Icon = (props) => svg(d.dot, props);
+/** Small circle, affected, related. */
+export const RingIcon: Icon = (props) => svg(d.ring, props);
 /** Checkbox, empty, shape. */
 export const SquareIcon: Icon = (props) => svg(d.square, props);
 /** Outline, selection, border. */
@@ -246,6 +248,10 @@ export const AlignLeftIcon: Icon = (props) => svg(d.alignLeft, props);
 export const AlignCenterIcon: Icon = (props) => svg(d.alignCenter, props);
 /** Text, format. */
 export const AlignRightIcon: Icon = (props) => svg(d.alignRight, props);
+/** Text, direction, left to right. */
+export const TextLtrIcon: Icon = (props) => svg(d.textLtr, props);
+/** Text, direction, right to left, Arabic, Hebrew. */
+export const TextRtlIcon: Icon = (props) => svg(d.textRtl, props);
 /** Text, format, strong. */
 export const BoldIcon: Icon = (props) => svg(d.bold, props);
 /** Text, format, emphasis. */
@@ -308,6 +314,8 @@ export const DevicesIcon: Icon = (props) => svg(d.devices, props);
 export const RotateDeviceIcon: Icon = (props) => svg(d.rotateDevice, props);
 /** Cursor, mouse, click, select. */
 export const PointerIcon: Icon = (props) => svg(d.pointer, props);
+/** Pick an element, select, developer tools. */
+export const InspectIcon: Icon = (props) => svg(d.inspect, props);
 /** Keys, shortcut, type. */
 export const KeyboardIcon: Icon = (props) => svg(d.keyboard, props);
 /** Console, command, shell. */
