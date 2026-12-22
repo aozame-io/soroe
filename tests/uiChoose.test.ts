@@ -95,6 +95,12 @@ test('a rich select works closed and open, as the one of the browser', async () 
   button.click();
   await flush(60);
   expect(open.size).toBe(0);
+  button.click();
+  await flush(60);
+  button.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+  button.dispatchEvent(new FocusEvent('blur'));
+  await flush(60);
+  expect(open.size).toBe(0);
 });
 
 describe('a list box', () => {

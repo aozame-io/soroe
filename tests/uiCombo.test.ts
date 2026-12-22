@@ -108,6 +108,14 @@ describe('a combobox', () => {
     await flush(60);
     expect(open.size).toBe(1);
     expect(document.activeElement).toBe(input());
+    // Pressing an item with the mouse leaves the focus in the field
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    get('[role="option"]').dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    await press(input(), 'Escape');
+    input().click();
+    await flush(60);
+    expect(open.size).toBe(1);
   });
 
   test('items that are found elsewhere are shown as they are', async () => {

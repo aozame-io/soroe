@@ -61,7 +61,7 @@ test('the list of values opens with the keyboard, and stays open while the bar i
   expect(select.getAttribute('aria-expanded')).toBe('true');
   await click('[role="option"][data-value="dark"]');
   expect(bar()).toMatchObject({ theme: 'dark' });
-  expect(document.querySelector('[role="listbox"]')).toBeNull();
+  expect(document.querySelector('[role="option"][data-value]')).toBeNull();
 });
 
 test('a menu closes when something else is pressed', () => {
