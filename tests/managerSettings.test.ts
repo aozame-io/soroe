@@ -76,7 +76,7 @@ describe('settings pages', () => {
     expect(field.value).toBe('Alt B');
     field.dispatchEvent(new Event('blur'));
     await flush();
-    expect($$('.soroe-shortcut-mark').some((m) => m.textContent === '✓')).toBe(true);
+    expect($$('.soroe-shortcut-mark').some((m) => m.querySelector('svg') !== null)).toBe(true);
     expect(JSON.parse(localStorage.getItem('soroe:shortcuts') ?? '{}')).toEqual({
       toggleNav: ['alt', 'B'],
     });
