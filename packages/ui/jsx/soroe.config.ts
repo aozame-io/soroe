@@ -20,6 +20,6 @@ export default defineConfig({
     '@soroe/soroe/addons/devtools',
   ],
   storySort: {
-    order: ['Welcome', 'デザインシステム', ['部品の一覧', 'トークン'], '見本', '部品'],
+    order: ['Welcome', 'アイコン', 'デザインシステム', ['部品の一覧', 'トークン'], '見本', '部品'],
   },
 });

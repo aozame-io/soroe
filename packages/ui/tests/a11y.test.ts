@@ -99,11 +99,14 @@ const FOCUSED = `(() => {
 })()`;
 type Focused = { name: string; seen: boolean; again: boolean; size: number } | null;
 
+/** More than the story with the most buttons has, the list of the icons. */
+const MOST_STOPS = 400;
+
 /** Goes through the story with the Tab key. */
 async function tabThrough(): Promise<string[]> {
   await view.evaluate('document.activeElement?.blur()');
   const wrong: string[] = [];
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < MOST_STOPS; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
     await view.press('Tab');
     // oxlint-disable-next-line no-await-in-loop -- 同上
