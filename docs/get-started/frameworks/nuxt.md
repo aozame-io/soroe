@@ -116,6 +116,9 @@ export const Default: Story = {
 export const Empty: Story = { parameters: { nuxt: { fetch: { '/api/products': [] } } } };
 ```
 
+A play function can start before the component has its data. Wait for what it draws, with `findBy...` or
+[`waitFor`](../../writing-tests/interaction-testing.md), before checking it.
+
 | Parameter            | Value                                                             |
 | -------------------- | ----------------------------------------------------------------- |
 | `nuxt.route`         | `useRoute()`: `{ path, query, params, hash, name }`               |
