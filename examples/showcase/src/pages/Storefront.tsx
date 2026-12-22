@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CoffeeCard } from '../components/CoffeeCard';
-import type { Coffee, Roast } from '../lib/shop';
+import { ROASTS, type Coffee, type Roast } from '../lib/shop';
 
 export type StorefrontProps = { coffees: Coffee[]; onAdd?: (id: Coffee['id']) => void };
 
@@ -14,28 +14,43 @@ export function Storefront({ coffees, onAdd }: StorefrontProps) {
   return (
     <div className="shop">
       <header className="shop__bar">
-        <strong>{t('shop')}</strong>
-        <span role="status">{`${t('cart')} (${String(inCart)})`}</span>
+        <strong className="shop__name">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse
+              cx="12"
+              cy="12"
+              rx="8"
+              ry="11"
+              fill="currentColor"
+              transform="rotate(35 12 12)"
+            />
+            <path d="M18 4C9 8 15 16 6 20" fill="none" stroke="var(--page)" strokeWidth="2.4" />
+          </svg>
+          {t('shop')}
+        </strong>
+        <span className="shop__cart" role="status">{`${t('cart')} (${String(inCart)})`}</span>
       </header>
       <main>
         <div className="shop__hero">
           <h1>{t('headline')}</h1>
-          <p>{t('lead')}</p>
-        </div>
-        <div className="shop__filter" role="group" aria-label={t('filter')}>
-          {(['all', 'light', 'medium', 'dark'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              className="button button--small"
-              aria-pressed={roast === value}
-              onClick={() => {
-                setRoast(value);
-              }}
-            >
-              {t(value)}
-            </button>
-          ))}
+          <div>
+            <p>{t('lead')}</p>
+            <div className="shop__filter" role="group" aria-label={t('filter')}>
+              {(['all', ...ROASTS] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="button button--small"
+                  aria-pressed={roast === value}
+                  onClick={() => {
+                    setRoast(value);
+                  }}
+                >
+                  {t(value)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <div className="shop__grid">
           {coffees

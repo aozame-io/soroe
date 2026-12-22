@@ -10,14 +10,18 @@ const sidebarAndDocs = (badge: TagBadgeParameters[number]): TagBadgeParameters[n
 });
 
 addons.setConfig({
-  navSize: 240,
-  bottomPanelHeight: 320,
+  navSize: 280,
+  panelPosition: 'right',
+  rightPanelWidth: 340,
+  bottomPanelHeight: 270,
   // Room for the addons' menus on a laptop screen: badges show in the sidebar and on docs pages
   // (Alt+R draws the story again, Alt+F goes full screen)
   toolbar: {
     renderTime: { hidden: true },
     remount: { hidden: true },
     fullscreen: { hidden: true },
+    eject: { hidden: true },
+    copy: { hidden: true },
   },
   tagBadges: [
     {

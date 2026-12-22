@@ -42,7 +42,7 @@ export const ENGLISH = {
     'A lightweight, fast UI component catalog that runs on Bun, with the stories you already write for Storybook.',
   nav: { docs: 'Docs', api: 'API', examples: 'Live examples', gallery: 'Gallery' },
   screenshot: {
-    alt: 'A Soroe catalog: the components in a sidebar, a coffee shop page in the canvas and a panel of things to try below',
+    alt: 'A Soroe catalog: the components in a sidebar, every size and state of a button in the canvas, and controls to change them on the right',
     open: 'Open this catalog',
   },
   gallery: {
@@ -71,7 +71,7 @@ export const LOCALES: Record<string, Locale> = {
       'Bun で動く、軽くて速い UI コンポーネントカタログ。Storybook 向けに書いたストーリーがそのまま使えます。',
     nav: { docs: 'ドキュメント', api: 'API', examples: '実際に動く例', gallery: 'ギャラリー' },
     screenshot: {
-      alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにコーヒー店のページ、その下に試し方を書いたパネルが並ぶ',
+      alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにボタンの全サイズと全状態、右に値を変えるコントロールが並ぶ',
       open: 'このカタログを開く',
     },
     gallery: {
@@ -133,7 +133,7 @@ export const LOCALES: Record<string, Locale> = {
     description: '基于 Bun 的轻量、快速的 UI 组件目录，可直接使用你为 Storybook 编写的故事。',
     nav: { docs: '文档', api: 'API', examples: '在线示例', gallery: '目录展示' },
     screenshot: {
-      alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示咖啡店页面，下方是介绍试用方法的面板',
+      alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示按钮的所有尺寸和状态，右侧是用来修改它们的控件',
       open: '打开这个目录',
     },
     gallery: {

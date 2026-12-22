@@ -3,6 +3,15 @@ import { linkTo } from '@soroe/soroe/addons/links';
 import { expect, fn } from '@soroe/soroe/test';
 
 import { Button } from './Button';
+import { ButtonSheet, ButtonStates } from './ButtonSheet';
+import { Icon } from './Icon';
+
+/** The addon forces these states on the buttons of ButtonSheet */
+const pseudo = {
+  hover: ['.state-hover .button'],
+  focusVisible: ['.state-focus .button'],
+  active: ['.state-pressed .button'],
+};
 
 /** Buttons start an action. Use **one** `primary` button per view. */
 const meta = {
@@ -12,11 +21,13 @@ const meta = {
   args: { label: 'Add to cart', variant: 'primary', size: 'medium', onClick: fn() },
   argTypes: {
     icon: {
-      options: ['none', 'cup', 'heart'],
+      options: ['none', 'bag', 'cup', 'heart', 'bin'],
       mapping: {
         none: undefined,
-        cup: <span aria-hidden>☕</span>,
-        heart: <span aria-hidden>♥</span>,
+        bag: <Icon name="bag" />,
+        cup: <Icon name="cup" />,
+        heart: <Icon name="heart" />,
+        bin: <Icon name="bin" />,
       },
       control: 'inline-radio',
     },
@@ -42,22 +53,38 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Everything the button can be, on one page. The controls change all of it. */
+export const Overview: Story = {
+  args: { label: 'Save', size: 'large', icon: 'heart' },
+  parameters: {
+    layout: 'fullscreen',
+    pseudo,
+    tryThis: {
+      feature: 'One component, every look',
+      steps: [
+        'Controls: type another label or pick an icon. Every button follows.',
+        'Theme menu: Indigo, Forest or Sunset. The sun / moon button turns it all dark.',
+        'Hover, focus and pressed are held in place by the pseudo states addon.',
+        'Open Accessibility: contrast and names of all the buttons are checked at once.',
+      ],
+      docs: 'essentials/controls',
+    },
+  },
+  render: (args) => <ButtonSheet {...args} />,
+};
 export const Primary: Story = {};
 export const Secondary: Story = { args: { variant: 'secondary', label: 'Keep browsing' } };
 /** For what cannot be undone. Ask before doing it. */
-export const Danger: Story = { args: { variant: 'danger', label: 'Empty the cart' } };
+export const Danger: Story = { args: { variant: 'danger', icon: 'bin', label: 'Empty the cart' } };
 export const WithIcon: Story = { args: { icon: 'cup', label: 'Brew guide' } };
 export const Disabled: Story = { args: { disabled: true, label: 'Sold out' } };
 
 /** Hover, focus and pressed, side by side: no pointer needed. */
 export const EveryState: Story = {
   tags: ['new'],
+  args: { label: 'Save' },
   parameters: {
-    pseudo: {
-      hover: ['.state-hover .button'],
-      focusVisible: ['.state-focus .button'],
-      active: ['.state-active .button'],
-    },
+    pseudo,
     tryThis: {
       feature: 'Pseudo states',
       steps: [
@@ -68,18 +95,7 @@ export const EveryState: Story = {
       docs: 'addons/bundled/pseudo-states',
     },
   },
-  render: (args) => (
-    <div className="states">
-      {(['default', 'hover', 'focus', 'active'] as const).map((state) => (
-        <div key={state} className={`state-${state}`}>
-          <p>{state}</p>
-          <Button {...args} variant="primary" />
-          <Button {...args} variant="secondary" />
-          <Button {...args} variant="danger" />
-        </div>
-      ))}
-    </div>
-  ),
+  render: (args) => <ButtonStates {...args} />,
 };
 
 /** The click is a test: it runs when the story opens, and with `soroe test` in CI. */

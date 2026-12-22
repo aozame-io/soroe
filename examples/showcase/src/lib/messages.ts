@@ -15,6 +15,10 @@ export const en = {
   harbor: 'Harbor house',
   midnight: 'Midnight espresso',
   meadow: 'Meadow decaf',
+  sunriseNotes: 'Apricot, honey, black tea',
+  harborNotes: 'Cocoa, walnut, sea salt',
+  midnightNotes: 'Cherry, molasses, smoke',
+  meadowNotes: 'Clover, oats, red apple',
 };
 
 export const ja: typeof en = {
@@ -33,6 +37,10 @@ export const ja: typeof en = {
   harbor: 'ハーバーハウス',
   midnight: 'ミッドナイトエスプレッソ',
   meadow: 'メドウデカフェ',
+  sunriseNotes: 'あんず、はちみつ、紅茶',
+  harborNotes: 'カカオ、くるみ、海塩',
+  midnightNotes: 'チェリー、黒蜜、燻香',
+  meadowNotes: 'クローバー、オーツ麦、りんご',
 };
 
 export const ar: typeof en = {
@@ -51,4 +59,8 @@ export const ar: typeof en = {
   harbor: 'بيت الميناء',
   midnight: 'إسبريسو منتصف الليل',
   meadow: 'المرج منزوعة الكافيين',
+  sunriseNotes: 'مشمش، عسل، شاي أسود',
+  harborNotes: 'كاكاو، جوز، ملح البحر',
+  midnightNotes: 'كرز، دبس، دخان',
+  meadowNotes: 'برسيم، شوفان، تفاح أحمر',
 };

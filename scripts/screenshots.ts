@@ -40,8 +40,8 @@ const DASHBOARD = 'path=/story/pages-dashboard--default';
 /** サイトのトップと README の先頭に出す、機能を盛ったカタログ */
 const SHOWCASE = {
   example: 'examples/showcase',
-  query: 'path=/story/pages-storefront--default',
-  panel: 'Try this',
+  query: 'path=/story/components-button--overview',
+  panel: 'Controls',
 };
 
 const SHOTS: Shot[] = [
