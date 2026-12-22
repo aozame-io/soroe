@@ -1,0 +1,41 @@
+{
+  "name": "@soroe/icons",
+  "version": "0.0.3",
+  "private": true,
+  "description": "Icons for Preact, React and hono/jsx, one component each: an app gets only those it imports",
+  "keywords": [
+    "icons",
+    "svg",
+    "react",
+    "preact",
+    "hono"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/icons"
+  },
+  "//": "npm に出すのは pack.ts が dist/icons に書き出したもの（publishConfig.directory）。ここは元のファイルで、exports はこのリポジトリのカタログと試験が読む",
+  "type": "module",
+  "exports": "./src/icons.ts",
+  "imports": {
+    "#icon-runtime": {
+      "react": "./src/runtime.react.ts",
+      "hono": "./src/runtime.hono.ts",
+      "preact": "./src/runtime.preact.ts",
+      "default": "./src/runtime.soroe.ts"
+    }
+  },
+  "publishConfig": {
+    "directory": "../../dist/icons"
+  },
+  "devDependencies": {
+    "dts-bundle-generator": "10.0.0",
+    "hono": "5.0.3",
+    "preact": "11.3.0",
+    "react": "19.3.1"
+  }
+}
