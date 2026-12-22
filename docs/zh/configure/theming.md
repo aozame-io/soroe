@@ -35,6 +35,57 @@ addons.setConfig({
 
 `@soroe/soroe/theming` 的 `themes.light` 和 `themes.dark` 是两个完整的基础主题，`themes.normal` 则跟随操作系统（默认）。
 
+## 字体 {#fonts}
+
+目录界面自带用于拉丁字母的 Geist 和 Geist Mono，名称为 `"Soroe Sans"` 和 `"Soroe Mono"`。中文、日文等文字使用系统字体。可以用 `fontBase` 和 `fontCode` 替换它们，主题中没有写到的字体不会被下载。故事不受影响，仍使用项目自己的样式。
+
+要在每台电脑上显示相同的日文字体，请把它作为 Web 字体加入。[Fontsource](https://fontsource.org) 的包被拆分成许多小文件，浏览器只下载包含页面中文字的那些文件：
+
+```sh
+bun add -d @fontsource-variable/noto-sans-jp
+```
+
+把包复制到目录中，并在界面和画布中都引入它的样式表：
+
+```ts file=soroe.config.ts project=fonts
+import { defineConfig } from '@soroe/soroe';
+
+const font = '<link rel="stylesheet" href="./fonts/noto-sans-jp/index.css" />';
+
+export default defineConfig({
+  staticDirs: [
+    { from: './node_modules/@fontsource-variable/noto-sans-jp', to: '/fonts/noto-sans-jp' },
+  ],
+  managerHead: font,
+  previewHead: font,
+});
+```
+
+然后把字体名写在 Soroe 自带字体的后面，拉丁字母仍使用 Soroe 的字体：
+
+```ts file=.soroe/manager.ts project=fonts
+import { addons } from '@soroe/soroe/manager';
+import { create, themes } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    ...themes.normal,
+    fontBase: '"Soroe Sans", "Noto Sans JP Variable", sans-serif',
+    fontCode: '"Soroe Mono", "Noto Sans JP Variable", monospace',
+  }),
+});
+```
+
+`previewHead` 也会在画布中加载同一字体，因此组件也可以使用它。像在应用中一样，在组件自己的 CSS 里写上字体名即可。如果 `.soroe/preview.ts` 导入的 CSS 已经加载了应用的字体，不需要 `previewHead`，故事中也会显示：
+
+```css
+body {
+  font-family: 'Noto Sans JP Variable', sans-serif;
+}
+```
+
+文件会原样复制，因此几乎不增加构建时间。目录会增大，增量为包的大小（Noto Sans JP 约 5 MB）。中文字体的做法相同，例如 `@fontsource-variable/noto-sans-sc`。文档页请在下文的 `parameters.docs.theme` 中设置相同的 `fontBase` 和 `fontCode`。
+
 ## 文档页 {#docs-pages}
 
 文档页默认为浅色。用 `parameters.docs.theme` 为其设置主题：
@@ -50,4 +101,4 @@ export default preview;
 
 如果要切换的是组件而不是目录的主题，参见[主题](../essentials/themes.md)。
 
-<!-- translated from: 1b99602df507 -->
+<!-- translated from: 419caf0f69d8 -->

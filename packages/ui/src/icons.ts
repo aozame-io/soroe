@@ -83,7 +83,10 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export type IconName = keyof typeof ICONS;
 /** Every icon, for the catalog. */
-export const ICON_NAMES = Object.keys(ICONS).filter((name): name is IconName => name in ICONS);
+const namesOf = (): IconName[] =>
+  Object.keys(ICONS).filter((name): name is IconName => name in ICONS);
+/** Marked, so that an app that never lists the icons does not get them all. */
+export const ICON_NAMES = /* @__PURE__ */ namesOf();
 /** A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box. */
 export type IconRef = IconName | { svg: string };
 /** The sizes are tokens (`--soroe-icon-*`). */

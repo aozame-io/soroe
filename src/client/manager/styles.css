@@ -21,7 +21,8 @@ body {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  font: var(--soroe-text-m)/1.45 var(--soroe-font);
+  font: var(--soroe-text-m)/1.5 var(--soroe-font);
+  font-variant-numeric: tabular-nums;
   color: var(--soroe-text);
   background: var(--soroe-bg);
   -webkit-font-smoothing: antialiased;

@@ -12,6 +12,7 @@ import {
   CopyButton,
   DataList,
   DatePicker,
+  DateField,
   DateRangePicker,
   Disclosure,
   Drawer,
@@ -77,6 +78,7 @@ export function createGallery(useState: UseState) {
     const [listed, setListed] = useState<string[]>([]);
     const [day, setDay] = useState<string | undefined>('2026-12-31');
     const [time, setTime] = useState<string | undefined>('09:30');
+    const [native, setNative] = useState<string | undefined>('2026-12-15');
     const [stay, setStay] = useState<DateRange>({ start: undefined, end: undefined });
     const names = [{ title: 'Home', href: '#home' }, { title: 'Docs' }];
     return (
@@ -125,7 +127,8 @@ export function createGallery(useState: UseState) {
           value={stay}
           onChange={setStay}
         />
-        <TimeField aria-label="Time" value={time} onChange={setTime} />
+        <TimeField aria-label="Time" locale="en-US" value={time} onChange={setTime} />
+        <DateField aria-label="Native" value={native} onChange={setNative} />
         <CommandPalette
           id="palette"
           title="Commands"
@@ -217,7 +220,13 @@ export function createGallery(useState: UseState) {
           {JSON.stringify([one?.id ?? null, some.map(({ id }) => id), rich, listed])}
         </output>
         <output id="days">
-          {JSON.stringify([day ?? null, stay.start ?? null, stay.end ?? null, time ?? null])}
+          {JSON.stringify([
+            day ?? null,
+            stay.start ?? null,
+            stay.end ?? null,
+            time ?? null,
+            native ?? null,
+          ])}
         </output>
       </section>
     );

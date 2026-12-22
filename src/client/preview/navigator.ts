@@ -3,6 +3,7 @@
  * manager UI, as in Storybook. Plain links, so every story is a fresh page load.
  */
 import type { IndexEntry } from '../../types';
+import { addFonts } from '../fonts';
 
 import s from './navigator.module.css';
 
@@ -64,6 +65,7 @@ export function showNavigator(entries: IndexEntry[], current: string | null): vo
     return;
   }
   const nav = document.createElement('nav');
+  addFonts();
   nav.className = s['navigator'] ?? '';
   nav.dataset['soroeTheme'] = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   nav.setAttribute('aria-label', 'Story navigation');

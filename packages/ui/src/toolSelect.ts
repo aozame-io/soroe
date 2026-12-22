@@ -44,7 +44,9 @@ function closeToButton(): void {
 
 function place(list: HTMLElement, button: HTMLElement): void {
   const at = button.getBoundingClientRect();
-  const left = Math.max(8, Math.min(at.left, innerWidth - list.offsetWidth - 8));
+  const isRtl = getComputedStyle(button).direction === 'rtl';
+  const start = isRtl ? at.right - list.offsetWidth : at.left;
+  const left = Math.max(8, Math.min(start, innerWidth - list.offsetWidth - 8));
   list.style.left = `${left}px`;
   list.style.top = `${at.bottom + 4}px`;
   list.style.maxHeight = `${Math.max(80, innerHeight - at.bottom - 12)}px`;

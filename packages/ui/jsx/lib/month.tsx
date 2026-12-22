@@ -5,13 +5,14 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
+import { addMonths, calendarOf, dayAt, monthStart, weeksOf } from './calendars';
 import {
-  addMonths,
   dateOf,
-  dayAt,
+  directionOf,
   localToday,
+  weekdayOf,
+  weekendOf,
   weekStartOf,
-  weeksOf,
   within,
   type Weekday,
 } from './dates';
@@ -21,7 +22,10 @@ import s from './calendar.module.css';
 
 /** What both calendars take. */
 export type MonthProps = {
-  /** The language of the months and the days: `ja`. */
+  /**
+   * The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with,
+   * the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.
+   */
   locale: string;
   /** `Previous month` */
   previousLabel: string;
@@ -32,10 +36,12 @@ export type MonthProps = {
   max?: string | undefined;
   /** Whether a day cannot be chosen, such as one that is taken. */
   isOff?: ((day: string) => boolean) | undefined;
-  /** The day a week begins with, 0 for Sunday. Else as usual for the language. */
+  /** The day a week begins with, 0 for Sunday. Else as usual in the country. */
   weekStart?: Weekday;
-  /** For a page that is drawn on a server, which may be a day ahead of the user. */
+  /** For a page that is drawn on a server, which may be a day ahead of the user: see `todayIn`. */
   today?: string;
+  /** What is special about a day, such as the name of a holiday. It gets a dot, and is written below. */
+  noteOf?: ((day: string) => string | undefined) | undefined;
 };
 
 type OwnProps = {
@@ -52,10 +58,14 @@ type OwnProps = {
 /** One month as a grid. The focus is on one day at a time, and the arrows move it. */
 export function Month(props: MonthProps & OwnProps) {
   const { locale, min, max, isOff, isSelected, isEnd = isSelected, onChoose, onReach } = props;
+  const { noteOf } = props;
   const { today = localToday(), weekStart = weekStartOf(locale) } = props;
+  const calendar = calendarOf(locale);
+  const weekend = weekendOf(locale);
   const titleId = useId();
   const [moved, setMoved] = useState<string | undefined>(undefined);
   const at = moved ?? within(props.first ?? today, min, max);
+  const [pointed, setPointed] = useState<string | undefined>(undefined);
   const gridRef = useRef<HTMLTableElement>(null);
   /** The day the keys went to. Its cell gets the focus once it is drawn. */
   const wantedRef = useRef('');
@@ -65,30 +75,39 @@ export function Month(props: MonthProps & OwnProps) {
     gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   }, [at]);
 
+  const intlOf = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
   const format = (options: Intl.DateTimeFormatOptions): ((day: string) => string) => {
-    const intl = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+    const intl = intlOf(options);
     return (day) => intl.format(dateOf(day));
   };
+  const inMonth = intlOf({ day: 'numeric' });
+  /** Only the number: Japanese adds 日 to it. */
+  const numberOf = (day: string): string =>
+    inMonth.formatToParts(dateOf(day)).find(({ type }) => type === 'day')?.value ?? '';
   const long = format({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const short = format({ month: 'short', day: 'numeric' });
   const month = format({ year: 'numeric', month: 'long' });
-  const weekday = { short: format({ weekday: 'short' }), long: format({ weekday: 'long' }) };
+  const weekday = { long: format({ weekday: 'long' }), short: format({ weekday: 'short' }) };
   const canChoose = (day: string): boolean =>
     day === within(day, min, max) && isOff?.(day) !== true;
   const choose = (day: string): void => {
     setMoved(day);
     if (canChoose(day)) onChoose(day);
   };
-  const turn = (count: number): void => setMoved(within(addMonths(at, count), min, max));
+  const turn = (count: number): void => setMoved(within(addMonths(at, count, calendar), min, max));
+  const first = monthStart(at, calendar);
+  const isInMonth = (day: string): boolean => monthStart(day, calendar) === first;
   /** Whether nothing of the month beside it can be chosen. */
   const isLast = (count: number): boolean =>
-    within(addMonths(at, count), min, max).slice(0, 7) === at.slice(0, 7);
+    isInMonth(within(addMonths(at, count, calendar), min, max));
   const onKeyDown = (e: ListKeyEvent & { currentTarget: unknown }): void => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Enter' || e.key === ' ') choose(at);
     else {
       const rtl =
         e.currentTarget instanceof Element && getComputedStyle(e.currentTarget).direction === 'rtl';
-      const day = dayAt(e.key, at, { shift: e.shiftKey, rtl, weekStart });
+      const day = dayAt(e.key, at, { shift: e.shiftKey, rtl, weekStart, calendar });
       if (day === undefined) return;
       const to = within(day, min, max);
       if (to !== at) {
@@ -99,10 +118,14 @@ export function Month(props: MonthProps & OwnProps) {
     }
     takeKey(e);
   };
-  const weeks = weeksOf(at, weekStart);
-  const isOutside = (day: string): boolean => day.slice(0, 7) !== at.slice(0, 7);
+  const weeks = weeksOf(at, weekStart, calendar);
+  const heads = weeks[0] ?? [];
+  // Arabic and Thai have no short names that fit
+  const isLong = heads.some((day) => weekday.short(day).length > 4);
+  const head = isLong ? format({ weekday: 'narrow' }) : weekday.short;
+  const noted = noteOf?.(pointed ?? at);
   return (
-    <div className={s['month']}>
+    <div className={s['month']} lang={locale} dir={directionOf(locale)}>
       <div className={s['head']}>
         <IconButton
           className={s['previous']}
@@ -129,12 +152,13 @@ export function Month(props: MonthProps & OwnProps) {
         role="grid"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
+        onMouseLeave={() => setPointed(undefined)}
       >
         <thead>
           <tr>
-            {weeks[0]?.map((day) => (
+            {heads.map((day) => (
               <th key={day} scope="col" aria-label={weekday.long(day)}>
-                {weekday.short(day)}
+                {head(day)}
               </th>
             ))}
           </tr>
@@ -143,10 +167,7 @@ export function Month(props: MonthProps & OwnProps) {
           {weeks.map((week) => (
             <tr key={week[0]}>
               {week.map((day) =>
-                isOutside(day) ? (
-                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- 隣の月の日の所は空ける
-                  <td key={day} />
-                ) : (
+                isInMonth(day) ? (
                   <td
                     key={day}
                     className={cx(
@@ -154,26 +175,40 @@ export function Month(props: MonthProps & OwnProps) {
                       isSelected(day) && s['is-selected'],
                       isEnd(day) && s['is-end'],
                       day === today && s['is-today'],
+                      weekend.includes(weekdayOf(day)) && s['is-weekend'],
+                      noteOf?.(day) !== undefined && s['is-noted'],
                     )}
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- 利用者の試験の getByRole は、grid の中の td を gridcell と見ない
                     role="gridcell"
                     tabIndex={day === at ? 0 : -1}
-                    aria-label={long(day)}
+                    aria-label={[long(day), noteOf?.(day)].filter(Boolean).join(', ')}
                     aria-selected={ariaBool(isSelected(day))}
                     aria-current={day === today ? 'date' : undefined}
                     aria-disabled={canChoose(day) ? undefined : 'true'}
                     data-day={day}
                     onClick={() => choose(day)}
-                    onMouseEnter={() => onReach?.(day)}
+                    onMouseEnter={() => {
+                      setPointed(day);
+                      onReach?.(day);
+                    }}
                   >
-                    {String(Number(day.slice(8)))}
+                    {numberOf(day)}
                   </td>
+                ) : (
+                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- 隣の月の日の所は空ける
+                  <td key={day} />
                 ),
               )}
             </tr>
           ))}
         </tbody>
       </table>
+      {noteOf === undefined ? null : (
+        // Screen readers have it in the name of the day
+        <div className={s['note']} aria-hidden="true">
+          {noted === undefined ? null : `${short(pointed ?? at)} ${noted}`}
+        </div>
+      )}
     </div>
   );
 }

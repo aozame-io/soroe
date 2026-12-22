@@ -1,11 +1,21 @@
 /** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { channelEnv, channels, comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
 import { OPEN_SOURCE, SAMPLES } from '../site/gallery';
+import {
+  codePoints,
+  linkJapaneseFont,
+  pieces,
+  unicodeRange,
+  writeJapaneseFont,
+} from '../site/japaneseFont';
 import { translationOf } from '../site/locales';
-import { DEMOS } from '../site/meta';
+import { DEMOS, FONT_CSS, REST_CSS } from '../site/meta';
 import { isCurrent, stamp } from '../site/translations';
 
 describe('sidebarFromReadme', () => {
@@ -240,5 +250,44 @@ describe('ギャラリー', () => {
     const images = await Array.fromAsync(new Bun.Glob('*.jpg').scan('site/gallery'));
     expect(images.toSorted()).toEqual(ids.map((id) => `${id}.jpg`).toSorted());
     expect(SAMPLES.filter(({ id }) => !(id in DEMOS))).toEqual([]);
+  });
+});
+
+describe('日本語の書体（site/japaneseFont.ts）', () => {
+  test('unicode-range を字に開いて、同じ範囲に戻せる', () => {
+    expect(codePoints('U+3042-3044, U+4e00')).toEqual([0x30_42, 0x30_43, 0x30_44, 0x4e_00]);
+    expect(unicodeRange([0x30_42, 0x30_43, 0x30_44, 0x4e_00])).toBe('U+3042-3044,U+4e00');
+  });
+
+  test('サイトに出てくる字も、出てこない字も、どちらかの CSS が受け持つ', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'soroe-font-'));
+    await Bun.write(join(root, 'docs/ja/page.md'), '# 日本語\n');
+    const dist = join(root, 'dist');
+    await writeJapaneseFont(root, dist);
+    const covered = async (file: string): Promise<Set<number>> =>
+      new Set(pieces(await Bun.file(join(dist, file)).text()).flatMap((p) => codePoints(p.range)));
+    const used = await covered(FONT_CSS);
+    const rest = await covered(REST_CSS);
+    expect([...used].map((c) => String.fromCodePoint(c)).toSorted()).toEqual(['日', '本', '語']);
+    // 例のカタログの入力欄に打たれるかもしれない字
+    for (const char of 'あア鬱髙鰯') expect(rest.has(char.codePointAt(0) ?? 0)).toBeTrue();
+    expect(used.isDisjointFrom(rest)).toBeTrue();
+    const files = pieces(await Bun.file(join(dist, REST_CSS)).text()).map((p) => p.file);
+    for (const file of files) {
+      // oxlint-disable-next-line no-await-in-loop -- ファイルがあるかを見るだけ
+      expect(await Bun.file(join(dist, 'fonts', file.replaceAll('"', ''))).exists()).toBeTrue();
+    }
+    await rm(root, { recursive: true });
+  });
+
+  test('例のカタログの 2 つのページは、両方の CSS を読む', async () => {
+    const catalog = await mkdtemp(join(tmpdir(), 'soroe-font-'));
+    const pages = ['index.html', 'iframe.html'].map((page) => Bun.file(join(catalog, page)));
+    await Promise.all(pages.map((page) => page.write('<head></head>')));
+    await linkJapaneseFont(catalog, '/soroe/');
+    const link = (file: string): string => `<link rel="stylesheet" href="/soroe/${file}">\n`;
+    const html = `<head>${link(FONT_CSS)}${link(REST_CSS)}</head>`;
+    expect(await Promise.all(pages.map((page) => page.text()))).toEqual([html, html]);
+    await rm(catalog, { recursive: true });
   });
 });

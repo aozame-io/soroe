@@ -8,6 +8,13 @@ the catalog's own screens, and postcss-import, which its bundler runs in project
 config, are bundled into `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
 package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 
+## Geist and Geist Mono
+
+The typeface of the catalog UI. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
+weights 400 to 700), renamed "Soroe Sans" and "Soroe Mono" in the stylesheet. Source:
+<https://github.com/vercel/geist-font>, SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in
+collaboration with basement.studio. The license is in `packages/ui/src/fonts/OFL.txt`.
+
 ## storybook-addon-tag-badges
 
 `src/addons/tagBadges/shared.ts` follows `storybook-addon-tag-badges` (the default badge config, tag

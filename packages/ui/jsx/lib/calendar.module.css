@@ -61,6 +61,26 @@
   text-underline-offset: 3px;
 }
 
+/* The days off of the country. They can be chosen as any other */
+.day.is-weekend {
+  background: var(--soroe-bg);
+}
+
+.day.is-weekend:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.day.is-noted::after {
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 0 auto;
+  margin-bottom: calc(-1 * var(--soroe-space-xs));
+  content: "";
+  background: currentcolor;
+  border-radius: var(--soroe-radius-full);
+}
+
 .day.is-selected {
   background: var(--soroe-accent-soft);
 }
@@ -95,6 +115,12 @@
     forced-color-adjust: none;
     background: Highlight;
   }
+}
+
+.note {
+  min-height: var(--soroe-control-s);
+  margin-top: var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
 }
 
 .hint {
