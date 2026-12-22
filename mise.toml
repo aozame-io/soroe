@@ -197,8 +197,8 @@ run = [
 ]
 
 [tasks."lint:actions"]
-description = "GitHub Actions のワークフローに危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
-run = "zizmor --offline --min-severity=low .github/workflows"
+description = "GitHub Actions のワークフローと Dependabot の設定に危ない書き方が無いか調べる（zizmor。ネットワークを使わない検査だけ）"
+run = "zizmor --offline --min-severity=low .github/workflows .github/dependabot.yml"
 
 [tasks."lint:unused"]
 description = "未使用のファイル・export・依存が無いか確かめる（knip）"
