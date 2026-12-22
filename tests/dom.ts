@@ -85,3 +85,24 @@ export async function waitFor(ready: () => boolean, ms = 5000): Promise<void> {
     await Bun.sleep(10);
   }
 }
+
+/** A toolbar button that opens a list of values (`toolSelect`), by its label. */
+export function toolSelectOf(label: string, root: ParentNode = document): HTMLButtonElement {
+  const found = [...root.querySelectorAll('button')].find((b) => b.dataset['tool'] === label);
+  if (found === undefined) throw new Error(`no tool select ${label}`);
+  return found;
+}
+
+/** Opens the list of `button` and returns its options. */
+export function openList(button: HTMLElement): HTMLElement[] {
+  document.body.append(...(button.isConnected ? [] : [button]));
+  button.click();
+  return [...document.querySelectorAll<HTMLElement>('.soroe-select-list [role="option"]')];
+}
+
+/** Opens the list of `button` and chooses `value`. */
+export function pick(button: HTMLElement, value: string): void {
+  const option = openList(button).find((o) => o.dataset['value'] === value);
+  if (option === undefined) throw new Error(`no option ${value}`);
+  option.click();
+}

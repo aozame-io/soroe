@@ -6,9 +6,17 @@
 import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 
 import type { Tone } from '#ui';
+import { keepFocus, toggleSelectList } from '#ui/toolSelect';
 
 import type { Styled, WithChildren } from './componentsBox';
-import { badgeClasses, buttonClasses, menuClasses, tabClasses, toolbarClasses } from './uiClasses';
+import {
+  badgeClasses,
+  buttonClasses,
+  menuClasses,
+  selectClasses,
+  tabClasses,
+  toolbarClasses,
+} from './uiClasses';
 
 import s from './compat.module.css';
 
@@ -92,24 +100,34 @@ export function Select(
 ): ReactNode {
   const initial = Array.isArray(p.defaultOptions) ? p.defaultOptions[0] : p.defaultOptions;
   const [value, setValue] = useState(initial ?? '');
+  const chosen = p.options.find((o) => o.value === (initial ?? value));
+  const name = p.ariaLabel ?? '';
   return createElement(
-    'label',
-    { className: toolbarClasses['select'], title: p.ariaLabel },
-    p.icon ?? null,
-    createElement(
-      'select',
-      {
-        'aria-label': p.ariaLabel,
-        disabled: p.disabled,
-        value: initial ?? value,
-        onChange: (e: { target: { value: string } }) => {
-          setValue(e.target.value);
-          p.onSelect?.(e.target.value);
-          p.onChange?.(e.target.value);
-        },
+    'button',
+    {
+      type: 'button',
+      className: selectClasses['select'],
+      title: p.ariaLabel,
+      'aria-label': [name, chosen?.title].filter(Boolean).join(': '),
+      'aria-haspopup': 'listbox',
+      'aria-expanded': false,
+      disabled: p.disabled,
+      onMouseDown: keepFocus,
+      onClick: (e: { currentTarget: HTMLElement }) => {
+        toggleSelectList(e.currentTarget, {
+          label: name,
+          items: p.options,
+          value: chosen?.value,
+          onChange: (v) => {
+            setValue(v);
+            p.onSelect?.(v);
+            p.onChange?.(v);
+          },
+        });
       },
-      p.options.map((o) => createElement('option', { key: o.value, value: o.value }, o.title)),
-    ),
+    },
+    p.icon ?? null,
+    createElement('span', null, chosen?.title ?? p.children ?? name),
   );
 }
 

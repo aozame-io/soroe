@@ -16,6 +16,7 @@ import {
   iframe,
   renderBrand,
   showSidebar,
+  sidebar,
   sidebarResizer,
 } from './ui';
 
@@ -127,11 +128,14 @@ export function applyLayout(app: App): void {
   toggleClass(root, s['no-panel'], !shown.panel);
   toggleClass(root, s['no-toolbar'], !shown.toolbar);
   toggleClass(root, s['panel-right'], state.panelPosition === 'right');
+  // Its button is hidden by the config; full screen keeps the canvas clear all the same
+  const noButton = getConfig().toolbar?.['sidebar']?.hidden === true;
+  toggleClass(root, s['no-sidebar-tool'], noButton && !state.fullscreen);
   // Neither the handle nor the button where they could not show the sidebar
   const allowed = customised('showSidebar', true);
   sidebarResizer.hidden = state.fullscreen || !allowed;
-  // Full screen keeps the canvas clear: the toolbar, when there is one, has the way back
-  showSidebar.hidden = shown.sidebar || !allowed || (state.fullscreen && shown.toolbar);
+  // shell.module.css shows it only where no toolbar button does the same
+  showSidebar.hidden = shown.sidebar || !allowed;
   syncNavValue();
   app.renderToolbar();
   syncA11y(app);
@@ -156,6 +160,12 @@ export function toggleSidebar(app: App): void {
   state.fullscreen = false;
   storeSidebarOpen();
   applyLayout(app);
+}
+
+/** For the buttons that are gone once the sidebar is there: the focus moves into it. */
+export function revealSidebar(app: App): void {
+  toggleSidebar(app);
+  sidebar.focus();
 }
 
 export function togglePanel(app: App): void {

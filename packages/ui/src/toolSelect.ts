@@ -1,0 +1,177 @@
+/**
+ * A toolbar button with an icon and the chosen value, that opens the list of values, as Storybook's
+ * `Select`. The list hangs on <body>, because the toolbar scrolls sideways and would clip it.
+ */
+import { cx, h } from './dom';
+import { icon } from './icons';
+
+import m from './menu.module.css';
+import s from './toolSelect.module.css';
+
+export type SelectItem = { value: string; title: string; description?: string | undefined };
+
+type ListOptions = {
+  label: string;
+  items: readonly SelectItem[];
+  value: string | undefined;
+  onChange: (value: string) => void;
+};
+
+let opened: { button: HTMLElement; label: string; list: HTMLElement } | undefined;
+
+function close(): void {
+  const was = opened;
+  opened = undefined; // first: removing the focused list fires focusout
+  was?.button.setAttribute('aria-expanded', 'false');
+  was?.list.remove();
+}
+
+function closeToButton(): void {
+  const button = opened?.button;
+  close();
+  button?.focus({ preventScroll: true });
+}
+
+function place(list: HTMLElement, button: HTMLElement): void {
+  const at = button.getBoundingClientRect();
+  const left = Math.max(8, Math.min(at.left, innerWidth - list.offsetWidth - 8));
+  list.style.left = `${left}px`;
+  list.style.top = `${at.bottom + 4}px`;
+  list.style.maxHeight = `${Math.max(80, innerHeight - at.bottom - 12)}px`;
+}
+
+/** The option a key moves to: arrows, Home, End, or the next one that starts with the letter. */
+function optionForKey(options: HTMLElement[], key: string): HTMLElement | undefined {
+  const at = options.findIndex((o) => o.matches(':focus'));
+  if (key === 'ArrowDown') return options[Math.min(at + 1, options.length - 1)];
+  if (key === 'ArrowUp') return options[at === -1 ? options.length - 1 : Math.max(at - 1, 0)];
+  if (key === 'Home') return options[0];
+  if (key === 'End') return options.at(-1);
+  if (key.length !== 1 || key === ' ') return undefined;
+  return [...options.slice(at + 1), ...options.slice(0, at + 1)].find((o) =>
+    o.textContent.toLowerCase().startsWith(key.toLowerCase()),
+  );
+}
+
+function onListKey(options: HTMLElement[], e: KeyboardEvent): void {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  // Not a shortcut of the page: Escape would leave full screen, `/` would open the search
+  e.stopPropagation();
+  if (e.key === 'Tab') closeToButton(); // and on from the button
+  else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeToButton();
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    options.find((o) => o === document.activeElement)?.click();
+  } else {
+    const next = optionForKey(options, e.key);
+    if (next === undefined) return;
+    e.preventDefault();
+    next.focus();
+  }
+}
+
+/** Opens the list below `button`, or closes it when it is open. */
+export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
+  const wasOpen = opened?.button === button;
+  close();
+  if (wasOpen) return;
+  const options = o.items.map((it) => {
+    const selected = it.value === (o.value ?? '');
+    return h(
+      'div',
+      {
+        class: m['menu-item'],
+        role: 'option',
+        tabindex: -1,
+        title: it.description,
+        'aria-selected': String(selected),
+        'data-value': it.value,
+        onClick: () => {
+          closeToButton();
+          if (!selected) o.onChange(it.value);
+        },
+      },
+      h('span', { class: m['menu-check'] }, selected ? icon('check') : null),
+      it.title,
+    );
+  });
+  const list = h(
+    'div',
+    {
+      class: s['select-list'],
+      role: 'listbox',
+      tabindex: -1,
+      'aria-label': o.label,
+      onKeydown: (e) => {
+        if (e instanceof KeyboardEvent) onListKey(options, e);
+      },
+      // A click elsewhere, the canvas included, takes the focus away
+      onFocusout: (e) => {
+        const to = e instanceof FocusEvent ? e.relatedTarget : null;
+        if (!(to instanceof Node && list.contains(to))) close();
+      },
+    },
+    options,
+  );
+  document.body.append(list);
+  opened = { button, label: o.label, list };
+  button.setAttribute('aria-expanded', 'true');
+  place(list, button);
+  (options.find((x) => x.getAttribute('aria-selected') === 'true') ?? options[0] ?? list).focus();
+}
+
+/** Keeps the focus on the button until the click: else the list closes first, and opens again. */
+export function keepFocus(e: { preventDefault: () => void }): void {
+  if (opened !== undefined) e.preventDefault();
+}
+
+/** `value` is matched against the items' values; an item with the value '' resets the choice. */
+export function toolSelect(
+  o: ListOptions & {
+    prefix?: Node | null;
+    disabled?: boolean;
+    /** Tooltip, when it says more than the label. */
+    title?: string | undefined;
+    /** Shows the label before the value, for a tool without an icon. */
+    showLabel?: boolean;
+  },
+): HTMLElement {
+  const chosen = o.items.find((it) => it.value === o.value && it.value !== '');
+  const resettable = o.items.some((it) => it.value === '');
+  const name = chosen === undefined ? o.label : `${o.label}: ${chosen.title}`;
+  const button = h(
+    'button',
+    {
+      type: 'button',
+      class: cx(s['select'], resettable && chosen !== undefined && s['is-active']),
+      title: o.title ?? name,
+      'aria-label': name,
+      'aria-haspopup': 'listbox',
+      'aria-expanded': 'false',
+      'data-tool': o.label,
+      disabled: o.disabled === true,
+      onMousedown: keepFocus,
+      onClick: () => {
+        toggleSelectList(button, o);
+      },
+      onKeydown: (e) => {
+        if (!(e instanceof KeyboardEvent) || e.altKey) return;
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSelectList(button, o);
+      },
+    },
+    o.prefix ?? null,
+    h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
+    icon('chevron', 's'),
+  );
+  // The toolbar was drawn again under an open list
+  if (opened?.label === o.label && !opened.button.isConnected) {
+    opened.button = button;
+    button.setAttribute('aria-expanded', 'true');
+  }
+  return button;
+}

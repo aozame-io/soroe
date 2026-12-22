@@ -107,7 +107,7 @@ addons.register('acme/lint', () => {
 ### Building UI
 
 `render` functions return DOM. `h(tag, attributes, ...children)` creates elements; `toolButton`,
-`toolSelect`, `toolMenu` (a list of checkboxes), `toolSeparator` and `icon` match the built-in toolbar.
+`toolSelect` (a button that opens a list of values), `toolMenu` (a list of checkboxes), `toolSeparator` and `icon` match the built-in toolbar.
 To use a framework, create an element and mount into it yourself.
 
 ## Preview

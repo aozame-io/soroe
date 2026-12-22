@@ -8,7 +8,7 @@ import {
   REMOVE_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../src/highlightApi';
-import { deliver, setupDom } from './dom';
+import { deliver, pick, setupDom, toolSelectOf } from './dom';
 import { $, $$, bootManager, entry, managerConfigScript, type Boot } from './managerBoot';
 
 setupDom(managerConfigScript());
@@ -170,19 +170,13 @@ describe('a11y highlights', () => {
 
 describe('vision simulator', () => {
   test('sets and resets globals.vision', () => {
-    const select = $('select[aria-label="Vision filter"]');
-    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toContain(
-      'Deuteranopia',
-    );
-    if (!(select instanceof HTMLSelectElement)) throw new Error('not a select');
-    select.value = 'deuteranopia';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    pick(toolSelectOf('Vision filter'), 'deuteranopia');
+    expect(toolSelectOf('Vision filter').textContent).toBe('Deuteranopia');
     expect(boot.preview.posted.at(-1)).toMatchObject({
       type: 'setGlobals',
       globals: { vision: 'deuteranopia' },
     });
-    select.value = '';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    pick(toolSelectOf('Vision filter'), '');
     expect(boot.preview.posted.at(-1)).toMatchObject({ type: 'setGlobals' });
   });
 
@@ -196,10 +190,8 @@ describe('vision simulator', () => {
       parameters: {},
       storyGlobals: { vision: 'blurred' },
     });
-    const select = $('select[aria-label="Vision filter set by story globals"]');
-    expect(select.hasAttribute('disabled')).toBe(true);
-    expect(select.closest('label')?.getAttribute('title')).toBe(
-      'Vision filter set by story globals',
-    );
+    const select = toolSelectOf('Vision filter set by story globals');
+    expect(select.disabled).toBe(true);
+    expect(select.title).toBe('Vision filter set by story globals');
   });
 });

@@ -26,14 +26,5 @@ export {
 } from './menu';
 export { log, logName, logText, panelHead } from './panel';
 export { tab, tabList, tabs, type Tab } from './tabs';
-export {
-  setToolActive,
-  tool,
-  toolButton,
-  toolField,
-  toolMenu,
-  toolSelect,
-  toolSeparator,
-  type MenuItem,
-  type SelectItem,
-} from './toolbar';
+export { setToolActive, tool, toolButton, toolMenu, toolSeparator, type MenuItem } from './toolbar';
+export { keepFocus, toggleSelectList, toolSelect, type SelectItem } from './toolSelect';

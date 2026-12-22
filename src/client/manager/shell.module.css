@@ -100,7 +100,18 @@
 }
 
 .show-sidebar[hidden],
-.is-resizing-sidebar .show-sidebar {
+.is-resizing-sidebar .show-sidebar,
+.app:has([data-page="settings"]) .show-sidebar,
+.app:not(.no-toolbar, .no-sidebar-tool, .is-page) .show-sidebar {
+  display: none;
+}
+
+/* the settings pages have a button of their own */
+.sidebar-tool {
+  margin-left: var(--soroe-space-m);
+}
+
+.app:not(.no-sidebar) .sidebar-tool {
   display: none;
 }
 
@@ -118,6 +129,7 @@
 .main {
   display: grid;
   grid-template-rows: var(--toolbar-h) 1fr 5px var(--panel-h);
+  grid-template-columns: minmax(0, 1fr); /* the rows of tools and tabs scroll in a narrow window */
   min-width: 0;
   min-height: 0;
   background: var(--soroe-surface);

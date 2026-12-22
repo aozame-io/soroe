@@ -1,0 +1,110 @@
+/** The toolbar's button with a list of values: keyboard, focus, and the toolbar drawn again. */
+import { afterEach, describe, expect, test } from 'bun:test';
+
+import { openList, setupDom } from '../../../tests/dom';
+import { key } from '../../../tests/managerBoot';
+
+setupDom();
+
+const { toolSelect } = await import('../src/toolSelect');
+
+const picked: string[] = [];
+const items = ['Light', 'Dark', 'Dim'].map((title) => ({ value: title.toLowerCase(), title }));
+const make = (value?: string): HTMLElement => {
+  const el = toolSelect({ label: 'Theme', items, value, onChange: (v) => void picked.push(v) });
+  document.body.append(el);
+  return el;
+};
+const list = (): HTMLElement | null => document.querySelector('[role="listbox"]');
+const press = (k: string, init?: KeyboardEventInit): void => {
+  key(k, init, document.activeElement ?? document.body);
+};
+const at = (): string | undefined =>
+  document.activeElement instanceof HTMLElement
+    ? document.activeElement.dataset['value']
+    : undefined;
+
+afterEach(() => {
+  document.body.replaceChildren();
+  picked.length = 0;
+});
+
+describe('toolSelect', () => {
+  test('one button holds the icon and the value, and says what it is', () => {
+    const el = make('dark');
+    expect(el.tagName).toBe('BUTTON');
+    expect(el.textContent).toBe('Dark');
+    expect(el.getAttribute('aria-label')).toBe('Theme: Dark');
+    expect(make().textContent).toBe('Theme');
+  });
+
+  test('the keyboard opens the list, moves in it and chooses', () => {
+    const el = make('dark');
+    el.focus();
+    press('ArrowDown');
+    expect(el.getAttribute('aria-expanded')).toBe('true');
+    expect(at()).toBe('dark');
+    press('ArrowUp');
+    expect(at()).toBe('light');
+    press('ArrowUp');
+    expect(at()).toBe('light');
+    press('End');
+    press('ArrowDown');
+    expect(at()).toBe('dim');
+    press('Home');
+    press('d');
+    expect(at()).toBe('dark');
+    press('d');
+    expect(at()).toBe('dim');
+    press('x');
+    press('F1');
+    expect(at()).toBe('dim');
+    press('Enter');
+    expect(picked).toEqual(['dim']);
+    expect(list()).toBeNull();
+    expect(document.activeElement).toBe(el);
+  });
+
+  test('Escape and Tab close it, and only the list hears them', () => {
+    const heard: string[] = [];
+    const listen = (e: KeyboardEvent): void => void heard.push(e.key);
+    document.addEventListener('keydown', listen);
+    const el = make('dark');
+    for (const k of ['Escape', 'Tab']) {
+      openList(el);
+      press('ArrowRight', { altKey: true }); // a shortcut of the page
+      press(k);
+      expect(list()).toBeNull();
+      expect(el.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(el);
+    }
+    document.removeEventListener('keydown', listen);
+    expect(heard).toEqual(['ArrowRight', 'ArrowRight']);
+    expect(picked).toEqual([]);
+  });
+
+  test('closes when the focus goes elsewhere, and on a second click', () => {
+    const el = make('dark');
+    const other = document.createElement('button');
+    document.body.append(other);
+    openList(el);
+    other.focus();
+    expect(list()).toBeNull();
+    openList(el);
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    el.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true); // the list keeps the focus until the click
+    el.click();
+    expect(list()).toBeNull();
+  });
+
+  test('stays open when the toolbar is drawn again under it', () => {
+    const el = make('dark');
+    openList(el);
+    el.remove();
+    const next = make('dark');
+    expect(next.getAttribute('aria-expanded')).toBe('true');
+    press('Escape');
+    expect(document.activeElement).toBe(next);
+  });
+});

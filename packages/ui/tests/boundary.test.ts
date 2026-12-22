@@ -35,9 +35,14 @@ test('has no dependencies', async () => {
   expect(pkg).not.toHaveProperty('dependencies');
 });
 
+/** Where a popup goes depends on where its button is, which only the script can measure. */
+const MEASURED = /\.style\.(?:left|top|maxHeight) = `\$\{[^`]*\}px`/gu;
+
 test('sets no colors or sizes from TypeScript', () => {
   const wrong = [...code].filter(([, text]) =>
-    /#[\da-f]{3,8}\b|\brgba?\(|\bstyle\b\s*[:.]|\d(?:px|rem)\b/iu.test(bare(text)),
+    /#[\da-f]{3,8}\b|\brgba?\(|\bstyle\b\s*[:.]|\d(?:px|rem)\b/iu.test(
+      bare(text).replaceAll(MEASURED, ''),
+    ),
   );
   expect(wrong.map(([file]) => file)).toEqual([]);
 });

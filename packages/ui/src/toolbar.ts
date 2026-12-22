@@ -1,5 +1,5 @@
 /** Toolbar building blocks, also for addons (exported from `@soroe/soroe/manager`). */
-import { cx, h, toggleClass, valueOf, type Attrs, type Child } from './dom';
+import { cx, h, toggleClass, type Attrs, type Child } from './dom';
 import { icon, type IconRef } from './icons';
 import { menuBody, menuCheckbox, menuDetails } from './menu';
 
@@ -33,40 +33,6 @@ export function toolButton(
 }
 
 export const toolSeparator = (): HTMLElement => h('span', { class: s['sep'] });
-
-export type SelectItem = { value: string; title: string };
-
-/** The box around a `<select>` of the toolbar, for one that `toolSelect` has no argument for. */
-export const toolField = (title: string, ...children: Child[]): HTMLElement =>
-  h('label', { class: s['select'], title }, ...children);
-
-/** A compact `<select>` for the toolbar. `value` is matched against the items' values. */
-export function toolSelect(o: {
-  label: string;
-  items: readonly SelectItem[];
-  value: string | undefined;
-  onChange: (value: string) => void;
-  prefix?: Node | null;
-  disabled?: boolean;
-}): HTMLElement {
-  return toolField(
-    o.label,
-    o.prefix ?? null,
-    h(
-      'select',
-      {
-        'aria-label': o.label,
-        disabled: o.disabled === true,
-        onChange: (e) => {
-          o.onChange(valueOf(e));
-        },
-      },
-      o.items.map((it) =>
-        h('option', { value: it.value, selected: it.value === o.value }, it.title),
-      ),
-    ),
-  );
-}
 
 export type MenuItem = { id: string; title: string; checked: boolean };
 

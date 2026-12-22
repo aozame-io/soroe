@@ -55,7 +55,7 @@ export const sidebarResizer = h('div', {
   'aria-orientation': 'vertical',
   'aria-valuemin': 0,
 });
-/** Always on the edge of the window while the sidebar is hidden, whatever else is hidden too. */
+/** On the edge of the window while the sidebar is hidden and no toolbar button can bring it back. */
 export const showSidebar = h(
   'button',
   { type: 'button', class: s['show-sidebar'], hidden: true },
@@ -99,6 +99,9 @@ export const sidebar = h(
 
 app.append(sidebar, sidebarResizer, showSidebar, main, toast);
 
+export const showSidebarLabel = (): string =>
+  `${t('Show sidebar')} [${shortcutLabel('toggleNav')}]`;
+
 /** The texts of these elements. They exist before the UI's language is known, so boot sets them. */
 export function labelUi(): void {
   search.placeholder = t('Find components');
@@ -110,7 +113,7 @@ export function labelUi(): void {
   sidebarResizer.ariaLabel = t('Sidebar resize handle');
   panel.ariaLabel = t('Addons');
   sidebar.ariaLabel = t('Sidebar');
-  showSidebar.title = `${t('Show sidebar')} [${shortcutLabel('toggleNav')}]`;
+  showSidebar.title = showSidebarLabel();
   showSidebar.ariaLabel = showSidebar.title;
 }
 

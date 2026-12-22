@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
 
 import type { API } from '../src/client/manager/storybookApi';
 import type { IndexEntry } from '../src/types';
-import { deliver, fakeWindow, flush, setupDom } from './dom';
+import { deliver, fakeWindow, flush, pick, setupDom, toolSelectOf } from './dom';
 
 setupDom(
   `<div id="app"></div><script type="application/json" id="soroe-config">${JSON.stringify({ title: 'Addons', dev: false, version: '0.0.1', features: { outline: false } })}</script>`,
@@ -178,19 +178,16 @@ describe('addons in the manager', () => {
   });
 
   test('themes: the picker appears once a decorator announced its themes', () => {
-    expect(document.querySelector('select[aria-label="Theme"]')).toBeNull();
+    expect(() => toolSelectOf('Theme')).toThrow();
     fromPreview({
       type: 'addonEvent',
       event: 'storybook/themes/REGISTER_THEMES',
       args: [{ themes: ['light', 'dark'], defaultTheme: 'light' }],
     });
-    const select = $('select[aria-label="Theme"]');
-    if (!(select instanceof HTMLSelectElement)) throw new Error('not a select');
-    select.value = 'dark';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    pick(toolSelectOf('Theme'), 'dark');
     expect(api.getGlobals()['theme']).toBe('dark');
     fromPreview(prepared('button--primary', { themes: { themeOverride: 'light' } }));
-    expect($('select[aria-label^="Theme (fixed"]')).toBeDefined();
+    expect(toolSelectOf('Theme (fixed by the story: light)').disabled).toBe(true);
   });
 
   test('design: the panel shows each design and figspec needs a token', async () => {

@@ -6,14 +6,17 @@ import { buttonLink, choice, choices, h, icon, muted, tabs, tool } from '#ui';
 
 import { isLocale, LANGUAGES, t } from '../i18n';
 import type { App } from './app';
+import { revealSidebar } from './layout';
 import { automaticLocale } from './locale';
 import { addPage, renderPage, showPage } from './pages';
 import { getConfig } from './registry';
 import { renderShortcutsPage } from './shortcutsPage';
 import { config, state, store } from './state';
+import { showSidebarLabel } from './ui';
 import { syncUrl } from './url';
 
 import s from './settings.module.css';
+import shell from './shell.module.css';
 import side from './sidebar.module.css';
 
 export type SettingsTab = 'about' | 'shortcuts' | 'language';
@@ -95,10 +98,20 @@ function view(app: App, tab: SettingsTab): Node {
   const items = allTabs().filter(({ id }) => id !== 'shortcuts' || shortcutsOn());
   return h(
     'div',
-    { class: s['settings'] },
+    { class: s['settings'], 'data-page': 'settings' },
     h(
       'div',
       { class: s['settings-bar'] },
+      // The canvas's toolbar is not on this page
+      tool(
+        {
+          class: shell['sidebar-tool'],
+          title: showSidebarLabel(),
+          'aria-label': showSidebarLabel(),
+          onClick: () => revealSidebar(app),
+        },
+        icon('sidebar', 'l'),
+      ),
       tabs({
         label: t('Settings'),
         items,

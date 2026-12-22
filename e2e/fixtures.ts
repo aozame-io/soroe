@@ -115,7 +115,16 @@ export class CatalogPage {
 
   /** ツールバーの選択肢（背景・ビューポート・globals）。 */
   toolSelect(name: string): Locator {
-    return this.toolbar().getByRole('combobox', { name, exact: true });
+    const label = new RegExp(`^${RegExp.escape(name)}(?:: |$)`, 'u');
+    return this.toolbar().getByRole('button', { name: label });
+  }
+
+  /** ツールバーの選択肢を開いて、1 つ選ぶ。 */
+  async pickTool(name: string, option: string | RegExp): Promise<void> {
+    await this.toolSelect(name).click();
+    const list = this.page.getByRole('listbox');
+    await list.getByRole('option', { name: option }).click();
+    await expect(list).toHaveCount(0);
   }
 
   /** アドオンパネルのタブを開く。 */
