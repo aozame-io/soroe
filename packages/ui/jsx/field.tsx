@@ -77,28 +77,36 @@ export function Switch({ children, id, ...props }: SwitchProps) {
   );
 }
 
-export type ChoiceProps = {
+export type ChoiceProps = Omit<
+  ComponentProps<'input'>,
+  'type' | 'role' | 'checked' | 'onChange' | 'className'
+> & {
   type: 'radio' | 'checkbox';
   /** The label. */
   children: ReactNode;
   checked: boolean;
-  onChange: (checked: boolean) => void;
-  name?: string | undefined;
-  value?: string | undefined;
-  /** The language of the label, when it is not the UI's. */
-  lang?: string | undefined;
+  onChange?: ((checked: boolean) => void) | undefined;
+  className?: string | undefined;
 };
 
 /** A radio button or a checkbox with its label. Radio buttons of one question share a `name`. */
-export function Choice({ type, children, checked, onChange, name, value, lang }: ChoiceProps) {
+export function Choice({
+  type,
+  children,
+  checked,
+  onChange,
+  className,
+  lang,
+  title,
+  ...props
+}: ChoiceProps) {
   return (
-    <label className={s['option']} lang={lang}>
+    <label className={cx(s['option'], className)} lang={lang} title={title}>
       <input
+        {...props}
         type={type}
-        name={name}
-        value={value}
         checked={checked}
-        onChange={(e: { target: EventTarget | null }) => onChange(checkedOf(e))}
+        onChange={(e: { target: EventTarget | null }) => onChange?.(checkedOf(e))}
       />
       <span>{children}</span>
     </label>

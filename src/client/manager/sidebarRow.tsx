@@ -3,7 +3,7 @@
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
-import { Icon } from '#ui/jsx';
+import { Icon, IconButton } from '#ui/jsx';
 
 import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../statusStore';
 import { t } from '../i18n';
@@ -90,6 +90,7 @@ function chevron({ open = false }: RowProps) {
 
 function header(p: RowProps) {
   return (
+    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
     <button
       id={rowId(p.n)}
       type="button"
@@ -107,6 +108,7 @@ function header(p: RowProps) {
 function branch(p: RowProps) {
   const { n, rows } = p;
   return (
+    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
     <button
       id={rowId(n)}
       type="button"
@@ -133,6 +135,7 @@ function leaf(p: RowProps, id: string) {
   const { n, rows, selected = false } = p;
   const kind = n.kind === 'docs' ? 'docs' : 'story';
   return (
+    // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
     <a
       id={rowId(n)}
       tabIndex={-1}
@@ -163,15 +166,13 @@ function leaf(p: RowProps, id: string) {
 
 function testToggle({ n, rows, open = false }: RowProps) {
   return (
-    <button
-      type="button"
+    <IconButton
+      icon="chevron"
+      label={t(open ? 'Collapse tests' : 'Expand tests')}
       tabIndex={-1}
-      class={cx(s['test-toggle'], s['chevron'], open && s['is-open'])}
-      aria-label={t(open ? 'Collapse tests' : 'Expand tests')}
+      className={cx(s['test-toggle'], open && s['is-open'])}
       onClick={() => rows.onToggle(n.key)}
-    >
-      <Icon name="chevron" size="s" />
-    </button>
+    />
   );
 }
 

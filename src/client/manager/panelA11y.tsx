@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 /** Accessibility tab: what axe-core found, reported by the preview after each render. */
 import type { Tone } from '#ui';
-import { Badge, Button, Empty, Icon, Muted, PanelHead, Tabs } from '#ui/jsx';
+import { Badge, Button, Empty, Icon, Link, Muted, PanelHead, Tabs } from '#ui/jsx';
 
 import type { A11yResults, A11yViolation } from '../channel';
 import { t } from '../i18n';
@@ -58,9 +58,9 @@ function Result({ result: v }: { result: A11yViolation }) {
           <Badge tone={IMPACT_TONES[v.impact] ?? 'neutral'}>{v.impact}</Badge>
         )}
         <strong>{v.help}</strong>
-        <a href={v.helpUrl} target="_blank" rel="noreferrer">
+        <Link href={v.helpUrl} target="_blank" rel="noreferrer">
           {v.id}
-        </a>
+        </Link>
       </div>
       {/* A rule passes for many elements: they are there to look up, not to read through */}
       {openList() === 'passes' ? (

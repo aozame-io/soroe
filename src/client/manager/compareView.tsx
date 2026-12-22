@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What a comparison adds to the canvas: the bar above it, the other version, and the slider. */
-import { cx } from '#ui';
+import { SegmentedControl, ToggleButton } from '#ui/jsx';
 
 import type { Ref } from '../../refs';
 import { t } from '../i18n';
@@ -46,15 +46,15 @@ function Side({ name, only, view, position, onPosition }: SideProps) {
   if (view !== 'slider') return <span class={s['name']}>{name}</span>;
   const alone = position === only;
   return (
-    <button
-      type="button"
-      class={cx(s['name'], s['choice'], alone && s['is-on'])}
-      aria-pressed={alone}
+    <ToggleButton
+      quiet
+      className={s['name']}
+      pressed={alone}
       title={t('Show only this version')}
-      onClick={() => onPosition(alone ? 50 : only)}
+      onChange={(on) => onPosition(on ? only : 50)}
     >
       {name}
-    </button>
+    </ToggleButton>
   );
 }
 
@@ -78,26 +78,19 @@ export function CompareBar({
   if (status !== 'ready') return <Notice source={source} status={status} />;
   const side = { view, position, onPosition };
   const views = [
-    ['slider', t('Slider')],
-    ['side', t('Side by side')],
-    ['diff', t('Difference')],
+    { id: 'slider', title: t('Slider') },
+    { id: 'side', title: t('Side by side') },
+    { id: 'diff', title: t('Difference') },
   ] as const;
   return (
     <>
       {view === 'diff' ? <span /> : <Side name={nameOf(source)} only={100} {...side} />}
-      <span class={s['views']}>
-        {views.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            class={cx(s['choice'], view === value && s['is-on'])}
-            aria-pressed={view === value}
-            onClick={() => onView(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </span>
+      <SegmentedControl
+        label={t('Compare before and after')}
+        items={views}
+        selected={view}
+        onSelect={onView}
+      />
       {view === 'diff' ? (
         <span class={s['hint']}>
           {t('Black: no change. A small shift lights up everything after it.')}

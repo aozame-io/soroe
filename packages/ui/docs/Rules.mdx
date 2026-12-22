@@ -71,4 +71,5 @@ import { Meta } from '@soroe/soroe/blocks';
 
 - `packages/ui` は `src/`（本体）を読まない。設定・通信・保存を持たない … **boundary.test.ts**
 - 依存パッケージを足さない … **boundary.test.ts**
+- Soroe の画面は、この部品で作る。`<button>` や `<input>` をじかに書かない。じかに書くときは理由を添える（サイドバーの行のように、何千も描く所） … **oxlint**
 - 部品が言う言葉は `words.ts` にまとめる。部品の中に書かない … **レビュー**

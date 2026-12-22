@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { Empty } from '#ui/jsx';
+import { Empty, Link } from '#ui/jsx';
 
 import type { RefEntry } from '../../refs';
 import { t } from '../i18n';
@@ -18,9 +18,9 @@ export function RefPanel({ entry }: { entry: RefEntry }) {
           { title: entry.ref.title },
         )}
       </p>
-      <a href={`${entry.ref.url}/?${params.toString()}`} target="_blank" rel="noopener">
+      <Link href={`${entry.ref.url}/?${params.toString()}`} target="_blank" rel="noopener">
         {t('Open it in its own catalog to use the addons')}
-      </a>
+      </Link>
     </Empty>
   );
 }

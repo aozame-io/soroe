@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** One question of the settings pages: a heading, what it changes, and its radio buttons. */
-import { Choice, Choices, Muted } from '#ui/jsx';
+import { Choice, Choices, Link, Muted } from '#ui/jsx';
 
 import type { ComponentSetting } from './registry';
 
@@ -50,9 +50,9 @@ export function NothingDeclared({ label, description, href, link }: NothingDecla
         <Muted>{description}</Muted>
       </p>
       <p>
-        <a href={href} target="_blank" rel="noreferrer">
+        <Link href={href} target="_blank" rel="noreferrer">
           {link}
-        </a>
+        </Link>
       </p>
     </section>
   );
