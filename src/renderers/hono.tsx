@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'hono/jsx/dom/client';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { valueSource } from './valueSource';
 
 type State = { root: Root; failed: Error | undefined };
 const roots = new WeakMap<HTMLElement, State>();
@@ -63,6 +64,9 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
   return createElement(component, args);
 }
 
+const elementSource = (v: unknown): string | undefined =>
+  isValidElement(v) ? '<... />' : undefined;
+
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
   const tag = typeof component === 'function' ? component.name : component;
   if (typeof tag !== 'string' || tag === '') return undefined;
@@ -73,8 +77,7 @@ export function sourceSnippet(component: unknown, args: Args): string | undefine
       if (typeof v === 'function') return `${k}={() => {}}`;
       if (v === true) return k;
       if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-      if (isValidElement(v)) return `${k}={<... />}`;
-      return `${k}={${JSON.stringify(v)}}`;
+      return `${k}={${valueSource(v, elementSource)}}`;
     });
   const attrs = props.length > 0 ? ` ${props.join(' ')}` : '';
   if (children === undefined || children === null) return `<${tag}${attrs} />`;

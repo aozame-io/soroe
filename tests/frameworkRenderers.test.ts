@@ -82,6 +82,19 @@ describe('preact renderer', () => {
         el: h('i', null),
       }),
     ).toBe('<Button label="Go" on n={1} onClick={() => {}} icon={<Button />} el={<i />} />');
+    // Elements deep in an arg: Preact ties them to the arg once they are drawn
+    const items = [{ title: 'One', icon: h(Button, null) }];
+    const el = canvas();
+    const List = (p: { items: { icon: ComponentChildren }[] }) => p.items.map(({ icon }) => icon);
+    await preact.render(() => h(List, { items }), el, ctx(el));
+    expect(() => JSON.stringify(items)).toThrow();
+    expect(preact.sourceSnippet('div', { items })).toBe(
+      '<div items={[{"title":"One","icon":<Button />}]} />',
+    );
+    preact.unmount(el);
+    const circle: { self?: unknown } = {};
+    circle.self = circle;
+    expect(preact.sourceSnippet('div', { circle })).toBe('<div circle={...} />');
     const anonymous = h(() => null, null);
     expect(preact.sourceSnippet('div', { icon: anonymous, children: 'hi' })).toBe(
       '<div icon={<... />}>hi</div>',

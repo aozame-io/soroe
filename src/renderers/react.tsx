@@ -15,6 +15,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { valueSource } from './valueSource';
 
 const roots = new WeakMap<HTMLElement, { root: Root; generation: number; failed: boolean }>();
 
@@ -117,11 +118,13 @@ function displayName(c: unknown): string | undefined {
   return displayName(c['render']) ?? displayName(c['type']);
 }
 
+const elementSource = (v: unknown): string | undefined =>
+  isValidElement(v) ? `<${displayName(v.type) ?? '...'} />` : undefined;
+
 function propSource(k: string, v: unknown): string {
   if (v === true) return k;
   if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
-  if (isValidElement(v)) return `${k}={<${displayName(v.type) ?? '...'} />}`;
-  return `${k}={${JSON.stringify(v)}}`;
+  return `${k}={${valueSource(v, elementSource)}}`;
 }
 
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
