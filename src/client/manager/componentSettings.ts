@@ -21,6 +21,10 @@ import { type ComponentSetting, registry } from './registry';
 import { state } from './state';
 import { currentApi } from './storybookApi';
 
+const LANGUAGE_GLOBALS = new Set([LOCALE_GLOBAL, 'lang', 'language']);
+/** Whether a global chooses a language, by its name. The toolbar shows an icon for it instead of its value. */
+export const isLanguageGlobal = (name: string): boolean => LANGUAGE_GLOBALS.has(name.toLowerCase());
+
 /** The entries of a global's toolbar menu. */
 export const toolbarItems = (type: GlobalType | undefined): { value: unknown; title: string }[] =>
   (type?.toolbar?.items ?? []).map((it) =>

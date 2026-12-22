@@ -38,6 +38,29 @@ describe('toolSelect', () => {
     expect(make().textContent).toBe('Theme');
   });
 
+  test('with an icon alone, the value is in the name and the tooltip', () => {
+    const icon = document.createElement('svg');
+    const make1 = (value: string | undefined, disabled = false): HTMLElement =>
+      toolSelect({
+        label: 'Filter',
+        title: 'Change the filter',
+        prefix: icon,
+        iconOnly: true,
+        disabled,
+        items: [{ value: '', title: 'Reset' }, ...items],
+        value,
+        onChange: () => undefined,
+      });
+    expect(make1(undefined).textContent).toBe('');
+    expect(make1(undefined).title).toBe('Change the filter');
+    expect('on' in make1(undefined).dataset).toBe(false);
+    expect(make1('dark').title).toBe('Filter: Dark');
+    expect(make1('dark').getAttribute('aria-label')).toBe('Filter: Dark');
+    expect('on' in make1('dark').dataset).toBe(true);
+    // Why it cannot be changed is worth more
+    expect(make1('dark', true).title).toBe('Change the filter');
+  });
+
   test('the keyboard opens the list, moves in it and chooses', () => {
     const el = make('dark');
     el.focus();

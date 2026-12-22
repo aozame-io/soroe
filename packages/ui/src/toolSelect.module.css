@@ -35,6 +35,11 @@
   opacity: 0.5;
 }
 
+/* An icon and a small chevron, close together */
+.select.is-icon {
+  gap: var(--soroe-space-2xs);
+}
+
 /* the chevron: there is a list */
 .select > svg:last-child:not(:first-child) {
   transform: rotate(90deg);

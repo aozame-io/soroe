@@ -73,7 +73,7 @@ function layOutDevice(): void {
 }
 
 export function sizeCanvas(size: Size | undefined, picked: string | undefined): void {
-  const zoom = state.viewMode === 'docs' ? 1 : state.zoom;
+  const { zoom } = state;
   const side = comparing() === 'side';
   const columns = side ? 2 : 1;
   placeDevice(size, picked);

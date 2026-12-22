@@ -89,6 +89,7 @@ const SCREENS: Record<string, Screen> = {
   'a list of the toolbar': {
     open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
   },
+  'the box of more tools': { open: (catalog) => catalog.moreTools().click() },
   'two versions side by side': { query: `${STORY}&compare=slider` },
   'a device turned by hand': {
     open: async (catalog) => {
@@ -151,7 +152,7 @@ test('a picked color should have no WCAG 2.2 AA violation', async ({ catalog }) 
     Object.assign(globalThis, { EyeDropper });
   });
   await catalog.open('react', STORY);
-  await catalog.tool('Pick a color').click();
+  await catalog.useTool('Pick a color');
   await expect(catalog.page.getByRole('dialog', { name: 'Picked color' })).toBeVisible();
   expect(await violations(catalog.page)).toEqual([]);
 });

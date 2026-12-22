@@ -64,6 +64,7 @@
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
+  filter: var(--docs-vision, none); /* vision.ts */
 }
 
 .docs-canvas[data-layout="fullscreen"] {

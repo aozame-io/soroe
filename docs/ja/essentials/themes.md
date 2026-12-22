@@ -1,6 +1,7 @@
 # Themes
 
-themes アドオンは、コンポーネントを描画するテーマを切り替えるメニューをツールバーに追加します。設定で有効にし、スタイルの
+themes アドオンは、コンポーネントを描画するテーマの切り替えをツールバーに追加します。ライトとダークの 2 つならボタン、
+それより多ければメニューになります。設定で有効にし、スタイルの
 テーマの切り替え方に合ったデコレーターを選びます。
 
 ```ts file=soroe.config.ts
@@ -88,4 +89,4 @@ export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 themes アドオンが変えるのは、コンポーネントの見た目です。カタログ自体の UI のテーマは[テーマ](../configure/theming.md)を
 見てください。
 
-<!-- translated from: 1baf67a6d1e3 -->
+<!-- translated from: df2dd1ab52d4 -->

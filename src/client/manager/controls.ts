@@ -188,7 +188,6 @@ export function renderControls(p: ControlsProps): HTMLElement {
     'table',
     {
       class: cx(s['controls'], expanded && s['is-expanded']),
-      'data-docs': p.idPrefix === undefined ? null : '',
       'data-rows': rowKeys(rows),
     },
     h('thead', null, head),

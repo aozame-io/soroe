@@ -7,7 +7,7 @@ test.describe('addon-devtools', () => {
   });
 
   test('should show the styles of the hovered element', async ({ catalog }) => {
-    await catalog.tool('Inspect on hover').click();
+    await catalog.useTool('Inspect on hover');
     await catalog.previewRoot().getByRole('button').hover();
     const label = catalog.preview().locator('[data-soroe-inspect]');
     await expect(label).toContainText('button.acme-btn');
