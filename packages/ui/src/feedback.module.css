@@ -1,0 +1,34 @@
+.empty {
+  padding: var(--soroe-space-2xl);
+  color: var(--soroe-text-muted);
+  text-align: center;
+}
+
+.empty a {
+  color: var(--soroe-accent);
+}
+
+.empty code {
+  padding: 1px var(--soroe-space-xs);
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-s);
+}
+
+.muted {
+  color: var(--soroe-text-muted);
+}
+
+.error {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  color: var(--soroe-danger);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--soroe-danger-soft);
+  border-radius: var(--soroe-radius-m);
+}
+
+.error[hidden] {
+  display: none;
+}

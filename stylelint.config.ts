@@ -6,8 +6,12 @@
  */
 import type { Config } from 'stylelint';
 
+import tokenRules from './scripts/stylelint/tokenRules';
+
 export default {
   extends: ['stylelint-config-standard', 'stylelint-config-recess-order'],
+  // Soroe の画面のデザインシステムの決まり（下の overrides で効かせる）
+  plugins: tokenRules,
   // ビルドしたもの（.gitignore と同じ）は見ない
   ignoreFiles: [
     '**/node_modules/**',
@@ -26,6 +30,25 @@ export default {
     ],
   },
   overrides: [
+    {
+      // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui/docs/Rules.mdx）。
+      // 例（examples/）と利用者のプロジェクトには効かせない
+      files: ['packages/ui/**/*.css'],
+      rules: {
+        'soroe/token-values': true,
+        'soroe/known-tokens': true,
+        'soroe/modules-only': true,
+      },
+    },
+    {
+      // トークンそのもの。値を書いてよいのはここだけ
+      files: ['packages/ui/src/tokens.css', 'packages/ui/src/tokens/*.css'],
+      rules: {
+        'soroe/token-values': null,
+        'soroe/known-tokens': null,
+        'soroe/modules-only': null,
+      },
+    },
     {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す
       files: ['examples/tailwind/**/*.css'],

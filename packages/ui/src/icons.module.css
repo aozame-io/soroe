@@ -1,0 +1,18 @@
+.icon {
+  flex: none;
+}
+
+.is-s {
+  width: var(--soroe-icon-s);
+  height: var(--soroe-icon-s);
+}
+
+.is-m {
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+}
+
+.is-l {
+  width: var(--soroe-icon-l);
+  height: var(--soroe-icon-l);
+}

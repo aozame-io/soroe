@@ -1,0 +1,55 @@
+.badge {
+  flex: none;
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-full);
+}
+
+.badge.is-accent {
+  color: var(--soroe-accent);
+  background: var(--soroe-accent-soft);
+}
+
+.badge.is-success {
+  color: var(--soroe-success);
+  background: var(--soroe-success-soft);
+}
+
+.badge.is-warning {
+  color: var(--soroe-warning);
+  background: var(--soroe-warning-soft);
+}
+
+.badge.is-danger {
+  color: var(--soroe-danger);
+  background: var(--soroe-danger-soft);
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--soroe-text-muted);
+  border-radius: var(--soroe-radius-full);
+}
+
+.dot.is-accent {
+  background: var(--soroe-accent);
+}
+
+.dot.is-success {
+  background: var(--soroe-success);
+}
+
+.dot.is-warning {
+  background: var(--soroe-warning);
+}
+
+.dot.is-danger {
+  background: var(--soroe-danger);
+}

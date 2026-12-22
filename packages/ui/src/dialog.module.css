@@ -1,0 +1,34 @@
+.dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 2 * var(--soroe-space-xl)));
+  padding: var(--soroe-space-xl);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.dialog.is-wide {
+  width: min(720px, calc(100vw - 2 * var(--soroe-space-xl)));
+}
+
+.dialog::backdrop {
+  background: var(--soroe-backdrop);
+}
+
+.dialog h2 {
+  margin: 0 0 var(--soroe-space-xs);
+  font-size: var(--soroe-text-l);
+}
+
+.dialog p {
+  margin: 0 0 var(--soroe-space-l);
+  color: var(--soroe-text-muted);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: var(--soroe-space-m);
+  justify-content: flex-end;
+  margin-top: var(--soroe-space-xl);
+}

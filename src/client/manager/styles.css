@@ -6,7 +6,7 @@
   --surface-2: #f0f2f5;
   --border: #e3e6ea;
   --text: #1d2330;
-  --muted: #6b7380;
+  --muted: #616975;
   --accent: #5b5bd6;
   --accent-soft: #ececfb;
   --accent-text: #fff;
@@ -21,7 +21,7 @@
   --font:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
-  --tk-comment: #6b7380;
+  --tk-comment: #616975;
   --tk-string: #0a7d48;
   --tk-keyword: #8a3ffc;
   --tk-number: #b35c00;

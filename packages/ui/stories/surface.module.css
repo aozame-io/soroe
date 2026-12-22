@@ -1,0 +1,9 @@
+/* What the manager gives its own page, so that a story looks as it does there */
+.surface {
+  box-sizing: border-box;
+  min-width: 100%;
+  padding: var(--soroe-space-2xl);
+  font: var(--soroe-text-m) / 1.45 var(--soroe-font);
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+}
