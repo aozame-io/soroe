@@ -8,7 +8,7 @@
  * npm ではなく git のタグを見る。タグは全パッケージが npm に出そろってから打たれる（scripts/release.ts）ので、
  * 公開の途中の版を拾わない。
  */
-import { SITE } from './meta';
+import { DEMO_DIR, SITE } from './meta';
 
 const PRERELEASES = ['alpha', 'beta', 'rc'] as const;
 const VERSION = /^\d+\.\d+\.\d+(?:-(?<channel>alpha|beta|rc)\.\d+)?$/u;
@@ -95,3 +95,12 @@ export function currentChannel(env: Record<string, string | undefined>): Current
     notice: given === undefined ? undefined : noticeOf(channel),
   };
 }
+
+/**
+ * 例のカタログ `name` を見比べる相手（`soroe build --compare`）。/main/ のショーケースだけが、公開済みの版のショーケースと見比べる。
+ * 版のチャンネルと手元のビルドには、見比べる「前」が無い。
+ */
+export const comparedWith = ({ notice }: CurrentChannel, name: string): string | undefined =>
+  name === 'showcase' && notice?.kind === 'unreleased' && notice.released !== undefined
+    ? `${notice.released}${DEMO_DIR}/${name}/`
+    : undefined;
