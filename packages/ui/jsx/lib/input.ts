@@ -24,3 +24,25 @@ export function typeValue(input: HTMLInputElement, value: string): void {
 export function tellChange(input: HTMLInputElement): void {
   for (const type of ['input', 'change']) input.dispatchEvent(new Event(type, { bubbles: true }));
 }
+
+const kept = new WeakSet<HTMLInputElement>();
+/**
+ * Lets a value that is set again change nothing. An unfinished date has the value `''`, and setting
+ * that takes away the parts that are typed: React and Preact compare first, hono/jsx does not.
+ */
+export function keepTyped(input: HTMLInputElement): void {
+  if (kept.has(input)) return;
+  kept.add(input);
+  // React has a property of its own on the element, which goes on working under this one
+  const own =
+    Object.getOwnPropertyDescriptor(input, 'value') ??
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    enumerable: true,
+    get: (): unknown => own?.get?.call(input),
+    set: (value: unknown) => {
+      if ((value ?? '') !== own?.get?.call(input)) own?.set?.call(input, value);
+    },
+  });
+}
