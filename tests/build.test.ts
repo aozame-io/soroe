@@ -215,7 +215,7 @@ test('staticImports ignores malformed metafiles', async () => {
 });
 
 test('bundler errors and bad plugins surface as a BuildError with the location', async () => {
-  const { BuildError } = await import('../src/builder');
+  const { BuildError } = await import('../src/buildError');
   const root = join(tmpdir(), `soroe-broken-${process.pid}`);
   try {
     await Bun.write(

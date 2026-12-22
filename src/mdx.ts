@@ -5,7 +5,6 @@
  * out of the catalog with a warning, as Storybook does without its docs addon.
  */
 import { mkdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
@@ -15,6 +14,7 @@ import { log } from './log';
 import { ownDir, ownPath } from './ownPaths';
 import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
+import { watchedDir } from './watchedDir';
 
 /** Folder of the JSX runtime (`<jsxImportSource>/jsx-runtime`) the compiled MDX imports. */
 const JSX_SOURCE = ownDir('#internal/client/mdx/jsx-runtime');
@@ -210,17 +210,6 @@ async function resolveBareImports(code: string, fromDir: string): Promise<string
   );
 }
 
-/**
- * Bun's dev server treats everything under node_modules as unchanging, so compiled pages live in the
- * OS temp dir (one folder per project) where edits are picked up by HMR.
- */
-function mdxDir(root: string, cacheDir: string): string {
-  const inNodeModules = cacheDir.split(/[\\/]/u).includes('node_modules');
-  return inNodeModules
-    ? join(tmpdir(), 'soroe-mdx', Bun.hash(root).toString(36))
-    : join(cacheDir, 'mdx');
-}
-
 const configTexts = new Map<string, Promise<string>>();
 
 /**
@@ -270,7 +259,7 @@ export async function compileMdx(
     );
   }
   const source = await Bun.file(file).text();
-  const target = join(mdxDir(root, cacheDir), `${relative(root, file)}.js`);
+  const target = join(watchedDir(cacheDir, 'mdx', root), `${relative(root, file)}.js`);
   // The dev server recompiles on every .mdx change: skip pages whose source did not change.
   const last = compiled.get(target);
   if (last?.source === source && last.addon === addon && (await Bun.file(target).exists())) {

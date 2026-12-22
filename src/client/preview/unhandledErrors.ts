@@ -6,6 +6,7 @@
 import { isRecord } from '../../guards';
 import type { Parameters } from '../../types';
 import type { ToManager } from '../channel';
+import { plainText } from './plainText';
 
 export type UnhandledErrors = {
   /** Once `play` is done: throws when there were any. */
@@ -16,7 +17,9 @@ export type UnhandledErrors = {
 };
 
 const describe = (error: unknown): string =>
-  error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error);
+  plainText(
+    error instanceof Error ? (error.stack ?? `${error.name}: ${error.message}`) : String(error),
+  );
 
 function ignored(parameters: Parameters): boolean {
   const { test } = parameters;
