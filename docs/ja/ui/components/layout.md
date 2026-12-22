@@ -1,7 +1,5 @@
 # レイアウト（Layout）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 ## 横と縦に並べる {#beside-and-below}
 
 `Stack` は縦に、`row` を付けると横に並べます。どの部品も自分の余白（margin）を持たないので、間隔はいつもここで決まります。
@@ -77,4 +75,4 @@ export default function Products() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と、部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: cae1108c6b91 -->
+<!-- translated from: 3b7d4fd18684 -->

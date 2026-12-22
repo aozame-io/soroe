@@ -1,7 +1,5 @@
 # Navigation
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 All links are real `<a href>` elements, so they open in a new tab and work with any router. To keep your router from
 loading the page anew, listen to clicks once at the top of your app, as most routers can, or call it in `onClick`.
 

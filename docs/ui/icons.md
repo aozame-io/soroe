@@ -1,7 +1,5 @@
 # Icons
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 `@soroe/icons` has the everyday icons for an app, one component each. Your app gets only the icons it imports,
 each around 0.1 KB, and there are no dependencies, styles or settings. It works without Soroe UI, too.
 

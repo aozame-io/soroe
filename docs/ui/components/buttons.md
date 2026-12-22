@@ -1,7 +1,5 @@
 # Buttons
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 ```tsx file=src/Buttons.tsx live
 import { SettingsIcon } from '@soroe/icons/react';
 import { Button, IconButton, Stack } from '@soroe/ui/react';

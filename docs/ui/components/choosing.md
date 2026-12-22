@@ -1,7 +1,5 @@
 # Choosing
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 Which one fits depends on how many things there are, and on when the choice takes effect:
 
 - On or off, at once: `Switch`

@@ -1,7 +1,5 @@
 # ナビゲーション（Navigation）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 リンクはどれも本物の `<a href>` です。新しいタブで開けますし、どのルーターとも使えます。ページを読み込み直さずに移動するには、多くのルーターが
 しているようにアプリの一番上でクリックを受け取るか、`onClick` でルーターを呼びます。
 
@@ -181,4 +179,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 401ccf7ee5d3 -->
+<!-- translated from: 848484face9b -->

@@ -1,7 +1,5 @@
 # 日期和时间（Dates and times）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 - `DatePicker`：需要查看后决定的日子，如送货日期。可以输入，也可以从日历中选择
 - `DateField`：用户已经知道的日子，如生日。只能输入
 - `DateRangePicker`：从某天到某天
@@ -121,4 +119,4 @@ export default function Holidays() {
 - Page Up 和 Page Down：上个月和下个月；同时按 Shift 则为一年
 - Enter 或空格：选择这一天
 
-<!-- translated from: b2bdb571fde8 -->
+<!-- translated from: b957e4328d7e -->

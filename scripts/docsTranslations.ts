@@ -9,8 +9,9 @@
  */
 import { join, relative, resolve } from 'node:path';
 
-import { englishPages, sidebarFromReadme } from '../site/docs';
+import { englishPages, readSidebar } from '../site/docs';
 import { LOCALES, translationOf } from '../site/locales';
+import { PARTS, partOf } from '../site/parts';
 import { isCurrent, stamp } from '../site/translations';
 import { DESCRIPTIONS } from '../site/ui/markdown';
 import { describeUi } from '../site/ui/props';
@@ -32,10 +33,10 @@ type Report = {
 const codeOf = (page: string, text: string): string =>
   JSON.stringify(parseBlocks(page, text).map(({ lang, attrs, body }) => [lang, [...attrs], body]));
 
-const sidebarLinks = (readme: string, code?: string): string[] =>
-  sidebarFromReadme(readme, code).flatMap(({ items }) =>
-    items.map(({ link }) => link.slice(code === undefined ? 1 : code.length + 2)),
-  );
+/** 目次。サイトのページではないが、サイドバーの元なので訳す */
+const TOCS = PARTS.map((part) => `${part}README.md`);
+/** 目次に出ないページ。トップページと、目次そのもの */
+const UNLISTED = new Set([...PARTS.map((part) => `${part}index.md`), ...TOCS]);
 
 /** 1 つの言語の訳を、原文と見比べる */
 async function inspect(code: string, english: readonly string[]): Promise<Report> {
@@ -48,10 +49,15 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
     }
   }
 
-  const listed = new Set(sidebarLinks(await read(`${code}/README.md`), code));
+  const sidebars = await Promise.all(PARTS.map((part) => readSidebar(DOCS, part, code)));
+  const listed = new Set(
+    sidebars.flat().flatMap(({ items }) => items.map(({ link }) => link.slice(code.length + 2))),
+  );
   for (const page of listed) {
     if (!translated.has(page)) {
-      report.problems.push(`docs/${code}/README.md の ${page} が docs/${code}/ に無い`);
+      report.problems.push(
+        `docs/${code}/${partOf(page)}README.md の ${page} が docs/${code}/ に無い`,
+      );
     }
   }
   const checked = await Promise.all(
@@ -69,9 +75,8 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
     if (state === 'outdated') report.notices.push(`${path} の訳が古い（原文が変わった）`);
     if (state === 'code') report.problems.push(`${path} のコードが原文と違う（コードは訳さない）`);
     if (state === 'current') report.current.push(`${code}/${page}`);
-    // トップページと目次そのものは目次に出ない
-    if (state !== 'missing' && !['index.md', 'README.md'].includes(page) && !listed.has(page)) {
-      report.problems.push(`${path} が目次（docs/${code}/README.md）に無い`);
+    if (state !== 'missing' && !UNLISTED.has(page) && !listed.has(page)) {
+      report.problems.push(`${path} が目次（docs/${code}/${partOf(page)}README.md）に無い`);
     }
   }
   return report;
@@ -100,8 +105,7 @@ async function untranslatedProps(pages: readonly string[]): Promise<string[]> {
 }
 
 export async function inspectTranslations(): Promise<Report> {
-  // 目次はサイトのページではないが、サイドバーの元なので訳す
-  const english = ['README.md', ...(await englishPages(DOCS))];
+  const english = [...TOCS, ...(await englishPages(DOCS))];
   const reports = await Promise.all(Object.keys(LOCALES).map((code) => inspect(code, english)));
   return {
     problems: reports.flatMap(({ problems }) => problems),

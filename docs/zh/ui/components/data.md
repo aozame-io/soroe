@@ -1,7 +1,5 @@
 # 数据（Data）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 - 行和列：`Table`。要排序或选择行：`DataTable`
 - 关于一件东西的信息：`DataList`
 - 层层嵌套的内容：`Tree`
@@ -252,4 +250,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: c03e4cd7795c -->
+<!-- translated from: 2e8291cb2a01 -->

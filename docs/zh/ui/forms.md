@@ -1,7 +1,5 @@
 # 表单
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
 `FormField` 为控件提供标签、提示和错误信息，并把它们关联起来，让屏幕阅读器也能识别。它会向你的函数传入一个对象，请把它展开到控件上。
 
 ```tsx file=src/Email.tsx live
@@ -181,4 +179,4 @@ export default function Delivery() {
 
 只要能提供值、错误和通知变化的方法，任何库都可以使用。把错误传给 `FormField`，把值和处理函数传给控件。组件不会保存表单库必须知道的状态。
 
-<!-- translated from: 9ba357678a62 -->
+<!-- translated from: 238e4e4eec54 -->

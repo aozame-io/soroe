@@ -1,7 +1,5 @@
 # Text and numbers
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 All of these take the attributes of an `<input>` or a `<textarea>`, and go into a
 [`FormField`](../forms.md), which gives them their label.
 

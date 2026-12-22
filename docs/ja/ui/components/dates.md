@@ -1,7 +1,5 @@
 # 日付と時刻（Dates and times）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 - `DatePicker`: 配達の日のように、見て決める日。打つことも、カレンダーから選ぶこともできます
 - `DateField`: 誕生日のように、分かっている日。打つだけです
 - `DateRangePicker`: ある日からある日まで
@@ -122,4 +120,4 @@ export default function Holidays() {
 - Page Up と Page Down: 前の月と次の月。Shift と一緒なら 1 年
 - Enter か Space: その日を選ぶ
 
-<!-- translated from: b2bdb571fde8 -->
+<!-- translated from: b957e4328d7e -->

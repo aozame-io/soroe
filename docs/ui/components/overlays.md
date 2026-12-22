@@ -1,7 +1,5 @@
 # Menus, dialogs and popovers
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 - A list of actions: `Menu`
 - Something the user has to answer or fill in before going on: `Dialog`
 - A yes or no before something that cannot be undone: `ConfirmDialog`

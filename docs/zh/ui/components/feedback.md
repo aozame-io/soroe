@@ -1,7 +1,5 @@
 # 反馈（Feedback）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 ## 页面中的消息 {#a-message-in-the-page}
 
 `Notice` 是用户不应错过的一句话，显示在与它相关的位置，不会消失。
@@ -153,4 +151,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 9a9a23b5eff7 -->
+<!-- translated from: b076f26f3ee2 -->

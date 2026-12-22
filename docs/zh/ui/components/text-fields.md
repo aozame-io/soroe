@@ -1,7 +1,5 @@
 # 文本和数字（Text and numbers）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 这些组件都接受 `<input>` 或 `<textarea>` 的属性，并放在 [`FormField`](../forms.md) 中，由它提供标签。
 
 ```tsx file=src/Fields.tsx live
@@ -94,4 +92,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 0ec870b7b1ff -->
+<!-- translated from: f32c771e34f8 -->

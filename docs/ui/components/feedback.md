@@ -1,7 +1,5 @@
 # Feedback
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 ## A message in the page
 
 `Notice` is a sentence that the user should not miss, at the place it is about. It stays.

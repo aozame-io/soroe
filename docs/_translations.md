@@ -12,6 +12,8 @@
 
 訳が間に合わなくても、サイトのビルドは落ちない。古い訳のページには、英語版へのリンクを付けた知らせが出る。
 ページを足したときは、`docs/README.md` と同じ行を `docs/ja/README.md` と `docs/zh/README.md` にも足す。
+Soroe UI のページ（`docs/ui/`）は Soroe とは別のサイトとして見せるので、目次も `docs/ui/README.md`（訳は
+`docs/ja/ui/README.md` と `docs/zh/ui/README.md`）に分けてある。
 
 ## 書き方
 

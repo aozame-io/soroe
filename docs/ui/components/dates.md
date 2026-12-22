@@ -1,7 +1,5 @@
 # Dates and times
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 - `DatePicker`: a day that the user looks up, such as a delivery. It can be typed or chosen from a calendar
 - `DateField`: a day that the user knows, such as a birthday. Only typed
 - `DateRangePicker`: from one day to another

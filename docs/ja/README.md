@@ -131,23 +131,8 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 ## Soroe UI
 
-- [はじめに](./ui/index.md)
-- [インストール](./ui/install.md)
-- [テーマ](./ui/theming.md)
-- [フォーム](./ui/forms.md)
-- [アイコン](./ui/icons.md)
-- [言語と国](./ui/languages.md)
-- [アクセシビリティ](./ui/accessibility.md)
-- [部品の一覧](./ui/components/index.md): [ボタン](./ui/components/buttons.md)、
-  [文字と数](./ui/components/text-fields.md)、
-  [選ぶ](./ui/components/choosing.md)、
-  [日付と時刻](./ui/components/dates.md)、
-  [知らせる](./ui/components/feedback.md)、
-  [メニュー、ダイアログ、ポップオーバー](./ui/components/overlays.md)、
-  [ナビゲーション](./ui/components/navigation.md)、
-  [データ](./ui/components/data.md)、
-  [レイアウト](./ui/components/layout.md)、
-  [ツールバー](./ui/components/toolbars.md)
+[Soroe UI のドキュメント](./ui/README.md)にあります。Soroe 自身の画面を作っている部品を、自分のアプリで使うための、
+別のガイドとサイトです。
 
 ## その他
 
@@ -168,4 +153,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 25acea88a38d -->
+<!-- translated from: 001b1c49c84b -->

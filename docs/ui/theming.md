@@ -1,7 +1,5 @@
 # Theming
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 Every color, size and font of Soroe UI is a CSS variable that begins with `--soroe-`. Change the variable, and
 all components follow.
 
