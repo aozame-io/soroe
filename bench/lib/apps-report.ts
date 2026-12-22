@@ -37,7 +37,7 @@ const p = (l = '') => lines.push(l);
 p('# Real-world app catalogs: soroe vs Storybook, every framework');
 p();
 p(
-  `Machine: ${env.cpu ?? '?'} (${env.cores ?? '?'} cores), ${env.os ?? ''}. Bun ${env.bun ?? '?'}, Node ${env.node ?? '?'}, Storybook 11.0.7 + Vite 8.4.4. soroe ${env.wc ?? ''}.`,
+  `Machine: ${env.cpu ?? '?'} (${env.cores ?? '?'} cores), ${env.os ?? ''}. Bun ${env.bun ?? '?'}, Node ${env.node ?? '?'}, Storybook 11.1.0 + Vite 8.4.4. soroe ${env.wc ?? ''}.`,
 );
 p();
 p(

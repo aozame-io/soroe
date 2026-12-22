@@ -1,5 +1,5 @@
 // Makes $WORK/fixtures/scale-<N> for each N: the generated catalog + a node_modules that links every
-// package of the mantine fixture (Storybook 11.0.7 react-vite, React 19.3.1, satteri for MDX),
+// package of the mantine fixture (Storybook 11.1.0 react-vite, React 19.3.1, satteri for MDX),
 // and node_modules/soroe, @soroe/* -> $WC_DIR.
 // usage: WC_DIR=<checkout> bun setup.ts 1000 5000 ...   (needs ../lib/setup.ts run once for the mantine fixture)
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';

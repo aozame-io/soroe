@@ -35,7 +35,7 @@ Needs git, bun (version in `versions.ts`), node >= 22 and Playwright's chromium
 ## What is pinned
 
 - `versions.ts`: Mantine tag, bun and Playwright versions (and WC_REF, empty = this checkout)
-- `fixtures/*/package.json` + `fixtures/*/bun.lock`: every npm package (Storybook 11.0.7, Vite 8.4.4, React 19.3.1, @mantine/* 9.9.1, ...), installed with `--frozen-lockfile`
+- `fixtures/*/package.json` + `fixtures/*/bun.lock`: every npm package (Storybook 11.1.0, Vite 8.4.4, React 19.3.1, @mantine/* 9.9.1, ...), installed with `--frozen-lockfile`
 
 ## Fixtures (each runs under both tools)
 
