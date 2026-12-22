@@ -50,6 +50,8 @@ declare module '*.css';
 
 ストーリーのルートとは別のルートの中に状態を適用するには、`rootSelector` を使います。
 
+ストーリーで固定した状態は、ドキュメントページでも、そのストーリーのキャンバスの中だけに効きます。
+
 parameters のキーは Storybook の pseudo-states アドオンと同じです: `hover`、`active`、`focus`、
 `focusVisible`、`focusWithin`、`visited`、`link`、`target`。
 
@@ -57,4 +59,4 @@ parameters のキーは Storybook の pseudo-states アドオンと同じです:
 （`.btn:hover` は `.btn.pseudo-hover, .pseudo-hover-all .btn` にもなります）。`:not(:hover)` のような否定と、
 Shadow DOM の中のスタイルは書き換えません。
 
-<!-- translated from: 6537d675e860 -->
+<!-- translated from: b1a363ed10b3 -->
