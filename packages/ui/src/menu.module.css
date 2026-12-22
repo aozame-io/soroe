@@ -13,8 +13,8 @@
 
 .menu-body {
   position: absolute;
+  inset-inline-start: 0;
   top: calc(100% + var(--soroe-space-xs));
-  left: 0;
   z-index: var(--soroe-layer-menu);
   display: grid;
   gap: var(--soroe-space-2xs);
@@ -43,7 +43,7 @@
   padding: var(--soroe-space-2xs) var(--soroe-space-s);
   font: inherit;
   color: inherit;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
   background: none;

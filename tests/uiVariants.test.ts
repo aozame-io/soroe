@@ -139,10 +139,12 @@ describe('buttons and dialogs', () => {
     );
   });
 
-  test('a link that looks like a button opens a new tab that cannot reach back', () => {
+  test('a link that looks like a button is a link: a new tab only where it is asked for', () => {
     const link = draw(jsx(ui.ButtonLink, { href: '/docs', children }));
     expect(link.textContent).toBe('text');
-    expect(attributes(link, 'href', 'target', 'rel')).toEqual(['/docs', '_blank', 'noreferrer']);
+    expect(attributes(link, 'href', 'target')).toEqual(['/docs', null]);
+    const other = draw(jsx(ui.ButtonLink, { href: '/docs', target: '_blank', children }));
+    expect(attributes(other, 'target')).toEqual(['_blank']);
   });
 
   test('a dialog without a description refers to none', () => {

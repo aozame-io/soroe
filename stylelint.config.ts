@@ -42,6 +42,11 @@ export default {
       },
     },
     {
+      // UI ライブラリは、右から左に書く言葉（アラビア語など）のアプリでも使われる。Soroe の画面には、その言葉が無い
+      files: ['packages/ui/**/*.css'],
+      rules: { 'soroe/both-directions': true },
+    },
+    {
       // ページの土台だけの、ふつうの CSS。トークンの読み込み・リセットと、Storybook と同じ名前（sb-*・id）だけを書く
       files: ['src/client/manager/styles.css', 'src/client/preview/styles.css'],
       rules: { 'soroe/modules-only': null },

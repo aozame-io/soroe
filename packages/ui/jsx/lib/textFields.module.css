@@ -8,7 +8,7 @@
 .search-icon {
   position: absolute;
   inset-block: 0;
-  left: var(--soroe-space-m);
+  inset-inline-start: var(--soroe-space-m);
   display: grid;
   align-items: center;
   color: var(--soroe-text-muted);
@@ -30,20 +30,9 @@
 .clear,
 .end {
   position: absolute;
+  inset-inline-end: var(--soroe-space-2xs);
   top: 50%;
-  right: var(--soroe-space-2xs);
   translate: 0 -50%;
-}
-
-.field:dir(rtl) .search-icon {
-  right: var(--soroe-space-m);
-  left: auto;
-}
-
-.field:dir(rtl) .clear,
-.field:dir(rtl) .end {
-  right: auto;
-  left: var(--soroe-space-2xs);
 }
 
 .search:placeholder-shown ~ .clear {

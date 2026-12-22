@@ -10,11 +10,6 @@
   align-items: center;
 }
 
-/* There is a button for the calendar already */
-.field::-webkit-calendar-picker-indicator {
-  display: none;
-}
-
 .popup {
   position: fixed;
   inset: auto;

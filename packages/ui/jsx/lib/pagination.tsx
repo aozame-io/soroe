@@ -3,12 +3,15 @@
 import { ariaBool } from '../aria';
 import { Icon } from '../icon';
 import { pagesToShow } from './pages';
+import { digitsIn } from './typing';
 
 import s from './pagination.module.css';
 
 export type PaginationProps = {
   /** The name of this part of the page: `Pages`. */
   label: string;
+  /** For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3. */
+  locale?: string;
   previousLabel: string;
   nextLabel: string;
   /** The page that is open, from 1. */
@@ -24,6 +27,7 @@ export type PaginationProps = {
 /** The ways to the other pages of a long list. */
 export function Pagination(props: PaginationProps) {
   const { label, previousLabel, nextLabel, page, count, href, onChange } = props;
+  const digits = digitsIn(props.locale ?? 'en');
   const to = (n: number) => ({
     href: href(n),
     onClick: (e: ClickEvent) => {
@@ -52,7 +56,7 @@ export function Pagination(props: PaginationProps) {
               <span className={s['gap']}>…</span>
             ) : (
               <a className={s['page']} aria-current={n === page ? 'page' : undefined} {...to(n)}>
-                {n}
+                {digits(n, 1)}
               </a>
             )}
           </li>

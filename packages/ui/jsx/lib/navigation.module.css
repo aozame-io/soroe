@@ -1,7 +1,7 @@
 .skip {
   position: absolute;
+  inset-inline-start: var(--soroe-space-m);
   top: var(--soroe-space-m);
-  left: var(--soroe-space-m);
   z-index: var(--soroe-layer-popup);
   padding: var(--soroe-space-m) var(--soroe-space-l);
   color: var(--soroe-accent);

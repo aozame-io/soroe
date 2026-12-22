@@ -10,6 +10,7 @@ import {
   DateRangePicker,
   Fieldset,
   FormField,
+  Grid,
   Stack,
   TimeField,
   type DatePickerProps,
@@ -24,8 +25,13 @@ import {
  * - `DateRangePicker`: ここからここまで。何の期間かは `Fieldset` で書く
  * - `TimeField`: 時刻。値は `09:30` の形
  *
- * 打つ欄はブラウザーのものなので、年月日の順や 12 時間・24 時間は、アプリの言葉でなく使う人の設定に合います。
- * カレンダーの言葉は `locale` です。Firefox では、欄の中にブラウザーの印も出ます。
+ * どれも `locale` に合わせて、年月日の順・区切り・数字・12 時間か 24 時間か・暦が変わります。値はいつも `2026-12-22` と `21:05` です。
+ *
+ * - 数字は、全角でもその国の数字でも打てる。1 つ打ち終わると、次へ進む。上下の矢印で 1 つずつ動く
+ * - 和暦（`ja-JP-u-ca-japanese`）は元号を選んで打つ。平成 31 年 5 月は、令和元年 5 月になる
+ * - 中国の旧暦とヘブライ暦は、打つときだけ西暦になる
+ * - 年月日の読みは、ブラウザーが持つその言葉のもの。変えるなら `partLabels`
+ * - `DateField` と `TimeField` で `locale` を書かないと、ブラウザーの欄になる。並びは使う人の設定に合い、スマホでは OS の選ぶ画面が出る
  */
 const meta: Meta<DatePickerProps> = {
   title: '部品/DatePicker',
@@ -40,6 +46,10 @@ const meta: Meta<DatePickerProps> = {
   },
 };
 export default meta;
+
+/** What the parts of a field show, one after the other. */
+const typed = (field: HTMLElement): string =>
+  [...field.querySelectorAll<HTMLInputElement>('input[data-part]')].map((el) => el.value).join('');
 
 function Day({ value: first, ...props }: DatePickerProps) {
   const [value, setValue] = useState(first);
@@ -69,10 +79,21 @@ function Typed() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => <DateField {...control} value={day} onChange={setDay} />}
+        {(control) => (
+          <DateField
+            {...control}
+            locale="en-GB"
+            autoComplete="bday"
+            value={day}
+            onChange={setDay}
+          />
+        )}
       </FormField>
       <FormField label="Wake me up at">
-        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+      </FormField>
+      <FormField label="The browser's own">
+        {(control) => <DateField {...control} value={day} onChange={setDay} />}
       </FormField>
       <output>{`${day ?? 'none'} ${time ?? 'none'}`}</output>
     </Stack>
@@ -89,7 +110,9 @@ export const Default: StoryObj<DatePickerProps> = {
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() => expect(day('Friday, December 11, 2026')).toHaveFocus());
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvas.getByLabelText('Delivery')).toHaveValue('2026-12-11'));
+    await waitFor(() =>
+      expect(typed(canvas.getByRole('group', { name: 'Delivery' }))).toBe('12112026'),
+    );
     await waitFor(() => expect(button).toHaveFocus());
   },
 };
@@ -108,18 +131,73 @@ export const FromTo: StoryObj<DatePickerProps> = {
     const day = (name: string) => canvas.findByRole('gridcell', { name });
     await userEvent.click(await day('Saturday, December 19, 2026'));
     await userEvent.click(await day('Monday, December 14, 2026'));
-    await waitFor(() => expect(canvas.getByLabelText('From')).toHaveValue('2026-12-14'));
-    await expect(canvas.getByLabelText('To')).toHaveValue('2026-12-19');
+    await waitFor(() =>
+      expect(typed(canvas.getByRole('group', { name: 'From' }))).toBe('12142026'),
+    );
+    await expect(typed(canvas.getByRole('group', { name: 'To' }))).toBe('12192026');
     await expect(canvas.queryByRole('dialog')).toBeNull();
   },
 };
 export const ToType: StoryObj<DatePickerProps> = {
   render: () => <Typed />,
   play: async ({ canvas, userEvent }) => {
-    const time = canvas.getByLabelText('Wake me up at');
-    await userEvent.clear(time);
-    await waitFor(() => expect(canvas.getByText('1990-04-01 none')).toBeVisible());
-    await userEvent.type(time, '10:15');
-    await waitFor(() => expect(canvas.getByText('1990-04-01 10:15')).toBeVisible());
+    await userEvent.click(canvas.getByRole('textbox', { name: 'day Birthday' }));
+    // `4` can only be April: the year is next
+    await userEvent.keyboard('2241985');
+    await waitFor(() => expect(canvas.getByText('1985-04-22 09:30')).toBeVisible());
+    await userEvent.click(canvas.getByRole('textbox', { name: 'hour Wake me up at' }));
+    await userEvent.keyboard('1015');
+    await userEvent.selectOptions(canvas.getByRole('combobox'), 'PM');
+    await waitFor(() => expect(canvas.getByText('1985-04-22 22:15')).toBeVisible());
+  },
+};
+
+const COUNTRIES = [
+  ['ja-JP', '配達日', 'カレンダーを開く', '時刻'],
+  ['ja-JP-u-ca-japanese', '生年月日', 'カレンダーを開く', '時刻'],
+  ['en-US', 'Delivery', 'Open the calendar', 'Time'],
+  ['en-GB', 'Delivery', 'Open the calendar', 'Time'],
+  ['de-DE', 'Lieferung', 'Kalender öffnen', 'Uhrzeit'],
+  ['zh-CN', '送货日期', '打开日历', '时间'],
+  ['ko-KR', '배송일', '달력 열기', '시간'],
+  ['ar-EG', 'التسليم', 'افتح التقويم', 'الوقت'],
+  ['th-TH', 'วันจัดส่ง', 'เปิดปฏิทิน', 'เวลา'],
+] as const;
+function Everywhere(props: DatePickerProps) {
+  const [day, setDay] = useState<string | undefined>('2026-12-10');
+  const [time, setTime] = useState<string | undefined>('21:05');
+  return (
+    <Grid column="l">
+      {COUNTRIES.map(([locale, label, openLabel, timeLabel]) => (
+        <div key={locale} dir={locale === 'ar-EG' ? 'rtl' : 'ltr'}>
+          <FormField label={label} hint={locale}>
+            {(control) => (
+              <Stack>
+                <DatePicker
+                  {...props}
+                  {...control}
+                  {...{ locale, openLabel }}
+                  value={day}
+                  onChange={setDay}
+                />
+                <TimeField aria-label={timeLabel} locale={locale} value={time} onChange={setTime} />
+              </Stack>
+            )}
+          </FormField>
+        </div>
+      ))}
+    </Grid>
+  );
+}
+/** 同じ日と時刻を、国ごとに。どれを変えても、値は 1 つなのでみんな変わる。 */
+export const Countries: StoryObj<DatePickerProps> = {
+  render: (args) => <Everywhere {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    const group = (name: string) => canvas.getByRole('group', { name });
+    await expect(group('生年月日').querySelector('select')).toHaveValue('Reiwa');
+    await userEvent.click(canvas.getByRole('textbox', { name: 'Tag Lieferung' }));
+    await userEvent.keyboard('31');
+    await waitFor(() => expect(typed(group('배송일'))).toBe('20261231'));
+    await expect(typed(group('วันจัดส่ง'))).toBe('31122569');
   },
 };
