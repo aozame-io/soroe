@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import { OrdersTable } from '../components/OrdersTable';
 import { SalesChart } from '../components/SalesChart';
 import { StatCard } from '../components/StatCard';
@@ -16,37 +18,46 @@ export type DashboardProps = {
   sales: number[];
 };
 
-const NAV = ['Dashboard', 'Orders', 'Coffees'];
+const NAV = ['dashboard', 'orders', 'coffees'];
 
 /** What the shop's staff see first: the figures, the latest orders, sales and stock. */
 export function Dashboard({ storeName, days, showTeam, orders, sales }: DashboardProps) {
+  const { t, i18n } = useTranslation();
   const { rows, revenue, orders: count, average } = period(orders, days);
   return (
     <div className="admin">
       <header className="admin__bar">
         <strong>{storeName}</strong>
-        <nav aria-label="Main">
+        <nav aria-label={t('mainMenu')}>
           {NAV.map((name, i) => (
             <a key={name} href="#root" aria-current={i === 0 ? 'page' : undefined}>
-              {name}
+              {t(name)}
             </a>
           ))}
         </nav>
       </header>
       <main className="admin__main">
-        <section className="admin__stats" aria-label={`Last ${String(days)} days`}>
-          <StatCard label="Revenue" value={money(revenue.value)} change={revenue.change} />
-          <StatCard label="Orders" value={String(count.value)} change={count.change} />
-          <StatCard label="Average order" value={money(average.value)} change={average.change} />
+        <section className="admin__stats" aria-label={t('lastDays', { days })}>
+          <StatCard
+            label={t('revenue')}
+            value={money(revenue.value, i18n.language)}
+            change={revenue.change}
+          />
+          <StatCard label={t('orders')} value={String(count.value)} change={count.change} />
+          <StatCard
+            label={t('averageOrder')}
+            value={money(average.value, i18n.language)}
+            change={average.change}
+          />
         </section>
         <div className={showTeam ? 'admin__columns' : undefined}>
-          <section aria-label="Recent orders">
-            <h2>Recent orders</h2>
+          <section aria-label={t('recentOrders')}>
+            <h2>{t('recentOrders')}</h2>
             <OrdersTable key={days} orders={rows} />
           </section>
           {showTeam ? (
-            <section aria-label="Team">
-              <h2>Team</h2>
+            <section aria-label={t('team')}>
+              <h2>{t('team')}</h2>
               <ul className="team">
                 {team.map(({ name, role }) => (
                   <li key={name}>
@@ -55,7 +66,7 @@ export function Dashboard({ storeName, days, showTeam, orders, sales }: Dashboar
                     </span>
                     <span>
                       <strong>{name}</strong>
-                      <small>{role}</small>
+                      <small>{t(role)}</small>
                     </span>
                   </li>
                 ))}
@@ -64,12 +75,12 @@ export function Dashboard({ storeName, days, showTeam, orders, sales }: Dashboar
           ) : null}
         </div>
         <div className="admin__columns">
-          <section aria-label="Sales">
-            <h2>Sales</h2>
+          <section aria-label={t('sales')}>
+            <h2>{t('sales')}</h2>
             <SalesChart sales={sales} />
           </section>
-          <section aria-label="Stock">
-            <h2>Stock</h2>
+          <section aria-label={t('stock')}>
+            <h2>{t('stock')}</h2>
             <StockList />
           </section>
         </div>

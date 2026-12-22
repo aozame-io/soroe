@@ -29,6 +29,8 @@ type Story = StoryObj<typeof meta>;
 export const Empty: Story = {};
 
 export const WrongEmail: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByLabelText('Email'), 'ada');
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
@@ -37,6 +39,8 @@ export const WrongEmail: Story = {
 };
 
 export const FromCartToOrder: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
   play: async ({ args, canvas, step, userEvent }) => {
     await step('Contact', async () => {
       await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 export type StatCardProps = {
   label: string;
   value: string;
@@ -7,6 +9,7 @@ export type StatCardProps = {
 
 /** One figure of the dashboard. */
 export function StatCard({ label, value, change }: StatCardProps) {
+  const { t } = useTranslation();
   return (
     <div className="stat">
       <p className="stat__label">{label}</p>
@@ -14,8 +17,8 @@ export function StatCard({ label, value, change }: StatCardProps) {
       {change === undefined ? null : (
         <p className="stat__change">
           {change === 0
-            ? 'Same as before'
-            : `${change > 0 ? '+' : '−'}${String(Math.abs(change))}% from the period before`}
+            ? t('noChange')
+            : t('change', { change: `${change > 0 ? '+' : '−'}${String(Math.abs(change))}` })}
         </p>
       )}
     </div>
