@@ -1,11 +1,11 @@
-/** The compiled JSX components, in React and in hono/jsx: on the server, and in a real Chrome. */
+/** The compiled JSX components, in each framework: on the server, and in a real Chrome. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { buildUi, fixedName, fixNames, type Framework } from '../build';
+import { buildUi, fixedName, fixNames, FRAMEWORKS, type Framework } from '../build';
 
 warmChrome();
 
@@ -20,11 +20,7 @@ async function bundle(framework: Framework): Promise<string> {
   const { outputs } = await Bun.build({
     entrypoints: [join(import.meta.dir, `fixtures/${framework}.ts`)],
     define: { 'process.env.NODE_ENV': '"production"' },
-    jsx: {
-      runtime: 'automatic',
-      importSource: framework === 'react' ? 'react' : 'hono/jsx',
-      development: false,
-    },
+    conditions: [framework],
     plugins: [
       {
         name: 'compiled-components',
@@ -33,7 +29,7 @@ async function bundle(framework: Framework): Promise<string> {
             path: join(dir, `${framework}.js`),
           }));
           // The compiled file is in a temp folder, without node_modules
-          build.onResolve({ filter: /^(?:react|hono)(?:\/|$)/u }, ({ path }) => ({
+          build.onResolve({ filter: /^(?:preact|react|hono)(?:\/|$)/u }, ({ path }) => ({
             path: Bun.resolveSync(path, import.meta.dir),
           }));
         },
@@ -48,7 +44,7 @@ async function bundle(framework: Framework): Promise<string> {
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-ui-'));
   await buildUi(dir);
-  for (const framework of ['react', 'hono'] as const) {
+  for (const framework of FRAMEWORKS) {
     const file = join(dir, `page-${framework}.js`);
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.write(file, await bundle(framework));
@@ -96,8 +92,8 @@ test('class names say the file once', () => {
   );
 });
 
-test('both frameworks give the same HTML, and the stylesheet has its classes', async () => {
-  const seen = [...pages.values()].map((html) => {
+test('React and hono/jsx give the same HTML on the server, and the stylesheet has its classes', async () => {
+  const seen = (['react', 'hono'] as const).map((framework) => {
     // The order of the attributes is up to the framework
     const tags: string[] = [];
     new HTMLRewriter()
@@ -107,7 +103,7 @@ test('both frameworks give the same HTML, and the stylesheet has its classes', a
           tags.push([el.tagName, ...attributes].join(' '));
         },
       })
-      .transform(html);
+      .transform(pages.get(framework) ?? '');
     return tags;
   });
   expect(seen[0]).toEqual(seen[1] ?? []);
@@ -119,7 +115,7 @@ test('both frameworks give the same HTML, and the stylesheet has its classes', a
   expect(classes.filter((name) => !css.includes(`.${name}`))).toEqual([]);
 });
 
-describe.each(['react', 'hono'] as const)('%s', (framework) => {
+describe.each(FRAMEWORKS)('%s', (framework) => {
   const open = () => view.evaluate<boolean>('document.querySelector("dialog").open');
   const state = async (): Promise<unknown> => {
     // The frameworks draw after the event, in a later task
@@ -136,15 +132,18 @@ describe.each(['react', 'hono'] as const)('%s', (framework) => {
     await view.navigate(`${server.url.href}${framework}.html`);
   };
 
-  test('without client JavaScript, the buttons open and close the dialog', async () => {
-    await load('');
-    expect(await open()).toBe(false);
-    await view.click('#open');
-    expect(await open()).toBe(true);
-    expect(await view.evaluate<number>('document.querySelector("dialog").offsetWidth')).toBe(720);
-    await view.click('#close');
-    expect(await open()).toBe(false);
-  });
+  test.skipIf(framework === 'preact')(
+    'without client JavaScript, the buttons open and close the dialog',
+    async () => {
+      await load('');
+      expect(await open()).toBe(false);
+      await view.click('#open');
+      expect(await open()).toBe(true);
+      expect(await view.evaluate<number>('document.querySelector("dialog").offsetWidth')).toBe(720);
+      await view.click('#close');
+      expect(await open()).toBe(false);
+    },
+  );
 
   test('hydrated, fields and buttons report what the user does', async () => {
     await load(

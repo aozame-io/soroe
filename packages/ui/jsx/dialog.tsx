@@ -1,3 +1,4 @@
+/** @jsxImportSource #jsx */
 import type { ComponentProps, ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';

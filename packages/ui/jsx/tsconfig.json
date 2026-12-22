@@ -1,0 +1,16 @@
+{
+  // 部品は Preact・React・hono/jsx のどれでも型が通るように、3 つの tsconfig で見る。
+  // JSX の変換先は各ファイルの `@jsxImportSource #jsx` が決め、package.json の imports を条件で選ぶ
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "preact"
+  },
+  "include": [
+    ".",
+    "soroe.config.ts",
+    ".soroe/preview.ts",
+    "../tests/fixtures/page.tsx",
+    "../../../types"
+  ],
+  "exclude": ["runtime.react.ts", "runtime.hono.ts"]
+}

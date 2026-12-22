@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "The design system of Soroe's own UI: tokens, icons and components, without a framework",
-  "//": "公開しない（private）。src/ は Soroe 自身の画面のための部品、jsx/ はそれを React と hono/jsx で使うための部品。依存は持たず、本体（src/）は読まない（tests/boundary.test.ts）。react と hono は jsx/ の型と試験のためだけに要る。@soroe/soroe はカタログ（soroe.config.ts・stories/）のためだけに要る",
+  "//": "公開しない（private）。src/ は Soroe 自身の画面のための部品、jsx/ はそれを Preact・React・hono/jsx で使うための部品。依存は持たず、本体（src/）は読まない（tests/boundary.test.ts）。preact・react・hono は jsx/ の型と試験のためだけに要る。@soroe/soroe はカタログ（soroe.config.ts・stories/）のためだけに要る",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -11,13 +11,20 @@
   },
   "imports": {
     "#jsx": {
+      "react": "./jsx/runtime.react.ts",
       "hono": "./jsx/runtime.hono.ts",
-      "default": "./jsx/runtime.react.ts"
+      "default": "./jsx/runtime.preact.ts"
+    },
+    "#jsx/*": {
+      "react": "react/*",
+      "hono": "hono/jsx/*",
+      "default": "./jsx/runtime.preact.ts"
     }
   },
   "devDependencies": {
     "@soroe/soroe": "workspace:*",
     "hono": "5.0.3",
+    "preact": "11.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

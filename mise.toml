@@ -70,7 +70,7 @@ depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui"
 
 [tasks."dev:ui-jsx"]
-description = "デザインシステムの React / hono/jsx の部品（packages/ui/jsx）のカタログを、React で開く"
+description = "デザインシステムの JSX の部品（packages/ui/jsx）のカタログを、Preact で開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui/jsx"
 
@@ -226,10 +226,12 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。TypeScript 本体は入れていない）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
+  "bun check --no-script -p packages/ui/jsx",
+  "bun check --no-script -p packages/ui/jsx/tsconfig.react.json",
   "bun check --no-script -p packages/ui/jsx/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
