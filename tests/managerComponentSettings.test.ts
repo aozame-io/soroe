@@ -1,5 +1,5 @@
 /** The settings pages for the previewed components: their language and theme, apart from the UI's. */
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
 import type { Globals, GlobalType } from '../src/types';
 import { deliver, flush, setupDom } from './dom';
@@ -134,6 +134,81 @@ describe('language of the components', () => {
     const locale: GlobalType = { toolbar: { items: ['en', 'fr'] } };
     await ready({ globalTypes: { locale }, initialGlobals: { locale: 'en' }, locales: LOCALES });
     expect(options(LANGUAGE)).toEqual(['en', 'fr']);
+  });
+});
+
+describe("the browser's language on a first visit", () => {
+  const START: Ready = { initialGlobals: { locale: 'en' }, locales: LOCALES };
+  const browser = (...languages: string[]): void => {
+    Object.defineProperty(navigator, 'languages', { configurable: true, value: languages });
+  };
+  const inUse = (): unknown => booted.api.getUserGlobals()['locale'];
+
+  beforeAll(() => {
+    browser('ja-JP', 'en-US');
+  });
+  afterAll(async () => {
+    browser('en-US');
+    const { addons } = await import('../src/client/manager/storybookApi');
+    addons.setConfig({ componentLocale: undefined });
+    await newVisit();
+    localStorage.removeItem('soroe:componentGlobals');
+  });
+
+  test('is not used unless the project asks for it', async () => {
+    await newVisit();
+    await ready(START);
+    expect(inUse()).toBe('en');
+    expect(options(LANGUAGE)).toEqual(['English', '日本語']);
+  });
+
+  test('picks the closest declared language, and the link says which', async () => {
+    const { addons } = await import('../src/client/manager/storybookApi');
+    addons.setConfig({ componentLocale: 'browser' });
+    await newVisit();
+    await ready(START);
+    expect(inUse()).toBe('ja');
+    expect(location.search).toContain('globals=locale:ja');
+    expect(options(LANGUAGE)).toEqual(['Automatic (日本語)', 'English', '日本語']);
+    expect(checked(LANGUAGE)).toBe('Automatic (日本語)');
+    expect(kept()).toEqual({});
+  });
+
+  test("the user's own choice wins, also when it is the project's language", async () => {
+    await pick(LANGUAGE, 'English');
+    expect(location.search).toContain('globals=locale:en');
+    await newVisit();
+    await ready(START);
+    expect([inUse(), checked(LANGUAGE)]).toEqual(['en', 'English']);
+
+    await pick(LANGUAGE, 'Automatic (日本語)');
+    expect([inUse(), checked(LANGUAGE)]).toEqual(['ja', 'Automatic (日本語)']);
+    expect(kept()).toEqual({});
+  });
+
+  test('a pick in the toolbar is a choice too', async () => {
+    const { updateChoice } = await import('../src/client/manager/componentChoices');
+    updateChoice('locale', 'en');
+    await newVisit();
+    await ready(START);
+    expect(inUse()).toBe('en');
+    localStorage.removeItem('soroe:componentGlobals');
+  });
+
+  test("a link's language wins, also the project's own, and when the canvas reloads", async () => {
+    const { state } = await import('../src/client/manager/state');
+    state.globals = { locale: 'en' };
+    await ready(START);
+    await ready(START);
+    expect(inUse()).toBe('en');
+  });
+
+  test("a browser in another language gets the project's", async () => {
+    browser('fr-FR');
+    await newVisit();
+    await ready(START);
+    expect(inUse()).toBe('en');
+    expect(options(LANGUAGE)[0]).toBe('Automatic (English)');
   });
 });
 
