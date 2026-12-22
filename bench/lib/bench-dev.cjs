@@ -64,21 +64,30 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   // not run again), so the observer is attached to the current document again before each save.
   await context.addInitScript(() => {
     const seen = (globalThis.__hmrSeen ??= {});
-    let observed;
-    globalThis.__hmrAttach = () => {
-      if (observed === document) return;
-      observed = document;
+    const observe = (root) =>
       new MutationObserver(() => {
-        for (const el of document.querySelectorAll('[data-hmr]')) {
+        for (const el of root.querySelectorAll('[data-hmr]')) {
           const tag = el.getAttribute('data-hmr');
           if (!(tag in seen)) seen[tag] = performance.timeOrigin + performance.now();
         }
-      }).observe(document, {
+      }).observe(root, {
         subtree: true,
         childList: true,
         attributes: true,
         attributeFilter: ['data-hmr'],
       });
+    // An observer of the document does not see into shadow roots (Lit), so each gets its own.
+    const { attachShadow } = Element.prototype;
+    Element.prototype.attachShadow = function (init) {
+      const root = attachShadow.call(this, init);
+      observe(root);
+      return root;
+    };
+    let observed;
+    globalThis.__hmrAttach = () => {
+      if (observed === document) return;
+      observed = document;
+      observe(document);
     };
     globalThis.__hmrAttach();
   });
