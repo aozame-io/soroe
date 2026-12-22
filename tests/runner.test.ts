@@ -35,12 +35,18 @@ export const AxeError = {
 };
 export const AxeTodo = { render: () => '<img src="x.png">' };
 export const Skipped = { tags: ['!test'], render: () => '' };
+`;
+
+/** In a file of its own, so that the CLI test (default timeout, 15 s) can leave it out. */
+const STUCK = `
+export default { title: 'Stuck' };
 export const Hang = { loaders: [() => new Promise(() => {})], render: () => '' };
 `;
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-runner-'));
   await Bun.write(join(dir, 'src/Runner.stories.js'), STORIES);
+  await Bun.write(join(dir, 'src/Stuck.stories.js'), STUCK);
   // The a11y checks come from @soroe/addon-a11y, installed here as a link to the workspace package
   await mkdir(join(dir, 'node_modules/@soroe'), { recursive: true });
   await symlink(
@@ -76,7 +82,7 @@ test('runs every story and reports render errors, play failures and a11y errors'
   });
   expect(byId.get('runner--play-fail')).toMatchObject({ status: 'failed', play: 'failed' });
   expect(byId.get('runner--axe-error')?.a11y.map((v) => v.id)).toContain('image-alt');
-  expect(byId.get('runner--hang')?.error).toBe('runner--hang timed out after 3000 ms');
+  expect(byId.get('stuck--hang')?.error).toBe('stuck--hang timed out after 3000 ms');
   const printed = out.join('\n');
   expect(printed).toContain('a11y: ');
   expect(printed).toContain('play step: look for a button');
