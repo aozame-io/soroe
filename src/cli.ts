@@ -136,7 +136,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       ...o.overrides,
     });
     if (coverage !== undefined && o.coverageDir !== undefined) {
-      console.log(coverage);
+      console.log(coverage.table);
       log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
     }
     const parts = [`${String(passed)} passed`, `${String(failed)} failed`];

@@ -18,6 +18,15 @@ The command prints a table and writes two reports into `coverage/storybook/`:
 
 Pick another folder with `--coverage-directory <dir>`.
 
+## In the catalog
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
+Turn on **Coverage** in the [testing widget](./index.md#the-testing-widget) of the dev server and run
+all tests. The widget shows the share of lines that ran (red below 50%, yellow below 80%, as in
+Storybook) and links a report with the lines of each file, at `/coverage/index.html`. Runs in watch
+mode, or of a part of the stories, do not measure coverage.
+
 ## Which files count
 
 By default every file of the project that the stories load counts, except `node_modules`, stories,
@@ -50,6 +59,5 @@ Patterns are globs relative to the project root. `exclude` replaces the default 
 
 ## Not yet supported
 
-- Coverage in the sidebar's test widget (there is no test widget yet).
 - Coverage from `@soroe/soroe/vitest` or `@soroe/soroe/bun-test`: use their own coverage
   (`vitest --coverage`, `bun test --coverage`).

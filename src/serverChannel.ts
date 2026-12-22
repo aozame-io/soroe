@@ -76,7 +76,11 @@ function createChannel(send: (event: string, args: unknown[]) => void): {
 type Socket = { send: (data: string) => unknown };
 
 /** Connects the channel and the status store to the pages' sockets. */
-export function serverLink(sockets: ReadonlySet<Socket>) {
+export function serverLink(
+  sockets: ReadonlySet<Socket>,
+  /** Other messages of the pages, by their `type`. */
+  handlers: Record<string, (msg: Record<string, unknown>) => void> = {},
+) {
   const statuses = serverStatuses();
   const broadcast = (msg: ServerSyncMessage, except?: Socket): void => {
     const data = JSON.stringify(msg);
@@ -118,7 +122,7 @@ export function serverLink(sockets: ReadonlySet<Socket>) {
         } finally {
           from = undefined;
         }
-      }
+      } else if (typeof msg['type'] === 'string') handlers[msg['type']]?.(msg);
     },
     close: stop,
   };

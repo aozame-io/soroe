@@ -25,6 +25,8 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
   the search shows only the new stories and those of the files you edited (marked with a dot while
   it is on). Stories that only import a changed file count as related: the status filter lists
   them, without a mark in the tree. The marks follow your edits and commits as you work.
+- **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
+  (dev server only, added after 0.0.2).
 - The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page and the
   layout toggles.
 
@@ -70,7 +72,8 @@ the bottom.
 _Added after 0.0.2 ([what's new](../whats-new.md))._
 
 In the dev server, the ⋯ button of a sidebar row opens a menu: open the file in your editor, copy the
-name of the story, and expand or collapse everything in a section.
+name of the story, and expand or collapse everything in a section. It also runs the tests of the
+stories in the row.
 
 ## Keyboard shortcuts
 

@@ -1,4 +1,5 @@
 /** Runs one story on a page of `soroe test`, also when the page reloads under it. */
+import { SKIP_A11Y_FLAG } from './client/preview/a11y';
 import type { StoryResult } from './client/preview/recorder';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
@@ -46,6 +47,9 @@ async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> 
 /** The page went away under the story (a reload), as opposed to the story failing. */
 const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
 
+/** What a run checks besides the story's own test. */
+type RunFlags = { visual: boolean; a11y: boolean };
+
 /** How often a story starts over because its page reloaded. A story that always reloads must end. */
 const MAX_RELOADS = 10;
 
@@ -54,9 +58,9 @@ export async function runStory(
   view: Bun.WebView,
   entry: IndexEntry,
   timeout: number,
-  visual: boolean,
+  flags: RunFlags,
 ): Promise<StoryResult> {
-  let result = await runOne(view, entry, timeout, visual);
+  let result = await runOne(view, entry, timeout, flags);
   // A form submitting, or msw while its service worker is not in control yet, reloads the page: not
   // the story's fault. With several pages msw can reload a page more than once, until the worker that
   // another page registered is active.
@@ -68,7 +72,7 @@ export async function runStory(
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await waitForReload(view, timeout);
     // oxlint-disable-next-line no-await-in-loop -- 同上
-    result = await runOne(view, entry, timeout, visual);
+    result = await runOne(view, entry, timeout, flags);
   }
   return result;
 }
@@ -77,13 +81,13 @@ async function runOne(
   view: Bun.WebView,
   entry: IndexEntry,
   timeout: number,
-  visual: boolean,
+  { visual, a11y }: RunFlags,
 ): Promise<StoryResult> {
   try {
     await withTimeout(waitForRuntime(view, timeout), timeout, entry.id);
     // Set per story: a page that reloaded has lost them.
     await view.evaluate(
-      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)})`,
+      `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)}, globalThis.${SKIP_A11Y_FLAG} = ${String(!a11y)})`,
     );
     const raw = await withTimeout(
       view.evaluate(`globalThis.__SOROE__.test(${JSON.stringify(entry.id)})`),

@@ -6,6 +6,7 @@
 import { resolve, sep } from 'node:path';
 
 import { runTests, type TestOptions, type TestSummary } from '../runner';
+import { a11yOutcome, testFailed } from '../testWidget/state';
 import type { IndexEntry } from '../types';
 import { listChanged } from './stories';
 import { findStoryIds, isStoryInput } from './storyIds';
@@ -57,7 +58,7 @@ function toResult(summary: TestSummary, a11y: boolean): RunResult {
     storyIds: summary.results.map((r) => r.id),
   };
   for (const r of summary.results) {
-    const failed = r.error !== undefined || r.play === 'failed';
+    const failed = testFailed(r);
     result.componentTestStatuses.push({
       storyId: r.id,
       value: failed ? 'failed' : 'passed',
@@ -65,8 +66,8 @@ function toResult(summary: TestSummary, a11y: boolean): RunResult {
     });
     result.componentTestCount[failed ? 'error' : 'success'] += 1;
     // a story whose test failed has no accessibility result, as in Storybook
-    if (failed || !a11y || r.a11yMode === 'off') continue;
-    const value = r.a11y.length === 0 ? 'success' : r.a11yMode === 'error' ? 'error' : 'warning';
+    const value = a11yOutcome(r);
+    if (value === undefined || !a11y) continue;
     result.a11yStatuses.push({ storyId: r.id, value, description: '' });
     result.a11yCount[value] += 1;
     if (r.a11y.length > 0) result.a11yReports[r.id] = r.a11y;
@@ -153,12 +154,16 @@ async function testRun(project: Project, input: Input): Promise<RunData> {
   const picked = await pick(project, input);
   if ('status' in picked) return picked;
   try {
-    const summary = await testRunner.run({
-      cwd: project.root,
-      configDir: project.configDir,
-      only: picked.ids,
-      quiet: true,
-    });
+    const summary =
+      project.runTests === undefined
+        ? await testRunner.run({
+            cwd: project.root,
+            configDir: project.configDir,
+            only: picked.ids,
+            quiet: true,
+            a11y: input.a11y,
+          })
+        : await project.runTests(picked.ids, input.a11y);
     return {
       status: 'completed',
       result: toResult(summary, input.a11y),

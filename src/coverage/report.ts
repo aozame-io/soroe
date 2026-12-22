@@ -7,6 +7,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import type { AddonEntry } from '../define';
 import { isRecord, stringArray } from '../guards';
+import { writeCoverageHtml } from './html';
 import type { CoverageMap, FileCoverage } from './v8';
 
 /** The options of `@storybook/addon-coverage` that apply here (`istanbul.include` / `exclude`). */
@@ -59,9 +60,16 @@ export function coverageFilter(
   };
 }
 
-type Totals = { lines: [number, number]; functions: [number, number] };
+export type CoverageResult = {
+  /** The terminal table of covered lines and functions per file. */
+  table: string;
+  /** Covered lines of all files, in percent. */
+  lines: number;
+};
 
-function totalsOf(file: FileCoverage): Totals {
+export type Totals = { lines: [number, number]; functions: [number, number] };
+
+export function totalsOf(file: FileCoverage): Totals {
   const lines = [...file.lines.values()];
   const functions = [...file.functions.values()];
   return {
@@ -70,11 +78,11 @@ function totalsOf(file: FileCoverage): Totals {
   };
 }
 
-function percent([hit, found]: [number, number]): string {
+export function percent([hit, found]: [number, number]): string {
   return found === 0 ? '100.00' : ((hit / found) * 100).toFixed(2);
 }
 
-const sorted = (map: CoverageMap): [string, FileCoverage][] =>
+export const sorted = (map: CoverageMap): [string, FileCoverage][] =>
   [...map].toSorted(([a], [b]) => a.localeCompare(b));
 
 /** `lcov.info`, the format most coverage services and editors read. */
@@ -132,13 +140,9 @@ export function toIstanbul(map: CoverageMap): Record<string, unknown> {
   );
 }
 
-/** The terminal table: each file's line and function coverage, then all files. */
-export function coverageTable(map: CoverageMap, root: string): string {
-  const rows = sorted(map).map(([path, file]) => {
-    const t = totalsOf(file);
-    return [relative(root, path), percent(t.lines), percent(t.functions)];
-  });
-  const all = sorted(map).reduce<Totals>(
+/** Both numbers of all files together. */
+export const allTotals = (map: CoverageMap): Totals =>
+  sorted(map).reduce<Totals>(
     (sum, [, file]) => {
       const t = totalsOf(file);
       return {
@@ -148,6 +152,14 @@ export function coverageTable(map: CoverageMap, root: string): string {
     },
     { lines: [0, 0], functions: [0, 0] },
   );
+
+/** The terminal table: each file's line and function coverage, then all files. */
+export function coverageTable(map: CoverageMap, root: string): string {
+  const rows = sorted(map).map(([path, file]) => {
+    const t = totalsOf(file);
+    return [relative(root, path), percent(t.lines), percent(t.functions)];
+  });
+  const all = allTotals(map);
   const table = [
     ['File', '% Lines', '% Funcs'],
     ...rows,
@@ -161,10 +173,16 @@ export function coverageTable(map: CoverageMap, root: string): string {
     .join('\n');
 }
 
-/** Writes `lcov.info` and `coverage-storybook.json` into `dir`; returns the table. */
-export async function writeCoverage(map: CoverageMap, dir: string, root: string): Promise<string> {
+/** Writes `lcov.info` and `coverage-storybook.json` (and with `html`, pages) into `dir`. */
+export async function writeCoverage(
+  map: CoverageMap,
+  dir: string,
+  root: string,
+  html = false,
+): Promise<CoverageResult> {
   await mkdir(dir, { recursive: true });
   await Bun.write(join(dir, 'lcov.info'), toLcov(map));
   await Bun.write(join(dir, 'coverage-storybook.json'), JSON.stringify(toIstanbul(map)));
-  return coverageTable(map, root);
+  if (html) await writeCoverageHtml(map, dir, root);
+  return { table: coverageTable(map, root), lines: Number(percent(allTotals(map).lines)) };
 }

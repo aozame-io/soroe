@@ -1,10 +1,10 @@
 import { join, relative, resolve } from 'node:path';
 
-import type { Server, ServerWebSocket, TLSOptions } from 'bun';
+import type { Server, TLSOptions } from 'bun';
 
 import { addonManagers } from './addonEntries';
 import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from './builder';
-import { changeDetection, type ChangesMessage } from './changeDetection';
+import { changeDetection } from './changeDetection';
 import { previewOnlyUrl } from './cliUrls';
 import { loadConfig, type ConfigOverrides } from './config';
 import { devManager, previewPage } from './devPages';
@@ -16,12 +16,23 @@ import { log } from './log';
 import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
-import { reviewRoutes, type ReviewMessage } from './review/routes';
+import { reviewRoutes } from './review/routes';
 import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
 import { serverLink } from './serverChannel';
-import { htmlBundle, listen, SOCKET_DATA, type SocketData } from './serverParts';
+import {
+  htmlBundle,
+  listen,
+  logIndexUpdate,
+  openJson,
+  openSockets,
+  SOCKET_DATA,
+  type SocketData,
+  unwatched,
+  upgrade,
+} from './serverParts';
 import { staticFile } from './staticDirs';
 import { refreshStyles } from './styles/dev';
+import { testWidget } from './testWidget/controller';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -43,13 +54,6 @@ export type DevServer = {
   /** Resolves after the next index rebuild finishes (handy in tests). */
   rebuild: () => Promise<void>;
 };
-
-type ReloadMessage =
-  | { type: 'index'; indexChanged: boolean; files: string[] }
-  | { type: 'error'; errors: string[] }
-  | { type: 'reload' }
-  | ReviewMessage
-  | ChangesMessage;
 
 /**
  * Dev server built on Bun's full-stack dev server:
@@ -82,25 +86,34 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const manager = await devManager(config, token);
   const preview = previewPage(() => config);
 
-  const manifests = manifestRoutes(() => ({ config, index, ready: pending?.promise, host }));
-  const sockets = new Set<ServerWebSocket<SocketData>>();
-  const broadcast = (msg: ReloadMessage): void => {
-    const data = JSON.stringify(msg);
-    for (const ws of sockets) ws.send(data);
+  const { sockets, broadcast } = openSockets();
+  /** Set while files changed and the index is not rebuilt yet. */
+  let pending: PromiseWithResolvers<undefined> | undefined;
+  const current = async () => {
+    await pending?.promise;
+    return { config, index };
   };
+  // the test widget of the sidebar
+  const tests = testWidget({ load: current, overrides, broadcast });
+  await tests.restore();
+  const { runForAgent: runTests } = tests;
+  const manifests = manifestRoutes(() => ({
+    config,
+    index,
+    ready: pending?.promise,
+    host,
+    runTests,
+  }));
   // the channel and the statuses shared with the open pages (addons' `experimental_serverChannel`)
-  const link = serverLink(sockets);
+  const link = serverLink(sockets, { tests: tests.receive });
   await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
   // the curated review of `soroe tools review create`, shown on the manager's review page
   const review = reviewRoutes(async () => {
-    await pending?.promise;
-    return index;
+    const now = await current();
+    return now.index;
   }, broadcast);
   // git change detection: new / modified / related stories in the sidebar
-  const changes = changeDetection(async () => {
-    await pending?.promise;
-    return { config, index };
-  }, broadcast);
+  const changes = changeDetection(current, broadcast);
 
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
@@ -129,25 +142,18 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // Readable from other origins so that another catalog can compose this one (`refs`).
         '/index.json': async () => {
           await pending?.promise;
-          return new Response(indexJson, {
-            headers: {
-              'content-type': 'application/json',
-              'cache-control': 'no-store',
-              'access-control-allow-origin': '*',
-            },
-          });
+          return openJson(indexJson);
         },
       },
       async fetch(req, srv) {
         const url = new URL(req.url);
         if (url.pathname === '/__soroe/ws') {
-          const trusted = url.searchParams.get('token') === token;
-          return srv.upgrade(req, { data: { trusted } })
-            ? undefined
-            : new Response('Upgrade failed', { status: 400 });
+          return upgrade(srv, req, { trusted: url.searchParams.get('token') === token });
         }
         const own =
-          (await review.respond(req, url.pathname)) ?? (await changes.respond(req, url.pathname));
+          (await review.respond(req, url.pathname)) ??
+          (await changes.respond(req, url.pathname)) ??
+          (await tests.respond(url.pathname));
         if (own !== undefined) return own;
         // Storybook 11's manifests and MCP endpoint (`/mcp`) for AI agents
         const manifest = await manifests.respond(req, url.pathname);
@@ -166,6 +172,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
           if (indexErrors.length > 0)
             ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
           link.open(ws);
+          ws.send(JSON.stringify(tests.message()));
         },
         close(ws) {
           sockets.delete(ws);
@@ -179,16 +186,10 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   const server = listen(serve, config.port, exactPort === true);
 
   // ---- watch: keep the index (and the list of lazy story importers) in sync ----
-  const ignored = [
-    join(config.root, 'node_modules'),
-    join(config.root, '.git'),
-    config.outDir,
-    config.cacheDir,
-  ];
+  const ignored = unwatched(config);
   let changed = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const waiters: (() => void)[] = [];
-  let pending: PromiseWithResolvers<undefined> | undefined;
 
   const flush = async (): Promise<void> => {
     const batch = [...changed];
@@ -238,25 +239,21 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       broadcast({ type: 'error', errors: indexErrors });
       return;
     }
-    if (indexChanged) {
-      const label =
-        batch.length === 1 ? relative(config.root, batch[0] ?? '') : `${batch.length} files`;
-      log.info(
-        `${log.dim(label)} index updated in ${log.bold(`${Math.round(performance.now() - startedAt)}ms`)}`,
-      );
-    }
-    broadcast({ type: 'index', indexChanged, files: batch.map((f) => relative(config.root, f)) });
+    const changedFiles = batch.map((f) => relative(config.root, f));
+    if (indexChanged) logIndexUpdate(changedFiles, performance.now() - startedAt);
+    broadcast({ type: 'index', indexChanged, files: changedFiles });
+    void tests.filesChanged(batch);
   };
 
   const runFlush = async (): Promise<void> => {
-    const current = pending;
+    const rebuilt = pending;
     pending = undefined;
     try {
       await flush();
     } catch (error) {
       log.error(String(error));
     } finally {
-      current?.resolve(undefined);
+      rebuilt?.resolve(undefined);
       for (const fn of waiters.splice(0)) fn();
     }
   };
@@ -294,6 +291,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       changes.close();
       link.close();
       clearTimeout(timer);
+      await tests.close();
       await server.stop(true);
     },
   };
