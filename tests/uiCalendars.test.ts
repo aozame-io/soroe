@@ -7,6 +7,7 @@ import { all, clear, draw, named, one } from './stage';
 
 setupDom();
 const ui = await import('../packages/ui/jsx/index');
+const calendars = await import('../packages/ui/jsx/lib/calendars');
 const dates = await import('../packages/ui/jsx/lib/dates');
 const { inputOf, keepTyped, tellChange } = await import('../packages/ui/jsx/lib/input');
 
@@ -128,21 +129,20 @@ describe('the fields', () => {
   });
   test('one with a calendar is plain, unless it is said', () => {
     const props = { ...MONTH, openLabel: 'Open', value: '2026-12-22', onChange: mock() };
+    // A date is typed in parts. What belongs to the whole of it is on the first one
     draw(ui.DatePicker, { ...props, 'aria-label': 'Day' });
-    expect(states(named('Day'))).toEqual([false, false, false, null]);
-    expect([named('Day').hasAttribute('id'), named('Day').hasAttribute('name')]).toEqual([
-      false,
-      false,
-    ]);
+    expect(states(named('month Day'))).toEqual([false, false, false, null]);
+    expect(all('input[type="hidden"]')).toEqual([]);
     draw(ui.DatePicker, { ...props, ...said, 'aria-label': 'Day', id: 'day', name: 'when' });
-    expect(states(named('Day'))).toEqual([true, true, true, 'hint']);
-    expect([named('Day').id, named('Day').getAttribute('name')]).toEqual(['day', 'when']);
+    expect(states(named('month Day'))).toEqual([true, true, true, 'hint']);
+    expect(named('month Day').id).toBe('day');
+    expect(one('input[type="hidden"]').getAttribute('name')).toBe('when');
     expect(one('button[aria-label="Open"]').hasAttribute('disabled')).toBe(true);
   });
   test('the two of a range say the same, and are wrong together', () => {
     const labels = { openLabel: 'Open', endLabels: ['From', 'To'], hints: ['1', '2'] } as const;
     const props = { ...MONTH, ...labels, onChange: mock() };
-    const both = () => [states(named('From')), states(named('To'))];
+    const both = () => [states(named('month From')), states(named('month To'))];
     const plain = [false, false, false, null];
     draw(ui.DateRangePicker, { ...props, value: { start: '2026-12-22', end: '2026-12-22' } });
     expect(both()).toEqual([plain, plain]);
@@ -210,9 +210,9 @@ describe('the days', () => {
     expect(dates.addDays('0001-01-02', -1)).toBe('0001-01-01');
     expect(dates.addDays('0002-01-01', -1)).toBe('0001-12-31');
     expect(dates.addDays('0001-06-15', 1)).toBe('0001-06-16');
-    expect(dates.addMonths('0001-02-05', -1)).toBe('0001-01-05');
-    expect(dates.addMonths('0001-01-05', 0)).toBe('0001-01-05');
-    expect(dates.addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(calendars.addMonths('0001-02-05', -1)).toBe('0001-01-05');
+    expect(calendars.addMonths('0001-01-05', 0)).toBe('0001-01-05');
+    expect(calendars.addMonths('2026-01-31', 1)).toBe('2026-02-28');
   });
   test('the week begins as the browser says, if it does', () => {
     const says = (info: unknown): number => {
