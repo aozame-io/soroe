@@ -1,10 +1,67 @@
 /**
  * The design system for Preact, React and hono/jsx. One source; `build.ts` compiles it for each.
- * Soroe's own screens take only ./soroe.ts.
+ * Soroe's own screens take only ./soroe.ts, which has a few more parts that fit nothing else.
  */
-export * from './soroe';
-export { Card } from './lib/card';
+export { Badge, Dot, type BadgeProps } from './badge';
+export {
+  Button,
+  ButtonLink,
+  IconButton,
+  type ButtonLinkProps,
+  type ButtonProps,
+  type ButtonTone,
+  type IconButtonProps,
+} from './button';
+export { Dialog, DialogActions, type DialogProps } from './dialog';
+export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
+export {
+  Choice,
+  Choices,
+  Select,
+  Switch,
+  TextArea,
+  TextField,
+  type ChoiceProps,
+  type ChoicesProps,
+  type SelectProps,
+  type SwitchProps,
+  type TextAreaProps,
+  type TextFieldProps,
+} from './field';
+export { Icon, type IconLike, type IconProps } from './icon';
+export { Kbd } from './kbd';
+export {
+  MenuBody,
+  MenuCheckbox,
+  MenuField,
+  MenuItem,
+  MenuSeparator,
+  type MenuCheckboxProps,
+  type MenuItemProps,
+} from './menu';
+export {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  type TabPanelProps,
+  type TabProps,
+  type TabsProps,
+} from './tabs';
+export {
+  Tool,
+  ToolButton,
+  ToolMenu,
+  ToolSeparator,
+  type ToolButtonProps,
+  type ToolMenuProps,
+  type ToolProps,
+} from './toolbar';
+export { ToolSelect, type ToolSelectProps } from './toolSelect';
 export { UiProvider, type UiProviderProps } from './lib/provider';
+export { useUi, type Theme, type Ui } from './lib/context';
+export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
+export { Card } from './lib/card';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';

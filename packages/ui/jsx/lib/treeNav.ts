@@ -1,11 +1,11 @@
 /** What a key does in a tree, as the ARIA Authoring Practices describe it. */
-import type { IconRef } from '../../src/icons';
+import type { IconLike } from '../icon';
 import { LIST_MOVES, moved } from './listNav';
 
 export type TreeItem = {
   id: string;
   title: string;
-  icon?: IconRef;
+  icon?: IconLike;
   /** What is in it. An empty list is a folder with nothing in it. */
   children?: readonly TreeItem[];
 };

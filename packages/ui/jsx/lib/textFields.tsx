@@ -6,6 +6,7 @@ import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import { TextField, type TextFieldProps } from '../field';
 import { Icon } from '../icon';
+import { useWords } from './context';
 import { inputOf, tellChange, typeValue, type FieldEvent, type FieldKeyEvent } from './input';
 
 import s from './textFields.module.css';
@@ -16,7 +17,7 @@ type FieldProps = Omit<TextFieldProps, 'type' | 'role' | 'list' | 'className'> &
 
 export type SearchFieldProps = FieldProps & {
   /** The name of the button that empties the field: `Clear`. */
-  clearLabel: string;
+  clearLabel?: string;
 };
 
 function clear(e: FieldEvent): void {
@@ -28,6 +29,7 @@ function clear(e: FieldEvent): void {
 
 /** Words to search for. Escape, or the button that shows when there are some, takes them away. */
 export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
+  const words = useWords();
   return (
     <span className={s['field']}>
       <span className={s['search-icon']}>
@@ -48,7 +50,7 @@ export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
       />
       <IconButton
         icon="close"
-        label={clearLabel}
+        label={clearLabel ?? words.clear}
         disabled={props.disabled}
         className={s['clear']}
         onClick={clear}
@@ -59,7 +61,7 @@ export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
 
 export type PasswordFieldProps = FieldProps & {
   /** The name of the button that shows what was typed: `Show password`. */
-  showLabel: string;
+  showLabel?: string;
 };
 
 /** When shown, not sent to a spelling checker. The frameworks do not agree on the types. */
@@ -71,6 +73,7 @@ const AS_PASSWORD = { type: 'password' } as const;
 
 /** A password. For a new one set `autoComplete="new-password"`, else `"current-password"`. */
 export function PasswordField({ showLabel, ...props }: PasswordFieldProps) {
+  const words = useWords();
   const [shown, setShown] = useState(false);
   return (
     <span className={s['field']}>
@@ -82,7 +85,7 @@ export function PasswordField({ showLabel, ...props }: PasswordFieldProps) {
       />
       <IconButton
         icon={shown ? 'eyeOff' : 'eye'}
-        label={showLabel}
+        label={showLabel ?? words.showPassword}
         aria-pressed={ariaBool(shown)}
         disabled={props.disabled}
         className={s['end']}
@@ -114,8 +117,8 @@ export function CodeField({ length = 6, ...props }: CodeFieldProps) {
 
 export type NumberFieldProps = FieldProps & {
   /** The names of the buttons: `Decrease` and `Increase`. */
-  decreaseLabel: string;
-  increaseLabel: string;
+  decreaseLabel?: string;
+  increaseLabel?: string;
 };
 
 /** Steps as the arrow keys do: by `step`, and not past `min` and `max`. */
@@ -133,6 +136,7 @@ function stepBy(e: FieldEvent, to: 'up' | 'down'): void {
  * a phone number. The buttons are not in the way of the Tab key.
  */
 export function NumberField({ decreaseLabel, increaseLabel, ...props }: NumberFieldProps) {
+  const words = useWords();
   const button = { tabIndex: -1, disabled: props.disabled } as const;
   return (
     <span className={s['number']}>
@@ -140,14 +144,14 @@ export function NumberField({ decreaseLabel, increaseLabel, ...props }: NumberFi
       <IconButton
         {...button}
         icon="minus"
-        label={decreaseLabel}
+        label={decreaseLabel ?? words.decrease}
         className={s['step']}
         onClick={(e: FieldEvent) => stepBy(e, 'down')}
       />
       <IconButton
         {...button}
         icon="plus"
-        label={increaseLabel}
+        label={increaseLabel ?? words.increase}
         className={s['step']}
         onClick={(e: FieldEvent) => stepBy(e, 'up')}
       />

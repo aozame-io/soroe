@@ -17,8 +17,6 @@ const meta: Meta<PaginationProps> = {
   component: Pagination,
   args: {
     label: 'Pages',
-    previousLabel: 'Previous page',
-    nextLabel: 'Next page',
     page: 5,
     count: 12,
     href: (page) => `#page-${String(page)}`,

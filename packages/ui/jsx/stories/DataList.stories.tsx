@@ -68,7 +68,7 @@ export const Snippet: StoryObj<DataListProps> = {
   render: () => (
     <Stack>
       <CodeBlock label="How to install">{'bun install\nbun run build --watch --minify'}</CodeBlock>
-      <CopyButton text="bun install" label="Copy" copiedLabel="Copied" />
+      <CopyButton text="bun install" />
     </Stack>
   ),
   play: async ({ canvas, userEvent }) => {

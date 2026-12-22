@@ -45,6 +45,8 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
     new HTMLRewriter()
       .on('*', {
         element: (el) => {
+          // Only hono's provider writes the styles into the page
+          if (el.tagName === 'style') return;
           // The chosen <option>: hono/jsx only says it on the <select>, which a browser ignores
           const own = [...el.attributes].filter(
             ([k]) => !(el.tagName === 'select' && k === 'value') && k !== 'selected',
@@ -123,10 +125,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.evaluate(`document.querySelector('[aria-label="Grid"]').click()`);
     expect(await bar()).toMatchObject({ grid: false });
     expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
-    expect(await has('[role="listbox"]:not(#gallery *)')).toBe(true);
+    expect(await has('[role="listbox"]:not(#gallery *, #icons *)')).toBe(true);
     await view.click('[role="option"][data-value="dark"]');
     expect(await bar()).toMatchObject({ theme: 'dark' });
-    expect(await has('[role="listbox"]:not(#gallery *)')).toBe(false);
+    expect(await has('[role="listbox"]:not(#gallery *, #icons *)')).toBe(false);
     expect(await has('[data-tool="Theme"][aria-expanded="false"][aria-label="Theme: Dark"]')).toBe(
       true,
     );
