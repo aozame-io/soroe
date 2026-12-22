@@ -15,6 +15,15 @@ import { soroeTest, storyTestFooter } from '../src/vitest';
 import { entryIds, fetchJson } from './helpers';
 
 let dir: string;
+let folders = 0;
+
+/** A new config folder each time: a config written twice in one millisecond is imported once. */
+async function configFolder(code: string): Promise<string> {
+  folders += 1;
+  const folder = `conf/${String(folders)}`;
+  await Bun.write(join(dir, folder, 'soroe.config.ts'), `export default ${code};`);
+  return folder;
+}
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-config-dir-'));
@@ -86,10 +95,8 @@ describe('--config-dir', () => {
 });
 
 describe('framework', () => {
-  const load = async (framework: string): ReturnType<typeof loadConfig> => {
-    await Bun.write(join(dir, 'conf/f/soroe.config.ts'), `export default ${framework};`);
-    return loadConfig(dir, { configDir: 'conf/f' });
-  };
+  const load = async (config: string): ReturnType<typeof loadConfig> =>
+    loadConfig(dir, { configDir: await configFolder(config) });
 
   test('a renderer or a Storybook framework picks the renderer and its options', async () => {
     const own = await load(`{ framework: { name: 'react', options: { strictMode: true } } }`);
@@ -162,11 +169,8 @@ describe('--preview-only', () => {
 
 describe('security.insecureRemoteIframeEmbed', () => {
   const policies = async (security: string, host: string): Promise<(string | null)[]> => {
-    await Bun.write(
-      join(dir, 'conf/s/soroe.config.ts'),
-      `export default { renderer: 'vanilla', security: ${security} };`,
-    );
-    const srv = await startDevServer({ cwd: dir, configDir: 'conf/s', host, port: 16_271 });
+    const configDir = await configFolder(`{ renderer: 'vanilla', security: ${security} }`);
+    const srv = await startDevServer({ cwd: dir, configDir, host, port: 16_271 });
     try {
       const base = `http://127.0.0.1:${String(srv.server.port)}/`;
       const pages = await Promise.all([fetch(base), fetch(`${base}iframe.html`)]);

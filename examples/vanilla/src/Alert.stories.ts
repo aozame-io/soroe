@@ -31,3 +31,12 @@ export const AsDomNode: StoryObj<Args> = {
     return el;
   },
 };
+
+/** On the docs page in an iframe of its own: `position: fixed` stays inside it. */
+export const Toast: StoryObj<Args> = {
+  args: { kind: 'info', message: 'Copied to the clipboard.' },
+  parameters: { docs: { story: { inline: false, height: '120px' } } },
+  decorators: [
+    (story) => `<div style="position:fixed;right:16px;bottom:16px">${String(story())}</div>`,
+  ],
+};

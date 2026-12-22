@@ -1,4 +1,5 @@
 import { readAnnotations } from './annotations';
+import { viewportSize } from './client/addons';
 /**
  * Stories as tests, independent of the test framework: every story of a CSF module becomes one
  * test that renders it into the DOM (preview → meta → story annotations, loaders, beforeEach),
@@ -21,9 +22,9 @@ import {
   type PreparedStory,
 } from './compose';
 import { csfMeta, isTagged, storyTests } from './factoryTags';
-import { fn, isMock } from './fn';
+import { fn } from './fn';
 import { isRecord } from './guards';
-import { playExtras } from './instrument';
+import { ensureTestApi, playExtras } from './instrument';
 import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
 import { composeProjectAnnotations } from './projectAnnotations';
 import { rendererOptions } from './rendererOptions';
@@ -44,6 +45,13 @@ export type StoryTestOptions = {
   renderer: unknown;
   /** Your preview file's default export (global decorators, parameters, globals). */
   preview?: unknown;
+  /**
+   * Globals of this run (a theme, a locale, a viewport), over the preview's `initialGlobals`. A
+   * story's own `globals` still win.
+   */
+  initialGlobals?: Globals | undefined;
+  /** Resizes the page before each story, where the test framework can (Vitest browser mode). */
+  setViewport?: ((width: number, height: number) => Promise<void>) | undefined;
   /** Title for stories whose meta has none (usually derived from the file path). */
   title?: string | undefined;
   tags?: TagFilter | undefined;
@@ -79,6 +87,28 @@ export function toPreview(value: unknown): unknown {
   return isTagged(preview) ? composeProjectAnnotations([preview]) : preview;
 }
 
+/** An addon's preview module: its default export, or the module itself (named exports). */
+function addonOf(mod: unknown): unknown {
+  return isRecord(mod) && isRecord(mod['default']) ? mod['default'] : mod;
+}
+
+/** Composed previews by module, so that several stories files share one (its `beforeAll` runs once). */
+const composedPreviews = new WeakMap<object, unknown>();
+
+/**
+ * The addons' preview modules and the user's preview file as one. Like the canvas, addon
+ * annotations come first (the preview wraps them). Their `setup` hooks are for the catalog's
+ * canvas and are not run here.
+ */
+export function projectPreview(addons: readonly unknown[], user: unknown): unknown {
+  const key = [user, ...addons].find((m) => isRecord(m));
+  const known = key === undefined ? undefined : composedPreviews.get(key);
+  if (known !== undefined) return known;
+  const preview = composeProjectAnnotations([...addons.map((a) => addonOf(a)), toPreview(user)]);
+  if (key !== undefined) composedPreviews.set(key, preview);
+  return preview;
+}
+
 const hasAny = (tags: string[], wanted: string[] | undefined): boolean =>
   wanted?.some((t) => tags.includes(t)) === true;
 
@@ -96,10 +126,6 @@ function withSpies(prepared: PreparedStory): Args {
       : [],
   );
   return { ...prepared.initialArgs, ...Object.fromEntries(spies) };
-}
-
-function clearSpies(args: Args): void {
-  for (const v of Object.values(args)) if (isMock(v)) v.mockClear();
 }
 
 class StepError extends Error {
@@ -157,19 +183,33 @@ function beforeAllOnce(preview: unknown): Promise<unknown> {
   return run;
 }
 
+/** Storybook's Vitest viewport when neither the globals nor the story choose one. */
+const DEFAULT_VIEWPORT = { w: 1200, h: 900 };
+
+/** The globals a run starts from: the preview's, then the run's own. */
+const runGlobals = (options: Pick<StoryTestOptions, 'preview' | 'initialGlobals'>): Globals => ({
+  ...initialGlobalsOf(toPreview(options.preview)),
+  ...options.initialGlobals,
+});
+
 /** Renders one story into a fresh element in `document.body`, runs play and a11y, then cleans up. */
 export async function runStory(
   prepared: PreparedStory,
   options: Omit<StoryTestOptions, 'title' | 'tags'>,
-  globals: Globals = initialGlobalsOf(toPreview(options.preview)),
+  globals: Globals = runGlobals(options),
 ): Promise<void> {
   const renderer = toRenderer(options.renderer);
   await beforeAllOnce(toPreview(options.preview));
+  const { w, h } =
+    viewportSize({ ...globals, ...prepared.storyGlobals }, prepared.parameters) ?? DEFAULT_VIEWPORT;
+  await options.setViewport?.(w, h);
   const root = document.createElement('div');
   root.id = 'storybook-root';
   document.body.append(root);
   const args = withSpies(prepared);
-  clearSpies(args);
+  // `parameters.test`: spies are restored before each story unless it says otherwise
+  const testApi = await ensureTestApi();
+  testApi.resetMocks(prepared.parameters, args);
   let cleanupHooks: (() => Promise<void>) | undefined;
   try {
     const context = await withLoaders(prepared, createContext(prepared, args, globals, root));

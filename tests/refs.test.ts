@@ -186,9 +186,13 @@ describe('refs of dependencies (package.json storybook.url)', () => {
   });
   afterAll(() => rm(dir, { recursive: true, force: true }));
 
+  let configs = 0;
   const refsWith = async (refs: string, overrides = {}): Promise<Ref[]> => {
-    await Bun.write(join(dir, 'soroe.config.ts'), `export default { refs: ${refs} };`);
-    const config = await loadConfig(dir, overrides);
+    // A new folder each time: a config written twice in one millisecond is imported once
+    configs += 1;
+    const configDir = `config-${String(configs)}`;
+    await Bun.write(join(dir, configDir, 'soroe.config.ts'), `export default { refs: ${refs} };`);
+    const config = await loadConfig(dir, { ...overrides, configDir });
     return config.refs;
   };
 
