@@ -6,6 +6,7 @@
 @import url("../../../packages/ui/src/tokens/base.css");
 @import url("../../../packages/ui/src/tokens/purpose.css");
 @import url("../../../packages/ui/src/tokens/motion.css");
+@import url("../../../packages/ui/src/tokens/touch.css");
 
 /*
  * Layouts as in Storybook's preview page: the classes go on <body>, so a project's own

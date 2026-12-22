@@ -42,7 +42,7 @@
 
 ## リリース（npm への公開）
 
-- 手順と仕組みは docs/RELEASE.md。版は `mise run release:version -- <patch|alpha|beta|rc|x.y.z>` で 4 パッケージ一緒に上げる。
+- 手順と仕組みは docs/RELEASE.md。版は `mise run release:version -- <patch|alpha|beta|rc|x.y.z>` で全パッケージ一緒に上げる。
 - **正式版（`x.y.z`）に上げる PR（`release` ラベル）は Claude がマージしない。** 「リリースの承認」（環境 `release-approval`）の承認もしない。どちらも人がする。
 - プレリリース（`-alpha.N`・`-beta.N`・`-rc.N`、`prerelease` ラベル）に上げる PR は、Claude がマージしてよい。
 - 環境 `npm` のデプロイの承認、npm の dist-tag の手作業、`scripts/release.ts` の `PUBLIC_RELEASE` を true にする変更（一般公開）は、人に頼まれない限りしない。

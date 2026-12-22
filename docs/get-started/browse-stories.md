@@ -69,11 +69,24 @@ layout to fit the width of the panel.
 The two buttons at the end of the tabs move the panel to the right side of the canvas (or back to the
 bottom) and hide it. Drag the edge next to the canvas to resize it. Your browser remembers the place
 and the size. To start every reader with the panel on the right, set
-[`panelPosition`](../configure/features-and-behavior.md). In a narrow window the panel is always at
-the bottom.
+[`panelPosition`](../configure/features-and-behavior.md).
 
-On a phone, or in any narrow window, the sidebar starts closed so that you see the story first. Open it
-with the first button of the toolbar. It closes when you pick a story or tap beside it.
+## Phones and tablets
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+On a phone, or in any window up to 760 pixels wide, the sidebar and the addon panel start closed so that
+you see the story first. A bar at the bottom shows the name of the story:
+
+- Tap the name to open the sidebar. It closes when you pick a story, tap beside it, or tap its close button.
+- Tap the button at the end of the bar to open the addon panel above the bar. Drag its top edge to resize
+  it. When you turn the phone on its side, the panel moves beside the canvas.
+- The toolbar scrolls sideways when its buttons do not fit. A shade at its end shows that there are more.
+
+What you open or close here does not change the layout of a wide window.
+
+On touch screens, tablets included, buttons and sidebar rows are larger, and the ⋯ button of a sidebar row
+is always visible.
 
 ## The row menu
 

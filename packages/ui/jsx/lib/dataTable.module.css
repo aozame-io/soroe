@@ -40,8 +40,8 @@ td.is-end {
   text-align: end;
 }
 
-th.box,
-td.box {
+table th.box,
+table td.box {
   width: var(--soroe-control-s);
   padding-inline-end: 0;
 }

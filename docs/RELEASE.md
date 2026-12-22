@@ -19,6 +19,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/addon-mdx`     | `packages/addon-mdx`     |
 | `@soroe/addon-a11y`    | `packages/addon-a11y`    |
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
+| `@soroe/ui`            | `packages/ui`            |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
 - **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）
@@ -29,7 +30,8 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 - **`packages/*` の `peerDependencies` の `@soroe/soroe` に、出す版が入っていなくても落ちる**。semver の範囲はプレリリースを自動では含まない（`>=0.0.1` に `0.1.0-alpha.1` は入らず、npm が ERESOLVE で落ちる）ので、`>=0.0.1 || >=0.1.0-0` のように足す
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
-- `private: true` のパッケージは対象外
+- `private: true` のパッケージは対象外。ただし `publishConfig.directory` があれば、そのフォルダを出す。`packages/ui` は、ソースではなく `packages/ui/pack.ts` が作る `dist/ui`（JS・型・CSS）を出すので、この形にしている。手元で作るのは `mise run pack:ui`
+- 名前がまだ npm に無いパッケージが 1 つでもあれば、版を上げる PR の検査と Release が落ちて、どのパッケージも出さない（下の「パッケージを足すとき」）
 
 ## サイトの版
 
@@ -119,7 +121,7 @@ mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリ�
 ```
 
 - 番号は段ごとに 1 から始める（`-alpha.0` は出せない）。同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.1.0-beta.2`）
-- プレリリースは `latest` を動かさない。`npm i @soroe/soroe` の人は正式版のまま
+- プレリリースは `latest` を動かさない。`npm i @soroe/soroe` の人は正式版のまま（正式版をまだ出していないパッケージだけは、`latest` もその版に寄せる）
 - dist-tag は段ごとに最後に出した版を指す（`@soroe/soroe@beta` は最新の beta）
 - 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`@soroe/soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.1`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
 - GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
@@ -137,36 +139,42 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 - npm CLI 11.5.1 以上・Node 22.14 以上が要る（mise の node で満たす）
 - provenance（どのコミット・どのワークフローから作ったかの署名）は **リポジトリが公開のときだけ** 付く。npm は非公開リポジトリからの provenance を受け付けない（付けると公開ごと落ちる）ので、`scripts/release.ts` がリポジトリの公開・非公開を見て切り替える。`package.json` の `repository` がこのリポジトリと一致している必要がある
 
-### 最初の 1 回（パッケージがまだ npm に無いとき）
+### パッケージを足すとき
 
-信頼の設定は「npm にあるパッケージ」にしか掛けられない。パッケージごとに、最初の版だけはトークンで出す。
-全パッケージは一緒に出るので、トークン 1 つで 1 回起動すれば足りる。4〜5 はパッケージごとに行う。
+信頼の設定は「npm にあるパッケージ」にしか掛けられず、Trusted Publishing で新しい名前は作れない。なので、最初に 1 回だけ、中身の無い版で名前を作ってから信頼を設定する。トークンは作らない。
+npm の org `soroe` に入っていて、2FA を有効にしたアカウントで行う。
 
-0. `@soroe/*` のパッケージは npm の org `soroe` の下に出る。org が無ければ npmjs.com で作る（公開パッケージだけなら無料）
-1. npmjs.com で 2FA を有効にしたアカウントで、Granular Access Token を作る
-   - Packages and scopes: Read and write、All packages（まだ無いパッケージなので個別には選べない）
-   - 有効期限は最短（7 日）にする。**Bypass two-factor authentication** を有効にする（CI から打つため）
-2. GitHub のリポジトリの Settings → Secrets and variables → Actions → **New repository secret** に `NPM_TOKEN` として入れる（環境 `npm` の Environment secrets に入れてもよい。非公開リポジトリの無料プランでは環境の設定画面が使えないので、リポジトリのシークレットにする）
-3. Actions の画面から Release を手で起動する（Run workflow。すでに main にこのワークフローがあれば、それで 0.0.1 が出る）
-4. 出たら、npmjs.com の各パッケージの Settings → Trusted Publisher → GitHub Actions に次を入れる
+1. ターミナルで名前を作る（どのフォルダでもよい）。ブラウザーが開いたら承認する。何個足すときも 1 回で済むように、`for name in` に全部並べる
+
+   ```sh
+   npx npm@latest login
+   for name in @soroe/ui @soroe/icons; do
+     d=$(mktemp -d)
+     echo "{\"name\":\"$name\",\"version\":\"0.0.0-placeholder.0\",\"license\":\"MIT\"}" > "$d/package.json"
+     npx npm@latest publish "$d" --access public --tag latest
+   done
+   ```
+
+2. パッケージごとに、`https://www.npmjs.com/package/<パッケージ名>/access` の Trusted Publisher → GitHub Actions に次を入れる
    - Organization or user: `aozame-io`
    - Repository: `soroe`
    - Workflow filename: `release.yml`
-   - Environment name: `npm`（公開ジョブは環境 `npm` で動くので、その名前が OIDC のトークンに入る。もし ENEEDAUTH で落ちたら、空にして作り直す）
-   - Allowed actions: `npm publish` と **Allow npm dist-tag** を入れる（既定は `npm stage publish` だけ。dist-tag は正式版を出したときに alpha・beta・rc を寄せるのに使う。npm 11.21.0 以上が要り、mise の node に付く npm で足りる）
-5. 同じ Settings の Publishing access を **Require two-factor authentication and disallow tokens** にする
-6. `NPM_TOKEN` を GitHub から消し、npmjs.com でトークンを取り消す
+   - Environment name: `npm`（公開ジョブは環境 `npm` で動くので、その名前が OIDC のトークンに入る）
+   - Allowed actions: `npm publish` と **Allow npm dist-tag** を入れる（既定は `npm stage publish` だけ。dist-tag は、下の `latest` の付け替えと、正式版を出したときに alpha・beta・rc を寄せるのに使う）
+3. 同じページの Publishing access を **Require two-factor authentication and disallow tokens** にする
 
-信頼の設定は、作ってから 2 日以内に 1 回公開に成功しないと失効する。設定したら早めに次の版（0.0.2）を出して確かめる。
+**信頼の設定は、作ってから 2 日以内に 1 回公開に成功しないと失効する。** 次の版を出す直前に行う。失効したら、消して作り直す。
 
-`npm trust github <パッケージ名> --file release.yml --repo aozame-io/soroe --env npm --allow-publish` でも作れる（npm 11.15.0 以上、2FA つきのログインが要る）。ただし CLI には「npm dist-tag を許可」の指定が無いので、作ったあとに npmjs.com で **Allow npm dist-tag** を入れる。
+`npm trust github` コマンドでも作れるが、「npm dist-tag を許可」の指定が無いので、npmjs.com の画面で入れる。
 
-`packages/` にパッケージを足したら、この表に足し、`version` を本体とそろえ、最初の 1 回をトークンで出して信頼を設定する。
+npm は最初に出した版に `latest` を付けるので、名前を作った直後の `latest` は中身の無い版を指す。正式版がまだ無いパッケージでは、Release がプレリリースを出すたびに `latest` もその版に寄せる。
+
+リポジトリの側では、`packages/` に足して `version` を本体とそろえ、上の表に足す。組み立てたフォルダを出すパッケージは、`packages/<名前>/pack.ts <出力先>` でそのフォルダを作れるようにし、package.json に `"private": true` と `"publishConfig": { "directory": "../../dist/<名前>" }` を書く（`packages/ui` と同じ）。ほかに足す設定は無い。
 
 ## うまくいかないとき
 
 - **dist-tag を寄せるところで落ちる（trusted publisher cannot manage dist-tags）**: そのパッケージの信頼の設定で Allow npm dist-tag が入っているか。直したら Release を手で起動し直す（公開済みは飛ばして、dist-tag だけ寄せる）
-- **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）。最初の 1 回なら `NPM_TOKEN` がリポジトリ（か環境 `npm`）のシークレットに入っているか
+- **`ENEEDAUTH` / 認証できない**: 信頼の設定のワークフロー名・環境名・リポジトリ名が一字一句合っているか（大文字小文字も）
 - **npm には全部出たのに「タグと GitHub のリリース」が落ちた（npm に見えない）**: 出した直後の npm は処理中で数分 404 を返す。Release は最大 10 分待つ。それでも見えなければ落ちるので、npm に見えてから Release を手で起動し直す
 - **一部のパッケージだけ出て止まった / npm には出たのにタグ・リリースが無い**: Release を手で起動し直す。公開済みのパッケージは飛ばし、足りないものとタグ・リリースだけを作る。手で起動したときも、main の先頭の commit で（main への push の）CI が通っていなければ止まる
 - **版を上げてマージしたのに Release が動かない**: main の CI が落ちていないか見る。CI が通った commit でしか Release は動かない。直してから入れ直す（直す PR の版は上げない。npm にまだ出ていない版なので、そのまま出る）
