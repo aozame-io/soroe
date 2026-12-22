@@ -6,7 +6,7 @@
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの setup は同期なので、設定があるかはそこで同期に見る
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 
 import { isRecord, stringOr } from '../guards';
 import { isFile } from './resolve';
@@ -18,6 +18,9 @@ const PLACES = [
   ...['json', 'yaml', 'yml', ...EXTENSIONS].map((e) => `.postcssrc.${e}`),
   ...EXTENSIONS.map((e) => `postcss.config.${e}`),
 ];
+
+/** The config a framework brings (Nuxt's `postcss.plugins`), for projects without a file of their own. */
+export const POSTCSS_CONFIG_ENV = 'SOROE_POSTCSS_CONFIG';
 
 type Processor = {
   process: (
@@ -52,6 +55,11 @@ function workspaceRoot(root: string): string {
 
 /** The PostCSS config file of the project at `root`, if it has one. */
 export function findPostcssConfig(root: string): string | undefined {
+  const given = process.env[POSTCSS_CONFIG_ENV];
+  return projectConfig(root) ?? (given?.startsWith(root + sep) === true ? given : undefined);
+}
+
+function projectConfig(root: string): string | undefined {
   const stop = workspaceRoot(root);
   for (let dir = root; ; dir = dirname(dir)) {
     const name = PLACES.find((place) =>

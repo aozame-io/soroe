@@ -1,0 +1,145 @@
+# Autodocs
+
+给组件的故事加上 `autodocs` 标签，Soroe 就会为它生成文档页。该页面在侧边栏中排在组件下的第一位，名为“Docs”。
+
+![生成的文档页：组件名称、第一个故事以及 args 表](../../images/autodocs.png)
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+/**
+ * Buttons start an action. Use **one** primary button per view.
+ *
+ * - Secondary buttons for neutral actions
+ * - Disabled buttons only when the reason is visible nearby
+ */
+const meta = {
+  component: Button,
+  tags: ['autodocs'],
+  args: { label: 'Button' },
+  argTypes: {
+    size: { description: 'How much room the button takes', options: ['small', 'medium', 'large'] },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The main action of a view. */
+export const Primary: Story = { args: { primary: true } };
+
+export const Secondary: Story = {
+  parameters: { docs: { description: { story: 'For everything that is not the main action.' } } },
+};
+```
+
+要为每个组件生成页面，请在预览文件中添加该标签（`tags: ['autodocs']`），并在不需要的文件中写 `tags: ['!autodocs']`。
+
+## 页面内容 {#what-the-page-contains}
+
+从上到下依次为：
+
+1. 组件的标题
+2. 组件的说明：meta 上方的 JSDoc 注释，或 `parameters.docs.description.component`
+3. 渲染后的第一个故事，带有“显示代码”开关
+4. 根据 `argTypes` 和故事的 args 生成的 args 表
+5. 其余所有故事，每个都包含名称、JSDoc 注释（或 `parameters.docs.description.story`）、渲染后的故事及其源代码
+
+注释用 Markdown 编写，从源文件中读取，无需运行文件。
+
+## 显示哪些故事 {#which-stories-are-shown}
+
+以下故事不会出现在页面上：
+
+- 测试（用 `.test()` 编写）
+- 在 play 函数中使用 `mount` 的故事（需要 play 函数才能渲染）
+- 设置了 `parameters.docs.disable: true` 的故事
+- 带有在 `soroe.config.ts` 中配置了 `hideFromAutodocs` 的标签的故事
+
+如果文件中的部分故事自身带有 `autodocs` 标签，则只显示这些故事。
+
+文档页会依次渲染各个故事，因此模块模拟和请求处理程序会依次应用于每个故事。
+
+## Args 表 {#args-table}
+
+表中列出每个 arg 的说明、类型和默认值，并按 `table.category` 分组。这些信息来自组件的 props（[docgen](#docgen)）、`argTypes`
+以及 args 本身。推断的信息不够时，请用 `argTypes.<name>.description` 和
+`table: { type: { summary }, defaultValue: { summary } }` 补充。用 `table: { disable: true }` 隐藏某一行。值在故事视图的“控件”
+面板中编辑，表格本身是只读的。
+
+`parameters.docs.argTypes` 可以用 `include`、`exclude`（名称或正则表达式）和 `sort`（`'alpha'`、`'requiredFirst'`）调整表格。如果 meta
+中有 `subcomponents`，表格会为每个组件显示一个标签页（[子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
+
+## Docgen {#docgen}
+
+与 Storybook 一样，meta 的 `component`（以及 `subcomponents`）的 props 会成为 argTypes：类型、是否必填、JSDoc 说明（与 TypeScript 的
+读取方式相同，取第一个 `@tag` 之前的文字）和默认值（来自解构，否则来自 `@default` 标签）。它们用于 args 表和“控件”面板；meta
+没有说明时，组件自身的 JSDoc 会作为页面的说明。写在故事、meta 或预览中的 `argTypes` 优先。
+
+meta 没有 `component` 时，按照 Storybook 的规则选择：在故事文件导入的 JSX 组件中，选取名称包含在标题中的那个（`title: 'Button'` 对应
+`<Button>`，`title: 'Radio'` 也对应 `<Radio.Group>`）；如果有多个匹配，则取最外层的。由包导出的组件（`node_modules` 中的设计系统）
+同样支持 docgen，信息读取自包的类型声明（`.d.ts`）：支持普通函数、`FC` / `forwardRef` / `memo` 类型、多态和工厂组件类型，以及
+`Radio.Group` 这样的静态成员。与 Storybook 一样，如果某个包类型一次带来超过 30 个 props（DOM 属性、样式 props），除非该类型就是
+组件自身的 props 类型，否则会省略这些 props；`ref` 不会列出。开发服务器在故事首次需要时才读取包组件的声明（其余的在空闲时读取），
+因此不会拖慢启动。
+
+| 渲染器                  | 读取来源                                                                                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React、Preact、hono/jsx | 构建时读取组件源代码：函数、箭头函数、`FC<P>`、`memo` 和 `forwardRef` 组件；`type` / `interface` 形式的 props（包括 `&`、`Omit`、`Pick`、`Partial` 和导入的类型）；解构默认值                        |
+| Vue                     | `<script setup>`：`defineProps<T>()`、`withDefaults`、解构默认值和 `defineEmits`（显示在“events”分类中）；其他情况读取运行时的 `props` 选项                                                          |
+| Svelte                  | `$props()`：其 TypeScript 类型或 JSDoc 的 `@type` / `@typedef`、默认值和 `$bindable`；不使用 runes 时，读取 `export let` 形式的 props、派发和转发的事件以及插槽。说明取自 `<!-- @component -->` 注释 |
+| Lit、自定义元素         | 标签对应的类：`@property()` 或 `static properties`、字段、方法、派发的事件、基类和 mixin，以及类的 JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`）                          |
+| HTML                    | 与 Storybook 一样，不读取                                                                                                                                                                            |
+
+使用 `renderer: 'lit'` 时，按标签名（meta 的 `component` 和 `subcomponents`）查找元素：如果 `package.json` 的 `customElements` 指定了
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest)，就先在其中查找，然后查找故事文件导入的源文件，
+最后查找预览文件导入的源文件。各行的分组与 Storybook 相同：属性（attributes）、属性（properties）、事件、方法、插槽、CSS 自定义属性、
+part 和 state。这些 arg 名称会设置元素的对应部分，参见 [Lit](../get-started/frameworks/lit.md#args)。
+
+**尚未支持**：Storybook 的框架选项 `customElementsManifest`（清单位于 `package.json` 所指以外的位置）。
+
+类型直接从源代码文本中读取，不运行 TypeScript 类型检查器，因此泛型和条件类型以名称显示，而不会展开（Storybook 显示
+`Partial<Record<…>>` 的地方会显示 `ClassNames<ButtonFactory>`），项目组件从包中继承的 props（例如 `React.ButtonHTMLAttributes`）会被
+省略。开发服务器在启动时读取 docgen，修改 props 类型后需要重启才能在表中看到变化。与 Storybook 的 `main.ts` 一样，在
+`soroe.config.ts` 中写 `typescript: { reactDocgen: false }` 可以关闭 docgen。
+
+## 自定义页面 {#customizing-the-page}
+
+| 参数                         | 效果                                                               |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `docs.description.component` | 替换组件的说明                                                     |
+| `docs.description.story`     | 替换故事的说明                                                     |
+| `docs.source`                | 源代码的显示方式（[“代码”面板](./code-panel.md)）                  |
+| `docs.canvas.sourceState`    | `'shown'` 展开“显示代码”，`'none'` 将其移除（`'hidden'` 表示折叠） |
+| `docs.story.inline`          | `false` 在独立的 iframe 中渲染故事（默认 `true`）                  |
+| `docs.story.height`          | 故事的最小高度，或其 iframe 的高度（默认 `100px`）                 |
+| `docs.theme`                 | 页面主题，例如 `@soroe/soroe/theming` 的 `themes.dark`             |
+| `docs.disable`               | 从页面中去掉故事                                                   |
+| `docs.argTypes`              | args 表的 `include`、`exclude`、`sort`                             |
+| `docs.extractArgTypes`       | 代替 docgen，返回组件的 argTypes                                   |
+| `docs.toc`                   | 页面旁边的目录（[文档块](./doc-blocks.md)）                        |
+
+要自己编写页面，请创建一个 MDX 文件，用 `<Meta of={…} />` 指向同一批故事（[MDX](./mdx.md)）。它会替换生成的页面。
+
+自定义页面模板（`parameters.docs.page`）可以与 React 块一起使用，参见[文档块](./doc-blocks.md#your-own-blocks-in-react)。
+
+需要整个页面的故事请使用 iframe，例如 `position: fixed` 的浮层、媒体查询，或会影响文档页的样式：
+
+```tsx file=src/components/Button.stories.tsx project=iframe
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button' },
+  parameters: { docs: { story: { inline: false, height: '300px' } } },
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
+```
+
+<!-- translated from: db703ddc3e3c -->

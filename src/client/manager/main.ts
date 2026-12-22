@@ -140,6 +140,9 @@ const app: App = {
   context: managerContext,
 };
 
+/** What the bare URL opens: the first entry, docs pages included (Storybook's `*` selection). */
+const firstEntryId = (): string | undefined => leafOrder(state.index)[0]?.id;
+
 function firstStoryId(): string | undefined {
   const visible = leafOrder(sidebarIndex());
   // everything filtered out: still open something
@@ -271,8 +274,8 @@ export async function boot(): Promise<void> {
   await loadIndex();
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();
-  if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
-    state.selectedId = firstStoryId();
+  if (state.selectedId === undefined) state.selectedId = firstEntryId();
+  else if (!(state.selectedId in state.index.entries)) state.selectedId = firstStoryId();
   if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
   else app.select(state.selectedId, false);
   applyViewport();

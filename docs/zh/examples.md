@@ -1,0 +1,45 @@
+# 在线示例
+
+以下目录用 `soroe build` 从 [`examples/`](../../examples) 文件夹构建。你可以在“控件”面板中更改 args，在“交互”面板中运行 play 函数，并查看生成的
+文档页。
+
+## 从展示目录开始 {#start-here-the-showcase}
+
+**[打开展示目录](https://aozame-io.github.io/soroe/demo/showcase/)**：一家小咖啡店的组件目录，启用了可用于 React 的[插件](./addons/index.md)。**Try this** 面板会说明每个故事值得试用的地方：
+
+- 各种类型的[控件](./essentials/controls.md)、[操作](./essentials/actions.md)和[视口](./essentials/viewport.md)
+- [品牌主题](./essentials/themes.md)、[深色模式](./addons/bundled/dark-mode.md)和[三种语言](./addons/bundled/react-i18next.md)，其中一种从右向左书写
+- 可逐步执行的[表单测试](./writing-tests/interaction-testing.md)，以及[无障碍检查](./writing-tests/accessibility-testing.md)，其中包含一个有违规的故事
+- 模拟的[请求](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[模块](./writing-stories/mocking-data-and-modules/mocking-modules.md)和[路由](./addons/bundled/react-router.md)
+- [伪类状态](./addons/bundled/pseudo-states.md)、[设计稿](./addons/bundled/design.md)、[标签徽章](./addons/bundled/tag-badges.md)和[链接](./addons/bundled/links.md)
+- [类似 DevTools 的工具](./addons/bundled/devtools.md)：指针所指元素的样式、减弱动态效果、控制台
+- [MDX 页面](./writing-docs/mdx.md)，以及显示在[同一侧边栏中](./sharing/composition.md)的 Vue 和 Svelte 目录
+
+其源代码位于 [`examples/showcase`](../../examples/showcase)。如果想看几乎只有组件和故事的目录，请查看[简洁的 React 版](https://aozame-io.github.io/soroe/demo/react/)。
+
+## 同一个应用，七种渲染器 {#one-app-seven-renderers}
+
+同一个商店管理后台：10 个组件和 45 个故事，包括用 play 函数编写的表单测试，以及用 [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 模拟请求的
+页面。
+
+| 目录                                                     | 源代码                                               | 指南                                         |
+| -------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------- |
+| [React](https://aozame-io.github.io/soroe/demo/react/)   | [`examples/apps/react`](../../examples/apps/react)   | [React](./get-started/frameworks/react.md)   |
+| [Preact](https://aozame-io.github.io/soroe/demo/preact/) | [`examples/apps/preact`](../../examples/apps/preact) | [Preact](./get-started/frameworks/preact.md) |
+| [Vue](https://aozame-io.github.io/soroe/demo/vue/)       | [`examples/apps/vue`](../../examples/apps/vue)       | [Vue](./get-started/frameworks/vue.md)       |
+| [Svelte](https://aozame-io.github.io/soroe/demo/svelte/) | [`examples/apps/svelte`](../../examples/apps/svelte) | [Svelte](./get-started/frameworks/svelte.md) |
+| [Lit](https://aozame-io.github.io/soroe/demo/lit/)       | [`examples/apps/lit`](../../examples/apps/lit)       | [Lit](./get-started/frameworks/lit.md)       |
+| [hono/jsx](https://aozame-io.github.io/soroe/demo/hono/) | [`examples/apps/hono`](../../examples/apps/hono)     | [hono/jsx](./get-started/frameworks/hono.md) |
+| [纯 HTML](https://aozame-io.github.io/soroe/demo/html/)  | [`examples/apps/html`](../../examples/apps/html)     | [HTML](./get-started/frameworks/html.md)     |
+
+## 框架与样式 {#frameworks-and-styling}
+
+| 目录                                                             | 源代码                                           | 指南                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------- |
+| [Next.js](https://aozame-io.github.io/soroe/demo/nextjs/)        | [`examples/nextjs`](../../examples/nextjs)       | [Next.js](./get-started/frameworks/nextjs.md)      |
+| [Nuxt](https://aozame-io.github.io/soroe/demo/nuxt/)             | [`examples/nuxt`](../../examples/nuxt)           | [Nuxt](./get-started/frameworks/nuxt.md)           |
+| [SvelteKit](https://aozame-io.github.io/soroe/demo/sveltekit/)   | [`examples/sveltekit`](../../examples/sveltekit) | [SvelteKit](./get-started/frameworks/sveltekit.md) |
+| [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
+| [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [样式与 CSS](./configure/styling-and-css.md)       |
+
+<!-- translated from: 3ceeceb2dad0 -->

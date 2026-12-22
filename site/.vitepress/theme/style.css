@@ -49,3 +49,24 @@ html:not(.dark) .soroe-shot-dark {
     margin-inline: auto;
   }
 }
+
+.soroe-outdated {
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  background: var(--vp-c-warning-soft);
+  border-radius: 8px;
+}
+
+.soroe-outdated a {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}
+
+/* 日本語の題名を語の途中で折らない（auto-phrase の無いブラウザでは今までどおり） */
+h1:lang(ja),
+.tagline:lang(ja) {
+  word-break: auto-phrase;
+}

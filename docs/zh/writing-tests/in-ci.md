@@ -1,0 +1,75 @@
+# 在 CI 中测试
+
+`soroe test` 是面向整个目录的测试运行器。它构建目录，在无头 Chrome 中打开，并对每个故事进行渲染，运行其 play 函数和 `.test()`，然后执行无障碍
+检查。每个故事输出一行，只要有故事失败，就以代码 1 退出。
+
+```sh
+bunx soroe test             # every story
+bunx soroe test button      # only stories whose id or title contains "button"
+bunx soroe test --visual    # also compare screenshots (see Visual tests)
+```
+
+Chrome 通过 `--browser <path>`、环境变量 `BUN_CHROME_PATH` 或 Bun 的自动检测找到。带有 `!test` 标签的故事会被跳过。
+
+故事在多个浏览器页面中同时运行：与 Storybook 的 test-runner 一样，默认数量为 CPU 数减 1。可以用 `--maxWorkers <n>` 设置（`--maxWorkers 1` 表示
+逐个运行）。
+
+## GitHub Actions {#github-actions}
+
+```yaml
+name: UI tests
+on: [push, pull_request]
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe test
+```
+
+GitHub 的 Ubuntu 运行器已包含 Chrome。使用其他镜像时，请安装 Chrome 或 Chromium，并设置 `BUN_CHROME_PATH`。
+
+## 速度 {#speed}
+
+CI 任务中最慢的部分通常是安装工具，而不是目录本身：小型目录的静态构建远不到一秒。有两种方法可以让安装保持快速：
+
+- 使用 `oven-sh/setup-bun`（如上所示）。Soroe 使用 `PATH` 中的 Bun 运行。
+- 如果任务环境中只有 Node.js，请缓存 Soroe 存放所下载的 Bun 的文件夹：
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: ~/.cache/soroe
+    key: soroe-bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+- run: npm ci
+- run: npx soroe test
+```
+
+### Vue、Svelte 和 MDX：编译缓存 {#vue-svelte-and-mdx-the-compile-cache}
+
+Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_modules/.cache/soroe/compile` 中（Storybook 的 webpack 构建器也同样使用
+`node_modules/.cache`），只要该文件、它读取的文件以及锁文件都没有变化，就会重用。如果有 600 个 Vue 或 Svelte 故事，编译占构建时间的大部分：
+在 4 核上，无缓存时 3–5 秒的构建会缩短到 0.5–1 秒。React、Preact、Lit、HTML 或 hono/jsx 的目录没有需要这样编译的内容，有无缓存构建时间都相同。
+例外是使用 `next/font/google` 的 Next.js 目录：[字体样式表](../get-started/frameworks/nextjs.md#fonts)也保存在这里，不必重新获取。
+
+要在多次 CI 运行之间保留它，请缓存该文件夹：
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: node_modules/.cache/soroe/compile
+    key: soroe-compile-${{ github.sha }}
+    restore-keys: soroe-compile-
+- run: bunx soroe build
+```
+
+构建时会删除没有用到的条目，因此文件夹的大小始终相当于一次构建。设置 `SOROE_COMPILE_CACHE=off` 可以不使用缓存进行构建。
+
+## 从 CI 发布目录 {#publishing-the-catalog-from-ci}
+
+参见[发布](../sharing/publish.md)。
+
+<!-- translated from: a7d353c7c693 -->

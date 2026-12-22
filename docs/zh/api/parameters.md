@@ -1,0 +1,40 @@
+# Parameters
+
+Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta、故事的顺序深合并（[Parameters](../writing-stories/parameters.md)）。
+
+| 参数                                                     | 值                                                                                | 页面                                                                                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `layout`                                                 | `'padded'`（默认）、`'centered'`、`'fullscreen'`                                  | [故事布局](../configure/story-layout.md)                                                |
+| `actions.argTypesRegex`                                  | 字符串形式的正则表达式                                                            | [操作](../essentials/actions.md)                                                        |
+| `backgrounds.options`                                    | `{ [id]: { name, value } }`                                                       | [Backgrounds](../essentials/backgrounds.md)                                             |
+| `backgrounds.grid`                                       | `{ cellSize?, disable? }`                                                         | [Backgrounds](../essentials/backgrounds.md)                                             |
+| `backgrounds.disable`                                    | `true` 移除该工具                                                                 | [Backgrounds](../essentials/backgrounds.md)                                             |
+| `viewport.options`                                       | `{ [id]: { name, styles: { width, height }, type } }`                             | [视口](../essentials/viewport.md)                                                       |
+| `viewport.disable`                                       | `true` 移除该工具                                                                 | [视口](../essentials/viewport.md)                                                       |
+| `controls`                                               | `{ expanded, sort, include, exclude, matchers, disableSaveFromUI, … }`            | [控件](../essentials/controls.md#configuring-the-panel)                                 |
+| `highlight.disable`                                      | `true` 关闭高亮                                                                   | [Highlight](../essentials/highlight.md)                                                 |
+| `a11y.test`                                              | `'todo'`（默认）、`'error'`、`'off'`                                              | [无障碍测试](../writing-tests/accessibility-testing.md)                                 |
+| `a11y.rules`                                             | `{ [ruleId]: { enabled } }`                                                       | [无障碍测试](../writing-tests/accessibility-testing.md)                                 |
+| `a11y.disable`                                           | `true` 跳过检查                                                                   | [无障碍测试](../writing-tests/accessibility-testing.md)                                 |
+| `test.mockReset`、`test.clearMocks`、`test.restoreMocks` | 每个故事之前如何重置间谍函数                                                      | [交互测试](../writing-tests/interaction-testing.md#mocks-between-stories)               |
+| `test.dangerouslyIgnoreUnhandledErrors`                  | `true`：`play` 期间未被捕获的错误不会使故事失败                                   | [交互测试](../writing-tests/interaction-testing.md#unhandled-errors)                    |
+| `docs.description.component`、`docs.description.story`   | Markdown                                                                          | [Autodocs](../writing-docs/autodocs.md)                                                 |
+| `docs.source`                                            | `{ code, type, transform, language, format }`                                     | [“代码”面板](../writing-docs/code-panel.md)                                             |
+| `docs.canvas.sourceState`                                | `'shown'`、`'hidden'`、`'none'`                                                   | [Autodocs](../writing-docs/autodocs.md)                                                 |
+| `docs.story`                                             | `{ inline, height }`                                                              | [Autodocs](../writing-docs/autodocs.md#customizing-the-page)                            |
+| `docs.codePanel`                                         | `false` 隐藏“代码”标签页                                                          | [“代码”面板](../writing-docs/code-panel.md#hiding-the-tab)                              |
+| `docs.theme`                                             | `@soroe/soroe/theming` 的主题                                                     | [界面主题](../configure/theming.md)                                                     |
+| `docs.disable`                                           | `true` 使故事不出现在文档页中                                                     | [Autodocs](../writing-docs/autodocs.md)                                                 |
+| `docs.argTypes`                                          | args 表的 `{ include, exclude, sort }`                                            | [Autodocs](../writing-docs/autodocs.md#args-table)                                      |
+| `docs.extractArgTypes`                                   | `(component) => argTypes`，代替 docgen                                            | [子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)           |
+| `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }` | [视觉测试](../writing-tests/visual-testing.md)                                          |
+| `chromatic`                                              | 同样会读取，优先级低于 `visual`（`modes`、`diffThreshold`、`disableSnapshot` 等） | [视觉测试](../writing-tests/visual-testing.md#coming-from-chromatic)                    |
+| `msw`                                                    | `{ handlers }` 或数组（msw 插件）                                                 | [模拟网络请求](../writing-stories/mocking-data-and-modules/mocking-network-requests.md) |
+| `i18n`                                                   | `{ locales, defaultLocale, dir }`                                                 | [区域设置](../addons/bundled/i18n.md)                                                   |
+| `themes`                                                 | `{ themeOverride, disable }`                                                      | [主题](../essentials/themes.md)                                                         |
+| `pseudo`                                                 | `{ hover, focus, …, rootSelector }`                                               | [伪类状态](../addons/bundled/pseudo-states.md)                                          |
+| `design`                                                 | `{ type, url, name, accessToken }` 或数组                                         | [设计稿](../addons/bundled/design.md)                                                   |
+| `nextjs`                                                 | `{ navigation, router, headers, cookies, draftMode }`                             | [Next.js](../get-started/frameworks/nextjs.md)                                          |
+| `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                               |
+
+<!-- translated from: 35b8256ab9bc -->

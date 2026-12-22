@@ -1,0 +1,121 @@
+# CSF Factories
+
+CSF Factories は上の段階から次の段階を作っていくストーリーの書き方です。`definePreview()` がプレビューを、
+`preview.meta()` がそこから meta を、`meta.story()` がストーリーを作ります。型はこの順に伝わるので、`Meta` や `StoryObj` の
+注釈が無くても、ストーリーはコンポーネントの props とプレビューの設定に照らして型検査されます。API は Storybook の
+CSF Factories（CSF Next）と同じです。
+
+## プレビュー {#preview}
+
+プレビューファイルを `definePreview` で書きます。
+
+```ts file=.soroe/preview.ts
+import { definePreview } from '@soroe/soroe';
+
+export default definePreview({
+  parameters: { layout: 'centered' },
+  tags: ['autodocs'],
+});
+```
+
+プレビュー側に型を付け、単体テストでも適用したいアドオンは `addons: [...]` で渡せます。そのアノテーションは、プレビュー自身の
+ものより先に合成されます。
+
+## meta とストーリー {#meta-and-stories}
+
+ストーリーファイルでプレビューをインポートし、そこから組み立てます。デフォルトエクスポートは要りません。
+
+```tsx file=src/components/Button.stories.tsx
+import { expect, fn } from '@soroe/soroe/test';
+
+import preview from '../../.soroe/preview';
+import { Button } from './Button';
+
+const meta = preview.meta({
+  component: Button,
+  args: { label: 'Save', onClick: fn() },
+});
+
+export const Primary = meta.story({ args: { primary: true } });
+
+export const Secondary = meta.story();
+
+// Starts from Primary's annotations and changes the size
+export const PrimaryLarge = Primary.extend({ args: { size: 'large' } });
+
+export const Clicked = meta.story({
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button'));
+    await expect(args.onClick).toHaveBeenCalled();
+  },
+});
+```
+
+`meta.story()` には、render 関数だけも渡せます: `meta.story(() => <Button label="Hi" />)`。
+
+`.extend()` のマージのしかたは Storybook と同じです。args は浅く、parameters は深くマージし（配列は置き換え）、デコレーター・
+ローダー・`beforeEach`・タグは後ろに足します。
+
+## ストーリーに付けるテスト {#tests-attached-to-a-story}
+
+`<Story>.test(name, fn)` は、ストーリーの描画後に、play 関数と同じコンテキストで動くテストを追加します。テストは、サイドバーで
+ストーリーの下に出て（`test-fn` タグ付き）、`soroe test`、Vitest、bun test で実行されます。ドキュメントページには出ません。
+
+```tsx file=src/components/LoginForm.stories.tsx
+import { expect, fn } from '@soroe/soroe/test';
+
+import preview from '../../.soroe/preview';
+import { LoginForm } from './LoginForm';
+
+const meta = preview.meta({ component: LoginForm, args: { onSubmit: fn() } });
+
+export const Default = meta.story();
+
+Default.test('rejects an invalid email', async ({ args, canvas, userEvent }) => {
+  await userEvent.type(canvas.getByLabelText('Email'), 'nope');
+  await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }));
+  await expect(canvas.getByRole('alert')).toBeVisible();
+  await expect(args.onSubmit).not.toHaveBeenCalled();
+});
+
+Default.test('submits valid credentials', async ({ args, canvas, userEvent }) => {
+  await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+  await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }));
+  await expect(args.onSubmit).toHaveBeenCalledOnce();
+});
+```
+
+## props ではない args {#args-that-are-not-props}
+
+コンポーネントが受け取らない args がストーリーに必要なとき（`render` 関数で使う値など）は、`.type<{ args: … }>()` で宣言します。
+
+```ts file=src/components/Alert.stories.ts
+import preview from '../../.soroe/preview';
+
+type Args = { message: string; tone: 'info' | 'error' };
+
+const meta = preview.type<{ args: Args }>().meta({
+  title: 'HTML/Alert',
+  args: { message: 'Saved', tone: 'info' },
+  render: ({ message, tone }) => `<p role="status" data-tone="${tone}">${message}</p>`,
+});
+
+export const Info = meta.story();
+export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } });
+```
+
+## 合成後のストーリーを読む {#reading-the-composed-story}
+
+`<Story>.composed` は、meta とプレビューをマージした後のストーリーで、最終的な `args`、`argTypes`、`parameters`、`tags` などを
+持ちます。`<Story>.input` は、自分で書いたものです。カタログの外でストーリーを描画するには、
+[ポータブルストーリー](../api/portable-stories.md)を使ってください。
+
+**未対応**: 1 回の呼び出しでストーリーを描画して play する `<Story>.run()`。単体テストでは `composeStories` を使ってください。
+
+## 書き方を混ぜる {#mixing-styles}
+
+ファクトリーのストーリーと CSF 3 のオブジェクトのストーリーは、同じプロジェクトに置けます。1 つのファイルではどちらかに揃えて
+ください。CSF 3 からの書き換えは機械的にできます。`satisfies Meta<…>` とデフォルトエクスポートを `preview.meta(…)` に、
+`export const X: Story = {…}` を `export const X = meta.story({…})` に置き換えます。
+
+<!-- translated from: 22d59049f669 -->

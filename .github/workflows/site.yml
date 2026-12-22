@@ -17,6 +17,7 @@ on:
       - 'src/**'
       - 'site/**'
       - 'scripts/site.ts'
+      - 'scripts/docsTranslations.ts'
       - 'bun.lock'
       - 'mise.toml'
       - '.github/workflows/site.yml'

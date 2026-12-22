@@ -98,6 +98,14 @@ function entryOf(dir: string, sub: string): string | undefined {
   }
 }
 
+/** What a bare import (`pkg`, `@scope/pkg/sub`) made in `from` gives a browser bundle, if installed. */
+export function packageEntry(spec: string, from: string): string | undefined {
+  const { name = '', sub = '' } =
+    /^(?<name>(?:@[^/]+\/)?[^/]+)(?<sub>\/.*)?$/u.exec(spec)?.groups ?? {};
+  const dir = name === '' ? undefined : packageDir(name, from);
+  return dir === undefined ? undefined : entryOf(dir, sub);
+}
+
 export function setupSingleCopy(build: PluginBuilder): void {
   const root = pluginRoot(build);
   build.onResolve({ filter: FRAMEWORKS }, ({ path, importer }) => {

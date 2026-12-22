@@ -24,6 +24,13 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [Less and Stylus](./configure/styling-and-css.md#less-and-stylus)
+- `<style lang="scss">` and other style languages
+  [in Vue and Svelte components](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)
+- On the dev server, edits to a component inside a story's component, and to a Svelte component's
+  `<style>`, show at once
+- Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
+  modules, layers and auto-imports
 - A [DevTools addon](./addons/bundled/devtools.md): styles and contrast of the hovered element, dark mode,
   reduced motion, print styles and slow animations, and a Console panel
 

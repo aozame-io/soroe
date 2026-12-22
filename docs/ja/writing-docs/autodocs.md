@@ -1,0 +1,158 @@
+# Autodocs
+
+コンポーネントのストーリーに `autodocs` タグを付けると、Soroe がドキュメントページを生成します。ページはサイドバーの
+コンポーネントのすぐ下に「Docs」という名前で出ます。
+
+![生成されたドキュメントページ。コンポーネントの名前、最初のストーリー、args の表がある](../../images/autodocs.png)
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+/**
+ * Buttons start an action. Use **one** primary button per view.
+ *
+ * - Secondary buttons for neutral actions
+ * - Disabled buttons only when the reason is visible nearby
+ */
+const meta = {
+  component: Button,
+  tags: ['autodocs'],
+  args: { label: 'Button' },
+  argTypes: {
+    size: { description: 'How much room the button takes', options: ['small', 'medium', 'large'] },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The main action of a view. */
+export const Primary: Story = { args: { primary: true } };
+
+export const Secondary: Story = {
+  parameters: { docs: { description: { story: 'For everything that is not the main action.' } } },
+};
+```
+
+すべてのコンポーネントにページを作るには、プレビューファイルにタグを書き（`tags: ['autodocs']`）、除きたいファイルに
+`tags: ['!autodocs']` を書きます。
+
+## ページの内容 {#what-the-page-contains}
+
+上から順に、次のものが並びます。
+
+1. コンポーネントのタイトル
+2. 説明: meta の上の JSDoc コメントか、`parameters.docs.description.component`
+3. 描画した最初のストーリー。「コードを表示」の切り替え付き
+4. `argTypes` とストーリーの args から作った args の表
+5. 残りのすべてのストーリー。それぞれに、名前、JSDoc コメント（または `parameters.docs.description.story`）、描画した
+   ストーリー、ソースが付く
+
+コメントは Markdown で書きます。ソースファイルを実行せずに読み取ります。
+
+## 表示されるストーリー {#which-stories-are-shown}
+
+次のストーリーはページに出ません。
+
+- テスト（`.test()` で書いたもの）
+- play 関数で `mount` を使うもの（描画に play 関数が必要なため）
+- `parameters.docs.disable: true` のもの
+- `soroe.config.ts` で `hideFromAutodocs` を設定したタグが付いたもの
+
+ファイルの一部のストーリーに直接 `autodocs` タグが付いていれば、それだけを表示します。
+
+ドキュメントページはストーリーを 1 つずつ順に描画するので、モジュールのモックとリクエストのハンドラーは、それぞれの
+ストーリーに順に適用されます。
+
+## args の表 {#args-table}
+
+表には、各 arg の説明・型・既定値が、`table.category` でまとまって並びます。値は、コンポーネントの props
+（[docgen](#docgen)）、`argTypes`、args 自体から取ります。推定された情報で足りなければ、`argTypes.<name>.description` と
+`table: { type: { summary }, defaultValue: { summary } }` で補ってください。行を隠すには `table: { disable: true }` を使います。
+値の編集はストーリー表示のコントロールパネルで行い、この表は読み取り専用です。
+
+`parameters.docs.argTypes` の `include`、`exclude`（名前か正規表現）、`sort`（`'alpha'`、`'requiredFirst'`）で、表の内容を
+調整できます。meta に `subcomponents` があると、コンポーネントごとにタブが付きます
+（[サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
+
+## Docgen {#docgen}
+
+Storybook と同じく、meta の `component`（と `subcomponents`）の props が argTypes になります。型、必須かどうか、JSDoc の説明
+（TypeScript の読み方と同じく、最初の `@tag` より前の文）、既定値（分割代入から。無ければ `@default` タグ）です。これらが
+args の表とコントロールパネルに入り、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
+meta・プレビューに書いた `argTypes` が優先されます。
+
+meta に `component` が無いときは、Storybook と同じ規則で選びます。ストーリーファイルがインポートしている JSX コンポーネントの
+うち、タイトルに名前が含まれるもの（`title: 'Button'` と `<Button>`、`title: 'Radio'` なら `<Radio.Group>` も）で、複数あれば
+一番外側のものです。パッケージがエクスポートするコンポーネント（`node_modules` のデザインシステム）にも docgen が効き、
+パッケージの型宣言（`.d.ts`）から読みます。普通の関数、`FC` / `forwardRef` / `memo` の型、ポリモーフィックな型やファクトリーの
+コンポーネントの型、`Radio.Group` のような静的プロパティに対応しています。Storybook と同じく、30 個を超える props を持つ
+パッケージの型からまとめて入ってくる props（DOM の属性、スタイルの props）は、その型がコンポーネント自身の props の型で
+ない限り省き、`ref` は載せません。開発サーバーは、パッケージのコンポーネントの型宣言を、ストーリーが最初に必要とした
+ときに（残りは空き時間に）読むので、起動は待たされません。
+
+| レンダラー              | 読み取る場所                                                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React、Preact、hono/jsx | ビルド時のコンポーネントのソース: 関数、アロー関数、`FC<P>`、`memo`、`forwardRef` のコンポーネント。`type` / `interface` の props（`&`、`Omit`、`Pick`、`Partial`、インポートした型も）。分割代入の既定値 |
+| Vue                     | `<script setup>`: `defineProps<T>()`、`withDefaults`、分割代入の既定値、`defineEmits`（「events」の分類に表示）。それ以外は、実行時の `props` オプション                                                  |
+| Svelte                  | `$props()`: TypeScript の型か JSDoc の `@type` / `@typedef`、既定値、`$bindable`。runes 無しなら、`export let` の props、発行・転送されるイベント、スロット。説明は `<!-- @component -->` のコメント      |
+| Lit、カスタム要素       | タグの元になるクラス: `@property()` か `static properties`、フィールド、メソッド、発行するイベント、基底クラスと mixin、クラスの JSDoc（`@slot`、`@csspart`、`@cssprop`、`@cssstate`、`@fires`、`@attr`） |
+| HTML                    | Storybook と同じく、無し                                                                                                                                                                                  |
+
+`renderer: 'lit'` では、タグ名（meta の `component` と `subcomponents`）で要素を探します。`package.json` の `customElements` に
+[Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) があればまずそこを、次にストーリー
+ファイルがインポートするソースを、最後にプレビューファイルがインポートするソースを調べます。行は Storybook と同じく、属性、
+プロパティ、イベント、メソッド、スロット、CSS カスタムプロパティ、part、state に分かれます。それぞれの arg 名は要素のその
+部分を設定します（[Lit](../get-started/frameworks/lit.md#args)）。
+
+**未対応**: Storybook のフレームワークのオプション `customElementsManifest`（`package.json` に書いた場所以外のマニフェスト）。
+
+型は、TypeScript の型検査を動かさずに、ソースの文字列から読みます。そのため、ジェネリクスと条件型は展開せずに名前で
+表示し（Storybook が `Partial<Record<…>>` と表示する所は `ClassNames<ButtonFactory>`）、プロジェクトのコンポーネントがパッケージ
+から受け継ぐ props（例: `React.ButtonHTMLAttributes`）は省きます。開発サーバーは起動時に docgen を読むので、変更した props の
+型を表に出すには再起動してください。docgen を無効にするには、Storybook の `main.ts` と同じく、`soroe.config.ts` に
+`typescript: { reactDocgen: false }` を書きます。
+
+## ページを変える {#customizing-the-page}
+
+| parameter                    | 効果                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `docs.description.component` | コンポーネントの説明を置き換える                                               |
+| `docs.description.story`     | ストーリーの説明を置き換える                                                   |
+| `docs.source`                | ソースの表示方法（[コードパネル](./code-panel.md)）                            |
+| `docs.canvas.sourceState`    | `'shown'` で「コードを表示」を開き、`'none'` で消す（`'hidden'` は閉じた状態） |
+| `docs.story.inline`          | `false` で、ストーリーを専用の iframe に描画する（既定 `true`）                |
+| `docs.story.height`          | ストーリーの最小の高さ、または iframe の高さ（既定 `100px`）                   |
+| `docs.theme`                 | ページのテーマ。例: `@soroe/soroe/theming` の `themes.dark`                    |
+| `docs.disable`               | ページからストーリーを外す                                                     |
+| `docs.argTypes`              | args の表の `include`、`exclude`、`sort`                                       |
+| `docs.extractArgTypes`       | docgen の代わりに、コンポーネントの argTypes を返す                            |
+| `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                          |
+
+自分でページを書くには、同じストーリーに `<Meta of={…} />` を向けた MDX ファイルを作ります（[MDX](./mdx.md)）。生成された
+ページと置き換わります。
+
+独自のページテンプレート（`parameters.docs.page`）は、React のブロックで使えます。
+[Doc blocks](./doc-blocks.md#your-own-blocks-in-react) を見てください。
+
+ページ全体が必要なストーリーには iframe を使います。`position: fixed` のオーバーレイ、メディアクエリ、ドキュメントページに
+漏れてしまうスタイルなどです。
+
+```tsx file=src/components/Button.stories.tsx project=iframe
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button' },
+  parameters: { docs: { story: { inline: false, height: '300px' } } },
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
+```
+
+<!-- translated from: db703ddc3e3c -->
