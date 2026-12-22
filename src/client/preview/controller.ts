@@ -26,6 +26,7 @@ import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './h
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { createPlaySession, type PlayAction } from './play';
+import { watchUnhandledErrors } from './unhandledErrors';
 
 export type ControllerOptions = {
   index: StoryIndex;
@@ -151,15 +152,18 @@ export function createController(o: ControllerOptions) {
       let failed = false;
       if (play === undefined) await runAfterEach(prepared, fullContext);
       else if (mine === token) {
+        const unhandled = watchUnhandledErrors(prepared.parameters);
         const send = (msg: ToManager) => {
           if (msg.type === 'playStatus') failed = msg.status === 'failed';
-          if (mine === token) post(msg);
+          if (mine === token) post(unhandled.addTo(msg));
         };
         const ctx = prepared.usesMount ? { ...fullContext, mount: mounter.mount } : fullContext;
         await plays.start(prepared.id, play, ctx, send, pauseAt, async () => {
           if (!mounter.mounted) throw new NoStoryMountedError();
+          unhandled.check();
           await runAfterEach(prepared, fullContext);
         });
+        unhandled.stop();
       }
       if (mine !== token) return;
       await storyFinished(fullContext, failed);

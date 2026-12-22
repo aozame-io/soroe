@@ -33,4 +33,3 @@ catches a renderer that silently draws nothing. Tag a story that is empty on pur
 
 - A test widget in the sidebar that runs Vitest from the catalog. Run `soroe test` or Vitest from
   the terminal instead.
-- Running Vitest once per `initialGlobals` combination (themes, viewports, locales).
