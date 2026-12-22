@@ -77,6 +77,14 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 - also on the right: full screen, open the canvas in a new tab, copy the story link and, on the dev
   server, open the story file in your editor.
 
+Tools that do not fit are behind the **…** button at the end, the less often used ones first, so the
+toolbar never scrolls sideways. The button is highlighted while one of the tools behind it is on. When
+the toolbar also switches the theme, the background and the grid are always there. This way of fitting,
+and the same toolbar on docs pages, were added after 0.1.0-alpha.4 ([what's new](../whats-new.md)).
+
+A docs page has the same toolbar. Tools that need a single story, such as the viewport, stay in their
+place but are disabled.
+
 ## Addon panel
 
 | Panel         | Shows                                                                                                               |
@@ -107,7 +115,7 @@ you see the story first. A bar at the bottom shows the name of the story:
 - Tap the name to open the sidebar. It closes when you pick a story, tap beside it, or tap its close button.
 - Tap the button at the end of the bar to open the addon panel above the bar. Drag its top edge to resize
   it. When you turn the phone on its side, the panel moves beside the canvas.
-- The toolbar scrolls sideways when its buttons do not fit. A shade at its end shows that there are more.
+- Tools that do not fit in the toolbar are behind its **…** button.
 
 What you open or close here does not change the layout of a wide window.
 

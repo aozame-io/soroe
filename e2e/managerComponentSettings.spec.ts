@@ -16,7 +16,7 @@ test.describe('settings of the components', () => {
 
     await page.getByRole('button', { name: 'Close settings page' }).click();
     await expect(catalog.preview().locator('html')).toHaveAttribute('lang', 'ja');
-    await expect(catalog.toolSelect('Locale')).toHaveText('日本語');
+    await expect(catalog.toolSelect('Locale')).toHaveAccessibleName('Locale: 日本語');
 
     // 次に開いたときも残っていて、言語を書いたリンクはそれより優先される
     await catalog.open('react', STORY);
@@ -47,6 +47,6 @@ test.describe('settings of the components', () => {
     await expect(page.locator('html')).toHaveAttribute('data-soroe-theme', 'light');
     await page.getByRole('button', { name: 'Close settings page' }).click();
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
-    await expect(catalog.toolSelect('Theme')).toHaveText('Theme: Dark');
+    await expect(catalog.tool('Change components to light mode')).toBeVisible();
   });
 });

@@ -1,4 +1,3 @@
-import { readAnnotations } from '../../annotations';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
@@ -23,7 +22,8 @@ import { createActions } from './actions';
 import { cleanupSlot, docsTimer, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
-import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './dom';
+import { applyToDocs } from './docsGlobals';
+import { applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
@@ -100,9 +100,9 @@ export function createController(o: ControllerOptions) {
     clear();
     showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
-    applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
     const timer = docsTimer(post);
+    let parameters = applyToDocs(docsRoot, globals, preview);
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs({ ...docsOptions(entry), onLoaded: timer.start });
     } else if (entry.html === undefined) {
@@ -111,15 +111,14 @@ export function createController(o: ControllerOptions) {
       timer.start();
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
-      applyGlobals(globals, readAnnotations(meta).parameters);
-      applyDocsTheme(docsRoot, preview, meta);
+      parameters = applyToDocs(docsRoot, globals, preview, meta);
       // Storybook's `parameters.docs.page`: the project's own autodocs page
       const page = docsPage(preview, meta);
       docsCleanup = await (page === undefined
         ? renderDocs({ ...docsOptions(entry), mod, modules })
         : renderMdxDocs({ ...docsOptions(entry), page, onLoaded: timer.start }));
     } else docsRoot.append(markdownArticle(entry.html));
-    timer.done(entry);
+    timer.done(entry, parameters);
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {

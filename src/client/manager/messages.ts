@@ -169,6 +169,7 @@ export function handlePreviewMessage(
       // A page that finishes after another entry was opened says nothing about that one
       if (msg.id === state.selectedId && state.viewMode === 'docs') {
         state.renderMs = msg.ms;
+        state.parameters = msg.parameters ?? {};
         app.renderToolbar();
       }
       dispatchEvent(DOCS_RENDERED, [msg.id]);

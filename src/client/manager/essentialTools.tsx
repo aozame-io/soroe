@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Backgrounds (with grid), outline and viewport tools, in Storybook 9's globals shapes. */
-import { EyeIcon, GridIcon, SmartphoneIcon, SquareDashedIcon } from '#icons';
+import { EyeIcon, GridIcon, ImageIcon, SmartphoneIcon, SquareDashedIcon } from '#icons';
 import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
 
 import {
@@ -20,6 +20,7 @@ import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
 import { toggleOutline } from './outline';
 import { globalOf, state } from './state';
+import { onDocsPage, storyOnly } from './storyOnly';
 import { freeSize } from './viewportResize';
 
 import s from './tools.module.css';
@@ -33,8 +34,7 @@ export function BackgroundTools({ app }: { app: App }) {
   const set = (patch: { value?: string | undefined; grid?: boolean }): void => {
     app.setGlobals({ backgrounds: { ...current, ...patch } });
   };
-  const swatch =
-    current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
+  const color = current.value === undefined ? undefined : options[current.value]?.value;
   return (
     <>
       <ToolSelect
@@ -42,7 +42,14 @@ export function BackgroundTools({ app }: { app: App }) {
         title={
           locked ? t('Set by this story (globals)') : t('Change the background of the preview')
         }
-        prefix={<span class={s['swatch-dot']} style={{ background: swatch }} />}
+        prefix={
+          color === undefined ? (
+            <Icon name={ImageIcon} size="l" />
+          ) : (
+            <span class={s['swatch-dot']} style={{ background: color }} />
+          )
+        }
+        iconOnly
         items={[
           { value: '', title: t('Reset background') },
           ...Object.entries(options).map(([value, b]) => ({ value, title: b.name })),
@@ -120,7 +127,9 @@ export function ViewportTools({ app }: { app: App }) {
   return (
     <ToolSelect
       label={t('Viewport')}
-      title={locked ? t('Set by this story (globals)') : t('Change the size of the preview')}
+      title={
+        locked ? t('Set by this story (globals)') : storyOnly(t('Change the size of the preview'))
+      }
       prefix={<Icon name={SmartphoneIcon} />}
       items={[
         { value: '', title: t('Reset viewport') },
@@ -137,7 +146,7 @@ export function ViewportTools({ app }: { app: App }) {
         })),
       ]}
       value={free ? FREE : value}
-      disabled={locked}
+      disabled={locked || onDocsPage()}
       onChange={(v) =>
         app.setGlobals({
           viewport:
@@ -158,7 +167,8 @@ export function VisionTool({ app }: { app: App }) {
     <ToolSelect
       label={locked ? t('Vision filter set by story globals') : t('Vision filter')}
       title={locked ? t('Vision filter set by story globals') : t('Change vision filter')}
-      prefix={<Icon name={EyeIcon} />}
+      prefix={<Icon name={EyeIcon} size="l" />}
+      iconOnly
       items={[
         { value: '', title: t('Reset color filter') },
         ...Object.entries(VISION_FILTERS).map(([key, f]) => ({

@@ -50,20 +50,23 @@ afterEach(() => {
 
 const ALWAYS = ['Remount component', 'Go full screen', 'Open canvas in new tab', 'Copy link'];
 
-test('a story has all tools; a docs page has no panel', () => {
+const NO_PANEL = 'Toggle addons panel';
+
+test('a docs page has the same tools; the panel is disabled', () => {
   bar();
   expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor', 'Toggle addons panel']);
   expect(one('[title="Render time"]').textContent).toBe('12 ms');
   state.viewMode = 'docs';
   bar();
-  expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor']);
+  expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor', NO_PANEL]);
+  expect(starting(NO_PANEL).hasAttribute('disabled')).toBe(true);
   expect(one('[title="Render time of the whole page"]').textContent).toBe('12 ms');
   state.renderMs = undefined; // still being drawn
   bar();
   expect(all('[title^="Render time"]')).toEqual([]);
   state.selectedId = undefined; // nothing to open
   bar();
-  expect(names()).toEqual(['Toggle sidebar', ...ALWAYS]);
+  expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, NO_PANEL]);
 });
 
 test('a docs page brings its render time; one that was left does not', async () => {
@@ -133,6 +136,29 @@ test('a global with a toolbar is a choice, one without is not shown', () => {
   named('theme').click();
   document.querySelector<HTMLElement>('[role="option"]:last-child')?.click();
   expect(globals).toEqual([{ theme: 1 }]);
+});
+
+test('a global for the language, and one with many themes, are icons that open the list', () => {
+  state.globalTypes = {
+    locale: { toolbar: { title: 'Locale', items: ['en', 'ja'] } },
+    theme: { toolbar: { items: ['light', 'dark', 'brand'] } },
+    density: { toolbar: { items: ['cosy', 'compact'] } },
+  };
+  state.globals = { locale: 'ja' };
+  bar();
+  expect(all('[data-tool]').map((el) => el.textContent)).toEqual(['', '', 'density']);
+  expect(named('Locale: ja').title).toBe('Locale: ja');
+});
+
+test('beside a switch for the theme, the background is in the box of more tools', () => {
+  registry.addTool({ id: 'storybook/background', render: () => document.createTextNode('bg') });
+  const place = (): boolean =>
+    one('[data-slot="storybook/background"]').closest('[role="group"]') !== null;
+  bar();
+  expect(place()).toBe(false);
+  state.globalTypes = { theme: { toolbar: { items: ['light', 'dark'] } } };
+  bar();
+  expect(place()).toBe(true);
 });
 
 test('a tool that throws is left out, and said in the console', () => {

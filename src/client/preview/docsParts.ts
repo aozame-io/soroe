@@ -78,7 +78,7 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
             at.description ?? '',
             type === undefined ? null : h('div', { class: a['args-type'] }, h('code', {}, type)),
           ),
-          h('td', {}, h('code', {}, defaultSummary(at, args[key]))),
+          h('td', { 'data-label': t('Default') }, h('code', {}, defaultSummary(at, args[key]))),
         ),
       );
     }

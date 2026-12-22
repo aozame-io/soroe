@@ -98,4 +98,4 @@ outline for a menu with the rule and how to fix it. "Jump to element" scrolls th
 The **vision simulator** in the toolbar shows the story as people with low vision or color blindness
 might see it: blurred, reduced contrast, deuteranopia, protanopia, tritanopia, achromatopsia and
 grayscale. It sets the `vision` global, so it can be pinned in a story with
-`globals: { vision: 'deuteranopia' }`.
+`globals: { vision: 'deuteranopia' }`. On a docs page it changes the stories, not the text around them.

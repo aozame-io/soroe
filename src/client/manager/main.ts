@@ -44,6 +44,7 @@ import { installTestWidget, renderTestWidget } from './testWidget';
 import { refreshTexts } from './textResults';
 import { renderToolbar } from './toolbarDraw';
 import { drawToolbarOnce } from './toolbarOnce';
+import { keepToolsInRow } from './toolbarOverflow';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
@@ -241,6 +242,7 @@ async function startUi(): Promise<void> {
   document.documentElement.lang = currentLocale();
   labelUi();
   keepTabsInRow();
+  keepToolsInRow(app);
   installSidebarMenu(app);
   listenToNarrow(app);
   renderTagFilter = installTagFilter(app);

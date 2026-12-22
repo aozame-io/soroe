@@ -1,6 +1,6 @@
 /**
  * A toolbar button with an icon and the chosen value, that opens the list of values, as Storybook's
- * `Select`. The list hangs on <body>, because the toolbar scrolls sideways and would clip it.
+ * `Select`. The list hangs on <body>, because a bar that scrolls would clip it.
  */
 import { cx, h, type Child } from './dom';
 import { CHECK, CHEVRON, drawIcon } from './icons';
@@ -192,6 +192,8 @@ export function toolSelect(
     title?: string | undefined;
     /** Shows the label before the value, for a tool without an icon. */
     showLabel?: boolean;
+    /** Shows only the icon (`prefix`); the value is still in the name and the tooltip. */
+    iconOnly?: boolean;
   },
 ): HTMLElement {
   const chosen = o.items.find((it) => it.value === o.value && it.value !== '');
@@ -201,12 +203,20 @@ export function toolSelect(
     'button',
     {
       type: 'button',
-      class: cx(s['select'], resettable && chosen !== undefined && s['is-active']),
-      title: o.title ?? name,
+      class: cx(
+        s['select'],
+        o.iconOnly === true && s['is-icon'],
+        resettable && chosen !== undefined && s['is-active'],
+      ),
+      title:
+        o.iconOnly === true && chosen !== undefined && o.disabled !== true
+          ? name
+          : (o.title ?? name),
       'aria-label': name,
       'aria-haspopup': 'listbox',
       'aria-expanded': 'false',
       'data-tool': o.label,
+      'data-on': resettable && chosen !== undefined ? '' : null,
       disabled: o.disabled === true,
       onMousedown: keepFocus,
       onClick: () => {
@@ -221,7 +231,9 @@ export function toolSelect(
       },
     },
     o.prefix ?? null,
-    h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
+    o.iconOnly === true
+      ? null
+      : h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
     drawIcon(CHEVRON, 's'),
   );
   // The toolbar was drawn again under an open list

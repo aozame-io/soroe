@@ -26,6 +26,8 @@ export function setupDom(body = '', settings: BrowserSettings = {}): void {
       // iframes never load a page here; the tests stand in for the other window themselves.
       settings: { navigator: { userAgent: 'happy-dom' }, ...settings },
     });
+    // happy-dom loads no fonts
+    Object.defineProperty(document, 'fonts', { value: new EventTarget(), configurable: true });
     document.body.innerHTML = body;
   });
   afterAll(async () => {
