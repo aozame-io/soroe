@@ -88,3 +88,6 @@ export { DataTable, type Column, type DataTableProps, type Sort } from './lib/da
 export { Tree, type TreeProps } from './lib/tree';
 export type { TreeItem } from './lib/treeNav';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
+export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
+export { DropZone, type DropZoneProps } from './lib/dropZone';
+export { SortableList, type SortableListProps } from './lib/sortableList';
