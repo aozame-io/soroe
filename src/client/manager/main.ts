@@ -36,14 +36,13 @@ import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { rowMenuButton } from './rowMenu';
 import { listenToSearch } from './search';
 import { registerSettings } from './settings';
-import { renderTree } from './sidebar';
+import { sidebarData } from './sidebarData';
+import { drawSidebar } from './sidebarDraw';
 import { installSidebarMenu } from './sidebarMenu';
 import { listenToSidebarResizer } from './sidebarResizer';
-import { treeStatuses } from './sidebarStatus';
-import { ancestorKeys, buildTree, filterEntries, leafOrder } from './sidebarTree';
+import { ancestorKeys, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
-import { internal_fullStatusStore as fullStatusStore } from './statusApi';
-import { sidebarIndex, unfilteredIndex } from './tagFilter';
+import { sidebarIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
@@ -116,17 +115,15 @@ const app: App = {
     renderReviewChrome(app);
     renderChangesButton(app);
     renderTestWidget(app);
-    const tree = buildTree(sidebarIndex(), unfilteredIndex());
-    sidebarBody.replaceChildren(
-      renderTree({
+    drawSidebar(
+      sidebarBody,
+      {
+        ...sidebarData(),
         options: getConfig().sidebar,
         plainGroups: refTitles(),
-        tree,
-        statuses: treeStatuses(tree, fullStatusStore.getAll()),
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
         selectedId: state.selectedId,
         expanded: state.expanded,
-        matches: filterEntries(sidebarIndex(), state.query),
         rowMenu: (n, isRoot) => rowMenuButton(app, n, isRoot),
         onSelect: (id) => {
           app.select(id);
@@ -137,8 +134,8 @@ const app: App = {
           store.set('expanded', [...state.expanded]);
           app.renderSidebar();
         },
-      }),
-      ...(state.query === '' ? refLoginBlocks(() => void onSignedIn()) : []),
+      },
+      state.query === '' ? refLoginBlocks(() => void onSignedIn()) : [],
     );
   },
   renderPanel: () => {
