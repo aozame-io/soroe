@@ -94,16 +94,36 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
 
-| Key            | Effect                                                                               |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `expanded`     | `true` shows each arg's description and default value                                |
-| `sort`         | `'none'` (default, the order of `argTypes` and `args`), `'alpha'`, `'requiredFirst'` |
-| `include`      | Only these args get a row: an array of names or a regular expression                 |
-| `exclude`      | These args get no row: an array of names or a regular expression                     |
-| `matchers`     | `{ color, date }` regular expressions matched against arg names                      |
-| `presetColors` | Swatches for color controls that don't set their own                                 |
-| `disable`      | `true` turns the panel off for the story                                             |
+| Key                 | Effect                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `expanded`          | `true` shows each arg's description and default value                                       |
+| `sort`              | `'none'` (default, the order of `argTypes` and `args`), `'alpha'`, `'requiredFirst'`        |
+| `include`           | Only these args get a row: an array of names or a regular expression                        |
+| `exclude`           | These args get no row: an array of names or a regular expression                            |
+| `matchers`          | `{ color, date }` regular expressions matched against arg names                             |
+| `presetColors`      | Swatches for color controls that don't set their own                                        |
+| `disableSaveFromUI` | `true` hides the buttons that [save changes to the file](#saving-changes-to-the-story-file) |
+| `disable`           | `true` turns the panel off for the story                                                    |
 
 To hide one control, use `argTypes.<name>.control: false` or `table: { disable: true }`.
 
-**Not yet supported:** saving the edited values as a new story from the panel.
+## Saving changes to the story file
+
+In `soroe dev`, a bar appears at the bottom of the panel once a value differs from the story's args:
+
+- **Update story** writes the changed values to the `args` of the story in its file.
+- **Create new story** asks for an export name and adds a copy of the story, with the values you
+  see, at the end of the same file. The catalog then opens it.
+- **Reset** goes back to the values in the file.
+
+Only the args are rewritten: comments, JSX and `fn()` spies in the story stay as you wrote them. If
+the project has [Prettier](https://prettier.io) and a Prettier configuration, the file is formatted
+with it.
+
+Some stories are left alone, and a message says why. For example, `args` must be an object written in
+the story itself (not `args: Primary.args`), and a new story can only be made from a story object,
+not from a CSF 2 function. Functions and elements cannot be typed into a control, so they are never
+written.
+
+To hide the bar, set `parameters.controls.disableSaveFromUI` to `true` for a story, a component or,
+in the preview file, the whole catalog. A built catalog never shows it.

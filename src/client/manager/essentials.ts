@@ -19,6 +19,7 @@ import { setZoom } from './layout';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
+import { syncSaveBar } from './saveStory';
 import { feature, state } from './state';
 import { panelBody } from './ui';
 import { toolButton } from './widgets';
@@ -39,14 +40,20 @@ function controlsView(app: App, el: HTMLElement): Element | null {
   const rows = visibleRows(state)
     .map(([k]) => k)
     .join(',');
+  const shown = el.querySelector<HTMLElement>('.soroe-controls');
+  const { activeElement: focused } = document;
+  // A button (reset, swatch) changes the inputs from outside, so they are drawn again.
   const editing =
-    el.contains(document.activeElement) &&
-    el.querySelector<HTMLElement>('.soroe-controls')?.dataset['rows'] === rows;
-  if (editing) {
+    shown?.contains(focused) === true &&
+    !(focused instanceof HTMLButtonElement) &&
+    shown.dataset['rows'] === rows;
+  const kept = el.querySelector<HTMLElement>('.soroe-controls-view');
+  if (editing && kept !== null) {
     markChanged();
-    return el.firstElementChild;
+    syncSaveBar(app, kept);
+    return kept;
   }
-  return renderControls({
+  const table = renderControls({
     options: state.parameters['controls'],
     args: state.args,
     initialArgs: state.initialArgs,
@@ -59,6 +66,9 @@ function controlsView(app: App, el: HTMLElement): Element | null {
     onReset: (keys) =>
       app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys }),
   });
+  const view = h('div', { class: 'soroe-controls-view' }, table);
+  syncSaveBar(app, view);
+  return view;
 }
 
 const isStory = (ctx: ManagerContext): boolean => ctx.viewMode !== 'docs';
