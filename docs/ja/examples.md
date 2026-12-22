@@ -18,6 +18,13 @@
 
 ソースは [`examples/showcase`](../../examples/showcase) にあります。ほぼコンポーネントとストーリーだけのカタログは、[シンプルな React 版](https://aozame-io.github.io/soroe/demo/react/)をご覧ください。
 
+## Soroe UI {#soroe-ui}
+
+**[Soroe UI を開く](https://aozame-io.github.io/soroe/demo/ui/)**: Soroe 自身の画面を作っているコンポーネントと、
+Web アプリでよく使うコンポーネントを集めたカタログです。Preact・React・hono/jsx で使える形で作っています。トークン、
+コンポーネントの一覧、キー操作のテスト、アクセシビリティの検査まで、デザインシステム 1 つをまるごと Soroe に載せた例で、
+ライトとダークの両方で見られます。ソースは [`packages/ui`](../../packages/ui) にあります。
+
 ## 1 つのアプリを 7 つのレンダラーで {#one-app-seven-renderers}
 
 どれも同じショップの管理画面で、10 個のコンポーネントと 45 個のストーリーがあります。フォームのテストは play 関数で書き、
@@ -43,4 +50,4 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [スタイルと CSS](./configure/styling-and-css.md)   |
 
-<!-- translated from: 3ceeceb2dad0 -->
+<!-- translated from: 9bfa1bee4382 -->

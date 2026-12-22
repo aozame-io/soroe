@@ -44,11 +44,12 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
     {
       text: text.docs,
       link: `${base}get-started/`,
-      activeMatch: `^${base}(?!examples|gallery|api/|$)`,
+      activeMatch: `^${base}(?!examples|gallery|api/|ui/|$)`,
     },
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
     { text: text.gallery, link: `${base}gallery` },
+    { text: 'Soroe UI', link: `${base}ui/`, activeMatch: `^${base}ui/` },
     ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };

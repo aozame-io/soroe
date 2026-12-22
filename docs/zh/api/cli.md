@@ -115,6 +115,8 @@ bunx soroe build --check
 - 类型错误：请运行 `tsc`
 - 只在写入时出现的问题，例如磁盘已满
 
+`soroe test` 也会做这项检查，因此运行测试的 CI 任务不需要它。
+
 它不省略任何构建步骤，所以耗时与普通构建差不多，省下的是输出。其他构建选项可以一起使用；`--stats-json` 需要指定文件夹。
 
 ## 与 Storybook 的区别 {#differs-from-storybook}
@@ -122,4 +124,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 72b36d0fa868 -->
+<!-- translated from: ff3a52631e41 -->

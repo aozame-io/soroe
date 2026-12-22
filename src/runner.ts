@@ -156,9 +156,10 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const server = { current: undefined as ReturnType<typeof Bun.serve> | undefined };
   const views: Bun.WebView[] = [];
   try {
+    // The catalog UI too, though no story needs it: whatever fails `build --check` fails here, so a
+    // CI job that runs the tests needs no check beside them
     const built = await buildStatic({
       ...buildOptions,
-      previewOnly: true,
       outDir,
       quiet: true,
       coverage,
@@ -177,7 +178,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
 
     signal?.throwIfAborted();
     onStart?.(run.length);
-    if (!quiet) log.info(`testing ${log.bold(String(run.length))} stories`);
+    if (!quiet) log.info(`the catalog builds, testing ${log.bold(String(run.length))} stories`);
     const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[]; shot: boolean }[] =
       [];
     let reported = 0;

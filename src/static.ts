@@ -117,6 +117,8 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
         ? `checked ${count} stories: the catalog builds, nothing written ${detail}`
         : `built ${count} stories → ${log.bold(out === '' ? '.' : out)} ${detail}`,
     );
+    if (check === true)
+      log.info(log.dim('soroe test makes this check too: a CI job needs only one'));
   }
   return {
     outDir: config.outDir,
