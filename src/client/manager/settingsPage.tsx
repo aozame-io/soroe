@@ -2,19 +2,21 @@
 /** @jsxImportSource #preact */
 /** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
 import { useEffect, useRef } from '#preact';
-import { ButtonLink, Choice, Choices, Icon, Muted, Tabs, Tool } from '#ui/jsx';
+import { ButtonLink, Icon, Tabs, Tool } from '#ui/jsx';
 
-import { isLocale, LANGUAGES, t } from '../i18n';
-import { automaticLocale } from './locale';
+import { t } from '../i18n';
+import type { App } from './app';
+import { LanguagePage } from './languagePage';
 import { ShortcutsPage } from './shortcutsPage';
-import { config, store } from './state';
+import { config } from './state';
+import { ThemePage } from './themePage';
 import { showSidebarLabel } from './ui';
 
 import s from './settings.module.css';
 import shell from './shell.module.css';
 import side from './sidebar.module.css';
 
-export type SettingsTab = 'about' | 'shortcuts' | 'language';
+export type SettingsTab = 'about' | 'shortcuts' | 'language' | 'theme';
 
 function About() {
   return (
@@ -34,45 +36,10 @@ function About() {
   );
 }
 
-/** The language of the UI. The page is loaded again: every part of it was drawn in the old one. */
-function LanguagePage() {
-  const stored = store.get('locale');
-  const chosen = isLocale(stored) ? stored : '';
-  const options = [
-    ['', t('Automatic ({language})', { language: LANGUAGES[automaticLocale()] })],
-    ...Object.entries(LANGUAGES),
-  ] as const;
-  return (
-    <div class={s['language']}>
-      <h1>{t('Language')}</h1>
-      <p>
-        <Muted>{t('The language of the catalog UI. Stories are not affected.')}</Muted>
-      </p>
-      <Choices role="radiogroup" label={t('Language')}>
-        {options.map(([value, title]) => (
-          <Choice
-            key={value}
-            type="radio"
-            name="soroe-locale"
-            lang={value === '' ? undefined : value}
-            value={value}
-            checked={value === chosen}
-            onChange={() => {
-              store.set('locale', isLocale(value) ? value : null);
-              location.reload();
-            }}
-          >
-            {title}
-          </Choice>
-        ))}
-      </Choices>
-    </div>
-  );
-}
-
-const PAGES = { about: About, shortcuts: ShortcutsPage, language: LanguagePage };
+const PAGES = { about: About, shortcuts: ShortcutsPage, language: LanguagePage, theme: ThemePage };
 
 type SettingsPageProps = {
+  app: App;
   tab: SettingsTab;
   tabs: { id: SettingsTab; title: string }[];
   onSelect: (tab: SettingsTab) => void;
@@ -80,7 +47,14 @@ type SettingsPageProps = {
   onClose: () => void;
 };
 
-export function SettingsPage({ tab, tabs, onSelect, onShowSidebar, onClose }: SettingsPageProps) {
+export function SettingsPage({
+  app,
+  tab,
+  tabs,
+  onSelect,
+  onShowSidebar,
+  onClose,
+}: SettingsPageProps) {
   const Page = PAGES[tab];
   const barRef = useRef<HTMLDivElement>(null);
   // The row of tabs scrolls in a narrow window
@@ -117,7 +91,7 @@ export function SettingsPage({ tab, tabs, onSelect, onShowSidebar, onClose }: Se
         </Tool>
       </div>
       <div key={tab} class={s['settings-body']} role="tabpanel">
-        <Page />
+        <Page app={app} />
       </div>
     </div>
   );

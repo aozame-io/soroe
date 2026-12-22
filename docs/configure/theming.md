@@ -1,7 +1,8 @@
 # Theming
 
-The catalog UI follows the operating system's light or dark setting. To brand it, or to always use one
-scheme, give it a theme in `.soroe/manager.ts`:
+The catalog UI follows the operating system's light or dark setting, unless the user picks one
+[on the settings page](./features-and-behavior.md#theme). To brand it, or to start with one scheme, give
+it a theme in `.soroe/manager.ts`:
 
 ```ts file=.soroe/manager.ts
 import { addons } from '@soroe/soroe/manager';

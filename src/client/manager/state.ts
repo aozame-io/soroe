@@ -99,6 +99,8 @@ export type State = {
   /** Globals fixed by the current story (`globals` on meta / story). They win over `globals`. */
   storyGlobals: Globals;
   globalTypes: Record<string, GlobalType>;
+  /** The components' languages the project declared for the i18n addons: code to name. */
+  locales: Record<string, string>;
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
   a11y: ({ mode: A11yMode } & A11yResults) | undefined;
@@ -143,6 +145,7 @@ export const state: State = {
   initialGlobals: {},
   storyGlobals: {},
   globalTypes: {},
+  locales: {},
   actions: [],
   play: undefined,
   a11y: undefined,

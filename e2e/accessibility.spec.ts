@@ -79,6 +79,7 @@ const SCREENS: Record<string, Screen> = {
   'the about page': { query: 'path=/settings/about' },
   'the shortcuts page': { query: 'path=/settings/shortcuts' },
   'the language page': { query: 'path=/settings/language' },
+  'the theme page': { query: 'path=/settings/theme' },
 };
 
 for (const colorScheme of ['light', 'dark'] as const) {

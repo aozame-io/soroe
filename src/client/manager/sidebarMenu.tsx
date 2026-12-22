@@ -44,6 +44,7 @@ function items(app: App): Item[][] {
       { title: t('About soroe'), run: run.aboutPage },
       ...(shortcuts ? [item(t('Keyboard shortcuts'), 'shortcutsPage')] : []),
       { title: t('Language'), run: () => openSettings(app, 'language') },
+      { title: t('Theme'), run: () => openSettings(app, 'theme') },
     ],
     [
       item(t('Show sidebar'), 'toggleNav', state.sidebarOpen),

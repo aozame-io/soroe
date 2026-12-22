@@ -1,6 +1,6 @@
 # 界面主题
 
-目录界面跟随操作系统的浅色或深色设置。要配合自己的品牌，或始终使用同一种配色，请在 `.soroe/manager.ts` 中为其设置主题：
+目录界面跟随操作系统的浅色或深色设置，除非用户在[设置页面](./features-and-behavior.md#theme)中另行选择。要配合自己的品牌，或指定初始的配色，请在 `.soroe/manager.ts` 中为其设置主题：
 
 ```ts file=.soroe/manager.ts
 import { addons } from '@soroe/soroe/manager';
@@ -50,4 +50,4 @@ export default preview;
 
 如果要切换的是组件而不是目录的主题，参见[主题](../essentials/themes.md)。
 
-<!-- translated from: d7c5696818cc -->
+<!-- translated from: 1b99602df507 -->

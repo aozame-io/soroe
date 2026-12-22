@@ -1,6 +1,6 @@
 /**
  * The settings pages, as Storybook's: `?path=/settings/about` and `?path=/settings/shortcuts`, and
- * `?path=/settings/language`, shown instead of the canvas and the panel (./settingsPage.tsx).
+ * `?path=/settings/language` and `?path=/settings/theme`, shown instead of the canvas and the panel (./settingsPage.tsx).
  */
 import { jsx } from '#preact';
 
@@ -19,6 +19,7 @@ const settingsTabs = (): { id: SettingsTab; title: string }[] => [
   { id: 'about', title: t('About') },
   { id: 'shortcuts', title: t('Keyboard shortcuts') },
   { id: 'language', title: t('Language') },
+  { id: 'theme', title: t('Theme') },
 ];
 
 const shortcutsOn = (): boolean => getConfig().enableShortcuts !== false;
@@ -31,6 +32,11 @@ export function openSettings(app: App, tab: SettingsTab): void {
   if (tab === 'shortcuts' && !shortcutsOn()) return;
   showPage(app, `/settings/${tab}`);
   syncUrl(false);
+}
+
+/** Draws the page again when a value it shows may have changed: it shows the globals and the theme. */
+export function refreshSettings(): void {
+  if (isSettings(state.page)) renderPage();
 }
 
 /** Back to the story that was shown before. */
@@ -50,6 +56,7 @@ export function registerSettings(app: App): void {
   for (const { id: tab, title } of settingsTabs())
     addPage('settings', { url: `/settings/${tab}`, title }, () =>
       jsx(SettingsPage, {
+        app,
         tab,
         tabs: settingsTabs().filter(({ id }) => id !== 'shortcuts' || shortcutsOn()),
         onSelect: (id) => openSettings(app, id),

@@ -25,7 +25,7 @@ test.describe('language of the UI', () => {
       await expect(page.getByRole('radio', { name: '自動（日本語）' })).toBeChecked();
       await page.getByRole('radio', { name: '简体中文' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-      await expect(page.getByRole('heading', { name: '语言' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: '语言', exact: true })).toBeVisible();
 
       await catalog.open('vanilla', DOCS);
       await expect(catalog.docsRoot().getByRole('columnheader', { name: '说明' })).not.toHaveCount(
