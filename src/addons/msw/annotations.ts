@@ -47,7 +47,7 @@ export const defaultSetup: SetupFunction = async () => {
   // When a catalog is reloaded, the old page has the worker unregister itself while the new page
   // starts. The new page may then be given that same worker, and as a worker only takes over pages when
   // it is new, every request would go to the real network. Another address makes it a new one.
-  if (navigator.serviceWorker.controller === null) {
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller === null) {
     await worker.stop();
     await worker.start({ ...startOptions, serviceWorker: { url: `${url}?new` } });
   }
