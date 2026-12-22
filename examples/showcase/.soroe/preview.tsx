@@ -14,7 +14,7 @@ const preview: Preview = {
   loaders: [mswLoader()],
   initialGlobals: {
     locale: 'en',
-    locales: { en: 'English', ja: '日本語', ar: 'العربية' },
+    locales: { en: 'English', ja: '日本語', 'zh-CN': '简体中文', ar: 'العربية' },
   },
   parameters: {
     layout: 'centered',

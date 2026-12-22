@@ -1,10 +1,11 @@
 /** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
-import { defineAsyncComponent, defineComponent, h } from 'vue';
+import { defineAsyncComponent, defineComponent, h, watch } from 'vue';
 
 import dark from '../../../docs/images/showcase-dark.png';
 import light from '../../../docs/images/showcase-light.png';
+import { LANGUAGE_KEY } from '../../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
 import type { ThemeConfig } from '../config';
@@ -14,7 +15,15 @@ import { UiExample } from './UiExample';
 import './style.css';
 
 const Layout = defineComponent(() => {
-  const { page, frontmatter, theme } = useData<ThemeConfig>();
+  const { page, frontmatter, theme, localeIndex } = useData<ThemeConfig>();
+  // 言語を切り替えたら覚えて、次に来たときもその言語で開く（site/firstLanguage.ts）
+  watch(localeIndex, (code) => {
+    try {
+      localStorage.setItem(LANGUAGE_KEY, code);
+    } catch {
+      // 保存を禁じているブラウザ
+    }
+  });
   const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
   /** トップページの画面写真。押すと、写っているカタログの実物が開く */

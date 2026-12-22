@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { Order } from '../lib/orders';
 import { money } from '../lib/shop';
@@ -11,12 +12,16 @@ export type OrdersTableProps = {
   pageSize?: number;
 };
 
-const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-
 /** Orders, newest first, a page at a time. */
 export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
+  const { t, i18n } = useTranslation();
   const [page, setPage] = useState(0);
-  if (orders.length === 0) return <p className="empty">No orders yet</p>;
+  if (orders.length === 0) return <p className="empty">{t('noOrders')}</p>;
+  const day = new Intl.DateTimeFormat(i18n.language, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
   const start = page * pageSize;
   const end = Math.min(start + pageSize, orders.length);
   return (
@@ -24,11 +29,11 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
       <table>
         <thead>
           <tr>
-            <th>Order</th>
-            <th>Customer</th>
-            <th>Date</th>
-            <th className="number">Total</th>
-            <th>Status</th>
+            <th>{t('order')}</th>
+            <th>{t('customer')}</th>
+            <th>{t('date')}</th>
+            <th className="number">{t('total')}</th>
+            <th>{t('status')}</th>
           </tr>
         </thead>
         <tbody>
@@ -37,7 +42,7 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
               <td>{id}</td>
               <td>{customer}</td>
               <td>{day.format(new Date(date))}</td>
-              <td className="number">{money(total)}</td>
+              <td className="number">{money(total, i18n.language)}</td>
               <td>
                 <StatusBadge status={status} />
               </td>
@@ -46,9 +51,9 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
         </tbody>
       </table>
       <div className="orders__pages">
-        <span role="status">{`${String(start + 1)}–${String(end)} of ${String(orders.length)}`}</span>
+        <span role="status">{t('range', { start: start + 1, end, total: orders.length })}</span>
         <Button
-          label="Previous"
+          label={t('previous')}
           size="small"
           disabled={page === 0}
           onClick={() => {
@@ -56,7 +61,7 @@ export function OrdersTable({ orders, pageSize = 5 }: OrdersTableProps) {
           }}
         />
         <Button
-          label="Next"
+          label={t('next')}
           size="small"
           disabled={end === orders.length}
           onClick={() => {

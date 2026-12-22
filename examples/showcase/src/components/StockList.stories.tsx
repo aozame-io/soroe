@@ -51,6 +51,8 @@ export const Empty: Story = {
   parameters: { msw: { handlers: [http.get('/api/stock', () => HttpResponse.json([]))] } },
 };
 export const AsManager: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
   beforeEach: () => {
     mocked(currentRole).mockReturnValue('manager');
   },

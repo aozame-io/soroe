@@ -6,6 +6,7 @@ import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 
 import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
+import { firstLanguageScript } from '../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
 import { BASE, FONT_CSS, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
@@ -127,7 +128,14 @@ export default defineConfig<ThemeConfig>({
     const path = pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/u, '$1');
     // 書体を先に取って、読み込み中に文字の形が変わるのを防ぐ
     const fonts = assets.filter((file) => /soroe-sans\.[\w-]+\.woff2$/u.test(file));
+    // 英語のページだけ。404 には、飛ばす先の訳が無い
+    const english =
+      pageData.relativePath !== '404.md' && translationOf(pageData.relativePath) === undefined;
+    const script = firstLanguageScript(BASE + channel.path, Object.keys(LOCALES));
     return [
+      ...(english
+        ? [['script', {}, script] satisfies [string, Record<string, string>, string]]
+        : []),
       ...fonts.map((href): [string, Record<string, string>] => [
         'link',
         { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' },
