@@ -22,7 +22,8 @@
   "type": "module",
   "exports": {
     ".": "./src/icons.ts",
-    "./list": "./list.ts"
+    "./list": "./list.ts",
+    "./search": "./search.ts"
   },
   "imports": {
     "#icon-runtime": {

@@ -14,21 +14,8 @@ import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
 import { componentDocs, reexportedDocs, type ComponentDoc } from './react';
 import { mainComponent, storyComponents } from './storyComponents';
+import { COMPONENT_FILE, importedFiles } from './storyImports';
 import type { ComponentDocInfo } from './types';
-
-const COMPONENT_FILE = /\.[cm]?[jt]sx?$/u;
-const transpiler = new Bun.Transpiler({ loader: 'tsx' });
-
-function resolveFrom(spec: string, dir: string): string | undefined {
-  if (!spec.startsWith('.') && !spec.startsWith('/')) return undefined;
-  try {
-    // oxlint-disable-next-line node/no-sync -- ストーリーの import を 1 つずつ解決するだけ
-    const path = Bun.resolveSync(spec, dir);
-    return COMPONENT_FILE.test(path) && !path.includes('node_modules') ? path : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** A custom element's docgen, by its tag. */
 type ElementDoc = { exported: string; info: ComponentDocInfo };
@@ -72,12 +59,9 @@ async function storyDocgen(
 ): Promise<FileDocs[]> {
   const src = await Bun.file(story).text();
   const dir = dirname(story);
-  const imports = transpiler.scanImports(src);
-  const files = [...new Set(imports.map((i) => resolveFrom(i.path, dir)))].filter(
-    (p): p is string => p !== undefined,
-  );
-  const docs = await Promise.all(files.map((file) => localDocs(file, cache)));
   const found = storyComponents(src);
+  const { files, fileOf } = importedFiles(src, dir, found);
+  const docs = await Promise.all(files.map((file) => localDocs(file, cache)));
   const rel = relative(root, story).replace(/(?:\.(?:story|stories))?\.[^.]+$/u, '');
   const main = mainComponent(found, rel);
   const out: FileDocs[] = [];
@@ -86,10 +70,10 @@ async function storyDocgen(
     const [local = '', member] = name?.split('.') ?? [];
     const binding = found.bindings.get(local);
     if (binding === undefined || binding.spec.startsWith('/')) continue;
-    const file = resolveFrom(binding.spec, dir);
+    const file = fileOf(binding.spec);
     if (file !== undefined && name === main && member === undefined)
       mainLocal = { file, exported: binding.imported };
-    if (binding.spec.startsWith('.')) continue;
+    if (file !== undefined || binding.spec.startsWith('.')) continue;
     if (lazy) {
       const query = {
         spec: binding.spec,
@@ -120,7 +104,7 @@ async function storyDocgen(
   }
   const own = docs.map(({ file, docs: declared }): FileDocs => {
     const names = [...found.bindings.values()]
-      .filter((b) => resolveFrom(b.spec, dir) === file)
+      .filter((b) => fileOf(b.spec) === file)
       .map((b) => b.imported);
     const all = [...declared, ...reexportedDocs(names, file, declared)];
     return file === mainLocal?.file

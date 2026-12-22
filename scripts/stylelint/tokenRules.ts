@@ -1,6 +1,6 @@
 /**
  * Soroe の画面の CSS を、デザインシステム（packages/ui）の決まりに縛る Stylelint のルール。
- * どこに効かせるかは stylelint.config.ts の overrides。決まりの説明はカタログ（packages/ui/docs/Rules.mdx）。
+ * どこに効かせるかは stylelint.config.ts の overrides。決まりの説明はカタログ（packages/ui-catalog/dom/docs/Rules.mdx）。
  *
  *   soroe/token-values   色・文字・余白・角丸・影・重なり順・動きの長さを、値で直に書かせない
  *   soroe/known-tokens   無いトークンと、元の値（--soroe-base-*）を使わせない。トークンを上書きさせない
@@ -74,7 +74,7 @@ function rule(ruleName: string, check: (root: Root, report: Report) => void): st
   };
   run.ruleName = ruleName;
   run.messages = {};
-  run.meta = { url: 'packages/ui/docs/Rules.mdx' };
+  run.meta = { url: 'packages/ui-catalog/dom/docs/Rules.mdx' };
   return stylelint.createPlugin(ruleName, run);
 }
 

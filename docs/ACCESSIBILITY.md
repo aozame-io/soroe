@@ -121,4 +121,4 @@ axe が見つけられるのは違反の一部だけなので、「axe」だけ�
 
 - 画面を足したら `e2e/accessibility.spec.ts` の一覧に加える。ドラッグだけ・ホバーだけの操作は作らない
 - 抜けを直すときは、落ちる試験を先に足す。この表のメモと調べ方も同じ PR で直す
-- 部品の決まりは `packages/ui/docs/Rules.mdx`
+- 部品の決まりは `packages/ui-catalog/dom/docs/Rules.mdx`
