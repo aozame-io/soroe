@@ -83,7 +83,9 @@ export const AlwaysDark: Story = { parameters: { themes: { themeOverride: 'dark'
 export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 ```
 
+テーマは[設定ページ](../configure/features-and-behavior.md#theme)でも選べます。そこで選ぶと、次に開いたときも残ります。
+
 themes アドオンが変えるのは、コンポーネントの見た目です。カタログ自体の UI のテーマは[テーマ](../configure/theming.md)を
 見てください。
 
-<!-- translated from: 89ee0f53b470 -->
+<!-- translated from: 1baf67a6d1e3 -->

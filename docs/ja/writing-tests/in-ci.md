@@ -35,6 +35,31 @@ jobs:
 GitHub の Ubuntu ランナーには Chrome が入っています。ほかのイメージでは、Chrome か Chromium を入れて `BUN_CHROME_PATH` を
 設定してください。
 
+## ビルドできるかを確かめる {#check-the-build}
+
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
+
+変更のたびに `soroe test` を実行しない場合でも、カタログをビルドできることは確かめておきましょう。ブラウザーは要らず、
+ファイルも残りません。
+
+```yaml
+name: Catalog
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe build --check
+```
+
+ファイルのビルドは、[公開するとき](../sharing/publish.md#hosting)など、必要なときだけにします。`soroe test` を実行する
+ジョブには、この確認は要りません。テストは最初にカタログをビルドし、ビルドに失敗すればテストも失敗するからです。
+[この確認で見つかるものと見つからないもの](../api/cli.md#check-the-build)も参照してください。
+
 ## 速度 {#speed}
 
 CI のジョブで一番遅いのは、普通はカタログではなくツールのインストールです。小さなカタログの静的ビルドは 1 秒もかかりません。
@@ -79,4 +104,4 @@ CI の実行の間で残すには、フォルダをキャッシュします。
 
 [公開](../sharing/publish.md)を見てください。
 
-<!-- translated from: a7d353c7c693 -->
+<!-- translated from: 7384efcfe62e -->

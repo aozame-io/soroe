@@ -5,6 +5,7 @@
  *
  * Kept on `globalThis` so that addons bundled against another copy of the package still land here.
  */
+import type { ColorMode } from '../../theming';
 import type { ArgTypes, Args, Globals, GlobalType, IndexEntry, Parameters } from '../../types';
 import type { ViewMode } from '../channel';
 import type { ManagerConfig } from './managerConfig';
@@ -77,6 +78,29 @@ export type ShortcutEntry = {
 
 type Listener = (...args: never[]) => void;
 
+/** A choice for the previewed components on the settings pages. */
+export type ComponentSetting = {
+  label: string;
+  /** Lower comes first; the project's `theme` menu has 100. */
+  order?: number;
+  /** What it changes and what not. */
+  description: string;
+  options: { value: string; title: string; lang?: string | undefined }[];
+  /** The chosen option's `value`. */
+  value: string | undefined;
+  choose: (value: string) => void;
+};
+
+/** Who decides between light and dark for the UI, when an addon does (dark mode). */
+export type UiMode = {
+  /** The user's choice, if any. */
+  chosen: () => ColorMode | undefined;
+  /** The mode without one. */
+  automatic: () => ColorMode;
+  /** undefined goes back to automatic. */
+  choose: (mode: ColorMode | undefined) => void;
+};
+
 type Registry = {
   panels: Map<string, PanelSpec>;
   tools: Map<string, ToolSpec>;
@@ -84,6 +108,9 @@ type Registry = {
   events: Map<string, Set<Listener>>;
   /** Arguments of the latest dispatch of each event (`channel.last()`). */
   last: Map<string, unknown[]>;
+  /** Theme choices of addons for the settings pages, by addon id. Read each time the page is drawn. */
+  themeSettings: Map<string, () => ComponentSetting | undefined>;
+  uiMode: UiMode | undefined;
   config: ManagerConfig;
   configListeners: Set<(config: ManagerConfig) => void>;
   /** Sends an event to the preview. Unset before the UI started. */
@@ -109,6 +136,8 @@ export function registry(): Registry {
     shortcuts: new Map(),
     events: new Map(),
     last: new Map(),
+    themeSettings: new Map(),
+    uiMode: undefined,
     config: {},
     configListeners: new Set(),
     send: undefined,
@@ -134,6 +163,11 @@ export function addPanel(panel: PanelSpec): void {
 
 export function addTool(tool: ToolSpec): void {
   registry().tools.set(tool.id, tool);
+}
+
+/** A theme choice for the components on the settings pages; undefined while there is nothing to choose. */
+export function addThemeSetting(id: string, read: () => ComponentSetting | undefined): void {
+  registry().themeSettings.set(id, read);
 }
 
 export function addShortcut(shortcut: ShortcutEntry): void {

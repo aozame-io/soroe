@@ -27,7 +27,8 @@ export type I18nParameters = {
   dir?: 'ltr' | 'rtl';
 };
 
-function displayName(code: string): string {
+/** A language's name in that language (`ja` → 日本語). */
+export function displayName(code: string): string {
   try {
     return new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
   } catch {

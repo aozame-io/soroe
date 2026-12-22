@@ -34,6 +34,7 @@ soroe <command> [options]
 | `--preview-only`             | `dev`、`build`   | 只有画布，没有目录界面（[见下文](#preview-only)）                                               |
 | `--compare <url>`            | `dev`、`build`   | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                       |
 | `--test`                     | `build`          | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                              |
+| `--check`                    | `build`          | 只检查目录能否构建，不写入输出（[见下文](#check-the-build)）                                    |
 | `--ci`                       | `dev`、`preview` | CI 模式：从不打开浏览器                                                                         |
 | `--smoke-test`               | `dev`            | 服务器启动后即退出：代码为 0，故事索引失败时为 1                                                |
 | `--stats-json [dir]`         | `build`          | 将预览的 Bun 打包元文件写入 `preview-stats.json`（默认为输出文件夹）                            |
@@ -90,9 +91,35 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 `--preview-only` 跳过目录界面。此时 `dev` 只提供 `iframe.html`，`iframe.html?navigator=true` 会在画布旁显示简单的故事列表；`--open` 会打开该页面。`build` 写出除
 `index.html` 及其资源以外的所有内容，足以用于[嵌入的故事](../sharing/embed.md)和测试。
 
+## 检查能否构建 {#check-the-build}
+
+_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
+
+```sh
+bunx soroe build --check
+```
+
+`--check` 运行与 `soroe build` 相同的构建，成功时以代码 0 退出，失败时显示错误并以代码 1 退出。它不写入输出，之前构建的输出文件夹也保持不变。
+可以在 CI 中对每次更改运行它，只在需要文件的地方运行完整构建（[CI 示例](../writing-tests/in-ci.md#check-the-build)）。
+
+凡是会让构建失败的问题，它都会报告失败：
+
+- 配置中的错误
+- 无法建立索引的故事文件，或 id 相同的故事
+- 无法解析的导入，或模块没有导出的名称
+- 故事、组件、样式表、MDX 页面或 manager 插件中的语法错误
+
+它不会发现：
+
+- 渲染时抛出异常的故事、失败的 play 函数和无障碍问题：请使用 `soroe test`
+- 类型错误：请运行 `tsc`
+- 只在写入时出现的问题，例如磁盘已满
+
+它不省略任何构建步骤，所以耗时与普通构建差不多，省下的是输出。其他构建选项可以一起使用；`--stats-json` 需要指定文件夹。
+
 ## 与 Storybook 的区别 {#differs-from-storybook}
 
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 975f87b3e3ba -->
+<!-- translated from: 72b36d0fa868 -->

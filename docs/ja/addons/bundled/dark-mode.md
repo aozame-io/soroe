@@ -4,7 +4,7 @@ dark-mode アドオンは、カタログの UI をライトとダークのテー
 ストーリーにも伝えます。parameters は、コミュニティ製アドオン `storybook-dark-mode`（とそのフォーク
 `@vueless/storybook-dark-mode`）と同じものを読みます。
 
-このアドオンが無い場合、UI は Storybook と同じく OS の設定に従います。
+このアドオンが無い場合、UI は OS の設定か、[設定ページ](../../configure/features-and-behavior.md#theme)で選んだものに従います。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -32,8 +32,11 @@ const preview: Preview = {
 export default preview;
 ```
 
-適用されるモードは、ユーザーがボタンで選んだもの、`current`、OS の設定（変わったらそれに従う）の順で決まります。
+適用されるモードは、ユーザーがボタンか設定ページで選んだもの、`current`、OS の設定（変わったらそれに従う）の順で決まります。
 選択は `localStorage` に保存されます。
+
+ストーリーは UI のモードに従います。ストーリーだけ別のモードにするには、設定ページの**コンポーネントのライト / ダーク**で
+選びます（0.1.0-alpha.3 より後に追加）。
 
 | `parameters.darkMode`     | 働き                                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
@@ -45,7 +48,7 @@ export default preview;
 
 ## ストーリーでモードを使う {#use-the-mode-in-stories}
 
-`useDarkMode()` はカタログがダークかどうかを返し、切り替わるとストーリーを描画し直します。
+`useDarkMode()` はストーリーをダークで表示するかどうかを返し、切り替わるとストーリーを描画し直します。
 デコレーターと render 関数では、`@soroe/soroe/addons/dark-mode` からインポートします。
 
 ```ts file=src/withMode.ts
@@ -69,8 +72,8 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 }
 ```
 
-アドオンは、モードを適用するたびにチャンネルへ `DARK_MODE`（ダークなら `true`）を送ります。ストーリーが
+アドオンは、ストーリーのモードを適用するたびにチャンネルへ `DARK_MODE`（ダークなら `true`）を送ります。ストーリーが
 `UPDATE_DARK_MODE` を送ると切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も、
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
-<!-- translated from: 6d1b68b6846b -->
+<!-- translated from: 3d9405f6e7cb -->

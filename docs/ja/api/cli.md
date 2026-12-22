@@ -34,6 +34,7 @@ soroe <command> [options]
 | `--preview-only`             | `dev`、`build`   | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                 |
 | `--compare <url>`            | `dev`、`build`   | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)） |
 | `--test`                     | `build`          | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）           |
+| `--check`                    | `build`          | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                  |
 | `--ci`                       | `dev`、`preview` | CI モード。ブラウザーを決して開かない                                                             |
 | `--smoke-test`               | `dev`            | サーバーが起動したら終了する。0、またはストーリーの index に失敗したら 1                          |
 | `--stats-json [dir]`         | `build`          | プレビューの Bun のバンドルメタファイルを `preview-stats.json` に書く（既定は出力フォルダ）       |
@@ -93,10 +94,38 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 キャンバスの横にストーリーの簡単な一覧が出ます。`--open` はこのページを開きます。`build` は、`index.html` とそのアセット
 以外をすべて書き出します。[埋め込んだストーリー](../sharing/embed.md)とテストにはこれで足ります。
 
+## ビルドできるかを確かめる {#check-the-build}
+
+_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
+
+```sh
+bunx soroe build --check
+```
+
+`--check` は `soroe build` と同じビルドを実行し、成功すればコード 0、失敗すればエラーを表示してコード 1 で終了します。
+出力は書かず、前のビルドの出力フォルダにも触りません。CI では変更のたびにこれを実行し、ファイルが必要なところでだけ
+通常のビルドを実行してください（[CI の例](../writing-tests/in-ci.md#check-the-build)）。
+
+ビルドが失敗するものは、すべて失敗になります。
+
+- 設定のエラー
+- index を作れないストーリーファイル、同じ id のストーリー
+- 解決できない import、モジュールが export していない名前
+- ストーリー、コンポーネント、スタイルシート、MDX ページ、manager アドオンの構文エラー
+
+次のものは見つかりません。
+
+- 描画すると例外を投げるストーリー、play 関数の失敗、アクセシビリティの問題（`soroe test` で見つかります）
+- 型エラー（`tsc` を実行してください）
+- ディスクの空き不足など、書き込むときにだけ起きる問題
+
+ビルドの手順を 1 つも省かないので、かかる時間は通常のビルドとほぼ同じです。省けるのは出力です。ビルドのほかのフラグも
+一緒に使えます。`--stats-json` にはフォルダの指定が必要です。
+
 ## Storybook との違い {#differs-from-storybook}
 
 ここでは `-h` は `--host` ではなくヘルプです。`--no-open` は、Storybook 11 と同じく、受け付けて無視します。Storybook の
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 975f87b3e3ba -->
+<!-- translated from: 72b36d0fa868 -->

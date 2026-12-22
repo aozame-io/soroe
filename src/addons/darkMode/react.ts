@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react';
 
 import { addons } from '../../previewApi';
-import { currentMode, DARK_MODE_EVENT_NAME } from './shared';
+import { canvasMode, DARK_MODE_EVENT_NAME } from './shared';
 
 export function useDarkMode(): boolean {
-  const [isDark, setIsDark] = useState(() => currentMode() === 'dark');
+  const [isDark, setIsDark] = useState(() => canvasMode() === 'dark');
   useEffect(() => {
     const channel = addons.getChannel();
     const listener = (dark: boolean): void => {

@@ -83,5 +83,8 @@ export const AlwaysDark: Story = { parameters: { themes: { themeOverride: 'dark'
 export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 ```
 
+The theme can also be picked [on the settings page](../configure/features-and-behavior.md#theme), which
+keeps it for the next visit.
+
 The themes addon changes how your components look. To theme the catalog's own interface, see
 [Theming](../configure/theming.md).

@@ -54,6 +54,7 @@ describe('manager', () => {
       dispatchEvent(event, args);
     },
     on: (event: string, fn: (...a: never[]) => void) => listen(event, fn),
+    refresh: () => undefined,
   } as unknown as API;
   const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as ManagerContext;
   const button = (): HTMLButtonElement => {

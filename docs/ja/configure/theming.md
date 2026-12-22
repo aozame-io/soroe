@@ -1,6 +1,7 @@
 # テーマ
 
-カタログの UI は OS のライト／ダークの設定に従います。ブランドに合わせたり、どちらかに固定したりするには、
+カタログの UI は OS のライト／ダークの設定に従います。ユーザーが[設定ページ](./features-and-behavior.md#theme)で選んだときは、
+そちらが優先されます。ブランドに合わせたり、最初の表示をどちらかに決めたりするには、
 `.soroe/manager.ts` でテーマを渡します。
 
 ```ts file=.soroe/manager.ts
@@ -52,4 +53,4 @@ export default preview;
 
 カタログではなくコンポーネントのテーマを切り替えるには、[Themes](../essentials/themes.md) を見てください。
 
-<!-- translated from: d7c5696818cc -->
+<!-- translated from: 1b99602df507 -->
