@@ -133,7 +133,7 @@ function indexOf(files: ReadonlyMap<string, string>): string {
 export async function buildUi(outdir: string): Promise<void> {
   const write = (path: string, text: string): Promise<number> =>
     Bun.write(join(outdir, path), text);
-  const [css, sources] = await Promise.all([pieces(), find('*.tsx', 'lib/*.tsx')]);
+  const [css, sources] = await Promise.all([pieces(), find('*.tsx', 'lib/*.{ts,tsx}')]);
   const allCss = layer(css.map(([, text]) => text).join('\n'));
 
   const compile = (
@@ -148,10 +148,14 @@ export async function buildUi(outdir: string): Promise<void> {
       plugins: [compiled(framework, styles, allCss)],
       splitting: files.length > 0,
       naming: '[name].[ext]',
-      // The components have hooks and handlers: in a React framework with server components, they
-      // are for the browser
-      ...(framework === 'react' ? { banner: "'use client';" } : {}),
     });
+  // The components have hooks and handlers: in a React framework with server components, they are for
+  // the browser. A plain function (`todayIn`) stays one that a server component can call.
+  const components = new Set(
+    sources.filter((path) => path.endsWith('.tsx')).map((path) => `${basename(path, '.tsx')}.js`),
+  );
+  const marked = (framework: Framework, name: string, js: string): string =>
+    framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([
     write('styles.css', allCss),
     ...css.map(([name, text]) => write(`styles/${name}.css`, layer(text))),
@@ -162,7 +166,7 @@ export async function buildUi(outdir: string): Promise<void> {
       compile(framework, 'import', ...sources).then((files) =>
         Promise.all(
           [...files, ['index.js', indexOf(files)] as const].map(([name, js]) =>
-            write(`${framework}/${name}`, js),
+            write(`${framework}/${name}`, marked(framework, name, js)),
           ),
         ),
       ),
