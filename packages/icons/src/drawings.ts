@@ -95,6 +95,8 @@ export const ban = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM3.8 3.8l8.4 8.4';
 export const circle = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z';
 export const dot =
   'M9.8 8a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0ZM8.6 8a.6.6 0 1 1-1.2 0 .6.6 0 0 1 1.2 0Z';
+/** Smaller than a circle, larger than a dot. */
+export const ring = 'M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z';
 export const square =
   'M4 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5Z';
 export const squareDashed =
@@ -163,6 +165,8 @@ export const listChecks = 'M8 4.5h5.5M8 11.5h5.5M2 4.5 3.5 6 6 3M2 11.5 3.5 13 6
 export const alignLeft = 'M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7';
 export const alignCenter = 'M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7';
 export const alignRight = 'M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7';
+export const textLtr = 'M2 5.5h12M10.5 2 14 5.5 10.5 9M10 12.5H5M6.5 11 5 12.5 6.5 14';
+export const textRtl = 'M14 5.5H2M5.5 2 2 5.5 5.5 9M6 12.5h5M9.5 11l1.5 1.5L9.5 14';
 export const bold = 'M4.5 2.5H8a2.6 2.6 0 0 1 0 5.2H4.5ZM4.5 7.7h4.3a2.9 2.9 0 0 1 0 5.8H4.5Z';
 export const italic = 'M6.5 2.5H12M4 13.5h5.5M9.5 2.5l-3 11';
 export const underline = 'M4.5 2v5a3.5 3.5 0 0 0 7 0V2M3.5 13.5h9';
@@ -212,6 +216,8 @@ export const devices =
 export const rotateDevice =
   'M5 2h6a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM1.5 8a6.5 6.5 0 0 0 1 3.5M14.5 8a6.5 6.5 0 0 0-1-3.5';
 export const pointer = 'M4 2.5v10l2.6-2.4 1.9 4 1.7-.8-1.9-3.9h3.5z';
+export const inspect =
+  'M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V6M7.5 7.5 9.8 14 11.2 11.2 14 9.8Z';
 export const keyboard =
   'M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM4.5 10h7M4.1 6.3h.4v.4h-.4ZM6.6 6.3h.4v.4h-.4ZM9.1 6.3h.4v.4h-.4ZM11.6 6.3h.4v.4h-.4Z';
 export const terminal =

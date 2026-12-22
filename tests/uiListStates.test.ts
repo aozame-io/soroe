@@ -9,7 +9,7 @@ import { all, clear, draw, named, one } from './stage';
 setupDom();
 const ui = await import('../packages/ui/jsx/index');
 const { Options } = await import('../packages/ui/jsx/lib/options');
-const { startingWith } = await import('../packages/ui/jsx/lib/listNav');
+const { startingWith } = await import('../packages/ui/jsx/listNav');
 const { byGroup, optionId } = await import('../packages/ui/jsx/lib/optionId');
 const { showBeside } = await import('../packages/ui/jsx/lib/popup');
 

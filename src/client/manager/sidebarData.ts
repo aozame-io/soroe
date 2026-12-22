@@ -1,7 +1,7 @@
 /**
  * What the sidebar is drawn from. Opening a branch or selecting a story changes none of it, so it
  * is made again only when the index, the filters, the statuses or the search text changed. The same
- * objects mean the same data (./sidebarDraw.ts then keeps the rows).
+ * objects mean the same data (./sidebar.tsx then keeps the rows).
  */
 import type { StoryIndex } from '../../types';
 import { rootRules } from './refs';

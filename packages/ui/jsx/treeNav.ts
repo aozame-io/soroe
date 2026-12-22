@@ -1,5 +1,5 @@
 /** What a key does in a tree, as the ARIA Authoring Practices describe it. */
-import type { IconLike } from '../icon';
+import type { IconLike } from './icon';
 import { LIST_MOVES, moved } from './listNav';
 
 export type TreeItem = {
@@ -11,10 +11,10 @@ export type TreeItem = {
 };
 
 /** An item that shows, the one it is in, and its place among those beside it. */
-type Shown = {
+export type Shown<T extends TreeItem = TreeItem> = {
   id: string;
   title: string;
-  item: TreeItem;
+  item: T;
   parent: string | undefined;
   /** From 1. */
   level: number;
@@ -23,17 +23,22 @@ type Shown = {
 };
 
 /** The items that show, from top to bottom. */
-export function shownItems(
-  items: readonly TreeItem[],
-  expanded: readonly string[],
-  parent?: string,
-  level = 1,
-): Shown[] {
-  return items.flatMap((item, i) => {
-    const { id, title, children = [] } = item;
-    const own = expanded.includes(id) ? shownItems(children, expanded, id, level + 1) : [];
-    return [{ id, title, item, parent, level, place: i + 1, count: items.length }, ...own];
-  });
+export function shownItems<T extends TreeItem>(
+  items: readonly T[],
+  expanded: ReadonlySet<string>,
+): Shown<T>[] {
+  const out: Shown<T>[] = [];
+  const walk = (list: readonly T[], parent: string | undefined, level: number): void => {
+    for (const [i, item] of list.entries()) {
+      const { id, title, children } = item;
+      out.push({ id, title, item, parent, level, place: i + 1, count: list.length });
+      if (children === undefined || !expanded.has(id)) continue;
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 中にあるものも同じ種類。TypeScript では書けない
+      walk(children as readonly T[], id, level + 1);
+    }
+  };
+  walk(items, undefined, 1);
+  return out;
 }
 
 export type TreeMove = { goTo?: string | undefined; open?: string; close?: string };
@@ -43,7 +48,8 @@ export function treeMove(
   key: string,
   at: string,
   shown: readonly Shown[],
-  expanded: readonly string[],
+  expanded: ReadonlySet<string>,
+  canClose: boolean,
 ): TreeMove | undefined {
   const move = LIST_MOVES[key];
   if (move !== undefined) {
@@ -55,11 +61,11 @@ export function treeMove(
   }
   const own = shown.find(({ id }) => id === at);
   if (own === undefined) return undefined;
-  const isOpen = expanded.includes(at) && own.item.children !== undefined;
+  const isOpen = expanded.has(at) && own.item.children !== undefined;
   if (key === 'ArrowRight') {
     if (own.item.children === undefined) return {};
     return isOpen ? { goTo: own.item.children[0]?.id } : { open: at };
   }
-  if (key === 'ArrowLeft') return isOpen ? { close: at } : { goTo: own.parent };
+  if (key === 'ArrowLeft') return isOpen && canClose ? { close: at } : { goTo: own.parent };
   return undefined;
 }

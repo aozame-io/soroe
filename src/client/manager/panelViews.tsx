@@ -1,7 +1,15 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Contents of the Actions, Interactions and Code tabs. */
-import { CopyIcon, ReloadIcon, TrashIcon } from '#icons';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  ReloadIcon,
+  SkipBackIcon,
+  SkipForwardIcon,
+  TrashIcon,
+} from '#icons';
 import { cx } from '#ui';
 import {
   Badge,
@@ -10,6 +18,7 @@ import {
   Empty,
   ErrorBox,
   Icon,
+  IconButton,
   Log,
   LogName,
   LogText,
@@ -98,23 +107,21 @@ function DebuggerControls({ app, status, position }: DebuggerProps) {
   const canRewind = (status === 'paused' || finished) && position > 0;
   const canForward = status === 'paused';
   const controls = [
-    { action: 'start', label: t('Go to start'), text: '⏮', enabled: canRewind },
-    { action: 'back', label: t('Go back'), text: '◀', enabled: canRewind },
-    { action: 'next', label: t('Go forward'), text: '▶', enabled: canForward },
-    { action: 'end', label: t('Go to end'), text: '⏭', enabled: canForward },
+    { action: 'start', label: t('Go to start'), Drawing: SkipBackIcon, enabled: canRewind },
+    { action: 'back', label: t('Go back'), Drawing: ChevronLeftIcon, enabled: canRewind },
+    { action: 'next', label: t('Go forward'), Drawing: ChevronRightIcon, enabled: canForward },
+    { action: 'end', label: t('Go to end'), Drawing: SkipForwardIcon, enabled: canForward },
   ] as const;
   return (
     <div class={s['play-controls']} role="group" aria-label={t('Debugger')}>
-      {controls.map(({ action, label, text, enabled }) => (
-        <Button
+      {controls.map(({ action, label, Drawing, enabled }) => (
+        <IconButton
           key={action}
-          title={label}
-          aria-label={label}
+          icon={<Drawing />}
+          label={label}
           disabled={!enabled}
           onClick={() => app.post({ type: 'playControl', action })}
-        >
-          {text}
-        </Button>
+        />
       ))}
     </div>
   );

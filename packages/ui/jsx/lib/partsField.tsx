@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { takeKey, type ListKeyEvent } from '../listNav';
 import { directionOf } from './dates';
 import type { FieldEvent } from './input';
-import { takeKey, type ListKeyEvent } from './listNav';
 import {
   NUMBER_PARTS,
   digitsOf,

@@ -5,9 +5,9 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
 import { TextField } from '../field';
+import type { ListItem } from '../listNav';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
-import type { ListItem } from './listNav';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
 import { Tags } from './tags';

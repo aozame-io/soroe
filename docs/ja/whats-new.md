@@ -30,6 +30,8 @@ npm view @soroe/soroe dist-tags
 - [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML・CSS・JavaScript の機能を、
   パネルに並べる
 - アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
+- 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
+- Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -161,4 +163,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: b2c2c2a59e26 -->
+<!-- translated from: 7ee2c209f978 -->

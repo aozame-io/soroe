@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { renderTree, type SidebarProps } from '../src/client/manager/sidebarDraw';
+import type { SidebarProps } from '../src/client/manager/sidebar';
 import { buildTree } from '../src/client/manager/sidebarTree';
 import { prepareStory, storiesOf } from '../src/compose';
 import { definePreview, extendInput } from '../src/csfFactories';
@@ -27,6 +27,7 @@ import * as vanilla from '../src/renderers/vanilla';
 import { registerStoryTests, toPreview, type TestApi } from '../src/storyTest';
 import type { IndexEntry, StoryIndex } from '../src/types';
 import { setupDom } from './dom';
+import { drawnSidebar } from './drawnSidebar';
 
 setupDom();
 
@@ -278,23 +279,18 @@ describe('sidebar', () => {
     ]);
 
     const toggled: string[] = [];
-    const closed = renderTree(
-      props({
-        onToggle: (k) => {
-          toggled.push(k);
-        },
-      }),
-    );
+    const onToggle = (k: string) => void toggled.push(k);
+    const closed = drawnSidebar(props({ onToggle }));
     expect(closed.querySelector('[data-id="f-button--primary:renders"]')).toBeNull();
     closed.querySelector<HTMLButtonElement>('.soroe-test-toggle')?.click();
     expect(toggled).toEqual(['f-button--primary']);
 
-    const open = renderTree(props({ selectedId: 'f-button--primary:renders' }));
+    const open = drawnSidebar(props({ selectedId: 'f-button--primary:renders' }));
     const leaf = open.querySelector<HTMLElement>('[data-id="f-button--primary:renders"]');
     expect(leaf?.dataset['nodetype']).toBe('test');
     expect(leaf?.classList.contains('is-selected')).toBe(true);
 
-    const searched = renderTree(props({ matches: new Set(['f-button--primary:renders']) }));
+    const searched = drawnSidebar(props({ matches: new Set(['f-button--primary:renders']) }));
     expect(searched.querySelector('[data-id="f-button--primary:renders"]')).not.toBeNull();
   });
 });

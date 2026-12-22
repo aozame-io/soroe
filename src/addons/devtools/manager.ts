@@ -1,6 +1,7 @@
 /**
  * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
  */
+import { inspect, sliders } from '#icons/drawings';
 import {
   badge,
   button,
@@ -30,12 +31,8 @@ import {
   renderingOf,
 } from './shared';
 
-const INSPECT_ICON = {
-  svg: '<path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V6"/><path d="m7.5 7.5 2.3 6.5 1.4-2.8 2.8-1.4z"/>',
-};
-const RENDERING_ICON = {
-  svg: '<path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"/><circle cx="10" cy="4.5" r="2"/><circle cx="6" cy="11.5" r="2"/>',
-};
+const INSPECT_ICON = { svg: `<path d="${inspect}"/>` };
+const RENDERING_ICON = { svg: `<path d="${sliders}"/>` };
 
 function InspectTool(toggle: () => void): HTMLElement {
   const [globals, , storyGlobals] = useGlobals();

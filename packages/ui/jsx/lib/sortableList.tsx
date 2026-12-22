@@ -6,9 +6,9 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
+import { LIST_MOVES, takeKey, type ListKeyEvent } from '../listNav';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
-import { LIST_MOVES, takeKey, type ListKeyEvent } from './listNav';
 import { followDrag, gapAt, withMoved } from './reorder';
 
 import s from './sortableList.module.css';

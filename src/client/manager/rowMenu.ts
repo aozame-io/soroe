@@ -3,6 +3,7 @@
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
+import { CopyIcon, ExpandIcon, FileIcon, FileTextIcon, PencilIcon } from '#icons';
 import { jsx, render } from '#preact';
 import { menuBody } from '#ui';
 import { menuItemForKey } from '#ui/keys';
@@ -59,7 +60,7 @@ function expandItem(app: App, n: TreeNode): RowMenuItem[] {
     store.set('expanded', [...state.expanded]);
     app.renderSidebar();
   };
-  return [{ title: t(collapse ? 'Collapse all' : 'Expand all'), icon: 'expand', run }];
+  return [{ title: t(collapse ? 'Collapse all' : 'Expand all'), icon: ExpandIcon, run }];
 }
 
 function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): RowMenuItem[] {
@@ -69,19 +70,19 @@ function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): RowM
   if (openedBy === 'keyboard' && id !== undefined && goTo !== undefined)
     out.push({
       title: goTo,
-      icon: n.kind === 'docs' ? 'docs' : 'story',
+      icon: n.kind === 'docs' ? FileTextIcon : FileIcon,
       run: () => app.select(id),
     });
   const file = fileOf(n);
   if (file !== undefined) {
     const keys = getConfig().enableShortcuts === false ? undefined : shortcutLabel('openInEditor');
     const run = (): void => void openInEditor({ file });
-    out.push({ title: t('Open in editor'), icon: 'editor', keys, run });
+    out.push({ title: t('Open in editor'), icon: PencilIcon, keys, run });
   }
   if (id !== undefined && n.kind !== 'docs') {
     const name = state.index.entries[id]?.exportName ?? '';
     const run = (): void => void copy(name, t('Story name copied'));
-    out.push({ title: t('Copy story name'), icon: 'copy', run });
+    out.push({ title: t('Copy story name'), icon: CopyIcon, run });
   }
   return isRoot ? [...out, ...expandItem(app, n)] : out;
 }
