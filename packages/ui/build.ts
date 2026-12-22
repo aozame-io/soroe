@@ -169,7 +169,8 @@ export async function buildUi(outdir: string): Promise<void> {
       ),
       compile(framework, 'import', ...sources).then((files) =>
         Promise.all(
-          [...files, ['index.js', indexOf(files)] as const].map(([name, js]) =>
+          // One text for each name: the build's own index.js must not be written too
+          Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
             write(`${framework}/${name}`, marked(framework, name, js)),
           ),
         ),
