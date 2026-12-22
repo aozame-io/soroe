@@ -72,6 +72,23 @@ const PAGE: Record<Framework, string> = {
   hono: `export const html = (node) => String(node);`,
 };
 
+test('each component draws its own drawing, also with the Preact of Soroe itself', () => {
+  const paths = new Map(Object.entries(drawings));
+  for (const [name, icon] of Object.entries(icons)) {
+    const { type, props } = icon({ style: 'color:red' });
+    expect(type).toBe('svg');
+    expect(props).toMatchObject({
+      'aria-hidden': 'true',
+      style: 'vertical-align:-0.125em;color:red',
+      children: {
+        type: 'path',
+        props: { d: paths.get(name[0]?.toLowerCase() + name.slice(1, -4)) },
+      },
+    });
+    expect(icon({}).props).toMatchObject({ style: { verticalAlign: '-0.125em' } });
+  }
+});
+
 /** What a server writes for each way to use an icon. */
 async function drawn(framework: Framework): Promise<string[]> {
   const file = join(app, `${framework}.tsx`);
