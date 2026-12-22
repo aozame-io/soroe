@@ -43,8 +43,17 @@ export type PanelActions = {
   shown: string | undefined;
 };
 
+/** The same declaration in several rules is one line; the outline shows all their elements. */
+const lines = (uses: Use[]): Use[] =>
+  uses.filter(
+    (use, i) =>
+      uses.findIndex((u) => u.code === use.code && u.file === use.file && u.cover === use.cover) ===
+      i,
+  );
+
 function featureItem(feature: FeatureResult, { toggle, shown }: PanelActions): HTMLElement {
   const { id, name, status, since, uses } = feature;
+  const shownUses = lines(uses);
   const onPage = uses.some((u) => u.selector !== undefined);
   return h(
     'li',
@@ -76,9 +85,9 @@ function featureItem(feature: FeatureResult, { toggle, shown }: PanelActions): H
           )
         : null,
     ),
-    ...uses.slice(0, MAX_USES).map(useLine),
-    uses.length > MAX_USES
-      ? h('p', { class: s['note'] }, `+${String(uses.length - MAX_USES)}`)
+    ...shownUses.slice(0, MAX_USES).map(useLine),
+    shownUses.length > MAX_USES
+      ? h('p', { class: s['note'] }, `+${String(shownUses.length - MAX_USES)}`)
       : null,
   );
 }

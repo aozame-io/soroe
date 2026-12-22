@@ -26,8 +26,18 @@ async function json<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-const read = (): Promise<[BaselineManifest, Entries]> =>
-  Promise.all([json<BaselineManifest>('manifests/baseline.json'), json<Entries>('index.json')]);
+async function read(): Promise<[BaselineManifest, Entries]> {
+  try {
+    return await Promise.all([
+      json<BaselineManifest>('manifests/baseline.json'),
+      json<Entries>('index.json'),
+    ]);
+  } catch (error) {
+    // Asked for again next time
+    loaded = undefined;
+    throw error;
+  }
+}
 
 function load(): Promise<[BaselineManifest, Entries]> {
   // While developing, the project's files change under the page

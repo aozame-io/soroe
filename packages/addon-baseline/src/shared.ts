@@ -96,6 +96,9 @@ export function meets([status, , since]: Entry, target: Target): boolean {
   return status >= (target === 'newly' ? 1 : 2);
 }
 
+const isSame = (a: Use, b: Use): boolean =>
+  a.code === b.code && a.file === b.file && a.selector === b.selector && a.cover === b.cover;
+
 /** The features below the target with their uses, limited ones first. */
 function group(manifest: BaselineManifest, uses: Use[], target: Target): FeatureResult[] {
   const byId = new Map<string, FeatureResult>();
@@ -110,7 +113,7 @@ function group(manifest: BaselineManifest, uses: Use[], target: Target): Feature
       found.status = status;
       found.since = since;
     }
-    if (!found.uses.some((u) => u.code === use.code && u.file === use.file)) found.uses.push(use);
+    if (!found.uses.some((u) => isSame(u, use))) found.uses.push(use);
     byId.set(id, found);
   }
   return [...byId.values()].toSorted((a, b) => a.status - b.status || a.name.localeCompare(b.name));

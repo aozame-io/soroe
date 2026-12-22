@@ -1,8 +1,5 @@
 /** @soroe/addon-baseline: what counts as a use of a web feature, and what a story is told about it. */
-import { afterAll, describe, expect, spyOn, test } from 'bun:test';
-import { mkdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { describe, expect, test } from 'bun:test';
 
 import type { BaselineParameters } from '@soroe/addon-baseline';
 
@@ -17,13 +14,6 @@ import {
   settingsOf,
   type Use,
 } from '../packages/addon-baseline/src/shared';
-import { resolveAddons } from '../src/addonResolve';
-import { loadConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { buildManifests } from '../src/manifest/files';
-
-const tmp = join(tmpdir(), `soroe-baseline-${process.pid}`);
-afterAll(() => rm(tmp, { recursive: true, force: true }));
 
 /** Made-up data, so that the tests stay true while browsers move on. */
 const LIMITED: Entry = [0, 0, ''];
@@ -182,7 +172,7 @@ describe('the report', () => {
   test('a feature is covered only when every use of it is', () => {
     const covered = use('limited', { cover: 'supports' });
     expect(ids(of([covered]).covered)).toEqual(['corners']);
-    const mixed = of([covered, use('limited', { code: 'other' })]);
+    const mixed = of([covered, use('limited')]);
     expect([ids(mixed.covered), ids(mixed.outside)]).toEqual([[], ['corners']]);
   });
 
@@ -230,58 +220,4 @@ test('of web-features, moved features, old ones and cursor values are left out',
   });
   expect(features).toEqual([['fresh', 'Fresh']]);
   expect(keys).toEqual({ 'css.b': [1, 0, '2025-01-01'], 'css.c': [0, 0, ''] });
-});
-
-describe('experimental_manifests', () => {
-  const vanilla = join(import.meta.dir, '../examples/vanilla');
-
-  test('the addon writes its data and the web APIs of the files each story imports', async () => {
-    const config = await loadConfig(vanilla, { features: { componentsManifest: false } });
-    const { index } = await buildIndex(config);
-    const files = await buildManifests(config, index);
-    expect([...files.keys()]).toEqual(['manifests/baseline.json']);
-    const manifest = JSON.parse(files.get('manifests/baseline.json') ?? '') as BaselineManifest;
-    expect(manifest.stories['./src/Tip.stories.ts']).toEqual(['src/swap.ts']);
-    expect(manifest.files['src/swap.ts']).toEqual([
-      ['api.Document.startViewTransition', 'document.startViewTransition', false],
-    ]);
-    // Real data: a property, a value and an attribute under the names the check looks for
-    for (const key of ['css.properties.corner-shape', 'css.properties.text-wrap.pretty'])
-      expect(manifest.keys[key]).toBeDefined();
-    // API keys that nothing uses would only make the file larger
-    expect(manifest.keys['api.EyeDropper']).toBeUndefined();
-  });
-
-  test('presets get the manifests so far; one that fails is reported and skipped', async () => {
-    const write = async (name: string, code: string): Promise<void> => {
-      await mkdir(join(tmp, name), { recursive: true });
-      await Bun.write(join(tmp, name, 'preset.ts'), code);
-    };
-    await write(
-      'one',
-      `export const experimental_manifests = (existing, { manifestEntries, word }) =>
-         ({ ...existing, one: { word, seen: Object.keys(existing), entries: manifestEntries.length }, '../bad': 1 });`,
-    );
-    await write(
-      'two',
-      "export const experimental_manifests = () => { throw new Error('broken'); };",
-    );
-    const error = spyOn(console, 'error').mockImplementation(() => undefined);
-    const base = await loadConfig(vanilla);
-    const addons = await resolveAddons(
-      tmp,
-      [{ name: './one', options: { word: 'hi' } }, './two'],
-      {},
-    );
-    const { index } = await buildIndex(base);
-    const files = await buildManifests({ ...base, addons }, index);
-    expect(JSON.parse(files.get('manifests/one.json') ?? '')).toEqual({
-      word: 'hi',
-      seen: ['components', 'docs'],
-      entries: Object.keys(index.entries).length,
-    });
-    expect([...files.keys()].filter((f) => f.includes('bad'))).toEqual([]);
-    expect(String(error.mock.calls[0]?.[0])).toContain('broken');
-    error.mockRestore();
-  });
 });

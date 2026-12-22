@@ -43,7 +43,7 @@ function textOfRules(sheet: CSSStyleSheet): string {
 async function textOf(sheet: CSSStyleSheet): Promise<string> {
   const { href, ownerNode } = sheet;
   const text =
-    href !== null && new URL(href).origin === location.origin
+    href?.startsWith(`${location.origin}/`) === true
       ? await textOfFile(href).catch(() => '')
       : (ownerNode?.textContent ?? '');
   return text.trim() === '' ? textOfRules(sheet) : text;
