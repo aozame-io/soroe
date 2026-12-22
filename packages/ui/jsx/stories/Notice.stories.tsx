@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { CloseIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
@@ -59,7 +60,9 @@ function Saving() {
         {shown ? (
           <Notice
             tone="success"
-            actions={<IconButton icon="close" label="Close" onClick={() => setShown(false)} />}
+            actions={
+              <IconButton icon={<CloseIcon />} label="Close" onClick={() => setShown(false)} />
+            }
           >
             Everything is saved.
           </Notice>

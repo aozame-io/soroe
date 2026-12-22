@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CloseIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from '#icons';
 import { useState } from '#jsx';
 
 import { ariaBool } from '../aria';
@@ -33,7 +34,7 @@ export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
   return (
     <span className={s['field']}>
       <span className={s['search-icon']}>
-        <Icon name="search" />
+        <Icon name={SearchIcon} />
       </span>
       <TextField
         placeholder=" " // the button shows while there is none to see
@@ -49,7 +50,7 @@ export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
         }}
       />
       <IconButton
-        icon="close"
+        icon={<CloseIcon />}
         label={clearLabel ?? words.clear}
         disabled={props.disabled}
         className={s['clear']}
@@ -84,7 +85,7 @@ export function PasswordField({ showLabel, ...props }: PasswordFieldProps) {
         className={s['password']}
       />
       <IconButton
-        icon={shown ? 'eyeOff' : 'eye'}
+        icon={shown ? <EyeOffIcon /> : <EyeIcon />}
         label={showLabel ?? words.showPassword}
         aria-pressed={ariaBool(shown)}
         disabled={props.disabled}
@@ -143,14 +144,14 @@ export function NumberField({ decreaseLabel, increaseLabel, ...props }: NumberFi
       <TextField {...props} type="number" className={s['number-input']} />
       <IconButton
         {...button}
-        icon="minus"
+        icon={<MinusIcon />}
         label={decreaseLabel ?? words.decrease}
         className={s['step']}
         onClick={(e: FieldEvent) => stepBy(e, 'down')}
       />
       <IconButton
         {...button}
-        icon="plus"
+        icon={<PlusIcon />}
         label={increaseLabel ?? words.increase}
         className={s['step']}
         onClick={(e: FieldEvent) => stepBy(e, 'up')}

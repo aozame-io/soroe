@@ -9,6 +9,8 @@ setupDom();
 const { jsx, render } = await import('#preact');
 const dom = await import('#ui');
 const ui = await import('../packages/ui/jsx/index');
+const { Icon } = await import('../packages/ui/jsx/icon');
+const { CheckIcon, EllipsisIcon } = await import('../packages/icons/src/icons');
 
 function draw(view: ComponentChildren): HTMLElement {
   const box = document.createElement('div');
@@ -116,11 +118,13 @@ describe('how a part looks', () => {
   });
 
   test('an icon has its size, its own drawing, and no name', () => {
-    const { Icon } = ui;
-    expect(looks(jsx(Icon, { name: 'check' }), jsx(Icon, { name: 'check', size: 'l' }))).toEqual([
-      'icon is-m',
-      'icon is-l',
-    ]);
+    expect(
+      looks(
+        jsx(Icon, { name: 'check' }),
+        jsx(Icon, { name: CheckIcon, size: 's' }),
+        jsx(Icon, { name: jsx(CheckIcon, {}), size: 'l' }),
+      ),
+    ).toEqual(['icon is-m', 'icon is-s', 'given is-l']);
     const own = draw(jsx(Icon, { name: { svg: '<circle r="3"/>' } }));
     expect(attributes(own, 'viewBox', 'aria-hidden')).toEqual(['0 0 16 16', 'true']);
     expect(attributes(own.querySelector('circle'), 'r')).toEqual(['3']);
@@ -192,7 +196,7 @@ describe('menus', () => {
   });
 
   test('a menu has the name of its button, and its button the name that an icon hides', () => {
-    const { Icon, Menu, MenuItem } = ui;
+    const { Menu, MenuItem } = ui;
     const items = jsx(MenuItem, { title: 'Copy', onClick: nothing });
     const parts = (menu: HTMLElement): unknown[] => [
       ...attributes(menu.querySelector('summary'), 'class', 'title', 'aria-label', 'aria-haspopup'),
@@ -208,7 +212,7 @@ describe('menus', () => {
       'soroe-menu-body',
       'More',
     ]);
-    const icon = jsx(Icon, { name: 'ellipsis' });
+    const icon = jsx(EllipsisIcon, {});
     expect(parts(draw(jsx(Menu, { label: 'More', icon, align: 'end', children: items })))).toEqual([
       'soroe-icon-btn',
       'More',

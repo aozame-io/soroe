@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { ComponentIcon, FileTextIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 
@@ -18,11 +19,11 @@ const meta: Meta<Args> = {
   component: NavList,
   args: {
     items: [
-      { title: 'Home', href: '#home', icon: 'component' },
+      { title: 'Home', href: '#home', icon: <ComponentIcon /> },
       {
         title: 'Docs',
         href: '#docs',
-        icon: 'docs',
+        icon: <FileTextIcon />,
         items: [
           { title: 'Install', href: '#install', current: true },
           { title: 'Write a story', href: '#write' },

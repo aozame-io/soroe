@@ -9,16 +9,9 @@
   justify-content: space-between;
 }
 
-.previous > svg {
-  rotate: 180deg;
-}
-
-.previous:dir(rtl) > svg {
-  rotate: 0deg;
-}
-
-.next:dir(rtl) > svg {
-  rotate: 180deg;
+.previous:dir(rtl) > *,
+.next:dir(rtl) > * {
+  scale: -1 1;
 }
 
 .title {

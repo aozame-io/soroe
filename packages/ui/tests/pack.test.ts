@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
+import { packIcons } from '../../icons/pack';
+import { info, search } from '../../icons/src/drawings';
 import { packUi } from '../pack';
 
 warmChrome();
@@ -17,6 +19,7 @@ beforeAll(async () => {
   app = await mkdtemp(join(tmpdir(), 'soroe-react-app-'));
   await cp(join(import.meta.dir, 'fixtures/reactApp'), app, { recursive: true });
   await packUi(join(app, 'node_modules/@soroe/ui'));
+  await packIcons(join(app, 'node_modules/@soroe/icons'));
   await mkdir(join(app, 'node_modules/@types'), { recursive: true });
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
@@ -76,6 +79,27 @@ test('the types fit Preact and hono/jsx too', async () => {
   expect(exitCode, stdout.toString()).toBe(0);
 }, 30_000);
 
+test('a bundler takes the same files for the page and for the server, except for hono', async () => {
+  const root = join(app, 'node_modules/@soroe/ui');
+  const { exports } = (await Bun.file(join(root, 'package.json')).json()) as {
+    exports: Record<string, Record<string, string>>;
+  };
+  // Next.js draws on a server with `node` and `module`: with other files than in the browser, the app
+  // and the provider would have two contexts, and the server would draw the default language
+  const resolve = (framework: string, ...conditions: string[]): string | undefined =>
+    Object.entries(exports[`./${framework}`] ?? {}).find(([name]) =>
+      conditions.includes(name),
+    )?.[1];
+  for (const framework of ['react', 'preact']) {
+    expect(resolve(framework, 'node', 'module')).toBe(resolve(framework, 'browser', 'module'));
+    expect(resolve(framework, 'node')).toBe(`./${framework}.server.js`);
+  }
+  expect(resolve('hono', 'node', 'module')).toBe('./hono.server.js');
+  // A server component hands `ja` to the provider: it has functions, so only a reference can go
+  expect(await Bun.file(join(root, 'react/words.js')).text()).toStartWith("'use client';");
+  expect(await Bun.file(join(root, 'react/dates.js')).text()).not.toContain('use client');
+});
+
 test('a component brings its own styles, and not those of the others', async () => {
   const entry = join(app, 'one.ts');
   await Bun.write(entry, "import { Button } from '@soroe/ui/react';\nconsole.log(Button);\n");
@@ -84,6 +108,17 @@ test('a component brings its own styles, and not those of the others', async () 
   expect(css).toContain('.soroe-button-btn');
   expect(css).toContain('--soroe-accent:');
   expect(css).not.toContain('.soroe-table');
+});
+
+test('a component brings only the icons it draws itself', async () => {
+  const entry = join(app, 'icons.ts');
+  await Bun.write(entry, "import { Notice } from '@soroe/ui/react';\nconsole.log(Notice);\n");
+  const { outputs } = await Bun.build({ entrypoints: [entry], external: ['react', 'react/*'] });
+  const js = await outputs.find(({ path }) => path.endsWith('.js'))?.text();
+  expect(js).toContain(info);
+  expect(js).not.toContain(search);
+  // Soroe's own screens have icons with a name (iconNames.soroe.ts), and need them all
+  expect(js).not.toContain('eyedropper');
 });
 
 test('hono/jsx on a server without a bundler: the provider writes the styles, once', async () => {

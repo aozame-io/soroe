@@ -145,13 +145,14 @@ export default function Plan() {
 ## A list that is always open
 
 ```tsx file=src/Views.tsx live
+import { FileTextIcon, GridIcon, MapPinIcon } from '@soroe/icons/react';
 import { ListBox, type ListItem } from '@soroe/ui/react';
 import { useState } from 'react';
 
 const VIEWS: ListItem[] = [
-  { id: 'list', title: 'List', icon: 'docs', description: 'One below the other' },
-  { id: 'grid', title: 'Grid', icon: 'grid', description: 'With pictures' },
-  { id: 'map', title: 'Map', icon: 'location', description: 'Where they are', disabled: true },
+  { id: 'list', title: 'List', icon: <FileTextIcon />, description: 'One below the other' },
+  { id: 'grid', title: 'Grid', icon: <GridIcon />, description: 'With pictures' },
+  { id: 'map', title: 'Map', icon: <MapPinIcon />, description: 'Where they are', disabled: true },
 ];
 
 export default function Views() {

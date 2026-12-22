@@ -1,7 +1,9 @@
 /** @jsxImportSource #jsx */
 /** An icon of another set in each place that takes an icon, beside one of ours. For `provider.test.ts`. */
+import { CopyIcon } from '@soroe/icons';
+
 import {
-  Icon,
+  Button,
   IconButton,
   ListBox,
   Menu,
@@ -31,8 +33,7 @@ function Places({ id, icon }: { id: string; icon: IconLike }) {
   const items = [{ id: 'one', title: 'One', icon }];
   return (
     <div id={id}>
-      <Icon name={icon} size="s" />
-      <Icon name={icon} size="l" />
+      <Button>{icon}</Button>
       <IconButton icon={icon} label="Button" />
       <ToolButton icon={icon} label="Tool" onClick={nothing} />
       <ToolMenu icon={icon} label="Tools" items={[]} onToggle={nothing} />
@@ -62,7 +63,7 @@ function Places({ id, icon }: { id: string; icon: IconLike }) {
 export function IconGallery() {
   return (
     <div id="icons">
-      <Places id="ours" icon="copy" />
+      <Places id="ours" icon={<CopyIcon />} />
       <Places id="theirs" icon={<Star />} />
     </div>
   );

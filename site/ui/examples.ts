@@ -7,6 +7,7 @@
 import { rm } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 
+import { buildIcons } from '../../packages/icons/build';
 import { buildUi } from '../../packages/ui/build';
 import { parseBlocks } from '../../scripts/docsSnippets';
 import { exampleKey, EXAMPLES_DIR } from './markdown';
@@ -40,7 +41,8 @@ const PAGE = `<!doctype html>
 export async function buildExamples(docs: string, outdir: string, temp: string): Promise<string[]> {
   await Promise.all([outdir, temp].map((dir) => rm(dir, { recursive: true, force: true })));
   const ui = join(temp, 'ui');
-  await buildUi(ui);
+  const icons = join(temp, 'icons');
+  await Promise.all([buildUi(ui), buildIcons(icons)]);
 
   const shown = new Map<string, string>();
   for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
@@ -98,6 +100,9 @@ if (Example !== undefined && container !== null) {
           build.onResolve({ filter: /^@soroe\/ui\/\w+$/u }, ({ path }) => ({
             // CSS を読み込まないほう。スタイルは PAGE が styles.css をリンクする
             path: join(ui, `${basename(path)}.server.js`),
+          }));
+          build.onResolve({ filter: /^@soroe\/icons\/\w+$/u }, ({ path }) => ({
+            path: join(icons, `${basename(path)}.js`),
           }));
         },
       },

@@ -1,4 +1,5 @@
 /** A React app as a user writes it, with the packed design system. pack.test.ts builds and opens it. */
+import { TrashIcon } from '@soroe/icons/react';
 import {
   Badge,
   Button,
@@ -70,7 +71,7 @@ function App() {
           <Menu label={`Actions for ${name}`} align="end">
             <MenuItem
               title="Remove"
-              icon="clear"
+              icon={<TrashIcon />}
               onClick={() => setMembers((all) => all.filter((other) => other !== name))}
             />
           </Menu>

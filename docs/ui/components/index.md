@@ -50,4 +50,4 @@ also has a table of the props, made from the source.
 
 ## Arrange the page
 
-- `Stack`, `Grid`, `Card`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`, `Icon`: [Layout](./layout.md)
+- `Stack`, `Grid`, `Card`, `Heading`, `Separator`, `Muted`, `VisuallyHidden`: [Layout](./layout.md)

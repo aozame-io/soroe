@@ -6,18 +6,15 @@ import { all, clear, draw, named, one } from './stage';
 
 setupDom();
 const ui = await import('../packages/ui/jsx/index');
-const { iconPaths } = await import('../packages/ui/src/icons');
+const drawings = await import('../packages/icons/src/drawings');
 
 afterEach(clear);
 
 const attributes = (el: Element, ...names: string[]): (string | null)[] =>
   names.map((name) => el.getAttribute(name));
 /** The icon in an element, as its name: what it draws is compared, not how. */
-const shows = (el: Element, icon: Parameters<typeof iconPaths>[0]): boolean => {
-  const wanted = document.createElement('div');
-  wanted.innerHTML = `<svg>${iconPaths(icon)}</svg>`;
-  return el.querySelector('svg g')?.innerHTML === wanted.firstElementChild?.innerHTML;
-};
+const shows = (el: Element, icon: 'check' | 'copy'): boolean =>
+  el.querySelector('svg path')?.getAttribute('d') === drawings[icon];
 
 describe('a person', () => {
   test('as letters it is one picture with a name, and only a large one is large', () => {

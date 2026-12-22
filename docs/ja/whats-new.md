@@ -26,6 +26,7 @@ npm view @soroe/soroe dist-tags
   Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
 - [Soroe UI](./ui/index.md)。Soroe 自身の画面を作っている部品を、React、Preact、hono/jsx のアプリで使えます。
   パッケージは `@soroe/ui` です
+- 同じ 3 つのフレームワークで使える[アイコン](./ui/icons.md)。1 つずつ部品になっています。パッケージは `@soroe/icons` です
 - [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
 - [好きなビューポートのサイズ](./essentials/viewport.md#any-size): プレビューの端をドラッグするか、幅と高さを数値で入れる。
   縦横比も固定できる
@@ -140,4 +141,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 0f32e056c9e4 -->
+<!-- translated from: f31f4d84e51d -->

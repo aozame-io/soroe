@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CalendarIcon } from '#icons';
 import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
@@ -13,10 +14,6 @@ import { AUTO, holdPopover } from './popup';
 import s from './datePicker.module.css';
 
 /** Here and not in icons.ts, which Soroe's own screens carry with them. */
-const CALENDAR = {
-  svg: '<rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/>',
-};
-
 const NONE: PartLabels = {};
 
 type OwnProps = {
@@ -64,7 +61,7 @@ function WithCalendar({
     <span className={s['picker']}>
       <span className={s['fields']}>
         {children}
-        <IconButton {...opener} icon={CALENDAR} label={openLabel} disabled={disabled} />
+        <IconButton {...opener} icon={<CalendarIcon />} label={openLabel} disabled={disabled} />
       </span>
       <div
         {...AUTO}

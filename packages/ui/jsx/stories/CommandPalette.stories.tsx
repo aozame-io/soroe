@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { LinkIcon, MoonIcon, PlusIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
 
@@ -28,12 +29,12 @@ const meta: Meta<Args> = {
       <CommandPalette
         {...args}
         commands={[
-          { id: 'new', title: 'New story', icon: 'plus', keys: 'N', group: 'Stories', onRun },
-          { id: 'copy', title: 'Copy the link', icon: 'link', group: 'Stories', onRun },
+          { id: 'new', title: 'New story', icon: <PlusIcon />, keys: 'N', group: 'Stories', onRun },
+          { id: 'copy', title: 'Copy the link', icon: <LinkIcon />, group: 'Stories', onRun },
           {
             id: 'dark',
             title: 'Dark theme',
-            icon: 'moon',
+            icon: <MoonIcon />,
             keywords: 'night',
             group: 'View',
             onRun,
