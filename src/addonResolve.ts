@@ -18,6 +18,7 @@ import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
 import type { ServerChannel } from './serverChannel';
+import { type StaticDirsHook, toStaticDirsHook } from './staticDirs';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -31,6 +32,8 @@ export type ResolvedAddon = {
    * when the project has `.mdx` files.
    */
   mdxCompiler?: (() => Promise<unknown>) | undefined;
+  /** The preset's `staticDirs(entries, options)`: gets the folders so far, returns all of them. */
+  staticDirs?: StaticDirsHook | undefined;
   /** The preset's `experimental_serverChannel(channel, options)`: runs in the dev server at start. */
   serverChannel?: ((channel: ServerChannel) => Promise<unknown>) | undefined;
   /** The preset's `experimental_indexers(existing, options)`. */
@@ -185,6 +188,7 @@ async function applyPreset(
       ),
     );
   const mdx = preset['mdxCompiler'];
+  const staticDirs = toStaticDirsHook(preset['staticDirs'], options);
   const channelHook = preset['experimental_serverChannel'];
   const indexers = toIndexerHook(preset['experimental_indexers'], options);
   return {
@@ -197,6 +201,7 @@ async function applyPreset(
             Promise.resolve(Reflect.apply(mdx, preset, [options])),
         }
       : {}),
+    ...(staticDirs === undefined ? {} : { staticDirs }),
     ...(typeof channelHook === 'function'
       ? {
           serverChannel: (channel: ServerChannel): Promise<unknown> =>

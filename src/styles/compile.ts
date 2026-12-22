@@ -1,0 +1,110 @@
+/**
+ * What happens to a stylesheet before Bun bundles it, in the order Vite does it for Storybook:
+ * Sass, then (in projects with a PostCSS config) `@import`s inlined and the project's PostCSS
+ * plugins. Bun does the rest: CSS Modules, `url()` assets, browser prefixes, minifying.
+ */
+import { dirname } from 'node:path';
+
+import { postcssImport } from '#vendor/postcssImport.js';
+
+import { isRecord, stringOr } from '../guards';
+import { log } from '../log';
+import { findPostcssConfig, loadPostcssConfig, type PostcssConfig } from './postcssConfig';
+import { findCss, rebaseUrls } from './resolve';
+import { compileSass } from './sass';
+
+/** A folder a stylesheet was made from (Tailwind: every file whose class names it read). */
+type StyleDir = { dir: string; glob: string };
+/** `files` and `dirs`: what the CSS was made from, besides the stylesheet itself. */
+export type Style = { css: string; files: string[]; dirs: StyleDir[] };
+
+const isSass = (path: string): boolean => /\.s[ac]ss$/u.test(path);
+
+const configs = new Map<string, Promise<PostcssConfig | undefined>>();
+
+function postcssConfig(root: string): Promise<PostcssConfig | undefined> {
+  let config = configs.get(root);
+  if (config === undefined) {
+    const file = findPostcssConfig(root);
+    config = file === undefined ? Promise.resolve(undefined) : loadPostcssConfig(file, root);
+    configs.set(root, config);
+  }
+  return config;
+}
+
+/** Reads the PostCSS config of `root` again on its next stylesheet (`soroe dev`, when it was edited). */
+export function forgetPostcssConfig(root: string): void {
+  configs.delete(root);
+}
+
+type Declaration = { value: string; source?: { input?: { file?: string } } };
+
+/** `url()`s of inlined stylesheets are relative to their own file: make them so to `file`. */
+const rebaseInlined = (file: string): object => ({
+  postcssPlugin: 'soroe-rebase-urls',
+  OnceExit(css: { walkDecls: (fn: (d: Declaration) => void) => void }) {
+    css.walkDecls((decl) => {
+      const from = decl.source?.input?.file;
+      if (from !== undefined && from !== file && decl.value.includes('url('))
+        decl.value = rebaseUrls(decl.value, dirname(from), dirname(file));
+    });
+  },
+});
+
+/** The files and folders that PostCSS plugins say they read (`dependency` / `dir-dependency`). */
+function dependencies(messages: Record<string, unknown>[]): Pick<Style, 'files' | 'dirs'> {
+  const files: string[] = [];
+  const dirs: StyleDir[] = [];
+  for (const { type, file, dir, glob } of messages) {
+    if (type === 'dependency' && typeof file === 'string') files.push(file);
+    if (type === 'dir-dependency' && typeof dir === 'string')
+      dirs.push({ dir, glob: stringOr(glob, '**/*') });
+  }
+  return { files, dirs };
+}
+
+async function runPostcss(
+  css: string,
+  file: string,
+  root: string,
+  config: PostcssConfig,
+): Promise<Style> {
+  const inlined: string[] = [];
+  const inline = postcssImport({
+    root,
+    resolve(id, basedir) {
+      const found = findCss(id, basedir);
+      if (found === undefined) throw new Error(`cannot find "${id}", imported by ${file}`);
+      return found;
+    },
+    async load(path) {
+      inlined.push(path);
+      if (!isSass(path)) return Bun.file(path).text();
+      const sass = await compileSass(path, root);
+      inlined.push(...sass.files);
+      return sass.css;
+    },
+  });
+  const plugins = [
+    ...(css.includes('@import') ? [inline] : []),
+    ...config.plugins,
+    rebaseInlined(file),
+  ];
+  const result = await config
+    .postcss(plugins)
+    .process(css, { ...config.options, from: file, to: file, map: false });
+  for (const warning of result.warnings()) log.warn(`PostCSS: ${String(warning)}`);
+  const { files, dirs } = dependencies(result.messages.filter(isRecord));
+  return { css: result.css, files: [...inlined, ...files], dirs };
+}
+
+/** The CSS of the stylesheet at `file` in the project at `root`. */
+export async function compileStyle(file: string, root: string): Promise<Style> {
+  const sass = isSass(file)
+    ? await compileSass(file, root)
+    : { css: await Bun.file(file).text(), files: [] };
+  const config = await postcssConfig(root);
+  if (config === undefined) return { ...sass, dirs: [] };
+  const style = await runPostcss(sass.css, file, root, config);
+  return { ...style, files: [...new Set([...sass.files, ...style.files])] };
+}

@@ -223,18 +223,25 @@ export async function runBeforeEach(
   context: StoryContext,
 ): Promise<() => Promise<void>> {
   const cleanups: (() => unknown)[] = [];
-  for (const hook of prepared.beforeEach) {
-    // Hooks run one after another on purpose: a later hook may rely on what an earlier one set up.
-    // oxlint-disable-next-line no-await-in-loop -- 前の beforeEach が整えたものを次が使えるよう、順番に待つ
-    const cleanup: unknown = await hook(hookContext(context));
-    if (typeof cleanup === 'function') cleanups.push(() => Reflect.apply(cleanup, undefined, []));
-  }
-  return async () => {
-    for (const cleanup of cleanups.toReversed()) {
+  const cleanup = async (): Promise<void> => {
+    for (const undo of cleanups.toReversed()) {
       // oxlint-disable-next-line no-await-in-loop -- 片付けも逆順に 1 つずつ
-      await cleanup();
+      await undo();
     }
   };
+  try {
+    for (const hook of prepared.beforeEach) {
+      // Hooks run one after another on purpose: a later hook may rely on what an earlier one set up.
+      // oxlint-disable-next-line no-await-in-loop -- 前の beforeEach が整えたものを次が使えるよう、順番に待つ
+      const undo: unknown = await hook(hookContext(context));
+      if (typeof undo === 'function') cleanups.push(() => Reflect.apply(undo, undefined, []));
+    }
+  } catch (error) {
+    // The story won't render: undo what the hooks before the failed one did
+    await cleanup();
+    throw error;
+  }
+  return cleanup;
 }
 
 /** Runs `afterEach` hooks story → meta → preview (the reverse of `beforeEach`), one at a time. */

@@ -17,3 +17,8 @@ export function asset(file: string): string {
 export function resolveRoute(path: string, params: Record<string, string> = {}): string {
   return resolve(path, params);
 }
+
+/** The catalog has no routes, so no path matches one. */
+export function match(_url: string | URL): Promise<null> {
+  return Promise.resolve(null);
+}

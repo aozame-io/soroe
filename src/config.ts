@@ -19,7 +19,7 @@ import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toRefConfigs, toRefs, type Ref } from './refs';
-import { resolveStaticDirs, type StaticDir } from './staticDirs';
+import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
 import { mcpEndpoint } from './tools/mcpHttp';
@@ -195,7 +195,11 @@ export async function loadConfig(
     user.features ?? {},
     user.managerMode ?? 'light',
   );
-  const staticDirs = await resolveStaticDirs(user.staticDirs, root);
+  let staticEntries = user.staticDirs ?? (await defaultStaticDirs(root));
+  // One after another: each preset gets the list the one before it returned
+  for (const { staticDirs: hook } of addons)
+    if (hook !== undefined) staticEntries = await hook(staticEntries, join(root, '.soroe'));
+  const staticDirs = await resolveStaticDirs(staticEntries, root);
   const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
   const docsOptions = Array.isArray(user.docs) ? {} : (user.docs ?? {});
   const docs = Array.isArray(user.docs) ? user.docs : DEFAULT_DOCS;

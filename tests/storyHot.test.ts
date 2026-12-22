@@ -126,11 +126,11 @@ describe('the bunfig of the dev server', () => {
   test('our plugins go around the project ones, which are named so the cache folder finds them', () => {
     const empty = serveBunfig('', root, false);
     expect(empty).toMatch(
-      /^\[serve\.static\]\nplugins = \[".*cssModules\.ts", ".*storyHotPlugin\.ts"\]\n$/u,
+      /^\[serve\.static\]\nplugins = \[".*styles\/plugin\.ts", ".*storyHotPlugin\.ts"\]\n$/u,
     );
     const mocks = serveBunfig('', root, true);
     expect(mocks).toMatch(
-      /plugins = \[".*servePlugin\.ts", ".*cssModules\.ts", ".*storyHotPlugin\.ts"\]/u,
+      /plugins = \[".*servePlugin\.ts", ".*styles\/plugin\.ts", ".*storyHotPlugin\.ts"\]/u,
     );
     const own = serveBunfig(
       '[install]\nexact = true\n\n[serve.static]\nplugins = [\n  "./p.ts",\n  \'/abs/q.ts\',\n  "not-installed-plugin",\n]\nenv = false\n\n[test]\nroot = "."\n',

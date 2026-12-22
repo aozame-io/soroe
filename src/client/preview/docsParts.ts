@@ -126,3 +126,20 @@ export function copyButton(code: string, label = 'Copy'): HTMLButtonElement {
   });
   return button;
 }
+
+/** A button under a story (Storybook's `<Canvas additionalActions>`). */
+export type CanvasAction = { title: string; onClick: () => void };
+
+/** The buttons under a story, if it has any. */
+export function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
+  if (actions === undefined || actions.length === 0) return null;
+  const bar = h('div', { class: 'soroe-docs-actions' });
+  for (const a of actions) {
+    const button = h('button', { type: 'button' }, a.title);
+    button.addEventListener('click', () => {
+      a.onClick();
+    });
+    bar.append(button);
+  }
+  return bar;
+}

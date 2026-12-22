@@ -41,7 +41,12 @@ function enter(): { cleanup: () => void } {
   const canvas = document.createElement('div');
   document.body.append(canvas);
   return {
-    cleanup: preview.beforeEach({ parameters: {}, canvasElement: canvas, viewMode: 'story' }),
+    cleanup: preview.beforeEach({
+      id: 'kit--story',
+      parameters: {},
+      canvasElement: canvas,
+      viewMode: 'story',
+    }),
   };
 }
 

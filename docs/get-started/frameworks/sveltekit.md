@@ -15,10 +15,16 @@ plugins = ["@soroe/soroe/sveltekit/plugin"]
 ```
 
 The plugin compiles `.svelte` files and replaces `$app/navigation`, `$app/state`, `$app/stores`,
-`$app/environment`, `$app/paths` and `$app/forms`. It resolves `$lib` and the `kit.alias` entries of
+`$app/environment`, `$app/env`, `$app/manifest`, `$app/paths` and `$app/forms`. It resolves `$lib` and the `kit.alias` entries of
 `svelte.config.js`, including SvelteKit's `'name/*': 'path/*'` form. `$env/static/public` and `$env/dynamic/public` are built from the `PUBLIC_*`
 variables in `.env`; importing `$env/*/private` fails the build on purpose, so secrets never reach the
 catalog.
+
+With SvelteKit 3, `$app/env/public` has the variables that `src/env.ts` declares as `public`, checked
+with their `schema`. The values are the ones at build time (or when the dev server first reads them).
+`$app/env/private` and `$app/server` fail the build: mock the module that imports them.
+
+Files in `static/` (`kit.files.assets`) are served at the root, after those of your own `staticDirs`.
 
 As in Storybook 11, the mocks are set up in a story's `beforeEach` (there is no `parameters.sveltekit`;
 setting it is an error), and every mock goes back to its default before each story:
@@ -95,12 +101,37 @@ export const Failure: Story = {
 Stories can also be [written in Svelte](./svelte.md#writing-stories-in-svelte), in
 `*.stories.svelte` files. Import `defineMeta` from `@soroe/soroe/svelte`.
 
+## Docs pages
+
+The stories of a docs page share one document, and so one set of `$app/*` mocks. When a story sets up
+the mocks in `beforeEach` and the page shows other stories too, the page shows
+`SvelteKitMocksSharedOnDocsPageError` in place of the stories that would show the wrong state, as in
+Storybook. Render the stories of that file in iframes, where each has its own mocks:
+
+```ts file=src/lib/Subscribe.docs.stories.ts
+import { page } from '$app/state';
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import Subscribe from './Subscribe.svelte';
+
+const meta = {
+  component: Subscribe,
+  tags: ['autodocs'],
+  parameters: { docs: { story: { inline: false, height: '120px' } } },
+} satisfies Meta;
+
+export default meta;
+
+export const Newsletter: StoryObj<typeof meta> = {
+  beforeEach: () => {
+    page.url = new URL('/newsletter', globalThis.location.origin);
+  },
+};
+```
+
 A complete project lives in [`examples/sveltekit`](../../../examples/sveltekit).
 
 ## Limitations
 
 - `beforeNavigate`, `onNavigate` and `snapshot` accept callbacks but never call them.
-- `static/` is not served automatically; add `staticDirs: ['static']`.
-- On a docs page, stories that set the same mock share it. Storybook reports this with an error;
-  Soroe does not yet.
 - `$env/*/private` is refused on purpose.

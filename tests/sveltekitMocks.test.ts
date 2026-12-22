@@ -48,7 +48,12 @@ function enter(
   restoreAllMocks();
   const canvas = document.createElement('div');
   document.body.append(canvas);
-  const cleanup = preview.beforeEach({ parameters, canvasElement: canvas, viewMode });
+  const cleanup = preview.beforeEach({
+    id: 'kit--story',
+    parameters,
+    canvasElement: canvas,
+    viewMode,
+  });
   return { canvas, cleanup };
 }
 
@@ -243,8 +248,11 @@ describe('$app/paths, $app/environment', () => {
     expect(paths.resolve('/plain')).toBe('/plain');
     expect(paths.resolveRoute('/u/[id]', { id: '7' })).toBe('/u/7');
     expect(paths.resolveRoute('/u')).toBe('/u');
+    expect(await paths.match('/u/7')).toBeNull();
     expect(paths.asset('/favicon.png')).toBe('/favicon.png');
     expect([paths.base, paths.assets]).toEqual(['', '']);
+    const manifest = await import('../src/frameworks/sveltekit/mocks/manifest');
+    expect(manifest).toMatchObject({ assets: [], immutable: [], prerendered: [], routes: [] });
     expect(env).toMatchObject({ browser: true, dev: true, building: false, version: '' });
   });
 });
