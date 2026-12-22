@@ -43,7 +43,12 @@ async function violations(page: Page, frame?: string): Promise<Violation[]> {
       id,
       // ツリーの行は子の行も中に持つので、行 1 本を見る規則は当たらない。名前は自分の行の文字だけで正しく、
       // 高さは 28px ある（開いたメニューの下になると、残りの面積で小さいと言われる）
-      targets: targets.filter((at) => !ROW_RULES.has(id) || !at.startsWith('li[aria-labelledby')),
+      targets: targets.filter(
+        (at) =>
+          !(ROW_RULES.has(id) && at.startsWith('li[aria-labelledby')) &&
+          // ルーラーの数字は目盛りの飾り（aria-hidden）で、ボタンの名前ではない
+          !(id === 'label-content-name-mismatch' && at.startsWith('div[data-soroe-ruler')),
+      ),
     }))
     .filter(({ targets }) => targets.length > 0);
 }
@@ -127,6 +132,27 @@ test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', as
   await catalog.toolbar().getByRole('button').first().click();
   await expect(catalog.search()).toBeVisible();
   expect(await violations(catalog.page)).toEqual([]);
+});
+
+test('a picked color should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.page.addInitScript(() => {
+    class EyeDropper {
+      open = () => Promise.resolve({ sRGBHex: '#5b5bd6' });
+    }
+    Object.assign(globalThis, { EyeDropper });
+  });
+  await catalog.open('react', STORY);
+  await catalog.tool('Pick a color').click();
+  await expect(catalog.page.getByRole('dialog', { name: 'Picked color' })).toBeVisible();
+  expect(await violations(catalog.page)).toEqual([]);
+});
+
+test('the rulers and a guide should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.open('react', STORY);
+  await catalog.page.keyboard.press('m');
+  await catalog.preview().getByRole('button', { name: /ruler/iu }).first().press('Enter');
+  await expect(catalog.preview().getByRole('slider')).toHaveCount(1);
+  expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
 });
 
 test('a docs page should have no WCAG 2.2 AA violation', async ({ catalog }) => {
