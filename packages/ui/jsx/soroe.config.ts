@@ -16,6 +16,7 @@ export default defineConfig({
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
     '@soroe/soroe/addons/themes',
+    '@soroe/soroe/addons/i18n',
     '@soroe/soroe/addons/pseudo-states',
     '@soroe/soroe/addons/devtools',
   ],

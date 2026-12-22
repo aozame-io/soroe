@@ -3,6 +3,7 @@
 _Added after 0.0.3 ([what's new](../../whats-new.md))._
 
 ```tsx file=src/Buttons.tsx live
+import { SettingsIcon } from '@soroe/icons/react';
 import { Button, IconButton, Stack } from '@soroe/ui/react';
 
 export default function Buttons() {
@@ -12,7 +13,7 @@ export default function Buttons() {
       <Button>Cancel</Button>
       <Button tone="danger">Delete…</Button>
       <Button disabled>Publish</Button>
-      <IconButton icon="cog" label="Settings" />
+      <IconButton icon={<SettingsIcon />} label="Settings" />
     </Stack>
   );
 }

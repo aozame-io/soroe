@@ -1,7 +1,7 @@
 /** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
-import { defineComponent, h } from 'vue';
+import { defineAsyncComponent, defineComponent, h } from 'vue';
 
 import dark from '../../../docs/images/showcase-dark.png';
 import light from '../../../docs/images/showcase-light.png';
@@ -73,6 +73,14 @@ export default {
   Layout,
   enhanceApp({ app }) {
     app.component('CatalogGallery', Gallery); // docs/gallery.md
+    // docs/ui/icons.md だけで使う。全部の絵を、ほかのページでは読み込まない
+    app.component(
+      'IconList',
+      defineAsyncComponent(async () => {
+        const { IconList } = await import('./IconList');
+        return IconList;
+      }),
+    );
     app.component('UiExample', UiExample); // docs/ui/ の動く見本
   },
 } satisfies Theme;

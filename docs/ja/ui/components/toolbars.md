@@ -6,6 +6,7 @@ _0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
 [`Button`](./buttons.md) を使ってください。
 
 ```tsx file=src/PictureTools.tsx live=220
+import { EyeIcon, GridIcon, ZoomInIcon, ZoomOutIcon } from '@soroe/icons/react';
 import { Stack, ToolButton, ToolMenu, ToolSeparator } from '@soroe/ui/react';
 import { useState } from 'react';
 
@@ -17,12 +18,12 @@ export default function PictureTools() {
   return (
     <Stack>
       <Stack row gap="s" role="group" aria-label="Picture tools">
-        <ToolButton icon="zoomOut" label="Zoom out" onClick={() => setZoom(zoom - 10)} />
-        <ToolButton icon="zoomIn" label="Zoom in" onClick={() => setZoom(zoom + 10)} />
+        <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
+        <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon="grid" label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
         <ToolMenu
-          icon="eye"
+          icon={<EyeIcon />}
           label="Layers"
           items={[layer('photo', 'Photo'), layer('text', 'Text')]}
           onToggle={(id, on) =>
@@ -46,4 +47,4 @@ Tab キーは道具ごとに止まります。数が多いと、キーボード�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 9d625846c65c -->
+<!-- translated from: 1c20a1c14b08 -->

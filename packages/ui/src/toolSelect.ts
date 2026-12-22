@@ -3,7 +3,7 @@
  * `Select`. The list hangs on <body>, because the toolbar scrolls sideways and would clip it.
  */
 import { cx, h, type Child } from './dom';
-import { icon } from './icons';
+import { CHECK, CHEVRON, drawIcon } from './icons';
 
 import m from './menu.module.css';
 import s from './toolSelect.module.css';
@@ -146,7 +146,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
           if (!selected) o.onChange(it.value);
         },
       },
-      h('span', { class: m['menu-check'] }, selected ? icon('check') : null),
+      h('span', { class: m['menu-check'] }, selected ? drawIcon(CHECK) : null),
       it.content ?? it.title,
       // the space keeps the two apart in the option's name
       it.detail === undefined ? null : ' ',
@@ -222,7 +222,7 @@ export function toolSelect(
     },
     o.prefix ?? null,
     h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
-    icon('chevron', 's'),
+    drawIcon(CHEVRON, 's'),
   );
   // The toolbar was drawn again under an open list
   if (opened?.label === o.label && !opened.button.isConnected) {

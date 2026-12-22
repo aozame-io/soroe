@@ -37,7 +37,6 @@ const meta: Meta<DatePickerProps> = {
   title: '部品/DatePicker',
   component: DatePicker,
   args: {
-    locale: 'en',
     today: '2026-12-22',
     value: '2026-12-10',
   },

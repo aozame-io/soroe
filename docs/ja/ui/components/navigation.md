@@ -31,6 +31,7 @@ export default function Links() {
 `NavList` はページを並べます。ページの下にページを置けます。開いているものには `current` を付けます。
 
 ```tsx file=src/MainMenu.tsx live
+import { FileTextIcon, SettingsIcon } from '@soroe/icons/react';
 import { NavList } from '@soroe/ui/react';
 
 export default function MainMenu() {
@@ -38,11 +39,11 @@ export default function MainMenu() {
     <NavList
       label="Main menu"
       items={[
-        { title: 'Orders', href: '#orders', icon: 'docs', current: true },
+        { title: 'Orders', href: '#orders', icon: <FileTextIcon />, current: true },
         {
           title: 'Settings',
           href: '#settings',
-          icon: 'cog',
+          icon: <SettingsIcon />,
           items: [
             { title: 'Shop', href: '#settings-shop' },
             { title: 'Members', href: '#settings-members' },
@@ -180,4 +181,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 38ec665aa58f -->
+<!-- translated from: 401ccf7ee5d3 -->

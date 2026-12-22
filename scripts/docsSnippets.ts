@@ -155,6 +155,10 @@ async function main(): Promise<number> {
     const { packUi } = await import('../packages/ui/pack');
     await packUi(join(OUT, 'node_modules/@soroe/ui'));
   }
+  if ([...projects.values()].flat().some(({ body }) => body.includes('@soroe/icons/'))) {
+    const { packIcons } = await import('../packages/icons/pack');
+    await packIcons(join(OUT, 'node_modules/@soroe/icons'));
+  }
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);
     await cp(FIXTURE, dir, { recursive: true });

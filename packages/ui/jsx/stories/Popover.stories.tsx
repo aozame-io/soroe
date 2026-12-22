@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { SettingsIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
@@ -45,7 +46,7 @@ export const Default: StoryObj<PopoverProps> = {
 };
 /** 開いたままの見本。色やはみ出しを、自動の検査でも見る。 */
 export const Open: StoryObj<PopoverProps> = {
-  args: { icon: 'cog', label: 'Size' },
+  args: { icon: <SettingsIcon />, label: 'Size' },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Size' }));
     await expect(await canvas.findByRole('textbox', { name: 'Width' })).toBeVisible();

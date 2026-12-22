@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { FileIcon, FileTextIcon, FlaskIcon, LayoutIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
@@ -7,10 +8,22 @@ import { useState } from '#jsx';
 import { FormField, ListBox, RichSelect, type ListBoxProps, type ListItem } from '../index';
 
 const PLACES: ListItem[] = [
-  { id: 'canvas', title: 'Canvas', description: 'The story alone', icon: 'story', group: 'View' },
-  { id: 'docs', title: 'Docs', description: 'With its text', icon: 'docs', group: 'View' },
-  { id: 'tests', title: 'Tests', icon: 'test', group: 'More' },
-  { id: 'design', title: 'Design', icon: 'design', group: 'More', disabled: true },
+  {
+    id: 'canvas',
+    title: 'Canvas',
+    description: 'The story alone',
+    icon: <FileIcon />,
+    group: 'View',
+  },
+  {
+    id: 'docs',
+    title: 'Docs',
+    description: 'With its text',
+    icon: <FileTextIcon />,
+    group: 'View',
+  },
+  { id: 'tests', title: 'Tests', icon: <FlaskIcon />, group: 'More' },
+  { id: 'design', title: 'Design', icon: <LayoutIcon />, group: 'More', disabled: true },
 ];
 
 /**
