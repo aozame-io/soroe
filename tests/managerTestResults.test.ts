@@ -71,10 +71,10 @@ const shown = (el: HTMLElement): (string | null)[] => [
 
 test('the dot and the words follow the worst outcome', async () => {
   const label = 'Run tests to see results';
-  expect(shown(results())).toEqual(['soroe-test-dot is-unknown', '', label]);
+  expect(shown(results())).toEqual(['soroe-test-dot', '', label]);
   expect(results().hasAttribute('disabled')).toBe(true);
   expect(shown(results({ status: 'running' }))).toEqual([
-    'soroe-test-dot is-unknown is-running',
+    'soroe-test-dot is-running',
     '',
     'Testing in progress',
   ]);
