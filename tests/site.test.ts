@@ -7,7 +7,13 @@ import { join } from 'node:path';
 import { channelEnv, channels, comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
 import { OPEN_SOURCE, SAMPLES } from '../site/gallery';
-import { codePoints, pieces, unicodeRange, writeJapaneseFont } from '../site/japaneseFont';
+import {
+  codePoints,
+  linkJapaneseFont,
+  pieces,
+  unicodeRange,
+  writeJapaneseFont,
+} from '../site/japaneseFont';
 import { translationOf } from '../site/locales';
 import { DEMOS, FONT_CSS, REST_CSS } from '../site/meta';
 import { isCurrent, stamp } from '../site/translations';
@@ -272,5 +278,16 @@ describe('日本語の書体（site/japaneseFont.ts）', () => {
       expect(await Bun.file(join(dist, 'fonts', file.replaceAll('"', ''))).exists()).toBeTrue();
     }
     await rm(root, { recursive: true });
+  });
+
+  test('例のカタログの 2 つのページは、両方の CSS を読む', async () => {
+    const catalog = await mkdtemp(join(tmpdir(), 'soroe-font-'));
+    const pages = ['index.html', 'iframe.html'].map((page) => Bun.file(join(catalog, page)));
+    await Promise.all(pages.map((page) => page.write('<head></head>')));
+    await linkJapaneseFont(catalog, '/soroe/');
+    const link = (file: string): string => `<link rel="stylesheet" href="/soroe/${file}">\n`;
+    const html = `<head>${link(FONT_CSS)}${link(REST_CSS)}</head>`;
+    expect(await Promise.all(pages.map((page) => page.text()))).toEqual([html, html]);
+    await rm(catalog, { recursive: true });
   });
 });

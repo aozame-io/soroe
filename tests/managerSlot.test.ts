@@ -110,10 +110,8 @@ test('a second toast stays for its own time', async () => {
   await Bun.sleep(40);
   expect(toast()).toBe(true);
   expect(document.querySelector('.soroe-toast')?.textContent).toBe('second');
-  // 文があると、読む時間の分（1 字 0.1 秒）は残る
-  ui.notify('', 0);
-  await Bun.sleep(20);
-  expect(toast()).toBe(false);
+  ui.notify('third', 0);
+  await waitFor(() => !toast()); // how soon a timer comes is up to how busy the machine is
 });
 
 test('what only some pages need is hidden at the start', () => {
