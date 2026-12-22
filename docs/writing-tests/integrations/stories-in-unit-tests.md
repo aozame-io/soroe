@@ -77,6 +77,31 @@ and `play`. `composeStory(story, meta)` composes a single one.
   `setProjectAnnotations([addonPreview, preview])`.
 - `Primary.play({ canvasElement })` runs the play function against the element you mounted into.
 
-**Not yet supported:** `Story.run()` and the full play context (`canvas`, `userEvent`, `mount`) in
-portable stories. To run play functions with everything they expect, use
-[Vitest or bun test](./vitest.md), which render through the same pipeline as the catalog.
+## Run the whole story
+
+_Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
+
+With the renderer, a composed story can render itself: `run()` goes through loaders, `beforeEach`, the
+play function (with `canvas`, `userEvent`, `mount` and the rest) and `afterEach`, and rejects when one of
+them fails.
+
+```tsx file=src/components/ButtonRun.test.tsx
+import { expect, test } from 'bun:test';
+
+import { composeStories, setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/react';
+
+import preview from '../../.soroe/preview';
+import * as stories from './Button.stories';
+
+setProjectAnnotations(preview, { renderer });
+const { Primary } = composeStories(stories);
+
+test('primary button', async () => {
+  await Primary.run();
+  expect(document.querySelector('button')?.textContent).toBe('Save');
+});
+```
+
+The details are in the [portable stories reference](../../api/portable-stories.md#running-a-story). To run
+every story of the project without writing tests, use [Vitest or bun test](./vitest.md).

@@ -73,6 +73,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   '@storybook/addon-designs': '@soroe/soroe/addons/design',
   'storybook-addon-pseudo-states': '@soroe/soroe/addons/pseudo-states',
   'storybook-addon-remix-react-router': '@soroe/soroe/addons/react-router',
+  'storybook-addon-rtl': '@soroe/soroe/addons/rtl',
   'storybook-i18n': '@soroe/soroe/addons/i18n',
   'storybook-react-i18next': '@soroe/soroe/addons/react-i18next',
   [MSW_ADDON]: '@soroe/soroe/addons/msw',

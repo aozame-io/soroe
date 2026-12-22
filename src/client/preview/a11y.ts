@@ -8,14 +8,13 @@
  * `soroe test`, 'off' skips the check. The addon reads the rest (`config`, `options`, `context`, `rules`).
  */
 import { isRecord } from '../../guards';
-import type { A11yMode, A11yViolation } from '../channel';
+import type { A11yMode, A11yResults } from '../channel';
 
 const MODES: readonly A11yMode[] = ['error', 'todo', 'off'];
 
-type A11yRunner = (
-  root: HTMLElement,
-  parameters: Record<string, unknown>,
-) => Promise<A11yViolation[]>;
+type A11yRunner = (root: HTMLElement, parameters: Record<string, unknown>) => Promise<A11yResults>;
+
+export const NO_RESULTS: A11yResults = { violations: [], passes: [], incomplete: [] };
 
 /** Where @soroe/addon-a11y's preview puts its runner (packages/addon-a11y/src/preview.ts). */
 const RUNNER = Symbol.for('soroe.a11y.run');
@@ -40,13 +39,13 @@ export function a11yMode(parameters: Record<string, unknown>): A11yMode {
 // axe refuses to run twice at the same time, so checks wait for the previous one.
 let running: Promise<unknown> = Promise.resolve();
 
-/** Violations on the page of `root` (none without the addon). */
+/** What axe finds on the page of `root` (nothing without the addon). */
 export async function checkA11y(
   root: HTMLElement,
   parameters: Record<string, unknown>,
-): Promise<A11yViolation[]> {
+): Promise<A11yResults> {
   const run = runner();
-  if (run === undefined) return [];
+  if (run === undefined) return NO_RESULTS;
   const previous = running;
   const done = Promise.withResolvers<undefined>();
   running = done.promise;

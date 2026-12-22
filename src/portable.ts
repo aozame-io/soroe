@@ -2,20 +2,37 @@
  * Portable stories: reuse stories in unit tests (bun:test, vitest, jest).
  *
  *   import * as stories from './Button.stories';
- *   const { Primary } = composeStories(stories);
+ *   const { Primary } = composeStories(stories, { renderer });
+ *   await Primary.run();                  // renders it, runs play, stays mounted
  *   render(Primary());                    // -> React element / HTML / Node
  *   Primary.args                          // composed args
  */
 import { readAnnotations } from './annotations';
-import { createContext, prepareStory, runAfterEach, storiesOf, type CsfModule } from './compose';
+import { initialGlobalsOf } from './client/preview/previewAnnotations';
+import {
+  createContext,
+  prepareStory,
+  runAfterEach,
+  runBeforeEach,
+  storiesOf,
+  withLoaders,
+  type CsfModule,
+  type PreparedStory,
+} from './compose';
 import type { PreviewFactory } from './csfFactories';
 import { csfMeta } from './factoryTags';
-import { playExtras } from './instrument';
-import { mountNotDestructured } from './mountUtils';
+import { ensureTestApi, playExtras } from './instrument';
+import { createMounter, mountNotDestructured, NoStoryMountedError, type Mount } from './mountUtils';
+import { cleanupHooks, runEffects } from './previewHooks';
 import { composeProjectAnnotations } from './projectAnnotations';
-import type { Args, Parameters, Preview } from './types';
+import { rendererOptions } from './rendererOptions';
+import { checkAccessibility, runPlayFunction, toRenderer, withSpies } from './storyRun';
+import type { Args, Globals, Parameters, PlayContext, Preview, StoryContext } from './types';
 
-type PlayContext<TArgs> = { canvasElement: HTMLElement; args?: Partial<TArgs> | undefined };
+/** Parts of the story's context to replace: `args`, `canvasElement`, `globals`... */
+export type RunContext<TArgs = Args> = Partial<Omit<PlayContext<TArgs>, 'args'>> & {
+  args?: Partial<TArgs> | undefined;
+};
 
 export type ComposedStory<TArgs extends Args = Args> = ((extraArgs?: Partial<TArgs>) => unknown) & {
   id: string;
@@ -24,24 +41,49 @@ export type ComposedStory<TArgs extends Args = Args> = ((extraArgs?: Partial<TAr
   argTypes: Record<string, unknown>;
   parameters: Parameters;
   tags: string[];
-  /** Run the play function against an element where the story is mounted. */
-  play?: ((context: PlayContext<TArgs>) => Promise<void>) | undefined;
+  /** The preview's `initialGlobals` with the story's `globals`. */
+  globals: Globals;
+  /**
+   * Runs the whole story as the catalog does: loaders, `beforeEach`, render, `play`, `afterEach` and
+   * the accessibility check (`parameters.a11y.test: 'error'`). Needs the `renderer`. Renders into
+   * `canvasElement`, or a new element in `<body>`, and leaves the story there until the next `run()`
+   * or `load()`. As in Storybook, `args` given here replace all of the story's.
+   */
+  run: (context?: RunContext<TArgs>) => Promise<void>;
+  /**
+   * Runs the loaders and `beforeEach` (after cleaning up the story that ran before), so that the
+   * component rendered afterwards gets `loaded`.
+   */
+  load: () => Promise<void>;
+  /** Run the play function against an element where the story is mounted (default: `<body>`). */
+  play?: ((context?: RunContext<TArgs>) => Promise<void>) | undefined;
 };
 
 type ComposeOptions = {
   exportName?: string | undefined;
   preview?: Preview | undefined;
+  /** Renderer module (`import * as renderer from '@soroe/soroe/react'`): `run()` needs one. */
+  renderer?: unknown;
+  /** Render for stories without `render`. Comes with `renderer`. */
   defaultRender?: ((component: unknown, args: Args) => unknown) | undefined;
 };
 
 let globalAnnotations: Preview = {};
+let globalRenderer: unknown;
 
 /**
  * Apply the same global annotations as your preview file. Pass a list to include addon
  * previews too, in the same order as the catalog: `setProjectAnnotations([themes, preview])`.
+ * `renderer` is used by every story composed or run afterwards. Returns the composed annotations,
+ * for example to run their `beforeAll`.
  */
-export function setProjectAnnotations(preview: Preview | PreviewFactory | unknown[]): void {
+export function setProjectAnnotations(
+  preview: Preview | PreviewFactory | unknown[],
+  options: { renderer?: unknown } = {},
+): Preview {
   globalAnnotations = composeProjectAnnotations(Array.isArray(preview) ? preview : [preview]);
+  globalRenderer = options.renderer;
+  return globalAnnotations;
 }
 
 /**
@@ -61,55 +103,146 @@ function storyName(story: unknown): string | undefined {
   return typeof story === 'function' && story.name !== '' ? story.name : undefined;
 }
 
+/** Undoes what the last `run()` or `load()` set up: one story is on the page at a time, as in Storybook. */
+let cleanups: (() => unknown)[] = [];
+
+async function cleanUp(): Promise<void> {
+  const undo = cleanups.toReversed();
+  cleanups = [];
+  for (const fn of undo) {
+    // oxlint-disable-next-line no-await-in-loop -- 片付けは逆順に 1 つずつ
+    await fn();
+  }
+}
+
+/** The element a story runs in: the one given, else a new one that goes away with the story. */
+function canvasFor(given: HTMLElement | undefined): HTMLElement {
+  if (given !== undefined) return given;
+  if (typeof document === 'undefined')
+    throw new Error(
+      'Story.run() needs a DOM: use a browser, or register happy-dom / jsdom before the tests.',
+    );
+  const el = document.createElement('div');
+  document.body.append(el);
+  cleanups.push(() => {
+    el.remove();
+  });
+  return el;
+}
+
+/** The context without what a caller passed as `undefined`. */
+function definedOnly(context: Readonly<Record<string, unknown>>): Partial<PlayContext> {
+  return Object.fromEntries(Object.entries(context).filter(([, v]) => v !== undefined));
+}
+
+async function runPortable(
+  prepared: PreparedStory,
+  rendererModule: unknown,
+  globals: Globals,
+  extra: Partial<PlayContext>,
+): Promise<void> {
+  if (rendererModule === undefined)
+    throw new Error(
+      `Story "${prepared.name}": run() needs the project's renderer. Pass it once with \`setProjectAnnotations(preview, { renderer })\`, where \`import * as renderer from '@soroe/soroe/react'\` (or your renderer).`,
+    );
+  const renderer = toRenderer(rendererModule);
+  await cleanUp();
+  const canvasElement = canvasFor(extra.canvasElement);
+  const { args = withSpies(prepared), ...over } = extra;
+  const testApi = await ensureTestApi();
+  testApi.resetMocks(prepared.parameters, args);
+  const context = await withLoaders(prepared, {
+    ...createContext(prepared, args, globals, canvasElement),
+    ...over,
+    canvasElement,
+  });
+  const undoBeforeEach = await runBeforeEach(prepared, context);
+  cleanups.push(undoBeforeEach, () => {
+    renderer.unmount(canvasElement);
+    cleanupHooks();
+  });
+  const mounter = createMounter(
+    prepared,
+    context,
+    async (storyFn) => {
+      await renderer.render(storyFn, canvasElement, context);
+      runEffects();
+    },
+    canvasElement,
+  );
+  if (prepared.play === undefined || !prepared.usesMount) await mounter.renderStory();
+  await runPlayFunction(prepared, context, mounter.mount, over);
+  if (!mounter.mounted) throw new NoStoryMountedError();
+  await runAfterEach(prepared, context);
+  await checkAccessibility(prepared, canvasElement);
+}
+
 export function composeStory<TArgs extends Args = Args>(
   story: unknown,
   meta: unknown,
   options: ComposeOptions = {},
 ): ComposedStory<TArgs> {
   const exportName = options.exportName ?? storyName(story) ?? 'Story';
+  const preview = options.preview ?? globalAnnotations;
+  const renderer = options.renderer ?? globalRenderer;
   const prepared = prepareStory(
     exportName,
     story,
     meta,
-    options.preview ?? globalAnnotations,
+    preview,
     readAnnotations(meta).title ?? 'Composed',
-    { defaultRender: options.defaultRender },
+    {
+      ...(renderer === undefined ? {} : rendererOptions(toRenderer(renderer))),
+      ...(options.defaultRender === undefined ? {} : { defaultRender: options.defaultRender }),
+    },
   );
   const { play } = prepared;
-  const run = (extraArgs: Partial<TArgs> = {}): unknown =>
-    prepared.unboundStoryFn(
-      createContext(prepared, { ...prepared.initialArgs, ...extraArgs }, {}, detachedElement()),
-    );
-  return Object.assign(run, {
+  const initialGlobals = initialGlobalsOf(preview);
+  // What the loaders returned at the last `load()`: later renders of this story get it
+  let loaded: StoryContext['loaded'];
+  const contextFor = (args: Partial<TArgs> | undefined, el: HTMLElement): StoryContext => ({
+    ...createContext(prepared, { ...prepared.initialArgs, ...args }, initialGlobals, el),
+    ...(loaded === undefined ? {} : { loaded }),
+  });
+  const render = (extraArgs: Partial<TArgs> = {}): unknown =>
+    prepared.unboundStoryFn(contextFor(extraArgs, detachedElement()));
+  return Object.assign(render, {
     id: prepared.id,
     storyName: prepared.name,
     args: prepared.initialArgs,
     argTypes: prepared.argTypes,
     parameters: prepared.parameters,
     tags: prepared.tags,
+    globals: { ...initialGlobals, ...prepared.storyGlobals },
+    run: (context: RunContext<TArgs> = {}): Promise<void> =>
+      runPortable(
+        prepared,
+        options.renderer ?? globalRenderer,
+        initialGlobals,
+        definedOnly(context),
+      ),
+    load: async (): Promise<void> => {
+      await cleanUp();
+      const context = await withLoaders(prepared, contextFor({}, detachedElement()));
+      cleanups.push(await runBeforeEach(prepared, context));
+      ({ loaded } = context);
+    },
     play:
       play === undefined
         ? undefined
-        : async ({ canvasElement, args }: PlayContext<TArgs>): Promise<void> => {
-            const ctx = createContext(
-              prepared,
-              { ...prepared.initialArgs, ...args },
-              {},
-              canvasElement,
-            );
-            const extras = await playExtras(canvasElement);
-            await play({
-              ...ctx,
-              ...extras,
-              // The caller has already mounted the story into canvasElement, so `mount` only hands back `canvas`.
-              mount: prepared.usesMount
-                ? () => Promise.resolve(extras.canvas)
-                : mountNotDestructured,
-              step: async (_label, fn) => {
-                await fn();
-              },
-            });
-            await runAfterEach(prepared, ctx);
+        : async (extra: RunContext<TArgs> = {}): Promise<void> => {
+            const canvasElement = extra.canvasElement ?? document.body;
+            const { args: _args, ...over } = definedOnly(extra);
+            const context: StoryContext = { ...contextFor(extra.args, canvasElement), ...over };
+            // The caller has already mounted the story into canvasElement, so `mount` only hands back `canvas`.
+            const mount: Mount = prepared.usesMount
+              ? async () => {
+                  const { canvas } = await playExtras(canvasElement);
+                  return canvas;
+                }
+              : mountNotDestructured;
+            await runPlayFunction(prepared, context, mount, over);
+            await runAfterEach(prepared, context);
           },
   });
 }

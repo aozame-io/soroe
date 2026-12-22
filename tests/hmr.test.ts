@@ -16,6 +16,18 @@ let view: Bun.WebView;
 const story = (text: string) =>
   `export default { title: 'Hot' };\nexport const Story = { render: () => '<p id="msg">${text}</p>' };\n`;
 
+/**
+ * Bun drops an update made before the page has subscribed ("s…" on the HMR socket), and on a slow
+ * machine the story can be on screen before that. So the tests save only once `__subscribed` is set.
+ */
+const WATCH_SUBSCRIBE = `{
+  const send = WebSocket.prototype.send;
+  WebSocket.prototype.send = function (data) {
+    send.call(this, data);
+    if (this.url.endsWith('/_bun/hmr') && String(data).startsWith('s')) globalThis.__subscribed = true;
+  };
+}`;
+
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-hmr-'));
   await Bun.write(join(dir, 'src/Hot.stories.ts'), story('before'));
@@ -30,6 +42,9 @@ beforeAll(async () => {
     width: 1024,
     height: 768,
   });
+  await view.navigate('about:blank');
+  await view.cdp('Page.enable');
+  await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: WATCH_SUBSCRIBE });
 });
 afterAll(async () => {
   view.close();
@@ -52,6 +67,7 @@ const IFRAME = 'document.querySelector("iframe")?.contentWindow';
 test('standalone preview: a saved story re-renders without a page reload', async () => {
   await view.navigate(`${srv.url}iframe.html?id=hot--story`);
   await until(`document.querySelector("#msg")?.textContent === "before"`);
+  await until('globalThis.__subscribed === true');
   await view.evaluate('globalThis.__marker = 1');
   await Bun.write(join(dir, 'src/Hot.stories.ts'), story('after'));
   await until(`document.querySelector("#msg")?.textContent === "after"`);
@@ -63,6 +79,7 @@ test('inside the manager: the story is selected again without a reload', async (
   await srv.rebuild();
   await view.navigate(`${srv.url}?path=/story/hot--story`);
   await until(`${IFRAME}?.document.querySelector("#msg")?.textContent === "one"`);
+  await until(`${IFRAME}.__subscribed === true`);
   await view.evaluate(`document.querySelector("iframe").contentWindow.__marker = 2`);
   await Bun.write(join(dir, 'src/Hot.stories.ts'), story('two'));
   await until(`${IFRAME}?.document.querySelector("#msg")?.textContent === "two"`);

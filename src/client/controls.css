@@ -1,0 +1,255 @@
+/* The controls table: the Controls panel, and <Controls> on docs pages (which map their colors to these variables) */
+.soroe-controls {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.soroe-controls th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.soroe-controls td {
+  padding: 8px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.soroe-controls tr.is-changed .soroe-col-name span:first-child {
+  color: var(--accent);
+}
+
+.soroe-controls tr.is-changed .soroe-col-name span:first-child::after {
+  content: " •";
+}
+
+.soroe-category td {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  background: var(--surface-2);
+}
+
+.soroe-col-name {
+  width: 18%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.soroe-col-desc {
+  width: 30%;
+  color: var(--muted);
+}
+
+.soroe-col-default {
+  width: 14%;
+  color: var(--muted);
+}
+
+.soroe-col-control {
+  width: 48%;
+}
+
+.soroe-controls.is-expanded .soroe-col-control {
+  width: 34%;
+}
+
+.soroe-controls:not(.is-expanded) .soroe-col-name {
+  width: 30%;
+}
+
+.soroe-col-reset {
+  width: 36px;
+  text-align: right;
+}
+
+.soroe-required {
+  margin-left: 2px;
+  color: var(--danger);
+}
+
+.soroe-type code {
+  display: inline-block;
+  padding: 0 4px;
+  margin-top: 2px;
+  font-size: 11px;
+  background: var(--surface-2);
+  border-radius: 3px;
+}
+
+.soroe-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.soroe-icon-btn:hover {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
+/* Per-arg reset: only for changed rows (hidden also removes it from the tab order) */
+tbody tr:not(.is-changed) .soroe-col-reset .soroe-icon-btn {
+  visibility: hidden;
+}
+
+.soroe-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 5px 8px;
+  color: var(--input-text, inherit);
+  outline: none;
+  background: var(--input-bg, var(--surface));
+  border: 1px solid var(--input-border, var(--border));
+  border-radius: var(--input-radius, 4px);
+}
+
+.soroe-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.soroe-input.is-invalid {
+  border-color: var(--danger);
+}
+
+.soroe-json {
+  font-family: var(--mono);
+  font-size: 12px;
+  resize: vertical;
+}
+
+select.soroe-input[multiple] {
+  min-height: 80px;
+}
+
+.soroe-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.soroe-range-value {
+  min-width: 32px;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+input[type="range"].soroe-input {
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.soroe-color input[type="color"] {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.soroe-color .soroe-input {
+  max-width: 140px;
+  font-family: var(--mono);
+}
+
+.soroe-swatch {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.soroe-switch {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.soroe-switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.soroe-switch-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  background: var(--boolean-bg, var(--border));
+  border-radius: 99px;
+  transition: background 0.15s;
+}
+
+.soroe-switch-track::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  transition: transform 0.15s;
+}
+
+.soroe-switch input:checked + .soroe-switch-track {
+  background: var(--boolean-selected-bg, var(--accent));
+}
+
+.soroe-switch input:checked + .soroe-switch-track::after {
+  transform: translateX(14px);
+}
+
+.soroe-switch input:focus-visible + .soroe-switch-track {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.soroe-switch-label {
+  color: var(--muted);
+}
+
+.soroe-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.soroe-options.is-inline {
+  flex-flow: row wrap;
+  gap: 4px 14px;
+}
+
+.soroe-option {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.soroe-option input {
+  margin: 0;
+  accent-color: var(--accent);
+}

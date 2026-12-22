@@ -13,6 +13,7 @@ import type { IndexEntry } from '../../types';
  */
 import { dedent, highlightInto } from '../highlight';
 import { t } from '../i18n';
+import type { TableSettings } from '../preview/argTypesTables';
 import { componentDescription, sourceShown, subtitleOf } from '../preview/docs';
 import type { StoryFrame } from '../preview/docsFrame';
 import { type CanvasAction, copyButton } from '../preview/docsParts';
@@ -175,14 +176,20 @@ export const Stories = block((props: { title?: string; includePrimary?: boolean 
   return out;
 });
 
-/** Args table. Same as `<Controls>` here: values are edited in the story's Controls panel. */
-export const ArgTypes = block((props: Of): Node => {
+/** The args table, to read. `include`, `exclude` and `sort` default to `parameters.docs.argTypes`. */
+export const ArgTypes = block((props: Of & TableSettings): Node => {
   const story = storyOf(props.of, '<ArgTypes>');
-  return story instanceof HTMLElement ? story : activeScope().argsTable(story);
+  return story instanceof HTMLElement ? story : activeScope().argsTable(story, props);
 });
 
-/** Storybook's interactive table; here the same table as `<ArgTypes>` (edit values in the Controls panel). */
-export const Controls = block((props: Of): Node => ArgTypes(props));
+/**
+ * The args table with an input for each arg: the story renders again as the reader edits.
+ * `include`, `exclude` and `sort` default to `parameters.docs.controls`.
+ */
+export const Controls = block((props: Of & TableSettings): Node => {
+  const story = storyOf(props.of, '<Controls>');
+  return story instanceof HTMLElement ? story : activeScope().controls(story, props);
+});
 
 export const Source = block((props: Of & { code?: string; language?: string }): Node => {
   let { code } = props;

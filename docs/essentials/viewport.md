@@ -41,5 +41,21 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` removes the tool for some stories.
 
-**Not yet supported:** the device lists Storybook exports (`INITIAL_VIEWPORTS`, `MINIMAL_VIEWPORTS`);
-write the options you need.
+## Device lists
+
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
+
+`@soroe/soroe/viewport` exports the lists Storybook has in `storybook/viewport`: `MINIMAL_VIEWPORTS` (the
+default menu) and `INITIAL_VIEWPORTS`, with phones and tablets such as `iphone14` or `ipad11p`.
+
+```tsx file=.soroe/preview.tsx project=devices
+import type { Preview } from '@soroe/soroe';
+import { INITIAL_VIEWPORTS } from '@soroe/soroe/viewport';
+
+const preview: Preview = {
+  parameters: { viewport: { options: INITIAL_VIEWPORTS } },
+  initialGlobals: { viewport: { value: 'ipad11p', isRotated: false } },
+};
+
+export default preview;
+```

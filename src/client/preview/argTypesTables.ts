@@ -7,7 +7,7 @@ import { filterArgTypes, sortArgTypes, toSort } from '../../argTypes';
 import type { PreparedStory } from '../../compose';
 import { csfMeta, unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
-import type { ArgType, ArgTypes, Args, Parameters, RendererModule } from '../../types';
+import type { ArgTypes, Args, Parameters, RendererModule } from '../../types';
 import { t } from '../i18n';
 import { argsTable, h } from './docsParts';
 
@@ -38,18 +38,35 @@ function extracted(parameters: Parameters, component: unknown, renderer: Extract
   return isRecord(out) ? (out as ArgTypes) : {};
 }
 
-function table(argTypes: ArgTypes, args: Args, settings: Record<string, unknown>): HTMLElement {
-  const rows = filterArgTypes(
-    argTypes,
-    descriptor(settings['include']),
-    descriptor(settings['exclude']),
-  );
-  const sorted = sortArgTypes(Object.entries(rows), toSort(settings['sort']));
-  const ordered: Record<string, ArgType> = Object.fromEntries(sorted);
-  const out = argsTable(ordered, args);
-  return out.childElementCount === 0
-    ? h('p', { class: 'soroe-docs-empty' }, t('No inputs found for this component.'))
-    : out;
+/** `include`, `exclude` and `sort` of Storybook's `<ArgTypes>` and `<Controls>`. */
+export type TableSettings = { include?: unknown; exclude?: unknown; sort?: unknown };
+
+/** A block's props, else `parameters.docs.argTypes` / `parameters.docs.controls`. */
+export function tableSettings(
+  parameters: Parameters,
+  block: 'argTypes' | 'controls',
+  given: TableSettings,
+): TableSettings {
+  const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
+  const own: TableSettings = isRecord(docs[block]) ? docs[block] : {};
+  return {
+    include: given.include ?? own.include,
+    exclude: given.exclude ?? own.exclude,
+    sort: given.sort ?? own.sort,
+  };
+}
+
+export function rowsOf(argTypes: ArgTypes, settings: TableSettings): ArgTypes {
+  const rows = filterArgTypes(argTypes, descriptor(settings.include), descriptor(settings.exclude));
+  return Object.fromEntries(sortArgTypes(Object.entries(rows), toSort(settings.sort)));
+}
+
+export const noInputs = (): HTMLElement =>
+  h('p', { class: 'soroe-docs-empty' }, t('No inputs found for this component.'));
+
+function table(argTypes: ArgTypes, args: Args, settings: TableSettings): HTMLElement {
+  const out = argsTable(rowsOf(argTypes, settings), args);
+  return out.childElementCount === 0 ? noInputs() : out;
 }
 
 function tabs(panels: [string, HTMLElement][]): HTMLElement {
@@ -75,41 +92,35 @@ function tabs(panels: [string, HTMLElement][]): HTMLElement {
   return wrap;
 }
 
-export function docsArgTypes(o: {
-  argTypes: ArgTypes;
-  args: Args;
-  parameters: Parameters;
-  component: unknown;
-  subcomponents: unknown;
-  extractArgTypes?: Extract;
-}): HTMLElement {
-  const docs = isRecord(o.parameters['docs']) ? o.parameters['docs'] : {};
-  const settings = isRecord(docs['argTypes']) ? docs['argTypes'] : {};
-  const main = table(o.argTypes, o.args, settings);
-  const subs = isRecord(o.subcomponents) ? Object.entries(o.subcomponents) : [];
+/** `main` next to a tab for each of the meta's `subcomponents` (only `main` when there are none). */
+export function argTypesTabs(
+  prepared: Pick<PreparedStory, 'component' | 'parameters'>,
+  mod: Record<string, unknown>,
+  settings: TableSettings,
+  main: HTMLElement,
+  extractArgTypes?: Extract,
+): HTMLElement {
+  const meta = unwrapFactory(csfMeta(mod));
+  const subcomponents = isRecord(meta) ? meta['subcomponents'] : undefined;
+  const subs = isRecord(subcomponents) ? Object.entries(subcomponents) : [];
   if (subs.length === 0) return main;
   return tabs([
-    [componentName(o.component) ?? t('Main'), main],
+    [componentName(prepared.component) ?? t('Main'), main],
     ...subs.map(([name, c]): [string, HTMLElement] => [
       name,
-      table(extracted(o.parameters, c, o.extractArgTypes), {}, settings),
+      table(extracted(prepared.parameters, c, extractArgTypes), {}, settings),
     ]),
   ]);
 }
 
-/** The table for a prepared story of a CSF module (subcomponents come from its meta). */
+/** The read-only table for a prepared story of a CSF module (subcomponents come from its meta). */
 export function storyArgTypes(
-  prepared: PreparedStory,
+  prepared: Pick<PreparedStory, 'argTypes' | 'initialArgs' | 'component' | 'parameters'>,
   mod: Record<string, unknown>,
   extractArgTypes?: Extract,
+  given: TableSettings = {},
 ): HTMLElement {
-  const meta = unwrapFactory(csfMeta(mod));
-  return docsArgTypes({
-    argTypes: prepared.argTypes,
-    args: prepared.initialArgs,
-    parameters: prepared.parameters,
-    component: prepared.component,
-    subcomponents: isRecord(meta) ? meta['subcomponents'] : undefined,
-    extractArgTypes,
-  });
+  const settings = tableSettings(prepared.parameters, 'argTypes', given);
+  const main = table(prepared.argTypes, prepared.initialArgs, settings);
+  return argTypesTabs(prepared, mod, settings, main, extractArgTypes);
 }

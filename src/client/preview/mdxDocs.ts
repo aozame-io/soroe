@@ -10,7 +10,10 @@ import { append, reactIslands } from '../mdx/jsx-runtime';
 import { showScope, withScope, type MdxScope, type Resolved } from '../mdx/scope';
 import { createSlugger } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
-import { mountInOrder, mountStory, section, type DocsOptions, type Mounted } from './docs';
+import { prepareDocsStory, section, type DocsOptions, type DocsPage } from './docs';
+import { createDocsArgs } from './docsArgs';
+import { storyControls } from './docsControls';
+import { mountStories, type Mounted } from './docsMount';
 import { createUseOf, docsContext } from './docsOf';
 import { toError } from './dom';
 import { originalSource } from './storySources';
@@ -123,14 +126,15 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   const find = resolver(files);
   const csfOf = (e: IndexEntry): CsfFile | undefined =>
     files.find((f) => f.importPath === e.importPath);
-  const optionsFor = (e: IndexEntry): DocsOptions | undefined => {
+  const args = createDocsArgs(o.edits);
+  const optionsFor = (e: IndexEntry): DocsPage | undefined => {
     const f = csfOf(e);
-    return f === undefined ? undefined : { ...o, mod: f.mod, entry: e };
+    return f === undefined ? undefined : { ...o, mod: f.mod, entry: e, args };
   };
   // A docs.page template is attached to the file whose page it is
   let attached: Resolved | undefined =
     o.page === undefined || files[0] === undefined ? undefined : { kind: 'csf', ...files[0] };
-  const stories: { section: NonNullable<ReturnType<typeof section>>; options: DocsOptions }[] = [];
+  const stories: Parameters<typeof mountStories>[0] = [];
   const components: { el: HTMLElement; render: () => unknown; ctx: StoryContext }[] = [];
   const pending: Promise<void>[] = [];
   const ofOptions = {
@@ -152,15 +156,21 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
       const options = optionsFor(e);
       const s = options === undefined ? undefined : section(options, e, show);
       if (options === undefined || s === undefined) return document.createElement('div');
-      stories.push({ section: s, options });
+      stories.push({ section: s, page: options });
       return s.el;
     },
-    argsTable: (e) => {
+    argsTable: (e, settings) => {
       const options = optionsFor(e);
-      const prepared = options === undefined ? undefined : section(options, e)?.prepared;
+      const prepared = options === undefined ? undefined : prepareDocsStory(options, e);
       return prepared === undefined || options === undefined
         ? document.createElement('div')
-        : storyArgTypes(prepared, options.mod, options.renderer.extractArgTypes);
+        : storyArgTypes(prepared, options.mod, options.renderer.extractArgTypes, settings);
+    },
+    controls: (e, settings) => {
+      const options = optionsFor(e);
+      return options === undefined
+        ? document.createElement('div')
+        : storyControls(options, prepareDocsStory(options, e), settings);
     },
     source: (e) => originalSource(e),
     mountComponent: (el, render) => {
@@ -202,10 +212,11 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   const stopToc = toc === undefined ? undefined : addTableOfContents(article, toc);
 
   const mounted = [
-    ...(await mountInOrder(stories.map((s) => () => mountStory(s.options, s.section)))),
+    ...(await mountStories(stories)),
     ...(await Promise.all(components.map((c) => mountComponent(o.renderer, c)))),
   ];
   return () => {
+    args.stop();
     stopToc?.();
     showScope(undefined);
     islands?.cleanup();

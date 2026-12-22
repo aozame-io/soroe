@@ -11,7 +11,7 @@ import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
-import { debounce, h } from './dom';
+import { h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
@@ -19,6 +19,7 @@ import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLa
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import { refLoginBlocks } from './refLogin';
 import {
   isShowingRef,
   loadRefs,
@@ -31,6 +32,7 @@ import {
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { rowMenuButton } from './rowMenu';
+import { listenToSearch } from './search';
 import { registerSettings } from './settings';
 import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
@@ -44,7 +46,7 @@ import { installTagFilter } from './tagFilterPanel';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
 import { renderToolbar } from './toolbar';
-import { banner, iframe, labelUi, search, sidebarBody } from './ui';
+import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
 
@@ -129,6 +131,7 @@ const app: App = {
           app.renderSidebar();
         },
       }),
+      ...(state.query === '' ? refLoginBlocks(() => void onSignedIn()) : []),
     );
   },
   renderPanel: () => {
@@ -161,30 +164,7 @@ globalThis.addEventListener('popstate', () => {
     app.select(state.selectedId, false);
 });
 
-// ---------- sidebar search ----------
-search.addEventListener(
-  'input',
-  debounce(() => {
-    state.query = search.value;
-    app.renderSidebar();
-  }, 60),
-);
-search.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    // Prefer a story over a docs page. A selector list matches in document order, so query twice.
-    const first =
-      sidebarBody.querySelector<HTMLElement>('.soroe-leaf.is-story') ??
-      sidebarBody.querySelector<HTMLElement>('.soroe-leaf');
-    const id = first?.dataset['id'];
-    if (id !== undefined) app.select(id);
-  } else if (e.key === 'Escape') {
-    search.value = '';
-    state.query = '';
-    app.renderSidebar();
-    search.blur();
-  }
-});
-
+listenToSearch(app);
 listenToResizer();
 listenToSidebarResizer(app);
 
@@ -199,6 +179,18 @@ listenToPreview((msg, ev) => {
 // ---------- index & live reload ----------
 async function loadIndex(): Promise<void> {
   state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
+}
+
+/** The story the page was opened with, while it is not in the index (its catalog needs a login). */
+let awaited: { id: string; shown: string | undefined } | undefined;
+
+/** The reader closed the login window of a composed catalog. */
+async function onSignedIn(): Promise<void> {
+  await loadRefs();
+  await loadIndex();
+  app.renderSidebar();
+  // Go to the story of the link, unless the reader has moved on meanwhile
+  if (awaited !== undefined && awaited.shown === state.selectedId) app.select(awaited.id);
 }
 
 async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
@@ -274,8 +266,13 @@ export async function boot(): Promise<void> {
   await loadIndex();
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();
-  if (state.selectedId === undefined) state.selectedId = firstEntryId();
-  else if (!(state.selectedId in state.index.entries)) state.selectedId = firstStoryId();
+  if (state.selectedId === undefined) {
+    state.selectedId = firstEntryId();
+  } else if (!(state.selectedId in state.index.entries)) {
+    const id = state.selectedId;
+    state.selectedId = firstStoryId();
+    awaited = { id, shown: state.selectedId };
+  }
   if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
   else app.select(state.selectedId, false);
   applyViewport();

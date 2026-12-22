@@ -1,8 +1,9 @@
 /** Docs args tables: `parameters.docs.argTypes` and `subcomponents` tabs (Storybook's `<ArgTypes>`). */
 import { describe, expect, test } from 'bun:test';
 
-import { docsArgTypes, storyArgTypes } from '../src/client/preview/argTypesTables';
+import { storyArgTypes } from '../src/client/preview/argTypesTables';
 import { prepareStory } from '../src/compose';
+import type { ArgTypes } from '../src/types';
 import { setupDom } from './dom';
 
 setupDom();
@@ -15,11 +16,20 @@ const ARG_TYPES = {
 const names = (el: Element): string[] =>
   [...el.querySelectorAll('tbody tr td:first-child code')].map((c) => c.textContent);
 
+type Table = {
+  argTypes: ArgTypes;
+  parameters: Record<string, unknown>;
+  component: unknown;
+  subcomponents: unknown;
+  extractArgTypes?: (component: unknown) => ArgTypes | undefined;
+};
+const docsArgTypes = ({ subcomponents, extractArgTypes, ...story }: Table): HTMLElement =>
+  storyArgTypes({ ...story, initialArgs: {} }, { default: { subcomponents } }, extractArgTypes);
+
 describe('docs args tables', () => {
   test('include / exclude / sort from parameters.docs.argTypes', () => {
     const plain = docsArgTypes({
       argTypes: ARG_TYPES,
-      args: {},
       parameters: {},
       component: undefined,
       subcomponents: undefined,
@@ -27,7 +37,6 @@ describe('docs args tables', () => {
     expect(names(plain)).toEqual(['zeta', 'alpha', 'beta']);
     const tuned = docsArgTypes({
       argTypes: ARG_TYPES,
-      args: {},
       parameters: {
         docs: { argTypes: { exclude: /^z/u, sort: 'alpha', include: ['alpha', 'beta', 'zeta'] } },
       },
@@ -45,7 +54,6 @@ describe('docs args tables', () => {
         own: {},
         size: { name: 'size', table: { category: 'attributes' } },
       },
-      args: {},
       parameters: {},
       component: 'ui-button',
       subcomponents: undefined,
@@ -57,7 +65,6 @@ describe('docs args tables', () => {
   test("a subcomponent's rows come from the renderer when the docs parameter says nothing", () => {
     const el = docsArgTypes({
       argTypes: {},
-      args: {},
       parameters: {},
       component: 'ui-list',
       subcomponents: { Item: 'ui-item' },
@@ -77,7 +84,6 @@ describe('docs args tables', () => {
     const Icon = { displayName: 'Icon' };
     const el = docsArgTypes({
       argTypes: ARG_TYPES,
-      args: {},
       parameters: {
         docs: {
           extractArgTypes: (c: unknown) => (c === Icon ? { size: { name: 'size' } } : undefined),
@@ -101,7 +107,6 @@ describe('docs args tables', () => {
     const tabsOf = (component: unknown): string | null | undefined =>
       docsArgTypes({
         argTypes: {},
-        args: {},
         parameters: {},
         component,
         subcomponents: { Sub: {} },

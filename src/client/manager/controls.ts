@@ -1,4 +1,4 @@
-/** The Controls panel: one row per arg, grouped by `table.category`. */
+/** The controls table (the Controls panel, `<Controls>` on docs pages): one row per arg, grouped by `table.category`. */
 import {
   type ArgTypesSort,
   groupByCategory,
@@ -22,6 +22,8 @@ export type ControlsProps = {
   globals: Globals;
   onChange: (patch: Args) => void;
   onReset: (keys?: string[]) => void;
+  /** Keeps the ids of several tables on one page apart. */
+  idPrefix?: string;
 };
 
 /** Same comparison the panel uses to mark a row as changed. */
@@ -37,7 +39,12 @@ function typeSummary(at: ArgType): string {
 }
 
 function resetButton(title: string, onClick: () => void): HTMLElement {
-  return h('button', { class: 'soroe-icon-btn', title, onClick }, icon('reset'));
+  const button = h('button', { class: 'soroe-icon-btn', title }, icon('reset'));
+  button.addEventListener('click', () => {
+    button.focus(); // Safari leaves the focus in the input, which would then keep its old value
+    onClick();
+  });
+  return button;
 }
 
 function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTMLElement {
@@ -47,7 +54,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
   const type = typeSummary(at);
   return h(
     'tr',
-    { class: changed ? 'is-changed' : '' },
+    { class: changed ? 'is-changed' : '', 'data-arg': key },
     h(
       'td',
       { class: 'soroe-col-name' },
@@ -74,7 +81,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
     h(
       'td',
       { class: 'soroe-col-control' },
-      controlFor(key, at, value, (v) => p.onChange({ [key]: v })),
+      controlFor(key, at, value, (v) => p.onChange({ [key]: v }), p.idPrefix),
     ),
     h(
       'td',
@@ -86,12 +93,35 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
 }
 
 /** Rows the panel shows: hidden tables and unmet `if` conditions are left out. */
-export function visibleRows(
-  p: Pick<ControlsProps, 'args' | 'argTypes' | 'globals'>,
-): [string, ArgType][] {
+function visibleRows(p: Pick<ControlsProps, 'args' | 'argTypes' | 'globals'>): [string, ArgType][] {
   return Object.entries(p.argTypes).filter(
     ([, at]) => at.table?.disable !== true && includeConditionalArg(at, p.args, p.globals),
   );
+}
+
+const rowKeys = (rows: [string, ArgType][]): string => rows.map(([k]) => k).join(',');
+
+/**
+ * While the user is typing in a control, the table stays (and with it the focus): only the "changed"
+ * markers are refreshed. Returns false when the table must be drawn again: nobody is typing, or an
+ * `if` condition changed which rows are shown.
+ */
+export function keepWhileTyping(
+  table: HTMLElement | null,
+  p: Pick<ControlsProps, 'args' | 'initialArgs' | 'argTypes' | 'globals'>,
+): boolean {
+  const { activeElement: focused } = document;
+  // A button (reset, swatch) changes the inputs from outside, so they are drawn again.
+  const typing =
+    table?.contains(focused) === true &&
+    !(focused instanceof HTMLButtonElement) &&
+    table.dataset['rows'] === rowKeys(visibleRows(p));
+  if (!typing) return false;
+  for (const tr of table.querySelectorAll<HTMLElement>('tbody tr[data-arg]')) {
+    const key = tr.dataset['arg'] ?? '';
+    tr.classList.toggle('is-changed', isChanged(p.args[key], p.initialArgs[key]));
+  }
+  return true;
 }
 
 function controlsOptions(options: unknown): {
@@ -148,7 +178,7 @@ export function renderControls(p: ControlsProps): HTMLElement {
     'table',
     {
       class: expanded ? 'soroe-controls is-expanded' : 'soroe-controls',
-      'data-rows': rows.map(([k]) => k).join(','),
+      'data-rows': rowKeys(rows),
     },
     h('thead', null, head),
   );

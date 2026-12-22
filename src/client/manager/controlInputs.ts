@@ -25,6 +25,7 @@ function label(config: ControlConfig, option: unknown): string {
 }
 
 function booleanInput({ id, value, set }: Input): HTMLElement {
+  const words = h('span', { class: 'soroe-switch-label' }, value === true ? 'True' : 'False');
   return h(
     'label',
     { class: 'soroe-switch' },
@@ -32,10 +33,13 @@ function booleanInput({ id, value, set }: Input): HTMLElement {
       type: 'checkbox',
       id,
       checked: value === true,
-      onChange: (e) => set(checkedOf(e)),
+      onChange: (e) => {
+        words.textContent = checkedOf(e) ? 'True' : 'False';
+        set(checkedOf(e));
+      },
     }),
     h('span', { class: 'soroe-switch-track' }),
-    h('span', { class: 'soroe-switch-label' }, value === true ? 'True' : 'False'),
+    words,
   );
 }
 
@@ -130,10 +134,11 @@ function selectInput({ id, value, config, options, set }: Input): HTMLElement {
 
 function optionsInput({ id, value, config, options, set }: Input): HTMLElement {
   const isCheck = config.type.includes('check');
-  const current: unknown[] = isCheck ? (Array.isArray(value) ? (value as unknown[]) : []) : [value];
+  // Kept up to date here: the inputs stay on the page while the user goes through them
+  let current: unknown[] = isCheck ? (Array.isArray(value) ? (value as unknown[]) : []) : [value];
   const toggle = (o: unknown, on: boolean): void => {
-    if (isCheck) set(on ? [...current, o] : current.filter((x) => !Object.is(x, o)));
-    else set(o);
+    if (isCheck) current = on ? [...current, o] : current.filter((x) => !Object.is(x, o));
+    set(isCheck ? current : o);
   };
   return h(
     'div',
@@ -201,7 +206,13 @@ function configOf(control: ArgType['control']): ControlConfig | undefined {
   return typeof control === 'string' ? { type: control } : control;
 }
 
-export function controlFor(key: string, at: ArgType, value: unknown, set: Set): HTMLElement {
+export function controlFor(
+  key: string,
+  at: ArgType,
+  value: unknown,
+  set: Set,
+  idPrefix = '',
+): HTMLElement {
   if (at.action !== undefined && at.action !== false) {
     return h(
       'span',
@@ -212,5 +223,11 @@ export function controlFor(key: string, at: ArgType, value: unknown, set: Set): 
   }
   const config = configOf(at.control);
   if (config === undefined) return h('span', { class: 'soroe-muted' }, '—');
-  return INPUTS[config.type]({ id: `ctl-${key}`, value, config, options: at.options ?? [], set });
+  return INPUTS[config.type]({
+    id: `ctl-${idPrefix}${key}`,
+    value,
+    config,
+    options: at.options ?? [],
+    set,
+  });
 }

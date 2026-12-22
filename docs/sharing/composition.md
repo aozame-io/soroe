@@ -32,6 +32,24 @@ export default defineConfig({
 - A **dev server** can only be composed by a catalog on the same machine, unless it sets
   [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security).
 
+## Private catalogs
+
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
+
+The browser loads the other catalog itself, so a catalog behind a login works when your browser may see
+it:
+
+- **Cookies.** When a catalog refuses the request, it is asked again with the reader's cookies for that
+  site. The server then has to answer with your catalog's address in `access-control-allow-origin` (not
+  `*`) and with `access-control-allow-credentials: true`, and its cookies need `SameSite=None; Secure`.
+- **A sign-in page.** A catalog that answers `index.json` with status 401 and the JSON
+  `{ "loginUrl": "https://…" }` gets a **Sign in** button in the sidebar. It opens that page in a window;
+  when the window is closed, the catalog is loaded again. This is the answer Storybook expects too.
+- **Basic authentication.** Put the user and password in the url: `https://user:password@design.example.com`.
+  They are sent as an `Authorization` header with the index. The stories themselves are shown in an
+  iframe, where the browser asks for the password on its own. Everyone who can open your catalog can read
+  this password in its page, so do not use one that opens anything else.
+
 ## Catalogs of your dependencies
 
 _Added after 0.0.2 ([what's new](../whats-new.md))._

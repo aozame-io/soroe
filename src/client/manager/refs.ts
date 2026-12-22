@@ -9,6 +9,8 @@ import { isRecord } from '../../guards';
 import {
   composeRefIndex,
   indexUrls,
+  loginUrlOf,
+  refHeaders,
   refIframeUrl,
   toRefs,
   type Ref,
@@ -44,30 +46,65 @@ const lookup = new Map<string, RefEntry>();
 let composed: IndexEntry[] = [];
 let showingRef = false;
 
-async function fetchRefIndex(ref: Ref): Promise<unknown> {
+type RefAnswer = { data: unknown } | { loginUrl: string } | undefined;
+
+async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<RefAnswer> {
+  let loginUrl: string | undefined;
   for (const url of indexUrls(ref)) {
     try {
       // oxlint-disable-next-line no-await-in-loop -- 新しい形式から順に試し、最初に読めたものを使う
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', credentials, headers: refHeaders(ref) });
+      if (!res.ok && res.status !== 401) continue;
       // oxlint-disable-next-line no-await-in-loop -- 同上
-      if (res.ok) return await res.json();
+      const data: unknown = await res.json();
+      loginUrl ??= loginUrlOf(data);
+      if (res.ok && loginUrlOf(data) === undefined) return { data };
     } catch {
       // Network / CORS / JSON error: try the next format, then give up on this ref.
     }
   }
-  console.warn(`[soroe] could not load the index of ref "${ref.id}" from ${ref.url}`);
-  return undefined;
+  return loginUrl === undefined ? undefined : { loginUrl };
 }
 
-/** Loads every ref once. A ref that fails to load is left out of the sidebar. */
+/**
+ * Without cookies first: a public catalog allows any origin (`*`), and browsers refuse that answer to
+ * a request with cookies. Then with them, for a private catalog the reader has signed in to.
+ */
+async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
+  const open = await fetchWith(ref, 'omit');
+  if (open !== undefined && 'data' in open) return open;
+  const answer = (await fetchWith(ref, 'include')) ?? open;
+  if (answer === undefined)
+    console.warn(`[soroe] could not load the index of ref "${ref.id}" from ${ref.url}`);
+  return answer;
+}
+
+/** Catalogs waiting for the reader to sign in, and where. */
+const logins = new Map<string, string>();
+
+/** Composed catalogs that need a login, in config order. */
+export function refLogins(): { ref: Ref; loginUrl: string }[] {
+  return refs.flatMap((ref) => {
+    const loginUrl = logins.get(ref.id);
+    return loginUrl === undefined ? [] : [{ ref, loginUrl }];
+  });
+}
+
+/** Loads every ref. One that fails to load is left out of the sidebar. */
 export async function loadRefs(): Promise<void> {
   const results = await Promise.all(
-    refs.map(async (ref) => ({ ref, data: await fetchRefIndex(ref) })),
+    refs.map(async (ref) => ({ ref, answer: await fetchRefIndex(ref) })),
   );
   composed = [];
   lookup.clear();
-  for (const { ref, data } of results) {
-    const { entries, refEntries } = composeRefIndex(ref, data);
+  logins.clear();
+  for (const { ref, answer } of results) {
+    if (answer === undefined) continue;
+    if ('loginUrl' in answer) {
+      logins.set(ref.id, answer.loginUrl);
+      continue;
+    }
+    const { entries, refEntries } = composeRefIndex(ref, answer.data);
     composed.push(...entries);
     for (const [id, entry] of refEntries) lookup.set(id, entry);
     if (ref.expanded && entries.length > 0) state.expanded.add(ref.title);

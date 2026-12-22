@@ -363,7 +363,8 @@ describe('manager', () => {
     expect(updates()).toEqual({ checks: ['c1', 'c2'] });
     c1.checked = false;
     change(c1);
-    expect(updates()).toEqual({ checks: [] });
+    // The focus is still in the table, so its inputs stayed: they know about the edit before
+    expect(updates()).toEqual({ checks: ['c2'] });
 
     const data = row('data').querySelector('textarea') as HTMLTextAreaElement;
     data.value = '{"b":2}';
@@ -531,13 +532,22 @@ describe('manager', () => {
       helpUrl: `https://dequeuniversity.com/${id}`,
       nodes: [{ target: '#x', html: '<img>' }],
     });
-    fromPreview({ type: 'a11yResults', id: 'another--story', mode: 'todo', violations: [] });
+    fromPreview({
+      type: 'a11yResults',
+      id: 'another--story',
+      mode: 'todo',
+      violations: [],
+      passes: [],
+      incomplete: [],
+    });
     expect($('.soroe-panel-body').textContent).toContain('Checking with axe-core');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
       mode: 'error',
       violations: [v('minor-one', 'minor'), v('odd', 'unknown'), v('crit', 'critical')],
+      passes: [],
+      incomplete: [],
     });
     expect($$('.soroe-impact').map((s) => s.textContent)).toEqual(['critical', 'minor', 'unknown']);
     expect($('.soroe-a11y .soroe-muted').textContent).toBe('3 violations (fails soroe test)');
@@ -548,6 +558,8 @@ describe('manager', () => {
       id: 'components-button--secondary',
       mode: 'todo',
       violations: [v('one', 'serious')],
+      passes: [],
+      incomplete: [],
     });
     expect($('.soroe-a11y .soroe-muted').textContent).toBe('1 violation');
     fromPreview({
@@ -555,6 +567,8 @@ describe('manager', () => {
       id: 'components-button--secondary',
       mode: 'todo',
       violations: [],
+      passes: [],
+      incomplete: [],
     });
     expect($('.soroe-a11y .soroe-muted').textContent).toBe('No violations found.');
     fromPreview({
@@ -562,6 +576,8 @@ describe('manager', () => {
       id: 'components-button--secondary',
       mode: 'off',
       violations: [],
+      passes: [],
+      incomplete: [],
     });
     expect($('.soroe-panel-body').textContent).toContain('checks are off');
   });

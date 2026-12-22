@@ -23,6 +23,7 @@
 | `@soroe/soroe/manager`                                 | Manager API, hooks, UI helpers                                                                    | `storybook/manager-api`               |
 | `@soroe/soroe/theming`                                 | `create`, `themes`                                                                                | `storybook/theming`                   |
 | `@soroe/soroe/core-events`                             | Event names                                                                                       | `storybook/internal/core-events`      |
+| `@soroe/soroe/viewport`                                | `INITIAL_VIEWPORTS`, `MINIMAL_VIEWPORTS`                                                          | `storybook/viewport`                  |
 | `@soroe/soroe/highlight`                               | Highlight events                                                                                  | `storybook/highlight`                 |
 | `@soroe/soroe/blocks`                                  | Doc blocks for MDX                                                                                | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest plugin                                                                                     | `@storybook/addon-vitest`             |

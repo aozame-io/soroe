@@ -15,7 +15,11 @@ import type { IndexEntry, StoryIndex } from './types';
 export type RefConfig = {
   /** Sidebar label of the composed catalog. Default: the key, as words. */
   title?: string | undefined;
-  /** Where the other catalog is served (the folder that has `index.json` and `iframe.html`). */
+  /**
+   * Where the other catalog is served (the folder that has `index.json` and `iframe.html`).
+   * `https://user:password@host` signs in with HTTP basic authentication. The catalog's page
+   * contains the password, so use one that its readers may know.
+   */
   url: string;
   /** Start with the ref's section collapsed. Default: expanded. */
   expanded?: boolean | undefined;
@@ -24,7 +28,15 @@ export type RefConfig = {
 };
 
 /** A ref after validation. `id` is the key in `refs`, made URL-safe. */
-export type Ref = { id: string; title: string; url: string; expanded: boolean };
+export type Ref = {
+  id: string;
+  title: string;
+  /** Without the user and password. */
+  url: string;
+  expanded: boolean;
+  /** `Authorization` header for the ref's files, from the user and password in its url. */
+  authorization?: string;
+};
 
 /** Where an entry composed from a ref really lives. */
 export type RefEntry = { ref: Ref; id: string; type: IndexEntry['type'] };
@@ -39,6 +51,34 @@ function toTitle(key: string): string {
   return `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`;
 }
 
+const CREDENTIALS = /^(?<scheme>https?:\/\/)(?<credentials>[^/@]+)@/u;
+
+function base64(credentials: string): string {
+  let text = credentials;
+  try {
+    text = decodeURIComponent(credentials);
+  } catch {
+    // Not percent-encoded after all: send it as written
+  }
+  return btoa(String.fromCodePoint(...new TextEncoder().encode(text)));
+}
+
+/** Takes the user and password out of a url: browsers refuse to fetch or embed urls that have them. */
+function splitCredentials(url: string): Pick<Ref, 'url' | 'authorization'> {
+  const credentials = CREDENTIALS.exec(url)?.groups?.['credentials'];
+  if (credentials === undefined) return { url };
+  return {
+    url: url.replace(CREDENTIALS, '$<scheme>'),
+    authorization: `Basic ${base64(credentials)}`,
+  };
+}
+
+/** Request headers for the ref's files. */
+export const refHeaders = (ref: Ref): Record<string, string> => ({
+  accept: 'application/json',
+  ...(ref.authorization === undefined ? {} : { authorization: ref.authorization }),
+});
+
 /** Validates `refs`: invalid or disabled (`false`, `disable: true`) refs are dropped. */
 export function toRefs(value: unknown): Ref[] {
   if (!isRecord(value)) return [];
@@ -47,12 +87,15 @@ export function toRefs(value: unknown): Ref[] {
     const url = stringOr(raw['url']);
     const id = sanitize(key);
     if (url === undefined || url === '' || id === '') return [];
+    // The manager reads back what the server wrote: there the header is already split off
+    const authorization = stringOr(raw['authorization']);
     return [
       {
         id,
         title: stringOr(raw['title'], toTitle(key)),
-        url: url.replace(/\/+$/u, ''),
+        ...splitCredentials(url.replace(/\/+$/u, '')),
         expanded: raw['expanded'] !== false,
+        ...(authorization === undefined ? {} : { authorization }),
       },
     ];
   });
@@ -76,6 +119,19 @@ export function indexUrls(ref: Ref): string[] {
 export function refIframeUrl(entry: RefEntry): string {
   const params = new URLSearchParams({ id: entry.id, viewMode: entry.type });
   return `${entry.ref.url}/iframe.html?${params.toString()}`;
+}
+
+const hasEntries = (data: unknown): boolean =>
+  isRecord(data) && (isRecord(data['entries']) || isRecord(data['stories']));
+
+/**
+ * The page to sign in at, when a private catalog answered `{ "loginUrl": "https://…" }` instead of
+ * its index (as Storybook expects of one). Only http(s): the answer is another site's.
+ */
+export function loginUrlOf(data: unknown): string | undefined {
+  if (hasEntries(data) || !isRecord(data)) return undefined;
+  const loginUrl = stringOr(data['loginUrl']);
+  return loginUrl !== undefined && /^https?:\/\//iu.test(loginUrl) ? loginUrl : undefined;
 }
 
 function rawEntries(data: unknown): unknown[] {

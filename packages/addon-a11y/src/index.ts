@@ -1,1 +1,1 @@
-export { runAxe, type A11yViolation } from './run';
+export { runAxe, type A11yResults, type A11yViolation } from './run';

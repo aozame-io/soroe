@@ -4,7 +4,7 @@ import type { StatusValue } from '../../statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
 import type {
   A11yMode,
-  A11yViolation,
+  A11yResults,
   PlayStatus,
   PlayStep,
   StorySource,
@@ -89,7 +89,7 @@ export type State = {
   globalTypes: Record<string, GlobalType>;
   actions: ActionLog[];
   play: { status: PlayStatus; steps: PlayStep[]; error?: string | undefined } | undefined;
-  a11y: { mode: A11yMode; violations: A11yViolation[] } | undefined;
+  a11y: ({ mode: A11yMode } & A11yResults) | undefined;
   error: { message: string; stack?: string | undefined } | undefined;
   renderMs: number | undefined;
   query: string;

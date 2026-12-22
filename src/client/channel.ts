@@ -42,13 +42,20 @@ export type PlayStep = {
   error?: string;
 };
 
-/** One axe-core rule violation, trimmed to what the A11y panel shows. */
+/** One axe-core rule with the elements it was about, trimmed to what the A11y panel shows. */
 export type A11yViolation = {
   id: string;
   impact: string;
   help: string;
   helpUrl: string;
   nodes: { target: string; html: string }[];
+};
+
+export type A11yResults = {
+  violations: A11yViolation[];
+  passes: A11yViolation[];
+  /** axe could not decide. */
+  incomplete: A11yViolation[];
 };
 
 /** Snippet for the Code panel. */
@@ -86,7 +93,7 @@ export type ToManager =
       alt: boolean;
       meta: boolean;
     }
-  | { type: 'a11yResults'; id: string; mode: A11yMode; violations: A11yViolation[] }
+  | ({ type: 'a11yResults'; id: string; mode: A11yMode } & A11yResults)
   | AddonEvent;
 
 const TO_PREVIEW = new Set([

@@ -8,6 +8,16 @@ test.describe('addon-a11y', () => {
     await expect(catalog.panelContent()).toContainText('No violations found.');
   });
 
+  test('should list the checks that passed', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--primary');
+    await catalog.viewAddonPanel('Accessibility');
+    await catalog
+      .panelContent()
+      .getByRole('tab', { name: /^Passes/u })
+      .click();
+    await expect(catalog.panelContent().getByRole('link', { name: 'button-name' })).toBeVisible();
+  });
+
   test('should report violations after the story changes', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-button--primary');
     await catalog.viewAddonPanel('Accessibility');

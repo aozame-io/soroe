@@ -36,6 +36,15 @@ Not on npm yet:
   modules, layers and auto-imports
 - A [DevTools addon](./addons/bundled/devtools.md): styles and contrast of the hovered element, dark mode,
   reduced motion, print styles and slow animations, and a Console panel
+- [Controls on docs pages](./writing-docs/autodocs.md#args-table): change the first story's args where
+  you read about them, also with the `<Controls>` block in MDX
+- Lists of [passed and inconclusive checks](./writing-tests/accessibility-testing.md#seeing-the-problem) in
+  the Accessibility panel
+- [Device lists](./essentials/viewport.md#device-lists) for the viewport tool
+- [`Story.run()`](./api/portable-stories.md#running-a-story) in unit tests, with loaders and the full play
+  context
+- [Private catalogs](./sharing/composition.md#private-catalogs), with a sign-in button in the sidebar
+- An [RTL addon](./addons/bundled/rtl.md), for `storybook-addon-rtl`
 
 ## 0.1.0-alpha.1
 

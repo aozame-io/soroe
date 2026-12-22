@@ -7,7 +7,7 @@ import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import { listenToA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
-import { isChanged, renderControls, visibleRows } from './controls';
+import { keepWhileTyping, renderControls } from './controls';
 import { h } from './dom';
 import {
   backgroundTools,
@@ -22,35 +22,14 @@ import { actionsView, codeView, interactionsView } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
 import { syncSaveBar } from './saveStory';
 import { feature, state } from './state';
-import { panelBody } from './ui';
 import { toolButton } from './widgets';
-
-/** While the user is typing in a control, only refresh the "changed" markers instead of re-rendering. */
-function markChanged(): void {
-  for (const tr of panelBody.querySelectorAll('tbody tr')) {
-    const key = tr.querySelector('.soroe-col-name span')?.textContent ?? '';
-    if (key !== '')
-      tr.classList.toggle('is-changed', isChanged(state.args[key], state.initialArgs[key]));
-  }
-}
 
 function controlsView(app: App, el: HTMLElement): Element | null {
   if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
     return h('pre', { class: 'soroe-error' }, state.error.message);
-  // Keep the focused input while typing, unless an `if` condition changed which rows are shown.
-  const rows = visibleRows(state)
-    .map(([k]) => k)
-    .join(',');
-  const shown = el.querySelector<HTMLElement>('.soroe-controls');
-  const { activeElement: focused } = document;
-  // A button (reset, swatch) changes the inputs from outside, so they are drawn again.
-  const editing =
-    shown?.contains(focused) === true &&
-    !(focused instanceof HTMLButtonElement) &&
-    shown.dataset['rows'] === rows;
+  // Keep the focused input while typing
   const kept = el.querySelector<HTMLElement>('.soroe-controls-view');
-  if (editing && kept !== null) {
-    markChanged();
+  if (kept !== null && keepWhileTyping(el.querySelector('.soroe-controls'), state)) {
     syncSaveBar(app, kept);
     return kept;
   }

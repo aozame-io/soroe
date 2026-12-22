@@ -10,7 +10,9 @@ import { managerHtml } from '../src/managerHtml';
 import {
   composeRefIndex,
   indexUrls,
+  loginUrlOf,
   mergeIndexes,
+  refHeaders,
   refIframeUrl,
   toRefs,
   type Ref,
@@ -42,6 +44,30 @@ describe('toRefs', () => {
     ]);
     expect(toRefs(undefined)).toEqual([]);
     expect(toRefs(['x'])).toEqual([]);
+  });
+});
+
+describe('private catalogs', () => {
+  test('the user and password in a url become an Authorization header', () => {
+    const [ref] = toRefs({ design: { url: 'https://me:p%40ss@ds.example/ui/' } });
+    if (ref === undefined) throw new Error('no ref');
+    const authorization = `Basic ${btoa('me:p@ss')}`;
+    expect(ref).toMatchObject({ url: 'https://ds.example/ui', authorization });
+    expect(refHeaders(ref)).toEqual({ accept: 'application/json', authorization });
+    expect(refHeaders(design)).toEqual({ accept: 'application/json' });
+    // The manager reads the refs back from its page
+    expect(toRefs({ [ref.id]: ref })).toEqual([ref]);
+    // Not percent-encoded: sent as written
+    const [plain] = toRefs({ design: { url: 'https://me:100%@ds.example' } });
+    expect(plain?.authorization).toBe(`Basic ${btoa('me:100%')}`);
+  });
+
+  test('an answer with a loginUrl instead of an index', () => {
+    const loginUrl = 'https://ds.example/login';
+    expect(loginUrlOf({ loginUrl })).toBe(loginUrl);
+    expect(loginUrlOf({ loginUrl: 'ftp://ds.example' })).toBeUndefined();
+    expect(loginUrlOf({ loginUrl, entries: {} })).toBeUndefined();
+    expect(loginUrlOf('no')).toBeUndefined();
   });
 });
 
