@@ -119,6 +119,8 @@ bunx soroe build --check
 - 型エラー（`tsc` を実行してください）
 - ディスクの空き不足など、書き込むときにだけ起きる問題
 
+`soroe test` もこの確認をするので、テストを実行する CI のジョブには要りません。
+
 ビルドの手順を 1 つも省かないので、かかる時間は通常のビルドとほぼ同じです。省けるのは出力です。ビルドのほかのフラグも
 一緒に使えます。`--stats-json` にはフォルダの指定が必要です。
 
@@ -128,4 +130,4 @@ bunx soroe build --check
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 72b36d0fa868 -->
+<!-- translated from: ff3a52631e41 -->

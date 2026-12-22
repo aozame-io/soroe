@@ -36,6 +36,16 @@ GitHub 的 Ubuntu 运行器已包含 Chrome。使用其他镜像时，请安装 
 
 _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
+每次更改只需运行其中一个命令：
+
+| 命令                  | 检查能否构建 | 运行故事 | Chrome | 留下的文件 |
+| --------------------- | ------------ | -------- | ------ | ---------- |
+| `soroe test`          | 是           | 是       | 需要   | 无         |
+| `soroe build --check` | 是           | 否       | 不需要 | 无         |
+| `soroe build`         | 是           | 否       | 不需要 | 目录       |
+
+`soroe test` 会先在临时文件夹中运行相同的构建，结束后将其删除。构建包括目录界面及其插件，因此凡是让 `--check` 失败的问题，也会让测试失败。
+
 如果不是每次更改都运行 `soroe test`，至少应检查目录仍然能够构建。这不需要浏览器，也不会留下文件：
 
 ```yaml
@@ -52,7 +62,7 @@ jobs:
       - run: bunx soroe build --check
 ```
 
-只在需要文件时才构建它们，例如[发布时](../sharing/publish.md#hosting)。运行 `soroe test` 的任务不需要再做这项检查：测试会先构建目录，构建失败时测试也会失败。
+只在需要文件时才构建它们，例如[发布时](../sharing/publish.md#hosting)。
 另请参阅[这项检查能发现和不能发现的问题](../api/cli.md#check-the-build)。
 
 ## 速度 {#speed}
@@ -95,4 +105,4 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: 7384efcfe62e -->
+<!-- translated from: 5d72a010f44e -->

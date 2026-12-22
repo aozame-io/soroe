@@ -121,6 +121,8 @@ It does not catch:
 - type errors: run `tsc`
 - problems that only come up while writing, such as a full disk
 
+`soroe test` makes this check too, so a CI job that runs the tests doesn't need it.
+
 It takes about as long as a build, because it leaves none of the build's steps out. What you save is the
 output. The other build flags work with it; `--stats-json` needs a folder.
 

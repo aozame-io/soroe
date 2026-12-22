@@ -39,6 +39,17 @@ GitHub's Ubuntu runners include Chrome. On other images, install Chrome or Chrom
 
 _Added after 0.0.3 ([what's new](../whats-new.md))._
 
+On every change, one of these is enough:
+
+| Command               | Checks that the catalog builds | Runs the stories | Needs Chrome | Leaves files |
+| --------------------- | ------------------------------ | ---------------- | ------------ | ------------ |
+| `soroe test`          | yes                            | yes              | yes          | no           |
+| `soroe build --check` | yes                            | no               | no           | no           |
+| `soroe build`         | yes                            | no               | no           | the catalog  |
+
+`soroe test` starts with the same build, the catalog UI and its addons included, in a temporary folder that
+it deletes at the end. Whatever fails `--check` fails the test.
+
 If you don't run `soroe test` on every change, check at least that the catalog still builds. It needs no
 browser and leaves no files behind:
 
@@ -56,9 +67,7 @@ jobs:
       - run: bunx soroe build --check
 ```
 
-Build the files only when you need them, for example [when you publish](../sharing/publish.md#hosting). A
-job that runs `soroe test` needs no check of its own: the test builds the catalog first, and fails when
-the build does. See [what the check finds and what it doesn't](../api/cli.md#check-the-build).
+Build the files only when you need them, for example [when you publish](../sharing/publish.md#hosting). See [what the check finds and what it doesn't](../api/cli.md#check-the-build).
 
 ## Speed
 
