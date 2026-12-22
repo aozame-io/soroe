@@ -1,0 +1,44 @@
+{
+  "name": "@soroe/addon-flow",
+  "version": "0.1.0-alpha.4",
+  "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
+  "private": true,
+  "description": "Screen flow diagrams for Soroe: screens drawn as their real stories, and the moves between them",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/addon-flow"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./preset": "./src/preset.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "//dependencies": "@dagrejs/dagre（MIT）は箱と矢印の並べ方を決める。図のページを開いたときだけ読む",
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.5"
+  },
+  "//peerDependencies": "プリセットの stories と preview-api の storyFrame があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "peerDependencies": {
+    "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4"
+  },
+  "peerDependenciesMeta": {
+    "@soroe/soroe": {
+      "optional": true
+    }
+  }
+}

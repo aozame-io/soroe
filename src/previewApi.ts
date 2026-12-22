@@ -15,6 +15,7 @@ import {
   onStory,
   type NavigateTarget,
 } from './client/preview/hub';
+import { lazyFrame } from './client/preview/storyFrames';
 import type { Annotations, Globals, GlobalType, IndexEntry, StoryContext } from './types';
 
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
@@ -103,6 +104,18 @@ export function indexEntries(): IndexEntry[] {
   return hub().bridge?.entries() ?? [];
 }
 
+/**
+ * An iframe that shows a story on its own, with the globals of the canvas. It loads when it comes near
+ * the visible part of the page; stories with a play function load one after another.
+ */
+export function storyFrame(storyId: string): HTMLIFrameElement {
+  const entry = indexEntries().find((e) => e.id === storyId);
+  const src = hub().bridge?.storyUrl(storyId) ?? `iframe.html?viewMode=story&id=${storyId}`;
+  const frame = lazyFrame(src, entry?.tags.includes('play-fn') === true);
+  frame.title = entry === undefined ? storyId : `${entry.title}: ${entry.name}`;
+  return frame;
+}
+
 export type PreviewApi = {
   emit: typeof emit;
   on: typeof on;
@@ -114,6 +127,7 @@ export type PreviewApi = {
   rerender: typeof rerender;
   currentContext: typeof currentContext;
   indexEntries: typeof indexEntries;
+  storyFrame: typeof storyFrame;
 };
 
 export const previewApi: PreviewApi = {
@@ -127,6 +141,7 @@ export const previewApi: PreviewApi = {
   rerender,
   currentContext,
   indexEntries,
+  storyFrame,
 };
 
 /**

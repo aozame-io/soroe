@@ -120,6 +120,13 @@ const labels: Indexer = {
 export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
 ```
 
+`stories(entries, options)`, also as in Storybook, adds the files to the project's own `stories`, so that nobody has to
+list them. Globs start at the project's root.
+
+```ts nocheck
+export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json'];
+```
+
 ## Adding manifests
 
 _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
