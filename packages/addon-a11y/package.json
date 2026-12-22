@@ -1,6 +1,6 @@
 {
   "name": "@soroe/addon-a11y",
-  "version": "0.0.2",
+  "version": "0.1.0-alpha.1",
   "description": "Accessibility checks for Soroe with axe-core: the Accessibility panel, the vision simulator and a11y in soroe test",
   "license": "MIT",
   "type": "module",
@@ -31,7 +31,7 @@
   },
   "//peerDependencies": "soroe は使う側が必ず入れている（この addon は soroe が読む）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
   "peerDependencies": {
-    "@soroe/soroe": ">=0.0.1"
+    "@soroe/soroe": ">=0.0.1 || >=0.1.0-0"
   },
   "peerDependenciesMeta": {
     "@soroe/soroe": {
