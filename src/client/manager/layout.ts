@@ -41,6 +41,8 @@ export function applyTheme(app: App): void {
   themed = [];
   const { mode, theme } = uiTheme();
   html.dataset['soroeTheme'] = mode;
+  // For the first paint of the next visit (../../managerHtml.ts)
+  store.set('shownMode', mode);
   // Docs pages follow
   app.post({ type: 'setColorMode', mode });
   if (theme !== undefined) {

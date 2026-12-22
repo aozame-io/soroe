@@ -2,6 +2,17 @@
 import { VERSION, type ManagerBundle } from './builder';
 import type { ResolvedConfig } from './config';
 
+/**
+ * Light or dark before the UI's script has run, or a dark catalog would flash white: the mode shown last
+ * (src/client/manager/layout.ts keeps it), on a first visit that of the OS.
+ */
+export const FIRST_PAINT = `(() => {
+  let mode;
+  try { mode = localStorage.getItem('soroe:shownMode'); } catch {}
+  const dark = mode ? mode === '"dark"' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.soroeTheme = dark ? 'dark' : 'light';
+})()`;
+
 /** `managerHead` (Storybook's main.ts option) goes last in `<head>`, so it can override the UI's styles. */
 export function managerHtml(
   config: ResolvedConfig,
@@ -29,6 +40,7 @@ export function managerHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(config.title)}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E">
+<script>${FIRST_PAINT}</script>
 <link rel="stylesheet" href="./${bundle.css}">
 <script type="application/json" id="soroe-config">${cfg}</script>
 <script type="module" src="./${bundle.js}"></script>

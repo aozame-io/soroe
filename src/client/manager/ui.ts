@@ -39,6 +39,11 @@ export const iframe = h('iframe', {
   class: s['iframe'],
   src: previewSrc(location.search),
 });
+/** Until the canvas has drawn something, it has the color of a page in the UI's theme. */
+export function setCanvasLoading(loading: boolean): void {
+  toggleClass(iframe, s['is-loading'], loading);
+}
+setCanvasLoading(true);
 /** Over the canvas while comparing: the story before the change, and the slider (./compare.ts). */
 export const compareLayer = h('div', { class: c['layer'], hidden: true });
 export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: true });
