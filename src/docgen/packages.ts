@@ -11,9 +11,9 @@ import {
   readModule,
   substitute,
   typeEnd,
-  typesEntry,
   type FileCtx,
 } from './declarations';
+import { typesEntry } from './packageTypes';
 import type { ComponentDoc } from './react';
 import { jsDoc, matching, skipTrivia, splitMembers, splitTop, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenProp } from './types';

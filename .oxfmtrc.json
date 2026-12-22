@@ -33,7 +33,10 @@
     // msw の生成物（npx msw init）。手で直さない
     "**/mockServiceWorker.js",
     // docgen の試験が読むパッケージの型定義（外のパッケージが出す .d.ts の書き方のまま置く）
-    "tests/fixtures/docgen-package"
+    "tests/fixtures/docgen-package",
+    // Storybook の出力と突き合わせる部品（いろいろな書き方のまま置く）
+    "tests/fixtures/storybook-docgen/svelte",
+    "tests/fixtures/storybook-docgen/lit"
   ],
   "overrides": [
     {

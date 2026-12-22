@@ -155,7 +155,9 @@ async function check(
       problems.push(`docs-show ${id}: ${shown.slice(0, 200)}`);
       continue;
     }
-    if (!shown.includes('## Props')) problems.push(`docs-show ${id}: no props`);
+    // a custom element has attributes and properties instead
+    if (!/^## (?:Props|Attributes|Properties)$/mu.test(shown))
+      problems.push(`docs-show ${id}: no props`);
     const storyIds = [...shown.matchAll(/^Story ID: (?<id>\S+)$/gmu)].map(
       (m) => m.groups?.['id'] ?? '',
     );
@@ -222,9 +224,14 @@ const repo = resolve(import.meta.dir, '..');
 const catalogs =
   process.argv.length > 2
     ? process.argv.slice(2).map((d) => resolve(d))
-    : ['examples/apps/react', 'examples/apps/vue', 'examples/apps/preact', 'examples/react'].map(
-        (d) => join(repo, d),
-      );
+    : [
+        'examples/apps/react',
+        'examples/apps/vue',
+        'examples/apps/preact',
+        'examples/apps/svelte',
+        'examples/apps/lit',
+        'examples/react',
+      ].map((d) => join(repo, d));
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-mcp-'));
 try {

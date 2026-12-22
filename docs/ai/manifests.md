@@ -91,9 +91,16 @@ On the command line, [`soroe tools`](./tools.md) prints the same documentation f
 
 The dev server also has its own [MCP endpoint](./mcp.md) at `/mcp` with the same tools.
 
-**Not yet supported:** components of Svelte, Lit and HTML catalogs are listed with their stories but without props or snippets.
+Svelte components and custom elements (`renderer: 'lit'`) are described as TypeScript interfaces and
+lists, with their stories as Svelte files and `html` templates, as Storybook writes them. Components of
+plain HTML catalogs are listed with their stories but without props or snippets.
+
+**Not yet supported:** components whose stories are in `*.stories.svelte` files are listed without props
+and snippets.
 
 **Differs from Storybook:** props are read by Soroe's own docgen, in react-docgen-typescript's shape
-(Storybook 11 uses react-component-meta and vue-component-meta, which run the TypeScript compiler).
+(Storybook 11 uses react-component-meta, vue-component-meta and others that run the TypeScript
+compiler). For Lit, an `onSomething` arg is shown as a listener (`@something=${…}`), which is what Soroe
+renders; Storybook shows a property.
 Snippets keep the args as written in the story file rather than reformatting them. Storybook's
 `template` (used for live snippets) is not written.

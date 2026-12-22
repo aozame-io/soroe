@@ -1,3 +1,4 @@
+import type { ArgTypes } from '../types';
 import { finish } from './bulkProps';
 /**
  * Reads TypeScript props types from source text for docgen: object types, `interface … extends`,
@@ -14,16 +15,10 @@ import {
   substitute,
   typeEnd,
   type FileCtx,
+  bodyStart,
+  declarationRes,
 } from './declarations';
-import {
-  describeType,
-  jsDoc,
-  matching,
-  skipTrivia,
-  splitMembers,
-  splitTop,
-  stripComments,
-} from './source';
+import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
   name: string;
@@ -39,6 +34,8 @@ export type DocgenProp = {
   /** The file and type that declare it (read by the bulk filter, then dropped). */
   source?: string | undefined;
   parent?: string | undefined;
+  /** Its JSDoc tags (only kept by `propsWithTags`). */
+  tags?: Record<string, string[]> | undefined;
 };
 
 export type DocgenInfo = {
@@ -49,38 +46,10 @@ export type DocgenInfo = {
   events?: Record<string, { description: string }> | undefined;
 };
 
+/** Docgen that is arg types already (Svelte components, custom elements). */
+export type ComponentDocInfo = { displayName: string; description: string; argTypes: ArgTypes };
+
 type Props = Map<string, DocgenProp>;
-
-/** The `{` of an interface body, after its `extends` list (whose type arguments may hold `{`). */
-function bodyStart(src: string, from: number): number {
-  for (let i = from; i < src.length; i += 1) {
-    const skipped = skipTrivia(src, i);
-    if (skipped !== i) i = skipped - 1;
-    else if (src[i] === '<' || src[i] === '(') i = matching(src, i);
-    else if (src[i] === '{') return i;
-  }
-  return -1;
-}
-
-/** The patterns finding `type Name` / `interface Name` (built once per name: they are asked for often). */
-const declarationPatterns = new Map<string, { alias: RegExp; iface: RegExp }>();
-function declarationRes(id: string): { alias: RegExp; iface: RegExp } {
-  let found = declarationPatterns.get(id);
-  if (found === undefined) {
-    found = {
-      alias: new RegExp(
-        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
-        'u',
-      ),
-      iface: new RegExp(
-        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?interface\s+${id}\b`,
-        'u',
-      ),
-    };
-    declarationPatterns.set(id, found);
-  }
-  return found;
-}
 
 /** `type Name<…> = …` or `interface Name<…> extends … { … }` in `ctx` (with `args` filled in). */
 function declaredHere(name: string, here: FileCtx, args: readonly string[]): Props | undefined {
@@ -279,17 +248,34 @@ function members(body: string, ctx: FileCtx): Props {
       description: doc.description,
       type: resolveAlias(describeType(typeText), ctx),
       ...(fallback === undefined || fallback === '' ? {} : { defaultValue: { value: fallback } }),
+      ...(Object.keys(doc.tags).length === 0 ? {} : { tags: doc.tags }),
     });
   }
   return props;
 }
 
+/** The name of a type that is only a name (`Props`, `Props<T>`). */
+const directName = (type: string): string | undefined =>
+  /^(?:import\([^)]*\)\.)?(?<name>[\w$]+)\s*(?:<[\s\S]*>)?$/u.exec(stripComments(type).trim())
+    ?.groups?.['name'];
+
 /** The props of a type written in `src` (a file at `path`): `{ … }`, a name, `A & B`, … */
 export function propsOfTypeMap(type: string, src: string, path: string): Map<string, DocgenProp> {
-  const direct = /^(?:import\([^)]*\)\.)?(?<name>[\w$]+)\s*(?:<[\s\S]*>)?$/u.exec(
-    stripComments(type).trim(),
-  )?.groups?.['name'];
-  return finish(typeProps(type, { path, src, depth: 0 }) ?? new Map<string, DocgenProp>(), direct);
+  const props = typeProps(type, { path, src, depth: 0 }) ?? new Map<string, DocgenProp>();
+  return finish(props, directName(type));
+}
+
+/**
+ * The same with each prop's JSDoc tags and the file that declares it, or undefined when the type
+ * can't be followed (it comes from a package).
+ */
+export function propsWithTags(
+  type: string,
+  src: string,
+  path: string,
+): Map<string, DocgenProp> | undefined {
+  const props = typeProps(type, { path, src, depth: 0 });
+  return props === undefined ? undefined : finish(props, directName(type), true);
 }
 
 export function propsOfType(type: string, src: string, path: string): Record<string, DocgenProp> {

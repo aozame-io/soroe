@@ -45,6 +45,10 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
 As with `vite-plugin-svelte`, packages are resolved through their `svelte` export condition first,
 so component libraries that publish only that condition (`"svelte": "./dist/index.js"`) work.
 
+The type of `$props()`, the comments in it and the defaults make the
+[args table](../../writing-docs/autodocs.md#docgen) and the controls. A `<!-- @component -->` comment is
+the component's description.
+
 Declare `.svelte` imports for TypeScript once:
 
 ```ts file=src/env.d.ts

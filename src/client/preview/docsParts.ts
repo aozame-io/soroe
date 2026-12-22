@@ -1,4 +1,5 @@
 /** DOM building blocks for the auto-generated docs page. */
+import { groupByCategory } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
 
 type Child = Node | string | null | undefined;
@@ -45,33 +46,38 @@ export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLEl
   const rows = Object.entries(argTypes).filter(([, at]) => at.table?.disable !== true);
   if (rows.length === 0) return h('div');
   const head = h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Description'), h('th', {}, 'Default'));
-  const body = h('tbody');
-  for (const [key, at] of rows) {
-    const type = typeSummary(at);
-    body.append(
-      h(
-        'tr',
-        {},
+  const bodies = [...groupByCategory(rows)].map(([category, items]) => {
+    const body = h('tbody');
+    if (category !== '')
+      body.append(h('tr', { class: 'soroe-args-category' }, h('td', { colspan: '3' }, category)));
+    for (const [key, at] of items) {
+      const type = typeSummary(at);
+      body.append(
         h(
-          'td',
+          'tr',
           {},
-          h('code', {}, key),
-          isRequired(at) ? h('span', { class: 'soroe-required' }, '*') : null,
+          h(
+            'td',
+            {},
+            h('code', {}, at.name ?? key),
+            isRequired(at) ? h('span', { class: 'soroe-required' }, '*') : null,
+          ),
+          h(
+            'td',
+            {},
+            at.description ?? '',
+            type === undefined ? null : h('div', { class: 'soroe-type' }, h('code', {}, type)),
+          ),
+          h('td', {}, h('code', {}, defaultSummary(at, args[key]))),
         ),
-        h(
-          'td',
-          {},
-          at.description ?? '',
-          type === undefined ? null : h('div', { class: 'soroe-type' }, h('code', {}, type)),
-        ),
-        h('td', {}, h('code', {}, defaultSummary(at, args[key]))),
-      ),
-    );
-  }
+      );
+    }
+    return body;
+  });
   return h(
     'div',
     { class: 'soroe-args-wrap' },
-    h('table', { class: 'soroe-args-table' }, h('thead', {}, head), body),
+    h('table', { class: 'soroe-args-table' }, h('thead', {}, head), ...bodies),
   );
 }
 

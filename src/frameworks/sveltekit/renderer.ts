@@ -1,6 +1,7 @@
 /** The Svelte renderer; rendering ends the time in which a docs page's story may set the `$app/*` mocks. */
 import {
   defaultRender as svelteDefaultRender,
+  extractArgTypes as svelteExtractArgTypes,
   render as svelteRender,
   sourceSnippet as svelteSourceSnippet,
   unmount as svelteUnmount,
@@ -9,7 +10,7 @@ import { withFramework } from '../shared';
 import { endDocsSetup } from './mocks/docsIsolation';
 import { pageDefaultsChanged } from './mocks/state.svelte';
 
-export const { render, unmount, defaultRender, sourceSnippet } = withFramework({
+export const { render, unmount, defaultRender, sourceSnippet, extractArgTypes } = withFramework({
   render: (storyFn, el, context) => {
     if (context.viewMode === 'docs') endDocsSetup(context.canvasElement, pageDefaultsChanged());
     return svelteRender(storyFn, el, context);
@@ -17,4 +18,5 @@ export const { render, unmount, defaultRender, sourceSnippet } = withFramework({
   unmount: svelteUnmount,
   defaultRender: svelteDefaultRender,
   sourceSnippet: svelteSourceSnippet,
+  extractArgTypes: svelteExtractArgTypes,
 });

@@ -6,18 +6,19 @@
  * Everything is read from the source text (like the index and the build-time docgen); nothing is
  * executed. Stories and docs pages without the `manifest` tag (`tags: ['!manifest']`) are left out.
  */
-import { basename, dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
 import { isVirtual } from '../customIndexer';
-import { documentedComponent, type FileDocs } from '../docgen/sidecar';
+import { elementFinder } from '../docgen/elements';
+import type { FileDocs } from '../docgen/sidecar';
 import { mainComponent, storyComponents } from '../docgen/storyComponents';
 import type { DocgenInfo } from '../docgen/types';
-import { vueDocgen } from '../docgen/vue';
 import type { IndexEntry, StoryIndex } from '../types';
-import { jsxSnippet, snippetImports, vueSnippet, type StorySnippet } from './snippets';
-import { docsSummary, vueApiDescription } from './text';
+import { documentedBy, rendererKind, type Reading } from './documented';
+import { snippetImports } from './snippets';
+import { docsSummary } from './text';
 
 type ManifestError = { name: string; message: string };
 
@@ -56,16 +57,6 @@ export type DocPage = {
   attachedTo?: string | undefined;
 };
 
-type Kind = 'jsx' | 'vue' | 'none';
-
-/** Which snippets and docgen a renderer gets (as the build-time docgen decides, docgen/sidecar.ts). */
-function rendererKind(config: ResolvedConfig): Kind {
-  const r = config.renderer;
-  if (r === 'vue' || r.includes('/nuxt/')) return 'vue';
-  if (['svelte', 'lit', 'vanilla'].includes(r) || r.includes('/sveltekit/')) return 'none';
-  return 'jsx';
-}
-
 const errorOf = (e: unknown): ManifestError =>
   e instanceof Error ? { name: e.name, message: e.message } : { name: 'Error', message: String(e) };
 
@@ -75,23 +66,14 @@ const isManifest = (e: IndexEntry): boolean => e.tags.includes('manifest');
 const componentId = (id: string): string => id.split('--')[0] ?? id;
 
 const CSF = /\.[cm]?[jt]sx?$/u;
-const SCRIPT_SETUP = /<script\b[^>]*\bsetup\b[^>]*>(?<body>[\s\S]*?)<\/script>/u;
-
-async function vueComponentDocgen(file: string): Promise<DocgenInfo | undefined> {
-  const src = await Bun.file(file).text();
-  const body = SCRIPT_SETUP.exec(src)?.groups?.['body'];
-  return body === undefined ? undefined : vueDocgen(body, file, basename(file, '.vue'));
-}
 
 /** `./src/components/Button.stories.tsx` → the file on disk. */
 const onDisk = (root: string, importPath: string): string => resolve(root, importPath);
 
 async function componentDocs(
-  config: ResolvedConfig,
-  kind: Kind,
+  shared: Pick<Reading, 'config' | 'kind' | 'cache' | 'find'>,
   id: string,
   stories: IndexEntry[],
-  cache: Map<string, Promise<FileDocs>>,
 ): Promise<ComponentDocs> {
   const first = stories[0];
   const path = first?.importPath ?? '';
@@ -111,62 +93,28 @@ async function componentDocs(
     return base;
   }
   try {
-    const file = onDisk(config.root, path);
+    const file = onDisk(shared.config.root, path);
     const code = await Bun.file(file).text();
     const found = storyComponents(code);
     const local = mainComponent(found, title);
-    const binding = found.bindings.get(local?.split('.')[0] ?? '');
-    let name = local ?? fallbackName;
-    let description = jsDocBefore(code, metaPosition(code));
-    if (kind === 'jsx' && config.docgen) {
-      const documented = await documentedComponent(config.root, file, cache);
-      if (documented !== undefined) {
-        const { info, jsDocTags } = documented.doc;
-        name = info.displayName;
-        base.reactDocgenTypescript = info;
-        base.jsDocTags = jsDocTags ?? {};
-        if (description === undefined && info.description !== '') ({ description } = info);
-      }
-    }
-    if (kind === 'vue' && binding?.spec.endsWith('.vue') === true) {
-      const info = await vueComponentDocgen(resolve(dirname(file), binding.spec)).catch(
-        () => undefined,
-      );
-      if (info !== undefined) {
-        base.apiDescription = vueApiDescription(local ?? name, info);
-        base.renderer = 'vue3';
-      }
-    }
-    const snippet = (exportName: string): StorySnippet => {
-      if (kind === 'jsx') return jsxSnippet(code, exportName, local);
-      if (kind === 'vue')
-        return vueSnippet(
-          code,
-          exportName,
-          local === undefined || binding === undefined
-            ? undefined
-            : { name: local, from: binding.spec },
-        );
-      return {};
-    };
+    const spec = found.bindings.get(local?.split('.')[0] ?? '')?.spec;
+    const { docs, snippet } = await documentedBy({ ...shared, file, code, local, spec });
+    Object.assign(base, { name: local ?? fallbackName }, docs);
+    base.description = jsDocBefore(code, metaPosition(code)) ?? docs.description;
     base.stories = stories.map((e) => {
       const s = snippet(e.exportName);
+      const description = jsDocBefore(code, exportPosition(code, e.exportName));
       return {
         id: e.id,
         name: e.name,
         ...(s.snippet === undefined ? {} : { snippet: s.snippet }),
         ...(s.warning === undefined ? {} : { warning: s.warning }),
-        ...((): { description?: string } => {
-          const d = jsDocBefore(code, exportPosition(code, e.exportName));
-          return d === undefined ? {} : { description: d };
-        })(),
+        ...(description === undefined ? {} : { description }),
       };
     });
     const snippets = base.stories.flatMap((s) => (s.snippet === undefined ? [] : [s.snippet]));
-    // Vue snippets import the component themselves
-    base.import = kind === 'jsx' ? snippetImports(code, snippets, local) : undefined;
-    base.name = name;
-    base.description = description;
+    // Vue and Svelte snippets import the component themselves
+    base.import = shared.kind === 'jsx' ? snippetImports(code, snippets, local) : undefined;
     base.summary = base.jsDocTags['summary']?.[0];
   } catch (error) {
     base.error = errorOf(error);
@@ -202,9 +150,17 @@ export async function collectManifest(
     const id = componentId(e.id);
     groups.set(id, [...(groups.get(id) ?? []), e]);
   }
-  const cache = new Map<string, Promise<FileDocs>>();
+  const shared = {
+    config,
+    kind,
+    cache: new Map<string, Promise<FileDocs>>(),
+    find:
+      kind === 'lit' && config.docgen
+        ? await elementFinder(config.root, config.preview)
+        : undefined,
+  };
   const components = await Promise.all(
-    [...groups].map(([id, stories]) => componentDocs(config, kind, id, stories, cache)),
+    [...groups].map(([id, stories]) => componentDocs(shared, id, stories)),
   );
   // MDX and Markdown pages; the pages generated from CSF files (autodocs) are not documents
   const pages = Object.values(index.entries).filter(

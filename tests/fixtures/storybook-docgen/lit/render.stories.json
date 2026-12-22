@@ -1,0 +1,67 @@
+{
+  "_source": "Storybook 11.0.7: services/core/story-docs of the story file beside this one",
+  "stories": {
+    "Destr": {
+      "snippet": "html`<fx-kitchen label=${'T'} .items=${[{ id: 'a' }]} .data=${{ label: 'T', x: [{ id: 'a' }] }}></fx-kitchen>`"
+    },
+    "DestrDefault": {
+      "snippet": "html`<fx-kitchen label=\"T\" .items=${[{ id: 'a' }]} @fx-select=${fn()}></fx-kitchen>`",
+      "warning": "Incomplete snippet: `({ label = 'z', open = true }) => html`<fx-kitchen label=${label} ?open=${open}></fx-kitchen>`` could not be resolved statically."
+    },
+    "Rest": {
+      "snippet": "html`<fx-kitchen label=${'T'} .data=${{ items: [{ id: 'a' }], 'fx-select-event': fn() }}></fx-kitchen>`"
+    },
+    "Renamed": {
+      "snippet": "html`<fx-kitchen label=${'T'}></fx-kitchen>`"
+    },
+    "Block": {
+      "snippet": "const Block = () => { const x = 'T'; return html`<fx-kitchen label=${x}></fx-kitchen>`; };"
+    },
+    "Block1": {
+      "snippet": "const Block1 = () => { return html`<fx-kitchen label=${'T'}></fx-kitchen>`; };"
+    },
+    "Method": {
+      "snippet": "const Method = () => { return html`<fx-kitchen label=${'T'}></fx-kitchen>`; };"
+    },
+    "Ctx": {
+      "snippet": "html`<fx-kitchen label=${globals.x}></fx-kitchen>`"
+    },
+    "Bracket": {
+      "snippet": "html`<fx-kitchen label=${'T'} @fx-select=${fn()} @a=${() => (fn())('x')}></fx-kitchen>`"
+    },
+    "Ref": {
+      "snippet": "html`<fx-kitchen label=${'T'}></fx-kitchen>`"
+    },
+    "NoArgs": {
+      "snippet": "html`\n  <div>\n    <fx-kitchen></fx-kitchen>\n  </div>\n`"
+    },
+    "Fn": {
+      "snippet": "html`<fx-kitchen label=${'T'}></fx-kitchen>`"
+    },
+    "Bound": {
+      "snippet": "html`<fx-kitchen label=${'T'}></fx-kitchen>`"
+    },
+    "Str": {
+      "snippet": "`<fx-kitchen label=\"${'T'}\"></fx-kitchen>`"
+    },
+    "Dom": {
+      "snippet": "const Dom = () => { const el = document.createElement('fx-kitchen'); el.label = 'T'; return el; };"
+    },
+    "Order": {
+      "snippet": "html`<fx-kitchen\n  label=\"T\"\n  .items=${[{ id: 'a' }]}\n  count=\"1\"\n  tone-name=\"info\"\n  name=\"\"\n  style=\"--fx-color: red; --fx-gap: 2px;\"\n  .camelCase=${true}\n  .plain=${0}\n  @fx-select=${fn()}\n>\n  a & b \\`x\\` \\${y}\n  <i slot=\"header\">h</i>\n  <b slot=\"header\">c</b>\n</fx-kitchen>`"
+    },
+    "Slot2": {
+      "snippet": "html`<fx-kitchen label=\"T\" @fx-select=${fn()}>Hi</fx-kitchen>`"
+    },
+    "Spread": {
+      "snippet": "html`<fx-kitchen label=\"S\" .items=${[{ id: 'a' }]} @fx-select=${fn()}></fx-kitchen>`",
+      "warning": "Incomplete snippet: `...rows` could not be resolved statically."
+    },
+    "Tmpl": {
+      "snippet": "html`<fx-kitchen\n  .label=${`a ${rows}`}\n  .items=${[{ id: 'a' }]}\n  name=\"plain\"\n  count=\"-1\"\n  .size=${rows.size}\n  .open=${!0}\n  @fx-select=${fn()}\n></fx-kitchen>`"
+    },
+    "Named": {
+      "snippet": "html`<fx-kitchen label=\"a &amp; b\" .items=${[{ id: 'a' }]} @fx-select=${fn()}></fx-kitchen>`"
+    }
+  }
+}

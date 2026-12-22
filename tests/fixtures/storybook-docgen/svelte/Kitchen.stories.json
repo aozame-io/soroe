@@ -1,0 +1,25 @@
+{
+  "_source": "Storybook 11.0.7: services/core/story-docs of the story file beside this one",
+  "stories": {
+    "Plain": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n</script>\n\n<Kitchen title=\"T\" items={[{ id: 'a', label: 'A' }]} onselect={fn()} />"
+    },
+    "Values": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n  import { rows } from './data';\n</script>\n\n<Kitchen\n  title={\"it's \\\"q\\\"\"}\n  items={[{ id: 'a', label: 'A' }]}\n  onselect={fn()}\n  open\n  level={2}\n  ratio={-1}\n  config={{ a: 1 }}\n  value={null}\n  formatter={(n) => `${n}`}\n  data={rows}\n/>"
+    },
+    "Kids": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n</script>\n\n<Kitchen title=\"T\" items={[{ id: 'a', label: 'A' }]} onselect={fn()}>\n{#snippet children()}<b>hi</b>{/snippet}\n</Kitchen>"
+    },
+    "Rendered": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n</script>\n\n<Kitchen title=\"T\" items={[{ id: 'a', label: 'A' }]} onselect={fn()} />",
+      "warning": "The render function is not reflected in this snippet."
+    },
+    "Long": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n</script>\n\n<Kitchen\n  title=\"A rather long title for the kitchen\"\n  items={[{ id: 'a', label: 'A' }]}\n  onselect={fn()}\n  tone=\"warning\"\n  testId=\"kitchen-1\"\n  empty=\"nothing\"\n  list={['a', 'b']}\n/>"
+    },
+    "Spread": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { fn } from 'storybook/test';\n</script>\n\n<Kitchen title=\"S\" items={[{ id: 'a', label: 'A' }]} onselect={fn()} />",
+      "warning": "Incomplete snippet: `...rows` could not be resolved statically."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /** The Lit and Svelte renderers, in happy-dom. */
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { StoryContext } from '../src/types';
+import type { Args, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 import { useSvelteClient } from './svelteClient';
 
@@ -66,6 +66,74 @@ describe('lit renderer', () => {
     lit.unmount(el);
   });
 
+  test("Storybook's keys set attributes, events, slots, styles, parts and states", async () => {
+    const lit = await import('../src/renderers/lit');
+    const el = canvas();
+    const seen: string[] = [];
+    const show = async (args: Args): Promise<Element> => {
+      await lit.render(() => lit.defaultRender('count-tag', args), el, ctx(el));
+      const tag = el.querySelector('count-tag');
+      if (tag === null) throw new Error('not rendered');
+      return tag;
+    };
+    const tag = await show({
+      '--gap': '4px',
+      'default-slot': 'Hello <b>you</b>',
+      'header-slot': ' Title <i>x</i>',
+      'title-attr': 'tip',
+      'hidden-attr': true,
+      'data-attr': { a: 1 },
+      'pick-event': () => seen.push('pick'),
+      'focus-method': 'ignored',
+      'base-part': 'color: red',
+      'busy-state': 'opacity: 0.5',
+      'empty-part': '',
+    });
+    expect((tag as HTMLElement).style.getPropertyValue('--gap')).toBe('4px');
+    expect(tag.innerHTML).toBe(
+      'Hello <b>you</b><span slot="header"> Title </span><i slot="header">x</i>',
+    );
+    expect(tag.getAttribute('title')).toBe('tip');
+    expect(tag.hasAttribute('hidden')).toBe(true);
+    expect(Reflect.get(tag, 'data')).toEqual({ a: 1 });
+    tag.dispatchEvent(new Event('pick'));
+    expect(seen).toEqual(['pick']);
+    const css = el.querySelector('style')?.textContent ?? '';
+    expect(css).toContain(':scope > style + count-tag::part(base) { color: red }');
+    expect(css).toContain(':scope > style + count-tag:state(busy) { opacity: 0.5 }');
+    expect(css).not.toContain('empty');
+    // the same element takes new values, and gives up what is unset
+    const next = await show({
+      '--gap': '',
+      'default-slot': 'Bye',
+      'header-slot': undefined,
+      'title-attr': undefined,
+      'hidden-attr': false,
+      'base-part': 'color: blue',
+    });
+    expect(next).toBe(tag);
+    expect((tag as HTMLElement).style.getPropertyValue('--gap')).toBe('');
+    expect(tag.innerHTML).toBe('Bye');
+    expect(tag.hasAttribute('title')).toBe(false);
+    expect(tag.hasAttribute('hidden')).toBe(false);
+    lit.unmount(el);
+  });
+
+  test('an attribute the class observes is set as one, not as a property', async () => {
+    const lit = await import('../src/renderers/lit');
+    class PlainTag extends HTMLElement {
+      static observedAttributes = ['max-count'];
+    }
+    customElements.define('plain-tag', PlainTag);
+    const el = canvas();
+    await lit.render(() => lit.defaultRender('plain-tag', { 'max-count': 3 }), el, ctx(el));
+    expect(el.querySelector('plain-tag')?.getAttribute('max-count')).toBe('3');
+    expect(lit.sourceSnippet('plain-tag', { 'max-count': 3, other: null })).toBe(
+      'html`<plain-tag max-count="3"></plain-tag>`',
+    );
+    lit.unmount(el);
+  });
+
   test('spreadArgs only binds to an element', async () => {
     const { spreadArgs } = await import('../src/renderers/lit');
     const { html, render } = await import('lit');
@@ -91,7 +159,7 @@ describe('lit renderer', () => {
       }),
     ).toBe(
       // oxlint-disable-next-line no-template-curly-in-string -- Lit のテンプレートの見本（文字列そのもの）
-      'html`<count-tag label="say &quot;hi&quot;" ?on=${true} .tags=${["a"]} @change=${() => {}}></count-tag>`',
+      'html`<count-tag\n  label="say &quot;hi&quot;"\n  on\n  .off=${false}\n  .tags=${["a"]}\n  .helper=${() => {}}\n  @change=${() => {}}\n></count-tag>`',
     );
     expect(lit.sourceSnippet('count-tag', {})).toBe('html`<count-tag></count-tag>`');
     expect(lit.sourceSnippet(42, {})).toBeUndefined();

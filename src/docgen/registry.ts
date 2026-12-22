@@ -1,13 +1,15 @@
 /**
- * Docgen of JSX components, as the preview loads each story file's docgen (written at build time
+ * Docgen of JSX components and custom elements, as the preview loads each story file's docgen (written at build time
  * next to the preview entry, see docgen/sidecar.ts). The story file's meta `component` and
  * `subcomponents` get the docgen of the same name among the components that file imports; the
  * name also stays registered, so a component a hot update swapped for a new function keeps it.
  */
-import type { DocgenInfo } from './types';
+import type { ComponentDocInfo, DocgenInfo } from './types';
 
-const byComponent = new WeakMap<object, DocgenInfo>();
-const byName = new Map<string, DocgenInfo>();
+type Info = DocgenInfo | ComponentDocInfo;
+
+const byComponent = new WeakMap<object, Info>();
+const byName = new Map<string, Info>();
 
 function nameOf(component: object): string | undefined {
   const display: unknown = Reflect.get(component, 'displayName');
@@ -23,7 +25,7 @@ const isObject = (v: unknown): v is object =>
  * `[module namespace or null, export name, docgen, main?]` for each component a story file
  * imports; `main` marks the component the file documents (its meta's, else matched by title).
  */
-export type DocgenRow = readonly [unknown, string, DocgenInfo, true?];
+export type DocgenRow = readonly [unknown, string, Info, true?];
 
 /** A meta without `component` → a stand-in carrying the docgen of the component matched by title. */
 const byMeta = new WeakMap<object, object>();
@@ -65,6 +67,9 @@ export function inferredComponent(meta: unknown): unknown {
 
 /** `component.__docgenInfo`, else the docgen registered for it (or for its name). */
 export function docgenOf(component: unknown): unknown {
+  // a custom element is known by its tag (`button` could be a component's name in lower case)
+  if (typeof component === 'string')
+    return component.includes('-') ? byName.get(component) : undefined;
   if (!isObject(component)) return undefined;
   const own: unknown = Reflect.get(component, '__docgenInfo');
   if (own !== undefined) return own;

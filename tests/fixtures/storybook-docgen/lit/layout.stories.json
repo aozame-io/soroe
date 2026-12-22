@@ -1,0 +1,41 @@
+{
+  "_source": "Storybook 11.0.7: services/core/story-docs of the story file beside this one",
+  "stories": {
+    "W78": {
+      "snippet": "html`<fx-kitchen label=\"12345678901234567890123456789012345678901234567\"></fx-kitchen>`"
+    },
+    "W66": {
+      "snippet": "html`<fx-kitchen label=\"1234567890123456789012345678901234567890123456789012345678\"></fx-kitchen>`"
+    },
+    "W67": {
+      "snippet": "html`<fx-kitchen label=\"12345678901234567890123456789012345678901234567890123456789\"></fx-kitchen>`"
+    },
+    "W68": {
+      "snippet": "html`<fx-kitchen label=\"123456789012345678901234567890123456789012345678901234567890\"></fx-kitchen>`"
+    },
+    "W69": {
+      "snippet": "html`<fx-kitchen label=\"1234567890123456789012345678901234567890123456789012345678901\"></fx-kitchen>`"
+    },
+    "S1": {
+      "snippet": "html`<fx-kitchen>\n  <b>x</b>\n</fx-kitchen>`"
+    },
+    "S2": {
+      "snippet": "html`<fx-kitchen>\n  Hi\n  <span slot=\"header\">x</span>\n</fx-kitchen>`"
+    },
+    "S3": {
+      "snippet": "html`<fx-kitchen>\n  <span slot=\"header\">x</span>\n</fx-kitchen>`"
+    },
+    "S4": {
+      "snippet": "html`<fx-kitchen>Hi <b>x</b> there</fx-kitchen>`"
+    },
+    "S5": {
+      "snippet": "html`<fx-kitchen label=\"12345678901234567890123456789012345678901234567890\">\n  Hi there you\n</fx-kitchen>`"
+    },
+    "S6": {
+      "snippet": "html`<style>\n  fx-kitchen::part(base) { color: red }\n</style>\n<fx-kitchen>\n  <b>x</b>\n  <i>y</i>\n</fx-kitchen>`"
+    },
+    "S8": {
+      "snippet": "html`<fx-kitchen label=\"1234567890123456789012345678901234567890123456789012345678901234567890\">\n  Hi there you\n</fx-kitchen>`"
+    }
+  }
+}
