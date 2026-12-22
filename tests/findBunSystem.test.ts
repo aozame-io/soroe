@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
@@ -25,7 +25,7 @@ describe('systemProbe', () => {
     expect(real.sizeOf('/no/such/file')).toBeUndefined();
   });
 
-  test('which finds the real file on PATH and skips directories without it', async () => {
+  test('which finds the file on PATH and skips directories without it', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'soroe-which-'));
     try {
       await writeFile(join(dir, 'fake-bun'), '');
@@ -33,7 +33,7 @@ describe('systemProbe', () => {
       const saved = process.env['PATH'];
       process.env['PATH'] = ['', '/no/such/dir', dir].join(delimiter);
       try {
-        expect(real.which('linked-bun')).toBe(await realpath(join(dir, 'fake-bun')));
+        expect(real.which('linked-bun')).toBe(join(dir, 'linked-bun'));
       } finally {
         process.env['PATH'] = saved;
       }
@@ -41,6 +41,29 @@ describe('systemProbe', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  test.skipIf(process.platform === 'win32')(
+    'a version manager shim (a link that looks at the name it is called by) runs as bun',
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'soroe-shim-'));
+      const saved = process.env['PATH'];
+      try {
+        const manager = join(dir, 'manager');
+        await writeFile(
+          manager,
+          '#!/bin/sh\ncase "$0" in */bun) echo 1.5.0 ;; *) echo 2026.12.13 ;; esac\n',
+          { mode: 0o755 },
+        );
+        await mkdir(join(dir, 'shims'));
+        await symlink(manager, join(dir, 'shims', 'bun'));
+        process.env['PATH'] = join(dir, 'shims');
+        expect(real.versionOf(real.which('bun') ?? '')).toBe('1.5.0');
+      } finally {
+        process.env['PATH'] = saved;
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
 
   test('a failing command is treated as missing', () => {
     const failing = systemProbe(() => ({ status: 1, stdout: '' }));

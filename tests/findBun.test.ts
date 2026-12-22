@@ -208,10 +208,10 @@ describe('findBun', () => {
 
 describe('explainMissing', () => {
   test('a failed download: the reason and how to provide bun without the network', () => {
-    const text = explainMissing(probe(), options, new Error('npm pack に失敗しました\nE403'));
-    expect(text).toContain('bun 1.5.0 以上が見つかりませんでした');
-    expect(text).toContain('bun を取ってこられませんでした');
-    expect(text).toContain('    npm pack に失敗しました\n    E403');
+    const text = explainMissing(probe(), options, new Error('npm pack failed\nE403'));
+    expect(text).toContain('could not find Bun 1.5.0 or later');
+    expect(text).toContain('Downloading Bun failed');
+    expect(text).toContain('    npm pack failed\n    E403');
     expect(text).toContain('npm i -D @oven/bun-linux-x64@1.5.0');
     expect(text).toContain('SOROE_CACHE_DIR');
     expect(text).toContain('SOROE_BUN');
@@ -225,7 +225,7 @@ describe('explainMissing', () => {
       probe({ which: () => '/usr/bin/bun', versionOf: () => '1.4.4' }),
       options,
     );
-    expect(text).toContain('/usr/bin/bun）は 1.4.4');
+    expect(text).toContain('(/usr/bin/bun) is 1.4.4');
     expect(text).toContain('bun upgrade');
   });
 
@@ -250,6 +250,6 @@ describe('explainMissing', () => {
       options,
     );
     expect(text).toContain('linux-ia32-musl');
-    expect(text).not.toContain('取ってこられませんでした');
+    expect(text).not.toContain('Downloading Bun failed');
   });
 });

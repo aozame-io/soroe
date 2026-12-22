@@ -17,9 +17,9 @@
  *      走っていなければ（pnpm の既定・`--ignore-scripts`）その隣の `@oven/bun-<OS>-<CPU>`）
  * どれも無ければ bin/cli.js が ./fetchBun.js で 1 回だけ取ってきて、手元のキャッシュに置く。
  */
-import { existsSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { delimiter, dirname, join } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 
 /**
  * postinstall が走る前の `bun/bin/bun.exe` は「postinstall が走っていない」と言うだけの
@@ -41,7 +41,7 @@ export const STUB_MAX_BYTES = 64 * 1024;
  * @property {() => boolean} isMusl Linux の C ライブラリが musl か
  * @property {string | undefined} selfBun いま動いているのが bun なら、その実行ファイル
  * @property {string | undefined} selfVersion いま動いているのが bun なら、その版
- * @property {(name: string) => string | undefined} which PATH から実行ファイルを探す（実体のパス。無ければ undefined）
+ * @property {(name: string) => string | undefined} which PATH から実行ファイルを探す（見つけたままの絶対パス。無ければ undefined）
  * @property {(command: string) => string | undefined} versionOf `<command> --version` の出力（動かなければ undefined）
  * @property {(from: string, request: string) => string | undefined} resolve `from` から見た require.resolve（無ければ undefined）
  * @property {(path: string) => number | undefined} sizeOf ファイルの大きさ（無ければ undefined）
@@ -214,7 +214,9 @@ export function systemProbe(run) {
       for (const dir of (process.env['PATH'] ?? '').split(delimiter)) {
         if (dir === '') continue;
         try {
-          const path = realpathSync(join(dir, file));
+          // リンクの先はたどらない。mise や Volta の shims は本体へのリンクで、呼ばれた名前（bun）で
+          // 何を動かすかを決める。実体のパスで起こすと bun ではなく mise が動いてしまう
+          const path = resolve(dir, file);
           if (statSync(path).isFile()) return path;
         } catch {
           // このディレクトリには無い
