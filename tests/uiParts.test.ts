@@ -52,6 +52,12 @@ test('a form field ties the control to its label, hint and error', () => {
   expect(attributes(field({}).querySelector('#x-error'), 'aria-live')).toEqual(['polite']);
 });
 
+test('the provider adds nothing where a bundler brings the styles', () => {
+  const box = document.createElement('div');
+  render(jsx(ui.UiProvider, { nonce: 'x', children: 'App' }), box);
+  expect(box.innerHTML).toBe('App');
+});
+
 test('headings have the level they are given', () => {
   const tags = ([1, 2, 3] as const).map(
     (level) => draw(jsx(ui.Heading, { level, children: 'T' })).localName,
