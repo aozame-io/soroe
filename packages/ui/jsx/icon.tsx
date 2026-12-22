@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { cx } from '../src/dom';
 import { iconPaths, type IconRef, type IconSize } from '../src/icons';

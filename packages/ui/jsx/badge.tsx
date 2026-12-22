@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import type { ReactNode } from '#jsx';
 

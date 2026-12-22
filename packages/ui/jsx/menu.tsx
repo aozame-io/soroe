@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 

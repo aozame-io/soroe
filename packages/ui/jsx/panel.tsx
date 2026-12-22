@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 /** The parts of a panel below the canvas: its bar, and a list of what happened. */
 import type { ReactNode } from '#jsx';
