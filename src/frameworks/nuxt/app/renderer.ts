@@ -22,5 +22,11 @@ const base = withFramework({
 export const render: RendererModule['render'] = (storyFn, el, context) =>
   base.render(() => suspended(storyFn()), el, context);
 
-export { decorated, defaultRender, extractArgTypes, sourceSnippet } from '../../../renderers/vue';
+export {
+  decorated,
+  defaultRender,
+  extractArgTypes,
+  remountOnUpdate,
+  sourceSnippet,
+} from '../../../renderers/vue';
 export const { unmount } = base;

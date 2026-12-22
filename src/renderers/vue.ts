@@ -126,6 +126,7 @@ export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 
 }
 
 export const { render, unmount } = vueRenderer();
+export const remountOnUpdate = true;
 
 /**
  * Storybook's Vue decorators return a component whose template places the story with `<story />`

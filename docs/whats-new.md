@@ -1,7 +1,8 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later. That version is a
+"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later version than
+that one. 0.1.0-alpha.1 is a
 [pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
 it by its tag:
 
@@ -18,6 +19,20 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## After 0.1.0-alpha.1
+
+Not on npm yet:
+
+- [Less and Stylus](./configure/styling-and-css.md#less-and-stylus)
+- `<style lang="scss">` and other style languages
+  [in Vue and Svelte components](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)
+- On the dev server, edits to a component inside a story's component, and to a Svelte component's
+  `<style>`, show at once
+- Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
+  modules, layers and auto-imports
+- A [DevTools addon](./addons/bundled/devtools.md): styles and contrast of the hovered element, dark mode,
+  reduced motion, print styles and slow animations, and a Console panel
 
 ## 0.1.0-alpha.1
 
@@ -46,8 +61,6 @@ Added since 0.0.2:
 - [Sass](./configure/styling-and-css.md#sass) and [PostCSS](./configure/styling-and-css.md#postcss)
 - Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig), Styled JSX, and
   [Google Fonts](./get-started/frameworks/nextjs.md#fonts) fetched at build time
-- Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
-  modules, layers and auto-imports
 - SvelteKit 3's `$app/env`, `$app/manifest`, and files in `static/`
   ([SvelteKit](./get-started/frameworks/sveltekit.md))
 - React's [strict mode](./get-started/frameworks/react.md#strict-mode)

@@ -23,6 +23,8 @@ export const Default = {
     const card = (await canvas.findByRole('heading', { name: 'Mug (en)' })).closest('article');
     await expect(card).toHaveAttribute('data-marked');
     await expect(card).toHaveStyle({ color: 'rgb(1, 2, 3)' });
+    // SFC の <style lang="scss"> にも nuxt.config の additionalData が効く
+    await expect(canvas.getByRole('heading')).toHaveStyle({ borderLeftColor: 'rgb(1, 2, 3)' });
     for (const text of ['-10%', 'from the layer', 'Hello shop', 'https://api.example.com'])
       await expect(card).toHaveTextContent(text);
     // nuxt.config < NUXT_PUBLIC_*、レイヤー、app.config と appConfig の合成

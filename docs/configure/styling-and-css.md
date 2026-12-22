@@ -23,7 +23,7 @@ export default preview;
 }
 ```
 
-CSS Modules (`*.module.css`, `*.module.scss`) work: the default import is the map of class names.
+CSS Modules (`*.module.css`, and `*.module.scss`, `.less` or `.styl`) work: the default import is the map of class names.
 
 ## Sass
 
@@ -38,6 +38,46 @@ bun add -d sass          # or sass-embedded
 
 `@use` finds partials, files in packages (`@use 'pkg/theme'`, also `~pkg/theme`) and the `paths` aliases
 of `tsconfig.json`. A change to a partial updates the canvas without a reload.
+
+## Less and Stylus
+
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
+
+`.less`, `.styl` and `.stylus` files work the same way, with the project's own compiler:
+
+```sh
+bun add -d less          # or stylus
+```
+
+Less finds `@import`s as Sass does, packages and `tsconfig.json` aliases included. Stylus finds
+relative paths and files in `node_modules`, but not aliases, and a `url()` in a file that another one
+imports is relative to the importing file, as with Vite.
+
+## Styles in Vue and Svelte components
+
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
+
+`<style lang="scss">` in `.vue` and `.svelte` files is compiled with the same compilers. `lang` can be
+`scss`, `sass`, `less`, `styl`, `stylus` or `postcss`. The project's [PostCSS config](#postcss) runs on
+these styles too, with or without a `lang`.
+
+```svelte nocheck
+<button class="save">Save</button>
+
+<style lang="scss">
+  @use './theme';
+
+  .save {
+    &:hover {
+      color: theme.$accent;
+    }
+  }
+</style>
+```
+
+The settings of `vite.config` (`css.preprocessorOptions`) and the `preprocess` option of
+`svelte.config.js` are not read: a file that relies on `additionalData` has to `@use` or `@import` what
+it needs.
 
 ## PostCSS
 
@@ -107,8 +147,7 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## Other preprocessors
 
-Less and Stylus are not compiled out of the box, nor is `<style lang="scss">` in Vue and Svelte files.
-Any Bun plugin that handles them can be added to `[serve.static] plugins`.
+Any Bun plugin that handles another language can be added to `[serve.static] plugins`.
 
 ## Fonts and `<head>` content
 

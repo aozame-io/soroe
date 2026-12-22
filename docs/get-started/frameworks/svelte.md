@@ -45,6 +45,9 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
 As with `vite-plugin-svelte`, packages are resolved through their `svelte` export condition first,
 so component libraries that publish only that condition (`"svelte": "./dist/index.js"`) work.
 
+`<style lang="scss">` and other [style languages](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)
+work with their compiler installed.
+
 The type of `$props()`, the comments in it and the defaults make the
 [args table](../../writing-docs/autodocs.md#docgen) and the controls. A `<!-- @component -->` comment is
 the component's description.

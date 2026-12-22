@@ -30,3 +30,11 @@ const leave = () => navigateTo('https://example.com/pay', { external: true });
     <NuxtLink :to="{ name: 'products-id', params: { id: 8 } }">Next</NuxtLink>
   </article>
 </template>
+
+<style scoped lang="scss">
+.product {
+  h2 {
+    border-left: 3px solid $brand;
+  }
+}
+</style>

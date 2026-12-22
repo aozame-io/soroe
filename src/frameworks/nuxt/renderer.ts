@@ -14,6 +14,8 @@ import type { RendererModule } from '../../types';
 import { withFramework } from '../shared';
 import { suspended } from './suspended';
 
+export { remountOnUpdate } from '../../renderers/vue';
+
 const base = withFramework({
   render: vueRender,
   unmount: vueUnmount,
