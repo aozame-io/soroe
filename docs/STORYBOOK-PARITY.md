@@ -83,15 +83,15 @@ Storybook の最新版にある機能を洗い出し、Soroe でどうなって�
 
 ## 組み込みの機能（essentials）
 
-| Storybook の機能                                                                                         | 状態 | メモ                                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Actions（`fn()`・`argTypesRegex` 相当）                                                                  | ✅   | `fn()` は `soroe` のものも、フレームワーク・`sb.mock` のモックも Vitest のスパイ。ストーリーごとに戻す（Storybook と同じ登録簿）   |
-| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                                | ✅   |                                                                                                                                    |
-| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                                | ✅   |                                                                                                                                    |
-| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`presetColors`・`disable` | ✅   | 既定は Storybook と同じく名前とコントロールだけの表示（`expanded: true` で説明と既定値も）。docs の表は `parameters.docs.argTypes` |
-| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー）            | ✅   | `@soroe/soroe/highlight`。a11y の違反の位置もこれで示す                                                                            |
-| Measure・Outline・Viewport（`options`・`globals.viewport`・回転）・Toolbars & globals・Themes            | ✅   |                                                                                                                                    |
-| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                                | ✅   |                                                                                                                                    |
+| Storybook の機能                                                                                                            | 状態 | メモ                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Actions（`fn()`・`argTypesRegex` 相当）                                                                                     | ✅   | `fn()` は `soroe` のものも、フレームワーク・`sb.mock` のモックも Vitest のスパイ。ストーリーごとに戻す（Storybook と同じ登録簿）   |
+| Backgrounds（`options`・`globals.backgrounds`・グリッド）                                                                   | ✅   |                                                                                                                                    |
+| Controls（型からの推測・`if`・`mapping`・`presetColors`）                                                                   | ✅   |                                                                                                                                    |
+| `parameters.controls` の `include`・`exclude`・`sort`・`expanded`・`matchers`・`presetColors`・`disable`                    | ✅   | 既定は Storybook と同じく名前とコントロールだけの表示（`expanded: true` で説明と既定値も）。docs の表は `parameters.docs.argTypes` |
+| Highlight（`HIGHLIGHT`・`REMOVE_HIGHLIGHT`・`RESET_HIGHLIGHT`・`SCROLL_INTO_VIEW`・メニュー）                               | ✅   | `@soroe/soroe/highlight`。a11y の違反の位置もこれで示す                                                                            |
+| Measure・Outline・Viewport（`options`・`globals.viewport`・回転・ドラッグと数値でのサイズ変更）・Toolbars & globals・Themes | ✅   |                                                                                                                                    |
+| `parameters.layout`（`centered`・`fullscreen`・`padded`）                                                                   | ✅   |                                                                                                                                    |
 
 ## Docs
 

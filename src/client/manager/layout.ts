@@ -9,16 +9,8 @@ import { storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
-import {
-  app as root,
-  canvas,
-  frameWrap,
-  iframe,
-  renderBrand,
-  showSidebar,
-  sidebar,
-  sidebarResizer,
-} from './ui';
+import { app as root, renderBrand, showSidebar, sidebar, sidebarResizer } from './ui';
+import { showViewport } from './viewportResize';
 
 import s from './shell.module.css';
 
@@ -55,23 +47,8 @@ export function watchSystemTheme(): void {
 
 /** Sizes the canvas from `globals.viewport` + `parameters.viewport` (Storybook 9 shape). */
 export function applyViewport(): void {
-  const docs = state.viewMode === 'docs';
   const globals = { ...state.globals, ...state.storyGlobals };
-  const size = docs ? undefined : viewportSize(globals, state.parameters);
-  toggleClass(canvas, s['is-fixed'], size !== undefined);
-  if (size === undefined) {
-    const pct = docs ? '100%' : `${100 / state.zoom}%`;
-    frameWrap.style.width = '';
-    frameWrap.style.height = '';
-    iframe.style.width = pct;
-    iframe.style.height = pct;
-  } else {
-    frameWrap.style.width = `${size.w * state.zoom}px`;
-    frameWrap.style.height = `${size.h * state.zoom}px`;
-    iframe.style.width = `${size.w}px`;
-    iframe.style.height = `${size.h}px`;
-  }
-  iframe.style.transform = state.zoom === 1 || docs ? '' : `scale(${state.zoom})`;
+  showViewport(state.viewMode === 'docs' ? undefined : viewportSize(globals, state.parameters));
 }
 
 export function setZoom(z: number): void {

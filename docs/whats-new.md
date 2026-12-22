@@ -2,7 +2,7 @@
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
 "Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
-0.1.0-alpha.2 or later. A plain install gives you 0.0.3:
+0.1.0-alpha.2 or later. "Added after 0.0.3" is not on npm yet. A plain install gives you 0.0.3:
 
 ```sh
 bun add -d @soroe/soroe
@@ -17,6 +17,12 @@ npm view @soroe/soroe dist-tags
 
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## After 0.0.3
+
+- [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
+  height, and keep the aspect ratio
+- [Real devices](./essentials/viewport.md#device-lists) in the viewport menu, from phones to monitors
 
 ## 0.0.3
 

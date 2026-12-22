@@ -20,6 +20,8 @@ const ICONS = {
   sidebar: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12"/>',
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',
+  ratio: '<rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M4 8V6h2M12 8v2h-2"/>',
+  undo: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
   up: '<path d="m4 10 4-4 4 4"/>',
   play: '<path d="M4.5 2.8v10.4L13 8Z"/>',

@@ -52,6 +52,7 @@ import { renderToolbar } from './toolbarDraw';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
+import { listenToViewport } from './viewportResize';
 
 import row from './tree.module.css';
 
@@ -174,6 +175,7 @@ listenToSearch(app);
 listenToResizer();
 listenToNarrow(app);
 listenToSidebarResizer(app);
+listenToViewport(app);
 
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {

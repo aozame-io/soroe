@@ -732,15 +732,16 @@ describe('manager', () => {
     tool('Zoom in').click();
     expect($('.soroe-frame-wrap').style.width).toBe('400px');
     tool('Reset zoom').click();
-    tool('Rotate viewport').click();
+    const rotate = (): HTMLElement => $('.soroe-viewport-bar [title="Rotate viewport"]');
+    rotate().click();
     expect(iframe.style.width).toBe('568px');
-    tool('Rotate viewport').click();
+    rotate().click();
     expect(lastPost()).toMatchObject({
       globals: { viewport: { value: 'mobile1', isRotated: false } },
     });
     pick(toolSelectOf('Viewport'), '');
     expect(iframe.style.width).toBe('100%');
-    expect(() => tool('Rotate viewport')).toThrow();
+    expect(rotate).toThrow();
   });
 
   test('toolbar: reload, open, copy link, theme, panel, sidebar, fullscreen', async () => {
