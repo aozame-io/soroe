@@ -1,0 +1,119 @@
+/** The dev server's two pages: the manager (`/`) and the preview (`/iframe.html`). */
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
+
+import type { Server } from 'bun';
+
+import { buildManager, type ManagerBundle } from './builder';
+import type { ResolvedConfig } from './config';
+import { managerHtml } from './managerHtml';
+import { html } from './serverParts';
+
+/** Pages allowed to embed the dev server, as in Storybook 11: its own and ones on this machine. */
+const FRAME_ANCESTORS = [
+  "'self'",
+  'http://localhost:*',
+  'http://*.localhost:*',
+  'http://127.0.0.1:*',
+].join(' ');
+
+/**
+ * Keeps a website from showing the local catalog in a frame and driving it (Storybook's
+ * `security.insecureRemoteIframeEmbed: true` allows it). Static builds are not restricted.
+ */
+function restrictFraming(res: Response, config: ResolvedConfig): Response {
+  if (!config.insecureRemoteIframeEmbed)
+    res.headers.set('content-security-policy', `frame-ancestors ${FRAME_ANCESTORS}`);
+  return res;
+}
+
+export type DevManager = {
+  /** Builds the manager again (addons or the manager file changed). */
+  rebuild: (config: ResolvedConfig) => Promise<void>;
+  /** Writes the page again: the config is part of it. */
+  refresh: (config: ResolvedConfig) => void;
+  respond: () => Response;
+  asset: (path: string) => Blob | undefined;
+};
+
+/** The manager page; with `--preview-only` nothing is built and `/` answers 404, as in Storybook. */
+export async function devManager(first: ResolvedConfig): Promise<DevManager> {
+  let config = first;
+  let bundle: ManagerBundle | undefined;
+  let page = '';
+  const manager: DevManager = {
+    async rebuild(next) {
+      if (!next.previewOnly) bundle = await buildManager(next);
+      manager.refresh(next);
+    },
+    refresh(next) {
+      config = next;
+      if (bundle !== undefined) page = managerHtml(next, true, bundle);
+    },
+    respond: () =>
+      bundle === undefined
+        ? new Response('No manager UI (--preview-only). Open /iframe.html?navigator=true', {
+            status: 404,
+          })
+        : restrictFraming(html(page), config),
+    asset: (path) => bundle?.files.get(path),
+  };
+  await manager.rebuild(first);
+  return manager;
+}
+
+/** Where the server reaches itself: a wildcard address is not one to connect to. */
+const LOOPBACK: Readonly<Record<string, string>> = { '0.0.0.0': '127.0.0.1', '::': '::1' };
+
+/**
+ * `node:http` rather than `fetch`: `fetch` would send this through the user's `HTTP_PROXY`, which
+ * can't reach this machine.
+ */
+function getOwn(server: Server<undefined>, path: string): Promise<Response> {
+  const hostname = server.hostname ?? 'localhost';
+  const { promise, resolve, reject } = Promise.withResolvers<Response>();
+  const request = server.protocol === 'https' ? httpsRequest : httpRequest;
+  request(
+    {
+      hostname: LOOPBACK[hostname] ?? hostname,
+      port: server.port,
+      path,
+      // This very process: its certificate may be self-signed or name another host
+      rejectUnauthorized: false,
+    },
+    (res) => {
+      const chunks: Uint8Array[] = [];
+      res.on('data', (chunk: Uint8Array) => {
+        chunks.push(chunk);
+      });
+      res.on('error', reject);
+      res.on('end', () => {
+        resolve(
+          new Response(Buffer.concat(chunks), {
+            status: res.statusCode ?? 500,
+            headers: { 'content-type': res.headers['content-type'] ?? 'text/html;charset=utf-8' },
+          }),
+        );
+      });
+    },
+  )
+    .on('error', reject)
+    .end();
+  return promise;
+}
+
+/**
+ * `/iframe.html`. Bun's HTML routes take no headers, so the bundled page is a route of its own and
+ * this one passes it on with ours. HMR works the same: Bun finds the page by its script. The
+ * inner path is random, because a page that knew it could frame the preview without the header.
+ */
+export function previewPage(getConfig: () => ResolvedConfig): {
+  bundlePath: string;
+  respond: (req: Request, server: Server<undefined>) => Promise<Response>;
+} {
+  const bundlePath = `/__soroe/${crypto.randomUUID()}/iframe.html`;
+  return {
+    bundlePath,
+    respond: async (_req, server) => restrictFraming(await getOwn(server, bundlePath), getConfig()),
+  };
+}

@@ -30,6 +30,10 @@ parameters (the same as Storybook's). They apply to that visit only and are not 
 Other query parameters you add (such as `?theme=dark`) are passed on to `iframe.html`, where your
 preview code can read them.
 
+The dev server can only be embedded by pages on the same machine
+([Security](../api/main-config.md#security)); a built catalog can be embedded anywhere. If you only need
+embedded stories, `soroe build --preview-only` leaves the catalog UI out.
+
 ## Docs pages
 
 Docs pages are rendered in the same `iframe.html` with `viewMode=docs`:

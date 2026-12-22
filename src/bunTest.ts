@@ -28,6 +28,8 @@ import { registerStoryTests, toPreview, type StoryTestOptions, type TagFilter } 
 export type BunStoryTestOptions = {
   /** Folder with `soroe.config.*`. Default: the current directory. */
   cwd?: string | undefined;
+  /** The folder with the config, as `--config-dir` (relative to `cwd`). */
+  configDir?: string | undefined;
   /** Only story files whose path (relative to the root) contains this text. */
   filter?: string | undefined;
   tags?: TagFilter | undefined;
@@ -46,13 +48,15 @@ function addonOf(mod: unknown): unknown {
   return isRecord(mod) && isRecord(mod['default']) ? mod['default'] : mod;
 }
 
-async function importProject(cwd: string): Promise<Project> {
-  const config = await loadConfig(cwd);
+async function importProject(cwd: string, configDir?: string): Promise<Project> {
+  const config = await loadConfig(cwd, { configDir });
   // Module mocks (`sb.mock` / `mocks`) swap imports at resolve time, so the plugin must be in place
   // before the preview and the stories (and through them the mocked modules) are imported.
   if (config.mocks.length > 0)
     await Bun.plugin(await runtimeMockPlugin(config.mocks, config.cacheDir));
   const renderer: unknown = await import(config.rendererPath);
+  if (config.strictMode && isRecord(renderer) && typeof renderer['configure'] === 'function')
+    Reflect.apply(renderer['configure'], renderer, [{ strictMode: true }]);
   const user: unknown = config.preview === undefined ? undefined : await import(config.preview);
   // Like the canvas, addon annotations come first (the preview wraps them). Their `setup` hooks are
   // for the catalog's canvas and are not run here.
@@ -64,11 +68,12 @@ async function importProject(cwd: string): Promise<Project> {
 }
 
 /** Config, renderer and preview are loaded once per folder, however many files use them. */
-function loadProject(cwd: string | undefined): Promise<Project> {
-  const key = cwd ?? process.cwd();
+function loadProject({ cwd, configDir }: BunStoryTestOptions): Promise<Project> {
+  const root = cwd ?? process.cwd();
+  const key = `${root}\0${configDir ?? ''}`;
   const cached = projects.get(key);
   if (cached !== undefined) return cached;
-  const loading = importProject(key);
+  const loading = importProject(root, configDir);
   projects.set(key, loading);
   return loading;
 }
@@ -98,7 +103,7 @@ function testOptions(project: Project, options: BunStoryTestOptions): StoryTestO
 /** Registers one test per story of `mod` (`describe(title) › test(story)`). */
 export async function testStories(mod: unknown, options: BunStoryTestOptions = {}): Promise<void> {
   assertDom();
-  const project = await loadProject(options.cwd);
+  const project = await loadProject(options);
   registerStoryTests(asModule(mod), {
     ...testOptions(project, options),
     title: options.title,
@@ -110,7 +115,7 @@ export async function testStories(mod: unknown, options: BunStoryTestOptions = {
 /** Finds every stories file of the catalog (the config's `stories` globs) and tests all of them. */
 export async function testAllStories(options: BunStoryTestOptions = {}): Promise<void> {
   assertDom();
-  const project = await loadProject(options.cwd);
+  const project = await loadProject(options);
   const { root, stories, titleSpecs } = project.config;
   const found = await Promise.all(
     stories.map((pattern) =>
