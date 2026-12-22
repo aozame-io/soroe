@@ -170,6 +170,14 @@ describe('channels', () => {
       '/main/ main',
     ]);
   });
+
+  test('正式版より新しいプレリリースが出ていれば、直下は正式版、チャンネルはプレリリース', () => {
+    expect(paths(['0.0.2', '0.1.0-alpha.3', '0.0.3'])).toEqual([
+      '/ 0.0.3',
+      '/alpha/ 0.1.0-alpha.3',
+      '/main/ main',
+    ]);
+  });
 });
 
 describe('currentChannel', () => {

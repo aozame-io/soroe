@@ -21,7 +21,11 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
-- **版の数字が飛んだり戻ったりしても落ちる**。前の版から 1 段だけ進んだ版しか通さない（例: 0.0.1 の次は 0.0.2 か 0.0.2-alpha.1 / -beta.1 / -rc.1。0.0.3・0.2.0・2.0.0・0.0.2-beta.2 は落ちる。0.0.2-beta.1 の次は -beta.2・-rc.1・0.0.2）。比べる相手は、`mise run check` と PR では main の版、Release では npm に出ている一番新しい版。まだ何も出ていないときは 0.0.1 だけ
+- **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）
+  - 正式版は、出ているどの正式版よりも新しいこと。プレリリースは、出ているどの版よりも新しいこと。どちらも dist-tag が古い版に戻らないようにするため
+  - そのうえで、すぐ下の版から 1 段だけ進んでいること。0.0.2 の次は 0.0.3 か 0.0.3-alpha.1 / -beta.1 / -rc.1 で、0.0.4 や 0.0.3-beta.2 は落ちる。0.0.3-beta.1 の次は -beta.2・-rc.1・0.0.3
+  - 例: 0.0.2 と 0.1.0-alpha.3 が出ていれば、次に出せるのは 0.0.3・0.1.0-alpha.4・0.1.0-beta.1・0.1.0-rc.1
+  - 比べる相手は npm に出ている全部の版（PR と `mise run check` では main の版も）。まだ何も出ていないときは 0.0.1 だけ。手元の `mise run check` は、npm に届かなければこの検査を飛ばす（PR と Release では落とす）
 - **`packages/*` の `peerDependencies` の `@soroe/soroe` に、出す版が入っていなくても落ちる**。semver の範囲はプレリリースを自動では含まない（`>=0.0.1` に `0.1.0-alpha.1` は入らず、npm が ERESOLVE で落ちる）ので、`>=0.0.1 || >=0.1.0-0` のように足す
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
@@ -43,12 +47,21 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 ## 版の上げ方
 
 一般公開（正式版の 0.1.0）までに出せるのは、0.0.x（とそのプレリリース）と、0.1.0 のプレリリース（0.1.0-alpha.1 など）だけ（理由は [PLAN.md](PLAN.md) の「バージョン」）。
-それ以外（正式版の 0.1.0 や 0.2.0-alpha.1 など）は `mise run check` と Release が止める。0.1.0 のプレリリースを出したあとは、0.0.x には戻れない（版が戻るので落ちる）。一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
+それ以外（正式版の 0.1.0 や 0.2.0-alpha.1 など）は `mise run check` と Release が止める。
+
+0.1.0 のプレリリースを出したあとも、正式版の 0.0.x を出せる（0.1.0-alpha.3 のあとの 0.0.3 など）。このとき
+
+- npm の `latest` は 0.0.3 になり、`alpha` は 0.1.0-alpha.3 のまま。次の alpha は 0.1.0-alpha.4
+- サイトの `/` は 0.0.3、`/alpha/` は 0.1.0-alpha.3 になる
+- 中身は main そのまま。直前の alpha より後に main に入ったものも全部入る（0.0.2 に直しだけを足した版は作れない。要るならリリース用のブランチの仕組みから作る）
+- 0.0.3 のプレリリース（0.0.3-alpha.1 など）は出せない。`alpha` の dist-tag が 0.1.0-alpha.3 から戻ってしまうため
+
+一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
-mise run release:version -- patch   # 全パッケージの version・bun.lock・ESLint プラグインの meta を一緒に書き換える（タグは Actions が打つ）
-mise run release:version -- 0.0.5   # 版を指定するとき
+mise run release:version -- patch   # 次の正式版（0.0.2 → 0.0.3。0.1.0-alpha.3 が出ていても同じ）。全パッケージの version・bun.lock・ESLint プラグインの meta を一緒に書き換える（タグは Actions が打つ）
+mise run release:version -- 0.0.3   # 版を指定するとき
 ```
 
 ### リリースの PR のマージ（正式版は人の承認が要る）
@@ -98,10 +111,10 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 | 正式版  | ふだん使う版                                     | `latest`        | `npm i -D @soroe/soroe`       |
 
 ```sh
-mise run release:version -- alpha         # 0.1.0-alpha.1 → 0.1.0-alpha.2 …（0.0.2 からは 0.0.3-alpha.1）
+mise run release:version -- alpha         # 0.1.0-alpha.1 → 0.1.0-alpha.2 …（間に 0.0.3 を出していても続きから。プレリリースがまだ無ければ 0.0.2 → 0.0.3-alpha.1）
 mise run release:version -- beta          # 0.1.0-alpha.2 → 0.1.0-beta.1
 mise run release:version -- rc            # 0.1.0-beta.1 → 0.1.0-rc.1
-mise run release:version -- patch         # 0.1.0-rc.1 → 0.1.0（正式版。一般公開まで出せない）
+mise run release:version -- patch         # 0.1.0-rc.1 → 0.1.0（正式版。一般公開までは、代わりに 0.0.x が 1 つ上がる）
 mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリースを始めるときは版を指定する
 ```
 
