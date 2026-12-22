@@ -119,6 +119,26 @@ const labels: Indexer = {
 export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
 ```
 
+## マニフェストを足す {#adding-manifests}
+
+_まだ npm にはありません（[新着情報](../whats-new.md)）。_
+
+`experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにデータを足します。それまでの
+[マニフェスト](../ai/manifests.md)を名前ごとに受け取り、足したものと合わせてすべて返します。それぞれが `manifests/<name>.json` に
+書き出され、開発サーバーでは求められるたびに作り直します。`options` には、`manifestEntries`（`manifest` タグの付いた
+ストーリーとページ）、ストーリーの `index`、プロジェクトの `root` が入っています。
+
+```ts file=addons/owners/preset.ts
+type Options = { root: string };
+
+export const experimental_manifests = async (
+  existing: Record<string, unknown>,
+  { root }: Options,
+) => ({ ...existing, owners: { v: 1, files: await Bun.file(`${root}/owners.json`).json() } });
+```
+
+アドオンのパネルやプレビューのファイルから `fetch` で読めます。関数が例外を投げると、エラーをログに出してビルドを続けます。
+
 ## MDX をコンパイルする {#compiling-mdx}
 
 プリセットは `mdxCompiler(options)` もエクスポートできます。`.mdx` のページを JS モジュールに変える関数
@@ -126,4 +146,4 @@ export const experimental_indexers = (existing: Indexer[]) => [...existing, labe
 してください。Soroe がこれを呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` は
 こうしたプリセットの 1 つです。
 
-<!-- translated from: b068dedd2df2 -->
+<!-- translated from: e83181400787 -->

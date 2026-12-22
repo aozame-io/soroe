@@ -6,6 +6,7 @@
 import type { ResolvedConfig } from '../config';
 import type { StoryIndex } from '../types';
 import { collectManifest, type Collected, type DocPage } from './build';
+import { addAddonManifests } from './hook';
 import { componentsHtml } from './html';
 
 export const COMPONENTS_MANIFEST = 'manifests/components.json';
@@ -55,12 +56,8 @@ const mdxFile = (key: string, pages: DocPage[]): string =>
     },
   });
 
-/** The manifest files, as Storybook 11 writes them into a build (and serves them in dev). */
-export async function buildManifests(
-  config: ResolvedConfig,
-  index: StoryIndex,
-  collected: Promise<Collected> = collectManifest(config, index),
-): Promise<ManifestFiles> {
+/** Storybook 11's own manifests: components, docs, their details and the page to look at them. */
+async function coreManifests(collected: Promise<Collected>): Promise<ManifestFiles> {
   const t0 = performance.now();
   const { components, docs } = await collected;
   const files: ManifestFiles = new Map();
@@ -137,5 +134,22 @@ export async function buildManifests(
     json({ v: 1, docs: Object.fromEntries(docs.map((d) => [d.id, docPointer(d, d.id)])) }),
   );
   files.set(MANIFEST_DEBUGGER, componentsHtml(components, docs));
+  return files;
+}
+
+/**
+ * The manifest files, as Storybook 11 writes them into a build (and serves them in dev): its own
+ * (unless `features.componentsManifest` is `false`), then those of the addons' presets.
+ */
+export async function buildManifests(
+  config: ResolvedConfig,
+  index: StoryIndex,
+  collected?: Promise<Collected>,
+): Promise<ManifestFiles> {
+  const files: ManifestFiles =
+    config.features.componentsManifest === false
+      ? new Map()
+      : await coreManifests(collected ?? collectManifest(config, index));
+  await addAddonManifests(files, config, index);
   return files;
 }
