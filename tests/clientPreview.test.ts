@@ -83,6 +83,8 @@ const entries: IndexEntry[] = [
 ];
 
 const calls: unknown[][] = [];
+/** The `brand` global each render of Primary saw. */
+const brands: unknown[] = [];
 /** What the beforeAll / mount / afterEach stories did, in order. */
 const lifecycle: string[] = [];
 type MountPlay = StoryContext & {
@@ -110,7 +112,16 @@ const buttonStories: CsfModule = {
       backgrounds: { values: [{ name: 'dark', value: '#000' }] },
     },
   },
-  Primary: { args: { label: 'Hi' }, parameters: { layout: 'centered' } },
+  Primary: {
+    args: { label: 'Hi' },
+    parameters: { layout: 'centered' },
+    decorators: [
+      (storyFn: () => unknown, context: StoryContext) => {
+        brands.push(context.globals['brand']);
+        return storyFn();
+      },
+    ],
+  },
   Broken: {
     render: () => {
       throw new Error('boom');
@@ -237,7 +248,11 @@ beforeAll(async () => {
       },
     },
   });
-  history.replaceState(null, '', '/iframe.html?id=button--primary&args=label:From+URL');
+  history.replaceState(
+    null,
+    '',
+    '/iframe.html?id=button--primary&args=label:2026&globals=brand.dense:!true',
+  );
   const vanilla = await import('../src/renderers/vanilla');
   const { start } = await import('../src/client/preview/runtime');
   hot = await start({
@@ -257,7 +272,7 @@ beforeAll(async () => {
         theme: { defaultValue: 'light', toolbar: { items: ['light', 'dark'] } },
         broken: { toolbar: 'nope' },
       },
-      initialGlobals: { locale: 'ja' },
+      initialGlobals: { locale: 'ja', brand: { name: 'acme', dense: false } },
       beforeAll: () => {
         lifecycle.push('beforeAll');
         return () => undefined;
@@ -289,14 +304,17 @@ describe('preview runtime', () => {
       globalTypes: { theme: { defaultValue: 'light' } },
       initialGlobals: { theme: 'light', locale: 'ja' },
     });
-    expect(root().innerHTML).toBe('<button aria-label="b">From URL</button>');
+    expect(root().innerHTML).toBe('<button aria-label="b">2026</button>');
+    // the URL has only the changed key of the global
+    expect(brands[0]).toEqual({ name: 'acme', dense: true });
     expect(document.body.dataset['layout']).toBe('centered');
     // Storybook's body classes, so a project's `#storybook-root` CSS applies on top as it does there
     expect(document.body.classList.contains('sb-main-centered')).toBe(true);
     expect(document.body.classList.contains('sb-main-padded')).toBe(false);
     expect(posted('storyPrepared')[0]).toMatchObject({
       id: 'button--primary',
-      args: { label: 'From URL' },
+      // text as the story's own label is, not the number 2026
+      args: { label: '2026' },
       initialArgs: { label: 'Hi' },
     });
   });

@@ -144,10 +144,13 @@ export const WithStar: StoryObj<Args> = { args: { icon: 'star' } };
 `!null` と `!undefined` はその値、色は `!hex(f00)`、入れ子の値は `obj.key:value` と `list[0]:value` です。安全のため、URL から
 読み戻すのは単純な値だけです: 英数字、空白、`-` と `_`、数値、真偽値、日付、色。
 
+URL から読んだ値は `argTypes` の型になります。型が無ければ、ストーリー自身の値の型です。`label` が文字列なら、
+`label:2026` は文字列の `'2026'` です。
+
 ## コールバックの args {#callback-args}
 
 `onClick` のような関数は、`@soroe/soroe/test` の `fn()` で作ったスパイにします。呼び出しは
 [アクション](../essentials/actions.md) パネルに並び、[play 関数](./play-function.md)で検証できます。スパイは描画のたびに
 リセットされます。
 
-<!-- translated from: f72ec9f36f34 -->
+<!-- translated from: 15a5249ff29f -->

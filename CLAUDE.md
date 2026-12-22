@@ -20,6 +20,17 @@
 - 署名の検証を切って（`MISE_GITHUB_ATTESTATIONS=false` など）入れることはしない。
 - `api.osv.dev` には届かないので、`mise run audit` は CI に任せる。
 
+## どんな入力でも守る約束のテスト（tests/oracles）
+
+- 「どんな入力でもこうなる」と言い切れる約束は、例を並べる試験に加えて `tests/oracles/` に書く。往復（URL に書いて読む、
+  保存して読む）、操作を重ねる状態、並べ替えや統合の規則、Storybook と同じにすると決めた規則が向く。
+- 書き方は `tests/oracles/sharedLinks.test.ts` を手本にし、`oracle()`（`tests/oracles/oracle.ts`）を使う。約束の文、それが
+  書いてある場所（docs・Storybook の動き・決定）、入力の作り方、必ず試す端の入力を書く。
+- 期待する値は、試すコードを呼ばずに出す。実装を書き写した期待値や、約束の書かれていない動きは試験にしない。
+- バグを直すときは、先に端の入力を足して落ちるのを見てから直す。落ちた入力を狭めて通すことはしない。
+- 動かすのは `bun test` と fast-check（Vitest は入れない）。入力は毎回同じ。広く探すときは `ORACLE_RUNS=5000 ORACLE_SEED=7`
+  を付ける。抜けは `bun bench/mutation/mutate.ts <ファイル>` で見る。
+
 ## 画面の見た目（packages/ui）
 
 - Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui/docs/Rules.mdx`、開くのは `mise run dev:ui`。

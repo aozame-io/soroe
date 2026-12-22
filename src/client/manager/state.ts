@@ -2,6 +2,7 @@
 import { isRecord, stringArray, stringOr } from '../../guards';
 import type { StatusValue } from '../../statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
+import { argsDelta } from '../../urlArgs';
 import type {
   A11yMode,
   A11yResults,
@@ -158,12 +159,11 @@ export function globalOf(key: string): { value: unknown; locked: boolean } {
   return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };
 }
 
-/** Args that differ from the story's initial args (functions excluded): what goes into the URL. */
+/** What the user changed from the story's own args (functions excluded), for the preview to apply again. */
 export function diffArgs(): Args {
   return Object.fromEntries(
-    Object.entries(state.args).filter(
-      ([k, v]) =>
-        !(isRecord(v) && '__fn' in v) && JSON.stringify(v) !== JSON.stringify(state.initialArgs[k]),
+    Object.entries(argsDelta(state.initialArgs, state.args)).filter(
+      ([, v]) => !(isRecord(v) && '__fn' in v),
     ),
   );
 }

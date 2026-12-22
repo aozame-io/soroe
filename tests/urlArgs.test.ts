@@ -74,6 +74,28 @@ describe('URL args in Storybook format', () => {
     expect(parseArgsParam(null)).toEqual({});
   });
 
+  test('names that reach a prototype or hold unsafe characters are dropped', () => {
+    for (const path of [
+      '__proto__.polluted',
+      'constructor.prototype.polluted',
+      'a.__proto__.polluted',
+    ])
+      expect(parseArgsParam(`${path}:1;ok:1`)).toEqual({ ok: 1 });
+    expect('polluted' in {}).toBe(false);
+    expect(parseArgsParam('a%3Cb:1;a.b%3C:1;ok:1')).toEqual({ ok: 1 });
+    expect(buildArgsParam({}, { 'a<b': 1, '': 1, o: { 'x"': 1 }, ok: 1 })).toBe('ok:1');
+    expect(parseArgsParam(':1;ok:1')).toEqual({ ok: 1 });
+  });
+
+  test('an equal date is no change, and a list can become an object', () => {
+    const day = (n: number): Date => new Date(Date.UTC(2026, 0, n));
+    expect(buildArgsParam({ d: day(1) }, { d: day(1) })).toBe('');
+    expect(buildArgsParam({ d: day(1) }, { d: day(2) })).toBe('d:!date(2026-01-02T00:00:00.000Z)');
+    expect(buildArgsParam({ x: ['a'] }, { x: { b: 'c' } })).toBe('x.b:c');
+    expect(mergeArgs({ x: ['a'] }, { x: { b: 'c' } })).toEqual({ x: { b: 'c' } });
+    expect(mergeArgs({ x: { b: 'c' } }, { x: ['a'] })).toEqual({ x: ['a'] });
+  });
+
   test('URL args merge into the story args like combineArgs', () => {
     expect(
       mergeArgs(

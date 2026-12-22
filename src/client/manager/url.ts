@@ -1,6 +1,6 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
 import { refIframeUrl } from '../../refs';
-import { buildArgsParam, parseArgsParam } from '../../urlArgs';
+import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
 import { state } from './state';
@@ -25,6 +25,14 @@ const rawArgs = (): string => /[?&]args=(?<v>[^&]*)/u.exec(location.search)?.gro
 
 /** URL args stay as they are until the preview has applied them (`storyPrepared`). */
 let pendingUrlArgs = false;
+
+/** Globals of the URL, until the preview has told the initial ones they change. */
+let urlGlobals: Record<string, unknown> = {};
+
+export function applyUrlGlobals(): void {
+  state.globals = { ...state.globals, ...urlGlobalsOver(state.initialGlobals, urlGlobals) };
+  if (state.previewReady) urlGlobals = {};
+}
 
 export function urlArgsApplied(): void {
   pendingUrlArgs = false;
@@ -75,7 +83,8 @@ export function readUrl(): void {
   const args = parseArgsParam(params.get('args'));
   state.urlArgs = Object.keys(args).length > 0 ? args : undefined;
   pendingUrlArgs = state.urlArgs !== undefined;
-  state.globals = { ...state.globals, ...parseArgsParam(params.get('globals')) };
+  urlGlobals = parseArgsParam(params.get('globals'));
+  applyUrlGlobals();
   readTagsParam(location.search);
   state.statusFilters = parseStatusesParam(params.get('statuses'));
 }
