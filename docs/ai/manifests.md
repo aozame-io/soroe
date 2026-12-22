@@ -95,6 +95,9 @@ Svelte components and custom elements (`renderer: 'lit'`) are described as TypeS
 lists, with their stories as Svelte files and `html` templates, as Storybook writes them. Components of
 plain HTML catalogs are listed with their stories but without props or snippets.
 
+**Not yet supported:** components whose stories are in `*.stories.svelte` files are listed without props
+and snippets.
+
 **Differs from Storybook:** props are read by Soroe's own docgen, in react-docgen-typescript's shape
 (Storybook 11 uses react-component-meta, vue-component-meta and others that run the TypeScript
 compiler). For Lit, an `onSomething` arg is shown as a listener (`@something=${…}`), which is what Soroe

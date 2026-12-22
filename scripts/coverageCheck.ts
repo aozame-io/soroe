@@ -57,7 +57,8 @@ async function sourceFiles(): Promise<string[]> {
   const paths = found
     .flat()
     .map((p) => p.replaceAll('\\', '/'))
-    .filter((p) => !NOT_COUNTED.has(p));
+    // (*.d.ts gives the types of a .svelte file, and nothing imports it at run time)
+    .filter((p) => !NOT_COUNTED.has(p) && !p.endsWith('.d.ts'));
   const runtime = await Promise.all(
     paths.map(async (p) => ((await typeOnly(p, await Bun.file(p).text())) ? [] : [p])),
   );

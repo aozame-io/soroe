@@ -1,5 +1,6 @@
 /** Reads `soroe.config.*` without trusting its shape: unknown keys and wrong types are dropped. */
 import { toAddons, toFeatures } from './addonResolve';
+import { applyIndexers, toIndexerHook } from './customIndexer';
 import type { HtmlOption, UserConfig, VisualConfig } from './define';
 import { publicEnv } from './frameworks/env';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
@@ -32,6 +33,7 @@ export function toUserConfig(value: unknown): UserConfig {
     storySort: toStorySort(value['storySort']),
     mocks: toMockSpecs(value['mocks']),
     addons: toAddons(value['addons']),
+    experimental_indexers: toIndexers(value['experimental_indexers']),
     framework: toAddons([value['framework']])?.[0],
     features: toFeatures(value['features']),
     tags: toTagsOptions(value['tags']),
@@ -49,6 +51,11 @@ export function toUserConfig(value: unknown): UserConfig {
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
     build: toBuild(value['build']),
   };
+}
+
+function toIndexers(value: unknown): UserConfig['experimental_indexers'] {
+  const hook = toIndexerHook(value);
+  return hook === undefined ? undefined : (existing) => applyIndexers(existing, [hook]);
 }
 
 function toVisualConfig(value: unknown): VisualConfig | undefined {

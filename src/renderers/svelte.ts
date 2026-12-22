@@ -11,7 +11,11 @@ import { SvelteMap } from 'svelte/reactivity';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
-import type { Args, RenderResult, RendererModule } from '../types';
+import { svelteCsfSnippet } from '../svelteCsf/source';
+import type { Args, Parameters, RenderResult, RendererModule } from '../types';
+
+export { defineMeta, definePreview } from '../svelteCsf';
+export type { Args, StoryContext, SvelteMeta, SveltePreview } from '../svelteCsf';
 
 type Mounted = {
   component: Component;
@@ -115,7 +119,16 @@ function componentName(c: unknown): string | undefined {
   return name === '' ? undefined : name.replaceAll(/^\$+|\$+$/gu, '');
 }
 
-export function sourceSnippet(component: unknown, args: Args): string | undefined {
+export function sourceSnippet(
+  component: unknown,
+  args: Args,
+  _name?: string,
+  parameters: Parameters = {},
+): string | undefined {
+  // Stories written in Svelte (svelteCsf) bring their markup
+  const { __svelteCsf: svelteCsf } = parameters;
+  if (isRecord(svelteCsf) && typeof svelteCsf['rawCode'] === 'string')
+    return svelteCsfSnippet(svelteCsf['rawCode'], args);
   const tag = componentName(component);
   if (tag === undefined) return undefined;
   const props = Object.entries(args)

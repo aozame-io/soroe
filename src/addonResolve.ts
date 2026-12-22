@@ -4,6 +4,7 @@
  *
  * - `'<name>/preset'` (or a file that is not a package): a preset. Its `managerEntries(entries,
  *   options)` and `previewAnnotations(entries, options)` return the modules to load.
+ *   Its `experimental_indexers(existing, options)` adds indexers (src/customIndexer.ts).
  * - `'<name>'`: `<name>/manager` and `<name>/preview` (package exports or files in the folder)
  *   are loaded when they exist, and `<name>/preset` is applied when it exists.
  * - `{ name, options }`: the same, with `options` handed to the preset.
@@ -11,6 +12,7 @@
 import { basename, extname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
@@ -28,6 +30,8 @@ export type ResolvedAddon = {
    * when the project has `.mdx` files.
    */
   mdxCompiler?: (() => Promise<unknown>) | undefined;
+  /** The preset's `experimental_indexers(existing, options)`. */
+  indexers?: IndexerHook | undefined;
 };
 
 /**
@@ -117,6 +121,8 @@ async function storybookAddon(
     );
     return { use: undefined };
   }
+  // Part of the Svelte renderer. The package is a Vite plugin, so not even React mode runs it.
+  if (name === '@storybook/addon-svelte-csf') return { use: undefined };
   const target = STORYBOOK_ADDONS[name];
   if (target === undefined) return undefined;
   if (target === 'builtin') return { use: undefined };
@@ -175,9 +181,11 @@ async function applyPreset(
       ),
     );
   const mdx = preset['mdxCompiler'];
+  const indexers = toIndexerHook(preset['experimental_indexers'], options);
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
+    ...(indexers === undefined ? {} : { indexers }),
     ...(typeof mdx === 'function'
       ? {
           mdxCompiler: (): Promise<unknown> =>

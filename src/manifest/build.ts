@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
+import { isVirtual } from '../customIndexer';
 import { elementFinder } from '../docgen/elements';
 import type { FileDocs } from '../docgen/sidecar';
 import { mainComponent, storyComponents } from '../docgen/storyComponents';
@@ -64,6 +65,8 @@ const isManifest = (e: IndexEntry): boolean => e.tags.includes('manifest');
 /** The component part of an entry id (`components-button--primary` → `components-button`). */
 const componentId = (id: string): string => id.split('--')[0] ?? id;
 
+const CSF = /\.[cm]?[jt]sx?$/u;
+
 /** `./src/components/Button.stories.tsx` → the file on disk. */
 const onDisk = (root: string, importPath: string): string => resolve(root, importPath);
 
@@ -84,6 +87,11 @@ async function componentDocs(
     stories: [],
     docs: [],
   };
+  // Only CSF can be read for snippets and descriptions, not what custom indexers point at.
+  if (!CSF.test(path) || isVirtual(path)) {
+    base.stories = stories.map((e) => ({ id: e.id, name: e.name }));
+    return base;
+  }
   try {
     const file = onDisk(shared.config.root, path);
     const code = await Bun.file(file).text();

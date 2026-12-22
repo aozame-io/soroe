@@ -88,6 +88,6 @@ export function toStoriesEntries(value: unknown): StoriesEntry[] | undefined {
 
 /** Story globs used when the config names none. */
 export const DEFAULT_STORIES: readonly StoriesEntry[] = [
-  'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
-  'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
+  'src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
+  'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
 ];
