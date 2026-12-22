@@ -49,4 +49,6 @@ export const HandWritten: Story = {
 
 ## Hiding the tab
 
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
 Set `parameters.docs.codePanel: false` on a story, a meta or the preview to leave out the Code tab.

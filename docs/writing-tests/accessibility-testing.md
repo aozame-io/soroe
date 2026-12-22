@@ -2,8 +2,11 @@
 
 Every story is checked with [axe-core](https://github.com/dequelabs/axe-core) after it renders (and
 after its play function, so the checked state is the final one). Violations appear in the
-**Accessibility** panel, with the affected elements and a link to the rule's explanation. The checks
-come with the a11y addon, `@soroe/addon-a11y`, as they do with Storybook's a11y addon:
+**Accessibility** panel, with the affected elements and a link to the rule's explanation.
+
+![The Accessibility panel reports that a text field has no label](../images/accessibility.png)
+
+The checks come with the a11y addon, `@soroe/addon-a11y`, as they do with Storybook's a11y addon:
 
 ```sh
 bun add -d @soroe/addon-a11y

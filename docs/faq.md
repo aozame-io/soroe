@@ -5,11 +5,19 @@
 The catalog runs on Bun 1.5.0 or later, but you do not have to install it: with npm, pnpm or Yarn, the
 `soroe` command uses a Bun it finds or downloads one once ([Install](./get-started/install.md#without-bun)).
 
+## Why does `npx soroe` or a documented feature not work?
+
+The package is `@soroe/soroe`; `soroe` is only the name of its command. Install the package first, then
+run `bunx soroe` or `npx soroe` in that project.
+
+If the command runs but an option is unknown, the page may describe something newer than your version:
+see [What's new](./whats-new.md).
+
 ## Why is it fast?
 
 Bun parses, bundles and serves everything natively, story files are indexed without running them, the
 dev server only rebuilds the files you change, and the catalog UI ships without a framework. A static
-build of a small catalog takes tens of milliseconds.
+build of a small catalog takes a fraction of a second ([measurements](../README.md#speed)).
 
 ## Can I use my Storybook stories?
 
@@ -24,8 +32,9 @@ a [custom renderer](./api/renderer.md).
 
 ## Why does a prop have no control?
 
-Controls come from arg values and `argTypes`; TypeScript types are not read. Give the arg a value in
-`args`, or describe it in `argTypes` ([Controls](./essentials/controls.md)).
+Controls come from arg values, `argTypes` and the types of the meta's `component`. When the props cannot
+be read ([what is read](./writing-docs/autodocs.md#docgen)), give the arg a value in `args`, or describe
+it in `argTypes` ([Controls](./essentials/controls.md)). Functions have no control.
 
 ## My story does not appear in the sidebar
 
@@ -49,4 +58,5 @@ No, the UI is in English only. Stories themselves can switch locales with the
 
 ## How do I report a bug?
 
-Open an issue in the repository with a minimal project that reproduces it.
+Soroe is developed by one person for now and does not accept issues or pull requests yet. Security
+problems can be reported as described in [SECURITY.md](../SECURITY.md).

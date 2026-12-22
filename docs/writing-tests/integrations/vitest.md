@@ -26,6 +26,8 @@ the end of each stories file, without changing the file. Results read like
 
 ### Once per theme, locale or viewport
 
+_Added after 0.0.2 ([what's new](../../whats-new.md))._
+
 `initialGlobals` sets [globals](../../essentials/toolbars-and-globals.md) for every story of the run,
 over the ones in your preview file. Define one Vitest project per value to test every story in each:
 

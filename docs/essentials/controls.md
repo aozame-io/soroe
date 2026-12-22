@@ -4,6 +4,8 @@ The Controls panel shows a form for a story's args. Changing a value re-renders 
 without remounting, and records it in the URL. Use it to try edge cases (an empty label, a long one)
 without writing a story for each.
 
+![The Controls panel of a Button story, with a text input for the label, radio buttons for the variant and a select for the size](../images/controls.png)
+
 ## Inferred controls
 
 Each arg gets a control based on its value:
@@ -108,6 +110,8 @@ export const Default: StoryObj<typeof meta> = {};
 To hide one control, use `argTypes.<name>.control: false` or `table: { disable: true }`.
 
 ## Saving changes to the story file
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 In `soroe dev`, a bar appears at the bottom of the panel once a value differs from the story's args:
 

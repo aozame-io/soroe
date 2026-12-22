@@ -17,12 +17,26 @@ bunx soroe init
 
 The renderer is picked from your `package.json`: the first of React (`react` and `react-dom`),
 Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
-`renderer` in the config file to choose another one (see [Frameworks](./frameworks.md)).
+`renderer` in the config file to choose another one (see [Frameworks](./frameworks/index.md)).
+
+## Packages
+
+| Package on npm                                                               | Install it for                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | The catalog and the `soroe` command                                             |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | [Accessibility checks](../writing-tests/accessibility-testing.md) with axe-core |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX pages](../writing-docs/mdx.md)                                             |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
+
+Only the first one is required. Every release publishes all four with the same version, so keep them
+on the same one. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
+lists what these pages describe that npm may not have yet.
 
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. Install one to try upcoming changes early:
+one. There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+to try upcoming changes early:
 
 ```sh
 bun add -d @soroe/soroe@rc      # release candidate: expected to become the next release unchanged
@@ -30,8 +44,7 @@ bun add -d @soroe/soroe@beta    # feature complete, still being tested
 bun add -d @soroe/soroe@alpha   # work in progress: APIs may still change
 ```
 
-Keep the addons and the lint plugin on the same version as `soroe` (for example
-`@soroe/addon-mdx@beta` with `@soroe/soroe@beta`): every package is released together with one version.
+Give the addons and the lint plugin the same tag (`@soroe/addon-mdx@beta` with `@soroe/soroe@beta`).
 
 ## Start the catalog
 
