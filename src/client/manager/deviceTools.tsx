@@ -1,6 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** The device's tools in the size bar, and what is dragged to turn it (./deviceTilt.ts). */
+import { AngleIcon, DevicesIcon, Rotate3dIcon } from '#icons';
 import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -36,11 +37,16 @@ export function DeviceTools(props: DeviceToolsProps) {
   };
   return (
     <>
-      <ToolButton icon="device" label={t('Device frame')} onClick={onFramed} active={framed} />
+      <ToolButton
+        icon={<DevicesIcon />}
+        label={t('Device frame')}
+        onClick={onFramed}
+        active={framed}
+      />
       {canTurn ? (
         <>
           <ToolButton
-            icon="turn"
+            icon={<Rotate3dIcon />}
             label={t('Turn the device by dragging')}
             onClick={onTurning}
             active={turning}
@@ -48,7 +54,7 @@ export function DeviceTools(props: DeviceToolsProps) {
           <ToolSelect
             label={t('Angle')}
             title={t('Look at the device from another side')}
-            prefix={<Icon name="angle" />}
+            prefix={<Icon name={AngleIcon} />}
             items={[
               ...Object.entries(names).map(([value, title]) => ({ value, title })),
               ...(id === undefined ? [{ value: 'own', title: t('Own angle') }] : []),

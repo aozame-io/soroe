@@ -24,6 +24,7 @@
       "default": "./jsx/iconNames.soroe.ts"
     },
     "#icons": "@soroe/icons",
+    "#icons/drawings": "@soroe/icons/drawings",
     "#jsx": {
       "react": "./jsx/runtime.react.ts",
       "hono": "./jsx/runtime.hono.ts",

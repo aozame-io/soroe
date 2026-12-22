@@ -152,8 +152,12 @@ export const WarningIcon: Icon = (props) => svg(d.warning, props);
 export const BanIcon: Icon = (props) => svg(d.ban, props);
 /** Empty, radio. */
 export const CircleIcon: Icon = (props) => svg(d.circle, props);
+/** Point, unread, changed. */
+export const DotIcon: Icon = (props) => svg(d.dot, props);
 /** Checkbox, empty, shape. */
 export const SquareIcon: Icon = (props) => svg(d.square, props);
+/** Outline, selection, border. */
+export const SquareDashedIcon: Icon = (props) => svg(d.squareDashed, props);
 /** Checkbox, task, todo. */
 export const SquareCheckIcon: Icon = (props) => svg(d.squareCheck, props);
 /** Loading, spinner, wait, busy. */
@@ -258,6 +262,10 @@ export const PaletteIcon: Icon = (props) => svg(d.palette, props);
 export const EyedropperIcon: Icon = (props) => svg(d.eyedropper, props);
 /** Measure, size. */
 export const RulerIcon: Icon = (props) => svg(d.ruler, props);
+/** Degrees, rotation, perspective. */
+export const AngleIcon: Icon = (props) => svg(d.angle, props);
+/** Turn, orbit, spin. */
+export const Rotate3dIcon: Icon = (props) => svg(d.rotate3d, props);
 
 // Layout
 /** House, start, top. */
@@ -272,6 +280,8 @@ export const TableIcon: Icon = (props) => svg(d.table, props);
 export const ColumnsIcon: Icon = (props) => svg(d.columns, props);
 /** Template, design, page. */
 export const LayoutIcon: Icon = (props) => svg(d.layout, props);
+/** Proportion, width, height, size. */
+export const AspectRatioIcon: Icon = (props) => svg(d.aspectRatio, props);
 /** Sidebar, navigation. */
 export const PanelLeftIcon: Icon = (props) => svg(d.panelLeft, props);
 /** Sidebar, details. */
@@ -294,6 +304,8 @@ export const LaptopIcon: Icon = (props) => svg(d.laptop, props);
 export const SmartphoneIcon: Icon = (props) => svg(d.smartphone, props);
 /** Responsive, screens. */
 export const DevicesIcon: Icon = (props) => svg(d.devices, props);
+/** Orientation, portrait, landscape. */
+export const RotateDeviceIcon: Icon = (props) => svg(d.rotateDevice, props);
 /** Cursor, mouse, click, select. */
 export const PointerIcon: Icon = (props) => svg(d.pointer, props);
 /** Keys, shortcut, type. */
@@ -328,6 +340,8 @@ export const SparklesIcon: Icon = (props) => svg(d.sparkles, props);
 export const PlayIcon: Icon = (props) => svg(d.play, props);
 /** Wait, hold. */
 export const PauseIcon: Icon = (props) => svg(d.pause, props);
+/** End, cancel, halt. */
+export const StopIcon: Icon = (props) => svg(d.stop, props);
 /** Previous, track. */
 export const SkipBackIcon: Icon = (props) => svg(d.skipBack, props);
 /** Next, track. */

@@ -22,6 +22,7 @@
   "type": "module",
   "exports": {
     ".": "./src/icons.ts",
+    "./drawings": "./src/drawings.ts",
     "./list": "./list.ts",
     "./search": "./search.ts"
   },

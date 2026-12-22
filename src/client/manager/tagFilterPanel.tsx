@@ -6,6 +6,7 @@
  * its checkbox or excluded with "Exclude"; "Select all" / "Clear filters", and "Reset filters"
  * back to the config's default selection.
  */
+import { FilterIcon, ResetIcon } from '#icons';
 import { Button, Choice, Icon, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
 
 import type { IndexEntry } from '../../types';
@@ -158,7 +159,7 @@ function Filters({ change, changeStatuses }: FiltersProps) {
         )}
         {defaults.included.length + defaults.excluded.length > 0 ? (
           <IconButton
-            icon="reset"
+            icon={<ResetIcon />}
             label={t('Reset filters')}
             id="reset-filters"
             title={t('Reset to default selection')}
@@ -210,7 +211,7 @@ export function TagFilter({ app, open, setOpen }: TagFilterProps) {
         active={n > 0}
         onClick={() => setOpen(!open)}
       >
-        <Icon name="filter" size="l" />
+        <Icon name={FilterIcon} size="l" />
       </Tool>
       <MenuBody
         className={s['filter-panel']}

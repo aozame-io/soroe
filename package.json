@@ -107,6 +107,7 @@
     "#icon-names": "./packages/ui/jsx/iconNames.soroe.ts",
     "#icon-runtime": "./packages/icons/src/runtime.soroe.ts",
     "#icons": "./packages/icons/src/icons.ts",
+    "#icons/drawings": "./packages/icons/src/drawings.ts",
     "#internal/*": "./src/*",
     "#jsx": "./packages/ui/jsx/runtime.soroe.ts",
     "#jsx/*": "./packages/ui/jsx/runtime.soroe.ts",
