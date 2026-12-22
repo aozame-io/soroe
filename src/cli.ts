@@ -5,8 +5,9 @@ import { parseArgs } from 'node:util';
 import type { TLSOptions } from 'bun';
 
 import { BuildError, VERSION } from './builder';
-import { applyLogLevel, HELP, optionalValue, tlsOptions } from './cliOptions';
-import { loadConfig } from './config';
+import { applyLogLevel, HELP, optionalValue, screenshotOptions, tlsOptions } from './cliOptions';
+import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
+import { type ConfigOverrides, loadConfig } from './config';
 import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
 import { init } from './init';
@@ -14,7 +15,6 @@ import { initAddon } from './initAddon';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
-import { MISSING_MODES } from './visual';
 import type { ScreenshotOptions } from './visualRunner';
 
 type Options = {
@@ -31,29 +31,8 @@ type Options = {
   coverageDir: string | undefined;
   host: string | undefined;
   open: boolean;
-  overrides: {
-    port?: number | undefined;
-    renderer?: string | undefined;
-    outDir?: string | undefined;
-    docsMode?: boolean | undefined;
-    test?: boolean | undefined;
-  };
+  overrides: ConfigOverrides;
 };
-
-function openBrowser(url: string): void {
-  const commands: Partial<Record<NodeJS.Platform, string[]>> = {
-    darwin: ['open', url],
-    win32: ['cmd', '/c', 'start', url],
-  };
-  try {
-    Bun.spawn(commands[process.platform] ?? ['xdg-open', url], {
-      stdout: 'ignore',
-      stderr: 'ignore',
-    });
-  } catch {
-    log.warn(`could not open a browser; visit ${url}`);
-  }
-}
 
 /**
  * Bun's dev server reads bundler plugins only from the bunfig loaded when the process starts, and
@@ -102,7 +81,7 @@ async function dev(o: Options): Promise<void> {
     if (srv.errors.length > 0) log.error(srv.errors.join('\n'));
     return process.exit(srv.errors.length > 0 ? 1 : 0);
   }
-  if (o.open) openBrowser(withInitialPath(srv.url, o.initialPath));
+  if (o.open) openBrowser(pageUrl(srv.url, o.initialPath, o.overrides.previewOnly === true));
   const stop = async (): Promise<void> => {
     await srv.close();
     process.exit(0);
@@ -114,20 +93,20 @@ async function dev(o: Options): Promise<void> {
 async function servePreview(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
   const root = config.outDir;
-  if (!(await Bun.file(resolve(root, 'index.html')).exists())) {
+  const has = (page: string) => Bun.file(resolve(root, page)).exists();
+  // A `build --preview-only` has no manager page
+  const previewOnly = !(await has('index.html'));
+  if (previewOnly && !(await has('iframe.html'))) {
     throw new Error(`No build found in ${root}. Run "soroe build" first.`);
   }
   const server = serveDir(root, { port: config.port, hostname: o.host ?? 'localhost', tls: o.tls });
   const url = serverUrl(server);
-  log.info(`serving ${root} at ${log.bold(url)}`);
-  if (o.open) openBrowser(withInitialPath(url, o.initialPath));
+  log.info(`serving ${root} at ${log.bold(pageUrl(url, undefined, previewOnly))}`);
+  if (o.open) openBrowser(pageUrl(url, o.initialPath, previewOnly));
 }
 
-/** Storybook's `--initial-path`: the manager's `?path=`. */
-export function withInitialPath(url: string, path: string | undefined): string {
-  if (path === undefined || path === '') return url;
-  return `${url}?path=${path.startsWith('/') ? path : `/${path}`}`;
-}
+const pageUrl = (url: string, path: string | undefined, previewOnly: boolean): string =>
+  previewOnly ? previewOnlyUrl(url, path) : withInitialPath(url, path);
 
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
@@ -167,25 +146,6 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   },
 };
 
-function screenshotOptions(values: {
-  visual: boolean;
-  update: boolean;
-  snapshots?: string | undefined;
-  report?: string | undefined;
-  missing?: string | undefined;
-}): ScreenshotOptions | undefined {
-  if (!values.visual && !values.update) return undefined;
-  const missing = MISSING_MODES.find((m) => m === values.missing);
-  if (values.missing !== undefined && missing === undefined)
-    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
-  return {
-    update: values.update,
-    dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
-    reportDir: values.report === undefined ? undefined : resolve(values.report),
-    missing,
-  };
-}
-
 async function main(args: string[]): Promise<void> {
   if (args[0] === 'tools') {
     const { runTools } = await import('./tools/cli');
@@ -202,6 +162,7 @@ async function main(args: string[]): Promise<void> {
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
+      'config-dir': { type: 'string', short: 'c' },
       port: { type: 'string', short: 'p' },
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
@@ -225,6 +186,7 @@ async function main(args: string[]): Promise<void> {
       'ssl-ca': { type: 'string' },
       ci: { type: 'boolean', default: false },
       docs: { type: 'boolean', default: false },
+      'preview-only': { type: 'boolean', default: false },
       test: { type: 'boolean', default: false },
       'smoke-test': { type: 'boolean', default: false },
       'stats-json': { type: 'string' },
@@ -277,6 +239,8 @@ async function main(args: string[]): Promise<void> {
       outDir: values.out,
       docsMode: values.docs ? true : undefined,
       test: values.test,
+      previewOnly: values['preview-only'],
+      configDir: values['config-dir'],
     },
   });
 }
