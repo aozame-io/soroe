@@ -1,19 +1,20 @@
 /** The coffee shop's data, used by the components and the stories. */
-export type Roast = 'light' | 'medium' | 'dark';
+export const ROASTS = ['light', 'medium', 'dark'] as const;
+export type Roast = (typeof ROASTS)[number];
 export type Coffee = {
   id: 'sunrise' | 'harbor' | 'midnight' | 'meadow';
   roast: Roast;
   price: number;
   stock: number;
-  /** Color of the bag */
+  /** Color behind the bag */
   color: string;
 };
 
 export const coffees: Coffee[] = [
-  { id: 'sunrise', roast: 'light', price: 14, stock: 24, color: '#e8a33d' },
-  { id: 'harbor', roast: 'medium', price: 16, stock: 9, color: '#3b7ea1' },
-  { id: 'midnight', roast: 'dark', price: 18, stock: 31, color: '#4b3b6b' },
-  { id: 'meadow', roast: 'light', price: 15, stock: 0, color: '#6a9a5b' },
+  { id: 'sunrise', roast: 'light', price: 14, stock: 24, color: '#ffb938' },
+  { id: 'harbor', roast: 'medium', price: 16, stock: 9, color: '#58b4e5' },
+  { id: 'midnight', roast: 'dark', price: 18, stock: 31, color: '#8f73ea' },
+  { id: 'meadow', roast: 'light', price: 15, stock: 0, color: '#f59bb4' },
 ];
 
 export const money = (amount: number, locale = 'en'): string =>
