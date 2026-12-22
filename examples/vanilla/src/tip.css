@@ -1,0 +1,19 @@
+.acme-tip {
+  max-width: 24ch;
+  height: 100px;
+  height: stretch;
+  padding: 12px;
+  text-wrap: pretty;
+  border: 1px solid currentcolor;
+}
+
+.acme-tip.is-wide {
+  field-sizing: content;
+}
+
+@supports (corner-shape: squircle) {
+  .acme-tip {
+    border-radius: 16px;
+    corner-shape: squircle;
+  }
+}

@@ -26,6 +26,9 @@ npm view @soroe/soroe dist-tags
 
 - [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
   `componentLocale: 'browser'` で合わせます
+- [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML・CSS・JavaScript の機能を、
+  パネルに並べる
+- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
 - [ドキュメントページ](./writing-docs/autodocs.md)が、カタログ UI のライト / ダークに合わせて変わります。UI に合わせるストーリーの後ろの
   ページも同じです
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
@@ -160,4 +163,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: f3834b86a495 -->
+<!-- translated from: 87d1b538bedb -->

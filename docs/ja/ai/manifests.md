@@ -54,7 +54,7 @@ export const Internal: Story = { args: { label: 'Debug' }, tags: ['!manifest'] }
 
 meta に `tags: ['!manifest']` を書くとファイル全体を、`<Meta tags={['!manifest']} />` を書くと MDX ページを除外します。
 
-マニフェストをまったく書き出さないようにするには:
+この 2 つを書き出さないようにするには（[アドオンが足したマニフェスト](../addons/writing-presets.md#adding-manifests)は残ります）:
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -103,4 +103,4 @@ arg を、Soroe が描画するとおりリスナー（`@something=${…}`）と
 コード片は、args を整形し直さず、ストーリーファイルに書かれたまま残します。Storybook の `template`（ライブコードに使う）は
 書き出しません。
 
-<!-- translated from: 0c67b664d7ac -->
+<!-- translated from: d375fd4b1192 -->

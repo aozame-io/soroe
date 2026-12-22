@@ -26,6 +26,9 @@ Not on npm yet:
 
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
+- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
+  browsers do not support widely yet
+- Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
 - [Docs pages](./writing-docs/autodocs.md) follow the light or dark theme of the catalog UI, and so does the page behind
   stories that follow it
 - The background tool names the grays "Light gray" and "Dark gray", so that they are not taken for the

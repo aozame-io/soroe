@@ -16,6 +16,7 @@ import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
+import { type ManifestsHook, manifestsHook } from './manifest/hook';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
 import type { ServerChannel } from './serverChannel';
 import { type StaticDirsHook, toStaticDirsHook } from './staticDirs';
@@ -38,6 +39,7 @@ export type ResolvedAddon = {
   serverChannel?: ((channel: ServerChannel) => Promise<unknown>) | undefined;
   /** The preset's `experimental_indexers(existing, options)`. */
   indexers?: IndexerHook | undefined;
+  manifests?: ManifestsHook | undefined;
 };
 
 /**
@@ -201,6 +203,7 @@ async function applyPreset(
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
     ...(indexers === undefined ? {} : { indexers }),
+    ...manifestsHook(preset['experimental_manifests'], options),
     ...(typeof mdx === 'function'
       ? {
           mdxCompiler: (): Promise<unknown> =>
@@ -217,8 +220,6 @@ async function applyPreset(
   };
 }
 
-const isPresetFile = (file: string): boolean => basename(file, extname(file)) === 'preset';
-
 async function load(
   entry: AddonEntry,
   root: string,
@@ -233,7 +234,7 @@ async function load(
   const from = name.startsWith('@soroe/soroe/') ? PACKAGE_ROOT : root;
   const spec = specifier(name, root);
   const direct = await tryResolve(spec, from);
-  if (direct !== undefined && isPresetFile(direct))
+  if (direct !== undefined && basename(direct, extname(direct)) === 'preset')
     return { id: name, ...(await applyPreset(direct, options)) };
 
   const [preset, manager, preview] = await Promise.all(

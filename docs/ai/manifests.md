@@ -54,7 +54,7 @@ export const Internal: Story = { args: { label: 'Debug' }, tags: ['!manifest'] }
 
 `tags: ['!manifest']` on the meta leaves out the whole file, and `<Meta tags={['!manifest']} />` an MDX page.
 
-To write no manifests at all:
+To write neither of them (manifests that an [addon adds](../addons/writing-presets.md#adding-manifests) are still written):
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
