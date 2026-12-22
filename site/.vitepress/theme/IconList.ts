@@ -1,6 +1,6 @@
 /**
  * docs/ui/icons.md の `<IconList />`。言葉で探せて、押すと import の 1 行をコピーする。
- * 絵と探し方は、Soroe UI のカタログの一覧（packages/ui/jsx/stories/iconList.tsx）と同じものを使う。
+ * 絵と探し方は、Soroe UI のカタログの一覧（packages/ui-catalog/stories/iconList.tsx）と同じものを使う。
  */
 import { useData } from 'vitepress';
 import { computed, defineComponent, h, ref } from 'vue';

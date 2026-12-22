@@ -3,13 +3,17 @@
   "version": "0.1.0-alpha.4",
   "private": true,
   "description": "The design system of Soroe's own UI: tokens, icons and components, without a framework",
-  "//": "npm に出すのは、ここではなく pack.ts が作るフォルダ（publishConfig.directory。mise run pack:ui）。private は、ソースのほうを間違って出さないため。src/ は Soroe 自身の画面のための部品、jsx/ はそれを Preact・React・hono/jsx で使うための部品。依存は持たず、本体（src/）は読まない（tests/boundary.test.ts）。preact・react・hono は jsx/ の型と試験のためだけに要る。@soroe/soroe はカタログ（soroe.config.ts・stories/）のためだけに要る",
+  "//": "npm に出すのは、ここではなく pack.ts が作るフォルダ（publishConfig.directory。mise run pack:ui）。private は、ソースのほうを間違って出さないため。src/ は Soroe 自身の画面のための部品、jsx/ はそれを Preact・React・hono/jsx で使うための部品。依存は持たず、本体（src/）は読まない（tests/boundary.test.ts）。preact・react・hono は jsx/ の型と試験のためだけに要る。カタログとストーリーは packages/ui-catalog",
   "type": "module",
   "publishConfig": {
     "directory": "../../dist/ui"
   },
   "exports": {
     ".": "./src/index.ts",
+    "./fonts.css": "./src/tokens/fonts.css",
+    "./hono": "./jsx/index.ts",
+    "./preact": "./jsx/index.ts",
+    "./react": "./jsx/index.ts",
     "./tokens.css": "./src/tokens.css"
   },
   "imports": {
@@ -35,8 +39,6 @@
     }
   },
   "devDependencies": {
-    "@soroe/icons": "workspace:*",
-    "@soroe/soroe": "workspace:*",
     "dts-bundle-generator": "10.0.0",
     "hono": "5.0.3",
     "preact": "11.3.0",

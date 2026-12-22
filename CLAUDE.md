@@ -33,7 +33,7 @@
 
 ## 画面の見た目（packages/ui）
 
-- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui/docs/Rules.mdx`、開くのは `mise run dev:ui`。
+- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui-catalog/dom/docs/Rules.mdx`、開くのは `mise run dev:ui`。
 - スタイルは CSS Modules（`*.module.css`）で書き、値は `--soroe-*` のトークンで書く。Stylelint の `soroe/*` が止める。外すときは `stylelint-disable-next-line <ルール> -- <理由>`。
 
 ## ドキュメントの訳

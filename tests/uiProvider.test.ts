@@ -3,7 +3,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import type { ComponentChildren } from '#preact';
 
-import { parseBlocks } from '../packages/ui/docs/readTokens';
+import { parseBlocks } from '../packages/ui-catalog/docs/readTokens';
 import { get } from './chooseLists';
 import { flush, setupDom } from './dom';
 
