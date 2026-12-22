@@ -78,10 +78,11 @@ export default {
         'examples/sveltekit/src/lib/components/*.svelte',
         // E2E の spec。設定（e2e/playwright.config.ts）は knip が見つけるが、testDir の中までは追わない
         'e2e/*.spec.ts',
-        // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
+        // E2E 専用のカタログ（CLI が読む。hmr は e2e/.hmr に写してから）
         'e2e/fixtures/*/soroe.config.ts',
-        'e2e/fixtures/*/.soroe/{manager,preview}.ts',
-        'e2e/fixtures/*/src/**/*.stories.ts',
+        'e2e/fixtures/*/.soroe/{manager,preview}.{ts,tsx}',
+        'e2e/fixtures/*/src/**/*.stories.{ts,tsx}',
+        'e2e/fixtures/*/src/**/*.mdx',
       ],
       // 例の bunfig.toml に書く Tailwind のプラグインと、
       // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
@@ -94,7 +95,7 @@ export default {
       project: [
         'src/**/*.{ts,tsx,astro}',
         'tests/**/*.ts',
-        'e2e/**/*.ts',
+        'e2e/**/*.{ts,tsx,mdx}',
         'scripts/**/*.ts',
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
       ],

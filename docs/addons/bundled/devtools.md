@@ -25,7 +25,8 @@ border and padding, you see:
 - the CSS variables named by the rules that match the element, with their values. A rule that another
   one overrides is included.
 
-It is the `inspect` global.
+It is the `inspect` global. Inspect and [Measure](../../essentials/measure-and-outline.md) take turns: turning
+one on turns the other off.
 
 ## Rendering
 

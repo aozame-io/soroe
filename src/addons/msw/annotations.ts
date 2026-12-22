@@ -33,16 +33,24 @@ const startOptions = {
  * MSW looks for the worker at the root of the site. The catalog can be hosted in a sub-path, so on its
  * preview page the worker is the one next to that page. Other pages (Vitest's browser mode) keep the root.
  */
-const workerOptions = (): { serviceWorker?: { url: string } } =>
+const workerUrl = (): string =>
   typeof location !== 'undefined' && /\/iframe(?:\.html)?$/u.test(location.pathname)
-    ? { serviceWorker: { url: './mockServiceWorker.js' } }
-    : {};
+    ? './mockServiceWorker.js'
+    : '/mockServiceWorker.js';
 
 /** Starts a Service Worker (`mockServiceWorker.js` at the root of the catalog, from `msw init`). */
 export const defaultSetup: SetupFunction = async () => {
   const { setupWorker } = await import('msw/browser');
   const worker = setupWorker();
-  await worker.start({ ...startOptions, ...workerOptions() });
+  const url = workerUrl();
+  await worker.start({ ...startOptions, serviceWorker: { url } });
+  // When a catalog is reloaded, the old page has the worker unregister itself while the new page
+  // starts. The new page may then be given that same worker, and as a worker only takes over pages when
+  // it is new, every request would go to the real network. Another address makes it a new one.
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller === null) {
+    await worker.stop();
+    await worker.start({ ...startOptions, serviceWorker: { url: `${url}?new` } });
+  }
   return worker;
 };
 

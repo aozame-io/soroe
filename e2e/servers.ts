@@ -5,7 +5,7 @@
  * dev とビルドで見た目や挙動が食い違うのを拾うため（Storybook 本体も dev とビルドの両方に E2E を回している）。
  */
 export type Mode = 'dev' | 'build';
-export const CATALOGS = ['react', 'hono', 'vanilla', 'hmr'] as const;
+export const CATALOGS = ['react', 'hono', 'vanilla', 'addons', 'hmr'] as const;
 export type Catalog = (typeof CATALOGS)[number];
 
 type Server = { cwd: string; port: Record<Mode, number> };
@@ -15,6 +15,8 @@ export const SERVERS: Record<Catalog, Server> = {
   react: { cwd: 'examples/react', port: { dev: 6210, build: 6310 } },
   hono: { cwd: 'examples/hono', port: { dev: 6211, build: 6311 } },
   vanilla: { cwd: 'examples/vanilla', port: { dev: 6212, build: 6312 } },
+  // 例に入っていない同梱アドオンを 1 つに集めたもの（addonsBundled.spec.ts）
+  addons: { cwd: 'e2e/fixtures/addons', port: { dev: 6214, build: 6314 } },
   // ストーリーを書き換える HMR の試験専用。e2e/fixtures/hmr を e2e/.hmr に写してから立てる（dev のみ）
   hmr: { cwd: 'e2e/.hmr', port: { dev: 6213, build: 0 } },
 };

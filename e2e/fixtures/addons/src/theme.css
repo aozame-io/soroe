@@ -1,0 +1,21 @@
+.card {
+  padding: 12px;
+  color: rgb(0 60 120);
+  border: 2px solid currentcolor;
+
+  &:hover {
+    outline: 3px solid rgb(200 0 0);
+  }
+}
+
+[data-theme="forest"] .card {
+  color: rgb(0 90 40);
+}
+
+.dark .card {
+  background: rgb(20 20 30);
+}
+
+.card button:focus-visible {
+  background: rgb(255 220 0);
+}
