@@ -1,9 +1,10 @@
 /**
  * The testing widget at the bottom of the sidebar (dev server only), as Storybook's: a bar that
  * runs all tests, counts the errors and warnings (each a filter for its stories) and clears the
- * statuses, and above it, once expanded, the test settings and results (./testView.ts).
+ * statuses, and above it, once expanded, the test settings and results (./testView.tsx).
  */
-import { button, cx, dialog, dialogActions, errorBox, h, icon, openDialog, tool } from '#ui';
+import { jsx, render } from '#preact';
+import { cx, h } from '#ui';
 
 import type { StatusValue } from '../../statusStore';
 import {
@@ -14,35 +15,18 @@ import {
 } from '../../testWidget/state';
 import { t } from '../i18n';
 import type { App } from './app';
+import { openModal } from './modal';
 import { state } from './state';
 import { clearStatuses, internal_fullStatusStore as fullStatusStore } from './statusApi';
+import { TestBar } from './testBar';
+import { TestError } from './testError';
 import { showTestStatus } from './testFavicon';
-import { storiesByStatus } from './testResults';
+import { storiesByStatus } from './testScope';
 import { canRunTests, command, onTestState, testState } from './testState';
-import { replaceKeepingFocus, testView } from './testView';
+import { TestView } from './testView';
 import { sidebar } from './ui';
 
-import shell from './shell.module.css';
 import s from './testWidget.module.css';
-
-const KINDS = [
-  {
-    value: 'status-value:error',
-    name: 'errors',
-    filter: 'error',
-    label: 'Filter main navigation to show {n} tests with errors',
-    show: 'Filter sidebar to show {n} tests with errors',
-    clear: 'Clear test error filter',
-  },
-  {
-    value: 'status-value:warning',
-    name: 'warnings',
-    filter: 'warning',
-    label: 'Filter main navigation to show {n} tests with warnings',
-    show: 'Filter sidebar to show {n} tests with warnings',
-    clear: 'Clear test warning filter',
-  },
-] as const satisfies { value: StatusValue; [key: string]: string }[];
 
 /** How long the green frame of a passed run, and "Settings updated", stay (Storybook's values). */
 const PASSED_MS = 4000;
@@ -74,115 +58,16 @@ const wrapper = h(
 const live = h('div', { class: s['test-live'], 'aria-live': 'polite' });
 sidebar.append(wrapper, live);
 
-function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElement[] {
-  const running = testState().status === 'running';
-  const filters = KINDS.flatMap(({ value, name, filter, label, show, clear: clearLabel }) => {
-    const count = counts[value] ?? 0;
-    if (count === 0) return [];
-    const active = state.testFilters.has(value);
-    return [
-      h(
-        'button',
-        {
-          id: `${name}-found-filter`,
-          'data-key': name,
-          class: cx(s['test-count'], s[`is-${filter}`], active && s['is-active']),
-          'aria-pressed': String(active),
-          'aria-label': t(label, { n: count }),
-          title: active ? t(clearLabel) : t(show, { n: count }),
-          onClick: () => {
-            if (!state.testFilters.delete(value)) state.testFilters.add(value);
-            app.renderSidebar();
-          },
-        },
-        icon(value === 'status-value:error' ? 'fail' : 'warn'),
-        count < 1000 ? String(count) : '999+',
-      ),
-    ];
-  });
-  const clear = tool(
-    {
-      id: 'clear-statuses',
-      'data-key': 'clear',
-      class: s['small-tool'],
-      title: t(running ? 'Can’t clear statuses while tests are running' : 'Clear all statuses'),
-      'aria-label': t('Clear all statuses'),
-      disabled: running,
-      onClick: () => {
-        state.testFilters.clear();
-        passed = false;
-        clearStatuses();
-        if (canRunTests()) command({ action: 'clear' });
-      },
-    },
-    icon('clear'),
-  );
-  return Object.keys(counts).length > 0 ? [...filters, clear] : filters;
-}
-
-function runAll(): HTMLElement {
-  const running = testState().status === 'running';
-  return h(
-    'button',
-    {
-      class: s['test-run'],
-      'data-key': 'run-all',
-      title: t(running ? 'Running tests…' : 'Start all tests'),
-      disabled: running,
-      onClick: () => command({ action: 'run', triggeredBy: 'run-all' }),
-    },
-    icon('play'),
-    t(running ? 'Running…' : 'Run tests'),
-  );
-}
-
-function collapseButton(app: App): HTMLElement {
-  const label = t(collapsed ? 'Expand testing module' : 'Collapse testing module');
-  return tool(
-    {
-      id: 'testing-module-collapse-toggle',
-      'data-key': 'collapse',
-      class: cx(s['small-tool'], s['collapse'], !collapsed && s['is-open']),
-      title: label,
-      'aria-label': label,
-      'aria-expanded': String(!collapsed),
-      'aria-controls': details.id,
-      onClick: () => {
-        collapsed = !collapsed;
-        renderTestWidget(app);
-      },
-    },
-    icon('up'),
-  );
-}
-
-/** Why the run did not complete, with a button to try again. */
 function showError(): void {
   const { fatalError } = testState();
   if (fatalError === undefined) return;
-  const el = dialog(
-    { title: t('Test error details'), wide: true },
-    // most stacks start with the message
-    errorBox(
-      fatalError.stack?.includes(fatalError.message) === true
-        ? fatalError.stack
-        : [fatalError.message, fatalError.stack].filter((text) => text !== undefined).join('\n'),
-      { class: s['test-error'] },
-    ),
-    dialogActions(
-      button({ onClick: () => el.close() }, t('Close')),
-      button(
-        {
-          onClick: () => {
-            el.close();
-            command({ action: 'run', triggeredBy: 'global' });
-          },
-        },
-        t('Rerun'),
-      ),
-    ),
+  openModal((close) =>
+    jsx(TestError, {
+      error: fatalError,
+      close,
+      onRerun: () => command({ action: 'run', triggeredBy: 'global' }),
+    }),
   );
-  openDialog(el);
 }
 
 export function renderTestWidget(app: App): void {
@@ -193,7 +78,7 @@ export function renderTestWidget(app: App): void {
   const errors = of('status-value:error');
   const warnings = of('status-value:warning');
   // A filter whose last status went away no longer applies
-  for (const { value } of KINDS) if (of(value) === 0) state.testFilters.delete(value);
+  for (const value of state.testFilters) if (of(value) === 0) state.testFilters.delete(value);
 
   const runnable = canRunTests();
   const { status, fatalError, run } = testState();
@@ -215,13 +100,28 @@ export function renderTestWidget(app: App): void {
         : undefined;
   card.className = cx(s['test-widget'], running && s['is-running'], frame) ?? '';
   details.hidden = !runnable || collapsed;
-  replaceKeepingFocus(details, details.hidden ? [] : testView(app, { settingsUpdated, showError }));
-  replaceKeepingFocus(bar, [
-    ...(runnable ? [runAll()] : []),
-    h('span', { class: shell['spacer'] }),
-    ...(runnable ? [collapseButton(app)] : []),
-    ...barButtons(app, counts),
-  ]);
+  render(details.hidden ? null : jsx(TestView, { app, settingsUpdated, showError }), details);
+  render(
+    jsx(TestBar, {
+      app,
+      counts,
+      runnable,
+      running,
+      collapsed,
+      controls: details.id,
+      onToggle: () => {
+        collapsed = !collapsed;
+        renderTestWidget(app);
+      },
+      onClear: () => {
+        state.testFilters.clear();
+        passed = false;
+        clearStatuses();
+        if (canRunTests()) command({ action: 'clear' });
+      },
+    }),
+    bar,
+  );
   clearTimeout(timeTimer);
   if (!details.hidden && run.finishedAt !== undefined)
     timeTimer = setTimeout(() => renderTestWidget(app), TIME_MS);

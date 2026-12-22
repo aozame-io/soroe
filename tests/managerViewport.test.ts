@@ -15,7 +15,7 @@ const field = (name: string): HTMLInputElement => {
   return el;
 };
 const handle = (name: string): HTMLElement => $(`[aria-label="Viewport ${name} handle"]`);
-const button = (title: string): HTMLElement => $(`.soroe-viewport-bar [title="${title}"]`);
+const button = (title: string): HTMLElement => $(`[aria-label="Viewport size"] [title="${title}"]`);
 const type = (name: string, text: string, commit = 'Enter'): void => {
   field(name).value = text;
   field(name).dispatchEvent(new Event('input', { bubbles: true }));
@@ -158,7 +158,7 @@ describe('viewport size', () => {
 
   test("a custom size starts from the canvas's own, and a story can fix the viewport", () => {
     pick(toolSelectOf('Viewport'), '');
-    expect($$('.soroe-viewport-bar input')).toHaveLength(0);
+    expect($$('[aria-label="Viewport size"] input')).toHaveLength(0);
     pick(toolSelectOf('Viewport'), 'free');
     expect(size()).toMatch(/^\d+px \d+px$/u);
     deliver(

@@ -5,6 +5,7 @@ import { mustFind } from './dom';
 import { shortcutLabel } from './shortcuts';
 import { previewSrc } from './urlParams';
 
+import c from './compare.module.css';
 import s from './shell.module.css';
 import side from './sidebar.module.css';
 
@@ -38,7 +39,10 @@ export const iframe = h('iframe', {
   class: s['iframe'],
   src: previewSrc(location.search),
 });
-export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe);
+/** Over the canvas while comparing: the story before the change, and the slider (./compare.ts). */
+export const compareLayer = h('div', { class: c['layer'], hidden: true });
+export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: true });
+export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe, compareLayer);
 /** The handles around the preview while it has a fixed size (./viewportFrame.tsx draws them). */
 export const viewportHandles = h('div', { class: s['viewport-handles'] });
 export const canvas = h(
@@ -47,12 +51,14 @@ export const canvas = h(
   h('div', { class: s['frame-box'] }, frameWrap, viewportHandles),
 );
 /** The size fields above the canvas (./viewportFrame.tsx draws them). */
-export const viewportBar = h('div', { class: s['viewport-bar'] });
+export const viewportBar = h('div');
 export const banner = h('div', { class: s['banner'], hidden: true });
 export const toolbar = h('div', { class: s['toolbar'], role: 'toolbar' });
 export const panelTabs = tabList({ class: s['panel-tabs'] });
 /** Buttons after the tabs. Not in the tablist, which may only hold tabs. */
 export const panelTools = h('div', { class: s['panel-tools'] });
+/** The row of the tabs and the buttons. */
+export const panelBar = h('div', { class: s['panel-bar'] }, panelTabs, panelTools);
 export const panelBody = h('div', { class: s['panel-body'] });
 export const resizer = h('div', { class: s['resizer'] });
 /** Handle on the edge of the sidebar (./sidebarResizer.ts). */
@@ -70,17 +76,18 @@ export const showSidebar = h(
   icon('chevron', 'l'),
 );
 const toast = h('div', { class: s['toast'], role: 'status' });
-export const panel = h(
-  'section',
-  { class: s['panel'], tabindex: -1 },
-  h('div', { class: s['panel-bar'] }, panelTabs, panelTools),
-  panelBody,
-);
+export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
 export const main = h(
   'main',
   { class: s['main'] },
   toolbar,
-  h('div', { class: s['canvas-area'] }, viewportBar, canvas, banner),
+  h(
+    'div',
+    { class: s['canvas-area'] },
+    h('div', { class: s['canvas-bars'] }, compareBar, viewportBar),
+    canvas,
+    banner,
+  ),
   resizer,
   panel,
 );
@@ -116,6 +123,7 @@ export function labelUi(): void {
   search.ariaLabel = t('Search stories');
   sidebarBody.ariaLabel = t('Stories');
   iframe.title = t('Story preview');
+  compareBar.ariaLabel = t('Compare before and after');
   resizer.title = t('Drag to resize');
   sidebarResizer.title = t('Drag or use ← → to resize');
   sidebarResizer.ariaLabel = t('Sidebar resize handle');

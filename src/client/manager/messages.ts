@@ -39,7 +39,13 @@ function logAction(msg: Extract<ToManager, { type: 'action' }>): void {
     last.count += 1;
     last.time = msg.time;
   } else {
-    state.actions.push({ name: msg.name, args: msg.args, time: msg.time, count: 1 });
+    state.actions.push({
+      id: (last?.id ?? 0) + 1,
+      name: msg.name,
+      args: msg.args,
+      time: msg.time,
+      count: 1,
+    });
   }
   if (state.actions.length > MAX_ACTIONS) state.actions.shift();
 }

@@ -32,6 +32,7 @@ soroe <command> [options]
 | `--https`                    | `dev`、`preview` | 通过 HTTPS 提供服务，需配合 `--ssl-cert <file>` 和 `--ssl-key <file>`（以及 `--ssl-ca <file>`） |
 | `--docs`                     | `dev`、`build`   | 侧边栏中只显示文档页（`docs.docsMode`）                                                         |
 | `--preview-only`             | `dev`、`build`   | 只有画布，没有目录界面（[见下文](#preview-only)）                                               |
+| `--compare <url>`            | `dev`、`build`   | 将故事与该地址的目录进行前后比较（[比较更改前后](../sharing/compare.md)）                       |
 | `--test`                     | `build`          | 省略文档页和 docgen，用于只运行测试的目录（配置中的 `build.test`）                              |
 | `--ci`                       | `dev`、`preview` | CI 模式：从不打开浏览器                                                                         |
 | `--smoke-test`               | `dev`            | 服务器启动后即退出：代码为 0，故事索引失败时为 1                                                |
@@ -94,4 +95,4 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 0209ebf50416 -->
+<!-- translated from: 975f87b3e3ba -->

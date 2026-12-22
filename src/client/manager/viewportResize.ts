@@ -8,8 +8,9 @@ import { toggleClass } from '#ui';
 
 import { viewportGlobal, viewportOptions } from '../addons';
 import type { App } from './app';
+import { comparing } from './compareSource';
 import { feature, globalOf, state } from './state';
-import { canvas, frameWrap, iframe, viewportBar, viewportHandles } from './ui';
+import { canvas, frameWrap, viewportBar, viewportHandles } from './ui';
 import { ViewportBar, ViewportHandles } from './viewportFrame';
 import { fitSize, ratioOf, type Side, type Size, turnedRatio } from './viewportSize';
 
@@ -31,22 +32,43 @@ const current = (): ReturnType<typeof viewportGlobal> =>
 
 const sameSize = (a: Size, b: Size): boolean => a.w === b.w && a.h === b.h;
 
+/** The width inside the padding; unlimited where nothing is laid out. */
+function roomFor(el: HTMLElement): number {
+  const { paddingLeft, paddingRight } = getComputedStyle(el);
+  const room =
+    el.clientWidth - (Number.parseFloat(paddingLeft) || 0) - (Number.parseFloat(paddingRight) || 0);
+  return room > 0 ? room : Number.POSITIVE_INFINITY;
+}
+
 function sizeCanvas(size: Size | undefined): void {
-  const { zoom } = state;
+  const zoom = state.viewMode === 'docs' ? 1 : state.zoom;
+  const side = comparing() === 'side';
+  const columns = side ? 2 : 1;
+  let scale = zoom;
+  let width: string;
+  let height: string;
   toggleClass(canvas, s['is-fixed'], size !== undefined);
   if (size === undefined) {
-    const pct = state.viewMode === 'docs' ? '100%' : `${100 / zoom}%`;
+    // Side by side, each frame keeps the width of the whole canvas and is drawn at half the size, so
+    // that media queries see the same width as without the comparison
+    scale = zoom / columns;
+    width = `${100 / zoom}%`;
+    height = `${100 / scale}%`;
     frameWrap.style.width = '';
     frameWrap.style.height = '';
-    iframe.style.width = pct;
-    iframe.style.height = pct;
   } else {
-    frameWrap.style.width = `${size.w * zoom}px`;
-    frameWrap.style.height = `${size.h * zoom}px`;
-    iframe.style.width = `${size.w}px`;
-    iframe.style.height = `${size.h}px`;
+    if (side) scale *= Math.min(1, roomFor(canvas) / (size.w * columns));
+    width = `${size.w}px`;
+    height = `${size.h}px`;
+    frameWrap.style.width = `${size.w * scale * columns}px`;
+    frameWrap.style.height = `${size.h * scale}px`;
   }
-  iframe.style.transform = zoom === 1 || state.viewMode === 'docs' ? '' : `scale(${zoom})`;
+  toggleClass(frameWrap, s['is-side'], side);
+  for (const frame of frameWrap.querySelectorAll('iframe')) {
+    frame.style.width = width;
+    frame.style.height = height;
+    frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
+  }
 }
 
 function draw(): void {
@@ -74,8 +96,11 @@ function draw(): void {
     }),
     viewportBar,
   );
+  // Side by side there are two previews, scaled to fit: the fields size both
   render(
-    locked ? null : jsx(ViewportHandles, { size, onDrag: startDrag, onStep: step }),
+    locked || comparing() === 'side'
+      ? null
+      : jsx(ViewportHandles, { size, onDrag: startDrag, onStep: step }),
     viewportHandles,
   );
 }
@@ -172,7 +197,7 @@ function startDrag(side: Side, e: PointerEvent): void {
   e.preventDefault();
   handle.setPointerCapture(e.pointerId);
   // The canvas would swallow the pointer
-  iframe.style.pointerEvents = 'none';
+  frameWrap.style.pointerEvents = 'none';
   const edge = frameWrap.getBoundingClientRect();
   const grab = { x: e.clientX - edge.right, y: e.clientY - edge.bottom };
   const top = edge.top - canvas.getBoundingClientRect().top + canvas.scrollTop;
@@ -188,7 +213,7 @@ function startDrag(side: Side, e: PointerEvent): void {
   };
   const end = (): void => {
     drag.abort();
-    iframe.style.pointerEvents = '';
+    frameWrap.style.pointerEvents = '';
     if (shown !== undefined && !sameSize(shown, before)) commit(shown);
   };
   handle.addEventListener('pointermove', move, { signal });

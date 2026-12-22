@@ -1071,6 +1071,60 @@
       }
     },
     {
+      // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く。
+      // チェックボックスなどは change でよい。`type={…}` は何の欄か分からないので見ない
+      "files": ["packages/ui/jsx/**/*.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "JSXOpeningElement[name.name=/^(input|textarea|TextField)$/]:not(:has(> JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file)$/])):not(:has(> JSXAttribute[name.name='type'][value.type='JSXExpressionContainer'])) > JSXAttribute[name.name='onChange']",
+            "message": "文字の欄は onInput と書く。Preact の onChange は、欄を離れるまで動かない。"
+          }
+        ]
+      }
+    },
+    {
+      // Soroe の画面。上と同じ onChange の禁止に、src/ 全体の禁止を足したもの（後の設定が前を置き換えるので、もう一度書く）
+      "files": ["src/client/**/*.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "MemberExpression[object.type='MetaProperty'][property.name=/^(dir|dirname|filename|path|url)$/]",
+            "message": "自前のファイルは ownPath('#internal/...')（src/ownPaths.ts）で指す。import.meta.dir などからパスを組み立てない。"
+          },
+          {
+            "selector": "JSXOpeningElement[name.name=/^(input|textarea|TextField)$/]:not(:has(> JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file)$/])):not(:has(> JSXAttribute[name.name='type'][value.type='JSXExpressionContainer'])) > JSXAttribute[name.name='onChange']",
+            "message": "文字の欄は onInput と書く。Preact の onChange は、欄を離れるまで動かない。"
+          }
+        ]
+      }
+    },
+    {
+      // Soroe の画面は、同梱した Preact（`#preact`）だけで描く。使う人の手元に React や Preact は無いことがあり、
+      // 2 つ目の Preact が入るとフックが壊れる。MDX の React の島（react*.ts）だけは、使う人の React で動く
+      "files": ["src/client/**"],
+      "excludeFiles": ["src/client/mdx/react*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}/.*\\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$",
+                "message": "import の指定子に拡張子は書かない。解決するのは bun で、`.js` はソースに存在しないファイル名になる。"
+              },
+              {
+                "regex": "^(react|react-dom|preact|hono)(/|$)",
+                "message": "Soroe の画面は、同梱した Preact を `#preact` から import する。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       // パスの解決を一手に引き受けるファイルなので、上の禁止を外す。
       "files": ["src/ownPaths.ts"],
       "rules": {

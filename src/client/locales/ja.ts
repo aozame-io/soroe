@@ -1,6 +1,19 @@
 // oxlint-disable max-lines -- 1 行 1 文言の辞書
 /** Japanese texts of the catalog UI, by the English text. This is also the list of every message (`MessageKey`). */
 export const ja = {
+  'Compare before and after': '変更前後を比較',
+  Before: '変更前',
+  After: '変更後',
+  Slider: 'スライダー',
+  'Side by side': '並べる',
+  Difference: '差分',
+  'Black: no change. A small shift lights up everything after it.':
+    '黒は変化なし。少しのずれで、後ろが全部光ります。',
+  'Show only this version': 'こちらだけを表示',
+  'Loading “{title}”…': '「{title}」を読み込み中…',
+  'Could not load “{title}” from {url}.': '「{title}」を {url} から読み込めませんでした。',
+  'This story is not in “{title}”: it is new, or was renamed.':
+    'このストーリーは「{title}」にありません。新しく追加されたか、名前が変わっています。',
   '(excluded)': '（除外中）',
   '(fails soroe test)': '（soroe test は失敗します）',
   '0.0001% of users': 'ユーザーの 0.0001%',
@@ -174,6 +187,7 @@ export const ja = {
   'Measure on hover': 'ホバーで寸法を表示',
   Modified: '変更',
   'More contrast': 'コントラストを上げる',
+  'More panels': 'ほかのパネル',
   'Move addon panel to bottom': 'アドオンパネルを下に移動',
   'Move addon panel to right': 'アドオンパネルを右に移動',
   Name: '名前',

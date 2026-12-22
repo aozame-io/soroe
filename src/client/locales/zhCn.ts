@@ -3,6 +3,19 @@
 import type { Messages } from './ja';
 
 export const zhCn: Messages = {
+  'Compare before and after': '比较更改前后',
+  Before: '更改前',
+  After: '更改后',
+  Slider: '滑块',
+  'Side by side': '并排',
+  Difference: '差异',
+  'Black: no change. A small shift lights up everything after it.':
+    '黑色表示没有变化。稍有偏移，其后的内容都会亮起。',
+  'Show only this version': '仅显示此版本',
+  'Loading “{title}”…': '正在加载“{title}”…',
+  'Could not load “{title}” from {url}.': '无法从 {url} 加载“{title}”。',
+  'This story is not in “{title}”: it is new, or was renamed.':
+    '“{title}”中没有此故事：它是新增的，或已重命名。',
   '(excluded)': '（已排除）',
   '(fails soroe test)': '（soroe test 会失败）',
   '0.0001% of users': '0.0001% 的用户',
@@ -170,6 +183,7 @@ export const zhCn: Messages = {
   'Measure on hover': '悬停时测量',
   Modified: '已修改',
   'More contrast': '提高对比度',
+  'More panels': '更多面板',
   'Move addon panel to bottom': '将插件面板移到底部',
   'Move addon panel to right': '将插件面板移到右侧',
   Name: '名称',

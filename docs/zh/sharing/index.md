@@ -6,5 +6,6 @@
 - [发布](./publish.md)：构建并托管目录
 - [嵌入](./embed.md)：在其他页面中显示单个故事
 - [组合](./composition.md)：在你的侧边栏中显示其他目录
+- [比较更改前后](./compare.md)：将每个故事与更早版本的目录比较
 
-<!-- translated from: 980442985490 -->
+<!-- translated from: ee29f1051b2a -->

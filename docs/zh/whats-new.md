@@ -16,8 +16,11 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.0.3 之后 {#after-003}
+## 下一个版本 {#next-release}
 
+尚未发布到 npm：
+
+- [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
 - [任意视口尺寸](./essentials/viewport.md#any-size)：拖动预览的边缘，输入宽度和高度，并可锁定宽高比
 - 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
 
@@ -114,4 +117,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: bc8f1a6eee6d -->
+<!-- translated from: f1aefa6aba8b -->

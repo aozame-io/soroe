@@ -37,7 +37,7 @@ addons.setConfig({
 | `locale`                              | Language of the UI: `'en'`, `'ja'` or `'zh-CN'` (below)                                |
 | `layoutCustomisations`                | Functions that decide the layout per story (below)                                     |
 
-Toolbar ids: `sidebar`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
+Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
 `storybook/viewport`, `storybook/measure-addon/tool`, `fullscreen`, `eject`, `copy`, `addons`,
 `renderTime`, and those of addons.
 

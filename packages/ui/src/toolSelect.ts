@@ -2,7 +2,7 @@
  * A toolbar button with an icon and the chosen value, that opens the list of values, as Storybook's
  * `Select`. The list hangs on <body>, because the toolbar scrolls sideways and would clip it.
  */
-import { cx, h } from './dom';
+import { cx, h, type Child } from './dom';
 import { icon } from './icons';
 
 import m from './menu.module.css';
@@ -16,6 +16,8 @@ export type SelectItem = {
   detail?: string | undefined;
   /** The heading above it. Items of one group stand next to each other. */
   group?: string | undefined;
+  /** What the list shows instead of the title, such as a name with a badge. */
+  content?: Child;
 };
 
 type ListOptions = {
@@ -143,7 +145,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
         },
       },
       h('span', { class: m['menu-check'] }, selected ? icon('check') : null),
-      it.title,
+      it.content ?? it.title,
       // the space keeps the two apart in the option's name
       it.detail === undefined ? null : ' ',
       it.detail === undefined ? null : h('span', { class: s['select-detail'] }, it.detail),

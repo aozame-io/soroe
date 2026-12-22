@@ -5,51 +5,20 @@
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
-import { errorBox, h } from '#ui';
 import { ToolButton, ToolSeparator } from '#ui/jsx';
 
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
-import { listenToA11yHighlight } from './a11yHighlight';
+import { listenToA11yHighlight, syncA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
-import { keepWhileTyping, renderControls } from './controls';
+import { ControlsPanel } from './controlsPanel';
 import { BackgroundTools, OutlineTool, ViewportTools, VisionTool } from './essentialTools';
 import { setZoom } from './layout';
 import { toggleOutline } from './outline';
-import { a11yView } from './panelA11y';
-import { actionsView, codeView, interactionsView } from './panelViews';
+import { A11yPanel } from './panelA11y';
+import { ActionsPanel, CodePanel, InteractionsPanel } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
-import { syncSaveBar } from './saveStory';
 import { feature, state } from './state';
-
-import s from './saveStory.module.css';
-
-function controlsView(app: App, el: HTMLElement): Element | null {
-  if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
-    return errorBox(state.error.message);
-  // Keep the focused input while typing
-  const kept = el.querySelector<HTMLElement>(`.${s['controls-view']}`);
-  if (kept !== null && keepWhileTyping(el.querySelector('table[data-rows]'), state)) {
-    syncSaveBar(app, kept);
-    return kept;
-  }
-  const table = renderControls({
-    options: state.parameters['controls'],
-    args: state.args,
-    initialArgs: state.initialArgs,
-    argTypes: state.argTypes,
-    globals: state.globals,
-    onChange: (patch) => {
-      Object.assign(state.args, patch);
-      app.post({ type: 'updateArgs', args: patch });
-    },
-    onReset: (keys) =>
-      app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys }),
-  });
-  const view = h('div', { class: s['controls-view'] }, table);
-  syncSaveBar(app, view);
-  return view;
-}
 
 const isStory = (ctx: ManagerContext): boolean => ctx.viewMode !== 'docs';
 
@@ -61,7 +30,7 @@ function registerPanels(app: App): void {
       order: 10,
       paramKey: 'controls',
       badge: (ctx) => Object.values(ctx.argTypes).filter((at) => at.table?.disable !== true).length,
-      render: (_ctx, el) => controlsView(app, el),
+      render: () => <ControlsPanel app={app} />,
     });
   }
   if (feature('actions')) {
@@ -71,7 +40,7 @@ function registerPanels(app: App): void {
       order: 20,
       paramKey: 'actions',
       badge: () => state.actions.length,
-      render: () => actionsView(app),
+      render: () => <ActionsPanel app={app} />,
     });
   }
   if (feature('interactions')) {
@@ -81,7 +50,7 @@ function registerPanels(app: App): void {
       order: 30,
       badge: () => state.play?.steps.length ?? 0,
       status: () => (state.play?.status === 'paused' ? 'running' : state.play?.status),
-      render: () => interactionsView(app),
+      render: () => <InteractionsPanel app={app} />,
     });
   }
   // With @soroe/addon-a11y only (the config turns the feature off without it)
@@ -92,7 +61,10 @@ function registerPanels(app: App): void {
       title: t('Accessibility'),
       order: 40,
       badge: () => state.a11y?.violations.length ?? 0,
-      render: () => a11yView(app),
+      render: () => {
+        syncA11yHighlight();
+        return <A11yPanel app={app} />;
+      },
     });
   }
   addPanel({
@@ -102,7 +74,7 @@ function registerPanels(app: App): void {
     // As in Storybook 11: shown unless `parameters.docs.codePanel` is false
     match: ({ parameters }) =>
       !(isRecord(parameters['docs']) && parameters['docs']['codePanel'] === false),
-    render: () => codeView(),
+    render: () => <CodePanel />,
   });
 }
 

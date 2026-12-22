@@ -518,7 +518,7 @@ describe('manager', () => {
     ]);
     $$('.soroe-play li')[1]?.click();
     expect(lastPost()).toMatchObject({ type: 'playControl', action: 'goto', index: 1 });
-    expect($$('.soroe-play li')[1]?.getAttribute('style')).toBe('padding-left:16px');
+    expect($$('.soroe-play li')[1]?.style.paddingLeft).toBe('16px');
     // While it runs, steps cannot be jumped to.
     fromPreview({
       type: 'playStatus',
@@ -732,7 +732,7 @@ describe('manager', () => {
     tool('Zoom in').click();
     expect($('.soroe-frame-wrap').style.width).toBe('400px');
     tool('Reset zoom').click();
-    const rotate = (): HTMLElement => $('.soroe-viewport-bar [title="Rotate viewport"]');
+    const rotate = (): HTMLElement => $('[aria-label="Viewport size"] [title="Rotate viewport"]');
     rotate().click();
     expect(iframe.style.width).toBe('568px');
     rotate().click();
@@ -1023,6 +1023,7 @@ describe('manager', () => {
     expect(branches()).toContain('Design');
     expect(branches()).not.toContain('Broken');
     // "Expand all" above opened the ref's components too.
+    tab('Code').click();
     $('.soroe-leaf[data-id="design_card--basic"]').click();
     const iframe = $('.soroe-iframe', 'iframe');
     expect(iframe.src).toBe('https://design.example/iframe.html?id=card--basic&viewMode=story');
@@ -1042,6 +1043,8 @@ describe('manager', () => {
     history.pushState(null, '', '?path=/story/components-button--secondary');
     globalThis.dispatchEvent(new PopStateEvent('popstate'));
     expect(iframe.src).toEndWith('iframe.html');
+    expect($('.soroe-panel-body').textContent).not.toContain('comes from');
+    expect($('.soroe-panel-body').childElementCount).toBe(1);
     const before = postsOf('selectStory').length;
     fromPreview({ type: 'previewReady', globalTypes: {}, initialGlobals: {} });
     expect(postsOf('selectStory')).toHaveLength(before + 1);

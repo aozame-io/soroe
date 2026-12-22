@@ -18,8 +18,11 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.0.3 より後 {#after-003}
+## 次のリリース {#next-release}
 
+まだ npm にはありません:
+
+- [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
 - [好きなビューポートのサイズ](./essentials/viewport.md#any-size): プレビューの端をドラッグするか、幅と高さを数値で入れる。
   縦横比も固定できる
 - ビューポートのメニューに、スマートフォンからモニターまでの[実在の端末](./essentials/viewport.md#device-lists)
@@ -123,4 +126,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: bc8f1a6eee6d -->
+<!-- translated from: f1aefa6aba8b -->

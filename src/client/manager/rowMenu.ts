@@ -3,27 +3,27 @@
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
-import { h, menuBody, menuItem, type IconName } from '#ui';
+import { jsx, render } from '#preact';
+import { menuBody } from '#ui';
 
 import { t } from '../i18n';
 import type { App } from './app';
 import { openInEditor } from './openInEditor';
 import { refEntryOf } from './refs';
 import { getConfig } from './registry';
+import { RowMenu, type RowMenuItem } from './rowMenuBody';
 import { shortcutLabel } from './shortcuts';
 import type { TreeNode } from './sidebarTree';
 import { config, state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
-import type { TestScope } from './testResults';
+import type { TestScope } from './testScope';
 import { canRunTests, onTestState } from './testState';
-import { replaceKeepingFocus, testView } from './testView';
 import { copy, sidebarBody } from './ui';
 
 import s from './rowMenu.module.css';
 import tree from './tree.module.css';
 
 type OpenedBy = 'pointer' | 'keyboard';
-type Item = { title: string; icon: IconName; run: () => void; keys?: string | undefined };
 
 const goToLabel = (kind: TreeNode['kind']): string | undefined => {
   if (kind === 'docs') return t('Go to page');
@@ -45,7 +45,7 @@ function fileOf(n: TreeNode): string | undefined {
 const branches = (n: TreeNode): string[] =>
   n.children.flatMap((c) => (c.id === undefined ? [c.key, ...branches(c)] : []));
 
-function expandItem(app: App, n: TreeNode): Item[] {
+function expandItem(app: App, n: TreeNode): RowMenuItem[] {
   const keys = branches(n);
   if (keys.length === 0) return [];
   const collapse = keys.every((k) => state.expanded.has(k));
@@ -60,9 +60,9 @@ function expandItem(app: App, n: TreeNode): Item[] {
   return [{ title: t(collapse ? 'Collapse all' : 'Expand all'), icon: 'expand', run }];
 }
 
-function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): Item[] {
+function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): RowMenuItem[] {
   const { id } = n;
-  const out: Item[] = [];
+  const out: RowMenuItem[] = [];
   const goTo = goToLabel(n.kind);
   if (openedBy === 'keyboard' && id !== undefined && goTo !== undefined)
     out.push({
@@ -94,46 +94,15 @@ function testScope(n: TreeNode): TestScope | undefined {
   return storyIds.length === 0 ? undefined : { kind: n.kind, storyIds };
 }
 
-/** "Run component tests" at the top of the menu, kept up to date while it is open. */
-function testSection(app: App, n: TreeNode): { el: HTMLElement; stop: () => void } | undefined {
-  const scope = testScope(n);
-  if (scope === undefined) return undefined;
-  const el = h('div', {
-    class: s['test-section'],
-    role: 'group',
-    'aria-label': t('Component tests'),
-  });
-  const draw = (): void => replaceKeepingFocus(el, testView(app, { scope }));
-  draw();
-  const stops = [onTestState(draw), fullStatusStore.onAllStatusChange(draw)];
-  return {
-    el,
-    stop: () => {
-      for (const stop of stops) stop();
-    },
-  };
-}
-
 let close = (): void => undefined;
 
 /** Shows the menu under the button. It is outside the tree, which is redrawn at any time. */
 function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: OpenedBy): void {
   close();
-  const entries = items(app, n, isRoot, by).map((it) =>
-    menuItem({
-      ...it,
-      onClick: () => {
-        close();
-        it.run();
-      },
-    }),
-  );
-  const tests = testSection(app, n);
-  const menu = menuBody(
-    { class: s['row-menu'], 'aria-label': t('Context menu') },
-    tests?.el,
-    entries,
-  );
+  const menu = menuBody({ class: s['row-menu'], 'aria-label': t('Context menu') });
+  const scope = testScope(n);
+  const entries = items(app, n, isRoot, by);
+  const draw = (): void => render(jsx(RowMenu, { app, items: entries, scope, close }), menu);
   const onPointer = (e: Event): void => {
     if (e.target instanceof Node && !menu.contains(e.target)) close();
   };
@@ -153,12 +122,16 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   };
   close = () => {
     menu.remove();
-    tests?.stop();
+    for (const stop of stops) stop();
     button.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onKey, true);
     close = () => undefined;
   };
+  draw();
+  // The tests in it are kept up to date while it is open
+  const stops =
+    scope === undefined ? [] : [onTestState(draw), fullStatusStore.onAllStatusChange(draw)];
   document.addEventListener('pointerdown', onPointer, true);
   document.addEventListener('keydown', onKey, true);
   button.setAttribute('aria-expanded', 'true');
@@ -169,7 +142,8 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   const below = bottom + 2 + height <= innerHeight;
   menu.style.left = `${String(Math.max(8, right - width))}px`;
   menu.style.top = `${String(below ? bottom + 2 : Math.max(8, top - 2 - height))}px`;
-  if (by === 'keyboard') (entries[0] ?? menu.querySelector('button'))?.focus();
+  if (by === 'keyboard')
+    (menu.querySelector<HTMLElement>('[role="menuitem"]') ?? menu.querySelector('button'))?.focus();
 }
 
 const openers = new WeakMap<Element, (by: OpenedBy) => void>();

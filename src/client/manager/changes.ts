@@ -3,12 +3,13 @@
  * stories become statuses of type `storybook/change-detection`, and a button under the search
  * shows only the new and modified ones.
  */
-import { cx, h, icon, tool } from '#ui';
+import { jsx, render } from '#preact';
+import { h } from '#ui';
 
 import { isRecord } from '../../guards';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../statusStore';
-import { t } from '../i18n';
 import type { App } from './app';
+import { ChangesButton } from './changesButton';
 import { state } from './state';
 import { experimental_getStatusStore, internal_fullStatusStore } from './statusApi';
 import { matchesStatuses, type StatusSelection } from './statuses';
@@ -78,13 +79,6 @@ function counts(): { added: number; modified: number } {
   return { added, modified };
 }
 
-function buttonLabel(active: boolean, added: boolean, modified: boolean): string {
-  if (added && modified)
-    return t(active ? 'Showing new and modified stories' : 'Show new and modified stories');
-  if (added) return t(active ? 'Showing new stories' : 'Show new stories');
-  return t(active ? 'Showing modified stories' : 'Show modified stories');
-}
-
 /** The "Show new and modified stories" button (with the sidebar). */
 export function renderChangesButton(app: App): void {
   const { included, excluded } = state.statusFilters;
@@ -92,31 +86,20 @@ export function renderChangesButton(app: App): void {
   const { added, modified } = counts();
   row.hidden = added === 0 && modified === 0;
   if (row.hidden) return;
-  const label = buttonLabel(active, added > 0, modified > 0);
   const set = (next: StatusSelection): void => {
     state.statusFilters = next;
     syncUrl();
     app.renderSidebar();
   };
   const others = (list: StatusValue[]): StatusValue[] => list.filter((v) => v !== NEW && v !== MOD);
-  const clear = (): void => set({ included: others(included), excluded: others(excluded) });
-  row.replaceChildren(
-    h(
-      'button',
-      {
-        class: cx(s['changes-toggle'], active && s['is-active']),
-        'aria-pressed': String(active),
-        'aria-label': t('{label} since last commit', { label }),
-        onClick: () => {
-          if (active) clear();
-          else set({ included: [...others(included), NEW, MOD], excluded: others(excluded) });
-        },
-      },
-      icon('modified'),
-      label,
-    ),
-    active
-      ? tool({ title: t('Clear'), 'aria-label': t('Clear'), onClick: clear }, icon('reset'))
-      : '',
+  render(
+    jsx(ChangesButton, {
+      active,
+      added: added > 0,
+      modified: modified > 0,
+      onShow: () => set({ included: [...others(included), NEW, MOD], excluded: others(excluded) }),
+      onClear: () => set({ included: others(included), excluded: others(excluded) }),
+    }),
+    row,
   );
 }

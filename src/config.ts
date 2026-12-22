@@ -18,7 +18,7 @@ import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
-import { toRefConfigs, toRefs, type Ref } from './refs';
+import { toCompareRef, toRefConfigs, toRefs, type Ref } from './refs';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
 import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
@@ -89,6 +89,7 @@ export type ResolvedConfig = {
   indexers: IndexerHook[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
+  compare: Ref | undefined; // the title is empty when the config has none
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
   mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
@@ -248,6 +249,7 @@ export async function loadConfig(
     ],
     // As in Storybook, a catalog built for tests composes nothing
     refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
+    compare: test === true ? undefined : toCompareRef(user.compare),
     mcpEndpoint: mcpEndpoint(user.addons ?? []),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),

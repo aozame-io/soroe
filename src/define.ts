@@ -1,6 +1,6 @@
 /** Browser-safe config helpers (no Node APIs here: this module ends up in the preview bundle). */
 import type { LogLevel } from './log';
-import type { RefConfig } from './refs';
+import type { CompareConfig, RefConfig } from './refs';
 import type { StaticDirEntry } from './staticDirs';
 import type { StorySort } from './storySort';
 import type { VisualSettings } from './visualSettings';
@@ -167,6 +167,12 @@ export type UserConfig = {
    * themselves, under their package name.
    */
   refs?: Record<string, RefConfig | { disable: boolean } | false> | undefined;
+  /**
+   * The same catalog from before a change (a build of the main branch, or the last release), as a url or
+   * `{ url, title }`. Adds a toolbar button that shows each story before and after the change.
+   * `--compare <url>` wins.
+   */
+  compare?: string | CompareConfig | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */

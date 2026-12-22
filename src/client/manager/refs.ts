@@ -5,8 +5,6 @@
  * A composed catalog lives on another origin (or at least is another app), so it does not speak
  * our postMessage protocol: the canvas shows it, the addon panel only links to the original.
  */
-import { empty, h } from '#ui';
-
 import { isRecord } from '../../guards';
 import {
   composeRefIndex,
@@ -19,11 +17,10 @@ import {
   type RefEntry,
 } from '../../refs';
 import type { IndexEntry } from '../../types';
-import { t } from '../i18n';
 import { getConfig } from './registry';
 import type { RootRules } from './sidebarTree';
 import { state } from './state';
-import { iframe, panelBody } from './ui';
+import { iframe } from './ui';
 import { previewSrc } from './urlParams';
 
 function readRefs(): Ref[] {
@@ -73,7 +70,7 @@ async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<Ref
  * Without cookies first: a public catalog allows any origin (`*`), and browsers refuse that answer to
  * a request with cookies. Then with them, for a private catalog the reader has signed in to.
  */
-async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
+export async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
   const open = await fetchWith(ref, 'omit');
   if (open !== undefined && 'data' in open) return open;
   const answer = (await fetchWith(ref, 'include')) ?? open;
@@ -157,28 +154,4 @@ export function pointCanvas(id: string | undefined): boolean {
     showingRef = false;
   }
   return false;
-}
-
-/** Addon panel for a ref entry: controls etc. live in the other catalog. */
-export function renderRefPanel(entry: RefEntry): void {
-  const params = new URLSearchParams({ path: `/${entry.type}/${entry.id}` });
-  panelBody.replaceChildren(
-    empty(
-      h(
-        'p',
-        null,
-        t(
-          entry.type === 'docs'
-            ? 'This page comes from “{title}”.'
-            : 'This story comes from “{title}”.',
-          { title: entry.ref.title },
-        ),
-      ),
-      h(
-        'a',
-        { href: `${entry.ref.url}/?${params.toString()}`, target: '_blank', rel: 'noopener' },
-        t('Open it in its own catalog to use the addons'),
-      ),
-    ),
-  );
 }

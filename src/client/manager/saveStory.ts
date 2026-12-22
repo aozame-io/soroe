@@ -1,19 +1,7 @@
 /**
- * "Update story" and "Create new story" of the Controls panel (dev server only), as in Storybook:
- * a bar under the controls once an arg changed, which writes the args to the story's file.
+ * Writes the args of the Controls panel to the story's file, for "Update story" and "Create new
+ * story" (./saveBar.tsx), as in Storybook. Dev server only.
  */
-import {
-  button,
-  dialog,
-  dialogActions,
-  errorBox,
-  h,
-  icon,
-  openDialog,
-  textField,
-  valueOf,
-} from '#ui';
-
 import { STORY_PREPARED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import type { Args } from '../../types';
@@ -24,8 +12,6 @@ import { refEntryOf } from './refs';
 import { listen } from './registry';
 import { config, state } from './state';
 import { notify } from './ui';
-
-import s from './saveStory.module.css';
 
 const ENDPOINT = '/__soroe/save-story';
 /** How long the messages stay, and how long the canvas may take to show the saved file (Storybook's values). */
@@ -112,7 +98,8 @@ function nextPrepared(id: string | undefined): { done: Promise<void>; stop: () =
   };
 }
 
-async function update(app: App): Promise<void> {
+/** Saves the changed args in the story, and says how it went. */
+export async function updateStory(app: App): Promise<void> {
   try {
     const { sourceStoryName } = await request(app);
     notify(t('Story saved — Updated story {name}.', { name: sourceStoryName }), MESSAGE_MS);
@@ -121,7 +108,7 @@ async function update(app: App): Promise<void> {
   }
 }
 
-const messageOf = (error: unknown): string =>
+export const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** Selects a story once the index has it. */
@@ -138,8 +125,22 @@ async function selectWhenIndexed(app: App, id: string): Promise<void> {
   }
 }
 
+/** Adds a story with the args to the file, says so and opens it. Throws when the server refuses. */
+export async function createStory(app: App, name: string, onCreated: () => void): Promise<void> {
+  const saved = await request(app, name);
+  onCreated();
+  notify(
+    t('Story created — Added story {name} based on {source}.', {
+      name: saved.newStoryName,
+      source: saved.sourceStoryName,
+    }),
+    MESSAGE_MS,
+  );
+  await selectWhenIndexed(app, saved.newStoryId);
+}
+
 /** What is typed, as an export name: `my story` → `MyStory` (same rule as Storybook). */
-function toExportName(typed: string): string {
+export function toExportName(typed: string): string {
   const name = typed
     .replace(/^[^a-z]/iu, '')
     .replaceAll(/[^a-z0-9-_ ]/giu, '')
@@ -147,67 +148,8 @@ function toExportName(typed: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-function openCreateDialog(app: App): void {
-  const input = textField({
-    placeholder: t('Story export name'),
-    'aria-label': t('Story export name'),
-    onInput: (e) => {
-      const name = toExportName(valueOf(e));
-      if (name !== input.value) input.value = name;
-      create.disabled = name === '';
-    },
-  });
-  const create = button({ type: 'submit', disabled: true }, t('Create'));
-  const cancel = button({ onClick: () => el.close() }, t('Cancel'));
-  const problem = errorBox('', { alert: true, hidden: true });
-  const submit = async (): Promise<void> => {
-    const name = input.value.replaceAll(/[^a-z0-9]/giu, '');
-    if (name === '' || create.disabled) return;
-    create.disabled = true;
-    problem.hidden = true;
-    try {
-      const saved = await request(app, name);
-      el.close();
-      notify(
-        t('Story created — Added story {name} based on {source}.', {
-          name: saved.newStoryName,
-          source: saved.sourceStoryName,
-        }),
-        MESSAGE_MS,
-      );
-      await selectWhenIndexed(app, saved.newStoryId);
-    } catch (error) {
-      problem.textContent = messageOf(error);
-      problem.hidden = false;
-    } finally {
-      create.disabled = false;
-    }
-  };
-  const form = h(
-    'form',
-    {
-      onSubmit: (e) => {
-        e.preventDefault();
-        void submit();
-      },
-    },
-    input,
-    problem,
-    dialogActions(cancel, create),
-  );
-  const el = dialog(
-    {
-      title: t('Create new story'),
-      description: t('This will add a new story to your existing stories file.'),
-    },
-    form,
-  );
-  openDialog(el);
-  input.focus();
-}
-
 /** Whether the selected story has changed args that can be saved. */
-function canSave(): boolean {
+export function canSave(): boolean {
   const { selectedId: id, parameters } = state;
   if (!config.dev || id === undefined || refEntryOf(id) !== undefined) return false;
   const entry = state.index.entries[id];
@@ -218,49 +160,4 @@ function canSave(): boolean {
     return false;
   const keys = new Set([...Object.keys(state.args), ...Object.keys(state.initialArgs)]);
   return [...keys].some((k) => isChanged(state.args[k], state.initialArgs[k]));
-}
-
-function saveBar(app: App): HTMLElement {
-  const run = async (): Promise<void> => {
-    save.disabled = true;
-    await update(app);
-    save.disabled = false;
-  };
-  const save = button(
-    {
-      title: t('Save changes to story'),
-      onClick: () => void run(),
-    },
-    icon('check'),
-    t('Update story'),
-  );
-  const create = button(
-    {
-      title: t('Create new story with these settings'),
-      onClick: () => openCreateDialog(app),
-    },
-    icon('added'),
-    t('Create new story'),
-  );
-  const reset = button(
-    {
-      title: t('Reset changes'),
-      onClick: () => app.post({ type: 'resetArgs' }),
-    },
-    icon('reset'),
-    t('Reset'),
-  );
-  return h(
-    'div',
-    { class: s['save-bar'], role: 'group', 'aria-label': t('Save changes') },
-    h('span', null, t('You modified this story. Do you want to save your changes?')),
-    h('div', { class: s['save-actions'] }, save, create, reset),
-  );
-}
-
-/** Shows or removes the bar at the end of the Controls panel's view. */
-export function syncSaveBar(app: App, view: HTMLElement): void {
-  const bar = view.querySelector(`.${s['save-bar']}`);
-  if (!canSave()) bar?.remove();
-  else if (bar === null) view.append(saveBar(app));
 }

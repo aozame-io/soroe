@@ -1,8 +1,11 @@
 /* Controls: "Update story" / "Create new story" (dev server only) */
+
+/* A container: controls.module.css lays the table out for the width of the panel, not of the window */
 .controls-view {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  container-type: inline-size;
 }
 
 .save-bar {
