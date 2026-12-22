@@ -18,7 +18,7 @@ async function drag(page: Page, from: number, to: number): Promise<void> {
 
 test.describe('sidebar width', () => {
   test.beforeEach(async ({ catalog }) => {
-    await catalog.open('react');
+    await catalog.open('react', 'path=/story/components-button--primary');
   });
 
   test('should follow the drag over the canvas and survive a reload', async ({ catalog }) => {
@@ -64,7 +64,7 @@ test.describe('sidebar scrolling', () => {
   test('should scroll the story list when it is longer than the window', async ({ catalog }) => {
     const { page } = catalog;
     await page.setViewportSize({ width: 1280, height: 450 });
-    await catalog.open('react');
+    await catalog.open('react', 'path=/story/components-button--primary');
     const list = page.getByRole('navigation', { name: 'Stories' });
     await list.hover();
     await page.mouse.wheel(0, 200);
@@ -76,7 +76,7 @@ test.describe('sidebar scrolling', () => {
   }) => {
     const { page } = catalog;
     await page.setViewportSize({ width: 600, height: 500 });
-    await catalog.open('react');
+    await catalog.open('react', 'path=/story/components-button--primary');
     await page.locator('body').press('Alt+s');
     await expect(page.locator('.soroe-sidebar')).toBeHidden();
     const main = await page.locator('.soroe-main').boundingBox();

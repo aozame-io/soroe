@@ -1,0 +1,55 @@
+import { Canvas, Meta } from '@soroe/soroe/blocks';
+
+import * as StorefrontStories from '../pages/Storefront.stories';
+
+<Meta title="Welcome" />
+
+# See what Soroe can do
+
+This is the component catalog of a small coffee shop. It turns on **every bundled addon that works
+with React**, so you can try each one without installing anything. Open the **Try this** panel on a
+story: it says what to look at.
+
+<Canvas of={StorefrontStories.Default} />
+
+## Five things to try first
+
+1. <a href="#" data-sb-kind="Components/PromoBanner" data-sb-story="Playground">
+     Change every prop
+   </a>
+   with sliders, color pickers, dates and checkboxes.
+2. <a href="#" data-sb-kind="Pages/Checkout" data-sb-story="From Cart To Order">
+     Step through a test
+   </a>
+   that fills in a form, in the Interactions panel.
+3. <a href="#" data-sb-kind="Components/StockList" data-sb-story="As Manager">
+     Mock the server
+   </a>
+   : loading, errors and updates without a backend.
+4. <a href="#" data-sb-kind="Quality/Accessibility" data-sb-story="Too Faint">
+     Find an accessibility problem
+   </a>
+   and see its fix.
+5. <a href="#" data-sb-kind="Pages/Storefront" data-sb-story="Arabic Right To Left">
+     Read it right to left
+   </a>
+   , in a second language and in the dark.
+
+## What is where
+
+| Look for                                   | Story                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Hover, focus and pressed at once           | <a href="#" data-sb-kind="Components/Button" data-sb-story="Every State">Button</a>         |
+| A design next to its component             | <a href="#" data-sb-kind="Components/Button" data-sb-story="Primary">Button</a>             |
+| Docs made from types and comments          | <a href="#" data-sb-kind="Components/CoffeeCard" data-sb-story="Default">CoffeeCard</a>     |
+| Data loaded before the story               | <a href="#" data-sb-kind="Components/SalesChart" data-sb-story="From Loader">SalesChart</a> |
+| Routes, params and loaders                 | <a href="#" data-sb-kind="Pages/Order" data-sb-story="Items">Order</a>                      |
+| Colors, type and spacing as a page         | <a href="#" data-sb-kind="Foundations">Foundations</a>                                      |
+| Catalogs of other frameworks, in one place | Vue and Svelte at the end of the sidebar                                                    |
+
+Press <kbd>?</kbd> for the shortcuts, or <kbd>/</kbd> to search.
+
+## A smaller start
+
+All of this is optional. The [plain React catalog](../react/) has no more than components and
+stories, and its configuration is a few lines.

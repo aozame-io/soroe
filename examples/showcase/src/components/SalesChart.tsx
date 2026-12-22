@@ -1,0 +1,77 @@
+export type SalesChartProps = {
+  /** Sales of each week, oldest first */
+  sales: number[];
+  /** How many of the latest weeks to draw */
+  weeks?: number;
+  kind?: 'bars' | 'line';
+  color?: string;
+  /** Draws the average as a dashed line */
+  showAverage?: boolean;
+};
+
+const WIDTH = 520;
+const HEIGHT = 220;
+
+/** Weekly sales, drawn in plain SVG. */
+export function SalesChart({
+  sales,
+  weeks = 12,
+  kind = 'bars',
+  color = 'var(--brand)',
+  showAverage = true,
+}: SalesChartProps) {
+  const shown = sales.slice(-weeks);
+  const top = Math.max(...shown, 1);
+  const average = shown.reduce((sum, n) => sum + n, 0) / Math.max(shown.length, 1);
+  const step = WIDTH / Math.max(shown.length, 1);
+  const y = (n: number) => HEIGHT - (n / top) * (HEIGHT - 16);
+  const points = shown.map((n, i) => `${String(i * step + step / 2)},${String(y(n))}`).join(' ');
+  return (
+    <figure className="chart">
+      <figcaption>
+        <span>Weekly sales</span>
+        <strong>{`${String(Math.round(average))} on average`}</strong>
+      </figcaption>
+      <svg
+        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        role="img"
+        aria-label={`Sales of the last ${String(shown.length)} weeks`}
+      >
+        {kind === 'bars' ? (
+          shown.map((n, i) => (
+            <rect
+              // oxlint-disable-next-line react/no-array-index-key -- a week is its position
+              key={i}
+              x={i * step + step * 0.15}
+              y={y(n)}
+              width={step * 0.7}
+              height={HEIGHT - y(n)}
+              rx="4"
+              fill={color}
+            />
+          ))
+        ) : (
+          <polyline
+            points={points}
+            fill="none"
+            stroke={color}
+            strokeWidth="4"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        )}
+        {showAverage ? (
+          <line
+            x1="0"
+            x2={WIDTH}
+            y1={y(average)}
+            y2={y(average)}
+            stroke="var(--muted)"
+            strokeWidth="2"
+            strokeDasharray="6 6"
+          />
+        ) : null}
+      </svg>
+    </figure>
+  );
+}

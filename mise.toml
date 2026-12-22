@@ -249,6 +249,7 @@ description = "例のカタログの全ストーリーをヘッドレス Chrome 
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
+  "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",
   "bun src/cli.ts test --cwd examples/vanilla",

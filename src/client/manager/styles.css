@@ -17,8 +17,8 @@
   --panel-w: 400px;
   --toolbar-h: 40px;
   --font:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  --mono: ui-monospace, 'SFMono-Regular', menlo, consolas, monospace;
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
   --tk-comment: #6b7380;
   --tk-string: #0a7d48;
   --tk-keyword: #8a3ffc;
@@ -215,7 +215,8 @@ kbd {
 
 .soroe-search {
   width: 100%;
-  padding: 7px 30px;
+  padding: 7px 60px 7px 30px;
+  text-overflow: ellipsis;
   outline: none;
   background: var(--surface);
   border: 1px solid var(--border);
