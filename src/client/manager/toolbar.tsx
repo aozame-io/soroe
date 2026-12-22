@@ -12,8 +12,9 @@ import { canCompare } from './compareSource';
 import { updateChoice } from './componentChoices';
 import { toolbarItems } from './componentSettings';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
-import { isNarrow } from './narrow';
+import { hasBottomBar } from './narrow';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
+import { onRight } from './panelSize';
 import { getConfig, visibleTools, type ToolSpec } from './registry';
 import { shortcutLabel } from './shortcuts';
 import { feature, globalOf, state } from './state';
@@ -71,17 +72,21 @@ function Core({ id, children }: { id: string; children: ComponentChildren }) {
 export function Toolbar({ app }: { app: App }) {
   const story = state.viewMode !== 'docs';
   const sidebarShown = state.sidebarOpen && !state.fullscreen;
+  // The bar at the bottom has the buttons of the sidebar and the panel
+  const bar = hasBottomBar();
   return (
     <>
-      <Core id="sidebar">
-        <ToolButton
-          icon="sidebar"
-          label={`${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`}
-          onClick={() => toggleSidebar(app)}
-          active={sidebarShown}
-        />
-        <ToolSeparator />
-      </Core>
+      {bar ? null : (
+        <Core id="sidebar">
+          <ToolButton
+            icon="sidebar"
+            label={`${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`}
+            onClick={() => toggleSidebar(app)}
+            active={sidebarShown}
+          />
+          <ToolSeparator />
+        </Core>
+      )}
       <Tools app={app} area="start" />
       {feature('toolbars')
         ? Object.entries(state.globalTypes).map(([name, type]) => (
@@ -147,10 +152,10 @@ export function Toolbar({ app }: { app: App }) {
           />
         </Core>
       )}
-      {story ? (
+      {story && !bar ? (
         <Core id="addons">
           <ToolButton
-            icon={state.panelPosition === 'right' && !isNarrow() ? 'panelRight' : 'panel'}
+            icon={onRight() ? 'panelRight' : 'panel'}
             label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
             onClick={() => togglePanel(app)}
             active={state.panelOpen}

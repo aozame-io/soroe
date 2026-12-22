@@ -1,10 +1,11 @@
 /** Size of the addon panel: the height below the canvas, or the width on the right. */
-import { isNarrow } from './narrow';
+import { isNarrow, isOnItsSide } from './narrow';
 import { state, store } from './state';
 import { main as mainEl, panel, resizer } from './ui';
 
-/** A narrow window shows the panel below the canvas anyway. */
-export const onRight = (): boolean => state.panelPosition === 'right' && !isNarrow();
+/** On a phone its own shape decides: below the canvas, or beside it when the phone is on its side. */
+export const onRight = (): boolean =>
+  isNarrow() ? isOnItsSide() : state.panelPosition === 'right';
 
 type Limits = { size: number; min: number; max: number; room: number };
 
