@@ -1,8 +1,8 @@
 # 新着情報
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
-書いてある節には 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節にはそれより新しいバージョンが
-必要です。0.1.0-alpha.1 は[プレリリース](./get-started/install.md#pre-releases)で、普通に
+書いてある節には 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.1.0-alpha.2 以降が
+必要です。どちらも[プレリリース](./get-started/install.md#pre-releases)で、普通に
 入れると 0.0.2 になるので、タグを付けて入れてください:
 
 ```sh
@@ -27,9 +27,9 @@ npm view @soroe/soroe dist-tags
 - [非公開のカタログ](./sharing/composition.md#private-catalogs)。サイドバーにサインインのボタンが付く
 - `storybook-addon-rtl` にあたる [RTL アドオン](./addons/bundled/rtl.md)
 
-## 0.1.0-alpha.1 より後 {#after-010-alpha1}
+## 0.1.0-alpha.2 {#010-alpha2}
 
-まだ npm に無いもの:
+0.1.0-alpha.1 から増えたもの:
 
 - サイドバーの[テストウィジェット](./writing-tests/index.md#the-testing-widget)。すべてのストーリーのテストも 1 つの行だけのテストも
   実行でき、ウォッチモードとカバレッジにも対応する
@@ -89,4 +89,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 69dbe8ffb20e -->
+<!-- translated from: 47b7ce50af4b -->

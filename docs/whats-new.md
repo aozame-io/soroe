@@ -1,10 +1,10 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later version than
-that one. 0.1.0-alpha.1 is a
-[pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
-it by its tag:
+"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" need
+0.1.0-alpha.2 or later. These versions are
+[pre-releases](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
+the newest one by its tag:
 
 ```sh
 bun add -d @soroe/soroe@alpha
@@ -20,9 +20,9 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-alpha.1
+## 0.1.0-alpha.2
 
-Not on npm yet:
+Added since 0.1.0-alpha.1:
 
 - [A testing widget](./writing-tests/index.md#the-testing-widget) in the sidebar runs the tests of all
   stories, or of one row, with watch mode and coverage
