@@ -7,15 +7,15 @@ test.describe('addon-backgrounds', () => {
   });
 
   test('should have a dark background', async ({ catalog }) => {
-    await catalog.toolSelect('Background').selectOption('dark');
+    await catalog.pickTool('Background', /dark/iu);
     await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgb(22, 22, 29)');
     await expect(catalog.page).toHaveURL(/globals=.*backgrounds/u);
   });
 
   test('should go back to no background', async ({ catalog }) => {
-    await catalog.toolSelect('Background').selectOption('brand');
+    await catalog.pickTool('Background', /brand/iu);
     await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgb(238, 240, 255)');
-    await catalog.toolSelect('Background').selectOption('');
+    await catalog.pickTool('Background', 'Reset background');
     await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(catalog.page).not.toHaveURL(/%22value%22/u);
   });
@@ -38,7 +38,7 @@ test.describe('addon-backgrounds', () => {
   });
 
   test('should keep the background when switching stories', async ({ catalog }) => {
-    await catalog.toolSelect('Background').selectOption('dark');
+    await catalog.pickTool('Background', /dark/iu);
     await catalog.navigateToStory('components-button--secondary');
     await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgb(22, 22, 29)');
   });

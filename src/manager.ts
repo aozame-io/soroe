@@ -63,11 +63,5 @@ export {
 } from './statusStore';
 export type { SidebarItem, SidebarOptions } from './client/manager/sidebar';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
-export {
-  toolButton,
-  toolMenu,
-  toolSelect,
-  toolSeparator,
-  type MenuItem,
-  type SelectItem,
-} from './client/manager/widgets';
+export { toolButton, toolMenu, toolSeparator, type MenuItem } from './client/manager/widgets';
+export { toolSelect, type SelectItem } from './client/manager/toolSelect';

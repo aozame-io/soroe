@@ -161,8 +161,8 @@ kbd {
   left: 0;
 }
 
-/* On the edge of the window while the sidebar is hidden, where the canvas is: the panel's text starts
-   too close to the edge */
+/* On the edge of the window while the sidebar is hidden and there is no toolbar button for it: no
+   toolbar, or an addon's page. Where the canvas is: the panel's text starts too close to the edge */
 .soroe-show-sidebar {
   position: absolute;
   top: 52px;
@@ -191,7 +191,9 @@ kbd {
 }
 
 .soroe-show-sidebar[hidden],
-.is-resizing-sidebar .soroe-show-sidebar {
+.is-resizing-sidebar .soroe-show-sidebar,
+#app:has(.soroe-settings) .soroe-show-sidebar,
+#app:not(.no-toolbar, .no-sidebar-tool, .is-page) .soroe-show-sidebar {
   display: none;
 }
 
@@ -420,6 +422,7 @@ kbd {
 .soroe-main {
   display: grid;
   grid-template-rows: var(--toolbar-h) 1fr 5px var(--panel-h);
+  grid-template-columns: minmax(0, 1fr); /* the rows of tools and tabs scroll in a narrow window */
   min-width: 0;
   min-height: 0;
   background: var(--surface);
@@ -492,21 +495,35 @@ kbd {
   flex: none;
   gap: 6px;
   align-items: center;
-  padding: 0 4px;
-  color: var(--muted);
-}
-
-.soroe-select select {
-  height: 28px;
+  height: 30px;
   padding: 0 6px;
+  color: var(--bar-text, var(--muted));
+  white-space: nowrap;
   cursor: pointer;
   background: none;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 4px;
 }
 
-.soroe-select select:hover {
+.soroe-select:hover,
+.soroe-select[aria-expanded="true"] {
+  color: var(--bar-hover, var(--text));
   background: var(--surface-2);
+}
+
+.soroe-select.is-active {
+  color: var(--bar-selected, var(--accent));
+  background: var(--accent-soft);
+}
+
+.soroe-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* the chevron: there is a list */
+.soroe-select > .soroe-icon:last-child:not(:first-child) {
+  transform: rotate(90deg);
 }
 
 .soroe-swatch-dot {
@@ -923,8 +940,27 @@ kbd {
   background: var(--surface-2);
 }
 
-.soroe-select-icon {
-  display: inline-flex;
+.soroe-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* placed under its button by toolSelect.ts */
+.soroe-select-list {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 12%);
 }
 
 /* design panel */
@@ -1373,6 +1409,14 @@ kbd {
   padding-right: 8px;
   background: var(--bar-bg, var(--surface));
   border-bottom: 1px solid var(--border);
+}
+
+.soroe-settings-sidebar {
+  margin-left: 8px;
+}
+
+#app:not(.no-sidebar) .soroe-settings-sidebar {
+  display: none;
 }
 
 .soroe-settings-bar .soroe-tabs {

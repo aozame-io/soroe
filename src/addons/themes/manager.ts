@@ -4,7 +4,6 @@ import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord, stringArray, stringOr } from '../../guards';
 import {
   addons,
-  h,
   icon,
   toolSelect,
   types,
@@ -38,7 +37,7 @@ function ThemesTool(): HTMLElement | null {
       override === undefined
         ? t('Theme')
         : t('Theme (fixed by the story: {name})', { name: override }),
-    prefix: h('span', { class: 'soroe-select-icon' }, icon('palette', 16)),
+    prefix: icon('palette'),
     items: config.themes.map((name) => ({ value: name, title: name })),
     value: selected,
     disabled: override !== undefined,
