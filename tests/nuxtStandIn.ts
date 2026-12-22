@@ -40,7 +40,7 @@ export async function loadNuxt({ cwd, overrides }) {
 export async function buildNuxt(nuxt) {
   const { readdirSync, existsSync } = await import('node:fs');
   const src = nuxt.options.srcDir, build = nuxt.options.alias['#build'];
-  const all = (dir) => (existsSync(join(src, dir)) ? readdirSync(join(src, dir)) : []);
+  const all = (dir) => (existsSync(join(src, dir)) ? readdirSync(join(src, dir)).sort() : []);
   const imports = [
     { name: 'ref', from: 'vue' }, { name: 'useState', from: '#app/state' }, { name: 'navigateTo', from: '#app/composables/router' },
     { name: 'SomeType', from: 'x', type: true }, { name: 'off', from: 'x', disabled: true },
