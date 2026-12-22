@@ -1,0 +1,56 @@
+# コードパネル
+
+アドオンパネルの**コード**タブと、ドキュメントページのストーリーの下の「コードを表示」は、ストーリーのソースを、色分けと
+行番号付きで表示します。
+
+## 表示される内容 {#what-is-shown}
+
+既定（`type: 'auto'`）では、自分の `render` 関数を持たないストーリーは、現在の args から生成したマークアップ
+（`<Button label="Save" primary />` など）で表示し、コントロールを変えるとそれに従います。`render` 関数を持つストーリーと、
+マークアップを生成できないレンダラーでは、ファイルに書かれたとおりのストーリーを表示します。`parameters.docs.source` で
+変えられます。
+
+| キー        | 意味                                                                            |
+| ----------- | ------------------------------------------------------------------------------- |
+| `code`      | この文字列をそのまま表示する                                                    |
+| `type`      | `'code'`（書いたとおりのソース）、`'dynamic'`（現在の args から生成）、`'auto'` |
+| `transform` | 表示する内容を書き換える `(code, context) => string`。非同期でもよい            |
+| `language`  | 色分けとラベルの言語（既定 `tsx`）                                              |
+| `format`    | `false` で、元のインデントを残す                                                |
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = { component: Button, args: { label: 'Button' } } satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const AsWritten: Story = {
+  parameters: { docs: { source: { type: 'code' } } },
+};
+
+export const Simplified: Story = {
+  args: { primary: true },
+  parameters: {
+    docs: {
+      source: { transform: (code: string) => code.replaceAll('primary={true}', 'primary') },
+    },
+  },
+};
+
+export const HandWritten: Story = {
+  parameters: {
+    docs: { source: { code: '<Button label="Button" />', language: 'html' } },
+  },
+};
+```
+
+## タブを隠す {#hiding-the-tab}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+コードタブを出さないようにするには、ストーリー・meta・プレビューで `parameters.docs.codePanel: false` を設定します。
+
+<!-- translated from: 747edc7040bd -->

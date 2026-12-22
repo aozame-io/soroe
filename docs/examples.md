@@ -1,8 +1,6 @@
 # Live examples
 
-These catalogs are built with `soroe build` from the [`examples/`](../examples) folder each time the
-source changes. Change args in the Controls panel, run the play functions in the Interactions
-panel, and look at the generated docs pages.
+These catalogs are built with `soroe build` from the [`examples/`](../examples) folder. Change args in the Controls panel, run the play functions in the Interactions panel, and look at the generated docs pages.
 
 ## Start here: the showcase
 

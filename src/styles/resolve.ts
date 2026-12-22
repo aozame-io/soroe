@@ -1,7 +1,7 @@
-/** How stylesheets find the files they name: `@import`, Sass's `@use` and `url()`. */
+/** How stylesheets find the files they name: `@import`, `@use` and `url()`. */
 // oxlint-disable node/no-sync -- postcss-import と Sass の解決は同期で 1 つずつ答える
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 
 import { packageDir, resolveExports } from '../frameworks/singleCopy';
 import { isRecord, stringOr } from '../guards';
@@ -16,6 +16,36 @@ function manifestOf(dir: string): Record<string, unknown> {
   return isRecord(manifest) ? manifest : {};
 }
 
+// On globalThis: Bun may load the plugins apart from the config file's copy of this module
+const ALIASES = Symbol.for('soroe.styles.aliases');
+type Aliases = Record<string, string>;
+
+function styleAliases(): Map<string, Aliases> {
+  const existing: unknown = Reflect.get(globalThis, ALIASES);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- この Map に入れるのは setStyleAliases だけ
+  if (existing instanceof Map) return existing as Map<string, Aliases>;
+  const created = new Map<string, Aliases>();
+  Reflect.set(globalThis, ALIASES, created);
+  return created;
+}
+
+/** Aliases of the project's framework (Nuxt's `~/`, `#build`), for its stylesheets too. */
+export function setStyleAliases(root: string, aliases: Aliases): void {
+  styleAliases().set(root, aliases);
+}
+
+/** `id` with a framework alias at its start replaced by the folder or file it stands for. */
+function withoutAlias(id: string, dir: string): string {
+  for (const [root, aliases] of styleAliases()) {
+    if (dir !== root && !dir.startsWith(root + sep)) continue;
+    const key = Object.keys(aliases)
+      .filter((k) => id === k || id.startsWith(`${k}/`))
+      .toSorted((a, b) => b.length - a.length)[0];
+    if (key !== undefined) return join(aliases[key] ?? '', id.slice(key.length));
+  }
+  return id;
+}
+
 /** A path alias of the project's tsconfig.json (`@/styles/a.css`), which Bun resolves. */
 function aliased(id: string, dir: string): string | undefined {
   try {
@@ -26,21 +56,22 @@ function aliased(id: string, dir: string): string | undefined {
 }
 
 /**
- * The file `id` names from a stylesheet in `dir`. `variants` lists the paths a name may stand for,
+ * The file `name` names from a stylesheet in `dir`. `variants` lists the paths a name may stand for,
  * best first (Sass: `a` → `a.scss`, `_a.scss`...). A bare name is a file next to the stylesheet
  * first, then one in a package (through the export conditions in `conditions`), then a tsconfig alias.
  */
 function find(
-  id: string,
+  name: string,
   dir: string,
   variants: (path: string) => string[],
   conditions: readonly string[],
 ): string | undefined {
+  const id = withoutAlias(name, dir);
   const pick = (path: string): string | undefined => variants(path).find(isFile);
   const near = pick(isAbsolute(id) ? id : join(dir, id));
   if (near !== undefined || isAbsolute(id) || /^\.{1,2}\//u.test(id)) return near;
-  const { name = '', sub = '' } = PACKAGE.exec(id)?.groups ?? {};
-  const pkg = name === '' ? undefined : packageDir(name, dir);
+  const { name: owner = '', sub = '' } = PACKAGE.exec(id)?.groups ?? {};
+  const pkg = owner === '' ? undefined : packageDir(owner, dir);
   if (pkg !== undefined) {
     const manifest = manifestOf(pkg);
     const exported = variants(`.${sub}`)
@@ -84,11 +115,23 @@ function sassVariants(fromImport: boolean): (path: string) => string[] {
   };
 }
 
-/** The file of a Sass `@use` / `@forward` / `@import`; `~pkg/file` is the older way to name a package. */
+/** `~pkg/file` is the older way to name a package; `~/file` is an alias (Nuxt's source folder). */
+const withoutTilde = (id: string): string => id.replace(/^~(?!\/)/u, '');
+
+/** The file of a Sass `@use` / `@forward` / `@import`. */
 export const findSass = (id: string, dir: string, fromImport: boolean): string | undefined => {
-  const file = find(id.replace(/^~/u, ''), dir, sassVariants(fromImport), ['sass', 'style']);
+  const file = find(withoutTilde(id), dir, sassVariants(fromImport), ['sass', 'style']);
   return file !== undefined && SASS_EXTENSION.test(file) ? file : undefined;
 };
+
+const lessVariants = (path: string): string[] =>
+  /\.(?:less|css)$/u.test(path)
+    ? [path]
+    : [`${path}.less`, `${path}.css`, `${path}/index.less`, path];
+
+/** The file of a Less `@import`; `~pkg/file` names a package, as in Sass. */
+export const findLess = (id: string, dir: string): string | undefined =>
+  find(withoutTilde(id), dir, lessVariants, ['less', 'style']);
 
 const URL =
   /(?<head>(?<![\w-])url\(\s*)(?:"(?<dq>[^"\n]*)"|'(?<sq>[^'\n]*)'|(?<bare>[^"'()\s][^()\s]*))(?<tail>\s*\))/giu;

@@ -1,0 +1,132 @@
+# MDX
+
+MDX ファイルでは Markdown とコンポーネントを組み合わせられます。コンポーネントのページを自分で書くときや、紹介や使い方の
+ガイドラインといった単独のページを書くときに使います。Storybook の docs アドオンと同じく、MDX はアドオン
+`@soroe/addon-mdx` で使えるようになります。
+
+```sh
+bun add -d @soroe/addon-mdx
+```
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  addons: ['@soroe/addon-mdx'],
+});
+```
+
+アドオンが無ければ、`.mdx` ファイルは（警告を出して）カタログから外れます。Storybook から写した main.ts に
+`@storybook/addon-docs`（とそのオプション）があり、このアドオンが入っていれば、こちらが使われます。ページのコンパイルには、
+Rust で書かれた MDX コンパイラー `satteri` を、[remark / rehype プラグイン](#remark-and-rehype-plugins)を設定した場合は
+`@mdx-js/mdx` を使います。どちらも同じページを描画しますが、satteri の方がずっと高速です（4 コア、Bun 1.5.0 で計測）。
+
+|                                     | `@mdx-js/mdx` 3.1.1            | `satteri` 0.11.7             |
+| ----------------------------------- | ------------------------------ | ---------------------------- |
+| MDX 200 ページの `build`            | 1.54 秒                        | 0.22 秒                      |
+| MDX 2 ページの `build`              | 193 ms                         | 136 ms                       |
+| MDX 200 ページの開発サーバーの起動  | 1.61 秒                        | 0.17 秒                      |
+| インストール（npm、キャッシュ無し） | 2.9 秒、104 パッケージ、9.9 MB | 1.0 秒、3 パッケージ、5.0 MB |
+
+既定では `src/**/*.mdx` と `docs/**/*.{md,mdx}` が対象です。`soroe.config.ts` の `docs` で変えられます。
+
+## コンポーネントのページ {#a-component-page}
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = { component: Button, args: { label: 'Button' } } satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Primary: Story = { args: { primary: true } };
+export const Secondary: Story = {};
+export const Disabled: Story = { args: { disabled: true } };
+```
+
+```mdx file=src/components/Button.mdx
+import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
+
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+Buttons start an action. Keep the label short and start it with a verb.
+
+<Primary />
+
+## Disabled buttons
+
+Explain nearby why a button is disabled.
+
+<Canvas of={ButtonStories.Disabled} />
+
+<ArgTypes of={ButtonStories} />
+
+<Stories />
+```
+
+`<Meta of={ButtonStories} />` は、ページをストーリーファイルに紐づけます。ページはコンポーネントのタイトルを使い、Autodocs が
+生成したページと置き換わります。以降の [doc blocks](./doc-blocks.md) はそのストーリーを参照します。
+
+## 単独のページ {#a-standalone-page}
+
+代わりに、ページ自身のタイトルを付けます。
+
+```mdx file=src/Introduction.mdx
+import { Meta } from '@soroe/soroe/blocks';
+
+<Meta title="Introduction" />
+
+# Acme UI
+
+Components for Acme's products. Start with the **Components** section in the sidebar.
+```
+
+## 自分のコンポーネントを使う {#using-your-own-components}
+
+MDX では、自分のコンポーネント（React か hono/jsx）をインポートして描画できます。
+
+```mdx file=src/Colors.mdx
+import { Meta } from '@soroe/soroe/blocks';
+
+import { Button } from './components/Button';
+
+<Meta title="Guides/Buttons in text" />
+
+You can place a <Button label="real button" /> right in a paragraph.
+```
+
+コンポーネントのタグの間に書いた子は、フレームワークの要素ではなく、DOM に描画した Markdown になります。コンポーネントに
+渡す内容は props で渡してください。
+
+## remark と rehype のプラグイン {#remark-and-rehype-plugins}
+
+Storybook の docs アドオンと同じく、アドオンのオプションの `mdxPluginOptions` でプラグインを渡します。satteri はこれらを
+実行できないので、MDX は `@mdx-js/mdx` でコンパイルされます。先に入れてください
+（`bun add -d @mdx-js/mdx remark-gfm`）。
+
+```ts nocheck
+import { defineConfig } from '@soroe/soroe';
+import remarkGfm from 'remark-gfm';
+
+export default defineConfig({
+  addons: [
+    {
+      name: '@soroe/addon-mdx',
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
+  ],
+});
+```
+
+## 補足 {#notes}
+
+- 開発サーバーで MDX ファイルを保存すると、そのページだけをコンパイルし直して描画します。
+- MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーは自分のレンダラーが描画します。
+
+<!-- translated from: cc49c350bb46 -->

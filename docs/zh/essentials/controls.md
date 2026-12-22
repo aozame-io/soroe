@@ -1,0 +1,124 @@
+# 控件（Controls）
+
+“控件”面板显示故事 args 的表单。更改值后，故事会用新值重新渲染，而不会重新挂载，并且该值会记录在 URL 中。可以用它尝试各种边界情况（空标签、很长的标签），
+而不必为每种情况编写故事。
+
+![Button 故事的“控件”面板：label 为文本输入框，variant 为单选按钮，size 为下拉选择](../../images/controls.png)
+
+## 推断的控件 {#inferred-controls}
+
+每个 arg 根据其值获得控件：
+
+| 值                      | 控件                                     |
+| ----------------------- | ---------------------------------------- |
+| 布尔值                  | 开关                                     |
+| 数值                    | 数字输入框                               |
+| 字符串                  | 文本输入框                               |
+| 看起来像颜色的字符串    | 颜色选择器                               |
+| `Date`                  | 日期选择器                               |
+| 对象或数组              | JSON 编辑器                              |
+| 函数（`fn()` 间谍函数） | 无（记录在“操作”面板中）                 |
+| 带有 `options` 的 arg   | 4 个选项以内为单选按钮，更多则为下拉选择 |
+
+与 Storybook 一样，Soroe 还会读取 meta 的 `component` 的 props（docgen），因此 `args` 中没有值的 prop 也会根据其类型获得控件：`'sm' | 'md' | 'lg'` 这样的字符串字面量
+联合类型为单选按钮（5 个值以内，更多则为下拉选择），`boolean` 为开关，`number` 和 `string` 为输入框，对象和数组为 JSON 编辑器，函数则没有控件。读取的内容参见
+[Docgen](../writing-docs/autodocs.md#docgen)。你写的 `argTypes` 始终优先。
+
+## 用 argTypes 选择控件 {#choosing-controls-with-argtypes}
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button', primary: false, size: 'medium' },
+  argTypes: {
+    size: { control: 'inline-radio', options: ['small', 'medium', 'large'] },
+    backgroundColor: { control: { type: 'color', presetColors: ['#3d4fd6', '#e5484d'] } },
+    label: { description: 'Text inside the button', table: { category: 'Content' } },
+    disabled: { control: 'boolean', table: { category: 'State' } },
+    // Shown only when another arg matches
+    primary: { if: { arg: 'disabled', truthy: false } },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Playground: StoryObj<typeof meta> = {};
+```
+
+控件类型：`text`、`number`、`range`（带 `min`、`max`、`step`）、`boolean`、`color`（带 `presetColors`）、`date`、`object`、`select`、`multi-select`、`radio`、`inline-radio`、
+`check`、`inline-check`。`labels` 更改选项在 UI 中的名称。`control: false` 隐藏某个 arg 的控件。
+
+- **分组**：`table.category` 把各行归到一个标题下。
+- **条件行**：`if: { arg: 'name' }` 仅在该 arg 为真值时显示控件；可以加上 `truthy: false`、`exists`、`eq` 或 `neq` 细化条件，或用 `{ global: 'theme', eq: 'dark' }` 判断
+  globals。
+- **映射**：`mapping` 把选项的键转换为传给故事的值（参见 [Args](../writing-stories/args.md#mapping-to-complex-values)）。
+
+`argTypes` 字段的完整列表见 [ArgTypes 参考](../api/arg-types.md)。
+
+## 配置面板 {#configuring-the-panel}
+
+`parameters.controls` 可以针对故事、组件或整个目录更改面板的显示方式：
+
+```tsx file=src/components/ConfiguredControls.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  title: 'Controls/Configured',
+  component: Button,
+  args: { label: 'Save', primary: true, backgroundColor: '#3d4fd6' },
+  parameters: {
+    controls: {
+      // Show the Description and Default columns too
+      expanded: true,
+      // 'alpha' or 'requiredFirst'
+      sort: 'alpha',
+      // Names, or a regular expression
+      exclude: /^on[A-Z]/,
+      // Arg names that get a color or date control when nothing else is set
+      matchers: { color: /(background|color)$/i, date: /Date$/ },
+      // Swatches for every color control
+      presetColors: ['#3d4fd6', '#e5484d', { color: '#16161d', title: 'Ink' }],
+    },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
+| 键                  | 效果                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `expanded`          | `true` 显示每个 arg 的说明和默认值                                             |
+| `sort`              | `'none'`（默认，按 `argTypes` 和 `args` 的顺序）、`'alpha'`、`'requiredFirst'` |
+| `include`           | 只有这些 args 显示为行：名称数组或正则表达式                                   |
+| `exclude`           | 这些 args 不显示：名称数组或正则表达式                                         |
+| `matchers`          | 与 arg 名称匹配的正则表达式 `{ color, date }`                                  |
+| `presetColors`      | 供没有自行设置的颜色控件使用的色板                                             |
+| `disableSaveFromUI` | `true` 隐藏[将更改保存到文件](#saving-changes-to-the-story-file)的按钮         |
+| `disable`           | `true` 对该故事关闭面板                                                        |
+
+要隐藏单个控件，请使用 `argTypes.<name>.control: false` 或 `table: { disable: true }`。
+
+## 将更改保存到故事文件 {#saving-changes-to-the-story-file}
+
+_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
+
+在 `soroe dev` 中，只要有值与故事的 args 不同，面板底部就会出现一个栏：
+
+- **更新故事**把更改的值写入文件中该故事的 `args`。
+- **新建故事**会询问导出名，并在同一文件的末尾添加该故事的副本，使用当前显示的值。之后目录会打开它。
+- **重置**恢复为文件中的值。
+
+只会改写 args：故事中的注释、JSX 和 `fn()` 间谍函数都保持原样。如果项目中有 [Prettier](https://prettier.io) 及其配置，会用它格式化文件。
+
+有些故事不会被改写，并会显示消息说明原因。例如，`args` 必须是直接写在故事中的对象（不能是 `args: Primary.args`），并且只能根据故事对象新建故事，不能根据 CSF 2 的
+函数新建。函数和元素无法在控件中输入，因此不会写入。
+
+要隐藏该栏，请对故事、组件，或在预览文件中对整个目录，将 `parameters.controls.disableSaveFromUI` 设为 `true`。构建后的目录中不会显示该栏。
+
+<!-- translated from: 1faad82d8d10 -->

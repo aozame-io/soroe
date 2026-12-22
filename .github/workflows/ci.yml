@@ -62,7 +62,7 @@ jobs:
         # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
-          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts)
+          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/nuxtProject.ts tests/fixtures/nuxt-project)
           e2e=(src packages/addon-a11y packages/addon-mdx e2e examples/react examples/hono examples/vanilla
             ':!src/skills' ':!src/tools' ':!src/manifest' ':!src/frameworks' ':!src/coverage' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts' ':!src/renderers/preact.tsx')
@@ -157,6 +157,8 @@ jobs:
       - run: mise run test:stories
       # 実アプリ風のカタログ（7 フレームワーク）を初回ビルドから全ストーリー描画・play・a11y
       - run: mise run test:apps
+      # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
+      - run: mise run test:nuxt
       # docs/ のコードサンプル（型チェック・ビルド・描画・play・単体テスト）
       - run: mise run test:docs
       # 基準画像はコミットせず、同じジョブで base と PR の両方を撮って比べる（OS・フォント・Chrome の版の揺れが入らない）。

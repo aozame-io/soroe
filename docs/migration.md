@@ -84,8 +84,9 @@ The `addons` list can stay as it is: the names below are understood without inst
 
 ## 5. Check the differences
 
-- **Controls are inferred from arg values**, not from TypeScript prop types: describe optional props
-  without a default arg in `argTypes`, and write prop descriptions there or as JSDoc on stories.
+- **Prop types are read by Soroe's own [docgen](./writing-docs/autodocs.md#docgen)**, without the TypeScript
+  checker: generics and conditional types are shown by name, and props a component takes over from a package
+  are left out. Describe those in `argTypes`.
 - `title`, `tags`, `name`, `id` and `includeStories` / `excludeStories` must be literals: story files
   are indexed without running them.
 - The catalog UI follows the OS light/dark setting, like Storybook's default theme.

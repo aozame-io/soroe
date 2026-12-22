@@ -5,7 +5,7 @@
  *
  * - CSS Modules, whose default import Bun 1.5.0's dev server drops when HMR is on (`styles` is
  *   undefined in the browser; `Bun.build` and HMR-less serving are fine);
- * - Sass files, and every stylesheet of a project with a PostCSS config (compile.ts).
+ * - Sass, Less and Stylus files, and every stylesheet of a project with a PostCSS config (compile.ts).
  *
  * The generated module lives in the OS temp dir (Bun's dev server ignores changes under
  * node_modules) and the stylesheet imports it. So when a file the CSS was made from changes, such
@@ -17,16 +17,17 @@ import { dirname, join, sep } from 'node:path';
 
 import { log } from '../log';
 import { compileStyle, forgetPostcssConfig, type Style } from './compile';
+import { CSS_MODULE } from './languages';
 import { findPostcssConfig } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
 import { rewriteUrls } from './resolve';
 
 const VIRTUAL = 'soroe-style';
 
-export const isCssModule = (path: string): boolean => /\.module\.(?:css|s[ac]ss)$/u.test(path);
+export const isCssModule = (path: string): boolean => CSS_MODULE.test(path);
 
-/** Assets become `data:` URLs: the bundle below emits only code and CSS. */
-async function inlineAssets(css: string, dir: string): Promise<string> {
+/** Relative `url()`s become `data:` URLs, for CSS that ends up in a script. */
+export async function inlineAssets(css: string, dir: string): Promise<string> {
   const urls = new Map<string, string>();
   rewriteUrls(css, (url) => {
     urls.set(url, '');
@@ -83,8 +84,9 @@ async function bundle(path: string, css: string): Promise<{ js: string; css: str
   return { js: await text('.js'), css: await text('.css') };
 }
 
-type Entry = { path: string; root: string; style: Style };
-/** Stylesheets served so far, by the generated module that holds their CSS. */
+/** `path` names the style: its file, with `?<n>.css` after it for a `<style>` of a component. */
+type Entry = { path: string; root: string; compile: () => Promise<Style>; style: Style };
+/** Styles served so far, by the generated module that holds their CSS. */
 const served = new Map<string, Entry>();
 
 /** The JS module that shows the stylesheet at `path`. */
@@ -107,7 +109,7 @@ const moduleFile = (path: string, root: string): string =>
   join(tmpdir(), 'soroe-styles', Bun.hash(root).toString(36), `${Bun.hash(path).toString(36)}.js`);
 
 async function write(target: string, entry: Omit<Entry, 'style'>): Promise<void> {
-  const style = await compileStyle(entry.path, entry.root);
+  const style = await entry.compile();
   served.set(target, { ...entry, style });
   const code = await styleModule(entry.path, style);
   const prev = await Bun.file(target)
@@ -116,10 +118,14 @@ async function write(target: string, entry: Omit<Entry, 'style'>): Promise<void>
   if (prev !== code) await Bun.write(target, code);
 }
 
-/** Compiles the stylesheet at `path` and returns the code Bun loads in its place. */
-export async function serveStyle(path: string, root: string): Promise<string> {
+/** Compiles the style at `path` and returns the code Bun loads in its place. */
+export async function serveStyle(
+  path: string,
+  root: string,
+  compile = (): Promise<Style> => compileStyle(path, root),
+): Promise<string> {
   const target = moduleFile(path, root);
-  await write(target, { path, root });
+  await write(target, { path, root, compile });
   const from = JSON.stringify(target);
   return isCssModule(path) ? `export { default } from ${from};\n` : `import ${from};\n`;
 }
@@ -148,7 +154,7 @@ export async function refreshStyles(root: string, changed: readonly string[]): P
   try {
     await Promise.all(stale.map(([target, entry]) => write(target, entry)));
   } catch (error) {
-    // Half-written Sass: the page keeps the CSS it has until the next change
+    // Half-written source: the page keeps the CSS it has until the next change
     log.error(String(error));
   }
 }

@@ -60,7 +60,9 @@ export default {
         // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
         'src/frameworks/*/{renderer,preset,preview,jsxRuntime}.{ts,tsx}',
         // 設定を待って読むために、別のプロセスで起こす（ownPath でパスを渡す）
-        'src/frameworks/{nextjs/readConfig,sveltekit/readEnv}.ts',
+        'src/frameworks/{nextjs/readConfig,nuxt/readNuxt,sveltekit/readEnv}.ts',
+        // nuxt が入っているプロジェクトで使うレンダラーと、Nuxt の生成物に足すルーターの設定（どちらもパスで渡す）
+        'src/frameworks/nuxt/app/{renderer,routerOptions}.ts',
         // dev が生成する bunfig の plugins からパスで読まれる
         'src/styles/plugin.ts',
         'src/frameworks/astro/renderers/*.{ts,tsx}',
@@ -77,16 +79,17 @@ export default {
       ],
       // 例の bunfig.toml に書く Tailwind のプラグインと、
       // .astro の中のアイランドをサーバーで描くときに名前で動的 import する Astro の React インテグレーション
-      ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react'],
-      // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する
-      ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components'],
+      ignoreDependencies: ['bun-plugin-tailwind', '@astrojs/react', 'vue-router'],
+      // SvelteKit の例の $app/*・$env/*・kit.alias（$ui）と Nuxt の例の #components は、例の bunfig.toml のプラグインが解決する。
+      // #app/*・#build/* と vue-router は、利用者のプロジェクトの Nuxt が持つ（型は types/nuxt.d.ts）
+      ignoreUnresolved: [/^\$(?:app|env|ui)\//u, '#components', /^#(?:app|build)\//u],
       // .vue / .svelte は knip に組み込みのコンパイラで読む（例の中の import をたどるため）
       project: [
         'src/**/*.{ts,tsx,astro}',
         'tests/**/*.ts',
         'e2e/**/*.ts',
         'scripts/**/*.ts',
-        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass}',
+        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む

@@ -1,0 +1,132 @@
+# コントロール（Controls）
+
+コントロールパネルはストーリーの args のフォームを表示します。値を変えると、マウントし直さずにその値で描画し直し、URL にも
+残します。空のラベルや長いラベルといった極端な場合を、それぞれのストーリーを書かずに試せます。
+
+![Button のストーリーのコントロールパネル。ラベルのテキスト入力、variant のラジオボタン、size のセレクトがある](../../images/controls.png)
+
+## 推定されるコントロール {#inferred-controls}
+
+コントロールは arg の値から決まります。
+
+| 値                      | コントロール                                     |
+| ----------------------- | ------------------------------------------------ |
+| 真偽値                  | トグル                                           |
+| 数値                    | 数値入力                                         |
+| 文字列                  | テキスト入力                                     |
+| 色に見える文字列        | カラーピッカー                                   |
+| `Date`                  | 日付の選択                                       |
+| オブジェクトか配列      | JSON エディター                                  |
+| 関数（`fn()` のスパイ） | 無し（アクションに記録）                         |
+| `options` のある arg    | 4 個まではラジオボタン、それより多ければセレクト |
+
+Storybook と同じく、Soroe は meta の `component` の props も読みます（docgen）。`args` に値の無い props にも、型から
+コントロールが付きます。`'sm' | 'md' | 'lg'` のような文字列リテラルのユニオンはラジオボタン（5 個まで。それより多ければ
+セレクト）、`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は JSON エディターになり、関数には
+付きません。何を読むかは [Docgen](../writing-docs/autodocs.md#docgen) を見てください。自分で書いた `argTypes` が常に
+優先されます。
+
+## argTypes でコントロールを選ぶ {#choosing-controls-with-argtypes}
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button', primary: false, size: 'medium' },
+  argTypes: {
+    size: { control: 'inline-radio', options: ['small', 'medium', 'large'] },
+    backgroundColor: { control: { type: 'color', presetColors: ['#3d4fd6', '#e5484d'] } },
+    label: { description: 'Text inside the button', table: { category: 'Content' } },
+    disabled: { control: 'boolean', table: { category: 'State' } },
+    // Shown only when another arg matches
+    primary: { if: { arg: 'disabled', truthy: false } },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Playground: StoryObj<typeof meta> = {};
+```
+
+コントロールの種類: `text`、`number`、`range`（`min`、`max`、`step`）、`boolean`、`color`（`presetColors`）、`date`、`object`、
+`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`。`labels` は UI での選択肢の名前を変えます。
+`control: false` は、その arg のコントロールを隠します。
+
+- **グループ**: `table.category` を書くと、見出しの下に行をまとめます。
+- **条件付きの行**: `if: { arg: 'name' }` は、その arg が truthy のときだけコントロールを表示します。`truthy: false`、`exists`、
+  `eq`、`neq` で条件を細かくでき、`{ global: 'theme', eq: 'dark' }` で globals も調べられます。
+- **マッピング**: `mapping` は、選択肢のキーをストーリーに渡す値に変えます
+  （[Args](../writing-stories/args.md#mapping-to-complex-values)）。
+
+`argTypes` のすべてのフィールドは[ArgTypes のリファレンス](../api/arg-types.md)にあります。
+
+## パネルを設定する {#configuring-the-panel}
+
+`parameters.controls` で、ストーリー・コンポーネント・カタログ全体のパネルの見え方を変えます。
+
+```tsx file=src/components/ConfiguredControls.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  title: 'Controls/Configured',
+  component: Button,
+  args: { label: 'Save', primary: true, backgroundColor: '#3d4fd6' },
+  parameters: {
+    controls: {
+      // Show the Description and Default columns too
+      expanded: true,
+      // 'alpha' or 'requiredFirst'
+      sort: 'alpha',
+      // Names, or a regular expression
+      exclude: /^on[A-Z]/,
+      // Arg names that get a color or date control when nothing else is set
+      matchers: { color: /(background|color)$/i, date: /Date$/ },
+      // Swatches for every color control
+      presetColors: ['#3d4fd6', '#e5484d', { color: '#16161d', title: 'Ink' }],
+    },
+  },
+} satisfies Meta<typeof Button>;
+
+export default meta;
+export const Default: StoryObj<typeof meta> = {};
+```
+
+| キー                | 効果                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `expanded`          | `true` で、各 arg の説明と既定値を表示する                                           |
+| `sort`              | `'none'`（既定。`argTypes` と `args` の順）、`'alpha'`、`'requiredFirst'`            |
+| `include`           | 行を出す args だけを、名前の配列か正規表現で指定する                                 |
+| `exclude`           | 行を出さない args を、名前の配列か正規表現で指定する                                 |
+| `matchers`          | arg の名前と照合する正規表現 `{ color, date }`                                       |
+| `presetColors`      | 自分の色見本を持たないカラーコントロールで使う色見本                                 |
+| `disableSaveFromUI` | `true` で、[変更をファイルに保存する](#saving-changes-to-the-story-file)ボタンを隠す |
+| `disable`           | `true` で、ストーリーのパネルを無効にする                                            |
+
+コントロールを 1 つだけ隠すには、`argTypes.<name>.control: false` か `table: { disable: true }` を使います。
+
+## 変更をストーリーファイルに保存する {#saving-changes-to-the-story-file}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+`soroe dev` では、値がストーリーの args と違う状態になると、パネルの下にバーが出ます。
+
+- **ストーリーを更新**は、変更した値を、ファイルにあるそのストーリーの `args` に書きます。
+- **新しいストーリーを作成**は、エクスポート名を尋ね、表示中の値を持つストーリーのコピーを同じファイルの最後に足します。
+  その後、カタログがそのストーリーを開きます。
+- **リセット**は、ファイルにある値に戻します。
+
+書き換えるのは args だけです。ストーリーのコメント、JSX、`fn()` のスパイはそのまま残ります。プロジェクトに
+[Prettier](https://prettier.io) とその設定があれば、それでファイルを整形します。
+
+対象外のストーリーもあり、その理由はメッセージに出ます。たとえば、`args` はストーリーの中に直接書いたオブジェクトで
+なければなりません（`args: Primary.args` は不可）。新しいストーリーを作れるのは、CSF 2 の関数からではなく、ストーリーの
+オブジェクトからだけです。関数と要素はコントロールに入力できないので、書き込まれることはありません。
+
+バーを隠すには、ストーリーかコンポーネント、またはカタログ全体ならプレビューファイルで、
+`parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログには出ません。
+
+<!-- translated from: 1faad82d8d10 -->

@@ -1,0 +1,99 @@
+/**
+ * The `<style>`s of Vue single-file components, each a stylesheet module of its own that the
+ * compiled component imports. As with Vite, a `lang` (Sass, Less, Stylus) and the project's PostCSS
+ * config come first, then Vue's own part (`scoped`, `v-bind()`).
+ */
+import { dirname } from 'node:path';
+
+import type { PluginBuilder } from 'bun';
+
+import { cached } from '../compileCache';
+import { isDevServer } from '../frameworks/pluginRoot';
+import { compileSource, type Style } from '../styles/compile';
+import { serveStyle } from '../styles/dev';
+import { blockLanguage, styleBlockSource, type StyleSource } from '../styles/languages';
+import { findPostcssConfig } from '../styles/postcssConfig';
+
+const STYLE_NAMESPACE = 'soroe-vue-style';
+const STYLE_PREFIX = 'vue-style:';
+
+/** Short, stable id per file: Vue uses it for scoped CSS (`data-v-<id>`). */
+export function scopeId(path: string): string {
+  return Bun.hash(path).toString(36).slice(0, 8);
+}
+
+/** What a `<style>`'s module is named after: `css` when only Vue and Bun have to see it. */
+const extensionOf = (lang = 'css'): string => (blockLanguage(lang) === 'css' ? 'css' : lang);
+
+type StyleBlock = StyleSource & { scoped: boolean };
+
+/** The `<style>` at `index` in the component; undefined when an edit has just removed it. */
+async function styleBlock(path: string, index: number): Promise<StyleBlock | undefined> {
+  const { parse } = await import('@vue/compiler-sfc');
+  const { descriptor } = parse(await Bun.file(path).text(), { filename: path, sourceMap: false });
+  const style = descriptor.styles[index];
+  if (style === undefined) return undefined;
+  const block = styleBlockSource(path, style.content, style.lang);
+  if (block === undefined)
+    throw new Error(`vue plugin: <style lang="${style.lang ?? ''}"> is not supported (${path})`);
+  return { ...block, scoped: style.scoped === true };
+}
+
+/** Vue's part of a style, on plain CSS: `scoped` and `v-bind()`. */
+async function compileSfcStyle(css: string, path: string, scoped: boolean): Promise<string> {
+  const { compileStyle } = await import('@vue/compiler-sfc');
+  const result = compileStyle({
+    source: css,
+    filename: path,
+    id: `data-v-${scopeId(path)}`,
+    scoped,
+  });
+  if (result.errors.length > 0)
+    throw new AggregateError(result.errors, `vue plugin: cannot compile a style of ${path}`);
+  return result.code;
+}
+
+/** A style that goes through a preprocessor or PostCSS first. */
+async function compileStyleBlock(path: string, index: number, root: string): Promise<Style> {
+  const block = await styleBlock(path, index);
+  if (block === undefined) return { css: '', files: [], dirs: [] };
+  const style = await compileSource(block, root);
+  return { ...style, css: await compileSfcStyle(style.css, path, block.scoped) };
+}
+
+/** The imports of a component's styles, in their order in the file. */
+export const styleImports = (path: string, styles: { lang?: string }[]): string[] =>
+  styles.map(
+    ({ lang }, i) =>
+      `import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}.${extensionOf(lang)}`)};`,
+  );
+
+export function setupVueStyles(build: PluginBuilder, root: string): void {
+  build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
+    path: path.slice(STYLE_PREFIX.length),
+    namespace: STYLE_NAMESPACE,
+  }));
+  const dev = isDevServer(build);
+  const postcss = findPostcssConfig(root) !== undefined;
+  build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
+    const [file = '', name = ''] = path.split('?');
+    const index = Number.parseInt(name, 10);
+    const resolveDir = dirname(file);
+    if (postcss || !name.endsWith('.css')) {
+      // Not cached: made from more than this file
+      const compile = (): Promise<Style> => compileStyleBlock(file, index, root);
+      if (dev) return { contents: await serveStyle(path, root, compile), loader: 'js' };
+      const { css } = await compile();
+      return { contents: css, loader: 'css', resolveDir };
+    }
+    const { version } = await import('@vue/compiler-sfc');
+    const key = ['vue-style', version, path, await Bun.file(file).text()];
+    const compiled = await cached(root, key, async () => {
+      const block = await styleBlock(file, index);
+      const contents =
+        block === undefined ? '' : await compileSfcStyle(block.source, file, block.scoped);
+      return { contents, loader: 'css' };
+    });
+    return { ...compiled, resolveDir };
+  });
+}

@@ -20,6 +20,10 @@
 - 署名の検証を切って（`MISE_GITHUB_ATTESTATIONS=false` など）入れることはしない。
 - `api.osv.dev` には届かないので、`mise run audit` は CI に任せる。
 
+## ドキュメントの訳
+
+- `docs/` の英語が原文で、`docs/ja/`・`docs/zh/` に同じ形の訳がある。`docs/` のページを足す・直すときは、2 つの訳も同じ PR で直し、`mise run docs:translated -- <直した訳>` で印を付ける。決まりは docs/_translations.md。
+
 ## リリース（npm への公開）
 
 - 手順と仕組みは docs/RELEASE.md。版は `mise run release:version -- <patch|alpha|beta|rc|x.y.z>` で 4 パッケージ一緒に上げる。

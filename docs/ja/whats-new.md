@@ -1,0 +1,76 @@
+# 新着情報
+
+このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
+書いてある節には 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節にはそれより新しいバージョンが
+必要です。0.1.0-alpha.1 は[プレリリース](./get-started/install.md#pre-releases)で、普通に
+入れると 0.0.2 になるので、タグを付けて入れてください:
+
+```sh
+bun add -d @soroe/soroe@alpha
+```
+
+お使いのバージョンと、npm にあるバージョンを確かめるには:
+
+```sh
+bunx soroe --version
+npm view @soroe/soroe dist-tags
+```
+
+リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
+各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.1 より後 {#after-0-1-0-alpha-1}
+
+まだ npm に無いもの:
+
+- [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
+  動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
+
+## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
+
+0.0.2 から増えたもの:
+
+### カタログ {#in-the-catalog}
+
+- [コントロールパネルの値を保存する](./essentials/controls.md#saving-changes-to-the-story-file): ストーリーファイルに書き込むか、
+  新しいストーリーを作る
+- git の差分から[変更したストーリーに付く印](./get-started/browse-stories.md#sidebar)と、
+  [サイドバーの行のメニュー](./get-started/browse-stories.md#the-row-menu)
+- パネルを右側へ移す・隠す、[アドオンパネルのボタン](./get-started/browse-stories.md#addon-panel)
+- [`docs.story`](./writing-docs/autodocs.md#customizing-the-page) で、ドキュメントページのストーリーを専用の iframe に表示する。
+  [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) で、コードタブを隠す
+- [日本語と簡体字中国語](./configure/features-and-behavior.md#language)の UI
+- `storySort` が、Storybook 11 と[同じ規則](./configure/sidebar-and-urls.md)でサイドバーを並べる
+
+### フレームワークとスタイル {#frameworks-and-styles}
+
+- [Svelte で書いたストーリー](./get-started/frameworks/svelte.md#writing-stories-in-svelte)（`*.stories.svelte`）
+- [Svelte のコンポーネントとカスタム要素](./writing-docs/autodocs.md#docgen)の args の表と、要素の
+  [スロット・part・CSS プロパティを指す arg 名](./get-started/frameworks/lit.md#args)
+- [Sass](./configure/styling-and-css.md#sass) と [PostCSS](./configure/styling-and-css.md#postcss)
+- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig)、Styled JSX、ビルド時に取得する
+  [Google Fonts](./get-started/frameworks/nextjs.md#fonts)
+- SvelteKit 3 の `$app/env`、`$app/manifest`、`static/` のファイル（[SvelteKit](./get-started/frameworks/sveltekit.md)）
+- React の [Strict モード](./get-started/frameworks/react.md#strict-mode)
+
+### テスト {#testing}
+
+- [テーマ・ロケール・ビューポートごとに Vitest を実行する](./writing-tests/integrations/vitest.md#once-per-theme-locale-or-viewport)
+- [処理されなかったエラー](./writing-tests/interaction-testing.md#unhandled-errors)でストーリーが失敗する
+
+### AI エージェント {#ai-agents}
+
+- [`soroe tools`](./ai/tools.md)、[エージェントスキル](./ai/skills.md)、[MCP サーバー](./ai/mcp.md)
+
+### 設定とアドオン {#configuration-and-addons}
+
+- [`--config-dir`](./api/cli.md#a-config-folder) と [`--preview-only`](./api/cli.md#preview-only)
+- [ストーリーインデクサー](./api/main-config.md#story-indexers)と、[`security`](./api/main-config.md#security) オプション
+- [依存パッケージのカタログ](./sharing/composition.md#catalogs-of-your-dependencies)を自動で合成する
+- 同梱の [MSW アドオン](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)。0.0.2 では、
+  [そのドキュメント](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)の
+  とおりに `msw-storybook-addon` を入れてください
+- タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
+- [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
+
+<!-- translated from: 529c70e5049b -->
