@@ -11,7 +11,7 @@
 
 .zone.is-over {
   background: var(--soroe-accent-soft);
-  border-color: var(--soroe-accent);
+  border-color: var(--soroe-accent-text);
   border-style: solid;
 }
 

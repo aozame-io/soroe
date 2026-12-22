@@ -71,6 +71,23 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await look('#provider p', 'color')).toBe('rgb(1, 2, 3)');
   });
 
+  test('own tokens reach every part, also in a provider inside, and text on them can be read', async () => {
+    await pages.load(framework);
+    await pages.read('#ui');
+    const seen = async (selector: string) => [
+      await look(selector, 'backgroundColor'),
+      await look(selector, 'color'),
+      await look(selector, 'borderRadius'),
+    ];
+    const [white, black] = ['color(srgb-linear 1 1 1)', 'color(srgb-linear 0 0 0)'];
+    expect(await seen('#own')).toEqual(['rgb(15, 123, 77)', white, '10px']);
+    expect(await seen('#own-dark')).toEqual(['rgb(255, 228, 94)', black, '10px']);
+    expect(await seen('#own-danger')).toEqual(['rgb(255, 208, 208)', black, '10px']);
+    expect(await look('#provider [role="switch"] + span', 'backgroundColor')).toBe(
+      'rgb(255, 228, 94)',
+    );
+  });
+
   test('an icon of another set is as large as ours, and in the color of the text', async () => {
     await pages.load(framework);
     await pages.read('#ui');

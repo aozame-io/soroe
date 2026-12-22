@@ -7,6 +7,7 @@ import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import { takeKey, type ListKeyEvent } from '../listNav';
+import { lookOf, type LookProps } from '../look';
 import { addMonths, calendarOf, dayAt, monthStart, weeksOf } from './calendars';
 import { useLocale, useWords } from './context';
 import {
@@ -23,7 +24,7 @@ import {
 import s from './calendar.module.css';
 
 /** What both calendars take. */
-export type MonthProps = {
+export type MonthProps = Omit<LookProps, 'size'> & {
   /**
    * The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with,
    * the days off and the calendar. Left out, it is that of the provider, or of the page. Another calendar is asked for as `ja-JP-u-ca-japanese`.
@@ -62,7 +63,7 @@ export function Month(props: MonthProps & OwnProps) {
   const locale = useLocale(props.locale);
   const words = useWords();
   const { min, max, isOff, isSelected, isEnd = isSelected, onChoose, onReach } = props;
-  const { noteOf } = props;
+  const { noteOf, accent, className, style } = props;
   const { today = localToday(), weekStart = weekStartOf(locale) } = props;
   const calendar = calendarOf(locale);
   const weekend = weekendOf(locale);
@@ -129,7 +130,11 @@ export function Month(props: MonthProps & OwnProps) {
   const head = isLong ? format({ weekday: 'narrow' }) : weekday.short;
   const noted = noteOf?.(pointed ?? at);
   return (
-    <div className={s['month']} lang={locale} dir={directionOf(locale)}>
+    <div
+      {...lookOf(s['month'], { accent, className, style })}
+      lang={locale}
+      dir={directionOf(locale)}
+    >
       <div className={s['head']}>
         <IconButton
           className={s['previous']}

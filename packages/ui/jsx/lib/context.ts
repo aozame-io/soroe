@@ -1,6 +1,7 @@
 /** What the provider hands down. Three contexts, so that a change draws only what reads it. */
 import { createContext, useContext, useEffect, useState } from '#jsx';
 
+import type { TokenStyle } from './tokens';
 import { en, type Words } from './words';
 
 /** `system` follows the setting of the device. */
@@ -25,6 +26,8 @@ export const NO_PROVIDER: Ui = {
 
 export const LocaleContext = /* @__PURE__ */ createContext<string | undefined>(undefined);
 export const WordsContext = /* @__PURE__ */ createContext<Words>(en);
+/** Only providers read it: a theme inside starts from the design system's own values again. */
+export const TokensContext = /* @__PURE__ */ createContext<TokenStyle | undefined>(undefined);
 export const UiContext = /* @__PURE__ */ createContext<Ui>(NO_PROVIDER);
 
 /** The language and the theme of the app, and how to change them: for a switch in a header. */

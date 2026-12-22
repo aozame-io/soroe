@@ -245,4 +245,10 @@ export const zh: Record<keyof typeof ja, string> = {
   Amount: '金额',
   'Pages inside': '内部的页面',
   Lines: '行',
+  'Notify me': '通知我',
+  'Every week': '每周',
+  Aiko: '爱子',
+  Seats: '座位数',
+  Start: '开始日期',
+  Upload: '上传',
 };

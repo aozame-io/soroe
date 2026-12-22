@@ -14,6 +14,7 @@ import {
   type ListItem,
   type ListKeyEvent,
 } from '../listNav';
+import { lookOf, type LookProps } from '../look';
 import { createTyped } from '../typed';
 import { optionId } from './optionId';
 import { Options } from './options';
@@ -22,7 +23,7 @@ import { keepFocus, MANUAL, showBeside } from './popup';
 import f from '../../src/field.module.css';
 import s from './choose.module.css';
 
-export type RichSelectProps = {
+export type RichSelectProps = LookProps & {
   /** Given by a `FormField`. */
   id?: string;
   'aria-label'?: string;
@@ -54,6 +55,10 @@ export function RichSelect(props: RichSelectProps) {
     name,
     invalid = false,
     required = false,
+    size,
+    accent,
+    className,
+    style,
   } = props;
   const listId = useId();
   const [open, setOpen] = useState(false);
@@ -94,7 +99,7 @@ export function RichSelect(props: RichSelectProps) {
     takeKey(e);
   };
   return (
-    <span className={s['choose']}>
+    <span {...lookOf(s['choose'], { size, accent, className, style })}>
       <button
         ref={button}
         className={cx(f['input'], s['button'], invalid && f['is-invalid'])}

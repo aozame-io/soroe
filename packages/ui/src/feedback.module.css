@@ -5,7 +5,7 @@
 }
 
 .empty a {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
 }
 
 .empty code {

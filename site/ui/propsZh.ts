@@ -274,4 +274,11 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '移动后朗读的文字：`(title, place, count) => title + ", " + place + " of " + count`。',
   'What shows of an item. Else its title.': '项目的显示内容。省略时显示标题。',
+  '`s` for rows and narrow bars, `l` for the main thing on a page and for fingers.':
+    '`s` 用于行和窄栏，`l` 用于页面上最重要的内容和手指操作。',
+  "Another color than the app's accent. The text on it is black or white by itself. With it, `style` has to be an object.":
+    '不同于应用主色的颜色。上面的文字会自动变为黑色或白色。一起使用的 `style` 必须是对象。',
+  'For its place on the page, such as the width.': '用于在页面中的位置，例如宽度。',
+  "The app's own colors, corners and fonts: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`. The text on a color and the pale one behind text come with it. A provider inside keeps them.":
+    "应用自己的颜色、圆角和字体：`{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`。颜色上的文字和文字背后的浅色会随之得出。内部的 provider 会继承它们。",
 };

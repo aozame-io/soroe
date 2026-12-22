@@ -46,7 +46,7 @@ button.handle {
 }
 
 .handle[aria-pressed="true"] {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
   background: var(--soroe-accent-soft);
 }
 

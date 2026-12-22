@@ -53,7 +53,7 @@ export default function Invite() {
 
 - **默认无障碍。** 名称、角色、焦点和按键都遵循 ARIA 模式。目标是 WCAG 2.2 AA。哪些已经测试、哪些还没有，请看[无障碍](./accessibility.md)
 - **使用用户的语言。** 日期、数字和书写方向随国家或地区而变。组件自带英文、日文和简体中文的文字，也可以传入其他语言。请看[语言和地区](./languages.md)
-- **外观由你决定。** 颜色、尺寸和字体都是 CSS 变量，有浅色和深色两套。请看[主题](./theming.md)。你的 CSS 始终优先于组件的 CSS
+- **外观由你决定。** 可以给 `UiProvider` 传入自己的颜色、圆角和字体，有浅色和深色两套；单个组件也可以设置 `size` 和 `accent`。请看[主题](./theming.md)。你的 CSS 始终优先于组件的 CSS
 - **优先使用浏览器自身的功能。** 对话框、弹出框和折叠区都是浏览器自带的，其中一些在页面的 JavaScript 加载之前就能使用
 
 ## 什么时候更适合用别的 {#when-something-else-is-a-better-fit}
@@ -71,4 +71,4 @@ export default function Invite() {
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
 
-<!-- translated from: 46498dd19ef0 -->
+<!-- translated from: c35d11de6ba2 -->

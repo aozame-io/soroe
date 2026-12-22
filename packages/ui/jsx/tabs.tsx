@@ -5,12 +5,15 @@ import type { ComponentProps, ReactNode } from '#jsx';
 import { cx } from '../src/dom';
 import { onTabKey } from '../src/keys';
 import { ariaBool } from './aria';
+import { lookOf, type Look } from './look';
 
 import s from '../src/tabs.module.css';
 
+export type TabListProps = ComponentProps<'div'> & Pick<Look, 'accent'>;
+
 /** The row that holds `Tab`s, for what `Tabs` has no prop for. Name it with `aria-label`. */
-export function TabList({ className, ...props }: ComponentProps<'div'>) {
-  return <div role="tablist" {...props} className={cx(s['tabs'], className)} />;
+export function TabList({ accent, className, style, ...props }: TabListProps) {
+  return <div role="tablist" {...props} {...lookOf(s['tabs'], { accent, className, style })} />;
 }
 
 export type TabProps = ComponentProps<'button'> & { selected: boolean };
@@ -30,7 +33,7 @@ export function Tab({ selected, className, ...props }: TabProps) {
   );
 }
 
-export type TabsProps<Id extends string = string> = {
+export type TabsProps<Id extends string = string> = Pick<Look, 'accent'> & {
   /** Ties the tabs to their `TabPanel`: the same `id` there as `tabs`. */
   id?: string | undefined;
   /** What the tabs switch, for screen readers. */
@@ -51,12 +54,13 @@ export function Tabs<Id extends string>({
   items,
   selected,
   onSelect,
+  accent,
   className,
 }: TabsProps<Id>) {
   // With none selected, the Tab key still has to get in
   const entry = items.some(({ id }) => id === selected) ? undefined : items[0]?.id;
   return (
-    <TabList aria-label={label} className={className}>
+    <TabList aria-label={label} accent={accent} className={className}>
       {items.map(({ id, title }) => (
         <Tab
           key={id}

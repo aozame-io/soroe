@@ -2,16 +2,16 @@
 /** @jsxImportSource #jsx */
 import type { ComponentProps } from '#jsx';
 
-import { cx } from '../src/dom';
+import { lookOf, type Look } from './look';
 
 import s from '../src/link.module.css';
 
-export type LinkProps = ComponentProps<'a'> & { href: string };
+export type LinkProps = ComponentProps<'a'> & Pick<Look, 'accent'> & { href: string };
 
 /** A link in a text or a list. One that starts something important may be a `ButtonLink`. */
-export function Link({ className, children, ...props }: LinkProps) {
+export function Link({ accent, className, style, children, ...props }: LinkProps) {
   return (
-    <a {...props} className={cx(s['link'], className)}>
+    <a {...props} {...lookOf(s['link'], { accent, className, style })}>
       {children}
     </a>
   );

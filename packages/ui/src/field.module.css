@@ -12,7 +12,7 @@
 }
 
 .input:focus {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: -1px;
 }
 
@@ -64,8 +64,8 @@ select.input[multiple] {
 .switch-track {
   position: relative;
   flex: none;
-  width: 32px;
-  height: 18px;
+  width: calc(2 * var(--soroe-icon-m));
+  height: calc(var(--soroe-icon-m) + 2px);
   background: var(--soroe-switch-off);
   border-radius: var(--soroe-radius-full);
   transition: background var(--soroe-motion-fast);
@@ -75,8 +75,8 @@ select.input[multiple] {
   position: absolute;
   inset-inline-start: 2px;
   top: 2px;
-  width: 14px;
-  height: 14px;
+  width: calc(var(--soroe-icon-m) - 2px);
+  height: calc(var(--soroe-icon-m) - 2px);
   content: "";
   background: var(--soroe-switch-knob);
   border-radius: var(--soroe-radius-full);
@@ -89,15 +89,15 @@ select.input[multiple] {
 }
 
 .switch input:checked + .switch-track::after {
-  transform: translateX(14px);
+  transform: translateX(calc(var(--soroe-icon-m) - 2px));
 }
 
 .switch input:checked + .switch-track:dir(rtl)::after {
-  transform: translateX(-14px);
+  transform: translateX(calc(2px - var(--soroe-icon-m)));
 }
 
 .switch input:focus-visible + .switch-track {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 2px;
 }
 
@@ -142,7 +142,7 @@ select.input[multiple] {
 }
 
 .option input:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 1px;
 }
 

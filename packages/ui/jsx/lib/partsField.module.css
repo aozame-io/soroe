@@ -56,5 +56,5 @@ select.part {
 }
 
 .part:focus {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
 }

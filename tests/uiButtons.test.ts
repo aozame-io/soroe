@@ -32,9 +32,9 @@ describe('buttons and choices', () => {
       ),
     ).toEqual([
       'btn is-quiet',
-      'btn is-primary is-small',
-      'btn is-quiet is-small mine',
-      'btn is-quiet is-small',
+      'btn is-primary look is-s',
+      'btn is-quiet look is-s mine',
+      'btn is-quiet look is-s',
       'btn is-quiet toggle',
     ]);
   });

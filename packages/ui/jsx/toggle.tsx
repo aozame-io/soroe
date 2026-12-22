@@ -5,6 +5,7 @@ import { useId, type ReactNode } from '#jsx';
 import { cx } from '../src/dom';
 import { ariaBool } from './aria';
 import { Button, type ButtonProps } from './button';
+import { lookOf, type LookProps } from './look';
 
 import s from '../src/toggle.module.css';
 
@@ -25,7 +26,7 @@ export function ToggleButton({ pressed, onChange, className, ...props }: ToggleB
   );
 }
 
-export type SegmentedControlProps<Id extends string = string> = {
+export type SegmentedControlProps<Id extends string = string> = LookProps & {
   /** What is chosen, for screen readers. */
   label: string;
   items: readonly { id: Id; title: ReactNode; disabled?: boolean }[];
@@ -45,10 +46,11 @@ export function SegmentedControl<Id extends string>({
   selected,
   onSelect,
   name,
+  ...look
 }: SegmentedControlProps<Id>) {
   const ownName = useId();
   return (
-    <span className={s['segments']} role="radiogroup" aria-label={label}>
+    <span {...lookOf(s['segments'], look)} role="radiogroup" aria-label={label}>
       {items.map(({ id, title, disabled = false }) => (
         <label key={id} className={s['segment']}>
           <input

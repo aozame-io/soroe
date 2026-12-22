@@ -82,53 +82,85 @@ export default function DarkPart() {
 
 ## 使用自己的颜色 {#your-own-colors}
 
-在你的 CSS 中分别为浅色、深色，以及用到的 `system` 设置变量。你的 CSS 不在级联层里，所以会优先：
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_
+
+把 `tokens` 传给 `UiProvider`：颜色、圆角、尺寸和字体。颜色可以是两套主题共用的一个值，也可以每套主题各一个：
+
+```tsx file=src/OwnLook.tsx live
+import { Button, Stack, Switch, UiProvider, type Tokens } from '@soroe/ui/react';
+
+const tokens: Tokens = {
+  accent: { light: '#0f7b4d', dark: '#5fd39f' },
+  radius: 10,
+  controlHeight: 36,
+};
+
+export default function OwnLook() {
+  return (
+    <UiProvider tokens={tokens}>
+      <Stack row>
+        <Button tone="primary">Save</Button>
+        <Button>Cancel</Button>
+        <Switch defaultChecked>Notifications</Switch>
+      </Stack>
+    </UiProvider>
+  );
+}
+```
+
+- 与颜色配套的颜色会自动得出：它上面的文字（黑或白，取对比度更高的一个）、文字背后的浅色，以及 `accentText`，即调整到可以作为文字阅读的主色。如果你自己传入，则使用你的值。
+- `radius`、`controlHeight` 和 `fontSize` 的单位是 px，更小和更大的一级会随之改变。`iconStroke` 是[图标](./icons.md)的线条粗细。
+- 内部的 `UiProvider` 会继承它们，只改变你传给它的令牌。
+- 更改令牌不会重新绘制内部的组件。请把对象放在组件之外或 state 中。
+
+在开关、滑块等只靠颜色表示状态的地方，颜色与页面背景的对比度需要达到 3:1。浅黄色只在深色主题中满足要求，请为浅色主题传入更深的颜色。可以用 Soroe 的[颜色拾取器](../essentials/color-picker.md)和[无障碍测试](../writing-tests/accessibility-testing.md)检查。
+
+令牌会写入 `style` 属性。如果你的 Content-Security-Policy 禁止它，请使用 CSS。
+
+### 在 CSS 中设置 {#in-css}
+
+也可以在你的 CSS 中分别为浅色、深色，以及用到的 `system` 设置变量。你的 CSS 不在级联层里，所以会优先：
 
 ```css
 :root,
 [data-soroe-theme] {
   --soroe-accent: #0f7b4d;
   --soroe-on-accent: #fff;
-  --soroe-switch-on: #0f7b4d;
 }
 
 [data-soroe-theme='dark'] {
   --soroe-accent: #5fd39f;
   --soroe-on-accent: #0f1012;
-  --soroe-switch-on: #5fd39f;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-soroe-theme='system'] {
     --soroe-accent: #5fd39f;
     --soroe-on-accent: #0f1012;
-    --soroe-switch-on: #5fd39f;
   }
 }
 ```
 
-只写在 `:root` 上是不够的：`UiProvider` 在自己的元素上设置主题，那里的值离组件更近。
-
-内置颜色有足够的对比度，你自己的颜色则不一定。请与它们所在的背景对比检查：文字（`--soroe-accent` 上的 `--soroe-on-accent`，`--soroe-bg` 和 `--soroe-surface` 上的 `--soroe-accent`）需要 4.5:1，输入框和开关的边缘需要 3:1。可以用 Soroe 的[颜色拾取器](../essentials/color-picker.md)和[无障碍测试](../writing-tests/accessibility-testing.md)检查。
+只写在 `:root` 上是不够的：`UiProvider` 在自己的元素上设置主题，那里的值离组件更近。用 CSS 设置时不会自动计算配套的颜色，请检查 `--soroe-accent` 上的 `--soroe-on-accent`，以及 `--soroe-bg` 和 `--soroe-surface` 上的 `--soroe-accent-text`（不设置时与主色相同）是否达到 4.5:1。
 
 ## 变量一览 {#the-variables}
 
 颜色：
 
-- `--soroe-bg`、`--soroe-surface`、`--soroe-surface-hover`：页面、页面上的面板、指针所在的行
+- `--soroe-bg`、`--soroe-surface`、`--soroe-surface-raised`、`--soroe-surface-hover`：页面、页面上的面板、更上层的卡片和菜单（深色下稍亮）、指针所在的行
 - `--soroe-text`、`--soroe-text-muted`：文字和辅助文字
 - `--soroe-border`：线条和边框
-- `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`：主色、文字背后的浅主色、主色上的文字
-- `--soroe-success`、`--soroe-warning`、`--soroe-danger` 以及各自的 `-soft`：表示状态，不要用作装饰
+- `--soroe-accent`、`--soroe-accent-soft`、`--soroe-on-accent`、`--soroe-accent-text`：主色、文字背后的浅主色、主色上的文字、用作文字的主色（不修改时与主色相同）
+- `--soroe-success`、`--soroe-warning`、`--soroe-danger` 以及各自的 `-soft`：表示状态，不要用作装饰。`--soroe-on-danger` 是 `--soroe-danger` 上的文字
 - `--soroe-button-bg`、`--soroe-button-border`、`--soroe-input-bg`、`--soroe-input-border`、`--soroe-input-text`、`--soroe-switch-on`、`--soroe-switch-off`、`--soroe-switch-knob`：只用于某一种控件
 
 尺寸和文字，两套主题相同：
 
 - `--soroe-space-2xs` 到 `--soroe-space-3xl`：2、4、6、8、12、16、24、32px
 - `--soroe-text-s` 到 `--soroe-text-2xl`：12、14、16、20、32px
-- `--soroe-weight-normal`、`--soroe-weight-medium`、`--soroe-weight-bold`：400、600、700
+- `--soroe-weight-normal`、`--soroe-weight-medium`、`--soroe-weight-bold`：400、600、600
 - `--soroe-radius-s`、`--soroe-radius-m`、`--soroe-radius-input`、`--soroe-radius-full`：圆角
-- `--soroe-control-s`、`--soroe-control-m`、`--soroe-control-l`：控件高度，24、28、32px
+- `--soroe-control-s`、`--soroe-control-m`、`--soroe-control-l`、`--soroe-control-xl`：控件高度，24、28、32、40px
 - `--soroe-shadow-s`、`--soroe-shadow-m`：阴影
 - `--soroe-motion-fast`、`--soroe-motion-slow`、`--soroe-motion-loop`：动画时长。对于在系统中选择减少动态效果的用户，全部为 0
 
@@ -138,7 +170,7 @@ export default function DarkPart() {
 
 ## 字体 {#fonts}
 
-默认使用系统字体。要使用自己的字体，请先加载，再设置变量：
+默认使用系统字体。要使用自己的字体，请先加载，再在[令牌](#your-own-colors)中作为 `font` 和 `fontMono` 传入，或者设置变量：
 
 ```css
 :root {
@@ -151,14 +183,36 @@ export default function DarkPart() {
 
 ## 修改单个组件 {#change-one-component}
 
-大多数组件接受 `className`。请用它来调整组件在页面中的位置和宽度等：
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）_
 
-```tsx file=src/WideButton.tsx
-import { Button } from '@soroe/ui/react';
+按钮、输入框等大多数控件接受 `size`（`s`、`m` 或 `l`）和 `accent`。链接、标签页、进度条、计量条和日历只接受 `accent`：
 
-export const WideButton = () => <Button className="full-width">Continue</Button>;
+```tsx file=src/OwnButtons.tsx live
+import { Button, Stack, TextField } from '@soroe/ui/react';
+
+export default function OwnButtons() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button size="s">Small</Button>
+        <Button>Medium</Button>
+        <Button size="l" tone="primary">
+          Large
+        </Button>
+        <Button tone="primary" accent={{ light: '#b3261e', dark: '#ffb4ab' }}>
+          Another color
+        </Button>
+      </Stack>
+      <TextField aria-label="City" size="l" style={{ maxWidth: '20rem' }} />
+    </Stack>
+  );
+}
 ```
+
+与 `tokens` 一样，颜色上的文字会自动变为黑色或白色。请用 `accent` 传达含义，例如用于登录的服务的品牌色；整个应用的外观请用 `tokens` 设置。
+
+`className` 和 `style` 用来调整组件在页面中的位置和宽度等。与 `accent` 一起使用时，`style` 必须是对象。
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 4d5d0080fe1a -->
+<!-- translated from: aa8780c84ab0 -->

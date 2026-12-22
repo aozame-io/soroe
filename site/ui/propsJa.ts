@@ -288,4 +288,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '動かした後に読み上げられる言葉。例: `(title, place, count) => title + ", " + place + " of " + count`',
   'What shows of an item. Else its title.': '項目の見せ方。省くと題が出ます。',
+  '`s` for rows and narrow bars, `l` for the main thing on a page and for fingers.':
+    '`s` は行や狭いバーに、`l` はページでいちばん大事なものや指で押すものに。',
+  "Another color than the app's accent. The text on it is black or white by itself. With it, `style` has to be an object.":
+    'アプリのアクセントとは別の色。上の文字は自動で黒か白になります。一緒に使う `style` はオブジェクトで書きます。',
+  'For its place on the page, such as the width.': '幅など、ページの中での置き方のため。',
+  "The app's own colors, corners and fonts: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`. The text on a color and the pale one behind text come with it. A provider inside keeps them.":
+    "アプリの色、角丸、書体。例: `{ accent: { light: '#0f7b4d', dark: '#5fd39f' } }`。色の上の文字と、文字の後ろの薄い色も一緒に決まります。中に置いたプロバイダーにも引き継がれます。",
 };

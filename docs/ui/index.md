@@ -58,7 +58,7 @@ the keyboard, and in the dark theme.
   [Accessibility](./accessibility.md) for what is tested and what is not yet
 - **Your language.** Dates, digits and direction follow the country. The words of the components come in English,
   Japanese and Simplified Chinese, and you can give any other; see [Languages](./languages.md)
-- **Your look.** Colors, sizes and fonts are CSS variables, in light and dark; see [Theming](./theming.md).
+- **Your look.** Give `UiProvider` your colors, corners and fonts, in light and dark, and a component a `size` or an `accent` of its own; see [Theming](./theming.md).
   Your CSS always wins over the CSS of the components
 - **The browser first.** Dialogs, popovers and disclosures are the browser's own. Some of them work before
   the JavaScript of the page has loaded

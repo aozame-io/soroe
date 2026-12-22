@@ -17,7 +17,7 @@
 }
 
 .sort:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 2px;
 }
 
@@ -26,11 +26,11 @@
 }
 
 .arrows.is-ascending {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
 }
 
 .arrows.is-descending {
-  color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
   rotate: 180deg;
 }
 
@@ -64,7 +64,7 @@ table td.box {
 }
 
 .box > input:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 2px;
 }
 

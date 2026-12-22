@@ -243,4 +243,10 @@ export const ja = {
   Amount: '金額',
   'Pages inside': '中のページ',
   Lines: '行',
+  'Notify me': '知らせる',
+  'Every week': '毎週',
+  Aiko: '愛子',
+  Seats: '席の数',
+  Start: '開始日',
+  Upload: 'アップロード',
 };

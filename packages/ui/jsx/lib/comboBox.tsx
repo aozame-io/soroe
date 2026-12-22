@@ -6,6 +6,7 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 import { IconButton } from '../button';
 import { TextField } from '../field';
 import type { ListItem } from '../listNav';
+import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 import { Options } from './options';
@@ -15,7 +16,7 @@ import { useCombo } from './useCombo';
 
 import s from './choose.module.css';
 
-type FieldProps<T extends ListItem> = {
+type FieldProps<T extends ListItem> = LookProps & {
   /** Given by a `FormField`. */
   id?: string;
   'aria-label'?: string;
@@ -50,6 +51,7 @@ function Field<T extends ListItem>(
   const { combo, value, selected, children, loading } = props;
   const { countText = words.found, openLabel = words.openList } = props;
   const { id, invalid = false, required = false, disabled = false, placeholder = '' } = props;
+  const { size, accent, className, style } = props;
   const field = useRef<HTMLSpanElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const { open } = combo;
@@ -58,7 +60,7 @@ function Field<T extends ListItem>(
   const status = loading ?? countText(count);
   const isEmpty = loading !== undefined || count === 0;
   return (
-    <span className={s['choose']}>
+    <span {...lookOf(s['choose'], { size, accent, className, style })}>
       {children}
       <span ref={field} className={s['input-row']}>
         <TextField

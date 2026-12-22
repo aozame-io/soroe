@@ -84,47 +84,84 @@ export default function DarkPart() {
 
 ## Your own colors
 
-Set the variables in your CSS, for light, for dark, and for `system` if you use it. Your CSS is not in a layer, so it wins:
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+Give `UiProvider` your `tokens`: colors, corners, sizes and fonts. A color is one value for both themes, or one for each:
+
+```tsx file=src/OwnLook.tsx live
+import { Button, Stack, Switch, UiProvider, type Tokens } from '@soroe/ui/react';
+
+const tokens: Tokens = {
+  accent: { light: '#0f7b4d', dark: '#5fd39f' },
+  radius: 10,
+  controlHeight: 36,
+};
+
+export default function OwnLook() {
+  return (
+    <UiProvider tokens={tokens}>
+      <Stack row>
+        <Button tone="primary">Save</Button>
+        <Button>Cancel</Button>
+        <Switch defaultChecked>Notifications</Switch>
+      </Stack>
+    </UiProvider>
+  );
+}
+```
+
+- What belongs to a color comes with it: the text on it (black or white, whichever has more contrast), the pale one behind text, and
+  `accentText`, the accent dark or light enough to be read as text. Give one of them too, and yours is used.
+- `radius`, `controlHeight` and `fontSize` are in px. The smaller and larger ones follow. `iconStroke` is the line width of the [icons](./icons.md).
+- A `UiProvider` inside keeps them, and changes only the tokens you give it.
+- New tokens draw none of the components inside again. Keep the object outside the component, or in its state.
+
+A color has to stand out from the page by 3:1 where it is the only sign, as in a switch or a slider. A light yellow does so in the dark theme
+only: give a darker one for light. The [color picker](../essentials/color-picker.md) and the
+[accessibility tests](../writing-tests/accessibility-testing.md) of Soroe tell you.
+
+The tokens are written in `style` attributes. If your Content-Security-Policy forbids them, use CSS.
+
+### In CSS
+
+You can set the variables in your CSS instead, for light, for dark, and for `system` if you use it. Your CSS is not in a layer, so it wins:
 
 ```css
 :root,
 [data-soroe-theme] {
   --soroe-accent: #0f7b4d;
   --soroe-on-accent: #fff;
-  --soroe-switch-on: #0f7b4d;
 }
 
 [data-soroe-theme='dark'] {
   --soroe-accent: #5fd39f;
   --soroe-on-accent: #0f1012;
-  --soroe-switch-on: #5fd39f;
 }
 
 @media (prefers-color-scheme: dark) {
   [data-soroe-theme='system'] {
     --soroe-accent: #5fd39f;
     --soroe-on-accent: #0f1012;
-    --soroe-switch-on: #5fd39f;
   }
 }
 ```
 
-`:root` alone is not enough: `UiProvider` sets the theme on an element of its own, whose values are nearer.
-
-The built-in colors have enough contrast, which your own may not. Check them against what they sit on: 4.5:1 for text (`--soroe-on-accent` on `--soroe-accent`, `--soroe-accent` on
-`--soroe-bg` and `--soroe-surface`), 3:1 for the edges of fields and switches. The [color picker](../essentials/color-picker.md)
-and the [accessibility tests](../writing-tests/accessibility-testing.md) of Soroe tell you.
+`:root` alone is not enough: `UiProvider` sets the theme on an element of its own, whose values are nearer. Here nothing is worked out for
+you: check 4.5:1 for `--soroe-on-accent` on `--soroe-accent`, and for `--soroe-accent-text` (the accent, unless you set it) on `--soroe-bg` and
+`--soroe-surface`.
 
 ## The variables
 
 Colors:
 
-- `--soroe-bg`, `--soroe-surface`, `--soroe-surface-hover`: the page, what lies on it, and a row under the pointer
+- `--soroe-bg`, `--soroe-surface`, `--soroe-surface-raised`, `--soroe-surface-hover`: the page, what lies on it, what
+  lies higher, such as cards and menus (a little lighter in dark), and a row under the pointer
 - `--soroe-text`, `--soroe-text-muted`: text, and text that only supports it
 - `--soroe-border`: lines and the edges of boxes
-- `--soroe-accent`, `--soroe-accent-soft`, `--soroe-on-accent`: the main color, a pale one behind text, and text on
-  the main color
-- `--soroe-success`, `--soroe-warning`, `--soroe-danger`, each with a `-soft` one: states. Not for decoration
+- `--soroe-accent`, `--soroe-accent-soft`, `--soroe-on-accent`, `--soroe-accent-text`: the main color, a pale one behind text, text on
+  the main color, and the main color as text, which is the same unless you change it
+- `--soroe-success`, `--soroe-warning`, `--soroe-danger`, each with a `-soft` one: states. Not for decoration. `--soroe-on-danger` is the text on
+  `--soroe-danger`
 - `--soroe-button-bg`, `--soroe-button-border`, `--soroe-input-bg`, `--soroe-input-border`, `--soroe-input-text`,
   `--soroe-switch-on`, `--soroe-switch-off`, `--soroe-switch-knob`: one kind of control only
 
@@ -132,9 +169,9 @@ Sizes and type, the same in both themes:
 
 - `--soroe-space-2xs` to `--soroe-space-3xl`: 2, 4, 6, 8, 12, 16, 24 and 32px
 - `--soroe-text-s` to `--soroe-text-2xl`: 12, 14, 16, 20 and 32px
-- `--soroe-weight-normal`, `--soroe-weight-medium`, `--soroe-weight-bold`: 400, 600 and 700
+- `--soroe-weight-normal`, `--soroe-weight-medium`, `--soroe-weight-bold`: 400, 600 and 600
 - `--soroe-radius-s`, `--soroe-radius-m`, `--soroe-radius-input`, `--soroe-radius-full`: corners
-- `--soroe-control-s`, `--soroe-control-m`, `--soroe-control-l`: the heights of controls, 24, 28 and 32px
+- `--soroe-control-s`, `--soroe-control-m`, `--soroe-control-l`, `--soroe-control-xl`: the heights of controls, 24, 28, 32 and 40px
 - `--soroe-shadow-s`, `--soroe-shadow-m`: shadows
 - `--soroe-motion-fast`, `--soroe-motion-slow`, `--soroe-motion-loop`: how long things move. All are 0 for
   people who ask their system for less motion
@@ -146,7 +183,7 @@ Use the same variables in your own CSS, and your parts fit in with the component
 
 ## Fonts
 
-By default the font is the one of the system. To use your own, load it and set the variable:
+By default the font is the one of the system. To use your own, load it and give it as `font` and `fontMono` in the [tokens](#your-own-colors), or set the variables:
 
 ```css
 :root {
@@ -159,13 +196,37 @@ Name a font for each script your app shows. Inter, for one, has no Japanese or C
 
 ## Change one component
 
-Most components take a `className`. Use it for the place of a component in your page, such as its width:
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
-```tsx file=src/WideButton.tsx
-import { Button } from '@soroe/ui/react';
+Buttons, fields and most other controls take `size` (`s`, `m` or `l`) and `accent`. Links, tabs, progress bars, meters and calendars take
+`accent` only:
 
-export const WideButton = () => <Button className="full-width">Continue</Button>;
+```tsx file=src/OwnButtons.tsx live
+import { Button, Stack, TextField } from '@soroe/ui/react';
+
+export default function OwnButtons() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button size="s">Small</Button>
+        <Button>Medium</Button>
+        <Button size="l" tone="primary">
+          Large
+        </Button>
+        <Button tone="primary" accent={{ light: '#b3261e', dark: '#ffb4ab' }}>
+          Another color
+        </Button>
+      </Stack>
+      <TextField aria-label="City" size="l" style={{ maxWidth: '20rem' }} />
+    </Stack>
+  );
+}
 ```
+
+The text on the color is black or white by itself, as with `tokens`. Use another color to tell something, such as a brand to sign in with, and `tokens` for
+the look of the app.
+
+`className` and `style` are for the place of a component in your page, such as its width. With `accent`, `style` has to be an object.
 
 Do not write CSS against the class names of the components themselves (`soroe-button-btn`). They are an inner detail
 and can change in any version.

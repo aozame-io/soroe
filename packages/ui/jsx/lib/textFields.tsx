@@ -3,18 +3,21 @@
 import { CloseIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from '#icons';
 import { useState } from '#jsx';
 
+import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
 import { TextField, type TextFieldProps } from '../field';
 import { Icon } from '../icon';
+import { lookOf, type LookProps } from '../look';
 import { useWords } from './context';
 import { inputOf, tellChange, typeValue, type FieldEvent, type FieldKeyEvent } from './input';
 
 import s from './textFields.module.css';
 
-type FieldProps = Omit<TextFieldProps, 'type' | 'role' | 'list' | 'className'> & {
-  disabled?: boolean | undefined;
-};
+type FieldProps = Omit<TextFieldProps, 'type' | 'role' | 'list' | 'className' | 'style'> &
+  LookProps & {
+    disabled?: boolean | undefined;
+  };
 
 export type SearchFieldProps = FieldProps & {
   /** The name of the button that empties the field: `Clear`. */
@@ -29,10 +32,17 @@ function clear(e: FieldEvent): void {
 }
 
 /** Words to search for. Escape, or the button that shows when there are some, takes them away. */
-export function SearchField({ clearLabel, ...props }: SearchFieldProps) {
+export function SearchField({
+  clearLabel,
+  size,
+  accent,
+  className,
+  style,
+  ...props
+}: SearchFieldProps) {
   const words = useWords();
   return (
-    <span className={s['field']}>
+    <span {...lookOf(s['field'], { size, accent, className, style })}>
       <span className={s['search-icon']}>
         <Icon name={SearchIcon} />
       </span>
@@ -73,11 +83,18 @@ const AS_TEXT = { type: 'text' } as const;
 const AS_PASSWORD = { type: 'password' } as const;
 
 /** A password. For a new one set `autoComplete="new-password"`, else `"current-password"`. */
-export function PasswordField({ showLabel, ...props }: PasswordFieldProps) {
+export function PasswordField({
+  showLabel,
+  size,
+  accent,
+  className,
+  style,
+  ...props
+}: PasswordFieldProps) {
   const words = useWords();
   const [shown, setShown] = useState(false);
   return (
-    <span className={s['field']}>
+    <span {...lookOf(s['field'], { size, accent, className, style })}>
       <TextField
         {...AS_TYPED}
         {...props}
@@ -102,7 +119,7 @@ export type CodeFieldProps = FieldProps & {
 };
 
 /** The digits of a code sent by mail or phone. One field, so that it can be pasted and filled in. */
-export function CodeField({ length = 6, ...props }: CodeFieldProps) {
+export function CodeField({ length = 6, className, ...props }: CodeFieldProps) {
   return (
     <TextField
       dir="ltr"
@@ -111,7 +128,7 @@ export function CodeField({ length = 6, ...props }: CodeFieldProps) {
       pattern={`[0-9]{${String(length)}}`}
       maxLength={length}
       {...props}
-      className={s['code']}
+      className={cx(s['code'], className)}
     />
   );
 }
@@ -136,11 +153,19 @@ function stepBy(e: FieldEvent, to: 'up' | 'down'): void {
  * An amount to type or to step through, with the arrow keys too. Not for numbers that are names, as
  * a phone number. The buttons are not in the way of the Tab key.
  */
-export function NumberField({ decreaseLabel, increaseLabel, ...props }: NumberFieldProps) {
+export function NumberField({
+  decreaseLabel,
+  increaseLabel,
+  size,
+  accent,
+  className,
+  style,
+  ...props
+}: NumberFieldProps) {
   const words = useWords();
   const button = { tabIndex: -1, disabled: props.disabled } as const;
   return (
-    <span className={s['number']}>
+    <span {...lookOf(s['number'], { size, accent, className, style })}>
       <TextField {...props} type="number" className={s['number-input']} />
       <IconButton
         {...button}
@@ -163,6 +188,6 @@ export function NumberField({ decreaseLabel, increaseLabel, ...props }: NumberFi
 export type FileFieldProps = FieldProps;
 
 /** Files to send, with the browser's own button and words. `accept` and `multiple` as in HTML. */
-export function FileField(props: FileFieldProps) {
-  return <TextField {...props} type="file" className={s['file']} />;
+export function FileField({ className, ...props }: FileFieldProps) {
+  return <TextField {...props} type="file" className={cx(s['file'], className)} />;
 }

@@ -29,14 +29,14 @@
 }
 
 .page:focus-visible {
-  outline: 2px solid var(--soroe-accent);
+  outline: 2px solid var(--soroe-accent-text);
   outline-offset: 1px;
 }
 
 .page[aria-current] {
   font-weight: var(--soroe-weight-medium);
-  color: var(--soroe-accent);
-  border-color: var(--soroe-accent);
+  color: var(--soroe-accent-text);
+  border-color: var(--soroe-accent-text);
 }
 
 .page[aria-disabled] {

@@ -4,6 +4,7 @@ import { CalendarIcon } from '#icons';
 import { useEffect, useId, useRef, useState, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
+import { lookOf, type LookProps } from '../look';
 import { Calendar, RangeCalendar, type DateRange } from './calendar';
 import { useLocale, useWords } from './context';
 import { DateField } from './dateField';
@@ -16,7 +17,7 @@ import s from './datePicker.module.css';
 /** Here and not in icons.ts, which Soroe's own screens carry with them. */
 const NONE: PartLabels = {};
 
-type OwnProps = {
+type OwnProps = LookProps & {
   /** The name of the button that opens the calendar: `Open the calendar`. */
   openLabel?: string;
   invalid?: boolean;
@@ -32,7 +33,9 @@ function WithCalendar({
   disabled,
   children,
   renderCalendar,
+  look,
 }: {
+  look: LookProps;
   openLabel: string | undefined;
   disabled: boolean;
   children: ReactNode;
@@ -58,7 +61,7 @@ function WithCalendar({
   };
   const opener: Record<string, string> = { command: 'toggle-popover', commandfor: id };
   return (
-    <span className={s['picker']}>
+    <span {...lookOf(s['picker'], look)}>
       <span className={s['fields']}>
         {children}
         <IconButton {...opener} icon={<CalendarIcon />} label={openLabel} disabled={disabled} />
@@ -100,6 +103,10 @@ export function DatePicker(props: DatePickerProps) {
     required = false,
     disabled = false,
     name,
+    size,
+    accent,
+    className,
+    style,
     ...rest
   } = props;
   const {
@@ -112,6 +119,7 @@ export function DatePicker(props: DatePickerProps) {
   } = rest;
   return (
     <WithCalendar
+      look={{ size, accent, className, style }}
       openLabel={openLabel}
       disabled={disabled}
       renderCalendar={(close) => (
@@ -153,7 +161,8 @@ export type DateRangePickerProps = MonthProps &
 export function DateRangePicker(props: DateRangePickerProps) {
   const locale = useLocale(props.locale);
   const words = useWords();
-  const { openLabel, invalid = false, required = false, disabled = false, ...rest } = props;
+  const { openLabel, invalid = false, required = false, disabled = false, ...own } = props;
+  const { size, accent, className, style, ...rest } = own;
   const {
     value,
     onChange,
@@ -179,6 +188,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   );
   return (
     <WithCalendar
+      look={{ size, accent, className, style }}
       openLabel={openLabel}
       disabled={disabled}
       renderCalendar={(close) => (

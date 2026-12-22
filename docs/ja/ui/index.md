@@ -58,7 +58,7 @@ export default function Invite() {
   確かめてあり、何がまだなのかは[アクセシビリティ](./accessibility.md)にあります
 - **使う人の言語で。** 日付、数字、書く向きは国に合わせて変わります。部品の言葉は、英語・日本語・簡体字中国語があり、ほかの言語も渡せます。
   [言語と国](./languages.md)を見てください
-- **見た目もアプリのもの。** 色、大きさ、書体は CSS 変数で、ライトとダークがあります。[テーマ](./theming.md)を見てください。
+- **見た目もアプリのもの。** `UiProvider` に自分の色、角丸、書体を渡せて、ライトとダークがあります。部品ごとに `size` と `accent` も変えられます。[テーマ](./theming.md)を見てください。
   アプリの CSS は、部品の CSS にいつも勝ちます
 - **ブラウザーの機能を使う。** ダイアログ、ポップオーバー、開閉はブラウザーのものです。ページの JavaScript が読み込まれる前から動くものもあります
 
@@ -77,4 +77,4 @@ export default function Invite() {
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)では、すべての部品をすべての状態で見られます。
 
-<!-- translated from: 46498dd19ef0 -->
+<!-- translated from: c35d11de6ba2 -->

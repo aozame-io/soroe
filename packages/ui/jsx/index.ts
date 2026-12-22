@@ -29,6 +29,7 @@ export {
   type TextFieldProps,
 } from './field';
 export type { IconLike } from './icon';
+export type { Look, LookProps, Size, TokenColor } from './look';
 export { Kbd } from './kbd';
 export { Link, type LinkProps } from './link';
 export {
@@ -45,6 +46,7 @@ export {
   TabList,
   TabPanel,
   Tabs,
+  type TabListProps,
   type TabPanelProps,
   type TabProps,
   type TabsProps,
@@ -69,6 +71,7 @@ export { Tree, type TreeProps, type TreeRow } from './tree';
 export type { TreeItem } from './treeNav';
 export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';
+export type { Tokens } from './lib/tokens';
 export { useUi, type Theme, type Ui } from './lib/context';
 export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { Card } from './lib/card';
@@ -76,7 +79,7 @@ export { FormField, type FormControl, type FormFieldProps } from './lib/formFiel
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';
 export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';
-export { Progress, Spinner, type ProgressProps } from './lib/progress';
+export { Progress, Spinner, type ProgressProps, type SpinnerProps } from './lib/progress';
 export { Stack, type StackProps } from './lib/stack';
 export { Table, type TableProps } from './lib/table';
 export { Accordion, Disclosure, type DisclosureProps } from './lib/text';
