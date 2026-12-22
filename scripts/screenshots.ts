@@ -71,6 +71,13 @@ const SHOTS: Shot[] = [
     panel: 'Accessibility',
     waitFor: 'Form elements must have labels',
   },
+  {
+    name: 'baseline',
+    example: 'examples/vanilla',
+    query: 'path=/story/html-tip--default',
+    panel: 'Baseline',
+    waitFor: 'text-wrap: pretty',
+  },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
   ...SAMPLES.map(({ id, shot }) => ({
     name: `gallery/${id}`,
