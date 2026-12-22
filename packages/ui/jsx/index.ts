@@ -4,6 +4,7 @@
  */
 export * from './soroe';
 export { Card } from './lib/card';
+export { UiProvider, type UiProviderProps } from './lib/provider';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';

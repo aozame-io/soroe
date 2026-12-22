@@ -6,9 +6,9 @@ import {
   distTag,
   newest,
   nextVersion,
-  olderThanRelease,
   parse,
   previousOf,
+  tagsToMove,
   VERSION_RE,
 } from '../scripts/releaseVersion';
 
@@ -177,13 +177,30 @@ test('newest は出してよい形の版のうち一番新しいもの', () => {
   expect(newest(['0.0.2-beta.2', '0.0.2-beta.10'])).toBe('0.0.2-beta.10');
 });
 
-test('olderThanRelease は x.y.z を数で比べ、同じならプレリリースが古い', () => {
-  expect(olderThanRelease('0.0.2-beta.3', '0.0.2')).toBe(true);
-  expect(olderThanRelease('0.0.1', '0.0.2')).toBe(true);
-  expect(olderThanRelease('0.0.9', '0.0.10')).toBe(true);
-  expect(olderThanRelease('0.0.2', '0.0.2')).toBe(false);
-  expect(olderThanRelease('0.0.3-beta.0', '0.0.2')).toBe(false);
-  expect(olderThanRelease('0.1.0', '0.0.9')).toBe(false);
-  // 0.0.3 を出しても、alpha の dist-tag は 0.1.0-alpha.3 のまま
-  expect(olderThanRelease('0.1.0-alpha.3', '0.0.3')).toBe(false);
+describe('tagsToMove', () => {
+  test.each([
+    ['もう出た正式版より古い beta', { latest: '0.0.2', beta: '0.0.2-beta.3' }, '0.0.2', ['beta']],
+    ['x.y.z は数で比べる', { latest: '0.0.10', alpha: '0.0.9', rc: '0.0.10' }, '0.0.10', ['alpha']],
+    ['次の版のプレリリースは動かさない', { latest: '0.0.3', alpha: '0.1.0-alpha.3' }, '0.0.3', []],
+    [
+      'プレリリースを出したとき',
+      { latest: '0.0.3', alpha: '0.1.0-alpha.4', beta: '0.0.2-beta.1' },
+      '0.1.0-alpha.4',
+      [],
+    ],
+    [
+      '正式版が無いうちは latest も寄せる',
+      { latest: '0.1.0-alpha.4', alpha: '0.1.0-alpha.5' },
+      '0.1.0-alpha.5',
+      ['latest'],
+    ],
+    [
+      '名前を取るだけの版を指す latest',
+      { latest: '0.0.0-placeholder.0', alpha: '0.1.0-alpha.4' },
+      '0.1.0-alpha.4',
+      ['latest'],
+    ],
+  ])('%s', (_, tags, version, moved) => {
+    expect(tagsToMove(tags, version)).toEqual(moved);
+  });
 });

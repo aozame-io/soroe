@@ -20,8 +20,8 @@
 #
 # **npm への認証は Trusted Publishing（OIDC）。** npmjs.com の各パッケージの設定で、このリポジトリの
 # このファイル（release.yml）と環境 npm を信頼させておく。手順は docs/RELEASE.md。
-# パッケージごとの最初の 1 回だけは npm にまだ無く、信頼の設定ができないので、環境 npm のシークレット
-# NPM_TOKEN（期限の短い Granular Access Token）で出す。出たら信頼を設定して、トークンは消す。
+# 新しい名前のパッケージは、名前が npm に無いうちは信頼の設定ができない。先に人が中身の無い版で名前を作る。
+# 名前の無いパッケージがあれば、version ジョブが止める。
 #
 # **publish ジョブは GitHub ホストのランナー（ubuntu-24.04）から変えない。** npm の Trusted Publishing は
 # GitHub ホストのランナーにしか対応していない。
@@ -106,7 +106,8 @@ jobs:
     if: needs.version.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
     # npm の Trusted Publishing は GitHub ホストのランナーだけが対象
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # dist-tag を寄せるときは、出した版が npm に見えるまで最大 10 分待つ
+    timeout-minutes: 20
     # 公開は必ず環境 npm で行う（npmjs.com の信頼の設定もこの環境名を指定する。承認者などの保護もここに掛けられる）。
     # 環境の URL は公開した版の本体の npm のページ（@soroe/* も同じ版で一緒に出る）
     environment:
@@ -132,20 +133,13 @@ jobs:
           cache: false
       - name: npm に公開
         env:
-          # パッケージごとの最初の 1 回だけ使う（Trusted Publishing を設定したら消す）。無ければ OIDC だけで認証する
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
-          if [[ -n $NPM_TOKEN ]]; then
-            npmrc="$RUNNER_TEMP/.npmrc"
-            # 鍵をコマンドラインに載せない。npm が .npmrc を読むときに環境変数を展開する
-            # shellcheck disable=SC2016
-            printf '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n' >"$npmrc"
-            export NPM_CONFIG_USERCONFIG=$npmrc
-          fi
+          # packages/ui は、作ったフォルダ（dist/ui）を出す
+          bun packages/ui/pack.ts dist/ui
           bun scripts/release.ts publish
-          # 正式版なら、それより古い版を指す alpha・beta・rc の dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が古い beta を入れないように）
+          # 古い版を指す dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が、出た正式版より古い beta を入れないように）
           bun scripts/release.ts retag
 
   release:

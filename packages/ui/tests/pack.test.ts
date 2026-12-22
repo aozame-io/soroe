@@ -1,4 +1,4 @@
-/** The packed design system in a React project outside this repository: its types, its build, its page. */
+/** The packed design system in a project outside this repository: its types, its build, its page. */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -21,9 +21,16 @@ beforeAll(async () => {
   const installed = (name: string): string =>
     dirname(Bun.resolveSync(`${name}/package.json`, import.meta.dir));
   await Promise.all(
-    ['react', 'react-dom', 'scheduler', '@types/react', '@types/react-dom', 'csstype'].map((name) =>
-      symlink(installed(name), join(app, 'node_modules', name)),
-    ),
+    [
+      'react',
+      'react-dom',
+      'scheduler',
+      '@types/react',
+      '@types/react-dom',
+      'csstype',
+      'preact',
+      'hono',
+    ].map((name) => symlink(installed(name), join(app, 'node_modules', name))),
   );
 }, 60_000);
 afterAll(async () => {
@@ -44,6 +51,69 @@ test('the types fit a strict React project, and a wrong prop is an error', async
   expect(bad.exitCode).not.toBe(0);
   expect(bad.stdout.toString() + bad.stderr.toString()).toContain('loud');
 }, 30_000);
+
+/** A file of the user, for one framework. */
+const small = (
+  framework: string,
+): string => `/** @jsxImportSource ${framework}${framework === 'hono' ? '/jsx' : ''} */
+import { Button, UiProvider } from '@soroe/ui/${framework}';
+export const page = (nonce?: string, styles = true) => (
+  <html lang="en"><head><title>t</title></head><body>
+    <UiProvider {...(nonce === undefined ? {} : { nonce })} styles={styles}><Button tone="primary">Go</Button></UiProvider>
+  </body></html>
+);
+`;
+
+test('the types fit Preact and hono/jsx too', async () => {
+  const names = ['preact', 'hono'];
+  await Promise.all(names.map((name) => Bun.write(join(app, `${name}.tsx`), small(name))));
+  const config = { extends: './tsconfig.json', include: names.map((name) => `${name}.tsx`) };
+  await Bun.write(join(app, 'tsconfig.small.json'), JSON.stringify(config));
+  const { exitCode, stdout } = await Bun.$`bun check --no-script -p tsconfig.small.json`
+    .cwd(app)
+    .nothrow()
+    .quiet();
+  expect(exitCode, stdout.toString()).toBe(0);
+}, 30_000);
+
+test('a component brings its own styles, and not those of the others', async () => {
+  const entry = join(app, 'one.ts');
+  await Bun.write(entry, "import { Button } from '@soroe/ui/react';\nconsole.log(Button);\n");
+  const { outputs } = await Bun.build({ entrypoints: [entry] });
+  const css = await outputs.find(({ path }) => path.endsWith('.css'))?.text();
+  expect(css).toContain('.soroe-button-btn');
+  expect(css).toContain('--soroe-accent:');
+  expect(css).not.toContain('.soroe-table');
+});
+
+test('hono/jsx on a server without a bundler: the provider writes the styles, once', async () => {
+  await Bun.write(join(app, 'hono.tsx'), small('hono'));
+  await Bun.write(
+    join(app, 'server.ts'),
+    "import { page } from './hono';\nconsole.log(JSON.stringify([page('abc'), page(undefined, false)].map(String)));\n",
+  );
+  const [styled, plain] = (await Bun.$`bun server.ts`.cwd(app).json()) as [string, string];
+  expect(styled.match(/<style[^>]*>/gu)).toEqual(['<style nonce="abc">']);
+  expect(styled.split('.soroe-button-btn {').length).toBe(2);
+  expect(styled).toContain('class="soroe-button-btn soroe-button-is-primary"');
+  expect(plain).not.toContain('<style');
+});
+
+/** The rules of the page that are there more than once. */
+const TWICE = `(() => {
+  const seen = new Map();
+  const walk = (rules, around) => {
+    for (const rule of rules) {
+      const inner = around + (rule.conditionText ?? rule.name ?? '');
+      if (rule.selectorText !== undefined) {
+        const key = inner + rule.cssText;
+        seen.set(key, (seen.get(key) ?? 0) + 1);
+      } else if (rule.cssRules) walk(rule.cssRules, inner);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules, '');
+  return JSON.stringify([seen.size, [...seen].filter(([, n]) => n > 1).map(([key]) => key)]);
+})()`;
 
 test('a small app works: a form, a menu, a notice and the dark theme', async () => {
   const built = await Bun.build({
@@ -71,6 +141,10 @@ test('a small app works: a form, a menu, a notice and the dark theme', async () 
   });
   view = page;
   await page.navigate(server.url.href);
+  // The provider and the bundler do not both bring the styles
+  const [rules, twice] = JSON.parse(await page.evaluate<string>(TWICE)) as [number, string[]];
+  expect(rules).toBeGreaterThan(50);
+  expect(twice).toEqual([]);
   const settle = (): Promise<unknown> =>
     page.evaluate('new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))');
   const text = async (): Promise<string> => {

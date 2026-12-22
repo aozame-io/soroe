@@ -12,6 +12,8 @@ export type Manifest = {
   files: string[];
   /** peerDependencies（名前 → 範囲） */
   peers: Record<string, string>;
+  /** npm に出すフォルダ。ふつうは package.json の場所、publishConfig.directory があればそこ（作ってから出すもの） */
+  output: string | undefined;
   /** package.json の中身そのまま（書き戻すとき用） */
   raw: Record<string, unknown>;
 };
@@ -42,6 +44,7 @@ function parseManifest(text: string, where: string): Manifest {
     private: raw['private'] === true,
     files,
     peers: stringEntries(raw['peerDependencies']),
+    output: stringEntries(raw['publishConfig'])['directory'],
     raw,
   };
 }
@@ -51,7 +54,7 @@ export async function manifest(dir: string): Promise<Manifest> {
   return parseManifest(await Bun.file(path).text(), path);
 }
 
-/** 公開するパッケージのディレクトリ。本体（.）を先頭に、packages/* のうち private でないもの */
+/** 公開するパッケージのディレクトリ。本体（.）を先頭に、packages/* のうち private でないものと、作ったフォルダを出すもの */
 export async function packages(): Promise<string[]> {
   const entries = await readdir('packages', { withFileTypes: true });
   const names = entries
@@ -63,10 +66,16 @@ export async function packages(): Promise<string[]> {
       const dir = `packages/${name}`;
       if (!(await Bun.file(`${dir}/package.json`).exists())) return undefined;
       const pkg = await manifest(dir);
-      return pkg.private ? undefined : dir;
+      return pkg.private && pkg.output === undefined ? undefined : dir;
     }),
   );
   return ['.', ...found.filter((d) => d !== undefined)];
+}
+
+/** そのパッケージの、npm に出すフォルダ */
+export async function publishDir(dir: string): Promise<string> {
+  const { output } = await manifest(dir);
+  return output === undefined ? dir : join(dir, output);
 }
 
 /** ファイルでもディレクトリでも、あれば true */
@@ -155,12 +164,46 @@ export async function registryStatus(dir: string): Promise<number> {
 }
 
 /** npm にまだ見えないパッケージ（name@version） */
-export async function missingFromRegistry(): Promise<string[]> {
-  const dirs = await packages();
+async function missingFromRegistry(dirs: string[]): Promise<string[]> {
   const status = await Promise.all(dirs.map(registryStatus));
   const missing = dirs.filter((_, i) => status[i] !== 200);
   const names = await Promise.all(missing.map(manifest));
   return names.map(({ name, version }) => `${name}@${version}`);
+}
+
+/**
+ * 出した版が npm に見えるまで待つ。出した直後は npm が処理中で数分 404 を返す（初めての名前ほど遅い）。
+ * 待っても見えなかったものを返す
+ */
+export async function waitForRegistry(dirs: string[]): Promise<string[]> {
+  const tries = Number(process.env['RELEASE_WAIT_TRIES'] ?? '40');
+  const seconds = Number(process.env['RELEASE_WAIT_SECONDS'] ?? '15');
+  for (let attempt = 1; ; attempt += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- 間を空けて見に行く
+    const missing = await missingFromRegistry(dirs);
+    if (missing.length === 0 || attempt > tries) return missing;
+    console.log(
+      `${missing.join(' ')} はまだ npm に見えない。${String(seconds)} 秒待つ（${String(attempt)} 回目）`,
+    );
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(seconds * 1000);
+  }
+}
+
+/** npm に名前がまだ無いパッケージ。Trusted Publishing では新しい名前を作れないので、先に人が作る */
+export async function unregistered(): Promise<string[]> {
+  const dirs = await packages();
+  const manifests = await Promise.all(dirs.map(manifest));
+  const status = await Promise.all(
+    manifests.map(async ({ name }) => {
+      const res = await fetch(`${REGISTRY}/${encoded(name)}`, {
+        method: 'HEAD',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      return res.status;
+    }),
+  );
+  return manifests.filter((_, i) => status[i] === 404).map(({ name }) => name);
 }
 
 /**

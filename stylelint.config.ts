@@ -18,6 +18,8 @@ export default {
     '**/catalog-static/**',
     'coverage/**',
     'site/.vitepress/{cache,dist}/**',
+    // mise run pack:ui が作るもの
+    'dist/**',
   ],
   reportNeedlessDisables: true,
   reportInvalidScopeDisables: true,
