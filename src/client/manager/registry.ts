@@ -34,7 +34,7 @@ export type ManagerContext = {
 export type Content = Node | string | null | undefined;
 
 /**
- * A Preact element, which Soroe's own tools return. Its type is not named here: addon authors' type
+ * A Preact element, which Soroe's own tools and panels return. Its type is not named here: addon authors' type
  * checks read this file, and they have no Preact (tests/managerTypes.test.ts).
  */
 export type OwnView = { type: unknown; props: object; key: unknown };
@@ -53,7 +53,7 @@ export type PanelSpec = {
    * Draws the panel. Returns the content to put in `el`. Returning the node already in `el`
    * keeps it (so a panel can update its DOM in place).
    */
-  render: (ctx: ManagerContext, el: HTMLElement) => Content;
+  render: (ctx: ManagerContext, el: HTMLElement) => Content | OwnView;
 };
 
 export type ToolSpec = {

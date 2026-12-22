@@ -1,4 +1,4 @@
-/* The testing widget at the bottom of the sidebar (./testWidget.ts, ./testView.ts) */
+/* The testing widget at the bottom of the sidebar (./testWidget.ts, ./testBar.tsx, ./testView.tsx) */
 .test-wrapper {
   flex: none;
   margin: 0 var(--soroe-space-m) var(--soroe-space-m);
