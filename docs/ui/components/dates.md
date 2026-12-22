@@ -21,13 +21,6 @@ import {
 } from '@soroe/ui/react';
 import { useState } from 'react';
 
-const calendar = {
-  locale: 'en-US',
-  previousLabel: 'Previous month',
-  nextLabel: 'Next month',
-  openLabel: 'Open the calendar',
-};
-
 export default function Booking() {
   const [birthday, setBirthday] = useState<string | undefined>('1990-04-01');
   const [visit, setVisit] = useState<string>();
@@ -36,26 +29,16 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => (
-          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
-        )}
+        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
       </FormField>
       <FormField label="Visit">
-        {(control) => (
-          <DatePicker {...control} {...calendar} value={visit} onChange={setVisit} name="visit" />
-        )}
+        {(control) => <DatePicker {...control} value={visit} onChange={setVisit} name="visit" />}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
-        <DateRangePicker
-          {...calendar}
-          value={stay}
-          onChange={setStay}
-          endLabels={['From', 'To']}
-          hints={['Choose the first day', 'Choose the last day']}
-        />
+        <DateRangePicker value={stay} onChange={setStay} />
       </Fieldset>
     </Stack>
   );
@@ -65,7 +48,9 @@ export default function Booking() {
 Values are text: `2026-12-22` for a day, `09:30` for a time, and `undefined` while there is none, or not yet a whole one. Do not turn them into a
 `Date` with `new Date('2026-12-22')` and back. That is midnight in UTC, which is the day before in America.
 
-What the user sees depends on the language: see [Languages and countries](../languages.md#dates).
+What the user sees depends on the `locale` of your `UiProvider`: see [Languages and countries](../languages.md#dates).
+
+With `native`, `DateField` and `TimeField` are the browser's own fields. A phone then shows its own picker.
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
@@ -84,9 +69,6 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en-US"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       min="2026-12-22"
       max="2027-03-31"
@@ -124,8 +106,6 @@ export default function Holidays() {
   return (
     <Calendar
       locale="en-GB"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       noteOf={(date) => HOLIDAYS[date]}
       value={day}

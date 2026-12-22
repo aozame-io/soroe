@@ -49,15 +49,15 @@ export default function Invite() {
 }
 ```
 
-On the website, the examples in this guide run in the page, with exactly the code below them. Try them with
+On the website, the examples in this guide run in the page, with exactly the code below them, inside a `UiProvider` for `en-US`. Try them with
 the keyboard, and in the dark theme.
 
 ## What you get
 
 - **Accessible by default.** Names, roles, focus and keys follow the ARIA patterns. The goal is WCAG 2.2 AA; see
   [Accessibility](./accessibility.md) for what is tested and what is not yet
-- **Your words.** Components never bring text of their own. Every label is a prop, so the app can be in
-  any language; see [Languages](./languages.md)
+- **Your language.** Dates, digits and direction follow the country. The words of the components come in English,
+  Japanese and Simplified Chinese, and you can give any other; see [Languages](./languages.md)
 - **Your look.** Colors, sizes and fonts are CSS variables, in light and dark; see [Theming](./theming.md).
   Your CSS always wins over the CSS of the components
 - **The browser first.** Dialogs, popovers and disclosures are the browser's own. Some of them work before

@@ -61,15 +61,27 @@ export async function buildExamples(docs: string, outdir: string, temp: string):
   const entry = join(temp, 'main.tsx');
   await Bun.write(
     entry,
-    `import { createRoot } from 'react-dom/client';
+    `import { UiProvider } from '@soroe/ui/react';
+import { createRoot } from 'react-dom/client';
 const all: Record<string, () => Promise<{ default: () => React.ReactNode }>> = {
 ${imports.join('\n')}
 };
 const query = new URLSearchParams(location.search);
-document.documentElement.dataset.soroeTheme = query.get('theme') ?? 'light';
 const Example = (await all[query.get('show') ?? '']?.())?.default;
-const root = document.querySelector('#root');
-if (Example !== undefined && root !== null) createRoot(root).render(<Example />);
+const container = document.querySelector('#root');
+if (Example !== undefined && container !== null) {
+  const root = createRoot(container);
+  const draw = (theme: string) =>
+    root.render(
+      <UiProvider locale="en-US" theme={theme === 'dark' ? 'dark' : 'light'}>
+        <Example />
+      </UiProvider>,
+    );
+  draw(query.get('theme') ?? 'light');
+  addEventListener('message', ({ origin, data }) => {
+    if (origin === location.origin && typeof data?.soroeTheme === 'string') draw(data.soroeTheme);
+  });
+}
 `,
   );
   await Bun.build({

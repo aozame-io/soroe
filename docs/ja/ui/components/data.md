@@ -89,7 +89,6 @@ export default function Orders() {
       onSort={setSort}
       selected={selected}
       onSelect={setSelected}
-      selectAllLabel="Choose all"
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
       empty={<Empty>No orders yet.</Empty>}
     />
@@ -97,7 +96,7 @@ export default function Orders() {
 }
 ```
 
-`onSelect` を渡すなら、必ず `selectAllLabel` と `selectLabel` でチェックボックスに名前を付けてください。ほかのページで選んだ行は、`selected` に
+`onSelect` を渡すなら、必ず `selectLabel` で行ごとのチェックボックスに名前を付けてください。ほかのページで選んだ行は、`selected` に
 残ります。
 
 <!-- props: DataTable Column Sort Table -->
@@ -196,17 +195,7 @@ export default function Playlist() {
     { id: 'b', title: 'Rain' },
     { id: 'c', title: 'Harbor' },
   ]);
-  return (
-    <SortableList
-      label="Songs"
-      items={songs}
-      onOrder={setSongs}
-      moveLabel={(title) => `Move ${title}`}
-      upLabel="Up"
-      downLabel="Down"
-      movedText={(title, place, count) => `${title}, ${place} of ${count}`}
-    />
-  );
+  return <SortableList label="Songs" items={songs} onOrder={setSongs} />;
 }
 ```
 
@@ -230,7 +219,6 @@ export default function Filters() {
       label="Filters"
       items={filters}
       onRemove={(id) => setFilters((all) => all.filter((filter) => filter.id !== id))}
-      removeLabel={(title) => `Remove ${title}`}
     />
   );
 }
@@ -265,4 +253,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 8dc8d28eefcd -->
+<!-- translated from: a5201890af02 -->

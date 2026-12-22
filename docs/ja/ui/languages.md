@@ -2,86 +2,90 @@
 
 _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
-## 言葉 {#words}
+## アプリの言語 {#the-language-of-your-app}
 
-Soroe UI は自分の文言を持たないので、言語のファイルもありません。アイコンだけのボタンや読み上げソフトのために言葉が要る所では、
-`closeLabel`、`openLabel`、`previousLabel` のような props で受け取ります。足りなければ TypeScript が教えてくれます。
+`UiProvider` の `locale` に、アプリの言語と国を渡します。日付、数字、書く向きがこれで決まります。`en` ではなく `en-GB` のように、国まで
+書いてください。週の始まりは、アメリカでは日曜、イギリスでは月曜です。中の部品からは、`useUi` で変えられます。
 
-渡す文言は、アプリがふだん使っている仕組みから取ってください。同じ文言を何度も渡すなら、自分の部品にまとめると楽です。
-
-```tsx file=src/AppDatePicker.tsx
-import { DatePicker, type DatePickerProps } from '@soroe/ui/react';
-
-const TEXTS = {
-  en: {
-    previousLabel: 'Previous month',
-    nextLabel: 'Next month',
-    openLabel: 'Open the calendar',
-  },
-  ja: {
-    previousLabel: '前の月',
-    nextLabel: '次の月',
-    openLabel: 'カレンダーを開く',
-  },
-};
-
-type Given = 'locale' | keyof (typeof TEXTS)['en'];
-
-export function AppDatePicker({
-  locale,
-  ...props
-}: Omit<DatePickerProps, Given> & { locale: keyof typeof TEXTS }) {
-  return <DatePicker {...props} {...TEXTS[locale]} locale={locale} />;
-}
-```
-
-言葉や数を文の中に入れる props は、関数で受け取ります。語順は言語によって違うからです。例: `removeLabel={(title) => 'Remove ' + title}`、
-`countText={(count) => …}`。数で形が変わる言語では、`Intl.PluralRules` に選ばせてください。
-
-`<html>` 要素に `lang` を付けてください。読み上げソフトはこれで声を選び、ブラウザーは漢字の字形を選びます。
-
-## 日付 {#dates}
-
-カレンダーは `locale` を受け取ります。月と曜日の名前、数字、週末、週の始まりの曜日は、これで決まります。言語のデータは
-読み込みません。ブラウザーが持っているからです。`en` ではなく `en-GB` のように、国まで書いてください。週の始まりは、
-アメリカでは日曜、イギリスでは月曜です。
-
-```tsx file=src/Calendars.tsx live
-import { Calendar, Stack } from '@soroe/ui/react';
+```tsx file=src/Languages.tsx live
+import { Calendar, ja, SegmentedControl, Stack, UiProvider, useUi, zhHans } from '@soroe/ui/react';
 import { useState } from 'react';
 
-export default function Calendars() {
+const LANGUAGES = [
+  { id: 'en-GB', title: 'English' },
+  { id: 'ja-JP', title: '日本語' },
+  { id: 'zh-CN', title: '简体中文' },
+];
+
+function LanguageSwitch() {
+  const { locale = 'en-GB', setLocale } = useUi();
+  return (
+    <SegmentedControl label="Language" items={LANGUAGES} selected={locale} onSelect={setLocale} />
+  );
+}
+
+export default function Languages() {
   const [day, setDay] = useState('2026-12-22');
   return (
-    <Stack row gap="xl">
-      <Calendar
-        locale="en-GB"
-        previousLabel="Previous month"
-        nextLabel="Next month"
-        value={day}
-        onChange={setDay}
-      />
-      <div lang="ja">
-        <Calendar
-          locale="ja-JP"
-          previousLabel="前の月"
-          nextLabel="次の月"
-          value={day}
-          onChange={setDay}
-        />
-      </div>
-    </Stack>
+    <UiProvider locale="en-GB" words={{ ja, 'zh-Hans': zhHans }}>
+      <Stack>
+        <LanguageSwitch />
+        <Calendar value={day} onChange={setDay} />
+      </Stack>
+    </UiProvider>
   );
 }
 ```
+
+描き直すのは、その言語で何かを出している部品だけです。選んだ言語を次も使うなら、`UiProvider` の `onChange` で保存し、次に `locale` として
+渡してください。
+
+`<html>` 要素にも `lang` を付けてください。ブラウザーはこれで漢字の字形を選びます。
+
+## 言葉 {#words}
+
+アイコンだけのボタンの名前のように、部品が自分で言う言葉が少しあります。はじめは英語です。日本語（`ja`）と簡体字中国語（`zhHans`）は、
+上の例のように読み込んで使えます。アプリに入るのは、読み込んだ言語だけです。ほかの言語は自分で書きます。書かなかったものは英語のままです。
+
+```tsx file=src/French.tsx
+import { UiProvider, type Words } from '@soroe/ui/react';
+import type { ReactNode } from 'react';
+
+const fr: Partial<Words> = {
+  close: 'Fermer',
+  cancel: 'Annuler',
+  previousMonth: 'Mois précédent',
+  nextMonth: 'Mois suivant',
+  remove: (title) => `Retirer ${title}`,
+};
+
+export function French({ children }: { children: ReactNode }) {
+  return (
+    <UiProvider locale="fr-FR" words={{ fr }}>
+      {children}
+    </UiProvider>
+  );
+}
+```
+
+キーは言語タグです。`fr` はフランス語全部、`fr-CA` はカナダだけ、`zh-Hans` は簡体字中国語全部に使われます。
+
+文の中に入る言葉は関数にします。語順は言語によって違うからです。数で形が変わる言語では、`Intl.PluralRules` に選ばせてください。
+
+1 か所だけ違う言葉にするなら、`closeLabel` のような部品の props を使います。`label` や `title` のように、アプリにしか分からない名前は、
+いつも props で渡します。
+
+## 日付 {#dates}
+
+カレンダーは、月と曜日の名前、数字、週末、週の始まりの曜日を `locale` に合わせて出します。言語のデータは読み込みません。ブラウザーが
+持っているからです。
 
 - 週の始まりが違うときは、`weekStart` に 0（日曜）から 6（土曜）で書きます
 - 値は、画面にどう出ていても `2026-12-22` や `09:30` の形の文字列です。タイムゾーンが無いので、誕生日が 1 日ずれることはありません
 - ほかの暦も `locale` に書きます。和暦は `ja-JP-u-ca-japanese`、イスラム暦は `ar-SA-u-ca-islamic-umalqura` です。値は
   `2026-12-22` のままです
 
-`DateField` と `TimeField` に `locale` を渡すと、その国の順、数字、暦、12 時間か 24 時間かで打てます。渡さないとブラウザーの欄に
-なり、アプリの言語ではなく、使う人の設定に合います。
+`DateField` と `TimeField` は、その国の順、数字、暦、12 時間か 24 時間かで打てます。部品ごとに `locale` を渡すこともできます。
 
 ```tsx file=src/Typed.tsx live
 import { DateField, FormField, Stack, TimeField } from '@soroe/ui/react';
@@ -108,21 +112,21 @@ export default function Typed() {
 }
 ```
 
-`Pagination` と `ColorPicker` は、数字のために `locale` を受け取ります。`NumberField` はブラウザーの欄なので、小数点の書き方は
-ブラウザーに合います。
+`NumberField` はブラウザーの欄なので、小数点の書き方はブラウザーに合います。
 
 ほかの部品は[日付と時刻](./components/dates.md)にあります。
 
 ## 右から左に書く言語 {#right-to-left}
 
-`<html>` 要素に `dir="rtl"` を付けます。並び、メニュー、矢印キーの向きが合わせて変わります。
+右から左に書く言語の `locale` を渡すと、`UiProvider` が並び、メニュー、矢印キーの向きを変えます。ページそのもののために、`<html>` 要素にも
+`dir="rtl"` を付けてください。
 
 ```tsx file=src/RightToLeft.tsx live
-import { Breadcrumbs, Button, Stack } from '@soroe/ui/react';
+import { Breadcrumbs, Button, Stack, UiProvider } from '@soroe/ui/react';
 
 export default function RightToLeft() {
   return (
-    <div dir="rtl" lang="ar">
+    <UiProvider locale="ar-EG">
       <Stack>
         <Breadcrumbs
           label="مسار التنقل"
@@ -133,11 +137,11 @@ export default function RightToLeft() {
           <Button>إلغاء</Button>
         </Stack>
       </Stack>
-    </div>
+    </UiProvider>
   );
 }
 ```
 
 自分の CSS では、`margin-left` の代わりに `margin-inline-start` を使うと、一緒に向きが変わります。
 
-<!-- translated from: 3a31ce74fcc6 -->
+<!-- translated from: cccce77a8ce2 -->

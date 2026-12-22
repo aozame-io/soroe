@@ -1,5 +1,66 @@
 /** Soroe UI の props の説明の日本語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_JA: Readonly<Record<string, string>> = {
+  'What the color says. `neutral` says nothing: a count, a tag.':
+    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
+  'What a color says. `neutral` says nothing: a count, a tag.':
+    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
+  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
+    '`primary` は、ここでいちばんしてほしいこと。1 つの画面に 1 つまで。`danger` は、元に戻せないこと。',
+  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
+    '開く `Dialog` の id。ブラウザーが開くので、クライアントの JavaScript が無くても動きます。',
+  'The id of a `Dialog` to close, in the same way.': '閉じる `Dialog` の id。仕組みは同じです。',
+  'A built-in icon by name, an icon of any other set (`<Star />`), or `{ svg }`: SVG markup for a 16×16 view box.':
+    '名前で選ぶ組み込みのアイコンか、ほかのセットのアイコン（`<Star />`）、または `{ svg }`。`{ svg }` は 16×16 の枠に描いた SVG の中身です。',
+  'The accessible name and the tooltip.': 'アクセシブルな名前とツールチップ。',
+  'What the `opens` and `closes` of a `Button` name.':
+    '`Button` の `opens` と `closes` に書く名前。',
+  'The whole message, line breaks included.': 'メッセージの全文。改行もそのまま出ます。',
+  'For the result of what the user did: a screen reader reads it when it appears.':
+    '使う人がしたことの結果のため。現れると読み上げられます。',
+  'The label.': 'ラベル。',
+  "The language of the label, when it is not the UI's.":
+    'ラベルの言語。画面の言語と違うときに書きます。',
+  '`radiogroup` for radio buttons, `group` for checkboxes.':
+    'ラジオボタンなら `radiogroup`、チェックボックスなら `group`。',
+  'The question, for screen readers.': '質問。読み上げソフト用です。',
+  'Next to each other instead of below.': '縦ではなく横に並べます。',
+  'Marks a value that cannot be used, for the eye and for screen readers.':
+    '使えない値の印を付けます。目で見ても、読み上げソフトでも分かります。',
+  'For JSON and the like: a fixed-width font.': 'JSON などのため。等幅の書体になります。',
+  'A built-in icon, or one of another set: `name={<Star />}`. It gets the size and the color of ours.':
+    '組み込みのアイコンか、ほかのセットのアイコン。例: `name={<Star />}`。大きさと色はこちらに合わせます。',
+  'The sizes are tokens (`--soroe-icon-*`).': '大きさはトークンです（`--soroe-icon-*`）。',
+  'Makes it a toggle, with a check mark while it is on.':
+    'オンとオフの項目にします。オンの間はチェックの印が付きます。',
+  'The shortcut, already formatted for the platform.':
+    'ショートカット。使う環境に合わせて書いたもの。',
+  'The `id` of the `Tabs`.': '`Tabs` の `id`。',
+  'The selected tab, which names the view.': '選んだタブ。中身の名前になります。',
+  'What the tabs switch, for screen readers.': 'タブが何を切り替えるか。読み上げソフト用です。',
+  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
+    'タブと `TabPanel` を結び付けます。そちらの `tabs` と同じ `id` にします。',
+  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
+    '`aria-pressed` の無い道具を目立たせます。メニューを開く道具で、中のどれかがオンのときなどです。',
+  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
+    'アクセシブルな名前とツールチップ。ショートカットも書きます。例: `Zoom in [⌥ +]`',
+  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
+    '押したままになる道具の、オンかオフ。何かをするだけの道具では省きます。',
+  'Below the checkboxes.': 'チェックボックスの下に出すもの。',
+  "An item with the value '' resets the choice.": "値が '' の項目は、選んだものを元に戻します。",
+  "Matched against the items' values.": '項目の値と比べます。',
+  'An icon before the value.': '値の前のアイコン。',
+  'Tooltip, when it says more than the label.': 'ツールチップ。ラベルより詳しいことを書くとき。',
+  'Shows the label before the value, for a tool without an icon.':
+    '値の前にラベルを出します。アイコンの無い道具のためです。',
+  'The language and the country: `ja-JP`. They decide the dates, the digits and the direction.':
+    '言語と国。例: `ja-JP`。日付、数字、書く向きが決まります。',
+  'Which way it is written. Else as the locale is.': '書く向き。省くと `locale` に合わせます。',
+  '`system` follows the setting of the device. Left out it is light, or that of the provider around.':
+    '`system` は端末の設定に合わせます。省くとライトか、外側のプロバイダーと同じになります。',
+  'What the components say themselves, by language: `{ ja }`. Else it is English.':
+    '部品が自分で言う言葉。言語ごとに渡します。例: `{ ja }`。無ければ英語です。',
+  'Called when the app changed one with `useUi`, to keep it for the next visit.':
+    '`useUi` で変えられたときに呼ばれます。次に開いたときのために保存できます。',
   'For a page with a strict Content-Security-Policy: the nonce of its `style-src`.':
     'Content-Security-Policy を厳しくしているページのため。`style-src` の nonce です。',
   '`false` leaves the styles out, for a page that links `@soroe/ui/styles.css`.':
@@ -43,11 +104,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'まとまり全体の誤り。欄 1 つの誤りには、その `FormField` の `error` を使います。',
   'Turns all of them off.': '中の欄を全部使えなくします。',
   'What the range is of, for screen readers.': '何の範囲か。読み上げソフト用です。',
-  "The names of its two ends: `['From', 'To']`.": "両端の名前。例: `['From', 'To']`",
   "The value in words, with its unit: `(value) => value + ' px'`. Shown, and read.":
     "単位を付けた、言葉での値。例: `(value) => value + ' px'`。画面に出て、読み上げられます。",
-  'Marks a value that cannot be used, for the eye and for screen readers.':
-    '使えない値の印を付けます。目で見ても、読み上げソフトでも分かります。',
+  "The names of its two ends: `['From', 'To']`.": "両端の名前。例: `['From', 'To']`",
   'How many digits there are.': '数字の桁数。',
   'The names of the buttons: `Decrease` and `Increase`.':
     'ボタンの名前。例: `Decrease` と `Increase`',
@@ -66,8 +125,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '一番上から今のページまで。今のページには `href` は要りません。',
   'Said after the title of a step that is behind: `Done`.':
     '終わった段階の題の後ろで読まれる言葉。例: `Done`',
-  'A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box.':
-    '名前で選ぶ組み込みのアイコンか、`{ svg }`。16×16 の枠に描いた SVG の中身（パス）です。',
   'The page that is shown.': '今開いているページ。',
   'Pages below it.': 'その下のページ。',
   'The name of this part of the page: `Pages`.': 'ページのこの部分の名前。例: `Pages`',
@@ -75,8 +132,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'How many there are.': '全部でいくつあるか。',
   'The address of a page. Links work before any client JavaScript, and in a new tab.':
     'ページのアドレス。クライアントの JavaScript より先に使えて、新しいタブでも開けます。',
-  'For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3.':
-    'ページの数字のため。例: `ar-EG`。省くと 1、2、3 です。',
+  'For the digits of the pages: `ar-EG`. Left out, those of the provider.':
+    'ページの数字のため。例: `ar-EG`。省くとプロバイダーに合わせます。',
   'To change the page without loading: it takes the place of following the link.':
     '読み込み直さずにページを変えるとき。リンクで移動する代わりに呼ばれます。',
   'How many lines of text will be here.': 'ここに入る文字の行数。',
@@ -91,8 +148,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What happens, and whether it can be undone.': '何が起きるか、元に戻せるか。',
   'What the button does, not `OK` or `Yes`: `Delete`.':
     'ボタンがすること。`OK` や `Yes` ではなく、`Delete` のように書きます。',
-  'What the `opens` and `closes` of a `Button` name.':
-    '`Button` の `opens` と `closes` に書く名前。',
   'The name of the panel.': '面の名前。',
   'A few words more. Nothing that the user has to know: touch screens may not show it.':
     '短い補足。タッチ画面では出ないことがあるので、知らないと困ることは書きません。',
@@ -105,6 +160,7 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '何のコードか。読み上げソフト用です。長いものはキーボードでスクロールします。',
   'What is copied.': 'コピーするもの。',
+  'Else `Copy`.': '省くと `Copy` です。',
   'Shown, and said, once it is done: `Copied`.':
     '終わったときに画面に出て、読み上げられる言葉。例: `Copied`',
   'When the browser does not allow it.': 'ブラウザーが許さなかったとき。',
@@ -118,16 +174,16 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '外すボタンの名前。例: `(title) => "Remove " + title`',
   'What there is to choose. With `onSearch`, what was found for the words so far.':
     '選べるもの。`onSearch` を使うときは、今の言葉で見つかったもの。',
-  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
-    "読み上げられる言葉。1 つも無いときは画面にも出ます。例: `(count) => count === 0 ? 'No results' : ...`",
-  'The name of the button that opens the list: `Show the list`.':
-    '一覧を開くボタンの名前。例: `Show the list`',
   '`undefined` when the field is emptied.': '欄が空になると `undefined` です。',
   'Given by a `FormField`.': '`FormField` が渡します。',
   'Finds the items elsewhere, such as on a server. Called for each change of the words.':
     'サーバーなど、ほかの場所で探します。言葉が変わるたびに呼ばれます。',
   '`Searching`, while the items are on their way.':
     '項目が届くのを待っている間の言葉。例: `Searching`',
+  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
+    "読み上げられる言葉。1 つも無いときは画面にも出ます。例: `(count) => count === 0 ? 'No results' : ...`",
+  'The name of the button that opens the list: `Show the list`.':
+    '一覧を開くボタンの名前。例: `Show the list`',
   'The name of the list of what is chosen: `Chosen`.': '選んだものの一覧の名前。例: `Chosen`',
   'What the `opens` of a `Button` names. For a shortcut of the app, call `showModal()` on it.':
     '`Button` の `opens` に書く名前。アプリのショートカットで開くなら、要素の `showModal()` を呼びます。',
@@ -144,9 +200,9 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The id of what is chosen.': '選んだものの id。',
   'Shown while nothing is chosen: `Choose one`.': '何も選んでいない間に出る言葉。例: `Choose one`',
   'Its name in a form that is sent.': '送るフォームの中での名前。',
-  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
-    '言語と国。例: `ja-JP`。言葉、数字、週の始まりの曜日、休みの曜日、暦がこれで決まります。ほかの暦は `ja-JP-u-ca-japanese` のように書きます。',
   'The day that is chosen: `2026-12-22`.': '選んだ日。例: `2026-12-22`',
+  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Left out, it is that of the provider, or of the page. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
+    '言語と国。例: `ja-JP`。言葉、数字、週の始まりの曜日、休みの曜日、暦がこれで決まります。省くとプロバイダーか、ページに合わせます。ほかの暦は `ja-JP-u-ca-japanese` のように書きます。',
   'The first and the last day that can be chosen: `2026-12-22`.':
     '選べる最初の日と最後の日。例: `2026-12-22`',
   'Whether a day cannot be chosen, such as one that is taken.':
@@ -168,18 +224,21 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '送るフォームの中での名前。値は `value` と同じ形です。',
   "The names of the parts for screen readers. Else the browser's words in that language.":
     '部分ごとの名前。読み上げソフト用です。省くと、その言語でのブラウザーの言葉になります。',
-  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is the browser's own field, as the user has set it.":
-    '日付の打ち方を決める言語と国。例: `de-DE`。`-u-ca-` を付けると暦も決まります。例: `ja-JP-u-ca-japanese`。省くとブラウザーの欄になり、使う人の設定に合います。',
+  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is that of the provider. Without either it is the browser's own field.":
+    '日付の打ち方を決める言語と国。例: `de-DE`。`-u-ca-` を付けると暦も決まります。例: `ja-JP-u-ca-japanese`。省くとプロバイダーに合わせ、それも無ければブラウザーの欄になります。',
+  "The browser's own field, in the order the user has set, with the picker a phone has for it.":
+    'ブラウザーの欄にします。使う人が設定した順で打て、スマートフォンでは端末の選び方が出ます。',
   '`bday` lets the browser fill in the birthday.':
     '`bday` なら、ブラウザーが誕生日を入れられます。',
-  'The language and the country that say whether there are 12 or 24 hours. Left out, the browser.':
-    '12 時間か 24 時間かを決める言語と国。省くとブラウザーが決めます。',
+  'The language and the country that say whether there are 12 or 24 hours. As in `DateField`.':
+    '12 時間か 24 時間かを決める言語と国。`DateField` と同じです。',
+  "The browser's own field, as in `DateField`.": 'ブラウザーの欄にします。`DateField` と同じです。',
   'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
     '時刻の刻み（秒）。60 より小さいと、欄に秒も出ます。',
-  'The name of the button that opens the calendar: `Open the calendar`.':
-    'カレンダーを開くボタンの名前。例: `Open the calendar`',
   'As `2026-12-22`. `undefined` while there is no whole date.':
     '`2026-12-22` の形。日付になっていない間は `undefined` です。',
+  'The name of the button that opens the calendar: `Open the calendar`.':
+    'カレンダーを開くボタンの名前。例: `Open the calendar`',
   "The names of the parts that are typed. Else the browser's words in that language.":
     '打つ部分ごとの名前。省くと、その言語でのブラウザーの言葉になります。',
   "The names of the two fields: `['From', 'To']`.": "2 つの欄の名前。例: `['From', 'To']`",
@@ -221,50 +280,4 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '動かした後に読み上げられる言葉。例: `(title, place, count) => title + ", " + place + " of " + count`',
   'What shows of an item. Else its title.': '項目の見せ方。省くと題が出ます。',
-  'What the color says. `neutral` says nothing: a count, a tag.':
-    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
-  'What a color says. `neutral` says nothing: a count, a tag.':
-    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
-  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
-    '`primary` は、ここでいちばんしてほしいこと。1 つの画面に 1 つまで。`danger` は、元に戻せないこと。',
-  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
-    '開く `Dialog` の id。ブラウザーが開くので、クライアントの JavaScript が無くても動きます。',
-  'The id of a `Dialog` to close, in the same way.': '閉じる `Dialog` の id。仕組みは同じです。',
-  'The accessible name and the tooltip.': 'アクセシブルな名前とツールチップ。',
-  'The whole message, line breaks included.': 'メッセージの全文。改行もそのまま出ます。',
-  'For the result of what the user did: a screen reader reads it when it appears.':
-    '使う人がしたことの結果のため。現れると読み上げられます。',
-  'The label.': 'ラベル。',
-  "The language of the label, when it is not the UI's.":
-    'ラベルの言語。画面の言語と違うときに書きます。',
-  '`radiogroup` for radio buttons, `group` for checkboxes.':
-    'ラジオボタンなら `radiogroup`、チェックボックスなら `group`。',
-  'The question, for screen readers.': '質問。読み上げソフト用です。',
-  'Next to each other instead of below.': '縦ではなく横に並べます。',
-  'For JSON and the like: a fixed-width font.': 'JSON などのため。等幅の書体になります。',
-  'A built-in icon, or `{ svg }`: inner SVG markup drawn in a 16×16 view box.':
-    '組み込みのアイコンか、`{ svg }`。16×16 の枠に描いた SVG の中身です。',
-  'The sizes are tokens (`--soroe-icon-*`).': '大きさはトークンです（`--soroe-icon-*`）。',
-  'Makes it a toggle, with a check mark while it is on.':
-    'オンとオフの項目にします。オンの間はチェックの印が付きます。',
-  'The shortcut, already formatted for the platform.':
-    'ショートカット。使う環境に合わせて書いたもの。',
-  'The `id` of the `Tabs`.': '`Tabs` の `id`。',
-  'The selected tab, which names the view.': '選んだタブ。中身の名前になります。',
-  'What the tabs switch, for screen readers.': 'タブが何を切り替えるか。読み上げソフト用です。',
-  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
-    'タブと `TabPanel` を結び付けます。そちらの `tabs` と同じ `id` にします。',
-  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
-    '`aria-pressed` の無い道具を目立たせます。メニューを開く道具で、中のどれかがオンのときなどです。',
-  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
-    'アクセシブルな名前とツールチップ。ショートカットも書きます。例: `Zoom in [⌥ +]`',
-  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
-    '押したままになる道具の、オンかオフ。何かをするだけの道具では省きます。',
-  'Below the checkboxes.': 'チェックボックスの下に出すもの。',
-  "An item with the value '' resets the choice.": "値が '' の項目は、選んだものを元に戻します。",
-  "Matched against the items' values.": '項目の値と比べます。',
-  'An icon before the value.': '値の前のアイコン。',
-  'Tooltip, when it says more than the label.': 'ツールチップ。ラベルより詳しいことを書くとき。',
-  'Shows the label before the value, for a tool without an icon.':
-    '値の前にラベルを出します。アイコンの無い道具のためです。',
 };

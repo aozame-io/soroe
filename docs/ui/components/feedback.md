@@ -46,7 +46,6 @@ export default function Archive() {
         {archived ? (
           <Toast
             actions={<Button onClick={() => setArchived(false)}>Undo</Button>}
-            closeLabel="Close"
             onClose={() => setArchived(false)}
           >
             The order is archived.

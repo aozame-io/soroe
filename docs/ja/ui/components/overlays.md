@@ -127,7 +127,7 @@ export default function OrderDetails() {
   return (
     <>
       <Button opens="order">Show the order</Button>
-      <Drawer id="order" title="Order 1042" closeLabel="Close">
+      <Drawer id="order" title="Order 1042">
         <DataList
           items={[
             { name: 'Customer', value: 'Aoi Tanaka' },
@@ -215,13 +215,7 @@ export default function Commands() {
         Commands <Kbd>Ctrl K</Kbd>
       </Button>
       <p>Last: {last}</p>
-      <CommandPalette
-        id={ID}
-        title="Commands"
-        searchLabel="Find a command"
-        commands={commands}
-        countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
-      />
+      <CommandPalette id={ID} title="Commands" searchLabel="Find a command" commands={commands} />
     </>
   );
 }
@@ -231,4 +225,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 630e73eba822 -->
+<!-- translated from: 021b96b26eb1 -->

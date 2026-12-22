@@ -75,9 +75,19 @@ export function parseBlocks(page: string, text: string): Snippet[] {
 }
 
 /** The story of a `live` block, beside its file. */
-const liveStory = (name: string): string => `import Example from './${name}';
+const liveStory = (name: string): string => `import { UiProvider } from '@soroe/ui/react';
 
-export default { title: 'Live/${name}', component: Example };
+import Example from './${name}';
+
+export default {
+  title: 'Live/${name}',
+  component: Example,
+  render: () => (
+    <UiProvider locale="en-US">
+      <Example />
+    </UiProvider>
+  ),
+};
 
 export const Default = {};
 `;

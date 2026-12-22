@@ -77,16 +77,24 @@ async function inspect(code: string, english: readonly string[]): Promise<Report
   return report;
 }
 
-/** Soroe UI の props の説明のうち、訳がまだ無いもの（表には英語のまま出る）。部品のソースのコメントなので、直すと訳も変わる */
-export function untranslatedProps(): string[] {
-  const used = [...describeUi().values()].flatMap(({ props }) =>
-    props.map(({ description }) => description),
+/** Soroe UI の props の説明のうち、ガイドの表に出ていて、訳がまだ無いもの（英語のまま出る）。部品のソースのコメントなので、直すと訳も変わる */
+async function untranslatedProps(pages: readonly string[]): Promise<string[]> {
+  const known = describeUi();
+  const texts = await Promise.all(
+    pages.filter((page) => page.startsWith('ui/')).map((page) => Bun.file(join(DOCS, page)).text()),
   );
+  const names = Array.from(
+    texts.join('\n').matchAll(/^<!-- props: (?<names>[\w ]+) -->/gmu),
+    ({ groups }) => groups?.['names']?.split(' ') ?? [],
+  ).flat();
+  const used = names
+    .flatMap((name) => known.get(name)?.props ?? [])
+    .map((prop) => prop.description);
   // `Copy` のような、コードだけの説明は訳さない
   const all = new Set(used.filter((text) => text.replaceAll(/`[^`]*`/gu, '').trim() !== ''));
-  return Object.entries(DESCRIPTIONS).flatMap(([code, known]) =>
+  return Object.entries(DESCRIPTIONS).flatMap(([code, translated]) =>
     [...all]
-      .filter((text) => !(text in known))
+      .filter((text) => !(text in translated))
       .map((text) => `site/ui/props${code === 'ja' ? 'Ja' : 'Zh'}.ts に訳が無い: ${text}`),
   );
 }
@@ -97,7 +105,7 @@ export async function inspectTranslations(): Promise<Report> {
   const reports = await Promise.all(Object.keys(LOCALES).map((code) => inspect(code, english)));
   return {
     problems: reports.flatMap(({ problems }) => problems),
-    notices: [...reports.flatMap(({ notices }) => notices), ...untranslatedProps()],
+    notices: [...reports.flatMap(({ notices }) => notices), ...(await untranslatedProps(english))],
     current: reports.flatMap(({ current }) => current),
   };
 }

@@ -6,59 +6,87 @@ Soroe UI 的每种颜色、尺寸和字体都是以 `--soroe-` 开头的 CSS 变
 
 ## 浅色和深色 {#light-and-dark}
 
-主题由一个属性决定。不写时为浅色：
+默认是浅色主题。要更改时，给 `UiProvider` 传入 `dark`，或传入 `system` 以跟随设备的设置。在其内部的任何地方都可以用 `useUi` 更改，
+并在 `onChange` 中保存选择：
 
-```html
-<html data-soroe-theme="dark"></html>
+```tsx file=src/ThemedApp.tsx
+import { SegmentedControl, UiProvider, useUi, type Theme } from '@soroe/ui/react';
+
+const THEMES: { id: Theme; title: string }[] = [
+  { id: 'light', title: 'Light' },
+  { id: 'dark', title: 'Dark' },
+  { id: 'system', title: 'System' },
+];
+const saved = THEMES.find(({ id }) => id === localStorage.getItem('theme'))?.id ?? 'system';
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useUi();
+  return <SegmentedControl label="Theme" items={THEMES} selected={theme} onSelect={setTheme} />;
+}
+
+export function ThemedApp() {
+  return (
+    <UiProvider theme={saved} onChange={({ theme }) => localStorage.setItem('theme', theme)}>
+      <ThemeSwitch />
+    </UiProvider>
+  );
+}
 ```
 
-Soroe UI 不会自动跟随系统，因为只有你的应用知道自己有没有深色主题。要跟随系统，请在 `<head>` 中、页面绘制之前运行：
+更改主题不会重新绘制组件，只有 CSS 变量会变化。
 
-```html
-<script>
-  const dark = matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => {
-    document.documentElement.dataset.soroeTheme = dark.matches ? 'dark' : 'light';
-  };
-  dark.addEventListener('change', apply);
-  apply();
-</script>
+### 在服务器上绘制的页面 {#pages-drawn-on-a-server}
+
+请把主题也写在 `<html>` 元素上。这样在 JavaScript 运行之前，首次绘制就是正确的：
+
+```tsx nocheck
+<html lang="en" data-soroe-theme={theme}>
+  <body>
+    <UiProvider theme={theme}>{children}</UiProvider>
+  </body>
+</html>
 ```
 
-这个属性也可以只用于页面的一部分。文字颜色和背景会从外层继承，所以要在那里重新设置：
+如果用户可以选择主题，服务器需要知道他们的选择。例如在 `onChange` 中把它保存到 cookie。使用 `system` 时则什么都不需要。
+
+### 页面的一部分 {#a-part-of-the-page}
+
+放在另一个 `UiProvider` 里的 `UiProvider` 只改变你传入的内容。背景请自己绘制：
 
 ```tsx file=src/DarkPart.tsx live
-import { Button, Heading, Stack, Switch } from '@soroe/ui/react';
+import { Button, Heading, Stack, Switch, UiProvider } from '@soroe/ui/react';
 
-const dark = {
+const box = {
   padding: 'var(--soroe-space-xl)',
-  color: 'var(--soroe-text)',
   background: 'var(--soroe-bg)',
   borderRadius: 'var(--soroe-radius-m)',
 };
 
 export default function DarkPart() {
   return (
-    <div data-soroe-theme="dark" style={dark}>
-      <Stack>
-        <Heading level={2}>Always dark</Heading>
-        <Switch defaultChecked>Notifications</Switch>
-        <Stack row>
-          <Button tone="primary">Save</Button>
-          <Button>Cancel</Button>
+    <UiProvider theme="dark">
+      <div style={box}>
+        <Stack>
+          <Heading level={2}>Always dark</Heading>
+          <Switch defaultChecked>Notifications</Switch>
+          <Stack row>
+            <Button tone="primary">Save</Button>
+            <Button>Cancel</Button>
+          </Stack>
         </Stack>
-      </Stack>
-    </div>
+      </div>
+    </UiProvider>
   );
 }
 ```
 
 ## 使用自己的颜色 {#your-own-colors}
 
-在你的 CSS 中分别为浅色和深色设置变量。你的 CSS 不在级联层里，所以会优先：
+在你的 CSS 中分别为浅色、深色，以及用到的 `system` 设置变量。你的 CSS 不在级联层里，所以会优先：
 
 ```css
-:root {
+:root,
+[data-soroe-theme] {
   --soroe-accent: #0f7b4d;
   --soroe-on-accent: #fff;
   --soroe-switch-on: #0f7b4d;
@@ -69,9 +97,17 @@ export default function DarkPart() {
   --soroe-on-accent: #0f1012;
   --soroe-switch-on: #5fd39f;
 }
+
+@media (prefers-color-scheme: dark) {
+  [data-soroe-theme='system'] {
+    --soroe-accent: #5fd39f;
+    --soroe-on-accent: #0f1012;
+    --soroe-switch-on: #5fd39f;
+  }
+}
 ```
 
-两套都要写。只写在 `:root` 上的值也会替换深色主题的值。
+只写在 `:root` 上是不够的：`UiProvider` 在自己的元素上设置主题，那里的值离组件更近。
 
 内置颜色有足够的对比度，你自己的颜色则不一定。请与它们所在的背景对比检查：文字（`--soroe-accent` 上的 `--soroe-on-accent`，`--soroe-bg` 和 `--soroe-surface` 上的 `--soroe-accent`）需要 4.5:1，输入框和开关的边缘需要 3:1。可以用 Soroe 的[颜色拾取器](../essentials/color-picker.md)和[无障碍测试](../writing-tests/accessibility-testing.md)检查。
 
@@ -125,4 +161,4 @@ export const WideButton = () => <Button className="full-width">Continue</Button>
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: 9a202dc08b42 -->
+<!-- translated from: 4d5d0080fe1a -->
