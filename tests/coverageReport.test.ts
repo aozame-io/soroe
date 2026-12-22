@@ -1,6 +1,10 @@
 /** `test --coverage` pieces without a browser: source maps, V8 ranges, filters and reports. */
 import { expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
+import { writeCoverageHtml } from '../src/coverage/html';
 import {
   coverageFilter,
   coverageOptions,
@@ -159,4 +163,31 @@ test('lcov, Istanbul JSON and the table', () => {
     'b.ts      |   50.00 |    0.00',
     'All files |   50.00 |    0.00',
   ]);
+});
+
+test('the pages: each line with its number, its count and whether it ran; old pages go', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-coverage-'));
+  const file = join(dir, 'src/a.ts');
+  await Bun.write(file, 'ran();\nif (x < 1) never();\n// note');
+  await Bun.write(join(dir, 'out/file-9.html'), 'old');
+  const lines = new Map([
+    [1, 2],
+    [2, 0],
+  ]);
+  await writeCoverageHtml(
+    new Map([[file, { lines, functions: new Map() }]]),
+    join(dir, 'out'),
+    dir,
+  );
+  const page = await Bun.file(join(dir, 'out/file-1.html')).text();
+  expect(/<table class="source">(?<rows>[\s\S]*)<\/table>/u.exec(page)?.groups?.['rows']).toBe(
+    [
+      '<tr class="hit"><td>1</td><td>2×</td><td>ran();</td></tr>',
+      '<tr class="miss"><td>2</td><td>0×</td><td>if (x &lt; 1) never();</td></tr>',
+      '<tr><td>3</td><td></td><td>// note</td></tr>',
+    ].join('\n'),
+  );
+  expect(await Bun.file(join(dir, 'out/index.html')).text()).toContain('50.00% (1/2)');
+  expect(await Bun.file(join(dir, 'out/file-9.html')).exists()).toBe(false);
+  await rm(dir, { recursive: true, force: true });
 });

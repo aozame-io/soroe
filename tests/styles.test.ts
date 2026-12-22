@@ -139,6 +139,22 @@ describe('Sass', () => {
     expect(prepended.css).toContain('color: green');
   });
 
+  test('a .css file is read as CSS, and sass-embedded comes before sass', async () => {
+    const root = await project({
+      'a.scss': "@use './plain.css';\n@use './odd.css';",
+      'plain.css': '.p { top: 0 }',
+      'odd.css': '.o { top: #{1 + 1}px }',
+      'b.scss': '.b { top: 0 }',
+    });
+    await expect(compile(join(root, 'a.scss'), root)).rejects.toThrow('in plain CSS');
+    await Bun.write(
+      join(root, 'node_modules/sass-embedded/index.js'),
+      "exports.compileStringAsync = async () => ({ css: '.embedded {}', loadedUrls: [] });",
+    );
+    const { css } = await compile(join(root, 'b.scss'), root);
+    expect(css).toBe('.embedded {}');
+  });
+
   test('without a compiler the message says what to install', async () => {
     const root = await outside();
     await Bun.write(join(root, 'a.scss'), '');
