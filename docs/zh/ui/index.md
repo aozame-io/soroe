@@ -2,7 +2,7 @@
 
 _在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
 
-Soroe UI 是一套包含 72 个组件的库，面向日常的 Web 应用：表单、菜单、对话框、表格、日历等。Soroe 自己的界面就是用它做的。它可以用于 **React**、**Preact** 和 **hono/jsx**，没有任何依赖，只需引入一个样式表，不必配置打包工具。
+Soroe UI 是一套包含 72 个组件的库，面向日常的 Web 应用：表单、菜单、对话框、表格、日历等。Soroe 自己的界面就是用它做的。它可以用于 **React**、**Preact** 和 **hono/jsx**，没有任何依赖。样式随组件一起引入，不用导入 CSS，也不必配置打包工具。
 
 不使用 Soroe 目录也可以使用 Soroe UI，反过来也一样。
 
@@ -71,4 +71,4 @@ export default function Invite() {
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
 
-<!-- translated from: e2b0f8de213e -->
+<!-- translated from: cd1955f72265 -->

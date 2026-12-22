@@ -4,7 +4,7 @@ _Added after 0.0.3 ([what's new](../whats-new.md))._
 
 Soroe UI is a set of 72 components for everyday web apps: forms, menus, dialogs, tables, calendars and
 more. Soroe's own screens are built with it. It works in **React**, **Preact** and **hono/jsx**, has no
-dependencies, and needs one stylesheet and no setup in your bundler.
+dependencies, and brings its styles along: there is no CSS to import and nothing to set up in your bundler.
 
 You do not need Soroe, the catalog, to use Soroe UI, and the other way round.
 

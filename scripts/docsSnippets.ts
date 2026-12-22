@@ -75,9 +75,7 @@ export function parseBlocks(page: string, text: string): Snippet[] {
 }
 
 /** The story of a `live` block, beside its file. */
-const liveStory = (name: string): string => `import '@soroe/ui/styles.css';
-
-import Example from './${name}';
+const liveStory = (name: string): string => `import Example from './${name}';
 
 export default { title: 'Live/${name}', component: Example };
 

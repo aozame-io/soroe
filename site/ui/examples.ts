@@ -84,7 +84,8 @@ if (Example !== undefined && root !== null) createRoot(root).render(<Example />)
         name: 'packed-ui',
         setup: (build) => {
           build.onResolve({ filter: /^@soroe\/ui\/\w+$/u }, ({ path }) => ({
-            path: join(ui, `${basename(path)}.js`),
+            // CSS を読み込まないほう。スタイルは PAGE が styles.css をリンクする
+            path: join(ui, `${basename(path)}.server.js`),
           }));
         },
       },

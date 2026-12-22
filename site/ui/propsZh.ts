@@ -1,5 +1,9 @@
 /** Soroe UI の props の説明の簡体字中国語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_ZH: Readonly<Record<string, string>> = {
+  'For a page with a strict Content-Security-Policy: the nonce of its `style-src`.':
+    '用于 Content-Security-Policy 较严格的页面：`style-src` 的 nonce。',
+  '`false` leaves the styles out, for a page that links `@soroe/ui/styles.css`.':
+    '设为 `false` 时不写入样式，用于链接了 `@soroe/ui/styles.css` 的页面。',
   'Draws the control: `(control) => <TextField {...control} name="title" />`.':
     '绘制控件：`(control) => <TextField {...control} name="title" />`。',
   'The id of the control. Left out, it gets one of its own.': '控件的 id。省略时会自动生成。',

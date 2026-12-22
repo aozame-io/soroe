@@ -15,15 +15,32 @@ bun add @soroe/ui@alpha
 - `@soroe/ui/react`：React 19 或更高版本
 - `@soroe/ui/preact`：Preact 11 或更高版本
 - `@soroe/ui/hono`：Hono 5 或更高版本
-- `@soroe/ui/styles.css`：样式，所有框架通用
 
-## 添加样式 {#add-the-styles}
+## 设置应用 {#set-up-your-app}
 
-样式表只需加载一次。组件不会设置页面的文字和背景，请在同一处写上：
+在 `<body>` 内用一个 `UiProvider` 包住整个应用：
+
+```tsx file=src/main.tsx
+import { UiProvider } from '@soroe/ui/react';
+import { createRoot } from 'react-dom/client';
+
+import './app.css';
+import Hello from './Hello';
+
+createRoot(document.querySelector('#root')!).render(
+  <UiProvider>
+    <Hello />
+  </UiProvider>,
+);
+```
+
+样式随组件一起引入：打包工具只会加入你用到的组件的样式。由 Hono 在服务器上绘制页面时，`UiProvider` 会把样式写进页面。
+
+<!-- props: UiProvider -->
+
+组件不会设置页面的文字和背景，请写在你自己的 CSS 中：
 
 ```css file=src/app.css
-@import url('@soroe/ui/styles.css');
-
 body {
   margin: 0;
   font: var(--soroe-text-m) / 1.45 var(--soroe-font);
@@ -32,9 +49,7 @@ body {
 }
 ```
 
-如果打包工具支持从代码中导入 CSS（Bun、Vite、Next.js），也可以写 `import '@soroe/ui/styles.css'`。
-
-所有样式都在级联层 `soroe` 中。层以外的 CSS 无论选择器是什么都会优先，所以修改样式从不需要 `!important`。
+组件的样式都在级联层 `soroe` 中。层以外的 CSS 无论选择器是什么都会优先，所以修改样式从不需要 `!important`。
 
 ## React {#react}
 
@@ -59,9 +74,25 @@ export default function Hello() {
 
 ### Next.js 和服务器组件 {#nextjs-and-server-components}
 
-React 入口带有 `'use client'`，所以服务器组件可以直接渲染这些组件。不过，函数不能从服务器组件传给客户端组件，`onClick` 以及 `FormField` 和 `Tooltip` 作为子元素接收的函数也是如此。请把它们放到以 `'use client'` 开头的你自己的文件里。
+React 组件带有 `'use client'`，所以服务器组件可以直接渲染这些组件。不过，函数不能从服务器组件传给客户端组件，`onClick` 以及 `FormField` 和 `Tooltip` 作为子元素接收的函数也是如此。请把它们放到以 `'use client'` 开头的你自己的文件里。
 
-请在根布局 `app/layout.tsx` 中导入样式表。
+请把 `UiProvider` 放在根布局 `app/layout.tsx` 中：
+
+```tsx nocheck
+import { UiProvider } from '@soroe/ui/react';
+
+import './app.css';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <UiProvider>{children}</UiProvider>
+      </body>
+    </html>
+  );
+}
+```
 
 ## Preact {#preact}
 
@@ -88,39 +119,36 @@ export function Hello() {
 
 ## hono/jsx {#honojsx}
 
-在服务器上，Hono 把组件变成 HTML。类名是固定的，所以页面只需要样式表：
+在服务器上，Hono 把组件变成 HTML，`UiProvider` 则加上它们的样式：
 
 ```tsx nocheck
 /** @jsxImportSource hono/jsx */
-import { Button, Dialog, DialogActions, Heading } from '@soroe/ui/hono';
+import { Button, Dialog, DialogActions, Heading, UiProvider } from '@soroe/ui/hono';
 import { Hono } from 'hono';
 
 const app = new Hono();
-
-app.get('/styles.css', () => {
-  return new Response(Bun.file(Bun.fileURLToPath(import.meta.resolve('@soroe/ui/styles.css'))));
-});
 
 app.get('/', (c) =>
   c.html(
     <html lang="en">
       <head>
         <title>Report</title>
-        <link rel="stylesheet" href="/styles.css" />
       </head>
       <body>
-        <Heading level={1}>Report</Heading>
-        <Button opens="delete">Delete…</Button>
-        <Dialog id="delete" title="Delete the report?">
-          <form method="post" action="/delete">
-            <DialogActions>
-              <Button closes="delete">Cancel</Button>
-              <Button type="submit" tone="danger">
-                Delete
-              </Button>
-            </DialogActions>
-          </form>
-        </Dialog>
+        <UiProvider>
+          <Heading level={1}>Report</Heading>
+          <Button opens="delete">Delete…</Button>
+          <Dialog id="delete" title="Delete the report?">
+            <form method="post" action="/delete">
+              <DialogActions>
+                <Button closes="delete">Cancel</Button>
+                <Button type="submit" tone="danger">
+                  Delete
+                </Button>
+              </DialogActions>
+            </form>
+          </Dialog>
+        </UiProvider>
       </body>
     </html>,
   ),
@@ -129,12 +157,18 @@ app.get('/', (c) =>
 export default app;
 ```
 
+如果 Content-Security-Policy 较严格，请传入 `style-src` 的 nonce：`<UiProvider nonce={nonce}>`。
+
 这个页面没有客户端 JavaScript，但对话框仍然可以打开和关闭，因为这由浏览器完成。`Disclosure`、`Accordion`、链接和普通的表单控件也一样。`ComboBox`、`Calendar` 等有状态的组件则需要在浏览器中使用 `hono/jsx/dom`。
 
 与其他框架有两点不同：
 
 - hono/jsx 的 `hydrateRoot` 会重新绘制服务器发送的内容，在那之前打开的对话框或输入的文字会丢失。请把可交互的部分拆小，各自使用一个根节点
 - 服务器不会把 `Select` 的 `value` 写进 HTML。请改为在 `<option>` 上写 `selected`
+
+## 不经过打包工具的页面 {#pages-without-a-bundler}
+
+如果 React 或 Preact 只在服务器上绘制，也没有面向浏览器的打包工具，就没有东西带来样式。请在那里链接 `@soroe/ui/styles.css`，它把全部样式放在一个文件中。其他页面不要链接它，否则样式会加载两次。
 
 ## 浏览器 {#browsers}
 
@@ -150,6 +184,6 @@ export default app;
 
 ## 确认是否生效 {#check-that-it-works}
 
-渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明没有加载样式表。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
+渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 8cae9fab5ace -->
+<!-- translated from: 832f8178b582 -->

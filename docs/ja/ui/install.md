@@ -15,15 +15,33 @@ npm、pnpm、Yarn でも入ります。例: `npm install @soroe/ui@alpha`
 - `@soroe/ui/react`: React 19 以上
 - `@soroe/ui/preact`: Preact 11 以上
 - `@soroe/ui/hono`: Hono 5 以上
-- `@soroe/ui/styles.css`: スタイル。どのフレームワークでも同じです
 
-## スタイルを読み込む {#add-the-styles}
+## アプリに組み込む {#set-up-your-app}
 
-スタイルシートを 1 回だけ読み込みます。ページの文字と背景は部品が決めないので、同じ所に書いておきます。
+`UiProvider` を `<body>` の中に 1 つ置いて、アプリ全体を包みます。
+
+```tsx file=src/main.tsx
+import { UiProvider } from '@soroe/ui/react';
+import { createRoot } from 'react-dom/client';
+
+import './app.css';
+import Hello from './Hello';
+
+createRoot(document.querySelector('#root')!).render(
+  <UiProvider>
+    <Hello />
+  </UiProvider>,
+);
+```
+
+スタイルは部品と一緒に入ります。バンドラーが足すのは、使っている部品の分だけです。Hono がサーバーでページを描くときは、
+`UiProvider` がスタイルをページに書きます。
+
+<!-- props: UiProvider -->
+
+ページの文字と背景は、部品が決めません。自分の CSS に書いてください。
 
 ```css file=src/app.css
-@import url('@soroe/ui/styles.css');
-
 body {
   margin: 0;
   font: var(--soroe-text-m) / 1.45 var(--soroe-font);
@@ -32,9 +50,7 @@ body {
 }
 ```
 
-コードから CSS を読み込めるバンドラー（Bun、Vite、Next.js）なら、`import '@soroe/ui/styles.css'` でもかまいません。
-
-中身はすべてカスケードレイヤー `soroe` に入っています。レイヤーの外の CSS は、セレクターが何であってもこれに勝ちます。変えるために
+部品のスタイルは、カスケードレイヤー `soroe` に入っています。レイヤーの外の CSS は、セレクターが何であってもこれに勝ちます。変えるために
 `!important` を付ける必要はありません。
 
 ## React {#react}
@@ -60,11 +76,27 @@ export default function Hello() {
 
 ### Next.js とサーバーコンポーネント {#nextjs-and-server-components}
 
-React の入口には `'use client'` が付いているので、サーバーコンポーネントから部品をそのまま描けます。ただし、関数はサーバー
+React の部品には `'use client'` が付いているので、サーバーコンポーネントから部品をそのまま描けます。ただし、関数はサーバー
 コンポーネントからクライアントコンポーネントに渡せません。`onClick` も、`FormField` と `Tooltip` が子として受け取る関数も同じです。こうした
 ものは、`'use client'` で始まる自分のファイルに置いてください。
 
-スタイルシートは、ルートレイアウトの `app/layout.tsx` で読み込みます。
+`UiProvider` は、ルートレイアウトの `app/layout.tsx` に置きます。
+
+```tsx nocheck
+import { UiProvider } from '@soroe/ui/react';
+
+import './app.css';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <UiProvider>{children}</UiProvider>
+      </body>
+    </html>
+  );
+}
+```
 
 ## Preact {#preact}
 
@@ -91,39 +123,36 @@ export function Hello() {
 
 ## hono/jsx {#honojsx}
 
-サーバーでは、Hono が部品を HTML にします。クラス名は決まっているので、ページに要るのはスタイルシートだけです。
+サーバーでは、Hono が部品を HTML にし、`UiProvider` がスタイルを足します。
 
 ```tsx nocheck
 /** @jsxImportSource hono/jsx */
-import { Button, Dialog, DialogActions, Heading } from '@soroe/ui/hono';
+import { Button, Dialog, DialogActions, Heading, UiProvider } from '@soroe/ui/hono';
 import { Hono } from 'hono';
 
 const app = new Hono();
-
-app.get('/styles.css', () => {
-  return new Response(Bun.file(Bun.fileURLToPath(import.meta.resolve('@soroe/ui/styles.css'))));
-});
 
 app.get('/', (c) =>
   c.html(
     <html lang="en">
       <head>
         <title>Report</title>
-        <link rel="stylesheet" href="/styles.css" />
       </head>
       <body>
-        <Heading level={1}>Report</Heading>
-        <Button opens="delete">Delete…</Button>
-        <Dialog id="delete" title="Delete the report?">
-          <form method="post" action="/delete">
-            <DialogActions>
-              <Button closes="delete">Cancel</Button>
-              <Button type="submit" tone="danger">
-                Delete
-              </Button>
-            </DialogActions>
-          </form>
-        </Dialog>
+        <UiProvider>
+          <Heading level={1}>Report</Heading>
+          <Button opens="delete">Delete…</Button>
+          <Dialog id="delete" title="Delete the report?">
+            <form method="post" action="/delete">
+              <DialogActions>
+                <Button closes="delete">Cancel</Button>
+                <Button type="submit" tone="danger">
+                  Delete
+                </Button>
+              </DialogActions>
+            </form>
+          </Dialog>
+        </UiProvider>
       </body>
     </html>,
   ),
@@ -131,6 +160,8 @@ app.get('/', (c) =>
 
 export default app;
 ```
+
+Content-Security-Policy を厳しくしているなら、`style-src` の nonce を渡します。例: `<UiProvider nonce={nonce}>`
 
 このページにはクライアントの JavaScript がありませんが、ダイアログは開いて閉じます。ブラウザーの機能だからです。`Disclosure`、
 `Accordion`、リンク、ふつうの入力欄も同じです。`ComboBox` や `Calendar` のように状態を持つ部品は、ブラウザーで `hono/jsx/dom` が要ります。
@@ -140,6 +171,11 @@ export default app;
 - hono/jsx の `hydrateRoot` は、サーバーが送ったものを描き直します。それより前に開いたダイアログや、打った文字は消えます。動きの
   ある所は小さく分けて、それぞれを 1 つのルートにしてください
 - サーバーは、`Select` の `value` を HTML に書きません。代わりに `<option>` に `selected` を付けてください
+
+## バンドラーを通らないページ {#pages-without-a-bundler}
+
+React や Preact をサーバーだけで描き、ブラウザー向けのバンドラーを使わないページには、スタイルを運ぶものがありません。そこでは、全部を 1 つに
+まとめた `@soroe/ui/styles.css` をリンクします。ほかのページではリンクしないでください。スタイルが二重に読み込まれます。
 
 ## ブラウザー {#browsers}
 
@@ -156,7 +192,7 @@ export default app;
 
 ## 動いているか確かめる {#check-that-it-works}
 
-`Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルシートが読み込まれていません。ダークテーマで
-ページが白いままなら、`body` の指定がありません。
+`Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
+ほかなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
-<!-- translated from: 8cae9fab5ace -->
+<!-- translated from: 832f8178b582 -->

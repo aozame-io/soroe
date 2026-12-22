@@ -4,7 +4,7 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 Soroe UI は、web アプリでよく使う 72 個の部品です。フォーム、メニュー、ダイアログ、表、カレンダーなどがそろっています。
 Soroe 自身の画面もこれで作っています。**React**・**Preact**・**hono/jsx** で動き、依存パッケージはありません。
-スタイルシートを 1 つ読み込めば使えて、バンドラーの設定は要りません。
+スタイルは部品と一緒に入るので、CSS の読み込みも、バンドラーの設定も要りません。
 
 カタログの Soroe が無くても Soroe UI は使えます。その逆もできます。
 
@@ -77,4 +77,4 @@ export default function Invite() {
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)では、すべての部品をすべての状態で見られます。
 
-<!-- translated from: e2b0f8de213e -->
+<!-- translated from: cd1955f72265 -->

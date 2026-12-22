@@ -1,5 +1,9 @@
 /** Soroe UI の props の説明の日本語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_JA: Readonly<Record<string, string>> = {
+  'For a page with a strict Content-Security-Policy: the nonce of its `style-src`.':
+    'Content-Security-Policy を厳しくしているページのため。`style-src` の nonce です。',
+  '`false` leaves the styles out, for a page that links `@soroe/ui/styles.css`.':
+    '`false` ならスタイルを書きません。`@soroe/ui/styles.css` をリンクするページのためです。',
   'Draws the control: `(control) => <TextField {...control} name="title" />`.':
     '入力欄を描きます。例: `(control) => <TextField {...control} name="title" />`',
   'The id of the control. Left out, it gets one of its own.': '入力欄の id。省くと自動で付きます。',
