@@ -4,7 +4,7 @@
  * The bar at the bottom of a narrow window, as in Storybook: which story this is, which opens the
  * sidebar, and the button of the addon panel, both where the thumb is.
  */
-import { Icon, ToolButton } from '#ui/jsx';
+import { Button, Icon, ToolButton } from '#ui/jsx';
 
 import { t } from '../i18n';
 import type { App } from './app';
@@ -32,16 +32,16 @@ export function BottomBar({ app }: { app: App }) {
   const label = `${name}: ${t('Show sidebar')}`;
   return (
     <>
-      <button
-        type="button"
-        class={s['current-story']}
+      <Button
+        quiet
+        className={s['current-story']}
         aria-label={label}
         aria-expanded={state.sidebarOpen ? 'true' : 'false'}
         onClick={() => revealSidebar(app)}
       >
         <Icon name="sidebar" size="l" />
         <span class={s['current-name']}>{name}</span>
-      </button>
+      </Button>
       {state.page === undefined && state.viewMode !== 'docs' ? (
         <ToolButton
           icon={onRight() ? 'panelRight' : 'panel'}
