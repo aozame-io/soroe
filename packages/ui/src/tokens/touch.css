@@ -1,0 +1,11 @@
+/*
+ * Bigger controls where the finger is the pointer: phones and tablets. Soroe's own screens and docs pages
+ * load it (src/client); it is not part of ../tokens.css, so a project that uses the library decides itself.
+ */
+@media (pointer: coarse) {
+  :root {
+    --soroe-control-s: 32px;
+    --soroe-control-m: 36px;
+    --soroe-control-l: 40px;
+  }
+}

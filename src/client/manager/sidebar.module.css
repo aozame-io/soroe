@@ -103,3 +103,14 @@
   flex: 1;
   margin: 0;
 }
+
+/* No keyboard to press them on */
+@media (hover: none) {
+  .search-wrap > kbd {
+    display: none;
+  }
+
+  .search {
+    padding-right: var(--soroe-space-m);
+  }
+}

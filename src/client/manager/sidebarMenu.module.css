@@ -13,3 +13,10 @@
 .sidebar-menu[hidden] {
   display: none;
 }
+
+/* No keyboard to press them on */
+@media (hover: none) {
+  .sidebar-menu kbd {
+    display: none;
+  }
+}

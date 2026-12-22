@@ -6,6 +6,8 @@ import { errorBox, h, toggleClass } from '#ui';
 
 import { t } from '../i18n';
 import type { App } from './app';
+import { applyLayout } from './layout';
+import { isNarrow } from './narrow';
 import type { Content, OwnView } from './registry';
 import { slot } from './slot';
 import { config, state } from './state';
@@ -58,8 +60,11 @@ export function renderPage(): void {
 
 export function showPage(app: App, url: string): void {
   state.page = url;
+  // It would lie over the page
+  if (isNarrow()) state.sidebarOpen = false;
   renderPage();
   app.renderSidebar();
+  applyLayout(app);
   // Not when it was opened from the page itself, such as with its tabs
   if (!view.contains(document.activeElement)) view.focus();
 }

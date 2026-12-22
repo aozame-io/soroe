@@ -94,6 +94,8 @@ export const main = h(
   resizer,
   panel,
 );
+/** In a narrow window (./bottomBar.tsx draws it). */
+export const bottomBar = h('section', { class: s['bottom-bar'] });
 export const sidebarHead = h('div', { class: side['sidebar-head'] }, brand);
 /** Search box, and the tag filter button next to it. */
 export const searchRow = h(
@@ -115,7 +117,7 @@ export const sidebar = h(
   sidebarBody,
 );
 
-app.append(sidebar, sidebarResizer, showSidebar, main, toast, liveText);
+app.append(sidebar, sidebarResizer, showSidebar, main, bottomBar, toast, liveText);
 
 export const showSidebarLabel = (): string =>
   `${t('Show sidebar')} [${shortcutLabel('toggleNav')}]`;
@@ -135,6 +137,7 @@ export function labelUi(): void {
   panelTabs.ariaLabel = t('Addons');
   toolbar.ariaLabel = t('Toolbar');
   sidebar.ariaLabel = t('Sidebar');
+  bottomBar.ariaLabel = t('Navigation');
   showSidebar.title = showSidebarLabel();
   showSidebar.ariaLabel = showSidebar.title;
 }
