@@ -12,7 +12,7 @@ import { ownPath } from '../ownPaths';
 import { elementFinder, elementInfo, storyTags, type ElementFinder } from './elements';
 import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
-import { componentDocs, type ComponentDoc } from './react';
+import { componentDocs, reexportedDocs, type ComponentDoc } from './react';
 import { mainComponent, storyComponents } from './storyComponents';
 import type { ComponentDocInfo } from './types';
 
@@ -118,9 +118,15 @@ async function storyDocgen(
         ...(name === main ? { main: binding.imported } : {}),
       });
   }
-  const own = docs.map((d): FileDocs =>
-    d.file === mainLocal?.file ? { file: d.file, docs: d.docs, main: mainLocal.exported } : d,
-  );
+  const own = docs.map(({ file, docs: declared }): FileDocs => {
+    const names = [...found.bindings.values()]
+      .filter((b) => resolveFrom(b.spec, dir) === file)
+      .map((b) => b.imported);
+    const all = [...declared, ...reexportedDocs(names, file, declared)];
+    return file === mainLocal?.file
+      ? { file, docs: all, main: mainLocal.exported }
+      : { file, docs: all };
+  });
   out.unshift(...own);
   return out.filter((d) => d.docs.length > 0 || d.lazy !== undefined);
 }
@@ -282,7 +288,7 @@ export async function documentedComponent(
       f.main === undefined
         ? undefined
         : f.docs.find((d): d is ComponentDoc => 'name' in d && d.exported === f.main);
-    if (doc !== undefined) return { doc, file: f.file };
+    if (doc !== undefined) return { doc, file: doc.file ?? f.file };
   }
   return undefined;
 }

@@ -131,6 +131,21 @@ export function E(props: Foo.Bar) { return null; }
     expect(propsOf(src, 'E')).toEqual({});
   });
 
+  test('members keep their doc comments beside another type', () => {
+    const src = `
+/** Not this one */
+type Props = /* native */ ComponentProps<'input'> & {
+  /** Marks a value, \`a & b\`. */
+  invalid?: boolean;
+};
+export function A({ invalid = false, ...rest }: Props) { return null; }
+export function B(props: { /** Left | right */ a: 1 } | { /** Other */ a: 2 }) { return null; }`;
+    expect(propsOf(src, 'A')).toMatchObject({
+      invalid: { description: 'Marks a value, `a & b`.', defaultValue: { value: 'false' } },
+    });
+    expect(propsOf(src, 'B')['a']?.description).toBe('Left | right');
+  });
+
   describe('types imported from other files', () => {
     let dir = '';
     beforeAll(async () => {

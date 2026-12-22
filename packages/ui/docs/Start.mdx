@@ -27,7 +27,8 @@ panel.append(button({ onClick: reset }, icon('reset'), t('Reset')));
 ## React と hono/jsx で使う
 
 `packages/ui/jsx` に、同じ CSS とトークンで作った React と hono/jsx の部品があります。今あるのは
-Button・Dialog・TextField・Switch です。まだ npm には公開していません。
+Button・Dialog・TextField・Switch です。`mise run dev:ui-jsx` で、React で描いたカタログが開きます。
+まだ npm には公開していません。
 
 - ソースは 1 つです。フレームワークごとに違うのは `runtime.react.ts` と `runtime.hono.ts` だけで、部品からは `#jsx` で読みます
 - `bun packages/ui/build.ts <フォルダ>` で、`react.js`・`hono.js` と、共通の `styles.css` ができます
