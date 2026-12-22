@@ -63,4 +63,44 @@ describe('with the addon', () => {
     ]);
     el.remove();
   }, 15_000);
+
+  test('context: one selector, an include, or the page without soroe’s own elements', async () => {
+    document.body.innerHTML = `<div id="story"><img src="a.png"></div><div id="other"><img src="b.png"></div>
+      <div id="docs-root"><img src="c.png"></div><div id="error-display"><img src="d.png"></div>
+      <div id="storybook-highlights-root"><img src="e.png"></div>`;
+    const found = async (a11y: Record<string, unknown>): Promise<string[]> => {
+      const { violations } = await checkA11y(document.body, {
+        a11y: { ...a11y, options: { runOnly: ['image-alt'] } },
+      });
+      return violations.flatMap((v) =>
+        v.nodes.map((n) => n.html.replaceAll(/<img src="|">/gu, '')),
+      );
+    };
+    expect(await found({})).toEqual(['a.png', 'b.png']);
+    expect(await found({ context: '#other' })).toEqual(['b.png']);
+    expect(await found({ context: { include: ['#story'] } })).toEqual(['a.png']);
+    expect(await found({ context: { exclude: ['#story'] } })).toEqual(['b.png']);
+    document.body.replaceChildren();
+  }, 15_000);
+
+  test('rules the config turns off stay off with runOnly; others keep what they were', async () => {
+    document.body.innerHTML = '<img src="a.png"><p>outside of a landmark</p>';
+    const ids = async (a11y: Record<string, unknown>): Promise<string[]> => {
+      const { violations } = await checkA11y(document.body, { a11y });
+      return violations.map((v) => v.id).filter((id) => id === 'image-alt' || id === 'region');
+    };
+    const only = { runOnly: { type: 'tag', values: ['wcag2a', 'best-practice'] } };
+    expect(await ids({ options: only })).toEqual(['image-alt']);
+    const config = (enabled: boolean) => ({ rules: [{ id: 'image-alt', enabled }] });
+    expect(await ids({ options: only, config: config(false) })).toEqual([]);
+    expect(await ids({ options: only, config: config(true) })).toEqual(['image-alt']);
+    // Asked for by the story, it is run
+    expect(await ids({ options: { ...only, rules: { region: { enabled: true } } } })).toEqual([
+      'image-alt',
+      'region',
+    ]);
+    // Not records: as if they were not there
+    expect(await ids({ options: 'x', config: 1, rules: ['y'] })).toContain('image-alt');
+    document.body.replaceChildren();
+  }, 15_000);
 });

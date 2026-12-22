@@ -2,13 +2,12 @@
 .designs {
   display: grid;
   gap: var(--soroe-space-l);
-  height: 100%;
+  min-height: 100%;
 }
 
 .design {
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 .design iframe {
@@ -20,7 +19,10 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* In its own proportions: a column of a flex box would stretch and squeeze it */
 .design img {
+  flex: none;
+  align-self: flex-start;
   max-width: 100%;
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);

@@ -18,6 +18,7 @@ import type { MessageKey } from '../../client/locales/ja';
 import { STORY_CHANGED } from '../../coreEvents';
 import { addons, type API, h, icon, toolButton, toolMenu, types, useGlobals } from '../../manager';
 import { MEASURE_GLOBAL } from '../measure/shared';
+import { createStayOpen } from '../stayOpen';
 import {
   ADDON_ID,
   CONSOLE_EVENT,
@@ -79,26 +80,7 @@ function choice(
   );
 }
 
-/** The menu now in the toolbar: it is drawn anew on every change, and should stay open meanwhile. */
-let shown: HTMLDetailsElement | undefined;
-
-const controls = (menu: Element): HTMLElement[] => [
-  ...menu.querySelectorAll<HTMLElement>('summary, input, select'),
-];
-
-/** Keeps the menu open, and the focus in it, when a new one takes its place. */
-function keepOpen(menu: HTMLDetailsElement): void {
-  const before = shown;
-  shown = menu;
-  if (before?.open !== true) return;
-  menu.open = true;
-  const { activeElement } = document;
-  const focused =
-    activeElement instanceof HTMLElement ? controls(before).indexOf(activeElement) : -1;
-  if (focused !== -1) queueMicrotask(() => controls(menu)[focused]?.focus());
-}
-
-function RenderingTool(): HTMLElement {
+function RenderingTool(stayOpen: (menu: HTMLElement) => void): HTMLElement {
   const [globals, updateGlobals, storyGlobals] = useGlobals();
   const current = renderingOf(globals[RENDERING_GLOBAL]);
   const update = (patch: Record<string, unknown>): void => {
@@ -152,7 +134,7 @@ function RenderingTool(): HTMLElement {
   const active = Object.keys(current).length > 0;
   const summary = menu.querySelector('summary');
   if (summary !== null) setToolActive(summary, active);
-  if (menu instanceof HTMLDetailsElement && !disabled) keepOpen(menu);
+  if (!disabled) stayOpen(menu);
   return menu;
 }
 
@@ -228,10 +210,7 @@ addons.register(ADDON_ID, (api) => {
   api.on(STORY_CHANGED, () => {
     void api.setAddonState(ADDON_ID, []);
   });
-  // The canvas takes the clicks there, so the menu does not see them.
-  globalThis.addEventListener('blur', () => {
-    if (shown !== undefined) shown.open = false;
-  });
+  const stayOpen = createStayOpen();
   addons.add(`${ADDON_ID}/inspect`, {
     type: types.TOOL,
     title: 'Inspect',
@@ -244,7 +223,7 @@ addons.register(ADDON_ID, (api) => {
     title: 'Rendering',
     match: ({ viewMode }) => viewMode === 'story',
     paramKey: PARAM_KEY,
-    render: () => RenderingTool(),
+    render: () => RenderingTool(stayOpen),
   });
   addons.add(`${ADDON_ID}/panel`, {
     type: types.PANEL,
