@@ -60,6 +60,12 @@
   border-radius: var(--soroe-radius-m);
 }
 
+/* Without a color it is the browser's own gray, too light in Safari */
+.search::placeholder {
+  color: var(--soroe-text-muted);
+  opacity: 1;
+}
+
 .search:focus {
   outline: 2px solid var(--soroe-accent);
   outline-offset: -1px;

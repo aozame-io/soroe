@@ -1,5 +1,7 @@
 /** Small pieces of the preview controller. */
-import type { PreparedStory } from '../../compose';
+import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
+import { csfMeta, storyExportFor } from '../../factoryTags';
+import { rendererOptions } from '../../rendererOptions';
 import type { Args, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
@@ -32,6 +34,24 @@ export function markdownArticle(html: string): HTMLElement {
   article.className = `${s['docs']} ${s['markdown']}`;
   article.innerHTML = html;
   return article;
+}
+
+/** The story of an entry, under the id and the name that the index gives it. */
+export function prepareEntry(
+  entry: IndexEntry,
+  mod: CsfModule,
+  preview: unknown,
+  renderer: RendererModule,
+): PreparedStory {
+  const prepared = prepareStory(
+    entry.exportName,
+    storyExportFor(mod, entry),
+    csfMeta(mod),
+    preview,
+    entry.title,
+    rendererOptions(renderer),
+  );
+  return { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name };
 }
 
 /** What the manager hears about the selected story (first time, or after its args changed). */

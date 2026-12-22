@@ -5,6 +5,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
+  PlayIcon,
   ReloadIcon,
   SkipBackIcon,
   SkipForwardIcon,
@@ -24,6 +25,7 @@ import {
   LogText,
   Muted,
   PanelHead,
+  Switch,
 } from '#ui/jsx';
 
 import { isRecord } from '../../guards';
@@ -31,6 +33,7 @@ import type { PlayStatus, PlayStep } from '../channel';
 import { highlightInto } from '../highlight';
 import { t, tNodes } from '../i18n';
 import type { App } from './app';
+import { isHeld, runInteractions, setAutoplay } from './autoplay';
 import { PLAY_TONES } from './playTones';
 import { state } from './state';
 import { copy } from './ui';
@@ -167,10 +170,23 @@ export function InteractionsPanel({ app }: { app: App }) {
           status={status}
           position={steps.filter((step) => step.status !== 'pending').length}
         />
-        <Button onClick={() => app.post({ type: 'rerun' })}>
-          <Icon name={ReloadIcon} />
-          {t('Rerun')}
-        </Button>
+        {isHeld() ? (
+          <Button onClick={() => runInteractions(app)}>
+            <Icon name={PlayIcon} />
+            {t('Run')}
+          </Button>
+        ) : (
+          <Button onClick={() => app.post({ type: 'rerun' })}>
+            <Icon name={ReloadIcon} />
+            {t('Rerun')}
+          </Button>
+        )}
+        <Switch
+          checked={state.autoplay}
+          onChange={(e) => setAutoplay(app, e.currentTarget.checked)}
+        >
+          {t('Run when a story opens')}
+        </Switch>
       </div>
       <ol>
         {steps.map((step, index) => (

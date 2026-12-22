@@ -55,6 +55,8 @@ export type PlayOptions = {
   after?: (() => unknown) | undefined;
 };
 
+const pending = (label: string, depth = 0): PlayStep => ({ label, status: 'pending', depth });
+
 function finish(s: PlayStep, t0: number, error?: unknown): void {
   s.status = error === undefined ? 'passed' : 'failed';
   if (error !== undefined) s.error = message(error);
@@ -82,9 +84,7 @@ export function runPlay(
   /** While paused, what is still ahead (from the previous run) is shown greyed out. */
   const withPending = (): PlayStep[] => [
     ...snapshot(),
-    ...(options.expected ?? [])
-      .slice(steps.length)
-      .map((s) => ({ label: s.label, status: 'pending' as const, depth: s.depth ?? 0 })),
+    ...(options.expected ?? []).slice(steps.length).map((s) => pending(s.label, s.depth)),
   ];
 
   async function waitIfPaused(): Promise<void> {
@@ -211,6 +211,8 @@ export type PlayAction = Extract<ToPreview, { type: 'playControl' }>['action'];
 /** The current run plus each story's last complete run (for the pending list while paused). */
 export function createPlaySession() {
   let current: PlayRun | undefined;
+  /** Where the story on screen stands when no run is waiting: held, or its args have changed since. */
+  let position: number | undefined;
   const last = new Map<string, PlayStep[]>();
   return {
     /**
@@ -220,6 +222,12 @@ export function createPlaySession() {
     async prepare(parameters: Parameters, args: Args, hasPlay: boolean): Promise<void> {
       const api = hasPlay ? await ensureTestApi() : loadedTestApi();
       api?.resetMocks(parameters, args);
+    },
+    /** The story is shown without its play function: "forward" and "to the end" start it. */
+    hold(id: string, post: (msg: ToManager) => void): void {
+      position = 0;
+      const steps = (last.get(id) ?? []).map(({ label, depth }) => pending(label, depth));
+      post({ type: 'playStatus', id, status: 'paused', steps });
     },
     async start(
       id: string,
@@ -248,24 +256,34 @@ export function createPlaySession() {
       await run.done;
     },
     /**
-     * `next` / `end` resume the paused run. The others cancel it and return the interaction to
-     * pause before once the story is re-rendered (`undefined`: nothing to do).
+     * `next` / `end` resume the paused run. Everything else needs the story rendered again, and
+     * returns the interaction to pause before then (`undefined` in it: none). `undefined`: nothing to do.
      */
-    control(action: PlayAction, at = 0): number | undefined {
+    control(action: PlayAction, at = 0): { pauseAt: number | undefined } | undefined {
       const run = current;
-      if (run === undefined) return undefined;
-      if (action === 'next') run.next();
-      else if (action === 'end') run.end();
+      const from = run?.position ?? position;
+      if (from === undefined) return undefined;
+      if (run !== undefined && action === 'next') run.next();
+      else if (run !== undefined && action === 'end') run.end();
       else {
-        run.cancel();
-        return { start: 0, back: Math.max(0, run.position - 1), goto: Math.max(0, at) }[action];
+        run?.cancel();
+        const pauseAt = { start: 0, back: from - 1, goto: at, next: from + 1, end: undefined }[
+          action
+        ];
+        return { pauseAt: pauseAt === undefined ? undefined : Math.max(0, pauseAt) };
       }
       return undefined;
     },
-    /** Stops the current run (a new render or story replaces it). */
+    /** Stops the current run: the same story is rendered again, and can go on from where it was. */
     cancel(): void {
+      position = current?.position ?? position;
       current?.cancel();
       current = undefined;
+    },
+    /** Another story, or a docs page, comes. */
+    reset(): void {
+      this.cancel();
+      position = undefined;
     },
   };
 }
