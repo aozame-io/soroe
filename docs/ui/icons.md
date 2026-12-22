@@ -32,12 +32,55 @@ export default function Signature() {
 For Preact import from `@soroe/icons/preact`, for hono/jsx from `@soroe/icons/hono`. In React, server
 components can draw them, and then no JavaScript of the icon goes to the browser.
 
-- An icon is as large as the text around it and has its color. Give a `size` (pixels, or a CSS length) only
-  where that does not fit
-- Screen readers skip an icon, because the text next to it says it already. Where there is no text, give the icon a
-  `label`, or use an [`IconButton`](./components/buttons.md), which has its own
-- `strokeWidth` is the width of the line, 1.3 if you leave it out. Everything else you give goes to the `<svg>`: `className`,
-  `style`, `id`
+## Size, color and line
+
+Left alone, an icon follows the text around it. To change many at once, use CSS on an element around them, such as your
+theme. To change one, use its props:
+
+| Prop          | Left out                     | For all icons in an element |
+| ------------- | ---------------------------- | --------------------------- |
+| `size`        | As large as the text (`1em`) | `font-size`                 |
+| `color`       | The color of the text        | `color`                     |
+| `strokeWidth` | 1.3, on a grid of 16×16      | `--soroe-icon-stroke`       |
+
+```tsx file=src/Ratings.tsx live
+import { HeartIcon, StarIcon } from '@soroe/icons/react';
+
+export default function Ratings() {
+  return (
+    <p style={{ fontSize: 24, color: 'teal' }}>
+      <StarIcon /> <StarIcon fill="currentColor" /> <StarIcon size={40} strokeWidth={0.8} />{' '}
+      <HeartIcon label="Favorite" color="crimson" />
+    </p>
+  );
+}
+```
+
+A bolder line for the whole app:
+
+```css
+:root {
+  --soroe-icon-stroke: 1.5;
+}
+```
+
+Dark mode and the other themes need nothing more: the icons change with the text, without drawing anything again. Everything
+else you give goes to the `<svg>`: `className`, `style`, `id`.
+
+To fill a closed shape, such as a star that is chosen, pass `fill="currentColor"`. Arrows do not turn around by themselves in a
+language that is read from the right: use `scale: -1 1` in CSS with `:dir(rtl)`.
+
+## Accessibility
+
+- **Next to a text**, an icon needs nothing. Screen readers skip it, because the text says it already
+- **In a button with only an icon**, the button has the name, not the icon: `<IconButton icon={<TrashIcon />} label="Delete" />`,
+  or `aria-label` on a `<button>` of your own
+- **An icon that says something by itself**, such as a star for a favorite, gets a `label`. Say what it means, not what it
+  looks like: "Favorite", not "Star"
+- **Color**: an icon that people need to understand must have a contrast of at least 3:1 with what is behind it (WCAG 1.4.11). Do not say
+  something with the color alone
+- **Thin lines** are hard to see. At 16px, a `strokeWidth` below 1 is thinner than a pixel. Use it only for large icons
+- **High contrast**: when the system replaces the colors, the icons take those of the text, whatever their `color` prop says
 
 ## In Soroe UI
 

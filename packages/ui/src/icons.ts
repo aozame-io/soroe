@@ -107,7 +107,7 @@ export function drawIcon(markup: string, size: IconSize = 'm'): SVGSVGElement {
     viewBox: '0 0 16 16',
     fill: 'none',
     stroke: 'currentColor',
-    'stroke-width': '1.3',
+    'stroke-width': 'var(--soroe-icon-stroke, 1.3)',
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
     'aria-hidden': 'true',

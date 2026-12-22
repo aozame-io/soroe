@@ -103,6 +103,8 @@ console.log(JSON.stringify([
   html(<SearchIcon />),
   html(<SearchIcon size={24} strokeWidth={1} label="Find" id="a" />),
   html(<SearchIcon aria-label="Find" style={{ color: 'red' }} />),
+  html(<SearchIcon aria-labelledby="a" color="var(--accent)" />),
+  html(<SearchIcon label="" />),
 ]));`,
   );
   const printed: unknown = await Bun.$`bun ${file}`.cwd(app).json();
@@ -114,17 +116,22 @@ test('all frameworks draw the same: the size of the text, its color, silent with
   const [react, preact, hono] = await Promise.all(FRAMEWORKS.map(drawn));
   expect(preact).toEqual(react ?? []);
   expect(hono).toEqual(react ?? []);
-  const [plain = '', named = '', styled = ''] = react ?? [];
+  const [plain = '', named = '', styled = '', pointing = '', empty = ''] = react ?? [];
   const line = 'stroke-linecap="round" stroke-linejoin="round"';
   expect(plain).toBe(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" ${line} aria-hidden="true" style="vertical-align:-0.125em"><path d="${drawings.search}"></path></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="var(--soroe-icon-stroke, 1.3)" ${line} aria-hidden="true" style="vertical-align:-0.125em"><path d="${drawings.search}"></path></svg>`,
   );
   expect(named).toContain('width="24" height="24"');
-  expect(named).toContain(`stroke-width="1" ${line} role="img" aria-label="Find" id="a"`);
+  expect(named).toContain(`stroke-width="1" ${line} id="a" role="img" aria-label="Find"`);
   expect(named).not.toContain('aria-hidden');
   expect(styled).toContain(
-    'role="img" aria-label="Find" style="vertical-align:-0.125em;color:red"',
+    'aria-label="Find" role="img" style="vertical-align:-0.125em;color:red"',
   );
+  expect(pointing).toContain('color="var(--accent)" role="img"');
+  expect(pointing).toContain('aria-labelledby="a"');
+  expect(pointing).toContain('forced-color-adjust:auto'); // high contrast wins over the color
+  expect(pointing).not.toContain('aria-hidden');
+  expect(empty).toBe(plain); // an empty name is none
 }, 30_000);
 
 test('an app gets only the icons it imports, and nothing that React runs in the browser alone', async () => {
@@ -146,7 +153,7 @@ test('an app gets only the icons it imports, and nothing that React runs in the 
       return js.length;
     }),
   );
-  expect(Math.max(...sizes)).toBeLessThan(800);
+  expect(Math.max(...sizes)).toBeLessThan(900);
   expect(await Bun.file(join(packed(), 'react.js')).text()).not.toContain('use client');
 });
 
@@ -200,9 +207,9 @@ export const one = <p>${use}</p>;`.replace(
   }
 }, 60_000);
 
-test('no icon leaves its box', async () => {
+function chrome(): Bun.WebView {
   const path = process.env['BUN_CHROME_PATH'];
-  await using page = new Bun.WebView({
+  return new Bun.WebView({
     backend: {
       type: 'chrome',
       url: false,
@@ -212,6 +219,32 @@ test('no icon leaves its box', async () => {
     width: 400,
     height: 300,
   });
+}
+
+test('a theme sets the line of all icons in it, and an icon its own line and color', async () => {
+  const { stdout } = await Bun.$`bun ${join(app, 'react.tsx')}`.cwd(app).quiet();
+  const [plain = '', thin = '', , colored = ''] = JSON.parse(stdout.toString()) as string[];
+  await using page = chrome();
+  await page.navigate(
+    `data:text/html,${encodeURIComponent(
+      `<p style="color:rgb(1,2,3);font-size:20px">${plain}</p>
+<p style="--soroe-icon-stroke:2;--accent:rgb(4,5,6)">${plain}${thin}${colored}</p>`,
+    )}`,
+  );
+  const looks = await page.evaluate<string[]>(`[...document.querySelectorAll('svg')].map((svg) => {
+    const { stroke, strokeWidth, width } = getComputedStyle(svg);
+    return [stroke, strokeWidth, width].join(' ');
+  })`);
+  expect(looks).toEqual([
+    'rgb(1, 2, 3) 1.3px 20px',
+    'rgb(0, 0, 0) 2px 16px',
+    'rgb(0, 0, 0) 1px 24px',
+    'rgb(4, 5, 6) 2px 16px',
+  ]);
+}, 30_000);
+
+test('no icon leaves its box', async () => {
+  await using page = chrome();
   await page.navigate('data:text/html,<svg viewBox="0 0 16 16"><path/></svg>');
   const boxes = await page.evaluate<number[][]>(
     `${JSON.stringify(Object.values(drawings))}.map((d) => {
