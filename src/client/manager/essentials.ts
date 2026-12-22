@@ -60,7 +60,7 @@ function registerPanels(app: App): void {
       title: t('Controls'),
       order: 10,
       paramKey: 'controls',
-      badge: (ctx) => Object.keys(ctx.argTypes).length,
+      badge: (ctx) => Object.values(ctx.argTypes).filter((at) => at.table?.disable !== true).length,
       render: (_ctx, el) => controlsView(app, el),
     });
   }

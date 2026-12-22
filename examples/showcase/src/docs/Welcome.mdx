@@ -1,6 +1,6 @@
 import { Canvas, Meta } from '@soroe/soroe/blocks';
 
-import * as PromoStories from '../components/PromoBanner.stories';
+import * as DashboardStories from '../pages/Dashboard.stories';
 
 <Meta title="Guide/Welcome" />
 
@@ -10,7 +10,7 @@ This is the component catalog of a small coffee shop. It turns on **every bundle
 with React**, so you can try each one without installing anything. Open the **Try this** panel on a
 story: it says what to look at.
 
-<Canvas of={PromoStories.Playground} />
+<Canvas of={DashboardStories.Default} />
 
 Two menus change a language: the globe in the toolbar is for the shop's components, and the gear at
 the top of the sidebar, under Language, is for Soroe itself.
@@ -40,18 +40,21 @@ the top of the sidebar, under Language, is for Soroe itself.
 
 ## What is where
 
-| Look for                                   | Story                                                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Hover, focus and pressed at once           | <a href="#" data-sb-kind="Components/Button" data-sb-story="Every State">Button</a>         |
-| A design next to its component             | <a href="#" data-sb-kind="Components/Button" data-sb-story="Primary">Button</a>             |
-| Docs made from types and comments          | <a href="#" data-sb-kind="Components/CoffeeCard" data-sb-story="Default">CoffeeCard</a>     |
-| Data loaded before the story               | <a href="#" data-sb-kind="Components/SalesChart" data-sb-story="From Loader">SalesChart</a> |
-| Fonts, colors and contrast of an element   | Press <kbd>I</kbd> on any story and hover it                                                |
-| Routes, params and loaders                 | <a href="#" data-sb-kind="Pages/Order" data-sb-story="Items">Order</a>                      |
-| Colors, type and spacing as a page         | <a href="#" data-sb-kind="Guide/Foundations">Foundations</a>                                |
-| Catalogs of other frameworks, in one place | Vue and Svelte at the end of the sidebar                                                    |
+| Look for                                   | Story                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Hover, focus and pressed at once           | <a href="#" data-sb-kind="Components/Button" data-sb-story="Every State">Button</a>                           |
+| A design next to its component             | <a href="#" data-sb-kind="Components/Button" data-sb-story="Primary">Button</a>                               |
+| Docs made from types and comments          | <a href="#" data-sb-kind="Components/CoffeeCard" data-sb-story="Default">CoffeeCard</a>                       |
+| Data loaded before the story               | <a href="#" data-sb-kind="Components/SalesChart" data-sb-story="From Loader">SalesChart</a>                   |
+| Fonts, colors and contrast of an element   | <a href="#" data-sb-kind="Components/OrdersTable" data-sb-story="Default">OrdersTable</a>, press <kbd>I</kbd> |
+| Routes, params and loaders                 | <a href="#" data-sb-kind="Pages/Order" data-sb-story="Items">Order</a>                                        |
+| Colors, type and spacing as a page         | <a href="#" data-sb-kind="Guide/Foundations">Foundations</a>                                                  |
+| Catalogs of other frameworks, in one place | Vue and Svelte at the end of the sidebar                                                                      |
 
 Press <kbd>?</kbd> for the shortcuts, or <kbd>/</kbd> to search.
+
+The toolbar shows only the tools a story has a use for. A small addon of this catalog's own
+(`addons/tools`) does that, from `parameters.tools`.
 
 ## A smaller start
 

@@ -1,38 +1,37 @@
-import {
-  defaultConfig,
-  type TagBadgeParameters,
-} from '@soroe/soroe/addons/tag-badges/manager-helpers';
+import type { TagBadgeParameters } from '@soroe/soroe/addons/tag-badges/manager-helpers';
 import { addons } from '@soroe/soroe/manager';
 
-const sidebarAndDocs = (badge: TagBadgeParameters[number]): TagBadgeParameters[number] => ({
-  ...badge,
-  display: { ...badge.display, toolbar: false },
-});
+/** Quiet badges: gray on any background, in light and dark. */
+const style = {
+  color: 'inherit',
+  backgroundColor: 'transparent',
+  borderColor: 'currentColor',
+  opacity: 0.7,
+};
 
 addons.setConfig({
   navSize: 280,
-  panelPosition: 'right',
-  rightPanelWidth: 340,
   bottomPanelHeight: 270,
-  // Room for the addons' menus on a laptop screen: badges show in the sidebar and on docs pages
-  // (Alt+R draws the story again, Alt+F goes full screen)
-  toolbar: {
-    renderTime: { hidden: true },
-    remount: { hidden: true },
-    fullscreen: { hidden: true },
-    eject: { hidden: true },
-    copy: { hidden: true },
-  },
+  // In the sidebar only what changes how you use a component; the rest is on its docs page
   tagBadges: [
+    {
+      tags: 'deprecated',
+      badge: { text: 'Deprecated', style, tooltip: 'Do not use it in new pages.' },
+      display: { toolbar: false },
+    },
     {
       tags: { prefix: 'status' },
       badge: ({ getTagSuffix, tag }) => ({
         text: getTagSuffix(tag) === 'ready' ? 'Ready' : 'In review',
-        style: getTagSuffix(tag) === 'ready' ? 'green' : 'orange',
+        style,
         tooltip: { title: 'Design status', desc: 'A badge this project defines itself.' },
       }),
       display: { sidebar: false, toolbar: false, mdx: true },
     },
-    ...defaultConfig.map((badge) => sidebarAndDocs(badge)),
+    {
+      tags: { prefix: 'version' },
+      badge: ({ getTagSuffix, tag }) => ({ text: getTagSuffix(tag) ?? '', style }),
+      display: { sidebar: false, toolbar: false, mdx: true },
+    },
   ] satisfies TagBadgeParameters,
 });

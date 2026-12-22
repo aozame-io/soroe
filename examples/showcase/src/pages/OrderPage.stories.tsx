@@ -11,10 +11,13 @@ const meta = {
   component: OrderPage,
   decorators: [withRouter],
   parameters: {
-    reactRouter: reactRouterParameters({
-      location: { pathParams: { orderId: '1042' } },
-      routing: { path: '/orders/:orderId', loader: () => order },
-    }),
+    reactRouter: {
+      ...reactRouterParameters({
+        location: { pathParams: { orderId: '1042' } },
+        routing: { path: '/orders/:orderId', loader: () => order },
+      }),
+      disable: false,
+    },
     tryThis: {
       feature: 'Pages that need a router',
       steps: [

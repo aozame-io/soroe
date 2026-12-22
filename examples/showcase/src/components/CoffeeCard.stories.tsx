@@ -13,6 +13,8 @@ const meta = {
   tags: ['status:review'],
   args: { coffee: sunrise, onAdd: fn() },
   parameters: {
+    tools: ['locale', 'inspect'],
+    devtools: { disable: false },
     tryThis: {
       feature: 'Objects as controls, and generated docs',
       steps: [
