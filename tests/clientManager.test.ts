@@ -585,6 +585,24 @@ describe('manager', () => {
     expect(tabs().some((t) => t.startsWith('Controls'))).toBe(true);
   });
 
+  test('parameters.docs.codePanel: false hides the Code tab', () => {
+    const shown = (docs?: Record<string, unknown>): boolean => {
+      fromPreview({
+        type: 'storyPrepared',
+        id: 'components-button--secondary',
+        args: ARGS,
+        initialArgs: ARGS,
+        argTypes: ARG_TYPES,
+        parameters: docs === undefined ? {} : { docs },
+        storyGlobals: {},
+      });
+      return $$('.soroe-tab').some((t) => t.textContent === 'Code');
+    };
+    expect(shown({ codePanel: false })).toBe(false);
+    expect(shown({ codePanel: true })).toBe(true);
+    expect(shown()).toBe(true);
+  });
+
   test('Code tab shows and copies the source', async () => {
     fromPreview({
       type: 'argsUpdated',

@@ -11,6 +11,15 @@ test.describe('addon-docs', () => {
     await expect(docs).toContainText('Something went wrong.');
   });
 
+  test('should render a story with inline: false in an iframe', async ({ catalog }) => {
+    await catalog.open('vanilla', 'path=/docs/html-alert--docs');
+    const frame = catalog.docsRoot().locator('iframe[title="Toast"]');
+    await expect(frame).toBeVisible();
+    await expect(frame.contentFrame().getByRole('alert')).toContainText('Copied to the clipboard.');
+    const box = await frame.boundingBox();
+    expect(box?.height).toBe(120);
+  });
+
   test('should add autodocs only to components tagged "autodocs"', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-badge--info');
     await expect(catalog.sidebarItem('components-badge--info')).toBeVisible();
