@@ -108,6 +108,12 @@ test('a component brings its own styles, and not those of the others', async () 
   expect(css).toContain('.soroe-button-btn');
   expect(css).toContain('--soroe-accent:');
   expect(css).not.toContain('.soroe-table');
+  expect(css).not.toContain('.soroe-field');
+  // Each component from its own file, else a bundler has to look into them all
+  const index = await Bun.file(join(app, 'node_modules/@soroe/ui/react/index.js')).text();
+  expect(
+    index.split('\n').filter((line) => !/^(?:export \{.+\} from '\.\/[^']+';)?$/u.test(line)),
+  ).toEqual([]);
 });
 
 test('a component brings only the icons it draws itself', async () => {

@@ -24,7 +24,7 @@ pathIgnorePatterns = ["examples/**", "e2e/**", "bench/**"]
 coveragePathIgnorePatterns = [
   "tests/**",
   "packages/*/tests/**",
-  "packages/ui/jsx/stories/**",
+  "packages/ui-catalog/**",
   "examples/**",
   "../**",
   "node_modules/**",

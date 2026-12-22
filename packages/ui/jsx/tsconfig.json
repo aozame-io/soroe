@@ -5,12 +5,6 @@
   "compilerOptions": {
     "jsxImportSource": "preact"
   },
-  "include": [
-    ".",
-    "soroe.config.ts",
-    ".soroe/preview.ts",
-    "../tests/fixtures/*.tsx",
-    "../../../types"
-  ],
+  "include": [".", "../tests/fixtures/*.tsx", "../../../types"],
   "exclude": ["runtime.react.ts", "runtime.hono.ts"]
 }

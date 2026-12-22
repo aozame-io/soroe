@@ -15,7 +15,11 @@ export default {
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
   // packages/ui の `#jsx/*` は、JSX の変換が作る import だけが使う
-  ignoreIssues: { 'package.json': ['subpaths'], 'packages/ui/package.json': ['subpaths'] },
+  ignoreIssues: {
+    'package.json': ['subpaths'],
+    'packages/ui/package.json': ['subpaths'],
+    'packages/ui-catalog/package.json': ['subpaths'],
+  },
   workspaces: {
     // 本体（soroe）
     '.': {
@@ -104,31 +108,31 @@ export default {
     'packages/addon-baseline': { ignoreDependencies: ['@soroe/soroe'] },
     // MDX アドオン。preset は soroe が addons の名前から `<name>/preset` を解決して読む（exports にある）
     'packages/addon-mdx': {},
-    // デザインシステム。カタログの設定・preview・ストーリー・MDX は CLI が実行時にパスで読む。
-    // src は本体の画面が使う部品なので、外から使う入口は index.ts だけ
+    // デザインシステム。src は本体の画面が使う部品なので、外から使う入口は index.ts だけ
     'packages/ui': {
       // jsx/ は build.ts がパスで読み、tests/fixtures は jsx.test.ts がパスで束ねる
       entry: [
-        'soroe.config.ts',
-        '.soroe/preview.ts',
-        'stories/*.stories.ts',
-        'docs/*.mdx',
         'build.ts',
-        'jsx/index.ts',
-        'jsx/soroe.config.ts',
-        'jsx/.soroe/preview.ts',
-        'jsx/stories/*.stories.tsx',
         'jsx/runtime.*.ts',
-        // jsx/bunfig.toml の plugins からパスで読まれる
-        'jsx/preactPlugin.ts',
-        'jsx/react/reactPlugin.ts',
-        'jsx/react/soroe.config.ts',
-        'jsx/react/.soroe/preview.ts',
         'types.ts',
         'tests/fixtures/*.ts',
         // pack.test.ts がほかの場所に写して、利用者のアプリとして束ねる
         'tests/fixtures/reactApp/main.tsx',
       ],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // そのカタログ。設定・preview・ストーリー・MDX は CLI が実行時にパスで読み、プラグインは bunfig.toml から読まれる
+    'packages/ui-catalog': {
+      entry: [
+        '**/soroe.config.ts',
+        '**/.soroe/preview.ts',
+        '**/stories/*.stories.{ts,tsx}',
+        '**/docs/*.mdx',
+        '{preactPlugin,react/reactPlugin}.ts',
+        '**/runtime*.ts',
+      ],
+      // soroe.config.ts の addons に、名前で書く
+      ignoreDependencies: ['@soroe/addon-a11y', '@soroe/addon-mdx'],
       project: ['**/*.{ts,tsx}'],
     },
     // アイコン。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）

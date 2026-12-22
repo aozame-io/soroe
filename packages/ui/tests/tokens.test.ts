@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { create, themes } from '../../../src/theming';
-import { parseBlocks, resolveToken, tokensOf, type Theme } from '../docs/readTokens';
-import { TOKENS } from '../docs/tokenNames';
+import { parseBlocks, resolveToken, tokensOf, type Theme } from '../../ui-catalog/docs/readTokens';
+import { TOKENS } from '../../ui-catalog/docs/tokenNames';
 
 const read = (file: string): Promise<string> =>
   Bun.file(join(import.meta.dir, '../src/tokens', file)).text();
