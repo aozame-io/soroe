@@ -20,6 +20,7 @@ npm view @soroe/soroe dist-tags
 
 尚未发布到 npm：
 
+- [在文档和说明中搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)：侧边栏的搜索还能找到 MDX 和 Markdown 页面的文字、组件、属性和标签，点击即可打开对应位置
 - [Soroe UI](./ui/index.md)：Soroe 自己的界面所使用的组件，可用于 React、Preact 和 hono/jsx 应用，包名为 `@soroe/ui`
 - 同样可用于这三个框架的[图标](./ui/icons.md)，每个图标是一个组件，包名为 `@soroe/icons`
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
@@ -31,6 +32,7 @@ npm view @soroe/soroe dist-tags
 - [颜色拾取器](./essentials/color-picker.md)：同时显示匹配的 CSS 变量和对比度
 - [手机和平板电脑](./get-started/browse-stories.md#phones-and-tablets)：可从底部栏打开侧边栏和插件面板，触摸屏上的按钮更大
 - 目录中的所有操作都可以只用[键盘](./get-started/browse-stories.md)完成：从侧边栏的方向键，到[高亮元素](./essentials/highlight.md)的菜单
+- 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - MDX 中[指向其他页面的链接](./writing-docs/mdx.md#links-to-other-pages)：写作 `?path=/docs/…`
 - 目录界面采用新字体，并可[换成自己的字体](./configure/theming.md#fonts)
 
@@ -127,4 +129,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 86893427483c -->
+<!-- translated from: 984808c1a30c -->

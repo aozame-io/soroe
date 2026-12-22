@@ -16,10 +16,12 @@ import {
   type Ref,
   type RefEntry,
 } from '../../refs';
+import type { SearchPart } from '../../search/parts';
 import type { IndexEntry } from '../../types';
 import { getConfig } from './registry';
 import type { RootRules } from './sidebarTree';
 import { state } from './state';
+import { fetchParts } from './textSearch';
 import { iframe } from './ui';
 import { previewSrc } from './urlParams';
 
@@ -128,6 +130,18 @@ export function refIndexEntries(): IndexEntry[] {
 
 export function refEntryOf(id: string | undefined): RefEntry | undefined {
   return id === undefined ? undefined : lookup.get(id);
+}
+
+/** What the search finds in the texts of the composed catalogs, with their entries' ids here. */
+export async function refSearchParts(): Promise<SearchPart[]> {
+  const loaded = refs.filter((ref) => composed.some((e) => e.id.startsWith(`${ref.id}_`)));
+  const found = await Promise.all(
+    loaded.map(async (ref) => {
+      const parts = await fetchParts(ref.url, { credentials: 'omit', headers: refHeaders(ref) });
+      return parts.map(({ kind, id, name, text }) => ({ kind, id: `${ref.id}_${id}`, name, text }));
+    }),
+  );
+  return found.flat();
 }
 
 /** While a ref entry is selected, messages in the canvas are not from our preview. */

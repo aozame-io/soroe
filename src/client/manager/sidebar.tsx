@@ -16,6 +16,8 @@ export type SidebarProps = SidebarRows & {
   plainGroups?: ReadonlySet<string> | undefined;
   selectedId: string | undefined;
   expanded: ReadonlySet<string>;
+  /** The search found something elsewhere, or still looks: no "No stories match". */
+  foundElsewhere?: boolean | undefined;
 };
 
 /** What the rows are drawn from, kept while it is the same: `Tree` then leaves the rows alone. */
@@ -52,7 +54,7 @@ const nameId = ({ n }: SidebarEntry): string => rowId(n);
 export function Sidebar({ p }: { p: SidebarProps }) {
   const { rows, items, drawRow } = drawnFrom(p);
   if (items.length === 0)
-    return (
+    return p.matches !== null && p.foundElsewhere === true ? null : (
       <Empty>
         {p.matches === null
           ? t('No stories found. Check the "stories" globs in your config.')

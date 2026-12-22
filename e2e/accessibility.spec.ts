@@ -80,6 +80,12 @@ const SCREENS: Record<string, Screen> = {
       await expect(catalog.page.getByText('No stories match').first()).toBeVisible();
     },
   },
+  'a search with results in docs and descriptions': {
+    open: async (catalog) => {
+      await catalog.search().fill('icon');
+      await expect(catalog.page.getByRole('region', { name: /In docs/u })).toBeVisible();
+    },
+  },
   'a list of the toolbar': {
     open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
   },

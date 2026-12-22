@@ -10,6 +10,7 @@ import { currentLocale, setLocale } from '../i18n';
 import { fetchIndex, shareIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
+import { belowTree } from './belowTree';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { renderCompare } from './compare';
 import { managerContext } from './context';
@@ -19,13 +20,12 @@ import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
 import { applyManagerConfig, applyUrlLayout } from './managerLayout';
-import { handlePreviewMessage, requestSelected } from './messages';
+import { handlePreviewMessage, requestSelected, resetStoryState } from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
 import { listenToResizer } from './panelResizer';
 import { keepTabsInRow } from './panelTabsOverflow';
-import { RefLogins } from './refLogin';
 import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
@@ -41,27 +41,14 @@ import { config, state, store } from './state';
 import { sidebarIndex } from './tagFilter';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
+import { refreshTexts } from './textResults';
 import { renderToolbar } from './toolbarDraw';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
-import { readUrl, syncUrl, urlArgsApplied } from './url';
+import { readUrl, syncUrl } from './url';
 import { layoutParams } from './urlParams';
 import { listenToViewport } from './viewportResize';
 
 import row from './tree.module.css';
-
-function resetStoryState(): void {
-  urlArgsApplied();
-  state.args = {};
-  state.initialArgs = {};
-  state.argTypes = {};
-  state.actions = [];
-  state.play = undefined;
-  state.a11y = undefined;
-  state.storyGlobals = {};
-  state.source = undefined;
-  state.error = undefined;
-  state.renderMs = undefined;
-}
 
 /** The story whose ancestors were last expanded in the sidebar. */
 let revealed: string | undefined;
@@ -111,10 +98,13 @@ const app: App = {
     renderReviewChrome(app);
     renderChangesButton(app);
     renderTestWidget(app);
+    const data = sidebarData();
+    const below = belowTree(app, data.index, () => void onSignedIn());
     drawSidebar(
       sidebarBody,
       {
-        ...sidebarData(),
+        ...data,
+        foundElsewhere: below.foundElsewhere,
         options: getConfig().sidebar,
         plainGroups: refTitles(),
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
@@ -131,7 +121,7 @@ const app: App = {
           app.renderSidebar();
         },
       },
-      state.query === '' ? jsx(RefLogins, { onSignedIn: () => void onSignedIn() }) : null,
+      below.after,
     );
   },
   renderPanel: () => {
@@ -225,6 +215,7 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
     state.previewReady = false;
     iframe.contentWindow?.location.reload();
   }
+  void refreshTexts(app);
   // The canvas itself is hot-reloaded by Bun's dev server; only the sidebar needs refreshing here.
   if (msg['indexChanged'] !== true) return;
   await loadIndex();

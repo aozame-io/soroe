@@ -23,6 +23,8 @@ export default defineConfig({
 - `expanded: false` starts the ref collapsed in the sidebar.
 - The other catalog must allow cross-origin requests for its `index.json` (or `stories.json` for
   Storybook 6). The Soroe dev server and `soroe preview` already do.
+- The search also looks in the ref's docs and descriptions when it is a Soroe build with a
+  `soroe-search.json` (added after 0.0.3) that can be read without signing in.
 - The canvas loads the ref's own `iframe.html`. Panels such as Controls belong to that catalog: the
   panel offers a link to open the story there.
 - A ref that cannot be loaded is left out of the sidebar, with a warning in the browser console.

@@ -72,6 +72,21 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
     });
 
+    test('finds text of docs pages, and opens the page there with the words marked', async ({
+      catalog,
+    }) => {
+      await catalog.search().fill('危ない');
+      const result = catalog.page.getByRole('link', { name: '使い分け' });
+      await expect(result).toContainText('危ないことをするボタンは');
+      await result.click();
+      await expect(catalog.page).toHaveURL(/path=\/docs\/components-button--docs/u);
+      const text = catalog.preview().getByText('危ないことをするボタンは');
+      await expect(text).toBeInViewport();
+      const marked = (): Promise<number | undefined> =>
+        text.evaluate(() => CSS.highlights.get('soroe-search')?.size);
+      await expect.poll(marked).toBe(1);
+    });
+
     test('shows an empty state when nothing matches', async ({ catalog }) => {
       await catalog.search().fill('no-such-story-xyz');
       await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);

@@ -13,6 +13,7 @@ catalog-static/
 ├── index.html       the catalog UI
 ├── iframe.html      the preview (where stories render)
 ├── index.json       the story index (Storybook's v5 format)
+├── soroe-search.json  the texts that the search looks in
 ├── manifests/       components and docs for AI agents (../ai/manifests.md)
 ├── services/        the details the manifests point to
 └── assets/          every other file, with a content hash in its name
@@ -21,7 +22,7 @@ catalog-static/
 - 故事按文件拆分，打开时才加载。无障碍检查器（axe-core，约 680 KB）是单独的文件，只在运行检查时加载。
 - JavaScript 和 CSS 会经过压缩和 tree shaking。不会输出 source map。
 - 相同的源代码总是生成相同的文件名，因此 `assets/` 可以永久缓存
-  （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、`manifests/` 和
+  （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、`soroe-search.json`、`manifests/` 和
   `services/` 请以 `no-cache` 提供。`soroe preview` 使用的正是这些响应头。
 - 传输压缩（gzip、brotli）由托管服务负责。
 
@@ -61,4 +62,4 @@ jobs:
 
 其他目录可以通过[组合](./composition.md)把你的目录加入它们的侧边栏：提供 `index.json` 就是为了这个用途。
 
-<!-- translated from: 5632ed2ce22c -->
+<!-- translated from: 3c3d77777880 -->

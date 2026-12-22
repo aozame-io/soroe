@@ -22,8 +22,9 @@ const MAX_ACTIONS = 200;
 /** Asks the preview to show the selected story, applying args from the URL once. */
 export function requestSelected(app: App, includeDiff: boolean): void {
   if (state.selectedId === undefined) return;
-  const { urlArgs } = state;
+  const { urlArgs, reveal } = state;
   state.urlArgs = undefined;
+  state.reveal = undefined;
   app.post({
     type: 'selectStory',
     id: state.selectedId,
@@ -32,7 +33,23 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     ...(urlArgs === undefined ? {} : { urlArgs }),
     globals: state.globals,
     locale: currentLocale(),
+    ...(reveal?.id === state.selectedId ? { reveal } : {}),
   });
+}
+
+/** Another entry is selected: nothing is known of its story yet. */
+export function resetStoryState(): void {
+  urlArgsApplied();
+  state.args = {};
+  state.initialArgs = {};
+  state.argTypes = {};
+  state.actions = [];
+  state.play = undefined;
+  state.a11y = undefined;
+  state.storyGlobals = {};
+  state.source = undefined;
+  state.error = undefined;
+  state.renderMs = undefined;
 }
 
 function logAction(msg: Extract<ToManager, { type: 'action' }>): void {

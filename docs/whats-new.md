@@ -22,6 +22,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [Search in docs and descriptions](./get-started/browse-stories.md#search-in-docs-and-descriptions): the sidebar's search
+  also finds the text of MDX and Markdown pages, components, props and tags, and opens the page at that place
 - [Soroe UI](./ui/index.md), the components that Soroe's own screens are built with, for your React, Preact and hono/jsx
   apps, as the package `@soroe/ui`
 - [Icons](./ui/icons.md) for the same three, one component each, as the package `@soroe/icons`
@@ -37,6 +39,7 @@ Not on npm yet:
   the addon panel, and larger buttons on touch screens
 - [The keyboard](./get-started/browse-stories.md) reaches everything in the catalog, from the arrow keys in the
   sidebar to the menus of [highlighted elements](./essentials/highlight.md)
+- A search that shows thousands of stories, and a sidebar with all of them open, appear at once
 - [Links to other pages](./writing-docs/mdx.md#links-to-other-pages) in MDX, written as `?path=/docs/…`
 - A new typeface for the catalog UI, and [how to use your own fonts](./configure/theming.md#fonts)
 
