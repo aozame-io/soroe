@@ -52,6 +52,8 @@ describe('experimental_indexers', () => {
       name: 'Second One',
       title: 'deep/A',
       importPath: 'virtual:lines?SecondOne',
+      type: 'story',
+      subtype: 'story',
       tags: ['dev', 'test', 'manifest', 'line', 'autodocs'],
     });
     expect(index.entries['deep-a--docs']?.tags).toEqual([

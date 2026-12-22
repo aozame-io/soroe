@@ -119,6 +119,13 @@ describe('update story', () => {
     ).toBe("export const A = { args: { ['l']: 1, 'm': 2, n: 3 } };");
   });
 
+  test('code that only reads the args of the story does not get in the way', () => {
+    const reads = "export const B = { args: { l: A.args.l, m: A.args['l'].length } };\n";
+    expect(update(`export const A = { args: { l: 'x' } };\n${reads}`, { l: 'y' })).toBe(
+      `export const A = { args: { l: 'y' } };\n${reads}`,
+    );
+  });
+
   test.each([
     ['export const A = { args: { l: 0, ...B.args } };', /spread after it/u],
     ['export const A = { args: { l: 0, [k]: 1 } };', /could override/u],

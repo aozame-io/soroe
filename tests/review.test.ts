@@ -182,6 +182,7 @@ Above these three lines, first answer the user's request, such as what you chang
     const { port } = new URL(origin);
     const bad = await tools('-p', port, 'review', 'create', '--input', '{"title":"x"}');
     expect(bad.code).toBe(1);
+    expect(bad.out).toStartWith('Invalid arguments for `bunx soroe tools review create`:');
     expect(bad.out).toContain('`description`: required');
     const res = await fetch(`${origin}/__soroe/review`, { method: 'POST', body: '{' });
     expect(res.status).toBe(400);

@@ -1,118 +1,28 @@
 /** The dev server's side of the sidebar's test widget, with a stand-in for the test process. */
-import { afterAll, beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import type { StoryResult } from '../src/client/preview/recorder';
-import { loadConfig, type ResolvedConfig } from '../src/config';
-import { buildIndex } from '../src/indexer';
-import { serverStatuses } from '../src/serverChannel';
-import { testWidget } from '../src/testWidget/controller';
 import { readSettings, saveSettings } from '../src/testWidget/files';
-import type { spawnTests } from '../src/testWidget/spawn';
+import { a11yOutcome, coverageSummary, toTestCommand } from '../src/testWidget/state';
 import {
-  a11yOutcome,
-  coverageSummary,
-  toTestCommand,
-  type TestWidgetState,
-} from '../src/testWidget/state';
-import type { WorkerMessage, WorkerOptions } from '../src/testWidget/worker';
-import type { StoryIndex } from '../src/types';
+  last,
+  nextRun,
+  project,
+  result,
+  root,
+  runs,
+  states,
+  summary,
+  until,
+  setupWidget,
+  values,
+  violation,
+  waitFor,
+  widget,
+} from './testWidgetRuns';
 
-const root = await mkdtemp(join(tmpdir(), 'soroe-widget-'));
-let config: ResolvedConfig;
-let index: StoryIndex;
-
-const result = (id: string, more: Partial<StoryResult> = {}): StoryResult => ({
-  id,
-  status: 'passed',
-  ms: 1,
-  steps: [],
-  a11y: [],
-  a11yMode: 'off',
-  ...more,
-});
-const violation = { id: 'image-alt', impact: 'critical', help: '', helpUrl: '', nodes: [] };
-
-type FakeRun = {
-  options: WorkerOptions;
-  send: (msg: WorkerMessage) => void;
-  cancelled: boolean;
-  exit: () => void;
-};
-const runs: FakeRun[] = [];
-const spawn: typeof spawnTests = (options, send) => {
-  const { promise, resolve } = Promise.withResolvers<undefined>();
-  const run: FakeRun = { options, send, cancelled: false, exit: () => resolve(undefined) };
-  runs.push(run);
-  return {
-    exited: promise,
-    cancel: () => {
-      run.cancelled = true;
-      run.exit();
-    },
-  };
-};
-const summary = { passed: 1, failed: 0, skipped: 0, results: [] };
-
-const states: TestWidgetState[] = [];
-const last = (): TestWidgetState | undefined => states.at(-1);
-const widget = (o: { load?: () => Promise<never> } = {}) =>
-  testWidget({
-    load: o.load ?? (async () => ({ config, index })),
-    overrides: {},
-    broadcast: (msg) => {
-      states.push(msg.state);
-    },
-    spawn,
-  });
-/** Waits for something that takes a few turns of the event loop. */
-const waitFor = async (done: () => boolean | Promise<boolean>): Promise<void> => {
-  if (await done()) return;
-  await Bun.sleep(1);
-  await waitFor(done);
-};
-/** The run started last, once its process is there. */
-const nextRun = async (count: number): Promise<FakeRun> => {
-  await waitFor(() => runs.length >= count);
-  const run = runs.at(-1);
-  if (run === undefined) throw new Error('no run');
-  return run;
-};
-const until = async (status: TestWidgetState['status']): Promise<void> => {
-  await waitFor(() => last()?.status === status);
-};
-const values = (typeId: string): Record<string, string | undefined> =>
-  Object.fromEntries(
-    Object.entries(serverStatuses().getState()).map(([id, byType]) => [id, byType[typeId]?.value]),
-  );
-
-beforeAll(async () => {
-  const files = {
-    'soroe.config.js':
-      "export default { renderer: 'vanilla', stories: ['src/*.stories.js'], preview: 'preview.js' };",
-    'preview.js': "import './theme.css';\nexport default {};",
-    'theme.css': 'body { margin: 0 }',
-    'src/a.js': 'export const a = 1;',
-    'src/A.stories.js': `import { a } from './a.js';
-export default { title: 'A' };
-export const One = { render: () => String(a) };
-export const Two = { render: () => 'two' };
-export const Off = { tags: ['!test'], render: () => '' };`,
-    'src/B.stories.js': "export default { title: 'B' };\nexport const One = { render: () => 'b' };",
-  };
-  await Promise.all(Object.entries(files).map(([path, text]) => Bun.write(join(root, path), text)));
-  config = await loadConfig(root);
-  ({ index } = await buildIndex(config));
-  for (const method of ['log', 'warn', 'error'] as const)
-    spyOn(console, method).mockImplementation(() => undefined);
-});
-beforeEach(() => {
-  runs.length = 0;
-  states.length = 0;
-});
-afterAll(() => rm(root, { recursive: true, force: true }));
+setupWidget();
+const { config } = project;
 
 test('commands of a page are checked', () => {
   expect(toTestCommand('run')).toBeUndefined();
@@ -175,7 +85,8 @@ test('a run of everything reports progress, statuses and coverage', async () => 
   expect(values('storybook/a11y')['a--one']).toBe('status-value:warning');
   expect(runs).toHaveLength(1);
   w.receive({ action: 'clear' });
-  expect(last()?.run.coverage).toBeUndefined();
+  // only the coverage goes; nothing runs again
+  expect(last()).toMatchObject({ status: 'succeeded', run: { total: 2, coverage: undefined } });
   // the checkboxes are back after a restart, once they are on disk (saving does not hold up the run)
   await waitFor(async () => {
     const { coverage: isSaved } = await readSettings(config);

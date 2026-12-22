@@ -43,6 +43,9 @@ export const Dialog = {
     return '<p>with a dialog</p>';
   },
 };
+export const Globals = {
+  render: (args, { globals }) => \`<p>\${globals.theme ?? 'no theme'}</p>\`,
+};
 export const Broken = {
   render: () => {
     throw new Error('render broke');
@@ -87,6 +90,15 @@ describe('inspect (headless Chrome)', () => {
     expect(dialog.out).toEndWith(
       '```html\n<p>with a dialog</p>\n<div role="dialog" aria-label="Hello">Hi</div>\n```',
     );
+    const themed = await tools(
+      'inspect',
+      'dom',
+      '--storyId',
+      'form--globals',
+      '--globals',
+      '{"theme":"dark"}',
+    );
+    expect(themed.out).toEndWith('```html\n<p>dark</p>\n```');
     const broken = await tools('inspect', 'dom', '--storyId', 'form--broken');
     expect(broken.out).toBe(
       '# Form / Broken (`form--broken`)\n\n**The story failed:** render broke\n\nThe story put no HTML on the page.',

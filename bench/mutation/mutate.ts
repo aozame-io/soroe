@@ -6,7 +6,10 @@
  * a dropped call, `return x` → `return undefined`, a string emptied, a number off by one), picks
  * `MAX` of them at random (fixed seed, so reruns pick the same ones), writes each into the file in
  * turn and runs the test files that import it (directly or through other src files) with
- * `bun test --bail`. A mutant the tests still pass on "survived": either a gap in the tests or a
+ * `bun test --bail`. Of those, only the ones that execute the changed line are run: the first time,
+ * each test file runs once with coverage (kept under $WORK until a file in src or tests changes).
+ * Coverage doesn't see other processes, so tests that start one (the CLI, Chrome) are always run too,
+ * last. A mutant the tests still pass on "survived": either a gap in the tests or a
  * change that makes no difference (a cache size, a fast path). Read the survivors, not the score.
  *
  * The file is changed **in place** and put back after each mutant (also on Ctrl+C), so don't edit
@@ -18,18 +21,19 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
+const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
+
 /** TypeScript (for its parser): the checkout's copy, else one installed once under $WORK. */
 async function loadTypeScript(): Promise<typeof import('typescript')> {
   try {
     return (await import('typescript')).default;
   } catch {
-    const work = process.env['WORK'] ?? '/tmp/soroe-mutation';
-    mkdirSync(work, { recursive: true });
-    if (!existsSync(join(work, 'node_modules/typescript/package.json'))) {
-      writeFileSync(join(work, 'package.json'), '{"private":true}');
-      Bun.spawnSync(['bun', 'add', '--exact', 'typescript@5.9.3'], { cwd: work });
+    mkdirSync(WORK, { recursive: true });
+    if (!existsSync(join(WORK, 'node_modules/typescript/package.json'))) {
+      writeFileSync(join(WORK, 'package.json'), '{"private":true}');
+      Bun.spawnSync(['bun', 'add', '--exact', 'typescript@5.9.3'], { cwd: WORK });
     }
-    return (await import(join(work, 'node_modules/typescript/lib/typescript.js'))).default;
+    return (await import(join(WORK, 'node_modules/typescript/lib/typescript.js'))).default;
   }
 }
 const ts = await loadTypeScript();
@@ -157,8 +161,65 @@ function testsFor(target: string): string[] {
     .toSorted();
 }
 
+/** Tests that run src code where coverage can't see it: another process, or a page in Chrome. */
+const OTHER_PROCESS = /Bun\.spawn|Bun\.\$|child_process|spawnSync|WebView|runStories|src\/cli\b/u;
+
+/** For one src file: how often each test file executed each line of it. */
+type Hits = Map<string, Map<number, number>>;
+
+function hitsOf(target: string, tests: string[]): Hits {
+  const hash = new Bun.CryptoHasher('sha256');
+  for (const d of ['src', 'tests'])
+    for (const f of [...new Bun.Glob(`${d}/**/*`).scanSync(ROOT)].toSorted())
+      hash.update(f).update(readFileSync(join(ROOT, f)));
+  const dir = join(WORK, 'coverage', hash.digest('hex').slice(0, 16));
+  mkdirSync(dir, { recursive: true });
+  return new Map(
+    tests.map((test) => {
+      const kept = join(dir, `${test.replaceAll('/', '_')}.lcov`);
+      if (!existsSync(kept)) {
+        // bunfig.toml's coverageDir wins over the flag, so the report is moved from there
+        Bun.spawnSync(
+          [
+            'bun',
+            'test',
+            '--isolate',
+            '--timeout',
+            '20000',
+            '--coverage',
+            '--coverage-reporter',
+            'lcov',
+            test,
+          ],
+          { cwd: ROOT, stdout: 'ignore', stderr: 'ignore' },
+        );
+        writeFileSync(kept, readFileSync(join(ROOT, 'coverage/lcov.info')));
+      }
+      const [, part = ''] = readFileSync(kept, 'utf8').split(`SF:${target}\n`);
+      const lines = part.slice(0, part.indexOf('end_of_record')).matchAll(/^DA:(\d+),(\d+)/gmu);
+      return [test, new Map([...lines].map((m) => [Number(m[1]), Number(m[2])]))] as const;
+    }),
+  );
+}
+
+/** The test files that can notice a change on `line`, in the order to run them. */
+function testsReaching(line: number, tests: string[], hits: Hits): [string[], string[]] {
+  // a line coverage says nothing about (the middle of a long expression): any test that ran the file
+  const known = [...hits.values()].some((lines) => lines.has(line));
+  const reaches = (test: string): boolean => {
+    const lines = hits.get(test) ?? new Map<number, number>();
+    return known ? (lines.get(line) ?? 0) > 0 : lines.size > 0;
+  };
+  const near = tests.filter(reaches);
+  const other = tests.filter(
+    (t) => !near.includes(t) && OTHER_PROCESS.test(readFileSync(join(ROOT, t), 'utf8')),
+  );
+  return [near, other];
+}
+
 function run(tests: string[]): boolean {
-  const r = Bun.spawnSync(['bun', 'test', '--isolate', '--bail', ...tests], {
+  if (tests.length === 0) return true;
+  const r = Bun.spawnSync(['bun', 'test', '--isolate', '--bail', '--timeout', '20000', ...tests], {
     cwd: ROOT,
     stdout: 'ignore',
     stderr: 'ignore',
@@ -184,6 +245,7 @@ for (const rel of process.argv.slice(2)) {
     );
     continue;
   }
+  const hits = hitsOf(rel, tests);
   const all = mutantsOf(rel, code);
   let seed = 42;
   const random = (): number =>
@@ -199,7 +261,9 @@ for (const rel of process.argv.slice(2)) {
   try {
     for (const m of picked.toSorted((a, b) => a.start - b.start)) {
       writeFileSync(file, code.slice(0, m.start) + m.text + code.slice(m.end));
-      if (run(tests)) survived.push({ ...m, source: code.split('\n')[m.line - 1]?.trim() ?? '' });
+      const [near, other] = testsReaching(m.line, tests, hits);
+      if (run(near) && run(other))
+        survived.push({ ...m, source: code.split('\n')[m.line - 1]?.trim() ?? '' });
     }
   } finally {
     restore();

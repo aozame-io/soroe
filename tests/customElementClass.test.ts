@@ -72,6 +72,39 @@ describe('reading a class', () => {
     expect(rows['when']?.table?.defaultValue).toEqual({});
   });
 
+  test('types in parentheses, and unions of a literal with a wider type', () => {
+    const rows = cemArgTypes(
+      read(`
+        class A extends HTMLElement {
+          @property() size: ('s' | 'm') | ('l' | undefined);
+          @property() open: 'auto' | string;
+          @property() handler: Function;
+          @property() maybe: ((a: string) => void) | undefined;
+          @property() make: new () => Date;
+          @property() either: (a: 'x' | 'y') => 1 | 2;
+          @property() mode: 'off' | (() => void);
+          @property() grid: (1 | 2)[];
+        }
+        customElements.define('x-u', A);
+      `),
+    );
+    const kinds = Object.entries(rows).map(([k, { type, control, options }]) => {
+      const name = typeof type === 'object' ? type.name : type;
+      return [k, [name, ...(control === undefined ? [] : [control, options])]];
+    });
+    expect(Object.fromEntries(kinds)).toEqual({
+      size: ['enum'],
+      open: ['string'],
+      handler: ['function'],
+      maybe: ['function'],
+      make: ['function'],
+      either: ['function'],
+      mode: ['other', false, undefined],
+      grid: ['array', { type: 'multi-select' }, [1, 2]],
+    });
+    expect(rows['size']?.type).toEqual({ name: 'enum', value: ['s', 'm', 'l'] });
+  });
+
   test('members that look odd: overloads, static blocks, computed names, regular expressions', () => {
     const d = read(`
       const Sheet = {};

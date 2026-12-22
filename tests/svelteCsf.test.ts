@@ -14,6 +14,7 @@ import { createContext } from '../src/storyContext';
 import { compileSvelteStories, isStoriesFile } from '../src/svelteCsf/compile';
 import { svelteCsfSnippet } from '../src/svelteCsf/source';
 import { flush, setupDom } from './dom';
+import { pick } from './helpers';
 import { useSvelteClient } from './svelteClient';
 import { factory, file, parse } from './svelteCsfFiles';
 
@@ -96,6 +97,7 @@ describe('rendering', () => {
   let factoryFile: Module = {};
   let edgeFile: Module = {};
   let panelFile: Module = {};
+  let settingsFile: Module = {};
 
   beforeAll(async () => {
     await useSvelteClient();
@@ -105,6 +107,7 @@ describe('rendering', () => {
     };
     factoryFile = await load(join(FIXTURES, 'Factory.stories.svelte'));
     edgeFile = await load(join(FIXTURES, 'Edge.stories.svelte'));
+    settingsFile = await load(join(FIXTURES, 'Settings.stories.svelte'));
     panelFile = await load(join(import.meta.dir, '../examples/svelte/src/Panel.stories.svelte'));
   });
 
@@ -209,6 +212,38 @@ describe('rendering', () => {
     await flush();
     expect(updates).toEqual([{ storyId: 't--live', updatedArgs: { title: 'n2' } }]);
     stop();
+  });
+
+  test('a state that goes back to where it started is sent too', async () => {
+    const titles: unknown[] = [];
+    const stop = on(UPDATE_STORY_ARGS, (payload: unknown) => {
+      titles.push(pick(payload, 'updatedArgs', 'title'));
+    });
+    const { el } = await show(settingsFile, 'Toggle');
+    for (const expected of [['on'], ['on', 'off'], ['on', 'off', 'on']]) {
+      el.querySelector('button')?.click();
+      // oxlint-disable-next-line no-await-in-loop -- 押すたびに届くのを順に見る
+      await flush();
+      expect(titles).toEqual(expected);
+    }
+    stop();
+  });
+
+  test('descriptions from comments join the parameters that are already there', async () => {
+    const { prepared } = await show(settingsFile, 'Named');
+    expect(prepared.name).toBe('Named by hand');
+    expect(prepared.initialArgs).toEqual({ title: 'Own' });
+    expect(prepared.parameters).toMatchObject({
+      layout: 'fullscreen',
+      backgrounds: { value: 'dark' },
+      docs: {
+        toc: true,
+        source: { language: 'svelte' },
+        description: { component: 'What the file says.', story: 'What the story says.' },
+      },
+    });
+    const described = await show(settingsFile, 'Described');
+    expect(pick(described.prepared.parameters, 'docs', 'description', 'story')).toBe('Its own.');
   });
 
   test('descriptions come from the comments, snippets from the markup', async () => {
