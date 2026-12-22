@@ -61,6 +61,11 @@ description = "例（React）のカタログを dev サーバーで開く（http
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/react"
 
+[tasks."dev:ui"]
+description = "デザインシステム（packages/ui。トークン・ルール・部品）のカタログを開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd packages/ui"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -249,6 +254,7 @@ description = "例のカタログの全ストーリーをヘッドレス Chrome 
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
+  "bun src/cli.ts test --cwd packages/ui",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",

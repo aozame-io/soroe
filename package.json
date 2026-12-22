@@ -115,7 +115,7 @@
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui は画面のデザインシステムで、公開しない（private）",
   "workspaces": [
     "packages/*",
     "site"

@@ -1,0 +1,128 @@
+/*
+ * Layer 2: what a value is for. Components, and everything else, use only these names.
+ *
+ * A theme (`addons.setConfig({ theme })`) sets the same names on <html>: src/theming.ts maps
+ * Storybook's variable names to them. Its two base themes hold the colors below once more, because
+ * they are also a public API; packages/ui/tests/tokens.test.ts keeps the two in step.
+ * What each name is for is written in ../../docs/tokenNames.ts, which the catalog of this package shows.
+ */
+
+/* Sizes, the same in every theme */
+:root {
+  --soroe-text-s: 12px;
+  --soroe-text-m: 14px;
+  --soroe-text-l: 16px;
+  --soroe-text-xl: 20px;
+  --soroe-text-2xl: 32px;
+  --soroe-weight-normal: 400;
+  --soroe-weight-medium: 600;
+  --soroe-weight-bold: 700;
+  --soroe-space-2xs: 2px;
+  --soroe-space-xs: 4px;
+  --soroe-space-s: 6px;
+  --soroe-space-m: 8px;
+  --soroe-space-l: 12px;
+  --soroe-space-xl: 16px;
+  --soroe-space-2xl: 24px;
+  --soroe-space-3xl: 32px;
+  --soroe-icon-s: 14px;
+  --soroe-icon-m: 16px;
+  --soroe-icon-l: 20px;
+  --soroe-control-s: 24px;
+  --soroe-control-m: 28px;
+  --soroe-control-l: 32px;
+  --soroe-radius-s: 4px;
+  --soroe-radius-m: 6px;
+  --soroe-radius-full: 999px;
+  --soroe-radius-input: 4px;
+  --soroe-layer-raised: 1;
+  --soroe-layer-sticky: 5;
+  --soroe-layer-menu: 20;
+  --soroe-layer-popup: 40;
+  --soroe-motion-fast: 0.15s;
+  --soroe-motion-slow: 0.25s;
+  --soroe-font:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --soroe-font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+}
+
+:root,
+[data-soroe-theme="light"] {
+  --soroe-bg: var(--soroe-base-gray-50);
+  --soroe-surface: var(--soroe-base-gray-0);
+  --soroe-surface-hover: var(--soroe-base-gray-100);
+  --soroe-border: var(--soroe-base-gray-200);
+  --soroe-text: var(--soroe-base-gray-900);
+  --soroe-text-muted: var(--soroe-base-gray-600);
+  --soroe-accent: var(--soroe-base-indigo-600);
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 10%, transparent);
+  --soroe-on-accent: var(--soroe-base-gray-0);
+  --soroe-danger: var(--soroe-base-red-600);
+  --soroe-danger-soft: var(--soroe-base-red-100);
+  --soroe-success: var(--soroe-base-green-600);
+  --soroe-success-soft: var(--soroe-base-green-100);
+  --soroe-warning: var(--soroe-base-amber-700);
+  --soroe-warning-soft: var(--soroe-base-amber-100);
+  --soroe-preview-bg: var(--soroe-base-gray-0);
+  --soroe-bar-bg: var(--soroe-base-gray-0);
+  --soroe-bar-text: var(--soroe-base-gray-600);
+  --soroe-bar-hover: var(--soroe-base-gray-900);
+  --soroe-bar-selected: var(--soroe-base-indigo-600);
+  --soroe-button-bg: var(--soroe-base-gray-0);
+  --soroe-button-border: var(--soroe-base-gray-200);
+  --soroe-switch-off: var(--soroe-base-gray-300);
+  --soroe-switch-on: var(--soroe-base-indigo-600);
+  --soroe-switch-knob: var(--soroe-base-gray-0);
+  --soroe-input-bg: var(--soroe-base-gray-0);
+  --soroe-input-border: var(--soroe-base-gray-200);
+  --soroe-input-text: var(--soroe-base-gray-900);
+  --soroe-code-comment: var(--soroe-base-gray-600);
+  --soroe-code-string: var(--soroe-base-green-600);
+  --soroe-code-keyword: var(--soroe-base-purple-600);
+  --soroe-code-number: var(--soroe-base-orange-700);
+  --soroe-code-tag: var(--soroe-base-red-600);
+  --soroe-code-attr: var(--soroe-base-blue-600);
+  --soroe-shadow-s: 0 1px 2px rgb(0 0 0 / 20%);
+  --soroe-shadow-m: 0 6px 24px rgb(0 0 0 / 12%);
+  --soroe-backdrop: rgb(0 0 0 / 40%);
+
+  color-scheme: light;
+}
+
+[data-soroe-theme="dark"] {
+  --soroe-bg: var(--soroe-base-gray-950);
+  --soroe-surface: var(--soroe-base-gray-850);
+  --soroe-surface-hover: var(--soroe-base-gray-800);
+  --soroe-border: var(--soroe-base-gray-750);
+  --soroe-text: var(--soroe-base-gray-150);
+  --soroe-text-muted: var(--soroe-base-gray-400);
+  --soroe-accent: var(--soroe-base-indigo-400);
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 14%, transparent);
+  --soroe-on-accent: var(--soroe-base-gray-1000);
+  --soroe-danger: var(--soroe-base-red-300);
+  --soroe-danger-soft: var(--soroe-base-red-900);
+  --soroe-success: var(--soroe-base-green-300);
+  --soroe-success-soft: var(--soroe-base-green-900);
+  --soroe-warning: var(--soroe-base-amber-300);
+  --soroe-warning-soft: var(--soroe-base-amber-900);
+  --soroe-bar-bg: var(--soroe-base-gray-850);
+  --soroe-bar-text: var(--soroe-base-gray-400);
+  --soroe-bar-hover: var(--soroe-base-gray-150);
+  --soroe-bar-selected: var(--soroe-base-indigo-400);
+  --soroe-button-bg: var(--soroe-base-gray-850);
+  --soroe-button-border: var(--soroe-base-gray-750);
+  --soroe-switch-off: var(--soroe-base-gray-700);
+  --soroe-switch-on: var(--soroe-base-indigo-400);
+  --soroe-input-bg: var(--soroe-base-gray-850);
+  --soroe-input-border: var(--soroe-base-gray-750);
+  --soroe-input-text: var(--soroe-base-gray-150);
+  --soroe-code-comment: var(--soroe-base-gray-400);
+  --soroe-code-string: var(--soroe-base-green-300);
+  --soroe-code-keyword: var(--soroe-base-purple-300);
+  --soroe-code-number: var(--soroe-base-amber-300);
+  --soroe-code-tag: var(--soroe-base-red-300);
+  --soroe-code-attr: var(--soroe-base-blue-300);
+  --soroe-shadow-m: 0 6px 24px rgb(0 0 0 / 40%);
+
+  color-scheme: dark;
+}

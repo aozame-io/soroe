@@ -20,6 +20,11 @@
 - 署名の検証を切って（`MISE_GITHUB_ATTESTATIONS=false` など）入れることはしない。
 - `api.osv.dev` には届かないので、`mise run audit` は CI に任せる。
 
+## 画面の見た目（packages/ui）
+
+- Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui/docs/Rules.mdx`、開くのは `mise run dev:ui`。
+- スタイルは CSS Modules（`*.module.css`）で書き、値は `--soroe-*` のトークンで書く。Stylelint の `soroe/*` が止める。外すときは `stylelint-disable-next-line <ルール> -- <理由>`。
+
 ## ドキュメントの訳
 
 - `docs/` の英語が原文で、`docs/ja/`・`docs/zh/` に同じ形の訳がある。`docs/` のページを足す・直すときは、2 つの訳も同じ PR で直し、`mise run docs:translated -- <直した訳>` で印を付ける。決まりは docs/_translations.md。

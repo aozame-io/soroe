@@ -165,6 +165,13 @@
         "eslint",
       ],
     },
+    "packages/ui": {
+      "name": "@soroe/ui",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@soroe/soroe": "workspace:*",
+      },
+    },
     "site": {
       "name": "@soroe/site",
       "devDependencies": {
@@ -679,6 +686,10 @@
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
 
     "@soroe/site": ["@soroe/site@workspace:site"],
+
+    "@soroe/soroe": ["soroe@root:", {}],
+
+    "@soroe/ui": ["@soroe/ui@workspace:packages/ui"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
