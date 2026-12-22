@@ -6,12 +6,12 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "11.0.7",
-    "@storybook/addon-docs": "11.0.7",
-    "@storybook/web-components-vite": "11.0.7",
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/addon-docs": "11.1.0",
+    "@storybook/web-components-vite": "11.1.0",
     "msw": "2.15.0",
     "msw-storybook-addon": "3.0.4",
-    "storybook": "11.0.7",
+    "storybook": "11.1.0",
     "typescript": "7.1.2",
     "vite": "8.4.4"
   },

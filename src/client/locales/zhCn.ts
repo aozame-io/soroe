@@ -275,6 +275,7 @@ export const zhCn: Messages = {
   'Remount component': '重新挂载组件',
   'Remove {kind} filter: {title}': '移除{kind}筛选：{title}',
   'Render time': '渲染时间',
+  'Render time of the whole page': '整个页面的渲染时间',
   Rendering: '呈现环境',
   Required: '必填',
   Rerun: '重新运行',

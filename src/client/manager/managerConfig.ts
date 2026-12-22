@@ -29,6 +29,12 @@ export type ManagerConfig = {
    * Language of the catalog UI. Unset: the browser's. A user's own choice (settings, Language) wins.
    */
   locale?: Locale | undefined;
+  /**
+   * `'browser'`: on a first visit the components are shown in the declared language that is closest to
+   * the browser's. Unset: in the project's own, as in Storybook. A link's `globals=locale:…` and the
+   * user's own choice win. A canvas opened by itself, as tests do, is not affected.
+   */
+  componentLocale?: 'browser' | undefined;
   /** Id of the panel to open first (unless the user picked another one before). */
   selectedPanel?: string | undefined;
   /** `false` turns off the keyboard shortcuts. */

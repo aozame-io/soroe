@@ -11,7 +11,7 @@ import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
 import { drawDevice } from './canvasSize';
-import { keptGlobals } from './componentSettings';
+import { startingGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
@@ -81,9 +81,11 @@ export function handlePreviewMessage(
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;
       state.locales = msg.locales ?? {};
-      state.globals = { ...msg.initialGlobals, ...state.globals };
+      const starting = startingGlobals(state.globals);
+      state.globals = { ...msg.initialGlobals, ...state.globals, ...starting };
       applyUrlGlobals();
-      Object.assign(state.globals, keptGlobals());
+      // So that a copied link shows the same, once it is known what the address asks for
+      if (Object.keys(starting).length > 0 && state.selectedId !== undefined) syncUrl();
       applyViewport();
       app.renderToolbar();
       dispatchEvent(SET_GLOBALS, [{ globals: state.globals, globalTypes: msg.globalTypes }]);
@@ -164,6 +166,11 @@ export function handlePreviewMessage(
       break;
     }
     case 'docsRendered': {
+      // A page that finishes after another entry was opened says nothing about that one
+      if (msg.id === state.selectedId && state.viewMode === 'docs') {
+        state.renderMs = msg.ms;
+        app.renderToolbar();
+      }
       dispatchEvent(DOCS_RENDERED, [msg.id]);
       break;
     }

@@ -13,11 +13,11 @@ export type Order = {
 };
 
 export const team = [
-  { name: 'Aiko Tanaka', role: 'Head roaster' },
-  { name: 'Ben Carter', role: 'Store manager' },
-  { name: 'Chloé Martin', role: 'Buyer' },
-  { name: 'Daniel Kim', role: 'Support' },
-  { name: 'Eva Novak', role: 'Shipping' },
+  { name: 'Aiko Tanaka', role: 'roaster' },
+  { name: 'Ben Carter', role: 'manager' },
+  { name: 'Chloé Martin', role: 'buyer' },
+  { name: 'Daniel Kim', role: 'support' },
+  { name: 'Eva Novak', role: 'shipping' },
 ];
 
 const CUSTOMERS = ['Farid Haddad', 'Grace Liu', 'Hugo Alves', 'Ines Weber', 'Jonas Berg'];

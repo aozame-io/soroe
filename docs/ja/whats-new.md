@@ -20,10 +20,12 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 次のリリース {#next-release}
+## 0.1.0-alpha.4 より後 {#after-010-alpha4}
 
 まだ npm にはありません:
 
+- [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
+  `componentLocale: 'browser'` で合わせます
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
 
@@ -157,4 +159,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 9dfe8e278b29 -->
+<!-- translated from: 73e6f1effe39 -->

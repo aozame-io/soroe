@@ -12,6 +12,8 @@ const style = {
 addons.setConfig({
   navSize: 280,
   bottomPanelHeight: 270,
+  // A first visit shows the components in the reader's language, where there is a translation
+  componentLocale: 'browser',
   // In the sidebar only what changes how you use a component; the rest is on its docs page
   tagBadges: [
     {
