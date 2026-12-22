@@ -34,10 +34,10 @@ export default defineConfig({
 ## プルリクエストで使う {#for-a-pull-request}
 
 ベースブランチとプルリクエストを 1 つのフォルダにビルドし、片方からもう片方を指します。`--compare` を使うと、設定を変えずに
-アドレスを指定できます:
+アドレスを指定でき、`--review` を使うと[変わったストーリーの一覧](#the-stories-that-changed)が付きます:
 
 ```sh
-bunx soroe build -o review --compare ./before
+bunx soroe build -o review --compare ./before --review origin/main
 git worktree add ../base origin/main
 (cd ../base && bun install && bunx soroe build -o "$OLDPWD/review/before")
 bunx soroe preview -o review
@@ -47,8 +47,30 @@ bunx soroe preview -o review
 
 `review/` を静的ホスティングに置けば共有できます。相対アドレスは、カタログ自身のページが起点です。
 
-**どの** ストーリーが変わったかを知るには、
+## 変わったストーリーの一覧 {#the-stories-that-changed}
+
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
+
+`soroe build --review <ref>` を使うと、その git の ref から分かれたあとにブランチで変わったストーリーを並べたレビューページが、
+カタログの `?path=/review/` に付きます。プルリクエストからこのページにリンクしてください。
+
+- **新しいストーリー**、**変更されたストーリー**、**関係するストーリー** が、縮小表示で並びます。関係するストーリーは、変わった
+  コンポーネントを使っているコンポーネントのものです。
+- クリックすると、比べる相手のカタログがあれば、上の比較画面でストーリーが開きます。ストーリーの上に出るバーで、ほかのストーリーへ
+  順に進めます。
+- 開いたストーリーには **確認済み** の印が付きます。印は自分のブラウザーにだけ残り、ブランチに次のコミットが入ると最初からになります。
+- サイドバーでも同じストーリーに印が付き、新しいものと変更されたものだけに絞り込めます。
+
+一覧は、git が変わったと言うファイルと、ストーリーのファイルが読み込んでいるもの（スタイルシートも含む）から作ります。並ぶのは、
+見た目が変わった **可能性がある** ストーリーです。コメントを直しただけでも並びます。実際に見た目が変わったものを知るには、
 [ベースブランチと比べるビジュアルテスト](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead)を実行します。
+
+プレビューのファイル、それが読み込んでいるもの、設定のどれかを変えると、すべてのストーリーが変わる可能性があります。このときは
+カタログ全体を並べず、そのファイルの名前をページに出します。どのストーリーからも読み込まれていないコンポーネントとスタイルシートが
+変わったときも、名前を出します。
+
+git には、ブランチが分かれたところまでの履歴が必要です。GitHub Actions では、`actions/checkout` に `fetch-depth: 0` を付けて
+取ってきてください。無いと、ビルドがエラーで止まります。
 
 ## 制限 {#limits}
 
@@ -60,4 +82,4 @@ bunx soroe preview -o review
 - 一緒にスクロールするには、両方がこのバージョンの Soroe である必要があります。古いバージョンや Storybook のビルドとは、
   別々にスクロールします。ストーリーの中にあるスクロール領域は、いつも別々です。
 
-<!-- translated from: 111ab6ed1376 -->
+<!-- translated from: 0c2be18ecaac -->

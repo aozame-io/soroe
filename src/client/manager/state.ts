@@ -27,6 +27,8 @@ type ManagerConfig = {
   docsMode: boolean;
   /** Dev server only: allows this page to send to it. */
   wsToken: string | undefined;
+  /** The build has a list of the stories that a branch changed (`--review`). */
+  review: boolean;
   /** An addon listens to the channel in the dev server. */
   serverChannel: boolean;
 };
@@ -55,6 +57,7 @@ function readConfig(): ManagerConfig {
     tags: isRecord(c['tags']) ? c['tags'] : {},
     docsMode: c['docsMode'] === true,
     wsToken: stringOr(c['wsToken']),
+    review: c['review'] === true,
     serverChannel: c['serverChannel'] === true,
   };
 }

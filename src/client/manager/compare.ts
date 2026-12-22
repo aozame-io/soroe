@@ -153,8 +153,15 @@ function setView(app: App, view: CompareView | undefined): void {
   app.renderToolbar();
 }
 
+const lastView = (): CompareView =>
+  COMPARE_VIEWS.find((v) => v === store.get('compareView')) ?? 'slider';
+
+/** The next story opens in the comparison, when there is a catalog to compare with. */
+export function startCompare(): void {
+  if (source !== undefined) state.compare ??= lastView();
+}
+
 export function toggleCompare(app: App): void {
-  const last = COMPARE_VIEWS.find((v) => v === store.get('compareView')) ?? 'slider';
   position = MIDDLE;
-  setView(app, state.compare === undefined ? last : undefined);
+  setView(app, state.compare === undefined ? lastView() : undefined);
 }

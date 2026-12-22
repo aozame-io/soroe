@@ -31,7 +31,7 @@ const key = (list: string[][]): string =>
   JSON.stringify(list.map((pair) => pair.join(' ')).toSorted((a, b) => a.localeCompare(b)));
 
 /** Replaces the change statuses with the server's (story id → value); unchanged ones stay. */
-function apply(changes: unknown): void {
+export function applyChanges(changes: unknown): void {
   if (!isRecord(changes)) return;
   const next = Object.entries(changes).flatMap(([storyId, raw]) => {
     const value = asValue(raw);
@@ -49,14 +49,14 @@ function apply(changes: unknown): void {
 
 /** A `changes` message of the dev server. */
 export function onChangesMessage(msg: Record<string, unknown>): void {
-  apply(msg['changes']);
+  applyChanges(msg['changes']);
 }
 
 /** The changes as the dev server has them now (dev only). */
 export async function loadChanges(): Promise<void> {
   try {
     const res = await fetch(ENDPOINT);
-    if (res.ok) apply(await res.json());
+    if (res.ok) applyChanges(await res.json());
   } catch {
     // an older server without change detection: nothing to show
   }
