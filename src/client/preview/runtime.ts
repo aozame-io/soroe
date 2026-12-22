@@ -18,12 +18,13 @@ import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
 import { followCatalogLinks } from './docsLinks';
-import { mustFind, setFeatures } from './dom';
+import { isTyping, mustFind, setFeatures } from './dom';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty } from './recorder';
+import { revealing } from './reveal';
 import { shareScroll } from './scroll';
 import { endCapture, prepareCapture } from './visual';
 
@@ -48,12 +49,6 @@ async function run(task: () => Promise<void>): Promise<void> {
   } catch (error) {
     console.error(error);
   }
-}
-
-const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/u;
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || TYPING.test(target.tagName));
 }
 
 function setupOf(addon: unknown): PreviewAddon['setup'] {
@@ -152,11 +147,12 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     }
   }
 
+  const select = revealing(controller);
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
         showLocale(msg.locale ?? 'en');
-        void run(() => controller.select(msg.id, msg.viewMode, msg, msg.globals));
+        void run(() => select(msg));
         break;
       }
       case 'updateArgs': {

@@ -1,4 +1,5 @@
 /** Sidebar tree data: groups → components → stories/docs (→ tests), search, and walks over it. */
+import { compose, fold } from '../../search/parts';
 import type { IndexEntry, StoryIndex } from '../../types';
 
 export type TreeNode = {
@@ -139,10 +140,9 @@ function treeOf(index: StoryIndex): TreeNode[] {
   return root.children;
 }
 
-/** Lower-case words; a slash in a title separates words too. */
+/** Lower-case words (full-width letters as normal ones); a slash in a title separates words too. */
 const words = (text: string): string[] =>
-  text
-    .toLowerCase()
+  fold(compose(text))
     .split(/[\s/]+/u)
     .filter((word) => word !== '');
 

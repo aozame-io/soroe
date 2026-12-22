@@ -13,6 +13,7 @@ catalog-static/
 ├── index.html       the catalog UI
 ├── iframe.html      the preview (where stories render)
 ├── index.json       the story index (Storybook's v5 format)
+├── soroe-search.json  the texts that the search looks in
 ├── manifests/       components and docs for AI agents (../ai/manifests.md)
 ├── services/        the details the manifests point to
 └── assets/          every other file, with a content hash in its name
@@ -22,7 +23,8 @@ catalog-static/
   ファイルで、検査を実行するときだけ読み込みます。
 - JavaScript と CSS は圧縮し、使わないコードを取り除きます。ソースマップは書き出しません。
 - 同じソースからは常に同じファイル名ができるので、`assets/` は無期限にキャッシュできます
-  （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、`manifests/`、
+  （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、
+  `soroe-search.json`、`manifests/`、
   `services/` は `no-cache` で配信してください。`soroe preview` は、このとおりのヘッダーを使います。
 - 通信の圧縮（gzip、brotli）はホスティングに任せます。
 
@@ -63,4 +65,4 @@ globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込�
 ほかのカタログは、[コンポジション](./composition.md)で、あなたのカタログを自分のサイドバーに含められます。`index.json` は
 そのために配信しています。
 
-<!-- translated from: 5632ed2ce22c -->
+<!-- translated from: 3c3d77777880 -->

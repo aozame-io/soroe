@@ -32,10 +32,56 @@ export default function Signature() {
 Preact では `@soroe/icons/preact`、hono/jsx では `@soroe/icons/hono` から読み込みます。React のサーバーコンポーネントでも描けて、
 そのときブラウザーにはアイコンの JavaScript が届きません。
 
-- アイコンは周りの文字と同じ大きさ、同じ色になります。`size`（ピクセルか CSS の長さ）は、それでは合わないところにだけ付けてください
-- 読み上げソフトはアイコンを飛ばします。同じことを隣の文字が伝えているからです。文字が無いところでは、アイコンに `label` を付けるか、
-  `label` を持つ [`IconButton`](./components/buttons.md) を使ってください
-- `strokeWidth` は線の太さで、書かなければ 1.3 です。`className`、`style`、`id` など、ほかに渡したものは `<svg>` に付きます
+## 大きさ、色、線の太さ {#size-color-and-line}
+
+何も書かなければ、アイコンは周りの文字に合わせて変わります。まとめて変えるときは、テーマなど、囲む要素の CSS で変えます。1 つだけ
+変えるときは props を使います。
+
+| props         | 書かないとき                | 要素の中のアイコンをまとめて変える |
+| ------------- | --------------------------- | ---------------------------------- |
+| `size`        | 文字と同じ大きさ（`1em`）   | `font-size`                        |
+| `color`       | 文字の色                    | `color`                            |
+| `strokeWidth` | 1.3（16×16 のマスでの太さ） | `--soroe-icon-stroke`              |
+
+```tsx file=src/Ratings.tsx live
+import { HeartIcon, StarIcon } from '@soroe/icons/react';
+
+export default function Ratings() {
+  return (
+    <p style={{ fontSize: 24, color: 'teal' }}>
+      <StarIcon /> <StarIcon fill="currentColor" /> <StarIcon size={40} strokeWidth={0.8} />{' '}
+      <HeartIcon label="Favorite" color="crimson" />
+    </p>
+  );
+}
+```
+
+アプリ全体の線を太くするなら、次のように書きます。
+
+```css
+:root {
+  --soroe-icon-stroke: 1.5;
+}
+```
+
+ダークモードなどのテーマのために、ほかにすることはありません。文字と一緒に変わり、描き直しも起きません。`className`、`style`、`id` など、
+ほかに渡したものは `<svg>` に付きます。
+
+選んだ星のように、閉じた形を塗るときは `fill="currentColor"` を渡します。右から左に読む言語でも、矢印は自動では反転しません。CSS の
+`:dir(rtl)` で `scale: -1 1` を付けてください。
+
+## アクセシビリティ {#accessibility}
+
+- **文字の隣**のアイコンには、何も要りません。文字がもう伝えているので、読み上げソフトは飛ばします
+- **アイコンだけのボタン**では、名前はアイコンではなくボタンに付けます。`<IconButton icon={<TrashIcon />} label="Delete" />` と書くか、
+  自分の `<button>` なら `aria-label` を付けます
+- **それだけで何かを伝えるアイコン**（お気に入りの星など）には `label` を付けます。見た目ではなく意味を書きます。「星」ではなく
+  「お気に入り」です
+- **色**: 見分けてもらう必要のあるアイコンは、背景とのコントラストを 3:1 以上にします（WCAG 1.4.11）。色だけで伝えることは
+  しないでください
+- **細い線**は見えにくくなります。16px のアイコンで `strokeWidth` を 1 より小さくすると、線が 1 ピクセルより細くなります。大きな
+  アイコンにだけ使ってください
+- **ハイコントラスト**: システムが色を置き換えるときは、`color` に何を書いても文字の色になります
 
 ## Soroe UI の部品で使う {#in-soroe-ui}
 
@@ -94,4 +140,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 39c5d6e7f9ed -->
+<!-- translated from: 02a485dd4962 -->

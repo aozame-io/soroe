@@ -16,6 +16,8 @@ export type SidebarProps = SidebarRows & {
   plainGroups?: Set<string> | undefined;
   selectedId: string | undefined;
   expanded: Set<string>;
+  /** The search found something elsewhere, or still looks: no "No stories match". */
+  foundElsewhere?: boolean | undefined;
 };
 
 type TreeProps = {
@@ -95,7 +97,7 @@ export function Sidebar(props: TreeProps) {
   const { p } = props;
   const nodes = shown(p.tree, p);
   if (nodes.length === 0)
-    return (
+    return p.matches !== null && p.foundElsewhere === true ? null : (
       <Empty>
         {p.matches === null
           ? t('No stories found. Check the "stories" globs in your config.')

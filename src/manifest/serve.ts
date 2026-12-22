@@ -1,14 +1,18 @@
 /**
  * The dev server's `/manifests/*` and the `/services/*` files they point to: made when first asked
  * for, and again after any file changed (a component's props, a story's args). Also `/mcp`, the
- * MCP endpoint whose tools read the same files.
+ * MCP endpoint whose tools read the same files, and the texts of the sidebar's search (src/search).
  */
 import type { ResolvedConfig } from '../config';
+import { buildSearch } from '../search/build';
+import { SEARCH_FILE } from '../search/parts';
+import { openJson } from '../serverParts';
 import { mcpResponse } from '../tools/mcp';
 import { refusal } from '../tools/mcpHttp';
 import { toolSources } from '../tools/sources';
 import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
+import { collectManifest, type Collected } from './build';
 import { buildManifests, type ManifestFiles } from './files';
 
 export type ManifestRoutes = {
@@ -29,14 +33,25 @@ export function manifestRoutes(
     runTests?: Project['runTests'];
   },
 ): ManifestRoutes {
+  let collected: Promise<Collected> | undefined;
+  let search: Promise<string> | undefined;
   let files: Promise<ManifestFiles> | undefined;
   let sources: ReturnType<typeof toolSources> | undefined;
   const manifests = async (): Promise<ManifestFiles> => {
     // a rebuild of the index in progress: wait for it
     await current().ready;
     const { config, index } = current();
-    files ??= buildManifests(config, index);
+    collected ??= collectManifest(config, index);
+    files ??= buildManifests(config, index, collected);
     return files;
+  };
+  const texts = async (): Promise<string> => {
+    await current().ready;
+    const { config, index } = current();
+    collected ??= collectManifest(config, index);
+    const found = collected;
+    search ??= (async () => buildSearch(config, index, await found))();
+    return search;
   };
   return {
     async respond(req, pathname) {
@@ -50,6 +65,7 @@ export function manifestRoutes(
         }, manifests);
         return mcpResponse(req, sources);
       }
+      if (pathname === `/${SEARCH_FILE}`) return openJson(await texts());
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
       if (current().config.features.componentsManifest === false) return undefined;
@@ -68,6 +84,8 @@ export function manifestRoutes(
       });
     },
     invalidate() {
+      collected = undefined;
+      search = undefined;
       files = undefined;
       sources = undefined;
     },
