@@ -1,4 +1,4 @@
-/** Checks the story on screen: its stylesheets, its elements, and the web APIs of the files it imports. */
+/** Checks the story on screen: its stylesheets and its elements. */
 import { checkSheet, checkStyle, type Matches } from './checkCss';
 import { createLookup, type Lookup } from './lookup';
 import type { BaselineManifest, Use } from './shared';
@@ -37,7 +37,7 @@ function elementUses(el: Element, lookup: Lookup): Use[] {
   const uses: Use[] = [];
   const add = (key: string, code: string, selector: string): boolean => {
     if (!lookup.has(key)) return false;
-    uses.push({ kind: 'html', key, code, selector });
+    uses.push({ key, code, selector });
     return true;
   };
   add(base, `<${tag}>`, tag);
@@ -59,19 +59,7 @@ function elementUses(el: Element, lookup: Lookup): Use[] {
   return uses;
 }
 
-const scriptUses = (importPath: string, { stories, files }: BaselineManifest): Use[] =>
-  (stories[importPath] ?? []).flatMap((file) =>
-    (files[file] ?? []).map(([key, code, detected]): Use => {
-      const cover = detected ? 'detected' : undefined;
-      return { kind: 'js', key, code, file, cover };
-    }),
-  );
-
-export async function checkStory(
-  doc: Document,
-  importPath: string,
-  manifest: BaselineManifest,
-): Promise<Use[]> {
+export async function checkStory(doc: Document, manifest: BaselineManifest): Promise<Use[]> {
   const lookup = createLookup(manifest.keys);
   const perRoot = await Promise.all(
     rootsOf(doc).map(async (root) => {
@@ -84,5 +72,5 @@ export async function checkStory(
       return styled;
     }),
   );
-  return [...perRoot.flat(), ...scriptUses(importPath, manifest)];
+  return perRoot.flat();
 }

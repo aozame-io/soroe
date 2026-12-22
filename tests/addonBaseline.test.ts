@@ -121,7 +121,6 @@ describe('CSS', () => {
   test('style attributes', () => {
     expect(checkStyle('corner-shape: bevel', 'p[style]', lookup)).toEqual([
       {
-        kind: 'css',
         key: 'css.properties.corner-shape',
         code: 'corner-shape: bevel',
         cover: undefined,
@@ -140,13 +139,11 @@ describe('the report', () => {
       ['grid', 'Grid'],
     ],
     keys: { limited: LIMITED, newly: NEWLY, widely: WIDELY },
-    files: {},
-    stories: {},
   };
   const use = (key: string, more: Partial<Use> = {}): Use => ({
-    kind: 'css',
     key,
     code: key,
+    selector: 'p',
     ...more,
   });
   const of = (uses: Use[], baseline: Record<string, unknown> = {}) =>
@@ -174,14 +171,6 @@ describe('the report', () => {
     expect(ids(of([covered]).covered)).toEqual(['corners']);
     const mixed = of([covered, use('limited')]);
     expect([ids(mixed.covered), ids(mixed.outside)]).toEqual([[], ['corners']]);
-  });
-
-  test('JavaScript is listed apart, without what the file asks for first', () => {
-    const { outside, scripts } = of([
-      use('limited', { kind: 'js', file: 'a.ts' }),
-      use('newly', { kind: 'js', file: 'a.ts', cover: 'detected' }),
-    ]);
-    expect([ids(outside), ids(scripts)]).toEqual([[], ['corners']]);
   });
 
   test('settings', () => {

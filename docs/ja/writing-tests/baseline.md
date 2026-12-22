@@ -3,7 +3,7 @@
 _0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
 
 [Baseline](https://web.dev/baseline) は、Web の機能がどのくらい多くのブラウザーで使えるかを示す目安です。Baseline アドオンは、
-表示中のストーリーの HTML と CSS、その裏側の JavaScript を調べ、使う人のブラウザーで動かないかもしれない機能を並べます。
+表示中のストーリーの HTML と CSS を調べ、使う人のブラウザーで動かないかもしれない機能を並べます。
 
 | 状態         | 意味                                             |
 | ------------ | ------------------------------------------------ |
@@ -27,12 +27,11 @@ export default defineConfig({
 
 ## Baseline パネル {#the-baseline-panel}
 
-パネルを開いたときに、そのストーリーを調べます。閉じている間は何も読み込みません。一覧は最大で 3 つです。
+パネルを開いたときに、そのストーリーを調べます。閉じている間は何も読み込みません。一覧は最大で 2 つです。
 
 - **基準に届かない HTML と CSS**: 直すかどうかを考えるものです。**キャンバスに表示**を押すと、その機能を使っている要素を枠で
   囲みます。id は [webstatus.dev](https://webstatus.dev/) のページへのリンクです。
 - **基準に届かないが、対策済み**: `@supports` の中で使っているか、同じプロパティの古い値を先に書いてあるものです。
-- **このストーリーが読み込むファイルの JavaScript**: 参考用です。
 
 CSS のルールは、ストーリーの要素がセレクターに当てはまれば数えます。要素がどの状態かは問いません。`.button:hover` は、
 ポインターが重なっていないボタンでも数えます。
@@ -68,20 +67,16 @@ Vitest と bun test では、この確認は動きません。データを読み
 
 ## 見つけられないもの {#what-it-cant-see}
 
-- **JavaScript** は、ストーリーファイルが直接または間接に読み込むソースファイルから読み取ります。パッケージの中は調べません。
-  ソースから型が分からない値のメソッドも調べません。`new CloseWatcher()` と `document.startViewTransition()` は見つかりますが、
-  `element.showPopover()` は見つかりません。ファイルの中で対応を確かめている機能
-  （`if ('startViewTransition' in document)`）は並べません。こうした限界があるので、JavaScript でテストが失敗することは
-  ありません。
-- `??=` のような**構文**は報告しません。どう変換されるかは、アプリのビルドの設定で決まります。
+- **JavaScript** は調べません。ソースを読むリンターのほうが向いています。たとえば
+  [`eslint-plugin-baseline-js`](https://github.com/3ru/eslint-plugin-baseline-js) があります。
 - **`insertRule` で足した CSS** も見つけられません。一部の CSS-in-JS ライブラリが本番ビルドで使う方法で、ブラウザーが知らない
   宣言は、その時点で捨てられています。
 - **ベンダープレフィックス付きのプロパティ**、カスタムプロパティ、`cursor` の値は、わざと飛ばしています。
 
-JavaScript と、ストーリーの無いコードは、リンターのほうがよく見つけます。
+どのストーリーにも出てこない CSS は、リンターのほうがよく見つけます。
 [`@eslint/css`](https://github.com/eslint/css) と
 [`stylelint-plugin-use-baseline`](https://github.com/ryo-manba/stylelint-plugin-use-baseline) にも Baseline のルールがあります。
 
 **Storybook との違い**: Storybook 自身には、この確認はありません。
 
-<!-- translated from: 43f706967c04 -->
+<!-- translated from: 1eced7b0a1cc -->

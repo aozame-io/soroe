@@ -24,7 +24,7 @@ npm view @soroe/soroe dist-tags
 - 在视口菜单中选择设备后，其尺寸固定不变。选择**自定义尺寸**即可[更改](./essentials/viewport.md#any-size)
 - 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - 不再横向滚动的[工具栏](./get-started/browse-stories.md#toolbar)：放不下的工具收进一个按钮，浅色和深色主题按一下即可切换，文档页也有与故事相同的工具栏
-- [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML、CSS 和 JavaScript 功能
+- [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML 和 CSS 功能
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
 - 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
@@ -152,4 +152,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 075225c0a585 -->
+<!-- translated from: 806f532c6550 -->

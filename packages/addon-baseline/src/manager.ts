@@ -44,7 +44,7 @@ addons.register(ADDON_ID, (api: API) => {
     hide();
     if (!again) {
       shown = id;
-      const selectors = [...new Set(uses.flatMap((u) => u.selector ?? []))];
+      const selectors = [...new Set(uses.map((u) => u.selector))];
       api.emit(HIGHLIGHT, { id: HIGHLIGHT_ID, selectors });
     }
     api.refresh();

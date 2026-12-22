@@ -139,7 +139,6 @@
       "name": "@soroe/addon-baseline",
       "version": "0.1.0-alpha.4",
       "dependencies": {
-        "acorn": "^8.19.2",
         "css-tree": "^3.2.1",
         "web-features": "^3.51.0",
       },

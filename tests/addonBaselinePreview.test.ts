@@ -21,19 +21,14 @@ const manifest: BaselineManifest = {
     ['corner-shape', 'Corner shape'],
     ['blink', 'Blink'],
     ['zoom', 'Zoom'],
-    ['eye-dropper', 'Eye dropper'],
   ],
   keys: {
     'css.properties.corner-shape': limited(0),
     'html.elements.blink': limited(1),
     'html.global_attributes.popover.hint': limited(1),
     'css.properties.zoom': limited(2),
-    'api.EyeDropper': limited(3),
   },
-  files: { 'src/pick.ts': [['api.EyeDropper', 'new EyeDropper()', false]] },
-  stories: { './Tip.stories.ts': ['src/pick.ts'] },
 };
-const index = { entries: { 'tip--a': { importPath: './Tip.stories.ts' } } };
 
 const context = (id: string, baseline: BaselineParameters = {}): StoryContext =>
   ({ id, parameters: { baseline } }) as unknown as StoryContext;
@@ -54,7 +49,7 @@ beforeAll(async () => {
     if (broken) return new Response('', { status: 404 });
     if (pathname === '/gone.css') throw new Error('offline');
     if (pathname.endsWith('.css')) return new Response('.tip { corner-shape: bevel }');
-    return Response.json(pathname.includes('manifests') ? manifest : index);
+    return Response.json(manifest);
   };
   globalThis.fetch = Object.assign(answer, { preconnect: () => undefined });
   const hub = await import('../src/client/preview/hub');
@@ -103,7 +98,7 @@ describe('the panel asks', () => {
     expect(answers[0]?.outside).toEqual([]);
   });
 
-  test('elements, attributes, styles, shadow roots and scripts, but not the UI of soroe', async () => {
+  test('elements, attributes, styles and shadow roots, but not the UI of soroe', async () => {
     document.head.innerHTML = '<style>.tip { corner-shape: bevel } .gone { zoom: 2 }</style>';
     show('<p class="tip" popover="hint">Tip</p><i style="zoom: 2"></i><div id="host"></div>');
     const host = document.querySelector('#host')?.attachShadow({ mode: 'open' });
@@ -124,14 +119,11 @@ describe('the panel asks', () => {
     await runStoryHooks('finished', story);
     await waitFor(() => answers.length > 0);
     const [found] = answers;
-    const uses = found?.outside.map((f) => [f.id, ...f.uses.map((u) => u.selector)]);
+    const uses = found?.outside.map((f) => [f.id, f.uses.map((u) => u.selector)]);
     expect(uses).toEqual([
-      ['blink', 'p[popover="hint"]', 'blink'],
-      ['corner-shape', '.tip', ':host'],
-      ['zoom', 'i[style]'],
-    ]);
-    expect(found?.scripts.map((f) => [f.id, f.uses[0]?.file])).toEqual([
-      ['eye-dropper', 'src/pick.ts'],
+      ['blink', ['p[popover="hint"]', 'blink']],
+      ['corner-shape', ['.tip', ':host']],
+      ['zoom', ['i[style]']],
     ]);
   });
 

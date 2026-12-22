@@ -1,7 +1,7 @@
 {
   "name": "@soroe/addon-baseline",
   "version": "0.1.0-alpha.4",
-  "description": "Baseline checks for Soroe: which HTML, CSS and JavaScript features each story uses, and how widely browsers support them",
+  "description": "Baseline checks for Soroe: which HTML and CSS features each story uses, and how widely browsers support them",
   "license": "MIT",
   "type": "module",
   "homepage": "https://github.com/aozame-io/soroe#readme",
@@ -28,9 +28,8 @@
   "engines": {
     "bun": ">=1.5.0"
   },
-  "//dependencies": "web-features（Apache-2.0、依存なし、約 5 MB）は Baseline の元のデータで、ビルドのときに要る分だけ manifests/baseline.json に書く。css-tree（MIT）はパネルを開いたときにブラウザーで CSS を読み、acorn（MIT）はビルドのときに JS を読む",
+  "//dependencies": "web-features（Apache-2.0、依存なし、約 5 MB）は Baseline の元のデータで、ビルドのときに要る分だけ manifests/baseline.json に書く。css-tree（MIT）はパネルを開いたときにブラウザーで CSS を読む",
   "dependencies": {
-    "acorn": "^8.19.2",
     "css-tree": "^3.2.1",
     "web-features": "^3.51.0"
   },

@@ -12,9 +12,6 @@ const ja = {
   'Everything in the HTML and CSS meets the target.': 'HTML と CSS はすべて基準を満たしています。',
   'HTML and CSS below the target': '基準に届かない HTML と CSS',
   'Below the target, but covered': '基準に届かないが、対策済み',
-  'JavaScript in the files this story imports': 'このストーリーが読み込むファイルの JavaScript',
-  'For information: it never fails a test. Packages are not checked.':
-    '参考用で、テストは失敗しません。パッケージの中は調べません。',
   Limited: '限定的',
   'Newly available': '新しく使える',
   'Widely available': '広く使える',
@@ -39,9 +36,6 @@ const zhCn: Record<Text, string> = {
   'Everything in the HTML and CSS meets the target.': 'HTML 和 CSS 全部达到目标。',
   'HTML and CSS below the target': '未达到目标的 HTML 和 CSS',
   'Below the target, but covered': '未达到目标，但已有应对',
-  'JavaScript in the files this story imports': '此故事所导入文件中的 JavaScript',
-  'For information: it never fails a test. Packages are not checked.':
-    '仅供参考，不会导致测试失败。不检查依赖包。',
   Limited: '有限',
   'Newly available': '新近可用',
   'Widely available': '广泛可用',

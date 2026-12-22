@@ -21,8 +21,5 @@ export const experimental_getStatusStore = getStatusStoreByTypeId;
 /** All statuses, any type id. */
 export const internal_fullStatusStore = fullStatusStore;
 
-/** The project files that some files import, directly or not: packages are left out. */
-export { importGraph } from './tools/graph';
-
 export type { ServerChannel } from './serverChannel';
 export type { Status, StatusStoreByTypeId, StatusTypeId, StatusValue } from './statusStore';
