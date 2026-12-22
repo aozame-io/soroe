@@ -20,6 +20,29 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## 0.1.0-alpha.3
+
+Changed since 0.1.0-alpha.2:
+
+### The catalog's UI
+
+- Larger text and icons, and a wider sidebar
+- Toolbar lists such as the background and the viewport are one button each, and work with the keyboard
+- In narrow windows, [the sidebar starts closed](./get-started/browse-stories.md#sidebar). There is always a
+  button to open it again
+- The sidebar opens and selects faster in large catalogs, and keeps the keyboard focus
+- [Titles without a group](./configure/sidebar-and-urls.md#roots) come first in the sidebar
+- Search looks at titles and story names only, no longer at tags, and finds `Forms/Button` as it is written
+
+### Fixed
+
+- [Args in the URL](./writing-stories/args.md#args-in-the-url) keep their type, and globals keep the values the link
+  does not mention
+- Args you removed stay removed after a remount or a saved file
+- The locale menu and [`parameters.pseudo`](./addons/bundled/pseudo-states.md) work on docs pages
+- `name`, `tags` and `play` of stories whose export name is not ASCII, such as `export const 通常`
+- Args tables describe components imported through an index file
+
 ## 0.1.0-alpha.2
 
 Added since 0.1.0-alpha.1:

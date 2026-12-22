@@ -17,12 +17,26 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-- [文档页上的控件](./writing-docs/autodocs.md#args-table)：在阅读说明的地方直接更改第一个故事的 args，MDX 中的 `<Controls>` 块也支持
-- “无障碍”面板中的[通过和无法判定列表](./writing-tests/accessibility-testing.md#seeing-the-problem)
-- 视口工具的[设备列表](./essentials/viewport.md#device-lists)
-- 单元测试中的 [`Story.run()`](./api/portable-stories.md#running-a-story)，支持加载器和完整的 play 上下文
-- [私有目录](./sharing/composition.md#private-catalogs)，侧边栏中有登录按钮
-- [RTL 插件](./addons/bundled/rtl.md)，对应 `storybook-addon-rtl`
+## 0.1.0-alpha.3 {#010-alpha3}
+
+自 0.1.0-alpha.2 以来的变更：
+
+### 目录的界面 {#the-catalogs-ui}
+
+- 文字和图标更大，侧边栏更宽
+- 工具栏中的背景、视口等列表各自成为一个按钮，并支持键盘操作
+- 在较窄的窗口中，[侧边栏初始为关闭状态](./get-started/browse-stories.md#sidebar)，并且始终有按钮可以重新打开它
+- 在大型目录中，侧边栏的展开和选择更快，并保持键盘焦点
+- [没有分组的标题](./configure/sidebar-and-urls.md#roots)排在侧边栏最前面
+- 搜索只匹配标题和故事名称，不再匹配标签；直接输入 `Forms/Button` 也能找到
+
+### 修复 {#fixed}
+
+- [URL 中的 args](./writing-stories/args.md#args-in-the-url) 保持原有类型，链接中未提及的 globals 也保留原值
+- 已移除的 args 不会在重新挂载或保存文件后恢复
+- 区域设置菜单和 [`parameters.pseudo`](./addons/bundled/pseudo-states.md) 在文档页上也能生效
+- 导出名不是 ASCII 的故事（如 `export const 通常`），其 `name`、`tags` 和 `play` 现在有效
+- 通过 index 文件导入的组件，其说明现在会显示在 args 表中
 
 ## 0.1.0-alpha.2 {#010-alpha2}
 
@@ -35,6 +49,12 @@ npm view @soroe/soroe dist-tags
 - 在开发服务器上，对故事组件内部的组件以及 Svelte 组件 `<style>` 的编辑会立即显示
 - Nuxt：[项目自己的 `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)，包括其模块、层和自动导入
 - [DevTools 插件](./addons/bundled/devtools.md)：所指元素的样式和对比度、深色模式、减少动态效果、打印样式、放慢动画，以及“控制台”面板
+- [文档页上的控件](./writing-docs/autodocs.md#args-table)：在阅读说明的地方直接更改第一个故事的 args，MDX 中的 `<Controls>` 块也支持
+- “无障碍”面板中的[通过和无法判定列表](./writing-tests/accessibility-testing.md#seeing-the-problem)
+- 视口工具的[设备列表](./essentials/viewport.md#device-lists)
+- 单元测试中的 [`Story.run()`](./api/portable-stories.md#running-a-story)，支持加载器和完整的 play 上下文
+- [私有目录](./sharing/composition.md#private-catalogs)，侧边栏中有登录按钮
+- [RTL 插件](./addons/bundled/rtl.md)，对应 `storybook-addon-rtl`
 
 ## 0.1.0-alpha.1 {#010-alpha1}
 
@@ -82,4 +102,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 47b7ce50af4b -->
+<!-- translated from: b7315b9e9d47 -->
