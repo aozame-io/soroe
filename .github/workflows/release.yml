@@ -16,6 +16,7 @@
 #      環境の URL は公開した版の本体の npm のページ（例: https://www.npmjs.com/package/@soroe/soroe/v/0.0.2）。
 #      正式版なら、古い版を指す alpha・beta・rc の dist-tag もその版に寄せる
 #   3. release: タグ v<版> と GitHub のリリースを作る
+#   4. site: サイト（site.yml）を作り直して、出した版のドキュメントに入れ替える
 #
 # **npm への認証は Trusted Publishing（OIDC）。** npmjs.com の各パッケージの設定で、このリポジトリの
 # このファイル（release.yml）と環境 npm を信頼させておく。手順は docs/RELEASE.md。
@@ -170,3 +171,17 @@ jobs:
           RELEASE_SHA: ${{ needs.version.outputs.sha }}
         # 全パッケージが npm に出ていて、タグ・リリースがまだ無いときだけ作る
         run: bun scripts/release.ts release
+
+  site:
+    name: サイトを出した版にそろえる
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # site.yml を起動する。GITHUB_TOKEN で作ったタグやリリースはほかのワークフローを起こさないが、workflow_dispatch は起こせる
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run site.yml --ref main

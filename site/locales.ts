@@ -15,6 +15,8 @@ export type Locale = {
   nav: { docs: string; api: string; examples: string };
   /** トップページの画面写真 */
   screenshot: { alt: string; open: string };
+  /** npm の正式版でないものを見ているときの断り書き（site/channels.ts） */
+  channel: { prerelease: string; unreleased: string; released: string };
   /** 原文が変わったのに訳が追いついていないページの上に出す */
   outdated: { text: string; link: string };
   theme: DefaultTheme.Config;
@@ -31,6 +33,12 @@ export const ENGLISH = {
     alt: 'A Soroe catalog: the components in a sidebar, a coffee shop page in the canvas and a panel of things to try below',
     open: 'Open this catalog',
   },
+  channel: {
+    prerelease: 'These pages describe {version}, a prerelease. To install it:',
+    unreleased:
+      'These pages describe the main branch, which may have features that are not on npm yet.',
+    released: 'See the released version',
+  },
 } satisfies Partial<Locale>;
 
 export const LOCALES: Record<string, Locale> = {
@@ -43,6 +51,12 @@ export const LOCALES: Record<string, Locale> = {
     screenshot: {
       alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにコーヒー店のページ、その下に試し方を書いたパネルが並ぶ',
       open: 'このカタログを開く',
+    },
+    channel: {
+      prerelease: 'プレリリース {version} のドキュメントです。インストールするには:',
+      unreleased:
+        '開発中の main ブランチのドキュメントです。まだ npm にない機能が載っていることがあります。',
+      released: '公開済みの版を見る',
     },
     outdated: {
       text: 'このページの訳は、英語版の最近の変更にまだ追いついていません。',
@@ -90,6 +104,11 @@ export const LOCALES: Record<string, Locale> = {
     screenshot: {
       alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示咖啡店页面，下方是介绍试用方法的面板',
       open: '打开这个目录',
+    },
+    channel: {
+      prerelease: '本文档对应预发布版本 {version}。安装命令：',
+      unreleased: '本文档对应开发中的 main 分支，可能包含尚未发布到 npm 的功能。',
+      released: '查看已发布的版本',
     },
     outdated: {
       text: '本页译文尚未跟上英文版的最新改动。',
