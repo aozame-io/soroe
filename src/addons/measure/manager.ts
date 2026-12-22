@@ -10,7 +10,7 @@ function MeasureTool(toggle: () => void): HTMLElement {
   const locked = Object.hasOwn(storyGlobals, MEASURE_GLOBAL);
   return toolButton(
     'ruler',
-    `${t('Measure on hover')} [M]`,
+    `${t('Rulers and measure')} [M]`,
     toggle,
     globals[MEASURE_GLOBAL] === true,
     locked,

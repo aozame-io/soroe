@@ -111,11 +111,12 @@ test('an addon whose mdxCompiler() gives no function is reported by name', async
 });
 
 test("Storybook's '@storybook/addon-docs' (with its options) loads the MDX addon when installed", async () => {
-  const [, docs] = await resolveAddons(
+  const found = await resolveAddons(
     root,
     [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: {} } } }],
     {},
   );
+  const docs = found.at(-1);
   expect(docs?.id).toBe(MDX_ADDON);
   expect(typeof (await docs?.mdxCompiler?.())).toBe('function');
 });
@@ -126,12 +127,12 @@ test('prose with "from" before inline code is left alone (only import statements
     const file = join(dir, 'page.mdx');
     await Bun.write(file, '# Migrate\n\nMigrating from `<old-button>`? Import `"x"` from `"y"`.\n');
     // @mdx-js/mdx (what `mdxCompileOptions` select) keeps the text and the code in one expression
-    const [, docs] = await resolveAddons(
+    const found = await resolveAddons(
       root,
       [{ name: '@storybook/addon-docs', options: { mdxPluginOptions: { mdxCompileOptions: {} } } }],
       {},
     );
-    const addons = docs === undefined ? [] : [docs];
+    const addons = found.slice(-1);
     const out = await compileMdx(file, { root: dir, cacheDir: join(dir, '.cache'), addons });
     const code = await Bun.file(out).text();
     expect(code).toContain('"Migrating from "');

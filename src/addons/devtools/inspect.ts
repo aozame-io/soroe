@@ -88,7 +88,7 @@ function labelOf(media: (query: string) => MediaQueryList) {
     for (const [name, value] of rows)
       grid.append(
         styled({ opacity: '0.7' }, name),
-        styled({ maxWidth: '320px', overflow: 'hidden', textOverflow: 'ellipsis' }, value),
+        styled({ maxWidth: '27em', overflow: 'hidden', textOverflow: 'ellipsis' }, value),
       );
     const rest = variables.length - MAX_VARIABLES;
     if (rest > 0) grid.append(styled({ opacity: '0.7' }, `+${String(rest)} var()`));
@@ -104,7 +104,7 @@ function labelOf(media: (query: string) => MediaQueryList) {
 export function createInspector(media: (query: string) => MediaQueryList): HoverOverlay {
   const overlay = createHoverOverlay({ name: 'soroeInspect', label: labelOf(media) });
   return {
-    enable: overlay.enable,
+    ...overlay,
     disable: () => {
       overlay.disable();
       canvasColor?.remove();

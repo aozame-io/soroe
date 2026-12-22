@@ -8,6 +8,7 @@ import { addons } from '@soroe/soroe/manager';
 /** Names for `parameters.tools`, and the toolbar items they stand for */
 const TOOLS = {
   backgrounds: ['storybook/background'],
+  color: ['soroe/color-picker/tool'],
   inspect: ['soroe/devtools/inspect'],
   link: ['copy', 'eject'],
   locale: ['soroe/i18n/tool'],

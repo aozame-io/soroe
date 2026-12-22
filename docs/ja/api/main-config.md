@@ -34,7 +34,7 @@ export default defineConfig({
 | `addons`                | パッケージ名、パス、または `{ name, options }`                                                                                                                                                     | [アドオン](../addons/index.md)                                                       |
 | `experimental_indexers` | `(existing) => Indexer[]`: ほかの形式のファイルをストーリーにする方法                                                                                                                              | [ストーリーインデクサー](#story-indexers)                                            |
 | `typescript`            | `{ reactDocgen: false }` で docgen を無効にする                                                                                                                                                    | [Docgen](../writing-docs/autodocs.md#docgen)                                         |
-| `features`              | `{ actions, backgrounds, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`。既定はすべて `true`                                                       | [基本機能](../essentials/index.md)、[マニフェスト](../ai/manifests.md)               |
+| `features`              | `{ actions, backgrounds, colorPicker, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`。既定はすべて `true`                                          | [基本機能](../essentials/index.md)、[マニフェスト](../ai/manifests.md)               |
 | `tags`                  | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                                                                    | [タグ](../writing-stories/tags.md)                                                   |
 | `managerMode`           | `'light'`（既定）か `'react'`                                                                                                                                                                      | [Storybook のアドオン](../addons/storybook-addons.md)                                |
 | `refs`                  | `{ [id]: { title, url, expanded?, disable? } \| false }`。`storybook.url` を持つ依存パッケージは自動で追加される                                                                                   | [コンポジション](../sharing/composition.md)                                          |
@@ -151,4 +151,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは、`previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 485082ef63c3 -->
+<!-- translated from: 9a5011edc877 -->
