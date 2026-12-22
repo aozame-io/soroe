@@ -1,9 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”的内容尚未发布到 npm。普通安装得到的是 0.0.3：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.3
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -20,6 +21,13 @@ npm view @soroe/soroe dist-tags
 
 尚未发布到 npm：
 
+- 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
+- Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
+
+## 0.1.0-alpha.4 {#010-alpha4}
+
+自 0.0.3 以来的新增内容：
+
 - [在文档和说明中搜索](./get-started/browse-stories.md#search-in-docs-and-descriptions)：侧边栏的搜索还能找到 MDX 和 Markdown 页面的文字、组件、属性和标签，点击即可打开对应位置
 - [Soroe UI](./ui/index.md)：Soroe 自己的界面所使用的组件，可用于 React、Preact 和 hono/jsx 应用，包名为 `@soroe/ui`
 - 同样可用于这三个框架的[图标](./ui/icons.md)，每个图标是一个组件，包名为 `@soroe/icons`
@@ -32,9 +40,15 @@ npm view @soroe/soroe dist-tags
 - [颜色拾取器](./essentials/color-picker.md)：同时显示匹配的 CSS 变量和对比度
 - [手机和平板电脑](./get-started/browse-stories.md#phones-and-tablets)：可从底部栏打开侧边栏和插件面板，触摸屏上的按钮更大
 - 目录中的所有操作都可以只用[键盘](./get-started/browse-stories.md)完成：从侧边栏的方向键，到[高亮元素](./essentials/highlight.md)的菜单
-- 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - MDX 中[指向其他页面的链接](./writing-docs/mdx.md#links-to-other-pages)：写作 `?path=/docs/…`
 - 目录界面采用新字体，并可[换成自己的字体](./configure/theming.md#fonts)
+- [`soroe build --check`](./api/cli.md#check-the-build)：不写出文件，只检查目录能否构建
+- 在设置页面中，可以与目录界面分开选择[组件的语言和浅色 / 深色](./configure/features-and-behavior.md#theme)
+- 目录的打开和构建更快，有数千个故事时搜索也更流畅
+
+修复：
+
+- 遇到不会结束的故事后，`soroe test` 仍会运行其余故事
 
 ## 0.0.3 {#003}
 
@@ -129,4 +143,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 984808c1a30c -->
+<!-- translated from: 9dfe8e278b29 -->

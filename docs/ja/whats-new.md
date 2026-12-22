@@ -2,10 +2,12 @@
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
 書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
-0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」のものは、まだ npm にありません。普通に入れると 0.0.3 になります:
+0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」と
+「0.1.0-alpha.3 より後に追加」の節には、`@alpha` で入れるプレリリースの 0.1.0-alpha.4 以降が必要です。普通に入れると 0.0.3 になります:
 
 ```sh
-bun add -d @soroe/soroe
+bun add -d @soroe/soroe         # 0.0.3
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
 ```
 
 お使いのバージョンと、npm にあるバージョンを確かめるには:
@@ -21,6 +23,13 @@ npm view @soroe/soroe dist-tags
 ## 次のリリース {#next-release}
 
 まだ npm にはありません:
+
+- 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
+- Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
+
+## 0.1.0-alpha.4 {#010-alpha4}
+
+0.0.3 から増えたもの:
 
 - [ドキュメントと説明の中の検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)。サイドバーの検索で、MDX や
   Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
@@ -39,9 +48,15 @@ npm view @soroe/soroe dist-tags
   サイドバーとアドオンパネルを開けて、タッチ画面ではボタンが大きくなります
 - カタログの操作がすべて[キーボード](./get-started/browse-stories.md)だけでできます。サイドバーの矢印キーから、
   [ハイライトした要素](./essentials/highlight.md)のメニューまで
-- 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - MDX の[ほかのページへのリンク](./writing-docs/mdx.md#links-to-other-pages)。`?path=/docs/…` の形で書きます
 - カタログの UI の新しい書体と、[好きなフォントへの変え方](./configure/theming.md#fonts)
+- [`soroe build --check`](./api/cli.md#check-the-build)。ファイルを書き出さずに、カタログをビルドできるかだけを確かめます
+- 設定ページで、[コンポーネントの言語とライト / ダーク](./configure/features-and-behavior.md#theme)を、カタログの UI とは別に選べます
+- カタログの表示とビルドが速くなり、ストーリーが数千あっても検索が軽くなりました
+
+直したもの:
+
+- 終わらないストーリーがあっても、`soroe test` が残りのストーリーを最後まで実行する
 
 ## 0.0.3 {#003}
 
@@ -142,4 +157,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 984808c1a30c -->
+<!-- translated from: 9dfe8e278b29 -->
