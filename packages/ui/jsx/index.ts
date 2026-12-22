@@ -57,5 +57,16 @@ export {
   type CopyButtonProps,
   type DataListProps,
 } from './lib/data';
-export { Grid, Separator, VisuallyHidden, type GridProps } from './lib/layout';
+export {
+  Grid,
+  Separator,
+  VisuallyHidden,
+  type GridProps,
+  type VisuallyHiddenProps,
+} from './lib/layout';
 export { Tags, type TagsProps } from './lib/tags';
+export { ComboBox, MultiSelect, type ComboBoxProps, type MultiSelectProps } from './lib/comboBox';
+export { CommandPalette, type Command, type CommandPaletteProps } from './lib/command';
+export { ListBox, type ListBoxProps } from './lib/listBox';
+export type { ListItem } from './lib/listNav';
+export { RichSelect, type RichSelectProps } from './lib/richSelect';
