@@ -61,7 +61,9 @@ describe('manager: Locale tool', () => {
 
   test('lists the locales, starts on the default and updates globals.locale', () => {
     const s = select();
-    expect(s.textContent).toBe('English');
+    // Only an icon; the name says the value
+    expect(s.textContent).toBe('');
+    expect(s.getAttribute('aria-label')).toBe('Locale: English');
     expect(openList(s).map((o) => o.textContent)).toEqual(['English', 'العربية']);
     s.click();
     expect(s.disabled).toBe(false);

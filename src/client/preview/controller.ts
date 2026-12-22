@@ -1,4 +1,3 @@
-import { readAnnotations } from '../../annotations';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
@@ -20,7 +19,7 @@ import { showDocsRoot } from '../fonts';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
+import { cleanupSlot, applyToDocs, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
 import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './dom';
@@ -102,6 +101,7 @@ export function createController(o: ControllerOptions) {
     startPage('docs', entry.id, 'docs');
     applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
+    let parameters = applyToDocs(globals, preview);
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs(docsOptions(entry));
     } else if (entry.html === undefined) {
@@ -109,7 +109,7 @@ export function createController(o: ControllerOptions) {
       if (mine !== token) return;
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
-      applyGlobals(globals, readAnnotations(meta).parameters);
+      parameters = applyToDocs(globals, preview, meta);
       applyDocsTheme(docsRoot, preview, meta);
       // Storybook's `parameters.docs.page`: the project's own autodocs page
       const page = docsPage(preview, meta);
@@ -118,7 +118,7 @@ export function createController(o: ControllerOptions) {
         : renderMdxDocs({ ...docsOptions(entry), page }));
     } else docsRoot.append(markdownArticle(entry.html));
     runDocsHooks(entry);
-    post({ type: 'docsRendered', id: entry.id });
+    post({ type: 'docsRendered', id: entry.id, parameters });
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {

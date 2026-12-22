@@ -1,6 +1,7 @@
 /**
  * `globals.vision` (Storybook a11y addon's vision simulator): a CSS filter on the page while a
- * story is shown (not on docs pages). Filters the story set on `body` itself are kept.
+ * story is shown, and on the stories alone of a docs page (docs.module.css). Filters the story set on
+ * `body` itself are kept.
  */
 import { VISION_FILTER_DEFS, VISION_FILTERS } from '../visionFilters';
 
@@ -27,9 +28,11 @@ export function applyVision(vision: unknown, doc: Document = document): void {
     );
   }
   const story = doc.querySelector<HTMLElement>('#storybook-root')?.hidden === false;
+  if (filter !== undefined && doc.querySelector(`#${DEFS_ID}`) === null)
+    body.insertAdjacentHTML('beforeend', VISION_FILTER_DEFS);
+  if (filter === undefined || story) body.style.removeProperty('--docs-vision');
+  else body.style.setProperty('--docs-vision', filter);
   if (filter !== undefined && story) {
-    if (doc.querySelector(`#${DEFS_ID}`) === null)
-      body.insertAdjacentHTML('beforeend', VISION_FILTER_DEFS);
     body.style.filter = others === '' || others === 'none' ? filter : `${others} ${filter}`;
   } else {
     body.style.filter = others === 'none' ? '' : others;

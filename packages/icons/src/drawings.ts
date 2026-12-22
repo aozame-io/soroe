@@ -257,6 +257,8 @@ export const clock = 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 4.5V8l2.5 1.5';
 export const history = 'M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5M8 5v3l2 1.5';
 export const globe =
   'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM2 8h12M8 2c-2 2.2-2 9.8 0 12M8 2c2 2.2 2 9.8 0 12';
+export const language =
+  'M4.8 1v2M1 3h7.6M7 3C6.3 5.6 4.3 7.8 1.2 9M2.7 3C3.5 5.2 5 7 7.2 8.2M8 14.8l3.4-8 3.4 8M9.2 12.2h4.4';
 export const mapPin =
   'M8 14.5S3 10 3 6.5a5 5 0 0 1 10 0C13 10 8 14.5 8 14.5ZM9.5 6.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z';
 export const map = 'M1.5 4 6 2l4 2 4.5-2v10L10 14l-4-2-4.5 2ZM6 2v10M10 4v10';

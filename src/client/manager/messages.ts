@@ -164,6 +164,10 @@ export function handlePreviewMessage(
       break;
     }
     case 'docsRendered': {
+      if (msg.id === state.selectedId) {
+        state.parameters = msg.parameters ?? {};
+        app.renderToolbar();
+      }
       dispatchEvent(DOCS_RENDERED, [msg.id]);
       break;
     }

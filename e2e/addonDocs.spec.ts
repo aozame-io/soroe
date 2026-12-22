@@ -62,11 +62,19 @@ test.describe('addon-docs', () => {
     );
   });
 
-  test('should hide story-only tools and the addons panel on docs pages', async ({ catalog }) => {
-    await catalog.open('react', 'path=/docs/guides-status-badges--docs');
-    await expect(catalog.tool('Zoom in')).toHaveCount(0);
-    await expect(catalog.toolSelect('Viewport')).toHaveCount(0);
-    await expect(catalog.toolSelect('Background')).toBeVisible();
+  test('should keep the tools of a story on docs pages, without the addons panel', async ({
+    catalog,
+  }) => {
+    await catalog.open('react', 'path=/docs/components-button--docs');
+    await catalog.useTool('Zoom in');
+    await expect(catalog.iframe()).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)');
+    await expect(catalog.toolSelect('Viewport')).toBeDisabled();
+    await expect(catalog.tool('Toggle addons panel')).toBeDisabled();
+    await catalog.pickTool('Vision filter', 'Deuteranopia');
+    await expect(catalog.docsRoot().locator('.sbdocs-preview').first()).toHaveCSS(
+      'filter',
+      /deuteranopia/u,
+    );
     await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
   });
 

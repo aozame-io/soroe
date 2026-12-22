@@ -112,20 +112,42 @@ export class CatalogPage {
     return this.page.getByRole('toolbar');
   }
 
-  /** ツールバーのボタン（aria-label の頭で探す。後ろに付くショートカットの表記は OS で変わる）。 */
+  /**
+   * ツールバーのボタン（aria-label の頭で探す。後ろに付くショートカットの表記は OS で変わる）。
+   * 入りきらずに「…」の中にあるものも返す。押すときは `useTool` を使う。
+   */
   tool(name: string): Locator {
-    return this.toolbar().getByRole('button', { name: new RegExp(`^${RegExp.escape(name)}`, 'u') });
+    return this.toolbar().getByRole('button', {
+      name: new RegExp(`^${RegExp.escape(name)}`, 'u'),
+      includeHidden: true,
+    });
+  }
+
+  /** 入りきらない道具が入っている「…」のボタン。 */
+  moreTools(): Locator {
+    return this.toolbar().getByRole('button', { name: 'More tools' });
+  }
+
+  /** ツールバーのボタンを押す。「…」の中にあれば、先に開く。 */
+  async useTool(name: string): Promise<void> {
+    await this.press(this.tool(name));
+  }
+
+  private async press(tool: Locator): Promise<void> {
+    await tool.waitFor({ state: 'attached' });
+    if (!(await tool.isVisible())) await this.moreTools().click();
+    await tool.click();
   }
 
   /** ツールバーの選択肢（背景・ビューポート・globals）。 */
   toolSelect(name: string): Locator {
     const label = new RegExp(`^${RegExp.escape(name)}(?:: |$)`, 'u');
-    return this.toolbar().getByRole('button', { name: label });
+    return this.toolbar().getByRole('button', { name: label, includeHidden: true });
   }
 
   /** ツールバーの選択肢を開いて、1 つ選ぶ。 */
   async pickTool(name: string, option: string | RegExp): Promise<void> {
-    await this.toolSelect(name).click();
+    await this.press(this.toolSelect(name));
     const list = this.page.getByRole('listbox');
     await list.getByRole('option', { name: option }).click();
     await expect(list).toHaveCount(0);

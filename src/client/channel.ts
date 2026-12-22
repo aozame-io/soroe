@@ -99,7 +99,8 @@ export type ToManager =
     }
   | { type: 'storyRendered'; id: string; ms: number }
   | { type: 'storyError'; id: string; message: string; stack?: string }
-  | { type: 'docsRendered'; id: string }
+  /** With the project's parameters and those of the page's component, for the toolbar. A composed catalog of an older version sends none. */
+  | { type: 'docsRendered'; id: string; parameters?: Parameters }
   | { type: 'action'; id: string; name: string; args: unknown[]; time: number }
   | { type: 'playStatus'; id: string; status: PlayStatus; steps: PlayStep[]; error?: string }
   | { type: 'argsUpdated'; id: string; args: Args; source?: StorySource }

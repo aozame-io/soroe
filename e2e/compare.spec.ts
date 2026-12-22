@@ -12,7 +12,7 @@ test.describe('compare before and after', () => {
   }) => {
     const { page } = catalog;
     await catalog.open('react', 'path=/story/components-button--primary');
-    await catalog.tool('Compare before and after').click();
+    await catalog.useTool('Compare before and after');
     await expect(other(page).locator('#storybook-root button')).toBeVisible();
     await catalog.controlRow('label').locator('textarea, input').first().fill('Pay now');
     await expect(other(page).locator('#storybook-root')).toContainText('Pay now');

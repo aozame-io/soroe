@@ -140,7 +140,7 @@ test.describe('manager', () => {
   test.describe('layout', () => {
     test('toggles the sidebar from the toolbar and with Alt+S', async ({ catalog }) => {
       const sidebar = catalog.page.locator(part('sidebar'));
-      await catalog.tool('Toggle sidebar').click();
+      await catalog.useTool('Toggle sidebar');
       await expect(sidebar).toBeHidden();
       await catalog.page.locator('body').press('Alt+s');
       await expect(sidebar).toBeVisible();
@@ -148,7 +148,7 @@ test.describe('manager', () => {
 
     test('toggles the addons panel from the toolbar and with Alt+A', async ({ catalog }) => {
       const panel = catalog.page.getByRole('region', { name: 'Addons' });
-      await catalog.tool('Toggle addons panel').click();
+      await catalog.useTool('Toggle addons panel');
       await expect(panel).toBeHidden();
       await catalog.page.locator('body').press('Alt+a');
       await expect(panel).toBeVisible();
@@ -205,7 +205,7 @@ test.describe('manager', () => {
     });
 
     test('keeps the layout after a reload', async ({ catalog }) => {
-      await catalog.tool('Toggle addons panel').click();
+      await catalog.useTool('Toggle addons panel');
       await catalog.page.reload();
       await catalog.waitUntilLoaded();
       await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
@@ -213,7 +213,7 @@ test.describe('manager', () => {
 
     test('opens the canvas in a new tab', async ({ catalog }) => {
       const popup = catalog.page.waitForEvent('popup');
-      await catalog.tool('Open canvas in new tab').click();
+      await catalog.useTool('Open canvas in new tab');
       const tab = await popup;
       await expect(tab).toHaveURL(/iframe\.html\?id=components-button--primary&viewMode=story/u);
       await expect(tab.locator('#storybook-root').getByRole('button')).toBeVisible();

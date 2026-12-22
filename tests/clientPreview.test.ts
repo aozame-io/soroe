@@ -383,7 +383,8 @@ describe('preview runtime', () => {
     await waitFor(() => posted('docsRendered').length > 0);
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.querySelector('.soroe-markdown .soroe-docs-mount')?.textContent).toBe('Hi');
-    expect(posted('docsRendered')).toHaveLength(1);
+    // The toolbar offers what the project has declared
+    expect(posted('docsRendered')[0]).toHaveProperty('parameters');
   });
 
   test('render errors show the error overlay and are reported', async () => {

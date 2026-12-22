@@ -18,10 +18,8 @@ import { setZoom } from './layout';
 import { toggleOutline } from './outline';
 import { A11yPanel } from './panelA11y';
 import { ActionsPanel, CodePanel, InteractionsPanel } from './panelViews';
-import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
+import { addPanel, addShortcut, addTool } from './registry';
 import { feature, state } from './state';
-
-const isStory = (ctx: ManagerContext): boolean => ctx.viewMode !== 'docs';
 
 function registerPanels(app: App): void {
   if (feature('controls')) {
@@ -83,7 +81,6 @@ function registerTools(app: App): void {
   addTool({
     id: 'zoom',
     order: 10,
-    match: isStory,
     render: () => (
       <>
         <ToolButton
@@ -123,7 +120,6 @@ function registerTools(app: App): void {
     addTool({
       id: 'storybook/viewport',
       order: 50,
-      match: isStory,
       render: () => <ViewportTools app={app} />,
     });
   // As in Storybook, the vision simulator belongs to the a11y addon.
@@ -131,7 +127,6 @@ function registerTools(app: App): void {
     addTool({
       id: 'storybook/a11y/vision',
       order: 60,
-      match: isStory,
       render: () => <VisionTool app={app} />,
     });
 }

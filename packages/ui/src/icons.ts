@@ -47,6 +47,7 @@ const ICONS = {
   reset: d.reset,
   clear: d.trash,
   globe: d.globe,
+  language: d.language,
   copy: d.copy,
   ruler: d.ruler,
   eyedropper: d.eyedropper,

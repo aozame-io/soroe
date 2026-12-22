@@ -1,7 +1,8 @@
 /* The args tables of docs pages: <ArgTypes>, and the frame of <Controls> (manager/controls.module.css) */
 .args-wrap {
   margin: 0 0 var(--soroe-space-2xl);
-  overflow-x: auto;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
 }
 
 .args-table {
@@ -44,13 +45,44 @@
 
 .args-controls {
   margin: 0 0 var(--soroe-space-2xl);
-  overflow-x: auto;
+  container-type: inline-size;
   font-size: var(--soroe-text-m);
 }
 
 /* the page scrolls, not the table */
-.args-controls table th {
+.args-controls table :is(thead, th) {
   position: static;
+}
+
+/* No room for the columns: one below the other, instead of scrolling sideways */
+@container (width <= 640px) {
+  .args-table {
+    &,
+    & tbody,
+    & tr,
+    & td {
+      display: block;
+    }
+
+    & thead {
+      display: none;
+    }
+
+    & tr {
+      padding: var(--soroe-space-m) 0;
+      border-bottom: 1px solid var(--soroe-border);
+    }
+
+    & td {
+      padding: var(--soroe-space-2xs) 0;
+      border: 0;
+    }
+
+    & td[data-label]::before {
+      color: var(--soroe-text-muted);
+      content: attr(data-label) ": ";
+    }
+  }
 }
 
 .args-tabs {

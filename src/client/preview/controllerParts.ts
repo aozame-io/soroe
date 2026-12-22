@@ -1,8 +1,10 @@
 /** Small pieces of the preview controller. */
-import type { PreparedStory } from '../../compose';
-import type { Args, IndexEntry, RendererModule } from '../../types';
+import { readAnnotations } from '../../annotations';
+import { deepMerge, type PreparedStory } from '../../compose';
+import type { Args, Globals, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
+import { applyGlobals } from './dom';
 import { sourceFor } from './source';
 
 import s from './docs.module.css';
@@ -31,6 +33,17 @@ export function markdownArticle(html: string): HTMLElement {
   article.className = `${s['docs']} ${s['markdown']}`;
   article.innerHTML = html;
   return article;
+}
+
+/**
+ * Applies the globals to a docs page. Returns the parameters that count for the page as a whole, such
+ * as the backgrounds to choose from, for the manager.
+ */
+export function applyToDocs(globals: Globals, preview: unknown, meta?: unknown): Parameters {
+  const layers = [preview, meta].map((from) => readAnnotations(from).parameters);
+  const parameters = deepMerge(...layers);
+  applyGlobals(globals, parameters);
+  return serializeArgs(parameters);
 }
 
 /** What the manager hears about the selected story (first time, or after its args changed). */

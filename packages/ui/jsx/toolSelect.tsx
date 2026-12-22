@@ -29,6 +29,11 @@ export type ToolSelectProps = {
   title?: string | undefined;
   /** Shows the label before the value, for a tool without an icon. */
   showLabel?: boolean;
+  /**
+   * Shows only the icon (`prefix`), for a choice that is made now and then. The value is still in the
+   * name and the tooltip, and a choice that can be reset is highlighted.
+   */
+  iconOnly?: boolean;
 };
 
 /**
@@ -36,7 +41,8 @@ export type ToolSelectProps = {
  * and is the one of the DOM function (`src/toolSelect.ts`), which also keeps `aria-expanded`.
  */
 export function ToolSelect(props: ToolSelectProps) {
-  const { label, items, value, prefix, disabled = false, title, showLabel = false } = props;
+  const { label, items, value, prefix, disabled = false, title } = props;
+  const { showLabel = false, iconOnly = false } = props;
   const chosen = items.find((item) => item.value === value && item.value !== '');
   const resettable = items.some((item) => item.value === '');
   const name = chosen === undefined ? label : `${label}: ${chosen.title}`;
@@ -46,12 +52,17 @@ export function ToolSelect(props: ToolSelectProps) {
   return (
     <button
       type="button"
-      className={cx(s['select'], resettable && chosen !== undefined && s['is-active'])}
-      title={title ?? name}
+      className={cx(
+        s['select'],
+        iconOnly && s['is-icon'],
+        resettable && chosen !== undefined && s['is-active'],
+      )}
+      title={iconOnly && chosen !== undefined && !disabled ? name : (title ?? name)}
       aria-label={name}
       aria-haspopup="listbox"
       aria-expanded="false"
       data-tool={label}
+      data-on={resettable && chosen !== undefined ? '' : undefined}
       disabled={disabled}
       onMouseDown={keepFocus}
       onClick={toggle}
@@ -63,7 +74,7 @@ export function ToolSelect(props: ToolSelectProps) {
       }}
     >
       {prefix}
-      <span>{showLabel ? name : (chosen?.title ?? label)}</span>
+      {iconOnly ? null : <span>{showLabel ? name : (chosen?.title ?? label)}</span>}
       <Icon name={ChevronRightIcon} size="s" />
     </button>
   );
