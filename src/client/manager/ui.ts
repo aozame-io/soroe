@@ -79,10 +79,13 @@ export const sidebar = h(
 
 app.append(sidebar, main, toast);
 
-export function notify(text: string): void {
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function notify(text: string, ms = 1600): void {
   toast.textContent = text;
   toast.classList.add('is-visible');
-  setTimeout(() => toast.classList.remove('is-visible'), 1600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), ms);
 }
 
 export async function copy(text: string, message: string): Promise<void> {

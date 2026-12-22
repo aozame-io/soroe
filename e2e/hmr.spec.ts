@@ -65,4 +65,51 @@ test.describe('hmr', () => {
     await catalog.navigateToStory('hmr-greeting--friend');
     await expect(catalog.previewRoot()).toHaveText('Hello, friend!');
   });
+
+  test('should save changed controls to the story file', async ({ catalog }) => {
+    await catalog.open('hmr', 'path=/story/hmr-greeting--default');
+    await catalog.viewAddonPanel('Controls');
+    const bar = catalog.page.getByRole('group', { name: 'Save changes' });
+    await expect(bar).toHaveCount(0);
+
+    const field = catalog.controlRow('name').getByRole('textbox');
+    await field.fill('there');
+    await expect(catalog.previewRoot()).toHaveText('Hello, there!');
+    await bar.getByRole('button', { name: 'Update story' }).click();
+    await expect(catalog.page.getByRole('status')).toContainText('Updated story Default.');
+    await expect(bar).toHaveCount(0);
+    await expect(field).toHaveValue('there');
+    await expect(catalog.previewRoot()).toHaveText('Hello, there!');
+    await expect(catalog.page).not.toHaveURL(/args=/u);
+    expect(await readFile(file, 'utf8')).toBe(
+      original.replace(
+        'StoryObj<Args> = {}',
+        "StoryObj<Args> = {\n  args: {\n    name: 'there',\n  },\n}",
+      ),
+    );
+  });
+
+  test('should create a new story from changed controls', async ({ catalog }) => {
+    await catalog.open('hmr', 'path=/story/hmr-greeting--default');
+    await catalog.viewAddonPanel('Controls');
+    await catalog.controlRow('name').getByRole('textbox').fill('friend');
+    await catalog.page.getByRole('button', { name: 'Create new story' }).click();
+
+    const dialog = catalog.page.getByRole('dialog', { name: 'Create new story' });
+    const name = dialog.getByRole('textbox', { name: 'Story export name' });
+    await name.fill('default');
+    await dialog.getByRole('button', { name: 'Create' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText('Story already exists.');
+
+    await name.fill('my friend');
+    await expect(name).toHaveValue('MyFriend');
+    await name.press('Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(catalog.sidebarItem('hmr-greeting--my-friend')).toHaveClass(/is-selected/u);
+    await expect(catalog.previewRoot()).toHaveText('Hello, friend!');
+    await expect(catalog.page).not.toHaveURL(/args=/u);
+    // 元のストーリーは変わらない
+    await catalog.navigateToStory('hmr-greeting--default');
+    await expect(catalog.previewRoot()).toHaveText('Hello, world!');
+  });
 });

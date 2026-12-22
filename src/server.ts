@@ -16,6 +16,7 @@ import { manifestRoutes } from './manifest/serve';
 import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { reviewRoutes, type ReviewMessage } from './review/routes';
+import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
 import { html, htmlBundle, listen } from './serverParts';
 import { staticFile } from './staticDirs';
 import { isIgnored } from './watchIgnore';
@@ -110,6 +111,11 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         [RENDER_ENDPOINT]: astroHandler(() => config),
         // "Open in editor" of the manager (Storybook's tool / Alt+Shift+E)
         [OPEN_IN_EDITOR_ENDPOINT]: openInEditorHandler(() => config.root),
+        // "Update story" / "Create new story" of the Controls panel
+        [SAVE_STORY_ENDPOINT]: saveStoryHandler(async () => {
+          await pending?.promise;
+          return { root: config.root, index };
+        }),
         // Docgen of package components, read when a story needs it (src/docgen/packageEndpoint.ts)
         [PACKAGE_DOCGEN_ENDPOINT]: packageDocgenHandler(() => config.root),
         // Readable from other origins so that another catalog can compose this one (`refs`).
