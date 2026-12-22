@@ -3,16 +3,14 @@
  * (the most critical of the other statuses). A component or group shows the most critical of each
  * below it. Related stories show no change icon, modified ones only while that filter is on.
  */
-import { cx, h, icon, type IconName } from '#ui';
+import type { IconName } from '#ui';
 
 import {
-  STATUS_DESCRIPTIONS,
   mostCriticalStatus,
   statusValueShortName,
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
 } from '../../statusStore';
-import { t } from '../i18n';
 import type { TreeNode } from './sidebarTree';
 import { storyStatus } from './statusApi';
 
@@ -61,32 +59,19 @@ const showsChange = (value: StatusValue, modifiedFilter: boolean): boolean =>
   value !== 'status-value:affected' &&
   (value !== 'status-value:modified' || modifiedFilter);
 
-function one(value: StatusValue): HTMLElement | null {
-  const name = ICON[value];
-  if (name === undefined) return null;
-  return h(
-    'span',
-    {
-      class: cx(s['status'], s[`is-${statusValueShortName(value)}`]),
-      title: t(STATUS_DESCRIPTIONS[value]),
-      'data-status': statusValueShortName(value),
-    },
-    icon(name),
-  );
-}
-
-/** The icons at the end of a row (`null` when the row shows none). */
-export function statusIcon(
+/** The icons at the end of a row: none, one, or the change before the tests. */
+export function statusIcons(
   value: RowStatus | undefined,
   modifiedFilter = false,
-): HTMLElement | null {
-  if (value === undefined) return null;
-  const icons = [
-    showsChange(value.change, modifiedFilter) ? one(value.change) : null,
-    one(value.test),
-  ].filter((e) => e !== null);
-  if (icons.length === 0) return null;
-  return icons.length === 1 ? (icons[0] ?? null) : h('span', { class: s['statuses'] }, icons);
+): { value: StatusValue; icon: IconName }[] {
+  if (value === undefined) return [];
+  const values = showsChange(value.change, modifiedFilter)
+    ? [value.change, value.test]
+    : [value.test];
+  return values.flatMap((v) => {
+    const icon = ICON[v];
+    return icon === undefined ? [] : [{ value: v, icon }];
+  });
 }
 
 /** Rows whose label takes the status colour (Storybook colours errors and warnings). */

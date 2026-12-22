@@ -106,6 +106,9 @@
   "imports": {
     "#internal/*": "./src/*",
     "#package.json": "./package.json",
+    "#preact": "./vendor/preact.js",
+    "#preact/jsx-dev-runtime": "./vendor/preact.js",
+    "#preact/jsx-runtime": "./vendor/preact.js",
     "#ui": "./packages/ui/src/index.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",

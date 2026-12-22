@@ -20,7 +20,7 @@ async function read(glob: string): Promise<Map<string, string>> {
   return new Map(files.toSorted().map((f) => [f, texts[files.indexOf(f)] ?? '']));
 }
 const styles = await read('**/*.module.css');
-const code = await read('**/*.ts');
+const code = await read('**/*.{ts,tsx}');
 
 /** The names `text` reads from the stylesheet: whole ones, and the starts of `s[`is-${tone}`]`. */
 function used(text: string, file: string): { names: string[]; heads: string[] } {

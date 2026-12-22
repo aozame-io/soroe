@@ -11,6 +11,8 @@ const VENDOR = [
   'vendor/postcssImport.d.ts',
   'vendor/postcssImport.js',
   'vendor/marked.d.ts',
+  'vendor/preact.d.ts',
+  'vendor/preact.js',
   'vendor/spy.d.ts',
   'vendor/spy.js',
   'vendor/testing.d.ts',

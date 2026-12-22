@@ -13,7 +13,7 @@
 
 ## 为什么这么快？ {#why-is-it-fast}
 
-解析、打包和提供服务都由 Bun 原生完成；为故事文件建立索引时不会运行它们；开发服务器只重新构建你更改的文件；目录界面不使用框架。小型目录的静态构建不到一秒
+解析、打包和提供服务都由 Bun 原生完成；为故事文件建立索引时不会运行它们；开发服务器只重新构建你更改的文件；目录界面体积很小。小型目录的静态构建不到一秒
 （[测量结果](../../README.md#speed)）。
 
 ## 可以使用我的 Storybook 故事吗？ {#can-i-use-my-storybook-stories}
@@ -55,4 +55,4 @@
 
 安全问题请不要提交 issue，而是按照 [SECURITY.md](../../SECURITY.md) 中的说明私下报告。
 
-<!-- translated from: 7fce9962cce2 -->
+<!-- translated from: a6c6c8375eb0 -->

@@ -21,7 +21,7 @@ import {
   visibleTools,
   type ManagerContext,
 } from '../src/client/manager/registry';
-import { renderTree } from '../src/client/manager/sidebar';
+import { renderTree } from '../src/client/manager/sidebarDraw';
 import { buildTree } from '../src/client/manager/sidebarTree';
 import { loadAddons } from '../src/client/manager/storybookApi';
 import type { API, SidebarItem } from '../src/manager';
