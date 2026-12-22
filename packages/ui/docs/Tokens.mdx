@@ -1,0 +1,77 @@
+import { ColorItem, ColorPalette, Meta } from '@soroe/soroe/blocks';
+
+import { basePalette, tokenTable } from './tokenTable';
+
+<Meta title="デザインシステム/トークン" />
+
+# トークン
+
+`packages/ui/src/tokens/` の CSS 変数です。この表は CSS から作っているので、いつも今の値です。
+部品と画面が使うのは、下の「使い道」の名前だけです。
+
+テーマ（`addons.setConfig({ theme })`）は使い道の変数を差し替えます。どの設定がどの変数になるかは
+`src/theming.ts` にあります。
+
+## 色
+
+{tokenTable('color')}
+
+## 部品ごとの色
+
+テーマで別々に変えられるように、部品の名前が付いています。その部品にだけ使います。
+
+{tokenTable('part')}
+
+## コードの色
+
+{tokenTable('code')}
+
+## 文字の大きさ
+
+{tokenTable('text')}
+
+## 文字の太さ
+
+{tokenTable('weight')}
+
+## 書体
+
+{tokenTable('font')}
+
+## 余白
+
+{tokenTable('space')}
+
+## アイコンの大きさ
+
+{tokenTable('icon')}
+
+## 部品の高さ
+
+{tokenTable('control')}
+
+## 角丸
+
+{tokenTable('radius')}
+
+## 影
+
+{tokenTable('shadow')}
+
+## 重なり順
+
+{tokenTable('layer')}
+
+## 動きの長さ
+
+{tokenTable('motion')}
+
+## 元の色
+
+使い道の変数が指している色です。数字が大きいほど濃くなります。部品から直に使うと Stylelint が落とします。
+
+<ColorPalette>
+  {basePalette().map(({ title, colors }) => (
+    <ColorItem key={title} title={title} subtitle={`--soroe-base-${title}-*`} colors={colors} />
+  ))}
+</ColorPalette>

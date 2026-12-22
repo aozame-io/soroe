@@ -1,0 +1,49 @@
+.btn {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--soroe-button-bg);
+  border: 1px solid var(--soroe-button-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  padding: 0;
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: 1px;
+}
+
+.btn:disabled,
+.icon-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.btn:hover:not(:disabled) {
+  color: var(--soroe-accent);
+  border-color: var(--soroe-accent);
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--soroe-accent);
+  background: var(--soroe-surface-hover);
+}

@@ -1,0 +1,72 @@
+/** The few DOM helpers the components are built with. There is no framework. */
+/** What `h` takes as content; `false`, `null` and `undefined` are left out. */
+export type Child = Node | string | number | null | undefined | false | Child[];
+type AttrValue = string | number | boolean | null | undefined;
+type Handler = (event: Event) => void;
+export type Attrs = Record<string, AttrValue | Handler>;
+
+function setProp(
+  el: HTMLElement,
+  key: string,
+  value: Exclude<AttrValue, null | undefined | false>,
+): void {
+  if (
+    key === 'value' &&
+    (el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement)
+  ) {
+    el.value = String(value);
+  } else if (key === 'checked' && el instanceof HTMLInputElement) {
+    el.checked = value === true;
+  } else if (key === 'selected' && el instanceof HTMLOptionElement) {
+    el.selected = value === true;
+  } else {
+    el.setAttribute(key, value === true ? '' : String(value));
+  }
+}
+
+/** Joins class names, leaving out what is not set: `cx(s['tab'], active && s['is-active'])`. */
+export function cx(...names: (string | false | undefined)[]): string | undefined {
+  const set = names.filter((n) => typeof n === 'string' && n !== '');
+  return set.length === 0 ? undefined : set.join(' ');
+}
+
+/** Tiny hyperscript helper. `on*` props become listeners, everything else attributes. */
+export function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Attrs | null = null,
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (typeof v === 'function') {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    } else setProp(el, k, v);
+  }
+  append(el, children);
+  return el;
+}
+
+function append(el: HTMLElement, children: Child[]): void {
+  for (const c of children) {
+    if (c === null || c === undefined || c === false) continue;
+    if (Array.isArray(c)) append(el, c);
+    else el.append(c instanceof Node ? c : String(c));
+  }
+}
+
+/** Value of the form control that fired `event`, or '' for anything else. */
+export function valueOf(event: Event): string {
+  const t = event.target;
+  return t instanceof HTMLInputElement ||
+    t instanceof HTMLSelectElement ||
+    t instanceof HTMLTextAreaElement
+    ? t.value
+    : '';
+}
+
+export function checkedOf(event: Event): boolean {
+  return event.target instanceof HTMLInputElement && event.target.checked;
+}
