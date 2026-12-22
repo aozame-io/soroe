@@ -3,6 +3,7 @@
  * `storybook-dark-mode`. The choice is saved (same storage key), sent to the canvas as `DARK_MODE`,
  * and `UPDATE_DARK_MODE` from a story switches it.
  */
+import { t } from '../../client/i18n';
 import { DOCS_RENDERED, STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, type API, toolButton, types, useParameter } from '../../manager';
@@ -70,7 +71,7 @@ function DarkModeTool(api: API): HTMLElement {
   const param = useParameter<unknown>('darkMode', {});
   syncParameters(api, isRecord(param) ? param : {});
   const dark = currentMode() === 'dark';
-  const title = dark ? 'Change theme to light mode' : 'Change theme to dark mode';
+  const title = t(dark ? 'Change theme to light mode' : 'Change theme to dark mode');
   return toolButton(dark ? 'sun' : 'moon', title, () => {
     updateMode(api);
     writeStore({ ...readStore(), userHasExplicitlySetTheTheme: true });

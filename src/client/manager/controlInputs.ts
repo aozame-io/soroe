@@ -1,5 +1,6 @@
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
+import { t } from '../i18n';
 import { checkedOf, h, valueOf } from './dom';
 
 type Set = (value: unknown) => void;
@@ -116,7 +117,7 @@ function selectInput({ id, value, config, options, set }: Input): HTMLElement {
         set(multi ? picked : picked[0]);
       },
     },
-    multi ? null : h('option', { value: '-1', selected: value === undefined }, 'Choose option…'),
+    multi ? null : h('option', { value: '-1', selected: value === undefined }, t('Choose option…')),
     ...options.map((o, i) =>
       h(
         'option',
@@ -174,7 +175,7 @@ function textInput({ id, value, set }: Input): HTMLElement {
       ? h('textarea', { class: 'soroe-input', rows: '3' })
       : h('input', { class: 'soroe-input', id, type: 'text' });
   input.value = text(value);
-  input.placeholder = value === undefined ? 'Edit string…' : '';
+  input.placeholder = value === undefined ? t('Edit string…') : '';
   input.addEventListener('input', () => set(input.value));
   return input;
 }

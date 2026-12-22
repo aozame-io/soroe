@@ -17,11 +17,20 @@ import { dirname, join, resolve, sep } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 import { isRecord } from '../../guards';
+import { log } from '../../log';
 import { ownPath, PACKAGE_ROOT } from '../../ownPaths';
 import { setSassOptions } from '../../styles/sass';
 import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
+import {
+  familyOf,
+  googleFontCalls,
+  googleFontImports,
+  stylesheetModule,
+  stylesheetUrl,
+} from './googleFonts';
 import { imageSize } from './imageSize';
+import { sheetKey } from './mocks/font';
 import type { Settings } from './mocks/settings';
 import { nextConfig, nextSettings, type ImageFilter, type NextConfig } from './nextConfig';
 import { setupStyledJsx } from './styledJsx';
@@ -46,6 +55,8 @@ const MODULES: Record<string, string> = {
 };
 
 const FONT_NAMESPACE = 'soroe-next-font';
+const FONT_CSS_NAMESPACE = 'soroe-next-font-css';
+const FONT_CSS = 'soroe-google-font:';
 const IMAGE_NAMESPACE = 'soroe-next-image';
 const IMAGE_PREFIX = 'next-image:';
 const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|ico|bmp|svg)$/iu;
@@ -55,47 +66,46 @@ const OWN_SOURCE = join(PACKAGE_ROOT, 'src') + sep;
 const isOwnSource = (path: string): boolean => path.startsWith(OWN_SOURCE);
 const FONT_FILE = /^(?:\.{1,2}\/)[^'"`]+\.(?:woff2?|ttf|otf|eot)$/u;
 
-/** Names imported from `next/font/google` in `source` (`import { Inter, Roboto_Mono as Mono }`). */
-export function googleFontImports(source: string): string[] {
-  const names = [
-    ...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]next\/font\/google['"]/gu),
-  ].flatMap((m) => (m[1] ?? '').split(','));
-  return [
-    ...new Set(
-      names
-        .map(
-          (n) =>
-            n
-              .trim()
-              .split(/\s+as\s+/u)[0]
-              ?.trim() ?? '',
-        )
-        .filter((n) => /^[A-Z]\w*$/u.test(n)),
-    ),
-  ];
-}
-
 /** Relative font paths written in `source` (the `src` of `localFont(...)`). */
 export function localFontPaths(source: string): string[] {
   const strings = [...source.matchAll(/(['"`])([^'"`\n]+)\1/gu)].map((m) => m[2] ?? '');
   return [...new Set(strings.filter((s) => FONT_FILE.test(s)))];
 }
 
-/** `Roboto_Mono` → `Roboto Mono` (the export names of `next/font/google`). */
-export function familyOf(exportName: string): string {
-  return exportName.replaceAll('_', ' ');
-}
-
 const mock = (name: string): string => ownPath(`#internal/frameworks/nextjs/mocks/${name}`);
 const fontModule = JSON.stringify(mock('font'));
 
-function googleModule(source: string): string {
+/**
+ * The `next/font/google` that `importer` sees: the fonts it imports, each with the stylesheets of
+ * its calls (one module per stylesheet, shared by all the files that use the same font).
+ */
+async function googleModule(source: string, importer: string, root: string): Promise<string> {
   const load = process.env['SOROE_GOOGLE_FONTS'] !== 'off';
+  const imports: string[] = [];
+  const fonts = new Map<string, string[]>();
+  for (const { font, local } of googleFontImports(source)) {
+    const sheets = fonts.get(font) ?? [];
+    fonts.set(font, sheets);
+    for (const options of load ? googleFontCalls(source, local) : []) {
+      if (options === undefined) {
+        log.warn(
+          `${importer}: the options of ${local}() are not literal values, so its font is not bundled`,
+        );
+        continue;
+      }
+      // oxlint-disable-next-line no-await-in-loop -- 待つのは最初の 1 回（next の読み込み）だけ
+      const url = await stylesheetUrl(root, font, options);
+      const name = `css${String(imports.length)}`;
+      imports.push(`import ${name} from ${JSON.stringify(`${FONT_CSS}${url}`)};`);
+      sheets.push(`${JSON.stringify(sheetKey(options))}: ${name}`);
+    }
+  }
   return [
     `import { googleFont } from ${fontModule};`,
-    ...googleFontImports(source).map(
-      (name) =>
-        `export const ${name} = (options = {}) => googleFont(${JSON.stringify(familyOf(name))}, options, ${String(load)});`,
+    ...imports,
+    ...[...fonts].map(
+      ([font, sheets]) =>
+        `export const ${font} = (options = {}) => googleFont(${JSON.stringify(familyOf(font))}, options, ${load ? `{ ${sheets.join(', ')} }` : 'false'});`,
     ),
   ].join('\n');
 }
@@ -205,11 +215,22 @@ const nextPlugin: BunPlugin = {
       const importer = rest.join(':');
       const source = await Bun.file(importer).text();
       return {
-        contents: kind === 'google' ? googleModule(source) : localModule(source, importer),
+        contents:
+          kind === 'google'
+            ? await googleModule(source, importer, root)
+            : localModule(source, importer),
         loader: 'js',
         resolveDir: dirname(importer),
       };
     });
+    build.onResolve({ filter: new RegExp(`^${FONT_CSS}`, 'u') }, ({ path }) => ({
+      path: path.slice(FONT_CSS.length),
+      namespace: FONT_CSS_NAMESPACE,
+    }));
+    build.onLoad({ filter: /.*/u, namespace: FONT_CSS_NAMESPACE }, async ({ path }) => ({
+      contents: await stylesheetModule(root, path),
+      loader: 'js',
+    }));
   },
 };
 

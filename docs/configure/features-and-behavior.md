@@ -34,11 +34,35 @@ addons.setConfig({
 | `toolbar.<id>.hidden`                 | Hides a toolbar tool                                                                   |
 | `sidebar`                             | `showRoots`, `collapsedRoots`, `renderLabel` ([Sidebar & URLs](./sidebar-and-urls.md)) |
 | `theme`                               | The UI theme ([Theming](./theming.md))                                                 |
+| `locale`                              | Language of the UI: `'en'`, `'ja'` or `'zh-CN'` (below)                                |
 | `layoutCustomisations`                | Functions that decide the layout per story (below)                                     |
 
 Toolbar ids: `sidebar`, `remount`, `zoom`, `storybook/background`, `storybook/outline`,
 `storybook/viewport`, `storybook/measure-addon/tool`, `fullscreen`, `eject`, `copy`, `addons`,
 `renderTime`, and those of addons.
+
+## Language
+
+_Added after 0.0.2_
+
+The catalog UI is available in English, Japanese and Simplified Chinese. The first of these that applies
+is used:
+
+1. The language the user picked in the settings menu, under **Language**
+2. `locale` in `addons.setConfig()`
+3. The browser's language, or English when the UI is not translated into it
+
+```ts file=.soroe/manager.ts project=locale
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ locale: 'ja' });
+```
+
+The headings and tables that docs pages add by themselves follow the same language. Names of stories,
+your own text, the results of accessibility checks and the messages of the CLI are not translated. To
+change the locale of your components, use the [i18n addon](../addons/bundled/i18n.md).
+
+**Differs from Storybook:** Storybook's UI is in English only.
 
 ## Per-story layout
 

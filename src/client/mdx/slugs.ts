@@ -26,10 +26,13 @@ export function createSlugger(): Slugger {
 
 const IN_STORY = '.soroe-docs-mount *, .soroe-mdx-component *, .sb-unstyled *, .skip-toc';
 
-/** Gives every heading of the page (outside stories) an id, as rehype-slug does for MDX. */
+/**
+ * Gives every heading of the page (outside stories) an id, as rehype-slug does for MDX. The headings
+ * of the page itself name theirs in `data-slug`, so that it is the same in every UI language.
+ */
 export function slugHeadings(root: HTMLElement, slugger: Slugger): void {
   for (const heading of root.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')) {
     if (heading.id === '' && !heading.matches(IN_STORY))
-      heading.id = slugger.slug(heading.textContent);
+      heading.id = slugger.slug(heading.dataset['slug'] ?? heading.textContent);
   }
 }

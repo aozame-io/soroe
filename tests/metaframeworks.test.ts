@@ -12,7 +12,7 @@ import { parseEnv, publicEnv } from '../src/frameworks/env';
 import { nextjs } from '../src/frameworks/nextjs';
 import { googleFontsUrl } from '../src/frameworks/nextjs/mocks/font';
 import { formatHref } from '../src/frameworks/nextjs/mocks/state';
-import { familyOf, googleFontImports, localFontPaths } from '../src/frameworks/nextjs/plugin';
+import { localFontPaths } from '../src/frameworks/nextjs/plugin';
 import { nuxt } from '../src/frameworks/nuxt';
 import {
   buildTable,
@@ -72,11 +72,9 @@ describe('.env', () => {
 });
 
 describe('next.js', () => {
-  test('font imports are read from the importing file', () => {
+  test('local font files are read from the importing file', () => {
     const src = `import { Inter, Roboto_Mono as Mono } from 'next/font/google';\nimport localFont from 'next/font/local';\nconst f = localFont({ src: [{ path: './fonts/a.woff2' }, { path: '../b.ttf' }] });\nconst x = './not-a-font.png';`;
-    expect(googleFontImports(src)).toEqual(['Inter', 'Roboto_Mono']);
     expect(localFontPaths(src)).toEqual(['./fonts/a.woff2', '../b.ttf']);
-    expect(familyOf('Roboto_Mono')).toBe('Roboto Mono');
   });
 
   test('Google Fonts URL', () => {
@@ -100,7 +98,9 @@ describe('next.js', () => {
 
   test('the example builds: CSS Modules, Tailwind and env are bundled', async () => {
     const outDir = join(outRoot, 'nextjs');
+    process.env['SOROE_GOOGLE_FONTS'] = 'off'; // no network in the tests (tests/nextjsFonts.test.ts has the fonts)
     const res = await buildStatic({ cwd: join(examples, 'nextjs'), outDir, quiet: true });
+    Reflect.deleteProperty(process.env, 'SOROE_GOOGLE_FONTS');
     const files = await Promise.all(res.files.map(async (f) => Bun.file(join(outDir, f)).text()));
     const all = files.join('\n');
     expect(all).toContain('Acme Store');

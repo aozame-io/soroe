@@ -1,4 +1,5 @@
 /** Buttons at the end of the addon panel's tab bar: move it to the right / bottom, and hide it. */
+import { t } from '../i18n';
 import type { App } from './app';
 import { icon, type IconName } from './dom';
 import { togglePanel, togglePanelPosition } from './layout';
@@ -17,7 +18,7 @@ function create(app: App): Buttons {
   const hide = toolButton('close', '', () => {
     togglePanel(app);
     // The button is gone with the panel: go on from the one that brings it back
-    toolbar.querySelector<HTMLElement>('[aria-label^="Toggle addons panel"]')?.focus();
+    toolbar.querySelector<HTMLElement>(`[aria-label^="${t('Toggle addons panel')}"]`)?.focus();
   });
   // Neither is a toggle: the label says what the next click does
   for (const button of [position, hide]) button.removeAttribute('aria-pressed');
@@ -38,7 +39,7 @@ export function renderPanelTools(app: App): void {
   buttons.position.replaceChildren(icon(name));
   label(
     buttons.position,
-    `Move addon panel to ${right ? 'bottom' : 'right'} [${shortcutLabel('panelPosition')}]`,
+    `${right ? t('Move addon panel to bottom') : t('Move addon panel to right')} [${shortcutLabel('panelPosition')}]`,
   );
-  label(buttons.hide, `Hide addon panel [${shortcutLabel('togglePanel')}]`);
+  label(buttons.hide, `${t('Hide addon panel')} [${shortcutLabel('togglePanel')}]`);
 }

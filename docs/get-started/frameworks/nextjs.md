@@ -180,9 +180,33 @@ export async function Greeting() {
 
 Also supported: CSS Modules, Sass (with `sass` installed), the project's PostCSS config, Styled JSX
 (`<style jsx>` and `styled-jsx/css`, compiled by the project's own `next`), the `paths` aliases of your `tsconfig.json` (`@/…`),
-`NEXT_PUBLIC_*` variables from `.env`, and `next/font`. `next/font/google` adds a stylesheet link to
-Google Fonts and returns `className`, `style.fontFamily` and `variable`; set
-`SOROE_GOOGLE_FONTS=off` to keep the catalog offline.
+`NEXT_PUBLIC_*` variables from `.env`, and [`next/font`](#fonts).
+
+## Fonts
+
+_Google Fonts are fetched at build time after 0.0.2 ([what's new](../../whats-new.md))._
+
+`next/font/local` and `next/font/google` return `className`, `style` and `variable` as in Next.js:
+
+```tsx nocheck
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+
+export const Title = () => <h1 className={inter.className}>Hello</h1>;
+```
+
+As in Storybook, the stylesheet of a Google font is fetched while the catalog is built and becomes part
+of it. The font files stay on `fonts.gstatic.com`: the browser downloads the ones a story needs. The
+options must be literal values, as Next.js requires; other calls add a link to Google Fonts instead.
+
+- The fetched stylesheets are kept in the [compile cache](../../writing-tests/in-ci.md#vue-svelte-and-mdx-the-compile-cache),
+  so only the first build waits for Google.
+- When Google Fonts cannot be reached, `soroe build` fails after a few attempts, and the dev server warns
+  and goes on.
+- `SOROE_GOOGLE_FONTS=off` fetches nothing and uses the fallback fonts.
+- `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`, Next.js's variable for tests, names a module that maps stylesheet
+  URLs to their CSS.
 
 ## Images
 

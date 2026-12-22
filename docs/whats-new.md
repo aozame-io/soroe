@@ -25,6 +25,7 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
   [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) to hide the Code tab
 - [Buttons on the addon panel](./get-started/browse-stories.md#addon-panel) that move it to the right
   side or hide it
+- The UI in [Japanese and Simplified Chinese](./configure/features-and-behavior.md#language)
 - `storySort` orders the sidebar by [the same rules](./configure/sidebar-and-urls.md) as Storybook 11
 
 ### Frameworks and styles
@@ -34,7 +35,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 - Args tables for [Svelte components and custom elements](./writing-docs/autodocs.md#docgen), and
   [arg names for the slots, parts and CSS properties](./get-started/frameworks/lit.md#args) of an element
 - [Sass](./configure/styling-and-css.md#sass) and [PostCSS](./configure/styling-and-css.md#postcss)
-- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig) and Styled JSX
+- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig), Styled JSX, and
+  [Google Fonts](./get-started/frameworks/nextjs.md#fonts) fetched at build time
 - Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
   modules, layers and auto-imports
 - SvelteKit 3's `$app/env`, `$app/manifest`, and files in `static/`

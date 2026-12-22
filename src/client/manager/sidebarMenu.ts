@@ -2,10 +2,12 @@
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
+import { t } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { actions } from './keyboard';
 import { getConfig, registry } from './registry';
+import { openSettings } from './settings';
 import { keysLabel, shortcutLabel, type ShortcutAction } from './shortcuts';
 import { state } from './state';
 import { sidebarHead } from './ui';
@@ -31,18 +33,19 @@ function items(app: App): Item[][] {
     .map((s) => ({ title: s.label, run: s.run, keys: shortcuts ? keysLabel(s.keys) : undefined }));
   return [
     [
-      { title: 'About soroe', run: run.aboutPage },
-      ...(shortcuts ? [item('Keyboard shortcuts', 'shortcutsPage')] : []),
+      { title: t('About soroe'), run: run.aboutPage },
+      ...(shortcuts ? [item(t('Keyboard shortcuts'), 'shortcutsPage')] : []),
+      { title: t('Language'), run: () => openSettings(app, 'language') },
     ],
     [
-      item('Show sidebar', 'toggleNav', state.sidebarOpen),
-      item('Show toolbar', 'toolbar', state.toolbarOpen),
-      item('Show addons panel', 'togglePanel', state.panelOpen),
-      item('Previous component or page', 'prevComponent'),
-      item('Next component or page', 'nextComponent'),
-      item('Previous story', 'prevStory'),
-      item('Next story', 'nextStory'),
-      item('Collapse all', 'collapseAll'),
+      item(t('Show sidebar'), 'toggleNav', state.sidebarOpen),
+      item(t('Show toolbar'), 'toolbar', state.toolbarOpen),
+      item(t('Show addons panel'), 'togglePanel', state.panelOpen),
+      item(t('Previous component or page'), 'prevComponent'),
+      item(t('Next component or page'), 'nextComponent'),
+      item(t('Previous story'), 'prevStory'),
+      item(t('Next story'), 'nextStory'),
+      item(t('Collapse all'), 'collapseAll'),
     ],
     addons,
   ];
@@ -76,8 +79,8 @@ export function installSidebarMenu(app: App): void {
     'button',
     {
       class: 'soroe-tool',
-      title: 'Settings',
-      'aria-label': 'Settings',
+      title: t('Settings'),
+      'aria-label': t('Settings'),
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
     },

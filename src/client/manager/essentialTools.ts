@@ -5,12 +5,15 @@ import {
   backgroundsDisabled,
   viewportDisabled,
   viewportGlobal,
+  MINIMAL_VIEWPORTS,
   viewportOptions,
+  type Viewport,
 } from '../addons';
+import { t } from '../i18n';
 import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
 import { h, valueOf } from './dom';
-import { globalOf, LOCKED, state } from './state';
+import { globalOf, state } from './state';
 import { toolButton } from './widgets';
 
 type Item = HTMLElement | null;
@@ -28,19 +31,22 @@ export function backgroundTools(app: App): Item[] {
     current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
   const picker = h(
     'label',
-    { class: 'soroe-select', title: locked ? LOCKED : 'Change the background of the preview' },
+    {
+      class: 'soroe-select',
+      title: locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
+    },
     h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
     h(
       'select',
       {
-        'aria-label': 'Background',
+        'aria-label': t('Background'),
         disabled: locked,
         onChange: (e) => {
           const v = valueOf(e);
           set({ value: v === '' ? undefined : v });
         },
       },
-      h('option', { value: '' }, 'Background'),
+      h('option', { value: '' }, t('Background')),
       Object.entries(options).map(([key, b]) =>
         h('option', { value: key, selected: current.value === key }, b.name),
       ),
@@ -48,7 +54,7 @@ export function backgroundTools(app: App): Item[] {
   );
   const grid = toolButton(
     'grid',
-    locked ? LOCKED : 'Apply a grid to the preview',
+    locked ? t('Set by this story (globals)') : t('Apply a grid to the preview'),
     () => set({ grid: !current.grid }),
     current.grid,
     locked,
@@ -65,12 +71,23 @@ export function outlineTool(app: App, title: string): HTMLElement {
   const { value, locked } = globalOf('outline');
   return toolButton(
     'outline',
-    locked ? LOCKED : title,
+    locked ? t('Set by this story (globals)') : title,
     () => toggleOutline(app),
     value === true,
     locked,
   );
 }
+
+/** A viewport's name: Soroe's own ones in the UI's language, the project's as written. */
+const nameOf = (key: string, v: Viewport): string =>
+  v === MINIMAL_VIEWPORTS[key]
+    ? ({
+        mobile1: t('Small mobile'),
+        mobile2: t('Large mobile'),
+        tablet: t('Tablet'),
+        desktop: t('Desktop'),
+      }[key] ?? v.name)
+    : v.name;
 
 /** `globals.viewport = { value, isRotated }`, options from `parameters.viewport.options`. */
 export function viewportTools(app: App): Item[] {
@@ -83,23 +100,26 @@ export function viewportTools(app: App): Item[] {
   };
   const select = h(
     'label',
-    { class: 'soroe-select', title: locked ? LOCKED : 'Change the size of the preview' },
+    {
+      class: 'soroe-select',
+      title: locked ? t('Set by this story (globals)') : t('Change the size of the preview'),
+    },
     h(
       'select',
       {
-        'aria-label': 'Viewport',
+        'aria-label': t('Viewport'),
         disabled: locked,
         onChange: (e) => {
           const v = valueOf(e);
           set({ value: v === '' ? undefined : v });
         },
       },
-      h('option', { value: '', selected: current.value === undefined }, 'Reset viewport'),
+      h('option', { value: '', selected: current.value === undefined }, t('Reset viewport')),
       Object.entries(options).map(([key, v]) =>
         h(
           'option',
           { value: key, selected: current.value === key },
-          `${v.name} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
+          `${nameOf(key, v)} ${v.styles.width}×${v.styles.height}`.replaceAll('px', ''),
         ),
       ),
     ),
@@ -109,7 +129,7 @@ export function viewportTools(app: App): Item[] {
       ? null
       : toolButton(
           'rotate',
-          locked ? LOCKED : 'Rotate viewport',
+          locked ? t('Set by this story (globals)') : t('Rotate viewport'),
           () => set({ isRotated: !current.isRotated }),
           current.isRotated,
           locked,
@@ -125,21 +145,29 @@ export function visionTool(app: App): HTMLElement {
     'label',
     {
       class: 'soroe-select',
-      title: locked ? 'Vision filter set by story globals' : 'Change vision filter',
+      title: locked ? t('Vision filter set by story globals') : t('Change vision filter'),
     },
     h(
       'select',
       {
-        'aria-label': locked ? 'Vision filter set by story globals' : 'Vision filter',
+        'aria-label': locked ? t('Vision filter set by story globals') : t('Vision filter'),
         disabled: locked,
         onChange: (e) => {
           const v = valueOf(e);
           app.setGlobals({ vision: v === '' ? undefined : v });
         },
       },
-      h('option', { value: '', selected: current === undefined }, 'Reset color filter'),
+      h('option', { value: '', selected: current === undefined }, t('Reset color filter')),
       Object.entries(VISION_FILTERS).map(([key, f]) =>
-        h('option', { value: key, selected: current === key, title: f.description ?? '' }, f.label),
+        h(
+          'option',
+          {
+            value: key,
+            selected: current === key,
+            title: f.description === undefined ? '' : t(f.description),
+          },
+          t(f.label),
+        ),
       ),
     ),
   );

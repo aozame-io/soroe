@@ -9,6 +9,7 @@ import {
 } from '../../argTypes';
 import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
+import { t, tNodes } from '../i18n';
 import { controlFor } from './controlInputs';
 import { h, icon } from './dom';
 
@@ -51,7 +52,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       'td',
       { class: 'soroe-col-name' },
       h('span', null, at.name ?? key),
-      required ? h('span', { class: 'soroe-required', title: 'Required' }, '*') : null,
+      required ? h('span', { class: 'soroe-required', title: t('Required') }, '*') : null,
     ),
     expanded
       ? h(
@@ -79,7 +80,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       'td',
       { class: 'soroe-col-reset' },
       // Always rendered and shown by CSS: while typing, only the row's is-changed class is updated.
-      resetButton(`Reset ${key}`, () => p.onReset([key])),
+      resetButton(t('Reset {name}', { name: key }), () => p.onReset([key])),
     ),
   );
 }
@@ -122,9 +123,9 @@ export function renderControls(p: ControlsProps): HTMLElement {
     return h(
       'div',
       { class: 'soroe-empty' },
-      'This story has no args. Add ',
-      h('code', null, 'args'),
-      ' to get interactive controls.',
+      tNodes('This story has no args. Add {args} to get interactive controls.', {
+        args: h('code', null, 'args'),
+      }),
     );
   }
   const { expanded: wantExpanded, sort, presetColors } = controlsOptions(p.options);
@@ -133,14 +134,14 @@ export function renderControls(p: ControlsProps): HTMLElement {
   const head = h(
     'tr',
     null,
-    h('th', null, 'Name'),
-    expanded ? h('th', null, 'Description') : null,
-    expanded ? h('th', null, 'Default') : null,
-    h('th', null, 'Control'),
+    h('th', null, t('Name')),
+    expanded ? h('th', null, t('Description')) : null,
+    expanded ? h('th', null, t('Default')) : null,
+    h('th', null, t('Control')),
     h(
       'th',
       { class: 'soroe-col-reset' },
-      resetButton('Reset all controls', () => p.onReset()),
+      resetButton(t('Reset all controls'), () => p.onReset()),
     ),
   );
   const table = h(

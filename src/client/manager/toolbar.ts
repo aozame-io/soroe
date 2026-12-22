@@ -1,4 +1,5 @@
 import type { GlobalType } from '../../types';
+import { t } from '../i18n';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { App } from './app';
 import { h, valueOf } from './dom';
@@ -7,7 +8,7 @@ import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { renderPanelTools } from './panelTools';
 import { getConfig, visibleTools, type ManagerContext } from './registry';
 import { shortcutLabel } from './shortcuts';
-import { feature, globalOf, LOCKED, state } from './state';
+import { feature, globalOf, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 import { toolButton, toolSeparator } from './widgets';
@@ -21,7 +22,10 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   const { value: current, locked } = globalOf(key);
   return h(
     'label',
-    { class: 'soroe-select', title: locked ? LOCKED : (g.description ?? key) },
+    {
+      class: 'soroe-select',
+      title: locked ? t('Set by this story (globals)') : (g.description ?? key),
+    },
     h(
       'select',
       {
@@ -46,12 +50,12 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
 }
 
 function tools(ctx: ManagerContext, area: 'start' | 'end'): Item[] {
-  return visibleTools(ctx, area).flatMap((t) => {
+  return visibleTools(ctx, area).flatMap((tool) => {
     try {
-      const out = t.render(ctx);
+      const out = tool.render(ctx);
       return Array.isArray(out) ? out : [out];
     } catch (error) {
-      console.error(`[soroe] tool "${t.id}" failed to render`, error);
+      console.error(`[soroe] tool "${tool.id}" failed to render`, error);
       return [];
     }
   });
@@ -70,7 +74,7 @@ export function renderToolbar(app: App): void {
       'sidebar',
       toolButton(
         'sidebar',
-        `Toggle sidebar [${shortcutLabel('toggleNav')}]`,
+        `${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`,
         () => toggleSidebar(app),
         state.sidebarOpen,
       ),
@@ -84,13 +88,13 @@ export function renderToolbar(app: App): void {
     story && state.renderMs !== undefined
       ? core(
           'renderTime',
-          h('span', { class: 'soroe-badge', title: 'Render time' }, `${state.renderMs} ms`),
+          h('span', { class: 'soroe-badge', title: t('Render time') }, `${state.renderMs} ms`),
         )
       : null,
     ...tools(ctx, 'end'),
     core(
       'remount',
-      toolButton('reload', `Remount component [${shortcutLabel('remount')}]`, () =>
+      toolButton('reload', `${t('Remount component')} [${shortcutLabel('remount')}]`, () =>
         app.post({ type: 'rerun' }),
       ),
     ),
@@ -98,20 +102,20 @@ export function renderToolbar(app: App): void {
       'fullscreen',
       toolButton(
         'expand',
-        `Go full screen [${shortcutLabel('fullScreen')}]`,
+        `${t('Go full screen')} [${shortcutLabel('fullScreen')}]`,
         () => toggleFullscreen(app),
         state.fullscreen,
       ),
     ),
     core(
       'eject',
-      toolButton('external', 'Open canvas in new tab', () => {
+      toolButton('external', t('Open canvas in new tab'), () => {
         globalThis.open(iframeUrl(), '_blank');
       }),
     ),
     core(
       'copy',
-      toolButton('link', 'Copy link', () => void copy(location.href, 'Link copied')),
+      toolButton('link', t('Copy link'), () => void copy(location.href, t('Link copied'))),
     ),
     selectedFile() === undefined
       ? null
@@ -119,7 +123,7 @@ export function renderToolbar(app: App): void {
           'open-in-editor',
           toolButton(
             'editor',
-            `Open in editor [${shortcutLabel('openInEditor')}]`,
+            `${t('Open in editor')} [${shortcutLabel('openInEditor')}]`,
             openSelectedInEditor,
           ),
         ),
@@ -128,7 +132,7 @@ export function renderToolbar(app: App): void {
           'addons',
           toolButton(
             'panel',
-            `Toggle addons panel [${shortcutLabel('togglePanel')}]`,
+            `${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`,
             () => togglePanel(app),
             state.panelOpen,
           ),

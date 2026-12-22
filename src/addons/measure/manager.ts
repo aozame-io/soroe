@@ -1,4 +1,5 @@
 /** Measure addon (manager): a toolbar toggle and the `M` shortcut for the `measureEnabled` global. */
+import { t } from '../../client/i18n';
 import { addons, toolButton, types, useGlobals } from '../../manager';
 import { MEASURE_GLOBAL } from './shared';
 
@@ -9,7 +10,7 @@ function MeasureTool(toggle: () => void): HTMLElement {
   const locked = Object.hasOwn(storyGlobals, MEASURE_GLOBAL);
   return toolButton(
     'ruler',
-    'Measure on hover [M]',
+    `${t('Measure on hover')} [M]`,
     toggle,
     globals[MEASURE_GLOBAL] === true,
     locked,
@@ -22,7 +23,7 @@ addons.register(ADDON_ID, (api) => {
     api.updateGlobals({ [MEASURE_GLOBAL]: api.getGlobals()[MEASURE_GLOBAL] !== true });
   };
   void api.setAddonShortcut('measure', {
-    label: 'Toggle Measure [M]',
+    label: `${t('Toggle Measure')} [M]`,
     defaultShortcut: ['M'],
     actionName: 'measure',
     showInMenu: false,

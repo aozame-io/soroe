@@ -3,6 +3,7 @@
  * live previews, and banners for a newer review and for files changed since this one was made.
  */
 import type { IndexEntry, StoryIndex } from '../../types';
+import { t } from '../i18n';
 import { h, icon } from './dom';
 import { copy } from './ui';
 
@@ -28,9 +29,6 @@ export type ReviewView = {
 
 const REFRESH_PROMPT =
   'Generate a fresh review including my latest changes using the review-create tool.';
-const DISCLAIMER = 'Because this is AI-curated, results may be inaccurate or incomplete.';
-
-const plural = (n: number): string => `${String(n)} ${n === 1 ? 'story' : 'stories'}`;
 
 /** `**bold**`, `_italic_` and `` `code` `` of the description; the rest is text. */
 export function inlineMarkdown(text: string): Node[] {
@@ -56,10 +54,10 @@ export function inlineMarkdown(text: string): Node[] {
 export function ago(createdAt: number | undefined, now = Date.now()): string {
   if (createdAt === undefined) return '';
   const minutes = Math.floor((now - createdAt) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${String(minutes)}m ago`;
+  if (minutes < 1) return t('just now');
+  if (minutes < 60) return t('{n}m ago', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  return hours < 24 ? `${String(hours)}h ago` : `${String(Math.floor(hours / 24))}d ago`;
+  return hours < 24 ? t('{n}h ago', { n: hours }) : t('{n}d ago', { n: Math.floor(hours / 24) });
 }
 
 function card(entry: IndexEntry | undefined, id: string, onOpen: () => void): HTMLElement {
@@ -72,8 +70,8 @@ function card(entry: IndexEntry | undefined, id: string, onOpen: () => void): HT
       'button',
       {
         class: 'soroe-review-card',
-        title: `Review story ${label}`,
-        'aria-label': `Review story ${label}`,
+        title: t('Review story {name}', { name: label }),
+        'aria-label': t('Review story {name}', { name: label }),
         onClick: onOpen,
       },
       h(
@@ -101,24 +99,24 @@ function banner(view: ReviewView): HTMLElement | undefined {
     return h(
       'div',
       { class: 'soroe-review-banner', role: 'status' },
-      h('span', null, 'A new review is available.'),
-      h('button', { class: 'soroe-btn', onClick: () => void view.accept() }, 'Update'),
+      h('span', null, t('A new review is available.')),
+      h('button', { class: 'soroe-btn', onClick: () => void view.accept() }, t('Update')),
     );
   if (view.review?.stale !== true) return undefined;
   return h(
     'div',
     { class: 'soroe-review-banner is-stale', role: 'status' },
     icon('warn', 14),
-    h('span', null, 'Code changes detected. This review may be stale.'),
+    h('span', null, t('Code changes detected. This review may be stale.')),
     h(
       'button',
       {
         class: 'soroe-btn',
-        title: 'Copy prompt to refresh this review',
-        onClick: () => void copy(REFRESH_PROMPT, 'Prompt copied'),
+        title: t('Copy prompt to refresh this review'),
+        onClick: () => void copy(REFRESH_PROMPT, t('Prompt copied')),
       },
       icon('copy', 14),
-      'Copy prompt',
+      t('Copy prompt'),
     ),
   );
 }
@@ -134,7 +132,7 @@ function collection(view: ReviewView, c: Collection, index: number, first: numbe
   );
   const toggle = h(
     'button',
-    { class: 'soroe-tool', 'aria-expanded': 'true', 'aria-controls': id, title: 'Collapse' },
+    { class: 'soroe-tool', 'aria-expanded': 'true', 'aria-controls': id, title: t('Collapse') },
     icon('chevron'),
   );
   const section = h(
@@ -165,7 +163,11 @@ export function renderReviewPage(view: ReviewView): Node {
       { class: 'soroe-review is-empty' },
       view.pending
         ? banner(view)
-        : h('p', { class: 'soroe-review-waiting' }, 'Waiting for the agent to display a review…'),
+        : h(
+            'p',
+            { class: 'soroe-review-waiting' },
+            t('Waiting for the agent to display a review…'),
+          ),
     );
   const count = review.collections.reduce((n, c) => n + c.storyIds.length, 0);
   let first = 0;
@@ -185,8 +187,8 @@ export function renderReviewPage(view: ReviewView): Node {
         'button',
         {
           class: 'soroe-tool',
-          title: 'Close review screen',
-          'aria-label': 'Close review screen',
+          title: t('Close review screen'),
+          'aria-label': t('Close review screen'),
           onClick: view.close,
         },
         icon('back'),
@@ -198,28 +200,40 @@ export function renderReviewPage(view: ReviewView): Node {
         h(
           'p',
           { class: 'soroe-review-meta' },
-          `Showing ${plural(count)} for quick review`,
+          t(
+            count === 1
+              ? 'Showing {n} story for quick review'
+              : 'Showing {n} stories for quick review',
+            { n: count },
+          ),
           when === '' ? '' : ` • ${when}`,
         ),
       ),
       h(
         'button',
         { class: 'soroe-btn soroe-review-dismiss', onClick: () => void view.dismiss() },
-        'Dismiss',
+        t('Dismiss'),
       ),
     ),
     banner(view),
     h(
       'div',
       { class: 'soroe-review-summary' },
-      h('strong', null, 'Summary: '),
+      h('strong', null, `${t('Summary:')} `),
       ...inlineMarkdown(review.description),
     ),
     sections,
     h(
       'p',
       { class: 'soroe-review-footer' },
-      `This review shows the ${plural(count)} most relevant for you to spot-check right now. ${DISCLAIMER}`,
+      t(
+        count === 1
+          ? 'This review shows the {n} story most relevant for you to spot-check right now.'
+          : 'This review shows the {n} stories most relevant for you to spot-check right now.',
+        { n: count },
+      ),
+      ' ',
+      t('Because this is AI-curated, results may be inaccurate or incomplete.'),
     ),
   );
 }

@@ -1,4 +1,5 @@
 /** i18n addon (manager): the "Locale" toolbar menu for `globals.locale`. */
+import { t } from '../../client/i18n';
 import { stringOr } from '../../guards';
 import {
   addons,
@@ -26,7 +27,7 @@ function LocaleTool(): HTMLElement | null {
   if (config === undefined) return null;
   const locked = Object.hasOwn(storyGlobals, LOCALE_GLOBAL);
   return toolSelect({
-    label: locked ? 'Locale (fixed by the story)' : 'Locale',
+    label: t(locked ? 'Locale (fixed by the story)' : 'Locale'),
     prefix: h('span', { class: 'soroe-select-icon' }, icon('globe', 14)),
     items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
     value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,

@@ -2,11 +2,10 @@
  * `next/font/google` and `next/font/local` for the catalog. Each call returns the same shape as
  * Next.js (`className`, `style.fontFamily`, `variable`) and adds the matching CSS to the page.
  *
- * Google fonts are loaded from fonts.googleapis.com by the browser (Next.js self-hosts them
- * at build time instead). Set `SOROE_GOOGLE_FONTS=off` when starting the catalog to only
- * use the fallback fonts.
+ * The `@font-face` rules of Google fonts are fetched when the catalog is bundled (../googleFonts.ts).
+ * Set `SOROE_GOOGLE_FONTS=off` to only use the fallback fonts.
  */
-type FontOptions = {
+export type FontOptions = {
   weight?: string | string[] | undefined;
   style?: string | string[] | undefined;
   subsets?: string[] | undefined;
@@ -29,13 +28,22 @@ export type NextFont = {
 
 const injected = new Set<string>();
 
-function addCss(key: string, css: string): void {
+function addCss(key: string, css: string, name = key): void {
   if (injected.has(key) || typeof document === 'undefined') return;
   injected.add(key);
   const style = document.createElement('style');
-  style.dataset['soroeFont'] = key;
+  style.dataset['soroeFont'] = name;
   style.textContent = css;
   document.head.append(style);
+}
+
+function addLink(href: string): void {
+  if (injected.has(href) || typeof document === 'undefined') return;
+  injected.add(href);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  document.head.append(link);
 }
 
 function slug(family: string): string {
@@ -48,27 +56,34 @@ function list(v: string | string[] | undefined): string[] {
 }
 
 function declare(family: string, options: FontOptions, fallback: string[]): NextFont {
-  const id = slug(family);
+  const weights = list(options.weight).filter((w) => /^\d+$/u.test(w));
+  const weight = weights.length === 1 ? weights[0] : undefined;
+  const styles = list(options.style);
+  const style = styles.length === 1 ? styles[0] : undefined;
+  // One class per weight and style, named like Storybook's (`inter-italic-700`)
+  const id = [slug(family), style, weight].filter((part) => part !== undefined).join('-');
   const fontFamily = [`'${family}'`, ...fallback].join(', ');
   const className = `__className_${id}`;
   const variableClass = `__variable_${id}`;
-  const variable = options.variable ?? `--font-${id}`;
+  const variable = options.variable ?? `--font-${slug(family)}`;
   addCss(
-    `${family}:${variable}`,
-    `.${className}{font-family:${fontFamily}}\n.${variableClass}{${variable}:${fontFamily}}\n`,
+    `${id}:${variable}`,
+    `.${className}{font-family:${fontFamily}${style === undefined ? '' : `;font-style:${style}`}${weight === undefined ? '' : `;font-weight:${weight}`}}\n.${variableClass}{${variable}:${fontFamily}}\n`,
   );
-  const weights = list(options.weight).filter((w) => /^\d+$/u.test(w));
-  const styles = list(options.style);
   return {
     className,
     style: {
       fontFamily,
-      ...(weights.length === 1 ? { fontWeight: Number(weights[0]) } : {}),
-      ...(styles.length === 1 && styles[0] !== undefined ? { fontStyle: styles[0] } : {}),
+      ...(weight === undefined ? {} : { fontWeight: Number(weight) }),
+      ...(style === undefined ? {} : { fontStyle: style }),
     },
     variable: variableClass,
   };
 }
+
+/** What tells the stylesheets of one font apart: the plugin and the page both make it from the call. */
+export const sheetKey = ({ weight, style, display, axes }: FontOptions): string =>
+  JSON.stringify([list(weight), list(style), display ?? '', axes ?? []]);
 
 /** The css2 API URL: `family=Roboto+Mono:ital,wght@0,400;0,700&display=swap`. */
 export function googleFontsUrl(family: string, options: FontOptions): string {
@@ -87,16 +102,20 @@ export function googleFontsUrl(family: string, options: FontOptions): string {
   return `https://fonts.googleapis.com/css2?family=${name}${axes}&display=${options.display ?? 'swap'}`;
 }
 
-export function googleFont(family: string, options: FontOptions, load: boolean): NextFont {
-  if (load && typeof document !== 'undefined') {
-    const href = googleFontsUrl(family, options);
-    if (!injected.has(href)) {
-      injected.add(href);
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      document.head.append(link);
-    }
+/**
+ * `sheets`: the CSS of the font's stylesheets by `sheetKey` (`false`: only the fallback fonts). A
+ * call without one (options that are not literals, a dev server without network) links to Google Fonts.
+ */
+export function googleFont(
+  family: string,
+  options: FontOptions,
+  sheets: Record<string, string | undefined> | false,
+): NextFont {
+  if (sheets !== false) {
+    const css = sheets[sheetKey(options)];
+    if (css === undefined) addLink(googleFontsUrl(family, options));
+    // As in Storybook: `optional` could leave the font out of the first screenshot
+    else addCss(css, css.replaceAll('font-display: optional;', 'font-display: block;'), family);
   }
   return declare(family, options, options.fallback ?? ['system-ui', 'sans-serif']);
 }

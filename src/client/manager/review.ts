@@ -6,6 +6,7 @@
  */
 import './review.css';
 import { isRecord } from '../../guards';
+import { t } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { addPage, showPage } from './pages';
@@ -48,10 +49,9 @@ const entryButton = h(
   {
     class: 'soroe-review-entry',
     hidden: true,
-    title: 'Open the curated review to spot-check your changes',
   },
   icon('eye', 14),
-  h('span', null, 'Review'),
+  h('span'),
 );
 sidebarHead.after(entryButton);
 
@@ -108,7 +108,7 @@ function renderBar(app: App): void {
       'button',
       { class: 'soroe-review-back', onClick: () => openReview(app) },
       icon('back'),
-      'Back to review',
+      t('Back to review'),
     ),
     h(
       'span',
@@ -117,8 +117,8 @@ function renderBar(app: App): void {
     ),
     h(
       'span',
-      { class: 'soroe-review-progress', role: 'status', 'aria-label': 'Review progress' },
-      `${String(index + 1)} of ${String(all.length)}`,
+      { class: 'soroe-review-progress', role: 'status', 'aria-label': t('Review progress') },
+      t('{i} of {n}', { i: index + 1, n: all.length }),
       h(
         'span',
         { class: 'soroe-review-progress-track' },
@@ -128,8 +128,8 @@ function renderBar(app: App): void {
         }),
       ),
     ),
-    step(-1, 'Previous story', 'back'),
-    step(1, 'Next story', 'chevron'),
+    step(-1, t('Previous story'), 'back'),
+    step(1, t('Next story'), 'chevron'),
     h(
       'button',
       {
@@ -139,7 +139,7 @@ function renderBar(app: App): void {
           renderBar(app);
         },
       },
-      'Exit review',
+      t('Exit review'),
     ),
   );
 }
@@ -151,7 +151,9 @@ export function renderReviewChrome(app: App): void {
   const count = slots().length;
   entryButton.hidden = review.current === null && review.pending === null;
   entryButton.classList.toggle('is-active', state.page === REVIEW_PATH);
-  entryButton.lastElementChild?.replaceChildren(count > 0 ? `Review · ${String(count)}` : 'Review');
+  entryButton.lastElementChild?.replaceChildren(
+    count > 0 ? `${t('Review')} · ${String(count)}` : t('Review'),
+  );
   renderBar(app);
 }
 
@@ -176,11 +178,11 @@ function view(app: App): ReviewView {
       app.select(back);
     },
     accept: async () => {
-      await post('accept', 'Failed to accept pending review');
+      await post('accept', t('Failed to accept pending review'));
       renderReview();
     },
     dismiss: async () => {
-      await post('dismiss', 'Failed to dismiss review');
+      await post('dismiss', t('Failed to dismiss review'));
       slot = undefined;
       app.select(state.selectedId ?? '');
       renderReview();
@@ -191,7 +193,8 @@ function view(app: App): ReviewView {
 /** The review page, the sidebar button and the server's review (dev server only). */
 export function registerReview(app: App): void {
   appRef = app;
-  addPage('review', REVIEW_PATH, 'Review', () => renderReviewPage(view(app)));
+  entryButton.title = t('Open the curated review to spot-check your changes');
+  addPage('review', REVIEW_PATH, t('Review'), () => renderReviewPage(view(app)));
   entryButton.addEventListener('click', () => openReview(app));
   if (config.dev) void loadReview();
 }
