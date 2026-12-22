@@ -4,9 +4,13 @@
  */
 import { join } from 'node:path';
 
+import { log } from '../log';
+import { withTimeout } from '../timeout';
 import { coverageFilter, writeCoverage, type CoverageFilter, type CoverageResult } from './report';
 import { inlineSourceMap, type DecodedMap } from './sourceMap';
 import { addScript, mergeCoverage, type CoverageMap, type V8Function } from './v8';
+
+const ANSWER_WITHIN = 15_000;
 
 type ScriptCoverage = { url: string; functions: V8Function[] };
 
@@ -31,7 +35,12 @@ async function takeCoverage(
     maps: Map<string, DecodedMap | undefined>;
   },
 ): Promise<void> {
-  const { result } = await view.cdp<{ result: ScriptCoverage[] }>('Profiler.takePreciseCoverage');
+  // A page whose story loops forever never answers
+  const { result } = await withTimeout(
+    view.cdp<{ result: ScriptCoverage[] }>('Profiler.takePreciseCoverage'),
+    ANSWER_WITHIN,
+    'the coverage of a page',
+  );
   const page: CoverageMap = new Map();
   for (const script of result) {
     if (!script.url.startsWith(baseUrl)) continue;
@@ -65,7 +74,13 @@ export async function collectCoverage(
     pathOf: coverageFilter(built.root, built.coverage),
     maps: new Map<string, DecodedMap | undefined>(),
   };
-  // oxlint-disable-next-line no-await-in-loop -- ページを順に読む（同じチャンクの地図を共有する）
-  for (const view of views) await takeCoverage(view, map, options);
+  for (const view of views) {
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- ページを順に読む（同じチャンクの地図を共有する）
+      await takeCoverage(view, map, options);
+    } catch (error) {
+      log.warn(`${error instanceof Error ? error.message : String(error)}: it is left out`);
+    }
+  }
   return writeCoverage(map, dir, built.root, html);
 }
