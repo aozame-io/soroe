@@ -139,11 +139,15 @@
   align-items: center;
 }
 
-/* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */
+/* A search can show thousands of rows: the browser leaves out the work for those out of sight. They
+   stay in the page for find-in-page and screen readers. Their size is that of `.node`: one line */
 .row {
   position: relative;
+  contain-intrinsic-block-size: auto calc(1lh + 2 * var(--soroe-space-xs));
+  content-visibility: auto;
 }
 
+/* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */
 .row-menu-button {
   position: absolute;
   top: 50%;

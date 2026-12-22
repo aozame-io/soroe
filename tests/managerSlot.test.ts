@@ -104,13 +104,14 @@ test('a second toast stays for its own time', async () => {
   const toast = (): boolean =>
     document.querySelector('.soroe-toast')?.classList.contains('is-visible') === true;
   expect(toast()).toBe(false);
-  ui.notify('first', 20);
+  // a text stays for 100 ms per letter at least
+  ui.notify('1', 20);
   expect(toast()).toBe(true);
   ui.notify('second', 60_000);
-  await Bun.sleep(40);
+  await Bun.sleep(140);
   expect(toast()).toBe(true);
   expect(document.querySelector('.soroe-toast')?.textContent).toBe('second');
-  ui.notify('third', 0);
+  ui.notify('', 0);
   await Bun.sleep(20);
   expect(toast()).toBe(false);
 });
