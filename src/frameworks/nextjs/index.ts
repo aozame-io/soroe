@@ -14,16 +14,25 @@
 import type { UserConfig } from '../../define';
 import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
+import { configEnv, nextConfig, setNextSettings, type ImageFilter } from './nextConfig';
 
 export type NextjsOptions = {
   /** Project root (default: the current directory). */
   root?: string | undefined;
   /** Render stories inside React's `<StrictMode>` (Storybook's `framework.options.strictMode`). */
   strictMode?: boolean | undefined;
+  /** Path of `next.config.*`, from the project root, when it is not there (Storybook's option). */
+  nextConfigPath?: string | undefined;
+  /**
+   * Which image imports become Next.js's `{ src, width, height, blurDataURL }` (Storybook's
+   * option): globs, by default every image. The others are plain URLs, as in any Bun project.
+   */
+  image?: ImageFilter | undefined;
 };
 
 export function nextjs(options: NextjsOptions = {}): UserConfig {
   const root = options.root ?? process.cwd();
+  setNextSettings(root, { configPath: options.nextConfigPath, image: options.image });
   return {
     renderer: ownPath('#internal/frameworks/nextjs/renderer'),
     // Loader that sets up the router mocks before the project's beforeEach (as Storybook's framework does)
@@ -34,6 +43,9 @@ export function nextjs(options: NextjsOptions = {}): UserConfig {
     stories: ['{app,src,components,ui}/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['{app,src,components,ui,docs}/**/*.mdx', 'docs/**/*.md'],
     // `soroe build` inlines NEXT_PUBLIC_* like `next build`; dev uses `env` in bunfig.toml
-    define: publicEnv(root, 'NEXT_PUBLIC_', (k) => `process.env.${k}`),
+    define: {
+      ...publicEnv(root, 'NEXT_PUBLIC_', (k) => `process.env.${k}`),
+      ...configEnv(nextConfig(root)),
+    },
   };
 }

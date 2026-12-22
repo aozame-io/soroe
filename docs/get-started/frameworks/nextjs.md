@@ -21,12 +21,39 @@ env = "NEXT_PUBLIC_*"
 `nextjs({ strictMode: true })` renders the stories inside React's `<StrictMode>`.
 The preset looks for stories in `app/`, `src/`, `components/` and `ui/`. Start the dev server from the
 project folder, because that is where the plugin list in `bunfig.toml` is read. If you use Tailwind
-CSS, add `"bun-plugin-tailwind"` to the same list (see [Styling and CSS](../../configure/styling-and-css.md)).
+CSS, its PostCSS plugin works as in Next.js, or add `"bun-plugin-tailwind"` to the same list (see
+[Styling and CSS](../../configure/styling-and-css.md)).
+
+## next.config
+
+`next.config.js`, `.mjs`, `.ts` or `.mts` is read at start (an object, a function or an async
+function), without starting Next.js. These settings have an effect:
+
+| Setting                                      | Effect                                                                     |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `env`                                        | `process.env.*` in components; `soroe build` inlines the values            |
+| `sassOptions`                                | `additionalData` / `prependData`, `includePaths` and Sass's own options    |
+| `basePath`                                   | Put before the `action` of `next/form` (as in Storybook, not before links) |
+| `trailingSlash`, `skipTrailingSlashRedirect` | The `href` of `<Link>`                                                     |
+| `images.disableStaticImages`                 | Image imports are plain URLs. Other `images` settings change nothing       |
+| `publicRuntimeConfig` (Next.js 15 and older) | What `getConfig()` from `next/config` returns                              |
+
+The preset takes Storybook's framework options `nextConfigPath` (when the file is somewhere else) and
+`image` (which image imports become image objects):
+
+```ts nocheck
+nextjs({
+  nextConfigPath: './apps/web/next.config.ts',
+  image: { excludeFiles: ['**/*.svg'] },
+});
+```
+
+Restart the dev server after changing `next.config`.
 
 ## Mocked modules
 
 `next/link`, `next/image`, `next/legacy/image`, `next/navigation`, `next/router`, `next/compat/router`,
-`next/head`, `next/script`, `next/dynamic`, `next/headers`, `next/cache`, `next/form`,
+`next/head`, `next/script`, `next/dynamic`, `next/headers`, `next/cache`, `next/form`, `next/config`,
 `next/font/google`, `next/font/local`, `server-only` and `client-only` are replaced. As in Storybook,
 the mocked functions are named [spies](../../writing-stories/mocking-data-and-modules/mocking-modules.md):
 set them up in `beforeEach` and assert on them in `play`. Router calls, `redirect` and the `next/cache`
@@ -149,7 +176,8 @@ export async function Greeting() {
 }
 ```
 
-Also supported: CSS Modules (`*.module.css`), the `paths` aliases of your `tsconfig.json` (`@/…`),
+Also supported: CSS Modules, Sass (with `sass` installed), the project's PostCSS config, Styled JSX
+(`<style jsx>` and `styled-jsx/css`, compiled by the project's own `next`), the `paths` aliases of your `tsconfig.json` (`@/…`),
 `NEXT_PUBLIC_*` variables from `.env`, and `next/font`. `next/font/google` adds a stylesheet link to
 Google Fonts and returns `className`, `style.fontFamily` and `variable`; set
 `SOROE_GOOGLE_FONTS=off` to keep the catalog offline.
@@ -183,9 +211,8 @@ or [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests
 ## Limitations
 
 - Server Actions are not mocked; pass a function as the `action` arg instead.
-- PostCSS and Tailwind CSS v3 are not supported. Use Tailwind CSS v4 with `bun-plugin-tailwind`.
-- **Not yet supported:** the framework's `image` and `nextConfigPath` options (`next.config` is not
-  read).
+- `webpack`, `turbopack` and `compiler` in `next.config` have no effect; use Bun plugins in
+  `bunfig.toml`.
 
 For TypeScript, install `next` so its own types apply, or point the `next/*` modules at the mocks with
 `paths` in `tsconfig.json`.

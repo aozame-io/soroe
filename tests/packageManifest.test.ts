@@ -8,6 +8,8 @@ const VENDOR = [
   'vendor/LICENSES.md',
   'vendor/markdown.d.ts',
   'vendor/markdown.js',
+  'vendor/postcssImport.d.ts',
+  'vendor/postcssImport.js',
   'vendor/marked.d.ts',
   'vendor/spy.d.ts',
   'vendor/spy.js',

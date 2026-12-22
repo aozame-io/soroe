@@ -5,8 +5,9 @@
  * `@storybook/sveltekit` (src/preview.ts, src/mocks/link-clicks.ts).
  */
 import type { StoryContext } from '../../types';
+import { beginDocsStory, resetMocks } from './mocks/docsIsolation';
 import { link, setAfterNavigate } from './mocks/navigation';
-import { resetAppState } from './mocks/state.svelte';
+import { pageDefaultsChanged, resetAppState } from './mocks/state.svelte';
 
 const SAME_WINDOW = new Set(['', '_self', '_parent', '_top']);
 
@@ -55,14 +56,23 @@ class SvelteKitMockParametersRemovedError extends Error {
 }
 
 export function beforeEach({
+  id,
   parameters,
   canvasElement,
   viewMode,
-}: Pick<StoryContext, 'parameters' | 'canvasElement' | 'viewMode'>): () => void {
+}: Pick<StoryContext, 'id' | 'parameters' | 'canvasElement' | 'viewMode'>): () => void {
   for (const key of ['sveltekit_experimental', 'sveltekit']) {
     if (parameters[key] !== undefined) throw new SvelteKitMockParametersRemovedError(key);
   }
-  resetAppState();
-  setAfterNavigate({});
-  return interceptLinkClicks(canvasElement, viewMode);
+  const endDocsStory =
+    viewMode === 'docs' ? beginDocsStory(id, canvasElement, pageDefaultsChanged()) : undefined;
+  resetMocks(() => {
+    resetAppState();
+    setAfterNavigate({});
+  });
+  const stopLinkClicks = interceptLinkClicks(canvasElement, viewMode);
+  return () => {
+    stopLinkClicks();
+    endDocsStory?.();
+  };
 }

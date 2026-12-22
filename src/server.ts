@@ -20,6 +20,7 @@ import { reviewRoutes, type ReviewMessage } from './review/routes';
 import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
 import { htmlBundle, listen } from './serverParts';
 import { staticFile } from './staticDirs';
+import { refreshStyles } from './styles/dev';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -187,6 +188,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     review.filesChanged();
     changes.schedule();
     changed = new Set();
+    // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
+    await refreshStyles(config.root, batch);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),

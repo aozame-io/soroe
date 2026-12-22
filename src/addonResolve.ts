@@ -15,6 +15,7 @@ import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
+import { type StaticDirEntry, toStaticDirEntries } from './staticDirs';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -28,6 +29,10 @@ export type ResolvedAddon = {
    * when the project has `.mdx` files.
    */
   mdxCompiler?: (() => Promise<unknown>) | undefined;
+  /** The preset's `staticDirs(entries, options)`: gets the folders so far, returns all of them. */
+  staticDirs?:
+    | ((entries: StaticDirEntry[], configDir: string) => Promise<StaticDirEntry[]>)
+    | undefined;
 };
 
 /**
@@ -175,6 +180,7 @@ async function applyPreset(
       ),
     );
   const mdx = preset['mdxCompiler'];
+  const { staticDirs } = preset;
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
     previewAnnotations: await absolute(await callHook(preset, 'previewAnnotations', options)),
@@ -182,6 +188,17 @@ async function applyPreset(
       ? {
           mdxCompiler: (): Promise<unknown> =>
             Promise.resolve(Reflect.apply(mdx, preset, [options])),
+        }
+      : {}),
+    ...(typeof staticDirs === 'function'
+      ? {
+          staticDirs: async (entries, configDir): Promise<StaticDirEntry[]> => {
+            const out: unknown = await Reflect.apply(staticDirs, preset, [
+              entries,
+              { ...options, configDir },
+            ]);
+            return toStaticDirEntries(out) ?? entries;
+          },
         }
       : {}),
   };

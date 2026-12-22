@@ -37,14 +37,15 @@ async function isDir(path: string): Promise<boolean> {
   }
 }
 
+/** Without the option: `public/`, when the project has it. */
+export async function defaultStaticDirs(root: string): Promise<StaticDirEntry[]> {
+  return (await isDir(resolve(root, 'public'))) ? ['public'] : [];
+}
+
 export async function resolveStaticDirs(
-  entries: StaticDirEntry[] | undefined,
+  entries: StaticDirEntry[],
   root: string,
 ): Promise<StaticDir[]> {
-  if (entries === undefined) {
-    const pub = resolve(root, 'public');
-    return (await isDir(pub)) ? [{ from: pub, to: '/' }] : [];
-  }
   const dirs = entries.map((e) =>
     typeof e === 'string'
       ? { from: resolve(root, e), to: '/' }
