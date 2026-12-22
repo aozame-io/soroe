@@ -21,14 +21,15 @@ bunx soroe init
 
 ## パッケージ {#packages}
 
-| npm のパッケージ                                                             | 用途                                                                             |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | カタログと `soroe` コマンド                                                      |
-| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | axe-core による[アクセシビリティ検査](../writing-tests/accessibility-testing.md) |
-| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX のページ](../writing-docs/mdx.md)                                           |
-| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)    |
+| npm のパッケージ                                                               | 用途                                                                                            |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                   | カタログと `soroe` コマンド                                                                     |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)         | axe-core による[アクセシビリティ検査](../writing-tests/accessibility-testing.md)                |
+| [`@soroe/addon-baseline`](https://www.npmjs.com/package/@soroe/addon-baseline) | [Baseline の確認](../writing-tests/baseline.md)。使っている機能がどのくらいのブラウザーで動くか |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | [MDX のページ](../writing-docs/mdx.md)                                                          |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)                   |
 
-必須なのは最初の 1 つだけです。4 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。部品集の
+必須なのは最初の 1 つだけです。5 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。部品集の
 [`@soroe/ui`](../ui/index.md) は別のパッケージで、カタログには要りません。0.1.0 までは、
 どのリリースでも動作が変わる可能性があります。リリースごとに増えたものは、[新着情報](../whats-new.md)に
 まとめています。
@@ -93,4 +94,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 5ce1bfd20157 -->
+<!-- translated from: 3d9afce1d3bc -->

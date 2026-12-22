@@ -1,6 +1,6 @@
 # Baseline 检查
 
-_尚未发布到 npm（[更新内容](../whats-new.md)）。_
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
 
 [Baseline](https://web.dev/baseline) 说明一项 Web 平台功能在各浏览器中的支持程度。Baseline 插件会检查当前故事的 HTML 和 CSS，以及它背后的
 JavaScript，并列出用户的浏览器可能不支持的功能。
@@ -78,4 +78,4 @@ Vitest 和 bun test 不运行此检查，因为没有构建好的目录可供读
 
 **与 Storybook 的区别**：Storybook 自身没有这样的检查。
 
-<!-- translated from: 0123e8254ebb -->
+<!-- translated from: 43f706967c04 -->

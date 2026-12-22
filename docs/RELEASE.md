@@ -13,14 +13,15 @@
 
 CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通ったことを受けて動く）。CI が落ちた commit では Release は動かない。版を上げていない push では、1 で何もせずに終わる。手で何かを打つのは版を上げるところだけ。
 
-| パッケージ             | ディレクトリ             |
-| ---------------------- | ------------------------ |
-| `@soroe/soroe`         | `.`                      |
-| `@soroe/addon-mdx`     | `packages/addon-mdx`     |
-| `@soroe/addon-a11y`    | `packages/addon-a11y`    |
-| `@soroe/eslint-plugin` | `packages/eslint-plugin` |
-| `@soroe/ui`            | `packages/ui`            |
-| `@soroe/icons`         | `packages/icons`         |
+| パッケージ              | ディレクトリ              |
+| ----------------------- | ------------------------- |
+| `@soroe/soroe`          | `.`                       |
+| `@soroe/addon-mdx`      | `packages/addon-mdx`      |
+| `@soroe/addon-a11y`     | `packages/addon-a11y`     |
+| `@soroe/addon-baseline` | `packages/addon-baseline` |
+| `@soroe/eslint-plugin`  | `packages/eslint-plugin`  |
+| `@soroe/ui`             | `packages/ui`             |
+| `@soroe/icons`          | `packages/icons`          |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
 - **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）

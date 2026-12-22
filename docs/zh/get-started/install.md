@@ -20,14 +20,15 @@ bunx soroe init
 
 ## 包 {#packages}
 
-| npm 上的包                                                                   | 用途                                                                    |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | 目录和 `soroe` 命令                                                     |
-| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | 使用 axe-core 的[无障碍检查](../writing-tests/accessibility-testing.md) |
-| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX 页面](../writing-docs/mdx.md)                                      |
-| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | 针对故事文件的 [lint 规则](../configure/integration/eslint-plugin.md)   |
+| npm 上的包                                                                     | 用途                                                                        |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                   | 目录和 `soroe` 命令                                                         |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)         | 使用 axe-core 的[无障碍检查](../writing-tests/accessibility-testing.md)     |
+| [`@soroe/addon-baseline`](https://www.npmjs.com/package/@soroe/addon-baseline) | [Baseline 检查](../writing-tests/baseline.md)：故事所用功能的浏览器支持程度 |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | [MDX 页面](../writing-docs/mdx.md)                                          |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | 针对故事文件的 [lint 规则](../configure/integration/eslint-plugin.md)       |
 
-只有第一个是必需的。每次发布都会以相同的版本发布这四个包，因此请让它们保持同一版本。组件库 [`@soroe/ui`](../ui/index.md) 是独立的包，目录并不需要它。在 0.1.0 之前，任何一次发布都可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增的内容。
+只有第一个是必需的。每次发布都会以相同的版本发布这五个包，因此请让它们保持同一版本。组件库 [`@soroe/ui`](../ui/index.md) 是独立的包，目录并不需要它。在 0.1.0 之前，任何一次发布都可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增的内容。
 
 ### 预发布版本 {#pre-releases}
 
@@ -80,4 +81,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 5ce1bfd20157 -->
+<!-- translated from: 3d9afce1d3bc -->

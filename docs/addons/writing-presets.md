@@ -122,7 +122,7 @@ export const experimental_indexers = (existing: Indexer[]) => [...existing, labe
 
 ## Adding manifests
 
-_Not on npm yet ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
 `experimental_manifests(existing, options)` adds data to the build, as in Storybook. It gets the
 [manifests](../ai/manifests.md) so far by name and returns all of them. Each one is written to
