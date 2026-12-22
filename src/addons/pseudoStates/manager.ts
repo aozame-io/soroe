@@ -37,7 +37,6 @@ addons.register(ADDON_ID, () => {
   addons.add(`${ADDON_ID}/tool`, {
     type: types.TOOL,
     title: 'CSS pseudo states',
-    match: ({ viewMode }) => viewMode === 'story',
     render: () => PseudoStatesTool(stayOpen),
   });
 });

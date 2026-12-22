@@ -21,7 +21,7 @@ test.describe('addon-backgrounds', () => {
   });
 
   test('should apply a grid', async ({ catalog }) => {
-    await catalog.tool('Apply a grid to the preview').click();
+    await catalog.useTool('Apply a grid to the preview');
     await expect(catalog.tool('Apply a grid to the preview')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -31,9 +31,9 @@ test.describe('addon-backgrounds', () => {
   });
 
   test('should outline elements', async ({ catalog }) => {
-    await catalog.tool('Apply outlines to the preview').click();
+    await catalog.useTool('Apply outlines to the preview');
     await expect(catalog.previewBody()).toHaveAttribute('data-soroe-outline');
-    await catalog.tool('Apply outlines to the preview').click();
+    await catalog.useTool('Apply outlines to the preview');
     await expect(catalog.previewBody()).not.toHaveAttribute('data-soroe-outline');
   });
 

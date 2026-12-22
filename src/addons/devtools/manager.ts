@@ -16,6 +16,7 @@ import {
 
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
+import { onDocsPage, storyOnly } from '../../client/manager/storyOnly';
 import { STORY_CHANGED } from '../../coreEvents';
 import { addons, type API, h, icon, toolButton, toolMenu, types, useGlobals } from '../../manager';
 import { MEASURE_GLOBAL } from '../measure/shared';
@@ -39,10 +40,10 @@ function InspectTool(toggle: () => void): HTMLElement {
   const [globals, , storyGlobals] = useGlobals();
   return toolButton(
     INSPECT_ICON,
-    `${t('Inspect on hover')} [I]`,
+    storyOnly(`${t('Inspect on hover')} [I]`),
     toggle,
-    globals[INSPECT_GLOBAL] === true,
-    Object.hasOwn(storyGlobals, INSPECT_GLOBAL),
+    globals[INSPECT_GLOBAL] === true && !onDocsPage(),
+    Object.hasOwn(storyGlobals, INSPECT_GLOBAL) || onDocsPage(),
   );
 }
 
@@ -84,10 +85,10 @@ function RenderingTool(stayOpen: (menu: HTMLElement) => void): HTMLElement {
     const next = renderingOf({ ...current, ...patch });
     updateGlobals({ [RENDERING_GLOBAL]: Object.keys(next).length === 0 ? undefined : next });
   };
-  const disabled = Object.hasOwn(storyGlobals, RENDERING_GLOBAL);
+  const disabled = Object.hasOwn(storyGlobals, RENDERING_GLOBAL) || onDocsPage();
   const menu = toolMenu({
     icon: RENDERING_ICON,
-    label: t('Rendering'),
+    label: storyOnly(t('Rendering')),
     disabled,
     items: TOGGLES.map(({ id, title }) => ({
       id,
@@ -211,14 +212,12 @@ addons.register(ADDON_ID, (api) => {
   addons.add(`${ADDON_ID}/inspect`, {
     type: types.TOOL,
     title: 'Inspect',
-    match: ({ viewMode }) => viewMode === 'story',
     paramKey: PARAM_KEY,
     render: () => InspectTool(toggle),
   });
   addons.add(`${ADDON_ID}/rendering`, {
     type: types.TOOL,
     title: 'Rendering',
-    match: ({ viewMode }) => viewMode === 'story',
     paramKey: PARAM_KEY,
     render: () => RenderingTool(stayOpen),
   });

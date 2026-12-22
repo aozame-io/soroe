@@ -1,11 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { SettingsIcon } from '#icons';
+import { LanguageIcon, PaletteIcon, SettingsIcon } from '#icons';
 /**
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
-import { Fragment } from '#preact';
+import { type ComponentProps, Fragment } from '#preact';
 import { Icon, MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -28,6 +28,7 @@ type Item = {
   run: () => void;
   keys?: string | undefined;
   checked?: boolean | undefined;
+  icon?: ComponentProps<typeof MenuItem>['icon'];
   /** What it does shows in the sidebar, so a narrow window keeps that open. */
   inSidebar?: boolean;
 };
@@ -48,8 +49,12 @@ function items(app: App): Item[][] {
     [
       { title: t('About soroe'), run: run.aboutPage },
       ...(shortcuts ? [item(t('Keyboard shortcuts'), 'shortcutsPage')] : []),
-      { title: t('Language'), run: () => openSettings(app, 'language') },
-      { title: t('Theme'), run: () => openSettings(app, 'theme') },
+      {
+        title: t('Language'),
+        icon: <LanguageIcon />,
+        run: () => openSettings(app, 'language'),
+      },
+      { title: t('Theme'), icon: <PaletteIcon />, run: () => openSettings(app, 'theme') },
     ],
     [
       item(t('Show sidebar'), 'toggleNav', state.sidebarOpen),

@@ -10,8 +10,10 @@ export const tool = (attrs: Attrs, ...content: Child[]): HTMLButtonElement =>
   h('button', { type: 'button', ...attrs, class: cx(s['tool'], attrs['class']) }, ...content);
 
 /** Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on. */
-export const setToolActive = (el: Element, active: boolean): void =>
+export function setToolActive(el: Element, active: boolean): void {
   toggleClass(el, s['is-active'], active);
+  el.toggleAttribute('data-on', active);
+}
 
 export function toolButton(
   name: IconRef,
@@ -53,6 +55,7 @@ export function toolMenu(o: {
       title: o.label,
       'aria-label': o.label,
       'aria-disabled': o.disabled === true ? 'true' : null,
+      'data-on': active ? '' : null,
       onClick: (e) => {
         if (o.disabled === true) e.preventDefault();
       },

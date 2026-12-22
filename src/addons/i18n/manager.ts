@@ -28,7 +28,8 @@ function LocaleTool(): HTMLElement | null {
   const locked = Object.hasOwn(storyGlobals, LOCALE_GLOBAL);
   return toolSelect({
     label: t(locked ? 'Locale (fixed by the story)' : 'Locale'),
-    prefix: icon('globe'),
+    prefix: icon('language', 'l'),
+    iconOnly: true,
     items: Object.entries(config.locales).map(([value, title]) => ({ value, title })),
     value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,
     disabled: locked,

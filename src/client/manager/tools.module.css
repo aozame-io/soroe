@@ -1,6 +1,7 @@
 .swatch-dot {
-  width: 12px;
-  height: 12px;
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+  margin: 1px;
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-full);
 }

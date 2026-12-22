@@ -393,6 +393,8 @@ describe('preview runtime', () => {
     const ms = Number(Reflect.get(posted('docsRendered')[0] ?? {}, 'ms'));
     expect(ms).toBeGreaterThanOrEqual(0);
     expect(took - ms).toBeGreaterThan(SLOW_LOAD * 0.9);
+    // The toolbar offers what the project has declared
+    expect(posted('docsRendered')[0]).toHaveProperty('parameters');
   });
 
   test('render errors show the error overlay and are reported', async () => {

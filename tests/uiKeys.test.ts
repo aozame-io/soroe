@@ -195,3 +195,20 @@ describe('a menu', () => {
     expect(details.open).toBe(true);
   });
 });
+
+describe('a menu of a bar', () => {
+  test('opens inside the window, and closes when the window loses the focus', () => {
+    const summary = h('summary', null, 'Rendering');
+    const body = menuBody({ role: 'group', style: 'position: fixed' }, 'Print styles');
+    const details = menuDetails(summary, body);
+    document.body.append(details);
+    // The button is at the right end of the window (1024 px wide), low down
+    summary.getBoundingClientRect = () => new DOMRect(1000, 700, 20, 28);
+    body.getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    expect([body.style.left, body.style.top]).toEqual(['816px', '660px']);
+    globalThis.dispatchEvent(new Event('blur'));
+    expect(details.open).toBe(false);
+  });
+});

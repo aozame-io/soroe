@@ -134,10 +134,10 @@ tbody tr:not(.is-changed) .col-reset button {
   border-radius: var(--soroe-radius-s);
 }
 
-/* The panel at the side, or in a narrow window: a column takes the width it is given, however long the
-   names in it are. A docs page scrolls the table sideways instead. */
+/* The panel at the side, or in a narrow window, and a narrow docs page: a column takes the width it is
+   given, however long the names in it are, and nothing scrolls sideways. */
 @container (width <= 640px) {
-  .controls:not([data-docs]) {
+  .controls {
     &,
     & thead,
     & tbody,
@@ -178,7 +178,7 @@ tbody tr:not(.is-changed) .col-reset button {
   }
 
   /* No room for four columns: the control goes below the name and the description */
-  .controls.is-expanded:not([data-docs]) {
+  .controls.is-expanded {
     & tr:not(.category) {
       grid-template-columns: minmax(0, 1fr) auto;
     }
@@ -205,7 +205,7 @@ tbody tr:not(.is-changed) .col-reset button {
 
 /* No room for two columns either */
 @container (width <= 360px) {
-  .controls:not(.is-expanded, [data-docs]) {
+  .controls:not(.is-expanded) {
     & tr:not(.category) {
       grid-template-columns: minmax(0, 1fr) auto;
     }

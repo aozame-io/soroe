@@ -7,10 +7,6 @@ const controlsOf = (menu: Element): HTMLElement[] => [
 /** Call once per menu, and the result with each new drawing: it takes over the open state and the focus. */
 export function createStayOpen(): (menu: HTMLElement) => void {
   let shown: HTMLDetailsElement | undefined;
-  // The canvas takes the clicks there, so the menu does not see them.
-  globalThis.addEventListener('blur', () => {
-    if (shown !== undefined) shown.open = false;
-  });
   return (menu) => {
     if (!(menu instanceof HTMLDetailsElement)) return;
     const before = shown;

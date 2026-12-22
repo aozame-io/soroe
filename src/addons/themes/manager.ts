@@ -1,19 +1,21 @@
 /** Themes addon (manager): a toolbar picker for the `theme` global, shown once a theme decorator announced its themes. */
 import { t } from '../../client/i18n';
 import { choiceToRestore, keepChoice, updateChoice } from '../../client/manager/componentChoices';
+import { modeLabel } from '../../client/manager/modeLabel';
 import { addThemeSetting } from '../../client/manager/registry';
 import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord, stringArray, stringOr } from '../../guards';
 import {
   addons,
   icon,
+  toolButton,
   toolSelect,
   types,
   useAddonState,
   useGlobals,
   useParameter,
 } from '../../manager';
-import { THEME_GLOBAL, THEMES_EVENT, type ThemesConfig } from './shared';
+import { lightAndDark, THEME_GLOBAL, THEMES_EVENT, type ThemesConfig } from './shared';
 
 const ADDON_ID = 'storybook/themes';
 
@@ -34,19 +36,33 @@ function ThemesTool(): HTMLElement | null {
     (isRecord(themesParam) ? stringOr(themesParam['themeOverride']) : undefined) ??
     (Object.hasOwn(storyGlobals, THEME_GLOBAL) ? stringOr(storyGlobals[THEME_GLOBAL]) : undefined);
   const selected = override ?? stringOr(globals[THEME_GLOBAL]) ?? config.defaultTheme;
+  const choose = (v: string): void => {
+    updateChoice(THEME_GLOBAL, v);
+    updateGlobals({ [THEME_GLOBAL]: v });
+  };
+  const items = config.themes.map((name) => ({ value: name, title: name }));
+  const modes = lightAndDark(items);
+  if (modes !== undefined) {
+    const dark = selected === modes.dark.value;
+    return toolButton(
+      dark ? 'sun' : 'moon',
+      modeLabel(dark, override !== undefined),
+      () => choose((dark ? modes.light : modes.dark).value),
+      undefined,
+      override !== undefined,
+    );
+  }
   return toolSelect({
     label:
       override === undefined
         ? t('Theme')
         : t('Theme (fixed by the story: {name})', { name: override }),
-    prefix: icon('palette'),
-    items: config.themes.map((name) => ({ value: name, title: name })),
+    prefix: icon('palette', 'l'),
+    iconOnly: true,
+    items,
     value: selected,
     disabled: override !== undefined,
-    onChange: (v) => {
-      updateChoice(THEME_GLOBAL, v);
-      updateGlobals({ [THEME_GLOBAL]: v });
-    },
+    onChange: choose,
   });
 }
 

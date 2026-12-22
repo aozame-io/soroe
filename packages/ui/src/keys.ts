@@ -69,6 +69,24 @@ export function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefi
   );
 }
 
+const EDGE = 8;
+const within = (start: number, size: number, room: number): number =>
+  Math.max(EDGE, Math.min(start, room - size - EDGE));
+
+/**
+ * Puts the open menu of a bar (`position: fixed`, so that a box that scrolls does not clip it) below
+ * its button, and inside the window.
+ */
+function placePopup(details: HTMLDetailsElement): void {
+  const [summary, popup] = details.children;
+  if (!details.open || summary === undefined || !(popup instanceof HTMLElement)) return;
+  if (getComputedStyle(popup).position !== 'fixed') return;
+  const at = summary.getBoundingClientRect();
+  const { width, height } = popup.getBoundingClientRect();
+  popup.style.left = `${within(at.left, width, innerWidth)}px`;
+  popup.style.top = `${within(at.bottom, height, innerHeight)}px`;
+}
+
 /**
  * Makes a `<details>` behave as a menu button: Escape, a click elsewhere and leaving with Tab close
  * it. With a `role="menu"` in it, also the keys of a menu, and choosing an action closes it.
@@ -116,12 +134,21 @@ export function holdMenu(details: HTMLDetailsElement): () => void {
       all(list, MENU_ITEMS)[0]?.focus();
     }
   };
+  const onBlur = (): void => {
+    details.open = false;
+  };
+  const onToggle = (): void => placePopup(details);
   document.addEventListener('pointerdown', onPointer);
+  details.addEventListener('toggle', onToggle);
+  // The canvas is another document: a press in it is seen only as the window losing the focus
+  globalThis.addEventListener('blur', onBlur);
   details.addEventListener('focusout', onFocusOut);
   details.addEventListener('keydown', onKey);
   details.addEventListener('click', onClick);
   function stop(): void {
     document.removeEventListener('pointerdown', onPointer);
+    globalThis.removeEventListener('blur', onBlur);
+    details.removeEventListener('toggle', onToggle);
     details.removeEventListener('focusout', onFocusOut);
     details.removeEventListener('keydown', onKey);
     details.removeEventListener('click', onClick);

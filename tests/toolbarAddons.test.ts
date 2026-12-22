@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 
 import type { ManagerContext, visiblePanels, visibleTools } from '../src/client/manager/registry';
 import type { API } from '../src/manager';
-import { flush, setupDom, toolSelectOf } from './dom';
+import { flush, openList, setupDom, toolSelectOf } from './dom';
 
 setupDom();
 
@@ -95,10 +95,20 @@ describe('Measure', () => {
     expect(updates).toBe(0);
   });
 
-  test('docs pages have none of the three', () => {
-    expect(tool(ID, 'docs')).toBeUndefined();
-    expect(tool('soroe/devtools/inspect', 'docs')).toBeUndefined();
-    expect(tool('storybook/pseudo-states/tool', 'docs')).toBeUndefined();
+  test('on docs pages it and Inspect stay in their place, but cannot be used', async () => {
+    const { state } = await import('../src/client/manager/state');
+    globals = { measureEnabled: true };
+    state.viewMode = 'docs';
+    try {
+      for (const id of [ID, 'soroe/devtools/inspect']) {
+        const button = tool(id, 'docs');
+        expect(button?.matches(':disabled, [aria-disabled="true"]'), id).toBe(true);
+        expect(button?.getAttribute('aria-pressed'), id).toBe('false');
+        expect(button?.getAttribute('aria-label'), id).toContain('(on stories only)');
+      }
+    } finally {
+      state.viewMode = 'story';
+    }
   });
 });
 
@@ -166,10 +176,17 @@ describe('Pseudo states', () => {
 
 describe('Themes', () => {
   const ID = 'storybook/themes/tool';
+  /** The option marked as chosen in the open list. */
+  const shown = (): string | undefined => {
+    const button = toolSelectOf('Theme');
+    const chosen = openList(button).find((o) => o.getAttribute('aria-selected') === 'true');
+    button.click();
+    return chosen?.dataset['value'];
+  };
   const announce = (payload: unknown): void => {
     listeners['storybook/themes/REGISTER_THEMES']?.(payload);
   };
-  const two = { themes: ['light', 'dark'], defaultTheme: 'dark' };
+  const two = { themes: ['sea', 'forest'], defaultTheme: 'forest' };
 
   test('shows with two themes or more, on stories and docs pages, until another story', () => {
     expect(tool(ID)).toBeUndefined();
@@ -187,17 +204,17 @@ describe('Themes', () => {
   test('names what is shown: the pick, else the default; a story’s own cannot be changed', () => {
     announce(two);
     tool(ID);
-    expect(toolSelectOf('Theme').textContent).toContain('dark');
-    globals = { theme: 'light' };
+    expect(shown()).toBe('forest');
+    globals = { theme: 'sea' };
     tool(ID);
-    expect(toolSelectOf('Theme').textContent).toContain('light');
-    storyGlobals = { theme: 'dark' };
+    expect(shown()).toBe('sea');
+    storyGlobals = { theme: 'forest' };
     tool(ID);
-    expect(toolSelectOf('Theme (fixed by the story: dark)').disabled).toBe(true);
+    expect(toolSelectOf('Theme (fixed by the story: forest)').disabled).toBe(true);
     storyGlobals = {};
-    parameters = { themes: { themeOverride: 'dark' } };
+    parameters = { themes: { themeOverride: 'forest' } };
     tool(ID);
-    expect(toolSelectOf('Theme (fixed by the story: dark)').disabled).toBe(true);
+    expect(toolSelectOf('Theme (fixed by the story: forest)').disabled).toBe(true);
   });
 });
 

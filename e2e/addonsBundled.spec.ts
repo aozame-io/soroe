@@ -79,8 +79,6 @@ test('react-i18next: should translate the story, with the direction of the langu
 });
 
 test.describe('pseudo-states', () => {
-  test.use({ viewport: { width: 1600, height: 900 } });
-
   test('should force several states without closing the menu in between', async ({ catalog }) => {
     await catalog.open('addons', PLAIN);
     const menu = pseudoMenu(catalog);

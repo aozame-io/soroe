@@ -27,6 +27,8 @@ npm view @soroe/soroe dist-tags
 - ビューポートで端末を選んでいる間は、サイズが変わらない。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選ぶ
 - [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
   `componentLocale: 'browser'` で合わせます
+- 横にスクロールしない[ツールバー](./get-started/browse-stories.md#toolbar)。入りきらないツールは 1 つのボタンの中に入り、
+  ライトとダークは 1 回押すだけで切り替わります。ドキュメントのページにも、ストーリーと同じツールバーが出ます
 - [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML・CSS・JavaScript の機能を、
   パネルに並べる
 - アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
@@ -163,4 +165,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 7ee2c209f978 -->
+<!-- translated from: ba0946dc138e -->

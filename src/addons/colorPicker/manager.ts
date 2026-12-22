@@ -27,6 +27,12 @@ async function pickPixel(): Promise<Rgba | 'none' | 'unsupported'> {
   }
 }
 
+/** The "…" button of the toolbar, for a tool in its box, which closes when the tool is pressed. */
+const standIn = (tool: HTMLElement): HTMLElement | null =>
+  tool.closest('[data-tool-box]') === null
+    ? null
+    : document.querySelector<HTMLElement>('[data-more-tools]');
+
 const title = (): string => `${t('Pick a color')} [C]`;
 
 function createTool(api: API): { el: HTMLElement; label: () => void; pick: () => void } {
@@ -45,9 +51,12 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
     box?.remove();
     box = undefined;
   };
+  const focusTool = (): void => {
+    (standIn(tool) ?? tool).focus({ preventScroll: true });
+  };
   const closeToTool = (): void => {
     close();
-    tool.focus({ preventScroll: true });
+    focusTool();
   };
   const draw = (): void => {
     if (result === undefined) return;
@@ -60,7 +69,7 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
       e.stopPropagation();
       closeToTool();
     });
-    if (old === undefined) el.append(box);
+    if (old === undefined) (standIn(tool)?.parentElement ?? el).append(box);
     else old.replaceWith(box);
     // Stays in a narrow window
     const past = box.getBoundingClientRect().right - (innerWidth - 8);
@@ -88,7 +97,7 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
     if (color === 'unsupported') {
       point(true);
     } else if (color === 'none') {
-      tool.focus({ preventScroll: true });
+      focusTool();
     } else {
       show(color);
       api.emit(LOOKUP, color);
@@ -107,7 +116,7 @@ function createTool(api: API): { el: HTMLElement; label: () => void; pick: () =>
   api.on(PICKED, (picked?: Picked) => {
     pointing = false;
     mark();
-    if (picked === undefined) tool.focus({ preventScroll: true });
+    if (picked === undefined) focusTool();
     else show(picked.color, picked.use);
   });
   api.on(VARIABLES, (color: Rgba, variables: string[]) => {

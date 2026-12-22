@@ -15,8 +15,12 @@
   border-bottom: 1px solid var(--soroe-border);
 }
 
-.settings-tabs {
+/* On more than one line in a narrow window, instead of scrolling sideways */
+.settings-bar .settings-tabs {
   flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow: visible;
   border-bottom: 0;
 }
 

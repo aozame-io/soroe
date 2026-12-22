@@ -370,8 +370,10 @@ export const CalendarIcon: Icon = (props) => svg(d.calendar, props);
 export const ClockIcon: Icon = (props) => svg(d.clock, props);
 /** Recent, past, log. */
 export const HistoryIcon: Icon = (props) => svg(d.history, props);
-/** World, language, web, internet. */
+/** World, web, internet. */
 export const GlobeIcon: Icon = (props) => svg(d.globe, props);
+/** Language, locale, translate: 文 and A. */
+export const LanguageIcon: Icon = (props) => svg(d.language, props);
 /** Location, place, address. */
 export const MapPinIcon: Icon = (props) => svg(d.mapPin, props);
 /** Location, directions. */

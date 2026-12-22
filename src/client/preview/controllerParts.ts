@@ -1,6 +1,6 @@
 /** Small pieces of the preview controller. */
 import type { PreparedStory } from '../../compose';
-import type { Args, IndexEntry, RendererModule } from '../../types';
+import type { Args, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
 import { runDocsHooks } from './hub';
@@ -59,17 +59,17 @@ export async function storyMessage(
  */
 export function docsTimer(post: (msg: ToManager) => void): {
   start: () => void;
-  done: (entry: IndexEntry) => void;
+  done: (entry: IndexEntry, parameters: Parameters) => void;
 } {
   let from = performance.now();
   return {
     start: () => {
       from = performance.now();
     },
-    done: (entry) => {
+    done: (entry, parameters) => {
       const ms = Math.round(performance.now() - from);
       runDocsHooks(entry);
-      post({ type: 'docsRendered', id: entry.id, ms });
+      post({ type: 'docsRendered', id: entry.id, ms, parameters });
     },
   };
 }
