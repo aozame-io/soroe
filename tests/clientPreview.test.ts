@@ -620,6 +620,9 @@ describe('preview runtime', () => {
     await hot.hotUpdate({});
     expect(root().childNodes).toHaveLength(0);
     remountOnUpdate = false;
+    // Leaves the story, so that its accessibility check can't report into the next test
+    deliver({ type: 'selectStory', id: 'guide--docs', viewMode: 'docs' });
+    await flush();
   });
 
   test('messages for other windows or with an unknown type are ignored', async () => {
