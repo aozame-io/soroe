@@ -9,7 +9,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Introduction](./get-started/index.md)
 - [Install](./get-started/install.md)
-- [What's new](./whats-new.md): what the current source has that 0.0.2 on npm does not
+- [What's new](./whats-new.md): what 0.1.0-alpha.1 adds to 0.0.2, and how to install it
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Live examples](./examples.md)

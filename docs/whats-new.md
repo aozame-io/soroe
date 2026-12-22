@@ -1,18 +1,27 @@
 # What's new
 
-These pages describe the current source, which can be ahead of the version on npm. Sections that say
-"Added after 0.0.2" need a later version than that one. To see which version you have, and which one
-npm has:
+These pages describe the current source, which can be ahead of the versions on npm. Sections that say
+"Added after 0.0.2" need 0.1.0-alpha.1 or later. That version is a
+[pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
+it by its tag:
+
+```sh
+bun add -d @soroe/soroe@alpha
+```
+
+To see which version you have, and which ones npm has:
 
 ```sh
 bunx soroe --version
-npm view @soroe/soroe version
+npm view @soroe/soroe dist-tags
 ```
 
 To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.0.2
+## 0.1.0-alpha.1
+
+Added since 0.0.2:
 
 ### In the catalog
 
