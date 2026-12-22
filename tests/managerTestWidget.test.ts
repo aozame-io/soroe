@@ -129,6 +129,7 @@ test('a run shows its progress and can be stopped after the first result', async
   expect(text('.soroe-test-live')).toBe('Test run started.');
   expect(text('.soroe-test-description')).toBe('Starting…');
   expect(text('.soroe-test-run')).toBe('Running…');
+  expect($('.soroe-test-widget').classList.contains('is-running')).toBe(true);
   expect(disabled(control('run'))).toBe(true);
   expect(disabled(control('watch'))).toBe(true);
   expect(icon()).toContain(encodeURIComponent('#3b82f6'));
@@ -139,6 +140,9 @@ test('a run shows its progress and can be stopped after the first result', async
   await show({ status: 'running', cancelling: true, run: { success: 1, error: 0, total: 4 } });
   expect(label('run')).toBe('Stopping the test run…');
   await show({});
+  // stopped, not started again
+  expect(text('.soroe-test-live')).toBe('Test run started.');
+  expect($('.soroe-test-widget').classList.contains('is-running')).toBe(false);
 });
 
 test('a passed run is green for a moment and links the coverage', async () => {
@@ -186,6 +190,32 @@ test('problems are counted, and lead to their story and panel', async () => {
   await show({ status: 'running' });
   await show({ status: 'succeeded' });
   expect(text('.soroe-test-live')).toBe('Test run finished. No results.');
+});
+
+test('a filter shows only the stories with a problem, and ends with the last of them', async () => {
+  const filter = (): (string | null)[] =>
+    ['aria-pressed', 'title'].map((name) => $('#errors-found-filter').getAttribute(name));
+  const rows = (): number => $$('.soroe-sidebar-body .soroe-row').length;
+  const all = rows();
+  await setStatuses(['button--primary', TEST, 'status-value:error']);
+  const [, showErrors] = filter();
+  expect(filter()[0]).toBe('false');
+  $('#errors-found-filter').click();
+  await flush();
+  expect(filter()[0]).toBe('true');
+  expect(filter()[1]).not.toBe(showErrors ?? '');
+  expect(rows()).toBeLessThan(all);
+  await setStatuses(['button--primary', TEST, 'status-value:success']);
+  expect(rows()).toBe(all);
+  // a new error is not filtered by the old click
+  await setStatuses(['button--primary', TEST, 'status-value:error']);
+  expect(filter()).toEqual(['false', showErrors ?? '']);
+  await show({ status: 'running' });
+  await setStatuses(['button--primary', A11Y, 'status-value:error']);
+  await show({ status: 'succeeded' });
+  expect(text('.soroe-test-live')).toContain('1 with accessibility errors');
+  $('#clear-statuses').click();
+  await show({});
 });
 
 test('why there is no coverage', async () => {

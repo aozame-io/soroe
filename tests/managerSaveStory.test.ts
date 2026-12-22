@@ -128,6 +128,34 @@ describe('save from controls', () => {
     expect(sent).toHaveLength(2);
   });
 
+  test('dates are sent as dates wherever they are, and what is not data is refused', async () => {
+    answer = () => Response.json({ success: true, payload: { sourceStoryName: 'Primary' } });
+    const range = { from: new Date(0), days: [new Date(1)], to: new Date(Number.NaN) };
+    prepare({ ...INITIAL, range });
+    click('Update story');
+    await waitFor(() => $('.soroe-toast').textContent.includes('Updated story Primary.'));
+    expect(sent).toMatchObject([
+      {
+        args: {
+          range: {
+            from: { __date: '1970-01-01T00:00:00.000Z' },
+            days: [{ __date: '1970-01-01T00:00:00.001Z' }],
+            to: null,
+          },
+        },
+      },
+    ]);
+    // what the preview could not send whole: writing it would lose the rest
+    for (const lost of [/a/u, ['[Circular]'], { list: '[…]' }, Array.from({ length: 100 })]) {
+      $('.soroe-toast').textContent = '';
+      prepare({ ...INITIAL, size: lost });
+      click('Update story');
+      // oxlint-disable-next-line no-await-in-loop -- 保存のたびに出る知らせを順に見る
+      await waitFor(() => $('.soroe-toast').textContent.includes('Cannot save arg "size"'));
+    }
+    expect(sent).toHaveLength(1);
+  });
+
   test('Create new story asks for a name, then opens the story', async () => {
     prepare({ ...INITIAL, label: 'Bye' });
     click('Create new story');
@@ -147,6 +175,7 @@ describe('save from controls', () => {
     submit();
     await waitFor(() => $('.soroe-dialog .soroe-error').textContent === 'Story already exists.');
     await flush();
+    expect($('.soroe-dialog .soroe-error').hidden).toBe(false);
 
     const payload = {
       sourceStoryName: 'Primary',

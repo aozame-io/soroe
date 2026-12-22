@@ -3,11 +3,14 @@
  * `.test`, and how the rest of soroe reads them (annotations, index, sidebar, story tests).
  */
 import { describe, expect, test } from 'bun:test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { renderTree, type SidebarProps } from '../src/client/manager/sidebar';
 import { buildTree } from '../src/client/manager/sidebarTree';
 import { prepareStory, storiesOf } from '../src/compose';
 import { definePreview, extendInput } from '../src/csfFactories';
+import { csfIndexer } from '../src/csfIndexer';
 import {
   csfMeta,
   isTagged,
@@ -216,6 +219,20 @@ Wide.test("works, too", {}, async () => {});
       analyzeCsf('export default preview.meta({ title: "D" });', 'D.stories.ts', 'src/D.stories.ts')
         .title,
     ).toBe('D');
+  });
+
+  test('a test is an entry of its own, under its story and out of the docs page', async () => {
+    const file = join(tmpdir(), `soroe-${crypto.randomUUID()}.stories.ts`);
+    await Bun.write(file, code);
+    const [story, own] = await csfIndexer.createIndex(file, { makeTitle: String });
+    await Bun.file(file).delete();
+    expect(story).toMatchObject({ __id: 'f-button--primary', tags: ['m', 'p'] });
+    expect(own).toMatchObject({
+      __id: 'f-button--primary:renders',
+      subtype: 'test',
+      parent: 'f-button--primary',
+      tags: ['m', 'p', '!autodocs', 'test-fn'],
+    });
   });
 });
 

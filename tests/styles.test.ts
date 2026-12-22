@@ -1,14 +1,13 @@
 /**
  * Stylesheets that need more than Bun: Sass, the project's PostCSS config and CSS Modules on the
- * dev server (src/styles): finding files, compiling, and the PostCSS config.
+ * dev server (src/styles): finding files and compiling. The PostCSS config: postcssConfig.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
 import { compileStyle, forgetPostcssConfig, preprocess } from '../src/styles/compile';
 import { readStyle, styleBlockSource } from '../src/styles/languages';
-import { findPostcssConfig, loadPostcssConfig } from '../src/styles/postcssConfig';
-import { findCss, findLess, findSass, rebaseUrls } from '../src/styles/resolve';
+import { findCss, findLess, findSass, rebaseUrls, setStyleAliases } from '../src/styles/resolve';
 import { setSassOptions } from '../src/styles/sass';
 import { BRAND, outside, project, removeProjects } from './styleProject';
 
@@ -64,6 +63,32 @@ describe('finding files', () => {
     expect(findSass('@acme/plain', src, false)).toEndWith('@acme/plain/_main.scss');
   });
 
+  test('import-only files and partials keep their order for every ending', async () => {
+    const dir = await project({ 'b.import.sass': '', 'b.sass': '', 'c.css': '', 'd.txt': '' });
+    expect(findSass('b', dir, true)).toBe(join(dir, 'b.import.sass'));
+    expect(findSass('b', dir, false)).toBe(join(dir, 'b.sass'));
+    expect(findSass('c', dir, false)).toBe(join(dir, 'c.css'));
+    // Sass cannot read it, so Sass says that nothing was found
+    expect(findSass('d.txt', dir, false)).toBeUndefined();
+  });
+
+  test("the framework's aliases (longest first, in their project only) and tsconfig's", async () => {
+    const dir = await project({
+      'app/a.css': '',
+      'app/theme/a.css': '',
+      'brand/a.css': '',
+      'tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@app/*': ['./app/*'] } } }),
+      'node_modules/fallback/package.json': JSON.stringify({ name: 'fallback', default: 'x.css' }),
+      'node_modules/fallback/x.css': '',
+    });
+    setStyleAliases(dir, { '~': join(dir, 'app'), '~/theme': join(dir, 'brand') });
+    expect(findCss('~/a.css', join(dir, 'brand'))).toBe(join(dir, 'app/a.css'));
+    expect(findCss('~/theme/a.css', dir)).toBe(join(dir, 'brand/a.css'));
+    expect(findCss('~/a.css', root)).toBeUndefined();
+    expect(findCss('@app/theme/a.css', dir)).toBe(join(dir, 'app/theme/a.css'));
+    expect(findCss('fallback', dir)).toBe(join(dir, 'node_modules/fallback/x.css'));
+  });
+
   test('url()s follow their file', () => {
     expect(
       rebaseUrls('a{b:url(x.png) url("/p.png") url(\'data:a\') url(#i)}', '/p/a', '/p/b'),
@@ -112,6 +137,22 @@ describe('Sass', () => {
     setSassOptions(root, { prependData: '$brand: green;' });
     const prepended = await compile(file, root);
     expect(prepended.css).toContain('color: green');
+  });
+
+  test('a .css file is read as CSS, and sass-embedded comes before sass', async () => {
+    const root = await project({
+      'a.scss': "@use './plain.css';\n@use './odd.css';",
+      'plain.css': '.p { top: 0 }',
+      'odd.css': '.o { top: #{1 + 1}px }',
+      'b.scss': '.b { top: 0 }',
+    });
+    await expect(compile(join(root, 'a.scss'), root)).rejects.toThrow('in plain CSS');
+    await Bun.write(
+      join(root, 'node_modules/sass-embedded/index.js'),
+      "exports.compileStringAsync = async () => ({ css: '.embedded {}', loadedUrls: [] });",
+    );
+    const { css } = await compile(join(root, 'b.scss'), root);
+    expect(css).toBe('.embedded {}');
   });
 
   test('without a compiler the message says what to install', async () => {
@@ -208,57 +249,6 @@ test("a component's style: languages, and indented ones indented as a whole", as
   expect(await css(undefined, '.a{top:0}')).toBe('.a{top:0}');
   expect(await css('postcss', '.a{top:0}')).toBe('.a{top:0}');
   expect(await css('sss', '')).toBe('unknown');
-});
-
-describe('PostCSS config', () => {
-  test('is searched up to the workspace root, not above a project of its own', async () => {
-    const root = await project({
-      'package.json': '{ "workspaces": ["packages/*"] }',
-      '.postcssrc.json': '{ "plugins": {} }',
-      'packages/a/package.json': '{}',
-      'packages/b/package.json': '{ "postcss": { "plugins": {} } }',
-    });
-    expect(findPostcssConfig(join(root, 'packages/a'))).toBe(join(root, '.postcssrc.json'));
-    expect(findPostcssConfig(join(root, 'packages/b'))).toBe(join(root, 'packages/b/package.json'));
-    const alone = await outside();
-    expect(findPostcssConfig(alone)).toBeUndefined();
-  });
-
-  test('every form of `plugins`', async () => {
-    const root = await project({
-      'brand.cjs': BRAND,
-      'a.css': '.a { color: brand }',
-      '.postcssrc': 'plugins:\n  ./brand.cjs:\n    to: navy\n  ./off.cjs: false\n',
-      'package.json': JSON.stringify({ postcss: { plugins: ['./brand.cjs'] } }),
-      'list.config.mjs':
-        "import brand from './brand.cjs';\nexport default (ctx) => ({ parser: false, plugins: [brand({ to: ctx.cwd ? 'pink' : 'x' }), ['./brand.cjs', false], false] });",
-      'pairs.config.mjs':
-        "export default { stringifier: 'postcss/lib/stringify', plugins: [['./brand.cjs', { to: 'gold' }]] };",
-      'none.config.mjs': 'export default {};',
-      'bad.config.mjs': "export default { plugins: ['./missing.cjs'] };",
-    });
-    const color = async (config: string): Promise<string> => {
-      const { postcss, plugins, options } = await loadPostcssConfig(join(root, config), root);
-      const { css } = await postcss(plugins).process('a{color:brand}', {
-        ...options,
-        from: undefined,
-      });
-      return css.replaceAll(/^a\{color:|\}$/gu, '');
-    };
-    expect(await color('.postcssrc')).toBe('navy');
-    expect(await color('package.json')).toBe('teal');
-    expect(await color('list.config.mjs')).toBe('pink');
-    expect(await color('pairs.config.mjs')).toBe('gold');
-    expect(await color('none.config.mjs')).toBe('brand');
-    await expect(color('bad.config.mjs')).rejects.toThrow('cannot load the PostCSS plugin');
-  });
-
-  test('without PostCSS the message says what to install', async () => {
-    const root = await outside();
-    const file = join(root, 'postcss.config.mjs');
-    await Bun.write(file, "export default { plugins: ['nope'] };");
-    await expect(loadPostcssConfig(file, root)).rejects.toThrow('bun add -d postcss');
-  });
 });
 
 test('Sass, then @import, then the plugins; the files and folders it was made from', async () => {
