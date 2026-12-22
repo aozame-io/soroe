@@ -120,14 +120,23 @@ export async function packagesAligned(name: string, version: string): Promise<bo
   return ok;
 }
 
-/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため） */
+/** files に書いた 1 つに当たるファイルがあるか。まとめて書いたもの（*.ts）は、1 つでも当たればよい */
+async function matches(dir: string, path: string): Promise<boolean> {
+  if (!/[*?{[]/u.test(path)) return exists(join(dir, path));
+  const { done } = await new Bun.Glob(path).scan({ cwd: dir, dot: true }).next();
+  return done !== true;
+}
+
+/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため）。外すもの（!）は見ない */
 export async function filesPresent(dirs: string[]): Promise<boolean> {
   let ok = true;
   const declared = await Promise.all(
     dirs.map(async (dir) => {
       const { files } = await manifest(dir);
       return Promise.all(
-        files.map(async (path) => ({ dir, path, found: await exists(join(dir, path)) })),
+        files
+          .filter((path) => !path.startsWith('!'))
+          .map(async (path) => ({ dir, path, found: await matches(dir, path) })),
       );
     }),
   );
