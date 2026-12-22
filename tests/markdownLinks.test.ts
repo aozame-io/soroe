@@ -4,7 +4,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { anchorsOf, linkProblem } from '../scripts/markdownLinks';
+import { lint } from 'markdownlint/sync';
+
+import { anchorsOf, linkProblem, relativeLinks } from '../scripts/markdownLinks';
 
 describe('anchorsOf', () => {
   test('GitHub と同じ id。同じ見出しは 2 つ目から番号が付き、リンクは文字だけになる', () => {
@@ -63,5 +65,32 @@ describe('linkProblem', () => {
   test('MDX からのフォルダーへのリンクは、配信先の URL なので見ない', () => {
     expect(check('../react/', 'guide/Welcome.mdx')).toBeUndefined();
     expect(check('./nope.md', 'guide/Welcome.mdx')).toBe('リンク先のファイルが無い');
+  });
+
+  test('markdownlint の規則として、リンク・画像・参照の定義を行番号つきで知らせる', () => {
+    const page = join(dir, 'README.md');
+    const text = [
+      '# T',
+      '',
+      'See [ok](./guide/page.md#setup) and [**bad**](./nope.md).',
+      '',
+      '![shot](./shot.png)',
+      '',
+      '- [ref][r]',
+      '',
+      '[r]: ./guide/page.md#gone',
+      '',
+      '`[code](./in-code.md)`',
+    ].join('\n');
+    const found = lint({
+      strings: { [page]: text },
+      customRules: [relativeLinks],
+      config: { default: false, 'relative-links': true },
+    })[page];
+    expect(found?.map((e) => [e.lineNumber, e.errorContext, e.errorDetail])).toEqual([
+      [3, './nope.md', 'リンク先のファイルが無い'],
+      [5, './shot.png', 'リンク先のファイルが無い'],
+      [9, './guide/page.md#gone', 'リンク先に見出しが無い'],
+    ]);
   });
 });
