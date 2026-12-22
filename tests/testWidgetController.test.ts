@@ -68,8 +68,8 @@ const widget = (o: { load?: () => Promise<never> } = {}) =>
     spawn,
   });
 /** Waits for something that takes a few turns of the event loop. */
-const waitFor = async (done: () => boolean): Promise<void> => {
-  if (done()) return;
+const waitFor = async (done: () => boolean | Promise<boolean>): Promise<void> => {
+  if (await done()) return;
   await Bun.sleep(1);
   await waitFor(done);
 };
@@ -176,7 +176,11 @@ test('a run of everything reports progress, statuses and coverage', async () => 
   expect(runs).toHaveLength(1);
   w.receive({ action: 'clear' });
   expect(last()?.run.coverage).toBeUndefined();
-  // the checkboxes are back after a restart
+  // the checkboxes are back after a restart, once they are on disk (saving does not hold up the run)
+  await waitFor(async () => {
+    const { coverage: isSaved } = await readSettings(config);
+    return isSaved;
+  });
   const again = widget();
   await again.restore();
   expect(again.message().state.config).toEqual({ coverage: true, a11y: true });
