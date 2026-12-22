@@ -1,5 +1,5 @@
 /**
- * Bundler plugin for stylesheets: Sass files and the project's PostCSS config (compile.ts), as
+ * Bundler plugin for stylesheets: Sass, Less and Stylus files and the project's PostCSS config (compile.ts), as
  * Storybook's Vite builder supports out of the box. `soroe dev` (devBunfig.ts) and `soroe build`
  * (builder.ts) both add it after the project's own plugins, so a plugin that takes CSS files
  * itself (`bun-plugin-tailwind`) goes first.
@@ -11,16 +11,16 @@ import { dirname, resolve } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
-import { pluginRoot } from '../frameworks/pluginRoot';
+import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
 import { PACKAGE_ROOT } from '../ownPaths';
 import { compileStyle } from './compile';
 import { isCssModule, serveStyle } from './dev';
+import { PREPROCESSED, STYLESHEET } from './languages';
 import { findPostcssConfig } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
 
-const SASS = /\.s[ac]ss$/u;
 const CSS = /\.css$/u;
-const SASS_NAMESPACE = 'soroe-sass';
+const COMPILED_NAMESPACE = 'soroe-compiled-css';
 const TEXT_NAMESPACE = 'soroe-css-text';
 /** soroe's own stylesheets (examples/ in this repository are projects, not soroe). */
 const isOwn = (path: string): boolean => path.startsWith(resolve(PACKAGE_ROOT, 'src'));
@@ -54,21 +54,21 @@ function keepTextImports(build: PluginBuilder): void {
 }
 
 function setupBuild(build: PluginBuilder, root: string): void {
-  // Bun takes a file for a CSS Module by its name, so Sass is handed over under a `.css` name
-  build.onResolve({ filter: new RegExp(`^${SASS_NAMESPACE}:`, 'u') }, ({ path }) => ({
-    path: path.slice(SASS_NAMESPACE.length + 1),
-    namespace: SASS_NAMESPACE,
+  // Bun takes a file for a CSS Module by its name, so compiled CSS is handed over under a `.css` name
+  build.onResolve({ filter: new RegExp(`^${COMPILED_NAMESPACE}:`, 'u') }, ({ path }) => ({
+    path: path.slice(COMPILED_NAMESPACE.length + 1),
+    namespace: COMPILED_NAMESPACE,
   }));
-  build.onLoad({ filter: SASS }, ({ path }) => {
+  build.onLoad({ filter: PREPROCESSED }, ({ path }) => {
     const from = JSON.stringify(
-      `${SASS_NAMESPACE}:${path}${isCssModule(path) ? '.module.css' : '.css'}`,
+      `${COMPILED_NAMESPACE}:${path}${isCssModule(path) ? '.module.css' : '.css'}`,
     );
     return {
       contents: isCssModule(path) ? `export { default } from ${from};` : `import ${from};`,
       loader: 'js',
     };
   });
-  build.onLoad({ filter: /.*/u, namespace: SASS_NAMESPACE }, async ({ path }) => {
+  build.onLoad({ filter: /.*/u, namespace: COMPILED_NAMESPACE }, async ({ path }) => {
     const file = path.replace(/(?:\.module)?\.css$/u, '');
     const { css } = await compileStyle(file, root);
     return { contents: css, loader: 'css', resolveDir: dirname(file) };
@@ -78,12 +78,9 @@ function setupBuild(build: PluginBuilder, root: string): void {
 
 export function setupStyles(build: PluginBuilder): void {
   const root = pluginRoot(build);
-  // Only `Bun.build` has entry points in its config; the dev server's plugins get none
-  const config: object = build.config;
-  const dev = !('entrypoints' in config);
   const postcss = findPostcssConfig(root) !== undefined;
   if (postcss) keepTextImports(build);
-  if (!dev) {
+  if (!isDevServer(build)) {
     setupBuild(build, root);
     if (!postcss) return;
     build.onLoad({ filter: CSS }, async ({ path }) => {
@@ -93,8 +90,8 @@ export function setupStyles(build: PluginBuilder): void {
     });
     return;
   }
-  build.onLoad({ filter: /\.(?:css|s[ac]ss)$/u }, async ({ path }) => {
-    if (isOwn(path) || !(postcss || SASS.test(path) || isCssModule(path))) return undefined;
+  build.onLoad({ filter: STYLESHEET }, async ({ path }) => {
+    if (isOwn(path) || !(postcss || PREPROCESSED.test(path) || isCssModule(path))) return undefined;
     return { contents: await serveStyle(path, root), loader: 'js' };
   });
 }

@@ -26,10 +26,14 @@ import { cached } from '../compileCache';
 import { recordingReads } from '../docgen/declarations';
 import { svelteDocgen } from '../docgen/svelte';
 import { svelteInfo } from '../docgen/svelteInfo';
-import { pluginRoot } from '../frameworks/pluginRoot';
+import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir, resolveExports, setupSingleCopy } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
 import { hotStory } from '../storyHot';
+import { compileSource, type Style } from '../styles/compile';
+import { inlineAssets, serveStyle } from '../styles/dev';
+import { styleBlockSource } from '../styles/languages';
+import { findPostcssConfig } from '../styles/postcssConfig';
 import { compileSvelteStories, isStoriesFile } from '../svelteCsf/compile';
 
 const transpiler = new Bun.Transpiler({ loader: 'ts' });
@@ -87,6 +91,46 @@ function withDocgen(
     : `${code}\n${component}.__docgenInfo = ${JSON.stringify(info)};\n`;
 }
 
+/** Svelte's own hash function is not enough here: the CSS decides, not only the file name. */
+const hashOfCss = ({ css, filename }: { css: string; filename: string }): string =>
+  `svelte-${Bun.hash(`${filename}\0${css}`).toString(36)}`;
+
+/**
+ * Svelte puts the scoping class only on elements the CSS selects. With a rule for every element, the
+ * component's code stays right when a changed partial selects others.
+ */
+const withEveryElement = (source: string): string =>
+  source.replace(/<\/style\s*>(?![\s\S]*<\/style\s*>)/u, '\n*{}</style>');
+
+type Styled = { code: string; style: Style };
+
+/**
+ * The source with its `<style>` as plain CSS: compiled from `lang` (Sass, Less, Stylus), then
+ * through the project's PostCSS config, as with `vitePreprocess()`. Other `lang`s are left alone.
+ * The CSS ends up in the component's code, so the files it names go with it.
+ */
+async function preprocessStyle(source: string, path: string, root: string): Promise<Styled> {
+  let style: Style = { css: '', files: [], dirs: [] };
+  if (!/<style[\s>]/u.test(source)) return { code: source, style };
+  const plain = !/<style\s[^>]*\blang\b/u.test(source) && !source.includes('url(');
+  if (plain && findPostcssConfig(root) === undefined) return { code: source, style };
+  const { preprocess } = await import('svelte/compiler');
+  const { code } = await preprocess(
+    source,
+    {
+      style: async ({ content, attributes }) => {
+        const { lang } = attributes;
+        const block = styleBlockSource(path, content, typeof lang === 'string' ? lang : undefined);
+        if (block === undefined) return undefined;
+        style = await compileSource(block, root);
+        return { code: await inlineAssets(style.css, dirname(path)) };
+      },
+    },
+    { filename: path },
+  );
+  return { code, style };
+}
+
 /** Registers the `.svelte` / `.svelte.ts` loaders (also used by the SvelteKit plugin). */
 export function setupSvelte(build: PluginBuilder): void {
   // Every bare import of the build comes here: answers are kept per importing folder
@@ -98,20 +142,61 @@ export function setupSvelte(build: PluginBuilder): void {
     return file === undefined ? undefined : { path: file };
   });
   const root = pluginRoot(build);
-  build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
-    const source = await Bun.file(path).text();
+  const dev = isDevServer(build);
+
+  /** The component's module; `external`: its CSS comes back beside the code, not in it. */
+  const compileFile = async (
+    path: string,
+    source: string,
+    external = false,
+  ): Promise<{ js: string; css: string }> => {
     // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modernAst: true の版。重なった宣言の 1 つが非推奨なだけ
     const { compile, parse, VERSION } = await import('svelte/compiler');
-    const js = (code: string): string =>
-      compile(code, { filename: path, generate: 'client', css: 'injected', modernAst: true }).js
-        .code;
-    const compiled = await cached(root, ['svelte+docgen', VERSION, path, source], (read) => ({
-      contents: isStoriesFile(path)
+    let styles = '';
+    const js = (code: string): string => {
+      const result = compile(code, {
+        filename: path,
+        generate: 'client',
+        css: external ? 'external' : 'injected',
+        modernAst: true,
+        // Svelte adds a component's CSS to the page once per hash, by default that of the file name:
+        // on the dev server the hash follows the CSS, so that an edited style shows
+        ...(dev && !external ? { cssHash: hashOfCss } : {}),
+      });
+      styles = result.css?.code ?? '';
+      return result.js.code;
+    };
+    const compiled = (read: (file: string) => void): string =>
+      isStoriesFile(path)
         ? compileSvelteStories(source, path, parse, js)
-        : withDocgen(js(source), source, path, read),
-      loader: 'js',
-    }));
-    return { ...compiled, contents: hotStory(compiled.contents, path) };
+        : withDocgen(js(source), source, path, read);
+    if (external) return { js: compiled(() => undefined), css: styles };
+    const { contents } = await cached(
+      root,
+      ['svelte+docgen', VERSION, path, source, String(dev)],
+      (read) => ({ contents: compiled(read), loader: 'js' }),
+    );
+    return { js: contents, css: '' };
+  };
+
+  build.onLoad({ filter: /\.svelte$/u }, async ({ path }) => {
+    const load = async (): Promise<Styled> =>
+      preprocessStyle(await Bun.file(path).text(), path, root);
+    const first = await load();
+    const { files, dirs } = first.style;
+    if (!dev || files.length + dirs.length === 0) {
+      const { js } = await compileFile(path, first.code);
+      return { contents: hotStory(js, path), loader: 'js' };
+    }
+    // Made from other files too (a Sass partial): the CSS is a module of its own, which is written
+    // again when one of them changes
+    const { js } = await compileFile(path, withEveryElement(first.code), true);
+    const style = await serveStyle(path, root, async () => {
+      const latest = await load();
+      const { css } = await compileFile(path, withEveryElement(latest.code), true);
+      return { ...latest.style, css };
+    });
+    return { contents: `${hotStory(js, path)}\n${style}`, loader: 'js' };
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {
     const source = await Bun.file(path).text();

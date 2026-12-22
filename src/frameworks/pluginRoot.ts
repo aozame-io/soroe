@@ -15,3 +15,9 @@ export function pluginRoot(build: PluginBuilder): string {
   const root = isRecord(config) ? config['root'] : undefined;
   return typeof root === 'string' && root !== '' ? root : process.cwd();
 }
+
+/** Only `Bun.build` has entry points in its config; the dev server's plugins get none. */
+export const isDevServer = (build: PluginBuilder): boolean => {
+  const config: unknown = build.config; // undefined in a runtime plugin (`Bun.plugin`)
+  return isRecord(config) && !('entrypoints' in config);
+};

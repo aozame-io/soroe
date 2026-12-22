@@ -274,6 +274,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
       // Render the new code right away; the index (names, source snippets) follows from the server.
       const before = entriesOf(index, paths);
+      const mounted = document.querySelector<HTMLElement>('#storybook-root');
+      if (renderer.remountOnUpdate === true && mounted !== null) renderer.unmount(mounted);
       await refresh();
       const next = await fetchIndex();
       index.entries = next.entries;

@@ -1,11 +1,10 @@
-/**
- * Sass (`.scss` / `.sass`), compiled with the project's own `sass-embedded` or `sass`, as Vite does
- * for Storybook. soroe brings no compiler, so a project that has none gets a message saying what to install.
- */
+/** Sass, compiled with the project's own `sass-embedded` or `sass`, as Vite does for Storybook. */
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { isRecord, stringArray, stringOr } from '../guards';
+import { missingCompiler, projectCompiler } from './compilers';
+import type { CompiledCss, StyleSource } from './languages';
 import { findSass, rebaseUrls } from './resolve';
 
 type Syntax = 'scss' | 'indented' | 'css';
@@ -34,22 +33,7 @@ const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 const isCompiler = (v: unknown): v is SassCompiler =>
   isRecord(v) && typeof v['compileStringAsync'] === 'function';
-
-async function compilerOf(root: string, file: string): Promise<SassCompiler> {
-  for (const name of ['sass-embedded', 'sass']) {
-    let path: string;
-    try {
-      // oxlint-disable-next-line node/no-sync -- 入っているかを順に見るだけ
-      path = Bun.resolveSync(name, root);
-    } catch {
-      continue;
-    }
-    // oxlint-disable-next-line no-await-in-loop -- 先に見つかった 1 つだけを読む
-    const mod: unknown = await import(path);
-    if (isCompiler(mod)) return mod;
-  }
-  throw new Error(`${file} needs Sass: install it with "bun add -d sass"`);
-}
+const asCompiler = (v: unknown): SassCompiler | undefined => (isCompiler(v) ? v : undefined);
 
 const syntaxOf = (path: string): Syntax => {
   const ext = extname(path);
@@ -70,12 +54,12 @@ async function withAdditionalData(
   return stringOr(result, source);
 }
 
-/** Compiles the Sass file at `file`; `files` are the ones it loaded besides itself. */
 export async function compileSass(
-  file: string,
+  { file, source: text, lang }: StyleSource,
   root: string,
-): Promise<{ css: string; files: string[] }> {
-  const compiler = await compilerOf(root, file);
+): Promise<CompiledCss> {
+  const compiler = await projectCompiler(['sass-embedded', 'sass'], root, asCompiler);
+  if (compiler === undefined) throw missingCompiler(file, 'Sass', 'sass');
   const {
     additionalData: _additional,
     prependData: _prepend,
@@ -112,14 +96,10 @@ export async function compileSass(
       return { contents, syntax: syntaxOf(path) };
     },
   };
-  const source = await withAdditionalData(
-    await Bun.file(file).text(),
-    file,
-    projectOptions.get(root) ?? {},
-  );
+  const source = await withAdditionalData(text, file, projectOptions.get(root) ?? {});
   const result = await compiler.compileStringAsync(source, {
     ...options,
-    syntax: syntaxOf(file),
+    syntax: lang === 'sass' ? 'indented' : 'scss',
     url: pathToFileURL(file),
     importer,
     importers: [importer, ...listOf(importers)],

@@ -1,6 +1,6 @@
 /**
  * What happens to a stylesheet before Bun bundles it, in the order Vite does it for Storybook:
- * Sass, then (in projects with a PostCSS config) `@import`s inlined and the project's PostCSS
+ * Sass, Less or Stylus, then (in projects with a PostCSS config) `@import`s inlined and the project's PostCSS
  * plugins. Bun does the rest: CSS Modules, `url()` assets, browser prefixes, minifying.
  */
 import { dirname } from 'node:path';
@@ -9,16 +9,28 @@ import { postcssImport } from '#vendor/postcssImport.js';
 
 import { isRecord, stringOr } from '../guards';
 import { log } from '../log';
+import { type CompiledCss, readStyle, type StyleSource } from './languages';
+import { compileLess } from './less';
 import { findPostcssConfig, loadPostcssConfig, type PostcssConfig } from './postcssConfig';
 import { findCss, rebaseUrls } from './resolve';
 import { compileSass } from './sass';
+import { compileStylus } from './stylus';
 
 /** A folder a stylesheet was made from (Tailwind: every file whose class names it read). */
 type StyleDir = { dir: string; glob: string };
 /** `files` and `dirs`: what the CSS was made from, besides the stylesheet itself. */
 export type Style = { css: string; files: string[]; dirs: StyleDir[] };
 
-const isSass = (path: string): boolean => /\.s[ac]ss$/u.test(path);
+type Compiler = (style: StyleSource, root: string) => CompiledCss | Promise<CompiledCss>;
+const COMPILERS: Record<StyleSource['lang'], Compiler> = {
+  css: ({ source }) => ({ css: source, files: [] }),
+  scss: compileSass,
+  sass: compileSass,
+  less: compileLess,
+  stylus: compileStylus,
+};
+/** The style as plain CSS. */
+export const preprocess: Compiler = (style, root) => COMPILERS[style.lang](style, root);
 
 const configs = new Map<string, Promise<PostcssConfig | undefined>>();
 
@@ -79,10 +91,9 @@ async function runPostcss(
     },
     async load(path) {
       inlined.push(path);
-      if (!isSass(path)) return Bun.file(path).text();
-      const sass = await compileSass(path, root);
-      inlined.push(...sass.files);
-      return sass.css;
+      const { css: text, files } = await preprocess(await readStyle(path), root);
+      inlined.push(...files);
+      return text;
     },
   });
   const plugins = [
@@ -98,13 +109,15 @@ async function runPostcss(
   return { css: result.css, files: [...inlined, ...files], dirs };
 }
 
-/** The CSS of the stylesheet at `file` in the project at `root`. */
-export async function compileStyle(file: string, root: string): Promise<Style> {
-  const sass = isSass(file)
-    ? await compileSass(file, root)
-    : { css: await Bun.file(file).text(), files: [] };
+/** The CSS of a stylesheet, or of a component's `<style>`, in the project at `root`. */
+export async function compileSource(source: StyleSource, root: string): Promise<Style> {
+  const plain = await preprocess(source, root);
   const config = await postcssConfig(root);
-  if (config === undefined) return { ...sass, dirs: [] };
-  const style = await runPostcss(sass.css, file, root, config);
-  return { ...style, files: [...new Set([...sass.files, ...style.files])] };
+  if (config === undefined) return { ...plain, dirs: [] };
+  const style = await runPostcss(plain.css, source.file, root, config);
+  return { ...style, files: [...new Set([...plain.files, ...style.files])] };
 }
+
+/** The CSS of the stylesheet at `file` in the project at `root`. */
+export const compileStyle = async (file: string, root: string): Promise<Style> =>
+  compileSource(await readStyle(file), root);

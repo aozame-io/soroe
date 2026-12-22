@@ -84,6 +84,8 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
   await tick();
 };
 
+export const remountOnUpdate = true;
+
 export const unmount: RendererModule['unmount'] = (el) => {
   remove(el);
   el.replaceChildren();

@@ -71,6 +71,8 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
   }
 };
 
+export const remountOnUpdate = true;
+
 export const unmount: RendererModule['unmount'] = (el) => {
   roots.get(el)?.app.unmount();
   roots.delete(el);

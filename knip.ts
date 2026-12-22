@@ -86,7 +86,7 @@ export default {
         'tests/**/*.ts',
         'e2e/**/*.ts',
         'scripts/**/*.ts',
-        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass}',
+        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
       ],
     },
     // ドキュメントサイト。設定とテーマは knip の VitePress の対応が見つけ、残りは scripts/site.ts から読む

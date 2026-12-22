@@ -1,4 +1,4 @@
-/** How stylesheets find the files they name: `@import`, Sass's `@use` and `url()`. */
+/** How stylesheets find the files they name: `@import`, `@use` and `url()`. */
 // oxlint-disable node/no-sync -- postcss-import と Sass の解決は同期で 1 つずつ答える
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
@@ -84,11 +84,23 @@ function sassVariants(fromImport: boolean): (path: string) => string[] {
   };
 }
 
-/** The file of a Sass `@use` / `@forward` / `@import`; `~pkg/file` is the older way to name a package. */
+/** `~pkg/file` is the older way to name a package; `~/file` is an alias (Nuxt's source folder). */
+const withoutTilde = (id: string): string => id.replace(/^~(?!\/)/u, '');
+
+/** The file of a Sass `@use` / `@forward` / `@import`. */
 export const findSass = (id: string, dir: string, fromImport: boolean): string | undefined => {
-  const file = find(id.replace(/^~/u, ''), dir, sassVariants(fromImport), ['sass', 'style']);
+  const file = find(withoutTilde(id), dir, sassVariants(fromImport), ['sass', 'style']);
   return file !== undefined && SASS_EXTENSION.test(file) ? file : undefined;
 };
+
+const lessVariants = (path: string): string[] =>
+  /\.(?:less|css)$/u.test(path)
+    ? [path]
+    : [`${path}.less`, `${path}.css`, `${path}/index.less`, path];
+
+/** The file of a Less `@import`; `~pkg/file` names a package, as in Sass. */
+export const findLess = (id: string, dir: string): string | undefined =>
+  find(withoutTilde(id), dir, lessVariants, ['less', 'style']);
 
 const URL =
   /(?<head>(?<![\w-])url\(\s*)(?:"(?<dq>[^"\n]*)"|'(?<sq>[^'\n]*)'|(?<bare>[^"'()\s][^()\s]*))(?<tail>\s*\))/giu;
