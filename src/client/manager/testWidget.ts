@@ -4,7 +4,7 @@
  * statuses, and above it, once expanded, the test settings and results (./testView.tsx).
  */
 import { jsx, render } from '#preact';
-import { button, cx, dialog, dialogActions, errorBox, h, openDialog } from '#ui';
+import { cx, h } from '#ui';
 
 import type { StatusValue } from '../../statusStore';
 import {
@@ -15,9 +15,11 @@ import {
 } from '../../testWidget/state';
 import { t } from '../i18n';
 import type { App } from './app';
+import { openModal } from './modal';
 import { state } from './state';
 import { clearStatuses, internal_fullStatusStore as fullStatusStore } from './statusApi';
 import { TestBar } from './testBar';
+import { TestError } from './testError';
 import { showTestStatus } from './testFavicon';
 import { storiesByStatus } from './testScope';
 import { canRunTests, command, onTestState, testState } from './testState';
@@ -56,33 +58,16 @@ const wrapper = h(
 const live = h('div', { class: s['test-live'], 'aria-live': 'polite' });
 sidebar.append(wrapper, live);
 
-/** Why the run did not complete, with a button to try again. */
 function showError(): void {
   const { fatalError } = testState();
   if (fatalError === undefined) return;
-  const el = dialog(
-    { title: t('Test error details'), wide: true },
-    // most stacks start with the message
-    errorBox(
-      fatalError.stack?.includes(fatalError.message) === true
-        ? fatalError.stack
-        : [fatalError.message, fatalError.stack].filter((text) => text !== undefined).join('\n'),
-      { class: s['test-error'] },
-    ),
-    dialogActions(
-      button({ onClick: () => el.close() }, t('Close')),
-      button(
-        {
-          onClick: () => {
-            el.close();
-            command({ action: 'run', triggeredBy: 'global' });
-          },
-        },
-        t('Rerun'),
-      ),
-    ),
+  openModal((close) =>
+    jsx(TestError, {
+      error: fatalError,
+      close,
+      onRerun: () => command({ action: 'run', triggeredBy: 'global' }),
+    }),
   );
-  openDialog(el);
 }
 
 export function renderTestWidget(app: App): void {

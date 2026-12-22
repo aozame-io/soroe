@@ -13,7 +13,16 @@ export {
 } from './button';
 export { Dialog, DialogActions, type DialogProps } from './dialog';
 export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
-export { Switch, TextField, type SwitchProps, type TextFieldProps } from './field';
+export {
+  Choice,
+  Choices,
+  Switch,
+  TextField,
+  type ChoiceProps,
+  type ChoicesProps,
+  type SwitchProps,
+  type TextFieldProps,
+} from './field';
 export { Icon, type IconProps } from './icon';
 export { Kbd } from './kbd';
 export {

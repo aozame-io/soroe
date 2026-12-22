@@ -1,9 +1,11 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #preact */
 /**
  * Private composed catalogs in the sidebar, as in Storybook: a catalog that answers with a `loginUrl`
  * shows a "Sign in" button, which opens that page in a window of its own. When the window closes,
  * the catalog is loaded again (Storybook reloads the whole page).
  */
-import { button, h, icon } from '#ui';
+import { Button, Icon } from '#ui/jsx';
 
 import { t } from '../i18n';
 import { refLogins } from './refs';
@@ -31,14 +33,15 @@ function signIn(id: string, loginUrl: string, onClosed: () => void): void {
 }
 
 /** One block for each catalog that needs a login. */
-export function refLoginBlocks(onSignedIn: () => void): HTMLElement[] {
-  return refLogins().map(({ ref, loginUrl }) =>
-    h(
-      'section',
-      { class: s['ref-login'], 'aria-label': ref.title },
-      h('h3', null, ref.title),
-      h('p', null, t('Sign in to browse this catalog.')),
-      button({ onClick: () => signIn(ref.id, loginUrl, onSignedIn) }, icon(LOCK), t('Sign in')),
-    ),
-  );
+export function RefLogins({ onSignedIn }: { onSignedIn: () => void }) {
+  return refLogins().map(({ ref, loginUrl }) => (
+    <section key={ref.id} class={s['ref-login']} aria-label={ref.title}>
+      <h3>{ref.title}</h3>
+      <p>{t('Sign in to browse this catalog.')}</p>
+      <Button onClick={() => signIn(ref.id, loginUrl, onSignedIn)}>
+        <Icon name={LOCK} />
+        {t('Sign in')}
+      </Button>
+    </section>
+  ));
 }

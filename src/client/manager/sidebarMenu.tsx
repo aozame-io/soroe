@@ -1,8 +1,11 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #preact */
 /**
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
-import { icon, menuAnchor, menuBody, menuItem, menuSeparator, tool } from '#ui';
+import { Fragment } from '#preact';
+import { Icon, MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
 
 import { t } from '../i18n';
 import type { App } from './app';
@@ -11,7 +14,6 @@ import { getConfig, registry } from './registry';
 import { openSettings } from './settings';
 import { keysLabel, shortcutLabel, type ShortcutAction } from './shortcuts';
 import { state } from './state';
-import { sidebarHead } from './ui';
 
 import s from './sidebarMenu.module.css';
 
@@ -54,47 +56,39 @@ function items(app: App): Item[][] {
   ];
 }
 
-export function installSidebarMenu(app: App): void {
-  const body = menuBody({ class: s['sidebar-menu'], hidden: true });
-  const toggle = tool(
-    {
-      title: t('Settings'),
-      'aria-label': t('Settings'),
-      'aria-haspopup': 'menu',
-      'aria-expanded': 'false',
-    },
-    icon('cog', 'l'),
+type SidebarMenuProps = { app: App; open: boolean; setOpen: (open: boolean) => void };
+
+/** The button and the menu it opens. */
+export function SidebarMenu({ app, open, setOpen }: SidebarMenuProps) {
+  const groups = open ? items(app).filter((group) => group.length > 0) : [];
+  return (
+    <>
+      <Tool
+        title={t('Settings')}
+        aria-label={t('Settings')}
+        aria-haspopup="menu"
+        aria-expanded={open ? 'true' : 'false'}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="cog" size="l" />
+      </Tool>
+      <MenuBody className={s['sidebar-menu']} hidden={!open}>
+        {groups.map((group, i) => (
+          <Fragment key={group[0]?.title}>
+            {i > 0 ? <MenuSeparator /> : null}
+            {group.map(({ run, ...item }) => (
+              <MenuItem
+                key={item.title}
+                {...item}
+                onClick={() => {
+                  setOpen(false);
+                  run();
+                }}
+              />
+            ))}
+          </Fragment>
+        ))}
+      </MenuBody>
+    </>
   );
-  const close = (): void => {
-    body.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-  };
-  const open = (): void => {
-    const nodes: HTMLElement[] = [];
-    for (const group of items(app).filter((g) => g.length > 0)) {
-      if (nodes.length > 0) nodes.push(menuSeparator());
-      for (const it of group)
-        nodes.push(
-          menuItem({
-            ...it,
-            onClick: () => {
-              close();
-              it.run();
-            },
-          }),
-        );
-    }
-    body.replaceChildren(...nodes);
-    body.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-  };
-  const wrap = menuAnchor({ class: s['anchor'] }, toggle, body);
-  toggle.addEventListener('click', () => {
-    if (toggle.getAttribute('aria-expanded') === 'true') close();
-    else open();
-  });
-  document.addEventListener('pointerdown', (e) => {
-    if (e.target instanceof Node && !wrap.contains(e.target)) close();
-  });
-  sidebarHead.append(wrap);
 }
