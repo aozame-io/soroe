@@ -55,13 +55,17 @@ test('static build produces a self-contained catalog', async () => {
   const iframe = await Bun.file(join(outDir, 'iframe.html')).text();
   const index = await Bun.file(join(outDir, 'index.html')).text();
   const refs = [...`${iframe}${index}`.matchAll(/(?:href|src)="\.\/([^"]+)"/gu)].map((m) => m[1]);
-  expect(refs.length).toBeGreaterThanOrEqual(5);
+  expect(refs.length).toBeGreaterThanOrEqual(4);
   for (const ref of refs) expect(res.files).toContain(ref ?? '');
   // the preview's own styles and the CSS it imports are one bundled stylesheet,
-  // and the CSS of lazily loaded stories is linked up front
+  // with the CSS of the lazily loaded stories, which is not downloaded a second time
   expect(iframe).toMatch(/<script type="module" crossorigin src="\.\/assets\/iframe-\w+\.js">/u);
   expect(iframe).toMatch(/href="\.\/assets\/iframe-\w+\.css"/u);
-  expect(iframe).toMatch(/href="\.\/assets\/Button\.stories-\w+\.css"/u);
+  const sheets = res.files.filter((f) => f.endsWith('.css') && !f.includes('/manager-'));
+  expect(sheets).toHaveLength(1);
+  expect(sheets[0]).toMatch(/^assets\/iframe-\w+\.css$/u);
+  const css = await Bun.file(join(outDir, sheets[0] ?? '')).text();
+  expect(css.includes('.acme-btn{')).toBe(true);
   expect(iframe).not.toContain('<style>');
   expect(index).toMatch(/<link rel="stylesheet" href="\.\/assets\/manager-\w+\.css">/u);
   expect(index).toMatch(/<script type="module" src="\.\/assets\/manager-\w+\.js">/u);
@@ -162,6 +166,34 @@ test('built-in renderers are bundled from the project, so react resolves to its 
   const code = await Bun.file(copy).text();
   expect(code).toContain("from 'react-dom/client'");
   expect(code).not.toMatch(/from '\.\.?\//u);
+});
+
+test('dropRepeatedCss drops only the sheets whose every source is in the sheets of the page', async () => {
+  const { dropRepeatedCss } = await import('../src/iframe');
+  const sheets = {
+    'assets/iframe-1.css': ['base.css', 'button.css'],
+    'assets/Button.stories-1.css': ['button.css'],
+    'assets/Half.stories-1.css': ['button.css', 'half.css'],
+    'assets/Unknown.stories-1.css': [],
+  };
+  const outputs = Object.fromEntries(
+    Object.entries(sheets).map(([path, inputs]) => [
+      `./${path}`,
+      { inputs: Object.fromEntries(inputs.map((i) => [i, {}])) },
+    ]),
+  );
+  const page = '<link rel="stylesheet" href="./assets/iframe-1.css">';
+  const left = (html: string, metafile: unknown): string[] => {
+    const files = new Map(
+      [...Object.keys(sheets), 'assets/logo.svg'].map((path) => [path, new Blob([''])]),
+    );
+    dropRepeatedCss(html, files, metafile);
+    return [...files.keys()];
+  };
+  const all = [...Object.keys(sheets), 'assets/logo.svg'];
+  expect(left(page, { outputs })).toEqual(all.filter((f) => !f.includes('Button')));
+  expect(left('<p>', { outputs })).toEqual(all);
+  expect(left(page, undefined)).toEqual(all);
 });
 
 test('finishIframeHtml links story CSS, preloads static imports and appends previewHead', async () => {

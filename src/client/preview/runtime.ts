@@ -20,7 +20,7 @@ import { createController } from './controller';
 import { setFeatures } from './dom';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
-import { createLoader, fetchIndex } from './loader';
+import { createLoader, embeddedIndex, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty } from './recorder';
 import { shareScroll } from './scroll';
@@ -97,7 +97,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   } catch (error) {
     console.error('[soroe] Error in beforeAll hook:', error);
   }
-  const index = await fetchIndex();
+  const index = await embeddedIndex();
   const loader = createLoader(options.importers);
   // Embedded: the manager re-sends the selection with the args the user changed, as after a reload.
   const refresh = (): Promise<void> => {

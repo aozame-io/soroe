@@ -28,6 +28,20 @@ test.describe('preview-api', () => {
     await expect(page.locator('#error-display')).toBeVisible();
   });
 
+  test('should download index.json once for the page and its preview', async ({
+    catalog,
+    page,
+  }) => {
+    test.skip(catalog.mode === 'dev', 'the index of a dev server changes, so each asks for it');
+    let requests = 0;
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.endsWith('/index.json')) requests += 1;
+    });
+    await catalog.open('react', 'path=/story/patterns-loginform--empty');
+    await expect(catalog.previewRoot().locator('form')).toBeVisible();
+    expect(requests).toBe(1);
+  });
+
   test('should serve index.json', async ({ catalog, request }) => {
     const res = await request.get(`${urlOf('react', catalog.mode)}/index.json`);
     expect(res.ok()).toBe(true);

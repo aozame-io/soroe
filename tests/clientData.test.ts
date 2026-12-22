@@ -4,7 +4,7 @@ import { describe, expect, mock, test } from 'bun:test';
 import { listenToManager, send } from '../src/client/channel';
 import { createActions } from '../src/client/preview/actions';
 import { mustFind } from '../src/client/preview/dom';
-import { createLoader, fetchIndex } from '../src/client/preview/loader';
+import { createLoader, embeddedIndex, fetchIndex, shareIndex } from '../src/client/preview/loader';
 import { sourceFor } from '../src/client/preview/source';
 import { serializable, serializeArgTypes } from '../src/client/serialize';
 import { prepareStory } from '../src/compose';
@@ -133,6 +133,41 @@ describe('preview loader', () => {
     await expect(fetchIndex()).rejects.toThrow('not a valid story index');
     globalThis.fetch = jsonFetch({ v: 5, entries: {} });
     expect(await fetchIndex('index.json')).toEqual({ v: 5, entries: {} });
+  });
+
+  test("a preview reads the index of the manager around it, unless it is another catalog's", async () => {
+    const requests: string[] = [];
+    const answer = (entries: Record<string, IndexEntry>): void => {
+      const reply = jsonFetch({ v: 5, entries });
+      globalThis.fetch = Object.assign(
+        async (...args: Parameters<typeof fetch>) => {
+          requests.push('index');
+          return reply(...args);
+        },
+        { preconnect: fetch.preconnect },
+      );
+    };
+    // happy-dom's window is its own parent, as the manager's is to a preview of the same page
+    answer({});
+    const shared = await shareIndex();
+    const own = await embeddedIndex();
+    expect(own).toEqual(shared);
+    expect(own).not.toBe(shared);
+    expect(requests).toHaveLength(1);
+
+    const key = Symbol.for('soroe.index');
+    Reflect.set(globalThis, key, { url: 'https://other.test/index.json', index: shareIndex() });
+    await embeddedIndex();
+    expect(requests).toHaveLength(3);
+
+    // the manager could not load it: asked for again
+    globalThis.fetch = jsonFetch({ v: 5 });
+    await expect(shareIndex()).rejects.toThrow('not a valid story index');
+    answer({});
+    expect(await embeddedIndex()).toEqual({ v: 5, entries: {} });
+    Reflect.deleteProperty(globalThis, key);
+    await embeddedIndex();
+    expect(requests).toHaveLength(5);
   });
 
   test('createLoader caches modules, explains unknown paths and takes hot updates', async () => {
