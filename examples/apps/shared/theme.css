@@ -17,10 +17,15 @@
     system-ui,
     sans-serif;
   color: var(--c-fg);
-  background: var(--c-bg);
 }
 
-.app-root[data-theme="dark"] {
+/*
+ * The dark theme covers the whole canvas (the page, or a story's box on a docs page), not just the
+ * story: a dark box as small as a button would show as black corners around it.
+ */
+.app-root[data-theme="dark"],
+body:has(#storybook-root:not([hidden]) .app-root[data-theme="dark"]),
+.soroe-docs-canvas:has(.app-root[data-theme="dark"]) {
   --c-bg: #14161b;
   --c-fg: #e8eaee;
   --c-muted: #a3a9b4;
@@ -31,6 +36,11 @@
   --c-danger: #ffb4ab;
   --c-success: #8fd9a8;
   --c-warning: #ffd27a;
+}
+
+body:has(#storybook-root:not([hidden]) .app-root[data-theme="dark"]),
+.soroe-docs-canvas:has(.app-root[data-theme="dark"]) {
+  background: var(--c-bg);
 }
 
 .btn {

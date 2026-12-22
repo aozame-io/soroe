@@ -1,5 +1,4 @@
 .acme-root {
-  --acme-bg: transparent;
   --acme-fg: #1d2330;
   --acme-primary: #5b5bd6;
   --acme-on-primary: #fff;
@@ -18,4 +17,10 @@
   --acme-muted: #a0a4ad;
   --acme-border: #3a3d45;
   --acme-surface: #22232a;
+}
+
+/* The dark theme covers the whole canvas (the page, or a story's box on a docs page) */
+body:has(#storybook-root:not([hidden]) .acme-root[data-theme="dark"]),
+.soroe-docs-canvas:has(.acme-root[data-theme="dark"]) {
+  background: #16161d;
 }
