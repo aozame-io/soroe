@@ -1,5 +1,9 @@
-/** The dots and counts of "Run component tests" (src/client/manager/testResults.ts). */
+/** The dots and counts of "Run component tests" (src/client/manager/testResults.tsx). */
 import { beforeAll, expect, test } from 'bun:test';
+
+// oxlint-disable-next-line import/no-namespace -- bootManager の後に import() するモジュールの型
+import type * as Preact from '#preact';
+import type { ComponentChildren } from '#preact';
 
 import type { App } from '../src/client/manager/app';
 import type { state as State } from '../src/client/manager/state';
@@ -15,6 +19,7 @@ setupDom(managerConfigScript({ wsToken: 'secret', serverChannel: true }));
 const TEST = 'storybook/component-test';
 const tags = ['dev', 'test'];
 let view: typeof Results;
+let preact: typeof Preact;
 let manager: { state: typeof State };
 
 beforeAll(async () => {
@@ -26,12 +31,13 @@ beforeAll(async () => {
       entry('B', 'One', { id: 'b--one', tags }),
     ],
   });
+  preact = await import('#preact');
   view = await import('../src/client/manager/testResults');
   manager = await import('../src/client/manager/state');
 });
 
 const calls: string[] = [];
-// results() uses these two only
+// Results uses these two only
 const app = {
   select: (id: string) => calls.push(`select ${id}`),
   renderPanel: () => calls.push('renderPanel'),
@@ -52,16 +58,23 @@ const setStatuses = (values: Record<string, StatusValue>): Promise<void> =>
     },
   });
 
+/** Draws into an element of its own, and gives what was drawn. */
+const drawn = (content: ComponentChildren): HTMLElement => {
+  const root = document.createElement('div');
+  preact.render(content, root);
+  if (!(root.firstElementChild instanceof HTMLElement)) throw new Error('nothing drawn');
+  return root.firstElementChild;
+};
 const results = (state: Partial<TestWidgetState> = {}, storyIds?: string[]): HTMLElement =>
-  view.results(
-    app,
-    { ...INITIAL_STATE, ...state },
-    {
+  drawn(
+    preact.jsx(view.Results, {
+      app,
+      tests: { ...INITIAL_STATE, ...state },
       typeId: TEST,
       panel: 'interactions',
-      key: 'k',
+      name: 'k',
       scope: storyIds === undefined ? undefined : { kind: 'A', storyIds },
-    },
+    }),
   );
 const shown = (el: HTMLElement): (string | null)[] => [
   el.querySelector('span')?.className ?? null,
@@ -110,11 +123,11 @@ test('a click opens the first story with a problem and the panel that shows it',
 
 test('coverage is a pie of its percentage', () => {
   const run = { success: 1, error: 0, coverage: { percentage: 62, status: 'warning' as const } };
-  const el = view.coverageResult({ ...INITIAL_STATE, run });
+  const el = drawn(preact.jsx(view.CoverageResult, { tests: { ...INITIAL_STATE, run } }));
   expect(shown(el)).toEqual([
     'soroe-test-dot is-warning is-pie',
     '62%',
     'Open coverage report (62% coverage)',
   ]);
-  expect(el.querySelector('span')?.getAttribute('style')).toBe('--percentage: 62%');
+  expect(el.querySelector('span')?.style.getPropertyValue('--percentage')).toBe('62%');
 });

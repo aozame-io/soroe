@@ -84,7 +84,7 @@ export function t(text: MessageKey, params: Params = {}): string {
 }
 
 /** `t()` with elements in the sentence, which each language puts in its own place. */
-export function tNodes(text: MessageKey, nodes: Record<string, Node>): (Node | string)[] {
+export function tNodes<T>(text: MessageKey, nodes: Record<string, T>): (T | string)[] {
   return t(text)
     .split(/(\{\w+\})/u)
     .filter((part) => part !== '')
