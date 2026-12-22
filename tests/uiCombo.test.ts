@@ -16,7 +16,7 @@ import {
   titles,
   type,
 } from './chooseLists';
-import { flush, setupDom } from './dom';
+import { flush, setupDom, waitFor } from './dom';
 
 setupDom();
 const { jsx, render } = await import('#preact');
@@ -102,20 +102,20 @@ describe('a combobox', () => {
     expect(activeText(input())).toBe('France');
     const button = get('button[aria-label="Open"]');
     button.click();
-    await flush(60);
-    expect(open.size).toBe(0);
+    await waitFor(() => open.size === 0);
     button.click();
-    await flush(60);
-    expect(open.size).toBe(1);
+    await waitFor(() => open.size === 1);
     expect(document.activeElement).toBe(input());
+    // The Tab key goes on from the field, not into the list that is about to close
+    expect(get('[role="listbox"]').tabIndex).toBe(-1);
     // Pressing an item with the mouse leaves the focus in the field
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     get('[role="option"]').dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
     await press(input(), 'Escape');
+    await waitFor(() => open.size === 0);
     input().click();
-    await flush(60);
-    expect(open.size).toBe(1);
+    await waitFor(() => open.size === 1);
   });
 
   test('items that are found elsewhere are shown as they are', async () => {
