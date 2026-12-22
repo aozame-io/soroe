@@ -32,13 +32,16 @@ panel.append(button({ onClick: reset }, icon('reset'), t('Reset')));
 
 どんな部品があるかは[部品の一覧](?path=/docs/デザインシステム-部品の一覧--docs)に、使い方はそのカタログの各部品のページにあります。
 
-まだ npm には公開していません。
+npm には `@soroe/ui` として、Soroe 本体と同じ版で出します（出し方は docs/RELEASE.md）。
 
 - ソースは 1 つです。フレームワークごとに違うのは `runtime.*.ts` だけで、部品からは `#jsx` で読みます。
   どれを読むかは `packages/ui/package.json` の `imports` の条件で決まり、何も言わなければ Preact です
-- `bun packages/ui/build.ts <フォルダ>` で、`preact.js`・`react.js`・`hono.js` と、共通の `styles.css` ができます
+- 部品を読み込むと、その部品の CSS も一緒に入ります。CSS の読み込みを自分で書く必要はありません
+- アプリの一番外側、`<body>` の中に `UiProvider` を 1 つ置きます。hono/jsx がサーバーだけで描くときは、これがスタイルをページに書きます。ほかではバンドラーが CSS を運ぶので、何も足しません
+- 部品ごとの CSS は、アプリが読み込んだ順に並びます。別の部品の見た目を上書きするときは、順番に頼らず、セレクターを詳しくします（`tests/styleOrder.test.ts` が見ます）
+- バンドラーを通らないページのために、全部入りの `styles.css` もあります。部品と両方読むと二重になります
 - クラス名は決まった名前（`soroe-dialog` など）です。hono/jsx がサーバーで返す HTML にも、そのまま効きます
-- `styles.css` は `@layer soroe` の中なので、使う側の CSS がいつも勝ちます
+- CSS はすべて `@layer soroe` の中なので、使う側の CSS がいつも勝ちます
 - ダイアログは `<Button opens="id">` で開きます。ブラウザの機能（`command` 属性）を使うので、クライアントの JavaScript が無くても動きます
 
 ```tsx
@@ -60,11 +63,9 @@ hono/jsx はサーバーの HTML に、`Select` の `value` で選んだもの�
 
 1. `mise run pack:ui` で、`dist/ui` にパッケージの形（JS・型・CSS）で書き出す
 2. アプリの package.json の `dependencies` に `"@soroe/ui": "file:../soroe/dist/ui"` のように書く。React は 19 以上
-3. CSS を 1 回だけ読み、`<body>` に文字と背景を付ける
+3. `UiProvider` でアプリを包み、`<body>` に文字と背景を付ける
 
 ```css
-@import url('@soroe/ui/styles.css');
-
 body {
   margin: 0;
   font: var(--soroe-text-m) / 1.45 var(--soroe-font);

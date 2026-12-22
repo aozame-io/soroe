@@ -12,7 +12,7 @@
  *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無いか npm を読めなければ飛ばす）
  *   bun scripts/release.ts plan               本体の版が npm にまだ無いかを見る（GITHUB_OUTPUT に publish・version・url）
  *   bun scripts/release.ts publish            まだ出ていないパッケージを npm に出す。本体が先
- *   bun scripts/release.ts retag              正式版を出したら、それより古い版を指す alpha・beta・rc の dist-tag をその版に寄せる
+ *   bun scripts/release.ts retag              出した版より古い版を指す dist-tag を、その版に寄せる（決まりは releaseVersion.ts の tagsToMove）
  *   bun scripts/release.ts release            タグ v<版> と GitHub のリリースを作る（無ければ。gh を使う）
  *
  * publish と release は「npm やタグの今の状態」を見て足りない分だけを行うので、途中で落ちても
@@ -29,20 +29,22 @@ import {
   filesPresent,
   mainVersion,
   manifest,
-  missingFromRegistry,
   packages,
   packagesAligned,
+  publishDir,
   publishedVersions,
   registryStatus,
   syncSourceVersion,
+  unregistered,
+  waitForRegistry,
 } from './releasePackages';
 import {
   allowedBeforePublic,
   allowedNext,
   distTag,
   nextVersion,
-  olderThanRelease,
   previousOf,
+  tagsToMove,
   VERSION_RE,
 } from './releaseVersion';
 
@@ -78,7 +80,15 @@ async function check(): Promise<boolean> {
 /** 本体の版が、出ている版の次に出してよい版か。落とすときは理由を出す */
 async function follows(published: string[]): Promise<boolean> {
   const { version: next } = await manifest('.');
-  if (allowedNext(published, next, PUBLIC_RELEASE)) return true;
+  if (allowedNext(published, next, PUBLIC_RELEASE)) {
+    // 途中まで出して止まらないように、出す前に確かめる
+    const names = await unregistered();
+    if (names.length === 0) return true;
+    annotate(
+      `${names.join(' ')} がまだ npm に無い。先に名前を作って信頼を設定する（docs/RELEASE.md の「パッケージを足すとき」）`,
+    );
+    return false;
+  }
   annotate(
     `${next} は出せない（数字が飛んでいるか、戻っているか、もう出ている）。mise run release:version -- <patch|alpha|beta|rc> で上げる`,
     'package.json',
@@ -181,7 +191,7 @@ async function publishAll(): Promise<boolean> {
   if (!(await check()) || !(await stepPublished())) return false;
   // 先に全部のパッケージの files を確かめる（1 つでも欠けていたら、どれも出さない）
   const dirs = await packages();
-  if (!(await filesPresent(dirs))) return false;
+  if (!(await filesPresent(await Promise.all(dirs.map(publishDir))))) return false;
   // --provenance: どのコミット・どのワークフローから作ったかの署名（GitHub Actions の OIDC）を付ける。
   // npm は非公開リポジトリからの provenance を受け付けず、付けると公開ごと落ちるので、公開リポジトリのときだけ付ける
   // （REPO_PRIVATE は release.yml が渡す。Trusted Publishing なら公開リポジトリでは付けなくても自動で付く）
@@ -201,30 +211,24 @@ async function publishAll(): Promise<boolean> {
     // --ignore-scripts: 公開の途中でライフサイクルスクリプトを走らせない
     // --tag: プレリリースは alpha・beta・rc、それ以外は latest（npm はプレリリースに --tag を求める）
     await Bun.$`npm publish --access public --ignore-scripts --tag ${distTag(pkg.version)} ${provenance}`.cwd(
-      dir,
+      await publishDir(dir),
     );
   }
   return true;
 }
 
-/**
- * 正式版を出したあと、alpha・beta・rc の dist-tag がそれより古い版を指していたら正式版に寄せる。
- * npm i @soroe/soroe@beta が、もう出た正式版より古い beta を入れないようにするため。
- * 新しいプレリリース（例: 次の版の beta）を指している dist-tag は動かさない。無い dist-tag は作らない
- */
 async function retag(): Promise<boolean> {
-  const { version } = await manifest('.');
-  if (version.includes('-')) {
-    console.log(`${version} はプレリリースなので dist-tag は寄せない`);
-    return true;
-  }
   for (const dir of await packages()) {
-    const { name } = await manifest(dir);
-    const tags = await distTags(name);
-    for (const tag of ['alpha', 'beta', 'rc']) {
-      const pointed = tags[tag];
-      if (pointed === undefined || !olderThanRelease(pointed, version)) continue;
-      console.log(`${name}: ${tag} を ${pointed} から ${version} に寄せる`);
+    const { name, version } = await manifest(dir);
+    const moved = tagsToMove(await distTags(name), version);
+    // 出した直後の版には、npm に見えるまで dist-tag を付けられないことがある
+    const missing = moved.length > 0 ? await waitForRegistry([dir]) : [];
+    if (missing.length > 0) {
+      annotate(`${name}@${version} が npm に見えないので、${moved.join('・')} を寄せられない`);
+      return false;
+    }
+    for (const tag of moved) {
+      console.log(`${name}: ${tag} を ${version} に寄せる`);
       // Trusted Publishing では、信頼の設定で「npm dist-tag を許可」にしておく（npm 11.21.0 以上）
       await Bun.$`npm dist-tag add ${`${name}@${version}`} ${tag}`;
     }
@@ -236,23 +240,13 @@ async function createRelease(): Promise<boolean> {
   const { version } = await manifest('.');
   const tag = `v${version}`;
   // 全部のパッケージが npm に出ていなければ、タグもリリースも作らない。
-  // 出した直後は npm が処理中で数分 404 を返す（初めての名前ほど遅い）ので、少し待つ。待っても無ければ落とす
-  // （黙って成功にすると、タグとリリースが無いまま気づかない。直ったら Release を手で起動し直す）
-  const tries = Number(process.env['RELEASE_WAIT_TRIES'] ?? '40');
-  const seconds = Number(process.env['RELEASE_WAIT_SECONDS'] ?? '15');
-  for (let attempt = 1; ; attempt += 1) {
-    const missing = await missingFromRegistry();
-    if (missing.length === 0) break;
-    if (attempt > tries) {
-      annotate(
-        `${missing.join(' ')} が npm に見えないので、${tag} のリリースは作らない（npm に出たら Release を手で起動し直す）`,
-      );
-      return false;
-    }
-    console.log(
-      `${missing.join(' ')} はまだ npm に見えない。${String(seconds)} 秒待つ（${String(attempt)} 回目）`,
+  // 黙って成功にすると、タグとリリースが無いまま気づかない。直ったら Release を手で起動し直す
+  const missing = await waitForRegistry(await packages());
+  if (missing.length > 0) {
+    annotate(
+      `${missing.join(' ')} が npm に見えないので、${tag} のリリースは作らない（npm に出たら Release を手で起動し直す）`,
     );
-    await Bun.sleep(seconds * 1000);
+    return false;
   }
   const view = await Bun.$`gh release view ${tag}`.quiet().nothrow();
   if (view.exitCode === 0) {

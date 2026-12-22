@@ -80,7 +80,7 @@ depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui/jsx/react"
 
 [tasks."pack:ui"]
-description = "デザインシステムを、アプリに入れられるパッケージの形（JS・型・CSS）で dist/ui に書き出す（npm には出さない）"
+description = "デザインシステムを、アプリに入れられるパッケージの形（JS・型・CSS）で dist/ui に書き出す。npm に出すのもこれ（docs/RELEASE.md）"
 depends = ["setup"]
 run = "bun packages/ui/pack.ts dist/ui"
 
