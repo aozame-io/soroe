@@ -2,6 +2,7 @@
 /** A page made with every JSX component. `jsx.test.ts` compiles it for each framework. */
 import { CheckIcon } from '@soroe/icons';
 
+import { TaskApp } from '../../../ui-catalog/stories/taskApp';
 import {
   Button,
   Dialog,
@@ -13,7 +14,6 @@ import {
   Switch,
   TextField,
 } from '../../jsx/index';
-import { TaskApp } from '../../jsx/stories/taskApp';
 import { createBar } from './bar';
 import { createDataGallery } from './dataGallery';
 import { createGallery } from './gallery';
