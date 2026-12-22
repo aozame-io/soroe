@@ -23,10 +23,10 @@ export function ReviewBar(props: ReviewBarProps) {
   const { storyId, entry, index, count, onOpen, onBack, onExit } = props;
   return (
     <>
-      <button type="button" class={s['review-back']} onClick={onBack}>
+      <Button quiet className={s['review-back']} onClick={onBack}>
         <Icon name="back" size="l" />
         {t('Back to review')}
-      </button>
+      </Button>
       <span class={s['review-bar-title']}>
         {entry === undefined ? storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`}
       </span>

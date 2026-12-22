@@ -30,6 +30,7 @@ export {
 } from './field';
 export { Icon, type IconLike, type IconProps } from './icon';
 export { Kbd } from './kbd';
+export { Link, type LinkProps } from './link';
 export {
   MenuBody,
   MenuCheckbox,
@@ -48,6 +49,12 @@ export {
   type TabProps,
   type TabsProps,
 } from './tabs';
+export {
+  SegmentedControl,
+  ToggleButton,
+  type SegmentedControlProps,
+  type ToggleButtonProps,
+} from './toggle';
 export {
   Tool,
   ToolButton,
@@ -69,7 +76,7 @@ export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/not
 export { Progress, Spinner, type ProgressProps } from './lib/progress';
 export { Stack, type StackProps } from './lib/stack';
 export { Table, type TableProps } from './lib/table';
-export { Accordion, Disclosure, Link, type DisclosureProps, type LinkProps } from './lib/text';
+export { Accordion, Disclosure, type DisclosureProps } from './lib/text';
 export { Fieldset, type FieldsetProps } from './lib/fieldset';
 export { RangeSlider, Slider, type RangeSliderProps, type SliderProps } from './lib/slider';
 export {
@@ -84,12 +91,6 @@ export {
   type PasswordFieldProps,
   type SearchFieldProps,
 } from './lib/textFields';
-export {
-  SegmentedControl,
-  ToggleButton,
-  type SegmentedControlProps,
-  type ToggleButtonProps,
-} from './lib/toggle';
 export { Meter, type MeterProps } from './lib/meter';
 export {
   Breadcrumbs,

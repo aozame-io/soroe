@@ -31,6 +31,7 @@ export {
 } from './field';
 export { Icon, type IconProps } from './icon';
 export { Kbd } from './kbd';
+export { Link, type LinkProps } from './link';
 export {
   MenuAnchor,
   MenuBody,
@@ -52,6 +53,12 @@ export {
   type TabProps,
   type TabsProps,
 } from './tabs';
+export {
+  SegmentedControl,
+  ToggleButton,
+  type SegmentedControlProps,
+  type ToggleButtonProps,
+} from './toggle';
 export {
   Tool,
   ToolButton,

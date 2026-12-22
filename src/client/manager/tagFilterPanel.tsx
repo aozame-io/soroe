@@ -6,7 +6,7 @@
  * its checkbox or excluded with "Exclude"; "Select all" / "Clear filters", and "Reset filters"
  * back to the config's default selection.
  */
-import { Button, Icon, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
+import { Button, Choice, Icon, IconButton, MenuBody, Muted, Tool } from '#ui/jsx';
 
 import type { IndexEntry } from '../../types';
 import { t, tNodes } from '../i18n';
@@ -84,29 +84,25 @@ function FilterItem({ item, selection, change }: FilterItemProps) {
   const Count = isExcluded ? 's' : 'span';
   return (
     <div class={s['filter-item']}>
-      <label
-        class={s['filter-label']}
+      <Choice
+        type="checkbox"
+        className={s['filter-label']}
         title={t(isOn ? 'Remove {kind} filter: {title}' : 'Add {kind} filter: {title}', {
           kind,
           title,
         })}
+        checked={isOn}
+        aria-label={t('{kind} filter: {title}', { kind, title: filter })}
+        data-tag={title}
+        onChange={() => (isOn ? change(without) : include())}
       >
-        <input
-          type="checkbox"
-          checked={isOn}
-          aria-label={t('{kind} filter: {title}', { kind, title: filter })}
-          data-tag={title}
-          onChange={() => (isOn ? change(without) : include())}
-        />
-        <span>
-          {title}
-          {isExcluded ? <Muted>{` ${t('(excluded)')}`}</Muted> : null}
-        </span>
-      </label>
+        {title}
+        {isExcluded ? <Muted>{` ${t('(excluded)')}`}</Muted> : null}
+      </Choice>
       <Count class={s['filter-count']}>{count}</Count>
-      <button
-        type="button"
-        class={s['filter-invert']}
+      <Button
+        size="s"
+        className={s['filter-invert']}
         aria-label={t(isExcluded ? 'Include {kind}: {title}' : 'Exclude {kind}: {title}', {
           kind,
           title,
@@ -114,7 +110,7 @@ function FilterItem({ item, selection, change }: FilterItemProps) {
         onClick={isExcluded ? include : exclude}
       >
         {t(isExcluded ? 'Include' : 'Exclude')}
-      </button>
+      </Button>
     </div>
   );
 }

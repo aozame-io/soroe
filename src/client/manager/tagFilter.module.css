@@ -45,19 +45,13 @@
 }
 
 .filter-label {
-  display: flex;
-  gap: var(--soroe-space-s);
-  align-items: center;
   min-width: 0;
+}
+
+.filter-label > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
-}
-
-.filter-label input {
-  margin: 0;
-  accent-color: var(--soroe-accent);
 }
 
 .filter-count {
@@ -66,19 +60,8 @@
 }
 
 .filter-invert {
-  min-width: 52px;
-  padding: 1px var(--soroe-space-s);
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text-muted);
-  cursor: pointer;
-  background: none;
-  border: 1px solid var(--soroe-border);
-  border-radius: var(--soroe-radius-s);
-}
-
-.filter-invert:hover {
-  color: var(--soroe-accent);
-  border-color: var(--soroe-accent);
+  justify-content: center;
+  min-width: 56px;
 }
 
 .filter-empty {
@@ -87,8 +70,7 @@
 }
 
 @media (pointer: coarse) {
-  .filter-label,
-  .filter-invert {
+  .filter-label {
     min-height: var(--soroe-control-m);
   }
 }
