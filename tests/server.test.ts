@@ -79,14 +79,18 @@ test('rebuilds the manager and asks open pages to reload when the manager file c
   ws.addEventListener('open', () => opened.resolve(undefined), { once: true });
   await opened.promise;
   const reload = Promise.withResolvers<undefined>();
+  const indexed = Promise.withResolvers<undefined>();
   ws.addEventListener('message', (e) => {
     const m: unknown = JSON.parse(String(e.data));
     if (isRecord(m) && m['type'] === 'reload') reload.resolve(undefined);
+    if (isRecord(m) && m['type'] === 'index') indexed.resolve(undefined);
   });
   await Bun.write(join(dir, '.soroe/manager.ts'), "globalThis.__wcMarker = 'second';\n");
   await reload.promise;
   const after = await managerScript();
   expect(await after.text()).toContain('second');
+  // The same change ends with an `index` message: left alone, the next test's socket may get it.
+  await indexed.promise;
   ws.close();
 });
 

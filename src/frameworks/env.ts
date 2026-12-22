@@ -26,6 +26,13 @@ function read(path: string): string {
   }
 }
 
+/** Every variable of the .env files, then of the process environment. */
+export function projectEnv(root: string): Record<string, string | undefined> {
+  const fromFiles: Record<string, string> = {};
+  for (const f of FILES) Object.assign(fromFiles, parseEnv(read(join(root, f))));
+  return { ...fromFiles, ...process.env };
+}
+
 /**
  * `define` entries for every variable starting with `prefix` (from .env files, then the
  * process environment), keyed by `name(key)` and JSON-encoded like a bundler expects.
@@ -35,11 +42,8 @@ export function publicEnv(
   prefix: string,
   name: (key: string) => string,
 ): Record<string, string> {
-  const fromFiles: Record<string, string> = {};
-  for (const f of FILES) Object.assign(fromFiles, parseEnv(read(join(root, f))));
-  const env: Record<string, string | undefined> = { ...fromFiles, ...process.env };
   return Object.fromEntries(
-    Object.entries(env)
+    Object.entries(projectEnv(root))
       .filter(
         (entry): entry is [string, string] => entry[0].startsWith(prefix) && entry[1] !== undefined,
       )

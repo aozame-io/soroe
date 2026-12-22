@@ -10,16 +10,21 @@
  * ```
  *
  * Path aliases (`@/components/...`) come from the project's tsconfig.json and image imports
- * become `{ src, width, height, blurDataURL }` as in Next.js. CSS Modules go through `../../plugins/cssModules` (see there why).
+ * become `{ src, width, height, blurDataURL }` as in Next.js.
  */
 import { dirname, join, resolve, sep } from 'node:path';
 
 import type { BunPlugin } from 'bun';
 
+import { isRecord } from '../../guards';
 import { ownPath, PACKAGE_ROOT } from '../../ownPaths';
-import { setupCssModules } from '../../plugins/cssModules';
+import { setSassOptions } from '../../styles/sass';
+import { pluginRoot } from '../pluginRoot';
 import { setupSingleCopy } from '../singleCopy';
 import { imageSize } from './imageSize';
+import type { Settings } from './mocks/settings';
+import { nextConfig, nextSettings, type ImageFilter, type NextConfig } from './nextConfig';
+import { setupStyledJsx } from './styledJsx';
 
 /** `next/*` module → its stand-in in `./mocks`. */
 const MODULES: Record<string, string> = {
@@ -35,6 +40,7 @@ const MODULES: Record<string, string> = {
   'next/headers': 'headers',
   'next/cache': 'cache',
   'next/form': 'form',
+  'next/config': 'config',
   'server-only': 'empty',
   'client-only': 'empty',
 };
@@ -116,11 +122,53 @@ async function imageModule(file: string): Promise<string> {
   ].join('\n');
 }
 
+/** The `next.config` values the mocks use (`./mocks/settings`). */
+function mockSettings(config: NextConfig): Settings {
+  const { basePath, publicRuntimeConfig } = config;
+  return {
+    basePath: typeof basePath === 'string' ? basePath : '',
+    trailingSlash: config['trailingSlash'] === true,
+    skipTrailingSlashRedirect: config['skipTrailingSlashRedirect'] === true,
+    publicRuntimeConfig: isRecord(publicRuntimeConfig) ? publicRuntimeConfig : undefined,
+  };
+}
+
+/** Which image files become Next.js's image objects (`nextjs({ image })`, `images.disableStaticImages`). */
+export function imageFilter(
+  root: string,
+  config: NextConfig,
+  { includeFiles, excludeFiles }: ImageFilter = {},
+): (file: string) => boolean {
+  const { images } = config;
+  if (isRecord(images) && images['disableStaticImages'] === true) return () => false;
+  const matcher = (patterns: string | string[]): ((file: string) => boolean) => {
+    // A relative pattern starts at the project root, as in Vite
+    const globs = [patterns].flat().map((p) => new Bun.Glob(resolve(root, p)));
+    return (file) => globs.some((glob) => glob.match(file));
+  };
+  const included = includeFiles === undefined ? () => true : matcher(includeFiles);
+  const excluded = excludeFiles === undefined ? () => false : matcher(excludeFiles);
+  return (file) => included(file) && !excluded(file);
+}
+
 const nextPlugin: BunPlugin = {
   name: 'soroe:nextjs',
   setup(build) {
     setupSingleCopy(build);
-    setupCssModules(build);
+    const root = pluginRoot(build);
+    const config = nextConfig(root);
+    if (isRecord(config['sassOptions'])) setSassOptions(root, config['sassOptions']);
+    setupStyledJsx(build, root);
+    const settingsFile = mock('settings');
+    build.onLoad({ filter: /[\\/]nextjs[\\/]mocks[\\/]settings\.ts$/u }, ({ path }) =>
+      path === settingsFile
+        ? {
+            contents: `export const settings = ${JSON.stringify(mockSettings(config))};`,
+            loader: 'js',
+          }
+        : undefined,
+    );
+    const isStaticImage = imageFilter(root, config, nextSettings(root).image);
     const names = Object.keys(MODULES).map((m) => m.replaceAll('/', String.raw`\/`));
     const filter = new RegExp(`^(?:${names.join('|')})(?:\\.js)?$`, 'u');
     build.onResolve({ filter }, ({ path }) => ({
@@ -140,6 +188,7 @@ const nextPlugin: BunPlugin = {
         ? resolve(resolveDir, path)
         : // oxlint-disable-next-line node/no-sync -- dev サーバーのプラグインの onResolve は同期で答える
           Bun.resolveSync(path, resolveDir);
+      if (!isStaticImage(file)) return undefined;
       return { path: `${IMAGE_PREFIX}${file}`, namespace: IMAGE_NAMESPACE };
     });
     build.onLoad({ filter: /.*/u, namespace: IMAGE_NAMESPACE }, async ({ path }) => {

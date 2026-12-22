@@ -21,6 +21,7 @@ import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
 import { serverLink } from './serverChannel';
 import { htmlBundle, listen, SOCKET_DATA, type SocketData } from './serverParts';
 import { staticFile } from './staticDirs';
+import { refreshStyles } from './styles/dev';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -186,7 +187,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   ];
   let changed = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let waiters: (() => void)[] = [];
+  const waiters: (() => void)[] = [];
   let pending: PromiseWithResolvers<undefined> | undefined;
 
   const flush = async (): Promise<void> => {
@@ -195,6 +196,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     review.filesChanged();
     changes.schedule();
     changed = new Set();
+    // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
+    await refreshStyles(config.root, batch);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),
@@ -254,9 +257,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       log.error(String(error));
     } finally {
       current?.resolve(undefined);
-      const done = waiters;
-      waiters = [];
-      for (const fn of done) fn();
+      for (const fn of waiters.splice(0)) fn();
     }
   };
 

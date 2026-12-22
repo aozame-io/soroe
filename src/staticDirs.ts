@@ -28,6 +28,26 @@ export function toStaticDirEntries(value: unknown): StaticDirEntry[] | undefined
   });
 }
 
+export type StaticDirsHook = (
+  entries: StaticDirEntry[],
+  configDir: string,
+) => Promise<StaticDirEntry[]>;
+
+/** `staticDirs(entries, options)` of a preset. A result that is not a list changes nothing. */
+export function toStaticDirsHook(
+  value: unknown,
+  options: Record<string, unknown>,
+): StaticDirsHook | undefined {
+  if (typeof value !== 'function') return undefined;
+  return async (entries, configDir) => {
+    const out: unknown = await Reflect.apply(value, undefined, [
+      entries,
+      { ...options, configDir },
+    ]);
+    return toStaticDirEntries(out) ?? entries;
+  };
+}
+
 async function isDir(path: string): Promise<boolean> {
   try {
     const info = await stat(path);
@@ -37,14 +57,15 @@ async function isDir(path: string): Promise<boolean> {
   }
 }
 
+/** Without the option: `public/`, when the project has it. */
+export async function defaultStaticDirs(root: string): Promise<StaticDirEntry[]> {
+  return (await isDir(resolve(root, 'public'))) ? ['public'] : [];
+}
+
 export async function resolveStaticDirs(
-  entries: StaticDirEntry[] | undefined,
+  entries: StaticDirEntry[],
   root: string,
 ): Promise<StaticDir[]> {
-  if (entries === undefined) {
-    const pub = resolve(root, 'public');
-    return (await isDir(pub)) ? [{ from: pub, to: '/' }] : [];
-  }
   const dirs = entries.map((e) =>
     typeof e === 'string'
       ? { from: resolve(root, e), to: '/' }

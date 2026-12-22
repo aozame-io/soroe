@@ -13,6 +13,7 @@ import {
 } from 'react';
 
 import { fn } from '../../../spy';
+import { settings } from './settings';
 import { formatHref, type Href } from './state';
 
 /** Called on every click of a `<Link>` (Storybook's `next/link::Link`). */
@@ -33,14 +34,21 @@ export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & 
   children?: ReactNode;
 };
 
-/** Next.js's `normalizePathTrailingSlash` with the default config: no trailing slash. */
+/** Next.js's `normalizePathTrailingSlash`: no trailing slash, or always one with `trailingSlash`. */
 export function normalizePath(path: string): string {
-  if (!path.startsWith('/')) return path;
+  if (!path.startsWith('/') || settings.skipTrailingSlashRedirect) return path;
   const end = path.search(/[?#]/u);
   const pathname = end === -1 ? path : path.slice(0, end);
   const rest = end === -1 ? '' : path.slice(end);
   const trimmed = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  return `${trimmed}${rest}`;
+  // `/logo.png` names a file, which never gets one
+  const slash = settings.trailingSlash && trimmed !== '/' && !/\.[^/]+$/u.test(trimmed);
+  return `${trimmed}${slash ? '/' : ''}${rest}`;
+}
+
+/** Next.js's `addBasePath` (`basePath` of `next.config`), which `next/form` applies to its action. */
+export function addBasePath(path: string): string {
+  return normalizePath(path.startsWith('/') ? `${settings.basePath}${path}` : path);
 }
 
 const Link = forwardRef<HTMLAnchorElement, LinkProps>(function NextLink(props, ref) {
