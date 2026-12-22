@@ -8,12 +8,15 @@ const meta = {
   component: Checkout,
   args: { onOrder: fn() },
   parameters: {
+    tools: ['remount', 'rendering'],
+    devtools: { disable: false },
     tryThis: {
       feature: 'Interaction tests',
       steps: [
         'Open Interactions: every click and check of the play function is listed, in steps.',
         'Step back and forward through them and watch the form change.',
         'Run it again with the rerun button. `soroe test` runs the same in CI.',
+        'Rendering in the toolbar: ask for reduced motion, more contrast or print styles.',
       ],
       docs: 'writing-tests/interaction-testing',
     },

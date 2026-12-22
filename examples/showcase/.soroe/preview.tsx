@@ -21,7 +21,10 @@ const preview: Preview = {
     // The sun / moon button also puts `dark` / `light` on the canvas's body (src/showcase.css)
     darkMode: { stylePreview: true },
     a11y: { test: 'error' },
-    controls: { presetColors: ['#4f43d9', '#14744a', '#c2360c', '#0e7490'] },
+    // Panels that only some stories need
+    devtools: { disable: true },
+    reactRouter: { disable: true },
+    controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },
     docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
     backgrounds: {
       options: {

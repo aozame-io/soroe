@@ -40,7 +40,7 @@ const DASHBOARD = 'path=/story/pages-dashboard--default';
 /** サイトのトップと README の先頭に出す、機能を盛ったカタログ */
 const SHOWCASE = {
   example: 'examples/showcase',
-  query: 'path=/story/components-button--overview',
+  query: DASHBOARD,
   panel: 'Controls',
 };
 

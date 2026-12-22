@@ -5,11 +5,10 @@ import { PromoBanner } from './PromoBanner';
 const meta = {
   title: 'Components/PromoBanner',
   component: PromoBanner,
-  tags: ['new'],
   args: {
     title: 'Winter roast is here',
     discount: 25,
-    backgroundColor: '#4b3b6b',
+    backgroundColor: '#23262f',
     align: 'start',
     audience: ['Members', 'New customers'],
     showDeadline: true,
@@ -38,12 +37,13 @@ const meta = {
     endsAt: { control: 'date', if: { arg: 'showDeadline' }, table: { category: 'Deadline' } },
   },
   parameters: {
+    tools: ['zoom', 'link', 'remount'],
     tryThis: {
       feature: 'Every kind of control',
       steps: [
         'Drag the discount, pick a color, check another audience, change the date.',
         'Turn showDeadline off: the date control goes away with it.',
-        'Copy the URL: your values are in it, so a colleague sees the same banner.',
+        'Copy the link from the toolbar: your values are in it, so a colleague sees the same banner.',
       ],
       docs: 'essentials/controls',
     },
@@ -59,7 +59,7 @@ export const Centered: Story = {
     align: 'center',
     title: 'Free shipping week',
     discount: 10,
-    backgroundColor: '#1f5f43',
+    backgroundColor: '#4646b8',
     audience: ['Wholesale'],
     showDeadline: false,
   },

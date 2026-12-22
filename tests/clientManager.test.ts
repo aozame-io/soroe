@@ -304,7 +304,10 @@ describe('manager', () => {
     expect($$('.soroe-controls tbody tr').some((tr) => tr.textContent.includes('hidden'))).toBe(
       false,
     );
-    expect($('.soroe-tab').textContent).toBe(`Controls${String(Object.keys(ARG_TYPES).length)}`);
+    // 隠した 1 つ（hidden）は数えない
+    expect($('.soroe-tab').textContent).toBe(
+      `Controls${String(Object.keys(ARG_TYPES).length - 1)}`,
+    );
   });
 
   test('editing controls posts updateArgs', () => {

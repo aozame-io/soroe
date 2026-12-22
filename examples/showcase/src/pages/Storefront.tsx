@@ -14,21 +14,8 @@ export function Storefront({ coffees, onAdd }: StorefrontProps) {
   return (
     <div className="shop">
       <header className="shop__bar">
-        <strong className="shop__name">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <ellipse
-              cx="12"
-              cy="12"
-              rx="8"
-              ry="11"
-              fill="currentColor"
-              transform="rotate(35 12 12)"
-            />
-            <path d="M18 4C9 8 15 16 6 20" fill="none" stroke="var(--page)" strokeWidth="2.4" />
-          </svg>
-          {t('shop')}
-        </strong>
-        <span className="shop__cart" role="status">{`${t('cart')} (${String(inCart)})`}</span>
+        <strong>{t('shop')}</strong>
+        <span role="status">{`${t('cart')} (${String(inCart)})`}</span>
       </header>
       <main>
         <div className="shop__hero">

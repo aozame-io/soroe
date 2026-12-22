@@ -33,6 +33,7 @@ const meta = {
     },
   },
   parameters: {
+    tools: ['themes', 'pseudo', 'measure'],
     design: [
       { type: 'image', name: 'Spec', url: './button-spec.svg' },
       { type: 'link', name: 'Guidelines', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/' },
@@ -43,7 +44,7 @@ const meta = {
         'Controls: type another label, pick a variant and an icon.',
         'Click the button, then open Actions: every call is logged with its arguments.',
         'Design: the spec sits next to the component.',
-        'Toolbar: measure the button, outline the elements, zoom, or switch the Theme.',
+        'Toolbar: measure the button, outline its elements, or switch the Theme.',
       ],
       docs: 'essentials/controls',
     },
@@ -81,7 +82,6 @@ export const Disabled: Story = { args: { disabled: true, label: 'Sold out' } };
 
 /** Hover, focus and pressed, side by side: no pointer needed. */
 export const EveryState: Story = {
-  tags: ['new'],
   args: { label: 'Save' },
   parameters: {
     pseudo,
@@ -89,7 +89,7 @@ export const EveryState: Story = {
       feature: 'Pseudo states',
       steps: [
         'Nothing is hovered or focused here: the addon forces the CSS states.',
-        'Toolbar: turn a state on for every element of any story.',
+        'Toolbar: turn a state on for every element of the story.',
         'Switch Theme to Sunset, then the catalog to dark: all states follow.',
       ],
       docs: 'addons/bundled/pseudo-states',

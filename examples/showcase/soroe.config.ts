@@ -8,6 +8,8 @@ export default defineConfig({
   addons: [
     // A panel of this project's own (addons/try-this)
     './addons/try-this',
+    // Another one, which keeps the toolbar short (addons/tools)
+    './addons/tools',
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
     '@soroe/soroe/addons/themes',
@@ -22,12 +24,13 @@ export default defineConfig({
     '@soroe/soroe/addons/msw',
   ],
   staticDirs: ['public', '../apps/shared/public'],
-  // The address without a story opens the first entry: every look of the button
+  // The address without a story opens the first entry: the dashboard
   storySort: {
     order: [
+      'Pages',
+      ['Dashboard', ['Default', '*'], '*'],
       'Components',
       ['Button', ['Overview', '*'], '*'],
-      'Pages',
       'Quality',
       'Guide',
       ['Welcome', '*'],
