@@ -118,9 +118,9 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: '時刻の入力欄', have: 'TimeField', aria: 'TimeField', mantine: 'TimeInput' },
     { title: '並べ替え・選択のある表', have: 'DataTable', aria: 'Table', mantine: 'Table' },
     { title: '木', have: 'Tree', aria: 'Tree', mantine: 'Tree' },
-    { title: 'ファイルを落とす場所', aria: 'DropZone', mantine: 'Dropzone', hard: true },
-    { title: 'つかんで並べ替える', aria: 'Drag and Drop', hard: true },
+    { title: 'ファイルを落とす場所', have: 'DropZone', aria: 'DropZone', mantine: 'Dropzone' },
+    { title: 'つかんで並べ替える', have: 'SortableList', aria: 'Drag and Drop' },
     { title: 'とても長い並び', have: 'VirtualList', aria: 'Virtualizer' },
-    { title: '色を選ぶ', aria: 'ColorPicker', mantine: 'ColorPicker', hard: true },
+    { title: '色を選ぶ', have: 'ColorPicker', aria: 'ColorPicker', mantine: 'ColorPicker' },
   ],
 };
