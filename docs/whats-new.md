@@ -37,6 +37,8 @@ Not on npm yet:
 - [The keyboard](./get-started/browse-stories.md) reaches everything in the catalog, from the arrow keys in the
   sidebar to the menus of [highlighted elements](./essentials/highlight.md)
 - [Links to other pages](./writing-docs/mdx.md#links-to-other-pages) in MDX, written as `?path=/docs/…`
+- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
+  browsers do not support widely yet
 - A new typeface for the catalog UI, and [how to use your own fonts](./configure/theming.md#fonts)
 
 ## 0.0.3

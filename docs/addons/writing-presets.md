@@ -120,6 +120,27 @@ const labels: Indexer = {
 export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
 ```
 
+## Adding manifests
+
+_Not on npm yet ([what's new](../whats-new.md))._
+
+`experimental_manifests(existing, options)` adds data to the build, as in Storybook. It gets the
+[manifests](../ai/manifests.md) so far by name and returns all of them. Each one is written to
+`manifests/<name>.json`, and the dev server makes it anew when it is asked for. `options` has the
+`manifestEntries` (stories and pages with the `manifest` tag), the story `index` and the project's `root`:
+
+```ts file=addons/owners/preset.ts
+type Options = { root: string };
+
+export const experimental_manifests = async (
+  existing: Record<string, unknown>,
+  { root }: Options,
+) => ({ ...existing, owners: { v: 1, files: await Bun.file(`${root}/owners.json`).json() } });
+```
+
+An addon's panel or preview file can then `fetch` it. When the function throws, the error is logged and the
+build goes on.
+
 ## Compiling MDX
 
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function

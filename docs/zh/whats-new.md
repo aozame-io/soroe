@@ -31,6 +31,7 @@ npm view @soroe/soroe dist-tags
 - [手机和平板电脑](./get-started/browse-stories.md#phones-and-tablets)：可从底部栏打开侧边栏和插件面板，触摸屏上的按钮更大
 - 目录中的所有操作都可以只用[键盘](./get-started/browse-stories.md)完成：从侧边栏的方向键，到[高亮元素](./essentials/highlight.md)的菜单
 - MDX 中[指向其他页面的链接](./writing-docs/mdx.md#links-to-other-pages)：写作 `?path=/docs/…`
+- [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML、CSS 和 JavaScript 功能
 - 目录界面采用新字体，并可[换成自己的字体](./configure/theming.md#fonts)
 
 ## 0.0.3 {#003}
@@ -126,4 +127,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 52e797201834 -->
+<!-- translated from: a772fcf61116 -->

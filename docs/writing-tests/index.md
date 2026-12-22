@@ -3,12 +3,13 @@
 Every story is already a small test case: it sets a component up in one specific state. Soroe
 turns stories into tests in a few ways, all built on the same stories, so you write the setup once.
 
-| Test                                              | Checks                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------- |
-| Render (smoke) test                               | The story renders without throwing                          |
-| [Interaction tests](./interaction-testing.md)     | Behavior, through the story's play function and `.test()`s  |
-| [Accessibility tests](./accessibility-testing.md) | axe-core rules on the rendered story                        |
-| [Visual tests](./visual-testing.md)               | Screenshots compared pixel by pixel with approved baselines |
+| Test                                              | Checks                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| Render (smoke) test                               | The story renders without throwing                            |
+| [Interaction tests](./interaction-testing.md)     | Behavior, through the story's play function and `.test()`s    |
+| [Accessibility tests](./accessibility-testing.md) | axe-core rules on the rendered story                          |
+| [Visual tests](./visual-testing.md)               | Screenshots compared pixel by pixel with approved baselines   |
+| [Baseline checks](./baseline.md)                  | HTML and CSS features that browsers do not support widely yet |
 
 [Test coverage](./test-coverage.md) shows which of your code the stories ran.
 
