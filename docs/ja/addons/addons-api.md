@@ -106,7 +106,7 @@ addons.register('acme/lint', () => {
 
 ### UI を作る {#building-ui}
 
-`render` 関数は DOM を返します。`h(tag, attributes, ...children)` で要素を作れます。`toolButton`、`toolSelect`、
+`render` 関数は DOM を返します。`h(tag, attributes, ...children)` で要素を作れます。`toolButton`、`toolSelect`（値の一覧を開くボタン）、
 `toolMenu`（チェックボックスの一覧）、`toolSeparator`、`icon` は、組み込みのツールバーと同じ見た目になります。
 フレームワークを使いたいときは、要素を作って自分でその中にマウントします。
 
@@ -147,4 +147,4 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 9e92a3534d4a -->
+<!-- translated from: a50f694cafab -->

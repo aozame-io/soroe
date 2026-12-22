@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="190" viewBox="0 0 420 190" font-family="system-ui, sans-serif" font-size="12">
-  <rect width="420" height="190" fill="#f3f1ff"/>
-  <text x="20" y="28" fill="#595280" font-size="14">Button / primary / medium</text>
-  <rect x="146" y="67" width="128" height="44" rx="14" fill="#3529ad"/>
-  <rect x="146" y="64" width="128" height="44" rx="14" fill="#4f43d9" stroke="#3529ad" stroke-width="1.5"/>
-  <text x="210" y="91" fill="#fff" text-anchor="middle" font-size="15" font-weight="650">Add to cart</text>
-  <path d="M146 126h128M146 121v10M274 121v10M128 64v44M123 64h10M123 108h10" stroke="#c0264a"/>
-  <text x="210" y="146" fill="#c0264a" text-anchor="middle">padding 0 20, radius 14, edge 3</text>
-  <text x="118" y="90" fill="#c0264a" text-anchor="end">44</text>
+  <rect width="420" height="190" fill="#f6f7f9"/>
+  <text x="20" y="28" fill="#5d6573" font-size="14">Button / primary / medium</text>
+  <rect x="153" y="68" width="114" height="36" rx="8" fill="#5b5bd6"/>
+  <text x="210" y="91" fill="#fff" text-anchor="middle" font-size="14" font-weight="600">Add to cart</text>
+  <path d="M153 120h114M153 115v10M267 115v10M135 68v36M130 68h10M130 104h10" stroke="#5d6573"/>
+  <text x="210" y="142" fill="#5d6573" text-anchor="middle">padding 0 14, radius 8</text>
+  <text x="124" y="90" fill="#5d6573" text-anchor="end">36</text>
 </svg>

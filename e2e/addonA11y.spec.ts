@@ -75,10 +75,10 @@ test.describe('addon-a11y', () => {
 
   test('should simulate vision deficiencies on the story only', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-button--primary');
-    await catalog.toolSelect('Vision filter').selectOption({ label: 'Deuteranopia' });
+    await catalog.pickTool('Vision filter', 'Deuteranopia');
     await expect(catalog.previewBody()).toHaveCSS('filter', /storybook-a11y-vision-deuteranopia/u);
     expect(new URL(catalog.page.url()).searchParams.get('globals')).toBe('vision:deuteranopia');
-    await catalog.toolSelect('Vision filter').selectOption({ label: 'Reset color filter' });
+    await catalog.pickTool('Vision filter', 'Reset color filter');
     await expect(catalog.previewBody()).toHaveCSS('filter', 'none');
   });
 });

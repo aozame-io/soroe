@@ -150,6 +150,19 @@ describe('addon preview halves', () => {
     await waitFor(() => root?.classList.contains('pseudo-active-all') === false);
   });
 
+  test('pseudo-states: each story of a docs page has its own', async () => {
+    fromManager({ type: 'selectStory', id: 'card--docs', viewMode: 'docs' });
+    const canvas = (id: string) => document.querySelector(`#anchor--card--${id} .soroe-docs-mount`);
+    await waitFor(
+      () => canvas('pseudo')?.querySelector('.btn')?.classList.contains('pseudo-focus') === true,
+    );
+    expect(canvas('pseudo')?.classList.contains('pseudo-active-all')).toBe(true);
+    expect(canvas('plain')?.querySelector('.btn')?.className).toBe('btn');
+    expect(canvas('plain')?.classList.contains('pseudo-active-all')).toBe(false);
+    fromManager({ type: 'selectStory', id: 'card--plain', viewMode: 'story' });
+    await waitFor(() => document.querySelector('#storybook-root [data-sb-kind]') !== null);
+  });
+
   test('links: data attributes open the story in the manager', async () => {
     posts = [];
     document.querySelector<HTMLElement>('[data-sb-kind]')?.click();

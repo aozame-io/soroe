@@ -7,9 +7,10 @@ import { Storefront } from './Storefront';
 const meta = {
   title: 'Pages/Storefront',
   component: Storefront,
-  tags: ['new', 'status:ready'],
+  tags: ['status:ready'],
   args: { coffees, onAdd: fn() },
   parameters: {
+    tools: ['themes', 'locale'],
     layout: 'fullscreen',
     tryThis: {
       feature: 'Themes, languages and screen sizes',

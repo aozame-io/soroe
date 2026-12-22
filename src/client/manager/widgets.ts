@@ -1,5 +1,5 @@
 /** Toolbar building blocks shared by the built-in tools and addons (exported from `@soroe/soroe/manager`). */
-import { h, icon, valueOf, type IconName } from './dom';
+import { h, icon, type IconName } from './dom';
 
 type IconRef = IconName | { svg: string };
 
@@ -25,37 +25,6 @@ export function toolButton(
 }
 
 export const toolSeparator = (): HTMLElement => h('span', { class: 'soroe-sep' });
-
-export type SelectItem = { value: string; title: string };
-
-/** A compact `<select>` for the toolbar. `value` is matched against the items' values. */
-export function toolSelect(o: {
-  label: string;
-  items: readonly SelectItem[];
-  value: string | undefined;
-  onChange: (value: string) => void;
-  prefix?: Node | null;
-  disabled?: boolean;
-}): HTMLElement {
-  return h(
-    'label',
-    { class: 'soroe-select', title: o.label },
-    o.prefix ?? null,
-    h(
-      'select',
-      {
-        'aria-label': o.label,
-        disabled: o.disabled === true,
-        onChange: (e) => {
-          o.onChange(valueOf(e));
-        },
-      },
-      o.items.map((it) =>
-        h('option', { value: it.value, selected: it.value === o.value }, it.title),
-      ),
-    ),
-  );
-}
 
 export type MenuItem = { id: string; title: string; checked: boolean };
 

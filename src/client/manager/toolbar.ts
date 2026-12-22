@@ -2,13 +2,14 @@ import type { GlobalType } from '../../types';
 import { t } from '../i18n';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { App } from './app';
-import { h, valueOf } from './dom';
+import { h } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { renderPanelTools } from './panelTools';
 import { getConfig, visibleTools, type ManagerContext } from './registry';
 import { shortcutLabel } from './shortcuts';
 import { feature, globalOf, state } from './state';
+import { toolSelect } from './toolSelect';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
 import { toolButton, toolSeparator } from './widgets';
@@ -18,35 +19,20 @@ type Item = Node | null;
 function globalPicker(app: App, key: string, g: GlobalType): Item {
   const tb = g.toolbar;
   if (tb === undefined) return null;
-  const prefix = tb.title === undefined ? '' : `${tb.title}: `;
   const { value: current, locked } = globalOf(key);
-  return h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : (g.description ?? key),
+  const items = tb.items.map((it) => (typeof it === 'string' ? { value: it, title: it } : it));
+  return toolSelect({
+    label: tb.title ?? key,
+    title: locked ? t('Set by this story (globals)') : g.description,
+    showLabel: tb.title !== undefined,
+    items: items.map((it) => ({ value: JSON.stringify(it.value), title: it.title })),
+    value: JSON.stringify(current),
+    disabled: locked,
+    onChange: (v) => {
+      const value: unknown = JSON.parse(v);
+      app.setGlobals({ [key]: value });
     },
-    h(
-      'select',
-      {
-        'aria-label': tb.title ?? key,
-        disabled: locked,
-        onChange: (e) => {
-          const value: unknown = JSON.parse(valueOf(e));
-          app.setGlobals({ [key]: value });
-        },
-      },
-      tb.items.map((it) => {
-        const item = typeof it === 'string' ? { value: it, title: it } : it;
-        const selected = Object.is(current, item.value);
-        return h(
-          'option',
-          { value: JSON.stringify(item.value), selected },
-          `${prefix}${item.title}`,
-        );
-      }),
-    ),
-  );
+  });
 }
 
 function tools(ctx: ManagerContext, area: 'start' | 'end'): Item[] {
@@ -64,6 +50,12 @@ function tools(ctx: ManagerContext, area: 'start' | 'end'): Item[] {
 /** A core toolbar button, unless `setConfig({ toolbar: { <id>: { hidden: true } } })` hides it. */
 function core(id: string, item: Item): Item {
   return getConfig().toolbar?.[id]?.hidden === true ? null : item;
+}
+
+/** What a toolbar button keeps when the toolbar is drawn again. */
+function toolOf(el: Element | null): string | undefined {
+  if (!(el instanceof HTMLButtonElement) || !toolbar.contains(el)) return undefined;
+  return el.dataset['tool'] ?? el.getAttribute('aria-label') ?? undefined;
 }
 
 export function renderToolbar(app: App): void {
@@ -139,6 +131,12 @@ export function renderToolbar(app: App): void {
         )
       : null,
   ];
+  const focused = toolOf(document.activeElement);
   toolbar.replaceChildren(...items.filter((x) => x !== null));
+  // The button that was used is a new element now
+  if (focused !== undefined)
+    [...toolbar.querySelectorAll('button')]
+      .find((b) => toolOf(b) === focused)
+      ?.focus({ preventScroll: true });
   renderPanelTools(app);
 }

@@ -73,6 +73,16 @@ describe('save from controls', () => {
     expect(bar()).toBeUndefined();
   });
 
+  test('the tab counts the args it lists, without the hidden ones', () => {
+    const count = () => $$('.soroe-count').map((el) => el.textContent);
+    prepare(INITIAL);
+    expect(count()).toEqual(['2']);
+    prepare(INITIAL, {
+      argTypes: { label: { control: 'text' }, size: { table: { disable: true } } },
+    });
+    expect(count()).toEqual(['1']);
+  });
+
   test('typing keeps the input and adds the bar next to it', () => {
     prepare(INITIAL);
     const input = $('#ctl-label');

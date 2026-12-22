@@ -238,6 +238,7 @@ export const ja = {
   Rerun: '再実行',
   Reset: 'リセット',
   'Reset all controls': 'すべてのコントロールをリセット',
+  'Reset background': '背景をリセット',
   'Reset changes': '変更をリセット',
   'Reset color filter': '視覚フィルターをリセット',
   'Reset filters': 'フィルターをリセット',
