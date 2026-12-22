@@ -31,6 +31,38 @@ export async function fetchIndex(url = './index.json'): Promise<StoryIndex> {
   return data;
 }
 
+/** Where the manager of a static build leaves the index it is loading, for the previews in its page. */
+const SHARED = Symbol.for('soroe.index');
+type Shared = { url: string; index: Promise<StoryIndex> };
+
+const isShared = (v: unknown): v is Shared =>
+  isRecord(v) && typeof v['url'] === 'string' && isRecord(v['index']) && 'then' in v['index'];
+
+/** The manager's own index, which the previews it embeds read too (`embeddedIndex`). */
+export function shareIndex(): Promise<StoryIndex> {
+  const shared: Shared = { url: new URL('index.json', document.baseURI).href, index: fetchIndex() };
+  Reflect.set(globalThis, SHARED, shared);
+  return shared.index;
+}
+
+/**
+ * The index for a preview that starts: the one that the manager around it is loading or has loaded,
+ * so a large index is not downloaded and read twice; else (on its own page, on the dev server, in
+ * another catalog's page) its own.
+ */
+export async function embeddedIndex(): Promise<StoryIndex> {
+  try {
+    const shared: unknown = Reflect.get(globalThis.parent, SHARED);
+    if (isShared(shared) && shared.url === new URL('index.json', document.baseURI).href) {
+      const { v, entries } = await shared.index;
+      return { v, entries };
+    }
+  } catch {
+    // a page of another origin, or the manager could not load it
+  }
+  return fetchIndex();
+}
+
 export type Loader = {
   load: (importPath: string) => Promise<CsfModule>;
   /** Swap in a module the dev server hot-updated. */

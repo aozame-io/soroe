@@ -3,8 +3,59 @@
 カバレッジ 90% は「その行が動いた」ことしか言わない。結果を本当に確かめているか（壊したら落ちるか）を、
 わざと小さなバグを入れて調べている。直したものは、それぞれの節と同じ PR に入っている。
 
+- [3 回目（2026-12-22、Preact の画面と packages/ui）](#3-回目2026-12-22preact-の画面と-packagesui): 書き直した画面と、デザインシステムの部品
 - [2 回目（2026-12-22）](#2-回目2026-12-22): 1 回目より後に増えた 60 ファイル
 - [1 回目（2026-12-21）](#1-回目2026-12-21): 主要な 24 ファイルと、E2E・全ストーリー試験
+
+## 3 回目（2026-12-22、Preact の画面と packages/ui）
+
+### 3 回目のまとめ
+
+- Soroe の画面を Preact で書き直し、部品を `packages/ui` に移した後に測った（66 ファイル・1,036 体。PR 164 が入った時点のコード）。
+
+| 範囲                                             | ファイル | 前             | 後             |
+| ------------------------------------------------ | -------- | -------------- | -------------- |
+| 画面（`src/client/manager` の JSX と、その土台） | 33       | 425/644（66%） | 532/646（82%） |
+| 部品（`packages/ui` の `jsx` と `src`）          | 33       | 244/392（62%） | 359/392（92%） |
+
+- **製品のバグを 1 つ見つけて直した。** 設定画面の「Documentation」が、npm に無い名前（`soroe`）のページを指していた。
+  リンク先を空にしても試験が落ちなかったことで気づいた。今はドキュメントのサイトを開く。
+- 部品のうち `Stack`・`Table`・`Card` はどの試験も描いておらず、`Menu` と `Icon` は本物の Chrome の試験
+  （`packages/ui/tests/jsx.test.ts`）でしか描いていなかった。
+- 残った穴の多くは、アイコンの名前と大きさを空にしたもの（名前は型検査が止める）と、既定値を空にしても同じ見た目になるもの。
+
+### 3 回目の測り方
+
+- `bench/mutation/mutate.ts` が `packages/ui` と、package.json の `imports`（`#ui/jsx` など）をたどれるようにした。
+  前は `#ui` から先が見えず、使っている画面の試験が選ばれなかった。
+- `packages/ui/tests/jsx.test.ts` は部品をその場でコンパイルして開くので、どのファイルを読むかを import からたどれない。
+  点数には入っていない。
+- `src/client/manager/sidebarDraw.tsx` は入れていない。終わらない繰り返しになる変異があり、時間内に測り終えられなかった。
+
+### 3 回目に試験を足したファイル
+
+画面ごと起動する試験では入りにくい状態は、部品だけを描いて確かめる（`tests/stage.ts`）。
+
+| ファイル                                   | 前    | 後    | 足した試験                                                              |
+| ------------------------------------------ | ----- | ----- | ----------------------------------------------------------------------- |
+| `src/client/manager/toolbar.tsx`           | 7/25  | 17/25 | 設定で隠すこと、docs ページに出さないもの、投げた道具を飛ばすこと       |
+| `src/client/manager/slot.ts`               | 14/25 | 23/25 | Preact の描画とアドオンのノードの入れ替わり（後片付け、状態を残すこと） |
+| `src/client/manager/ui.ts`                 | 7/18  | 20/20 | ブランドの画像とリンク、トーストの時間                                  |
+| `src/client/manager/sidebarMenu.tsx`       | 10/25 | 18/25 | ショートカットの表示、区切り線、`enableShortcuts: false`                |
+| `src/client/manager/settingsPage.tsx`      | 10/24 | 18/24 | 選んである言語、「自動」に戻すこと、Documentation のリンク先            |
+| `src/client/manager/testBar.tsx`           | 13/25 | 21/25 | 実行中・開閉・999 件超えの表示                                          |
+| `src/client/manager/testView.tsx`          | 16/25 | 23/25 | クラッシュ・見張り中・行のメニューでの違い                              |
+| `src/client/manager/reviewPage.tsx`        | 18/25 | 23/25 | 一覧に無いストーリー                                                    |
+| `src/client/manager/createStoryDialog.tsx` | 15/24 | 20/24 | 保存中にもう一度送らないこと                                            |
+| `packages/ui/jsx/lib/menuButton.tsx`       | 0/13  | 12/13 | 名前、開くボタン、そろえる側                                            |
+| `packages/ui/jsx/lib/stack.tsx`            | 0/11  | 7/11  | 向き・間・位置                                                          |
+| `packages/ui/jsx/button.tsx`               | 7/21  | 17/21 | 色、ダイアログを開く・閉じる、新しいタブのリンク                        |
+| `packages/ui/jsx/toolbar.tsx`              | 12/22 | 22/22 | 押された状態、使えない状態                                              |
+| `packages/ui/jsx/toolSelect.tsx`           | 14/25 | 24/25 | 名前と値、開くキー                                                      |
+| `packages/ui/jsx/menu.tsx`                 | 17/25 | 24/25 | 項目の役割、チェックの印、Escape                                        |
+| `packages/ui/jsx/tabs.tsx`                 | 18/25 | 25/25 | 中身との結び付け                                                        |
+| `packages/ui/src/toolbar.ts`               | 8/16  | 16/16 | アドオンが使う DOM 版（JSX 版と同じ約束）                               |
+| `packages/ui/src/toolSelect.ts`            | 17/25 | 22/25 | 同上。残りは一覧の位置                                                  |
 
 ## 2 回目（2026-12-22）
 

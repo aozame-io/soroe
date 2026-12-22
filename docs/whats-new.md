@@ -30,6 +30,8 @@ Not on npm yet:
 - [Device angle](./essentials/viewport.md#angle): turn the framed device by dragging it
 - [Rulers](./essentials/measure-and-outline.md#rulers) in Measure: drag to measure, the gap between two elements, guide lines
 - A [color picker](./essentials/color-picker.md) that names the matching CSS variables and the contrast
+- [The keyboard](./get-started/browse-stories.md) reaches everything in the catalog, from the arrow keys in the
+  sidebar to the menus of [highlighted elements](./essentials/highlight.md)
 
 ## 0.0.3
 

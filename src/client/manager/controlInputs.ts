@@ -3,7 +3,7 @@ import { muted } from '#ui/feedback';
 
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
-import { t } from '../i18n';
+import { t, uiLang } from '../i18n';
 
 import f from '#ui/field.module.css';
 import s from './controls.module.css';
@@ -85,6 +85,7 @@ function colorInput({ id, name, value, config, set }: Input): HTMLElement {
   const picker = h('input', {
     type: 'color',
     'aria-label': t('Color picker for {name}', { name }),
+    ...uiLang(),
     value: hex,
     onInput: (e) => {
       field.value = valueOf(e);
@@ -137,7 +138,13 @@ function selectInput({ id, name, value, config, options, set }: Input): HTMLElem
         set(multi ? picked : picked[0]);
       },
     },
-    multi ? null : h('option', { value: '-1', selected: value === undefined }, t('Choose option…')),
+    multi
+      ? null
+      : h(
+          'option',
+          { value: '-1', selected: value === undefined, ...uiLang() },
+          t('Choose option…'),
+        ),
     ...options.map((o, i) =>
       h(
         'option',
@@ -188,7 +195,7 @@ function objectInput({ id, name, value, set }: Input): HTMLElement {
     spellcheck: 'false',
     rows: '3',
   });
-  const error = h('div', { id: `${id}-error`, class: s['error'], role: 'alert' });
+  const error = h('div', { id: `${id}-error`, class: s['error'], role: 'alert', ...uiLang() });
   const mark = (invalid: boolean): void => {
     toggleClass(area, f['is-invalid'], invalid);
     area.ariaInvalid = String(invalid);

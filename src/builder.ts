@@ -11,7 +11,13 @@ import type { ResolvedConfig } from './config';
 import { isVirtual } from './customIndexer';
 import { DOCGEN_IMPORT, docgenImporter } from './docgen/sidecar';
 import { isRecord, stringOr } from './guards';
-import { devDefines, devPreviewHead, finishIframeHtml, iframeHtml } from './iframe';
+import {
+  devDefines,
+  devPreviewHead,
+  dropRepeatedCss,
+  finishIframeHtml,
+  iframeHtml,
+} from './iframe';
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
@@ -159,6 +165,8 @@ export async function bundlePreview(
     // Storybook's React builders use the automatic JSX runtime whatever tsconfig says (`"jsx": "react"`)
     ...(config.renderer === 'react' ? { jsx: { runtime: 'automatic' as const } } : {}),
     splitting: true,
+    // small shared modules join a chunk that is loaded with them: each chunk is a request of the story
+    minChunkSize: 16_384,
     minify: mode === 'production' && !coverage,
     // Coverage counts every function of a loaded file, as Istanbul does: unused exports stay.
     ...(coverage ? { treeShaking: false } : {}),
@@ -180,13 +188,9 @@ export async function bundlePreview(
   if (page === undefined) throw new BuildError(['Bun did not emit iframe.html']);
   files.delete('iframe.html');
   const { previewHead, previewBody } = config;
-  const html = finishIframeHtml(
-    await page.text(),
-    files,
-    result.metafile,
-    previewHead,
-    previewBody,
-  );
+  const bundled = await page.text();
+  dropRepeatedCss(bundled, files, result.metafile);
+  const html = finishIframeHtml(bundled, files, result.metafile, previewHead, previewBody);
   return { files, html, metafile: result.metafile };
 }
 

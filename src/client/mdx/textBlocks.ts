@@ -1,5 +1,6 @@
 /** Doc blocks for text: Heading, Subheading, Anchor and Markdown, as in Storybook. */
 import { dedent, highlightInto } from '../highlight';
+import { jumpTo } from '../jump';
 import { toError } from '../preview/dom';
 import { append, block } from './jsx-runtime';
 import { activeScope } from './scope';
@@ -98,9 +99,7 @@ export const AnchorMdx = block((props: { href?: string; children?: unknown }): N
   if (href?.startsWith('#') === true) {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      document
-        .querySelector(`#${CSS.escape(href.slice(1))}`)
-        ?.scrollIntoView({ behavior: 'smooth' });
+      jumpTo(document.querySelector(`#${CSS.escape(href.slice(1))}`));
     });
   }
   append(link, props.children);

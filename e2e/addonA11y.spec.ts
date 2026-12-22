@@ -74,6 +74,24 @@ test.describe('addon-a11y', () => {
     await expect(boxes).toHaveCount(0, { timeout: 10_000 });
   });
 
+  test('should open the menu of a highlighted element with the keyboard', async ({ catalog }) => {
+    await catalog.open('react', 'path=/story/components-button--primary&args=label:');
+    await catalog.viewAddonPanel('Accessibility');
+    await catalog
+      .panelContent()
+      .getByRole('button', { name: 'Highlight elements with accessibility test results' })
+      .click();
+    const box = catalog.preview().locator('#storybook-highlights-root > div[role=button]').first();
+    await box.focus();
+    await catalog.page.keyboard.press('Enter');
+    const menu = catalog.preview().getByRole('dialog');
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('button:focus')).toHaveCount(1);
+    await catalog.page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(box).toBeFocused();
+  });
+
   test('should simulate vision deficiencies on the story only', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-button--primary');
     await catalog.pickTool('Vision filter', 'Deuteranopia');

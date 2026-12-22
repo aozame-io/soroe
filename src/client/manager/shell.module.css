@@ -313,6 +313,15 @@
   opacity: 1;
 }
 
+/* Forced colors take the background away, so the line needs a system color */
+@media (forced-colors: active) {
+  .sidebar-resizer::after,
+  .resizer:focus-visible,
+  .resizer:hover {
+    background: Highlight;
+  }
+}
+
 /* panel */
 .panel {
   display: flex;

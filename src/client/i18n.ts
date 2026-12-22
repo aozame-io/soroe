@@ -74,6 +74,13 @@ export const localeReady = (): Promise<void> => ready;
 
 export const currentLocale = (): Locale => locale;
 
+/**
+ * `lang` for an element whose text is from `t()`, where the page around it may be in another language:
+ * docs pages are in the project's (WCAG 3.1.2). Nothing when the page is in the UI's language.
+ */
+export const uiLang = (): { lang?: Locale } =>
+  document.documentElement.lang === locale ? {} : { lang: locale };
+
 const PLACEHOLDER = /\{(?<name>\w+)\}/gu;
 
 /** `text` in the UI's language, with `{name}` replaced from `params`. */

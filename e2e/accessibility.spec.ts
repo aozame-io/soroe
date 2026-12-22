@@ -43,7 +43,12 @@ async function violations(page: Page, frame?: string): Promise<Violation[]> {
       id,
       // ツリーの行は子の行も中に持つので、行 1 本を見る規則は当たらない。名前は自分の行の文字だけで正しく、
       // 高さは 28px ある（開いたメニューの下になると、残りの面積で小さいと言われる）
-      targets: targets.filter((at) => !ROW_RULES.has(id) || !at.startsWith('li[aria-labelledby')),
+      targets: targets.filter(
+        (at) =>
+          !(ROW_RULES.has(id) && at.startsWith('li[aria-labelledby')) &&
+          // ルーラーの数字は目盛りの飾り（aria-hidden）で、ボタンの名前ではない
+          !(id === 'label-content-name-mismatch' && at.startsWith('div[data-soroe-ruler')),
+      ),
     }))
     .filter(({ targets }) => targets.length > 0);
 }
@@ -79,6 +84,15 @@ const SCREENS: Record<string, Screen> = {
   'a list of the toolbar': {
     open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
   },
+  'two versions side by side': { query: `${STORY}&compare=slider` },
+  'a device turned by hand': {
+    open: async (catalog) => {
+      await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+      await catalog.page.getByRole('button', { name: 'Device frame' }).click();
+      await catalog.page.getByRole('button', { name: 'Turn the device by dragging' }).click();
+      await expect(catalog.page.getByRole('slider', { name: 'Turn the device' })).toBeVisible();
+    },
+  },
   'the about page': { query: 'path=/settings/about' },
   'the shortcuts page': { query: 'path=/settings/shortcuts' },
   'the language page': { query: 'path=/settings/language' },
@@ -91,7 +105,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     for (const [name, { query = STORY, open }] of Object.entries(SCREENS))
       test(`${name} should have no WCAG 2.2 AA violation`, async ({ catalog }) => {
-        if (query === STORY) await catalog.open('react', query);
+        if (query.startsWith(STORY)) await catalog.open('react', query);
         else {
           await catalog.page.goto(`${catalog.url('react')}/?${query}`);
           await expect(catalog.page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -110,9 +124,54 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', async ({
+  catalog,
+}) => {
+  await catalog.open('react', STORY);
+  await catalog.page.setViewportSize({ width: 320, height: 640 });
+  await catalog.toolbar().getByRole('button').first().click();
+  await expect(catalog.search()).toBeVisible();
+  expect(await violations(catalog.page)).toEqual([]);
+});
+
+test('a picked color should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.page.addInitScript(() => {
+    class EyeDropper {
+      open = () => Promise.resolve({ sRGBHex: '#5b5bd6' });
+    }
+    Object.assign(globalThis, { EyeDropper });
+  });
+  await catalog.open('react', STORY);
+  await catalog.tool('Pick a color').click();
+  await expect(catalog.page.getByRole('dialog', { name: 'Picked color' })).toBeVisible();
+  expect(await violations(catalog.page)).toEqual([]);
+});
+
+test('the rulers and a guide should have no WCAG 2.2 AA violation', async ({ catalog }) => {
+  await catalog.open('react', STORY);
+  await catalog.page.keyboard.press('m');
+  await catalog.preview().getByRole('button', { name: /ruler/iu }).first().press('Enter');
+  await expect(catalog.preview().getByRole('slider')).toHaveCount(1);
+  expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});
+
 test('a docs page should have no WCAG 2.2 AA violation', async ({ catalog }) => {
   await catalog.open('react', 'path=/docs/components-button--docs');
   expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});
+
+test.describe('in Japanese', () => {
+  test.use({ locale: 'ja-JP' });
+
+  test('should say the language of its own words on an English docs page', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/components-button--docs');
+    await expect(catalog.page.locator('html')).toHaveAttribute('lang', 'ja');
+    const words = catalog.preview().locator('summary, #primary, #stories, th:not(:has(*))');
+    await expect(words.first()).toBeVisible();
+    expect([
+      ...new Set(await words.evaluateAll((all) => all.map((e) => e.getAttribute('lang')))),
+    ]).toEqual(['ja']);
+  });
 });
 
 test('a story that does not exist should have no WCAG 2.2 AA violation', async ({ catalog }) => {

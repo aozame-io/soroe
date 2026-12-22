@@ -3,6 +3,7 @@ import { toggleClass } from '#ui';
 
 import { themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
+import { addFonts } from '../fonts';
 import { t } from '../i18n';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
@@ -33,6 +34,7 @@ let themed: string[] = [];
  * UI follows the OS setting, like Storybook's default "normal" theme.
  */
 export function applyTheme(): void {
+  addFonts();
   const html = document.documentElement;
   for (const k of themed) html.style.removeProperty(k);
   themed = [];

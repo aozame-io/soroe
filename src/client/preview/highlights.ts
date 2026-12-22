@@ -11,6 +11,7 @@ import {
   RESET_HIGHLIGHT,
   SCROLL_INTO_VIEW,
 } from '../../highlightApi';
+import { scrollMotion } from '../jump';
 import {
   type Box,
   cssName,
@@ -21,19 +22,15 @@ import {
   mapElements,
   MAX_Z_INDEX,
   normalizeOptions,
+  pagePoint,
   type Point,
 } from './highlightBoxes';
+import { markBox, pointUnder } from './highlightKeys';
 import { MENU_ID, renderMenu, showPopover } from './highlightMenu';
 import { emit, on, onStory, renderedContext } from './hub';
 
 const ROOT_ID = 'storybook-highlights-root';
 const SCROLL_ID = 'scrollIntoView-highlight';
-
-/** Page coordinates of a mouse event (`pageX` is the same, but not every DOM implements it). */
-const pagePoint = (e: MouseEvent): Point => ({
-  x: e.clientX + window.scrollX,
-  y: e.clientY + window.scrollY,
-});
 
 type Open = { point: Point; targets: Box[]; selected: Box | undefined };
 
@@ -124,6 +121,7 @@ export function installHighlights(doc: Document = document): () => void {
         cursor: box.menu !== undefined && isHovered ? 'pointer' : 'default',
         'pointer-events': box.menu === undefined ? 'none' : 'auto',
       });
+      markBox(el, box);
       showPopover(el);
     }
   }
@@ -146,6 +144,31 @@ export function installHighlights(doc: Document = document): () => void {
     styleBoxes();
     if (root !== undefined) renderMenu(root, open, actions);
   }
+
+  const show = (next: Open | undefined): void => {
+    open = next?.targets.length === 0 ? undefined : next;
+    focused = undefined;
+    draw();
+  };
+
+  /** Enter or Space on an outline opens its menu; Escape closes it and gives the focus back. */
+  const onKey = (e: KeyboardEvent): void => {
+    const menu = doc.querySelector<HTMLElement>(`#${MENU_ID}`);
+    const active = doc.activeElement;
+    if (e.key === 'Escape' && open !== undefined) {
+      const [target] = open.targets;
+      const inside = menu?.contains(active) === true;
+      show(undefined);
+      if (inside && target !== undefined) boxEls.get(target.element)?.focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      const box = boxes.find((b) => b.menu !== undefined && boxEls.get(b.element) === active);
+      if (box === undefined) return;
+      show({ point: pointUnder(box), targets: [box], selected: undefined });
+      (menu?.querySelector('button') ?? menu)?.focus();
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   function update(): void {
     frame = 0;
@@ -214,7 +237,7 @@ export function installHighlights(doc: Document = document): () => void {
         return;
       }
       element.scrollIntoView({
-        behavior: 'smooth',
+        behavior: scrollMotion(),
         block: 'center',
         ...(isRecord(options) ? options : {}),
       });
@@ -244,15 +267,14 @@ export function installHighlights(doc: Document = document): () => void {
     if (menu !== null && e.target instanceof Node && menu.contains(e.target)) return;
     const point = pagePoint(e);
     const targets = boxes.filter((b) => b.menu !== undefined && isTargeted(b, point));
-    open = targets.length === 0 ? undefined : { point, targets, selected: undefined };
-    focused = undefined;
-    draw();
+    show({ point, targets, selected: undefined });
   };
   const onMove = (e: MouseEvent): void => {
     hover = pagePoint(e);
     if (boxes.length > 0 && open === undefined) styleBoxes();
   };
   doc.addEventListener('click', onClick);
+  doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('mousemove', onMove);
   doc.addEventListener('scroll', schedule, true);
   const storyRoot = doc.querySelector('#storybook-root') ?? doc.body;
@@ -266,6 +288,7 @@ export function installHighlights(doc: Document = document): () => void {
     clearTimeout(scrollTimer);
     if (frame !== 0) cancelAnimationFrame(frame);
     doc.removeEventListener('click', onClick);
+    doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('mousemove', onMove);
     doc.removeEventListener('scroll', schedule, true);
     mutations.disconnect();

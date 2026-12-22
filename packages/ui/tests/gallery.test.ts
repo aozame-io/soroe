@@ -51,9 +51,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
         `document.querySelector('#gallery [aria-label="Password"]').type`,
       ),
     ).toBe('text');
-    expect(await seen('[popover="auto"]')).toBe(false);
+    expect(await seen('[role="dialog"][aria-label="Size"]')).toBe(false);
     await press('Size…');
-    expect(await seen('[popover="auto"]')).toBe(true);
+    expect(await seen('[role="dialog"][aria-label="Size"]')).toBe(true);
     await view.press('Tab');
     await view.evaluate(`document.querySelector('[aria-label="Share"]').focus()`);
     await gallery();
@@ -89,5 +89,42 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await press('Enter');
     expect(await view.evaluate<boolean>('document.querySelector("#palette").open')).toBe(false);
     expect(await gallery()).toMatchObject({ size: 'l' });
+  });
+
+  test('days are typed, or chosen from a calendar with the keys', async () => {
+    await load();
+    const days = () => pages.read('#days');
+    const press = async (...keys: Parameters<typeof view.press>[0][]) => {
+      for (const key of keys) {
+        // oxlint-disable-next-line no-await-in-loop -- キーは順に押す
+        await view.press(key);
+        // oxlint-disable-next-line no-await-in-loop -- 同上
+        await days();
+      }
+    };
+    const open = async (name: string): Promise<void> => {
+      await days();
+      await view.evaluate(
+        `(() => { const el = document.querySelector('[aria-label="${name}"]'); el.scrollIntoView({ block: 'center' }); el.focus(); })()`,
+      );
+      await press('Enter');
+    };
+    const focused = () => view.evaluate<string>('document.activeElement.ariaLabel');
+    await open('Open the calendar');
+    expect(await focused()).toBe('Thursday, December 31, 2026');
+    await press('ArrowRight', 'ArrowDown');
+    expect(await focused()).toBe('Friday, January 8, 2027');
+    await press('Enter');
+    expect(await focused()).toBe('Open the calendar');
+    expect(await days()).toEqual(['2027-01-08', null, null, '09:30']);
+    await open('Open the stay');
+    await press('Enter', 'ArrowUp', 'Enter');
+    expect(await days()).toEqual(['2027-01-08', '2026-12-15', '2026-12-22', '09:30']);
+    // Part by part: an unfinished date is no date, and what is typed of it stays
+    await view.evaluate(`document.querySelector('[aria-label="From"]').focus()`);
+    await press('Backspace');
+    expect(await days()).toEqual(['2027-01-08', null, '2026-12-22', '09:30']);
+    await press('1', '1');
+    expect(await days()).toEqual(['2027-01-08', '2026-11-15', '2026-12-22', '09:30']);
   });
 });

@@ -156,6 +156,51 @@ describe('save from controls', () => {
     expect(sent).toHaveLength(1);
   });
 
+  test('saving once at a time: the buttons wait for the answer', async () => {
+    prepare({ ...INITIAL, label: 'Bye' });
+    const { fetch } = globalThis;
+    const waiting = Promise.withResolvers<Response>();
+    let asked = 0;
+    const hold = async (): Promise<Response> => {
+      asked += 1;
+      const answered = await waiting.promise;
+      return answered.clone();
+    };
+    globalThis.fetch = Object.assign(hold, { preconnect: () => undefined });
+    const waits = (name: string, within: string): boolean | undefined =>
+      $$(`${within} button`)
+        .find((b) => b.textContent === name)
+        ?.hasAttribute('disabled');
+    const submit = (): Event => {
+      const event = new Event('submit', { cancelable: true });
+      $('.soroe-dialog form').dispatchEvent(event);
+      return event;
+    };
+    click('Create new story');
+    const input = $('.soroe-dialog input') as HTMLInputElement;
+    expect(waits('Create', '.soroe-dialog')).toBe(true);
+    input.value = 'New';
+    input.dispatchEvent(new Event('input'));
+    await flush();
+    expect(waits('Create', '.soroe-dialog')).toBe(false);
+    // the page would load again
+    expect(submit().defaultPrevented).toBe(true);
+    await flush();
+    expect(waits('Create', '.soroe-dialog')).toBe(true);
+    submit();
+    click('Update story');
+    await flush();
+    expect(waits('Update story', '.soroe-save-bar')).toBe(true);
+    expect(asked).toBe(2);
+    waiting.resolve(Response.json({ success: false, error: 'no' }, { status: 422 }));
+    await waitFor(() => $$('.soroe-dialog .soroe-error').length > 0);
+    await flush();
+    expect(waits('Create', '.soroe-dialog')).toBe(false);
+    expect(waits('Update story', '.soroe-save-bar')).toBe(false);
+    globalThis.fetch = fetch;
+    click('Cancel', '.soroe-dialog');
+  });
+
   test('Create new story asks for a name, then opens the story', async () => {
     prepare({ ...INITIAL, label: 'Bye' });
     click('Create new story');

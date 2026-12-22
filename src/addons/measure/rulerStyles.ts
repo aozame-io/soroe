@@ -11,6 +11,8 @@ export const RULER_CSS = `
 [hidden] { display: none !important; }
 button { all: unset; box-sizing: border-box; pointer-events: auto; cursor: pointer; }
 button:focus-visible, .guide:focus-visible { outline: calc(2 * var(--k)) solid #ffd43b; outline-offset: calc(-2 * var(--k)); }
+/* Over a story of any color: a dark line and a light one */
+.guide:focus-visible { outline-color: #1d2330; box-shadow: 0 0 0 calc(2 * var(--k)) #ffd43b; }
 .ruler, .corner { position: absolute; top: 0; left: 0; overflow: hidden; color: #fff; background: #1d2330; }
 .top { width: 100%; height: calc(${String(THICKNESS)} * var(--k)); }
 .left { width: calc(${String(THICKNESS)} * var(--k)); height: 100%; }
@@ -34,13 +36,14 @@ button:focus-visible, .guide:focus-visible { outline: calc(2 * var(--k)) solid #
   border-radius: calc(3 * var(--k)); }
 .guide { position: absolute; pointer-events: auto; touch-action: none; }
 .guide::before { position: absolute; content: ""; background: #0a6ebd; box-shadow: 0 0 0 calc(0.5 * var(--k)) rgb(255 255 255 / 80%); }
-.guide.x { top: 0; height: 100%; width: calc(11 * var(--k)); margin-left: calc(-5 * var(--k)); cursor: ew-resize; }
-.guide.y { left: 0; width: 100%; height: calc(11 * var(--k)); margin-top: calc(-5 * var(--k)); cursor: ns-resize; }
-.guide.x::before { top: 0; bottom: 0; left: calc(5 * var(--k)); width: var(--k); }
-.guide.y::before { left: 0; right: 0; top: calc(5 * var(--k)); height: var(--k); }
+/* A guide starts below the ruler, so that it takes no room from the ruler's own target */
+.guide.x { top: calc(${String(THICKNESS)} * var(--k)); bottom: 0; width: calc(11 * var(--k)); margin-left: calc(-5 * var(--k)); cursor: ew-resize; }
+.guide.y { left: calc(${String(THICKNESS)} * var(--k)); right: 0; height: calc(11 * var(--k)); margin-top: calc(-5 * var(--k)); cursor: ns-resize; }
+.guide.x::before { top: calc(-${String(THICKNESS)} * var(--k)); bottom: 0; left: calc(5 * var(--k)); width: var(--k); }
+.guide.y::before { left: calc(-${String(THICKNESS)} * var(--k)); right: 0; top: calc(5 * var(--k)); height: var(--k); }
 .guide .label { background: #0a6ebd; }
-.guide.x .label { top: calc(24 * var(--k)); left: calc(8 * var(--k)); }
-.guide.y .label { top: calc(8 * var(--k)); left: calc(24 * var(--k)); }
+.guide.x .label { top: 0; left: calc(8 * var(--k)); }
+.guide.y .label { top: calc(8 * var(--k)); left: 0; }
 .hint { position: absolute; bottom: calc(12 * var(--k)); left: 50%; display: flex; gap: calc(8 * var(--k)); align-items: center;
   width: max-content; max-width: calc(100% - 48 * var(--k)); padding: calc(4 * var(--k)) calc(4 * var(--k)) calc(4 * var(--k)) calc(12 * var(--k));
   font-family: ui-sans-serif, system-ui, sans-serif; color: #fff; background: #1d2330; border-radius: calc(6 * var(--k)); transform: translateX(-50%); }
