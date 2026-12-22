@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { autoRefs } from '../src/autoRefs';
 import { buildManager } from '../src/builder';
 import { loadConfig } from '../src/config';
 import { managerHtml } from '../src/managerHtml';
@@ -31,12 +32,13 @@ describe('toRefs', () => {
         'Design System': { title: 'DS', url: 'https://ds.example/', expanded: false },
         noTitle: { url: '/other' },
         off: false,
+        disabled: { url: 'https://x.example', disable: true },
         noUrl: { title: 'x' },
         emptyUrl: { title: 'x', url: '' },
       }),
     ).toEqual([
       { id: 'design-system', title: 'DS', url: 'https://ds.example', expanded: false },
-      { id: 'notitle', title: 'noTitle', url: '/other', expanded: true },
+      { id: 'notitle', title: 'No Title', url: '/other', expanded: true },
     ]);
     expect(toRefs(undefined)).toEqual([]);
     expect(toRefs(['x'])).toEqual([]);
@@ -154,6 +156,74 @@ test('refs from the config reach the manager page', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+describe('refs of dependencies (package.json storybook.url)', () => {
+  let dir: string;
+  const pkg = (name: string, storybook?: unknown): Promise<number> =>
+    Bun.write(
+      join(dir, 'node_modules', name, 'package.json'),
+      JSON.stringify({ name, version: '1.0.0', storybook, exports: './index.js' }),
+    );
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'soroe-auto-refs-'));
+    await Bun.write(
+      join(dir, 'package.json'),
+      JSON.stringify({
+        dependencies: { '@acme/design-system': '1', plain: '1', missing: '1' },
+        devDependencies: { icons: '1', addon: '1' },
+      }),
+    );
+    await Promise.all([
+      pkg('@acme/design-system', { url: 'https://ds.example/', title: 'Acme DS' }),
+      pkg('icons', { url: 'https://icons.example' }),
+      pkg('plain'),
+      // addon metadata, not a catalog
+      pkg('addon', { displayName: 'Addon' }),
+      // installed, but not a dependency of the project itself
+      pkg('transitive', { url: 'https://no.example' }),
+    ]);
+  });
+  afterAll(() => rm(dir, { recursive: true, force: true }));
+
+  let configs = 0;
+  const refsWith = async (refs: string, overrides = {}): Promise<Ref[]> => {
+    // A new folder each time: a config written twice in one millisecond is imported once
+    configs += 1;
+    const configDir = `config-${String(configs)}`;
+    await Bun.write(join(dir, configDir, 'soroe.config.ts'), `export default { refs: ${refs} };`);
+    const config = await loadConfig(dir, { ...overrides, configDir });
+    return config.refs;
+  };
+
+  test('direct dependencies are composed by themselves', async () => {
+    expect(await refsWith('undefined')).toEqual([
+      { id: 'acme-design-system', title: 'Acme DS', url: 'https://ds.example', expanded: true },
+      { id: 'icons', title: 'Icons', url: 'https://icons.example', expanded: true },
+    ]);
+  });
+
+  test('the config replaces them or turns them off, and adds its own', async () => {
+    const refs = await refsWith(
+      `{ '@acme/design-system': { url: 'http://localhost:7007', title: 'Local' }, icons: { disable: true }, other: { url: '/o' } }`,
+    );
+    expect(refs.map((r) => [r.id, r.title, r.url])).toEqual([
+      ['acme-design-system', 'Local', 'http://localhost:7007'],
+      ['other', 'Other', '/o'],
+    ]);
+    const withoutIcons = await refsWith('{ icons: false }');
+    expect(withoutIcons.map((r) => r.id)).toEqual(['acme-design-system']);
+  });
+
+  test('a build for tests composes nothing', async () => {
+    expect(await refsWith('{ other: { url: "/o" } }', { test: true })).toEqual([]);
+  });
+
+  test('a catalog in a subfolder uses the package around it', async () => {
+    const inside = join(dir, 'catalog/nested');
+    await Bun.write(join(inside, 'x.txt'), '');
+    expect(Object.keys(await autoRefs(inside))).toEqual(['@acme/design-system', 'icons']);
+  });
 });
 
 test('a served catalog lets other origins read its index', async () => {

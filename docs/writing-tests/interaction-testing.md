@@ -80,7 +80,13 @@ Before each story renders, spies are put back in their initial state. Choose how
 | `test.clearMocks: true`    | `clearAllMocks()`       |
 | `test.restoreMocks: false` | Leave mocks as they are |
 
-**Not yet supported:** `parameters.test.dangerouslyIgnoreUnhandledErrors`.
+## Unhandled errors
+
+An error that nothing catches while the play function runs (thrown in an event handler or a timer, or
+a rejected promise) fails the story, even when every assertion passed. The Interactions panel lists
+them. For a story where such errors are expected, set
+`parameters.test.dangerouslyIgnoreUnhandledErrors: true`. Vitest reports unhandled errors itself, with
+its own `dangerouslyIgnoreUnhandledErrors` option.
 
 ## Running all of them
 

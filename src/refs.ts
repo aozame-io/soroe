@@ -13,12 +13,14 @@ import type { IndexEntry, StoryIndex } from './types';
 
 /** A ref as written in `soroe.config.ts`. */
 export type RefConfig = {
-  /** Sidebar label of the composed catalog. */
-  title: string;
+  /** Sidebar label of the composed catalog. Default: the key, as words. */
+  title?: string | undefined;
   /** Where the other catalog is served (the folder that has `index.json` and `iframe.html`). */
   url: string;
   /** Start with the ref's section collapsed. Default: expanded. */
   expanded?: boolean | undefined;
+  /** Leaves the catalog out: also one found through a dependency (src/autoRefs.ts). */
+  disable?: boolean | undefined;
 };
 
 /** A ref after validation. `id` is the key in `refs`, made URL-safe. */
@@ -27,23 +29,42 @@ export type Ref = { id: string; title: string; url: string; expanded: boolean };
 /** Where an entry composed from a ref really lives. */
 export type RefEntry = { ref: Ref; id: string; type: IndexEntry['type'] };
 
-/** Validates `refs` from the config file: invalid or disabled (`false`) refs are dropped. */
+/** Storybook's label for a ref without a title: its key as words (`designSystem` → `Design System`). */
+function toTitle(key: string): string {
+  const words = key
+    .replaceAll(/[A-Z]/gu, (c) => ` ${c}`)
+    .replaceAll(/[-_]+(?<c>[a-z\d]?)/giu, (_m, c: string) => ` ${c.toUpperCase()}`)
+    .replaceAll(/\s+/gu, ' ')
+    .trim();
+  return `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`;
+}
+
+/** Validates `refs`: invalid or disabled (`false`, `disable: true`) refs are dropped. */
 export function toRefs(value: unknown): Ref[] {
   if (!isRecord(value)) return [];
   return Object.entries(value).flatMap(([key, raw]) => {
-    if (!isRecord(raw)) return [];
+    if (!isRecord(raw) || raw['disable'] === true) return [];
     const url = stringOr(raw['url']);
     const id = sanitize(key);
     if (url === undefined || url === '' || id === '') return [];
     return [
       {
         id,
-        title: stringOr(raw['title'], key),
+        title: stringOr(raw['title'], toTitle(key)),
         url: url.replace(/\/+$/u, ''),
         expanded: raw['expanded'] !== false,
       },
     ];
   });
+}
+
+/** `refs` as the config file has them, by id. A dropped ref stays as `false`: it also turns off the
+ * dependency's catalog of that name. */
+export function toRefConfigs(value: unknown): Record<string, Ref | false> | undefined {
+  if (!isRecord(value)) return undefined;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, raw]) => [sanitize(key), toRefs({ [key]: raw })[0] ?? false]),
+  );
 }
 
 /** Index files to try, newest format first (`stories.json` is Storybook 6). */

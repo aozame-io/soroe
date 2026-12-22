@@ -8,7 +8,7 @@ import { ownPath } from './ownPaths';
 const MANAGER_MAIN = ownPath('#internal/client/manager/main');
 const MANAGER_CSS = ownPath('#internal/client/manager/styles.css');
 
-export function addonPreviews(config: ResolvedConfig): string[] {
+export function addonPreviews(config: Pick<ResolvedConfig, 'addons'>): string[] {
   return config.addons.flatMap((a) => a.previewAnnotations);
 }
 

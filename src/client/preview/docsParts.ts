@@ -109,3 +109,20 @@ export function markdownish(text: string): HTMLElement {
   }
   return wrap;
 }
+
+/** A "Copy" button for code (Storybook's source blocks have one). */
+export function copyButton(code: string, label = 'Copy'): HTMLButtonElement {
+  const button = h('button', { type: 'button', class: 'soroe-docs-copy' }, label);
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = 'Copied';
+    } catch {
+      // No clipboard (an insecure page, or permission denied): nothing to show
+    }
+  };
+  button.addEventListener('click', () => {
+    void copy();
+  });
+  return button;
+}

@@ -45,6 +45,9 @@ const entries: IndexEntry[] = [
   story('mounted-ui', 'MountedUi'),
   story('never-mounted', 'NeverMounted'),
   story('after-each-fails', 'AfterEachFails'),
+  story('unhandled', 'Unhandled'),
+  story('unhandled-and-failing', 'UnhandledAndFailing'),
+  story('unhandled-ignored', 'UnhandledIgnored'),
   story('after-each', 'AfterEach'),
   story('empty', 'Empty'),
   story('portaled', 'Portaled'),
@@ -87,6 +90,13 @@ type MountPlay = StoryContext & {
   step: (l: string, f: () => unknown) => Promise<void>;
 };
 let slowGate = Promise.withResolvers<undefined>();
+
+/** Errors outside the play function's own call stack, as the browser reports them. */
+function reportUnhandled(): void {
+  globalThis.dispatchEvent(new ErrorEvent('error', { error: new Error('from a handler') }));
+  globalThis.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'rejected' }));
+  globalThis.dispatchEvent(new ErrorEvent('error', { message: 'no error object' }));
+}
 
 const buttonStories: CsfModule = {
   default: {
@@ -168,6 +178,22 @@ const buttonStories: CsfModule = {
     afterEach: () => {
       throw new Error('afterEach failed');
     },
+  },
+  Unhandled: {
+    play: reportUnhandled,
+    afterEach: () => {
+      lifecycle.push('afterEach unhandled');
+    },
+  },
+  UnhandledAndFailing: {
+    play: () => {
+      reportUnhandled();
+      throw new Error('assertion failed');
+    },
+  },
+  UnhandledIgnored: {
+    parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
+    play: reportUnhandled,
   },
   AfterEach: {
     afterEach: [
@@ -373,23 +399,30 @@ describe('preview runtime', () => {
     ]);
   });
 
+  /** Waits for the page itself: how long 14 stories take depends on the machine's load. */
+  const docsRendered = async (count: number): Promise<void> => {
+    const deadline = Date.now() + 4000;
+    // oxlint-disable-next-line no-await-in-loop -- 描画が終わるまで順にポーリングする
+    while (posted('docsRendered').length < count && Date.now() < deadline) await flush(5);
+  };
+
   test('docs pages: generated, standalone markdown, and docs view mode of a story', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });
-    await flush(50);
+    await docsRendered(1);
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.hidden).toBe(false);
     expect(root().hidden).toBe(true);
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('.soroe-docs-desc strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
-    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(11);
+    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(14);
     expect(docs.querySelector('.soroe-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
     // Globals re-render the whole docs page.
     deliver({ type: 'setGlobals', globals: { grid: true } });
-    await flush(50);
+    await docsRendered(2);
     expect(posted('docsRendered')).toHaveLength(2);
 
     // "Open ↗" asks the manager to navigate.
@@ -530,6 +563,26 @@ describe('preview runtime', () => {
     expect(await runtime.test('button--after-each')).toMatchObject({ status: 'passed' });
     expect(lifecycle).toEqual(['afterEach without play', 'afterEach preview']);
   }, 15_000);
+
+  test('unhandled errors during play fail the story unless it ignores them', async () => {
+    lifecycle.length = 0;
+    const result = await runtime.test('button--unhandled');
+    expect(result).toMatchObject({ status: 'failed', play: 'failed' });
+    expect(result.error).toStartWith('Found 2 unhandled errors while running the play function.');
+    expect(result.error).toContain('from a handler');
+    expect(result.error).toContain('rejected');
+    // As in Storybook, afterEach does not run once the play has failed
+    expect(lifecycle).not.toContain('afterEach unhandled');
+
+    const both = await runtime.test('button--unhandled-and-failing');
+    expect(both.error).toStartWith('assertion failed\n\nFound 2 unhandled errors');
+    expect(await runtime.test('button--unhandled-ignored')).toMatchObject({ status: 'passed' });
+    // Not listening once play is over
+    posts = [];
+    reportUnhandled();
+    await flush();
+    expect(posted('playStatus')).toEqual([]);
+  });
 
   test('hot updates swap the module and ask the manager to select again', async () => {
     posts = [];

@@ -89,7 +89,7 @@ export async function writePreviewEntry(
     'const importers = {',
     ...targets.map(([rel, target, file]) => `  ${JSON.stringify(rel)}: ${importer(file, target)},`),
     '};',
-    `const preview = start({ renderer: __renderer, preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
+    `const preview = start({ renderer: __renderer, ${config.strictMode ? 'settings: { strictMode: true }, ' : ''}preview: __preview.default ?? __preview, importers, addons, features: ${JSON.stringify(config.features)}, hideFromAutodocs: ${JSON.stringify(Object.keys(config.tags).filter((t) => config.tags[t]?.hideFromAutodocs === true))} });`,
     // Bun's dev server swaps a saved story file (or its imports) in place instead of reloading the
     // page. Changed story files come through this accept, ones whose imports changed through their
     // own (src/storyHot.ts); it names its modules literally, and production builds drop it.

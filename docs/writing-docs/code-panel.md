@@ -47,6 +47,6 @@ export const HandWritten: Story = {
 };
 ```
 
-## Not yet supported
+## Hiding the tab
 
-`parameters.docs.codePanel` (hiding or showing the Code tab per story): the tab is always present.
+Set `parameters.docs.codePanel: false` on a story, a meta or the preview to leave out the Code tab.

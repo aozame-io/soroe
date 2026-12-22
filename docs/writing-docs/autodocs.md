@@ -130,6 +130,8 @@ docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in
 | `docs.description.story`     | Replaces a story's description                                          |
 | `docs.source`                | How source is shown ([Code panel](./code-panel.md))                     |
 | `docs.canvas.sourceState`    | `'shown'` opens "Show code", `'none'` removes it (`'hidden'`: closed)   |
+| `docs.story.inline`          | `false` renders the story in an iframe of its own (default `true`)      |
+| `docs.story.height`          | The story's minimum height, or its iframe's height (default `100px`)    |
 | `docs.theme`                 | The page's theme, for example `themes.dark` from `@soroe/soroe/theming` |
 | `docs.disable`               | Leaves the story off the page                                           |
 | `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                      |
@@ -142,4 +144,20 @@ To write the page yourself instead, create an MDX file with `<Meta of={…} />` 
 A custom page template (`parameters.docs.page`) works with React blocks, see
 [Doc blocks](./doc-blocks.md#your-own-blocks-in-react).
 
-**Not yet supported:** per-story `docs.story.inline` / `height`.
+Use an iframe for stories that need a page to themselves: `position: fixed` overlays, media queries,
+or styles that would leak into the docs page.
+
+```tsx file=src/components/Button.stories.tsx project=iframe
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = {
+  component: Button,
+  args: { label: 'Button' },
+  parameters: { docs: { story: { inline: false, height: '300px' } } },
+} satisfies Meta<typeof Button>;
+export default meta;
+
+export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
+```

@@ -19,7 +19,8 @@ import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../.
 import { highlightInto } from '../highlight';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
-import { h, markdownish, rendered } from './docsParts';
+import { frameStory, type StoryFrame } from './docsFrame';
+import { copyButton, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
@@ -44,6 +45,7 @@ type DocsParams = {
   disable?: unknown;
   subtitle?: unknown;
   canvas?: unknown;
+  story?: unknown;
 };
 
 /** `docs.canvas.sourceState` as Storybook: `'hidden'` (default), `'shown'` or `'none'`. */
@@ -110,7 +112,15 @@ function header(o: DocsOptions): HTMLElement {
   );
 }
 
-export type Section = { el: HTMLElement; mount: HTMLElement; prepared: PreparedStory } | undefined;
+export type Section =
+  | {
+      el: HTMLElement;
+      mount: HTMLElement;
+      prepared: PreparedStory;
+      /** The story is in an iframe of its own (`docs.story.inline: false`): not mounted here. */
+      framed: boolean;
+    }
+  | undefined;
 
 /** A button under a story (Storybook's `<Canvas additionalActions>`). */
 export type CanvasAction = { title: string; onClick: () => void };
@@ -123,24 +133,9 @@ export type SectionShow = {
   heading?: boolean;
   source?: boolean | 'open';
   actions?: readonly CanvasAction[];
+  /** Wins over `parameters.docs.story`. */
+  frame?: StoryFrame | undefined;
 };
-
-/** A "Copy" button for code (Storybook's source blocks have one). */
-export function copyButton(code: string, label = 'Copy'): HTMLButtonElement {
-  const button = h('button', { type: 'button', class: 'soroe-docs-copy' }, label);
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(code);
-      button.textContent = 'Copied';
-    } catch {
-      // No clipboard (an insecure page, or permission denied): nothing to show
-    }
-  };
-  button.addEventListener('click', () => {
-    void copy();
-  });
-  return button;
-}
 
 function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
   if (actions === undefined || actions.length === 0) return null;
@@ -175,6 +170,7 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
     o.onNavigate(s.id);
   });
   const mount = h('div', { class: 'soroe-docs-mount' });
+  const framed = frameStory(mount, s, params.story, show.frame);
   const layout = stringOr(prepared.parameters['layout'], 'padded');
   const el = h(
     'section',
@@ -189,7 +185,7 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
   const source =
     show.source ?? sourceShown(isRecord(params.canvas) ? params.canvas['sourceState'] : undefined);
   if (source !== false) void appendSource(el, o, s, prepared, source === 'open');
-  return { el, mount, prepared };
+  return { el, mount, prepared, framed };
 }
 
 /** "Show code" under a story; same rules as the Code panel (`parameters.docs.source`). */
@@ -221,8 +217,9 @@ export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
 
 export async function mountStory(
   o: DocsOptions,
-  { mount, prepared }: NonNullable<Section>,
+  { mount, prepared, framed }: NonNullable<Section>,
 ): Promise<Mounted | undefined> {
+  if (framed) return undefined;
   const context = createContext(
     prepared,
     o.withActions(prepared, prepared.initialArgs),
