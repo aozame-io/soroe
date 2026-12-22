@@ -2,14 +2,13 @@
 import type { StoryComponents } from './storyComponents';
 
 export const COMPONENT_FILE = /\.[cm]?[jt]sx?$/u;
-const transpiler = new Bun.Transpiler({ loader: 'tsx' });
 
 /**
- * The files that a story file imports, and which of them an import stands for. They are files of
+ * The files that a story file imports (`imports`: as written), and which of them an import stands for. They are files of
  * the project: also those behind an alias, or in another package of the workspace.
  */
 export function importedFiles(
-  src: string,
+  imports: readonly string[],
   dir: string,
   found: StoryComponents,
 ): { files: string[]; fileOf: (spec: string) => string | undefined } {
@@ -35,6 +34,6 @@ export function importedFiles(
     if (!known.has(spec)) known.set(spec, resolve(spec));
     return known.get(spec);
   };
-  const files = transpiler.scanImports(src).map(({ path }) => fileOf(path));
+  const files = imports.map((spec) => fileOf(spec));
   return { files: [...new Set(files)].filter((p): p is string => p !== undefined), fileOf };
 }

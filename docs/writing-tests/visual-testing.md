@@ -12,7 +12,7 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 ```
 
 Stories run in several browser pages at once, one fewer than the CPUs (as Storybook's test-runner
-does). Change it with `--maxWorkers <n>`.
+does; two on a machine with two CPUs). Change it with `--maxWorkers <n>`.
 
 ## Baselines
 

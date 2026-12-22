@@ -3,6 +3,8 @@
  * else the JSX component (imported, not declared in the file) whose name the title contains,
  * preferring the outermost one. Read from the source text.
  */
+import { relative } from 'node:path';
+
 import { matching, skipTrivia } from './source';
 
 type Binding = { spec: string; imported: string };
@@ -133,4 +135,30 @@ export function mainComponent(found: StoryComponents, fallbackTitle: string): st
     if ((depth.get(cur) ?? Infinity) < (depth.get(best ?? '') ?? Infinity)) best = cur;
   }
   return best;
+}
+
+type StoryText = {
+  src: string;
+  /** What it imports, as written (`./Button`). */
+  imports: string[];
+  found: StoryComponents;
+  main?: string | undefined;
+};
+
+const transpiler = new Bun.Transpiler({ loader: 'tsx' });
+
+/** By file: a build asks twice, for the docgen modules and for the manifests. */
+const storyTexts = new Map<string, StoryText>();
+
+/** What the text of the story file `story` says of the components it shows. */
+export async function readStory(root: string, story: string): Promise<StoryText> {
+  const src = await Bun.file(story).text();
+  const known = storyTexts.get(story);
+  if (known?.src === src) return known;
+  const found = storyComponents(src);
+  const rel = relative(root, story).replace(/(?:\.(?:story|stories))?\.[^.]+$/u, '');
+  const imports = [...new Set(transpiler.scanImports(src).map((i) => i.path))];
+  const read = { src, imports, found, main: mainComponent(found, rel) };
+  storyTexts.set(story, read);
+  return read;
 }
