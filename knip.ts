@@ -114,6 +114,8 @@ export default {
         'jsx/.soroe/preview.ts',
         'jsx/stories/*.stories.tsx',
         'jsx/runtime.*.ts',
+        // jsx/bunfig.toml の plugins からパスで読まれる
+        'jsx/preactPlugin.ts',
         'tests/fixtures/*.ts',
       ],
       project: ['**/*.{ts,tsx}'],

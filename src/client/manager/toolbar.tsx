@@ -1,0 +1,147 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #preact */
+/** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
+import type { ComponentChildren } from '#preact';
+import { Badge, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
+
+import type { GlobalType } from '../../types';
+import { t } from '../i18n';
+import type { App } from './app';
+import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
+import { openSelectedInEditor, selectedFile } from './openInEditor';
+import { getConfig, visibleTools, type ToolSpec } from './registry';
+import { shortcutLabel } from './shortcuts';
+import { feature, globalOf, state } from './state';
+import { copy } from './ui';
+import { iframeUrl } from './url';
+import { Shown } from './view';
+
+import s from './shell.module.css';
+
+function GlobalPicker({ app, name, type }: { app: App; name: string; type: GlobalType }) {
+  const tb = type.toolbar;
+  if (tb === undefined) return null;
+  const { value: current, locked } = globalOf(name);
+  const items = tb.items.map((it) => (typeof it === 'string' ? { value: it, title: it } : it));
+  return (
+    <ToolSelect
+      label={tb.title ?? name}
+      title={locked ? t('Set by this story (globals)') : type.description}
+      showLabel={tb.title !== undefined}
+      items={items.map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
+      value={JSON.stringify(current)}
+      disabled={locked}
+      onChange={(v) => {
+        const value: unknown = JSON.parse(v);
+        app.setGlobals({ [name]: value });
+      }}
+    />
+  );
+}
+
+/** What a registered tool shows; nothing when it throws. */
+function contentOf(tool: ToolSpec, app: App): ReturnType<ToolSpec['render']> {
+  try {
+    return tool.render(app.context());
+  } catch (error) {
+    console.error(`[soroe] tool "${tool.id}" failed to render`, error);
+    return null;
+  }
+}
+
+function Tools({ app, area }: { app: App; area: 'start' | 'end' }) {
+  return visibleTools(app.context(), area).flatMap((tool) => {
+    const content = contentOf(tool, app);
+    return (Array.isArray(content) ? content : [content]).map((item, i) => (
+      <Shown key={`${tool.id} ${String(i)}`} content={item} />
+    ));
+  });
+}
+
+/** A core toolbar button, unless `setConfig({ toolbar: { <id>: { hidden: true } } })` hides it. */
+function Core({ id, children }: { id: string; children: ComponentChildren }) {
+  return getConfig().toolbar?.[id]?.hidden === true ? null : children;
+}
+
+export function Toolbar({ app }: { app: App }) {
+  const story = state.viewMode !== 'docs';
+  const sidebarShown = state.sidebarOpen && !state.fullscreen;
+  return (
+    <>
+      <Core id="sidebar">
+        <ToolButton
+          icon="sidebar"
+          label={`${t('Toggle sidebar')} [${shortcutLabel('toggleNav')}]`}
+          onClick={() => toggleSidebar(app)}
+          active={sidebarShown}
+        />
+        <ToolSeparator />
+      </Core>
+      <Tools app={app} area="start" />
+      {feature('toolbars')
+        ? Object.entries(state.globalTypes).map(([name, type]) => (
+            <GlobalPicker key={name} app={app} name={name} type={type} />
+          ))
+        : null}
+      <span class={s['spacer']} />
+      {story && state.renderMs !== undefined ? (
+        <Core id="renderTime">
+          <span title={t('Render time')}>
+            <Badge>{`${String(state.renderMs)} ms`}</Badge>
+          </span>
+        </Core>
+      ) : null}
+      <Tools app={app} area="end" />
+      <Core id="remount">
+        <ToolButton
+          icon="reload"
+          label={`${t('Remount component')} [${shortcutLabel('remount')}]`}
+          onClick={() => app.post({ type: 'rerun' })}
+        />
+      </Core>
+      <Core id="fullscreen">
+        <ToolButton
+          icon="expand"
+          label={`${t('Go full screen')} [${shortcutLabel('fullScreen')}]`}
+          onClick={() => toggleFullscreen(app)}
+          active={state.fullscreen}
+        />
+      </Core>
+      <Core id="eject">
+        <ToolButton
+          icon="external"
+          label={t('Open canvas in new tab')}
+          onClick={() => {
+            globalThis.open(iframeUrl(), '_blank');
+          }}
+        />
+      </Core>
+      <Core id="copy">
+        <ToolButton
+          icon="link"
+          label={t('Copy link')}
+          onClick={() => void copy(location.href, t('Link copied'))}
+        />
+      </Core>
+      {selectedFile() === undefined ? null : (
+        <Core id="open-in-editor">
+          <ToolButton
+            icon="editor"
+            label={`${t('Open in editor')} [${shortcutLabel('openInEditor')}]`}
+            onClick={openSelectedInEditor}
+          />
+        </Core>
+      )}
+      {story ? (
+        <Core id="addons">
+          <ToolButton
+            icon="panel"
+            label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
+            onClick={() => togglePanel(app)}
+            active={state.panelOpen}
+          />
+        </Core>
+      ) : null}
+    </>
+  );
+}

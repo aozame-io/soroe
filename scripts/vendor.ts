@@ -225,7 +225,7 @@ export declare function postcssImport(options: {
   // (tests/managerTypes.test.ts), so its declarations are not copied
   await writeFile(
     join(OUT, 'preact.d.ts'),
-    "export * from 'preact';\nexport * from 'preact/jsx-runtime';\n",
+    "export * from 'preact';\nexport * from 'preact/hooks';\nexport * from 'preact/jsx-runtime';\n",
   );
   const dirs = new Set([...testing, ...markdown, ...postcss, ...preact]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));

@@ -1,38 +1,19 @@
 /** Addons panel below the canvas: one tab per registered panel, and the active panel's view. */
-import { badge, dot, errorBox, tab } from '#ui';
+import { jsx, render } from '#preact';
+import { errorBox } from '#ui';
 
 import type { App } from './app';
 import { applyLayout } from './layout';
-import { PLAY_TONES } from './playTones';
-import { visiblePanels, type PanelSpec } from './registry';
-import { state, store } from './state';
+import { PanelTabs } from './panelTabs';
+import { visiblePanels } from './registry';
+import { state } from './state';
 import { panelBody, panelTabs } from './ui';
-
-function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
-  const ctx = app.context();
-  const count = panel.badge?.(ctx);
-  const status = panel.status?.(ctx);
-  return tab(
-    active,
-    {
-      'data-panel': panel.id,
-      onClick: () => {
-        state.panelTab = panel.id;
-        store.set('panelTab', panel.id);
-        app.renderPanel();
-      },
-    },
-    typeof panel.title === 'function' ? (panel.title() ?? panel.id) : panel.title,
-    count === undefined || count === 0 || count === '' ? null : badge(String(count)),
-    status === undefined ? null : dot(PLAY_TONES[status]),
-  );
-}
 
 export function renderPanel(app: App): void {
   const ctx = app.context();
   const panels = visiblePanels(ctx);
   const active = panels.find((p) => p.id === state.panelTab) ?? panels[0];
-  panelTabs.replaceChildren(...panels.map((p) => tabButton(app, p, p === active)));
+  render(jsx(PanelTabs, { app, panels, active }), panelTabs);
   state.activePanel = active?.id;
   applyLayout(app);
   if (active === undefined) {

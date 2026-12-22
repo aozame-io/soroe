@@ -20,7 +20,14 @@ coverageSkipTestFiles = true
 pathIgnorePatterns = ["examples/**", "e2e/**", "bench/**"]
 # 試験が一時ディレクトリに作るプロジェクトの設定ファイルなども数えない（src/ 以外はすべて外す）。
 # vendor/ は同梱したほかのライブラリ（scripts/vendor.ts）なので数えない
-coveragePathIgnorePatterns = ["tests/**", "examples/**", "../**", "node_modules/**", "vendor/**"]
+coveragePathIgnorePatterns = [
+  "tests/**",
+  "packages/*/tests/**",
+  "examples/**",
+  "../**",
+  "node_modules/**",
+  "vendor/**",
+]
 coverageReporter = ["text", "lcov"]
 coverageDir = "coverage"
 # 試験はコンパイルのキャッシュ（node_modules/.cache/soroe/compile）を使わない。前の実行の結果で

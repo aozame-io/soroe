@@ -2,13 +2,12 @@
 /** @jsxImportSource #preact */
 /** The sidebar tree (its data is made in sidebarData.ts, its rows in sidebarRow.tsx). */
 import { Component } from '#preact';
-import { empty } from '#ui';
+import { Empty } from '#ui/jsx';
 
 import { sanitize } from '../../csf';
 import { t } from '../i18n';
 import { Row, type SidebarRows } from './sidebarRow';
 import { isRoot, type TreeNode } from './sidebarTree';
-import { Dom } from './view';
 
 import s from './tree.module.css';
 
@@ -91,13 +90,11 @@ export function Sidebar(props: TreeProps) {
   const nodes = shown(p.tree, p);
   if (nodes.length === 0)
     return (
-      <Dom
-        node={empty(
-          p.matches === null
-            ? t('No stories found. Check the "stories" globs in your config.')
-            : t('No stories match your search.'),
-        )}
-      />
+      <Empty>
+        {p.matches === null
+          ? t('No stories found. Check the "stories" globs in your config.')
+          : t('No stories match your search.')}
+      </Empty>
     );
   const rules = { showRoots: p.options?.showRoots, plainGroups: p.plainGroups };
   return (
