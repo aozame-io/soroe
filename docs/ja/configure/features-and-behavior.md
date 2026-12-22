@@ -65,6 +65,22 @@ addons.setConfig({ locale: 'ja' });
 選んだ言語は次に開いたときもブラウザに残ります。`globals=` にロケールを書いたリンクと、自分でロケールを決めている
 ストーリーは、この設定より優先されます。
 
+ユーザーが選ぶまで、コンポーネントはプロジェクトの既定の言語で表示されます。最初からブラウザの言語で表示するには、
+`componentLocale` を設定します（0.1.0-alpha.4 より後に追加）。
+
+```ts file=.soroe/manager.ts project=component-locale
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ componentLocale: 'browser' });
+```
+
+初めて開いたときに、登録されている言語のうちブラウザの言語に最も近いものを使います。たとえばブラウザが `en-GB` で、
+登録が `en-US` だけなら `en-US` になります。ただし、繁体字中国語の人に簡体字中国語は出しません。近い言語が無ければ、
+プロジェクトの既定の言語のままです。設定ページには**自動**が加わります。リンクには必ず言語が入るので、
+誰が開いても同じ表示になります。テストとスクリーンショットは、カタログの画面を通さずにストーリーを開くので、言語は
+変わりません。play 関数で特定の言語の文字を探すストーリーには、`globals: { locale: 'en' }` のように言語を指定して
+ください。カタログでは、見ている人の言語でも play 関数が動くためです。
+
 **Storybook との違い**: Storybook の UI は英語だけで、コンポーネント用の設定もありません。
 
 ## テーマ {#theme}
@@ -103,4 +119,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 150879c28d4e -->
+<!-- translated from: 63936c21fb8f -->

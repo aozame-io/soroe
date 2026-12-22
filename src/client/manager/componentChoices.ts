@@ -3,8 +3,10 @@
  * ordinary globals, as in the toolbar and the URL; what is chosen in the settings is also kept in the
  * browser for the next visit. A link that names a global wins over it.
  */
+import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
 import { isRecord } from '../../guards';
 import type { Globals } from '../../types';
+import { getConfig } from './registry';
 import { state } from './state';
 import { store } from './store';
 
@@ -18,26 +20,46 @@ function saved(): Record<string, unknown> {
   return isRecord(value) ? value : {};
 }
 
-/** Keeps a choice for the next visit. The project's own value (or undefined) means no choice. */
-export function keepChoice(name: string, value: unknown): void {
-  const { [name]: _, ...rest } = saved();
-  const own = value === undefined || sameValue(value, state.initialGlobals[name]);
-  store.set(KEY, own ? rest : { ...rest, [name]: value });
-}
+/** Without a choice, the components' language follows the browser (`setConfig({ componentLocale })`). */
+export const followsBrowser = (name: string): boolean =>
+  name === LOCALE_GLOBAL && getConfig().componentLocale === 'browser';
 
-/** For the toolbar: changes a kept choice, so that the next visit does not bring back an older one. */
-export function updateChoice(name: string, value: unknown): void {
-  if (Object.hasOwn(saved(), name)) keepChoice(name, value);
+/** Whether the user chose a value for this global. */
+export const hasChoice = (name: string): boolean => Object.hasOwn(saved(), name);
+
+export function forgetChoice(name: string): void {
+  const { [name]: _, ...rest } = saved();
+  store.set(KEY, rest);
 }
 
 /**
- * The kept choice of a global, when it is one of `options` (another project on the same address may
- * have saved it) and nothing else has set the global yet.
+ * Keeps a choice for the next visit. The project's own value (or undefined) means no choice, except
+ * where the browser would otherwise decide.
  */
-export function choiceToRestore(name: string, options: readonly unknown[]): Globals {
+export function keepChoice(name: string, value: unknown): void {
+  const own = sameValue(value, state.initialGlobals[name]) && !followsBrowser(name);
+  if (value === undefined || own) forgetChoice(name);
+  else store.set(KEY, { ...saved(), [name]: value });
+}
+
+/**
+ * For the toolbar: changes a kept choice, so that the next visit does not bring back an older one.
+ * Where the browser decides without one, every pick is a choice.
+ */
+export function updateChoice(name: string, value: unknown): void {
+  if (hasChoice(name) || followsBrowser(name)) keepChoice(name, value);
+}
+
+/** The kept choice of a global, when it is one of `options`: another project on the same address may have saved it. */
+export function keptChoice(name: string, options: readonly unknown[]): Globals {
   const value: unknown = saved()[name];
+  return value !== undefined && options.some((o) => sameValue(o, value)) ? { [name]: value } : {};
+}
+
+/** The kept choice, for options that are known late: only while nothing else has set the global. */
+export function choiceToRestore(name: string, options: readonly unknown[]): Globals {
   const current: unknown = state.globals[name];
   const untouched = current === undefined || sameValue(current, state.initialGlobals[name]);
-  if (value === undefined || !untouched || sameValue(value, current)) return {};
-  return options.some((o) => sameValue(o, value)) ? { [name]: value } : {};
+  const kept = keptChoice(name, options);
+  return untouched && !sameValue(kept[name], current) ? kept : {};
 }

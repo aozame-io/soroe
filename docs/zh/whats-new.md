@@ -17,10 +17,11 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 下一个版本 {#next-release}
+## 0.1.0-alpha.4 之后 {#after-010-alpha4}
 
 尚未发布到 npm：
 
+- 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML、CSS 和 JavaScript 功能
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
 
@@ -143,4 +144,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 943a10f35a14 -->
+<!-- translated from: 8dbd55be896e -->

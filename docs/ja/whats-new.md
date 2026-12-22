@@ -20,10 +20,12 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 次のリリース {#next-release}
+## 0.1.0-alpha.4 より後 {#after-010-alpha4}
 
 まだ npm にはありません:
 
+- [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
+  `componentLocale: 'browser'` で合わせます
 - [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML・CSS・JavaScript の機能を、
   パネルに並べる
 - アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
@@ -158,4 +160,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 943a10f35a14 -->
+<!-- translated from: 8dbd55be896e -->

@@ -17,7 +17,7 @@ const meta = {
       steps: [
         'Theme menu: Indigo, Forest or Sunset.',
         'Sun / moon button: the catalog and the shop turn dark together.',
-        'Locale menu: Japanese, or Arabic, which also turns the page right to left.',
+        'Locale menu: Japanese, Chinese, or Arabic, which also turns the page right to left.',
         'Viewport menu: look at it on a phone, and rotate it.',
       ],
       docs: 'essentials/themes',
@@ -33,6 +33,8 @@ export const Japanese: Story = { globals: { locale: 'ja' } };
 export const ArabicRightToLeft: Story = { globals: { locale: 'ar' } };
 export const Phone: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
 export const FilterAndAdd: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
   play: async ({ args, canvas, step, userEvent }) => {
     await step('Show the dark roasts only', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Dark' }));
