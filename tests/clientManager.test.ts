@@ -796,7 +796,7 @@ describe('manager', () => {
     expect($$('.soroe-leaf').map((a) => a.textContent)).not.toContain('Success');
 
     const search = $('.soroe-search', 'input');
-    search.value = 'status';
+    search.value = 'badge/success';
     change(search, 'input');
     await flush(100);
     expect($$('.soroe-leaf').map((a) => a.textContent)).toEqual(['Success']);
@@ -812,7 +812,7 @@ describe('manager', () => {
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
     // Back to the story the following tests expect.
-    search.value = 'status';
+    search.value = 'badge/success';
     change(search, 'input');
     await flush(100);
     key('Enter', {}, search);
@@ -829,9 +829,10 @@ describe('manager', () => {
     // Top-level groups are section headers (Storybook's showRoots); composed catalogs stay branches.
     expect($$('.soroe-root-label').map((b) => b.textContent)).toEqual(['Components']);
     expect($$('.soroe-branch').map((b) => b.textContent)).toEqual([
+      // titles without a group come before the roots, composed catalogs after them
+      'Intro',
       'Button',
       'Badge',
-      'Intro',
       'Design',
       'Card',
     ]);
@@ -840,13 +841,16 @@ describe('manager', () => {
   test('keyboard shortcuts (Storybook defaults), also forwarded from the preview', () => {
     const selected = (): string | undefined => $('.soroe-leaf.is-selected').dataset['id'];
     const start = selected();
-    key('ArrowRight', { altKey: true });
-    expect(selected()).not.toBe(start);
     key('ArrowLeft', { altKey: true });
+    expect(selected()).not.toBe(start);
+    key('ArrowRight', { altKey: true });
     expect(selected()).toBe(start);
-    key('ArrowDown', { altKey: true });
-    expect(selected()).toBe('intro--welcome');
     key('ArrowUp', { altKey: true });
+    expect(selected()).toStartWith('components-button--');
+    key('ArrowUp', { altKey: true });
+    expect(selected()).toBe('intro--welcome');
+    key('ArrowDown', { altKey: true });
+    key('ArrowDown', { altKey: true });
     expect(selected()).toBe('components-badge--success');
 
     key('k', { code: 'KeyK', metaKey: true });

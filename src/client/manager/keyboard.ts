@@ -12,6 +12,7 @@ import {
   toggleToolbar,
 } from './layout';
 import { openSelectedInEditor } from './openInEditor';
+import { rootRules } from './refs';
 import { findShortcut, getConfig } from './registry';
 import { openRowMenu } from './rowMenu';
 import { closeSettings, isSettings, openSettings } from './settings';
@@ -27,7 +28,7 @@ import tree from './tree.module.css';
 function visibleLeaves(): IndexEntry[] {
   const index = sidebarIndex();
   const matches = filterEntries(index, state.query);
-  return leafOrder(index).filter((e) => matches === null || matches.has(e.id));
+  return leafOrder(index, rootRules()).filter((e) => matches === null || matches.has(e.id));
 }
 
 /** Alt+←/→: previous / next story in sidebar order. */

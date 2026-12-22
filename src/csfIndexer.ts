@@ -1,5 +1,5 @@
 /** Reads CSF files without running them: the indexer that is always there. */
-import { isExportStory, sanitize, storyNameFromExport, toId } from './csf';
+import { inNamedOrder, isExportStory, sanitize, storyNameFromExport, toId } from './csf';
 import { topLevelProps } from './csfObject';
 import {
   exportPosition,
@@ -13,6 +13,7 @@ import {
   matchStoryFilter,
   matchStringArray,
   metaPosition,
+  namedExportsOrder,
   storyHasPlay,
 } from './csfSource';
 import type { Indexer, IndexInput } from './define';
@@ -76,24 +77,24 @@ export function analyzeCsf(
     excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),
   };
   const tests = findStoryTests(code);
-  const stories = exports
+  const inFile = exports
     .filter((key) => isExportStory(key, metaFilter))
-    .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
-    .map((exportName) => {
-      const source = extractStorySource(code, exportName);
-      return {
-        exportName,
-        name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
-        source,
-        description: jsDocBefore(code, exportPosition(code, exportName)),
-        // Storybook adds `play-fn` to stories with a play function (the meta's counts for all).
-        tags: [
-          ...findStoryTags(code, exportName),
-          ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
-        ],
-        tests: tests.get(exportName) ?? [],
-      };
-    });
+    .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b));
+  const stories = inNamedOrder(inFile, namedExportsOrder(code)).map((exportName) => {
+    const source = extractStorySource(code, exportName);
+    return {
+      exportName,
+      name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
+      source,
+      description: jsDocBefore(code, exportPosition(code, exportName)),
+      // Storybook adds `play-fn` to stories with a play function (the meta's counts for all).
+      tags: [
+        ...findStoryTags(code, exportName),
+        ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
+      ],
+      tests: tests.get(exportName) ?? [],
+    };
+  });
   const title = matchString(metaSrc, 'title');
   return {
     title: titleOf(relPath, titleSpecs, title),

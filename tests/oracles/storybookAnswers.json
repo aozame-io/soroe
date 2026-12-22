@@ -1,0 +1,4180 @@
+{
+  "storybook": "11.0.7",
+  "files": ["./3", "./1", "./4", "./0", "./2"],
+  "ids": [
+    ["𘲙İ>𝚀ዝ한⑳𖧳", "🮴^∯", "𘲙i̇-𝚀ዝ한⑳𖧳--🮴-∯"],
+    ["ß𖢺ᕼ", "⋐ﮟ\\<;@ßપ", "ß𖢺ᕼ--⋐ﮟ-ßપ"],
+    ["", "_𛈏’(•.ß", null],
+    ["+", "İ", null],
+    ["-ꔻꀈ", "`$ꔠ@ꔱ*𝅘𝅥𝅲•", "ꔻꀈ--ꔠ-ꔱ-𝅘𝅥𝅲•"],
+    ["ꓚﭢ🢒𜽟⣧bဍ<<#", "𔓖通", "ꓚﭢ🢒𜽟⣧bဍ--𔓖通"],
+    [",𖣋𝐥ŉ", ")İ1ᑸ𓉵=ᱳꂩ", "𖣋𝐥ŉ--i̇1ᑸ𓉵-ᱳꂩ"],
+    ["<ⴁ%♉,K@😀/", "\"ᴅ𝆺𝅥𝅮", "ⴁ-♉-k-😀--ᴅ𝆺𝅥𝅮"],
+    ["•É𖪺𑼌ꆂ", "ボ𘠟K1!^⿐K", "•é𖪺𑼌ꆂ--ボ𘠟k1-⿐k"],
+    [")𐃚⿵ựꁸ😀⡋𐰋𑴥[", "&𝟦", "𐃚⿵ựꁸ😀⡋𐰋𑴥--𝟦"],
+    ["🜍*ᵇ~ボ❏-", "ṛ💋^😀⣿1ß&", "🜍-ᵇ-ボ❏--ṛ💋-😀⣿1ß"],
+    ["𖦐/𝆺𝅥𝅯", "(⳽", "𖦐-𝆺𝅥𝅯--⳽"],
+    ["㉢ᚊ;;ἧÉ𐔔;й", "?!%!?ᱭ𔔓]@徭", "㉢ᚊ-ἧé𐔔-й--ᱭ𔔓-徭"],
+    ["ボ`1", "+𑂫^1ꖤ", "ボ-1--𑂫-1ꖤ"],
+    ["ꮯ^", "∃Ƶaſ🠥", "ꮯ--∃ƶaſ🠥"],
+    ["", "𐚶<!>🈧(╼𝞖ꡪ", null],
+    ["•\"(🠑", "–Ꜧꗖ%ϔ👶", "•-🠑--ꜧꗖ-ϔ👶"],
+    ["ત", "—+ß꧁鷺#", "ત--ß꧁鷺"],
+    [".–✩^溺0•", "𒊓ſ\"𑙠–ಣ>𒇖한ſ", "✩-溺0•--𒊓ſ-𑙠-ಣ-𒇖한ſ"],
+    ["ꕯ𜾭Ῡ", "", "ꕯ𜾭ῡ"],
+    ["É;恵!⒲,--", "𐿮>$𞴕,=(’a.", "é-恵-⒲--𐿮-𞴕-a"],
+    ["ầﳯㆴ𘰛𛰿𐑿ㄅ𝌭", "|(ⓤ", "ầﳯㆴ𘰛𛰿𐑿ㄅ𝌭--ⓤ"],
+    ["𘱁••", "=@'Ꚍ𛉤⨼ⳕ⑶", "𘱁••--ꚍ𛉤⨼ⳕ⑶"],
+    ["", " ꔘ◌⣢’ǟ𔒪", null],
+    ["•Z\"ᜠ𘱓ὑ)@", "ꌯ•/ 𞴇Ⴁ𐪌𞠼–", "•z-ᜠ𘱓ὑ--ꌯ•-𞴇ⴁ𐪌𞠼"],
+    ["ठ'𝥩9", "\\𝚈)𐢉/[", "ठ-𝥩9--𝚈-𐢉"],
+    ["", ":_%((𝅘𝅥𝅲¿", null],
+    ["%ᾶ𐡯", "₋", "ᾶ𐡯--₋"],
+    ["<🬨𞠑_⽢𝖾", "Z𑼦 ~ﰄ", "🬨𞠑-⽢𝖾--z𑼦-ﰄ"],
+    ["1=", "😀", "1--😀"],
+    [")", "ﵐa~.𝚉𖣰𖼤", null],
+    ["’ ’𛂶.$𐊁", ",𖥍፦a漣Ŵ}𐡨", "𛂶-𐊁--𖥍፦a漣ŵ-𐡨"],
+    ["⺌🮬—ꀆፃ⫣ß𓌃", "!𝖀𐴵𑤁", "⺌🮬-ꀆፃ⫣ß𓌃--𝖀𐴵𑤁"],
+    ["𒉎—𓄿$𛊌,|♧/", "ſ𘲪?𒄗:0]\"𐇶", "𒉎-𓄿-𛊌-♧--ſ𘲪-𒄗-0-𐇶"],
+    [".\\꧆", "𓇡[Ｊ", "꧆--𓇡-ｊ"],
+    ["$", "⥈¿{𛀀", null],
+    ["9ſݻß🔩⨠—𘯣 ", "^𐧰", "9ſݻß🔩⨠-𘯣--𐧰"],
+    ["ꭻ𘭄É)Ç}", "¿ –})🍽𝅘𝅥𝅮", "ꭻ𘭄é-ç--🍽𝅘𝅥𝅮"],
+    ["𝤄,=𐎬=~&𒊭", "¿#bﷰ{[𐡆", "𝤄-𐎬-𒊭--bﷰ-𐡆"],
+    ["🀔.𔐗*𝓧𒑍É𘥯:", "", "🀔-𔐗-𝓧𒑍é𘥯"],
+    ["0(0 ", "ß", "0-0--ß"],
+    ["", "⤲]𔕯", null],
+    ["ボ", "?ꬑ", "ボ--ꬑ"],
+    ["𝅘𝅥~}", "b𑖓𐰥𐒿", "𝅘𝅥--b𑖓𐰥𐓧"],
+    ["'Ὂ", "[𑄄", "ὂ--𑄄"],
+    ["=𝜦", "-É(", "𝜦--é"],
+    ["`ꫩ𒀼\"–ꆙ", "’=𞠴𑐕𑿂װ~_K}", "ꫩ𒀼-ꆙ--𞠴𑐕𑿂װ-k"],
+    ["𐢇ꤖ𒿱İ", " Q?ⶎ㏷", "𐢇ꤖ𒿱i̇--q-ⶎ㏷"],
+    ["aZ", "𑵻通9𘫅𝅘𝅥𝅯.周#😀'", "az--𑵻通9𘫅𝅘𝅥𝅯-周-😀"],
+    ["\",𐲂𖪦Z+њ𝒚&#", "}𝆺𝅥𝅯", "𐳂𖪦z-њ𝒚--𝆺𝅥𝅯"],
+    ["🩆a例!𓈝$𐲑", "ꤚ😀9]", "🩆a例-𓈝-𐳑--ꤚ😀9"],
+    ["Ǔ𐼼𐙞.", "É♳👷𝟧𖧮𒉥ꑴ🩥?𐧩", "ǔ𐼼𐙞--é♳👷𝟧𖧮𒉥ꑴ🩥-𐧩"],
+    ["𑂚1", "*", null],
+    ["ठ0", ";{▂", "ठ0--▂"],
+    [".𛆬*㎕)Q🖶", "👪$]߉𑱿한K>𖪴", "𛆬-㎕-q🖶--👪-߉𑱿한k-𖪴"],
+    ["ꌝ", "•)", "ꌝ--•"],
+    ["—𐽃ẗ₿", "+|+ᶆ𝆄ນ⤮", "𐽃ẗ₿--ᶆ𝆄ນ⤮"],
+    ["9한﵈𘲇", "", "9한﵈𘲇"],
+    ["𝑙<ゎ~?", "𝔦🤅İπ", "𝑙-ゎ--𝔦🤅i̇π"],
+    ["𓎑ཛｐ_:𝅘𝅥𝅯𞥔$+", "(", null],
+    ["Ệ𖥖%", "]ß⚞𝈛", "ệ𖥖--ß⚞𝈛"],
+    ["📬", " ꭃ<!", "📬--ꭃ"],
+    ["=𘯯@PÉ;😀\"한)", "İỮ($𛲓", "𘯯-pé-😀-한--i̇ữ-𛲓"],
+    ["@真𒅔9ᓲᧈ,`.", "𒐇>한𒆺:", "真𒅔9ᓲᧈ--𒐇-한𒆺"],
+    ["İ", "¿𝅘𝅥𝅰=)😧", "i̇--𝅘𝅥𝅰-😧"],
+    ["*৶$^한", "𞟻𐅾𓆋한Z🄵𐐉⥦ꊈ", "৶-한--𞟻𐅾𓆋한z🄵𐐱⥦ꊈ"],
+    ["ꕝ𑒌", "𝆹𝅥𝅮\"\"𐎿[", "ꕝ𑒌--𝆹𝅥𝅮-𐎿"],
+    ["尢", "𝣌噑9>,🡹Ｈ>", "尢--𝣌噑9-🡹ｈ"],
+    ["", ";🫅[ⓦ⽔ㇼ⥅a;", null],
+    ["!] 憎\"𛆒Ꝯ,", "𐛄~%|", "憎-𛆒ꝯ--𐛄"],
+    ["–𐎑 ❑", "_", null],
+    ["b┴", "•🪸𓋠ඏ(>Z’$", "b┴--•🪸𓋠ඏ-z"],
+    ["$", "𑅫㌛⇔|ᡠ🬲▢&^", null],
+    ["𐦏İ⊿!", ")", null],
+    ["", ">𐑗Qᙵ𒄅|:備䚾", null],
+    ["{", " 🀎\\]ⱏ,,", null],
+    ["𝈴輪𔗞𠘺Qﻊ–Q", "]𛰜;Q•:•𐋡﹍𑼖", "𝈴輪𔗞𠘺qﻊ-q--𛰜-q•-•𐋡﹍𑼖"],
+    ["ਝ\\@• 𐺍(:💇", "𞢐ན ", "ਝ-•-𐺍-💇--𞢐ན"],
+    ["", "Zꈨ", null],
+    ["bꔹ", "⫔ボ-\\", "bꔹ--⫔ボ"],
+    ["ſ|戴", "╲É&1•🚽aİ*", "ſ-戴--╲é-1•🚽ai̇"],
+    ["通", "#¿𒓨𐠅&🕷}+🉇", "通--𒓨𐠅-🕷-🉇"],
+    ["𖦫", "İ👤𐙆]ꂶṈ?𖤛", "𖦫--i̇👤𐙆-ꂶṉ-𖤛"],
+    ["", "+1b", null],
+    ["𑂜~b🫡𝅘𝅥𝅰-ꊳ⤾", "𞓢", "𑂜-b🫡𝅘𝅥𝅰-ꊳ⤾--𞓢"],
+    ["𝆺𝅥𝅯", "𘟷", "𝆺𝅥𝅯--𘟷"],
+    ["", "", null],
+    ["𓅈", "𑋜𑌗’通ൽᱺ+?", "𓅈--𑋜𑌗-通ൽᱺ"],
+    ["—Z\\¿?)", "𘧋ᴆꈡꐍ(!", "z--𘧋ᴆꈡꐍ"],
+    ["꣹", "ꭴ🛞ﻞ𐾳Z—:", "꣹--ꭴ🛞ﻞ𐾳z"],
+    ["[✸+|{`𝡤&", "~`", null],
+    ["", "𑀷^", null],
+    ["ﳠ⫂+?~", "'𓄩:9=", "ﳠ⫂--𓄩-9"],
+    ["𝆺𝅥𝅯=/", "𐚬𝜲通Qꉓ•^", "𝆺𝅥𝅯--𐚬𝜲通qꉓ•"],
+    ["", "꜐}⡭ࣉ🙧", null],
+    ["", "_(*𞲊", null],
+    ["⛄𒆦>ꈻ殮𓉠𑦬ꆡ1\"", "𐏂&–🖪ボ𑆇😀𞢓", "⛄𒆦-ꈻ殮𓉠𑦬ꆡ1--𐏂-🖪ボ𑆇😀𞢓"],
+    ["ボ≈𔐡ꡖ", "ÉZİເﴂ*🩑", "ボ≈𔐡ꡖ--ézi̇ເﴂ-🩑"],
+    ["😀=𝐩9𘠢ҏ𝒌६É<", "㊫}𖠫QK", "😀-𝐩9𘠢ҏ𝒌६é--㊫-𖠫qk"],
+    [";𖤃\\▫!;", "𐧤K*|𓇍Ṯ", "𖤃-▫--𐧤k-𓇍ṯ"],
+    ["ⶑ免ꑝ,.,;༥%", "a𠣞[𐒀/", "ⶑ免ꑝ-༥--a𠣞-𐒀"],
+    ["🦒", "É}ۼ'ᐜ𔔉", "🦒--é-ۼ-ᐜ𔔉"],
+    ["$ꁤ$𑑏𞹛?ſ ᜈ", "`•ᢉタ%%𓀵😀", "ꁤ-𑑏𞹛-ſ-ᜈ--•ᢉタ-𓀵😀"],
+    ["*🫔 ^𝤍𝒊𝍱𐬣’", "}99|📹𞲦", "🫔-𝤍𝒊𝍱𐬣--99-📹𞲦"],
+    ["", "𑤂_\"¿", null],
+    ["Ⳏ", "𝍖~𝖀Ꮲ℩", "ⳏ--𝍖-𝖀ꮲ℩"],
+    ["𒐊🥂•ꚋᖮ😀", "", "𒐊🥂•ꚋᖮ😀"],
+    ["@Kඑꭗ", "ᥠK@\"", "kඑꭗ--ᥠk"],
+    ["!є", "Ë,", "є--ë"],
+    ["ᖬ𥘦®>", "Ճ|𝂔𘥄Ԋ𞤐ᮆ", "ᖬ𥘦®--ճ-𝂔𘥄ԋ𞤲ᮆ"],
+    ["இဝ|ſ$", "", "இဝ-ſ"],
+    ["한@", "🌷🮾📼0🙐b`𓃶", "한--🌷🮾📼0🙐b-𓃶"],
+    ["𝥮𝄒.!𖥒`", "𐭏.㍿𛈞?𑿮ボ=𖡭#", "𝥮𝄒-𖥒--𐭏-㍿𛈞-𑿮ボ-𖡭"],
+    ["%}!_=ב", "(Q", "ב--q"],
+    ["ꀄZ,", "𒂨0(", "ꀄz--𒂨0"],
+    ["Ō⛎𐐑", "{Z1]👳𝀩ᎄ𖢛ᕶ[", "ō⛎𐐹--z1-👳𝀩ᎄ𖢛ᕶ"],
+    ["➶Ӵ/*", "+_", null],
+    ["a里Q>ꇓ+⽟@", "@", null],
+    ["♣𞄄$Ὥ`%𞸏⑄", "*~Ợ/,👎•", "♣𞄄-ὥ-𞸏⑄--ợ-👎•"],
+    ["𝞈ᵅ𝈭𑒖Zॶ", "^한🖚¿ἄ🙌&ßZ", "𝞈ᵅ𝈭𑒖zॶ--한🖚-ἄ🙌-ßz"],
+    ["ﲙ한,𛆞9⍋𐖬", "⢃:+", "ﲙ한-𛆞9⍋𐖬--⢃"],
+    ["𔖽ⱳ", "", "𔖽ⱳ"],
+    ["ย!)+/💼'", "𞓫&Z=", "ย-💼--𞓫-z"],
+    ["🃌𐳂", "!劉|🪸•", "🃌𐳂--劉-🪸•"],
+    ["𐬛;𝌼ࠁ9]𐹣", "𝙟ﺥ", "𐬛-𝌼ࠁ9-𐹣--𝙟ﺥ"],
+    [",ꨧQ𓆇", "⸓:#ι'ሓ𑂫\\", "ꨧq𓆇--⸓-ι-ሓ𑂫"],
+    ["ꯢ𖦧+.𘩑", "😀ꑥſ@通☇൬0ꨥ", "ꯢ𖦧-𘩑--😀ꑥſ-通☇൬0ꨥ"],
+    ["𝌤⧱𔗐𖡛/Q", "", "𝌤⧱𔗐𖡛-q"],
+    ["($寘💇𞴉", "•𑼨", "寘💇𞴉--•𑼨"],
+    ["", "한|𞅏:ῡ*Z", null],
+    ["𖫢ボﹻ", "ன;", "𖫢ボﹻ--ன"],
+    ["𝜋ҵ9𝖆Ɦ}⪁•", "#(𒔎;É", "𝜋ҵ9𝖆ɦ-⪁•--𒔎-é"],
+    ["ꐶ", "⏓𖽂𑂪ề~9_𓆸É", "ꐶ--⏓𖽂𑂪ề-9-𓆸é"],
+    ["𑱒@ſ#/ボ+𝅘𝅥𝅰", "Ka)$ⱔ]⸩〦", "𑱒-ſ-ボ-𝅘𝅥𝅰--ka-ⱔ-⸩〦"],
+    ["ᓢ\\𒕂𘧚ᒪ/𘱒–한", "𘤬𖧂=İȉ:㏸~^Í", "ᓢ-𒕂𘧚ᒪ-𘱒-한--𘤬𖧂-i̇ȉ-㏸-í"],
+    ["🫢", "1ß𑚛𘤧", "🫢--1ß𑚛𘤧"],
+    ["9ᔓ🈷ፗ✨Z;>-", "", "9ᔓ🈷ፗ✨z"],
+    ["𝡂İ—𐐡𓌋ᴽ", "𔓆|=]𑱽𖧂𛉺–\"", "𝡂i̇-𐑉𓌋ᴽ--𔓆-𑱽𖧂𛉺"],
+    [",~;", "ᣮß=,]🐳𐰾ꊘ`", null],
+    ["—1通𔗃a፨•'É𐰥", "𓃌", "1通𔗃a፨•-é𐰥--𓃌"],
+    [",┛", "^通﵏ጇḤ1𞁧𝍵", "┛--通﵏ጇḥ1𞁧𝍵"],
+    ["𒊅ɗİ%ⰿᾯ𞺥ߢa", "[ᲄ𐛔9", "𒊅ɗi̇-ⰿᾧ𞺥ߢa--ᲄ𐛔9"],
+    ["|-𑠟ſಌࡈ", "", "𑠟ſಌࡈ"],
+    ["𓊠", "!通ఛ<ୡŤ🯀ᩔ", "𓊠--通ఛ-ୡť🯀ᩔ"],
+    ["Q𑴍;9𒎂•п𘨁<", "😀𝞔", "q𑴍-9𒎂•п𘨁--😀𝞔"],
+    ["`通1ボZ,—>𘮎,", "¿", null],
+    ["", "Ⱖꑌ⽳೮=a", null],
+    [")-)敖𘮼 ཕⱾ_(", "⑄ß𛈺𘠿Zﴺ.0Ć", "敖𘮼-ཕȿ--⑄ß𛈺𘠿zﴺ-0ć"],
+    ["}𞹧𐹼•綾ሆ,𘣪", "", "𞹧𐹼•綾ሆ-𘣪"],
+    ["ጇß~—", "ᒟ:𐚰<", "ጇß--ᒟ-𐚰"]
+  ],
+  "names": [
+    ["b", "B"],
+    ["Zbb9", "Zbb 9"],
+    ["$ba", "$ba"],
+    ["-", ""],
+    ["Q9$ÉボZボÉ", "Q 9$ÉボZボÉ"],
+    ["ÉZQ1", "ÉZQ 1"],
+    ["a bQb 1", "A B Qb 1"],
+    ["Q1aÉa.ba", "Q 1 AÉa Ba"],
+    ["_Éa通Q.b999", "Éa通Q B 999"],
+    ["0通0-Z", "0通0 Z"],
+    ["Zb11-", "Zb 11"],
+    ["1 Z$$Éb", "1 Z$$Éb"],
+    ["Zb_Q$通$", "Zb Q$通$"],
+    ["通 9b", "通 9 B"],
+    ["$ 0a", "$ 0 A"],
+    ["ÉÉ a.", "ÉÉ A"],
+    ["ÉbbQ. b9", "Ébb Q B 9"],
+    ["a通", "A通"],
+    [" ", ""],
+    ["Z", "Z"],
+    ["1通b_", "1通b"],
+    ["aZa9 -Z1Zボ", "A Za 9 Z 1 Zボ"],
+    ["Éa-ZÉ01-", "Éa ZÉ01"],
+    ["ボ通_0  b", "ボ通 0 B"],
+    ["abÉ", "AbÉ"],
+    ["QZÉボ09a9b通", "QZÉボ09 A 9 B通"],
+    [".0通", "0通"],
+    ["$0$0--Z1", "$0$0 Z 1"],
+    ["É", "É"],
+    [" $abab", "$abab"],
+    ["ボQ", "ボQ"],
+    ["a", "A"],
+    ["$ÉQ .É01ba", "$ÉQ É01 Ba"],
+    [".ボ$.-b1.Z", "ボ$ B 1 Z"],
+    ["通", "通"],
+    ["Z.", "Z"],
+    ["9", "9"],
+    ["ボQaQ通99", "ボ Qa Q通99"],
+    ["a-$", "A $"],
+    ["ボ", "ボ"],
+    ["01$.9a$", "01$ 9 A$"],
+    ["Z .$", "Z $"],
+    ["9Z", "9 Z"],
+    ["$ 09 ba$", "$ 09 Ba$"],
+    [" É9QZ通Qボ ", "É9 QZ通Qボ"],
+    ["ba$$-0$", "Ba$$ 0$"],
+    ["09bZ9-Q.a", "09 B Z 9 Q A"],
+    ["..$ボボÉb", "$ボボÉb"],
+    ["- -b09-1", "B 09 1"],
+    ["É0Zボ9", "É0 Zボ9"],
+    ["1-a1É", "1 A 1É"],
+    ["9 1$0_ Q-", "9 1$0 Q"],
+    ["ボ0ボ0._-", "ボ0ボ0"],
+    ["ZQb", "Z Qb"],
+    ["ボ ", "ボ"],
+    ["b通通9bÉ通通.1", "B通通9 BÉ通通 1"],
+    ["$ボ通通101通bb", "$ボ通通101通bb"],
+    ["9 É", "9 É"],
+    ["Qボ", "Qボ"],
+    ["通Éb通ボa.", "通Éb通ボa"],
+    ["通00$b9_ZÉ", "通00$b 9 ZÉ"],
+    ["ボ1Q01 aボ1Q", "ボ1 Q 01 Aボ1 Q"],
+    ["Q-ZZ--通", "Q ZZ 通"],
+    ["_", ""],
+    ["-Q9QZ.", "Q 9 QZ"],
+    ["Z_- b1ZÉ-", "Z B 1 ZÉ"],
+    ["-1Q$.  通É", "1 Q$ 通É"],
+    ["-a", "A"],
+    [" Z9Q bQ$1a", "Z 9 Q B Q$1 A"],
+    [".Z", "Z"],
+    ["1", "1"],
+    ["-QaZQ-ボ1", "Qa ZQ ボ1"],
+    ["Q", "Q"],
+    ["_ÉÉ", "ÉÉ"],
+    ["$Q 0ba", "$Q 0 Ba"],
+    [" 0-", "0"],
+    ["ボ11 -Z", "ボ11 Z"],
+    ["QQbÉ_", "Q QbÉ"],
+    ["QZaÉ1", "Q ZaÉ1"],
+    ["$b", "$b"],
+    ["$0Q_1.a", "$0 Q 1 A"],
+    ["-a1", "A 1"],
+    ["$ÉÉZa9ÉQa", "$ÉÉ Za 9É Qa"],
+    ["ボボ$a10ボ_$_", "ボボ$a 10ボ $"],
+    ["ba-9", "Ba 9"],
+    ["0.É", "0 É"],
+    [" -9 ", "9"],
+    ["1Q_.Z$ b1", "1 Q Z$ B 1"],
+    [". $QÉb", "$QÉb"],
+    [".$-a_.", "$ A"],
+    ["bb$Z通", "Bb$Z通"],
+    ["9ボZb$ ", "9ボ Zb$"],
+    ["通ZÉ通1", "通ZÉ通1"],
+    [".9a_Qab1", "9 A Qab 1"],
+    ["b 1-.", "B 1"],
+    ["$0b090ZQ-", "$0 B 090 ZQ"],
+    [".ボ0 ボ", "ボ0 ボ"],
+    ["9通ボa9ボÉQ", "9通ボa 9ボÉQ"],
+    ["ÉZ1b", "ÉZ 1 B"],
+    ["$ボ.ZZ.1$Éb", "$ボ ZZ 1$Éb"],
+    ["É0_Z", "É0 Z"],
+    ["1.", "1"],
+    ["É$", "É$"],
+    ["09ボ", "09ボ"],
+    ["Z1 -0É-0", "Z 1 0É 0"],
+    ["通Z 1b9Z", "通Z 1 B 9 Z"],
+    ["1$Z0-", "1$Z 0"],
+    ["_ボ-9 $ÉbÉa", "ボ 9 $ÉbÉa"],
+    ["Z$通通ZQ", "Z$通通ZQ"],
+    ["1Q0-ÉZQ", "1 Q 0 ÉZQ"],
+    ["bba01", "Bba 01"],
+    ["_通", "通"],
+    [".a 10.", "A 10"],
+    ["ZQボ ", "ZQボ"],
+    ["ab$", "Ab$"],
+    ["通.通ボ9b$$0a", "通 通ボ9 B$$0 A"],
+    [" _$通_", "$通"],
+    ["ZÉ.-_bb", "ZÉ Bb"],
+    ["ボbボÉ0", "ボbボÉ0"],
+    ["Q -QaQa$ ", "Q Qa Qa$"],
+    ["通09 ", "通09"],
+    ["$b$ ", "$b$"],
+    ["  通ZQÉ通", "通ZQÉ通"],
+    [" ボ", "ボ"],
+    ["_$ ÉQ-$Qa通", "$ ÉQ $ Qa通"],
+    ["Zb", "Zb"],
+    ["a9$$通aQ", "A 9$$通a Q"],
+    ["b-1_É-$ -", "B 1 É $"],
+    ["$ QZ9ボ1a-", "$ QZ 9ボ1 A"],
+    ["Z $Éa0._Z", "Z $Éa 0 Z"],
+    ["_.", ""],
+    ["--- ボ$", "ボ$"],
+    ["ボボ..- É", "ボボ É"],
+    ["通9", "通9"],
+    ["É.", "É"],
+    ["$$ ", "$$"],
+    ["9aÉQ -É", "9 AÉQ É"],
+    [" 通$通09ボ9b_", "通$通09ボ9 B"],
+    ["-1-a -b", "1 A B"]
+  ],
+  "tags": [
+    [
+      ["b", "!!a", "!!a", "!a", " ", "a", "!", "b"],
+      ["b", "a"]
+    ],
+    [["!!a", "", " "], []],
+    [[], []],
+    [["a"], ["a"]],
+    [["", " ", "!b"], []],
+    [[" ", "!a", "!", "!b", "!!a", "!b", "!b", "a", " ", "!"], ["a"]],
+    [["!b", " ", "a", " "], ["a"]],
+    [["a", "!!a", "b", "!", "!", "!a", "b", "", "!a"], ["b"]],
+    [["!!a", " ", "!a", "a", "!b"], ["a"]],
+    [["", "!!a", " ", "!", "!b", "!b", "!a", "", "b", "!!a"], ["b"]],
+    [["!b", "!", "b", "", "!!a", " ", "!"], ["b"]],
+    [
+      ["!", "b", "a"],
+      ["b", "a"]
+    ],
+    [[" ", "a", "!", "!b", "!!a", "", "", "a", "!a"], []],
+    [["", "!a", "a"], ["a"]],
+    [["!b", "b"], ["b"]],
+    [["!!a", " ", "", "!a"], []],
+    [["!b"], []],
+    [["!!a", "a", "a", "", "!", "a", "!"], ["a"]],
+    [[" ", "!a", "!a"], []],
+    [["!a", "", "!!a", "!a", "!", "", "!", "!b"], []],
+    [["b", "a", "!b", "!", " ", "a", "!", "a"], ["a"]],
+    [["!", "!", "!!a"], []],
+    [["!!a", " ", "!a", "!b", "!a", "!a", "!", "b"], ["b"]],
+    [["!", "!a", " ", "a"], ["a"]],
+    [["a", "!", "!b"], ["a"]],
+    [["!a", "!a", "b", "", "!a", "!"], ["b"]],
+    [
+      ["a", "b"],
+      ["a", "b"]
+    ],
+    [[""], []],
+    [["!a", "b", "!", "a", "b", "!b", "a"], ["a"]],
+    [[" ", "!b", "!!a", "!", "a", "!", "!!a", "!"], ["a"]],
+    [[" ", "", " ", "b", "!!a", "b", " ", "!!a", "!"], ["b"]],
+    [["!!a", "!a", "!a"], []],
+    [[" "], []],
+    [["", "", "a", "!b", " ", " ", "!", "!a", "a"], ["a"]],
+    [[" ", "b", "!b", "b", " ", " "], ["b"]],
+    [["!", "", " ", "!", "!", "a", " ", "a"], ["a"]],
+    [["b", "", " ", "!a", "", "b", "!!a", "!", ""], ["b"]],
+    [["", "", "!!a", "!"], []],
+    [["b", "b", ""], ["b"]],
+    [["!!a", "!a"], []],
+    [["!a", "!a", "!", "!b", "!", "!b"], []],
+    [["b", "!b", " ", "!"], []],
+    [["a", "!a"], []],
+    [["a", "a", "!!a", "!b", "b", "!b", "!a", "!a", "b", "b"], ["b"]],
+    [[" ", "a", "!a", "!b", "!a", "!!a", " "], []],
+    [["!", "a", " ", "!b"], ["a"]],
+    [["!b", "!b"], []],
+    [[" ", ""], []],
+    [
+      ["!a", "!!a", "!b", "b", "a", "", ""],
+      ["b", "a"]
+    ],
+    [["!!a", "b", "b", "!!a"], ["b"]],
+    [["!!a", "", "!!a", " "], []],
+    [[" ", "!b", "!", "!a", "!!a"], []],
+    [["!b", "!!a", "!", "b", "!b", "b", "!", "!a", " "], ["b"]]
+  ],
+  "titles": [
+    {
+      "file": "src/button/Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "Pre" },
+      "answer": "Pre/src/Button"
+    },
+    {
+      "file": "src/button.mdx",
+      "stories": { "directory": "src", "titlePrefix": "" },
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "通常/src/a.b.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    { "file": "a.b/stories.stories.tsx", "stories": "**/*", "title": "X", "answer": "X" },
+    { "file": "stories/button/INDEX.mdx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    { "file": "index/通常/Button.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    {
+      "file": "a.b/INDEX.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "" },
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    { "file": "ui/INDEX.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "src/ui/button/button.stories.tsx",
+      "stories": { "directory": "./src" },
+      "title": "/A",
+      "answer": "/A"
+    },
+    {
+      "file": "INDEX.mdx",
+      "stories": { "directory": ".", "files": "*.mdx", "titlePrefix": "Pre" },
+      "answer": "Pre"
+    },
+    { "file": "Button/index/stories.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "A//B" },
+      "answer": "A/B/Button"
+    },
+    {
+      "file": "Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "A//B" },
+      "title": "X",
+      "answer": "A/B/X"
+    },
+    {
+      "file": "a.b/ui/a.b/Card.story.mdx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "Button.stories.tsx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "INDEX.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "A/B" },
+      "title": "A/",
+      "answer": "A/B/A"
+    },
+    {
+      "file": "ui/button/ui/stories.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "" },
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    { "file": "a.b/Button.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    { "file": "ui/a.b.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "Card.story.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "A//B" },
+      "answer": "A/B/Card.story"
+    },
+    { "file": "a.b/button/index/INDEX.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    {
+      "file": "button/button.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    {
+      "file": "index/button/INDEX.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/A/" },
+      "title": "X",
+      "answer": "A/X"
+    },
+    {
+      "file": "a.b/Card.story.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "a.b/a.b/button.mdx", "stories": "**/*", "answer": "a.b/a.b/button" },
+    {
+      "file": "button/index.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "A/B" },
+      "answer": "A/B/button"
+    },
+    {
+      "file": "index/stories/通常/Button.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "A/B" },
+      "title": " A / B ",
+      "answer": "A/B/ A / B "
+    },
+    { "file": "index.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    {
+      "file": "a.b/button/stories.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "A/B" },
+      "title": "A/",
+      "answer": "A/B/A"
+    },
+    { "file": "通常/stories.stories.tsx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    {
+      "file": "ui/通常/a.b/Card.story.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx" },
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    { "file": "通常/index.mdx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    { "file": "a.b/通常/通常/stories.mdx", "stories": "**/*", "answer": "a.b/通常/通常" },
+    {
+      "file": "index.mdx",
+      "stories": { "directory": ".", "files": "*.mdx", "titlePrefix": "/" },
+      "title": "/A",
+      "answer": "A"
+    },
+    { "file": "a.b.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "ui/button/index/index.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "A/B" },
+      "title": "A//B",
+      "answer": "A/B/A/B"
+    },
+    {
+      "file": "src/index/Card.story.stories.tsx",
+      "stories": { "directory": "./src", "files": "**/*", "titlePrefix": "" },
+      "answer": "index/Card.story"
+    },
+    { "file": "Button.stories.tsx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "button/Button/button/Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/" },
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "a.b/button.stories.tsx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "stories/button.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "src/src/Card.story.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "a.b/a.b.mdx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    {
+      "file": "Button/stories/stories/Button.mdx",
+      "stories": { "directory": ".", "titlePrefix": "" },
+      "title": "/A",
+      "answer": "/A"
+    },
+    { "file": "Card.story.stories.tsx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    { "file": "a.b/index/a.b.stories.tsx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    {
+      "file": "button/src/a.b.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/" },
+      "title": "A/",
+      "answer": "A"
+    },
+    {
+      "file": "a.b/stories/a.b.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "" },
+      "title": "A/",
+      "answer": "A/"
+    },
+    {
+      "file": "Button/Button/stories/Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "A/B" },
+      "title": "/A",
+      "answer": "A/B/A"
+    },
+    {
+      "file": "a.b.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "" },
+      "title": "A/",
+      "answer": "A/"
+    },
+    {
+      "file": "button/button/Button/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "Pre" },
+      "title": "X",
+      "answer": "Pre/X"
+    },
+    {
+      "file": "src/ui/通常/Button.stories.tsx",
+      "stories": { "directory": "src", "files": "**/*" },
+      "title": "X",
+      "answer": "X"
+    },
+    { "file": "a.b/index/INDEX.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    {
+      "file": "stories/INDEX.mdx",
+      "stories": { "directory": ".", "titlePrefix": "/" },
+      "title": "/A",
+      "answer": "A"
+    },
+    { "file": "INDEX.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "button/stories.mdx",
+      "stories": { "directory": ".", "titlePrefix": "Pre" },
+      "title": "A/",
+      "answer": "Pre/A"
+    },
+    {
+      "file": "src/stories/Button.mdx",
+      "stories": { "directory": "src/", "files": "**/*", "titlePrefix": "A/B" },
+      "answer": "A/B/stories/Button"
+    },
+    { "file": "src/src/button/button.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    {
+      "file": "ui/stories.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "Pre" },
+      "title": "A/",
+      "answer": "Pre/A"
+    },
+    {
+      "file": "ui/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/" },
+      "title": "A/B",
+      "answer": "A/B"
+    },
+    { "file": "index/Button/src/Button.mdx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    { "file": "src/stories.mdx", "stories": "./src/**/*.mdx", "title": "A/", "answer": "A/" },
+    {
+      "file": "stories/INDEX.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "Pre" },
+      "title": "A/B",
+      "answer": "Pre/A/B"
+    },
+    {
+      "file": "a.b/INDEX.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "A/B" },
+      "answer": "A/B/a.b"
+    },
+    { "file": "ui/src/INDEX.stories.tsx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "src/index/ui/Card.story.stories.tsx",
+      "stories": "**/*",
+      "title": "A/",
+      "answer": "A/"
+    },
+    { "file": "stories.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "src/通常/button/INDEX.mdx",
+      "stories": "./src/**/*.mdx",
+      "title": "A/B",
+      "answer": "A/B"
+    },
+    {
+      "file": "button/通常/index/index.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/A/" },
+      "title": "/A",
+      "answer": "A/A"
+    },
+    {
+      "file": "src/index/stories.stories.tsx",
+      "stories": "**/*",
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    {
+      "file": "ui/INDEX.mdx",
+      "stories": { "directory": "ui", "files": "**/*", "titlePrefix": "/" },
+      "title": "A/B",
+      "answer": "A/B"
+    },
+    { "file": "a.b.stories.tsx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "index.stories.tsx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "INDEX.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "Pre" },
+      "title": "X",
+      "answer": "Pre/X"
+    },
+    { "file": "a.b/index/index.stories.tsx", "stories": "**/*", "answer": "a.b/index" },
+    {
+      "file": "index/index/Card.story.stories.tsx",
+      "stories": "**/*",
+      "title": "X",
+      "answer": "X"
+    },
+    {
+      "file": "button/ui/Card.story.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "Pre" },
+      "title": " A / B ",
+      "answer": "Pre/ A / B "
+    },
+    { "file": "Button/src/button.mdx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    {
+      "file": "通常/index/src/button.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "" },
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "src/index.stories.tsx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    { "file": "index.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    { "file": "src/a.b/ui/stories.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/A/" },
+      "title": "/A",
+      "answer": "A/A"
+    },
+    { "file": "Card.story.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    { "file": "通常/INDEX.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "a.b.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/" },
+      "title": "X",
+      "answer": "X"
+    },
+    {
+      "file": "a.b/src/Card.story.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/" },
+      "answer": "a.b/src/Card"
+    },
+    {
+      "file": "ui/a.b/a.b.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "" },
+      "title": "A/",
+      "answer": "A/"
+    },
+    {
+      "file": "ui/button/stories/button.stories.tsx",
+      "stories": "**/*",
+      "title": "/A",
+      "answer": "/A"
+    },
+    { "file": "stories/index/src/a.b.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    {
+      "file": "ui/Button/stories/button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx" },
+      "answer": "ui/Button/stories/button"
+    },
+    {
+      "file": "button/Button.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/A/" },
+      "title": " A / B ",
+      "answer": "A/ A / B "
+    },
+    {
+      "file": "通常/index/通常/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/A/" },
+      "title": "A/B",
+      "answer": "A/A/B"
+    },
+    { "file": "Button/index.mdx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    { "file": "src/通常/通常/a.b.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    { "file": "ui/Button/stories/stories.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "ui/Card.story.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "button.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "Pre" },
+      "title": "A/",
+      "answer": "Pre/A"
+    },
+    { "file": "a.b.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "a.b.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    { "file": "通常/a.b/a.b/a.b.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "src/stories/Button.mdx", "stories": "./src/**/*.mdx", "title": "X", "answer": "X" },
+    { "file": "button.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    { "file": "ui/INDEX.mdx", "stories": "**/*", "answer": "ui" },
+    {
+      "file": "stories/ui/INDEX.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "index/Card.story.stories.tsx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    {
+      "file": "src/Button.stories.tsx",
+      "stories": { "directory": "./src", "files": "**/*", "titlePrefix": "A/B" },
+      "answer": "A/B/Button"
+    },
+    {
+      "file": "index/Button/index/index.stories.tsx",
+      "stories": "**/*",
+      "title": "/A",
+      "answer": "/A"
+    },
+    { "file": "Button/Card.story.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "Card.story.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "Pre" },
+      "answer": "Pre/Card.story"
+    },
+    { "file": "Button/button.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    {
+      "file": "ui/Button.stories.tsx",
+      "stories": "./ui/*.stories.tsx",
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    {
+      "file": "index/button/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/" },
+      "title": "X",
+      "answer": "X"
+    },
+    { "file": "通常/button.stories.tsx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    { "file": "index/src/index/index.mdx", "stories": "**/*", "answer": "index/src/index" },
+    {
+      "file": "src/index/通常/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "Pre" },
+      "title": "A//B",
+      "answer": "Pre/A/B"
+    },
+    {
+      "file": "button.mdx",
+      "stories": { "directory": ".", "titlePrefix": "/" },
+      "title": "A//B",
+      "answer": "A/B"
+    },
+    {
+      "file": "Button/button/button.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/A/" },
+      "title": " A / B ",
+      "answer": "A/ A / B "
+    },
+    {
+      "file": "src/Button.mdx",
+      "stories": { "directory": "./src", "files": "**/*", "titlePrefix": "Pre" },
+      "title": "A/B",
+      "answer": "Pre/A/B"
+    },
+    { "file": "stories.mdx", "stories": "**/*", "answer": "stories" },
+    { "file": "通常/Button.mdx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "src/button/src/index.mdx",
+      "stories": { "directory": "src/", "titlePrefix": "/" },
+      "answer": "button/src"
+    },
+    { "file": "stories/button/a.b.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    {
+      "file": "a.b.stories.tsx",
+      "stories": { "directory": ".", "titlePrefix": "/" },
+      "title": "A/",
+      "answer": "A"
+    },
+    { "file": "stories/Button.stories.tsx", "stories": "**/*", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "通常/index/stories.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*" },
+      "title": "/A",
+      "answer": "/A"
+    },
+    {
+      "file": "通常/Button/Button.mdx",
+      "stories": { "directory": ".", "files": "**/*" },
+      "title": "X",
+      "answer": "X"
+    },
+    {
+      "file": "src/a.b/stories.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    {
+      "file": "src/a.b/button/Button.mdx",
+      "stories": { "directory": ".", "files": "**/*" },
+      "title": "/A",
+      "answer": "/A"
+    },
+    {
+      "file": "stories/Button/stories/INDEX.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "A//B" },
+      "title": "/A",
+      "answer": "A/B/A"
+    },
+    { "file": "通常/button/index.stories.tsx", "stories": "**/*", "answer": "通常/button" },
+    { "file": "stories.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    { "file": "通常/INDEX.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    { "file": "index/通常/a.b.stories.tsx", "stories": "**/*", "answer": "index/通常/a.b" },
+    {
+      "file": "a.b/stories/Card.story.mdx",
+      "stories": { "directory": ".", "files": "**/*" },
+      "title": "A/",
+      "answer": "A/"
+    },
+    {
+      "file": "src/button/a.b.stories.tsx",
+      "stories": "src/**/*.stories.tsx",
+      "answer": "button/a.b"
+    },
+    { "file": "src/ui/button.mdx", "stories": "./src/**/*.mdx", "title": "A//B", "answer": "A//B" },
+    {
+      "file": "a.b/src/stories/index.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/" },
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    { "file": "Button/stories.mdx", "stories": "**/*", "title": "A/", "answer": "A/" },
+    { "file": "Button.mdx", "stories": "**/*", "title": "A/B", "answer": "A/B" },
+    {
+      "file": "src/a.b/Button/stories.stories.tsx",
+      "stories": { "directory": "./src", "titlePrefix": "" },
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    { "file": "ui/a.b.stories.tsx", "stories": "**/*", "title": " A / B ", "answer": " A / B " },
+    {
+      "file": "ui/a.b.stories.tsx",
+      "stories": { "directory": ".", "files": "**/*.stories.tsx", "titlePrefix": "/A/" },
+      "title": "A/B",
+      "answer": "A/A/B"
+    },
+    {
+      "file": "src/stories/stories/index.stories.tsx",
+      "stories": "**/*",
+      "title": " A / B ",
+      "answer": " A / B "
+    },
+    {
+      "file": "src/stories/Card.story.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "" },
+      "title": "A//B",
+      "answer": "A//B"
+    },
+    {
+      "file": "button/index.mdx",
+      "stories": { "directory": ".", "files": "**/*", "titlePrefix": "/" },
+      "title": "A//B",
+      "answer": "A/B"
+    },
+    { "file": "Button/stories.stories.tsx", "stories": "**/*", "title": "/A", "answer": "/A" },
+    { "file": "stories.mdx", "stories": "**/*", "title": "X", "answer": "X" },
+    {
+      "file": "a.b/src/index/INDEX.mdx",
+      "stories": { "directory": ".", "titlePrefix": "Pre" },
+      "title": "A/B",
+      "answer": "Pre/A/B"
+    },
+    { "file": "stories.stories.tsx", "stories": "**/*", "title": "X", "answer": "X" }
+  ],
+  "sorts": [
+    {
+      "entries": [
+        { "title": "* / Z", "name": "Z", "file": 3 },
+        { "title": "Item 10", "name": "A", "file": 0 },
+        { "title": "A", "name": "*", "file": 2 }
+      ],
+      "sort": {
+        "order": ["a", " A"],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "", "name": "á", "file": 3 },
+        { "title": "a/Item 10", "name": "a", "file": 1 },
+        { "title": "* / * / á", "name": "", "file": 2 },
+        { "title": "*", "name": "Item 2", "file": 3 },
+        { "title": "B/Item 2", "name": "B", "file": 2 },
+        { "title": "*", "name": "*", "file": 4 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "en" },
+      "answer": [0, 3, 5, 2, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "Item 2", "file": 4 },
+        { "title": "B/Item 2/Z/ A", "name": "", "file": 1 },
+        { "title": "A/á/", "name": "A", "file": 3 },
+        { "title": "Item 2/ A", "name": "Z", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true, "locales": "en" },
+      "answer": [2, 1, 3, 0]
+    },
+    {
+      "entries": [
+        { "title": "* / B / Item 10 / *", "name": "Z", "file": 0 },
+        { "title": "Item 10 / Item 2", "name": "", "file": 0 },
+        { "title": "a/ A/A", "name": "Item 2", "file": 3 }
+      ],
+      "sort": {
+        "order": [["á", "B"], "*", " A", "Item 10", "A", "A"],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á / B / á / a", "name": "Item 10", "file": 4 },
+        { "title": "Item 10 / Item 10", "name": "Item 2", "file": 1 },
+        { "title": " A / Item 2 / B /  A", "name": "Item 2", "file": 2 },
+        { "title": "á", "name": " A", "file": 0 },
+        { "title": "*", "name": "*", "file": 1 },
+        { "title": "* / Item 2", "name": "Z", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          [
+            ["Item 10", "á", [], ["Z", "á", "a", "a", "a"], [" A", "Item 10"], ["Item 10"]],
+            "a",
+            [["", " A", "A", " A", "Item 10", "Item 2"]]
+          ],
+          "B",
+          "B",
+          ["*", [], "B", "", [], ["A"]],
+          "Z",
+          "a"
+        ],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [1, 4, 0, 3, 2, 5]
+    },
+    {
+      "entries": [
+        { "title": "Z/Item 10", "name": "", "file": 0 },
+        { "title": "a /  / Item 10", "name": "*", "file": 4 },
+        { "title": "Item 2", "name": "a", "file": 3 }
+      ],
+      "sort": { "order": [" A"], "method": "alphabetical", "includeNames": true, "locales": "" },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "á / B / Item 2", "name": "a", "file": 1 },
+        { "title": "a/a/B/", "name": "Item 2", "file": 2 },
+        { "title": "Item 10", "name": "Z", "file": 3 }
+      ],
+      "sort": { "order": [[], "*"], "includeNames": true, "locales": "sv" },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á / Z / Item 10", "name": "a", "file": 4 },
+        { "title": "* / B", "name": "*", "file": 2 },
+        { "title": "Item 10", "name": "", "file": 3 },
+        { "title": "Z//a", "name": "*", "file": 3 },
+        { "title": " A / Item 10", "name": "*", "file": 0 },
+        { "title": "B/B/Item 2", "name": "Item 2", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          "Item 10",
+          [["Z", "á"]],
+          "Item 2",
+          [
+            [["a", "", "á", "A"], " A", "A", " A", "a"],
+            ["a", "", "Item 2"]
+          ]
+        ],
+        "method": "alphabetical",
+        "locales": ""
+      },
+      "answer": [2, 1, 4, 0, 5, 3]
+    },
+    {
+      "entries": [
+        { "title": " / Item 10 / A / A", "name": "", "file": 3 },
+        { "title": "Item 2", "name": "Z", "file": 2 },
+        { "title": "Z", "name": "Z", "file": 1 },
+        { "title": "/Z/Z/á", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "á",
+            [["", "Z"], "á", "B", "Item 2", ["Item 2", "", "á", "á", "", "a"]],
+            " A",
+            ["á", " A", "B"]
+          ],
+          [[], [[], "", "Z"], [], ["A", [], "Item 10", "", "A", "*"], " A"],
+          "",
+          "Item 10",
+          "A"
+        ],
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [0, 3, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": "*/B", "name": "Z", "file": 3 },
+        { "title": "Item 10/*", "name": "Item 10", "file": 0 }
+      ],
+      "sort": {
+        "order": [[["Item 2"]]],
+        "method": "configure",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á//B/ A", "name": " A", "file": 2 },
+        { "title": "a", "name": "a", "file": 3 },
+        { "title": "Item 10 / Item 10 / A / A", "name": " A", "file": 0 },
+        { "title": "á / B / *", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": [[], "B", [""]],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0, 3, 2]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "Z", "file": 1 },
+        { "title": "A / Item 10", "name": " A", "file": 3 },
+        { "title": "Item 2/*//A", "name": "Item 10", "file": 2 }
+      ],
+      "sort": { "method": "configure", "locales": "" },
+      "answer": [1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "a / Z / A /  A", "name": "Z", "file": 1 },
+        { "title": "Z /  A", "name": "A", "file": 2 },
+        { "title": "/", "name": "Item 10", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [
+            ["B", "á", "A", "Item 2", ["a", "á", "A", "Item 10", "á", "Item 2"], "B"],
+            "a",
+            "á",
+            ["á", "á", "*", "a"]
+          ],
+          "Item 2",
+          "B",
+          [
+            " A",
+            " A",
+            ["", ["Item 2", "", "Item 2"]],
+            "B",
+            "a",
+            ["Item 2", ["Item 10"], "Z", "Z", "á", "B"]
+          ],
+          [
+            ["*", " A", "A", ["Item 2", "*", "a", "Item 2", "Z", "á"]],
+            ["B", "Z", "*"],
+            ["*", ["Item 2", "A", "á"]],
+            ["B", "á", "", ""],
+            "á"
+          ],
+          "á"
+        ],
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z / a", "name": "Item 2", "file": 2 },
+        { "title": "B / á / B", "name": "", "file": 4 },
+        { "title": "Z/a", "name": "Z", "file": 3 },
+        { "title": "B / A", "name": "Z", "file": 1 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true },
+      "answer": [3, 1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "", "name": " A", "file": 4 },
+        { "title": "a/á/A/ A", "name": " A", "file": 3 },
+        { "title": " / Item 10 / B /  A", "name": "a", "file": 0 }
+      ],
+      "sort": { "order": [[]], "method": "configure", "includeNames": true, "locales": "" },
+      "answer": [0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "A", "file": 1 },
+        { "title": "á", "name": "*", "file": 2 },
+        { "title": "B / á", "name": "Item 10", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "á", "file": 4 },
+        { "title": "á / á", "name": "", "file": 4 },
+        { "title": "á/Z/ A", "name": "Item 10", "file": 3 },
+        { "title": "a", "name": " A", "file": 3 },
+        { "title": "A / *", "name": " A", "file": 0 },
+        { "title": "Item 10 / * / Item 10 / á", "name": " A", "file": 2 }
+      ],
+      "sort": { "order": ["Item 10"], "includeNames": true, "locales": "en" },
+      "answer": [5, 2, 3, 0, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": "á/*/B/a", "name": "Z", "file": 4 },
+        { "title": "Item 10", "name": "B", "file": 2 },
+        { "title": "á / Z", "name": "Z", "file": 0 },
+        { "title": " A / B / Z", "name": " A", "file": 4 },
+        { "title": "Item 10 / *", "name": " A", "file": 2 },
+        { "title": " A / a", "name": "Item 10", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          "B",
+          "*",
+          "",
+          [],
+          [["Item 2"], "Item 10", " A"],
+          ["a", [[" A", " A", "B", "a"], ["Item 10", "a", "B", "*"], "Z", "a", "á"], "Item 10"]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [5, 3, 0, 2, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/A", "name": "Z", "file": 4 },
+        { "title": "Item 2", "name": " A", "file": 4 },
+        { "title": "Item 10 / Z / á", "name": "", "file": 3 }
+      ],
+      "sort": {
+        "order": [[], "Z", "Item 2", ""],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "á / á / Z / a", "name": "", "file": 3 },
+        { "title": "B", "name": "A", "file": 4 },
+        { "title": "A / a", "name": "á", "file": 3 },
+        { "title": "B/*/*/Item 2", "name": "á", "file": 4 }
+      ],
+      "sort": {
+        "order": [["A"], "á", "B", [[["*", "a"], "*", "Item 10"], [], []], "*", ["Item 2", "á"]],
+        "method": "configure",
+        "includeNames": false
+      },
+      "answer": [0, 1, 3, 2]
+    },
+    {
+      "entries": [
+        { "title": "*/Z", "name": "Z", "file": 1 },
+        { "title": "á/á/a", "name": " A", "file": 2 },
+        { "title": "/ A/A/Z", "name": "B", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "",
+          "Item 10",
+          "*",
+          [],
+          [
+            ["Item 2", "B", " A", "*", [""], ["B", "B", "Z", "a", "Item 2"]],
+            ["Item 2", ["B", "A", "A", "Item 10", "Z", "Item 10"], "*", "Z"]
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": "Item 2", "file": 3 },
+        { "title": "A/a/a", "name": "", "file": 0 },
+        { "title": "B /  / a /  A", "name": "B", "file": 3 },
+        { "title": "A / á", "name": "á", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [],
+          ["Item 10", "", [], ["", "Z", "Z", "Item 2"], "A", "Item 2"],
+          ["A", "", [["Item 10", "*", "A", "Item 10"], "á", "a", ""], " A"],
+          "Item 2",
+          "Item 10",
+          "Z"
+        ],
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [0, 2, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "Item 2", "file": 0 },
+        { "title": "Item 10 /  A / A", "name": "Item 10", "file": 1 },
+        { "title": " A/Item 2/*", "name": "Item 2", "file": 3 },
+        { "title": "a", "name": "A", "file": 0 },
+        { "title": "á", "name": "B", "file": 0 },
+        { "title": "á/B/Item 2/Z", "name": "B", "file": 1 },
+        { "title": "Item 10 / á /  A", "name": "A", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "*",
+          "*",
+          "B",
+          [
+            "Item 2",
+            [],
+            ["Item 2", "Item 2", ["A", "", "A", "A"], "*", ""],
+            ["Z", [], "A", ["B", "a"], "a", "a"],
+            ["Item 10", ["B", "Item 2", "Item 2"]],
+            "A"
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [2, 3, 4, 5, 1, 6, 0]
+    },
+    {
+      "entries": [
+        { "title": " A/B/Item 2", "name": "a", "file": 4 },
+        { "title": " A", "name": "a", "file": 0 },
+        { "title": "Z/B/Item 10", "name": "B", "file": 2 },
+        { "title": "Item 2/B/*", "name": "Z", "file": 4 },
+        { "title": "Z / á / *", "name": "*", "file": 1 },
+        { "title": "B", "name": "", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          [
+            " A",
+            "",
+            ["a", [], [" A", "Item 10", "A", "B"], "B", "B"],
+            " A",
+            ["Item 10", "Item 10", ["Item 2", " A", "Z", "Z", "A", ""]]
+          ],
+          []
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0, 5, 3, 4, 2]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "á", "file": 0 },
+        { "title": "* / Item 2 / A", "name": "a", "file": 4 },
+        { "title": "", "name": "B", "file": 3 },
+        { "title": "B/Z", "name": " A", "file": 3 },
+        { "title": " A /  A /  A", "name": "Z", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [" A", [" A", "á", "A", "A"], " A", [" A", "*", " A", "B", [""], "B"], "Item 10"],
+          "A"
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [2, 4, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "*", "name": "B", "file": 0 },
+        { "title": "á", "name": "Item 10", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          "",
+          [
+            [["á", "", "A"], " A", "B", ["Item 2"], "*", "Z"],
+            ["Z", [], "", "Item 10"],
+            "*",
+            "",
+            ["B", "B", "Item 10"]
+          ],
+          [
+            "B",
+            [["Z", "Item 10", "a", "á"], "á", "A", "Z", "Item 2", ["Z"]],
+            [" A", "A", "á", "B", [], "B"],
+            " A",
+            [["á", "*", "", "Item 10", "Item 10", "Item 10"], "*", "Item 10", ["Item 10", "a"]]
+          ],
+          "Item 10",
+          [["*", "á"], ["Item 10", [], "*", "", "A"], "", "B", ["Item 2", "A", " A", "B"]],
+          []
+        ],
+        "method": "configure",
+        "includeNames": false
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "á / ", "name": "á", "file": 0 },
+        { "title": "Item 10/Item 2/ A", "name": "A", "file": 4 },
+        { "title": "* / Z / * / *", "name": "Z", "file": 2 },
+        { "title": "*/Item 10/A", "name": "Z", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": true },
+      "answer": [1, 0, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z/A//Item 10", "name": "a", "file": 2 },
+        { "title": "Item 10", "name": "", "file": 1 },
+        { "title": "Item 10 / Item 10 / á / ", "name": "*", "file": 1 },
+        { "title": "Z /  / Item 10", "name": "Item 2", "file": 2 },
+        { "title": " A", "name": "", "file": 0 },
+        { "title": "A", "name": "B", "file": 0 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [4, 5, 1, 2, 3, 0]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "*", "file": 4 },
+        { "title": " A / Item 2 / B / Item 10", "name": "", "file": 0 }
+      ],
+      "sort": { "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "Item 2", "file": 1 },
+        { "title": " A", "name": "Item 2", "file": 1 },
+        { "title": "Z /  A", "name": "A", "file": 2 },
+        { "title": "Item 10", "name": "Z", "file": 4 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true, "locales": "en" },
+      "answer": [1, 3, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "B / Item 10 / B / ", "name": "*", "file": 4 },
+        { "title": "Z", "name": "Item 10", "file": 3 },
+        { "title": "/ A/*", "name": " A", "file": 0 },
+        { "title": " A", "name": "Z", "file": 4 }
+      ],
+      "sort": { "order": ["A"], "method": "configure", "includeNames": false, "locales": "en" },
+      "answer": [2, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "a/B/á/Item 10", "name": "á", "file": 2 },
+        { "title": " A/Item 2/A/á", "name": "a", "file": 0 },
+        { "title": "B", "name": "*", "file": 3 },
+        { "title": "/á/ A/Item 2", "name": " A", "file": 3 },
+        { "title": "* / Z / a", "name": "á", "file": 1 },
+        { "title": "/A", "name": "", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          " A",
+          [
+            ["*", "Z", ["A", "", "B", "a", "á", "Z"], "B", "B"],
+            "*",
+            "*",
+            ["", " A", "Item 10", "", "a", "Z"]
+          ],
+          "B",
+          ["Z", ["A", "Item 2", "", "A", ["Item 10", "B", "A", ""]], ["B", "*", ["", "", ""]], "*"]
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [3, 5, 2, 4, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": " A/Z", "name": "*", "file": 1 },
+        { "title": "* / A", "name": "B", "file": 2 },
+        { "title": "Item 2 / A / * / ", "name": " A", "file": 1 }
+      ],
+      "sort": { "order": [], "includeNames": true, "locales": "en" },
+      "answer": [0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "*", "file": 1 },
+        { "title": "/B", "name": "*", "file": 1 },
+        { "title": "Z / B", "name": "", "file": 0 },
+        { "title": "Item 10/*", "name": "A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          ["Z", "Item 2", ["á", "*", "Item 2", "Z", "B", ""], ["á", "á", "Item 2", "*", "a"], []]
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 0, 3, 2]
+    },
+    {
+      "entries": [
+        { "title": "B/Z", "name": " A", "file": 4 },
+        { "title": "Item 10/*/á", "name": "Z", "file": 4 },
+        { "title": "", "name": "a", "file": 2 },
+        { "title": "a / B /  / Item 10", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          ["á", "B", "á", "Item 10", [[" A", "B", "*", "*", "A"], "Item 2", "Z", "Z"], "*"],
+          "Z",
+          [["a", "Item 2", ["a", "", "á"]], " A"],
+          "A",
+          []
+        ],
+        "method": "alphabetical",
+        "locales": ""
+      },
+      "answer": [2, 3, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "Z", "file": 1 },
+        { "title": "á/ A/Item 10/", "name": "", "file": 2 },
+        { "title": "*", "name": "a", "file": 4 },
+        { "title": " / Item 2", "name": " A", "file": 0 }
+      ],
+      "sort": {
+        "order": ["*", "Item 2"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [3, 0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2/ A", "name": " A", "file": 3 },
+        { "title": "A / á", "name": "A", "file": 1 },
+        { "title": "á", "name": "Item 2", "file": 1 },
+        { "title": " A /  A", "name": "Item 10", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          ["Item 10", [], "*", ["Item 10", "*", "Z"], "Z"],
+          [
+            [],
+            [["Item 10", "a", "A"], "Z", "Item 2", "Z", "B", ["a", "Z", "a", "Item 10"]],
+            ["*", "Item 2"],
+            "á",
+            [[], "Z", "á", [], ["Z", "Item 2", " A", "á"], "*"],
+            ["Item 2", ["Item 10", "A"], "*", "B", " A"]
+          ],
+          "Item 2",
+          "Item 2",
+          ["A"],
+          "B"
+        ],
+        "method": "alphabetical",
+        "locales": ""
+      },
+      "answer": [0, 3, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "a", "name": "a", "file": 3 },
+        { "title": " A/ A/B/Z", "name": " A", "file": 3 },
+        { "title": "Item 10 / á", "name": "B", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          ["a", ["a", "B", "*", ["a", "B"]], "á", " A", "Item 10", " A"],
+          ["*", "Item 10", "*", "A", [], [["*", "A", "á", "á", ""], " A", "B"]],
+          [
+            ["*", ["Item 10", "A", "B", "Z"], "Item 10", "a", "Item 2"],
+            "á",
+            ["B", "*"],
+            ["*", "Item 2", ["Z", "A", "B"], "Z", "Item 2", "a"],
+            "á"
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "Z / a / a", "name": "A", "file": 2 },
+        { "title": "á", "name": "A", "file": 2 },
+        { "title": "* / Z", "name": "*", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true, "locales": "en" },
+      "answer": [2, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / B", "name": "A", "file": 4 },
+        { "title": "Item 2 /  A /  / Z", "name": " A", "file": 4 }
+      ],
+      "sort": {
+        "order": ["a", ["Item 10", ["Z", "a", "Item 2", "a", "B"], " A"]],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "*", "name": "a", "file": 1 },
+        { "title": "Z/Item 10/Z/á", "name": "a", "file": 4 },
+        { "title": " A/B", "name": "a", "file": 0 },
+        { "title": "*", "name": "á", "file": 3 },
+        { "title": "B / Item 10 / Item 10", "name": "á", "file": 1 },
+        { "title": "/á/A", "name": "Item 10", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true },
+      "answer": [5, 0, 3, 2, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "Z", "file": 2 },
+        { "title": "Z", "name": "B", "file": 0 },
+        { "title": "Z/a/ A/*", "name": "á", "file": 2 },
+        { "title": "a / Item 2 / A / Item 2", "name": "Item 10", "file": 0 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [3, 0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "Item 2", "file": 2 },
+        { "title": "Item 10", "name": " A", "file": 2 },
+        { "title": "", "name": "B", "file": 2 },
+        { "title": "A", "name": "", "file": 1 },
+        { "title": "á", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          ["Z", [], "A", "Item 10", "*"],
+          "a",
+          "A",
+          [
+            ["a", ["á", "Item 10", " A", "B"], "a"],
+            [""],
+            [" A", [""], [], "B", "Item 2"],
+            "Item 10",
+            ["*", "Z", []],
+            "á"
+          ],
+          [" A", " A", ["á", "a"]]
+        ],
+        "method": "alphabetical",
+        "locales": "en"
+      },
+      "answer": [2, 3, 0, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 / a", "name": "a", "file": 1 },
+        { "title": "A", "name": "A", "file": 4 },
+        { "title": "A / Z / á", "name": "Z", "file": 0 },
+        { "title": "B /  A", "name": "á", "file": 1 },
+        { "title": "Item 2", "name": "á", "file": 4 },
+        { "title": "* / á / ", "name": "B", "file": 2 }
+      ],
+      "sort": {
+        "order": [[[["Z", "Z", "Item 10", "*"]], "", ["", "a", "Item 2", ""], " A", "*"]],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [5, 1, 2, 3, 0, 4]
+    },
+    {
+      "entries": [
+        { "title": "A / Item 10 / Item 2 / Item 2", "name": "á", "file": 4 },
+        { "title": "Item 10", "name": "A", "file": 3 }
+      ],
+      "sort": { "order": ["a"], "method": "alphabetical", "includeNames": false, "locales": "" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "*/Item 10/ A/Item 2", "name": "*", "file": 3 },
+        { "title": "á/Item 10/á", "name": "", "file": 4 },
+        { "title": "/Item 10/á", "name": "B", "file": 0 },
+        { "title": "Item 10 / a / a / a", "name": "B", "file": 2 },
+        { "title": "a / B", "name": " A", "file": 4 },
+        { "title": "A", "name": "*", "file": 2 }
+      ],
+      "sort": {
+        "order": [" A", ["B", ["*", "B", "a", "Item 2"], "B"], "", "Item 2"],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [2, 0, 4, 5, 1, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 2/B/Z", "name": "á", "file": 0 },
+        { "title": "A/A", "name": "*", "file": 4 }
+      ],
+      "sort": { "order": [["á", "Item 2"]], "includeNames": true, "locales": "en" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": " A/á/B/á", "name": "B", "file": 1 },
+        { "title": "Item 2 / a", "name": "B", "file": 2 }
+      ],
+      "sort": {
+        "order": ["a", [[], "Z", "Z", [["", "*", " A"]], "*", " A"]],
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "a", "name": "*", "file": 0 },
+        { "title": "* / Z / B / á", "name": "", "file": 4 },
+        { "title": "a", "name": "", "file": 4 },
+        { "title": "B / Item 10 / A", "name": "a", "file": 4 },
+        { "title": "Item 2/a", "name": "Item 2", "file": 1 },
+        { "title": "/A", "name": "B", "file": 3 },
+        { "title": "Item 10 / * /  A", "name": "a", "file": 2 }
+      ],
+      "sort": { "method": "configure", "includeNames": false, "locales": "sv" },
+      "answer": [5, 4, 1, 2, 3, 0, 6]
+    },
+    {
+      "entries": [
+        { "title": "B /  / á / A", "name": "Item 10", "file": 2 },
+        { "title": "A", "name": "Item 10", "file": 4 },
+        { "title": "Item 2 / ", "name": " A", "file": 0 },
+        { "title": "Z / Z / á / a", "name": "Z", "file": 0 },
+        { "title": "a/*/B", "name": "B", "file": 2 }
+      ],
+      "sort": {
+        "order": [["B", ["Item 10", "á"], []]],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [1, 4, 0, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "B / B", "name": "Item 10", "file": 4 },
+        { "title": "á / Item 2 / á / Z", "name": " A", "file": 2 },
+        { "title": "Z/á", "name": "B", "file": 1 },
+        { "title": "A / ", "name": "A", "file": 1 },
+        { "title": "Z / Item 2", "name": " A", "file": 3 },
+        { "title": "á", "name": "a", "file": 2 }
+      ],
+      "sort": { "order": ["", "B"], "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [0, 4, 2, 3, 1, 5]
+    },
+    {
+      "entries": [
+        { "title": " A / A", "name": "A", "file": 2 },
+        { "title": "Item 2/B/*/", "name": "*", "file": 1 },
+        { "title": "Item 10/ A/Z", "name": "B", "file": 0 },
+        { "title": "B / á / B", "name": "A", "file": 3 }
+      ],
+      "sort": { "order": ["Item 2"], "includeNames": false },
+      "answer": [1, 3, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "A/B/A", "name": "*", "file": 4 },
+        { "title": "á/*/ A/Item 10", "name": "", "file": 1 },
+        { "title": "A", "name": "", "file": 0 }
+      ],
+      "sort": { "order": ["á"], "method": "configure", "includeNames": false, "locales": "" },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "á/B/A/Item 2", "name": "Item 10", "file": 2 },
+        { "title": "A", "name": "a", "file": 3 },
+        { "title": "Z", "name": "a", "file": 1 },
+        { "title": "B//*", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [["Z"], [["", "", "Z"], "Z"]],
+          ["á", [["B", "B"], [" A", "Item 10", "*", " A"], "A", "*", ""]],
+          "A",
+          [" A", "Z"],
+          ""
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 2, 3, 0]
+    },
+    {
+      "entries": [
+        { "title": "B//*/", "name": "Z", "file": 3 },
+        { "title": "A/Item 2/a/", "name": "a", "file": 3 },
+        { "title": "/á/a/ A", "name": " A", "file": 0 },
+        { "title": "B / B / a / á", "name": "B", "file": 0 }
+      ],
+      "sort": { "order": ["B", ""], "method": "configure", "includeNames": true, "locales": "sv" },
+      "answer": [2, 0, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": " A / Item 2", "name": "*", "file": 2 },
+        { "title": "á / Item 2 / A / A", "name": "", "file": 4 },
+        { "title": "Item 2 / Z", "name": "*", "file": 1 },
+        { "title": "A", "name": "B", "file": 2 },
+        { "title": "*/Item 2/B/Item 2", "name": "Item 2", "file": 0 },
+        { "title": "Z / * /  A", "name": " A", "file": 0 },
+        { "title": "á/A", "name": "Item 10", "file": 3 }
+      ],
+      "sort": { "order": ["*", "A", "", "*"], "method": "configure", "includeNames": true },
+      "answer": [6, 2, 1, 4, 5, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": " / A / Item 10 / Item 2", "name": "*", "file": 4 },
+        { "title": " A/Z/ A/*", "name": "Item 2", "file": 2 },
+        { "title": "A/á", "name": "A", "file": 1 },
+        { "title": "* / Item 10", "name": " A", "file": 2 },
+        { "title": "A", "name": "Item 2", "file": 1 },
+        { "title": "* / a / B / Item 10", "name": "Item 2", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          "B",
+          [
+            [],
+            ["a", "á", [], ["", "á"]],
+            ["*"],
+            [],
+            ["Item 2", ["á"], ["*", "*", ""], "a", "", "Item 10"],
+            ["Item 10", "Item 2", ["", " A", "*", "*", "Item 2", ""]]
+          ],
+          [[]],
+          "Item 2"
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 2, 4, 5, 1, 3]
+    },
+    {
+      "entries": [
+        { "title": "* / Z / á / á", "name": "Item 2", "file": 1 },
+        { "title": "Item 2/á/B", "name": "Z", "file": 2 },
+        { "title": "B/*/Item 10/A", "name": "a", "file": 1 }
+      ],
+      "sort": {
+        "order": ["Item 2"],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": "B", "file": 4 },
+        { "title": "á / B / á / a", "name": "Z", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true, "locales": "sv" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "a", "name": "a", "file": 2 },
+        { "title": "B/a", "name": "*", "file": 4 },
+        { "title": "á", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [
+            " A",
+            "á",
+            [["Z"]],
+            ["A", "Item 10", "A", " A"],
+            ["*", ["a", "Z"], "Z", "á", "Z", ["a", "B", " A", "Z", " A", "*"]],
+            " A"
+          ],
+          ["A"],
+          "A",
+          "B",
+          "Item 10",
+          [[], "Z", ""]
+        ],
+        "method": "alphabetical",
+        "includeNames": true
+      },
+      "answer": [1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "á / Item 10 / *", "name": "A", "file": 1 },
+        { "title": "Item 10//Item 2/A", "name": "", "file": 3 },
+        { "title": "*/ A/ A/a", "name": " A", "file": 3 },
+        { "title": "á", "name": "á", "file": 0 },
+        { "title": "Item 2/Z/á", "name": "*", "file": 0 },
+        { "title": "", "name": "Item 2", "file": 3 }
+      ],
+      "sort": { "order": ["á", ""], "method": "configure", "includeNames": false, "locales": "sv" },
+      "answer": [5, 3, 0, 1, 2, 4]
+    },
+    {
+      "entries": [
+        { "title": "A/B/B", "name": "a", "file": 1 },
+        { "title": " / a / Item 10 / ", "name": "Item 2", "file": 0 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "* / * / Item 10", "name": "B", "file": 1 },
+        { "title": "Item 10 / a /  / a", "name": "A", "file": 2 },
+        { "title": "a /  /  A", "name": "B", "file": 2 },
+        { "title": "a / a / á", "name": "A", "file": 2 },
+        { "title": "Z / a /  / ", "name": "Z", "file": 4 },
+        { "title": "á / * / Z / B", "name": "", "file": 0 }
+      ],
+      "sort": { "order": ["A", "a", "Item 2"], "method": "configure", "locales": "sv" },
+      "answer": [2, 3, 0, 4, 5, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 / á / a / ", "name": "*", "file": 1 },
+        { "title": "*/Item 2", "name": "Z", "file": 1 },
+        { "title": "á / ", "name": "Item 2", "file": 3 },
+        { "title": "a/á", "name": "á", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          [["A", "A", "Z", "Item 10"], "*", "A", ["A", [], ["B"], "*"], "Item 10"],
+          [
+            [
+              "a",
+              " A",
+              ["", "", "Item 2", "", "B", " A"],
+              ["Item 2", "B", "á", "a", "A"],
+              "Item 2",
+              "Z"
+            ],
+            "á",
+            ["a", "A", [" A", " A", "á"], "Item 10", "*", "a"]
+          ],
+          [],
+          [[], "A", ["á"], "Z", "Item 2"]
+        ],
+        "method": "configure",
+        "includeNames": false
+      },
+      "answer": [2, 0, 1, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / á /  / Item 2", "name": "Z", "file": 0 },
+        { "title": "a/Z", "name": "a", "file": 3 },
+        { "title": "á/á", "name": "a", "file": 4 },
+        { "title": "/B/á", "name": "Item 2", "file": 1 },
+        { "title": "*/B", "name": "", "file": 3 },
+        { "title": "á / a", "name": "A", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          "A",
+          "Item 2",
+          [[["Item 2", "Item 2", "B", "Z"]], "A"],
+          "Z",
+          [[["B", "", "á", "Z", "Item 2"], "Item 2", "Item 10", ["A"], "Z", ["Z", "Item 10"]]],
+          "B"
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [3, 1, 4, 2, 5, 0]
+    },
+    {
+      "entries": [
+        { "title": " A/Item 10", "name": " A", "file": 0 },
+        { "title": "Item 10 / Item 2 / Item 10", "name": "a", "file": 3 },
+        { "title": " A /  / Z /  A", "name": "Item 10", "file": 4 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true, "locales": "" },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": " A//a/Item 10", "name": "Z", "file": 1 },
+        { "title": "Z /  / * / Z", "name": "Z", "file": 4 },
+        { "title": "á/Item 2/a/á", "name": "Item 2", "file": 0 },
+        { "title": "/a", "name": "Item 10", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": false },
+      "answer": [3, 0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "Z/Item 2/á", "name": " A", "file": 4 },
+        { "title": "a", "name": "A", "file": 0 }
+      ],
+      "sort": {
+        "order": [" A", "Item 10", "", "á", ["Item 10"], "A"],
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "*/Z//A", "name": "A", "file": 3 },
+        { "title": "A /  A / A / *", "name": "Item 2", "file": 4 },
+        { "title": " A/Z", "name": " A", "file": 2 }
+      ],
+      "sort": {
+        "order": ["A", " A", "B", "Item 2", ""],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "Z/Item 10/Item 10", "name": "Item 10", "file": 1 },
+        { "title": " /  /  / A", "name": " A", "file": 4 },
+        { "title": "B /  A", "name": "á", "file": 0 },
+        { "title": "a/á/Item 10", "name": "Z", "file": 2 },
+        { "title": "á / A / Item 10 / Item 2", "name": " A", "file": 0 },
+        { "title": "Z / * / * / a", "name": "Z", "file": 2 }
+      ],
+      "sort": { "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [1, 0, 2, 4, 3, 5]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/A/*/A", "name": "a", "file": 3 },
+        { "title": "Item 10/Item 2/ A", "name": "", "file": 4 },
+        { "title": "B /  A", "name": "A", "file": 2 },
+        { "title": "á /  /  /  A", "name": "Z", "file": 4 },
+        { "title": "á / B /  A", "name": " A", "file": 1 },
+        { "title": "Item 10 / á / Item 10 /  A", "name": "a", "file": 0 },
+        { "title": "Item 2", "name": "a", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "en" },
+      "answer": [3, 4, 2, 6, 0, 5, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10", "name": "Item 10", "file": 2 },
+        { "title": " A / Item 2 / Z / Item 2", "name": "Item 2", "file": 4 },
+        { "title": "a", "name": "a", "file": 1 },
+        { "title": "Z/A//á", "name": "", "file": 2 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [2, 1, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z / B / á", "name": "Z", "file": 0 },
+        { "title": "Item 2/A/Item 2", "name": "a", "file": 2 },
+        { "title": "* / B / Item 2 / B", "name": "", "file": 1 },
+        { "title": " A / á / á /  A", "name": " A", "file": 0 },
+        { "title": "*/Item 10", "name": " A", "file": 1 },
+        { "title": "/Item 2", "name": "Item 2", "file": 1 }
+      ],
+      "sort": { "order": ["B"], "method": "configure", "includeNames": true, "locales": "sv" },
+      "answer": [5, 2, 4, 0, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z/Item 2/a", "name": "*", "file": 4 },
+        { "title": "Item 10 / á / á", "name": "", "file": 1 }
+      ],
+      "sort": {
+        "order": ["", "*", []],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "*", "file": 3 },
+        { "title": "A/B", "name": "á", "file": 2 },
+        { "title": "*/Z", "name": "Z", "file": 3 },
+        { "title": "Item 2/Item 2/ A", "name": "a", "file": 2 },
+        { "title": "Z//A/Item 10", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": ["Item 2", ["Item 10", " A", "Item 10"]],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [3, 0, 2, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "a", "file": 4 },
+        { "title": "á", "name": "Item 10", "file": 1 },
+        { "title": "á", "name": "a", "file": 4 },
+        { "title": "Item 2 / A / á / Item 10", "name": "*", "file": 3 }
+      ],
+      "sort": { "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [3, 1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "Z / ", "name": "Item 10", "file": 2 },
+        { "title": "B", "name": "Item 2", "file": 4 },
+        { "title": "", "name": " A", "file": 3 },
+        { "title": " A", "name": "Item 2", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          "A",
+          [["B", "B", "á", " A"], [], "Item 2", "*", ["Z", "Z", ["", "Item 10", "A", "A", ""]]],
+          [["Z", [], [" A", "Item 10", "A", "", "Item 2", ""]]]
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [2, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "a/a/", "name": " A", "file": 0 },
+        { "title": "á/á/a/a", "name": "", "file": 0 },
+        { "title": " A/B", "name": "", "file": 0 }
+      ],
+      "sort": { "order": ["*"], "method": "configure", "includeNames": false },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "Z", "file": 1 },
+        { "title": " / A", "name": "B", "file": 1 },
+        { "title": "Item 10/a", "name": "*", "file": 1 },
+        { "title": "*", "name": "B", "file": 1 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": false, "locales": "en" },
+      "answer": [1, 0, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "á", "file": 1 },
+        { "title": "B", "name": "Item 10", "file": 0 },
+        { "title": "* /  A / *", "name": "á", "file": 1 }
+      ],
+      "sort": { "order": [" A"], "method": "configure", "includeNames": false },
+      "answer": [0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": " A / A / Item 10 / ", "name": "á", "file": 0 },
+        { "title": " A / a / a / Item 10", "name": "Z", "file": 3 },
+        { "title": "a/B/", "name": "Item 2", "file": 2 },
+        { "title": "á/*/Z", "name": "B", "file": 2 },
+        { "title": " A", "name": "á", "file": 3 },
+        { "title": "", "name": "", "file": 3 },
+        { "title": "/Item 10", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": ["Item 2", "Z"],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [5, 6, 1, 4, 0, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "á/B/a", "name": "a", "file": 1 },
+        { "title": "a/Item 2/B/ A", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": ["a", [["", "Item 2", ["*"], [" A"]], "Z", [[" A", "Z"]]], "Z", "á"],
+        "method": "alphabetical",
+        "locales": "sv"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "á", "file": 3 },
+        { "title": "á / Item 2 / a", "name": "Z", "file": 0 },
+        { "title": "/A", "name": "", "file": 3 },
+        { "title": " A / A / Item 2", "name": "", "file": 4 },
+        { "title": "* / a / Item 10", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": [[[], "A", ["A"], ""], ["A"], [], "á"],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [2, 1, 0, 4, 3]
+    },
+    {
+      "entries": [
+        { "title": "*/A//B", "name": "", "file": 0 },
+        { "title": "", "name": " A", "file": 3 },
+        { "title": " A/B/Item 2", "name": "á", "file": 4 }
+      ],
+      "sort": {
+        "order": [[["", "", "", "Z"], "B", " A", "*", ["A"]]],
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "a / Item 10", "name": "Item 2", "file": 0 },
+        { "title": "B", "name": " A", "file": 4 }
+      ],
+      "sort": {
+        "order": ["B", [" A", "B", ""]],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "á/Item 2", "name": "Z", "file": 3 },
+        { "title": "A/Item 2", "name": "a", "file": 1 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": false, "locales": "sv" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "B", "file": 0 },
+        { "title": " A", "name": "Item 10", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          "Item 10",
+          "",
+          [],
+          "Item 10",
+          [
+            [
+              " A",
+              ["Item 2", " A", "Item 2", "á", "", "Z"],
+              ["Item 10", "B", " A", "Z"],
+              ["B", " A", "", " A"],
+              "",
+              " A"
+            ],
+            ["*", [], "B", "á"]
+          ],
+          ""
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": " / B", "name": "*", "file": 3 },
+        { "title": "*/A/ A", "name": "á", "file": 1 },
+        { "title": "Item 10", "name": "", "file": 2 },
+        { "title": "a", "name": "a", "file": 1 },
+        { "title": "Z /  A / á / a", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "*",
+            ["Item 2", "", "á", [""], "B"],
+            ["", "Z"],
+            [" A", ["B", ""], "B", "Item 2", "á"],
+            "Item 2"
+          ],
+          "Z",
+          "A",
+          "B",
+          "Item 2",
+          [" A", ["*", "A", "a"], ["Item 10"]]
+        ],
+        "method": "alphabetical",
+        "locales": ""
+      },
+      "answer": [0, 4, 1, 3, 2]
+    },
+    {
+      "entries": [
+        { "title": " A / Z", "name": "a", "file": 4 },
+        { "title": "Z/á", "name": "", "file": 4 },
+        { "title": "á", "name": "a", "file": 1 },
+        { "title": "a/Item 2//a", "name": "*", "file": 4 },
+        { "title": "Z / Item 2", "name": "á", "file": 3 }
+      ],
+      "sort": {
+        "order": [["", "á", ["á", "A", "Z", "A"]], "Z"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [4, 1, 2, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": "*", "file": 3 },
+        { "title": "B//a", "name": "a", "file": 4 },
+        { "title": "B/á/Item 2/A", "name": "Item 2", "file": 1 },
+        { "title": "Item 2", "name": "", "file": 4 },
+        { "title": "*", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": ["á", ["B"], "Item 10", "B", "Item 2", "Z"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [1, 2, 0, 3, 4]
+    },
+    {
+      "entries": [
+        { "title": "B / Z", "name": "A", "file": 0 },
+        { "title": "Item 2 / a / á / á", "name": "a", "file": 2 },
+        { "title": "á", "name": "A", "file": 3 },
+        { "title": "/A", "name": "Z", "file": 2 },
+        { "title": "Z/*/", "name": "B", "file": 3 }
+      ],
+      "sort": { "order": ["", "Z"], "method": "alphabetical", "includeNames": false },
+      "answer": [3, 4, 2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": " A / Item 2", "name": "*", "file": 0 },
+        { "title": "Z", "name": "a", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A / a / Item 10 / Item 2", "name": "A", "file": 4 },
+        { "title": "B / Item 10", "name": "á", "file": 3 },
+        { "title": "a/B/ A/ A", "name": "Item 10", "file": 3 },
+        { "title": "Z/*", "name": "B", "file": 1 },
+        { "title": "A/Item 2/A", "name": "Z", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "",
+          [["Item 2", "", "B", "Item 2", [], "A"], "á", "Item 2", ["B", "Item 2"]],
+          ["A"],
+          ["Item 10", "", "B", [["Item 2"], "Item 10", "B", "A", "Z"]],
+          " A",
+          [[" A", "a", "B", ["A"]]]
+        ],
+        "method": "configure"
+      },
+      "answer": [1, 2, 3, 0, 4]
+    },
+    {
+      "entries": [
+        { "title": "a", "name": "Item 10", "file": 2 },
+        { "title": " A /  A / á", "name": "A", "file": 3 },
+        { "title": "A / Z / á", "name": "A", "file": 2 },
+        { "title": "a", "name": "", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          ["B", "B"],
+          [
+            ["A", [], ["A", "Item 10"], "*", ["Item 2", "", "Item 10"], "Z"],
+            ["a", "A", ["B", "A", "Item 10", "Item 2", "Item 2", "á"], "*"],
+            "Z",
+            ["Item 10", "B", ["Item 10"]]
+          ],
+          "*",
+          "a",
+          [
+            ["", "A"],
+            [[" A", "a", "Z", "B", "á"], "", "Item 10"],
+            ["A", "A", ["á", "A"], "Item 2"],
+            "Z",
+            "Z",
+            ["B", "", "Item 10", ["Item 2", "Item 2"], "A"]
+          ]
+        ],
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [1, 2, 3, 0]
+    },
+    {
+      "entries": [
+        { "title": "a/Z", "name": "", "file": 0 },
+        { "title": "", "name": " A", "file": 4 },
+        { "title": " A/Z//á", "name": "A", "file": 4 },
+        { "title": "á", "name": "*", "file": 2 },
+        { "title": "á/Z", "name": "B", "file": 4 },
+        { "title": "á", "name": "Item 10", "file": 1 }
+      ],
+      "sort": {
+        "order": [[], "Item 10"],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [1, 2, 0, 5, 3, 4]
+    },
+    {
+      "entries": [
+        { "title": " A / á", "name": "a", "file": 3 },
+        { "title": "A/*/á/B", "name": "*", "file": 1 },
+        { "title": "B", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": [["á", "Item 10", ["*", "Item 2", "a"]], ""],
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "á / Item 10", "name": "Item 10", "file": 3 },
+        { "title": "B/*/B", "name": " A", "file": 4 },
+        { "title": "a / A / a / á", "name": "á", "file": 2 },
+        { "title": "á", "name": "Item 10", "file": 2 },
+        { "title": "Z", "name": "a", "file": 1 },
+        { "title": "á", "name": "a", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true, "locales": "" },
+      "answer": [2, 5, 3, 0, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": " / ", "name": "á", "file": 1 },
+        { "title": "a / Item 10", "name": "a", "file": 4 },
+        { "title": " A/B/Z/A", "name": "Item 2", "file": 3 }
+      ],
+      "sort": {
+        "order": ["Item 2", [], "Z", ["", "*", "a"]],
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": " A/B/a/*", "name": "", "file": 2 },
+        { "title": " A / ", "name": " A", "file": 1 },
+        { "title": "/á/Z/", "name": "Item 10", "file": 3 },
+        { "title": "Z/A/B", "name": "á", "file": 3 },
+        { "title": "Item 2 / A", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": [["B"], [[], "A", [" A", "A"]], ["Item 10", ["á"]]],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [2, 1, 0, 4, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z / á", "name": "*", "file": 2 },
+        { "title": "Item 2 / Item 10", "name": "A", "file": 1 },
+        { "title": "B / a / a / Item 2", "name": " A", "file": 4 },
+        { "title": " /  / B / Item 2", "name": "á", "file": 3 },
+        { "title": "*", "name": "a", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [
+            [],
+            "á",
+            ["Item 2", " A", "B", ["*", "B", "Z"], "a", "A"],
+            [
+              "Item 2",
+              ["*", "Z", "á", " A"],
+              ["", "á", "Item 2"],
+              "",
+              ["Item 10", " A"],
+              ["a", "A", "Z"]
+            ],
+            [" A", "á", "Item 2", "Item 2", ["Item 10", "a"]],
+            "*"
+          ],
+          "A"
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [3, 4, 1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "á/B", "name": "á", "file": 4 },
+        { "title": "Item 10/B", "name": "A", "file": 4 }
+      ],
+      "sort": {
+        "order": [["a", "A", [], "Item 2"]],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": "á", "file": 2 },
+        { "title": "B", "name": "a", "file": 3 },
+        { "title": "a/Item 2/Item 2/a", "name": "a", "file": 2 },
+        { "title": "Z/Z/Item 2/A", "name": "a", "file": 2 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [2, 1, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "B / Item 2", "name": " A", "file": 4 },
+        { "title": " A / Item 2", "name": "á", "file": 4 }
+      ],
+      "sort": {
+        "order": [[" A", ["*", "B", []], ["*", "a"], "a", " A"], "", "*", "Z", " A", "*"],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á / B / Z / Item 2", "name": "", "file": 3 },
+        { "title": "Item 10/A", "name": "", "file": 4 },
+        { "title": "Item 2 / á", "name": "*", "file": 3 },
+        { "title": "B / Z / B / Item 10", "name": "á", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          "á",
+          [["a", ["*", "Z", "B", "A", "", ""], "á"], "B"],
+          ["Item 10", "a", "Item 10", [""], ["*", "B", "A", "B"], "Z"],
+          "á",
+          ["á", "B", "A"],
+          []
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [0, 2, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": "a / A /  A", "name": " A", "file": 0 },
+        { "title": "Item 10", "name": "Z", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true, "locales": "en" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "á", "file": 2 },
+        { "title": "*", "name": "B", "file": 2 },
+        { "title": "*/á/Item 2", "name": "Z", "file": 1 },
+        { "title": " A", "name": "Item 2", "file": 2 }
+      ],
+      "sort": { "includeNames": true, "locales": "sv" },
+      "answer": [2, 0, 1, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 / * / * / *", "name": "Item 2", "file": 3 },
+        { "title": "/Z/*/á", "name": " A", "file": 0 },
+        { "title": "a", "name": "*", "file": 4 }
+      ],
+      "sort": { "order": ["A"], "method": "alphabetical", "includeNames": true, "locales": "sv" },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": " /  A", "name": "a", "file": 0 },
+        { "title": "B / Item 2 / ", "name": "Item 2", "file": 3 },
+        { "title": "B / Item 10 / Z / á", "name": "Item 2", "file": 1 },
+        { "title": "Z/A", "name": "Item 10", "file": 2 },
+        { "title": "Item 10/A/B/A", "name": "Item 2", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": false, "locales": "" },
+      "answer": [0, 1, 2, 3, 4]
+    },
+    {
+      "entries": [
+        { "title": "/a/B", "name": "", "file": 2 },
+        { "title": " /  / *", "name": "", "file": 3 },
+        { "title": "Item 2", "name": "", "file": 0 },
+        { "title": " A / Item 10 / B / ", "name": "B", "file": 3 },
+        { "title": "Item 2/á/ A", "name": "A", "file": 3 },
+        { "title": "*", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": ["Item 2", "a"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 0, 2, 4, 3, 5]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/B/A/*", "name": "Item 10", "file": 1 },
+        { "title": "Item 10 / * / Item 2", "name": "a", "file": 1 },
+        { "title": "á", "name": "B", "file": 3 }
+      ],
+      "sort": { "includeNames": false, "locales": "en" },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / A / A", "name": " A", "file": 2 },
+        { "title": "Item 10", "name": "Item 10", "file": 1 }
+      ],
+      "sort": { "method": "configure", "includeNames": false, "locales": "sv" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "* / B /  A", "name": "Item 10", "file": 3 },
+        { "title": "á/Item 10//á", "name": "A", "file": 0 },
+        { "title": "A", "name": "*", "file": 2 },
+        { "title": "", "name": "B", "file": 4 },
+        { "title": " A/Item 10// A", "name": "*", "file": 1 },
+        { "title": "Item 10 / a", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "Item 10",
+            [],
+            " A",
+            [
+              ["*", "a", "B", "B", "Item 10"],
+              ["á", "*"]
+            ]
+          ],
+          ["A", ["Z", "", "a", ["*", "á", "Item 2"]], []],
+          [["Item 2", "", "Z", "Item 10", "a"]],
+          [
+            [[], "Item 10", "*", " A", ["á", "", " A", "Item 10", "á", "A"]],
+            [" A", []],
+            [" A", "Item 10", "*", "A", ["Item 10", "Item 2", "Item 2", "A", "Item 10", "a"]],
+            "Item 10",
+            "A"
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [3, 0, 2, 4, 1, 5]
+    },
+    {
+      "entries": [
+        { "title": "A/Item 10/á/Z", "name": "B", "file": 1 },
+        { "title": "Item 10 / Item 2 / ", "name": "Item 10", "file": 4 },
+        { "title": " /  A / * / á", "name": "Item 2", "file": 2 },
+        { "title": "B /  / B / Item 10", "name": "", "file": 3 }
+      ],
+      "sort": { "order": ["á"], "method": "configure", "includeNames": false, "locales": "" },
+      "answer": [2, 3, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": " A", "name": "*", "file": 0 },
+        { "title": "Z/Item 2/Item 2/á", "name": "*", "file": 4 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": false, "locales": "en" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "a/ A/Z", "name": "Z", "file": 4 },
+        { "title": " A / *", "name": "B", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "Item 10",
+          [
+            [" A", "Item 2", " A", ["*", "*", "*", "Item 10"]],
+            [" A", "a", ["Item 2", "Item 10"]],
+            [" A", "á", " A", ""]
+          ],
+          "Item 10",
+          [["Item 2"]],
+          "Z",
+          ["Item 10", ["B", " A", "á", ""]]
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "Z", "file": 0 },
+        { "title": "á/Item 10/Item 10", "name": "B", "file": 4 },
+        { "title": "Z/Z", "name": "Item 2", "file": 0 },
+        { "title": "B / * / á", "name": "A", "file": 2 },
+        { "title": "a / a / B / ", "name": "á", "file": 4 },
+        { "title": "* / Item 10 / a / a", "name": "Item 2", "file": 3 }
+      ],
+      "sort": {
+        "order": [["á"], [], "á"],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [1, 5, 4, 0, 3, 2]
+    },
+    {
+      "entries": [
+        { "title": "*/ A/A/ A", "name": "", "file": 2 },
+        { "title": "a / Item 2 /  A / Item 2", "name": "A", "file": 1 },
+        { "title": " A /  / a / B", "name": " A", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          [
+            [],
+            "á",
+            [[" A", "Z", "á", "", "A", "a"]],
+            ["Item 10", ["Item 10", "Item 2", "á"]],
+            "Z",
+            "*"
+          ],
+          "A"
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z / Z / Item 10", "name": "*", "file": 1 },
+        { "title": "a", "name": "Z", "file": 4 },
+        { "title": "Item 2/ A/B/Item 10", "name": "á", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [["Item 2", "A", ["Item 10", "á"], "Item 2", ["B", "Item 2", "á"], "*"], "*", " A", "Z"]
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [0, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/á/B", "name": "Item 2", "file": 0 },
+        { "title": "", "name": "Z", "file": 2 },
+        { "title": "á/A", "name": " A", "file": 0 },
+        { "title": "Item 2", "name": "Item 2", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          [],
+          [["*", "Item 2", "*", "A", "Item 10", "Item 10"], "Item 2", " A", "Item 2"],
+          [
+            [],
+            [[], [], ["Item 2"], "a"],
+            [["á", "*", "", "Item 2", "B"], "*", ["*"]],
+            ["B", "Item 2", "*", "B", "*"],
+            [["A", "", "a"]],
+            ["a", "Item 10", ["A", " A"]]
+          ],
+          "Z",
+          "á"
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [1, 2, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / Z /  A", "name": "Item 10", "file": 4 },
+        { "title": "Item 10 /  A", "name": "*", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          ["A", "*"],
+          [["a", "A"], " A", ["Item 2", "*", "Z"]],
+          [],
+          [
+            ["Item 2", "Item 2", "Item 10"],
+            "Item 2",
+            ["*", "Item 2", "a", "B", "", ["Z", "A"]],
+            "Item 2"
+          ]
+        ],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á/ A/", "name": "*", "file": 3 },
+        { "title": "/B/B", "name": "B", "file": 3 },
+        { "title": "Z", "name": "Item 10", "file": 0 },
+        { "title": "", "name": "a", "file": 4 },
+        { "title": " A /  A", "name": "Item 2", "file": 3 },
+        { "title": "á / * / B / ", "name": "", "file": 4 },
+        { "title": "á/B/á", "name": "A", "file": 0 }
+      ],
+      "sort": {
+        "order": [[[], "Z", [], "B", "A", ["Item 10"]], []],
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [1, 3, 0, 4, 5, 2, 6]
+    },
+    {
+      "entries": [
+        { "title": "B /  / ", "name": "Item 10", "file": 4 },
+        { "title": "", "name": "A", "file": 1 },
+        { "title": "Item 10", "name": "", "file": 3 },
+        { "title": "Item 10 /  A", "name": "", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          [["", "Item 10", "á", "Z", ["B", "á", "Item 2", "Item 2", "*"], "Z"]],
+          "B",
+          [
+            "á",
+            ["Item 2", "*"],
+            "*",
+            [" A"],
+            ["Item 10", "*", "*", "A", ["á", "", " A", "*", "B", "Item 2"], "A"],
+            ["a"]
+          ],
+          [[["a", "a", "á", "B"], "A", "a"], ["*", [], "B", "", "a"], "á"],
+          ["A", " A", "", [" A", "a", "a"]],
+          [
+            [],
+            "A",
+            [["*", "B"], "*", "", ["", "Item 2", " A"], ["Item 2", "Z"], "Item 10"],
+            [["Item 2"], "Z", "Item 10", "Item 10"],
+            "a"
+          ]
+        ],
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "*/B", "name": "a", "file": 2 },
+        { "title": "a/ A", "name": " A", "file": 2 },
+        { "title": " A", "name": "", "file": 0 },
+        { "title": "/*", "name": "Z", "file": 2 },
+        { "title": "Item 2 / Item 10 / *", "name": "B", "file": 3 },
+        { "title": "B", "name": "á", "file": 0 },
+        { "title": "a / A", "name": "B", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "B",
+            [
+              "*",
+              "Z",
+              ["*", "Item 10", "*", "B"],
+              ["Z", "á"],
+              " A",
+              ["a", "", "Item 10", "Item 2", "Item 2", "*"]
+            ]
+          ]
+        ],
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [3, 4, 6, 2, 5, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": " A", "file": 4 },
+        { "title": "a/a/ A/á", "name": "Item 2", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [" A", [["A", "Item 10"], "a", "Z"], "A", "a", [" A", ["B", " A", "A", "Z"]], "A"],
+          "Item 2"
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A / * / A / a", "name": " A", "file": 2 },
+        { "title": "Z", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": ["B", " A", [" A"], "á", "B"],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "* / Item 10 / *", "name": "Z", "file": 1 },
+        { "title": "Z / Item 2 / A /  A", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": ["á", [["Z"], "Item 2", ["A"], " A", "*", ""], " A", ""],
+        "method": "configure",
+        "locales": "en"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "/Item 2/B", "name": "a", "file": 3 },
+        { "title": "a / Item 10 /  / A", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [["á", "*", "Z", "", "Z", "á"], "", "á", "a"],
+          [["A"], ["A"], ["B", ["", "Item 2", "B", "A"]], "A"]
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "B/á", "name": "", "file": 4 },
+        { "title": " A/á", "name": "Item 2", "file": 2 },
+        { "title": "B / A / *", "name": "Z", "file": 2 },
+        { "title": "Item 10", "name": "A", "file": 4 },
+        { "title": "a", "name": " A", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          [[], "Item 10", [], "á", [], ["A", "a", [" A", "Item 10", "á"]]],
+          [
+            "",
+            [["*", "A"], "Item 2", "A", "a", "Item 2", ""],
+            " A",
+            " A",
+            ["B", ["a"], "Z", []],
+            "Item 10"
+          ],
+          ["*", ["", "Item 2"], "á", [], ["Item 10"]],
+          [
+            ["", "á"],
+            " A",
+            [" A", "a", "Item 10", "Item 10"],
+            " A",
+            ["a", [" A", "Item 2", "Item 10", " A"], ["B", "á", "Item 10", "Item 2"], "B"]
+          ],
+          ["", ["Z", [" A"]]]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [4, 1, 2, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "B", "file": 1 },
+        { "title": "Item 10 / ", "name": "A", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "",
+            "*",
+            [" A", "A", [], ["", "Item 2", "a", "Z", "á"], "", "á"],
+            ["B", "a", ["B", "Z", "A", "Item 10", "á"], ["a", "a", "B", "A"], []],
+            "Z",
+            [["", "B", "Item 10"], ["Item 10", "", "Item 2", "*", "B"], "Item 10", "a"]
+          ],
+          ["Item 10", "Z", [["Z", "*", "Item 10"], "B", " A", "", "á"], ""],
+          "A"
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z / Item 10 / * / á", "name": " A", "file": 1 },
+        { "title": "a/ A/B/A", "name": " A", "file": 0 },
+        { "title": "A/A", "name": "Item 2", "file": 0 },
+        { "title": "B", "name": "a", "file": 2 },
+        { "title": "*", "name": "Item 10", "file": 0 },
+        { "title": "Item 10 / ", "name": "Item 2", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [
+            [" A"],
+            [],
+            ["Z", "", ["Z", "á", "Z", "Item 10", "B"], "", "Item 2"],
+            ["*", "", "a", "Z"],
+            "B"
+          ],
+          "a",
+          "*",
+          "*"
+        ],
+        "method": "configure"
+      },
+      "answer": [1, 0, 2, 4, 5, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 2/ A", "name": "Z", "file": 4 },
+        { "title": " A", "name": "Z", "file": 2 }
+      ],
+      "sort": { "order": [[], " A"], "method": "alphabetical", "includeNames": false },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "*/ A", "name": " A", "file": 2 },
+        { "title": "* / A", "name": " A", "file": 1 },
+        { "title": "á / A / Item 2", "name": "a", "file": 1 },
+        { "title": "á /  / B", "name": "Item 10", "file": 3 },
+        { "title": "Item 10", "name": "Z", "file": 2 },
+        { "title": "Item 2/A", "name": "B", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "en" },
+      "answer": [1, 0, 3, 2, 5, 4]
+    },
+    {
+      "entries": [
+        { "title": " /  A", "name": "", "file": 0 },
+        { "title": "Item 2", "name": "á", "file": 1 },
+        { "title": "B/ A/Item 10/B", "name": " A", "file": 1 },
+        { "title": "á/Item 2/á", "name": "A", "file": 1 }
+      ],
+      "sort": { "order": [[], "Z"], "method": "alphabetical", "locales": "sv" },
+      "answer": [0, 3, 2, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z/Item 10", "name": "", "file": 2 },
+        { "title": "á", "name": "B", "file": 4 },
+        { "title": " /  A / Item 2 /  A", "name": "Z", "file": 3 },
+        { "title": " A / * / A", "name": "B", "file": 1 }
+      ],
+      "sort": { "method": "configure", "locales": "en" },
+      "answer": [2, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "Item 2", "file": 0 },
+        { "title": "Z / Item 10 / A / ", "name": "Z", "file": 4 },
+        { "title": "á", "name": " A", "file": 4 },
+        { "title": "B / Item 2", "name": "Item 2", "file": 1 },
+        { "title": "B / á", "name": " A", "file": 1 },
+        { "title": "Item 2/Z", "name": "A", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          ["Z", "Z", ["Item 10", ["a", "*", " A", "á", "*"], "á", "á", ["A"], "A"], "A", "á", "á"],
+          " A",
+          ""
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [2, 0, 4, 3, 5, 1]
+    },
+    {
+      "entries": [
+        { "title": "B / Z", "name": "", "file": 0 },
+        { "title": "a//", "name": "á", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": " / * /  A", "name": " A", "file": 1 },
+        { "title": "a/Z/", "name": "B", "file": 2 },
+        { "title": "/*/á", "name": "A", "file": 3 },
+        { "title": "Z/Z/Item 2/*", "name": "Item 2", "file": 3 },
+        { "title": "A", "name": "á", "file": 3 },
+        { "title": "B / A", "name": "á", "file": 2 },
+        { "title": "B /  A / *", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "A",
+            " A",
+            "Item 2",
+            [["Item 2", " A", "", "*"], [], "B", "A", "B", " A"],
+            ["A", "*"],
+            ["á", ""]
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [2, 0, 4, 1, 5, 6, 3]
+    },
+    {
+      "entries": [
+        { "title": "*", "name": "", "file": 1 },
+        { "title": "Z/B/Item 10", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "*",
+          "Z",
+          [["Item 2"]],
+          [
+            [],
+            "a",
+            ["Item 2", ["Z"], ["Item 10", "á", "Z", "á", "*"], "", "A", "Item 2"],
+            ["B", ["", "a", ""], "á"],
+            [[], ["Z", "A", "Item 2", "A", "A", ""], " A", ["Item 2", "B"], ""],
+            ["*", "B"]
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/B/á/á", "name": "Item 2", "file": 0 },
+        { "title": "B / B / A", "name": "*", "file": 3 },
+        { "title": "á", "name": "á", "file": 3 }
+      ],
+      "sort": { "method": "configure", "includeNames": true, "locales": "en" },
+      "answer": [1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "B / á", "name": "*", "file": 1 },
+        { "title": "Z / B / B / a", "name": "á", "file": 0 }
+      ],
+      "sort": { "order": ["á", "a", "a", "A", "B"], "method": "configure", "includeNames": true },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "Z", "file": 3 },
+        { "title": "Z / a / ", "name": "á", "file": 4 },
+        { "title": "/Z/*", "name": " A", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "á",
+            ["a", "A", " A", "Z", "B", "a"],
+            [
+              ["A", "B", "A"],
+              [" A", "á", "Item 10", "*", "*"],
+              ["Item 10", "A", "*", "", "*", "Item 2"],
+              "*",
+              ""
+            ],
+            "B",
+            "Item 10"
+          ]
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "B", "file": 0 },
+        { "title": "á / a / a /  A", "name": "Z", "file": 3 },
+        { "title": "A//*/B", "name": "Item 10", "file": 2 },
+        { "title": "B", "name": "Item 2", "file": 0 },
+        { "title": "á//Item 2/Item 2", "name": "*", "file": 0 },
+        { "title": "B / Z / *", "name": " A", "file": 3 },
+        { "title": "Item 2", "name": "Z", "file": 1 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": true, "locales": "sv" },
+      "answer": [2, 4, 1, 3, 5, 6, 0]
+    },
+    {
+      "entries": [
+        { "title": " A/ A", "name": " A", "file": 1 },
+        { "title": "Z/Item 2/Item 2", "name": "*", "file": 2 },
+        { "title": "Item 2", "name": " A", "file": 3 },
+        { "title": "Item 10 / A / * / a", "name": "*", "file": 1 },
+        { "title": "*", "name": "á", "file": 1 }
+      ],
+      "sort": { "order": [""], "includeNames": true, "locales": "en" },
+      "answer": [2, 0, 3, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "a", "file": 1 },
+        { "title": "á/Item 10/á/á", "name": "Item 2", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          [" A", ["A", "A", "A", "", [], "*"], "Item 2", ["Item 10", " A", "Z"], ["Item 10"], "Z"],
+          "B",
+          [
+            [["a", " A"], ["B", "Item 2", "Item 2", "Item 10", "*"], "Item 2"],
+            [[], "A", []]
+          ],
+          "a",
+          ""
+        ],
+        "method": "configure"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": "", "file": 4 },
+        { "title": " /  A", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [["A", "á"], "Z", ["a", "a", ["A"], "a"], "Item 10", ["Z", "A", "á", "A", " A", "A"]]
+        ],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Z/Z/a", "name": "", "file": 3 },
+        { "title": "Item 10 / Z", "name": "", "file": 4 },
+        { "title": "a/Item 10/a/A", "name": "á", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "sv" },
+      "answer": [2, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": " A /  / *", "name": "Item 10", "file": 1 },
+        { "title": "A", "name": "Z", "file": 3 },
+        { "title": "á/Item 10/Item 2/", "name": " A", "file": 0 },
+        { "title": "Z", "name": "Item 2", "file": 1 },
+        { "title": "*", "name": "B", "file": 3 },
+        { "title": "/a", "name": "Z", "file": 3 },
+        { "title": "a", "name": "*", "file": 0 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "" },
+      "answer": [5, 4, 1, 0, 6, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "a", "file": 0 },
+        { "title": "A / a / a / B", "name": "á", "file": 1 },
+        { "title": "* /  A /  A", "name": "a", "file": 4 },
+        { "title": " A /  A", "name": "B", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "A",
+          "",
+          ["Item 2", "Item 2", "á"],
+          [
+            " A",
+            ["B", "Item 10", "A"],
+            ["Item 10", "Item 2", ["Z", "Item 10", "", "*"], " A", "Item 2", ["Item 10", "*", "Z"]],
+            [["a", "*", "B", " A", "Item 2", "Item 2"]]
+          ],
+          [" A", ["a"]],
+          "a"
+        ],
+        "method": "alphabetical"
+      },
+      "answer": [1, 3, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "/*/*", "name": " A", "file": 1 },
+        { "title": " A", "name": "a", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "a",
+          [],
+          [
+            "",
+            "á",
+            ["*", "á", ["", "*", "A", "", "Z", "á"]],
+            ["Item 2", ["Item 2", "*", "B", "A", "a", " A"], "B", "Z"],
+            [[" A", "*", "*", " A", "Item 2", "A"], "B", "*", ""],
+            " A"
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": true
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "B / *", "name": "A", "file": 3 },
+        { "title": "a/a", "name": "Item 2", "file": 0 },
+        { "title": "B / *", "name": "Item 10", "file": 1 },
+        { "title": " A", "name": "*", "file": 4 },
+        { "title": "a/A/ A", "name": "B", "file": 4 }
+      ],
+      "sort": {
+        "order": [["Z", "Item 10", "*", ["Item 10", "Item 2", "*", "a"], "B"], "Z"],
+        "method": "configure",
+        "includeNames": true
+      },
+      "answer": [0, 2, 3, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/a/á", "name": "B", "file": 0 },
+        { "title": "Item 2/Z/a", "name": "á", "file": 4 },
+        { "title": " A", "name": "B", "file": 2 }
+      ],
+      "sort": { "method": "configure", "includeNames": false },
+      "answer": [1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "B / B", "name": "a", "file": 1 },
+        { "title": " A/*", "name": "Item 2", "file": 1 }
+      ],
+      "sort": {
+        "order": ["a", " A", "Item 2"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / B / Item 10", "name": "Z", "file": 3 },
+        { "title": "A", "name": "Z", "file": 4 },
+        { "title": "*/A/*/a", "name": "Item 10", "file": 2 },
+        { "title": "*/Item 10/a/ A", "name": "A", "file": 2 },
+        { "title": "a/ A//Item 2", "name": "Z", "file": 1 },
+        { "title": "B / Z / * / Z", "name": "", "file": 4 },
+        { "title": "á//B/Z", "name": "a", "file": 4 }
+      ],
+      "sort": { "order": ["á"], "includeNames": true, "locales": "en" },
+      "answer": [6, 0, 4, 1, 5, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 / B", "name": "Item 10", "file": 2 },
+        { "title": "Item 2", "name": "á", "file": 2 }
+      ],
+      "sort": {
+        "order": ["", "á", [" A", [["a", "", "Item 2", " A", "B"], " A", ""], ["a"]], "*", "Z"],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 2", "name": " A", "file": 2 },
+        { "title": "/*", "name": "B", "file": 1 },
+        { "title": "Item 10", "name": "a", "file": 2 },
+        { "title": " / á / a / Item 10", "name": "*", "file": 0 },
+        { "title": "/Z/*", "name": "", "file": 0 },
+        { "title": "á/á/á/á", "name": "*", "file": 2 },
+        { "title": "Z/Item 10", "name": " A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "A",
+            ["B", [" A"], [], "a"],
+            "A",
+            ["á", ["á", "", "Item 10", "Item 10", "Item 2"], "Item 2"],
+            "Z",
+            "B"
+          ],
+          "*",
+          []
+        ],
+        "method": "configure",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [1, 3, 4, 6, 0, 2, 5]
+    },
+    {
+      "entries": [
+        { "title": "*/Item 2/Z", "name": "Item 10", "file": 0 },
+        { "title": "B/a/a", "name": "A", "file": 0 }
+      ],
+      "sort": { "order": [], "includeNames": true, "locales": "sv" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "A / B / Z / ", "name": "A", "file": 3 },
+        { "title": "á", "name": "", "file": 4 },
+        { "title": "/Z//A", "name": "á", "file": 2 }
+      ],
+      "sort": {
+        "order": [
+          [
+            ["*", "*", "Item 10", [], ["Item 2", "B", ""], ["á", " A"]],
+            "á",
+            "Item 2",
+            ["A", "", "á", ["A", "Z"]],
+            "Item 2"
+          ],
+          []
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [2, 0, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "Z", "file": 2 },
+        { "title": "B/*/Item 10", "name": "a", "file": 3 },
+        { "title": "a / B /  A", "name": "A", "file": 4 },
+        { "title": "Item 2/Item 10", "name": "á", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "B",
+            [[], "a", "á", ["*", "A", "a"], "", ""],
+            "B",
+            "a",
+            ["a", ["Item 10", "a", "a", "á", "á"], "Item 10", "*"],
+            "á"
+          ]
+        ],
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [1, 2, 3, 0]
+    },
+    {
+      "entries": [
+        { "title": " A / Item 2 / A", "name": "Item 2", "file": 3 },
+        { "title": "A/Z/*/*", "name": "Item 10", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "B",
+          [
+            ["a", "Item 2", ["*", " A", "a", "B", " A"]],
+            ["a", "a", " A", "A", ""],
+            [["B", "", "B", "*"], "B", ["Item 10", "A", "", "*"], "*"],
+            "",
+            []
+          ],
+          "Z",
+          "Item 10",
+          [
+            "Z",
+            [
+              "*",
+              ["*", "Item 2", "Z", "a", "A", "Item 10"],
+              ["Item 10", "Z", "á"],
+              ["*", "Z", "", "a", " A", "Item 2"],
+              " A"
+            ],
+            [" A", "Z", "", "Z", "a", "Z"],
+            ["a", ["a"], "á"],
+            ["*", "*", "Z"],
+            ["A", "", ["á", "B", "Z", "á", "Item 10"]]
+          ],
+          "B"
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "Item 2/*/A", "name": "á", "file": 1 },
+        { "title": "Z / A / Item 2 / á", "name": " A", "file": 4 },
+        { "title": "* / ", "name": "Z", "file": 4 },
+        { "title": "Item 2", "name": "á", "file": 4 },
+        { "title": "Item 10 / a / a / ", "name": "*", "file": 4 },
+        { "title": "A / Item 10 / Item 2", "name": "A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [["*", [], "", ""], "A"],
+          "á",
+          [
+            [],
+            "B",
+            [" A", ["Z", " A", "Item 10", "A", "A", " A"], " A", ""],
+            "a",
+            ["á", " A", ["Item 2", "a", "B", ""], "*", "A", "B"]
+          ],
+          "A",
+          "Item 2"
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [5, 3, 0, 2, 4, 1]
+    },
+    {
+      "entries": [
+        { "title": "á / *", "name": "A", "file": 0 },
+        { "title": "*/á/A", "name": "á", "file": 1 },
+        { "title": "A", "name": "*", "file": 0 },
+        { "title": "B / a", "name": "", "file": 0 }
+      ],
+      "sort": {
+        "order": [["Z", [], "B", ["Item 10", "A"], [["á", "Item 2"]]], " A", ["Item 2"], "a"],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [1, 2, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "* /  /  A / B", "name": "a", "file": 2 },
+        { "title": "/Item 10/Z/Item 2", "name": "B", "file": 4 }
+      ],
+      "sort": { "order": ["B", " A", "Z", "Z"], "method": "configure" },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / Z", "name": "A", "file": 2 },
+        { "title": "a / ", "name": "Z", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          [],
+          [""],
+          " A",
+          [
+            ["Item 2", " A"],
+            [
+              "Item 2",
+              "B",
+              "*",
+              ["", "", "Z", "A", "a", "á"],
+              "Item 10",
+              ["B", "Item 10", "Item 2", "Item 10"]
+            ],
+            ["Z", "a", "Item 2", "a", ["Z", "Z", " A"], ["*", " A", "*", "A"]],
+            [["A", "a"], "Z"],
+            " A",
+            ["Item 2", "*", ["á", ""], "Item 2", ["", "Item 2", " A"]]
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 /  A", "name": "Item 2", "file": 4 },
+        { "title": "á/ A/Item 2", "name": "Item 10", "file": 1 },
+        { "title": "Item 10/B/a/ A", "name": "Z", "file": 0 },
+        { "title": "á/*", "name": "A", "file": 3 },
+        { "title": " A / a", "name": "a", "file": 1 },
+        { "title": "Item 2/*//Item 2", "name": "B", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "locales": "" },
+      "answer": [4, 3, 1, 5, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "Item 10 / Z / * / a", "name": "Item 2", "file": 1 },
+        { "title": "B /  A / a / B", "name": "Item 10", "file": 0 },
+        { "title": "* / ", "name": "a", "file": 0 },
+        { "title": "Z / Item 2 / á", "name": "", "file": 3 },
+        { "title": "Z / Item 2 / B / *", "name": "", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          "Item 2",
+          [
+            [["A"], "Item 2"],
+            ["B", "", "a"]
+          ],
+          ["Item 10", "Item 2"],
+          [
+            ["a", ["Item 2", " A"], ["a", "á", "B", "Item 2"], "B", "á", " A"],
+            ["a", "á", "Item 2", "A", "A", "B"],
+            [],
+            "Item 10"
+          ],
+          [
+            [" A", "", "", [], "*"],
+            [],
+            ["Item 2", "Item 10"],
+            "*",
+            [["á", "A", "Item 2", "*", ""], ""]
+          ]
+        ],
+        "includeNames": false,
+        "locales": "sv"
+      },
+      "answer": [3, 0, 4, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "a/*", "name": "B", "file": 2 },
+        { "title": " A/á/", "name": "", "file": 1 },
+        { "title": "á/Z/Z", "name": "a", "file": 1 },
+        { "title": "á", "name": "*", "file": 3 }
+      ],
+      "sort": { "order": [], "method": "configure", "includeNames": true, "locales": "" },
+      "answer": [3, 1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "á/A", "name": "B", "file": 3 },
+        { "title": "á", "name": "B", "file": 2 },
+        { "title": "A/Z/á", "name": "Item 2", "file": 3 }
+      ],
+      "sort": { "order": ["a"], "method": "alphabetical", "locales": "" },
+      "answer": [2, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Item 2/a/*", "name": "a", "file": 3 },
+        { "title": "a", "name": "", "file": 3 },
+        { "title": "Item 10/A//á", "name": "a", "file": 0 },
+        { "title": "*/Z/A/Z", "name": "Z", "file": 3 },
+        { "title": "//á", "name": "á", "file": 2 },
+        { "title": "Z / Item 2 / *", "name": "a", "file": 0 },
+        { "title": "Z / *", "name": " A", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true, "locales": "sv" },
+      "answer": [4, 3, 1, 0, 2, 6, 5]
+    },
+    {
+      "entries": [
+        { "title": "á/a", "name": " A", "file": 0 },
+        { "title": "a/Z/ A/a", "name": "Item 10", "file": 3 },
+        { "title": "Item 2", "name": "*", "file": 0 },
+        { "title": " A/á", "name": "A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          "A",
+          [
+            "B",
+            [["a", "A", "", "B"], ["B", "A", "á"], "*", "B", ["a", "Z"], " A"],
+            [],
+            "á",
+            "a",
+            "Item 2"
+          ],
+          ["Z", [], [["a", "a", "A", "A"], "*"], ""],
+          " A",
+          "B",
+          [[], "á"]
+        ],
+        "locales": "sv"
+      },
+      "answer": [3, 1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "Item 2//Z/Z", "name": "Item 2", "file": 4 },
+        { "title": "a", "name": "Item 10", "file": 3 },
+        { "title": " A/ A", "name": "Z", "file": 2 },
+        { "title": " A / Item 10 / Z", "name": "B", "file": 2 },
+        { "title": "a", "name": "A", "file": 4 },
+        { "title": "* / Item 10 / Z /  A", "name": "Z", "file": 0 }
+      ],
+      "sort": { "order": [["á"], "*", "á", "Item 10", "á"], "method": "configure", "locales": "" },
+      "answer": [1, 0, 4, 5, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z / ", "name": "A", "file": 0 },
+        { "title": "Item 2 / A / a", "name": "á", "file": 1 },
+        { "title": "*/", "name": "a", "file": 4 },
+        { "title": "Item 10 / á / á / Item 2", "name": "Z", "file": 3 },
+        { "title": "Item 10 / Z", "name": "Z", "file": 2 }
+      ],
+      "sort": { "includeNames": false },
+      "answer": [3, 1, 2, 0, 4]
+    },
+    {
+      "entries": [
+        { "title": "B / á / * /  A", "name": "B", "file": 3 },
+        { "title": "B / a / B / Item 2", "name": "a", "file": 2 },
+        { "title": "a / Z", "name": "Z", "file": 1 },
+        { "title": "* /  A", "name": "A", "file": 1 },
+        { "title": "", "name": "A", "file": 3 },
+        { "title": " / á / *", "name": "Item 2", "file": 0 },
+        { "title": "á", "name": "", "file": 0 }
+      ],
+      "sort": { "method": "alphabetical", "locales": "" },
+      "answer": [4, 5, 3, 2, 6, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Z/A//*", "name": "Item 10", "file": 2 },
+        { "title": "Item 2", "name": "Item 10", "file": 1 },
+        { "title": " A / Item 10 / *", "name": "Item 10", "file": 3 },
+        { "title": "Item 2/á", "name": "B", "file": 0 },
+        { "title": " A", "name": "Item 2", "file": 4 }
+      ],
+      "sort": {
+        "order": ["á", "Item 2"],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [3, 1, 4, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "A / B", "name": "A", "file": 4 },
+        { "title": "á", "name": "Item 10", "file": 3 },
+        { "title": "a / á / Item 10", "name": "*", "file": 3 },
+        { "title": " A", "name": "", "file": 0 },
+        { "title": " A /  / Z", "name": "Item 10", "file": 0 },
+        { "title": "B /  / Item 10 / Item 10", "name": "A", "file": 3 },
+        { "title": "/", "name": "", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          "Item 2",
+          "",
+          ["*", "Item 2", "a", ""],
+          "a",
+          [],
+          [
+            "á",
+            "B",
+            "*",
+            "B",
+            ["á", "Z", "Item 2"],
+            [["a", "á", "Item 2"], "", ["A", "A", "Z"], "Item 10", "B", "a"]
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [6, 2, 3, 4, 0, 1, 5]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "A", "file": 4 },
+        { "title": "/B", "name": "Z", "file": 4 }
+      ],
+      "sort": {
+        "order": [[["", "Item 2", "", ["A"], "Item 10", "B"]], "Item 2", "Item 10"],
+        "method": "configure",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "Z / ", "name": "á", "file": 0 },
+        { "title": "a/Item 10", "name": "Item 2", "file": 4 }
+      ],
+      "sort": {
+        "order": [" A", ""],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "", "name": "Z", "file": 2 },
+        { "title": " / Item 10 /  A", "name": "A", "file": 4 },
+        { "title": "a", "name": "Z", "file": 3 }
+      ],
+      "sort": { "method": "configure", "locales": "" },
+      "answer": [1, 0, 2]
+    },
+    {
+      "entries": [
+        { "title": "Item 2 / Item 10 / A / B", "name": "B", "file": 0 },
+        { "title": "á", "name": "A", "file": 2 },
+        { "title": "/*// A", "name": " A", "file": 1 },
+        { "title": "a", "name": " A", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          "a",
+          "A",
+          "Item 10",
+          "",
+          ["", [], [["á", "*"], [], " A", ["Item 2"], "A", "á"], "*", "B"],
+          "A"
+        ],
+        "method": "alphabetical"
+      },
+      "answer": [2, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "*/Item 10/*/a", "name": "a", "file": 1 },
+        { "title": "/Item 10/A", "name": "*", "file": 3 },
+        { "title": " /  A / B / á", "name": "a", "file": 4 },
+        { "title": "Item 2/A/ A", "name": "", "file": 0 }
+      ],
+      "sort": {
+        "order": [
+          "",
+          ["á", "á", "*", "A"],
+          [
+            [[], ["B", "", "A", "Item 10", "á"], ["Item 2", "a"], "a", "Item 10", [" A", "Z"]],
+            "á",
+            [" A"],
+            [" A", ["*", "A", " A"], "A", "a", "Item 2"]
+          ],
+          "*",
+          [["Item 10", "A", "a", "A"], [], "Item 10", "Item 10", ""],
+          ["a", ["*", "Z", "A", "á", "Item 10", " A"]]
+        ],
+        "method": "configure",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [1, 2, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "*", "file": 2 },
+        { "title": "B/Z/Z/a", "name": "á", "file": 4 },
+        { "title": "/a", "name": "*", "file": 4 },
+        { "title": " A", "name": "á", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          "Item 2",
+          " A",
+          ["B", "A", [], ["*", "a", "a"], "B", ["Item 2", "Item 2", " A", "á"]]
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [2, 3, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "a / ", "name": " A", "file": 0 },
+        { "title": "A / B / á / ", "name": "*", "file": 1 },
+        { "title": "á/Item 2/A/*", "name": "Item 10", "file": 3 }
+      ],
+      "sort": { "order": [[], "Item 2"], "includeNames": false },
+      "answer": [2, 1, 0]
+    },
+    {
+      "entries": [
+        { "title": "á / á /  A / a", "name": "Z", "file": 1 },
+        { "title": "a/á/B/Item 10", "name": "*", "file": 2 }
+      ],
+      "sort": {
+        "order": ["B", "Item 2", [["*", []], "Z", "B", []], "B", "a"],
+        "method": "alphabetical",
+        "includeNames": false
+      },
+      "answer": [1, 0]
+    },
+    {
+      "entries": [
+        { "title": "B/*/Item 2/Z", "name": "a", "file": 2 },
+        { "title": "Z", "name": "", "file": 2 }
+      ],
+      "sort": { "order": [["Item 10", ["Item 10", "", "a", "*"], "*"]], "includeNames": false },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "a", "name": "Item 10", "file": 3 },
+        { "title": "*/*", "name": "a", "file": 1 }
+      ],
+      "sort": {
+        "order": ["Item 2", ["*"]],
+        "method": "configure",
+        "includeNames": false,
+        "locales": "en"
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "", "name": "Item 2", "file": 3 },
+        { "title": "Item 10/*/á", "name": " A", "file": 0 },
+        { "title": "*/á/a/Item 2", "name": "Item 2", "file": 1 },
+        { "title": "a", "name": "B", "file": 2 }
+      ],
+      "sort": {
+        "order": [[["*", "á", "B"], " A", ["*", "A"], "A", [], " A"], "Item 2"],
+        "locales": ""
+      },
+      "answer": [0, 2, 1, 3]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": "", "file": 4 },
+        { "title": "A", "name": "Z", "file": 0 },
+        { "title": "Item 2 / Item 2 / Z", "name": "Z", "file": 3 },
+        { "title": "Z / á / Z", "name": "", "file": 1 },
+        { "title": "* / Item 2 / Z", "name": "Item 10", "file": 3 }
+      ],
+      "sort": {
+        "order": [
+          "Item 2",
+          [
+            [
+              ["Item 10", "", " A", "Z", "*"],
+              "a",
+              ["Z", "Z", "Item 10", "Item 10", "*", "Z"],
+              "",
+              [""]
+            ],
+            "Item 2",
+            [],
+            "",
+            " A",
+            "Item 2"
+          ]
+        ],
+        "method": "alphabetical",
+        "locales": "sv"
+      },
+      "answer": [2, 4, 1, 0, 3]
+    },
+    {
+      "entries": [
+        { "title": "Item 10/á/Z/B", "name": "", "file": 4 },
+        { "title": "B", "name": "a", "file": 3 },
+        { "title": "B", "name": " A", "file": 0 },
+        { "title": "Z/*/*/a", "name": "Item 2", "file": 0 },
+        { "title": "Z", "name": "A", "file": 1 },
+        { "title": "A/*/Item 10", "name": "A", "file": 4 }
+      ],
+      "sort": { "order": [], "includeNames": true, "locales": "sv" },
+      "answer": [1, 4, 0, 5, 2, 3]
+    },
+    {
+      "entries": [
+        { "title": "B / Item 2 /  A", "name": "A", "file": 2 },
+        { "title": "Item 2/A/á", "name": "B", "file": 4 },
+        { "title": "á/A/Item 2", "name": "B", "file": 3 },
+        { "title": "Item 2", "name": "A", "file": 4 },
+        { "title": " A / A", "name": "A", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          ["á"],
+          ["B", [], ["a"], [["A", " A", "", " A"], "Item 2"], "*"],
+          " A",
+          [
+            ["Item 2"],
+            [],
+            [["A", "Item 2", " A", "", "", "Z"], "a", "Item 10", "", "a"],
+            "Item 10",
+            ""
+          ]
+        ],
+        "method": "alphabetical",
+        "includeNames": true,
+        "locales": ""
+      },
+      "answer": [4, 2, 0, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": "B", "name": " A", "file": 3 },
+        { "title": " A / a", "name": "Item 2", "file": 3 },
+        { "title": "á/Item 2/á", "name": "", "file": 0 },
+        { "title": "* / Item 2", "name": " A", "file": 4 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": false, "locales": "" },
+      "answer": [3, 1, 2, 0]
+    },
+    {
+      "entries": [
+        { "title": "Z /  A", "name": "Item 10", "file": 1 },
+        { "title": "B / Item 10 / A", "name": "Item 10", "file": 0 },
+        { "title": "a", "name": "A", "file": 4 },
+        { "title": "", "name": "Item 10", "file": 4 },
+        { "title": "A / * /  A / ", "name": "a", "file": 2 }
+      ],
+      "sort": { "method": "configure", "includeNames": false },
+      "answer": [3, 0, 2, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": "A", "name": "", "file": 4 },
+        { "title": "Item 10/ A", "name": "A", "file": 1 }
+      ],
+      "sort": {
+        "order": [
+          "Item 2",
+          "a",
+          "A",
+          [
+            [["a", "*", "á", "A", "a", "B"]],
+            "a",
+            ["A", " A", ["", "Z", "", " A", "Item 2", " A"], "B"],
+            "*",
+            [["B", " A", " A"], "á", "A", "", "a"]
+          ],
+          " A"
+        ],
+        "method": "alphabetical",
+        "includeNames": false,
+        "locales": ""
+      },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": " A / Z", "name": "Z", "file": 4 },
+        { "title": "Z", "name": "A", "file": 2 },
+        { "title": "B/á/á", "name": "", "file": 0 },
+        { "title": "a/a/á/Item 10", "name": "B", "file": 2 },
+        { "title": "a / Item 2 /  / B", "name": "Item 2", "file": 2 }
+      ],
+      "sort": { "order": ["Z"], "method": "configure", "includeNames": true, "locales": "sv" },
+      "answer": [1, 0, 2, 3, 4]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "a", "file": 1 },
+        { "title": "a", "name": "*", "file": 1 },
+        { "title": "B / * / Item 2 /  A", "name": "*", "file": 0 }
+      ],
+      "sort": { "order": [""], "method": "configure", "includeNames": true },
+      "answer": [0, 1, 2]
+    },
+    {
+      "entries": [
+        { "title": "B/B", "name": "", "file": 2 },
+        { "title": " A/a/ A", "name": "á", "file": 0 },
+        { "title": "A/*", "name": "B", "file": 2 },
+        { "title": "a / B / á /  A", "name": "Item 10", "file": 1 },
+        { "title": "á/Item 2/*/*", "name": "Item 10", "file": 2 },
+        { "title": "Z / A / *", "name": "Item 2", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          ["*", "Item 2", ["A"]],
+          ["*", ["á", "Z", "a", ""], [], "Z"],
+          [["Z", " A", "a", "B", "B"]],
+          [
+            " A",
+            "á",
+            "Z",
+            "A",
+            ["Z", ["Item 10", "A", "A", "a", "Item 10", "á"], "Item 2", ["B", "*", " A"]]
+          ],
+          "Item 2"
+        ],
+        "method": "configure",
+        "includeNames": false
+      },
+      "answer": [3, 5, 1, 0, 2, 4]
+    },
+    {
+      "entries": [
+        { "title": " A /  A / Item 10", "name": "Z", "file": 0 },
+        { "title": " A/*/Item 10", "name": "", "file": 1 },
+        { "title": "Item 10 / á / Z", "name": "a", "file": 2 },
+        { "title": "á", "name": "B", "file": 3 },
+        { "title": " A /  A / ", "name": "B", "file": 2 },
+        { "title": "* / Item 2 / á / Item 2", "name": "a", "file": 1 },
+        { "title": "Item 10 / á / Item 10", "name": "A", "file": 2 }
+      ],
+      "sort": { "order": [], "method": "alphabetical", "includeNames": false, "locales": "" },
+      "answer": [5, 1, 4, 0, 3, 6, 2]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "Item 10", "file": 0 },
+        { "title": "Z/á/A", "name": "Item 2", "file": 3 },
+        { "title": "a", "name": "a", "file": 3 },
+        { "title": "Item 10", "name": "Z", "file": 0 },
+        { "title": " / a", "name": "", "file": 0 },
+        { "title": "* / Item 10", "name": "Item 10", "file": 4 },
+        { "title": "A/A/*", "name": "A", "file": 3 }
+      ],
+      "sort": { "method": "alphabetical", "includeNames": true, "locales": "sv" },
+      "answer": [4, 5, 2, 6, 0, 3, 1]
+    },
+    {
+      "entries": [
+        { "title": "á", "name": "Z", "file": 4 },
+        { "title": "Item 10/Item 2/Item 10/Item 2", "name": "", "file": 0 },
+        { "title": " /  / ", "name": "Item 10", "file": 2 },
+        { "title": " A", "name": "Item 10", "file": 3 },
+        { "title": "A", "name": "Item 2", "file": 4 },
+        { "title": "* / ", "name": "B", "file": 0 }
+      ],
+      "sort": {
+        "order": [[], " A", ["a"], "Item 10", [], "A"],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "sv"
+      },
+      "answer": [2, 1, 3, 4, 0, 5]
+    },
+    {
+      "entries": [
+        { "title": "B / B / B / Item 2", "name": "Z", "file": 3 },
+        { "title": " A /  A", "name": "Item 10", "file": 2 }
+      ],
+      "sort": { "order": ["á", "Item 2"], "includeNames": false, "locales": "en" },
+      "answer": [0, 1]
+    },
+    {
+      "entries": [
+        { "title": "* / a", "name": "", "file": 3 },
+        { "title": " A/a/Z/á", "name": "", "file": 2 },
+        { "title": "Item 10/á", "name": "Item 10", "file": 2 },
+        { "title": "* / B / Z / ", "name": "Item 10", "file": 2 },
+        { "title": "B/B/*/a", "name": "B", "file": 4 }
+      ],
+      "sort": {
+        "order": [
+          [
+            "B",
+            "a",
+            ["Z", ["á"], [" A", "á", "", "*", "a", "Z"], ["Item 2"], "a", "A"],
+            "Item 2",
+            "a",
+            "Z"
+          ],
+          "",
+          [["*", "a", "*"]],
+          "Item 10",
+          []
+        ],
+        "method": "alphabetical"
+      },
+      "answer": [2, 0, 3, 1, 4]
+    },
+    {
+      "entries": [
+        { "title": "Z", "name": "B", "file": 1 },
+        { "title": "a/B", "name": " A", "file": 4 },
+        { "title": "Z/a/Item 2/ A", "name": "a", "file": 3 }
+      ],
+      "sort": {
+        "order": ["", ["B", " A"], " A"],
+        "method": "configure",
+        "includeNames": true,
+        "locales": "en"
+      },
+      "answer": [2, 0, 1]
+    }
+  ]
+}

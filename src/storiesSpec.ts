@@ -67,7 +67,11 @@ export function importPathOf(rel: string): string {
 export function prefixedTitle(relPath: string, specs: readonly TitleSpec[], title: string): string {
   const rel = clean(relPath);
   const prefix = specs.find((s) => new Bun.Glob(s.glob).match(rel))?.titlePrefix ?? '';
-  return prefix === '' ? title : `${prefix}/${title}`.replaceAll(/\/+/gu, '/').replace(/\/$/u, '');
+  if (prefix === '') return title;
+  return `${prefix}/${title}`
+    .split('/')
+    .filter((part) => part !== '')
+    .join('/');
 }
 
 /** `stories` of the config file, without trusting its shape. */

@@ -19,12 +19,17 @@ export type FileFacts = {
   objects: Map<string, string | undefined>;
 };
 
-const DECL =
-  /export\s+(?<async>async\s+)?(?<kind>const|let|var|function\*?|class)\s+(?<name>[A-Za-z_$][\w$]*)\b/gu;
+/** A JavaScript name, in any script (`export const 通常 = {}`), up to its end. */
+export const IDENTIFIER = String.raw`[$_\p{ID_Start}][$\p{ID_Continue}]*(?![$\p{ID_Continue}])`;
+
+const DECL = new RegExp(
+  String.raw`export\s+(?<async>async\s+)?(?<kind>const|let|var|function\*?|class)\s+(?<name>${IDENTIFIER})`,
+  'gu',
+);
 const NAME_VALUE = /\s*=\s*(?<q>['"`])(?<s>(?:\\.|(?!\k<q>).)*)\k<q>/uy;
 const ASSIGN = /\s*=/uy;
-const IDENT_START = /[A-Za-z_$]/u;
-const IDENT_CHAR = /[\w$]/u;
+const IDENT_START = /[$_\p{ID_Start}]/u;
+const IDENT_CHAR = /[$\p{ID_Continue}]/u;
 
 /**
  * Each `Name<member>` in `code` (`member` like `.play`), with the index just past it, in order.

@@ -20,6 +20,8 @@ import {
 } from '../../refs';
 import type { IndexEntry } from '../../types';
 import { t } from '../i18n';
+import { getConfig } from './registry';
+import type { RootRules } from './sidebarTree';
 import { state } from './state';
 import { iframe, panelBody } from './ui';
 import { previewSrc } from './urlParams';
@@ -116,6 +118,12 @@ export async function loadRefs(): Promise<void> {
 export function refTitles(): Set<string> {
   return new Set(refs.map((r) => r.title));
 }
+
+/** What decides which top-level titles are section headers, and so their place in the sidebar. */
+export const rootRules = (): RootRules => ({
+  showRoots: getConfig().sidebar?.showRoots,
+  plainGroups: refTitles(),
+});
 
 export function refIndexEntries(): IndexEntry[] {
   return composed;

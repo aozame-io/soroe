@@ -53,6 +53,8 @@ export default defineConfig({
 - `locales` sets the language used to compare names alphabetically (for example `'ru-RU'`).
 - `includeNames: true` also sorts the stories of a title by name; otherwise they keep file order.
 - A title comes before the titles nested under it (`Forms` before `Forms/Input`).
+- In the sidebar, top-level titles without a group (`Introduction`) come before the groups shown as
+  section headings, as in Storybook.
 - A function `(a, b) => number` comparing two index entries can be given instead.
 
 ## Custom labels

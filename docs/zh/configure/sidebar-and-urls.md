@@ -44,6 +44,7 @@ export default defineConfig({
 - `locales` 设置按字母顺序比较名称时使用的语言（例如 `'ru-RU'`）。
 - `includeNames: true` 时，标题下的故事也按名称排序；否则保持文件中的顺序。
 - 标题排在其下嵌套的标题之前（`Forms` 在 `Forms/Input` 之前）。
+- 在侧边栏中，没有分组的顶层标题（`Introduction`）排在显示为标题栏的分组之前，与 Storybook 相同。
 - 也可以改为传入比较两个索引条目的函数 `(a, b) => number`。
 
 ## 自定义标签 {#custom-labels}
@@ -76,4 +77,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: d2ca0dd11692 -->
+<!-- translated from: 783990af8773 -->

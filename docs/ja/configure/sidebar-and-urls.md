@@ -48,6 +48,8 @@ export default defineConfig({
 - `locales` は、名前の比較に使う言語です（例: `'ru-RU'`）。
 - `includeNames: true` にすると、タイトルの中のストーリーも名前で並べます。無ければファイルの順のままです。
 - タイトルは、その下に入れ子になったタイトルより前に来ます（`Forms` は `Forms/Input` より前）。
+- サイドバーでは、グループに入らない最上位のタイトル（`Introduction`）が、見出しになるグループより前に来ます。Storybook と
+  同じです。
 - 2 つの index の項目を比べる関数 `(a, b) => number` も渡せます。
 
 ## 独自のラベル {#custom-labels}
@@ -83,4 +85,4 @@ id は Storybook の規則に従う（[コンポーネントの名前](../writin
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: d2ca0dd11692 -->
+<!-- translated from: 783990af8773 -->

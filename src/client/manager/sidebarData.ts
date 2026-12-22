@@ -4,6 +4,8 @@
  * objects mean the same data (./sidebarDraw.ts then keeps the rows).
  */
 import type { StoryIndex } from '../../types';
+import { rootRules } from './refs';
+import { getConfig } from './registry';
 import { treeStatuses, type RowStatus } from './sidebarStatus';
 import { buildTree, filterEntries, type TreeNode } from './sidebarTree';
 import { state } from './state';
@@ -32,9 +34,10 @@ const treeData = keepLast(
     _index: StoryIndex,
     _filters: string,
     all: ReturnType<typeof fullStatusStore.getAll>,
+    _showRoots: boolean | undefined,
   ): Omit<SidebarData, 'matches'> & { index: StoryIndex } => {
     const index = sidebarIndex();
-    const tree = buildTree(index, unfilteredIndex());
+    const tree = buildTree(index, unfilteredIndex(), rootRules());
     return { index, tree, statuses: treeStatuses(tree, all) };
   },
 );
@@ -43,6 +46,11 @@ const matchesOf = keepLast(filterEntries);
 export function sidebarData(): SidebarData {
   const { tagFilters, statusFilters, testFilters } = state;
   const filters = JSON.stringify([tagFilters, statusFilters, [...testFilters]]);
-  const { index, tree, statuses } = treeData(state.index, filters, fullStatusStore.getAll());
+  const { index, tree, statuses } = treeData(
+    state.index,
+    filters,
+    fullStatusStore.getAll(),
+    getConfig().sidebar?.showRoots,
+  );
   return { tree, statuses, matches: matchesOf(index, state.query) };
 }
