@@ -40,7 +40,23 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` で、一部のストーリーからツールを消せます。
 
-**未対応**: Storybook がエクスポートする端末の一覧（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）。必要な選択肢を自分で書いて
-ください。
+## 端末の一覧 {#device-lists}
 
-<!-- translated from: ce0dd59e46e9 -->
+_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+`@soroe/soroe/viewport` は、Storybook の `storybook/viewport` にある一覧をエクスポートします。`MINIMAL_VIEWPORTS` は既定の
+メニューで、`INITIAL_VIEWPORTS` には `iphone14` や `ipad11p` などのスマートフォンとタブレットが入っています。
+
+```tsx file=.soroe/preview.tsx project=devices
+import type { Preview } from '@soroe/soroe';
+import { INITIAL_VIEWPORTS } from '@soroe/soroe/viewport';
+
+const preview: Preview = {
+  parameters: { viewport: { options: INITIAL_VIEWPORTS } },
+  initialGlobals: { viewport: { value: 'ipad11p', isRotated: false } },
+};
+
+export default preview;
+```
+
+<!-- translated from: 78cff6fed40f -->

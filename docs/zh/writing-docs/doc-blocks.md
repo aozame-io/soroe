@@ -22,8 +22,8 @@ export default defineConfig({
 | `<Canvas>`      | 带“显示代码”的单个故事。`sourceState`：`"shown"` 展开，`"none"` 移除；`additionalActions` 添加按钮；`story` 接受 `<Story>` 的 props |
 | `<Story>`       | 单个故事，只渲染。`inline={false}` 使用 iframe，`height` 设置高度（默认为 `docs.story`）                                            |
 | `<Stories>`     | 除第一个以外的所有故事，每个都有标题。`includePrimary` 包含第一个；`title` 更改标题                                                 |
-| `<ArgTypes>`    | args 表                                                                                                                             |
-| `<Controls>`    | 与 `<ArgTypes>` 相同的表（值在“控件”面板中编辑）                                                                                    |
+| `<ArgTypes>`    | 只读的 args 表。`include`、`exclude`、`sort` 默认取自 `parameters.docs.argTypes`                                                    |
+| `<Controls>`    | 带控件的 args 表：编辑后，页面上任何位置的该故事都会重新渲染。`include`、`exclude`、`sort` 默认取自 `parameters.docs.controls`      |
 | `<Source>`      | 故事或你传入的 `code` 的高亮源代码，语言为 `language`，带复制按钮                                                                   |
 | `<Heading>`     | `<h2>`，id 由其文本生成（`disableAnchor` 不生成 id）。`<Subheading>` 是 `<h3>`                                                      |
 | `<Anchor>`      | 子元素，放在故事链接（`#anchor--<story id>`）滚动到的元素中                                                                         |
@@ -46,8 +46,8 @@ export const Small: Story = { args: { size: 'small' } };
 
 ```mdx file=src/components/Button.mdx
 import {
-  ArgTypes,
   Canvas,
+  Controls,
   Description,
   Meta,
   Source,
@@ -72,7 +72,7 @@ A small button, without its code:
 
 <Story of={ButtonStories.Small} />
 
-<ArgTypes of={ButtonStories} />
+<Controls of={ButtonStories.Primary} />
 
 Styles live in a separate file:
 
@@ -198,7 +198,7 @@ export const Overview = () => {
 
 ## 尚未支持 {#not-yet-supported}
 
-没有 `TableOfContents` 组件本身（请使用 `parameters.docs.toc`）。`<Controls>` 不能在文档页中编辑值。`unsafeTocbotOptions` 会被忽略。
+没有 `TableOfContents` 组件本身（请使用 `parameters.docs.toc`）。`unsafeTocbotOptions` 会被忽略。
 没有兼容插件时，`useOf` 可以在 MDX 页面中使用，但 React 组件由项目的渲染器挂载。
 
-<!-- translated from: e5ee5db85997 -->
+<!-- translated from: 6e8385b65af0 -->

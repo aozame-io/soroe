@@ -46,6 +46,7 @@ export default defineConfig({
 | `storybook/preview-api`                                                       | `@soroe/soroe/preview-api`                                                   |
 | `storybook/manager-api`                                                       | `@soroe/soroe/manager`                                                       |
 | `storybook/theming`                                                           | `@soroe/soroe/theming`                                                       |
+| `storybook/viewport`（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）              | `@soroe/soroe/viewport`                                                      |
 | `storybook/highlight`                                                         | `@soroe/soroe/highlight`                                                     |
 | `storybook/internal/core-events`                                              | `@soroe/soroe/core-events`                                                   |
 | `@storybook/addon-docs/blocks`                                                | `@soroe/soroe/blocks`（MDX のページは Storybook のインポートのままでもよい） |
@@ -55,6 +56,7 @@ export default defineConfig({
 | `storybook-addon-remix-react-router`                                          | `@soroe/soroe/addons/react-router`                                           |
 | `@storybook/nextjs-vite/navigation.mock` などのモック                         | `@soroe/soroe/nextjs/navigation.mock`                                        |
 | `storybook-react-i18next`                                                     | `@soroe/soroe/addons/react-i18next`                                          |
+| `storybook-addon-rtl`                                                         | `@soroe/soroe/addons/rtl`                                                    |
 | `msw-storybook-addon`、`msw-storybook-addon/csf3`                             | `@soroe/soroe/addons/msw`、`@soroe/soroe/addons/msw/csf3`                    |
 
 `from '@storybook/react'` と `from 'storybook/test'` を検索して置き換えれば、ほとんどのファイルは済みます。
@@ -68,18 +70,18 @@ export default defineConfig({
 `addons` のリストはそのままで構いません。下の名前は、パッケージを入れなくても認識します
 （[Storybook のアドオン名](./addons/index.md#storybook-addon-names)）。
 
-| Storybook のアドオン                                                                            | Soroe                                                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Essentials（actions、backgrounds、controls、highlight、measure、outline、toolbars、viewport）   | 組み込み（[基本機能](./essentials/index.md)）                                                                                                                               |
-| `@storybook/addon-a11y`                                                                         | `@soroe/addon-a11y` を入れる（[アクセシビリティテスト](./writing-tests/accessibility-testing.md)）                                                                          |
-| インタラクション                                                                                | 組み込み                                                                                                                                                                    |
-| `@storybook/addon-docs`                                                                         | 組み込み。MDX のページには `@soroe/addon-mdx` が必要（[MDX](./writing-docs/mdx.md)）                                                                                        |
-| `@storybook/addon-vitest`                                                                       | `@soroe/soroe/vitest` か `soroe test`                                                                                                                                       |
-| `@storybook/addon-coverage`                                                                     | 組み込み: `soroe test --coverage`（[テストカバレッジ](./writing-tests/test-coverage.md)）                                                                                   |
-| テーマ、リンク、疑似状態、デザイン、i18n、タグバッジ、ダークモード、React Router、react-i18next | [同梱のアドオン](./addons/index.md#bundled-addons)                                                                                                                          |
-| `msw-storybook-addon`                                                                           | 同梱。必要なのは `msw` だけ。入れてあるパッケージもそのまま動く（[ネットワークリクエストのモック](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)） |
-| ほかの React のアドオン                                                                         | [互換モード](./addons/storybook-addons.md)で使うか、移植する（[アドオンを書く](./addons/writing-addons.md)）                                                                |
-| `@chromatic-com/storybook`                                                                      | 対応するものは無い。`parameters.chromatic` も読む[ビジュアルテスト](./writing-tests/visual-testing.md)を使う                                                                |
+| Storybook のアドオン                                                                                 | Soroe                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Essentials（actions、backgrounds、controls、highlight、measure、outline、toolbars、viewport）        | 組み込み（[基本機能](./essentials/index.md)）                                                                                                                               |
+| `@storybook/addon-a11y`                                                                              | `@soroe/addon-a11y` を入れる（[アクセシビリティテスト](./writing-tests/accessibility-testing.md)）                                                                          |
+| インタラクション                                                                                     | 組み込み                                                                                                                                                                    |
+| `@storybook/addon-docs`                                                                              | 組み込み。MDX のページには `@soroe/addon-mdx` が必要（[MDX](./writing-docs/mdx.md)）                                                                                        |
+| `@storybook/addon-vitest`                                                                            | `@soroe/soroe/vitest` か `soroe test`                                                                                                                                       |
+| `@storybook/addon-coverage`                                                                          | 組み込み: `soroe test --coverage`（[テストカバレッジ](./writing-tests/test-coverage.md)）                                                                                   |
+| テーマ、リンク、疑似状態、デザイン、i18n、タグバッジ、ダークモード、React Router、react-i18next、RTL | [同梱のアドオン](./addons/index.md#bundled-addons)                                                                                                                          |
+| `msw-storybook-addon`                                                                                | 同梱。必要なのは `msw` だけ。入れてあるパッケージもそのまま動く（[ネットワークリクエストのモック](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)） |
+| ほかの React のアドオン                                                                              | [互換モード](./addons/storybook-addons.md)で使うか、移植する（[アドオンを書く](./addons/writing-addons.md)）                                                                |
+| `@chromatic-com/storybook`                                                                           | 対応するものは無い。`parameters.chromatic` も読む[ビジュアルテスト](./writing-tests/visual-testing.md)を使う                                                                |
 
 ## 5. 違いを確かめる {#5-check-the-differences}
 
@@ -111,4 +113,4 @@ React が入っていれば、このプラグインによって、ドキュメ�
 `viteFinal` / `webpackFinal` のエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか、tsconfig.json の
 `paths` にします。
 
-<!-- translated from: 3392ab4e2a43 -->
+<!-- translated from: e7f3df79f8f2 -->

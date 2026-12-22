@@ -110,7 +110,32 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 持ちます。`<Story>.input` は、自分で書いたものです。カタログの外でストーリーを描画するには、
 [ポータブルストーリー](../api/portable-stories.md)を使ってください。
 
-**未対応**: 1 回の呼び出しでストーリーを描画して play する `<Story>.run()`。単体テストでは `composeStories` を使ってください。
+## テストでストーリーを実行する {#running-a-story-in-a-test}
+
+_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+`<Story>.run()` は、ストーリーを描画して最後まで実行します。ローダー、`beforeEach`、play 関数、`afterEach` の順です。DOM と
+レンダラーが必要で、レンダラーは一度だけ渡します。
+
+```ts file=src/components/Alert.test.ts
+import { expect, test } from 'bun:test';
+
+import { setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/vanilla';
+
+import preview from '../../.soroe/preview';
+import { Failure } from './Alert.stories';
+
+setProjectAnnotations(preview, { renderer });
+
+test('a failure says so', async () => {
+  await Failure.run();
+  expect(document.body.textContent).toContain('Failed');
+});
+```
+
+`run()` には、`args` や `canvasElement` など、置き換えたいコンテキストの一部を渡せます
+（[ポータブルストーリー](../api/portable-stories.md#running-a-story)）。
 
 ## 書き方を混ぜる {#mixing-styles}
 
@@ -118,4 +143,4 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 ください。CSF 3 からの書き換えは機械的にできます。`satisfies Meta<…>` とデフォルトエクスポートを `preview.meta(…)` に、
 `export const X: Story = {…}` を `export const X = meta.story({…})` に置き換えます。
 
-<!-- translated from: 22d59049f669 -->
+<!-- translated from: 15655cc3c7e9 -->

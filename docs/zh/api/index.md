@@ -23,6 +23,7 @@
 | `@soroe/soroe/manager`                                 | 管理器 API、hook、UI 辅助函数                                                                     | `storybook/manager-api`               |
 | `@soroe/soroe/theming`                                 | `create`、`themes`                                                                                | `storybook/theming`                   |
 | `@soroe/soroe/core-events`                             | 事件名称                                                                                          | `storybook/internal/core-events`      |
+| `@soroe/soroe/viewport`                                | `INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`                                                          | `storybook/viewport`                  |
 | `@soroe/soroe/highlight`                               | 高亮事件                                                                                          | `storybook/highlight`                 |
 | `@soroe/soroe/blocks`                                  | 用于 MDX 的文档块                                                                                 | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest 插件                                                                                       | `@storybook/addon-vitest`             |
@@ -36,4 +37,4 @@
 `@soroe/soroe` 本身导出的 `fn`、`find`、`type`、`waitFor`、`assert` 和 `sleep` 是为兼容而保留的旧辅助函数。在新代码中，请像使用 `storybook/test` 一样，使用
 `@soroe/soroe/test` 中的函数。
 
-<!-- translated from: 26ce01af9e6c -->
+<!-- translated from: df03163eae25 -->

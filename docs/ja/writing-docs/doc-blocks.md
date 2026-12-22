@@ -23,8 +23,8 @@ export default defineConfig({
 | `<Canvas>`      | 「コードを表示」付きの 1 つのストーリー。`sourceState` は `"shown"` で開き、`"none"` で消す。`additionalActions` はボタンを足し、`story` は `<Story>` の props を受け取る |
 | `<Story>`       | 描画だけの 1 つのストーリー。`inline={false}` で iframe を使い、`height` で高さを決める（既定は `docs.story`）                                                            |
 | `<Stories>`     | 最初を除くすべてのストーリー。見出し付き。`includePrimary` で最初も含め、`title` で見出しを変える                                                                         |
-| `<ArgTypes>`    | args の表                                                                                                                                                                 |
-| `<Controls>`    | `<ArgTypes>` と同じ表（値の編集はコントロールパネルで行う）                                                                                                               |
+| `<ArgTypes>`    | 読み取り専用の args の表。`include`、`exclude`、`sort` の既定は `parameters.docs.argTypes`                                                                                |
+| `<Controls>`    | コントロール付きの args の表。値を変えると、ページの中のどこにあってもそのストーリーを描画し直す。`include`、`exclude`、`sort` の既定は `parameters.docs.controls`        |
 | `<Source>`      | ストーリーか、渡した `code` の、色分けしたソース。`language` を指定でき、コピーのボタンが付く                                                                             |
 | `<Heading>`     | 文字列から作った id を持つ `<h2>`（`disableAnchor` で id を省く）。`<Subheading>` は `<h3>`                                                                               |
 | `<Anchor>`      | ストーリーへのリンク（`#anchor--<story id>`）のスクロール先になる要素に入れた子                                                                                           |
@@ -47,8 +47,8 @@ export const Small: Story = { args: { size: 'small' } };
 
 ```mdx file=src/components/Button.mdx
 import {
-  ArgTypes,
   Canvas,
+  Controls,
   Description,
   Meta,
   Source,
@@ -73,7 +73,7 @@ A small button, without its code:
 
 <Story of={ButtonStories.Small} />
 
-<ArgTypes of={ButtonStories} />
+<Controls of={ButtonStories.Primary} />
 
 Styles live in a separate file:
 
@@ -204,8 +204,7 @@ Storybook と同じように働きます。
 
 ## まだ対応していないこと {#not-yet-supported}
 
-`TableOfContents` コンポーネント自体はありません（`parameters.docs.toc` を使ってください）。`<Controls>` では、ドキュメント
-ページから値を編集できません。`unsafeTocbotOptions` は無視します。互換プラグインが無い場合、`useOf` は MDX のページで
+`TableOfContents` コンポーネント自体はありません（`parameters.docs.toc` を使ってください）。`unsafeTocbotOptions` は無視します。互換プラグインが無い場合、`useOf` は MDX のページで
 動きますが、React コンポーネントはプロジェクトのレンダラーがマウントします。
 
-<!-- translated from: e5ee5db85997 -->
+<!-- translated from: 6e8385b65af0 -->

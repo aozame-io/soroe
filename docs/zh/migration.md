@@ -45,6 +45,7 @@ export default defineConfig({
 | `storybook/preview-api`                                                       | `@soroe/soroe/preview-api`                                 |
 | `storybook/manager-api`                                                       | `@soroe/soroe/manager`                                     |
 | `storybook/theming`                                                           | `@soroe/soroe/theming`                                     |
+| `storybook/viewport`（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）              | `@soroe/soroe/viewport`                                    |
 | `storybook/highlight`                                                         | `@soroe/soroe/highlight`                                   |
 | `storybook/internal/core-events`                                              | `@soroe/soroe/core-events`                                 |
 | `@storybook/addon-docs/blocks`                                                | `@soroe/soroe/blocks`（MDX 页面可以保留 Storybook 的导入） |
@@ -54,6 +55,7 @@ export default defineConfig({
 | `storybook-addon-remix-react-router`                                          | `@soroe/soroe/addons/react-router`                         |
 | `@storybook/nextjs-vite/navigation.mock` 等模拟模块                           | `@soroe/soroe/nextjs/navigation.mock`                      |
 | `storybook-react-i18next`                                                     | `@soroe/soroe/addons/react-i18next`                        |
+| `storybook-addon-rtl`                                                         | `@soroe/soroe/addons/rtl`                                  |
 | `msw-storybook-addon`、`msw-storybook-addon/csf3`                             | `@soroe/soroe/addons/msw`、`@soroe/soroe/addons/msw/csf3`  |
 
 搜索并替换 `from '@storybook/react'` 和 `from 'storybook/test'`，就能处理大多数文件。
@@ -74,7 +76,7 @@ export default defineConfig({
 | `@storybook/addon-docs`                                                                       | 内置；MDX 页面需要 `@soroe/addon-mdx`（[MDX](./writing-docs/mdx.md)）                                                                    |
 | `@storybook/addon-vitest`                                                                     | `@soroe/soroe/vitest` 或 `soroe test`                                                                                                    |
 | `@storybook/addon-coverage`                                                                   | 内置：`soroe test --coverage`（[测试覆盖率](./writing-tests/test-coverage.md)）                                                          |
-| 主题、链接、伪类状态、设计稿、i18n、标签徽章、深色模式、React Router、react-i18next           | [自带插件](./addons/index.md#bundled-addons)                                                                                             |
+| 主题、链接、伪类状态、设计稿、i18n、标签徽章、深色模式、React Router、react-i18next、RTL      | [自带插件](./addons/index.md#bundled-addons)                                                                                             |
 | `msw-storybook-addon`                                                                         | 自带，只需安装 `msw`；已安装的包也可以照常使用（[模拟网络请求](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)） |
 | 其他 React 插件                                                                               | 使用[兼容模式](./addons/storybook-addons.md)，或进行移植（[编写插件](./addons/writing-addons.md)）                                       |
 | `@chromatic-com/storybook`                                                                    | 没有对应功能。请使用[视觉测试](./writing-tests/visual-testing.md)，它也会读取 `parameters.chromatic`                                     |
@@ -105,4 +107,4 @@ plugins = ["@soroe/soroe/storybook-compat"]
 
 `viteFinal` / `webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。
 
-<!-- translated from: 3392ab4e2a43 -->
+<!-- translated from: e7f3df79f8f2 -->

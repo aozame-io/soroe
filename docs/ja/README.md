@@ -105,7 +105,8 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
   [リンク](./addons/bundled/links.md)、[デザイン](./addons/bundled/design.md)、
   [タグバッジ](./addons/bundled/tag-badges.md)、[ダークモード](./addons/bundled/dark-mode.md)、
   [React Router](./addons/bundled/react-router.md)、
-  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[react-i18next](./addons/bundled/react-i18next.md)
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[react-i18next](./addons/bundled/react-i18next.md)、
+  [RTL](./addons/bundled/rtl.md)
 - [アドオンを書く](./addons/writing-addons.md)
 - [アドオンの種類](./addons/addon-types.md)
 - [アドオン API](./addons/addons-api.md)
@@ -142,4 +143,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 94762225e0cf -->
+<!-- translated from: d8384aca10ab -->

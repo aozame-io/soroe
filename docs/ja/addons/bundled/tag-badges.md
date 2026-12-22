@@ -84,6 +84,8 @@ addons.setConfig({
   `true`、`false`、`{ type, skipInherited }` を、`toolbar` と `mdx` は `true`、`false`、種類を受け取ります。
 - `tagBadgesOptions.compactSidebar`: サイドバーのバッジが `shortText` を出す幅 40 px の小さな形になります。
   全文はツールチップに出ます。
+- `tagBadgesOptions.legacyTagIntersection`（既定は `true`）: コンポーネントやグループに、その下にあるものすべて（ドキュメント
+  ページとテストも含む）に共通するタグを表示します。`false` にすると、Storybook 11 と同じく、ストーリーに共通するタグを表示します。
 
 サイドバーのバッジは、サイドバーのオプション `renderLabel` と `renderAriaLabel` で描いています。マネージャーファイルが
 自分の `renderLabel` を設定していなければ、アドオンが設定します。自分で設定する場合にバッジを残すには、その中で
@@ -129,8 +131,4 @@ import * as ButtonStories from './Button.stories';
 （ストーリーファイル）と `story` を指定できます。バッジは設定を持っているカタログの UI から届くので、単独で開いた
 ページ（`iframe.html`）には出ません。`onClick` だけのリンクは省かれます。
 
-## まだ対応していないこと {#not-yet-supported}
-
-- `tagBadgesOptions.legacyTagIntersection: false`: コンポーネントのタグは常に共通のタグになります。
-
-<!-- translated from: 942d66e73a81 -->
+<!-- translated from: 45a2d303c852 -->

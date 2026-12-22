@@ -76,7 +76,32 @@ export default preview;
   `setProjectAnnotations([addonPreview, preview])`。
 - `Primary.play({ canvasElement })` は、自分がマウントした要素に対して play 関数を実行します。
 
-**未対応**: ポータブルストーリーでの `Story.run()` と、完全な play のコンテキスト（`canvas`、`userEvent`、`mount`）。play 関数を
-必要なものがすべて揃った状態で動かすには、カタログと同じ仕組みで描画する [Vitest か bun test](./vitest.md) を使ってください。
+## ストーリー全体を実行する {#run-the-whole-story}
 
-<!-- translated from: 417b7a77ff6a -->
+_0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
+
+レンダラーを渡すと、合成済みのストーリーは自分で描画できます。`run()` は、ローダー、`beforeEach`、play 関数（`canvas`、
+`userEvent`、`mount` なども使える）、`afterEach` を順に実行し、どれかが失敗すると reject します。
+
+```tsx file=src/components/ButtonRun.test.tsx
+import { expect, test } from 'bun:test';
+
+import { composeStories, setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/react';
+
+import preview from '../../.soroe/preview';
+import * as stories from './Button.stories';
+
+setProjectAnnotations(preview, { renderer });
+const { Primary } = composeStories(stories);
+
+test('primary button', async () => {
+  await Primary.run();
+  expect(document.querySelector('button')?.textContent).toBe('Save');
+});
+```
+
+詳しくは[ポータブルストーリーのリファレンス](../../api/portable-stories.md#running-a-story)を見てください。テストを書かずに
+プロジェクトのすべてのストーリーを実行するには、[Vitest か bun test](./vitest.md) を使います。
+
+<!-- translated from: 44f279d85533 -->

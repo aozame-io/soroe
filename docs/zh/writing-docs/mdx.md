@@ -46,7 +46,7 @@ export const Disabled: Story = { args: { disabled: true } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
+import { Canvas, Controls, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -64,7 +64,7 @@ Explain nearby why a button is disabled.
 
 <Canvas of={ButtonStories.Disabled} />
 
-<ArgTypes of={ButtonStories} />
+<Controls />
 
 <Stories />
 ```
@@ -126,4 +126,4 @@ export default defineConfig({
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: cc49c350bb46 -->
+<!-- translated from: f0ca4ec29933 -->

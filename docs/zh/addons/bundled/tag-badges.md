@@ -79,6 +79,8 @@ addons.setConfig({
 - `display`：徽章在哪里显示，以及对哪些条目类型（`group`、`component`、`docs`、`story`、`test`）显示。`sidebar` 接受 `true`、`false` 或
   `{ type, skipInherited }`；`toolbar` 和 `mdx` 接受 `true`、`false` 或类型。
 - `tagBadgesOptions.compactSidebar`：侧边栏徽章变为 40 px 宽、显示 `shortText` 的小标签，完整文本显示在工具提示中。
+- `tagBadgesOptions.legacyTagIntersection`（默认 `true`）：组件或分组显示其下所有内容（包括文档页和测试）共有的标签。设为 `false`
+  时，显示 Storybook 11 赋予它的标签，即其故事共有的标签。
 
 侧边栏徽章由侧边栏选项 `renderLabel` 和 `renderAriaLabel` 生成；如果你的管理器文件没有设置自己的 `renderLabel`，插件会设置它们。要在自己的
 `renderLabel` 中保留徽章，请在其中调用 `manager-helpers` 的 `renderLabel` / `renderAriaLabel`。
@@ -121,8 +123,4 @@ import * as ButtonStories from './Button.stories';
 没有 `of` 时，`MDXBadges` 使用页面所关联的文件。`display` 的 `mdx` 条件接受 `component`（故事文件）和 `story`。徽章来自持有配置的目录界面，因此单独打开的
 页面（`iframe.html`）不会显示徽章，只有 `onClick` 的链接也会被省略。
 
-## 尚未支持 {#not-yet-supported}
-
-- `tagBadgesOptions.legacyTagIntersection: false`：组件始终使用共有的标签。
-
-<!-- translated from: 942d66e73a81 -->
+<!-- translated from: 45a2d303c852 -->

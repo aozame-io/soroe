@@ -46,7 +46,7 @@ export const Secondary: Story = {
 1. コンポーネントのタイトル
 2. 説明: meta の上の JSDoc コメントか、`parameters.docs.description.component`
 3. 描画した最初のストーリー。「コードを表示」の切り替え付き
-4. `argTypes` とストーリーの args から作った args の表
+4. そのストーリーの args の表。コントロール付きで、値を変えるとストーリーを描画し直す
 5. 残りのすべてのストーリー。それぞれに、名前、JSDoc コメント（または `parameters.docs.description.story`）、描画した
    ストーリー、ソースが付く
 
@@ -71,9 +71,15 @@ export const Secondary: Story = {
 表には、各 arg の説明・型・既定値が、`table.category` でまとまって並びます。値は、コンポーネントの props
 （[docgen](#docgen)）、`argTypes`、args 自体から取ります。推定された情報で足りなければ、`argTypes.<name>.description` と
 `table: { type: { summary }, defaultValue: { summary } }` で補ってください。行を隠すには `table: { disable: true }` を使います。
-値の編集はストーリー表示のコントロールパネルで行い、この表は読み取り専用です。
 
-`parameters.docs.argTypes` の `include`、`exclude`（名前か正規表現）、`sort`（`'alpha'`、`'requiredFirst'`）で、表の内容を
+コントロールは[コントロールパネル](../essentials/controls.md)と同じものです。値を変えると、ストーリーと「コードを表示」のコードが
+変わり、ページの中でそのストーリーを表示しているほかの場所も変わります。行のボタンはその arg だけを、表の見出しのボタンはすべての
+arg を元に戻します。変更はこのページの中だけのもので、URL には入りません。専用の iframe に表示するストーリー
+（`docs.story.inline: false`）には反映されません。
+
+_ドキュメントページのコントロールは 0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+`parameters.docs.controls` の `include`、`exclude`（名前か正規表現）、`sort`（`'alpha'`、`'requiredFirst'`）で、表の内容を
 調整できます。meta に `subcomponents` があると、コンポーネントごとにタブが付きます
 （[サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
 
@@ -127,7 +133,8 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 | `docs.story.height`          | ストーリーの最小の高さ、または iframe の高さ（既定 `100px`）                   |
 | `docs.theme`                 | ページのテーマ。例: `@soroe/soroe/theming` の `themes.dark`                    |
 | `docs.disable`               | ページからストーリーを外す                                                     |
-| `docs.argTypes`              | args の表の `include`、`exclude`、`sort`                                       |
+| `docs.controls`              | args の表の `include`、`exclude`、`sort`                                       |
+| `docs.argTypes`              | MDX の `<ArgTypes>` ブロックの、同じ設定                                       |
 | `docs.extractArgTypes`       | docgen の代わりに、コンポーネントの argTypes を返す                            |
 | `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                          |
 
@@ -155,4 +162,4 @@ export default meta;
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
-<!-- translated from: db703ddc3e3c -->
+<!-- translated from: 606440300661 -->
