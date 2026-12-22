@@ -5,9 +5,10 @@
  * the new keys, leave the field to save. Backspace restores the default; a binding another command
  * already has is refused.
  */
+import { CheckIcon } from '#icons';
 import { useRef, useState } from '#preact';
 import { cx } from '#ui';
-import { Button, TextField } from '#ui/jsx';
+import { Button, Icon, TextField } from '#ui/jsx';
 
 import { t } from '../i18n';
 import { registry } from './registry';
@@ -114,7 +115,7 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
         }}
       />
       <span class={s['shortcut-mark']} aria-hidden="true">
-        {mark === 'valid' ? '✓' : ''}
+        {mark === 'valid' ? <Icon name={CheckIcon} /> : null}
       </span>
       {mark === 'error' ? (
         <span id={errorId} class={s['shortcut-error']} role="alert">

@@ -8,7 +8,7 @@ bunx soroe test --visual   # compare; a missing baseline is created locally and 
 bunx soroe test -u         # accept the current look: rewrite the baselines, then commit them
 ```
 
-故事在多个浏览器页面中同时运行，数量为 CPU 数减 1（与 Storybook 的 test-runner 相同）。可以用 `--maxWorkers <n>` 更改。
+故事在多个浏览器页面中同时运行，数量为 CPU 数减 1（与 Storybook 的 test-runner 相同；只有 2 个 CPU 时为 2）。可以用 `--maxWorkers <n>` 更改。
 
 ## 基准图 {#baselines}
 
@@ -166,4 +166,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 8f361b8a6ae3 -->
+<!-- translated from: 501ac93ab17a -->

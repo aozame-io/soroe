@@ -1,6 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
+import {
+  ChevronRightIcon,
+  ComponentIcon,
+  FileIcon,
+  FileTextIcon,
+  FlaskIcon,
+  FolderIcon,
+} from '#icons';
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
 import { Icon, IconButton } from '#ui/jsx';
@@ -24,7 +32,7 @@ export type SidebarRows = {
   /** The modified filter is on: modified rows show their change icon. */
   modifiedFilter?: boolean | undefined;
   /** The ⋯ button of a row (dev server only). */
-  rowMenu?: ((n: TreeNode, isRoot: boolean) => ComponentChildren) | undefined;
+  rowMenu?: ((n: TreeNode, isRoot: boolean, current: boolean) => ComponentChildren) | undefined;
   onSelect: (entryId: string) => void;
   onToggle: (key: string) => void;
 };
@@ -34,10 +42,14 @@ type RowProps = {
   rows: SidebarRows;
   depth: number;
   /** A top-level group shown as a section header. */
-  isRoot?: boolean;
-  selected?: boolean | undefined;
-  open?: boolean | undefined;
+  isRoot: boolean;
+  selected: boolean;
+  open: boolean;
+  /** The row the Tab key comes to: only its buttons are tab stops. */
+  current: boolean;
 };
+
+const LEAF_ICONS = { docs: FileTextIcon, story: FileIcon };
 
 /** Of each level: a chevron and its gap, so an entry's icon is under its parent's. */
 const INDENT = 20;
@@ -80,10 +92,10 @@ function statuses({ n, rows }: RowProps) {
   return icons.length > 1 ? <span class={s['statuses']}>{icons}</span> : icons;
 }
 
-function chevron({ open = false }: RowProps) {
+function chevron({ open }: RowProps) {
   return (
     <span class={cx(s['chevron'], open && s['is-open'])}>
-      <Icon name="chevron" size="s" />
+      <Icon name={ChevronRightIcon} size="s" />
     </span>
   );
 }
@@ -124,7 +136,7 @@ function branch(p: RowProps) {
       onClick={() => rows.onToggle(n.key)}
     >
       {chevron(p)}
-      <Icon name={n.kind === 'component' ? 'component' : 'folder'} />
+      <Icon name={n.kind === 'component' ? ComponentIcon : FolderIcon} />
       {label(p, n.kind)}
       {statuses(p)}
     </button>
@@ -132,7 +144,7 @@ function branch(p: RowProps) {
 }
 
 function leaf(p: RowProps, id: string) {
-  const { n, rows, selected = false } = p;
+  const { n, rows } = p;
   const kind = n.kind === 'docs' ? 'docs' : 'story';
   return (
     // oxlint-disable-next-line react/forbid-elements -- 数千行を 1 度に描くので、行ごとに部品を挟まない。見た目もツリーだけのもの
@@ -144,7 +156,7 @@ function leaf(p: RowProps, id: string) {
         s['leaf'],
         s[`is-${n.kind}`],
         statusRowClass(rows.statuses?.get(n.key)),
-        selected && s['is-selected'],
+        p.selected && s['is-selected'],
       )}
       href={`?path=/${kind}/${id}`}
       data-id={id}
@@ -157,32 +169,32 @@ function leaf(p: RowProps, id: string) {
         rows.onSelect(id);
       }}
     >
-      <Icon name={n.kind === 'test' ? 'test' : kind} />
+      <Icon name={n.kind === 'test' ? FlaskIcon : LEAF_ICONS[kind]} />
       {label(p, n.kind)}
       {statuses(p)}
     </a>
   );
 }
 
-function testToggle({ n, rows, open = false }: RowProps) {
+function testToggle({ n, rows, open, current }: RowProps) {
   return (
     <IconButton
-      icon="chevron"
+      icon={<ChevronRightIcon />}
       label={t(open ? 'Collapse tests' : 'Expand tests')}
-      tabIndex={-1}
+      tabIndex={current ? 0 : -1}
       className={cx(s['test-toggle'], open && s['is-open'])}
       onClick={() => rows.onToggle(n.key)}
     />
   );
 }
 
-export function Row(p: RowProps) {
-  const { n, rows, isRoot = false } = p;
+export function row(p: RowProps) {
+  const { n, rows, isRoot, current } = p;
   const entry = isRoot ? header : branch;
   return (
     <div class={s['row']}>
       {n.id === undefined ? entry(p) : leaf(p, n.id)}
-      {rows.rowMenu?.(n, isRoot)}
+      {rows.rowMenu?.(n, isRoot, current)}
       {n.id !== undefined && n.children.length > 0 ? testToggle(p) : null}
     </div>
   );

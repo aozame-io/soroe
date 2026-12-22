@@ -20,7 +20,7 @@ export async function waitForRuntime(view: Bun.WebView, timeout: number): Promis
   while (!(await runtimeReady(view))) {
     if (Date.now() > deadline) throw new Error('the preview did not start (is the build broken?)');
     // oxlint-disable-next-line no-await-in-loop -- 同上
-    await Bun.sleep(50);
+    await Bun.sleep(10);
   }
 }
 

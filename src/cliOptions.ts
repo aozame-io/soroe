@@ -5,8 +5,8 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './builder';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from './log';
-import { MISSING_MODES } from './visual';
 import type { ScreenshotOptions } from './visualRunner';
+import { MISSING_MODES } from './visualSettings';
 
 export const HELP = `
 ${log.bold('soroe')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -54,7 +54,8 @@ ${log.bold('Options')}
   --quiet            Print warnings and errors only (same as --loglevel warn)
   --debug            Print debug output (same as --loglevel debug)
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
-  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1)
+  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1,
+                     at least 2 with 2 CPUs)
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test';
 
 import type { ComponentChildren } from '#preact';
 
+import type { TreeItem } from '../packages/ui/jsx/treeNav';
 import { get, press } from './chooseLists';
 import { flush, setupDom } from './dom';
 
@@ -99,7 +100,16 @@ describe('a tree', () => {
     const onSelect = mock();
     const App = () => {
       const [expanded, setExpanded] = useState(first);
-      return jsx(ui.Tree, { label: 'Files', items, expanded, onExpand: setExpanded, onSelect });
+      return jsx(ui.Tree<TreeItem>, {
+        children: undefined,
+        label: 'Files',
+        items,
+        expanded,
+        onExpand: (now) => {
+          setExpanded(now);
+        },
+        onSelect,
+      });
     };
     await draw(jsx(App, {}));
     return onSelect;

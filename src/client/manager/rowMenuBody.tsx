@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import type { IconName } from '#ui';
+import type { Icon } from '#icons';
 import { MenuItem } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -12,7 +12,7 @@ import s from './rowMenu.module.css';
 
 export type RowMenuItem = {
   title: string;
-  icon: IconName;
+  icon: Icon;
   run: () => void;
   keys?: string | undefined;
 };
@@ -27,10 +27,11 @@ type RowMenuProps = {
 
 /** What the ⋯ menu of a sidebar row shows (./rowMenu.ts). */
 export function RowMenu({ app, items, scope, close }: RowMenuProps) {
-  const entries = items.map(({ run, ...item }) => (
+  const entries = items.map(({ run, icon: Drawing, ...item }) => (
     <MenuItem
       key={item.title}
       {...item}
+      icon={<Drawing />}
       onClick={() => {
         close();
         run();

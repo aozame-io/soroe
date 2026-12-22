@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import { followDrag, gapAt } from '../packages/ui/jsx/lib/reorder';
+import type { TreeItem } from '../packages/ui/jsx/treeNav';
 import { open, standInForPopovers } from './chooseLists';
 import { setupDom, waitFor } from './dom';
 import { all, clear, draw, named, one } from './stage';
@@ -26,9 +27,10 @@ describe('a tree', () => {
     { id: 'src', title: 'src', children: [{ id: 'x', title: 'x.ts' }] },
     { id: 'readme', title: 'README' },
   ];
+  const plain = { label: 'Files', children: undefined };
   const drawTree = (more: { expanded?: string[]; selected?: string } = {}) => {
     const [onExpand, onSelect] = [mock(), mock()];
-    draw(ui.Tree, { label: 'Files', items, expanded: [], onExpand, onSelect, ...more });
+    draw(ui.Tree<TreeItem>, { ...plain, items, expanded: [], onExpand, onSelect, ...more });
     return { onExpand, onSelect };
   };
   const rows = (): HTMLElement[] => all('[role="treeitem"]');
@@ -49,7 +51,7 @@ describe('a tree', () => {
     rows()[1]?.click();
     expect(onExpand).not.toHaveBeenCalled();
     rows()[0]?.click();
-    expect(onExpand.mock.calls).toEqual([[['src']]]);
+    expect(onExpand.mock.calls).toEqual([[['src'], 'src']]);
     expect(onSelect.mock.calls).toEqual([['readme'], ['src']]);
   });
   test('moving opens nothing, and the focus is not taken without a key', async () => {
@@ -65,7 +67,7 @@ describe('a tree', () => {
     for (const more of SHORTCUTS)
       expect(key(one('[role="tree"]'), 'ArrowDown', more).defaultPrevented).toBe(false);
     const nothing = { items: [], expanded: [], onExpand: mock(), onSelect: mock() };
-    draw(ui.Tree, { label: 'Files', ...nothing });
+    draw(ui.Tree<TreeItem>, { ...plain, ...nothing });
     expect(key(one('[role="tree"]'), 'Enter').defaultPrevented).toBe(false);
     expect(nothing.onSelect).not.toHaveBeenCalled();
   });

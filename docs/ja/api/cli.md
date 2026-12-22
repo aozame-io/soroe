@@ -42,7 +42,7 @@ soroe <command> [options]
 | `--quiet`                    | すべて           | 警告とエラーだけ（`--loglevel warn`）。`dev` のアドレスは表示される                               |
 | `--debug`                    | すべて           | 出力を増やす（`--loglevel debug`）                                                                |
 | `--browser <path>`           | `test`           | 使う Chrome か Chromium（既定は `BUN_CHROME_PATH` か自動検出）                                    |
-| `--maxWorkers <n>`           | `test`           | 同時にストーリーを実行するブラウザーのページ数（既定は CPU 数 − 1）                               |
+| `--maxWorkers <n>`           | `test`           | 同時にストーリーを実行するブラウザーのページ数（既定は CPU 数 − 1。CPU が 2 つなら 2）            |
 | `--visual`                   | `test`           | スクリーンショットを基準画像とも比べる                                                            |
 | `-u, --update`               | `test`           | スクリーンショットを新しい基準画像として書く（`--visual` を含む）                                 |
 | `--snapshots <dir>`          | `test`           | 基準画像のフォルダ。指定したとおりに使う                                                          |
@@ -130,4 +130,4 @@ bunx soroe build --check
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: ff3a52631e41 -->
+<!-- translated from: 1275cb7cba14 -->

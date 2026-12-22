@@ -21,11 +21,11 @@ import {
   visibleTools,
   type ManagerContext,
 } from '../src/client/manager/registry';
-import { renderTree } from '../src/client/manager/sidebarDraw';
 import { buildTree } from '../src/client/manager/sidebarTree';
 import { loadAddons } from '../src/client/manager/storybookApi';
 import type { API, SidebarItem } from '../src/manager';
 import type { IndexEntry, StoryIndex } from '../src/types';
+import { drawnSidebar } from './drawnSidebar';
 
 beforeAll(() => {
   GlobalRegistrator.register({ url: 'http://localhost:6006/' });
@@ -218,7 +218,7 @@ describe('the addon in the manager', () => {
   });
 
   test('sidebar: one badge per entry, children skip the badge of a parent', () => {
-    const tree = renderTree({
+    const tree = drawnSidebar({
       tree: buildTree(INDEX),
       options: getConfig().sidebar,
       selectedId: undefined,

@@ -13,9 +13,8 @@ import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
 import { PACKAGE_ROOT } from '../ownPaths';
-import { compileStyle, type Style } from './compile';
-import { isCssModule, serveStyle } from './dev';
-import { PREPROCESSED, STYLESHEET } from './languages';
+import type { Style } from './compile';
+import { isCssModule, PREPROCESSED, STYLESHEET } from './languages';
 import { findPostcssConfig } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
 
@@ -59,6 +58,13 @@ function keepTextImports(build: PluginBuilder): void {
   }));
 }
 
+/** The compiler is loaded when a stylesheet needs it: most projects have only plain CSS. */
+async function compiled(file: string, root: string): Promise<string> {
+  const { compileStyle } = await import('./compile');
+  const { css } = await compileStyle(file, root);
+  return css;
+}
+
 function setupBuild(build: PluginBuilder, root: string): void {
   // Bun takes a file for a CSS Module by its name, so compiled CSS is handed over under a `.css` name
   build.onResolve({ filter: new RegExp(`^${COMPILED_NAMESPACE}:`, 'u') }, ({ path }) => ({
@@ -76,8 +82,7 @@ function setupBuild(build: PluginBuilder, root: string): void {
   });
   build.onLoad({ filter: /.*/u, namespace: COMPILED_NAMESPACE }, async ({ path }) => {
     const file = path.replace(/(?:\.module)?\.css$/u, '');
-    const { css } = await compileStyle(file, root);
-    return { contents: css, loader: 'css', resolveDir: dirname(file) };
+    return { contents: await compiled(file, root), loader: 'css', resolveDir: dirname(file) };
   });
   externalPublicUrls(build);
 }
@@ -91,12 +96,13 @@ export function setupStyles(build: PluginBuilder): void {
     if (!postcss) return;
     build.onLoad({ filter: CSS }, async ({ path }) => {
       if (isOwn(path)) return undefined;
-      const { css } = await compileStyle(path, root);
-      return { contents: css, loader: 'css' };
+      return { contents: await compiled(path, root), loader: 'css' };
     });
     return;
   }
+  const dev = import('./dev');
   build.onLoad({ filter: STYLESHEET }, async ({ path }) => {
+    const { serveStyle } = await dev;
     if (isOwn(path)) {
       if (!isCssModule(path)) return undefined;
       return { contents: await serveStyle(path, root, () => asWritten(path)), loader: 'js' };

@@ -9,11 +9,11 @@ import { dirname, extname, join, relative } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { ownPath } from '../ownPaths';
-import { elementFinder, elementInfo, storyTags, type ElementFinder } from './elements';
+import type { ElementFinder } from './elements';
 import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
 import { componentDocs, reexportedDocs, type ComponentDoc } from './react';
-import { mainComponent, storyComponents } from './storyComponents';
+import { readStory } from './storyComponents';
 import { COMPONENT_FILE, importedFiles } from './storyImports';
 import type { ComponentDocInfo } from './types';
 
@@ -57,13 +57,10 @@ async function storyDocgen(
   cache: Map<string, Promise<FileDocs>>,
   lazy: boolean,
 ): Promise<FileDocs[]> {
-  const src = await Bun.file(story).text();
+  const { imports, found, main } = await readStory(root, story);
   const dir = dirname(story);
-  const found = storyComponents(src);
-  const { files, fileOf } = importedFiles(src, dir, found);
+  const { files, fileOf } = importedFiles(imports, dir, found);
   const docs = await Promise.all(files.map((file) => localDocs(file, cache)));
-  const rel = relative(root, story).replace(/(?:\.(?:story|stories))?\.[^.]+$/u, '');
-  const main = mainComponent(found, rel);
   const out: FileDocs[] = [];
   let mainLocal: { file: string; exported: string } | undefined;
   for (const name of [main, ...found.subcomponents]) {
@@ -117,6 +114,7 @@ async function storyDocgen(
 
 /** Docgen of the custom elements a story file's meta names. */
 async function elementDocs(story: string, find: ElementFinder): Promise<FileDocs[]> {
+  const { elementInfo, storyTags } = await import('./elements');
   const { tags } = storyTags(await Bun.file(story).text());
   const docs = tags.flatMap((tag) => {
     const d = find(tag, story);
@@ -225,6 +223,12 @@ export async function writeDocgenModules(
 /** The preview entry's import of `registerDocgen`, which the importers below call. */
 export const DOCGEN_IMPORT = `import { registerDocgen } from ${JSON.stringify(ownPath('#internal/docgen/registry'))};`;
 
+/** The custom elements of a Lit project (read only there). */
+export async function litElements(config: ResolvedConfig): Promise<ElementFinder> {
+  const { elementFinder } = await import('./elements');
+  return elementFinder(config.root, config.preview);
+}
+
 /** Renderers whose components are not JSX functions (Vue's and Svelte's plugins add their own docgen). */
 const NO_DOCGEN = new Set(['vue', 'svelte', 'vanilla']);
 
@@ -246,7 +250,7 @@ export async function docgenImporter(
           config.cacheDir,
           storyFiles,
           linked,
-          config.renderer === 'lit' ? await elementFinder(config.root, config.preview) : undefined,
+          config.renderer === 'lit' ? await litElements(config) : undefined,
         );
   return (file, target) => {
     const doc = docgen.get(file);

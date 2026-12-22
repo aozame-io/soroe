@@ -35,7 +35,7 @@ test('Ctrl counts as ⌘, typing does not reach the shortcuts, and Restore works
     $('#restoreDefaultsHotkeys').click();
     await flush();
     expect(input('Toggle toolbar').value).toBe(before);
-    expect($$('.soroe-shortcut-mark').map((m) => m.textContent)).not.toContain('✓');
+    expect($$('.soroe-shortcut-mark svg')).toHaveLength(0);
   };
   await rebind();
   await rebind();

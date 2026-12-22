@@ -158,6 +158,8 @@ export default function Files() {
 
 The right arrow opens a folder, the left one closes it, and letters go to the next item that starts with them.
 
+Added after 0.1.0-alpha.4: to put more in a row, such as a link or a badge, draw it with `children`. Enter on the row presses the first link or button in it. Thousands of items are fine: those in sight come first and the others right after, so the search of the browser finds them all.
+
 <!-- props: Tree TreeItem -->
 
 ## Thousands of rows
