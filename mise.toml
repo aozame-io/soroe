@@ -222,14 +222,14 @@ run = [
 ]
 
 # --- テスト --------------------------------------------------------------------
-# bun test は --isolate で回す（試験ファイルごとに新しいグローバルとモジュール）。happy-dom の window は
+# bun test は --parallel で回す（ファイルごとに並べる。--isolate 込みで、試験ファイルごとに新しいグローバルとモジュール）。happy-dom の window は
 # 試験ファイルごとに作り直すが、React のスケジューラーや Vue・Svelte は読み込まれた時点の
 # setImmediate・document を握り続けるので、共有すると前のファイルの閉じた window を使い続けて固まる。
 
 [tasks.test]
 description = "bun test（CSF の解析・合成・インデックス・静的ビルド・dev サーバー）"
 depends = ["setup"]
-run = "bun test --isolate"
+run = "bun test --parallel"
 
 [tasks."test:changed"]
 description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
@@ -240,7 +240,7 @@ run = "bun test --isolate --changed=origin/main"
 [tasks."test:coverage"]
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
-run = ["bun test --isolate --coverage", "bun scripts/coverageCheck.ts"]
+run = ["bun test --parallel --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"

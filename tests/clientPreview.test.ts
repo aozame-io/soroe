@@ -45,6 +45,9 @@ const entries: IndexEntry[] = [
   story('mounted-ui', 'MountedUi'),
   story('never-mounted', 'NeverMounted'),
   story('after-each-fails', 'AfterEachFails'),
+  story('unhandled', 'Unhandled'),
+  story('unhandled-and-failing', 'UnhandledAndFailing'),
+  story('unhandled-ignored', 'UnhandledIgnored'),
   story('after-each', 'AfterEach'),
   story('empty', 'Empty'),
   story('portaled', 'Portaled'),
@@ -87,6 +90,13 @@ type MountPlay = StoryContext & {
   step: (l: string, f: () => unknown) => Promise<void>;
 };
 let slowGate = Promise.withResolvers<undefined>();
+
+/** Errors outside the play function's own call stack, as the browser reports them. */
+function reportUnhandled(): void {
+  globalThis.dispatchEvent(new ErrorEvent('error', { error: new Error('from a handler') }));
+  globalThis.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'rejected' }));
+  globalThis.dispatchEvent(new ErrorEvent('error', { message: 'no error object' }));
+}
 
 const buttonStories: CsfModule = {
   default: {
@@ -168,6 +178,22 @@ const buttonStories: CsfModule = {
     afterEach: () => {
       throw new Error('afterEach failed');
     },
+  },
+  Unhandled: {
+    play: reportUnhandled,
+    afterEach: () => {
+      lifecycle.push('afterEach unhandled');
+    },
+  },
+  UnhandledAndFailing: {
+    play: () => {
+      reportUnhandled();
+      throw new Error('assertion failed');
+    },
+  },
+  UnhandledIgnored: {
+    parameters: { test: { dangerouslyIgnoreUnhandledErrors: true } },
+    play: reportUnhandled,
   },
   AfterEach: {
     afterEach: [
@@ -383,7 +409,7 @@ describe('preview runtime', () => {
     expect(docs.querySelector('h1')?.textContent).toBe('Button');
     expect(docs.querySelector('.soroe-docs-desc strong')?.textContent).toBe('parameters');
     // the 3 stories that mount in play are left out, as in Storybook
-    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(11);
+    expect(docs.querySelectorAll('.soroe-docs-story').length).toBe(14);
     expect(docs.querySelector('.soroe-docs-error')?.textContent).toBe('boom');
     expect(posted('docsRendered')).toHaveLength(1);
 
@@ -530,6 +556,26 @@ describe('preview runtime', () => {
     expect(await runtime.test('button--after-each')).toMatchObject({ status: 'passed' });
     expect(lifecycle).toEqual(['afterEach without play', 'afterEach preview']);
   }, 15_000);
+
+  test('unhandled errors during play fail the story unless it ignores them', async () => {
+    lifecycle.length = 0;
+    const result = await runtime.test('button--unhandled');
+    expect(result).toMatchObject({ status: 'failed', play: 'failed' });
+    expect(result.error).toStartWith('Found 2 unhandled errors while running the play function.');
+    expect(result.error).toContain('from a handler');
+    expect(result.error).toContain('rejected');
+    // As in Storybook, afterEach does not run once the play has failed
+    expect(lifecycle).not.toContain('afterEach unhandled');
+
+    const both = await runtime.test('button--unhandled-and-failing');
+    expect(both.error).toStartWith('assertion failed\n\nFound 2 unhandled errors');
+    expect(await runtime.test('button--unhandled-ignored')).toMatchObject({ status: 'passed' });
+    // Not listening once play is over
+    posts = [];
+    reportUnhandled();
+    await flush();
+    expect(posted('playStatus')).toEqual([]);
+  });
 
   test('hot updates swap the module and ask the manager to select again', async () => {
     posts = [];

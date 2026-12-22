@@ -65,7 +65,7 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 3. Settings → Rules → Rulesets → **New branch ruleset**
    - Name: `main`、Enforcement status: Active、Target branches: **Include default branch**
    - **Require a pull request before merging** と **Require status checks to pass** を入れる（承認の必要数は 0。自分の PR は自分で承認できない）
-   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 3 ジョブ（一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
+   - 必須のチェックは `リリースの承認`・`version を変える PR か`・CI の 5 ジョブ（スキップは通った扱い。一度 PR で動いたあとに候補に出る）。`version を変える PR か` が落ちると `リリースの承認` はスキップされて通った扱いになるので、両方要る
    - **Restrict deletions** と **Block force pushes** も入れる
    - Bypass list は空のまま（入れた人・アプリは承認なしでマージできてしまう）
 

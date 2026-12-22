@@ -1,10 +1,16 @@
 # すべての PR と main への push で検査を回す。main への push で通ったら、Release（release.yml）がそれを受けて動く。
 #
 # **Actions の分数を節約する作り。** 分数はジョブごとに 1 分単位で切り上げて数えるので、
-# ジョブは「検査とビルド」「テスト」の 2 本だけにまとめ、並列に走らせる。
+# ジョブは「検査とビルド」「テスト」「ストーリー」「E2E」にまとめ、並列に走らせる。
 #   - 同じ PR に続けて push したら、古いほうの実行は捨てる（concurrency）
 #   - 文書（docs/ と .md）だけの変更は、main への push では回さない（PR では回す。必須チェックのため）
 # ジョブを足すときは、既存のジョブに段を足せないか先に考える（1 本増えるごとに毎回 1 分以上かかる）。
+#
+# **PR では、関係する変更があるときだけブラウザの試験を回す（待ち時間を短くするため）。** changes ジョブが
+# 変わったファイルを見て決め、要らないジョブはスキップする（スキップは必須チェックとして通る扱いなので、PR は止まらない）。
+# changes が落ちたときは、スキップせずに回す（!= 'false'）。
+# main への push では変更によらず全部回す。Release は main の CI が通った commit だけを出すので、公開するものは必ず全部入りを通っている。
+# 版を上げる PR も package.json が変わるので全部回る。
 #
 # **速さのために、mise のツール（mise-action の cache）と bun のパッケージ（~/.bun/install/cache）を
 # キャッシュする。** bun.lock が変わらない限り、ダウンロードはほぼ起きない。
@@ -39,6 +45,37 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
+  changes:
+    name: 関係する変更を見る
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      stories: ${{ steps.changed.outputs.stories }}
+      e2e: ${{ steps.changed.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # PR の checkout は「base に PR を取り込んだ commit」。その 1 つ前（HEAD^1）との差が PR の変更になる
+          fetch-depth: 2
+      - id: changed
+        # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）
+        run: |
+          common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
+          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts)
+          e2e=(src packages/addon-a11y packages/addon-mdx e2e examples/react examples/hono examples/vanilla
+            ':!src/skills' ':!src/tools' ':!src/manifest' ':!src/frameworks' ':!src/coverage' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
+            ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts' ':!src/renderers/preact.tsx')
+          decide() {
+            local job=$1 run=true
+            shift
+            # main への push では必ず回す。PR では、差が無いとき（終了コード 0）だけ飛ばす
+            if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet HEAD^1 HEAD -- "${common[@]}" "$@"; then run=false; fi
+            echo "$job=$run" | tee -a "$GITHUB_OUTPUT"
+          }
+          decide stories "${stories[@]}"
+          decide e2e "${e2e[@]}"
+
   check:
     name: 検査とビルド（整形・lint・CSS・型・脆弱性・鍵）
     runs-on: ubuntu-24.04
@@ -94,9 +131,10 @@ jobs:
       - run: mise run test:install
 
   stories:
-    name: ブラウザの試験（ストーリーの描画・play・a11y・見た目の差分と、画面の E2E）
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.stories != 'false' }}
+    name: ストーリーの試験（描画・play・a11y・見た目の差分・docs のサンプル）
     runs-on: ubuntu-24.04
-    # E2E を同じジョブに入れている（ジョブを分けると毎回 1 分以上増えるため）
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,6 +172,19 @@ jobs:
           path: visual-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
+    name: 画面の E2E（manager と preview）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - *bun-cache
+      - *mise
       # Playwright の Chromium は @playwright/test の版で決まるので、bun.lock をキーにする
       - name: Playwright の Chromium をキャッシュ
         id: playwright-cache
