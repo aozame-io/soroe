@@ -9,6 +9,7 @@
 | [インタラクションテスト](./interaction-testing.md)   | ストーリーの play 関数と `.test()` による動作              |
 | [アクセシビリティテスト](./accessibility-testing.md) | 描画したストーリーに対する axe-core のルール               |
 | [ビジュアルテスト](./visual-testing.md)              | 承認済みの基準画像とピクセル単位で比べたスクリーンショット |
+| [Baseline の確認](./baseline.md)                     | まだ多くのブラウザーでは使えない HTML と CSS の機能        |
 
 [テストカバレッジ](./test-coverage.md)は、ストーリーが自分のコードのどこを実行したかを示します。
 
@@ -51,4 +52,4 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 ビルドの失敗や、Chrome が無いなどの理由でテストを実行できなかったときは、ウィジェットにそのことが出ます。**エラーの全文を見る**で
 理由がわかります。Chrome が見つからないときは `BUN_CHROME_PATH` を設定してください（[CI でのテスト](./in-ci.md)）。
 
-<!-- translated from: 0b7e23db9bbc -->
+<!-- translated from: 363daa27b5cc -->

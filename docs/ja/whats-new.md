@@ -26,6 +26,9 @@ npm view @soroe/soroe dist-tags
 
 - [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
   `componentLocale: 'browser'` で合わせます
+- [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML・CSS・JavaScript の機能を、
+  パネルに並べる
+- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
 
@@ -159,4 +162,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 73e6f1effe39 -->
+<!-- translated from: 9fe7b38cab3c -->

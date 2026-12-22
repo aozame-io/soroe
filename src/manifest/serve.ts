@@ -68,7 +68,6 @@ export function manifestRoutes(
       if (pathname === `/${SEARCH_FILE}`) return openJson(await texts());
       if (!pathname.startsWith('/manifests/') && !pathname.startsWith('/services/'))
         return undefined;
-      if (current().config.features.componentsManifest === false) return undefined;
       const all = await manifests();
       const text = all.get(pathname.slice(1));
       if (text === undefined) return undefined;
