@@ -179,3 +179,20 @@ test('a busy port moves on to the next one', async () => {
     quiet.mockRestore();
   }
 });
+
+test('saves a story from the Controls panel and serves it in the index', async () => {
+  await Bun.write(
+    join(dir, 'src/Saved.stories.ts'),
+    'export default {};\nexport const One = {};\n',
+  );
+  await srv.rebuild();
+  const rebuilt = srv.rebuild();
+  const res = await fetch(`${srv.url}__soroe/save-story`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ csfId: 'saved--one', name: 'Two', args: { label: 'x' } }),
+  });
+  expect(res.status).toBe(200);
+  await rebuilt;
+  expect(entryIds(await fetchJson(`${srv.url}index.json`))).toContain('saved--two');
+});
