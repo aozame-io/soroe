@@ -4,8 +4,8 @@
  *
  *   bun scripts/release.ts version <上げ方>   全パッケージの version を一緒に上げる（mise run release:version）。上げ方は
  *                                             patch / minor / major / alpha / beta / rc / x.y.z / x.y.z-beta.N など
- *                                             （alpha・beta・rc はその段のプレリリース。例: 0.0.1 → beta → 0.0.2-beta.0 → beta →
- *                                             0.0.2-beta.1 → rc → 0.0.2-rc.0 → patch → 0.0.2）
+ *                                             （alpha・beta・rc はその段のプレリリース。例: 0.0.1 → beta → 0.0.2-beta.1 → beta →
+ *                                             0.0.2-beta.2 → rc → 0.0.2-rc.1 → patch → 0.0.2）
  *   bun scripts/release.ts check              全パッケージの version が本体と同じか確かめる（lint:deps）
  *   bun scripts/release.ts step <前の版>      本体の version が前の版から正しく 1 段だけ進んだか確かめる（数字が飛んだら落とす）
  *   bun scripts/release.ts step-main          origin/main の版と比べて step する（lint:deps。origin/main が無ければ飛ばす）
@@ -30,22 +30,30 @@ import {
   manifest,
   missingFromRegistry,
   packages,
+  packagesAligned,
   parseManifest,
   registryStatus,
   syncSourceVersion,
 } from './releasePackages';
-import { distTag, olderThanRelease, validStep, VERSION_RE } from './releaseVersion';
+import {
+  allowedBeforePublic,
+  distTag,
+  firstOfStage,
+  olderThanRelease,
+  validStep,
+  VERSION_RE,
+} from './releaseVersion';
 
 /**
- * 一般公開（0.1.0）をしたか。それまでは 0.0.x（とそのプレリリース）しか出させない（docs/PLAN.md の「バージョン」）。
- * 0.1.0 を出すと決めたときに、ここを true にする PR を版上げと一緒に出す
+ * 一般公開（0.1.0）をしたか。それまでは 0.0.x（とそのプレリリース）と 0.1.0 のプレリリースしか出させない（docs/PLAN.md の「バージョン」）。
+ * 正式版の 0.1.0 を出すと決めたときに、ここを true にする PR を版上げと一緒に出す
  */
 const PUBLIC_RELEASE = false;
 
 process.chdir(resolve(import.meta.dir, '..'));
 
 async function check(): Promise<boolean> {
-  const { version } = await manifest('.');
+  const { name, version } = await manifest('.');
   // 0.0.1 から始めて、一般公開まではパッチだけを上げる（docs/PLAN.md）。プレリリースは alpha・beta・rc だけ
   if (!VERSION_RE.test(version)) {
     annotate(
@@ -55,24 +63,14 @@ async function check(): Promise<boolean> {
     return false;
   }
   // oxlint-disable-next-line typescript/no-unnecessary-condition -- 一般公開までは定数（true にする PR で切り替える）
-  if (!PUBLIC_RELEASE && !version.startsWith('0.0.')) {
+  if (!PUBLIC_RELEASE && !allowedBeforePublic(version)) {
     annotate(
-      `一般公開までは 0.0.x だけを出す（いま: ${version}）。0.1.0 を出すと決めたら scripts/release.ts の PUBLIC_RELEASE を true にする`,
+      `一般公開までは 0.0.x と 0.1.0 のプレリリースだけを出す（いま: ${version}）。正式版の 0.1.0 を出すと決めたら scripts/release.ts の PUBLIC_RELEASE を true にする`,
       'package.json',
     );
     return false;
   }
-  let ok = true;
-  for (const dir of await packages()) {
-    const { version: current } = await manifest(dir);
-    if (current === version) continue;
-    annotate(
-      `version を本体と同じ ${version} にする（いま: ${current}）。mise run release:version で一緒に上げる`,
-      `${dir}/package.json`,
-    );
-    ok = false;
-  }
-  return ok;
+  return packagesAligned(name, version);
 }
 
 async function step(prev: string | undefined): Promise<boolean> {
@@ -116,7 +114,9 @@ async function bump(how: string | undefined): Promise<number> {
   const { version: current } = await manifest('.');
   // 次の版の計算は npm の semver に任せる（本体で計算して、その版をほかのパッケージにそのまま書く）
   await npmVersion(['alpha', 'beta', 'rc'].includes(how) ? ['prerelease', '--preid', how] : [how]);
-  const { version: next } = await manifest('.');
+  const { version: raw } = await manifest('.');
+  const next = ['alpha', 'beta', 'rc'].includes(how) ? firstOfStage(raw) : raw;
+  if (next !== raw) await npmVersion([next]);
   if (!VERSION_RE.test(next)) {
     await npmVersion([current, '--allow-same-version']);
     console.error(`${next} は出せない形（x.y.z か x.y.z-(alpha|beta|rc).N）。元に戻した`);
