@@ -86,11 +86,13 @@ export const LowContrast: Story = {
 As in Storybook, the check covers the page without Soroe's own elements, and the `region` rule
 is off (a story is not a whole page).
 
-**Not yet supported:** the panel's passes and incomplete lists.
-
 ## Seeing the problem
 
-In the Accessibility panel, the eye button outlines every failing element on the canvas; click an
+The panel has three lists: **Violations**, **Passes** (rules every element met) and **Inconclusive** (axe
+could not decide, so look at those yourself; contrast over a background image is a common one). Only
+violations count in tests.
+
+In the Accessibility panel, the eye button outlines the elements of the open list on the canvas; click an
 outline for a menu with the rule and how to fix it. "Jump to element" scrolls the canvas to it.
 
 The **vision simulator** in the toolbar shows the story as people with low vision or color blindness

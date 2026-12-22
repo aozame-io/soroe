@@ -256,6 +256,11 @@ describe('the addon in the manager', () => {
     expect(el?.querySelector('.soroe-tag-badge')?.textContent).toBe('depr');
     expect(el?.querySelector('.soroe-tag-badge')?.getAttribute('title')).toBe('Deprecated');
     expect(renderLabel({ ...item, tags: [] })).toBeUndefined();
+    // legacyTagIntersection: false shows the tags Storybook 11 gives a component
+    const own = { ...item, tags: [], storyTags: ['deprecated'] };
+    expect(renderLabel(own)).toBeUndefined();
+    setConfig({ tagBadgesOptions: { legacyTagIntersection: false } });
+    expect(renderLabel(own)?.textContent).toContain('Deprecated');
     setConfig({ tagBadgesOptions: {} });
   });
 

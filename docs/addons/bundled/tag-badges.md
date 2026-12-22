@@ -86,6 +86,9 @@ addons.setConfig({
   `true`, `false` or a type.
 - `tagBadgesOptions.compactSidebar`: sidebar badges become 40 px pills with `shortText`; the full text
   is in the tooltip.
+- `tagBadgesOptions.legacyTagIntersection` (default `true`): a component or group shows the tags that
+  everything below it shares, docs pages and tests included. With `false` it shows the tags Storybook 11
+  gives it: those its stories share.
 
 The sidebar badges come from the `renderLabel` and `renderAriaLabel` sidebar options, which the addon
 sets unless your manager file sets its own `renderLabel`. Call the addon's `renderLabel` /
@@ -131,7 +134,3 @@ import * as ButtonStories from './Button.stories';
 Without `of`, `MDXBadges` takes the file the page is attached to. The `mdx` condition of `display` takes
 `component` (a stories file) and `story`. The badges come from the catalog UI, which has the config:
 a page opened on its own (`iframe.html`) shows none, and a link with only an `onClick` is left out.
-
-## Not yet supported
-
-- `tagBadgesOptions.legacyTagIntersection: false`: components always get the shared tags.

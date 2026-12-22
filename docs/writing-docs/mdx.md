@@ -49,7 +49,7 @@ export const Disabled: Story = { args: { disabled: true } };
 ```
 
 ```mdx file=src/components/Button.mdx
-import { ArgTypes, Canvas, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
+import { Canvas, Controls, Meta, Primary, Stories, Title } from '@soroe/soroe/blocks';
 
 import * as ButtonStories from './Button.stories';
 
@@ -67,7 +67,7 @@ Explain nearby why a button is disabled.
 
 <Canvas of={ButtonStories.Disabled} />
 
-<ArgTypes of={ButtonStories} />
+<Controls />
 
 <Stories />
 ```

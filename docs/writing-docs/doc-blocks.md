@@ -13,23 +13,23 @@ export default defineConfig({
 });
 ```
 
-| Block           | Renders                                                                                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<Meta>`        | Nothing. `of` attaches the page to a stories file; `title` names a standalone page                                                                         |
-| `<Title>`       | The component's name, or its children                                                                                                                      |
-| `<Subtitle>`    | Its children, else `parameters.componentSubtitle` or `docs.subtitle`                                                                                       |
-| `<Description>` | `docs.description.component`, the JSDoc comment of the meta or the component; or of the story given in `of`                                                |
-| `<Primary>`     | The first story of the attached file, with "Show code"                                                                                                     |
-| `<Canvas>`      | One story with "Show code". `sourceState`: `"shown"` opens it, `"none"` removes it; `additionalActions` adds buttons; `story` takes the props of `<Story>` |
-| `<Story>`       | One story, rendered only. `inline={false}` uses an iframe, `height` sets its height (default: `docs.story`)                                                |
-| `<Stories>`     | Every story but the first, each with a heading. `includePrimary` adds the first; `title` changes the heading                                               |
-| `<ArgTypes>`    | The args table                                                                                                                                             |
-| `<Controls>`    | The same table as `<ArgTypes>` (values are edited in the Controls panel)                                                                                   |
-| `<Source>`      | Highlighted source of a story, or of the `code` you pass, in `language`, with a copy button                                                                |
-| `<Heading>`     | An `<h2>` with an id from its text (`disableAnchor` leaves the id out). `<Subheading>` is the `<h3>`                                                       |
-| `<Anchor>`      | Its children, in the element that a link to the story (`#anchor--<story id>`) scrolls to                                                                   |
-| `<Markdown>`    | A Markdown string (GitHub flavored), for example a README imported as text                                                                                 |
-| `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                                                                |
+| Block           | Renders                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Meta>`        | Nothing. `of` attaches the page to a stories file; `title` names a standalone page                                                                              |
+| `<Title>`       | The component's name, or its children                                                                                                                           |
+| `<Subtitle>`    | Its children, else `parameters.componentSubtitle` or `docs.subtitle`                                                                                            |
+| `<Description>` | `docs.description.component`, the JSDoc comment of the meta or the component; or of the story given in `of`                                                     |
+| `<Primary>`     | The first story of the attached file, with "Show code"                                                                                                          |
+| `<Canvas>`      | One story with "Show code". `sourceState`: `"shown"` opens it, `"none"` removes it; `additionalActions` adds buttons; `story` takes the props of `<Story>`      |
+| `<Story>`       | One story, rendered only. `inline={false}` uses an iframe, `height` sets its height (default: `docs.story`)                                                     |
+| `<Stories>`     | Every story but the first, each with a heading. `includePrimary` adds the first; `title` changes the heading                                                    |
+| `<ArgTypes>`    | The args table, to read. `include`, `exclude` and `sort` default to `parameters.docs.argTypes`                                                                  |
+| `<Controls>`    | The args table with controls: an edit renders the story again wherever it is on the page. `include`, `exclude` and `sort` default to `parameters.docs.controls` |
+| `<Source>`      | Highlighted source of a story, or of the `code` you pass, in `language`, with a copy button                                                                     |
+| `<Heading>`     | An `<h2>` with an id from its text (`disableAnchor` leaves the id out). `<Subheading>` is the `<h3>`                                                            |
+| `<Anchor>`      | Its children, in the element that a link to the story (`#anchor--<story id>`) scrolls to                                                                        |
+| `<Markdown>`    | A Markdown string (GitHub flavored), for example a README imported as text                                                                                      |
+| `<Unstyled>`    | Its children without the docs page's typography; `<Wrapper>` puts them in a sans-serif font                                                                     |
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -47,8 +47,8 @@ export const Small: Story = { args: { size: 'small' } };
 
 ```mdx file=src/components/Button.mdx
 import {
-  ArgTypes,
   Canvas,
+  Controls,
   Description,
   Meta,
   Source,
@@ -73,7 +73,7 @@ A small button, without its code:
 
 <Story of={ButtonStories.Small} />
 
-<ArgTypes of={ButtonStories} />
+<Controls of={ButtonStories.Primary} />
 
 Styles live in a separate file:
 
@@ -205,6 +205,5 @@ from the same import.
 
 ## Not yet supported
 
-The `TableOfContents` component itself (use `parameters.docs.toc`) is not available. `<Controls>`
-does not edit values from the docs page. `unsafeTocbotOptions` is ignored. Without the compatibility
-plugin, `useOf` works in MDX pages but React components are mounted by the project's renderer.
+The `TableOfContents` component itself (use `parameters.docs.toc`) is not available.
+`unsafeTocbotOptions` is ignored. Without the compatibility plugin, `useOf` works in MDX pages but React components are mounted by the project's renderer.

@@ -1,28 +1,21 @@
 /** Auto-generated docs page: description, every story rendered inline, args table, source. */
 import { readAnnotations } from '../../annotations';
-import {
-  createContext,
-  prepareStory,
-  runBeforeEach,
-  withLoaders,
-  type CsfModule,
-  type PreparedStory,
-} from '../../compose';
+import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
 import { docgenDescription } from '../../docgen/argTypes';
 import { inferredComponent } from '../../docgen/registry';
 import { docsStories } from '../../docsStories';
 import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
-import { resetModuleMocks } from '../../mocking/runtime';
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
 import { t } from '../i18n';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
-import { storyArgTypes } from './argTypesTables';
+import { createDocsArgs, type DocsArgs } from './docsArgs';
+import { storyControls } from './docsControls';
 import { frameStory, type StoryFrame } from './docsFrame';
+import { mountStories } from './docsMount';
 import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
-import { toError } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
@@ -38,7 +31,12 @@ export type DocsOptions = {
   onNavigate: (id: string) => void;
   /** Autodocs: every CSF file with the page's title, by importPath (defaults to just `mod`). */
   modules?: Map<string, CsfModule> | undefined;
+  /** Args the reader changed on this page, by story id (kept while the page is rendered again). */
+  edits?: Map<string, Args> | undefined;
 };
+
+/** The options while the page is on screen. */
+export type DocsPage = DocsOptions & { args: DocsArgs };
 
 type DocsParams = {
   description?: unknown;
@@ -135,8 +133,7 @@ export type SectionShow = {
   frame?: StoryFrame | undefined;
 };
 
-/** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
-export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): Section {
+export function prepareDocsStory(o: DocsPage, s: IndexEntry): PreparedStory {
   const prepared = prepareStory(
     s.exportName,
     o.mod[s.exportName],
@@ -146,6 +143,12 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
     rendererOptions(o.renderer),
   );
   prepared.id = s.id;
+  return prepared;
+}
+
+/** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
+export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Section {
+  const prepared = prepareDocsStory(o, s);
   const params = docsParams(prepared.parameters);
   if (params.disable === true) return undefined;
 
@@ -173,87 +176,47 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
   );
   const source =
     show.source ?? sourceShown(isRecord(params.canvas) ? params.canvas['sourceState'] : undefined);
-  if (source !== false) void appendSource(el, o, s, prepared, source === 'open');
+  if (source !== false) {
+    const write = appendSource(el, o, s, prepared, source === 'open');
+    void write();
+    o.args.onChange(s.id, () => void write());
+  }
   return { el, mount, prepared, framed };
 }
 
-/** "Show code" under a story; same rules as the Code panel (`parameters.docs.source`). */
-async function appendSource(
+/**
+ * "Show code" under a story; same rules as the Code panel (`parameters.docs.source`). Returns what
+ * writes the code for the story's current args.
+ */
+function appendSource(
   el: HTMLElement,
-  o: DocsOptions,
+  o: DocsPage,
   s: IndexEntry,
   prepared: PreparedStory,
   open: boolean,
-): Promise<void> {
-  try {
-    const info = await sourceFor(prepared, s, prepared.initialArgs, o.renderer);
-    if (info === undefined || info.code === '') return;
-    const details = h(
-      'details',
-      { class: 'soroe-docs-source' },
-      h('summary', {}, t('Show code')),
-      copyButton(info.code),
-      h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
-    );
-    details.open = open;
-    el.append(details);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
-
-export async function mountStory(
-  o: DocsOptions,
-  { mount, prepared, framed }: NonNullable<Section>,
-): Promise<Mounted | undefined> {
-  if (framed) return undefined;
-  const context = createContext(
-    prepared,
-    o.withActions(prepared, prepared.initialArgs),
-    o.globals,
-    mount,
-    'docs',
-  );
-  let cleanup: (() => Promise<void>) | undefined;
-  try {
-    // Module and network mocks are page-wide: give each story its own, one story at a time.
-    resetModuleMocks();
-    const full = await withLoaders(prepared, context);
-    cleanup = await runBeforeEach(prepared, full);
-    await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
-    // Let effects that run right after mounting (data fetching) start while these mocks are active.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    return { mount, cleanup };
-  } catch (error) {
-    mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
+): () => Promise<void> {
+  const details = h('details', { class: 'soroe-docs-source' });
+  details.open = open;
+  return async () => {
+    const args = o.args.of(prepared);
     try {
-      await cleanup?.();
-    } catch (undoError) {
-      console.error(undoError);
+      const info = await sourceFor(prepared, s, args, o.renderer);
+      if (info === undefined || info.code === '') return;
+      details.replaceChildren(
+        h('summary', {}, t('Show code')),
+        copyButton(info.code),
+        h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
+      );
+      el.append(details);
+    } catch (error) {
+      console.error(error);
     }
-    return undefined;
-  }
-}
-
-/** Mounts stories one after another (their mocks must not overlap); failed ones are left out. */
-export async function mountInOrder(
-  tasks: (() => Promise<Mounted | undefined>)[],
-): Promise<Mounted[]> {
-  const mounted: Mounted[] = [];
-  for (const task of tasks) {
-    // oxlint-disable-next-line no-await-in-loop -- モックはページ全体で 1 つなので、ストーリーは順に描く
-    const m = await task();
-    if (m !== undefined) mounted.push(m);
-  }
-  return mounted;
+  };
 }
 
 /** Renders the docs page and returns a cleanup function that unmounts every story. */
-export async function renderDocs(o: DocsOptions): Promise<() => void> {
+export async function renderDocs(options: DocsOptions): Promise<() => void> {
+  const o: DocsPage = { ...options, args: createDocsArgs(options.edits) };
   const page = h('article', { class: 'soroe-docs' }, header(o));
   o.container.append(page);
 
@@ -274,14 +237,15 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(h('h2', { 'data-slug': 'Primary' }, t('Primary')));
     if (i === 1) page.append(h('h2', { 'data-slug': 'Stories' }, t('Stories')));
     page.append(s.el);
-    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod, o.renderer.extractArgTypes));
+    if (i === 0) page.append(storyControls({ ...o, mod: s.mod }, s.prepared));
   });
   slugHeadings(page, createSlugger());
   const toc = tocParameters(o.preview, csfMeta(o.mod));
   const stopToc = toc === undefined ? undefined : addTableOfContents(page, toc);
 
-  const mounted = await mountInOrder(sections.map((s) => () => mountStory(o, s)));
+  const mounted = await mountStories(sections.map((s) => ({ page: o, section: s })));
   return () => {
+    o.args.stop();
     stopToc?.();
     for (const m of mounted) {
       o.renderer.unmount(m.mount);

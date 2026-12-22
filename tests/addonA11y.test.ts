@@ -11,7 +11,7 @@ describe('without the addon', () => {
     expect(a11yMode({ a11y: { test: 'error' } })).toBe('off');
     const el = document.createElement('div');
     el.innerHTML = '<img src="x.png">';
-    expect(await checkA11y(el, {})).toEqual([]);
+    expect(await checkA11y(el, {})).toEqual({ violations: [], passes: [], incomplete: [] });
   });
 });
 
@@ -27,12 +27,15 @@ describe('with the addon', () => {
     const el = document.createElement('div');
     el.innerHTML = '<img src="x.png">';
     document.body.append(el);
-    const [first, second] = await Promise.all([
+    const [{ violations: first, passes }, { violations: second }] = await Promise.all([
       checkA11y(el, {}),
       checkA11y(el, { a11y: { rules: { 'image-alt': { enabled: false }, junk: 1 } } }),
     ]);
     expect(first.map((v) => v.id)).toContain('image-alt');
     expect(first.find((v) => v.id === 'image-alt')?.nodes[0]?.html).toContain('<img');
+    // The page has nothing hidden from screen readers: a rule that passed, with its elements
+    const passed = passes.find((r) => r.id === 'aria-hidden-body');
+    expect(passed).toMatchObject({ impact: '', nodes: [{ target: 'body' }] });
     expect(second.map((v) => v.id)).not.toContain('image-alt');
     el.remove();
   }, 15_000);
@@ -42,7 +45,7 @@ describe('with the addon', () => {
     el.innerHTML = '<img src="x.png"><div id="skip"><img src="y.png"></div>';
     document.body.append(el);
     const ids = async (a11y: Record<string, unknown>): Promise<string[]> => {
-      const violations = await checkA11y(el, { a11y });
+      const { violations } = await checkA11y(el, { a11y });
       return violations.map((v) => v.id);
     };
     // Only the WCAG tags: the best-practice `region` rule is not run (and is off anyway, as in Storybook)
@@ -52,7 +55,9 @@ describe('with the addon', () => {
     expect(await ids({ config: { rules: [{ id: 'image-alt', enabled: false }] } })).not.toContain(
       'image-alt',
     );
-    const nodes = await checkA11y(el, { a11y: { context: { exclude: ['#skip'] } } });
+    const { violations: nodes } = await checkA11y(el, {
+      a11y: { context: { exclude: ['#skip'] } },
+    });
     expect(nodes.find((v) => v.id === 'image-alt')?.nodes.map((n) => n.html)).toEqual([
       '<img src="x.png">',
     ]);

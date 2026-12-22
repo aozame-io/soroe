@@ -10,6 +10,11 @@ export type TreeNode = {
   parent?: string | undefined;
   /** The entry's tags; for components and groups, the tags all their children share. */
   tags: string[];
+  /**
+   * The same as Storybook 11 has it: a component's docs pages do not count when it has stories, nor do
+   * tests, and a group has the tags its children share.
+   */
+  storyTags?: string[];
   children: TreeNode[];
 };
 
@@ -33,15 +38,19 @@ function branchFor(parent: TreeNode, key: string, label: string, last: boolean):
   return child;
 }
 
+const shared = ([first, ...rest]: string[][]): string[] =>
+  (first ?? []).filter((t) => rest.every((tags) => tags.includes(t)));
+
 /**
  * Tags of a component or group: those every story, docs page and test below it has (the
  * intersection Storybook 8.4–10 computed, and that tag badges show).
  */
 function hoistTags(n: TreeNode): string[][] {
   if (n.id !== undefined) return [n.tags, ...n.children.map((t) => t.tags)];
-  const lists = n.children.flatMap(hoistTags);
-  const [first, ...rest] = lists;
-  n.tags = (first ?? []).filter((t) => rest.every((tags) => tags.includes(t)));
+  n.tags = shared(n.children.flatMap(hoistTags));
+  const withoutDocs = n.children.filter((c) => c.kind !== 'docs');
+  const counted = withoutDocs.length === 0 ? n.children : withoutDocs;
+  n.storyTags = shared(counted.map((c) => c.storyTags ?? c.tags));
   return [n.tags];
 }
 
@@ -52,7 +61,7 @@ function hoistTags(n: TreeNode): string[][] {
 export function buildTree(index: StoryIndex, full: StoryIndex = index): TreeNode[] {
   const tree = treeOf(index);
   if (Object.keys(full.entries).length === Object.keys(index.entries).length) return tree;
-  const tags = new Map<string, string[]>();
+  const hoisted = new Map<string, TreeNode>();
   const walk = (nodes: TreeNode[], visit: (n: TreeNode) => void): void => {
     for (const n of nodes) {
       visit(n);
@@ -60,10 +69,11 @@ export function buildTree(index: StoryIndex, full: StoryIndex = index): TreeNode
     }
   };
   walk(treeOf(full), (n) => {
-    tags.set(n.key, n.tags);
+    hoisted.set(n.key, n);
   });
   walk(tree, (n) => {
-    n.tags = tags.get(n.key) ?? n.tags;
+    const { tags = n.tags, storyTags = n.storyTags } = hoisted.get(n.key) ?? {};
+    Object.assign(n, { tags, storyTags });
   });
   return tree;
 }

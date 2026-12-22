@@ -5,6 +5,7 @@
  * call: they find the page that is on screen.
  */
 import type { IndexEntry } from '../../types';
+import type { TableSettings } from '../preview/argTypesTables';
 import type { SectionShow } from '../preview/docs';
 import type { Slugger } from './slugs';
 
@@ -19,7 +20,9 @@ export type MdxScope = {
   resolve: (of: unknown) => Resolved | undefined;
   attach: (of: unknown) => void;
   story: (entry: IndexEntry, show: SectionShow) => HTMLElement;
-  argsTable: (entry: IndexEntry) => HTMLElement;
+  argsTable: (entry: IndexEntry, settings: TableSettings) => HTMLElement;
+  /** The args table with inputs; an edit renders the story again wherever it is on the page. */
+  controls: (entry: IndexEntry, settings: TableSettings) => HTMLElement;
   source: (entry: IndexEntry) => string | undefined;
   /** User components are mounted with the project's renderer once the page is in the DOM. */
   mountComponent: (el: HTMLElement, render: () => unknown) => void;

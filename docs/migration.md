@@ -47,6 +47,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 | `storybook/preview-api`                                                      | `@soroe/soroe/preview-api`                                      |
 | `storybook/manager-api`                                                      | `@soroe/soroe/manager`                                          |
 | `storybook/theming`                                                          | `@soroe/soroe/theming`                                          |
+| `storybook/viewport` (`INITIAL_VIEWPORTS`, `MINIMAL_VIEWPORTS`)              | `@soroe/soroe/viewport`                                         |
 | `storybook/highlight`                                                        | `@soroe/soroe/highlight`                                        |
 | `storybook/internal/core-events`                                             | `@soroe/soroe/core-events`                                      |
 | `@storybook/addon-docs/blocks`                                               | `@soroe/soroe/blocks` (MDX pages may keep the Storybook import) |
@@ -56,6 +57,7 @@ its preset instead of setting `renderer` ([Frameworks](./get-started/frameworks/
 | `storybook-addon-remix-react-router`                                         | `@soroe/soroe/addons/react-router`                              |
 | `@storybook/nextjs-vite/navigation.mock` and similar mocks                   | `@soroe/soroe/nextjs/navigation.mock`                           |
 | `storybook-react-i18next`                                                    | `@soroe/soroe/addons/react-i18next`                             |
+| `storybook-addon-rtl`                                                        | `@soroe/soroe/addons/rtl`                                       |
 | `msw-storybook-addon`, `msw-storybook-addon/csf3`                            | `@soroe/soroe/addons/msw`, `@soroe/soroe/addons/msw/csf3`       |
 
 A search and replace over `from '@storybook/react'` and `from 'storybook/test'` covers most files.
@@ -69,18 +71,18 @@ Its `no-renderer-packages` rule finds the `@storybook/<renderer>` imports that a
 The `addons` list can stay as it is: the names below are understood without installing the packages
 ([Storybook addon names](./addons/index.md#storybook-addon-names)).
 
-| Storybook addon                                                                                 | Soroe                                                                                                                                                            |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)    | Built in ([Essentials](./essentials/index.md))                                                                                                                   |
-| `@storybook/addon-a11y`                                                                         | Install `@soroe/addon-a11y` ([Accessibility tests](./writing-tests/accessibility-testing.md))                                                                    |
-| Interactions                                                                                    | Built in                                                                                                                                                         |
-| `@storybook/addon-docs`                                                                         | Built in; MDX pages need `@soroe/addon-mdx` ([MDX](./writing-docs/mdx.md))                                                                                       |
-| `@storybook/addon-vitest`                                                                       | `@soroe/soroe/vitest`, or `soroe test`                                                                                                                           |
-| `@storybook/addon-coverage`                                                                     | Built in: `soroe test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                                                                            |
-| themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next | [Bundled addons](./addons/index.md#bundled-addons)                                                                                                               |
-| `msw-storybook-addon`                                                                           | Bundled, needs only `msw`; an installed package works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
-| Other React addons                                                                              | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))                                                  |
-| `@chromatic-com/storybook`                                                                      | No equivalent. Use [visual tests](./writing-tests/visual-testing.md), which read `parameters.chromatic` too                                                      |
+| Storybook addon                                                                                      | Soroe                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Essentials (actions, backgrounds, controls, highlight, measure, outline, toolbars, viewport)         | Built in ([Essentials](./essentials/index.md))                                                                                                                   |
+| `@storybook/addon-a11y`                                                                              | Install `@soroe/addon-a11y` ([Accessibility tests](./writing-tests/accessibility-testing.md))                                                                    |
+| Interactions                                                                                         | Built in                                                                                                                                                         |
+| `@storybook/addon-docs`                                                                              | Built in; MDX pages need `@soroe/addon-mdx` ([MDX](./writing-docs/mdx.md))                                                                                       |
+| `@storybook/addon-vitest`                                                                            | `@soroe/soroe/vitest`, or `soroe test`                                                                                                                           |
+| `@storybook/addon-coverage`                                                                          | Built in: `soroe test --coverage` ([Test coverage](./writing-tests/test-coverage.md))                                                                            |
+| themes, links, pseudo states, designs, i18n, tag badges, dark mode, React Router, react-i18next, RTL | [Bundled addons](./addons/index.md#bundled-addons)                                                                                                               |
+| `msw-storybook-addon`                                                                                | Bundled, needs only `msw`; an installed package works as is ([Mocking network requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)) |
+| Other React addons                                                                                   | [Compatibility mode](./addons/storybook-addons.md), or port them ([Write an addon](./addons/writing-addons.md))                                                  |
+| `@chromatic-com/storybook`                                                                           | No equivalent. Use [visual tests](./writing-tests/visual-testing.md), which read `parameters.chromatic` too                                                      |
 
 ## 5. Check the differences
 

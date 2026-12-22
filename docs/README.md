@@ -103,7 +103,8 @@ It reads Component Story Format files, so stories written for Storybook work wit
   [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
   [React Router](./addons/bundled/react-router.md),
-  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md), [react-i18next](./addons/bundled/react-i18next.md)
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md), [react-i18next](./addons/bundled/react-i18next.md),
+  [RTL](./addons/bundled/rtl.md)
 - [Write an addon](./addons/writing-addons.md)
 - [Addon types](./addons/addon-types.md)
 - [Addons API](./addons/addons-api.md)

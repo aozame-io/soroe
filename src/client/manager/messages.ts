@@ -116,7 +116,8 @@ export function handlePreviewMessage(
     }
     case 'a11yResults': {
       if (msg.id !== state.selectedId) return;
-      state.a11y = { mode: msg.mode, violations: msg.violations };
+      const { mode, violations, passes, incomplete } = msg;
+      state.a11y = { mode, violations, passes, incomplete };
       app.renderPanel();
       break;
     }

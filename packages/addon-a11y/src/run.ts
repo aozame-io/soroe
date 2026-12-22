@@ -10,15 +10,23 @@
  *
  * (`test` and `disable` are read by soroe, which decides whether to call this.)
  */
-import type { ContextProp, ContextSpec, RunOptions, Spec } from 'axe-core';
+import type { ContextProp, ContextSpec, Result, RunOptions, Spec } from 'axe-core';
 
-/** One axe-core rule violation, trimmed to what soroe's Accessibility panel shows. */
+/** One axe-core rule with the elements it was about, trimmed to what soroe's Accessibility panel shows. */
 export type A11yViolation = {
   id: string;
+  /** `''` for a rule that passed. */
   impact: string;
   help: string;
   helpUrl: string;
   nodes: { target: string; html: string }[];
+};
+
+/** The three tabs of the panel. `incomplete`: axe could not decide, so a person has to look. */
+export type A11yResults = {
+  violations: A11yViolation[];
+  passes: A11yViolation[];
+  incomplete: A11yViolation[];
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -84,21 +92,28 @@ function axeSettings(
 }
 // oxlint-enable typescript/no-unsafe-type-assertion
 
+const trimmed = (results: Result[], impact: string): A11yViolation[] =>
+  results.map((r) => ({
+    id: r.id,
+    impact: r.impact ?? impact,
+    help: r.help,
+    helpUrl: r.helpUrl,
+    nodes: r.nodes.map((n) => ({ target: n.target.join(' '), html: n.html })),
+  }));
+
 /** Runs axe on the page of `root` with the story's `parameters.a11y`. One run at a time (soroe queues them). */
 export async function runAxe(
   root: HTMLElement,
   parameters: Record<string, unknown>,
-): Promise<A11yViolation[]> {
+): Promise<A11yResults> {
   const { default: axe } = await import('axe-core');
   const { config, options, context } = axeSettings(root.ownerDocument, parameters);
   axe.reset();
   axe.configure(config);
   const results = await axe.run(context, options);
-  return results.violations.map((v) => ({
-    id: v.id,
-    impact: v.impact ?? 'minor',
-    help: v.help,
-    helpUrl: v.helpUrl,
-    nodes: v.nodes.map((n) => ({ target: n.target.join(' '), html: n.html })),
-  }));
+  return {
+    violations: trimmed(results.violations, 'minor'),
+    passes: trimmed(results.passes, ''),
+    incomplete: trimmed(results.incomplete, 'minor'),
+  };
 }

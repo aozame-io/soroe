@@ -132,9 +132,23 @@ export const Two = {};`;
     expect(r.result('a')).toMatchObject({ status: 'failed', error: 'boom' });
 
     const violation = { id: 'image-alt', impact: 'critical', help: 'alt', helpUrl: '', nodes: [] };
-    send({ type: 'a11yResults', id: 'b', mode: 'todo', violations: [violation] });
+    send({
+      type: 'a11yResults',
+      id: 'b',
+      mode: 'todo',
+      violations: [violation],
+      passes: [],
+      incomplete: [],
+    });
     expect(r.result('b').status).toBe('passed');
-    send({ type: 'a11yResults', id: 'b', mode: 'error', violations: [violation] });
+    send({
+      type: 'a11yResults',
+      id: 'b',
+      mode: 'error',
+      violations: [violation],
+      passes: [],
+      incomplete: [],
+    });
     expect(r.result('b').status).toBe('failed');
 
     r.reset('b');

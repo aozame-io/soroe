@@ -26,7 +26,10 @@ function readOptions(): TagBadgesOptions {
 const seen = new Map<string, SidebarItem>();
 
 /** The badge an entry shows in the sidebar (one per entry, the first that matches). */
-function sidebarBadge(item: SidebarItem): ShownBadge | undefined {
+function sidebarBadge(given: SidebarItem): ShownBadge | undefined {
+  // `legacyTagIntersection` (default true): the tags shared by everything below, as before Storybook 11
+  const legacy = readOptions().legacyTagIntersection !== false;
+  const item = legacy ? given : { ...given, tags: given.storyTags ?? given.tags };
   seen.set(item.id, item);
   const parent = item.parent === undefined ? undefined : seen.get(item.parent);
   return badgesFor(readConfig(), 'sidebar', item, parent)[0];

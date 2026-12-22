@@ -46,7 +46,7 @@ From top to bottom:
 1. the component's title;
 2. its description: the JSDoc comment above the meta, or `parameters.docs.description.component`;
 3. the first story, rendered, with a "Show code" toggle;
-4. the args table, built from `argTypes` and the story's args;
+4. the args table of that story, with controls: changing a value renders the story again;
 5. every other story, each with its name, its JSDoc comment (or
    `parameters.docs.description.story`), the rendered story and its source.
 
@@ -72,10 +72,16 @@ The table lists each arg with its description, its type and its default value, g
 `table.category`. Values come from the component's props ([docgen](#docgen)), from `argTypes` and from
 the args themselves. Describe props with `argTypes.<name>.description` and
 `table: { type: { summary }, defaultValue: { summary } }` where the inferred information is not enough.
-Hide a row with `table: { disable: true }`. Values are edited in the Controls panel of the story view;
-the table itself is read-only.
+Hide a row with `table: { disable: true }`.
 
-`parameters.docs.argTypes` shapes the table with `include`, `exclude` (names or a regular expression)
+The controls are those of the [Controls panel](../essentials/controls.md). An edit changes the story, its
+code under "Show code", and every other place the page shows that story. The button in a row brings that
+arg back, the one in the table's head all of them. Edits stay on this page: they are not in the URL. A
+story in an iframe of its own (`docs.story.inline: false`) does not follow them.
+
+_Controls on docs pages were added after 0.0.2 ([what's new](../whats-new.md))._
+
+`parameters.docs.controls` shapes the table with `include`, `exclude` (names or a regular expression)
 and `sort` (`'alpha'`, `'requiredFirst'`). With `subcomponents` on the meta, the table gets a tab per
 component ([Subcomponents](../writing-stories/stories-for-multiple-components.md#subcomponents)).
 
@@ -136,7 +142,8 @@ docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in
 | `docs.story.height`          | The story's minimum height, or its iframe's height (default `100px`)    |
 | `docs.theme`                 | The page's theme, for example `themes.dark` from `@soroe/soroe/theming` |
 | `docs.disable`               | Leaves the story off the page                                           |
-| `docs.argTypes`              | `include`, `exclude` and `sort` for the args table                      |
+| `docs.controls`              | `include`, `exclude` and `sort` for the args table                      |
+| `docs.argTypes`              | The same for the `<ArgTypes>` block in MDX                              |
 | `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                   |
 | `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))     |
 

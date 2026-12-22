@@ -1,0 +1,71 @@
+/** Renders the stories of a docs page into their places, and again when their args change. */
+import { createContext, runBeforeEach, withLoaders } from '../../compose';
+import { resetModuleMocks } from '../../mocking/runtime';
+import { cleanupSlot } from './controllerParts';
+import type { DocsPage, Section } from './docs';
+import { h } from './docsParts';
+import { toError } from './dom';
+
+export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
+
+/** Renders the story (its place shows the error when that fails). Nothing for one in an iframe. */
+async function mountStory(
+  o: DocsPage,
+  { mount, prepared, framed }: NonNullable<Section>,
+): Promise<Mounted | undefined> {
+  if (framed) return undefined;
+  const undo = cleanupSlot();
+  let gone = false;
+  const draw = async (): Promise<void> => {
+    if (gone) return;
+    const args = o.withActions(prepared, o.args.of(prepared));
+    const context = createContext(prepared, args, o.globals, mount, 'docs');
+    try {
+      // Module and network mocks are page-wide: give each story its own, one story at a time.
+      resetModuleMocks();
+      const full = await withLoaders(prepared, context);
+      await undo.run();
+      undo.set(await runBeforeEach(prepared, full));
+      mount.querySelector(':scope > .soroe-docs-error')?.remove();
+      await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
+      // Let effects that run right after mounting (data fetching) start while these mocks are active.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    } catch (error) {
+      mount.querySelector(':scope > .soroe-docs-error')?.remove();
+      mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
+      try {
+        await undo.run();
+      } catch (undoError) {
+        console.error(undoError);
+      }
+    }
+  };
+  let waiting = false;
+  o.args.onChange(prepared.id, () => {
+    // Typing changes args faster than a story renders: the render that waits takes them all
+    if (waiting) return;
+    waiting = true;
+    void o.args.inOrder(() => {
+      waiting = false;
+      return draw();
+    });
+  });
+  await o.args.inOrder(draw);
+  return {
+    mount,
+    cleanup: () => {
+      gone = true;
+      return undo.run();
+    },
+  };
+}
+
+/** Mounts the stories of a page one after another; returns what unmounts them. */
+export async function mountStories(
+  stories: { page: DocsPage; section: NonNullable<Section> }[],
+): Promise<Mounted[]> {
+  const mounted = await Promise.all(stories.map((s) => mountStory(s.page, s.section)));
+  return mounted.filter((m) => m !== undefined);
+}

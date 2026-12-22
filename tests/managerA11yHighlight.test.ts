@@ -45,6 +45,8 @@ describe('a11y highlights', () => {
       id: STORY.id,
       mode: 'todo',
       violations: [violation('image-alt', ['.a', 'body']), violation('label', ['.b'])],
+      passes: [],
+      incomplete: [],
     });
     expect(events(HIGHLIGHT)).toHaveLength(0);
     expect(toggle().getAttribute('aria-label')).toBe(
@@ -70,6 +72,8 @@ describe('a11y highlights', () => {
       id: STORY.id,
       mode: 'todo',
       violations: [violation('image-alt', ['.a', 'body']), violation('label', ['.b'])],
+      passes: [],
+      incomplete: [],
     });
     expect(events(HIGHLIGHT)).toHaveLength(before);
   });
@@ -92,6 +96,57 @@ describe('a11y highlights', () => {
       event: HIGHLIGHT_MENU_CLICK,
       args: ['storybook/a11y/others', 'other.label', {}],
     });
+    expect($('.soroe-a11y-list > li.is-selected').dataset['rule']).toBe('label');
+  });
+
+  test('passes and inconclusive checks have a list each, and are outlined there', () => {
+    const tabs = (): string[] => $$('.soroe-a11y [role="tab"]').map((b) => b.textContent);
+    const open = (name: string): void =>
+      $$('.soroe-a11y [role="tab"]')
+        .find((b) => b.textContent.startsWith(name))
+        ?.click();
+    const results = {
+      type: 'a11yResults',
+      id: STORY.id,
+      mode: 'todo',
+      violations: [violation('image-alt', ['.a', 'body']), violation('label', ['.b'])],
+    };
+    const passed = [
+      { ...violation('button-name', ['.p']), impact: '' },
+      { ...violation('list', ['.q', '.r']), impact: '' },
+    ];
+    fromPreview({ ...results, passes: passed, incomplete: [] });
+    expect(tabs()).toEqual(['Violations2', 'Passes2', 'Inconclusive0']);
+    open('Passes');
+    expect($$('.soroe-a11y-list > li').map((li) => li.dataset['rule'])).toEqual([
+      'button-name',
+      'list',
+    ]);
+    expect($$('.soroe-a11y-list summary').map((s) => s.textContent)).toEqual([
+      '1 element',
+      '2 elements',
+    ]);
+    expect($$('.soroe-a11y-list .soroe-impact')).toHaveLength(0);
+    const [options] = events(HIGHLIGHT).at(-1) ?? [];
+    expect(options).toMatchObject({ selectors: ['.p', '.q', '.r'] });
+    expect(options).toHaveProperty('menu.0.1.title', 'Show this check in the panel');
+    open('Inconclusive');
+    expect($('.soroe-a11y .soroe-empty').textContent).toBe(
+      'No inconclusive accessibility checks found.',
+    );
+    fromPreview({ ...results, passes: [], incomplete: [violation('color-contrast', ['.c'])] });
+    expect($('.soroe-a11y-list > li').dataset['rule']).toBe('color-contrast');
+    open('Passes');
+    expect($('.soroe-a11y .soroe-empty').textContent).toBe(
+      'No passing accessibility checks found.',
+    );
+    // A click in the highlight menu goes to the list of that rule
+    fromPreview({
+      type: 'addonEvent',
+      event: HIGHLIGHT_MENU_CLICK,
+      args: ['storybook/a11y/others', 'violations.label', {}],
+    });
+    expect($('.soroe-a11y [role="tab"][aria-selected="true"]').textContent).toBe('Violations2');
     expect($('.soroe-a11y-list > li.is-selected').dataset['rule']).toBe('label');
   });
 

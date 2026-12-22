@@ -22,6 +22,8 @@ export type SidebarItem = {
   name: string;
   type: TreeNode['kind'] | 'root';
   tags: string[];
+  /** The tags as Storybook 11 gives them to a component or group (docs pages and tests do not count). */
+  storyTags?: string[] | undefined;
   /** Id of the entry it sits in. */
   parent: string | undefined;
 };
@@ -53,6 +55,7 @@ const itemOf = (n: TreeNode, type: TreeNode['kind'] | 'root'): SidebarItem => ({
   name: n.label,
   type,
   tags: n.tags,
+  storyTags: n.storyTags,
   parent: n.parent,
 });
 

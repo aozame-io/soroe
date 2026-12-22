@@ -113,8 +113,32 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 `argTypes`, `parameters`, `tags` and so on. `<Story>.input` is what you wrote. To render a story outside
 the catalog, use [portable stories](../api/portable-stories.md).
 
-**Not yet supported:** `<Story>.run()`, which renders and plays a story in one call. Use
-`composeStories` in unit tests instead.
+## Running a story in a test
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
+`<Story>.run()` renders the story and runs it to the end: loaders, `beforeEach`, the play function,
+`afterEach`. It needs a DOM and the renderer, which you pass once:
+
+```ts file=src/components/Alert.test.ts
+import { expect, test } from 'bun:test';
+
+import { setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/vanilla';
+
+import preview from '../../.soroe/preview';
+import { Failure } from './Alert.stories';
+
+setProjectAnnotations(preview, { renderer });
+
+test('a failure says so', async () => {
+  await Failure.run();
+  expect(document.body.textContent).toContain('Failed');
+});
+```
+
+`run()` takes parts of the context to replace, such as `args` or `canvasElement`
+([Portable stories](../api/portable-stories.md#running-a-story)).
 
 ## Mixing styles
 

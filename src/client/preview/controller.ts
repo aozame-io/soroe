@@ -18,10 +18,11 @@ import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../.
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
 import { localeReady } from '../i18n';
-import { a11yMode, checkA11y } from './a11y';
+import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
 import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
+import { createDocsEdits, patchArgs } from './docsArgs';
 import { applyDocsTheme, applyGlobals, mustFind, setLayout, showError } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
@@ -51,6 +52,7 @@ export function createController(o: ControllerOptions) {
   let current: Current | undefined;
   let docsCleanup: (() => void) | undefined;
   let docsId: string | undefined;
+  const docsEdits = createDocsEdits();
   let token = 0;
   // axe runs only when the manager's Accessibility tab is open, or for `soroe test`.
   let a11yEnabled = false;
@@ -85,6 +87,7 @@ export function createController(o: ControllerOptions) {
     preview,
     renderer,
     globals,
+    edits: docsEdits(entry.id),
     load,
     container: docsRoot,
     withActions: (prepared: PreparedStory, args: Args) => actions.withActions(prepared, args),
@@ -178,12 +181,12 @@ export function createController(o: ControllerOptions) {
     const mode = a11yMode(prepared.parameters);
     if (mine !== token) return;
     if (mode === 'off') {
-      post({ type: 'a11yResults', id: prepared.id, mode, violations: [] });
+      post({ type: 'a11yResults', id: prepared.id, mode, ...NO_RESULTS });
       return;
     }
     if (!a11yEnabled) return;
-    const violations = await checkA11y(root, prepared.parameters);
-    if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, violations });
+    const results = await checkA11y(root, prepared.parameters);
+    if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, ...results });
   }
 
   async function showStory(entry: IndexEntry, mine: number, overrides: Args): Promise<void> {
@@ -243,10 +246,7 @@ export function createController(o: ControllerOptions) {
     select,
     async updateArgs(patch: Args): Promise<void> {
       if (current === undefined) return;
-      const next: Args = { ...current.args, ...patch };
-      current.args = Object.fromEntries(
-        Object.entries(next).filter(([k]) => !(k in patch) || patch[k] !== undefined),
-      );
+      current.args = patchArgs(current.args, patch);
       post(await storyMessage(current, 'argsUpdated', renderer));
       await rerender();
     },

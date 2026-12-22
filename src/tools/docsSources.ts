@@ -3,7 +3,7 @@
  * the manifests it publishes, as Storybook 11 does. A composed catalog is read lazily: its list,
  * then only the files of the entry a tool shows.
  */
-import type { Ref } from '../refs';
+import { refHeaders, type Ref } from '../refs';
 import { loadCatalog, type Catalog, type Component, type DocEntry } from './load';
 import type { ToolContext } from './toolset';
 
@@ -46,7 +46,7 @@ function findIn(catalog: Catalog, id: string): Entry | undefined {
 
 async function fetchManifest(ref: Ref, path: string): Promise<string> {
   const res = await fetch(`${ref.url}/${path}`, {
-    headers: { accept: 'application/json' },
+    headers: refHeaders(ref),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (res.status === 401) throw new PrivateSourceError(ref);

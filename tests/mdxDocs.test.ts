@@ -159,7 +159,8 @@ describe('MDX runtime and doc blocks', () => {
     expect(out.querySelectorAll('.soroe-docs-story').length).toBe(6);
     expect(out.querySelector('.soroe-docs-mount my-button')?.getAttribute('label')).toBe('P');
     expect([...out.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Stories', 'All']);
-    expect(out.querySelectorAll('.soroe-args-table').length).toBe(2);
+    expect(out.querySelectorAll('.soroe-args-table').length).toBe(1);
+    expect(out.querySelectorAll('.soroe-docs-controls').length).toBe(1);
     expect([...out.querySelectorAll('.soroe-docs-code')].map((c) => c.textContent)).toEqual([
       '{ args: { label: "P" } }',
       'const x = 1;',
@@ -209,7 +210,7 @@ describe('MDX runtime and doc blocks', () => {
         default: () => {
           const scope = activeScope();
           const story = index.entries['comp-button--primary'];
-          return [scope.story(story, {}), scope.argsTable(story)];
+          return [scope.story(story, {}), scope.argsTable(story, {})];
         },
       }),
       withActions: (_p, args) => args,

@@ -8,6 +8,7 @@ import { deepMerge, type PreparedStory, prepareStory } from './compose';
 import { previewLayers, TESTS } from './factoryTags';
 import { isPlainObject, isRecord } from './guards';
 import { mountDestructured } from './mountUtils';
+import { composeStory, type RunContext } from './portable';
 import { composeProjectAnnotations } from './projectAnnotations';
 import type {
   Annotations,
@@ -46,6 +47,11 @@ export type StoryFactory<TArgs = Args> = {
     PreparedStory,
     'id' | 'name' | 'initialArgs' | 'argTypes' | 'parameters' | 'tags' | 'storyGlobals'
   > & { args: Args; globals: PreparedStory['storyGlobals'] };
+  /**
+   * Renders and plays the story in one call, for unit tests (see `run` of ./portable.ts). Needs the
+   * renderer: `setProjectAnnotations(preview, { renderer })`.
+   */
+  run: (context?: RunContext<TArgs>) => Promise<void>;
   /** A new story from this one: args shallow-merged, parameters deep-merged, lists concatenated. */
   extend: (input: StoryInput<TArgs>) => StoryFactory<TArgs>;
   /** Experimental in Storybook: a test shown under the story, running `fn` after the story's play. */
@@ -145,6 +151,12 @@ function defineStory<TArgs>(
         globals: storyGlobals,
       };
     },
+    run: (context) =>
+      composeStory(input, meta.input, {
+        exportName: input.name ?? 'Story',
+        preview: meta.preview.composed,
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- composeStory は args の型を知らない
+      }).run(context as RunContext),
     extend: (more) => defineStory(extendInput(input, more), meta),
     test: (
       name: string,

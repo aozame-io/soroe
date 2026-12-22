@@ -19,6 +19,7 @@ import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLa
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import { refLoginBlocks } from './refLogin';
 import {
   isShowingRef,
   loadRefs,
@@ -128,6 +129,7 @@ const app: App = {
           app.renderSidebar();
         },
       }),
+      ...(state.query === '' ? refLoginBlocks(() => void onSignedIn()) : []),
     );
   },
   renderPanel: () => {
@@ -195,6 +197,18 @@ listenToPreview((msg, ev) => {
 // ---------- index & live reload ----------
 async function loadIndex(): Promise<void> {
   state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
+}
+
+/** The story the page was opened with, while it is not in the index (its catalog needs a login). */
+let awaited: { id: string; shown: string | undefined } | undefined;
+
+/** The reader closed the login window of a composed catalog. */
+async function onSignedIn(): Promise<void> {
+  await loadRefs();
+  await loadIndex();
+  app.renderSidebar();
+  // Go to the story of the link, unless the reader has moved on meanwhile
+  if (awaited !== undefined && awaited.shown === state.selectedId) app.select(awaited.id);
 }
 
 async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
@@ -265,8 +279,11 @@ export async function boot(): Promise<void> {
   await loadIndex();
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();
-  if (state.selectedId === undefined || !(state.selectedId in state.index.entries))
+  if (state.selectedId === undefined || !(state.selectedId in state.index.entries)) {
+    const id = state.selectedId;
     state.selectedId = firstStoryId();
+    if (id !== undefined) awaited = { id, shown: state.selectedId };
+  }
   if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
   else app.select(state.selectedId, false);
   applyViewport();
