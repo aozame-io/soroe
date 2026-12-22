@@ -29,11 +29,20 @@ const startOptions = {
   },
 };
 
+/**
+ * MSW looks for the worker at the root of the site. The catalog can be hosted in a sub-path, so on its
+ * preview page the worker is the one next to that page. Other pages (Vitest's browser mode) keep the root.
+ */
+const workerOptions = (): { serviceWorker?: { url: string } } =>
+  typeof location !== 'undefined' && /\/iframe(?:\.html)?$/u.test(location.pathname)
+    ? { serviceWorker: { url: './mockServiceWorker.js' } }
+    : {};
+
 /** Starts a Service Worker (`mockServiceWorker.js` at the root of the catalog, from `msw init`). */
 export const defaultSetup: SetupFunction = async () => {
   const { setupWorker } = await import('msw/browser');
   const worker = setupWorker();
-  await worker.start(startOptions);
+  await worker.start({ ...startOptions, ...workerOptions() });
   return worker;
 };
 

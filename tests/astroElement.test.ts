@@ -56,6 +56,19 @@ const devServer: Route = (url, init) => {
 };
 
 describe('<soroe-astro> under the dev server', () => {
+  test('component and props set one after the other make one request', async () => {
+    route = devServer;
+    const { AstroElement } = await elementCopy('one-request');
+    customElements.define('soroe-astro-once', class extends AstroElement {});
+    const el = document.createElement('soroe-astro-once') as AstroElementClass;
+    requests.length = 0;
+    el.component = stub('once');
+    el.props = { a: 1 };
+    await el.ready;
+    expect(el.innerHTML).toContain('once {"a":1}');
+    expect(requests.filter(({ body }) => body !== undefined)).toHaveLength(1);
+  });
+
   test('renders on demand, applies CSS once, reports errors', async () => {
     route = devServer;
     const { render, unmount, defaultRender, sourceSnippet } =

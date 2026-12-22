@@ -104,6 +104,10 @@ export class AstroElement extends HTMLElement {
   }
 
   async #show(body: string, key: string): Promise<void> {
+    // `component` and `props` are set one after the other: ask only for what is left once both are in
+    // (a static build has no HTML for the component without its args).
+    await Promise.resolve();
+    if (this.#last !== body) return;
     const result = await fetchResult(body, key);
     if (this.#last !== body) return;
     applyCss(result.css);
