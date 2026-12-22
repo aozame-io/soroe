@@ -6,6 +6,7 @@
  */
 import { createElement, useMemo, type ReactNode } from 'react';
 
+import { jumpTo } from '../jump';
 import {
   Meta as domMeta,
   Title as domTitle,
@@ -104,9 +105,7 @@ export function AnchorMdx({ href, target, children, ...rest }: AnchorProps): Rea
         href,
         onClick: (e: { preventDefault: () => void }) => {
           e.preventDefault();
-          document
-            .querySelector(`#${CSS.escape(href.slice(1))}`)
-            ?.scrollIntoView({ behavior: 'smooth' });
+          jumpTo(document.querySelector(`#${CSS.escape(href.slice(1))}`));
         },
       },
       children,

@@ -28,6 +28,8 @@ Not on npm yet:
 - [Real devices](./essentials/viewport.md#device-lists) in the viewport menu, from phones to monitors
 - [Device frames](./essentials/viewport.md#device-frame): see a story in a phone, a tablet, a laptop or a monitor
 - [Device angle](./essentials/viewport.md#angle): turn the framed device by dragging it
+- [The keyboard](./get-started/browse-stories.md) reaches everything in the catalog, from the arrow keys in the
+  sidebar to the menus of [highlighted elements](./essentials/highlight.md)
 
 ## 0.0.3
 

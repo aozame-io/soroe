@@ -4,7 +4,8 @@
  */
 import { readAnnotations } from '../../annotations';
 import { isRecord, stringOr } from '../../guards';
-import { t } from '../i18n';
+import { currentLocale, t } from '../i18n';
+import { jumpTo } from '../jump';
 
 import s from './toc.module.css';
 
@@ -50,9 +51,10 @@ function link(heading: HTMLElement): HTMLAnchorElement {
   a.className = s['toc-link'] ?? '';
   a.href = `#${heading.id}`;
   a.textContent = heading.textContent;
+  if (heading.lang !== '') a.lang = heading.lang;
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    jumpTo(heading);
   });
   return a;
 }
@@ -134,6 +136,7 @@ export function addTableOfContents(article: HTMLElement, p: TocParameters): () =
   title.id = 'table-of-contents';
   title.className = (typeof p.title === 'string' ? s['toc-title'] : s['sr-only']) ?? '';
   title.textContent = p.title ?? t('Table of contents');
+  if (typeof p.title !== 'string') title.lang = currentLocale();
   const nav = document.createElement('nav');
   nav.setAttribute('aria-labelledby', title.id);
   nav.append(title, list(items));

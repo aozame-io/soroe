@@ -138,6 +138,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 - [PLAN.md](../PLAN.md): 設計の判断
 - [STORYBOOK-PARITY.md](../STORYBOOK-PARITY.md): Storybook との機能ごとの比較
+- [ACCESSIBILITY.md](../ACCESSIBILITY.md): Soroe 自身の画面が WCAG 2.2 AA をどう満たすかの、達成基準ごとの記録
 - [_translations.md](../_translations.md): 日本語と中国語のページを最新に保つ方法
 
 ページのコードサンプルはすべて、型チェック・ビルド・実行をしています（`mise run docs:check` と、Chrome で動かす
@@ -145,4 +146,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: cc5f2b8c5cfd -->
+<!-- translated from: c9ed252a5d61 -->

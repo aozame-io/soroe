@@ -8,7 +8,7 @@ import type { PreparedStory } from '../../compose';
 import { csfMeta, unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import type { ArgTypes, Args, Parameters, RendererModule } from '../../types';
-import { t } from '../i18n';
+import { t, uiLang } from '../i18n';
 import { argsTable, h } from './docsParts';
 
 import s from './argsTable.module.css';
@@ -64,7 +64,7 @@ export function rowsOf(argTypes: ArgTypes, settings: TableSettings): ArgTypes {
 }
 
 export const noInputs = (): HTMLElement =>
-  h('p', { class: s['args-empty'] }, t('No inputs found for this component.'));
+  h('p', { class: s['args-empty'], ...uiLang() }, t('No inputs found for this component.'));
 
 function table(argTypes: ArgTypes, args: Args, settings: TableSettings): HTMLElement {
   const out = argsTable(rowsOf(argTypes, settings), args);

@@ -33,6 +33,8 @@ export function hideButtons(): void {
 
 `menu` 会在点击带边框的元素时显示一个弹出框，其中包含你自己的菜单项。高亮绘制在顶层（top layer），位于对话框和弹出框之上，选择其他故事时会移除。
 
+使用键盘时，按 Tab 移到带有菜单的高亮元素，按 Enter 或空格键打开菜单，按 Escape 关闭。
+
 用 `parameters.highlight.disable` 对部分故事关闭，或用 `features: { highlight: false }` 全部关闭。
 
-<!-- translated from: 99cfc06a12b9 -->
+<!-- translated from: 3a25703c44a5 -->

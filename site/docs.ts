@@ -14,6 +14,7 @@ type SidebarSection = { text: string; collapsed: boolean; items: SidebarItem[] }
 export const EXCLUDED = [
   'README.md',
   ...Object.keys(LOCALES).map((code) => `${code}/README.md`),
+  'ACCESSIBILITY.md',
   'AI-AGENTS.md',
   'PLAN.md',
   'RELEASE.md',

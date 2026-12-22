@@ -141,11 +141,17 @@ export function labelUi(): void {
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
+const READ_MS = 100;
+
+/** Shows `text` for a moment, `ms` at least: a longer text stays longer, as it takes longer to read. */
 export function notify(text: string, ms = 1600): void {
   toast.textContent = text;
   toggleClass(toast, s['is-visible'], true);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toggleClass(toast, s['is-visible'], false), ms);
+  toastTimer = setTimeout(
+    () => toggleClass(toast, s['is-visible'], false),
+    Math.max(ms, text.length * READ_MS),
+  );
 }
 
 export async function copy(text: string, message: string): Promise<void> {

@@ -13,7 +13,7 @@ import {
 } from '../../argTypes';
 import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
-import { t, tNodes } from '../i18n';
+import { t, tNodes, uiLang } from '../i18n';
 import { controlFor } from './controlInputs';
 
 import b from '#ui/button.module.css';
@@ -45,7 +45,7 @@ function typeSummary(at: ArgType): string {
 }
 
 function resetButton(title: string, onClick: () => void): HTMLElement {
-  const button = h('button', { class: b['icon-btn'], title }, icon('reset'));
+  const button = h('button', { class: b['icon-btn'], title, ...uiLang() }, icon('reset'));
   button.addEventListener('click', () => {
     button.focus(); // Safari leaves the focus in the input, which would then keep its old value
     onClick();
@@ -65,7 +65,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
       'td',
       { class: s['col-name'] },
       h('span', null, at.name ?? key),
-      required ? h('span', { class: s['required'], title: t('Required') }, '*') : null,
+      required ? h('span', { class: s['required'], title: t('Required'), ...uiLang() }, '*') : null,
     ),
     expanded
       ? h(
@@ -174,10 +174,10 @@ export function renderControls(p: ControlsProps): HTMLElement {
   const head = h(
     'tr',
     null,
-    h('th', null, t('Name')),
-    expanded ? h('th', null, t('Description')) : null,
-    expanded ? h('th', null, t('Default')) : null,
-    h('th', null, t('Control')),
+    h('th', uiLang(), t('Name')),
+    expanded ? h('th', uiLang(), t('Description')) : null,
+    expanded ? h('th', uiLang(), t('Default')) : null,
+    h('th', uiLang(), t('Control')),
     h(
       'th',
       { class: s['col-reset'] },

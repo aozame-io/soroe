@@ -79,6 +79,15 @@ const SCREENS: Record<string, Screen> = {
   'a list of the toolbar': {
     open: (catalog) => catalog.toolbar().locator('[aria-haspopup="listbox"]').first().click(),
   },
+  'two versions side by side': { query: `${STORY}&compare=slider` },
+  'a device turned by hand': {
+    open: async (catalog) => {
+      await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+      await catalog.page.getByRole('button', { name: 'Device frame' }).click();
+      await catalog.page.getByRole('button', { name: 'Turn the device by dragging' }).click();
+      await expect(catalog.page.getByRole('slider', { name: 'Turn the device' })).toBeVisible();
+    },
+  },
   'the about page': { query: 'path=/settings/about' },
   'the shortcuts page': { query: 'path=/settings/shortcuts' },
   'the language page': { query: 'path=/settings/language' },
@@ -91,7 +100,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     for (const [name, { query = STORY, open }] of Object.entries(SCREENS))
       test(`${name} should have no WCAG 2.2 AA violation`, async ({ catalog }) => {
-        if (query === STORY) await catalog.open('react', query);
+        if (query.startsWith(STORY)) await catalog.open('react', query);
         else {
           await catalog.page.goto(`${catalog.url('react')}/?${query}`);
           await expect(catalog.page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -110,9 +119,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', async ({
+  catalog,
+}) => {
+  await catalog.open('react', STORY);
+  await catalog.page.setViewportSize({ width: 320, height: 640 });
+  await catalog.toolbar().getByRole('button').first().click();
+  await expect(catalog.search()).toBeVisible();
+  expect(await violations(catalog.page)).toEqual([]);
+});
+
 test('a docs page should have no WCAG 2.2 AA violation', async ({ catalog }) => {
   await catalog.open('react', 'path=/docs/components-button--docs');
   expect(await violations(catalog.page, String.raw`iframe\.html`)).toEqual([]);
+});
+
+test.describe('in Japanese', () => {
+  test.use({ locale: 'ja-JP' });
+
+  test('should say the language of its own words on an English docs page', async ({ catalog }) => {
+    await catalog.open('react', 'path=/docs/components-button--docs');
+    await expect(catalog.page.locator('html')).toHaveAttribute('lang', 'ja');
+    const words = catalog.preview().locator('summary, #primary, #stories, th:not(:has(*))');
+    await expect(words.first()).toBeVisible();
+    expect([
+      ...new Set(await words.evaluateAll((all) => all.map((e) => e.getAttribute('lang')))),
+    ]).toEqual(['ja']);
+  });
 });
 
 test('a story that does not exist should have no WCAG 2.2 AA violation', async ({ catalog }) => {

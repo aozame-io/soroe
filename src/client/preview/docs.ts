@@ -9,7 +9,7 @@ import { isRecord, stringOr } from '../../guards';
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
-import { t } from '../i18n';
+import { t, uiLang } from '../i18n';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { createDocsArgs, type DocsArgs } from './docsArgs';
 import { storyControls } from './docsControls';
@@ -156,7 +156,7 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
 
   const open = h(
     'a',
-    { href: '#', class: css['docs-open'], title: t('Open story') },
+    { href: '#', class: css['docs-open'], title: t('Open story'), ...uiLang() },
     `${t('Open')} ↗`,
   );
   open.addEventListener('click', (e) => {
@@ -209,7 +209,7 @@ function appendSource(
       const info = await sourceFor(prepared, s, args, o.renderer);
       if (info === undefined || info.code === '') return;
       details.replaceChildren(
-        h('summary', {}, t('Show code')),
+        h('summary', uiLang(), t('Show code')),
         copyButton(info.code),
         h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
       );
@@ -240,8 +240,8 @@ export async function renderDocs(options: DocsOptions): Promise<() => void> {
     .filter((s) => !s.prepared.usesMount && !docsDisabled(s.prepared.parameters));
 
   sections.forEach((s, i) => {
-    if (i === 0) page.append(h('h2', { 'data-slug': 'Primary' }, t('Primary')));
-    if (i === 1) page.append(h('h2', { 'data-slug': 'Stories' }, t('Stories')));
+    if (i === 0) page.append(h('h2', { 'data-slug': 'Primary', ...uiLang() }, t('Primary')));
+    if (i === 1) page.append(h('h2', { 'data-slug': 'Stories', ...uiLang() }, t('Stories')));
     page.append(s.el);
     if (i === 0) page.append(storyControls({ ...o, mod: s.mod }, s.prepared));
   });

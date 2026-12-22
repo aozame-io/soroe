@@ -25,6 +25,7 @@ npm view @soroe/soroe dist-tags
 - 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
 - [设备边框](./essentials/viewport.md#device-frame)：把故事放进手机、平板、笔记本电脑或显示器中查看
 - [设备角度](./essentials/viewport.md#angle)：拖动带边框的设备来改变角度
+- 目录中的所有操作都可以只用[键盘](./get-started/browse-stories.md)完成：从侧边栏的方向键，到[高亮元素](./essentials/highlight.md)的菜单
 
 ## 0.0.3 {#003}
 
@@ -119,4 +120,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: dcbcd4489c3b -->
+<!-- translated from: da781e9d094c -->
