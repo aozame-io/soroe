@@ -1,9 +1,24 @@
-/** A page made with every JSX component. `jsx.test.ts` compiles it for React and for hono/jsx. */
-import { Button, Dialog, DialogActions, Switch, TextField } from '../../jsx/index';
+/** @jsxImportSource #jsx */
+/** A page made with every JSX component. `jsx.test.ts` compiles it for each framework. */
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  Empty,
+  Icon,
+  Kbd,
+  Switch,
+  TextField,
+} from '../../jsx/index';
+import { createBar } from './bar';
+
+/** The field that fired an event, whichever type the framework gives the event. */
+const field = (event: unknown) => (event as { currentTarget: HTMLInputElement }).currentTarget;
 
 type UseState = <T>(first: T) => [T, (next: T) => void];
 
 export function createPage(useState: UseState) {
+  const Bar = createBar(useState);
   return function Page() {
     const [name, setName] = useState('');
     const [on, setOn] = useState(false);
@@ -16,12 +31,13 @@ export function createPage(useState: UseState) {
           aria-label="Name"
           value={name}
           invalid={name.length > 2}
-          onChange={(e) => setName(e.currentTarget.value)}
+          onInput={(e: unknown) => setName(field(e).value)}
         />
-        <Switch id="on" checked={on} onChange={(e) => setOn(e.currentTarget.checked)}>
+        <Switch id="on" checked={on} onChange={(e: unknown) => setOn(field(e).checked)}>
           On
         </Switch>
         <Button id="count" className="mine" onClick={() => setClicks(clicks + 1)}>
+          <Icon name="check" size="s" />
           Count
         </Button>
         <Button id="open" opens="ask">
@@ -40,6 +56,10 @@ export function createPage(useState: UseState) {
             </Button>
           </DialogActions>
         </Dialog>
+        <Empty>
+          Nothing yet. Press <Kbd>A</Kbd>.
+        </Empty>
+        <Bar />
         <output>{JSON.stringify({ name, on, clicks, closed })}</output>
       </main>
     );

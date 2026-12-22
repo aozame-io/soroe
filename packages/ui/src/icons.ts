@@ -62,6 +62,10 @@ const ICONS = {
   design: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M2.5 6h11M6 6v7.5"/>',
 } as const;
 
+/** What is drawn inside the `<svg>` of an icon. */
+export const iconPaths = (name: IconRef): string =>
+  typeof name === 'string' ? ICONS[name] : name.svg;
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export type IconName = keyof typeof ICONS;
@@ -85,6 +89,6 @@ export function icon(name: IconRef, size: IconSize = 'm'): SVGSVGElement {
     'aria-hidden': 'true',
   };
   for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
-  svg.innerHTML = typeof name === 'string' ? ICONS[name] : name.svg;
+  svg.innerHTML = iconPaths(name);
   return svg;
 }

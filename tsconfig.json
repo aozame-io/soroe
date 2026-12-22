@@ -64,6 +64,9 @@
   "exclude": [
     // 計測スクリプト（依存は計測時に $WORK へ入れる。.oxlintrc.json を参照）
     "bench",
+    // JSX の部品は、フレームワークごとの tsconfig で見る
+    "packages/ui/jsx",
+    "packages/ui/tests/fixtures/*.tsx",
     "examples/hono",
     "examples/preact",
     "examples/nextjs",

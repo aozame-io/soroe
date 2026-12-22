@@ -1,11 +1,8 @@
 {
-  // hono/jsx としての型チェックとビルド。React としてはリポジトリの tsconfig.json で見る
-  "extends": "../../../tsconfig.json",
+  // hono/jsx としての型チェック（tsconfig.json を参照）
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "jsxImportSource": "hono/jsx",
     "customConditions": ["hono"]
   },
-  "include": [".", "../../../types"],
-  // カタログは React で描く
-  "exclude": ["runtime.react.ts", "soroe.config.ts", ".soroe", "stories"]
+  "include": ["index.ts", "../tests/fixtures/*.tsx", "../../../types"]
 }

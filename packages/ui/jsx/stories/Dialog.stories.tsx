@@ -1,3 +1,4 @@
+/** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 

@@ -1,3 +1,4 @@
+/** @jsxImportSource #jsx */
 import { withTheme } from '@soroe/soroe/addons/themes';
 
 import s from '../../stories/surface.module.css';

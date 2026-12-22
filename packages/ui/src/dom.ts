@@ -79,6 +79,7 @@ export function valueOf(event: Event): string {
     : '';
 }
 
-export function checkedOf(event: Event): boolean {
+/** Takes the events of the JSX frameworks too. */
+export function checkedOf(event: { target: EventTarget | null }): boolean {
   return event.target instanceof HTMLInputElement && event.target.checked;
 }

@@ -40,11 +40,25 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
   const wrong = texts.flatMap(([file, text]) =>
     [...text.matchAll(/from '(?<spec>[^']+)'/gu)]
       .map((m) => m.groups?.['spec'] ?? '')
-      .filter((spec) => !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:dom|\w+\.module\.css))$/u.test(spec))
+      .filter(
+        (spec) =>
+          !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:badge|dom|icons|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+            spec,
+          ),
+      )
       .map((spec) => `${file}: ${spec}`),
   );
   expect(texts.length).toBeGreaterThan(3);
   expect(wrong).toEqual([]);
+});
+
+test('the JSX components say how they are compiled, whatever the tsconfig of the project', async () => {
+  const dir = join(src, '../jsx');
+  const files = await Array.fromAsync(new Bun.Glob('*.tsx').scan({ cwd: dir }));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(dir, file)).text()));
+  // Without the first, `"jsx": "react"` in the user's tsconfig still wins
+  for (const text of texts)
+    expect(text).toStartWith('/** @jsxRuntime automatic */\n/** @jsxImportSource #jsx */\n');
 });
 
 test('has no dependencies', async () => {

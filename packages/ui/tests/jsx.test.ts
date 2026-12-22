@@ -1,11 +1,11 @@
-/** The compiled JSX components, in React and in hono/jsx: on the server, and in a real Chrome. */
+/** The compiled JSX components, in each framework: on the server, and in a real Chrome. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
-import { buildUi, fixedName, fixNames, type Framework } from '../build';
+import { buildUi, fixedName, fixNames, FRAMEWORKS, type Framework } from '../build';
 
 warmChrome();
 
@@ -20,11 +20,7 @@ async function bundle(framework: Framework): Promise<string> {
   const { outputs } = await Bun.build({
     entrypoints: [join(import.meta.dir, `fixtures/${framework}.ts`)],
     define: { 'process.env.NODE_ENV': '"production"' },
-    jsx: {
-      runtime: 'automatic',
-      importSource: framework === 'react' ? 'react' : 'hono/jsx',
-      development: false,
-    },
+    conditions: [framework],
     plugins: [
       {
         name: 'compiled-components',
@@ -33,7 +29,7 @@ async function bundle(framework: Framework): Promise<string> {
             path: join(dir, `${framework}.js`),
           }));
           // The compiled file is in a temp folder, without node_modules
-          build.onResolve({ filter: /^(?:react|hono)(?:\/|$)/u }, ({ path }) => ({
+          build.onResolve({ filter: /^(?:preact|react|hono)(?:\/|$)/u }, ({ path }) => ({
             path: Bun.resolveSync(path, import.meta.dir),
           }));
         },
@@ -48,7 +44,7 @@ async function bundle(framework: Framework): Promise<string> {
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-ui-'));
   await buildUi(dir);
-  for (const framework of ['react', 'hono'] as const) {
+  for (const framework of FRAMEWORKS) {
     const file = join(dir, `page-${framework}.js`);
     // oxlint-disable-next-line no-await-in-loop -- 同上
     await Bun.write(file, await bundle(framework));
@@ -96,8 +92,8 @@ test('class names say the file once', () => {
   );
 });
 
-test('both frameworks give the same HTML, and the stylesheet has its classes', async () => {
-  const seen = [...pages.values()].map((html) => {
+test('React and hono/jsx give the same HTML on the server, and the stylesheet has its classes', async () => {
+  const seen = (['react', 'hono'] as const).map((framework) => {
     // The order of the attributes is up to the framework
     const tags: string[] = [];
     new HTMLRewriter()
@@ -107,7 +103,7 @@ test('both frameworks give the same HTML, and the stylesheet has its classes', a
           tags.push([el.tagName, ...attributes].join(' '));
         },
       })
-      .transform(html);
+      .transform(pages.get(framework) ?? '');
     return tags;
   });
   expect(seen[0]).toEqual(seen[1] ?? []);
@@ -119,14 +115,16 @@ test('both frameworks give the same HTML, and the stylesheet has its classes', a
   expect(classes.filter((name) => !css.includes(`.${name}`))).toEqual([]);
 });
 
-describe.each(['react', 'hono'] as const)('%s', (framework) => {
+describe.each(FRAMEWORKS)('%s', (framework) => {
   const open = () => view.evaluate<boolean>('document.querySelector("dialog").open');
   const state = async (): Promise<unknown> => {
     // The frameworks draw after the event, in a later task
     await view.evaluate(
       'new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))',
     );
-    return JSON.parse(await view.evaluate<string>('document.querySelector("output").textContent'));
+    return JSON.parse(
+      await view.evaluate<string>('document.querySelector("main > output").textContent'),
+    );
   };
   const load = async (script: string): Promise<void> => {
     await Bun.write(
@@ -136,20 +134,23 @@ describe.each(['react', 'hono'] as const)('%s', (framework) => {
     await view.navigate(`${server.url.href}${framework}.html`);
   };
 
-  test('without client JavaScript, the buttons open and close the dialog', async () => {
-    await load('');
-    expect(await open()).toBe(false);
-    await view.click('#open');
-    expect(await open()).toBe(true);
-    expect(await view.evaluate<number>('document.querySelector("dialog").offsetWidth')).toBe(720);
-    await view.click('#close');
-    expect(await open()).toBe(false);
-  });
+  const START = `<script type="module">import { start } from './page-${framework}.js'; start(document.getElementById('root'));</script>`;
+
+  test.skipIf(framework === 'preact')(
+    'without client JavaScript, the buttons open and close the dialog',
+    async () => {
+      await load('');
+      expect(await open()).toBe(false);
+      await view.click('#open');
+      expect(await open()).toBe(true);
+      expect(await view.evaluate<number>('document.querySelector("dialog").offsetWidth')).toBe(720);
+      await view.click('#close');
+      expect(await open()).toBe(false);
+    },
+  );
 
   test('hydrated, fields and buttons report what the user does', async () => {
-    await load(
-      `<script type="module">import { start } from './page-${framework}.js'; start(document.getElementById('root'));</script>`,
-    );
+    await load(START);
     expect(await state()).toEqual({ name: '', on: false, clicks: 0, closed: false });
     await view.click('#name');
     await view.type('abc');
@@ -157,10 +158,50 @@ describe.each(['react', 'hono'] as const)('%s', (framework) => {
     expect(
       await view.evaluate<string | null>('document.activeElement.getAttribute("aria-invalid")'),
     ).toBe('true');
-    await view.click('label');
+    await view.click('main > label');
     await view.click('#count');
     await view.click('#open');
     await view.press('Escape');
     expect(await state()).toEqual({ name: 'abc', on: true, clicks: 1, closed: true });
+  });
+
+  test('tabs, tools and menus keep what the user chose', async () => {
+    await load(START);
+    const bar = async (): Promise<unknown> => {
+      await state();
+      return JSON.parse(await view.evaluate<string>('document.querySelector("#bar").textContent'));
+    };
+    const has = (selector: string) =>
+      view.evaluate<boolean>(`document.querySelector(${JSON.stringify(selector)}) !== null`);
+    expect(await bar()).toEqual({ tab: 'a', theme: 'light', hover: false, grid: false });
+    await view.click('[role="tab"]:last-child');
+    await view.click('[aria-label="Grid"]');
+    expect(await bar()).toMatchObject({ tab: 'b', grid: true });
+    expect(await has('[role="tab"]:last-child[aria-selected="true"]')).toBe(true);
+    expect(await has('[aria-label="Grid"][aria-pressed="true"]')).toBe(true);
+    expect(await has('[role="menuitemcheckbox"][aria-checked="true"] svg')).toBe(true);
+
+    expect(await has('.mine[aria-label="Hide"]:not([aria-pressed])')).toBe(true);
+
+    await view.click('[data-tool="Theme"]');
+    expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
+    // The bar drawn again under the open list
+    await view.evaluate(`document.querySelector('[aria-label="Grid"]').click()`);
+    expect(await bar()).toMatchObject({ grid: false });
+    expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
+    expect(await has('[role="listbox"]')).toBe(true);
+    await view.click('[role="option"][data-value="dark"]');
+    expect(await bar()).toMatchObject({ theme: 'dark' });
+    expect(await has('[role="listbox"]')).toBe(false);
+    expect(await has('[data-tool="Theme"][aria-expanded="false"][aria-label="Theme: Dark"]')).toBe(
+      true,
+    );
+
+    await view.click('summary');
+    await view.click('details input');
+    expect(await bar()).toMatchObject({ hover: true });
+    expect(await has('details[open]')).toBe(true); // stays open for the next one
+    await view.click('[role="tab"]');
+    expect(await has('details[open]')).toBe(false);
   });
 });
