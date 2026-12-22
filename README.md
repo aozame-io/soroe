@@ -140,7 +140,8 @@ Medians on a 4-core Linux machine; Storybook's builds and starts are with a cold
 
 ## Documentation
 
-Everything is in [docs/](docs/README.md):
+Everything is in [docs/](docs/README.md), also in [Japanese](docs/ja/README.md) and
+[Simplified Chinese](docs/zh/README.md):
 
 - [Get started](docs/get-started/index.md) and [frameworks](docs/get-started/frameworks/index.md)
 - [Writing stories](docs/writing-stories/index.md), [docs](docs/writing-docs/index.md) and

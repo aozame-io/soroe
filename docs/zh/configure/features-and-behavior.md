@@ -1,0 +1,82 @@
+# 功能与行为
+
+目录界面通过 `.soroe/manager.ts` 中的 `addons.setConfig()` 配置。选项名称与 Storybook 相同。
+
+```ts file=.soroe/manager.ts
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  navSize: 260,
+  bottomPanelHeight: 300,
+  rightPanelWidth: 400,
+  panelPosition: 'right',
+  showNav: true,
+  showPanel: true,
+  showToolbar: true,
+  enableShortcuts: true,
+  selectedPanel: 'controls',
+  toolbar: {
+    zoom: { hidden: true },
+  },
+});
+```
+
+| 选项                                  | 含义                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `navSize`                             | 侧边栏宽度（像素），在用户拖动之前有效                                                |
+| `bottomPanelHeight`                   | 底部面板的高度                                                                        |
+| `rightPanelWidth`                     | 右侧面板的宽度                                                                        |
+| `panelPosition`                       | `'bottom'` 或 `'right'`                                                               |
+| `showNav`、`showPanel`、`showToolbar` | 初始是否显示。用户在 UI 中的选择优先                                                  |
+| `enableShortcuts`                     | `false` 关闭键盘快捷键                                                                |
+| `selectedPanel`                       | 启动时选中的面板的 id                                                                 |
+| `toolbar.<id>.hidden`                 | 隐藏工具栏中的某个工具                                                                |
+| `sidebar`                             | `showRoots`、`collapsedRoots`、`renderLabel`（[侧边栏与 URL](./sidebar-and-urls.md)） |
+| `theme`                               | UI 主题（[界面主题](./theming.md)）                                                   |
+| `locale`                              | UI 的语言：`'en'`、`'ja'` 或 `'zh-CN'`（见下文）                                      |
+| `layoutCustomisations`                | 决定每个故事布局的函数（见下文）                                                      |
+
+工具栏 id：`sidebar`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、`storybook/viewport`、`storybook/measure-addon/tool`、`fullscreen`、`eject`、
+`copy`、`addons`、`renderTime`，以及插件的工具 id。
+
+## 语言 {#language}
+
+_0.0.2 之后新增_
+
+目录界面提供英文、日文和简体中文。使用以下各项中最先适用的一项：
+
+1. 用户在设置菜单的**语言**中选择的语言
+2. `addons.setConfig()` 中的 `locale`
+3. 浏览器的语言；如果界面没有该语言的翻译，则为英文
+
+```ts file=.soroe/manager.ts project=locale
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ locale: 'ja' });
+```
+
+文档页自动添加的标题和表格也使用同一语言。故事的名称、你自己编写的文字、无障碍检查的结果以及 CLI 的消息不会翻译。要更改组件的区域设置，请使用
+[i18n 插件](../addons/bundled/i18n.md)。
+
+**与 Storybook 的区别**：Storybook 的界面只有英文。
+
+## 每个故事的布局 {#per-story-layout}
+
+`layoutCustomisations` 根据当前状态决定是否显示侧边栏、工具栏和面板。返回 `undefined` 则保留用户的选择：
+
+```ts file=.soroe/manager.ts project=custom
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({
+  layoutCustomisations: {
+    // No toolbar on docs pages
+    showToolbar: (state, defaultValue) => (state.viewMode === 'docs' ? false : defaultValue),
+  },
+});
+```
+
+## 关闭功能 {#turning-features-off}
+
+内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
+
+<!-- translated from: 65188629534b -->

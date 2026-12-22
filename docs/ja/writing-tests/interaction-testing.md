@@ -1,0 +1,97 @@
+# インタラクションテスト
+
+インタラクションテストは、ストーリーを描画し、ユーザーと同じように操作し、結果を検証します。Soroe では、
+[play 関数](../writing-stories/play-function.md)と、[`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story) で
+付けたテストがこれに当たります。
+
+![インタラクションパネル。ログインフォームのテストのステップがすべて合格し、前後に進むボタンがある](../../images/interactions.png)
+
+```tsx file=src/components/LoginForm.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+import { expect, fn, waitFor } from '@soroe/soroe/test';
+
+import { LoginForm } from './LoginForm';
+
+const meta = {
+  component: LoginForm,
+  args: { onSubmit: fn() },
+} satisfies Meta<typeof LoginForm>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const ShowsAnError: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada');
+    await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }));
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Enter a valid email');
+  },
+};
+
+export const Submits: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledOnce());
+  },
+};
+```
+
+## カタログでデバッグする {#debugging-in-the-catalog}
+
+**インタラクション**パネルには、すべてのクエリ、ユーザー操作、アサーションが、引数付きで、`step()` のラベルの下に入れ子になって
+並びます。失敗したアサーションには、期待した値と実際の値が出ます。ボタンで、最初に戻る、1 つ戻る、1 つ進む、最後まで実行する、
+といった操作ができ、行をクリックするとそこまで巻き戻ります。巻き戻すと、ストーリーを再マウントし、その時点までの呼び出しを
+再生し直します。
+
+## 準備と後始末 {#setup-and-cleanup}
+
+`beforeEach` は描画のたびに、その前に動きます。関数を返すと、次の描画の前に後始末として呼ばれます。プレビュー、meta、ストーリーに
+書け、この順に動きます。`afterEach` は play 関数の後に（ストーリー、meta、プレビューの順に）動き、その中のアサーションもストーリーの
+結果に含まれます。プレビューの `beforeAll` は最初のストーリーの前に 1 回だけ動きます。
+
+```tsx file=.soroe/preview.tsx
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  beforeAll: () => {
+    localStorage.clear();
+  },
+  beforeEach: () => {
+    const realNow = Date.now;
+    Date.now = () => new Date('2026-01-01T09:00:00Z').getTime();
+    return () => {
+      Date.now = realNow;
+    };
+  },
+};
+
+export default preview;
+```
+
+## ストーリーの間のモック {#mocks-between-stories}
+
+スパイは各ストーリーの描画前に初期状態に戻ります。戻し方は `parameters.test` で選びます。
+
+| parameter                  | 効果                   |
+| -------------------------- | ---------------------- |
+| （既定）                   | `restoreAllMocks()`    |
+| `test.mockReset: true`     | `resetAllMocks()`      |
+| `test.clearMocks: true`    | `clearAllMocks()`      |
+| `test.restoreMocks: false` | モックをそのままにする |
+
+## 処理されなかったエラー {#unhandled-errors}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+play 関数の実行中に、どこでも捕まえられなかったエラー（イベントハンドラーやタイマーで投げられたもの、拒否された Promise）が
+あると、すべてのアサーションが通っていてもストーリーは失敗になります。インタラクションパネルに一覧が出ます。そうしたエラーが起きて
+当然のストーリーでは、`parameters.test.dangerouslyIgnoreUnhandledErrors: true` を設定します。Vitest は、処理されなかったエラーを
+自分で報告し、同じ名前の `dangerouslyIgnoreUnhandledErrors` オプションを持っています。
+
+## まとめて実行する {#running-all-of-them}
+
+すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
+[Vitest / bun test](./integrations/vitest.md) を使います。
+
+<!-- translated from: aeac0e06b969 -->

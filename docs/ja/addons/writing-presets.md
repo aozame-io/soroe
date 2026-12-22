@@ -1,0 +1,129 @@
+# プリセットを書く
+
+プリセットは、アドオンが読み込むファイルを決めます。プロジェクトが `{ name, options }` で渡したオプションも使えます。
+`<addon>/preset` としてエクスポートします（`addons` にプリセットのファイルを直接書いても構いません）。
+
+```ts file=addons/notes/preset.ts
+type Options = { compact?: boolean };
+
+/** Files added to the catalog UI. */
+export const managerEntries = (entries: string[] = []) => [...entries, './manager.ts'];
+
+/** Files added to the canvas, composed before the project's preview file. */
+export const previewAnnotations = (entries: string[] = [], options: Options = {}) => [
+  ...entries,
+  options.compact === true ? './preview-compact.ts' : './preview.ts',
+];
+```
+
+```ts file=addons/notes/manager.ts
+import { addons, h, types, useParameter } from '@soroe/soroe/manager';
+
+function Notes(): HTMLElement {
+  return h('div', { style: 'padding: 12px' }, String(useParameter('notes', '')));
+}
+
+addons.register('acme/notes', () => {
+  addons.add('acme/notes/panel', { type: types.PANEL, title: 'Notes', render: () => Notes() });
+});
+```
+
+```ts file=addons/notes/preview.ts
+export const parameters = { notes: '' };
+```
+
+```ts file=addons/notes/preview-compact.ts
+export const parameters = { notes: '', layout: 'centered' };
+```
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  addons: [{ name: './addons/notes', options: { compact: true } }],
+});
+```
+
+プリセットが返すパスは、プリセットのファイルからの相対パスです。Storybook のほかのプリセット関数（`viteFinal`、
+`webpackFinal`、`babel`、`managerHead` など）は呼ばれません。バンドルするのは Bun で、バンドラーのプラグインは
+`bunfig.toml` に書きます。
+
+## 開発サーバーで動かす {#running-in-the-dev-server}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+`experimental_serverChannel(channel, options)` は、Storybook と同じく、`soroe dev` の起動時に 1 回だけ実行されます。
+`channel` には `on`、`once`、`off`、`emit` があります。アドオンがカタログの UI で送ったイベントはここに届き、ここで
+送ったイベントは UI とキャンバスに届きます。最後にチャンネルを返してください。ビルドしたカタログにはサーバーが無いので、
+実行されません。
+
+```ts file=addons/lint/preset.ts
+import { experimental_getStatusStore, type ServerChannel } from '@soroe/soroe/core-server';
+
+export const managerEntries = (entries: string[] = []) => [...entries, './manager.ts'];
+
+export const experimental_serverChannel = (channel: ServerChannel) => {
+  const statuses = experimental_getStatusStore('acme/lint');
+  channel.on('acme/lint/run', (storyId: string) => {
+    statuses.set([
+      {
+        storyId,
+        typeId: 'acme/lint',
+        value: 'status-value:success',
+        title: 'Lint',
+        description: '',
+      },
+    ]);
+    channel.emit('acme/lint/done', storyId);
+  });
+  return channel;
+};
+```
+
+```ts file=addons/lint/manager.ts
+import { addons, h, types } from '@soroe/soroe/manager';
+
+addons.register('acme/lint', (api) => {
+  addons.add('acme/lint/tool', {
+    type: types.TOOL,
+    title: 'Lint',
+    render: () =>
+      h(
+        'button',
+        { onClick: () => api.emit('acme/lint/run', api.getCurrentStoryData()?.id) },
+        'Lint this story',
+      ),
+  });
+});
+```
+
+開発サーバー自身が配信したページだけが、イベントを送れます。
+
+## ほかの形式のストーリーをインデックスする {#indexing-other-story-formats}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+`experimental_indexers(existing, options)` は、Storybook と同じく、インデクサーのリストを返します。プロジェクトの設定の
+ものより先に実行されます。[ストーリーインデクサー](../api/main-config.md#story-indexers)を見てください。
+
+```ts file=addons/labels/preset.ts
+import type { Indexer } from '@soroe/soroe';
+
+const labels: Indexer = {
+  test: /\.labels\.json$/,
+  createIndex: async (_fileName, { makeTitle }) => [
+    { type: 'story', exportName: 'Default', title: makeTitle() },
+  ],
+};
+
+export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
+```
+
+## MDX をコンパイルする {#compiling-mdx}
+
+プリセットは `mdxCompiler(options)` もエクスポートできます。`.mdx` のページを JS モジュールに変える関数
+`(source, { file, jsxImportSource }) => Promise<string>`（またはその Promise）を返します。相対インポートは絶対パスに
+してください。Soroe がこれを呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` は
+こうしたプリセットの 1 つです。
+
+<!-- translated from: b068dedd2df2 -->
