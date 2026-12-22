@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 import { DropZone, type DropZoneProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * ファイルを落とす場所です。
  *
@@ -26,9 +28,9 @@ const meta: Meta<DropZoneProps> = {
 export default meta;
 
 export const Default: StoryObj<DropZoneProps> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     const picture = new File(['x'], 'cat.png', { type: 'image/png' });
     await userEvent.upload(canvas.getByLabelText(args.title, { selector: 'input' }), picture);
     await expect(args.onFiles).toHaveBeenCalledWith([picture]);
-  },
+  }),
 };

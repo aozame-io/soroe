@@ -12,6 +12,8 @@ import {
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 1 か月から日を選びます。`RangeCalendar` は、ここからここまで。
  *
@@ -58,7 +60,7 @@ function Range({ value: _one, onChange: _change, ...props }: CalendarProps) {
 
 export const Default: StoryObj<CalendarProps> = {
   render: (args) => <One {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const day = (name: string) => canvas.getByRole('gridcell', { name });
     await userEvent.click(day('Tuesday, December 15, 2026'));
     await waitFor(() =>
@@ -69,7 +71,7 @@ export const Default: StoryObj<CalendarProps> = {
     await userEvent.keyboard('{Enter}');
     await userEvent.click(canvas.getByRole('button', { name: 'Previous month' }));
     await waitFor(() => expect(canvas.getByRole('grid', { name: 'December 2026' })).toBeVisible());
-  },
+  }),
 };
 /** 並びも数字も週末も国ごとに違う。下の 4 つは、西暦でない暦。 */
 export const Countries: StoryObj<CalendarProps> = {
@@ -83,10 +85,10 @@ export const Countries: StoryObj<CalendarProps> = {
       ))}
     </Grid>
   ),
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('grid', { name: '令和8年12月' })).toBeVisible();
     await expect(canvas.getByRole('grid', { name: 'ธันวาคม 2569' })).toBeVisible();
-  },
+  }),
 };
 /** 元号の変わり目。1 月 7 日までは昭和 64 年、8 日からは平成元年。題は、フォーカスのある日の元号になる。 */
 export const EraChange: StoryObj<CalendarProps> = {
@@ -97,11 +99,11 @@ export const EraChange: StoryObj<CalendarProps> = {
     nextLabel: '次の月',
   },
   render: (args) => <One {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('gridcell', { name: '昭和64年1月7日土曜日' }));
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() => expect(canvas.getByRole('grid', { name: '平成元年1月' })).toBeVisible());
-  },
+  }),
 };
 const HOLIDAYS: Partial<Record<string, string>> = {
   '2026-05-03': '憲法記念日',
@@ -120,11 +122,11 @@ export const Holidays: StoryObj<CalendarProps> = {
     noteOf: (day) => HOLIDAYS[day],
   },
   render: (args) => <One {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByText('5月5日 こどもの日')).toBeVisible();
     await userEvent.hover(canvas.getByRole('gridcell', { name: '2026年5月3日日曜日, 憲法記念日' }));
     await waitFor(() => expect(canvas.getByText('5月3日 憲法記念日')).toBeVisible());
-  },
+  }),
 };
 /** 年末まで、週末をのぞく。 */
 export const SomeDaysOff: StoryObj<CalendarProps> = {
@@ -134,7 +136,7 @@ export const SomeDaysOff: StoryObj<CalendarProps> = {
     isOff: (day) => [0, 6].includes(new Date(day).getUTCDay()),
   },
   render: (args) => <One {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const saturday = canvas.getByRole('gridcell', { name: 'Saturday, December 12, 2026' });
     await userEvent.click(saturday);
     await expect(saturday).toHaveAttribute('aria-selected', 'false');
@@ -142,11 +144,11 @@ export const SomeDaysOff: StoryObj<CalendarProps> = {
       'aria-disabled',
       'true',
     );
-  },
+  }),
 };
 export const FromTo: StoryObj<CalendarProps> = {
   render: (args) => <Range {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole('gridcell', { selected: true })).toHaveLength(7);
     await userEvent.click(canvas.getByRole('gridcell', { name: 'Friday, December 18, 2026' }));
     await waitFor(() =>
@@ -160,5 +162,5 @@ export const FromTo: StoryObj<CalendarProps> = {
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Choose the first day'),
     );
-  },
+  }),
 };

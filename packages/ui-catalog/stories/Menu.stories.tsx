@@ -10,6 +10,8 @@ import {
   Select,
 } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 import s from './layout.module.css';
 
 type Args = { onClick: () => void };
@@ -38,11 +40,11 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const Default: StoryObj<Args> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('menuitemcheckbox', { name: /Show sidebar/u })).toBeChecked();
     await userEvent.click(canvas.getByRole('menuitem', { name: /Keyboard/u }));
     await expect(args.onClick).toHaveBeenCalledOnce();
-  },
+  }),
 };
 /** 欄を並べるとき。選んでも閉じないので、いくつも続けて変えられる。 */
 export const Fields: StoryObj<Args> = {
@@ -61,10 +63,10 @@ export const Fields: StoryObj<Args> = {
       </MenuBody>
     </div>
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('checkbox', { name: 'Grid' })).toBeChecked();
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Outline' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
     await expect(canvas.getByRole('combobox', { name: 'Zoom' })).toBeVisible();
-  },
+  }),
 };

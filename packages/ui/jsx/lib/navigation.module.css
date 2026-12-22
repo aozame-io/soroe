@@ -5,7 +5,7 @@
   z-index: var(--soroe-layer-popup);
   padding: var(--soroe-space-m) var(--soroe-space-l);
   color: var(--soroe-accent);
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border-radius: var(--soroe-radius-s);
 }
 

@@ -126,7 +126,7 @@ export default {
     'packages/ui-catalog': {
       entry: [
         '**/soroe.config.ts',
-        '**/.soroe/preview.ts',
+        '**/.soroe/{manager,preview}.ts',
         '**/stories/*.stories.{ts,tsx}',
         '**/docs/*.mdx',
         '{preactPlugin,react/reactPlugin}.ts',

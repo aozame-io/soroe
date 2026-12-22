@@ -16,6 +16,8 @@ import { storyControls } from './docsControls';
 import { frameStory, type StoryFrame } from './docsFrame';
 import { mountStories } from './docsMount';
 import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
+import { docsTheme } from './docsTheme';
+import { applyBackground } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
@@ -166,6 +168,17 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
   const mount = h('div', { class: `docs-story sb-unstyled ${css['docs-mount']}` });
   const framed = frameStory(mount, s, params.story, show.frame);
   const layout = stringOr(prepared.parameters['layout'], 'padded');
+  const globals = { ...o.globals, ...prepared.storyGlobals };
+  const canvas = h(
+    'div',
+    {
+      class: `sbdocs sbdocs-preview ${css['docs-canvas']}`,
+      'data-layout': layout,
+      'data-soroe-theme': docsTheme.behindStories(globals),
+    },
+    mount,
+  );
+  applyBackground(canvas, globals, prepared.parameters);
   const el = h(
     'section',
     { class: css['docs-story'], id: `anchor--${s.id}` },
@@ -173,11 +186,7 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
       ? null
       : h('div', { class: css['docs-story-head'] }, h('h3', {}, s.name), open),
     show.heading === false ? null : description(params, 'story', s.description),
-    h(
-      'div',
-      { class: `sbdocs sbdocs-preview ${css['docs-canvas']}`, 'data-layout': layout },
-      mount,
-    ),
+    canvas,
     actionBar(show.actions),
   );
   const source =

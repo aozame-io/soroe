@@ -5,6 +5,7 @@ import { expect, spyOn } from '@soroe/soroe/test';
 import { Button, IconButton, NavList } from '@soroe/ui/preact';
 
 import { IconList } from './iconList';
+import { inEnglish } from './language';
 
 import lines from './iconList.module.css';
 import s from './layout.module.css';
@@ -24,7 +25,7 @@ export default meta;
 
 export const All: StoryObj = {};
 export const SearchAndCopy: StoryObj = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     const search = canvas.getByRole('searchbox', { name: 'Search the icons' });
     await userEvent.type(search, 'delete');
@@ -37,7 +38,7 @@ export const SearchAndCopy: StoryObj = {
     await expect(canvas.queryByRole('button', { name: 'FilterIcon' })).toBeNull();
     await userEvent.clear(search);
     await expect(canvas.getByRole('button', { name: 'HomeIcon' })).toBeVisible();
-  },
+  }),
 };
 
 /** An icon as another set gives it: its own size, box and stroke. */
@@ -88,9 +89,9 @@ export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strok
     label: { control: 'text' },
   },
   render: (args) => <HeartIcon {...args} />,
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('img', { name: 'Favorite' })).toBeVisible();
-  },
+  }),
 };
 /** まとめて変えるときは CSS で。色は `color`、線は `--soroe-icon-stroke` を、囲む要素に付けます。 */
 export const InATheme: StoryObj = {

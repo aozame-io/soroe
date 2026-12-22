@@ -98,7 +98,9 @@ body {
 
 ## ドキュメントページ {#docs-pages}
 
-ドキュメントページは既定ではライトです。`parameters.docs.theme` でテーマを渡せます。
+ドキュメントページは、カタログの画面と同じくライトかダークになります。ストーリーの後ろの箱は、ライトのままです。ダークモードの無い
+コンポーネントでは、黒い文字が読めなくなるからです。コンポーネントの[テーマ](../essentials/themes.md)で `dark` という名前のものを選ぶと、箱もダークになります。
+カタログの画面と関係なくページのテーマを決めるには、`parameters.docs.theme` に渡します。
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -109,6 +111,8 @@ const preview: Preview = { parameters: { docs: { theme: themes.dark } } };
 export default preview;
 ```
 
+**Storybook との違い**: Storybook のドキュメントページは、テーマを渡すまでライトのままです。
+
 カタログではなくコンポーネントのテーマを切り替えるには、[Themes](../essentials/themes.md) を見てください。
 
-<!-- translated from: 419caf0f69d8 -->
+<!-- translated from: 428182bc3cdf -->

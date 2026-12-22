@@ -10,6 +10,8 @@ import {
   type FieldsetProps,
 } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 一緒に答える項目を、見える題でまとめます。中の欄に入ると、題も読まれます。
  *
@@ -35,17 +37,17 @@ export default meta;
 
 export const Default: StoryObj<FieldsetProps> = {
   args: { hint: 'At most one year.', error: 'It ends before it starts.' },
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('group', { name: 'Period' })).toHaveAccessibleDescription(
       'At most one year. It ends before it starts.',
     );
-  },
+  }),
 };
 export const Disabled: StoryObj<FieldsetProps> = {
   args: { disabled: true },
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: 'To' })).toBeDisabled();
-  },
+  }),
 };
 export const Files: StoryObj<FieldsetProps> = {
   args: {
@@ -56,9 +58,9 @@ export const Files: StoryObj<FieldsetProps> = {
       </FormField>
     ),
   },
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByLabelText('Pictures');
     await userEvent.upload(field, new File(['x'], 'a.png', { type: 'image/png' }));
     await expect(field).toHaveProperty('files.length', 1);
-  },
+  }),
 };

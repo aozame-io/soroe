@@ -33,6 +33,8 @@ export default preview;
 
 所应用的模式依次为：用户用按钮或在设置页面选择的模式；`current`；操作系统设置（会跟随其变化）。所做的选择保存在 `localStorage` 中。
 
+文档页面跟随界面的模式。使用 `stylePreview` 或 `useDarkMode()` 的故事，如果你的样式没有为页面设置颜色，其背后的页面也会跟随。
+
 故事跟随界面的模式。要为故事单独选择模式，请使用设置页面的**组件的浅色 / 深色**（0.1.0-alpha.3 之后新增）。
 
 | `parameters.darkMode`     | 作用                                                                          |
@@ -71,4 +73,4 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 每次应用故事的模式时，插件都会在通道上发送 `DARK_MODE`（深色时为 `true`）；当故事发送 `UPDATE_DARK_MODE`（带有 `'light'`、`'dark'`，或不带参数表示切换）时，
 插件会切换模式。这两个名称以 `DARK_MODE_EVENT_NAME` 和 `UPDATE_DARK_MODE_EVENT_NAME` 导出。
 
-<!-- translated from: 3d9405f6e7cb -->
+<!-- translated from: abc6bd27fb9d -->

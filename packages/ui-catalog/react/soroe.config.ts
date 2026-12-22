@@ -5,5 +5,6 @@ export default defineConfig({
   title: 'Soroe UI (React)',
   renderer: 'react',
   stories: ['../stories/**/*.stories.tsx'],
-  addons: ['@soroe/addon-a11y', '@soroe/soroe/addons/themes', '@soroe/soroe/addons/i18n'],
+  addons: ['@soroe/addon-a11y', '@soroe/soroe/addons/dark-mode', '@soroe/soroe/addons/i18n'],
+  features: { backgrounds: false },
 });

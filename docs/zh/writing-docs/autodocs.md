@@ -111,20 +111,20 @@ part 和 state。这些 arg 名称会设置元素的对应部分，参见 [Lit](
 
 ## 自定义页面 {#customizing-the-page}
 
-| 参数                         | 效果                                                               |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `docs.description.component` | 替换组件的说明                                                     |
-| `docs.description.story`     | 替换故事的说明                                                     |
-| `docs.source`                | 源代码的显示方式（[“代码”面板](./code-panel.md)）                  |
-| `docs.canvas.sourceState`    | `'shown'` 展开“显示代码”，`'none'` 将其移除（`'hidden'` 表示折叠） |
-| `docs.story.inline`          | `false` 在独立的 iframe 中渲染故事（默认 `true`）                  |
-| `docs.story.height`          | 故事的最小高度，或其 iframe 的高度（默认 `100px`）                 |
-| `docs.theme`                 | 页面主题，例如 `@soroe/soroe/theming` 的 `themes.dark`             |
-| `docs.disable`               | 从页面中去掉故事                                                   |
-| `docs.controls`              | args 表的 `include`、`exclude`、`sort`                             |
-| `docs.argTypes`              | MDX 中 `<ArgTypes>` 块的相同设置                                   |
-| `docs.extractArgTypes`       | 代替 docgen，返回组件的 argTypes                                   |
-| `docs.toc`                   | 页面旁边的目录（[文档块](./doc-blocks.md)）                        |
+| 参数                         | 效果                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `docs.description.component` | 替换组件的说明                                                                             |
+| `docs.description.story`     | 替换故事的说明                                                                             |
+| `docs.source`                | 源代码的显示方式（[“代码”面板](./code-panel.md)）                                          |
+| `docs.canvas.sourceState`    | `'shown'` 展开“显示代码”，`'none'` 将其移除（`'hidden'` 表示折叠）                         |
+| `docs.story.inline`          | `false` 在独立的 iframe 中渲染故事（默认 `true`）                                          |
+| `docs.story.height`          | 故事的最小高度，或其 iframe 的高度（默认 `100px`）                                         |
+| `docs.theme`                 | 页面主题，例如 `@soroe/soroe/theming` 的 `themes.dark`；不设置时与目录界面一样为浅色或深色 |
+| `docs.disable`               | 从页面中去掉故事                                                                           |
+| `docs.controls`              | args 表的 `include`、`exclude`、`sort`                                                     |
+| `docs.argTypes`              | MDX 中 `<ArgTypes>` 块的相同设置                                                           |
+| `docs.extractArgTypes`       | 代替 docgen，返回组件的 argTypes                                                           |
+| `docs.toc`                   | 页面旁边的目录（[文档块](./doc-blocks.md)）                                                |
 
 要自己编写页面，请创建一个 MDX 文件，用 `<Meta of={…} />` 指向同一批故事（[MDX](./mdx.md)）。它会替换生成的页面。
 
@@ -147,4 +147,4 @@ export default meta;
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
-<!-- translated from: 606440300661 -->
+<!-- translated from: 9a09269ddc0c -->

@@ -58,7 +58,7 @@
   overscroll-behavior: contain;
   color: var(--soroe-text);
   outline: 0;
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
   box-shadow: var(--soroe-shadow-m);

@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import { CodeField, FormField, PasswordField, type PasswordFieldProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * パスワードの欄です。打ったものを、ボタンで見られます。
  *
@@ -22,7 +24,7 @@ const meta: Meta<PasswordFieldProps> = {
 export default meta;
 
 export const Default: StoryObj<PasswordFieldProps> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByLabelText('Password');
     await userEvent.type(field, 'secret');
     await expect(field).toHaveAttribute('type', 'password');
@@ -32,7 +34,7 @@ export const Default: StoryObj<PasswordFieldProps> = {
     ).toBeVisible();
     await expect(field).toHaveAttribute('type', 'text');
     await expect(field).toHaveValue('secret');
-  },
+  }),
 };
 export const Code: StoryObj<PasswordFieldProps> = {
   render: () => (
@@ -40,11 +42,11 @@ export const Code: StoryObj<PasswordFieldProps> = {
       {(control) => <CodeField {...control} />}
     </FormField>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('textbox', { name: 'Code' });
     await userEvent.click(field);
     await userEvent.paste('123456');
     await expect(field).toHaveValue('123456');
     await expect(field).toBeValid();
-  },
+  }),
 };

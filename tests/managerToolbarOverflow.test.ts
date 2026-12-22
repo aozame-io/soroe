@@ -78,9 +78,9 @@ test('a tool that is done closes the box; zooming and a list do not', async () =
   more().click();
   inBox('Zoom in').click();
   expect(isOpen()).toBe(true);
-  inBox('Background').click();
+  inBox('Background color').click();
   expect(isOpen()).toBe(true);
-  expect(inBox('Background').getAttribute('aria-expanded')).toBe('true');
+  expect(inBox('Background color').getAttribute('aria-expanded')).toBe('true');
   $$('[role="option"]')[0]?.click();
   expect(isOpen()).toBe(false);
   expect(document.activeElement).toBe(more());

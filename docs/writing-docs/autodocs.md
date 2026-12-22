@@ -132,20 +132,20 @@ docgen off with `typescript: { reactDocgen: false }` in `soroe.config.ts`, as in
 
 ## Customizing the page
 
-| Parameter                    | Effect                                                                  |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `docs.description.component` | Replaces the component description                                      |
-| `docs.description.story`     | Replaces a story's description                                          |
-| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                     |
-| `docs.canvas.sourceState`    | `'shown'` opens "Show code", `'none'` removes it (`'hidden'`: closed)   |
-| `docs.story.inline`          | `false` renders the story in an iframe of its own (default `true`)      |
-| `docs.story.height`          | The story's minimum height, or its iframe's height (default `100px`)    |
-| `docs.theme`                 | The page's theme, for example `themes.dark` from `@soroe/soroe/theming` |
-| `docs.disable`               | Leaves the story off the page                                           |
-| `docs.controls`              | `include`, `exclude` and `sort` for the args table                      |
-| `docs.argTypes`              | The same for the `<ArgTypes>` block in MDX                              |
-| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                   |
-| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))     |
+| Parameter                    | Effect                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `docs.description.component` | Replaces the component description                                                                            |
+| `docs.description.story`     | Replaces a story's description                                                                                |
+| `docs.source`                | How source is shown ([Code panel](./code-panel.md))                                                           |
+| `docs.canvas.sourceState`    | `'shown'` opens "Show code", `'none'` removes it (`'hidden'`: closed)                                         |
+| `docs.story.inline`          | `false` renders the story in an iframe of its own (default `true`)                                            |
+| `docs.story.height`          | The story's minimum height, or its iframe's height (default `100px`)                                          |
+| `docs.theme`                 | The page's theme, for example `themes.dark` from `@soroe/soroe/theming`; else light or dark as the catalog is |
+| `docs.disable`               | Leaves the story off the page                                                                                 |
+| `docs.controls`              | `include`, `exclude` and `sort` for the args table                                                            |
+| `docs.argTypes`              | The same for the `<ArgTypes>` block in MDX                                                                    |
+| `docs.extractArgTypes`       | Returns the argTypes of a component, replacing docgen                                                         |
+| `docs.toc`                   | A table of contents beside the page ([Doc blocks](./doc-blocks.md))                                           |
 
 To write the page yourself instead, create an MDX file with `<Meta of={…} />` for the same stories
 (see [MDX](./mdx.md)); it replaces the generated page.

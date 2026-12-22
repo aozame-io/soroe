@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 import { Button, ButtonLink, IconButton, type ButtonProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 操作のボタンです。ラベルは「何が起きるか」を動詞で書きます。
  *
@@ -32,10 +34,10 @@ const meta: Meta<ButtonProps> = {
 export default meta;
 
 export const Default: StoryObj<ButtonProps> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
-  },
+  }),
 };
 export const Primary: StoryObj<ButtonProps> = { args: { tone: 'primary' } };
 export const Danger: StoryObj<ButtonProps> = { args: { tone: 'danger', children: 'Delete' } };

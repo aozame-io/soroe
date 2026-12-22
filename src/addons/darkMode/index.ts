@@ -3,7 +3,8 @@
  * is a preview hook (for decorators and render functions); inside React components use the one
  * from `@soroe/soroe/addons/dark-mode/react`.
  */
-import { useChannel, useState } from '../../previewHooks';
+import { useChannel, useState, useStoryContext } from '../../previewHooks';
+import { darkenCanvas } from './canvas';
 import { canvasMode, DARK_MODE_EVENT_NAME } from './shared';
 
 export { DARK_MODE_EVENT_NAME, UPDATE_DARK_MODE_EVENT_NAME } from './shared';
@@ -17,5 +18,6 @@ export function useDarkMode(): boolean {
       setIsDark(dark);
     },
   });
+  darkenCanvas(useStoryContext(), isDark);
   return isDark;
 }

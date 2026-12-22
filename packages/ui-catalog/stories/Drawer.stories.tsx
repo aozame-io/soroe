@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 import { Button, ConfirmDialog, Drawer, NavList, type ConfirmDialogProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * `Dialog` の仲間です。開くのは `<Button opens={id}>`。
  *
@@ -31,10 +33,10 @@ export const ConfirmOpen: StoryObj<ConfirmDialogProps> = {
       <ConfirmDialog {...args} />
     </>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete…' }));
     await expect(await canvas.findByRole('alertdialog')).toBeVisible();
-  },
+  }),
 };
 export const Side: StoryObj<ConfirmDialogProps> = {
   render: () => (
@@ -51,7 +53,7 @@ export const Side: StoryObj<ConfirmDialogProps> = {
       </Drawer>
     </>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Pages' });
     await userEvent.click(button);
     const drawer = await canvas.findByRole('dialog', { name: 'Pages' });
@@ -59,7 +61,7 @@ export const Side: StoryObj<ConfirmDialogProps> = {
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
     await expect(drawer).not.toBeVisible();
     await expect(button).toHaveFocus();
-  },
+  }),
 };
 /** 開いたままの見本。色やはみ出しを、自動の検査でも見る。 */
 export const Open: StoryObj<ConfirmDialogProps> = {
@@ -71,10 +73,10 @@ export const Open: StoryObj<ConfirmDialogProps> = {
       </Drawer>
     </>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Details' }));
     await expect(await canvas.findByText('It was made yesterday.')).toBeVisible();
-  },
+  }),
 };
 export const Confirm: StoryObj<ConfirmDialogProps> = {
   render: (args) => (
@@ -83,7 +85,7 @@ export const Confirm: StoryObj<ConfirmDialogProps> = {
       <ConfirmDialog {...args} />
     </>
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete…' }));
     const dialog = await canvas.findByRole('alertdialog', { name: 'Delete “Report”?' });
     await expect(dialog).toHaveAccessibleDescription('It cannot be brought back.');
@@ -91,5 +93,5 @@ export const Confirm: StoryObj<ConfirmDialogProps> = {
     await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
     await expect(args.onConfirm).toHaveBeenCalledOnce();
     await expect(dialog).not.toBeVisible();
-  },
+  }),
 };

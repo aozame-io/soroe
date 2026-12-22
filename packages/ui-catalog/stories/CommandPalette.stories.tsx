@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
 import { Button, CommandPalette, type CommandPaletteProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 type Args = CommandPaletteProps & { onRun: () => void };
 
 /**
@@ -46,7 +48,7 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const Default: StoryObj<Args> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     const button = canvas.getByRole('button', { name: 'Commands…' });
     await userEvent.click(button);
     const field = await canvas.findByRole('combobox', { name: 'Find a command' });
@@ -56,12 +58,12 @@ export const Default: StoryObj<Args> = {
     await userEvent.keyboard('{Enter}');
     await expect(args.onRun).toHaveBeenCalledOnce();
     await waitFor(() => expect(button).toHaveFocus());
-  },
+  }),
 };
 /** 開いたままの見本。 */
 export const Open: StoryObj<Args> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Commands…' }));
     await expect(await canvas.findByRole('option', { name: /^New story/u })).toBeVisible();
-  },
+  }),
 };

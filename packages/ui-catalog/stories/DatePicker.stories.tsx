@@ -16,6 +16,8 @@ import {
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 日付と時刻の欄です。
  *
@@ -91,7 +93,7 @@ function Typed() {
 
 export const Default: StoryObj<DatePickerProps> = {
   render: (args) => <Day {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Open the calendar' });
     await userEvent.click(button);
     const day = (name: string) => canvas.getByRole('gridcell', { name });
@@ -103,19 +105,19 @@ export const Default: StoryObj<DatePickerProps> = {
       expect(typed(canvas.getByRole('group', { name: 'Delivery' }))).toBe('12112026'),
     );
     await waitFor(() => expect(button).toHaveFocus());
-  },
+  }),
 };
 /** 開いたままの見本。 */
 export const Open: StoryObj<DatePickerProps> = {
   render: (args) => <Day {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open the calendar' }));
     await waitFor(() => expect(canvas.getByRole('grid', { name: 'December 2026' })).toBeVisible());
-  },
+  }),
 };
 export const FromTo: StoryObj<DatePickerProps> = {
   render: (args) => <Stay {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Open the calendar' }));
     const day = (name: string) => canvas.findByRole('gridcell', { name });
     await userEvent.click(await day('Saturday, December 19, 2026'));
@@ -125,11 +127,11 @@ export const FromTo: StoryObj<DatePickerProps> = {
     );
     await expect(typed(canvas.getByRole('group', { name: 'To' }))).toBe('12192026');
     await expect(canvas.queryByRole('dialog')).toBeNull();
-  },
+  }),
 };
 export const ToType: StoryObj<DatePickerProps> = {
   render: () => <Typed />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('textbox', { name: 'day Birthday' }));
     // `4` can only be April: the year is next
     await userEvent.keyboard('2241985');
@@ -138,7 +140,7 @@ export const ToType: StoryObj<DatePickerProps> = {
     await userEvent.keyboard('1015');
     await userEvent.selectOptions(canvas.getByRole('combobox'), 'PM');
     await waitFor(() => expect(canvas.getByText('1985-04-22 22:15')).toBeVisible());
-  },
+  }),
 };
 
 const COUNTRIES = [
@@ -181,12 +183,12 @@ function Everywhere(props: DatePickerProps) {
 /** 同じ日と時刻を、国ごとに。どれを変えても、値は 1 つなのでみんな変わる。 */
 export const Countries: StoryObj<DatePickerProps> = {
   render: (args) => <Everywhere {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const group = (name: string) => canvas.getByRole('group', { name });
     await expect(group('生年月日').querySelector('select')).toHaveValue('Reiwa');
     await userEvent.click(canvas.getByRole('textbox', { name: 'Tag Lieferung' }));
     await userEvent.keyboard('31');
     await waitFor(() => expect(typed(group('배송일'))).toBe('20261231'));
     await expect(typed(group('วันจัดส่ง'))).toBe('31122569');
-  },
+  }),
 };

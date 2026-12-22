@@ -60,6 +60,7 @@
 [data-soroe-theme="system"] {
   --soroe-bg: var(--soroe-base-gray-50);
   --soroe-surface: var(--soroe-base-gray-0);
+  --soroe-surface-raised: var(--soroe-surface);
   --soroe-surface-hover: var(--soroe-base-gray-100);
   --soroe-border: var(--soroe-base-gray-200);
   --soroe-text: var(--soroe-base-gray-900);
@@ -100,6 +101,7 @@
 [data-soroe-theme="dark"] {
   --soroe-bg: var(--soroe-base-gray-950);
   --soroe-surface: var(--soroe-base-gray-850);
+  --soroe-surface-raised: color-mix(in srgb, var(--soroe-surface) 96%, var(--soroe-text));
   --soroe-surface-hover: var(--soroe-base-gray-800);
   --soroe-border: var(--soroe-base-gray-750);
   --soroe-text: var(--soroe-base-gray-150);
@@ -117,7 +119,7 @@
   --soroe-bar-text: var(--soroe-base-gray-400);
   --soroe-bar-hover: var(--soroe-base-gray-150);
   --soroe-bar-selected: var(--soroe-base-indigo-400);
-  --soroe-button-bg: var(--soroe-base-gray-850);
+  --soroe-button-bg: var(--soroe-surface-raised);
   --soroe-button-border: var(--soroe-base-gray-750);
   --soroe-switch-off: var(--soroe-base-gray-500);
   --soroe-switch-on: var(--soroe-base-indigo-400);

@@ -5,6 +5,8 @@ import { SortableList, type SortableListProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 type Task = { id: string; title: string };
 type Args = SortableListProps<Task>;
 
@@ -32,7 +34,7 @@ function Tasks({ items: first, ...props }: Args) {
 
 export const Default: StoryObj<Args> = {
   render: (args) => <Tasks {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const titles = () => canvas.getAllByRole('listitem').map((el) => el.textContent);
     const handle = canvas.getByRole('button', { name: 'Move Buy milk' });
     await userEvent.click(handle);
@@ -43,5 +45,5 @@ export const Default: StoryObj<Args> = {
     await waitFor(() => expect(titles()).toEqual(['Water the plants', 'Call Ada', 'Buy milk']));
     await waitFor(() => expect(handle).toHaveFocus());
     await expect(canvas.getByRole('status')).toHaveTextContent('Buy milk, 3 of 3');
-  },
+  }),
 };

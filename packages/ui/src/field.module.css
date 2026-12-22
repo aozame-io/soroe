@@ -125,6 +125,22 @@ select.input[multiple] {
   accent-color: var(--soroe-accent);
 }
 
+/* The browser draws an empty one in its own gray, which is another gray than ours in the dark */
+.option input[type="checkbox"]:not(:checked, :indeterminate),
+.option input[type="radio"]:not(:checked) {
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  appearance: none;
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.option input[type="radio"]:not(:checked) {
+  border-radius: var(--soroe-radius-full);
+}
+
 .option input:focus-visible {
   outline: 2px solid var(--soroe-accent);
   outline-offset: 1px;

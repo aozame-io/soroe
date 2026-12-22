@@ -6,6 +6,8 @@ import { FormField, ListBox, RichSelect, type ListBoxProps, type ListItem } from
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 const PLACES: ListItem[] = [
   {
     id: 'canvas',
@@ -64,28 +66,28 @@ function Closed() {
 
 export const Default: StoryObj<ListBoxProps> = {
   render: (args) => <List {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const option = (name: RegExp) => canvas.getByRole('option', { name });
     await userEvent.click(option(/^Canvas/u));
     await waitFor(() => expect(option(/^Canvas/u)).toHaveAttribute('aria-selected', 'true'));
     await expect(option(/^Docs/u)).toHaveAttribute('aria-selected', 'false');
-  },
+  }),
 };
 export const Several: StoryObj<ListBoxProps> = {
   args: { multiple: true },
   render: (args) => <List {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.tab();
     await userEvent.keyboard('t');
     await userEvent.keyboard(' ');
     await waitFor(() => expect(canvas.getAllByRole('option', { selected: true })).toHaveLength(2));
     await userEvent.keyboard('{Control>}a{/Control}');
     await waitFor(() => expect(canvas.getAllByRole('option', { selected: true })).toHaveLength(3));
-  },
+  }),
 };
 export const InAField: StoryObj<ListBoxProps> = {
   render: () => <Closed />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('combobox', { name: 'Show' });
     await expect(field).toHaveTextContent('Choose one');
     await userEvent.click(canvas.getByText('Show'));
@@ -95,13 +97,13 @@ export const InAField: StoryObj<ListBoxProps> = {
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(field).toHaveTextContent('Docs'));
     await expect(field).toHaveAttribute('aria-expanded', 'false');
-  },
+  }),
 };
 /** 開いたままの見本。 */
 export const Open: StoryObj<ListBoxProps> = {
   render: () => <Closed />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('combobox', { name: 'Show' }));
     await waitFor(() => expect(canvas.getByRole('option', { name: /^Canvas/u })).toBeVisible());
-  },
+  }),
 };

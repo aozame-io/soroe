@@ -1,0 +1,37 @@
+/** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
+import { ja } from './wordsJa';
+import { zh } from './wordsZh';
+
+const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = { ja, zh };
+
+const languageOf = (globals: Record<string, unknown>): string =>
+  typeof globals['locale'] === 'string' ? globals['locale'].slice(0, 2) : 'en';
+
+let words: Readonly<Record<string, string>> | undefined;
+
+/** Called for each story that is drawn. */
+export function speak(globals: Record<string, unknown>): void {
+  words = WORDS[languageOf(globals)];
+}
+
+/** The text in the language of the story, else as it is. Spaces around it stay, and `Finish: Buy milk` is two texts. */
+export function translated(text: string): string {
+  if (words === undefined) return text;
+  const inner = text.trim();
+  const found = words[inner] ?? words[text];
+  if (found !== undefined) return text.replace(inner, () => found);
+  const [, before, after] = /^(Finish|Reopen): (.+)$/u.exec(text) ?? [];
+  if (before !== undefined && after !== undefined)
+    return `${words[before] ?? before}: ${words[after] ?? after}`;
+  const count = /^\d+(?= icons$)/u.exec(text)?.[0];
+  return count === undefined ? text : `${count} ${words['icons'] ?? 'icons'}`;
+}
+
+/** A `play` that looks for the English texts: it does not run while another language is chosen. */
+export const inEnglish =
+  <C extends { globals: Record<string, unknown> }>(play: (context: C) => Promise<void>) =>
+  async (context: C): Promise<void> => {
+    if (languageOf(context.globals) === 'en') await play(context);
+  };
+
+export const isTranslating = (): boolean => words !== undefined;

@@ -11,11 +11,13 @@ export default defineConfig({
   addons: [
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
-    '@soroe/soroe/addons/themes',
+    '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/i18n',
     '@soroe/soroe/addons/pseudo-states',
     '@soroe/soroe/addons/devtools',
   ],
+  // The stories paint their own background, light or dark as the UI is
+  features: { backgrounds: false },
   storySort: {
     order: ['Welcome', 'アイコン', 'デザインシステム', ['部品の一覧', 'トークン'], '見本', '部品'],
   },

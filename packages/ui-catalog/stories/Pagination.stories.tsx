@@ -5,6 +5,8 @@ import { Pagination, type PaginationProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 長い一覧の、ほかのページへの行き先です。
  *
@@ -31,19 +33,19 @@ function Pages({ page: first, ...props }: PaginationProps) {
 
 export const Default: StoryObj<PaginationProps> = {
   render: (args) => <Pages {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('link', { name: '5' })).toHaveAttribute('aria-current', 'page');
     await userEvent.click(canvas.getByRole('link', { name: 'Next page' }));
     await expect(await canvas.findByRole('link', { name: '7' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: '6' })).toHaveAttribute('aria-current', 'page');
-  },
+  }),
 };
 export const FirstPage: StoryObj<PaginationProps> = {
   args: { page: 1, count: 3 },
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Previous page' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-  },
+  }),
 };

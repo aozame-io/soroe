@@ -5,9 +5,11 @@ import { EyeIcon, GridIcon, ImageIcon, SmartphoneIcon, SquareDashedIcon } from '
 import { Icon, ToolButton, ToolSelect } from '#ui/jsx';
 
 import {
+  type Background,
   backgroundGlobal,
   backgroundOptions,
   backgroundsDisabled,
+  DEFAULT_BACKGROUNDS,
   viewportDisabled,
   viewportGlobal,
   MINIMAL_VIEWPORTS,
@@ -25,6 +27,13 @@ import { freeSize } from './viewportResize';
 
 import s from './tools.module.css';
 
+/** Soroe's own two by their color, as "dark" reads like a dark mode; the project's as written. */
+function colorName(background: Background): string {
+  if (background === DEFAULT_BACKGROUNDS['light']) return t('Light gray');
+  if (background === DEFAULT_BACKGROUNDS['dark']) return t('Dark gray');
+  return background.name;
+}
+
 /** `globals.backgrounds = { value, grid }`, options from `parameters.backgrounds.options`. */
 export function BackgroundTools({ app }: { app: App }) {
   if (backgroundsDisabled(state.parameters)) return null;
@@ -38,10 +47,8 @@ export function BackgroundTools({ app }: { app: App }) {
   return (
     <>
       <ToolSelect
-        label={t('Background')}
-        title={
-          locked ? t('Set by this story (globals)') : t('Change the background of the preview')
-        }
+        label={t('Background color')}
+        title={locked ? t('Set by this story (globals)') : t('Change the color behind the story')}
         prefix={
           color === undefined ? (
             <Icon name={ImageIcon} size="l" />
@@ -52,7 +59,7 @@ export function BackgroundTools({ app }: { app: App }) {
         iconOnly
         items={[
           { value: '', title: t('Reset background') },
-          ...Object.entries(options).map(([value, b]) => ({ value, title: b.name })),
+          ...Object.entries(options).map(([value, b]) => ({ value, title: colorName(b) })),
         ]}
         value={current.value}
         disabled={locked}

@@ -6,6 +6,8 @@ import { SegmentedControl, ToggleButton, type SegmentedControlProps } from '@sor
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 少ない中から 1 つを選び、すぐに効かせます。
  *
@@ -45,12 +47,12 @@ function Bold() {
 
 export const Default: StoryObj<SegmentedControlProps> = {
   render: (args) => <Sizes {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole('radiogroup', { name: 'Size' })).toBeVisible();
     await userEvent.click(canvas.getByText('Large'));
     await expect(await canvas.findByRole('radio', { name: 'Large', checked: true })).toHaveFocus();
     await expect(canvas.getByRole('radio', { name: 'Medium' })).not.toBeChecked();
-  },
+  }),
 };
 export const OneDisabled: StoryObj<SegmentedControlProps> = {
   args: {
@@ -62,10 +64,10 @@ export const OneDisabled: StoryObj<SegmentedControlProps> = {
 };
 export const Toggle: StoryObj<SegmentedControlProps> = {
   render: () => <Bold />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Outline', pressed: false }));
     await expect(
       await canvas.findByRole('button', { name: 'Outline', pressed: true }),
     ).toBeVisible();
-  },
+  }),
 };

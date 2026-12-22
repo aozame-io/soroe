@@ -3,6 +3,8 @@ import type { Preview } from '@soroe/soroe';
 import '@soroe/ui/fonts.css';
 import '@soroe/ui/tokens.css';
 import { withSurface } from '../stories/withSurface';
+// oxlint-disable-next-line import/no-unassigned-import -- hooks into Preact
+import '../translated';
 
 const preview: Preview = {
   tags: ['autodocs'],

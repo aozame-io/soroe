@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
 import { Menu, MenuItem, MenuSeparator, type MenuProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 import s from './layout.module.css';
 
 type Args = MenuProps & { onDuplicate: () => void };
@@ -34,7 +36,7 @@ const meta: Meta<Args> = {
 export default meta;
 
 export const Default: StoryObj<Args> = {
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByText('Actions'));
     const item = canvas.getByRole('menuitem', { name: 'Duplicate' });
     await waitFor(() => expect(item).toBeVisible());
@@ -42,10 +44,10 @@ export const Default: StoryObj<Args> = {
     await expect(args.onDuplicate).toHaveBeenCalledOnce();
     await waitFor(() => expect(item).not.toBeVisible());
     await expect(canvas.getByText('Actions')).toHaveFocus();
-  },
+  }),
 };
 export const Keyboard: StoryObj<Args> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     canvas.getByText('Actions').focus();
     await userEvent.keyboard('{ArrowDown}');
     await expect(canvas.getByRole('menuitem', { name: 'Duplicate' })).toHaveFocus();
@@ -58,6 +60,6 @@ export const Keyboard: StoryObj<Args> = {
     await userEvent.keyboard('{Escape}');
     await expect(canvas.getByRole('menuitem', { name: 'Rename' })).not.toBeVisible();
     await expect(canvas.getByText('Actions')).toHaveFocus();
-  },
+  }),
 };
 export const IconOnly: StoryObj<Args> = { args: { icon: <EllipsisIcon /> } };

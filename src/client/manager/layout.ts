@@ -34,13 +34,15 @@ let themed: string[] = [];
  * Applies the user's choice of light or dark and `addons.setConfig({ theme })`. Without either the
  * UI follows the OS setting, like Storybook's default "normal" theme.
  */
-export function applyTheme(): void {
+export function applyTheme(app: App): void {
   addFonts();
   const html = document.documentElement;
   for (const k of themed) html.style.removeProperty(k);
   themed = [];
   const { mode, theme } = uiTheme();
   html.dataset['soroeTheme'] = mode;
+  // Docs pages follow
+  app.post({ type: 'setColorMode', mode });
   if (theme !== undefined) {
     for (const [k, v] of Object.entries(themeToCssVars(theme))) {
       html.style.setProperty(k, v);
@@ -55,8 +57,8 @@ export function applyTheme(): void {
   });
 }
 
-export function watchSystemTheme(): void {
-  matchMedia(DARK).addEventListener('change', applyTheme);
+export function watchSystemTheme(app: App): void {
+  matchMedia(DARK).addEventListener('change', () => applyTheme(app));
 }
 
 /** Sizes the canvas from `globals.viewport` + `parameters.viewport` (Storybook 9 shape). */

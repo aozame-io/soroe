@@ -1,5 +1,7 @@
 /* Docs pages: autodocs, MDX and Markdown. Text inside `sb-unstyled` (stories, <Unstyled>) keeps the project's styles. */
 .docs {
+  --docs-line: var(--soroe-border);
+
   max-width: 960px;
   padding: var(--soroe-space-3xl) var(--soroe-space-3xl) calc(2 * var(--soroe-space-3xl));
   margin: 0 auto;
@@ -61,10 +63,21 @@
 .docs-canvas {
   padding: var(--soroe-space-3xl);
   overflow: auto;
+  color: var(--soroe-text);
   background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
+
+  /* Of the page: the box may be light on a dark one */
+  border: 1px solid var(--docs-line);
   border-radius: var(--soroe-radius-m) var(--soroe-radius-m) 0 0;
   filter: var(--docs-vision, none); /* vision.ts */
+}
+
+.docs-canvas[data-soroe-theme="light"] {
+  color-scheme: light;
+}
+
+.docs-canvas[data-soroe-theme="dark"] {
+  color-scheme: dark;
 }
 
 .docs-canvas[data-layout="fullscreen"] {

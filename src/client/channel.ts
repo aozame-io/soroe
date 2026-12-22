@@ -1,5 +1,6 @@
 /** postMessage protocol between the manager (parent) and preview (iframe). Both are served from one origin. */
 import { isRecord } from '../guards';
+import type { ColorMode } from '../theming';
 import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
 import type { Locale } from './i18n';
 
@@ -26,11 +27,15 @@ export type ToPreview =
       globals?: Globals;
       /** The language of the UI, for the texts of docs pages (default English). */
       locale?: Locale;
+      /** Light or dark, as the UI is, for docs pages without a theme of their own (default light). */
+      colorMode?: ColorMode;
       reveal?: Reveal;
     })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
+  /** The UI was switched to light or dark. */
+  | { type: 'setColorMode'; mode: ColorMode }
   | { type: 'rerun' }
   /** The dev server has a new index. */
   | { type: 'indexChanged' }
@@ -125,6 +130,7 @@ const TO_PREVIEW = new Set([
   'updateArgs',
   'resetArgs',
   'setGlobals',
+  'setColorMode',
   'rerun',
   'indexChanged',
   'addonEvent',
