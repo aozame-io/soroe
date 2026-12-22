@@ -24,8 +24,12 @@ export function applyManagerConfig(initial = false): void {
   size('--panel-w', store.get('panelW'), c.rightPanelWidth);
   if (!initial) return;
   if (c.showNav !== undefined && unset('sidebarOpen')) state.sidebarOpen = c.showNav;
-  if (isNarrow()) state.sidebarOpen = false;
   if (c.showPanel !== undefined && unset('panelOpen')) state.panelOpen = c.showPanel;
+  // As in Storybook, a phone shows the story first
+  if (isNarrow()) {
+    state.sidebarOpen = false;
+    state.panelOpen = false;
+  }
   if (c.showToolbar !== undefined && unset('toolbarOpen')) state.toolbarOpen = c.showToolbar;
   if (c.panelPosition !== undefined && unset('panelPosition'))
     state.panelPosition = c.panelPosition;

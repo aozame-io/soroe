@@ -59,7 +59,7 @@ test.describe('sidebar width', () => {
       for (const [path, name] of cases) {
         /* oxlint-disable no-await-in-loop -- 1 つのページで順番に開く */
         await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
-        const button = page.getByRole('button', { name });
+        const button = page.getByRole('button', { name: width > 760 ? name : /: Show sidebar$/u });
         await expect(button).toBeInViewport({ ratio: 1 });
         await expect(sidebar).toBeHidden();
         await expect(edge).toBeHidden();
@@ -128,7 +128,7 @@ test.describe('sidebar scrolling', () => {
     await expect(sidebar).toBeHidden();
     const main = await page.locator(part('main')).boundingBox();
     expect(main?.width).toBe(600);
-    const toggle = page.locator(`${part('toolbar')} button`).first();
+    const toggle = page.getByRole('button', { name: /: Show sidebar$/u });
     await toggle.click();
     await expect(sidebar).toBeVisible();
     await page.mouse.click(560, 300);

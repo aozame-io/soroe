@@ -10,6 +10,8 @@ import { Icon, MenuBody, MenuItem, MenuSeparator, Tool } from '#ui/jsx';
 import { t } from '../i18n';
 import type { App } from './app';
 import { actions } from './keyboard';
+import { isNarrow } from './narrow';
+import { closeNarrowSidebar } from './narrowSidebar';
 import { toggleLargePanel } from './panelResizer';
 import { isPanelLarge } from './panelSize';
 import { getConfig, registry } from './registry';
@@ -25,6 +27,8 @@ type Item = {
   run: () => void;
   keys?: string | undefined;
   checked?: boolean | undefined;
+  /** What it does shows in the sidebar, so a narrow window keeps that open. */
+  inSidebar?: boolean;
 };
 
 function items(app: App): Item[][] {
@@ -50,7 +54,10 @@ function items(app: App): Item[][] {
       item(t('Show sidebar'), 'toggleNav', state.sidebarOpen),
       item(t('Show toolbar'), 'toolbar', state.toolbarOpen),
       item(t('Show addons panel'), 'togglePanel', state.panelOpen),
-      { title: t('Wide sidebar'), run: () => toggleWideNav(app), checked: isNavWide() },
+      // A narrow window gives the sidebar its width
+      ...(isNarrow()
+        ? []
+        : [{ title: t('Wide sidebar'), run: () => toggleWideNav(app), checked: isNavWide() }]),
       {
         title: t('Large addons panel'),
         run: () => toggleLargePanel(app),
@@ -60,7 +67,7 @@ function items(app: App): Item[][] {
       item(t('Next component or page'), 'nextComponent'),
       item(t('Previous story'), 'prevStory'),
       item(t('Next story'), 'nextStory'),
-      item(t('Collapse all'), 'collapseAll'),
+      { ...item(t('Collapse all'), 'collapseAll'), inSidebar: true },
     ],
     addons,
   ];
@@ -86,13 +93,14 @@ export function SidebarMenu({ app, open, setOpen }: SidebarMenuProps) {
         {groups.map((group, i) => (
           <Fragment key={group[0]?.title}>
             {i > 0 ? <MenuSeparator /> : null}
-            {group.map(({ run, ...item }) => (
+            {group.map(({ run, inSidebar = false, ...item }) => (
               <MenuItem
                 key={item.title}
                 {...item}
                 onClick={() => {
                   setOpen(false);
                   run();
+                  if (!inSidebar) closeNarrowSidebar(app);
                 }}
               />
             ))}

@@ -68,3 +68,10 @@
   margin: var(--soroe-space-xs);
   color: var(--soroe-text-muted);
 }
+
+@media (pointer: coarse) {
+  .filter-label,
+  .filter-invert {
+    min-height: var(--soroe-control-m);
+  }
+}

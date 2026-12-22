@@ -102,6 +102,7 @@
 .show-sidebar[hidden],
 .is-resizing-sidebar .show-sidebar,
 .app:has([data-page="settings"]) .show-sidebar,
+.app.has-bottom-bar .show-sidebar,
 .app:not(.no-toolbar, .no-sidebar-tool, .is-page) .show-sidebar {
   display: none;
 }
@@ -111,6 +112,7 @@
   margin-left: var(--soroe-space-m);
 }
 
+.app.has-bottom-bar .sidebar-tool,
 .app:not(.no-sidebar) .sidebar-tool {
   display: none;
 }
@@ -169,7 +171,16 @@
   overscroll-behavior-x: contain; /* else a swipe past the end goes back a page */
   color: var(--soroe-bar-text);
   scrollbar-width: none;
-  background: var(--soroe-bar-bg);
+
+  /* A shade at an end that hides more tools: the first two layers scroll with the tools, over the shades */
+  background:
+    linear-gradient(to right, var(--soroe-bar-bg) 50%, transparent) left / 48px 100% no-repeat local,
+    linear-gradient(to left, var(--soroe-bar-bg) 50%, transparent) right / 48px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--soroe-text) 24%, transparent), transparent)
+      left / 16px 100% no-repeat,
+    linear-gradient(to left, color-mix(in srgb, var(--soroe-text) 24%, transparent), transparent)
+      right / 16px 100% no-repeat,
+    var(--soroe-bar-bg);
   border-bottom: 1px solid var(--soroe-border);
 }
 
@@ -398,34 +409,91 @@
   transform: translate(-50%, 0);
 }
 
-@media (width <= 760px) {
-  .app,
-  .app.no-sidebar {
-    grid-template-columns: 1fr;
-  }
+/* A narrow window (narrow.ts): the sidebar lies over the rest, and a bar at the bottom opens it */
+.bottom-bar {
+  display: none;
+}
 
-  .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: var(--soroe-layer-menu);
-    width: min(86vw, 300px);
-    box-shadow: var(--soroe-shadow-m);
-  }
+.app.has-bottom-bar .bottom-bar {
+  z-index: var(--soroe-layer-raised);
+  display: flex;
+  grid-row: 2;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-width: 0;
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  background: var(--soroe-bar-bg);
+  border-top: 1px solid var(--soroe-border);
+}
 
-  /* what is beside the open sidebar: a tap there closes it */
-  .app:not(.no-sidebar) .main::before {
-    position: fixed;
-    inset: 0;
-    z-index: var(--soroe-layer-sticky);
-    content: "";
-    background: var(--soroe-backdrop);
-  }
+.current-story {
+  display: flex;
+  flex: 1;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--soroe-control-l);
+  padding: 0 var(--soroe-space-m);
+  color: var(--soroe-bar-text);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
 
-  .sidebar-resizer,
-  .panel-position,
-  .app.no-sidebar .sidebar {
-    display: none;
-  }
+.current-story:hover {
+  color: var(--soroe-bar-hover);
+  background: var(--soroe-surface-hover);
+}
+
+.current-story:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -2px;
+}
+
+.current-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  white-space: nowrap;
+}
+
+.app.is-narrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app.has-bottom-bar {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.is-narrow .sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--soroe-layer-menu);
+  width: min(86vw, 340px);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+/* what is beside the open sidebar: a tap there closes it */
+.app.is-narrow:not(.no-sidebar)::before {
+  position: fixed;
+  inset: 0;
+  z-index: var(--soroe-layer-sticky);
+  content: "";
+  background: var(--soroe-backdrop);
+}
+
+/* the rest, with its own buttons, is out of reach then */
+.app:not(.is-narrow) .close-sidebar,
+.app.is-narrow .sidebar-resizer,
+.app.is-narrow .panel-position {
+  display: none;
+}
+
+.has-bottom-bar .toast {
+  bottom: 64px;
 }
 
 /* layout states: last, so they win over the component rules above */
@@ -448,33 +516,31 @@
   overflow: hidden;
 }
 
-/* not in a narrow window: there is no room beside the canvas, so the panel stays below it */
-@media (width > 760px) {
-  .app.panel-right .main {
-    grid-template-rows: var(--toolbar-h) 1fr;
+/* layout.ts: where there is room beside the canvas */
+.app.panel-right .main {
+  grid-template-rows: var(--toolbar-h) 1fr;
 
-    /* never too narrow for the controls, and never over the whole canvas (managerLayout.ts) */
-    grid-template-columns:
-      minmax(0, 1fr) 5px
-      min(max(270px, var(--panel-w)), calc(100% - 165px));
-  }
+  /* never too narrow for the controls, and never over the whole canvas (managerLayout.ts) */
+  grid-template-columns:
+    minmax(0, 1fr) 5px
+    min(max(270px, var(--panel-w)), calc(100% - 165px));
+}
 
-  .app.panel-right.no-panel .main {
-    grid-template-columns: 1fr 0 0;
-  }
+.app.panel-right.no-panel .main {
+  grid-template-columns: 1fr 0 0;
+}
 
-  .app.panel-right .toolbar {
-    grid-column: 1 / -1;
-  }
+.app.panel-right .toolbar {
+  grid-column: 1 / -1;
+}
 
-  .app.panel-right .resizer {
-    cursor: col-resize;
-  }
+.app.panel-right .resizer {
+  cursor: col-resize;
+}
 
-  .app.panel-right .panel {
-    border-top: 0;
-    border-left: 1px solid var(--soroe-border);
-  }
+.app.panel-right .panel {
+  border-top: 0;
+  border-left: 1px solid var(--soroe-border);
 }
 
 /* addon pages (types.experimental_PAGE) */
@@ -487,6 +553,54 @@
   background: var(--soroe-surface);
 }
 
+.app.is-narrow .page {
+  grid-column: 1;
+}
+
 .app.is-page .page {
   display: block;
+}
+
+/* For fingers: a line of a few pixels cannot be caught, so the handles reach over their neighbors */
+@media (pointer: coarse) {
+  .app {
+    --toolbar-h: 44px;
+  }
+
+  .sidebar-resizer {
+    right: -12px;
+    width: 24px;
+  }
+
+  .sidebar-resizer::after {
+    inset: 0 11px;
+  }
+
+  .resizer {
+    position: relative;
+    z-index: var(--soroe-layer-raised);
+    opacity: 1;
+  }
+
+  .resizer::before {
+    position: absolute;
+    inset: -14px 0 -5px;
+    content: "";
+  }
+
+  .resizer::after {
+    position: absolute;
+    inset: 1px calc(50% - 18px);
+    content: "";
+    background: var(--soroe-text-muted);
+    border-radius: var(--soroe-radius-full);
+  }
+
+  .app.panel-right .resizer::before {
+    inset: 0 -5px 0 -14px;
+  }
+
+  .app.panel-right .resizer::after {
+    inset: calc(50% - 18px) 1px;
+  }
 }
