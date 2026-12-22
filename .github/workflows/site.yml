@@ -5,6 +5,8 @@
 #   /alpha/  など、正式版より新しいプレリリースのチャンネル
 #   /main/   まだ npm に出していない main
 # Pages は 1 回のデプロイで全体が入れ替わるので、毎回全チャンネルを作る。
+# ギャラリーの公開プロジェクトのカタログ（site/gallery.ts）は版に分けず、/catalogs/ に 1 つだけ置く。よそのコードを入れて
+# ビルドするので、ジョブを分ける。
 # main に入ったときと、Release がタグを打った後（release.yml の site ジョブが起動する）に動く。
 # PR では出さない。壊れていないかは CI の `mise run site:build` が見る。
 #
@@ -21,9 +23,12 @@ on:
       - 'packages/**'
       - 'src/**'
       - 'site/**'
+      - 'bench/lib/**'
+      - 'bench/oss/**'
       - 'scripts/site.ts'
       - 'scripts/docsTranslations.ts'
       - 'scripts/siteChannels.ts'
+      - 'scripts/siteCatalogs.ts'
       - 'bun.lock'
       - 'mise.toml'
       - '.github/workflows/site.yml'
@@ -37,8 +42,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  catalogs:
+    name: ギャラリーのカタログをビルドする
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: mise（ツールと依存関係）
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # mise 本体の版も固定する（mise.toml の min_version と同じ版。上げるときは両方）
+          version: 2026.12.13
+          # 公開するものを作るので、ほかの実行が書いたキャッシュは使わない（zizmor の cache-poisoning）
+          cache: false
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: mise run site:catalogs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: catalogs
+          path: site/.vitepress/catalogs
+          if-no-files-found: error
+          retention-days: 1
+
   build:
     name: サイトをビルドする
+    needs: catalogs
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -58,6 +91,10 @@ jobs:
           cache: false
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: catalogs
+          path: site/.vitepress/catalogs
       - run: mise run site:channels
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

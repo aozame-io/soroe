@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { channelEnv, channels } from '../site/channels';
+import { CATALOG_DIR, OPEN_SOURCE } from '../site/gallery';
 
 const root = resolve(import.meta.dir, '..');
 const out = join(root, 'site/.vitepress/channels');
@@ -30,6 +31,16 @@ async function buildableVersions(): Promise<string[]> {
     }),
   );
   return checked.flat();
+}
+
+// ギャラリーのカタログは版に分けず、サイトの直下に 1 つだけ置く。無いままだと、一覧のリンクが切れたサイトを出してしまう
+const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);
+const built = await Promise.all(
+  OPEN_SOURCE.map(({ id }) => Bun.file(join(catalogs, id, 'index.html')).exists()),
+);
+if (built.includes(false)) {
+  console.error('ギャラリーのカタログがそろっていない。先に `mise run site:catalogs` で作る');
+  process.exit(1);
 }
 
 const plan = channels(await buildableVersions());
@@ -62,6 +73,7 @@ try {
     await Bun.$`bun scripts/site.ts`.cwd(dir).env({ ...env, ...channelEnv(channel, plan) });
     await cp(join(dir, DIST), join(out, channel.path), { recursive: true });
   }
+  if (OPEN_SOURCE.length > 0) await cp(catalogs, join(out, CATALOG_DIR), { recursive: true });
 } finally {
   for (const dir of trees.values()) await git`git worktree remove --force ${dir}`;
   await rm(work, { recursive: true, force: true });

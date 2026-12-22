@@ -17,11 +17,11 @@ export async function watchProject(
   skip: (name: string) => boolean,
   onChange: (filename: string) => void,
 ): Promise<ProjectWatcher> {
-  const folders = new Map<string, FSWatcher>();
+  const folders = new Map<string, { id: string; watcher: FSWatcher }>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
   const unwatch = (name: string): void => {
-    folders.get(name)?.close();
+    folders.get(name)?.watcher.close();
     folders.delete(name);
   };
 
@@ -39,7 +39,8 @@ export async function watchProject(
 
   const sync = async (name: string): Promise<void> => {
     if (skip(name)) return;
-    if (!(await isDirectory(join(root, name)))) {
+    const id = await directoryId(join(root, name));
+    if (id === undefined) {
       // A removed (or renamed) folder shows up here through the root's watcher.
       if (folders.has(name)) {
         unwatch(name);
@@ -47,13 +48,16 @@ export async function watchProject(
       }
       return;
     }
-    if (folders.has(name)) return;
+    const watched = folders.get(name);
+    if (watched?.id === id) return;
+    // Replaced before this looked (`git checkout`): the old watcher is on the folder that is gone
+    if (watched !== undefined) unwatch(name);
     try {
       const watcher = watch(join(root, name), { recursive: true }, (_event, filename) => {
         // no file name: the folder itself went away (the root's watcher reports that)
         if (typeof filename === 'string') onChange(join(name, filename));
       });
-      folders.set(name, watcher);
+      folders.set(name, { id, watcher });
     } catch {
       // gone again before it could be watched
     }
@@ -76,11 +80,12 @@ export async function watchProject(
   };
 }
 
-async function isDirectory(path: string): Promise<boolean> {
+/** Tells a folder from a later one at the same path (inode numbers are reused); undefined when it is not a folder. */
+async function directoryId(path: string): Promise<string | undefined> {
   try {
     const info = await stat(path);
-    return info.isDirectory();
+    return info.isDirectory() ? `${String(info.ino)}:${String(info.birthtimeMs)}` : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
