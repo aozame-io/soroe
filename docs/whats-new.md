@@ -22,6 +22,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [Soroe UI](./ui/index.md), the components that Soroe's own screens are built with, for your React, Preact and hono/jsx
+  apps, as the package `@soroe/ui`
 - [Compare each story before and after a change](./sharing/compare.md), with a slider, side by side, or as a difference
 - [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
   height, and keep the aspect ratio

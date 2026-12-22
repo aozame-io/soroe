@@ -24,6 +24,12 @@
 - 「Not yet supported:」「Differs from Storybook:」は、日本語では「**未対応**」「**Storybook との違い**」、
   中国語では「**尚未支持**」「**与 Storybook 的区别**」
 
+## Soroe UI の props の表
+
+`docs/ui/` の `<!-- props: … -->` は、部品のソースのコメント（英語）から表になる。印は原文のまま残し、説明の訳は
+`site/ui/propsJa.ts` と `site/ui/propsZh.ts` に、英語の説明をキーにして書く。無い説明は英語のまま出て、
+`mise run docs:translated` に並ぶ。
+
 ## 言語を足すとき
 
 `site/locales.ts` の `LOCALES` に 1 つ足し、`docs/<キー>/` に全ページの訳と `README.md`（目次）を置く。

@@ -20,6 +20,7 @@ npm view @soroe/soroe dist-tags
 
 尚未发布到 npm：
 
+- [Soroe UI](./ui/index.md)：Soroe 自己的界面所使用的组件，可用于 React、Preact 和 hono/jsx 应用，包名为 `@soroe/ui`
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
 - [任意视口尺寸](./essentials/viewport.md#any-size)：拖动预览的边缘，输入宽度和高度，并可锁定宽高比
 - 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
@@ -125,4 +126,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e18fcf08a08b -->
+<!-- translated from: 52e797201834 -->
