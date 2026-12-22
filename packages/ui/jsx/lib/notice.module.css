@@ -1,0 +1,60 @@
+.notice {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-accent);
+  border-radius: var(--soroe-radius-m);
+}
+
+.notice > svg {
+  color: var(--soroe-accent);
+}
+
+.notice.is-success {
+  border-color: var(--soroe-success);
+}
+
+.notice.is-success > svg {
+  color: var(--soroe-success);
+}
+
+.notice.is-warning {
+  border-color: var(--soroe-warning);
+}
+
+.notice.is-warning > svg {
+  color: var(--soroe-warning);
+}
+
+.notice.is-danger {
+  border-color: var(--soroe-danger);
+}
+
+.notice.is-danger > svg {
+  color: var(--soroe-danger);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Clicks go through where there is no notice */
+.notices {
+  position: fixed;
+  right: var(--soroe-space-xl);
+  bottom: var(--soroe-space-xl);
+  z-index: var(--soroe-layer-popup);
+  display: grid;
+  gap: var(--soroe-space-m);
+  width: min(360px, calc(100vw - 2 * var(--soroe-space-xl)));
+  pointer-events: none;
+}
+
+.notices > * {
+  pointer-events: auto;
+  box-shadow: var(--soroe-shadow-m);
+}

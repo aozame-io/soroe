@@ -28,12 +28,13 @@ export function Dialog({
   return (
     <dialog
       aria-labelledby={titleId}
+      aria-describedby={description === undefined ? undefined : `${id}-description`}
       {...props}
       id={id}
       className={cx(s['dialog'], wide && s['is-wide'], className)}
     >
       <h2 id={titleId}>{title}</h2>
-      {description === undefined ? null : <p>{description}</p>}
+      {description === undefined ? null : <p id={`${id}-description`}>{description}</p>}
       {children}
     </dialog>
   );

@@ -56,7 +56,7 @@
   --soroe-text: var(--soroe-base-gray-900);
   --soroe-text-muted: var(--soroe-base-gray-600);
   --soroe-accent: var(--soroe-base-indigo-600);
-  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 10%, transparent);
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 8%, transparent);
   --soroe-on-accent: var(--soroe-base-gray-0);
   --soroe-danger: var(--soroe-base-red-600);
   --soroe-danger-soft: var(--soroe-base-red-100);
@@ -71,11 +71,11 @@
   --soroe-bar-selected: var(--soroe-base-indigo-600);
   --soroe-button-bg: var(--soroe-base-gray-0);
   --soroe-button-border: var(--soroe-base-gray-200);
-  --soroe-switch-off: var(--soroe-base-gray-300);
+  --soroe-switch-off: var(--soroe-base-gray-500);
   --soroe-switch-on: var(--soroe-base-indigo-600);
   --soroe-switch-knob: var(--soroe-base-gray-0);
   --soroe-input-bg: var(--soroe-base-gray-0);
-  --soroe-input-border: var(--soroe-base-gray-200);
+  --soroe-input-border: var(--soroe-base-gray-500);
   --soroe-input-text: var(--soroe-base-gray-900);
   --soroe-code-comment: var(--soroe-base-gray-600);
   --soroe-code-string: var(--soroe-base-green-600);
@@ -110,10 +110,11 @@
   --soroe-bar-selected: var(--soroe-base-indigo-400);
   --soroe-button-bg: var(--soroe-base-gray-850);
   --soroe-button-border: var(--soroe-base-gray-750);
-  --soroe-switch-off: var(--soroe-base-gray-700);
+  --soroe-switch-off: var(--soroe-base-gray-500);
   --soroe-switch-on: var(--soroe-base-indigo-400);
+  --soroe-switch-knob: var(--soroe-base-gray-1000);
   --soroe-input-bg: var(--soroe-base-gray-850);
-  --soroe-input-border: var(--soroe-base-gray-750);
+  --soroe-input-border: var(--soroe-base-gray-500);
   --soroe-input-text: var(--soroe-base-gray-150);
   --soroe-code-comment: var(--soroe-base-gray-400);
   --soroe-code-string: var(--soroe-base-green-300);

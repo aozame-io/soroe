@@ -57,6 +57,7 @@ const ICONS = {
   check: '<path d="m3 8.5 3 3 7-7"/>',
   pass: '<circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.8 1.8 3.2-3.5"/>',
   fail: '<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>',
+  info: '<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.4M8 5.1v.1"/>',
   warn: '<path d="M8 2.2 14.2 13H1.8Z"/><path d="M8 6.5v3M8 11.3v.1"/>',
   added: '<path d="M8 4.5v7M4.5 8h7"/>',
   modified: '<circle cx="8" cy="8" r="2.5" fill="currentColor"/>',

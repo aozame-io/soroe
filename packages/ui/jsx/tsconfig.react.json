@@ -4,5 +4,12 @@
   "compilerOptions": {
     "customConditions": ["react"]
   },
-  "include": ["index.ts", "../tests/fixtures/*.tsx", "../../../types"]
+  "include": [
+    "index.ts",
+    "stories",
+    "react",
+    "react/.soroe/preview.ts",
+    "../tests/fixtures/*.tsx",
+    "../../../types"
+  ]
 }

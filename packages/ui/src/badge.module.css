@@ -53,3 +53,15 @@
 .dot.is-danger {
   background: var(--soroe-danger);
 }
+
+/* High contrast: backgrounds are not drawn */
+@media (forced-colors: active) {
+  .badge {
+    border: 1px solid CanvasText;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

@@ -12,6 +12,10 @@ const read = async (glob: string): Promise<Map<string, string>> => {
   );
 };
 const code = await read('**/*.ts');
+const jsx = join(src, '../jsx');
+/** Not the stories, the React catalog or what is installed. */
+const inJsx = await Array.fromAsync(new Bun.Glob('**/*.{ts,tsx}').scan({ cwd: jsx }));
+const components = inJsx.filter((file) => /^(?:lib\/)?\w+\.tsx?$/u.test(file));
 
 /** Without comments, which may show an example. */
 const bare = (text: string): string =>
@@ -30,35 +34,33 @@ test('imports only its own files, and keeps nothing and loads nothing', () => {
 });
 
 test('the JSX components take the framework only through #jsx, and the CSS and helpers from src/', async () => {
-  const dir = join(src, '../jsx');
-  const files = await Array.fromAsync(new Bun.Glob('*.{ts,tsx}').scan({ cwd: dir }));
   const texts = await Promise.all(
-    files
+    components
       .filter(
         (file) =>
           !file.startsWith('runtime.') && !['soroe.config.ts', 'preactPlugin.ts'].includes(file),
       )
-      .map(async (file) => [file, await Bun.file(join(dir, file)).text()] as const),
+      .map(async (file) => [file, await Bun.file(join(jsx, file)).text()] as const),
   );
   const wrong = texts.flatMap(([file, text]) =>
     [...text.matchAll(/from '(?<spec>[^']+)'/gu)]
       .map((m) => m.groups?.['spec'] ?? '')
       .filter(
         (spec) =>
-          !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:badge|dom|icons|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+          !/^(?:#jsx|\.\/\w+|\.\/lib\/\w+|\.\.\/\w+|\.\/\w+\.module\.css|(?:\.\.\/)+src\/(?:badge|dom|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
             spec,
           ),
       )
       .map((spec) => `${file}: ${spec}`),
   );
-  expect(texts.length).toBeGreaterThan(3);
+  expect(texts.length).toBeGreaterThan(20);
   expect(wrong).toEqual([]);
 });
 
 test('the JSX components say how they are compiled, whatever the tsconfig of the project', async () => {
-  const dir = join(src, '../jsx');
-  const files = await Array.fromAsync(new Bun.Glob('*.tsx').scan({ cwd: dir }));
-  const texts = await Promise.all(files.map((file) => Bun.file(join(dir, file)).text()));
+  const files = components.filter((file) => file.endsWith('.tsx'));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(jsx, file)).text()));
+  expect(texts.length).toBeGreaterThan(20);
   // Without the first, `"jsx": "react"` in the user's tsconfig still wins
   for (const text of texts)
     expect(text).toStartWith('/** @jsxRuntime automatic */\n/** @jsxImportSource #jsx */\n');

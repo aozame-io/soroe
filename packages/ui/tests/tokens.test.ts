@@ -41,8 +41,9 @@ function over(value: string, background: string): string {
     .map((n) => n.toString(16).padStart(2, '0'))
     .join('')}`;
 }
-function contrast(theme: Theme, fg: string, bg: string): number {
-  const surface = resolveToken(all[theme], '--soroe-surface');
+/** `on` is what lies under a color that lets it through. */
+function contrast(theme: Theme, fg: string, bg: string, on = '--soroe-surface'): number {
+  const surface = resolveToken(all[theme], on);
   const [a, b] = [fg, bg].map((n) => luminance(over(resolveToken(all[theme], n), surface)));
   return (Math.max(a ?? 0, b ?? 0) + 0.05) / (Math.min(a ?? 0, b ?? 0) + 0.05);
 }
@@ -61,12 +62,7 @@ describe('names', () => {
   test('each color of the light theme is set for the dark one too, unless it is the same there', () => {
     const [, light, dark] = parseBlocks(purpose);
     const same = [...(light?.vars.keys() ?? [])].filter((name) => dark?.vars.has(name) !== true);
-    expect(same).toEqual([
-      '--soroe-preview-bg',
-      '--soroe-switch-knob',
-      '--soroe-shadow-s',
-      '--soroe-backdrop',
-    ]);
+    expect(same).toEqual(['--soroe-preview-bg', '--soroe-shadow-s', '--soroe-backdrop']);
   });
 });
 
@@ -87,8 +83,10 @@ describe('sizes', () => {
 });
 
 const ON_SURFACES = ['--soroe-bg', '--soroe-surface', '--soroe-surface-hover'];
-const PAIRS: [string, string][] = [
-  ...['--soroe-text', '--soroe-text-muted', '--soroe-accent'].flatMap((fg) =>
+const SOFT = ['accent', 'danger', 'success', 'warning'].map((name) => `--soroe-${name}`);
+/** Text people read. AAA (WCAG 1.4.6) */
+const READ: [string, string][] = [
+  ...['--soroe-text', '--soroe-text-muted'].flatMap((fg) =>
     ON_SURFACES.map((bg): [string, string] => [fg, bg]),
   ),
   ...['--soroe-danger', '--soroe-success', '--soroe-warning'].flatMap((fg): [string, string][] => [
@@ -97,24 +95,60 @@ const PAIRS: [string, string][] = [
     [fg, `${fg}-soft`],
   ]),
   ...Object.keys(TOKENS.code).map((fg): [string, string] => [fg, '--soroe-surface']),
-  ['--soroe-accent', '--soroe-accent-soft'],
-  ['--soroe-on-accent', '--soroe-accent'],
+  ['--soroe-on-accent', '--soroe-danger'],
   ['--soroe-bar-text', '--soroe-bar-bg'],
-  ['--soroe-bar-selected', '--soroe-bar-bg'],
+  ['--soroe-bar-hover', '--soroe-bar-bg'],
   ['--soroe-input-text', '--soroe-input-bg'],
 ];
+/** Labels in the accent color, which is Soroe's own: links, the selected tab, the main button. AA */
+const ACCENT: [string, string][] = [
+  ...ON_SURFACES.map((bg): [string, string] => ['--soroe-accent', bg]),
+  ['--soroe-accent', '--soroe-accent-soft'],
+  ['--soroe-on-accent', '--soroe-accent'],
+  ['--soroe-bar-selected', '--soroe-bar-bg'],
+];
+/** What shows where a control is, or that it is on (WCAG 1.4.11), and the focus (2.4.13). */
+const PARTS: [string, string][] = [
+  ...ON_SURFACES.flatMap((bg): [string, string][] => [
+    ['--soroe-input-border', bg],
+    ['--soroe-switch-off', bg],
+    ['--soroe-switch-on', bg],
+    ['--soroe-accent', bg],
+  ]),
+  ['--soroe-switch-knob', '--soroe-switch-off'],
+  ['--soroe-switch-knob', '--soroe-switch-on'],
+];
 
-describe('contrast', () => {
-  test.each(THEMES)('text is readable in the %s theme (4.5:1)', (theme) => {
-    const low = PAIRS.map(([fg, bg]) => ({
-      pair: `${fg} on ${bg}`,
-      ratio: contrast(theme, fg, bg),
-    }))
-      .filter(({ ratio }) => ratio < 4.5)
+describe.each(THEMES)('contrast in the %s theme', (theme) => {
+  test.each([
+    ['text', 7, READ],
+    ['the accent color', 4.5, ACCENT],
+    ['parts of controls', 3, PARTS],
+  ] as const)('%s: %d:1', (_, least, pairs) => {
+    const low = pairs
+      .map(([fg, bg]) => ({ pair: `${fg} on ${bg}`, ratio: contrast(theme, fg, bg) }))
+      .filter(({ ratio }) => ratio < least)
       .map(({ pair, ratio }) => `${pair}: ${ratio.toFixed(2)}`);
     expect(low).toEqual([]);
   });
 });
+
+test.each(THEMES)(
+  'soft fills of the %s theme keep their text readable on the page and on surfaces',
+  (theme) => {
+    // Not on the hover color: a fill takes its place, it does not lie on it
+    const low = SOFT.flatMap((fg) =>
+      ['--soroe-bg', '--soroe-surface'].map((on) => ({
+        fg,
+        on,
+        ratio: contrast(theme, fg, `${fg}-soft`, on),
+      })),
+    )
+      .filter(({ fg, ratio }) => ratio < (fg === '--soroe-accent' ? 4.5 : 7))
+      .map(({ fg, on, ratio }) => `${fg} on its fill on ${on}: ${ratio.toFixed(2)}`);
+    expect(low).toEqual([]);
+  },
+);
 
 test.each(THEMES)('the %s theme of `@soroe/soroe/theming` has the same values', (theme) => {
   const vars = create({ base: theme });

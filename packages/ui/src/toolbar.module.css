@@ -50,3 +50,19 @@
   margin: 0 var(--soroe-space-s);
   background: var(--soroe-border);
 }
+
+/* High contrast: backgrounds are not drawn */
+@media (forced-colors: active) {
+  .tool.is-active,
+  .tool[aria-pressed="true"] {
+    color: HighlightText;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .tool:disabled,
+  .tool[aria-disabled="true"] {
+    color: GrayText;
+    opacity: 1;
+  }
+}
