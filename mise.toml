@@ -306,6 +306,21 @@ description = "README と docs/ の画面（docs/images/*.png）を撮り直す�
 depends = ["setup"]
 run = "bun scripts/screenshots.ts"
 
+[tasks."site:dev"]
+description = "ドキュメントサイト（site/。docs/ を VitePress で表示）を開く。例のカタログは入らない"
+depends = ["setup"]
+run = "bunx --bun vitepress dev site"
+
+[tasks."site:build"]
+description = "ドキュメントサイトと、載せる例のカタログ（site/meta.ts の DEMOS）を site/.vitepress/dist にビルドする。切れたリンクと目次に無いページで落ちる"
+depends = ["setup"]
+run = "bun scripts/site.ts"
+
+[tasks."site:preview"]
+description = "ビルド済みのサイトを配信する（http://localhost:4173/soroe/）"
+depends = ["setup"]
+run = "bunx --bun vitepress preview site"
+
 [tasks."test:docs"]
 description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
 depends = ["setup"]

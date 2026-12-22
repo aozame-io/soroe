@@ -1,0 +1,32 @@
+/** サイトの置き場所と、載せる例のカタログ。VitePress の設定と scripts/site.ts の両方が読む。 */
+
+export const REPO = 'https://github.com/aozame-io/soroe';
+
+/**
+ * 公開先。独自ドメインに移すときはここと、docs/examples.md・README.md の URL を書き換える
+ * （ドメインの直下に置くなら BASE は自動で `/` になる）。
+ */
+export const SITE = 'https://aozame-io.github.io/soroe/';
+
+/** サイトを置くパス（`/soroe/`）。VitePress の base */
+export const BASE = new URL(SITE).pathname;
+
+/** 例のカタログを置くフォルダ。`<SITE>demo/<名前>/` で開く */
+export const DEMO_DIR = 'demo';
+
+/** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */
+export const DEMOS: Record<string, string> = {
+  react: 'examples/apps/react',
+  preact: 'examples/apps/preact',
+  vue: 'examples/apps/vue',
+  svelte: 'examples/apps/svelte',
+  lit: 'examples/apps/lit',
+  hono: 'examples/apps/hono',
+  html: 'examples/apps/html',
+  nextjs: 'examples/nextjs',
+  nuxt: 'examples/nuxt',
+  sveltekit: 'examples/sveltekit',
+  astro: 'examples/astro',
+  tailwind: 'examples/tailwind',
+  addons: 'examples/react',
+};

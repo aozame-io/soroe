@@ -1,5 +1,7 @@
 # Soroe documentation
 
+These pages are also a website: <https://aozame-io.github.io/soroe/>.
+
 Soroe is a Bun-native workshop for building, documenting and testing UI components in isolation.
 It reads Component Story Format files, so stories written for Storybook work with few or no changes.
 
@@ -10,6 +12,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [What's new](./whats-new.md): what the current source has that 0.0.2 on npm does not
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
+- [Live examples](./examples.md)
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
   [Preact](./get-started/frameworks/preact.md), [Vue](./get-started/frameworks/vue.md),
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),

@@ -112,6 +112,8 @@ jobs:
       - run: mise run lint:unused
       - run: mise run typecheck
       - run: mise run build
+      # 公開するサイト（ドキュメントと例のカタログ）。切れたリンクもここで落ちる
+      - run: mise run site:build
 
   test:
     name: テスト（カバレッジ込み・npm / pnpm / yarn での導入）

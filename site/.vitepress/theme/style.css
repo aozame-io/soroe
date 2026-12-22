@@ -1,0 +1,51 @@
+/* 色はカタログの画面（src/client/manager/styles.css）の --accent に合わせる */
+:root {
+  --vp-c-brand-1: #4a4ac4;
+  --vp-c-brand-2: #5b5bd6;
+  --vp-c-brand-3: #5b5bd6;
+  --vp-c-brand-soft: rgb(91 91 214 / 14%);
+}
+
+.dark {
+  --vp-c-brand-1: #a9a9f5;
+  --vp-c-brand-2: #8f8ff0;
+  --vp-c-brand-3: #5b5bd6;
+  --vp-c-brand-soft: rgb(143 143 240 / 18%);
+}
+
+.soroe-shot {
+  position: relative;
+  display: block;
+  max-width: 1152px;
+  margin: 0 24px 56px;
+}
+
+.soroe-shot img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+}
+
+.soroe-shot-label {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #5b5bd6;
+  border-radius: 20px;
+}
+
+.dark .soroe-shot-light,
+html:not(.dark) .soroe-shot-dark {
+  display: none;
+}
+
+@media (width >= 1248px) {
+  .soroe-shot {
+    margin-inline: auto;
+  }
+}

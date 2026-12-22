@@ -7,7 +7,8 @@ const meta = {
   tags: ['autodocs'],
   title: 'Products/ProductCard',
   component: ProductCard,
-  args: { id: 'mug', name: 'ロゴ入りマグカップ', price: 1800, image: '/logo.svg' },
+  // カタログをサブパスに置いても画像が出るよう、public/ のファイルを相対パスで渡す
+  args: { id: 'mug', name: 'ロゴ入りマグカップ', price: 1800, image: './logo.svg' },
 } satisfies Meta<typeof ProductCard>;
 
 export default meta;

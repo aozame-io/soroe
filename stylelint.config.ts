@@ -9,7 +9,12 @@ import type { Config } from 'stylelint';
 export default {
   extends: ['stylelint-config-standard', 'stylelint-config-recess-order'],
   // ビルドしたもの（.gitignore と同じ）は見ない
-  ignoreFiles: ['**/node_modules/**', '**/catalog-static/**', 'coverage/**'],
+  ignoreFiles: [
+    '**/node_modules/**',
+    '**/catalog-static/**',
+    'coverage/**',
+    'site/.vitepress/{cache,dist}/**',
+  ],
   reportNeedlessDisables: true,
   reportInvalidScopeDisables: true,
   reportDescriptionlessDisables: true,

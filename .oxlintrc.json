@@ -38,6 +38,8 @@
     "**/coverage",
     "e2e/.hmr",
     "e2e/.out",
+    "site/.vitepress/cache",
+    "site/.vitepress/dist",
     "test-results",
     "playwright-report",
     // msw の生成物（npx msw init）。手で直さない
