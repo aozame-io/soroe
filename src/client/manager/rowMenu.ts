@@ -128,7 +128,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
           it.run();
         },
       },
-      icon(it.icon, 14),
+      icon(it.icon, 16),
       h('span', { class: 'soroe-menu-title' }, it.title),
       it.keys === undefined ? null : h('kbd', null, it.keys),
     ),
@@ -195,7 +195,7 @@ export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLEleme
       'aria-expanded': 'false',
       onClick: () => openers.get(button)?.('pointer'),
     },
-    icon('ellipsis', 14),
+    icon('ellipsis', 16),
   );
   openers.set(button, (by) => open(app, n, isRoot, button, by));
   return button;

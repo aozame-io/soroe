@@ -59,7 +59,7 @@ function about(): Node {
           target: '_blank',
           rel: 'noreferrer',
         },
-        icon('docs', 14),
+        icon('docs', 16),
         t('Documentation'),
       ),
     ),

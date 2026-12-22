@@ -187,7 +187,7 @@ function panelContent(
             disabled: same(state.tagFilters, defaults),
             onClick: () => change(defaults),
           },
-          icon('reset', 14),
+          icon('reset', 16),
         )
       : null,
   );

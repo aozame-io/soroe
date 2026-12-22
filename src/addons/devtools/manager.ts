@@ -188,7 +188,7 @@ function ConsolePanel(api: API): HTMLElement {
       'div',
       { class: 'soroe-actions-head' },
       h('span', { class: 'soroe-muted' }, t('{n} messages', { n: lines.length })),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), t('Clear')),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 16), t('Clear')),
     ),
     h(
       'ol',

@@ -19,7 +19,7 @@ const MENU_CSS = `
 #${MENU_ID} li>:not(ul){display:flex;align-items:center;gap:8px;padding:8px;margin:0;border-radius:4px}
 #${MENU_ID} button{width:100%;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 #${MENU_ID} button:hover{background:rgb(2 156 253/7%);color:#029cfd}
-#${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:16px}
+#${MENU_ID} code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:16px}
 #${MENU_ID} svg{flex-shrink:0;color:#73828c}
 #${MENU_ID} .menu-list{border-top:1px solid rgb(38 85 115/15%)}
 #${MENU_ID} .menu-list>li:not(:last-child){padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid rgb(38 85 115/15%)}

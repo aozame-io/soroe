@@ -40,7 +40,7 @@ export function refLoginBlocks(onSignedIn: () => void): HTMLElement[] {
       h(
         'button',
         { class: 'soroe-btn', onClick: () => signIn(ref.id, loginUrl, onSignedIn) },
-        icon(LOCK, 14),
+        icon(LOCK, 16),
         t('Sign in'),
       ),
     ),

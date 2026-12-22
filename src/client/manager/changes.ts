@@ -110,14 +110,14 @@ export function renderChangesButton(app: App): void {
           else set({ included: [...others(included), NEW, MOD], excluded: others(excluded) });
         },
       },
-      icon('modified', 14),
+      icon('modified', 16),
       label,
     ),
     active
       ? h(
           'button',
           { class: 'soroe-tool', title: t('Clear'), 'aria-label': t('Clear'), onClick: clear },
-          icon('reset', 14),
+          icon('reset', 16),
         )
       : '',
   );

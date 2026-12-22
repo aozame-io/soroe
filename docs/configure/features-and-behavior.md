@@ -7,7 +7,7 @@ are Storybook's.
 import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
-  navSize: 260,
+  navSize: 320,
   bottomPanelHeight: 300,
   rightPanelWidth: 400,
   panelPosition: 'right',

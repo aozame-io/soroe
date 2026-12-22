@@ -20,7 +20,7 @@ const TOOLTIP_STYLE = styleText({
   background: 'var(--surface, Canvas)',
   color: 'var(--text, CanvasText)',
   boxShadow: '0 2px 10px #0003',
-  font: '13px/1.5 system-ui, sans-serif',
+  font: '14px/1.5 system-ui, sans-serif',
   textAlign: 'start',
   whiteSpace: 'normal',
 });
@@ -113,7 +113,7 @@ export function renderBadge(badge: Badge, context: BadgeContext, compact = false
     flexShrink: 0,
     border: 'none',
     fontFamily: 'inherit',
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: '12px',
     fontWeight: 700,
     borderRadius: '3em',
