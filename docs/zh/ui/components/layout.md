@@ -93,8 +93,8 @@ export default function Icons() {
 
 - 图标的颜色与周围文字相同，对屏幕阅读器没有名称。名称来自旁边的文字，或 `IconButton` 的 `label`
 - 要使用自己的图标，请传入 `{ svg }`：16×16 的 `<svg>` 内部的内容，用线条绘制。它会原样进入页面，所以绝不要放入来自用户的内容
-- 所有内置图标都在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中。它们是为 Soroe 的界面绘制的，所以缺少许多常见图标
+- 所有内置图标都在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中。它们是为 Soroe 的界面绘制的，所以常见图标请使用 [`@soroe/icons`](../icons.md)
 
 <!-- props: Icon -->
 
-<!-- translated from: 8841458dfc02 -->
+<!-- translated from: cd7de718bddf -->

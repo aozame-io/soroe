@@ -97,8 +97,8 @@ export default function Icons() {
 - 自分のアイコンは `{ svg }` で渡します。16×16 の `<svg>` の中身を、線で描いたものです。そのままページに入るので、使う人が書いた
   ものは絶対に入れないでください
 - 入っているアイコンは、すべて [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)で見られます。Soroe の画面のために描いたものなので、
-  よくあるアイコンでも無いものが多くあります
+  よくあるアイコンは [`@soroe/icons`](../icons.md) から使ってください
 
 <!-- props: Icon -->
 
-<!-- translated from: 8841458dfc02 -->
+<!-- translated from: cd7de718bddf -->

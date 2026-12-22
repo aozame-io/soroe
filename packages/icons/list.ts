@@ -16,7 +16,8 @@ export type ListedIcon = {
 const paths = new Map(Object.entries(drawings));
 
 export async function listIcons(): Promise<ListedIcon[]> {
-  const source = await Bun.file(join(import.meta.dir, 'src/icons.ts')).text();
+  // `dirname`, not `dir`: Vite, which bundles this for the site, knows only that one
+  const source = await Bun.file(join(import.meta.dirname, 'src/icons.ts')).text();
   let group = '';
   const icons: ListedIcon[] = [];
   const parts =

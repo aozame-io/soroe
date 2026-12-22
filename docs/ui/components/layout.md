@@ -97,6 +97,6 @@ export default function Icons() {
 - An icon has the color of the text around it, and no name for screen readers. The text beside it gives the name, or the `label` of an `IconButton`
 - For your own, pass `{ svg }`: what is inside of an `<svg>` of 16×16, drawn with lines. It goes into the page as it is, so never
   put anything in it that comes from a user
-- All built-in icons are in the [Soroe UI catalog](https://aozame-io.github.io/soroe/demo/ui/). They were drawn for the screens of Soroe, so many everyday ones are missing
+- All built-in icons are in the [Soroe UI catalog](https://aozame-io.github.io/soroe/demo/ui/). They were drawn for the screens of Soroe, so for everyday ones take [`@soroe/icons`](../icons.md)
 
 <!-- props: Icon -->

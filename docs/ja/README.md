@@ -134,6 +134,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [インストール](./ui/install.md)
 - [テーマ](./ui/theming.md)
 - [フォーム](./ui/forms.md)
+- [アイコン](./ui/icons.md)
 - [言語と国](./ui/languages.md)
 - [アクセシビリティ](./ui/accessibility.md)
 - [部品の一覧](./ui/components/index.md): [ボタン](./ui/components/buttons.md)、
