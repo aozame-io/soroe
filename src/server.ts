@@ -18,7 +18,8 @@ import { MOCKS_ENV } from './mocking/modules';
 import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
 import { reviewRoutes, type ReviewMessage } from './review/routes';
 import { SAVE_STORY_ENDPOINT, saveStoryHandler } from './saveStory/endpoint';
-import { htmlBundle, listen } from './serverParts';
+import { serverLink } from './serverChannel';
+import { htmlBundle, listen, SOCKET_DATA, type SocketData } from './serverParts';
 import { staticFile } from './staticDirs';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
@@ -34,7 +35,7 @@ export type DevServerOptions = ConfigOverrides & {
 
 export type DevServer = {
   url: string;
-  server: Server<undefined>;
+  server: Server<SocketData>;
   close: () => Promise<void>;
   /** Problems of the first index (`--smoke-test` fails on them). */
   errors: string[];
@@ -76,15 +77,19 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   let indexErrors = first.errors;
   const iframePath = await writeDevIframeHtml(config, files);
   const iframe = htmlBundle(await import(iframePath));
-  const manager = await devManager(config);
+  const token = crypto.randomUUID();
+  const manager = await devManager(config, token);
   const preview = previewPage(() => config);
 
-  const manifests = manifestRoutes(() => ({ config, index, ready: pending?.promise }));
-  const sockets = new Set<ServerWebSocket>();
+  const manifests = manifestRoutes(() => ({ config, index, ready: pending?.promise, host }));
+  const sockets = new Set<ServerWebSocket<SocketData>>();
   const broadcast = (msg: ReloadMessage): void => {
     const data = JSON.stringify(msg);
     for (const ws of sockets) ws.send(data);
   };
+  // the channel and the statuses shared with the open pages (addons' `experimental_serverChannel`)
+  const link = serverLink(sockets);
+  await Promise.all(config.addons.flatMap((addon) => addon.serverChannel?.(link.channel) ?? []));
   // the curated review of `soroe tools review create`, shown on the manager's review page
   const review = reviewRoutes(async () => {
     await pending?.promise;
@@ -135,7 +140,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
       async fetch(req, srv) {
         const url = new URL(req.url);
         if (url.pathname === '/__soroe/ws') {
-          return srv.upgrade(req, { data: undefined })
+          const trusted = url.searchParams.get('token') === token;
+          return srv.upgrade(req, { data: { trusted } })
             ? undefined
             : new Response('Upgrade failed', { status: 400 });
         }
@@ -153,16 +159,18 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         );
       },
       websocket: {
+        data: SOCKET_DATA,
         open(ws) {
           sockets.add(ws);
           if (indexErrors.length > 0)
             ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
+          link.open(ws);
         },
         close(ws) {
           sockets.delete(ws);
         },
-        message() {
-          // The manager never sends anything; the socket is one-way.
+        message(ws, data) {
+          if (ws.data.trusted) link.message(ws, String(data));
         },
       },
     });
@@ -283,6 +291,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     async close() {
       watcher.close();
       changes.close();
+      link.close();
       clearTimeout(timer);
       await server.stop(true);
     },

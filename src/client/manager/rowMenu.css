@@ -1,0 +1,46 @@
+/* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */
+.soroe-row {
+  position: relative;
+}
+
+.soroe-row-menu-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  color: var(--muted);
+  background: var(--surface-2);
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.soroe-row-menu-button:hover {
+  color: var(--accent);
+}
+
+.soroe-row-menu-button:focus-visible,
+.soroe-row-menu-button[aria-expanded="true"],
+.soroe-row:hover > .soroe-row-menu-button {
+  opacity: 1;
+}
+
+/* room for the button left of the status icons and the toggle of a story's tests */
+.soroe-node:has(> .soroe-status, > .soroe-statuses) + .soroe-row-menu-button {
+  right: 26px;
+}
+
+.soroe-node:has(> .soroe-statuses) + .soroe-row-menu-button {
+  right: 42px;
+}
+
+.soroe-row:has(> .soroe-test-toggle) > .soroe-row-menu-button {
+  right: 28px;
+}
+
+.soroe-row-menu {
+  position: fixed;
+  z-index: 40;
+  width: max-content;
+}

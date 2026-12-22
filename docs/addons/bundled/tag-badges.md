@@ -91,8 +91,43 @@ The sidebar badges come from the `renderLabel` and `renderAriaLabel` sidebar opt
 sets unless your manager file sets its own `renderLabel`. Call the addon's `renderLabel` /
 `renderAriaLabel` from `manager-helpers` inside yours to keep the badges.
 
+## Tooltips
+
+A badge with a `tooltip` is a button in the toolbar and in MDX pages. A string shows while the badge is
+hovered or focused. An object opens with a click: `title`, `desc` and `links`, a list of
+`{ title, href?, onClick? }`. Sidebar badges have no tooltip.
+
+```ts nocheck
+tooltip: {
+  title: 'Design status',
+  desc: 'Where the design stands',
+  links: [{ title: 'Open the board', href: 'https://example.com/board' }],
+}
+```
+
+## In MDX pages
+
+`MDXBadges` shows the badges for the tags of a stories file or of a story, and `CustomBadge` a badge of
+your own:
+
+```mdx file=src/components/Button.mdx
+import { Meta } from '@soroe/soroe/blocks';
+import { CustomBadge, MDXBadges } from '@soroe/soroe/addons/tag-badges/manager-helpers';
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button <MDXBadges of={ButtonStories} />
+
+## Legacy <MDXBadges of={ButtonStories.Legacy} />
+
+<CustomBadge text="Draft" style="turquoise" />
+```
+
+Without `of`, `MDXBadges` takes the file the page is attached to. The `mdx` condition of `display` takes
+`component` (a stories file) and `story`. The badges come from the catalog UI, which has the config:
+a page opened on its own (`iframe.html`) shows none, and a link with only an `onClick` is left out.
+
 ## Not yet supported
 
-- The `MDXBadges` and `CustomBadge` blocks for MDX pages.
-- Links in tooltips: tooltips show their title and description as plain text.
 - `tagBadgesOptions.legacyTagIntersection: false`: components always get the shared tags.

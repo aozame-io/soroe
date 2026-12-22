@@ -2,6 +2,7 @@
  * Toolsets for AI agents: named tools with typed arguments that print Markdown (or JSON data).
  * The `soroe tools` command runs them; their names follow Storybook 11's `storybook tools`.
  */
+import type { Ref } from '../refs';
 import type { StoryIndex } from '../types';
 import type { StoryGraph } from './graph';
 import type { Catalog } from './load';
@@ -40,6 +41,8 @@ export type ToolContext = {
   catalog: () => Promise<Catalog>;
   /** The project's stories and their imports. */
   project: () => Promise<Project>;
+  /** The catalogs this one composes (none when left out). */
+  refs?: (() => Promise<Ref[]>) | undefined;
   /** How the output names a tool: `bunx soroe tools docs show` on the command line. */
   ref: (toolset: string, tool: string) => string;
   /** How the output shows a call of a tool with arguments. */
@@ -56,6 +59,8 @@ export type Tool = {
   title: string;
   description: (ref: ToolContext['ref']) => string;
   args: Record<string, ArgSpec>;
+  /** More arguments, only for a catalog that composes others (`refs`). */
+  composedArgs?: Record<string, ArgSpec>;
   /** The array argument that bare words on the command line go to (`test run Button.stories`). */
   positional?: string | undefined;
   /** It talks to the running dev server (the CLI help says so). */
@@ -64,6 +69,12 @@ export type Tool = {
 };
 
 export type Toolset = { id: string; description: string; tools: Tool[] };
+
+/** The tool with the arguments it takes in a catalog that composes others. */
+export const withComposedArgs = (tool: Tool): Tool => ({
+  ...tool,
+  args: { ...tool.args, ...tool.composedArgs },
+});
 
 /** Problems with the arguments of a call, one line each; empty when they are fine. */
 export function argProblems(tool: Tool, input: Record<string, unknown>): string[] {

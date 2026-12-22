@@ -4,6 +4,7 @@
  */
 import { isRecord } from '../guards';
 import { docsSummary } from '../manifest/text';
+import { privateNotice, type Listing } from './docsSources';
 import type { Catalog, Component, DocEntry, Story } from './load';
 
 /** Stories with code shown in full by `docs show`; the others are listed by name and id. */
@@ -185,21 +186,50 @@ export function formatStory(c: Component, s: Story): string {
   return out.join('\n').trim();
 }
 
-/** `docs list`: every component (and its stories, when asked) and docs page, with its id. */
-export function formatList(catalog: Catalog, withStoryIds: boolean): string {
-  if (catalog.components.length === 0 && catalog.docs.length === 0)
-    return 'No components or docs entries found. A component is listed here once it has a story.';
-  const out = ['# Components', ''];
-  for (const c of catalog.components) {
+const NO_ENTRIES =
+  'No components or docs entries found. A component is listed here once it has a story.';
+
+function componentLines(components: Component[], withStoryIds: boolean): string[] {
+  return components.flatMap((c) => {
     const short = shortText(c);
-    out.push(`- ${c.name} (${c.id})${short === undefined ? '' : `: ${short}`}`);
-    if (withStoryIds)
-      for (const s of c.stories) out.push(`  - ${s.name}${s.id === undefined ? '' : ` (${s.id})`}`);
-  }
-  out.push('', '# Docs', '');
-  for (const d of catalog.docs) {
+    const line = `- ${c.name} (${c.id})${short === undefined ? '' : `: ${short}`}`;
+    if (!withStoryIds) return [line];
+    return [
+      line,
+      ...c.stories.map((s) => `  - ${s.name}${s.id === undefined ? '' : ` (${s.id})`}`),
+    ];
+  });
+}
+
+const docLines = (docs: DocEntry[]): string[] =>
+  docs.map((d) => {
     const short = d.summary ?? docsSummary(d.content ?? '');
-    out.push(`- ${d.title ?? d.name} (${d.id})${short === undefined ? '' : `: ${short}`}`);
-  }
+    return `- ${d.title ?? d.name} (${d.id})${short === undefined ? '' : `: ${short}`}`;
+  });
+
+/** `docs list`: every component (and its stories, when asked) and docs page, with its id. */
+export function formatList({ components, docs }: Catalog, withStoryIds: boolean): string {
+  if (components.length === 0 && docs.length === 0) return NO_ENTRIES;
+  const own = ['# Components', '', ...componentLines(components, withStoryIds)];
+  return [...own, '', '# Docs', '', ...docLines(docs)].join('\n').trim();
+}
+
+const section = (title: string, lines: string[]): string[] =>
+  lines.length === 0 ? [] : [`## ${title}`, '', ...lines, ''];
+
+/** `docs list` of a catalog that composes others: the same for each source, under its title and id. */
+export function formatSources(listings: Listing[], withStoryIds: boolean): string {
+  const out = listings.flatMap((listing) => {
+    const head = [`# ${listing.source.title}`, `id: ${listing.source.id}`, ''];
+    if ('error' in listing) return [...head, `error: ${listing.error}`, ''];
+    if ('privateAt' in listing) return [...head, privateNotice(listing.privateAt), ''];
+    const { components, docs } = listing.catalog;
+    if (components.length === 0 && docs.length === 0) return [...head, NO_ENTRIES, ''];
+    return [
+      ...head,
+      ...section('Components', componentLines(components, withStoryIds)),
+      ...section('Docs', docLines(docs)),
+    ];
+  });
   return out.join('\n').trim();
 }

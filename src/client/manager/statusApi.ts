@@ -21,6 +21,8 @@ import { listen, send } from './registry';
 const shared = createSharedStatuses();
 const { fullStatusStore, getStatusStoreByTypeId } = createStatusStore(shared);
 
+const KEPT = new Set([CHANGE_DETECTION_STATUS_TYPE_ID, REVIEW_STATUS_TYPE_ID]);
+
 /** Filter panel order, as Storybook's: change detection, then the review. */
 const FILTERED: StatusValue[] = [
   'status-value:new',
@@ -93,16 +95,31 @@ export function connectStatuses(changed: () => void): void {
       changed();
     });
   });
-  shared.onLocalChange((statuses) => {
-    send(STATUS_STATE_EVENT, [statuses]);
+  shared.onStateChange((statuses, _previous, source) => {
+    if (source !== 'preview') send(STATUS_STATE_EVENT, [statuses]);
   });
   listen(STATUS_STATE_EVENT, (statuses: unknown) => {
-    shared.setState(toStatuses(statuses), true);
+    shared.setState(toStatuses(statuses), 'preview');
   });
   listen(STATUS_REQUEST_EVENT, () => {
     send(STATUS_STATE_EVENT, [shared.getState()]);
   });
 }
+
+/** Storybook's `api.clearStatuses()`: drops what tests and addons reported (git changes and reviews stay). */
+export function clearStatuses(): void {
+  shared.setState((state) =>
+    Object.fromEntries(
+      Object.entries(state).map(([id, byType]) => [
+        id,
+        Object.fromEntries(Object.entries(byType).filter(([typeId]) => KEPT.has(typeId))),
+      ]),
+    ),
+  );
+}
+
+/** The manager's copy, for the sync with the dev server (./devServer.ts). */
+export const sharedStatuses = shared;
 
 /** Storybook's `experimental_getStatusStore(typeId)`: statuses of one addon or tool. */
 export const experimental_getStatusStore = getStatusStoreByTypeId;

@@ -23,20 +23,22 @@ test.describe('manager', () => {
     });
 
     test('orders entries by storySort', async ({ catalog }) => {
-      const top = catalog.page.locator('.soroe-tree > li > .soroe-node > span:last-child');
+      const top = catalog.page.locator(
+        '.soroe-tree > li > .soroe-row > .soroe-node > span:last-child',
+      );
       // `*` keeps the file order (method "configure"): Patterns (src/) before Guides (docs/)
       await expect(top).toHaveText(['Introduction', 'Components', 'Patterns', 'Guides']);
       const components = catalog.page.locator(
-        '.soroe-tree > li:nth-child(2) > ul > li > .soroe-node > span:last-child',
+        '.soroe-tree > li:nth-child(2) > ul > li > .soroe-row > .soroe-node > span:last-child',
       );
       await expect(components.first()).toHaveText('Button');
     });
 
     test('collapses and expands a component', async ({ catalog }) => {
       const badge = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .soroe-node', { hasText: /^Badge$/u }),
+        has: catalog.page.locator(':scope > .soroe-row > .soroe-node', { hasText: /^Badge$/u }),
       });
-      const toggle = badge.locator(':scope > .soroe-node');
+      const toggle = badge.locator(':scope > .soroe-row > .soroe-node');
       await expect(badge).toHaveAttribute('aria-expanded', 'false');
       await toggle.click();
       await expect(badge).toHaveAttribute('aria-expanded', 'true');
@@ -47,9 +49,9 @@ test.describe('manager', () => {
 
     test('collapses the component that holds the selected story', async ({ catalog }) => {
       const button = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .soroe-node', { hasText: /^Button$/u }),
+        has: catalog.page.locator(':scope > .soroe-row > .soroe-node', { hasText: /^Button$/u }),
       });
-      await button.locator(':scope > .soroe-node').click();
+      await button.locator(':scope > .soroe-row > .soroe-node').click();
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();

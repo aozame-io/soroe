@@ -86,10 +86,10 @@ describe('status store', () => {
   test('remote changes are not reported as local ones', () => {
     const shared = createSharedStatuses();
     const local: number[] = [];
-    shared.onLocalChange((s) => {
-      local.push(Object.keys(s).length);
+    shared.onStateChange((s, _before, source) => {
+      if (source === undefined) local.push(Object.keys(s).length);
     });
-    shared.setState({ 'a--b': {} }, true);
+    shared.setState({ 'a--b': {} }, 'preview');
     shared.setState((s) => ({ ...s, 'a--c': {} }));
     expect(local).toEqual([2]);
   });

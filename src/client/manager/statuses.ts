@@ -31,12 +31,17 @@ export function statusesParam(): string | undefined {
 const statusValuesOf = (id: string, all = fullStatusStore.getAll()): StatusValue[] =>
   Object.values(all[id] ?? {}).map((s) => s.value);
 
-/** Storybook's rule: one of the included values (if any), and none of the excluded ones. */
+/**
+ * Storybook's rule: one of the included values (if any), and none of the excluded ones. The error
+ * and warning buttons at the bottom of the sidebar narrow that down further.
+ */
 export function matchesStatuses(e: IndexEntry): boolean {
-  const { included, excluded } = state.statusFilters;
-  if (included.length + excluded.length === 0) return true;
+  const { statusFilters, testFilters } = state;
+  const { included, excluded } = statusFilters;
+  if (included.length + excluded.length + testFilters.size === 0) return true;
   const values = statusValuesOf(e.id);
   return (
+    (testFilters.size === 0 || values.some((v) => testFilters.has(v))) &&
     (included.length === 0 || included.some((v) => values.includes(v))) &&
     excluded.every((v) => !values.includes(v))
   );
