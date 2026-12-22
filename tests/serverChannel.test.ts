@@ -134,10 +134,11 @@ describe('in the dev server', () => {
 
   test("the sidebar's test widget talks to the server on the same socket", async () => {
     const [one, two] = [await connect(), await connect()];
-    const before = two.of('tests').length;
+    // つないだときに届く今の状態を待ってから数える
+    const first = await two.wait('tests');
     one.send({ type: 'nobody', action: 'config' });
     one.send({ type: 'tests', action: 'config', config: { coverage: true, a11y: false } });
-    const messages = await two.wait('tests', before + 1);
+    const messages = await two.wait('tests', first.length + 1);
     expect(messages.at(-1)).toMatchObject({
       state: { config: { coverage: true, a11y: false } },
     });

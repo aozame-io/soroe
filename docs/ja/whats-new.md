@@ -19,13 +19,26 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-- [ドキュメントページのコントロール](./writing-docs/autodocs.md#args-table): 説明を読みながら、その場で最初のストーリーの args を
-  変えられる。MDX の `<Controls>` ブロックでも使える
-- アクセシビリティパネルの、[合格と要確認の一覧](./writing-tests/accessibility-testing.md#seeing-the-problem)
-- ビューポートツールの[端末の一覧](./essentials/viewport.md#device-lists)
-- 単体テストで使う [`Story.run()`](./api/portable-stories.md#running-a-story)。ローダーと、完全な play のコンテキストに対応する
-- [非公開のカタログ](./sharing/composition.md#private-catalogs)。サイドバーにサインインのボタンが付く
-- `storybook-addon-rtl` にあたる [RTL アドオン](./addons/bundled/rtl.md)
+## 0.1.0-alpha.3 {#010-alpha3}
+
+0.1.0-alpha.2 から変わったもの:
+
+### カタログの画面 {#the-catalogs-ui}
+
+- 文字とアイコンが大きくなり、サイドバーが広くなった
+- 背景やビューポートなど、ツールバーの一覧が 1 つずつのボタンになり、キーボードでも操作できる
+- 狭いウィンドウでは、[サイドバーが閉じた状態で始まる](./get-started/browse-stories.md#sidebar)。開くボタンはいつも表示される
+- 大きなカタログで、サイドバーの開閉と選択が速くなった。キーボードのフォーカスも外れない
+- [グループの無いタイトル](./configure/sidebar-and-urls.md#roots)が、サイドバーの先頭に並ぶ
+- 検索の対象がタイトルとストーリー名だけになり、タグには当たらない。`Forms/Button` と書いたままでも見つかる
+
+### 直したもの {#fixed}
+
+- [URL の args](./writing-stories/args.md#args-in-the-url) の型が変わらない。globals も、リンクに書いていない値がそのまま残る
+- 消した args が、再マウントやファイルの保存で戻らない
+- ロケールのメニューと [`parameters.pseudo`](./addons/bundled/pseudo-states.md) が、ドキュメントページでも効く
+- `export const 通常` のように、export 名が ASCII でないストーリーの `name`、`tags`、`play` が効く
+- index ファイル経由で import したコンポーネントの説明が、args の表に出る
 
 ## 0.1.0-alpha.2 {#010-alpha2}
 
@@ -41,6 +54,13 @@ npm view @soroe/soroe dist-tags
 - Nuxt: [プロジェクト自身の `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)。モジュール、レイヤー、自動インポートも使える
 - [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
   動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
+- [ドキュメントページのコントロール](./writing-docs/autodocs.md#args-table): 説明を読みながら、その場で最初のストーリーの args を
+  変えられる。MDX の `<Controls>` ブロックでも使える
+- アクセシビリティパネルの、[合格と要確認の一覧](./writing-tests/accessibility-testing.md#seeing-the-problem)
+- ビューポートツールの[端末の一覧](./essentials/viewport.md#device-lists)
+- 単体テストで使う [`Story.run()`](./api/portable-stories.md#running-a-story)。ローダーと、完全な play のコンテキストに対応する
+- [非公開のカタログ](./sharing/composition.md#private-catalogs)。サイドバーにサインインのボタンが付く
+- `storybook-addon-rtl` にあたる [RTL アドオン](./addons/bundled/rtl.md)
 
 ## 0.1.0-alpha.1 {#010-alpha1}
 
@@ -89,4 +109,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 47b7ce50af4b -->
+<!-- translated from: b7315b9e9d47 -->
