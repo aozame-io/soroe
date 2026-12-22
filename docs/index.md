@@ -11,8 +11,9 @@ hero:
       text: Get started
       link: /get-started/
     - theme: alt
-      text: Live examples
-      link: /examples
+      text: Open the showcase
+      link: /demo/showcase/
+      target: _self
     - theme: alt
       text: Migrate from Storybook
       link: /migration

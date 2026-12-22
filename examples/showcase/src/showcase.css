@@ -1,0 +1,377 @@
+/* Tokens and styles of the coffee shop. Brand: <html data-brand>, light / dark: body.dark (the dark-mode addon). */
+:root {
+  --brand: #5b5bd6;
+  --brand-strong: #4141b0;
+  --brand-soft: #ecebfb;
+}
+
+:root[data-brand="forest"] {
+  --brand: #1f7a4d;
+  --brand-strong: #145c38;
+  --brand-soft: #e3f3ea;
+}
+
+:root[data-brand="sunset"] {
+  --brand: #b8420f;
+  --brand-strong: #8f3009;
+  --brand-soft: #fdeadf;
+}
+
+body {
+  --page: #fff;
+  --text: #1c1e26;
+  --muted: #5b6170;
+  --line: #dfe2e8;
+  --surface: #f6f7f9;
+  --danger: #b42318;
+  --link: var(--brand-strong);
+}
+
+body.dark {
+  --page: #15171d;
+  --text: #eceef3;
+  --muted: #a9b0bf;
+  --line: #363b47;
+  --surface: #20242d;
+  --danger: #ffb4ab;
+  --link: #c7c9ff;
+
+  background: var(--page);
+}
+
+/* The docs pages turn dark too */
+body.dark #docs-root {
+  --docs-bg: var(--page);
+  --docs-content-bg: var(--page);
+  --docs-text: var(--text);
+  --docs-muted: var(--muted);
+  --docs-border: var(--line);
+  --docs-accent: #a5a5ff;
+  --docs-hover-bg: var(--surface);
+}
+
+.app {
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: var(--text);
+}
+
+.app h1,
+.app h2,
+.app p {
+  margin: 0;
+}
+
+.button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: transform 0.15s;
+}
+
+.button--small {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.button--large {
+  padding: 13px 26px;
+  font-size: 17px;
+}
+
+.button--primary {
+  color: #fff;
+  background: var(--brand);
+  border-color: transparent;
+}
+
+.button--danger {
+  color: #fff;
+  background: #b42318;
+  border-color: transparent;
+}
+
+.button:hover {
+  background: var(--line);
+}
+
+.button--primary:hover {
+  background: var(--brand-strong);
+}
+
+.button--danger:hover {
+  background: #8c1a12;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.button:active {
+  transform: scale(0.95);
+}
+
+.button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.states {
+  display: grid;
+  gap: 16px;
+}
+
+.states > div {
+  display: grid;
+  grid-template-columns: 70px repeat(3, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.promo {
+  max-width: 560px;
+  padding: 32px;
+  color: #fff;
+  border-radius: 20px;
+}
+
+.promo__audience {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.promo__title {
+  font-size: 22px;
+}
+
+.promo__discount {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.promo__action {
+  display: inline-block;
+  padding: 10px 20px;
+  margin-top: 16px;
+  font-weight: 600;
+  color: #1c1e26;
+  text-decoration: none;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.bag {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+}
+
+.card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  min-width: 210px;
+  padding: 16px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.card h2 {
+  font-size: 17px;
+}
+
+.card__meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.card__meta strong {
+  color: var(--text);
+}
+
+.chart {
+  width: min(560px, 90vw);
+  padding: 20px;
+  margin: 0;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+}
+
+.stock {
+  display: grid;
+  gap: 14px;
+  width: 340px;
+  padding: 16px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.stock ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stock li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stock .low,
+.notice {
+  color: var(--danger);
+}
+
+.skeleton {
+  height: 28px;
+  background: var(--line);
+  border-radius: 8px;
+}
+
+.shop {
+  min-height: 100vh;
+  background: var(--page);
+}
+
+.shop__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shop__hero {
+  padding: 48px 28px;
+  color: #fff;
+  background: var(--brand-strong);
+}
+
+.shop__hero h1 {
+  font-size: clamp(30px, 6vw, 52px);
+  line-height: 1.15;
+}
+
+.shop__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 24px 28px 0;
+}
+
+.shop__filter button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--brand);
+}
+
+.shop__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+  padding: 24px 28px 48px;
+}
+
+.checkout,
+.order {
+  display: grid;
+  gap: 18px;
+  width: min(420px, 90vw);
+  padding: 28px;
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.checkout ol {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.checkout ol li {
+  flex: 1;
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 4px solid var(--line);
+}
+
+.checkout ol li[aria-current="step"] {
+  font-weight: 700;
+  color: var(--text);
+  border-color: var(--brand);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.field input {
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--page);
+  border: 1px solid var(--muted);
+  border-radius: 10px;
+}
+
+.order nav {
+  display: flex;
+  gap: 16px;
+}
+
+.order a {
+  color: var(--link);
+}
+
+.order a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hint {
+  max-width: 320px;
+  padding: 16px;
+  color: #4b5563;
+  background: #fff;
+  border-radius: 12px;
+}
+
+.hint--faint {
+  color: #b6bcc6;
+}

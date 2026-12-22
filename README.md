@@ -3,14 +3,14 @@
 [![npm](https://img.shields.io/npm/v/@soroe/soroe)](https://www.npmjs.com/package/@soroe/soroe)
 [![license](https://img.shields.io/npm/l/@soroe/soroe)](LICENSE)
 
-**[Documentation](https://aozame-io.github.io/soroe/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)**
+**[Documentation](https://aozame-io.github.io/soroe/)** · **[Showcase](https://aozame-io.github.io/soroe/demo/showcase/)** · **[Live examples](https://aozame-io.github.io/soroe/examples)**
 
 A lightweight, fast UI component catalog that runs on Bun. Build, document and test components in
 isolation, with the stories you already write for Storybook.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/overview-dark.png">
-  <img alt="A Soroe catalog: the components in a sidebar, a dashboard page in the canvas and its controls below" src="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/overview-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-dark.png">
+  <img alt="A Soroe catalog: the components in a sidebar, a coffee shop page in the canvas and a panel of things to try below" src="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png">
 </picture>
 
 - **CSF compatible**: `Meta`, `StoryObj`, `args`, `argTypes`, `decorators`, `loaders`, `play`,

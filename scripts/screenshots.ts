@@ -8,7 +8,7 @@
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
 import { chromium, type Browser, type Page } from '@playwright/test';
 
@@ -17,6 +17,8 @@ type Shot = {
   name: string;
   /** カタログの URL の `?` より後ろ */
   query: string;
+  /** 撮るカタログ。省くと EXAMPLE */
+  example?: string;
   colorScheme?: 'light' | 'dark';
   /** 開くアドオンパネルのタブ */
   panel?: string;
@@ -29,7 +31,16 @@ const EXAMPLE = 'examples/apps/react';
 
 const DASHBOARD = 'path=/story/pages-dashboard--default';
 
+/** サイトのトップと README の先頭に出す、機能を盛ったカタログ */
+const SHOWCASE = {
+  example: 'examples/showcase',
+  query: 'path=/story/pages-storefront--default',
+  panel: 'Try this',
+};
+
 const SHOTS: Shot[] = [
+  { name: 'showcase-light', ...SHOWCASE },
+  { name: 'showcase-dark', ...SHOWCASE, colorScheme: 'dark' },
   { name: 'overview-light', query: DASHBOARD },
   {
     name: 'overview-dark',
@@ -91,7 +102,7 @@ async function take(browser: Browser, base: string, shot: Shot): Promise<void> {
     reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(10_000);
-  await page.goto(`${base}/?${shot.query}`);
+  await page.goto(`${base}/${basename(shot.example ?? EXAMPLE)}/?${shot.query}`);
   await settle(page, shot);
   const path = join(root, 'docs/images', `${shot.name}.png`);
   await page.screenshot({ path, animations: 'disabled' });
@@ -105,7 +116,7 @@ function serve(dir: string): Bun.Server<undefined> {
     port: 0,
     async fetch(request) {
       const { pathname } = new URL(request.url);
-      const file = Bun.file(join(dir, pathname === '/' ? 'index.html' : pathname));
+      const file = Bun.file(join(dir, pathname.endsWith('/') ? `${pathname}index.html` : pathname));
       return (await file.exists()) ? new Response(file) : new Response(null, { status: 404 });
     },
   });
@@ -117,7 +128,16 @@ const browser = await chromium.launch(
   chrome === undefined || chrome === '' ? {} : { executablePath: chrome },
 );
 try {
-  await Bun.$`bun src/cli.ts build --cwd ${EXAMPLE} -o ${work}`.cwd(root).quiet();
+  const examples = new Set(shots.map((s) => s.example ?? EXAMPLE));
+  // ショーケースのサイドバーには、隣に置いた Vue と Svelte のカタログも並ぶ（refs）
+  if (examples.has(SHOWCASE.example)) examples.add('examples/apps/vue').add('examples/apps/svelte');
+  await Promise.all(
+    [...examples].map((example) =>
+      Bun.$`bun src/cli.ts build --cwd ${example} -o ${join(work, basename(example))}`
+        .cwd(root)
+        .quiet(),
+    ),
+  );
   const server = serve(work);
   /* oxlint-disable no-await-in-loop -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
   for (const shot of shots) await take(browser, `http://localhost:${String(server.port)}`, shot);

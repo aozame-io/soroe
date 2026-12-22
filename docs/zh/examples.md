@@ -1,7 +1,21 @@
 # 在线示例
 
-以下目录在每次源代码更改时，用 `soroe build` 从 [`examples/`](../../examples) 文件夹构建。你可以在“控件”面板中更改 args，在“交互”面板中运行 play 函数，并查看生成的
+以下目录用 `soroe build` 从 [`examples/`](../../examples) 文件夹构建。你可以在“控件”面板中更改 args，在“交互”面板中运行 play 函数，并查看生成的
 文档页。
+
+## 从展示目录开始 {#start-here-the-showcase}
+
+**[打开展示目录](https://aozame-io.github.io/soroe/demo/showcase/)**：一家小咖啡店的组件目录，启用了可用于 React 的[插件](./addons/index.md)。**Try this** 面板会说明每个故事值得试用的地方：
+
+- 各种类型的[控件](./essentials/controls.md)、[操作](./essentials/actions.md)和[视口](./essentials/viewport.md)
+- [品牌主题](./essentials/themes.md)、[深色模式](./addons/bundled/dark-mode.md)和[三种语言](./addons/bundled/react-i18next.md)，其中一种从右向左书写
+- 可逐步执行的[表单测试](./writing-tests/interaction-testing.md)，以及[无障碍检查](./writing-tests/accessibility-testing.md)，其中包含一个有违规的故事
+- 模拟的[请求](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[模块](./writing-stories/mocking-data-and-modules/mocking-modules.md)和[路由](./addons/bundled/react-router.md)
+- [伪类状态](./addons/bundled/pseudo-states.md)、[设计稿](./addons/bundled/design.md)、[标签徽章](./addons/bundled/tag-badges.md)和[链接](./addons/bundled/links.md)
+- [类似 DevTools 的工具](./addons/bundled/devtools.md)：指针所指元素的样式、减弱动态效果、控制台
+- [MDX 页面](./writing-docs/mdx.md)，以及显示在[同一侧边栏中](./sharing/composition.md)的 Vue 和 Svelte 目录
+
+其源代码位于 [`examples/showcase`](../../examples/showcase)。如果想看几乎只有组件和故事的目录，请查看[简洁的 React 版](https://aozame-io.github.io/soroe/demo/react/)。
 
 ## 同一个应用，七种渲染器 {#one-app-seven-renderers}
 
@@ -28,9 +42,4 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [样式与 CSS](./configure/styling-and-css.md)       |
 
-## 插件 {#addons}
-
-[这个 React 目录](https://aozame-io.github.io/soroe/demo/addons/)启用了多个[插件](./addons/index.md)：无障碍检查、伪类状态、类似 DevTools 的工具、链接、设计稿、MSW、区域设置和 MDX 页面。其源代码位于
-[`examples/react`](../../examples/react)。
-
-<!-- translated from: b5b07d4696ea -->
+<!-- translated from: 3ceeceb2dad0 -->

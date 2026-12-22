@@ -28,7 +28,7 @@ export const ENGLISH = {
     'A lightweight, fast UI component catalog that runs on Bun, with the stories you already write for Storybook.',
   nav: { docs: 'Docs', api: 'API', examples: 'Live examples' },
   screenshot: {
-    alt: 'A Soroe catalog: the components in a sidebar, a dashboard page in the canvas and its controls below',
+    alt: 'A Soroe catalog: the components in a sidebar, a coffee shop page in the canvas and a panel of things to try below',
     open: 'Open this catalog',
   },
 } satisfies Partial<Locale>;
@@ -41,7 +41,7 @@ export const LOCALES: Record<string, Locale> = {
       'Bun で動く、軽くて速い UI コンポーネントカタログ。Storybook 向けに書いたストーリーがそのまま使えます。',
     nav: { docs: 'ドキュメント', api: 'API', examples: '実際に動く例' },
     screenshot: {
-      alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにダッシュボードのページ、その下にコントロールパネルが並ぶ',
+      alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにコーヒー店のページ、その下に試し方を書いたパネルが並ぶ',
       open: 'このカタログを開く',
     },
     outdated: {
@@ -88,7 +88,7 @@ export const LOCALES: Record<string, Locale> = {
     description: '基于 Bun 的轻量、快速的 UI 组件目录，可直接使用你为 Storybook 编写的故事。',
     nav: { docs: '文档', api: 'API', examples: '在线示例' },
     screenshot: {
-      alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示仪表盘页面，下方是“控件”面板',
+      alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示咖啡店页面，下方是介绍试用方法的面板',
       open: '打开这个目录',
     },
     outdated: {

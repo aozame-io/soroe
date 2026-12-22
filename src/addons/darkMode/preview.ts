@@ -8,6 +8,7 @@ import { addons, currentContext } from '../../previewApi';
 import type { Decorator } from '../../types';
 import {
   applyClasses,
+  currentMode,
   DARK_MODE_EVENT_NAME,
   type DarkModeParameters,
   type Mode,
@@ -15,6 +16,8 @@ import {
 } from './shared';
 
 let mode: Mode | undefined;
+/** Parameters of the last story drawn: a docs page has no current story when the mode changes. */
+let lastParameters: Record<string, unknown> | undefined;
 
 function paramsOf(parameters: Record<string, unknown> | undefined): DarkModeParameters {
   const value = parameters?.['darkMode'];
@@ -24,17 +27,18 @@ function paramsOf(parameters: Record<string, unknown> | undefined): DarkModePara
 function style(params: DarkModeParameters): void {
   if (params.stylePreview !== true) return;
   const target = document.querySelector(params.classTarget ?? 'body');
-  const current = mode ?? readStore().current;
-  if (target !== null && current !== undefined) applyClasses(target, current, params);
+  if (target !== null)
+    applyClasses(target, mode ?? readStore().current ?? params.current ?? currentMode(), params);
 }
 
 addons.getChannel().on(DARK_MODE_EVENT_NAME, (dark: boolean) => {
   mode = dark ? 'dark' : 'light';
-  style(paramsOf(currentContext()?.parameters));
+  style(paramsOf(currentContext()?.parameters ?? lastParameters));
 });
 
 const withDarkMode: Decorator = (Story, context) => {
-  style(paramsOf(context.parameters));
+  lastParameters = context.parameters;
+  style(paramsOf(lastParameters));
   return Story();
 };
 
