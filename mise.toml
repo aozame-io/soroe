@@ -225,6 +225,7 @@ depends = ["setup"]
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
+  "bun check --no-script -p packages/ui/jsx/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
   "bun check --no-script -p examples/astro",

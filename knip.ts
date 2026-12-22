@@ -101,8 +101,18 @@ export default {
     // デザインシステム。カタログの設定・preview・ストーリー・MDX は CLI が実行時にパスで読む。
     // src は本体の画面が使う部品なので、外から使う入口は index.ts だけ
     'packages/ui': {
-      entry: ['soroe.config.ts', '.soroe/preview.ts', 'stories/*.stories.ts', 'docs/*.mdx'],
-      project: ['**/*.ts'],
+      // jsx/ は build.ts がパスで読み、tests/fixtures は jsx.test.ts がパスで束ねる
+      entry: [
+        'soroe.config.ts',
+        '.soroe/preview.ts',
+        'stories/*.stories.ts',
+        'docs/*.mdx',
+        'build.ts',
+        'jsx/index.ts',
+        'jsx/runtime.*.ts',
+        'tests/fixtures/*.ts',
+      ],
+      project: ['**/*.{ts,tsx}'],
     },
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {

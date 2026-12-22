@@ -29,6 +29,24 @@ test('imports only its own files, and keeps nothing and loads nothing', () => {
   expect(wrong).toEqual([]);
 });
 
+test('the JSX components take the framework only through #jsx, and the CSS and helpers from src/', async () => {
+  const dir = join(src, '../jsx');
+  const files = await Array.fromAsync(new Bun.Glob('*.{ts,tsx}').scan({ cwd: dir }));
+  const texts = await Promise.all(
+    files
+      .filter((file) => !file.startsWith('runtime.'))
+      .map(async (file) => [file, await Bun.file(join(dir, file)).text()] as const),
+  );
+  const wrong = texts.flatMap(([file, text]) =>
+    [...text.matchAll(/from '(?<spec>[^']+)'/gu)]
+      .map((m) => m.groups?.['spec'] ?? '')
+      .filter((spec) => !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:dom|\w+\.module\.css))$/u.test(spec))
+      .map((spec) => `${file}: ${spec}`),
+  );
+  expect(texts.length).toBeGreaterThan(3);
+  expect(wrong).toEqual([]);
+});
+
 test('has no dependencies', async () => {
   const pkg: unknown = await Bun.file(join(src, '../package.json')).json();
   expect(pkg).toHaveProperty('private', true);

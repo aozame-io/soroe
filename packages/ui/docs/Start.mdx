@@ -24,6 +24,29 @@ import { button, icon } from '@soroe/ui';
 panel.append(button({ onClick: reset }, icon('reset'), t('Reset')));
 ```
 
+## React と hono/jsx で使う
+
+`packages/ui/jsx` に、同じ CSS とトークンで作った React と hono/jsx の部品があります。今あるのは
+Button・Dialog・TextField・Switch です。まだ npm には公開していません。
+
+- ソースは 1 つです。フレームワークごとに違うのは `runtime.react.ts` と `runtime.hono.ts` だけで、部品からは `#jsx` で読みます
+- `bun packages/ui/build.ts <フォルダ>` で、`react.js`・`hono.js` と、共通の `styles.css` ができます
+- クラス名は決まった名前（`soroe-dialog` など）です。hono/jsx がサーバーで返す HTML にも、そのまま効きます
+- `styles.css` は `@layer soroe` の中なので、使う側の CSS がいつも勝ちます
+- ダイアログは `<Button opens="id">` で開きます。ブラウザの機能（`command` 属性）を使うので、クライアントの JavaScript が無くても動きます
+
+```tsx
+<Button opens="ask">消す</Button>
+<Dialog id="ask" title="消しますか？">
+  <DialogActions>
+    <Button closes="ask">やめる</Button>
+  </DialogActions>
+</Dialog>
+```
+
+hono/jsx の `hydrateRoot` は、サーバーの HTML を使い回さずに描き直します。読み込みの途中で開いた
+ダイアログや入力した文字は消えるので、動きの要る部品は、小さな島に分けて置きます。
+
 ## 部品を足す
 
 1. 2 か所以上で使うか、確かめる。1 か所だけなら画面の側に置く
