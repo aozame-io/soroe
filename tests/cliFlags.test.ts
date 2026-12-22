@@ -4,8 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cli, withInitialPath } from '../src/cli';
-import { applyLogLevel, optionalValue, tlsOptions } from '../src/cliOptions';
+import { cli } from '../src/cli';
+import { applyLogLevel, optionalValue, screenshotOptions, tlsOptions } from '../src/cliOptions';
+import { previewOnlyUrl, withInitialPath } from '../src/cliUrls';
 import { loadConfig } from '../src/config';
 import { encodeStories, STORIES_ENV } from '../src/devBunfig';
 import { log, setLogLevel } from '../src/log';
@@ -107,6 +108,33 @@ describe('cli options', () => {
     expect(withInitialPath('http://h/', '')).toBe('http://h/');
     expect(withInitialPath('http://h/', '/docs/a--docs')).toBe('http://h/?path=/docs/a--docs');
     expect(withInitialPath('http://h/', 'story/a--b')).toBe('http://h/?path=/story/a--b');
+    expect(previewOnlyUrl('http://h/')).toBe('http://h/iframe.html?navigator=true');
+    expect(previewOnlyUrl('http://h/', '/docs/a--docs')).toBe(
+      'http://h/iframe.html?id=a--docs&viewMode=docs&navigator=true',
+    );
+    expect(previewOnlyUrl('http://h/', '/settings/about')).toBe(
+      'http://h/iframe.html?navigator=true',
+    );
+  });
+
+  test('--visual, --update and their folders', () => {
+    const off = { visual: false, update: false };
+    expect(screenshotOptions(off)).toBeUndefined();
+    expect(screenshotOptions({ ...off, update: true, missing: 'skip' })).toEqual({
+      update: true,
+      dir: undefined,
+      reportDir: undefined,
+      missing: 'skip',
+    });
+    expect(screenshotOptions({ ...off, visual: true, snapshots: 's', report: 'r' })).toEqual({
+      update: false,
+      dir: join(process.cwd(), 's'),
+      reportDir: join(process.cwd(), 'r'),
+      missing: undefined,
+    });
+    expect(() => screenshotOptions({ ...off, visual: true, missing: 'x' })).toThrow(
+      '--missing must be one of write, fail, skip',
+    );
   });
 
   test('--https needs a certificate and a key', () => {

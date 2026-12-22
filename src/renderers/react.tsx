@@ -3,6 +3,7 @@ import {
   Component,
   createElement,
   isValidElement,
+  StrictMode,
   useEffect,
   type ComponentType,
   type ReactNode,
@@ -60,6 +61,13 @@ class ErrorBoundary extends Component<BoundaryProps, { error: Error | null }> {
 /** React re-renders on Bun's Fast Refresh updates by itself. */
 export const fastRefresh = true;
 
+let strict = false;
+
+/** Storybook's `framework.options.strictMode`. */
+export const configure: NonNullable<RendererModule['configure']> = (options) => {
+  strict = options.strictMode === true;
+};
+
 export const render: RendererModule['render'] = async (storyFn, el) => {
   const state = roots.get(el) ?? { root: createRoot(el), generation: 0, failed: false };
   roots.set(el, state);
@@ -69,7 +77,7 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
     state.failed = false;
   }
   const done = Promise.withResolvers<undefined>();
-  state.root.render(
+  const story = (
     <ErrorBoundary
       key={state.generation}
       onError={(e) => {
@@ -80,8 +88,9 @@ export const render: RendererModule['render'] = async (storyFn, el) => {
       <Committed onCommit={() => done.resolve(undefined)}>
         <StoryRoot storyFn={storyFn} />
       </Committed>
-    </ErrorBoundary>,
+    </ErrorBoundary>
   );
+  state.root.render(strict ? <StrictMode>{story}</StrictMode> : story);
   await done.promise;
 };
 

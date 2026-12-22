@@ -22,6 +22,7 @@ function pad(list: [string, string][]): string[] {
 function help(): string {
   const rows: [string, string][] = [
     ['--cwd <path>', 'Project directory of the catalog (default: current directory)'],
+    ['-c, --config-dir <path>', 'Folder with the config, inside the project directory'],
     ['--all', 'Print every skill in full'],
     ['--mcp', "Name the tools of the dev server's MCP endpoint instead of commands"],
     ['-h, --help', 'Show this usage and every skill'],
@@ -53,6 +54,7 @@ export async function skillsCommand(tokens: string[]): Promise<Outcome> {
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
+      'config-dir': { type: 'string', short: 'c' },
       all: { type: 'boolean', default: false },
       mcp: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -83,7 +85,7 @@ export async function skillsCommand(tokens: string[]): Promise<Outcome> {
       code: 1,
       out: `Unexpected arguments: ${rest.map((t) => `"${t}"`).join(' ')}. Run \`${COMMAND} --help\` for usage.`,
     };
-  const config = await loadConfig(cwd);
+  const config = await loadConfig(cwd, { configDir: values['config-dir'] });
   const builtin = new Set(BUILTIN_ADDONS.map((a) => a.id));
   const inputs = await skillInputs(config.root, config.preview, {
     renderer: config.renderer,
