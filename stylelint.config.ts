@@ -34,9 +34,9 @@ export default {
   },
   overrides: [
     {
-      // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui/docs/Rules.mdx）。
+      // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui-catalog/dom/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
-      files: ['packages/ui/**/*.css', 'src/**/*.css'],
+      files: ['packages/{ui,ui-catalog}/**/*.css', 'src/**/*.css'],
       rules: {
         'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global'] }],
         'soroe/token-values': true,
@@ -46,7 +46,7 @@ export default {
     },
     {
       // UI ライブラリは、右から左に書く言葉（アラビア語など）のアプリでも使われる。Soroe の画面には、その言葉が無い
-      files: ['packages/ui/**/*.css'],
+      files: ['packages/{ui,ui-catalog}/**/*.css'],
       rules: { 'soroe/both-directions': true },
     },
     {

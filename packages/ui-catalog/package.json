@@ -1,0 +1,32 @@
+{
+  "name": "@soroe/ui-catalog",
+  "version": "0.0.3",
+  "private": true,
+  "description": "The catalog of @soroe/ui: its stories and docs",
+  "//": "npm には出さない。`.` は Preact で描く Soroe UI のカタログ（サイトの demo/ui/）、react/ は同じストーリーを React で描くもの、dom/ は Soroe 自身の画面のための、フレームワークを使わない部品と決まり。部品は、使う人と同じ公開の名前（@soroe/ui/preact）で読む",
+  "type": "module",
+  "imports": {
+    "#jsx": {
+      "react": "./react/runtime.ts",
+      "hono": "./runtime.hono.ts",
+      "preact": "./runtime.preact.ts",
+      "default": "./runtime.soroe.ts"
+    },
+    "#jsx/*": {
+      "react": "react/*",
+      "hono": "hono/jsx/*",
+      "preact": "./runtime.preact.ts",
+      "default": "./runtime.soroe.ts"
+    }
+  },
+  "devDependencies": {
+    "@soroe/addon-a11y": "workspace:*",
+    "@soroe/addon-mdx": "workspace:*",
+    "@soroe/icons": "workspace:*",
+    "@soroe/soroe": "workspace:*",
+    "@soroe/ui": "workspace:*",
+    "hono": "5.0.3",
+    "preact": "11.3.0",
+    "react": "19.3.1"
+  }
+}

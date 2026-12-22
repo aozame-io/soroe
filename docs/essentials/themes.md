@@ -1,7 +1,7 @@
 # Themes
 
-The themes addon adds a toolbar menu to switch the theme your components are rendered with. Enable it
-in the config, then choose a decorator for the way your styles switch themes.
+The themes addon adds a tool to the toolbar that switches the theme your components are rendered with: a
+button for a light and a dark theme, a menu for more. Enable it in the config, then choose a decorator for the way your styles switch themes.
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

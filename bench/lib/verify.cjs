@@ -105,13 +105,21 @@ async function wcStory(page, port, entry) {
     }
   }
   await page.goto(`http://localhost:${port}/iframe.html`);
-  await page.waitForFunction(() => window.__SOROE__ !== undefined, null, {
-    timeout: STORY_TIMEOUT,
+  const attempt = async () => {
+    await page.waitForFunction(() => window.__SOROE__ !== undefined, null, {
+      timeout: STORY_TIMEOUT,
+    });
+    return await Promise.race([
+      page.evaluate((id) => window.__SOROE__.test(id), entry.id),
+      sleep(STORY_TIMEOUT).then(() => ({ status: 'failed', error: 'timeout' })),
+    ]);
+  };
+  // msw reloads a page whose worker is registered but does not control it yet: run the story after
+  // that reload. Only once, so a page that keeps navigating still fails.
+  const r = await attempt().catch((error) => {
+    if (!String(error.message).includes('Execution context was destroyed')) throw error;
+    return attempt();
   });
-  const r = await Promise.race([
-    page.evaluate((id) => window.__SOROE__.test(id), entry.id),
-    sleep(STORY_TIMEOUT).then(() => ({ status: 'failed', error: 'timeout' })),
-  ]);
   const failedStep = (r.steps ?? []).find((s) => s.status === 'failed');
   return r.status === 'passed'
     ? nonEmpty(page)
@@ -134,7 +142,11 @@ async function wcStory(page, port, entry) {
       stdio: 'ignore',
     });
     await sleep(600);
-    const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+    const indexText = fs.readFileSync(path.join(dir, 'index.json'), 'utf8');
+    // A server left over from an interrupted run keeps the port and answers with another catalog
+    if ((await (await fetch(`http://localhost:${port}/index.json`)).text()) !== indexText)
+      throw new Error(`port ${port} serves something other than ${dir}`);
+    const index = JSON.parse(indexText);
     const entries = Object.values(index.entries);
     const results = [];
     let next = 0;

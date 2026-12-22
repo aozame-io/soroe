@@ -90,3 +90,29 @@ test('should pick a color from the box of more tools', async ({ catalog }) => {
   await page.keyboard.press('Escape');
   await expect(catalog.moreTools()).toBeFocused();
 });
+
+for (const width of [390, 1280])
+  test(`should open the menus of tools inside the window at ${width}px`, async ({ catalog }) => {
+    const { page } = catalog;
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`${catalog.url('react')}/?${STORY}`);
+    await expect(catalog.previewRoot()).toBeVisible();
+    for (const name of ['Rendering', 'Pseudo states']) {
+      const menu = page.getByRole('group', { name });
+      const summary = catalog.toolbar().locator(`summary[aria-label="${name}"]`);
+      /* oxlint-disable no-await-in-loop -- 1 つずつ開く */
+      await summary.waitFor({ state: 'attached' });
+      if (!(await summary.isVisible())) await catalog.moreTools().click();
+      await summary.click();
+      await expect(menu).toBeInViewport({ ratio: 1 });
+      if (name === 'Rendering') {
+        // 選ぶたびにメニューごと描き直される
+        await menu.getByRole('checkbox').first().click();
+        await expect(menu.getByRole('checkbox').first()).toBeChecked();
+        await expect(menu).toBeInViewport({ ratio: 1 });
+      }
+      await catalog.previewBody().click({ position: { x: 5, y: 5 } });
+      await expect(menu).toBeHidden();
+      /* oxlint-enable no-await-in-loop */
+    }
+  });

@@ -233,6 +233,20 @@
   padding: 0 var(--soroe-space-m);
 }
 
+/* what is not a button, such as the render time */
+.tool-box .tool-note {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--soroe-control-l);
+  padding: 0 var(--soroe-space-m);
+}
+
+.tool-box .tool-note::before {
+  content: attr(title);
+}
+
 /* the chevron of a tool that opens a list */
 .tool-box [data-label] > :last-child:not(:first-child) {
   order: 1;

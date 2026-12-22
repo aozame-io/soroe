@@ -56,32 +56,31 @@
 
 /* No room for the columns: one below the other, instead of scrolling sideways */
 @container (width <= 640px) {
-  .args-table {
-    &,
-    & tbody,
-    & tr,
-    & td {
-      display: block;
-    }
+  .args-table > thead {
+    display: none;
+  }
 
-    & thead {
-      display: none;
-    }
+  .args-table,
+  .args-table > tbody,
+  .args-table > tbody > tr {
+    display: block;
+  }
 
-    & tr {
-      padding: var(--soroe-space-m) 0;
-      border-bottom: 1px solid var(--soroe-border);
-    }
+  .args-table > tbody > tr {
+    padding: var(--soroe-space-m) 0;
+    border-bottom: 1px solid var(--soroe-border);
+  }
 
-    & td {
-      padding: var(--soroe-space-2xs) 0;
-      border: 0;
-    }
+  /* As strong as the lines that an MDX page draws around the cells of its tables */
+  .args-wrap > .args-table > tbody > tr > td {
+    display: block;
+    padding: var(--soroe-space-2xs) 0;
+    border: 0;
+  }
 
-    & td[data-label]::before {
-      color: var(--soroe-text-muted);
-      content: attr(data-label) ": ";
-    }
+  .args-table td[data-label]::before {
+    color: var(--soroe-text-muted);
+    content: attr(data-label) ": ";
   }
 }
 

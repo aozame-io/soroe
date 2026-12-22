@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '../components/Button';
 
 type Order = { email: string; address: string };
 export type CheckoutProps = { onOrder?: (order: Order) => void };
 
-const STEPS = ['Contact', 'Delivery', 'Done'] as const;
+const STEPS = ['contact', 'delivery', 'done'] as const;
 
 /** Three steps from the cart to the order. */
 export function Checkout({ onOrder }: CheckoutProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
@@ -16,11 +18,11 @@ export function Checkout({ onOrder }: CheckoutProps) {
 
   const next = () => {
     if (step === 0 && !email.includes('@')) {
-      setError('Enter an email address');
+      setError(t('needEmail'));
       return;
     }
     if (step === 1 && address.trim() === '') {
-      setError('Enter an address');
+      setError(t('needAddress'));
       return;
     }
     setError('');
@@ -29,17 +31,17 @@ export function Checkout({ onOrder }: CheckoutProps) {
   };
 
   return (
-    <section className="checkout" aria-label="Checkout">
+    <section className="checkout" aria-label={t('checkout')}>
       <ol>
         {STEPS.map((name, i) => (
           <li key={name} aria-current={i === step ? 'step' : undefined}>
-            {name}
+            {t(name)}
           </li>
         ))}
       </ol>
       {step === 0 ? (
         <label className="field">
-          Email
+          {t('email')}
           <input
             type="email"
             value={email}
@@ -51,7 +53,7 @@ export function Checkout({ onOrder }: CheckoutProps) {
       ) : null}
       {step === 1 ? (
         <label className="field">
-          Address
+          {t('address')}
           <input
             value={address}
             onChange={(e) => {
@@ -66,9 +68,13 @@ export function Checkout({ onOrder }: CheckoutProps) {
         </p>
       )}
       {step === 2 ? (
-        <h2>Thank you! Your coffee is on its way.</h2>
+        <h2>{t('thanks')}</h2>
       ) : (
-        <Button label={step === 1 ? 'Place order' : 'Continue'} variant="primary" onClick={next} />
+        <Button
+          label={step === 1 ? t('placeOrder') : t('continue')}
+          variant="primary"
+          onClick={next}
+        />
       )}
     </section>
   );

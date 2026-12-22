@@ -136,7 +136,7 @@ function endItems(app: App): Item[] {
       ? []
       : core(
           'renderTime',
-          <span title={t('Render time')}>
+          <span class={s['tool-note']} title={t('Render time')}>
             <Badge>{`${String(state.renderMs)} ms`}</Badge>
           </span>,
         )),

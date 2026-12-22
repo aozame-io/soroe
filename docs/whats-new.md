@@ -20,6 +20,15 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## After 0.1.0-alpha.4
+
+Not on npm yet:
+
+- [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
+  `componentLocale: 'browser'`
+- A [toolbar](./get-started/browse-stories.md#toolbar) that never scrolls sideways: tools that do not fit are behind
+  one button, a light and dark theme is switched with one press, and docs pages have the same toolbar as stories
+
 ## 0.1.0-alpha.4
 
 Added since 0.0.3:
