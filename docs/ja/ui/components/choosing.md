@@ -182,8 +182,6 @@ const COUNTRIES: ListItem[] = [
 const texts = {
   items: COUNTRIES,
   placeholder: 'Type to find',
-  openLabel: 'Show the list',
-  countText: (count: number) => (count === 0 ? 'No results' : `${count} results`),
 };
 
 export default function Countries() {
@@ -195,16 +193,7 @@ export default function Countries() {
         {(control) => <ComboBox {...control} {...texts} value={home} onChange={setHome} />}
       </FormField>
       <FormField label="Visited">
-        {(control) => (
-          <MultiSelect
-            {...control}
-            {...texts}
-            value={visited}
-            onChange={setVisited}
-            chosenLabel="Chosen countries"
-            removeLabel={(title) => `Remove ${title}`}
-          />
-        )}
+        {(control) => <MultiSelect {...control} {...texts} value={visited} onChange={setVisited} />}
       </FormField>
     </Stack>
   );
@@ -247,8 +236,6 @@ export function PersonField({ find }: { find: (text: string) => Promise<ListItem
           loading={found.text === text ? undefined : 'Searching…'}
           value={person}
           onChange={setPerson}
-          openLabel="Show the list"
-          countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
         />
       )}
     </FormField>
@@ -279,7 +266,6 @@ export default function Budget() {
       />
       <RangeSlider
         label="Price"
-        endLabels={['From', 'To']}
         value={price}
         onChange={setPrice}
         step={5}
@@ -308,18 +294,10 @@ const SWATCHES = [
 
 export default function BrandColor() {
   const [color, setColor] = useState('#5b5bd6');
-  return (
-    <ColorPicker
-      label="Brand color"
-      value={color}
-      onChange={setColor}
-      partLabels={{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }}
-      swatches={SWATCHES}
-    />
-  );
+  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
 }
 ```
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: e3fb66cdf828 -->
+<!-- translated from: c898a01a3df4 -->

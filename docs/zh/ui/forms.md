@@ -86,14 +86,7 @@ export default function SignUp() {
           hint="8 characters or more"
           error={errors.password}
         >
-          {(control) => (
-            <PasswordField
-              {...control}
-              name="password"
-              autoComplete="new-password"
-              showLabel="Show password"
-            />
-          )}
+          {(control) => <PasswordField {...control} name="password" autoComplete="new-password" />}
         </FormField>
         <Fieldset legend="Terms" error={errors.terms}>
           <Choice type="checkbox" name="terms" checked={accepted} onChange={setAccepted}>
@@ -137,14 +130,7 @@ export function CountryField({ countries }: { countries: ListItem[] }) {
     <>
       <FormField label="Country">
         {(control) => (
-          <ComboBox
-            {...control}
-            items={countries}
-            value={country}
-            onChange={setCountry}
-            openLabel="Show the list"
-            countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
-          />
+          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
         )}
       </FormField>
       <input type="hidden" name="country" value={country?.id ?? ''} />
@@ -195,4 +181,4 @@ export default function Delivery() {
 
 只要能提供值、错误和通知变化的方法，任何库都可以使用。把错误传给 `FormField`，把值和处理函数传给控件。组件不会保存表单库必须知道的状态。
 
-<!-- translated from: 3133493b3278 -->
+<!-- translated from: 9ba357678a62 -->

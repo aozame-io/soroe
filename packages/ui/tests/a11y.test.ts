@@ -99,17 +99,39 @@ const FOCUSED = `(() => {
 })()`;
 type Focused = { name: string; seen: boolean; again: boolean; size: number } | null;
 
+/** More than any story has, so that only a focus that is caught gets there. */
+const MOST_STOPS = 200;
+
+/**
+ * The Tab key goes on from where the story had the focus, and past the end of the page to nothing. So
+ * it starts from an element before all others: in the dialog when one is open, as the rest is inert.
+ */
+const START = `(() => {
+  const start = document.createElement('span');
+  start.id = 'tab-start';
+  start.tabIndex = -1;
+  (document.querySelector('dialog:modal') ?? document.body).prepend(start);
+  start.focus();
+  return document.activeElement === start;
+})()`;
+
 /** Goes through the story with the Tab key. */
 async function tabThrough(): Promise<string[]> {
-  await view.evaluate('document.activeElement?.blur()');
+  if (!(await view.evaluate<boolean>(START))) return ['the focus cannot be put at its start'];
+  try {
+    return await tabOn();
+  } finally {
+    await view.evaluate(`document.querySelector('#tab-start')?.remove()`);
+  }
+}
+
+async function tabOn(): Promise<string[]> {
   const wrong: string[] = [];
-  for (let i = 0; i < 100; i += 1) {
+  for (let i = 0; i < MOST_STOPS; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
     await view.press('Tab');
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const at = await view.evaluate<Focused>(FOCUSED);
-    // From the last control of the story the first Tab goes out, and the next one starts at the top
-    if (at === null && i === 0) continue;
     if (at === null || at.again) return wrong;
     if (!at.seen) wrong.push(`no focus line on ${at.name}`);
     if (at.size === 0) wrong.push(`the focus is on ${at.name}, which is not visible`);

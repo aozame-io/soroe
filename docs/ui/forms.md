@@ -88,14 +88,7 @@ export default function SignUp() {
           hint="8 characters or more"
           error={errors.password}
         >
-          {(control) => (
-            <PasswordField
-              {...control}
-              name="password"
-              autoComplete="new-password"
-              showLabel="Show password"
-            />
-          )}
+          {(control) => <PasswordField {...control} name="password" autoComplete="new-password" />}
         </FormField>
         <Fieldset legend="Terms" error={errors.terms}>
           <Choice type="checkbox" name="terms" checked={accepted} onChange={setAccepted}>
@@ -143,14 +136,7 @@ export function CountryField({ countries }: { countries: ListItem[] }) {
     <>
       <FormField label="Country">
         {(control) => (
-          <ComboBox
-            {...control}
-            items={countries}
-            value={country}
-            onChange={setCountry}
-            openLabel="Show the list"
-            countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
-          />
+          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
         )}
       </FormField>
       <input type="hidden" name="country" value={country?.id ?? ''} />

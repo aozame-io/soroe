@@ -1,5 +1,63 @@
 /** Soroe UI の props の説明の簡体字中国語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
 export const PROPS_ZH: Readonly<Record<string, string>> = {
+  'What the color says. `neutral` says nothing: a count, a tag.':
+    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
+  'What a color says. `neutral` says nothing: a count, a tag.':
+    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
+  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
+    '`primary`：这里最重要的那件事，每个界面最多一个。`danger`：无法撤销。',
+  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
+    '要打开的 `Dialog` 的 id。由浏览器完成，所以不需要客户端 JavaScript。',
+  'The id of a `Dialog` to close, in the same way.': '要关闭的 `Dialog` 的 id，方式相同。',
+  'A built-in icon by name, an icon of any other set (`<Star />`), or `{ svg }`: SVG markup for a 16×16 view box.':
+    '内置图标的名称、其他图标集的图标（`<Star />`），或 `{ svg }`：用于 16×16 视图框的 SVG 标记。',
+  'The accessible name and the tooltip.': '无障碍名称和工具提示。',
+  'What the `opens` and `closes` of a `Button` name.':
+    '`Button` 的 `opens` 和 `closes` 所写的名称。',
+  'The whole message, line breaks included.': '完整的消息，包括换行。',
+  'For the result of what the user did: a screen reader reads it when it appears.':
+    '用于用户操作的结果：出现时屏幕阅读器会朗读。',
+  'The label.': '标签。',
+  "The language of the label, when it is not the UI's.": '标签的语言，当它与界面语言不同时。',
+  '`radiogroup` for radio buttons, `group` for checkboxes.':
+    '单选按钮用 `radiogroup`，复选框用 `group`。',
+  'The question, for screen readers.': '问题，供屏幕阅读器使用。',
+  'Next to each other instead of below.': '横向排列，而不是纵向。',
+  'Marks a value that cannot be used, for the eye and for screen readers.':
+    '标记不能使用的值，眼睛和屏幕阅读器都能识别。',
+  'For JSON and the like: a fixed-width font.': '用于 JSON 等：等宽字体。',
+  'A built-in icon, or one of another set: `name={<Star />}`. It gets the size and the color of ours.':
+    '内置图标，或其他图标集的图标：`name={<Star />}`。它会使用这里的大小和颜色。',
+  'The sizes are tokens (`--soroe-icon-*`).': '尺寸是令牌（`--soroe-icon-*`）。',
+  'Makes it a toggle, with a check mark while it is on.': '让它成为开关，打开时显示对勾。',
+  'The shortcut, already formatted for the platform.': '快捷键，已按所在平台的写法。',
+  'The `id` of the `Tabs`.': '`Tabs` 的 `id`。',
+  'The selected tab, which names the view.': '选中的标签页，它是视图的名称。',
+  'What the tabs switch, for screen readers.': '标签页切换的是什么，供屏幕阅读器使用。',
+  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
+    '把标签页与 `TabPanel` 关联起来：与那里的 `tabs` 使用同一个 `id`。',
+  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
+    '突出显示没有 `aria-pressed` 的工具：例如打开菜单的工具，当其中有项目开启时。',
+  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
+    '无障碍名称和工具提示，包括快捷键：`Zoom in [⌥ +]`。',
+  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
+    '保持按下状态的工具是开还是关。只执行操作的工具请省略。',
+  'Below the checkboxes.': '显示在复选框下方。',
+  "An item with the value '' resets the choice.": "值为 '' 的项目会重置选择。",
+  "Matched against the items' values.": '与各项目的值进行比较。',
+  'An icon before the value.': '值前面的图标。',
+  'Tooltip, when it says more than the label.': '工具提示，当它比标签说得更多时。',
+  'Shows the label before the value, for a tool without an icon.':
+    '在值前面显示标签，用于没有图标的工具。',
+  'The language and the country: `ja-JP`. They decide the dates, the digits and the direction.':
+    '语言和地区：`ja-JP`。它决定日期、数字和书写方向。',
+  'Which way it is written. Else as the locale is.': '书写方向。省略时由 `locale` 决定。',
+  '`system` follows the setting of the device. Left out it is light, or that of the provider around.':
+    '`system` 跟随设备的设置。省略时为浅色，或与外层的 provider 相同。',
+  'What the components say themselves, by language: `{ ja }`. Else it is English.':
+    '组件自带的文字，按语言传入：`{ ja }`。没有时为英文。',
+  'Called when the app changed one with `useUi`, to keep it for the next visit.':
+    '用 `useUi` 更改时调用，可以保存下来供下次访问使用。',
   'For a page with a strict Content-Security-Policy: the nonce of its `style-src`.':
     '用于 Content-Security-Policy 较严格的页面：`style-src` 的 nonce。',
   '`false` leaves the styles out, for a page that links `@soroe/ui/styles.css`.':
@@ -42,11 +100,9 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '整组的问题。单个字段的问题请用它的 `FormField` 的 `error`。',
   'Turns all of them off.': '禁用其中所有控件。',
   'What the range is of, for screen readers.': '这是什么的范围，供屏幕阅读器使用。',
-  "The names of its two ends: `['From', 'To']`.": "两端的名称：`['From', 'To']`。",
   "The value in words, with its unit: `(value) => value + ' px'`. Shown, and read.":
     "带单位的文字值：`(value) => value + ' px'`。会显示，也会被朗读。",
-  'Marks a value that cannot be used, for the eye and for screen readers.':
-    '标记不能使用的值，眼睛和屏幕阅读器都能识别。',
+  "The names of its two ends: `['From', 'To']`.": "两端的名称：`['From', 'To']`。",
   'How many digits there are.': '数字的位数。',
   'The names of the buttons: `Decrease` and `Increase`.': '按钮的名称：`Decrease` 和 `Increase`。',
   'The name of the button that shows what was typed: `Show password`.':
@@ -63,8 +119,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '从最上层到当前页面。当前页面不需要 `href`。',
   'Said after the title of a step that is behind: `Done`.':
     '在已完成步骤的标题之后朗读的文字：`Done`。',
-  'A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box.':
-    '内置图标的名称，或 `{ svg }`：在 16×16 视图框中绘制的 SVG 内部标记（路径）。',
   'The page that is shown.': '当前显示的页面。',
   'Pages below it.': '它下面的页面。',
   'The name of this part of the page: `Pages`.': '页面这一部分的名称：`Pages`。',
@@ -72,8 +126,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'How many there are.': '总页数。',
   'The address of a page. Links work before any client JavaScript, and in a new tab.':
     '某一页的地址。链接在客户端 JavaScript 加载之前就能使用，也能在新标签页中打开。',
-  'For the digits of the pages: `ar-EG`. Left out, they are 1, 2, 3.':
-    '用于页码的数字：`ar-EG`。省略时为 1、2、3。',
+  'For the digits of the pages: `ar-EG`. Left out, those of the provider.':
+    '用于页码的数字：`ar-EG`。省略时与 provider 相同。',
   'To change the page without loading: it takes the place of following the link.':
     '用于不重新加载就切换页面：它会代替跟随链接。',
   'How many lines of text will be here.': '这里将有几行文字。',
@@ -88,8 +142,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What happens, and whether it can be undone.': '会发生什么，以及能否撤销。',
   'What the button does, not `OK` or `Yes`: `Delete`.':
     '按钮的作用，不要写 `OK` 或 `Yes`，而是 `Delete`。',
-  'What the `opens` and `closes` of a `Button` name.':
-    '`Button` 的 `opens` 和 `closes` 所写的名称。',
   'The name of the panel.': '面板的名称。',
   'A few words more. Nothing that the user has to know: touch screens may not show it.':
     '补充的几个字。触摸屏可能不显示，所以不要写用户必须知道的内容。',
@@ -101,6 +153,7 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'What it is, for screen readers: a long one is scrolled with the keyboard.':
     '这是什么，供屏幕阅读器使用。较长的内容可用键盘滚动。',
   'What is copied.': '要复制的内容。',
+  'Else `Copy`.': '省略时为 `Copy`。',
   'Shown, and said, once it is done: `Copied`.': '完成后显示并朗读的文字：`Copied`。',
   'When the browser does not allow it.': '浏览器不允许时。',
   'The least width of a column. As many as fit stand next to each other.':
@@ -113,15 +166,15 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '移除按钮的名称：`(title) => "Remove " + title`。',
   'What there is to choose. With `onSearch`, what was found for the words so far.':
     '可选的内容。使用 `onSearch` 时，为按当前文字找到的内容。',
-  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
-    "朗读的文字，没有结果时也会显示：`(count) => count === 0 ? 'No results' : ...`。",
-  'The name of the button that opens the list: `Show the list`.':
-    '打开列表的按钮的名称：`Show the list`。',
   '`undefined` when the field is emptied.': '输入框被清空时为 `undefined`。',
   'Given by a `FormField`.': '由 `FormField` 提供。',
   'Finds the items elsewhere, such as on a server. Called for each change of the words.':
     '在别处查找，例如服务器。文字每次变化时调用。',
   '`Searching`, while the items are on their way.': '等待项目到达时的文字：`Searching`。',
+  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
+    "朗读的文字，没有结果时也会显示：`(count) => count === 0 ? 'No results' : ...`。",
+  'The name of the button that opens the list: `Show the list`.':
+    '打开列表的按钮的名称：`Show the list`。',
   'The name of the list of what is chosen: `Chosen`.': '已选内容列表的名称：`Chosen`。',
   'What the `opens` of a `Button` names. For a shortcut of the app, call `showModal()` on it.':
     '`Button` 的 `opens` 所写的名称。要用应用的快捷键打开，请对它调用 `showModal()`。',
@@ -137,9 +190,9 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The id of what is chosen.': '已选项的 id。',
   'Shown while nothing is chosen: `Choose one`.': '尚未选择时显示的文字：`Choose one`。',
   'Its name in a form that is sent.': '在发送的表单中的名称。',
-  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
-    '语言和地区：`ja-JP`。它决定文字、数字、一周的第一天、休息日和历法。其他历法写作 `ja-JP-u-ca-japanese`。',
   'The day that is chosen: `2026-12-22`.': '选中的日期：`2026-12-22`。',
+  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Left out, it is that of the provider, or of the page. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
+    '语言和地区：`ja-JP`。它决定文字、数字、一周的第一天、休息日和历法。省略时与 provider 或页面相同。其他历法写作 `ja-JP-u-ca-japanese`。',
   'The first and the last day that can be chosen: `2026-12-22`.':
     '可以选择的第一天和最后一天：`2026-12-22`。',
   'Whether a day cannot be chosen, such as one that is taken.':
@@ -160,17 +213,20 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '在发送的表单中的名称，值的形式与 `value` 相同。',
   "The names of the parts for screen readers. Else the browser's words in that language.":
     '各部分的名称，供屏幕阅读器使用。省略时使用浏览器在该语言中的说法。',
-  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is the browser's own field, as the user has set it.":
-    '决定日期输入方式的语言和地区：`de-DE`。加上 `-u-ca-` 还可以指定历法：`ja-JP-u-ca-japanese`。省略时为浏览器自带的输入框，取决于用户的设置。',
+  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is that of the provider. Without either it is the browser's own field.":
+    '决定日期输入方式的语言和地区：`de-DE`。加上 `-u-ca-` 还可以指定历法：`ja-JP-u-ca-japanese`。省略时与 provider 相同，两者都没有时为浏览器自带的输入框。',
+  "The browser's own field, in the order the user has set, with the picker a phone has for it.":
+    '使用浏览器自带的输入框，顺序按用户的设置，在手机上显示系统的选择器。',
   '`bday` lets the browser fill in the birthday.': '使用 `bday` 时，浏览器可以填入生日。',
-  'The language and the country that say whether there are 12 or 24 hours. Left out, the browser.':
-    '决定使用 12 还是 24 小时制的语言和地区。省略时由浏览器决定。',
+  'The language and the country that say whether there are 12 or 24 hours. As in `DateField`.':
+    '决定使用 12 还是 24 小时制的语言和地区，与 `DateField` 相同。',
+  "The browser's own field, as in `DateField`.": '使用浏览器自带的输入框，与 `DateField` 相同。',
   'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
     '时间的间隔，以秒为单位。小于 60 时，输入框中也会有秒。',
-  'The name of the button that opens the calendar: `Open the calendar`.':
-    '打开日历的按钮的名称：`Open the calendar`。',
   'As `2026-12-22`. `undefined` while there is no whole date.':
     '形如 `2026-12-22`。没有完整日期时为 `undefined`。',
+  'The name of the button that opens the calendar: `Open the calendar`.':
+    '打开日历的按钮的名称：`Open the calendar`。',
   "The names of the parts that are typed. Else the browser's words in that language.":
     '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
   "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
@@ -210,47 +266,4 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
     '移动后朗读的文字：`(title, place, count) => title + ", " + place + " of " + count`。',
   'What shows of an item. Else its title.': '项目的显示内容。省略时显示标题。',
-  'What the color says. `neutral` says nothing: a count, a tag.':
-    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
-  'What a color says. `neutral` says nothing: a count, a tag.':
-    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
-  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
-    '`primary`：这里最重要的那件事，每个界面最多一个。`danger`：无法撤销。',
-  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
-    '要打开的 `Dialog` 的 id。由浏览器完成，所以不需要客户端 JavaScript。',
-  'The id of a `Dialog` to close, in the same way.': '要关闭的 `Dialog` 的 id，方式相同。',
-  'The accessible name and the tooltip.': '无障碍名称和工具提示。',
-  'The whole message, line breaks included.': '完整的消息，包括换行。',
-  'For the result of what the user did: a screen reader reads it when it appears.':
-    '用于用户操作的结果：出现时屏幕阅读器会朗读。',
-  'The label.': '标签。',
-  "The language of the label, when it is not the UI's.": '标签的语言，当它与界面语言不同时。',
-  '`radiogroup` for radio buttons, `group` for checkboxes.':
-    '单选按钮用 `radiogroup`，复选框用 `group`。',
-  'The question, for screen readers.': '问题，供屏幕阅读器使用。',
-  'Next to each other instead of below.': '横向排列，而不是纵向。',
-  'For JSON and the like: a fixed-width font.': '用于 JSON 等：等宽字体。',
-  'A built-in icon, or `{ svg }`: inner SVG markup drawn in a 16×16 view box.':
-    '内置图标，或 `{ svg }`：在 16×16 视图框中绘制的 SVG 内部标记。',
-  'The sizes are tokens (`--soroe-icon-*`).': '尺寸是令牌（`--soroe-icon-*`）。',
-  'Makes it a toggle, with a check mark while it is on.': '让它成为开关，打开时显示对勾。',
-  'The shortcut, already formatted for the platform.': '快捷键，已按所在平台的写法。',
-  'The `id` of the `Tabs`.': '`Tabs` 的 `id`。',
-  'The selected tab, which names the view.': '选中的标签页，它是视图的名称。',
-  'What the tabs switch, for screen readers.': '标签页切换的是什么，供屏幕阅读器使用。',
-  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
-    '把标签页与 `TabPanel` 关联起来：与那里的 `tabs` 使用同一个 `id`。',
-  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
-    '突出显示没有 `aria-pressed` 的工具：例如打开菜单的工具，当其中有项目开启时。',
-  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
-    '无障碍名称和工具提示，包括快捷键：`Zoom in [⌥ +]`。',
-  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
-    '保持按下状态的工具是开还是关。只执行操作的工具请省略。',
-  'Below the checkboxes.': '显示在复选框下方。',
-  "An item with the value '' resets the choice.": "值为 '' 的项目会重置选择。",
-  "Matched against the items' values.": '与各项目的值进行比较。',
-  'An icon before the value.': '值前面的图标。',
-  'Tooltip, when it says more than the label.': '工具提示，当它比标签说得更多时。',
-  'Shows the label before the value, for a tool without an icon.':
-    '在值前面显示标签，用于没有图标的工具。',
 };

@@ -28,11 +28,14 @@ import './app.css';
 import Hello from './Hello';
 
 createRoot(document.querySelector('#root')!).render(
-  <UiProvider>
+  <UiProvider locale="en-US">
     <Hello />
   </UiProvider>,
 );
 ```
+
+アプリの[言語と国](./languages.md)と[テーマ](./theming.md#light-and-dark)も、ここに渡します。渡さなければ、部品の言葉は英語で、
+テーマはライトです。
 
 スタイルは部品と一緒に入ります。バンドラーが足すのは、使っている部品の分だけです。Hono がサーバーでページを描くときは、
 `UiProvider` がスタイルをページに書きます。
@@ -195,4 +198,4 @@ React や Preact をサーバーだけで描き、ブラウザー向けのバン
 `Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
 ほかなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
-<!-- translated from: 832f8178b582 -->
+<!-- translated from: 85bc24a75f39 -->

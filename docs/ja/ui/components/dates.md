@@ -21,13 +21,6 @@ import {
 } from '@soroe/ui/react';
 import { useState } from 'react';
 
-const calendar = {
-  locale: 'en-US',
-  previousLabel: 'Previous month',
-  nextLabel: 'Next month',
-  openLabel: 'Open the calendar',
-};
-
 export default function Booking() {
   const [birthday, setBirthday] = useState<string | undefined>('1990-04-01');
   const [visit, setVisit] = useState<string>();
@@ -36,26 +29,16 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => (
-          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
-        )}
+        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
       </FormField>
       <FormField label="Visit">
-        {(control) => (
-          <DatePicker {...control} {...calendar} value={visit} onChange={setVisit} name="visit" />
-        )}
+        {(control) => <DatePicker {...control} value={visit} onChange={setVisit} name="visit" />}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
-        <DateRangePicker
-          {...calendar}
-          value={stay}
-          onChange={setStay}
-          endLabels={['From', 'To']}
-          hints={['Choose the first day', 'Choose the last day']}
-        />
+        <DateRangePicker value={stay} onChange={setStay} />
       </Fieldset>
     </Stack>
   );
@@ -65,7 +48,9 @@ export default function Booking() {
 値は文字列です。日は `2026-12-22`、時刻は `09:30`、空か書きかけの間は `undefined` になります。`new Date('2026-12-22')` で `Date` に変えて戻すことは
 しないでください。これは UTC の 0 時なので、アメリカでは前の日になります。
 
-画面にどう出るかは言語で変わります。[言語と国](../languages.md#dates)を見てください。
+画面にどう出るかは `UiProvider` の `locale` で変わります。[言語と国](../languages.md#dates)を見てください。
+
+`DateField` と `TimeField` に `native` を付けると、ブラウザーの欄になります。スマートフォンでは、その端末の選び方が出ます。
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
@@ -84,9 +69,6 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en-US"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       min="2026-12-22"
       max="2027-03-31"
@@ -124,8 +106,6 @@ export default function Holidays() {
   return (
     <Calendar
       locale="en-GB"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       noteOf={(date) => HOLIDAYS[date]}
       value={day}
@@ -142,4 +122,4 @@ export default function Holidays() {
 - Page Up と Page Down: 前の月と次の月。Shift と一緒なら 1 年
 - Enter か Space: その日を選ぶ
 
-<!-- translated from: 0e3ccdc9eac3 -->
+<!-- translated from: b2bdb571fde8 -->

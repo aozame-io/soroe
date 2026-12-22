@@ -26,29 +26,14 @@ export default function Fields() {
         {(control) => <TextArea {...control} name="message" rows={4} />}
       </FormField>
       <FormField label="Guests">
-        {(control) => (
-          <NumberField
-            {...control}
-            name="guests"
-            min={1}
-            max={8}
-            defaultValue={2}
-            decreaseLabel="Decrease"
-            increaseLabel="Increase"
-          />
-        )}
+        {(control) => <NumberField {...control} name="guests" min={1} max={8} defaultValue={2} />}
       </FormField>
       <FormField label="Search the orders">
-        {(control) => <SearchField {...control} name="search" clearLabel="Clear" />}
+        {(control) => <SearchField {...control} name="search" />}
       </FormField>
       <FormField label="Password">
         {(control) => (
-          <PasswordField
-            {...control}
-            name="password"
-            autoComplete="current-password"
-            showLabel="Show password"
-          />
+          <PasswordField {...control} name="password" autoComplete="current-password" />
         )}
       </FormField>
       <FormField label="Code from the email">
@@ -111,4 +96,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 5f3a9809bf33 -->
+<!-- translated from: 0ec870b7b1ff -->

@@ -28,11 +28,14 @@ import './app.css';
 import Hello from './Hello';
 
 createRoot(document.querySelector('#root')!).render(
-  <UiProvider>
+  <UiProvider locale="en-US">
     <Hello />
   </UiProvider>,
 );
 ```
+
+It takes the [language and the country](./languages.md) of your app, and its [theme](./theming.md#light-and-dark). Without them, the
+components speak English and are light.
 
 The styles come with the components: your bundler adds those of the components you use, and no others. When Hono draws the page on a
 server, `UiProvider` writes them into the page.
