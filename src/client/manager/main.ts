@@ -11,6 +11,7 @@ import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
+import { renderCompare } from './compare';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
 import { IndexErrors } from './indexErrors';
@@ -131,8 +132,14 @@ const app: App = {
       state.query === '' ? jsx(RefLogins, { onSignedIn: () => void onSignedIn() }) : null,
     );
   },
-  renderPanel: () => renderPanel(app),
-  renderToolbar: () => renderToolbar(app),
+  renderPanel: () => {
+    renderPanel(app);
+    renderCompare(app); // the args it shows may have changed
+  },
+  renderToolbar: () => {
+    renderToolbar(app);
+    renderCompare(app);
+  },
   context: managerContext,
 };
 

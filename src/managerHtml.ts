@@ -17,6 +17,7 @@ export function managerHtml(
     features: config.features,
     tags: config.tags,
     refs: config.refs,
+    compare: config.compare,
     docsMode: config.docsMode,
     wsToken,
     serverChannel: config.addons.some((a) => a.serverChannel !== undefined),

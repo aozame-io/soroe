@@ -65,6 +65,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [发布](./sharing/publish.md)
 - [嵌入](./sharing/embed.md)
 - [组合](./sharing/composition.md)
+- [比较更改前后](./sharing/compare.md)
 
 ## AI
 
@@ -142,4 +143,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: b682d162e632 -->
+<!-- translated from: cc5f2b8c5cfd -->

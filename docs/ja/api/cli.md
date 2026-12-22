@@ -32,6 +32,7 @@ soroe <command> [options]
 | `--https`                    | `dev`、`preview` | HTTPS で配信する。`--ssl-cert <file>` と `--ssl-key <file>`（必要なら `--ssl-ca <file>`）を付ける |
 | `--docs`                     | `dev`、`build`   | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                       |
 | `--preview-only`             | `dev`、`build`   | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                 |
+| `--compare <url>`            | `dev`、`build`   | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)） |
 | `--test`                     | `build`          | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）           |
 | `--ci`                       | `dev`、`preview` | CI モード。ブラウザーを決して開かない                                                             |
 | `--smoke-test`               | `dev`            | サーバーが起動したら終了する。0、またはストーリーの index に失敗したら 1                          |
@@ -98,4 +99,4 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 0209ebf50416 -->
+<!-- translated from: 975f87b3e3ba -->

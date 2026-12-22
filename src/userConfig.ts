@@ -6,7 +6,7 @@ import { publicEnv } from './frameworks/env';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { isLogLevel } from './log';
 import { toMockSpecs } from './mocking/modules';
-import { toRefConfigs } from './refs';
+import { type CompareConfig, toRefConfigs } from './refs';
 import { toStaticDirEntries } from './staticDirs';
 import { toStoriesEntries } from './storiesSpec';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -46,11 +46,18 @@ export function toUserConfig(value: unknown): UserConfig {
         ? value['managerMode']
         : undefined,
     refs: toRefConfigs(value['refs']),
+    compare: toCompare(value['compare']),
     security: toSecurity(value['security']),
     visual: toVisualConfig(value['visual']),
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
     build: toBuild(value['build']),
   };
+}
+
+function toCompare(value: unknown): string | CompareConfig | undefined {
+  if (!isRecord(value)) return stringOr(value);
+  const url = stringOr(value['url']);
+  return url === undefined ? undefined : { url, title: stringOr(value['title']) };
 }
 
 function toIndexers(value: unknown): UserConfig['experimental_indexers'] {

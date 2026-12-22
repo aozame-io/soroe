@@ -101,6 +101,21 @@ export function toRefs(value: unknown): Ref[] {
   });
 }
 
+/** `compare` in `soroe.config.ts`: the catalog to compare this one with. */
+export type CompareConfig = {
+  /** Where the catalog from before the change is served, like a ref's `url`. */
+  url: string;
+  /** What the UI calls it. Default: "Before". */
+  title?: string | undefined;
+};
+
+/** Validates `compare` (a url, or `{ url, title }`). The title is empty when there is none. */
+export function toCompareRef(value: unknown): Ref | undefined {
+  const raw = typeof value === 'string' ? { url: value } : value;
+  if (!isRecord(raw)) return undefined;
+  return toRefs({ compare: { ...raw, title: stringOr(raw['title'], '') } })[0];
+}
+
 /** `refs` as the config file has them, by id. A dropped ref stays as `false`: it also turns off the
  * dependency's catalog of that name. */
 export function toRefConfigs(value: unknown): Record<string, Ref | false> | undefined {

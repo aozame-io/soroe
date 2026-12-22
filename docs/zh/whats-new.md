@@ -16,6 +16,12 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+## 下一个版本 {#next-release}
+
+尚未发布到 npm：
+
+- [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
+
 ## 0.0.3 {#003}
 
 预发布版本 [0.1.0-alpha.1](#010-alpha1)、[0.1.0-alpha.2](#010-alpha2) 和 [0.1.0-alpha.3](#010-alpha3) 中的全部新增内容（见下文列表），现已包含在默认版本中。
@@ -109,4 +115,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 55d82b551ddb -->
+<!-- translated from: 846acdaae7dd -->

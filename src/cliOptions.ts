@@ -43,6 +43,7 @@ ${log.bold('Options')}
   --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
   --ci               No browser opening (CI mode)
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
+  --compare <url>    dev / build: compare stories with this catalog, before and after (compare)
   --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
   --test             build: leave docs pages out, for test runs (build.test)
   --smoke-test       dev: exit after a successful start (code 1 if the index has errors)
