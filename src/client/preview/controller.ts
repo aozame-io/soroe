@@ -17,6 +17,7 @@ import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { mergeArgs } from '../../urlArgs';
 import type { ToManager, ViewMode } from '../channel';
+import { localeReady } from '../i18n';
 import { a11yMode, checkA11y } from './a11y';
 import { createActions } from './actions';
 import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
@@ -102,7 +103,7 @@ export function createController(o: ControllerOptions) {
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs(docsOptions(entry));
     } else if (entry.html === undefined) {
-      const modules = await loadTitleModules(index, entry, load);
+      const [modules] = await Promise.all([loadTitleModules(index, entry, load), localeReady()]);
       if (mine !== token) return;
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);

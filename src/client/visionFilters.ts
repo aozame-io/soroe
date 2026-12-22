@@ -2,7 +2,9 @@
  * Vision simulator filters (Storybook a11y addon's `globals.vision`), taken from Storybook
  * (MIT, see THIRD_PARTY_NOTICES.md) so the simulations look the same. Browser-safe, no DOM.
  */
-export type VisionFilter = { label: string; filter: string; description?: string };
+import type { MessageKey } from './locales/ja';
+
+export type VisionFilter = { label: MessageKey; filter: string; description?: MessageKey };
 
 export const VISION_FILTERS: Readonly<Record<string, VisionFilter>> = {
   blurred: {

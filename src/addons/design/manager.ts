@@ -1,3 +1,4 @@
+import { t } from '../../client/i18n';
 import { isRecord } from '../../guards';
 /**
  * Design addon (manager): a "Design" panel that embeds the story's design next to it.
@@ -26,10 +27,10 @@ function figspecView(spec: DesignSpec): HTMLElement {
     return h(
       'p',
       { class: 'soroe-empty' },
-      'figspec needs a Figma URL with ?node-id= and an accessToken.',
+      t('figspec needs a Figma URL with ?node-id= and an accessToken.'),
     );
   }
-  const box = h('div', { class: 'soroe-design-figspec' }, 'Loading from Figma…');
+  const box = h('div', { class: 'soroe-design-figspec' }, t('Loading from Figma…'));
   void (async () => {
     try {
       const res = await fetch(request.url, { headers: request.headers });
@@ -38,10 +39,14 @@ function figspecView(spec: DesignSpec): HTMLElement {
       const src = target?.nodeId === undefined ? undefined : images[target.nodeId];
       if (!res.ok || typeof src !== 'string')
         throw new Error(`Figma answered ${String(res.status)}`);
-      box.replaceChildren(h('img', { src, alt: spec.name ?? 'Design' }));
+      box.replaceChildren(h('img', { src, alt: spec.name ?? t('Design') }));
     } catch (error) {
       box.replaceChildren(
-        h('p', { class: 'soroe-error' }, `Could not load the frame: ${String(error)}`),
+        h(
+          'p',
+          { class: 'soroe-error' },
+          t('Could not load the frame: {error}', { error: String(error) }),
+        ),
       );
     }
   })();
@@ -49,7 +54,11 @@ function figspecView(spec: DesignSpec): HTMLElement {
 }
 
 function view(spec: DesignSpec): HTMLElement {
-  const open = h('a', { href: spec.url, target: '_blank', rel: 'noreferrer' }, 'Open in new tab');
+  const open = h(
+    'a',
+    { href: spec.url, target: '_blank', rel: 'noreferrer' },
+    t('Open in new tab'),
+  );
   const head = h(
     'div',
     { class: 'soroe-actions-head' },
@@ -61,10 +70,10 @@ function view(spec: DesignSpec): HTMLElement {
     return h('section', { class: 'soroe-design is-image' }, head, figspecView(spec));
   const body =
     spec.type === 'image'
-      ? h('img', { src: spec.url, alt: spec.name ?? 'Design' })
+      ? h('img', { src: spec.url, alt: spec.name ?? t('Design') })
       : h('iframe', {
           src: spec.type === 'figma' ? figmaEmbed(spec.url) : spec.url,
-          title: spec.name ?? 'Design',
+          title: spec.name ?? t('Design'),
           allowfullscreen: true,
           loading: 'lazy',
           referrerpolicy: 'no-referrer',
@@ -99,7 +108,7 @@ function DesignPanel(): HTMLElement {
 addons.register(ADDON_ID, () => {
   addons.add(`${ADDON_ID}/panel`, {
     type: types.PANEL,
-    title: 'Design',
+    title: t('Design'),
     paramKey: PARAM_KEY,
     match: ({ viewMode }) => viewMode === 'story',
     disabled: (parameters) => designsOf(parameters).length === 0,

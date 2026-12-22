@@ -4,6 +4,7 @@
  * matches, and the calls and results of route actions and loaders. The tab title counts them,
  * Clear empties the log, and selecting another story starts a new one.
  */
+import { t, tNodes } from '../../client/i18n';
 import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import { addons, h, icon, types, type API } from '../../manager';
@@ -11,15 +12,15 @@ import { ADDON_ID, EVENTS, PANEL_ID, PARAM_KEY } from './constants';
 
 type LoggedEvent = { key: string; type: string; data: unknown };
 
-const LABELS: Record<string, string> = {
-  [EVENTS.NAVIGATION]: 'Navigate',
-  [EVENTS.STORY_LOADED]: 'Story rendered',
-  [EVENTS.ROUTE_MATCHES]: 'New route matches',
-  [EVENTS.ACTION_INVOKED]: 'Action invoked',
-  [EVENTS.ACTION_SETTLED]: 'Action settled',
-  [EVENTS.LOADER_INVOKED]: 'Loader invoked',
-  [EVENTS.LOADER_SETTLED]: 'Loader settled',
-};
+const labels = (): Record<string, string> => ({
+  [EVENTS.NAVIGATION]: t('Navigate'),
+  [EVENTS.STORY_LOADED]: t('Story rendered'),
+  [EVENTS.ROUTE_MATCHES]: t('New route matches'),
+  [EVENTS.ACTION_INVOKED]: t('Action invoked'),
+  [EVENTS.ACTION_SETTLED]: t('Action settled'),
+  [EVENTS.LOADER_INVOKED]: t('Loader invoked'),
+  [EVENTS.LOADER_SETTLED]: t('Loader settled'),
+});
 
 const PREVIEW_LENGTH = 120;
 
@@ -46,7 +47,7 @@ function eventItem(event: LoggedEvent): HTMLElement {
       h(
         'summary',
         null,
-        h('span', { class: 'soroe-action-name' }, LABELS[event.type] ?? event.type),
+        h('span', { class: 'soroe-action-name' }, labels()[event.type] ?? event.type),
         ' ',
         h('code', null, preview),
       ),
@@ -71,9 +72,10 @@ function RouterPanel(api: API): HTMLElement {
       : h(
           'div',
           { class: 'soroe-empty' },
-          'No router events yet. Wrap the story with ',
-          h('code', null, 'withRouter'),
-          ' to log its navigations, route matches, actions and loaders here.',
+          tNodes(
+            'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.',
+            { withRouter: h('code', null, 'withRouter') },
+          ),
         );
   return h(
     'div',
@@ -81,8 +83,8 @@ function RouterPanel(api: API): HTMLElement {
     h(
       'div',
       { class: 'soroe-actions-head' },
-      h('span', { class: 'soroe-muted' }, `${events.length} events`),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), 'Clear'),
+      h('span', { class: 'soroe-muted' }, t('{n} events', { n: events.length })),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), t('Clear')),
     ),
     list,
   );

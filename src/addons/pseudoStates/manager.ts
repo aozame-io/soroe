@@ -1,4 +1,5 @@
 /** Pseudo-states addon (manager): a toolbar menu that forces :hover, :focus, … on the whole story. */
+import { t } from '../../client/i18n';
 import { isRecord } from '../../guards';
 import { addons, toolMenu, types, useGlobals } from '../../manager';
 import { PSEUDO_STATES } from './rewrite';
@@ -11,7 +12,7 @@ function PseudoStatesTool(): HTMLElement {
   const current = isRecord(globals[PSEUDO_GLOBAL]) ? globals[PSEUDO_GLOBAL] : {};
   return toolMenu({
     icon: 'pointer',
-    label: 'Pseudo states',
+    label: t('Pseudo states'),
     disabled: Object.hasOwn(storyGlobals, PSEUDO_GLOBAL),
     items: PSEUDO_STATES.map((s) => ({
       id: PSEUDO_KEYS[s],

@@ -1,4 +1,5 @@
 /** Themes addon (manager): a toolbar picker for the `theme` global, shown once a theme decorator announced its themes. */
+import { t } from '../../client/i18n';
 import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord, stringArray, stringOr } from '../../guards';
 import {
@@ -33,9 +34,12 @@ function ThemesTool(): HTMLElement | null {
     (Object.hasOwn(storyGlobals, THEME_GLOBAL) ? stringOr(storyGlobals[THEME_GLOBAL]) : undefined);
   const selected = override ?? stringOr(globals[THEME_GLOBAL]) ?? config.defaultTheme;
   return toolSelect({
-    label: override === undefined ? 'Theme' : `Theme (fixed by the story: ${override})`,
+    label:
+      override === undefined
+        ? t('Theme')
+        : t('Theme (fixed by the story: {name})', { name: override }),
     prefix: h('span', { class: 'soroe-select-icon' }, icon('palette', 14)),
-    items: config.themes.map((t) => ({ value: t, title: t })),
+    items: config.themes.map((name) => ({ value: name, title: name })),
     value: selected,
     disabled: override !== undefined,
     onChange: (v) => {

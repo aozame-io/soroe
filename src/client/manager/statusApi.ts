@@ -11,11 +11,11 @@ import {
   createSharedStatuses,
   createStatusStore,
   mostCriticalStatus,
-  statusValueShortName,
   toStatuses,
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
 } from '../../statusStore';
+import { t } from '../i18n';
 import { listen, send } from './registry';
 
 const shared = createSharedStatuses();
@@ -46,16 +46,19 @@ export function statusFilterItems(): {
     Object.values(byType),
   );
   const detecting = statuses.some((s) => s.typeId === CHANGE_DETECTION_STATUS_TYPE_ID);
-  return FILTERED.map((value) => {
-    const short = statusValueShortName(value);
-    return {
-      id: value,
-      type: 'status' as const,
-      title: `${short.charAt(0).toUpperCase()}${short.slice(1)}`,
-      description: STATUS_DESCRIPTIONS[value],
-      count: statuses.filter((s) => s.value === value).length,
-    };
-  }).filter((it) => (it.id === 'status-value:reviewing' ? it.count > 0 : detecting));
+  const titles: Partial<Record<StatusValue, string>> = {
+    'status-value:new': t('New'),
+    'status-value:modified': t('Modified'),
+    'status-value:affected': t('Related'),
+    'status-value:reviewing': t('Reviewing'),
+  };
+  return FILTERED.map((value) => ({
+    id: value,
+    type: 'status' as const,
+    title: titles[value] ?? '',
+    description: t(STATUS_DESCRIPTIONS[value]),
+    count: statuses.filter((s) => s.value === value).length,
+  })).filter((it) => (it.id === 'status-value:reviewing' ? it.count > 0 : detecting));
 }
 
 /**

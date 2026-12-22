@@ -12,6 +12,7 @@ import type { IndexEntry } from '../../types';
  * ```
  */
 import { dedent, highlightInto } from '../highlight';
+import { t } from '../i18n';
 import { componentDescription, sourceShown, subtitleOf } from '../preview/docs';
 import type { StoryFrame } from '../preview/docsFrame';
 import { type CanvasAction, copyButton } from '../preview/docsParts';
@@ -169,7 +170,7 @@ export const Stories = block((props: { title?: string; includePrimary?: boolean 
   if (r?.kind !== 'csf') return problem('<Stories>: add <Meta of={...} /> first.');
   const out = document.createDocumentFragment();
   const stories = props.includePrimary === true ? r.stories : r.stories.slice(1);
-  if (stories.length > 0) out.append(el('h2', '', props.title ?? 'Stories'));
+  if (stories.length > 0) out.append(el('h2', '', props.title ?? t('Stories')));
   for (const s of stories) out.append(scope.story(s, {}));
   return out;
 });
@@ -194,7 +195,7 @@ export const Source = block((props: Of & { code?: string; language?: string }): 
   const pre = el('pre', 'soroe-docs-code');
   pre.append(highlightInto(el('code', `language-${props.language ?? 'tsx'}`, ''), text));
   const wrap = el('div', 'soroe-docs-code-block');
-  wrap.append(pre, copyButton(text, 'Copy code'));
+  wrap.append(pre, copyButton(text, t('Copy code')));
   return wrap;
 });
 

@@ -1,13 +1,22 @@
 /** postMessage protocol between the manager (parent) and preview (iframe). Both are served from one origin. */
 import { isRecord } from '../guards';
 import type { ArgTypes, Args, Globals, GlobalType, Parameters } from '../types';
+import type { Locale } from './i18n';
 
 const CHANNEL = 'soroe';
 
 export type ViewMode = 'story' | 'docs';
 
 export type ToPreview =
-  | { type: 'selectStory'; id: string; viewMode: ViewMode; args?: Args; globals?: Globals }
+  | {
+      type: 'selectStory';
+      id: string;
+      viewMode: ViewMode;
+      args?: Args;
+      globals?: Globals;
+      /** The language of the UI, for the texts of docs pages (default English). */
+      locale?: Locale;
+    }
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }

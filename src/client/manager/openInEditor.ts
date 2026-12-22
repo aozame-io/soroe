@@ -3,6 +3,7 @@
  * editor (`Bun.openInEditor`: `$VISUAL` / `$EDITOR`, or `[debug] editor` in bunfig.toml).
  */
 import { isRecord } from '../../guards';
+import { t } from '../i18n';
 import { refEntryOf } from './refs';
 import { config, state } from './state';
 import { notify } from './ui';
@@ -30,7 +31,7 @@ async function request(payload: OpenInEditorPayload): Promise<string | null> {
 
 export async function openInEditor(payload: OpenInEditorPayload): Promise<OpenInEditorResult> {
   const error = await request(payload);
-  if (error !== null) notify(`Failed to open in editor — ${error}`);
+  if (error !== null) notify(t('Failed to open in editor — {error}', { error }));
   return { ...payload, error };
 }
 

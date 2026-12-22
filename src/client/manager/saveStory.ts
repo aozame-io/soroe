@@ -6,6 +6,7 @@ import './saveStory.css';
 import { STORY_PREPARED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import type { Args } from '../../types';
+import { t } from '../i18n';
 import type { App } from './app';
 import { isChanged } from './controls';
 import { h, icon, valueOf } from './dom';
@@ -50,7 +51,9 @@ async function request(app: App, name?: string): Promise<Saved> {
   const changed = args.filter(([k, v]) => isChanged(v, state.initialArgs[k]));
   const lost = changed.find(([, v]) => !isWritable(v));
   if (lost !== undefined)
-    throw new Error(`Cannot save arg "${lost[0]}": its value cannot be written as code.`);
+    throw new Error(
+      t('Cannot save arg "{name}": its value cannot be written as code.', { name: lost[0] }),
+    );
   const unchanged = args.filter(([k, v]) => !isChanged(v, state.initialArgs[k]) && isWritable(v));
   const body = { csfId, args: encodeArgs(changed), name };
   const shown = nextPrepared(csfId);
@@ -100,9 +103,9 @@ function nextPrepared(id: string | undefined): { done: Promise<void>; stop: () =
 async function update(app: App): Promise<void> {
   try {
     const { sourceStoryName } = await request(app);
-    notify(`Story saved — Updated story ${sourceStoryName}.`, MESSAGE_MS);
+    notify(t('Story saved — Updated story {name}.', { name: sourceStoryName }), MESSAGE_MS);
   } catch (error) {
-    notify(`Failed to save story — ${messageOf(error)}`, MESSAGE_MS);
+    notify(t('Failed to save story — {error}', { error: messageOf(error) }), MESSAGE_MS);
   }
 }
 
@@ -135,19 +138,19 @@ function toExportName(typed: string): string {
 function openDialog(app: App): void {
   const input = h('input', {
     class: 'soroe-input',
-    placeholder: 'Story export name',
-    'aria-label': 'Story export name',
+    placeholder: t('Story export name'),
+    'aria-label': t('Story export name'),
     onInput: (e) => {
       const name = toExportName(valueOf(e));
       if (name !== input.value) input.value = name;
       create.disabled = name === '';
     },
   });
-  const create = h('button', { class: 'soroe-btn', type: 'submit', disabled: true }, 'Create');
+  const create = h('button', { class: 'soroe-btn', type: 'submit', disabled: true }, t('Create'));
   const cancel = h(
     'button',
     { class: 'soroe-btn', type: 'button', onClick: () => dialog.close() },
-    'Cancel',
+    t('Cancel'),
   );
   const problem = h('div', { class: 'soroe-error', role: 'alert', hidden: true });
   const submit = async (): Promise<void> => {
@@ -159,7 +162,10 @@ function openDialog(app: App): void {
       const saved = await request(app, name);
       dialog.close();
       notify(
-        `Story created — Added story ${saved.newStoryName} based on ${saved.sourceStoryName}.`,
+        t('Story created — Added story {name} based on {source}.', {
+          name: saved.newStoryName,
+          source: saved.sourceStoryName,
+        }),
         MESSAGE_MS,
       );
       await selectWhenIndexed(app, saved.newStoryId);
@@ -178,15 +184,15 @@ function openDialog(app: App): void {
         void submit();
       },
     },
-    h('h2', null, 'Create new story'),
-    h('p', { class: 'soroe-muted' }, 'This will add a new story to your existing stories file.'),
+    h('h2', null, t('Create new story')),
+    h('p', { class: 'soroe-muted' }, t('This will add a new story to your existing stories file.')),
     input,
     problem,
     h('div', { class: 'soroe-dialog-actions' }, cancel, create),
   );
   const dialog = h(
     'dialog',
-    { class: 'soroe-dialog', 'aria-label': 'Create new story', onClose: () => dialog.remove() },
+    { class: 'soroe-dialog', 'aria-label': t('Create new story'), onClose: () => dialog.remove() },
     form,
   );
   document.body.append(dialog);
@@ -218,32 +224,36 @@ function saveBar(app: App): HTMLElement {
     'button',
     {
       class: 'soroe-btn',
-      title: 'Save changes to story',
+      title: t('Save changes to story'),
       onClick: () => void run(),
     },
     icon('check', 14),
-    'Update story',
+    t('Update story'),
   );
   const create = h(
     'button',
     {
       class: 'soroe-btn',
-      title: 'Create new story with these settings',
+      title: t('Create new story with these settings'),
       onClick: () => openDialog(app),
     },
     icon('added', 14),
-    'Create new story',
+    t('Create new story'),
   );
   const reset = h(
     'button',
-    { class: 'soroe-btn', title: 'Reset changes', onClick: () => app.post({ type: 'resetArgs' }) },
+    {
+      class: 'soroe-btn',
+      title: t('Reset changes'),
+      onClick: () => app.post({ type: 'resetArgs' }),
+    },
     icon('reset', 14),
-    'Reset',
+    t('Reset'),
   );
   return h(
     'div',
-    { class: 'soroe-save-bar', role: 'group', 'aria-label': 'Save changes' },
-    h('span', null, 'You modified this story. Do you want to save your changes?'),
+    { class: 'soroe-save-bar', role: 'group', 'aria-label': t('Save changes') },
+    h('span', null, t('You modified this story. Do you want to save your changes?')),
     h('div', { class: 'soroe-save-actions' }, save, create, reset),
   );
 }

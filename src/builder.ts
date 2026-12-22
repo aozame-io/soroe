@@ -239,7 +239,8 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
       target: 'browser',
       format: 'esm',
       minify: true,
-      naming: 'assets/manager-[hash].[ext]',
+      splitting: true, // the UI's languages are loaded when used
+      naming: { entry: 'assets/manager-[hash].[ext]', chunk: HASHED, asset: HASHED },
       // React (compat mode only) reads NODE_ENV; the light manager does not mention it.
       define: { 'process.env.NODE_ENV': '"production"' },
       plugins: [config.managerMode === 'react' ? storybookCompat(config.root) : lightModeGuard()],
@@ -259,9 +260,8 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
 }
 
 /**
- * Dev-only HTML entry for Bun's full-stack dev server (`Bun.serve` HTML routes).
- * Bun bundles it on demand, watches every imported file and pushes HMR updates,
- * so the preview never waits for a full rebuild.
+ * Dev-only HTML entry for Bun's dev server (`Bun.serve` HTML routes): bundled on demand and
+ * hot-updated, so the preview never waits for a full rebuild.
  */
 export async function writeDevIframeHtml(
   config: ResolvedConfig,

@@ -10,6 +10,7 @@ import {
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
 } from '../../statusStore';
+import { t } from '../i18n';
 import { h, icon, type IconName } from './dom';
 import type { TreeNode } from './sidebarTree';
 import { storyStatus } from './statusApi';
@@ -64,7 +65,7 @@ function one(value: StatusValue): HTMLElement | null {
     'span',
     {
       class: `soroe-status is-${statusValueShortName(value)}`,
-      title: STATUS_DESCRIPTIONS[value],
+      title: t(STATUS_DESCRIPTIONS[value]),
       'data-status': statusValueShortName(value),
     },
     icon(name, 14),

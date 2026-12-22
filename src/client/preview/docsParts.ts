@@ -1,6 +1,7 @@
 /** DOM building blocks for the auto-generated docs page. */
 import { groupByCategory } from '../../argTypes';
 import type { ArgType, Args } from '../../types';
+import { t } from '../i18n';
 
 type Child = Node | string | null | undefined;
 
@@ -45,7 +46,13 @@ function isRequired(at: ArgType): boolean {
 export function argsTable(argTypes: Record<string, ArgType>, args: Args): HTMLElement {
   const rows = Object.entries(argTypes).filter(([, at]) => at.table?.disable !== true);
   if (rows.length === 0) return h('div');
-  const head = h('tr', {}, h('th', {}, 'Name'), h('th', {}, 'Description'), h('th', {}, 'Default'));
+  const head = h(
+    'tr',
+    {},
+    h('th', {}, t('Name')),
+    h('th', {}, t('Description')),
+    h('th', {}, t('Default')),
+  );
   const bodies = [...groupByCategory(rows)].map(([category, items]) => {
     const body = h('tbody');
     if (category !== '')
@@ -111,12 +118,12 @@ export function markdownish(text: string): HTMLElement {
 }
 
 /** A "Copy" button for code (Storybook's source blocks have one). */
-export function copyButton(code: string, label = 'Copy'): HTMLButtonElement {
+export function copyButton(code: string, label = t('Copy')): HTMLButtonElement {
   const button = h('button', { type: 'button', class: 'soroe-docs-copy' }, label);
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(code);
-      button.textContent = 'Copied';
+      button.textContent = t('Copied');
     } catch {
       // No clipboard (an insecure page, or permission denied): nothing to show
     }

@@ -5,6 +5,7 @@
  * back to the config's default selection.
  */
 import type { IndexEntry } from '../../types';
+import { t, tNodes } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state } from './state';
@@ -25,16 +26,16 @@ import { syncUrl } from './url';
 type Item = { id: string; type: 'built-in' | 'tag' | 'status'; title: string; count: number };
 type Selection = { included: string[]; excluded: string[] };
 
-const BUILT_IN_TITLES: Record<string, string> = {
-  _docs: 'Documentation',
-  _play: 'Play',
-  _test: 'Testing',
-};
+const builtInTitles = (): Record<string, string> => ({
+  _docs: t('Documentation'),
+  _play: t('Play'),
+  _test: t('Testing'),
+});
 
 function items(): Item[] {
   const entries = filterableEntries(state.index);
   const count = (pass: (e: IndexEntry) => boolean): number => entries.filter(pass).length;
-  const builtIn = Object.entries(BUILT_IN_TITLES).map(([id, title]) => ({
+  const builtIn = Object.entries(builtInTitles()).map(([id, title]) => ({
     id,
     type: 'built-in' as const,
     title,
@@ -42,13 +43,13 @@ function items(): Item[] {
   }));
   const hidden = hiddenFromPanel();
   const tags = [...new Set(entries.flatMap((e) => e.tags))]
-    .filter((t) => !BUILT_IN_TAGS.has(t) && !hidden.has(t))
+    .filter((tag) => !BUILT_IN_TAGS.has(tag) && !hidden.has(tag))
     .toSorted()
-    .map((t) => ({
-      id: t,
+    .map((tag) => ({
+      id: tag,
       type: 'tag' as const,
-      title: t,
-      count: count((e) => e.tags.includes(t)),
+      title: tag,
+      count: count((e) => e.tags.includes(tag)),
     }));
   return [...builtIn.filter((i) => i.count > 0), ...tags];
 }
@@ -66,10 +67,16 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
   const isIncluded = included.includes(it.id);
   const isExcluded = excluded.includes(it.id);
   const without = {
-    included: included.filter((t) => t !== it.id),
-    excluded: excluded.filter((t) => t !== it.id),
+    included: included.filter((id) => id !== it.id),
+    excluded: excluded.filter((id) => id !== it.id),
   };
-  const kind = it.type;
+  const { title } = it;
+  const kind = {
+    'built-in': t('built-in'),
+    tag: t('tag'),
+    status: t('status'),
+  }[it.type];
+  const filter = isExcluded ? t('exclude {title}', { title }) : title;
   return h(
     'div',
     { class: `soroe-filter-item ${isExcluded ? 'is-excluded' : ''}` },
@@ -77,12 +84,15 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
       'label',
       {
         class: 'soroe-filter-label',
-        title: `${isIncluded || isExcluded ? 'Remove' : 'Add'} ${kind} filter: ${it.title}`,
+        title: t(
+          isIncluded || isExcluded ? 'Remove {kind} filter: {title}' : 'Add {kind} filter: {title}',
+          { kind, title },
+        ),
       },
       h('input', {
         type: 'checkbox',
         checked: isIncluded || isExcluded,
-        'aria-label': `${kind} filter: ${isExcluded ? `exclude ${it.title}` : it.title}`,
+        'aria-label': t('{kind} filter: {title}', { kind, title: filter }),
         'data-tag': it.title,
         onChange: () => {
           change(
@@ -96,7 +106,7 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
         'span',
         null,
         it.title,
-        isExcluded ? h('span', { class: 'soroe-muted' }, ' (excluded)') : null,
+        isExcluded ? h('span', { class: 'soroe-muted' }, ` ${t('(excluded)')}`) : null,
       ),
     ),
     h(isExcluded ? 's' : 'span', { class: 'soroe-filter-count' }, String(it.count)),
@@ -104,7 +114,10 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
       'button',
       {
         class: 'soroe-filter-invert',
-        'aria-label': `${isExcluded ? 'Include' : 'Exclude'} ${kind}: ${it.title}`,
+        'aria-label': t(isExcluded ? 'Include {kind}: {title}' : 'Exclude {kind}: {title}', {
+          kind,
+          title,
+        }),
         onClick: () => {
           change(
             isExcluded
@@ -113,7 +126,7 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
           );
         },
       },
-      isExcluded ? 'Include' : 'Exclude',
+      t(isExcluded ? 'Include' : 'Exclude'),
     ),
   );
 }
@@ -130,9 +143,9 @@ function panelContent(
       h(
         'p',
         { class: 'soroe-filter-empty' },
-        'No tags yet. Add ',
-        h('code', null, 'tags'),
-        ' to stories to filter them here.',
+        tNodes('No tags yet. Add {tags} to stories to filter them here.', {
+          tags: h('code', null, 'tags'),
+        }),
       ),
     ];
   }
@@ -149,7 +162,7 @@ function panelContent(
             id: 'select-all',
             onClick: () => change({ included: tagItems.map((i) => i.id), excluded: [] }),
           },
-          'Select all',
+          t('Select all'),
         )
       : h(
           'button',
@@ -161,7 +174,7 @@ function panelContent(
               change({ included: [], excluded: [] });
             },
           },
-          'Clear filters',
+          t('Clear filters'),
         ),
     hasDefaults
       ? h(
@@ -169,8 +182,8 @@ function panelContent(
           {
             class: 'soroe-icon-btn',
             id: 'reset-filters',
-            'aria-label': 'Reset filters',
-            title: 'Reset to default selection',
+            'aria-label': t('Reset filters'),
+            title: t('Reset to default selection'),
             disabled: same(state.tagFilters, defaults),
             onClick: () => change(defaults),
           },
@@ -202,7 +215,7 @@ export function installTagFilter(app: App): () => void {
   const body = h('div', {
     class: 'soroe-menu-body soroe-filter-panel',
     role: 'dialog',
-    'aria-label': 'Tag filters',
+    'aria-label': t('Tag filters'),
     hidden: true,
   });
   const button = h(
@@ -213,7 +226,10 @@ export function installTagFilter(app: App): () => void {
   const wrap = h('div', { class: 'soroe-menu soroe-filter' }, button, body);
   const render = (): void => {
     const n = active();
-    const label = n === 0 ? 'Tag filters' : `${n} active tag ${n === 1 ? 'filter' : 'filters'}`;
+    const label =
+      n === 0
+        ? t('Tag filters')
+        : t(n === 1 ? '{n} active tag filter' : '{n} active tag filters', { n });
     button.setAttribute('aria-label', label);
     button.title = label;
     button.classList.toggle('is-active', n > 0);

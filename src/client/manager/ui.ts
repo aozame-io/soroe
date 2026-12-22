@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { h, icon, mustFind } from './dom';
 import { shortcutLabel } from './shortcuts';
 import { previewSrc } from './urlParams';
@@ -23,15 +24,12 @@ export function renderBrand(o: {
 export const search = h('input', {
   class: 'soroe-search',
   type: 'search',
-  placeholder: 'Find components',
-  'aria-label': 'Search stories',
 });
-export const sidebarBody = h('nav', { class: 'soroe-sidebar-body', 'aria-label': 'Stories' });
+export const sidebarBody = h('nav', { class: 'soroe-sidebar-body' });
 export const iframe = h('iframe', {
   // Storybook's id: some addons look the canvas up by it.
   id: 'storybook-preview-iframe',
   class: 'soroe-iframe',
-  title: 'Story preview',
   src: previewSrc(location.search),
 });
 export const frameWrap = h('div', { class: 'soroe-frame-wrap' }, iframe);
@@ -42,21 +40,19 @@ export const panelTabs = h('div', { class: 'soroe-tabs', role: 'tablist' });
 /** Buttons after the tabs. Not in the tablist, which may only hold tabs. */
 export const panelTools = h('div', { class: 'soroe-panel-tools' });
 export const panelBody = h('div', { class: 'soroe-panel-body' });
-export const resizer = h('div', { class: 'soroe-resizer', title: 'Drag to resize' });
+export const resizer = h('div', { class: 'soroe-resizer' });
 /** Handle on the edge of the sidebar (./sidebarResizer.ts). */
 export const sidebarResizer = h('div', {
   class: 'soroe-sidebar-resizer',
   role: 'separator',
   tabindex: 0,
-  title: 'Drag or use ← → to resize',
-  'aria-label': 'Sidebar resize handle',
   'aria-orientation': 'vertical',
   'aria-valuemin': 0,
 });
 const toast = h('div', { class: 'soroe-toast', role: 'status' });
 export const panel = h(
   'section',
-  { class: 'soroe-panel', 'aria-label': 'Addons', tabindex: -1 },
+  { class: 'soroe-panel', tabindex: -1 },
   h('div', { class: 'soroe-panel-bar' }, panelTabs, panelTools),
   panelBody,
 );
@@ -83,13 +79,26 @@ export const searchRow = h(
 );
 export const sidebar = h(
   'aside',
-  { class: 'soroe-sidebar', 'aria-label': 'Sidebar', tabindex: -1 },
+  { class: 'soroe-sidebar', tabindex: -1 },
   sidebarHead,
   searchRow,
   sidebarBody,
 );
 
 app.append(sidebar, sidebarResizer, main, toast);
+
+/** The texts of these elements. They exist before the UI's language is known, so boot sets them. */
+export function labelUi(): void {
+  search.placeholder = t('Find components');
+  search.ariaLabel = t('Search stories');
+  sidebarBody.ariaLabel = t('Stories');
+  iframe.title = t('Story preview');
+  resizer.title = t('Drag to resize');
+  sidebarResizer.title = t('Drag or use ← → to resize');
+  sidebarResizer.ariaLabel = t('Sidebar resize handle');
+  panel.ariaLabel = t('Addons');
+  sidebar.ariaLabel = t('Sidebar');
+}
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -105,6 +114,6 @@ export async function copy(text: string, message: string): Promise<void> {
     await navigator.clipboard.writeText(text);
     notify(message);
   } catch {
-    notify('Copy failed');
+    notify(t('Copy failed'));
   }
 }

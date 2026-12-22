@@ -1,5 +1,6 @@
 /** Accessibility tab: axe-core violations reported by the preview after each render. */
 import type { A11yViolation } from '../channel';
+import { t } from '../i18n';
 import {
   isHighlighted,
   jumpToElement,
@@ -41,7 +42,7 @@ function violationItem(v: A11yViolation): HTMLElement {
             'button',
             { class: 'soroe-btn', onClick: () => jumpToElement(n.target) },
             icon('location', 14),
-            'Jump to element',
+            t('Jump to element'),
           ),
           h('pre', null, n.html),
         ),
@@ -54,21 +55,23 @@ export function a11yView(app: App): HTMLElement {
   syncA11yHighlight();
   const { a11y } = state;
   if (a11y === undefined) {
-    return h('div', { class: 'soroe-empty' }, 'Checking with axe-core…');
+    return h('div', { class: 'soroe-empty' }, t('Checking with axe-core…'));
   }
   if (a11y.mode === 'off') {
-    return h('div', { class: 'soroe-empty' }, 'Accessibility checks are off for this story.');
+    return h('div', { class: 'soroe-empty' }, t('Accessibility checks are off for this story.'));
   }
   const rerun = h(
     'button',
     { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
     icon('reload', 14),
-    'Rerun',
+    t('Rerun'),
   );
+  const n = a11y.violations.length;
+  const found = t(n === 1 ? '{n} violation' : '{n} violations', { n });
   const summary =
-    a11y.violations.length === 0
-      ? 'No violations found.'
-      : `${String(a11y.violations.length)} violation${a11y.violations.length === 1 ? '' : 's'}${a11y.mode === 'error' ? ' (fails soroe test)' : ''}`;
+    n === 0
+      ? t('No violations found.')
+      : `${found}${a11y.mode === 'error' ? ` ${t('(fails soroe test)')}` : ''}`;
   return h(
     'div',
     { class: 'soroe-a11y' },
@@ -83,8 +86,8 @@ export function a11yView(app: App): HTMLElement {
           class: 'soroe-btn',
           'aria-pressed': String(isHighlighted()),
           'aria-label': isHighlighted()
-            ? 'Hide accessibility test result highlights'
-            : 'Highlight elements with accessibility test results',
+            ? t('Hide accessibility test result highlights')
+            : t('Highlight elements with accessibility test results'),
           onClick: () => toggleA11yHighlight(app),
         },
         icon(isHighlighted() ? 'eyeOff' : 'eye', 14),

@@ -4,6 +4,7 @@
  */
 import './testStatusBar.css';
 import type { StatusValue } from '../../statusStore';
+import { t } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { config, state } from './state';
@@ -20,6 +21,16 @@ sidebar.append(bar);
 
 const statuses = (): { value: StatusValue }[] =>
   Object.values(fullStatusStore.getAll()).flatMap((byType) => Object.values(byType));
+
+function filterTitle(filter: 'error' | 'warning', active: boolean, n: number): string {
+  if (filter === 'error')
+    return active
+      ? t('Clear test error filter')
+      : t('Filter sidebar to show {n} tests with errors', { n });
+  return active
+    ? t('Clear test warning filter')
+    : t('Filter sidebar to show {n} tests with warnings', { n });
+}
 
 export function renderTestStatusBar(app: App): void {
   const all = statuses();
@@ -41,10 +52,13 @@ export function renderTestStatusBar(app: App): void {
           id: `${name}-found-filter`,
           class: `soroe-test-count is-${filter}${active ? ' is-active' : ''}`,
           'aria-pressed': String(active),
-          'aria-label': `Filter main navigation to show ${String(count)} tests with ${name}`,
-          title: active
-            ? `Clear test ${filter} filter`
-            : `Filter sidebar to show ${String(count)} tests with ${name}`,
+          'aria-label': t(
+            name === 'errors'
+              ? 'Filter main navigation to show {n} tests with errors'
+              : 'Filter main navigation to show {n} tests with warnings',
+            { n: count },
+          ),
+          title: filterTitle(filter, active, count),
           onClick: () => {
             if (!state.testFilters.delete(value)) state.testFilters.add(value);
             app.renderSidebar();
@@ -62,8 +76,8 @@ export function renderTestStatusBar(app: App): void {
       {
         id: 'clear-statuses',
         class: 'soroe-tool',
-        title: 'Clear all statuses',
-        'aria-label': 'Clear all statuses',
+        title: t('Clear all statuses'),
+        'aria-label': t('Clear all statuses'),
         onClick: () => {
           state.testFilters.clear();
           clearStatuses();

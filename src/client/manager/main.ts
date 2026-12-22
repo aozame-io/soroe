@@ -4,6 +4,7 @@ import { stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
+import { currentLocale, setLocale, t } from '../i18n';
 import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
@@ -13,6 +14,7 @@ import { connectDevServer } from './devServer';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
+import { uiLocale } from './locale';
 import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
 import { renderPage } from './pages';
@@ -41,7 +43,7 @@ import { sidebarIndex, unfilteredIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
 import { renderTestStatusBar } from './testStatusBar';
 import { renderToolbar } from './toolbar';
-import { banner, iframe, search, sidebarBody } from './ui';
+import { banner, iframe, labelUi, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
 
@@ -144,11 +146,9 @@ function firstStoryId(): string | undefined {
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
+let renderTagFilter = (): void => undefined;
+
 installKeyboard(app);
-installSidebarMenu(app);
-const renderTagFilter = installTagFilter(app);
-registerSettings(app);
-registerReview(app);
 
 globalThis.addEventListener('popstate', () => {
   readUrl();
@@ -213,7 +213,7 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   if (msg['type'] === 'error') {
     banner.hidden = false;
     banner.replaceChildren(
-      h('strong', null, 'Story index failed'),
+      h('strong', null, t('Story index failed')),
       h('pre', null, (stringArray(msg['errors']) ?? []).join('\n\n')),
     );
     return;
@@ -234,7 +234,19 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   app.renderSidebar();
 }
 
+/** Picks the UI's language, then draws what does not change afterwards. */
+async function startUi(): Promise<void> {
+  await setLocale(uiLocale());
+  document.documentElement.lang = currentLocale();
+  labelUi();
+  installSidebarMenu(app);
+  renderTagFilter = installTagFilter(app);
+  registerSettings(app);
+  registerReview(app);
+}
+
 export async function boot(): Promise<void> {
+  await startUi();
   startAddons(app);
   applyTheme();
   watchSystemTheme();

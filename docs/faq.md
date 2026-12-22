@@ -53,8 +53,9 @@ No. Nothing is sent anywhere.
 
 ## Can the catalog UI be translated?
 
-No, the UI is in English only. Stories themselves can switch locales with the
-[i18n addon](./addons/bundled/i18n.md).
+It comes in English, Japanese and Simplified Chinese, and follows the browser's language. See
+[Language](./configure/features-and-behavior.md#language). Stories themselves can switch locales with
+the [i18n addon](./addons/bundled/i18n.md).
 
 ## How do I report a bug?
 

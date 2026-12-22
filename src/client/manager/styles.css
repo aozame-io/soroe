@@ -222,6 +222,12 @@ kbd {
   border-radius: var(--radius);
 }
 
+/* Room for the shortcut at the right end, which is shown until something is typed */
+.soroe-search:placeholder-shown {
+  padding-right: 60px;
+  text-overflow: ellipsis;
+}
+
 .soroe-search:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -1576,7 +1582,8 @@ input[type="range"].soroe-input {
   text-decoration: none;
 }
 
-.soroe-shortcuts h1 {
+.soroe-shortcuts h1,
+.soroe-language h1 {
   margin: 0 0 16px;
   font-size: 18px;
 }
