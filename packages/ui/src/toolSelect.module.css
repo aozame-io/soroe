@@ -59,6 +59,26 @@
   box-shadow: var(--soroe-shadow-m);
 }
 
+.select-group {
+  display: grid;
+  gap: var(--soroe-space-2xs);
+}
+
+.select-heading {
+  padding: var(--soroe-space-m) var(--soroe-space-s) var(--soroe-space-2xs);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text-muted);
+}
+
+.select-detail {
+  padding-left: var(--soroe-space-xl);
+  margin-left: auto;
+  font-size: var(--soroe-text-s);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+}
+
 /* High contrast: backgrounds are not drawn */
 @media (forced-colors: active) {
   .select.is-active {

@@ -2,7 +2,7 @@
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
 書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
-0.1.0-alpha.2 以降が必要です。普通に入れると 0.0.3 になります:
+0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」のものは、まだ npm にありません。普通に入れると 0.0.3 になります:
 
 ```sh
 bun add -d @soroe/soroe
@@ -23,6 +23,9 @@ npm view @soroe/soroe dist-tags
 まだ npm にはありません:
 
 - [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
+- [好きなビューポートのサイズ](./essentials/viewport.md#any-size): プレビューの端をドラッグするか、幅と高さを数値で入れる。
+  縦横比も固定できる
+- ビューポートのメニューに、スマートフォンからモニターまでの[実在の端末](./essentials/viewport.md#device-lists)
 
 ## 0.0.3 {#003}
 
@@ -123,4 +126,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 846acdaae7dd -->
+<!-- translated from: f1aefa6aba8b -->

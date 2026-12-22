@@ -1,8 +1,8 @@
 # 视口（Viewport）
 
-viewport 工具把画布调整为设备尺寸，以便检查响应式布局。设置的格式与 Storybook 9 相同。
+viewport 工具以设备尺寸，或以你拖动、输入的任意尺寸显示故事，以便检查响应式布局。设置的格式与 Storybook 相同。
 
-默认菜单提供小屏手机（320×568）、大屏手机（414×896）、平板（834×1112）和桌面（1280×1024）。用 `parameters.viewport.options` 可以替换该列表：
+默认菜单提供小屏手机（320×568）、大屏手机（414×896）、平板（834×1112）和桌面（1280×1024），下面还有[真实设备](#device-lists)。用 `parameters.viewport.options` 可以替换该列表：
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -21,7 +21,9 @@ const preview: Preview = {
 export default preview;
 ```
 
-所选内容是 globals 中的 `viewport`，即 `{ value: '<id>', isRotated: boolean }`。旋转按钮会交换宽度和高度。
+选项还可以带有 `group`，即它在菜单中所属的标题。
+
+所选内容是 globals 中的 `viewport`，即 `{ value: '<id>', isRotated: boolean }`。自定义尺寸写作 `'<宽>-<高>'`，例如 `'390-700'`。
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -38,12 +40,35 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` 对部分故事移除该工具。
 
+## 任意尺寸 {#any-size}
+
+_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
+
+选择一个设备，或选择**自定义尺寸**从当前画布的大小开始。然后用以下任一方式更改尺寸：
+
+- **拖动**预览的右边缘、下边缘或角。
+- **输入**画布上方的宽度和高度。↑ 和 ↓ 每次改变 1，按住 Shift 时每次改变 10。
+- **使用键盘**：聚焦边缘后按方向键，每次改变 10，按住 Shift 时每次改变 50。
+
+画布上方的栏中还有：
+
+- 旋转按钮，用于交换宽度和高度；
+- 宽高比。选择**保持当前比例**或 16:9 等比例后，更改一边时另一边会随之变化；
+- 恢复为最初所选设备的按钮。
+
+每边可为 40 到 9999 像素。尺寸包含在 URL 中，因此重新加载或分享链接后仍会保留，锁定的比例则不会保留。如果故事自己设置了视口，输入框和边缘会被锁定。
+
 ## 设备列表 {#device-lists}
 
 _0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 
-`@soroe/soroe/viewport` 导出 Storybook 在 `storybook/viewport` 中提供的列表：`MINIMAL_VIEWPORTS`（默认菜单）和
-`INITIAL_VIEWPORTS`，后者包含 `iphone14`、`ipad11p` 等手机和平板。
+`@soroe/soroe/viewport` 导出以下列表：
+
+- `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。_0.0.3 之后新增。_
+- `MINIMAL_VIEWPORTS`：默认菜单顶部的四种尺寸，与 Storybook 相同。
+- `INITIAL_VIEWPORTS`：Storybook 在 `storybook/viewport` 中提供的手机和平板，例如 `iphone14`、`ipad11p`。
+
+尺寸是默认显示缩放下整个屏幕的 CSS 像素。在真实设备上，浏览器自身的栏会占用其中一部分。
 
 ```tsx file=.soroe/preview.tsx project=devices
 import type { Preview } from '@soroe/soroe';
@@ -57,4 +82,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 78cff6fed40f -->
+<!-- translated from: f81e85acd01d -->
