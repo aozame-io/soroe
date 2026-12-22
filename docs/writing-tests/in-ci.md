@@ -35,6 +35,31 @@ jobs:
 GitHub's Ubuntu runners include Chrome. On other images, install Chrome or Chromium and set
 `BUN_CHROME_PATH`.
 
+## Check the build
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+If you don't run `soroe test` on every change, check at least that the catalog still builds. It needs no
+browser and leaves no files behind:
+
+```yaml
+name: Catalog
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - run: bunx soroe build --check
+```
+
+Build the files only when you need them, for example [when you publish](../sharing/publish.md#hosting). A
+job that runs `soroe test` needs no check of its own: the test builds the catalog first, and fails when
+the build does. See [what the check finds and what it doesn't](../api/cli.md#check-the-build).
+
 ## Speed
 
 The slowest part of a CI job is usually installing tools, not the catalog: a static build of a small
