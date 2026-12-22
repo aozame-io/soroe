@@ -7,6 +7,9 @@ Two toolbar tools help check spacing and layout:
 - **Outline**: draws an outline around every element, to see how they nest and line up. It
   is the `outline` global.
 
+To see fonts, colors, contrast and CSS variables as well, add the
+[DevTools addon](../addons/bundled/devtools.md).
+
 Both can be pinned in a story or set at startup with globals:
 
 ```tsx file=src/components/Button.stories.tsx

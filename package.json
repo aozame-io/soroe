@@ -54,6 +54,8 @@
     "./addons/links/preview": "./src/addons/links/preview.ts",
     "./addons/pseudo-states/manager": "./src/addons/pseudoStates/manager.ts",
     "./addons/pseudo-states/preview": "./src/addons/pseudoStates/preview.ts",
+    "./addons/devtools/manager": "./src/addons/devtools/manager.ts",
+    "./addons/devtools/preview": "./src/addons/devtools/preview.ts",
     "./addons/dark-mode": "./src/addons/darkMode/index.ts",
     "./addons/dark-mode/manager": "./src/addons/darkMode/manager.ts",
     "./addons/dark-mode/preview": "./src/addons/darkMode/preview.ts",
