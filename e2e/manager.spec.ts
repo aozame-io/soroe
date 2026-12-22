@@ -132,6 +132,38 @@ test.describe('manager', () => {
       await expect(panel).toBeVisible();
     });
 
+    test('moves the addon panel to the right and back with its button', async ({ catalog }) => {
+      const { page } = catalog;
+      const panel = page.locator('.soroe-panel');
+      const canvas = page.locator('.soroe-canvas-area');
+      await page.getByRole('button', { name: /^Move addon panel to right/u }).click();
+      const back = page.getByRole('button', { name: /^Move addon panel to bottom/u });
+      await expect(back).toBeFocused();
+      const [side, area] = [await panel.boundingBox(), await canvas.boundingBox()];
+      expect(side?.x).toBeGreaterThanOrEqual((area?.x ?? 0) + (area?.width ?? 0));
+      expect(side?.y).toBe(area?.y);
+
+      // Controls work there, and the place is kept
+      await catalog.controlRow('label').getByRole('textbox').fill('Side');
+      await expect(catalog.previewRoot().getByRole('button')).toHaveText('Side');
+      await page.reload();
+      await catalog.waitUntilLoaded();
+      await expect(page.locator('#app')).toHaveClass(/panel-right/u);
+
+      // a narrow window has no room beside the canvas: the panel goes below it
+      await page.setViewportSize({ width: 600, height: 800 });
+      await expect(back).toBeHidden();
+      const [below, above] = [await panel.boundingBox(), await canvas.boundingBox()];
+      expect(below?.y).toBeGreaterThanOrEqual((above?.y ?? 0) + (above?.height ?? 0));
+      await page.setViewportSize({ width: 1280, height: 720 });
+
+      await back.click();
+      await expect(page.locator('#app')).not.toHaveClass(/panel-right/u);
+      await page.getByRole('button', { name: /^Hide addon panel/u }).click();
+      await expect(panel).toBeHidden();
+      await expect(catalog.tool('Toggle addons panel')).toBeFocused();
+    });
+
     test('toggles fullscreen with Alt+F', async ({ catalog }) => {
       await catalog.page.locator('body').press('Alt+f');
       await expect(catalog.page.locator('.soroe-sidebar')).toBeHidden();

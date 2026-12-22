@@ -23,6 +23,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 - Stories in an iframe of their own on docs pages, with
   [`docs.story`](./writing-docs/autodocs.md#customizing-the-page), and
   [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) to hide the Code tab
+- [Buttons on the addon panel](./get-started/browse-stories.md#addon-panel) that move it to the right
+  side or hide it
 - `storySort` orders the sidebar by [the same rules](./configure/sidebar-and-urls.md) as Storybook 11
 
 ### Frameworks and styles

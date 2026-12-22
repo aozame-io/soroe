@@ -59,6 +59,12 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 
 Addons you install can add panels of their own, such as Design for a design file.
 
+The two buttons at the end of the tabs move the panel to the right side of the canvas (or back to the
+bottom) and hide it. Drag the edge next to the canvas to resize it. Your browser remembers the place
+and the size. To start every reader with the panel on the right, set
+[`panelPosition`](../configure/features-and-behavior.md). In a narrow window the panel is always at
+the bottom.
+
 ## The row menu
 
 _Added after 0.0.2 ([what's new](../whats-new.md))._

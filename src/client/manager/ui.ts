@@ -39,13 +39,15 @@ export const canvas = h('div', { class: 'soroe-canvas' }, frameWrap);
 export const banner = h('div', { class: 'soroe-banner', hidden: true });
 export const toolbar = h('div', { class: 'soroe-toolbar', role: 'toolbar' });
 export const panelTabs = h('div', { class: 'soroe-tabs', role: 'tablist' });
+/** Buttons after the tabs. Not in the tablist, which may only hold tabs. */
+export const panelTools = h('div', { class: 'soroe-panel-tools' });
 export const panelBody = h('div', { class: 'soroe-panel-body' });
 export const resizer = h('div', { class: 'soroe-resizer', title: 'Drag to resize' });
 const toast = h('div', { class: 'soroe-toast', role: 'status' });
 export const panel = h(
   'section',
   { class: 'soroe-panel', 'aria-label': 'Addons', tabindex: -1 },
-  panelTabs,
+  h('div', { class: 'soroe-panel-bar' }, panelTabs, panelTools),
   panelBody,
 );
 export const main = h(
