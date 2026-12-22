@@ -54,7 +54,7 @@ function move(ev: PointerEvent): void {
   const rect = mainEl.getBoundingClientRect();
   // A narrow window shows the panel below the canvas anyway
   if (state.panelPosition === 'right' && !isNarrow()) {
-    const width = Math.min(rect.width - 160, Math.max(200, rect.right - ev.clientX));
+    const width = Math.min(rect.width - 160, Math.max(270, rect.right - ev.clientX));
     mainEl.style.setProperty('--panel-w', `${width}px`);
   } else {
     const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));

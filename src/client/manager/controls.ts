@@ -78,7 +78,13 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
     expanded
       ? h(
           'td',
-          { class: s['col-default'] },
+          {
+            class: cx(
+              s['col-default'],
+              at.table?.defaultValue?.summary === undefined && s['is-unset'],
+            ),
+            'data-label': t('Default'),
+          },
           at.table?.defaultValue?.summary === undefined
             ? '-'
             : h('code', null, at.table.defaultValue.summary),
