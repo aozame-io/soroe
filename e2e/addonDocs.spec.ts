@@ -11,6 +11,15 @@ test.describe('addon-docs', () => {
     await expect(docs).toContainText('Something went wrong.');
   });
 
+  test('should show the render time of the page in the toolbar, as for a story', async ({
+    catalog,
+  }) => {
+    await catalog.open('vanilla', 'path=/docs/html-alert--docs');
+    await expect(catalog.page.getByTitle('Render time of the whole page')).toHaveText(/^\d+ ms$/u);
+    await catalog.navigateToStory('html-alert--error');
+    await expect(catalog.page.getByTitle('Render time', { exact: true })).toHaveText(/^\d+ ms$/u);
+  });
+
   test('should edit the args of the primary story on the page', async ({ catalog }) => {
     await catalog.open('vanilla', 'path=/docs/html-alert--docs');
     const docs = catalog.docsRoot();

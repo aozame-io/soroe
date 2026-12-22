@@ -72,7 +72,9 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 - the [viewport](../essentials/viewport.md) size and rotation;
 - toolbar menus from your [globals](../essentials/toolbars-and-globals.md), such as a theme or locale;
 - the accessibility vision simulator;
-- on the right: full screen, open the canvas in a new tab, copy the story link and, on the dev
+- on the right: the render time in milliseconds, of the story or of the whole docs page with its stories. The time to
+  load the code is not included;
+- also on the right: full screen, open the canvas in a new tab, copy the story link and, on the dev
   server, open the story file in your editor.
 
 Tools that do not fit are behind the **…** button at the end, the less often used ones first, so the

@@ -1,10 +1,9 @@
 /** Small pieces of the preview controller. */
-import { readAnnotations } from '../../annotations';
-import { deepMerge, type PreparedStory } from '../../compose';
-import type { Args, Globals, IndexEntry, Parameters, RendererModule } from '../../types';
+import type { PreparedStory } from '../../compose';
+import type { Args, IndexEntry, Parameters, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
-import { applyGlobals } from './dom';
+import { runDocsHooks } from './hub';
 import { sourceFor } from './source';
 
 import s from './docs.module.css';
@@ -35,17 +34,6 @@ export function markdownArticle(html: string): HTMLElement {
   return article;
 }
 
-/**
- * Applies the globals to a docs page. Returns the parameters that count for the page as a whole, such
- * as the backgrounds to choose from, for the manager.
- */
-export function applyToDocs(globals: Globals, preview: unknown, meta?: unknown): Parameters {
-  const layers = [preview, meta].map((from) => readAnnotations(from).parameters);
-  const parameters = deepMerge(...layers);
-  applyGlobals(globals, parameters);
-  return serializeArgs(parameters);
-}
-
 /** What the manager hears about the selected story (first time, or after its args changed). */
 export async function storyMessage(
   c: { entry: IndexEntry; prepared: PreparedStory; args: Args },
@@ -62,5 +50,26 @@ export async function storyMessage(
     argTypes: serializeArgTypes(c.prepared.argTypes),
     parameters: serializeArgs(c.prepared.parameters),
     storyGlobals: serializeArgs(c.prepared.storyGlobals),
+  };
+}
+
+/**
+ * Times a docs page and, once it is on screen, tells the addons and the manager. `start` is called
+ * again when the page's code is loaded: a story's time leaves out loading, too.
+ */
+export function docsTimer(post: (msg: ToManager) => void): {
+  start: () => void;
+  done: (entry: IndexEntry, parameters: Parameters) => void;
+} {
+  let from = performance.now();
+  return {
+    start: () => {
+      from = performance.now();
+    },
+    done: (entry, parameters) => {
+      const ms = Math.round(performance.now() - from);
+      runDocsHooks(entry);
+      post({ type: 'docsRendered', id: entry.id, ms, parameters });
+    },
   };
 }

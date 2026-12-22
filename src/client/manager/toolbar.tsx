@@ -5,37 +5,31 @@ import {
   EllipsisIcon,
   ExpandIcon,
   ExternalIcon,
-  LanguageIcon,
   LinkIcon,
-  MoonIcon,
-  PaletteIcon,
   PanelBottomIcon,
   PanelLeftIcon,
   PanelRightIcon,
   PencilIcon,
   ReloadIcon,
-  SunIcon,
 } from '#icons';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { ComponentChildren } from '#preact';
-import { Badge, Icon, Tool, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
+import { Badge, Icon, Tool, ToolButton, ToolSeparator } from '#ui/jsx';
 
-import { lightAndDark, THEME_GLOBAL } from '../../addons/themes/shared';
-import type { GlobalType } from '../../types';
+import { THEME_GLOBAL } from '../../addons/themes/shared';
 import { t } from '../i18n';
 import type { App } from './app';
 import { toggleCompare } from './compare';
 import { canCompare, source } from './compareSource';
-import { sameValue, updateChoice } from './componentChoices';
-import { toolbarItems } from './componentSettings';
+import { isLanguageGlobal } from './componentSettings';
+import { GlobalPicker } from './globalPicker';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
-import { modeLabel } from './modeLabel';
 import { hasBottomBar } from './narrow';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { onRight } from './panelSize';
 import { getConfig, visibleTools, type ToolSpec } from './registry';
 import { shortcutLabel } from './shortcuts';
-import { feature, globalOf, state } from './state';
+import { feature, state } from './state';
 import { storyOnly } from './storyOnly';
 import { openToolBox, overflow } from './toolbarOverflow';
 import { copy } from './ui';
@@ -43,50 +37,6 @@ import { iframeUrl } from './url';
 import { Shown } from './view';
 
 import s from './shell.module.css';
-
-/** Names of the globals that choose a language, which gets an icon instead of its value. */
-const LANGUAGE_GLOBALS = new Set(['locale', 'lang', 'language']);
-
-const globalIcon = (name: string): ComponentChildren => {
-  if (LANGUAGE_GLOBALS.has(name.toLowerCase())) return <Icon name={LanguageIcon} size="l" />;
-  return name === THEME_GLOBAL ? <Icon name={PaletteIcon} size="l" /> : undefined;
-};
-
-function GlobalPicker({ app, name, type }: { app: App; name: string; type: GlobalType }) {
-  const { value: current, locked } = globalOf(name);
-  const items = toolbarItems(type);
-  const choose = (value: unknown): void => {
-    updateChoice(name, value);
-    app.setGlobals({ [name]: value });
-  };
-  const modes = lightAndDark(items);
-  if (modes !== undefined) {
-    const dark = sameValue(current, modes.dark.value);
-    return (
-      <ToolButton
-        icon={dark ? <SunIcon /> : <MoonIcon />}
-        label={modeLabel(dark, locked)}
-        disabled={locked}
-        onClick={() => choose((dark ? modes.light : modes.dark).value)}
-      />
-    );
-  }
-  const title = type.toolbar?.title;
-  const icon = globalIcon(name);
-  return (
-    <ToolSelect
-      label={title ?? name}
-      title={locked ? t('Set by this story (globals)') : type.description}
-      prefix={icon}
-      iconOnly={icon !== undefined}
-      showLabel={title !== undefined}
-      items={items.map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
-      value={JSON.stringify(current)}
-      disabled={locked}
-      onChange={(v) => choose(JSON.parse(v))}
-    />
-  );
-}
 
 /** What a registered tool shows; nothing when it throws. */
 function contentOf(tool: ToolSpec, app: App): ReturnType<ToolSpec['render']> {
@@ -123,7 +73,7 @@ const globalPickers = (app: App): Item[] =>
     ? Object.entries(state.globalTypes)
         .filter(([, { toolbar }]) => toolbar !== undefined)
         .map(([name, type]) => ({
-          id: `global:${LANGUAGE_GLOBALS.has(name.toLowerCase()) ? 'locale' : name}`,
+          id: `global:${isLanguageGlobal(name) ? 'locale' : name}`,
           content: <GlobalPicker app={app} name={name} type={type} />,
         }))
     : [];
@@ -132,11 +82,14 @@ const globalPickers = (app: App): Item[] =>
 function endItems(app: App): Item[] {
   const docs = state.viewMode === 'docs';
   return [
-    ...(docs || state.renderMs === undefined
+    ...(state.renderMs === undefined
       ? []
       : core(
           'renderTime',
-          <span class={s['tool-note']} title={t('Render time')}>
+          <span
+            class={s['tool-note']}
+            title={docs ? t('Render time of the whole page') : t('Render time')}
+          >
             <Badge>{`${String(state.renderMs)} ms`}</Badge>
           </span>,
         )),

@@ -52,7 +52,7 @@ const ALWAYS = ['Remount component', 'Go full screen', 'Open canvas in new tab',
 
 const NO_PANEL = 'Toggle addons panel';
 
-test('a docs page has the same tools; the panel is disabled, and there is no render time', () => {
+test('a docs page has the same tools; the panel is disabled', () => {
   bar();
   expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor', 'Toggle addons panel']);
   expect(one('[title="Render time"]').textContent).toBe('12 ms');
@@ -60,10 +60,28 @@ test('a docs page has the same tools; the panel is disabled, and there is no ren
   bar();
   expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor', NO_PANEL]);
   expect(starting(NO_PANEL).hasAttribute('disabled')).toBe(true);
-  expect(all('[title="Render time"]')).toEqual([]);
+  expect(one('[title="Render time of the whole page"]').textContent).toBe('12 ms');
+  state.renderMs = undefined; // still being drawn
+  bar();
+  expect(all('[title^="Render time"]')).toEqual([]);
   state.selectedId = undefined; // nothing to open
   bar();
   expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, NO_PANEL]);
+});
+
+test('a docs page brings its render time; one that was left does not', async () => {
+  const { handlePreviewMessage } = await import('../src/client/manager/messages');
+  const docs = { ...entry('Button', 'Docs'), type: 'docs' as const };
+  state.selectedId = docs.id;
+  state.viewMode = 'docs';
+  const rendered = (id: string, ms: number): void => {
+    const shown = { ...app, renderToolbar: bar };
+    handlePreviewMessage(shown, { type: 'docsRendered', id, ms }, () => undefined);
+  };
+  rendered(docs.id, 34);
+  expect(one('[title="Render time of the whole page"]').textContent).toBe('34 ms');
+  rendered('other--docs', 56);
+  expect(state.renderMs).toBe(34);
 });
 
 test('the config hides each tool by its id', () => {

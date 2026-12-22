@@ -19,11 +19,12 @@ import { showDocsRoot } from '../fonts';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, applyToDocs, markdownArticle, storyMessage } from './controllerParts';
+import { cleanupSlot, docsTimer, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
-import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './dom';
-import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
+import { applyToDocs } from './docsGlobals';
+import { applyGlobals, mustFind, showError, startPage } from './dom';
+import { cleanupRendered, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { editsOf, overriddenArgs } from './overrides';
@@ -99,26 +100,25 @@ export function createController(o: ControllerOptions) {
     clear();
     showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
-    applyDocsTheme(docsRoot, preview);
     docsId = entry.id;
-    let parameters = applyToDocs(globals, preview);
+    const timer = docsTimer(post);
+    let parameters = applyToDocs(docsRoot, globals, preview);
     if (isMdxEntry(entry)) {
-      docsCleanup = await renderMdxDocs(docsOptions(entry));
+      docsCleanup = await renderMdxDocs({ ...docsOptions(entry), onLoaded: timer.start });
     } else if (entry.html === undefined) {
       const [modules] = await Promise.all([loadTitleModules(index, entry, load), localeReady()]);
       if (mine !== token) return;
+      timer.start();
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
-      parameters = applyToDocs(globals, preview, meta);
-      applyDocsTheme(docsRoot, preview, meta);
+      parameters = applyToDocs(docsRoot, globals, preview, meta);
       // Storybook's `parameters.docs.page`: the project's own autodocs page
       const page = docsPage(preview, meta);
       docsCleanup = await (page === undefined
         ? renderDocs({ ...docsOptions(entry), mod, modules })
-        : renderMdxDocs({ ...docsOptions(entry), page }));
+        : renderMdxDocs({ ...docsOptions(entry), page, onLoaded: timer.start }));
     } else docsRoot.append(markdownArticle(entry.html));
-    runDocsHooks(entry);
-    post({ type: 'docsRendered', id: entry.id, parameters });
+    timer.done(entry, parameters);
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
