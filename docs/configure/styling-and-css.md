@@ -41,7 +41,7 @@ of `tsconfig.json`. A change to a partial updates the canvas without a reload.
 
 ## Less and Stylus
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 `.less`, `.styl` and `.stylus` files work the same way, with the project's own compiler:
 
@@ -55,7 +55,7 @@ imports is relative to the importing file, as with Vite.
 
 ## Styles in Vue and Svelte components
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 `<style lang="scss">` in `.vue` and `.svelte` files is compiled with the same compilers. `lang` can be
 `scss`, `sass`, `less`, `styl`, `stylus` or `postcss`. The project's [PostCSS config](#postcss) runs on

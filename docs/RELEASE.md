@@ -20,15 +20,16 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
-- **版の数字が飛んだり戻ったりしても落ちる**。前の版から 1 段だけ進んだ版しか通さない（例: 0.0.1 の次は 0.0.2 か 0.0.2-alpha.0 / -beta.0 / -rc.0。0.0.3・0.2.0・2.0.0・0.0.2-beta.1 は落ちる。0.0.2-beta.1 の次は -beta.2・-rc.0・0.0.2）。比べる相手は、`mise run check` と PR では main の版、Release では npm に出ている一番新しい版。まだ何も出ていないときは 0.0.1 だけ
+- **版の数字が飛んだり戻ったりしても落ちる**。前の版から 1 段だけ進んだ版しか通さない（例: 0.0.1 の次は 0.0.2 か 0.0.2-alpha.1 / -beta.1 / -rc.1。0.0.3・0.2.0・2.0.0・0.0.2-beta.2 は落ちる。0.0.2-beta.1 の次は -beta.2・-rc.1・0.0.2）。比べる相手は、`mise run check` と PR では main の版、Release では npm に出ている一番新しい版。まだ何も出ていないときは 0.0.1 だけ
+- **`packages/*` の `peerDependencies` の `@soroe/soroe` に、出す版が入っていなくても落ちる**。semver の範囲はプレリリースを自動では含まない（`>=0.0.1` に `0.1.0-alpha.1` は入らず、npm が ERESOLVE で落ちる）ので、`>=0.0.1 || >=0.1.0-0` のように足す
 - 本体の `workspaces` は開発用なので、公開するときに外す（残すと yarn 1 が入れるときに警告を出す）
 - `files` に書いたパスが 1 つでも無ければ、どのパッケージも出さない（npm は黙って飛ばすため）
 - `private: true` のパッケージは対象外
 
 ## 版の上げ方
 
-一般公開（0.1.0）までは、パッチだけを上げる（0.0.1 → 0.0.2 → …。理由は [PLAN.md](PLAN.md) の「バージョン」）。
-0.0.x 以外（0.1.0 や 0.1.0-beta.0 など）は `mise run check` と Release が止める。一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
+一般公開（正式版の 0.1.0）までに出せるのは、0.0.x（とそのプレリリース）と、0.1.0 のプレリリース（0.1.0-alpha.1 など）だけ（理由は [PLAN.md](PLAN.md) の「バージョン」）。
+それ以外（正式版の 0.1.0 や 0.2.0-alpha.1 など）は `mise run check` と Release が止める。0.1.0 のプレリリースを出したあとは、0.0.x には戻れない（版が戻るので落ちる）。一般公開を決めたら、`scripts/release.ts` の `PUBLIC_RELEASE` を `true` にする変更を版上げと同じ PR に入れる。
 0.0.x の GitHub リリースはプレリリースとして作る。
 
 ```sh
@@ -83,17 +84,17 @@ Claude もあおきの GitHub アカウントで動いているので、GitHub �
 | 正式版  | ふだん使う版                                     | `latest`        | `npm i -D @soroe/soroe`       |
 
 ```sh
-mise run release:version -- alpha         # 0.0.1 → 0.0.2-alpha.0 → 0.0.2-alpha.1 …
-mise run release:version -- beta          # 0.0.2-alpha.1 → 0.0.2-beta.0
-mise run release:version -- rc            # 0.0.2-beta.0 → 0.0.2-rc.0
-mise run release:version -- patch         # 0.0.2-rc.0 → 0.0.2（正式版）
-mise run release:version -- 0.0.3-rc.0    # 段を飛ばすときは版を指定する（0.1.0 系は一般公開まで出せない）
+mise run release:version -- alpha         # 0.1.0-alpha.1 → 0.1.0-alpha.2 …（0.0.2 からは 0.0.3-alpha.1）
+mise run release:version -- beta          # 0.1.0-alpha.2 → 0.1.0-beta.1
+mise run release:version -- rc            # 0.1.0-beta.1 → 0.1.0-rc.1
+mise run release:version -- patch         # 0.1.0-rc.1 → 0.1.0（正式版。一般公開まで出せない）
+mise run release:version -- 0.1.0-alpha.1 # 0.0.2 から 0.1.0 のプレリリースを始めるときは版を指定する
 ```
 
-- 同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.0.2-beta.1`）
+- 番号は段ごとに 1 から始める（`-alpha.0` は出せない）。同じ段をもう一度指定すると番号だけが上がる（`beta` → `0.1.0-beta.2`）
 - プレリリースは `latest` を動かさない。`npm i @soroe/soroe` の人は正式版のまま
 - dist-tag は段ごとに最後に出した版を指す（`@soroe/soroe@beta` は最新の beta）
-- 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`@soroe/soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.0`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
+- 正式版を出すと、それより古い版を指している `alpha`・`beta`・`rc` をその正式版に寄せる（全パッケージ）。`@soroe/soroe@beta` が、もう出た正式版より古い beta を入れることは無い。次の版のプレリリース（例: 正式版 0.0.2 のときの `0.0.3-beta.1`）を指す dist-tag は動かさない。まだ無い dist-tag は作らない
 - GitHub のリリースもプレリリースになる。全パッケージが同じ版・同じ dist-tag で出る
 - 流れは正式版と同じ（版を上げて main に入れると出る）
 
