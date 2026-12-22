@@ -45,7 +45,7 @@ _0.0.2 之后新增_
 
 目录界面提供英文、日文和简体中文。使用以下各项中最先适用的一项：
 
-1. 用户在设置菜单的**语言**中选择的语言
+1. 用户在设置菜单的**语言**中为目录界面选择的语言
 2. `addons.setConfig()` 中的 `locale`
 3. 浏览器的语言；如果界面没有该语言的翻译，则为英文
 
@@ -55,10 +55,26 @@ import { addons } from '@soroe/soroe/manager';
 addons.setConfig({ locale: 'ja' });
 ```
 
-文档页自动添加的标题和表格也使用同一语言。故事的名称、你自己编写的文字、无障碍检查的结果以及 CLI 的消息不会翻译。要更改组件的区域设置，请使用
-[i18n 插件](../addons/bundled/i18n.md)。
+文档页自动添加的标题和表格也使用同一语言。故事的名称、你自己编写的文字、无障碍检查的结果以及 CLI 的消息不会翻译。
 
-**与 Storybook 的区别**：Storybook 的界面只有英文。
+同一页面还可以单独选择组件的语言（0.1.0-alpha.3 之后新增）。可选项是项目已声明的语言：[`globalTypes`](../essentials/toolbars-and-globals.md) 中
+`locale` 工具栏菜单的各项，或 [i18n 插件](../addons/bundled/i18n.md)的区域设置。它与工具栏菜单一样设置 `locale` 全局变量，浏览器会将其保留到下次访问。
+在 `globals=` 中指定了区域设置的链接，以及自行设定了区域设置的故事，优先于此设置。
+
+**与 Storybook 的区别**：Storybook 的界面只有英文，也没有针对组件的设置。
+
+## 主题 {#theme}
+
+_0.1.0-alpha.3 之后新增_
+
+设置菜单中还有**主题**页面，可以分别为界面和组件选择：
+
+- **目录界面的主题**：浅色、深色或自动。自动使用 `addons.setConfig()` 中的 `theme`（[界面主题](./theming.md)），没有时跟随操作系统设置。如果用户选择的模式与
+  你的主题不同，界面会保留品牌和字体，颜色则使用内置的配色。
+- **组件的主题**：`globalTypes` 中 `theme` 工具栏菜单的各项，或 [themes 插件](../essentials/themes.md)的主题。其行为与上面的组件语言相同。
+- **组件的浅色 / 深色**：使用 [dark-mode 插件](../addons/bundled/dark-mode.md)时，可以只为故事选择模式。
+
+**与 Storybook 的区别**：Storybook 没有这个页面。
 
 ## 每个故事的布局 {#per-story-layout}
 
@@ -79,4 +95,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 497b1e76d55e -->
+<!-- translated from: d20f2b559dd9 -->

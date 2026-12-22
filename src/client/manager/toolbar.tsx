@@ -7,6 +7,8 @@ import { Badge, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
 import type { GlobalType } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
+import { updateChoice } from './componentChoices';
+import { toolbarItems } from './componentSettings';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { getConfig, visibleTools, type ToolSpec } from './registry';
@@ -22,17 +24,17 @@ function GlobalPicker({ app, name, type }: { app: App; name: string; type: Globa
   const tb = type.toolbar;
   if (tb === undefined) return null;
   const { value: current, locked } = globalOf(name);
-  const items = tb.items.map((it) => (typeof it === 'string' ? { value: it, title: it } : it));
   return (
     <ToolSelect
       label={tb.title ?? name}
       title={locked ? t('Set by this story (globals)') : type.description}
       showLabel={tb.title !== undefined}
-      items={items.map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
+      items={toolbarItems(type).map((it) => ({ value: JSON.stringify(it.value), title: it.title }))}
       value={JSON.stringify(current)}
       disabled={locked}
       onChange={(v) => {
         const value: unknown = JSON.parse(v);
+        updateChoice(name, value);
         app.setGlobals({ [name]: value });
       }}
     />

@@ -217,7 +217,8 @@ function createApi(app: App, ops: Ops = app): API {
     getShortcutKeys: shortcutKeys,
     openInEditor,
     changeSettingsTab: (tab) => {
-      if (tab === 'about' || tab === 'shortcuts') openSettings(app, tab);
+      if (tab === 'about' || tab === 'shortcuts' || tab === 'language' || tab === 'theme')
+        openSettings(app, tab);
     },
     closeSettings: () => {
       closeSettings(app);

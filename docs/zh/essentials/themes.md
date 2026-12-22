@@ -80,6 +80,8 @@ export const AlwaysDark: Story = { parameters: { themes: { themeOverride: 'dark'
 export const NoTheme: Story = { parameters: { themes: { disable: true } } };
 ```
 
+也可以在[设置页面](../configure/features-and-behavior.md#theme)选择主题，所做的选择会保留到下次访问。
+
 themes 插件改变的是组件的外观。要更改目录界面自身的主题，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: 89ee0f53b470 -->
+<!-- translated from: 1baf67a6d1e3 -->

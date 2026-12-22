@@ -1,7 +1,7 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
 import { toggleClass } from '#ui';
 
-import { themeToCssVars, toTheme } from '../../theming';
+import { themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
@@ -19,22 +19,22 @@ import {
   sidebar,
   sidebarResizer,
 } from './ui';
+import { DARK, uiTheme } from './uiMode';
 
 import s from './shell.module.css';
 
-const DARK = '(prefers-color-scheme: dark)';
 let themed: string[] = [];
 
 /**
- * Applies `addons.setConfig({ theme })`. Without one the UI follows the OS setting, like
- * Storybook's default "normal" theme; there is no toggle in the UI (Storybook has none either).
+ * Applies the user's choice of light or dark and `addons.setConfig({ theme })`. Without either the
+ * UI follows the OS setting, like Storybook's default "normal" theme.
  */
 export function applyTheme(): void {
   const html = document.documentElement;
   for (const k of themed) html.style.removeProperty(k);
   themed = [];
-  const theme = toTheme(getConfig().theme);
-  html.dataset['soroeTheme'] = theme?.base ?? (matchMedia(DARK).matches ? 'dark' : 'light');
+  const { mode, theme } = uiTheme();
+  html.dataset['soroeTheme'] = mode;
   if (theme !== undefined) {
     for (const [k, v] of Object.entries(themeToCssVars(theme))) {
       html.style.setProperty(k, v);

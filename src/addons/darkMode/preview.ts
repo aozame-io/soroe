@@ -27,8 +27,9 @@ function paramsOf(parameters: Record<string, unknown> | undefined): DarkModePara
 function style(params: DarkModeParameters): void {
   if (params.stylePreview !== true) return;
   const target = document.querySelector(params.classTarget ?? 'body');
-  if (target !== null)
-    applyClasses(target, mode ?? readStore().current ?? params.current ?? currentMode(), params);
+  if (target === null) return;
+  const { canvas, current } = readStore();
+  applyClasses(target, mode ?? canvas ?? current ?? params.current ?? currentMode(), params);
 }
 
 addons.getChannel().on(DARK_MODE_EVENT_NAME, (dark: boolean) => {

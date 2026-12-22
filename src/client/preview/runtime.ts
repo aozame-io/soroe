@@ -2,6 +2,7 @@
  * Preview runtime: runs inside the iframe, loads CSF modules lazily,
  * composes stories and mounts them with the configured renderer.
  */
+import { i18nConfigOf } from '../../addons/i18n/shared';
 import { readAnnotations } from '../../annotations';
 import { runBeforeAll, storiesOf, type CsfModule } from '../../compose';
 import { setHiddenFromAutodocs } from '../../docsStories';
@@ -209,6 +210,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     type: 'previewReady',
     globalTypes: globalTypesOf(preview),
     initialGlobals: serializeArgs(globals),
+    locales: i18nConfigOf(preview)?.locales ?? {},
   });
 
   // Standalone mode: iframe.html?id=button--primary&args=...

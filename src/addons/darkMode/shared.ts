@@ -29,6 +29,8 @@ export type DarkModeParameters = {
 
 export type DarkModeStore = Omit<DarkModeParameters, 'current'> & {
   current?: Mode;
+  /** The canvas's own mode, picked on the settings page. Unset: the UI's. */
+  canvas?: Mode;
   /** The user clicked the toggle: the OS setting and `current` no longer apply. */
   userHasExplicitlySetTheTheme?: boolean;
 };
@@ -64,6 +66,10 @@ export function writeStore(next: DarkModeStore): void {
 /** The mode in effect: the saved one, else the OS setting. */
 export const currentMode = (store: DarkModeStore = readStore()): Mode =>
   store.current ?? (prefersDark() ? 'dark' : 'light');
+
+/** The mode the stories see: their own one, else the UI's. */
+export const canvasMode = (store: DarkModeStore = readStore()): Mode =>
+  store.canvas ?? currentMode(store);
 
 const classList = (value: string | string[] | undefined, fallback: string): string[] =>
   value === undefined ? [fallback] : [value].flat();

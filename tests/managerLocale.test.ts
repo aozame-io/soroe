@@ -18,12 +18,12 @@ beforeAll(async () => {
 });
 
 const radios = (): HTMLInputElement[] =>
-  $$('.soroe-language input').filter((el) => el instanceof HTMLInputElement);
+  $$('.soroe-setting input[name="soroe-locale"]').filter((el) => el instanceof HTMLInputElement);
 
 describe('manager in Japanese', () => {
   test('the page, the sidebar and the toolbar are translated', () => {
     expect(document.documentElement.lang).toBe('ja');
-    expect($('.soroe-language h1').textContent).toBe('言語');
+    expect($('.soroe-choices-page h1').textContent).toBe('言語');
     expect($$('#app input[type="search"]').map((el) => el.getAttribute('placeholder'))).toEqual([
       'ストーリーを検索',
     ]);
@@ -36,8 +36,8 @@ describe('manager in Japanese', () => {
   test('every language is offered by its own name', () => {
     expect(radios().map((el) => el.value)).toEqual(['', 'en', 'ja', 'zh-CN']);
     expect(radios().map((el) => el.checked)).toEqual([true, false, false, false]);
-    expect($('.soroe-language').textContent).toContain('自動（日本語）');
-    expect($('.soroe-language').textContent).toContain('简体中文');
+    expect($('.soroe-setting').textContent).toContain('自動（日本語）');
+    expect($('.soroe-setting').textContent).toContain('简体中文');
   });
 
   test('a choice is kept and draws the UI again', async () => {
