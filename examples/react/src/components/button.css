@@ -64,3 +64,10 @@
 .acme-btn:hover:not(:disabled) {
   filter: brightness(1.08);
 }
+
+/* Try it with "More contrast" in the Rendering menu of the toolbar (the devtools addon) */
+@media (prefers-contrast: more) {
+  .acme-btn--secondary {
+    border-color: var(--acme-fg, #1d2330);
+  }
+}
