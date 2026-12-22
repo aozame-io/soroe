@@ -70,7 +70,7 @@ const mounts = new Map<string, Mount>();
 /** Renders the addon's component into its own root and returns the (stable) host element. */
 function mount(
   id: string,
-  type: ComponentType<Record<string, unknown>>,
+  type: ComponentType<Record<string, unknown>> | ComponentType,
   props: object,
 ): HTMLElement {
   let m = mounts.get(id);
@@ -94,7 +94,11 @@ type RenderComponent = ComponentType<RenderProps> | ((props: RenderProps) => Rea
 
 /** An addon element as Storybook's React addons declare it: `render` is a component. */
 export type Addon =
-  | (Omit<Addon_BaseType, 'render'> & { render: RenderComponent })
+  | (Omit<Addon_BaseType, 'render' | 'title'> & {
+      /** A component may use hooks, for example to show a count. */
+      title?: string | ComponentType;
+      render: RenderComponent;
+    })
   | (Omit<Addon_PageType, 'render'> & { render: RenderComponent });
 
 function add(id: string, addon: Addon): void {
@@ -103,7 +107,14 @@ function add(id: string, addon: Addon): void {
     core.add(id, { ...addon, render: () => mount(id, component, {}) });
     return;
   }
-  core.add(id, { ...addon, render: (props) => mount(id, component, props) });
+  // A title function is a component too (it may use hooks, such as the count of designs)
+  const { title, ...rest } = addon;
+  const shown = typeof title === 'function' ? () => mount(`${id}:title`, title, {}) : title;
+  core.add(id, {
+    ...rest,
+    ...(shown === undefined ? {} : { title: shown }),
+    render: (props) => mount(id, component, props),
+  });
 }
 
 /** Same members as Storybook's `addons`; `add` takes React components. */

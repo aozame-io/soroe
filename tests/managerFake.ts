@@ -28,6 +28,7 @@ function fakeApi(): { api: API; globals: Record<string, unknown>; args: Record<s
     throw new Error('not in the fake');
   };
   const api: API = {
+    clearStatuses: unsupported,
     getCurrentStoryData: () => ({
       id: 'a--b',
       type: 'story',

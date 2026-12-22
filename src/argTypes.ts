@@ -209,3 +209,16 @@ export function mapArgs(args: UnknownArgs, argTypes: ArgTypes): UnknownArgs {
   });
   return Object.fromEntries(entries);
 }
+
+/** Rows by `table.category`: those without one first, as in Storybook's tables. */
+export function groupByCategory(
+  rows: readonly [string, ArgType][],
+): Map<string, [string, ArgType][]> {
+  const groups = new Map<string, [string, ArgType][]>([['', []]]);
+  for (const entry of rows) {
+    const cat = entry[1].table?.category ?? '';
+    groups.set(cat, [...(groups.get(cat) ?? []), entry]);
+  }
+  if (groups.get('')?.length === 0) groups.delete('');
+  return groups;
+}

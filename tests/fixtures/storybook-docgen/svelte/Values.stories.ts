@@ -1,0 +1,14 @@
+import { createRawSnippet } from 'svelte';
+import { fn } from 'storybook/test';
+import Kitchen from './Kitchen.svelte';
+import { Icon as Ico, rows } from './data';
+export default { title: 'x/kitchen', component: Kitchen, args: { title: 'T' } };
+export const Two = { args: { children: createRawSnippet(() => ({ render: () => '<b>hi</b>' })), row: createRawSnippet((x) => ({ render: () => `<i>${x()}</i>` })) } };
+export const Str = { args: { children: 'text', footer: 'x' } };
+export const False = { args: { open: false, u: undefined, 'aria-label': 'x', 'data-x': 1, n: null, t: `tpl`, b: 'a{b}', nl: 'a\nb', amp: 'a & <b>', icon: Ico } };
+export const Fn = () => ({ Component: Kitchen, props: { title: 'q' } });
+export const Fn2 = { render: (args) => ({ Component: Kitchen, props: args }) };
+export const LongKids = { args: { items: rows, title: 'A rather long title for the kitchen sink', tone: 'warning', children: createRawSnippet(() => ({ render: () => '<b>hi</b>' })) } };
+export const Kids3 = { args: { children: createRawSnippet(() => ({ render: () => '<b>hi</b>', setup: () => {} })) } };
+export const Decor = { decorators: [() => ({ Component: Kitchen })], args: {} };
+export const Shorthand = { args: { rows, handler() { return 1; } } };

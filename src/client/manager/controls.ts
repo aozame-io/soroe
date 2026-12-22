@@ -1,6 +1,7 @@
 /** The Controls panel: one row per arg, grouped by `table.category`. */
 import {
   type ArgTypesSort,
+  groupByCategory,
   includeConditionalArg,
   isRequired,
   sortArgTypes,
@@ -34,15 +35,6 @@ function typeSummary(at: ArgType): string {
   return typeof at.type === 'string' ? at.type : (at.type?.name ?? '');
 }
 
-function groupByCategory(rows: [string, ArgType][]): Map<string, [string, ArgType][]> {
-  const groups = new Map<string, [string, ArgType][]>();
-  for (const entry of rows) {
-    const cat = entry[1].table?.category ?? '';
-    groups.set(cat, [...(groups.get(cat) ?? []), entry]);
-  }
-  return groups;
-}
-
 function resetButton(title: string, onClick: () => void): HTMLElement {
   return h('button', { class: 'soroe-icon-btn', title, onClick }, icon('reset'));
 }
@@ -58,7 +50,7 @@ function row(p: ControlsProps, key: string, at: ArgType, expanded: boolean): HTM
     h(
       'td',
       { class: 'soroe-col-name' },
-      h('span', null, key),
+      h('span', null, at.name ?? key),
       required ? h('span', { class: 'soroe-required', title: 'Required' }, '*') : null,
     ),
     expanded

@@ -23,8 +23,8 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `review-create`             | `soroe tools review create`             | `title`, `description` (strings), `collections`, `changedFiles` (arrays), all required |
 | `test-run`                  | `soroe tools test run`                  | `files` (array), `stories` (array), `changed` (boolean or string), `a11y` (boolean)    |
 | `docs-list`                 | `soroe tools docs list`                 | `withStoryIds` (boolean)                                                               |
-| `docs-show`                 | `soroe tools docs show`                 | `id` (string, required)                                                                |
-| `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`                                            |
+| `docs-show`                 | `soroe tools docs show`                 | `id` (string, required); with `refs` also `storybookId`                                |
+| `docs-show-story`           | `soroe tools docs show-story`           | `storyId`, or `componentId` and `storyName`; with `refs` also `storybookId`            |
 | `inspect-dom`               | `soroe tools inspect dom` (soroe only)  | `storyId` (string, required), `args`, `globals` (objects), `viewport` (string)         |
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | the same                                                                               |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | the same, and `path` (string) to also save the PNG                                     |
@@ -39,8 +39,27 @@ The answers are the same text as the [agent tools](./tools.md) print, with tools
 change. `initialize` returns instructions that tell the agent to list the components first and to
 use only documented props.
 
+Open the address in a browser to see the tools and the command to connect.
+
+## Another path
+
+`/mcp` is always on. To move it, list Storybook's addon name with its `endpoint` option (the package
+does not need to be installed):
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  addons: [{ name: '@storybook/addon-mcp', options: { endpoint: '/tools/mcp' } }],
+});
+```
+
+## Protocol
+
 The endpoint speaks MCP's Streamable HTTP transport: JSON-RPC requests as `POST`, answered with JSON
-(no server-sent events, no sessions).
+(no server-sent events, no sessions). Requests that a page of another website sends are refused, because
+the tools run tests and write files.
 
 **Not yet supported:** `/mcp` in a static build or `soroe preview` (serve the build's
-[manifests](./manifests.md) to `@storybook/mcp` instead).
+[manifests](./manifests.md) to `@storybook/mcp` instead), and signing in to a composed catalog that needs
+it: the tools give the address of its own MCP server.

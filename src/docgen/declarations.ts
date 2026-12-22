@@ -3,10 +3,10 @@
  * `.d.ts` files of packages), follows `import { … }`, `export { … } from` and `export * from` to the
  * file that declares a name, and fills in a generic declaration's type parameters.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { isRecord } from '../guards';
+import { aliased, typesEntry } from './packageTypes';
 import { matching, skipTrivia, splitMembers, stripComments } from './source';
 
 /** A file being read; `parent`: the declaration whose members are read. */
@@ -31,6 +31,8 @@ const EXTENSIONS = [
   '/index.d.mts',
   '',
 ];
+/** A project's JavaScript modules, whose JSDoc says the types. */
+const SCRIPTS = ['.js', '.jsx', '.mjs', '/index.js'];
 
 /** Package files don't change while the process runs (dev watches the project only). */
 const packageFiles = new Map<string, string | null>();
@@ -74,16 +76,17 @@ export function readModule(fromPath: string, spec: string): FileCtx | undefined 
   if (!spec.startsWith('.')) {
     const entry = fromPath.includes('/node_modules/')
       ? typesEntry(spec, dirname(fromPath))
-      : undefined;
+      : aliased(spec, dirname(fromPath));
     return entry === undefined ? undefined : readFile(entry);
   }
   const base = join(dirname(fromPath), spec.replace(/\.(?:[cm]?js|[jt]sx?)$/u, ''));
   const known = resolvedModules.get(base);
   if (known !== undefined) return readFile(known);
-  for (const ext of EXTENSIONS) {
+  const inPackage = base.includes('/node_modules/');
+  for (const ext of inPackage ? EXTENSIONS : [...EXTENSIONS, ...SCRIPTS]) {
     const src = readText(base + ext);
     if (src === undefined) continue;
-    if (base.includes('/node_modules/')) resolvedModules.set(base, base + ext);
+    if (inPackage) resolvedModules.set(base, base + ext);
     return { path: base + ext, src, depth: 0 };
   }
   return undefined;
@@ -96,69 +99,6 @@ const resolvedModules = new Map<string, string>();
 export function readFile(path: string): FileCtx | undefined {
   const src = readText(path);
   return src === undefined ? undefined : { path, src, depth: 0 };
-}
-
-type Exports = string | { [key: string]: Exports } | null | undefined;
-
-/** The declaration file of `exp` (an `exports` entry): its `types`, else its conditions'. */
-function typesOf(exp: Exports): string | undefined {
-  if (typeof exp === 'string') return /\.d\.[cm]?ts$/u.test(exp) ? exp : undefined;
-  if (exp === null || exp === undefined) return undefined;
-  for (const key of ['types', 'import', 'default', 'require']) {
-    const found = typesOf(exp[key]);
-    if (found !== undefined) return found;
-  }
-  return undefined;
-}
-
-function readJson(path: string): Record<string, unknown> | undefined {
-  try {
-    // oxlint-disable-next-line node/no-sync -- package.json を 1 つ読むだけ（結果はキャッシュ）
-    const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    return isRecord(value) ? value : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-const entries = new Map<string, string | undefined>();
-
-/** The declaration file `spec` (a package import) resolves to from `fromDir`. */
-export function typesEntry(spec: string, fromDir: string): string | undefined {
-  const key = `${fromDir}\0${spec}`;
-  if (entries.has(key)) return entries.get(key);
-  let found: string | undefined;
-  try {
-    // oxlint-disable-next-line node/no-sync -- ストーリーの import を 1 つずつ解決するだけ
-    const resolved = Bun.resolveSync(spec, fromDir);
-    const base = resolved.replace(/\.[cm]?[jt]sx?$/u, '');
-    // oxlint-disable-next-line node/no-sync -- 型定義の候補を 3 つ見るだけ（結果はキャッシュ）
-    found = ['.d.mts', '.d.ts', '.d.cts'].map((e) => base + e).find((p) => existsSync(p));
-    for (let dir = dirname(resolved); found === undefined && dir.includes('node_modules');) {
-      const pkg = readJson(join(dir, 'package.json'));
-      const name = pkg?.['name'];
-      if (typeof name === 'string' && (spec === name || spec.startsWith(`${name}/`))) {
-        const sub = `.${spec.slice(name.length)}`;
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- package.json の exports
-        const exp = pkg?.['exports'] as Exports;
-        const main = typeof exp === 'object' && exp !== null && sub in exp ? exp[sub] : undefined;
-        const types =
-          typesOf(main ?? (sub === '.' && typeof exp === 'string' ? exp : undefined)) ??
-          (sub === '.'
-            ? [pkg?.['types'], pkg?.['typings']].find((t) => typeof t === 'string')
-            : undefined);
-        found = typeof types === 'string' ? join(dir, types) : undefined;
-        break;
-      }
-      const up = dirname(dir);
-      if (up === dir) break;
-      dir = up;
-    }
-  } catch {
-    found = undefined;
-  }
-  entries.set(key, found);
-  return found;
 }
 
 /** Whether `src[j]` follows a name (`Name<`, a type argument list), looking back to `from`. */
@@ -295,4 +235,35 @@ export function aliasText(name: string, ctx: FileCtx): string | undefined {
     const start = alias.index + alias[0].length;
     return c.src.slice(start, typeEnd(c.src, start));
   });
+}
+
+/** The `{` of an interface body, after its `extends` list (whose type arguments may hold `{`). */
+export function bodyStart(src: string, from: number): number {
+  for (let i = from; i < src.length; i += 1) {
+    const skipped = skipTrivia(src, i);
+    if (skipped !== i) i = skipped - 1;
+    else if (src[i] === '<' || src[i] === '(') i = matching(src, i);
+    else if (src[i] === '{') return i;
+  }
+  return -1;
+}
+
+/** The patterns finding `type Name` / `interface Name` (built once per name: they are asked for often). */
+const declarationPatterns = new Map<string, { alias: RegExp; iface: RegExp }>();
+export function declarationRes(id: string): { alias: RegExp; iface: RegExp } {
+  let found = declarationPatterns.get(id);
+  if (found === undefined) {
+    found = {
+      alias: new RegExp(
+        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
+        'u',
+      ),
+      iface: new RegExp(
+        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?interface\s+${id}\b`,
+        'u',
+      ),
+    };
+    declarationPatterns.set(id, found);
+  }
+  return found;
 }

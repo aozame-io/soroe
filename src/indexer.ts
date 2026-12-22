@@ -15,7 +15,8 @@ import { svelteIndexer } from './svelteCsf/indexer';
 import type { IndexEntry, StoryIndex } from './types';
 
 export { analyzeCsf } from './csfIndexer';
-export { extractStorySource, topLevelProps } from './csfSource';
+export { topLevelProps } from './csfObject';
+export { extractStorySource } from './csfSource';
 
 function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;

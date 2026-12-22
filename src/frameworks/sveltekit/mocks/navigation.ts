@@ -10,6 +10,7 @@ import { onMount } from 'svelte';
 
 import { fn } from '../../../spy';
 import { action } from '../../shared';
+import { noteConfiguration, noteMockSet } from './docsIsolation';
 
 type Url = string | URL;
 
@@ -84,6 +85,7 @@ let afterNavigation = defaultAfterNavigate();
  * it before every story.
  */
 export function setAfterNavigate(navigation: Partial<AfterNavigate>): void {
+  noteMockSet();
   afterNavigation = { ...defaultAfterNavigate(), ...navigation };
 }
 
@@ -97,3 +99,20 @@ export const afterNavigate = fn((listener: (navigation: AfterNavigate) => void) 
 
 /** Called instead of navigating when a link in the story is clicked (see ../preview.ts). */
 export const link = action<[href: string, event: MouseEvent]>(name('link'));
+
+noteConfiguration(
+  goto,
+  invalidate,
+  invalidateAll,
+  refreshAll,
+  preloadData,
+  preloadCode,
+  pushState,
+  replaceState,
+  disableScrollHandling,
+  beforeNavigate,
+  onNavigate,
+  snapshot,
+  afterNavigate,
+  link,
+);

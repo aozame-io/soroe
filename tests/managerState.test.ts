@@ -18,6 +18,8 @@ describe('manager state', () => {
       features: {},
       tags: {},
       docsMode: false,
+      wsToken: undefined,
+      serverChannel: false,
     });
   });
 

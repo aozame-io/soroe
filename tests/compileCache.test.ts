@@ -223,6 +223,29 @@ test('vue: a component compiled once is read back, and again after its props typ
   expect(await bundle(root, 'main.ts', vuePlugin)).toContain('count');
 });
 
+test('svelte: the docgen follows an imported props type; packages go without', async () => {
+  const root = await project();
+  await withPackages(root);
+  await Bun.write(join(root, 'props.ts'), 'export interface Props { label: string }\n');
+  const component =
+    '<script lang="ts">import type { Props } from \'./props\'; let { label }: Props = $props();</script>\n{label}\n';
+  await Bun.write(join(root, 'Badge.svelte'), component);
+  await Bun.write(join(root, 'main.ts'), "export { default } from './Badge.svelte';\n");
+  expect(await bundle(root, 'main.ts', sveltePlugin)).toContain('__docgenInfo');
+  resetCompileCache();
+  await Bun.write(
+    join(root, 'props.ts'),
+    'export interface Props { label: string; tone?: 1 | 2 }\n',
+  );
+  expect(await bundle(root, 'main.ts', sveltePlugin)).toContain('tone');
+  const dir = join(root, 'node_modules/pkg');
+  await Bun.write(join(dir, 'package.json'), '{ "name": "pkg", "svelte": "./Badge.svelte" }');
+  await Bun.write(join(dir, 'props.ts'), 'export interface Props { label: string }\n');
+  await Bun.write(join(dir, 'Badge.svelte'), component);
+  await Bun.write(join(root, 'lib.ts'), "export { default } from 'pkg/Badge.svelte';\n");
+  expect(await bundle(root, 'lib.ts', sveltePlugin)).not.toContain('__docgenInfo');
+});
+
 test('svelte: components and rune modules are read back', async () => {
   const root = await project();
   await withPackages(root);

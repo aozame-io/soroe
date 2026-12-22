@@ -264,11 +264,11 @@ kbd {
   color: var(--muted);
 }
 
-.soroe-branch.is-group .soroe-icon {
+.soroe-branch.is-group > .soroe-icon {
   color: var(--muted);
 }
 
-.soroe-branch.is-component .soroe-icon {
+.soroe-branch.is-component > .soroe-icon {
   color: var(--accent);
 }
 
@@ -288,10 +288,6 @@ kbd {
 }
 
 /* a story with `.test()` entries: the link plus a toggle for its tests */
-.soroe-leaf-row {
-  position: relative;
-}
-
 .soroe-test-toggle {
   position: absolute;
   top: 50%;
@@ -1368,15 +1364,19 @@ input[type="range"].soroe-input {
 
 .soroe-addon-panel,
 .soroe-scroll {
+  position: relative;
   height: 100%;
   overflow: auto;
 }
 
-.soroe-spaced,
-.soroe-addon-bar {
+.soroe-spaced {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.soroe-addon-panel .soroe-a {
+  color: var(--accent);
 }
 
 /* sidebar menu (settings pages, layout toggles) */

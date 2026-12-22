@@ -9,6 +9,7 @@
 import { createRawSnippet, mount, tick, unmount as svelteUnmount, type Component } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 
+import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import { svelteCsfSnippet } from '../svelteCsf/source';
 import type { Args, Parameters, RenderResult, RendererModule } from '../types';
@@ -140,3 +141,6 @@ export function sourceSnippet(
     });
   return `<${tag}${props.length > 0 ? ` ${props.join(' ')}` : ''} />`;
 }
+
+/** Arg types from the docgen the Svelte plugin puts on the component. */
+export const extractArgTypes: RendererModule['extractArgTypes'] = argTypesFromDocgen;

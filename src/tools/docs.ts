@@ -2,67 +2,90 @@
  * The `docs` toolset: `docs list`, `docs show`, `docs show-story`. Same tools, arguments and
  * output as Storybook 11's (`storybook tools docs …`, and `docs-list`… in `@storybook/mcp`).
  */
-import { formatComponent, formatDoc, formatList, formatStory } from './format';
-import type { Catalog, Component, DocEntry } from './load';
-import type { Toolset } from './toolset';
+import {
+  docsSources,
+  listAll,
+  LOCAL,
+  lookUp,
+  type DocsSource,
+  type Entry,
+  type Listing,
+} from './docsSources';
+import { formatComponent, formatDoc, formatList, formatSources, formatStory } from './format';
+import type { Catalog, Component } from './load';
+import { suggest, type Named } from './suggest';
+import type { Tool, ToolContext, Toolset } from './toolset';
 
-/** At most this many close ids are suggested for an id that does not exist. */
-const SUGGESTIONS = 5;
+const SOURCE_ARG = {
+  storybookId: {
+    type: 'string',
+    description:
+      'Which catalog to read when this one composes others: a source id that docs list prints (e.g. "design-system"). Default: "local", this catalog.',
+  },
+} as const satisfies Tool['composedArgs'];
 
-/** Lower-case words of an id or name, and every run of up to 5 of them joined (`text-field`). */
-function tokens(value: string): Set<string> {
-  const words = value
-    .replaceAll(/([a-z0-9])([A-Z])/gu, '$1 $2')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/u)
-    .filter(Boolean);
-  const runs = new Set<string>();
-  for (let start = 0; start < words.length; start += 1)
-    for (let end = start + 1; end <= Math.min(words.length, start + 5); end += 1)
-      runs.add(words.slice(start, end).join(''));
-  return runs;
+const isAny = (): boolean => true;
+const isComponent = (e: Entry): boolean => e.kind === 'component';
+
+/** The entries of every source by name, and the sources that could not be read. */
+async function allNames(
+  sources: DocsSource[],
+): Promise<{ names: Named[]; unreadable: { storybookId: string; error: string }[] }> {
+  const several = sources.length > 1;
+  const listings = several
+    ? await listAll(sources, false)
+    : await Promise.all(sources.map(async (s) => ({ source: s, catalog: await s.list(false) })));
+  const names = listings.flatMap((listing): Named[] => {
+    if (!('catalog' in listing)) return [];
+    const { components, docs } = listing.catalog;
+    const source = several ? listing.source.id : undefined;
+    return [
+      ...components.map(({ id, name }) => ({ id, name, source })),
+      ...docs.map((d) => ({ id: d.id, name: d.title ?? d.name, source })),
+    ];
+  });
+  const unreadable = listings.flatMap((listing: Listing) => {
+    if ('catalog' in listing) return [];
+    const error =
+      'error' in listing
+        ? (listing.error.split('\n')[0] ?? '')
+        : `private, read it through its own MCP endpoint: ${listing.privateAt}`;
+    return [{ storybookId: listing.source.id, error }];
+  });
+  return { names, unreadable };
 }
 
-type Named = { id: string; name: string };
+/** Says that an entry came from another source than the asked one; nothing when it did not. */
+function elsewhereNote(id: string, from: string, at: string | undefined, ctx: ToolContext): string {
+  if (at === undefined) return '';
+  const scope = ctx.transport === 'cli' ? `--storybookId ${at}` : `storybookId "${at}"`;
+  return `> "${id}" is not in source "${from}"; showing it from source "${at}". Pass ${scope} on follow-up calls for this source.\n\n`;
+}
 
-/** Entries close to an id that was not found: same component id first, then shared rare words. */
-function suggest(id: string, entries: Named[]): Named[] {
-  const componentId = id.split('--')[0] ?? id;
-  const wanted = tokens(componentId);
-  const seen = new Map<string, number>();
-  for (const e of entries) for (const t of tokens(e.id)) seen.set(t, (seen.get(t) ?? 0) + 1);
-  const rare = [...wanted].filter((t) => (seen.get(t) ?? 0) <= Math.max(2, entries.length / 4));
-  const score = (e: Named): number => {
-    const own = new Set([...tokens(e.id), ...tokens(e.name)]);
-    const joined = e.name.toLowerCase().replaceAll(/[^a-z0-9]/gu, '');
-    return rare.filter((t) => own.has(t)).length + (wanted.has(joined) ? 2 : 0);
+const listed = (catalog: Catalog, withIds: boolean): Record<string, unknown> => {
+  const strip = (c: Component): Record<string, unknown> => ({
+    id: c.id,
+    name: c.name,
+    description: c.description,
+    summary: c.summary,
+    stories: withIds ? c.stories.map((s) => ({ id: s.id, name: s.name })) : undefined,
+  });
+  return {
+    componentManifest: {
+      v: 1,
+      components: Object.fromEntries(catalog.components.map((c) => [c.id, strip(c)])),
+    },
+    docsManifest: {
+      v: 1,
+      docs: Object.fromEntries(
+        catalog.docs.map((d) => [
+          d.id,
+          { id: d.id, name: d.name, title: d.title, summary: d.summary },
+        ]),
+      ),
+    },
   };
-  const tier = (e: Named): number => (e.id === id ? 0 : e.id === componentId ? 1 : 2);
-  return entries
-    .map((e) => ({ e, tier: tier(e), score: score(e) }))
-    .filter((x) => x.tier < 2 || x.score > 0)
-    .toSorted((a, b) => a.tier - b.tier || b.score - a.score || a.e.id.localeCompare(b.e.id))
-    .slice(0, SUGGESTIONS)
-    .map((x) => x.e);
-}
-
-function names(catalog: Catalog): Named[] {
-  return [
-    ...catalog.components.map(({ id, name }) => ({ id, name })),
-    ...catalog.docs.map((d) => ({ id: d.id, name: d.title ?? d.name })),
-  ];
-}
-
-type Found = { kind: 'component'; component: Component } | { kind: 'doc'; doc: DocEntry };
-
-function find(catalog: Catalog, id: string): Found | undefined {
-  const component = catalog.components.find((c) => c.id === id);
-  if (component !== undefined) return { kind: 'component', component };
-  const doc =
-    catalog.docs.find((d) => d.id === id) ??
-    catalog.components.flatMap((c) => Object.values(c.docs ?? {})).find((d) => d.id === id);
-  return doc === undefined ? undefined : { kind: 'doc', doc };
-}
+};
 
 const optionalString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
@@ -83,36 +106,21 @@ export const docsToolset: Toolset = {
         },
       },
       run: async ({ withStoryIds }, ctx) => {
-        const catalog = await ctx.catalog();
         const withIds = withStoryIds === true;
-        const strip = (c: Component): Record<string, unknown> => ({
-          id: c.id,
-          name: c.name,
-          description: c.description,
-          summary: c.summary,
-          stories: withIds ? c.stories.map((s) => ({ id: s.id, name: s.name })) : undefined,
-        });
+        const sources = await docsSources(ctx);
+        if (sources.length === 1) {
+          const catalog = await ctx.catalog();
+          const data = { withStoryIds: withIds, manifests: listed(catalog, withIds) };
+          return { ok: true, markdown: formatList(catalog, withIds), data };
+        }
+        const listings = await listAll(sources, withIds);
+        const data = listings.map((l) =>
+          'catalog' in l ? { source: l.source, manifests: listed(l.catalog, withIds) } : l,
+        );
         return {
           ok: true,
-          markdown: formatList(catalog, withIds),
-          data: {
-            withStoryIds: withIds,
-            manifests: {
-              componentManifest: {
-                v: 1,
-                components: Object.fromEntries(catalog.components.map((c) => [c.id, strip(c)])),
-              },
-              docsManifest: {
-                v: 1,
-                docs: Object.fromEntries(
-                  catalog.docs.map((d) => [
-                    d.id,
-                    { id: d.id, name: d.name, title: d.title, summary: d.summary },
-                  ]),
-                ),
-              },
-            },
-          },
+          markdown: formatSources(listings, withIds),
+          data: { withStoryIds: withIds, sources: data },
         };
       },
     },
@@ -129,28 +137,48 @@ export const docsToolset: Toolset = {
             'The id of the component or docs page, as docs list prints it (e.g. "button").',
         },
       },
-      run: async ({ id }, ctx) => {
-        const catalog = await ctx.catalog();
-        const wanted = String(id);
-        const entry = find(catalog, wanted);
-        if (entry !== undefined) {
+      composedArgs: SOURCE_ARG,
+      run: async ({ id, storybookId = LOCAL }, ctx) => {
+        const sources = await docsSources(ctx);
+        const [wanted, from] = [String(id), String(storybookId)];
+        const list = ctx.ref('docs', 'list');
+        const found = await lookUp(sources, wanted, from, isAny, list);
+        if (found.kind === 'failed' || found.kind === 'private') {
+          const data = { id: wanted, storybookId: from, message: found.message };
+          return { ok: found.kind === 'private', markdown: found.message, data };
+        }
+        if (found.kind === 'found') {
+          const { entry, elsewhere } = found;
           const markdown =
             entry.kind === 'doc'
               ? formatDoc(entry.doc)
               : formatComponent(entry.component, ctx.ref('docs', 'show-story'));
-          return { ok: true, markdown, data: { id: wanted, entry } };
+          return {
+            ok: true,
+            markdown: `${elsewhereNote(wanted, from, elsewhere, ctx)}${markdown}`,
+            data: { id: wanted, entry, resolvedStorybookId: elsewhere },
+          };
         }
-        const close = suggest(wanted, names(catalog));
-        const missing = `Component or Docs Entry not found: "${wanted}".`;
-        const hint = `Use the ${ctx.ref('docs', 'list')} tool to see available components and documentation entries.`;
+        const { names, unreadable } = await allNames(sources);
+        const close = suggest(
+          wanted,
+          names.filter((n) => n.id !== wanted || (n.source ?? LOCAL) !== from),
+        );
+        const at = sources.length > 1 ? ` in source "${from}"` : '';
+        const missing = `Component or Docs Entry not found: "${wanted}"${at}.`;
+        const hint = `Use the ${list} tool to see available components and documentation entries.`;
+        const calls = close.map(
+          (c) =>
+            `- ${c.name}: ${ctx.call('docs', 'show', { id: c.id, ...(c.source === undefined ? {} : { storybookId: c.source }) })}`,
+        );
+        const broken = unreadable.map((u) => `- ${u.storybookId}: ${u.error}`);
         const markdown =
-          close.length === 0
+          calls.length + broken.length === 0
             ? `${missing} ${hint}`
             : [
                 missing,
-                '',
-                'Closest matches:',
-                ...close.map((c) => `- ${c.name}: ${ctx.call('docs', 'show', { id: c.id })}`),
+                ...(calls.length === 0 ? [] : ['', 'Closest matches:', ...calls]),
+                ...(broken.length === 0 ? [] : ['', 'Sources that could not be read:', ...broken]),
                 '',
                 hint,
               ].join('\n');
@@ -178,7 +206,9 @@ export const docsToolset: Toolset = {
           description: 'The name of the story (e.g. "Primary"), with componentId.',
         },
       },
+      composedArgs: SOURCE_ARG,
       run: async (input, ctx) => {
+        const from = optionalString(input['storybookId']) ?? LOCAL;
         const storyId = optionalString(input['storyId']);
         const componentId = optionalString(input['componentId']);
         const storyName = optionalString(input['storyName']);
@@ -193,8 +223,13 @@ export const docsToolset: Toolset = {
           return fail(
             `Provide either \`storyId\`, or both \`componentId\` and \`storyName\`. Story ids are listed by the ${list} tool with \`withStoryIds: true\` and in ${ctx.ref('docs', 'show')} output.`,
           );
-        const catalog = await ctx.catalog();
-        const component = catalog.components.find((c) => c.id === owner);
+        const found = await lookUp(await docsSources(ctx), owner, from, isComponent, list);
+        if (found.kind === 'failed') return fail(found.message);
+        if (found.kind === 'private') return { ...fail(found.message), ok: true };
+        const component =
+          found.kind === 'found' && found.entry.kind === 'component'
+            ? found.entry.component
+            : undefined;
         if (component === undefined)
           return fail(
             storyId === undefined
@@ -216,10 +251,12 @@ export const docsToolset: Toolset = {
           );
         }
         const { id, name } = component;
+        const elsewhere = found.kind === 'found' ? found.elsewhere : undefined;
         return {
           ok: true,
-          markdown: formatStory(component, story),
+          markdown: `${elsewhereNote(id, from, elsewhere, ctx)}${formatStory(component, story)}`,
           data: {
+            resolvedStorybookId: elsewhere,
             storyId,
             componentId,
             storyName,

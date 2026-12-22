@@ -8,13 +8,20 @@ import { VERSION } from '../builder';
 import { isRecord } from '../guards';
 import { docsToolset } from './docs';
 import { inspectToolset } from './inspect';
+import { landingPage, wantsPage } from './mcpHttp';
 import { reviewToolset } from './review';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
-import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
+import {
+  argProblems,
+  withComposedArgs,
+  type Tool,
+  type ToolContext,
+  type Toolset,
+} from './toolset';
 
 /** What the tools read (see ./sources.ts). */
-type Sources = Pick<ToolContext, 'catalog' | 'project'>;
+type Sources = Pick<ToolContext, 'catalog' | 'project' | 'refs'>;
 /** The sources, and where the client reached the dev server (for links). */
 type Served = Sources & { origin: string };
 
@@ -64,6 +71,13 @@ const tools = TOOLSETS.flatMap((set) =>
   set.tools.map((tool) => ({ set, tool, mcpName: name(set.id, tool.name) })),
 );
 
+/** The tools as this catalog has them: with `storybookId` when it composes others. */
+async function toolsFor(sources: Sources): Promise<typeof tools> {
+  const refs = (await sources.refs?.()) ?? [];
+  if (refs.length === 0) return tools;
+  return tools.map(({ set, tool, mcpName }) => ({ set, mcpName, tool: withComposedArgs(tool) }));
+}
+
 type Rpc = { id?: unknown; method?: unknown; params?: unknown };
 type Reply = { result: unknown } | { error: { code: number; message: string } };
 
@@ -95,10 +109,11 @@ async function call(
     };
   }
   if (method === 'ping') return { result: {} };
-  if (method === 'tools/list')
+  if (method === 'tools/list') {
+    const own = await toolsFor(sources);
     return {
       result: {
-        tools: tools.map(({ tool, mcpName }) => ({
+        tools: own.map(({ tool, mcpName }) => ({
           name: mcpName,
           title: tool.title,
           description: tool.description(ref),
@@ -106,9 +121,11 @@ async function call(
         })),
       },
     };
+  }
   if (method !== 'tools/call')
     return { error: { code: -32_601, message: `Method not found: ${method}` } };
-  const found = tools.find((t) => t.mcpName === params['name']);
+  const own = await toolsFor(sources);
+  const found = own.find((t) => t.mcpName === params['name']);
   if (found === undefined)
     return { error: { code: -32_602, message: `Unknown tool: ${String(params['name'])}` } };
   const input = isRecord(params['arguments']) ? params['arguments'] : {};
@@ -144,10 +161,18 @@ async function answer(message: unknown, sources: Served): Promise<unknown> {
 const json = (body: unknown, status = 200): Response =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
-/** The response of `/mcp` to one HTTP request. */
+/** The response of `/mcp` to one HTTP request (see ./mcpHttp.ts for the ones it refuses). */
 export async function mcpResponse(req: Request, given: Sources): Promise<Response> {
   const sources: Served = { ...given, origin: new URL(req.url).origin };
   if (req.method === 'DELETE') return new Response(null, { status: 204 });
+  if (wantsPage(req)) {
+    const { origin, pathname } = new URL(req.url);
+    const own = await toolsFor(given);
+    return landingPage(
+      `${origin}${pathname}`,
+      own.map(({ mcpName, tool }) => ({ name: mcpName, tool })),
+    );
+  }
   // no server-sent events: the client then sends everything as POST
   if (req.method !== 'POST')
     return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });

@@ -1,5 +1,6 @@
 /** Reads CSF files without running them: the indexer that is always there. */
 import { isExportStory, sanitize, storyNameFromExport, toId } from './csf';
+import { topLevelProps } from './csfObject';
 import {
   exportPosition,
   extractMetaSource,
@@ -13,7 +14,6 @@ import {
   matchStringArray,
   metaPosition,
   storyHasPlay,
-  topLevelProps,
 } from './csfSource';
 import type { Indexer, IndexInput } from './define';
 import { prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';

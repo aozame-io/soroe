@@ -4,7 +4,7 @@
  * Bun's dev server takes bundler plugins only from bunfig (`[serve.static] plugins`), read once
  * when the process starts. `soroe dev` therefore runs itself again with a generated bunfig:
  * the project's own bunfig plus soroe's dev plugins (module mocks first, so they see imports
- * before other resolvers; CSS Modules, which Bun's dev server breaks, see plugins/cssModules.ts;
+ * before other resolvers; CSS Modules, Sass and PostCSS, see styles/plugin.ts;
  * hot story updates last, see storyHot.ts). The settings the plugins need
  * travel in environment variables.
  */
@@ -79,7 +79,7 @@ export function serveBunfig(
   const plugins = [
     ...(mocks ? [ownPath('#internal/mocking/servePlugin')] : []),
     ...ownPlugins(body),
-    ownPath('#internal/plugins/cssModules'),
+    ownPath('#internal/styles/plugin'),
     ownPath('#internal/storyHotPlugin'),
   ];
   const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;

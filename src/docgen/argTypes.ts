@@ -61,11 +61,15 @@ function argType(name: string, prop: DocgenProp): ArgType {
   };
 }
 
+const isRows = (v: unknown): v is ArgTypes => isRecord(v);
+
 const isDocgen = (v: unknown): v is DocgenInfo => isRecord(v) && isRecord(v['props']);
 
 /** Arg types from `component.__docgenInfo`, or `undefined` when the component has none. */
 export function argTypesFromDocgen(component: unknown): ArgTypes | undefined {
   const info = docgenOf(component);
+  // Svelte components and custom elements: made at build time
+  if (isRecord(info) && isRows(info['argTypes'])) return info['argTypes'];
   if (!isDocgen(info)) return undefined;
   return Object.fromEntries(Object.entries(info.props).map(([k, p]) => [k, argType(k, p)]));
 }
@@ -73,7 +77,8 @@ export function argTypesFromDocgen(component: unknown): ArgTypes | undefined {
 /** The component's own description (docs page). */
 export function docgenDescription(component: unknown): string | undefined {
   const info = docgenOf(component);
-  return isDocgen(info) && info.description !== '' ? info.description : undefined;
+  const text = isRecord(info) ? info['description'] : undefined;
+  return typeof text === 'string' && text !== '' ? text : undefined;
 }
 
 const VUE_TYPES = new Map<unknown, string>([

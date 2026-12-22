@@ -45,7 +45,30 @@ function hoistTags(n: TreeNode): string[][] {
   return [n.tags];
 }
 
-export function buildTree(index: StoryIndex): TreeNode[] {
+/**
+ * The tree of an index. When filters left entries out, `full` is the index with them: components
+ * and groups keep the tags they have without filters.
+ */
+export function buildTree(index: StoryIndex, full: StoryIndex = index): TreeNode[] {
+  const tree = treeOf(index);
+  if (Object.keys(full.entries).length === Object.keys(index.entries).length) return tree;
+  const tags = new Map<string, string[]>();
+  const walk = (nodes: TreeNode[], visit: (n: TreeNode) => void): void => {
+    for (const n of nodes) {
+      visit(n);
+      walk(n.children, visit);
+    }
+  };
+  walk(treeOf(full), (n) => {
+    tags.set(n.key, n.tags);
+  });
+  walk(tree, (n) => {
+    n.tags = tags.get(n.key) ?? n.tags;
+  });
+  return tree;
+}
+
+function treeOf(index: StoryIndex): TreeNode[] {
   const root: TreeNode = { key: '', label: '', kind: 'group', tags: [], children: [] };
   const leaves = new Map<string, TreeNode>();
   const all = Object.values(index.entries);

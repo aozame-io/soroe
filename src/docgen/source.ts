@@ -129,7 +129,11 @@ export function jsDoc(
   src: string,
   at: number,
 ): { description: string; tags: Record<string, string[]> } {
-  const text = commentLines(src, at).join('\n');
+  return jsDocText(commentLines(src, at).join('\n'));
+}
+
+/** The description and tags of a doc comment's text (without its `*` margin). */
+export function jsDocText(text: string): { description: string; tags: Record<string, string[]> } {
   const starts = tagStarts(text);
   const description = text.slice(0, starts[0] ?? text.length).trim();
   const tags: Record<string, string[]> = {};

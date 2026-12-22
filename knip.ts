@@ -59,6 +59,10 @@ export default {
         // メタフレームワークの対応。プリセットがレンダラーをパスで指し、プラグインが next/* や $app/* を
         // モックのファイルに差し替える（どちらも実行時にパスで読まれる）。モックの export は元のパッケージの API
         'src/frameworks/*/{renderer,preset,preview,jsxRuntime}.{ts,tsx}',
+        // 設定を待って読むために、別のプロセスで起こす（ownPath でパスを渡す）
+        'src/frameworks/{nextjs/readConfig,sveltekit/readEnv}.ts',
+        // dev が生成する bunfig の plugins からパスで読まれる
+        'src/styles/plugin.ts',
         'src/frameworks/astro/renderers/*.{ts,tsx}',
         'src/frameworks/*/mocks/*.{ts,tsx}',
         // Nuxt は composables・utils・components を import なしで使う（自動インポート）。
@@ -82,7 +86,7 @@ export default {
         'tests/**/*.ts',
         'e2e/**/*.ts',
         'scripts/**/*.ts',
-        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css}',
+        'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass}',
       ],
     },
     // a11y アドオン。preview は soroe が addons の名前から `<name>/preview` を解決して読む（exports にある）

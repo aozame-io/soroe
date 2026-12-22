@@ -6,6 +6,7 @@
  * SvelteKit plugin.
  */
 import { fn } from '../../../spy';
+import { noteConfiguration, noteMockSet } from './docsIsolation';
 
 export type Page = {
   url: URL;
@@ -51,17 +52,52 @@ function defaultNavigating(): Navigating {
   return { from: null, to: null, type: null, willUnload: null, delta: null, complete: null };
 }
 
+/** The fields of `page` set since the last reset: `pageDefaultsChanged` looks at the others. */
+const replaced = new Set<PropertyKey>();
+
+/** Reports every field that is set, so a docs page notices stories that share the mocks. */
+function noted<T extends object>(state: T, onSet?: (key: PropertyKey) => void): T {
+  return new Proxy(state, {
+    set(target, key, value: unknown): boolean {
+      noteMockSet();
+      onSet?.(key);
+      return Reflect.set(target, key, value);
+    },
+  });
+}
+
 // One `$state` object per export, so writes to any field re-render the components that read it
-export const page: Page = $state(defaultPage());
-export const navigating: Navigating = $state(defaultNavigating());
-export const updated: { current: boolean; check: () => Promise<boolean> } = $state({
+const pageState: Page = $state(defaultPage());
+const navigatingState: Navigating = $state(defaultNavigating());
+const check = fn(() => Promise.resolve(updatedState.current));
+noteConfiguration(check);
+const updatedState: { current: boolean; check: () => Promise<boolean> } = $state({
   current: false,
-  check: fn(() => Promise.resolve(updated.current)),
+  check,
 });
+
+export const page: Page = noted(pageState, (key) => {
+  replaced.add(key);
+});
+export const navigating: Navigating = noted(navigatingState);
+export const updated: typeof updatedState = noted(updatedState);
 
 /** Back to the defaults. The framework calls it before every story. */
 export function resetAppState(): void {
   Object.assign(page, defaultPage());
   Object.assign(navigating, defaultNavigating());
   updated.current = false;
+  replaced.clear();
+}
+
+/** Whether something was written into a default value of `page` (`page.data.user = user`). */
+export function pageDefaultsChanged(): boolean {
+  const changed: Record<string, () => boolean> = {
+    data: () => Object.keys(pageState.data).length > 0,
+    params: () => Object.keys(pageState.params).length > 0,
+    state: () => Object.keys(pageState.state).length > 0,
+    route: () => pageState.route.id !== null,
+    url: () => pageState.url.href !== defaultPage().url.href,
+  };
+  return Object.entries(changed).some(([key, test]) => !replaced.has(key) && test());
 }

@@ -3,7 +3,13 @@ import { VERSION, type ManagerBundle } from './builder';
 import type { ResolvedConfig } from './config';
 
 /** `managerHead` (Storybook's main.ts option) goes last in `<head>`, so it can override the UI's styles. */
-export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: ManagerBundle): string {
+export function managerHtml(
+  config: ResolvedConfig,
+  dev: boolean,
+  bundle: ManagerBundle,
+  /** Lets this page send to the dev server (other sites' pages cannot read it). */
+  wsToken?: string,
+): string {
   const cfg = JSON.stringify({
     title: config.title,
     dev,
@@ -12,6 +18,8 @@ export function managerHtml(config: ResolvedConfig, dev: boolean, bundle: Manage
     tags: config.tags,
     refs: config.refs,
     docsMode: config.docsMode,
+    wsToken,
+    serverChannel: config.addons.some((a) => a.serverChannel !== undefined),
   }).replaceAll('<', String.raw`\u003c`);
   return `<!doctype html>
 <html lang="en">

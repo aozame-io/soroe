@@ -1,0 +1,20 @@
+{
+  "_source": "Storybook 11.0.7: services/core/story-docs of the story file beside this one",
+  "stories": {
+    "Plain": {
+      "snippet": "html`<fx-kitchen label=\"T\" .items=${[{ id: 'a' }]}></fx-kitchen>`"
+    },
+    "Values": {
+      "snippet": "html`<fx-kitchen\n  label=\"it's &quot;q&quot; &lt;b>\"\n  .items=${[{ id: 'a' }]}\n  open\n  count=\"2\"\n  tone-name=\"warning\"\n  size=\"s\"\n  .plain=${6}\n  .data=${{ a: 'b' }}\n  .formatter=${(n) => `${n}`}\n></fx-kitchen>`"
+    },
+    "Kids": {
+      "snippet": "html`<style>\n  fx-kitchen::part(base) { color: red }\n  fx-kitchen:state(loading) { opacity: 0.5 }\n</style>\n<fx-kitchen\n  label=\"T\"\n  .items=${[{ id: 'a' }]}\n  style=\"--fx-color: blue;\"\n  @fx-select=${fn()}\n>\n  <b>hi</b>\n  <span slot=\"header\">Head</span>\n</fx-kitchen>`"
+    },
+    "Rendered": {
+      "snippet": "html`<fx-kitchen .label=${'T'}></fx-kitchen>`"
+    },
+    "Long": {
+      "snippet": "html`<fx-kitchen\n  label=\"A rather long title for the kitchen\"\n  .items=${[{ id: 'a' }]}\n  name=\"field-name\"\n  old=\"something\"\n  nothing=\"x\"\n  tone-name=\"info\"\n></fx-kitchen>`"
+    }
+  }
+}

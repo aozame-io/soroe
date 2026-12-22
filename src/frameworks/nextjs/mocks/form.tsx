@@ -4,6 +4,7 @@
  */
 import type { FormHTMLAttributes, ReactNode, SubmitEvent } from 'react';
 
+import { addBasePath } from './link';
 import { mountedAppRouter } from './navigation';
 import { mountedPagesRouter } from './router';
 
@@ -15,8 +16,9 @@ export type FormProps = Omit<FormHTMLAttributes<HTMLFormElement>, 'action'> & {
 };
 
 export default function Form(props: FormProps): ReactNode {
-  const { action, replace, scroll, prefetch: _prefetch, onSubmit, ...rest } = props;
-  if (typeof action !== 'string') return <form {...rest} action={action} onSubmit={onSubmit} />;
+  const { action: given, replace, scroll, prefetch: _prefetch, onSubmit, ...rest } = props;
+  if (typeof given !== 'string') return <form {...rest} action={given} onSubmit={onSubmit} />;
+  const action = addBasePath(given);
   const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     onSubmit?.(e);
     if (e.defaultPrevented) return;

@@ -75,5 +75,72 @@ export const Twice: Story = {
 };
 ```
 
+## Args
+
+An arg sets the element's property of that name, or the attribute if the class only observes one
+(`max-count`). As in Storybook 11, other parts of the element have arg names of their own:
+
+| Arg             | Sets                                                     |
+| --------------- | -------------------------------------------------------- |
+| `--card-gap`    | A CSS custom property on the element                     |
+| `header-slot`   | HTML for the `header` slot (`default-slot`: the unnamed) |
+| `card-part`     | CSS declarations for `::part(card)`                      |
+| `loading-state` | CSS declarations for `:state(loading)`                   |
+| `close-event`   | A function listening to `close` (like `onClose`)         |
+| `label-attr`    | The attribute `label`, where a property has the name too |
+
+The [args table](../../writing-docs/autodocs.md#docgen) and the controls list these from the element's
+source and its JSDoc:
+
+```ts file=src/components/info-card.ts
+import { html, LitElement } from 'lit';
+
+/**
+ * A card with a title.
+ *
+ * @slot - The text
+ * @slot header - Replaces the title
+ * @csspart card - The box
+ * @cssprop {<length>} [--card-gap=8px] - Space inside
+ */
+export class InfoCard extends LitElement {
+  static override properties = { heading: { type: String } };
+
+  /** Shown above the text. */
+  declare heading: string;
+
+  constructor() {
+    super();
+    this.heading = '';
+  }
+
+  override render() {
+    return html`<div part="card" style="padding: var(--card-gap, 8px)">
+      <slot name="header"><strong>${this.heading}</strong></slot>
+      <slot></slot>
+    </div>`;
+  }
+}
+
+customElements.define('info-card', InfoCard);
+```
+
+```ts file=src/components/InfoCard.stories.ts
+import './info-card';
+
+export default { title: 'Components/InfoCard', component: 'info-card', tags: ['autodocs'] };
+
+export const Default = {
+  args: {
+    heading: 'Shipping',
+    'default-slot': 'Arrives in <b>two days</b>.',
+    '--card-gap': '16px',
+    'card-part': 'border: 1px solid #ccd; border-radius: 8px',
+  },
+};
+```
+
+## Saving a component
+
 Saving a Lit component reloads the canvas: a custom element cannot be defined twice, so it cannot be
 swapped in place.

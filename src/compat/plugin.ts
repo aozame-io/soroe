@@ -2,6 +2,8 @@
  * Compat mode (`managerMode: 'react'`): Bun plugin that points Storybook's import paths at
  * soroe's stand-ins, and `react` / `react-dom` at the project's own copy (one React).
  */
+import { dirname } from 'node:path';
+
 import type { BunPlugin } from 'bun';
 
 import { ownPath, type OwnModule } from '../ownPaths';
@@ -80,6 +82,23 @@ export function lightModeGuard(): BunPlugin {
   };
 }
 
+/** `name` from the first folder that has it, then from the package `via` (found from the same folders). */
+function resolveFrom(name: string, folders: string[], via: string): string {
+  for (const spec of [name, via]) {
+    for (const folder of folders) {
+      try {
+        // oxlint-disable-next-line node/no-sync -- onResolve は同期で答える API
+        const path = Bun.resolveSync(spec, folder);
+        // oxlint-disable-next-line node/no-sync -- 同上
+        return spec === name ? path : Bun.resolveSync(name, dirname(path));
+      } catch {
+        // try the next folder
+      }
+    }
+  }
+  throw new Error(`${name} is not installed. Install it for the addon that imports it.`);
+}
+
 function installed(name: string, root: string): boolean {
   try {
     // oxlint-disable-next-line node/no-sync -- プラグインの setup は同期
@@ -97,6 +116,11 @@ export function storybookCompat(root: string): BunPlugin {
     setup(build) {
       build.onResolve({ filter: FILTER }, (args) => ({
         path: ownPath(STORYBOOK_MODULES[args.path] ?? '#internal/compat/empty'),
+      }));
+      // Storybook's manager provides its icons to every addon, so an addon may import them without
+      // depending on them. A strict node_modules layout then finds them only from `storybook`.
+      build.onResolve({ filter: /^@storybook\/icons$/u }, (args) => ({
+        path: resolveFrom(args.path, [args.resolveDir, root], 'storybook/package.json'),
       }));
       if (!installed('msw-storybook-addon/package.json', root)) {
         build.onResolve({ filter: /^msw-storybook-addon(?:\/|$)/u }, (args) => {

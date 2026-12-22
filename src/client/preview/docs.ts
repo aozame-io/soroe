@@ -20,7 +20,7 @@ import { highlightInto } from '../highlight';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
 import { frameStory, type StoryFrame } from './docsFrame';
-import { copyButton, h, markdownish, rendered } from './docsParts';
+import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
@@ -122,9 +122,6 @@ export type Section =
     }
   | undefined;
 
-/** A button under a story (Storybook's `<Canvas additionalActions>`). */
-export type CanvasAction = { title: string; onClick: () => void };
-
 /**
  * What a story section shows besides the story: its heading, "Show code" (`'open'`: already open)
  * and extra buttons.
@@ -136,19 +133,6 @@ export type SectionShow = {
   /** Wins over `parameters.docs.story`. */
   frame?: StoryFrame | undefined;
 };
-
-function actionBar(actions: readonly CanvasAction[] | undefined): HTMLElement | null {
-  if (actions === undefined || actions.length === 0) return null;
-  const bar = h('div', { class: 'soroe-docs-actions' });
-  for (const a of actions) {
-    const button = h('button', { type: 'button' }, a.title);
-    button.addEventListener('click', () => {
-      a.onClick();
-    });
-    bar.append(button);
-  }
-  return bar;
-}
 
 /** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
 export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): Section {
@@ -227,11 +211,12 @@ export async function mountStory(
     mount,
     'docs',
   );
+  let cleanup: (() => Promise<void>) | undefined;
   try {
     // Module and network mocks are page-wide: give each story its own, one story at a time.
     resetModuleMocks();
     const full = await withLoaders(prepared, context);
-    const cleanup = await runBeforeEach(prepared, full);
+    cleanup = await runBeforeEach(prepared, full);
     await o.renderer.render(() => prepared.unboundStoryFn(full), mount, full);
     // Let effects that run right after mounting (data fetching) start while these mocks are active.
     await new Promise((resolve) => {
@@ -240,6 +225,11 @@ export async function mountStory(
     return { mount, cleanup };
   } catch (error) {
     mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
+    try {
+      await cleanup?.();
+    } catch (undoError) {
+      console.error(undoError);
+    }
     return undefined;
   }
 }
@@ -279,7 +269,7 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(h('h2', {}, 'Primary'));
     if (i === 1) page.append(h('h2', {}, 'Stories'));
     page.append(s.el);
-    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod));
+    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod, o.renderer.extractArgTypes));
   });
   slugHeadings(page, createSlugger());
   const toc = tocParameters(o.preview, csfMeta(o.mod));

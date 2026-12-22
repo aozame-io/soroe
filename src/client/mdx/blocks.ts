@@ -12,9 +12,9 @@ import type { IndexEntry } from '../../types';
  * ```
  */
 import { dedent, highlightInto } from '../highlight';
-import { componentDescription, sourceShown, subtitleOf, type CanvasAction } from '../preview/docs';
+import { componentDescription, sourceShown, subtitleOf } from '../preview/docs';
 import type { StoryFrame } from '../preview/docsFrame';
-import { copyButton } from '../preview/docsParts';
+import { type CanvasAction, copyButton } from '../preview/docsParts';
 import { block } from './jsx-runtime';
 import { activeScope, type Resolved } from './scope';
 

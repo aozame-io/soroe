@@ -5,12 +5,13 @@
  */
 import { getConfig } from '../client/manager/registry';
 import { themes, type ThemeVars } from '../theming';
-import type { Theme } from './styled';
+import { setDefaultTheme, type Theme } from './styled';
 
 export { create, themes, type ThemeVars } from '../theming';
 export {
   css,
   Global,
+  jsx,
   keyframes,
   styled,
   ThemeProvider,
@@ -125,5 +126,8 @@ export function managerTheme(): Theme {
   return convert(getConfig().theme ?? themes.normal);
 }
 
-export const { color, background } = convert(themes.light);
+const light = convert(themes.light);
+// Storybook's docs pages are light unless `parameters.docs.theme` says otherwise
+setDefaultTheme(() => light);
+export const { color, background } = light;
 export const ignoreSsrWarning = '';

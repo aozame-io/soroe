@@ -6,6 +6,7 @@
  */
 import { fn } from '../../../spy';
 import { action } from '../../shared';
+import { noteConfiguration } from './docsIsolation';
 import { goto, refreshAll } from './navigation';
 import { page } from './state.svelte';
 
@@ -178,3 +179,5 @@ export const enhance = fn(
     };
   },
 );
+
+noteConfiguration(formAction, applyAction, deserialize, enhance);

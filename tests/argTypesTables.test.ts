@@ -37,6 +37,39 @@ describe('docs args tables', () => {
     expect(names(tuned)).toEqual(['alpha', 'beta']);
   });
 
+  test('rows are grouped by category, the ones without first, under their `name`', () => {
+    const el = docsArgTypes({
+      argTypes: {
+        'change-event': { name: 'change', table: { category: 'events' } },
+        label: { name: 'label', table: { category: 'attributes' } },
+        own: {},
+        size: { name: 'size', table: { category: 'attributes' } },
+      },
+      args: {},
+      parameters: {},
+      component: 'ui-button',
+      subcomponents: undefined,
+    });
+    const rows = [...el.querySelectorAll('tbody tr')].map((r) => r.firstElementChild?.textContent);
+    expect(rows).toEqual(['own', 'events', 'change', 'attributes', 'label', 'size']);
+  });
+
+  test("a subcomponent's rows come from the renderer when the docs parameter says nothing", () => {
+    const el = docsArgTypes({
+      argTypes: {},
+      args: {},
+      parameters: {},
+      component: 'ui-list',
+      subcomponents: { Item: 'ui-item' },
+      extractArgTypes: (c) => (c === 'ui-item' ? { value: { name: 'value' } } : undefined),
+    });
+    expect([...el.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
+      'ui-list',
+      'Item',
+    ]);
+    expect(names(el)).toEqual(['value']);
+  });
+
   test('subcomponents get a tab each; rows come from docs.extractArgTypes', () => {
     function ButtonGroup(): null {
       return null;

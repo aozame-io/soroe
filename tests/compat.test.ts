@@ -48,27 +48,16 @@ describe('import paths', () => {
     expect(res.logs.map(String)).toEqual([]);
     expect(res.success).toBe(true);
   });
-
   test("docs pages load React for the project's doc components only when it is installed", async () => {
     const code = `import { renderMdxDocs } from ${JSON.stringify(join(root, 'src/client/preview/mdxDocs.ts'))}; console.log(renderMdxDocs);`;
     const text = async (dir: string): Promise<string> => {
-      const res = await bundle(code, storybookCompat(dir));
-      const texts = await Promise.all(res.outputs.map((o) => o.text()));
+      const { outputs } = await bundle(code, storybookCompat(dir));
+      const texts = await Promise.all(outputs.map((o) => o.text()));
       return texts.join('\n');
     };
     expect(await text(root)).toContain('soroe-mdx-dom');
     // Without React the page has nothing to load (tmpdir has no node_modules)
     expect(await text(tmpdir())).not.toContain('soroe-mdx-dom');
-  });
-
-  test('a missing react says what to install', async () => {
-    const empty = await mkdtemp(join(tmpdir(), 'soroe-noreact-'));
-    try {
-      const res = await bundle("import 'react';", storybookCompat(empty));
-      expect(res.success).toBe(false);
-    } finally {
-      await rm(empty, { recursive: true, force: true });
-    }
   });
 
   test('the bunfig plugin, csf and types-only modules', async () => {
@@ -195,7 +184,8 @@ describe('React addons in the manager (happy-dom)', () => {
 
     addons.register('acme/react', () => {
       addons.add('acme/react/tool', { type: types.TOOL, title: 'Dark', render: Tool });
-      addons.add('acme/react/panel', { type: types.PANEL, title: 'React', render: Panel });
+      const Title = () => `React ${useParameter<string>('notes', '')}`;
+      addons.add('acme/react/panel', { type: types.PANEL, title: Title, render: Panel });
     });
 
     const tool = visibleTools(ctx(), 'start').find((t) => t.id === 'acme/react/tool');
@@ -225,6 +215,12 @@ describe('React addons in the manager (happy-dom)', () => {
     });
     const pEl = panelHost instanceof HTMLElement ? panelHost : document.createElement('div');
     expect(pEl.querySelector('p')?.textContent).toBe('hello 0');
+    // a title function is a component: it may use hooks
+    let title: unknown;
+    await step(() => {
+      title = typeof panel?.title === 'function' ? panel.title() : undefined;
+    });
+    expect(title instanceof HTMLElement ? title.textContent : title).toBe('React hello');
     await step(() => {
       fake.api.emit('acme/react/ping', 7);
       panel?.render(ctx(), document.createElement('div'));

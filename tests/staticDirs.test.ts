@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import {
   copyStaticDirs,
+  defaultStaticDirs,
   resolveStaticDirs,
   staticFile,
   toStaticDirEntries,
@@ -35,10 +36,8 @@ describe('staticDirs', () => {
   });
 
   test('public/ by default, nothing without it; missing folders are an error', async () => {
-    expect(await resolveStaticDirs(undefined, root)).toEqual([
-      { from: join(root, 'public'), to: '/' },
-    ]);
-    expect(await resolveStaticDirs(undefined, join(root, 'assets/deep'))).toEqual([]);
+    expect(await defaultStaticDirs(root)).toEqual(['public']);
+    expect(await defaultStaticDirs(join(root, 'assets/deep'))).toEqual([]);
     expect(await resolveStaticDirs(['public', { from: 'assets', to: 'static/' }], root)).toEqual([
       { from: join(root, 'public'), to: '/' },
       { from: join(root, 'assets'), to: '/static/' },
