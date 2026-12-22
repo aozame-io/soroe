@@ -3,10 +3,9 @@
 import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../src/dom';
-import type { IconRef } from '../src/icons';
 import { holdMenu } from '../src/keys';
 import { ariaBool } from './aria';
-import { Icon } from './icon';
+import { Icon, type IconLike } from './icon';
 import { Kbd } from './kbd';
 
 import s from '../src/menu.module.css';
@@ -29,7 +28,7 @@ export type MenuItemProps = {
   onClick: () => void;
   /** Makes it a toggle, with a check mark while it is on. */
   checked?: boolean | undefined;
-  icon?: IconRef | undefined;
+  icon?: IconLike | undefined;
   /** The shortcut, already formatted for the platform. */
   keys?: string | undefined;
 };

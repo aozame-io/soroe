@@ -1,0 +1,13 @@
+/** What the icons need from hono/jsx (`runtime.react.ts`). */
+import type { JSX } from 'hono/jsx';
+import { jsx } from 'hono/jsx/jsx-runtime';
+
+type Any = JSX.HTMLAttributes;
+/** hono has no type for `<svg>`, and its attributes allow any name: here only those it knows. */
+export type SvgProps = {
+  [K in keyof Any as string extends K ? never : K]?: Any[K];
+} & { fill?: string; stroke?: string; 'aria-label'?: string };
+export type Style = JSX.CSSProperties | string;
+export type Drawn = ReturnType<typeof jsx>;
+export const STROKE = { width: 'stroke-width', cap: 'stroke-linecap', join: 'stroke-linejoin' };
+export const draw: (tag: 'svg' | 'path', props: Record<string, unknown>) => Drawn = jsx;

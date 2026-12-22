@@ -24,6 +24,8 @@ Not on npm yet:
 
 - [Search in docs and descriptions](./get-started/browse-stories.md#search-in-docs-and-descriptions): the sidebar's search
   also finds the text of MDX and Markdown pages, components, props and tags, and opens the page at that place
+- [Soroe UI](./ui/index.md), the components that Soroe's own screens are built with, for your React, Preact and hono/jsx
+  apps, as the package `@soroe/ui`
 - [Compare each story before and after a change](./sharing/compare.md), with a slider, side by side, or as a difference
 - [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
   height, and keep the aspect ratio

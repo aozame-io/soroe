@@ -45,15 +45,8 @@
 }
 
 .review-back {
-  display: inline-flex;
-  gap: var(--soroe-space-xs);
-  align-items: center;
-  font: inherit;
   font-weight: var(--soroe-weight-medium);
   color: var(--soroe-accent);
-  cursor: pointer;
-  background: none;
-  border: 0;
 }
 
 .review-bar-title {

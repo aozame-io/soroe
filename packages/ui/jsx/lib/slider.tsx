@@ -3,6 +3,7 @@
 import type { ComponentProps } from '#jsx';
 
 import { cx } from '../../src/dom';
+import { useLocale, useWords } from './context';
 import { inputOf, type FieldEvent } from './input';
 
 import s from './slider.module.css';
@@ -38,6 +39,12 @@ function Track({ from, to }: { from: number; to: number }) {
   );
 }
 
+/** Else the number alone, in the digits of the locale. */
+function useFormat(own: RangeProps['format']): (value: number) => string {
+  const locale = useLocale(undefined);
+  return own ?? ((value) => value.toLocaleString(locale));
+}
+
 const percent = (value: number, min: number, max: number): number =>
   max <= min ? 0 : (Math.min(Math.max(value, min), max) - min) / ((max - min) / 100);
 
@@ -53,9 +60,10 @@ export function Slider({
   min = 0,
   max = 100,
   step = 1,
-  format = String,
+  format: own,
   ...props
 }: SliderProps) {
+  const format = useFormat(own);
   return (
     <span className={s['slider']}>
       <span className={s['rail']}>
@@ -83,7 +91,7 @@ export type RangeSliderProps = Omit<RangeProps, 'id' | 'aria-label'> & {
   /** What the range is of, for screen readers. */
   label: string;
   /** The names of its two ends: `['From', 'To']`. */
-  endLabels: readonly [string, string];
+  endLabels?: readonly [string, string];
   value: readonly [number, number];
   onChange: (value: [number, number]) => void;
 };
@@ -97,9 +105,11 @@ export function RangeSlider({
   min = 0,
   max = 100,
   step = 1,
-  format = String,
+  format: own,
   ...props
 }: RangeSliderProps) {
+  const format = useFormat(own);
+  const words = useWords();
   const [low, high] = value;
   const move = (e: FieldEvent, end: 0 | 1): void => {
     const input = inputOf(e);
@@ -130,7 +140,7 @@ export function RangeSlider({
             max={max}
             step={step}
             value={value[end]}
-            aria-label={endLabels[end]}
+            aria-label={(endLabels ?? [words.from, words.to])[end]}
             aria-valuetext={format(value[end])}
             onInput={(e: FieldEvent) => move(e, end)}
           />

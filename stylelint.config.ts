@@ -18,7 +18,8 @@ export default {
     '**/catalog-static/**',
     'coverage/**',
     'site/.vitepress/{cache,dist}/**',
-    // mise run pack:ui が作るもの
+    // mise run docs:check と pack:ui の出力（git にも入れない）
+    'docs/.snippets/**',
     'dist/**',
   ],
   reportNeedlessDisables: true,
@@ -61,6 +62,11 @@ export default {
         'soroe/known-tokens': null,
         'soroe/modules-only': null,
       },
+    },
+    {
+      // 端末の設定に合わせるときの、ダークのトークン。purpose.css と同じ行（試験で比べる）
+      files: ['packages/ui/jsx/lib/provider.module.css'],
+      rules: { 'soroe/token-values': null, 'soroe/known-tokens': null },
     },
     {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す

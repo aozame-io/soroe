@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What the search found in the catalog's text, below the tree. */
-import { Button, Icon } from '#ui/jsx';
+import { Button, Icon, Link } from '#ui/jsx';
 
 import { t } from '../i18n';
 import type { App } from './app';
@@ -34,8 +34,8 @@ function Result({ app, hit }: { app: App; hit: TextHit }) {
   const { entry, kind, title, path, text } = hit;
   return (
     <li>
-      <a
-        class={s['result']}
+      <Link
+        className={s['result']}
         href={`?path=/${entry.type}/${entry.id}`}
         data-kind={kind}
         onClick={(e) => {
@@ -56,7 +56,7 @@ function Result({ app, hit }: { app: App; hit: TextHit }) {
             </span>
           )}
         </span>
-      </a>
+      </Link>
     </li>
   );
 }

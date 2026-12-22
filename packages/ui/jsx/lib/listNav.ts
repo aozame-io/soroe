@@ -1,5 +1,5 @@
 /** What the lists to choose from have in common: finding an item, and the keys that go through them. */
-import type { IconRef } from '../../src/icons';
+import type { IconLike } from '../icon';
 
 /** One thing to choose. Keep items of one `group` next to each other. */
 export type ListItem = {
@@ -7,7 +7,7 @@ export type ListItem = {
   title: string;
   /** A second line, smaller. */
   description?: string;
-  icon?: IconRef;
+  icon?: IconLike;
   /** Other words that find it. */
   keywords?: string;
   group?: string;

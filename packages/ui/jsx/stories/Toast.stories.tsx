@@ -16,7 +16,7 @@ import { Button, NoticeArea, Toast, type ToastProps } from '../index';
 const meta: Meta<ToastProps> = {
   title: '部品/Toast',
   component: Toast,
-  args: { children: 'Everything is saved.', tone: 'success', closeLabel: 'Close', onClose: fn() },
+  args: { children: 'Everything is saved.', tone: 'success', onClose: fn() },
   argTypes: { actions: { control: false } },
 };
 export default meta;

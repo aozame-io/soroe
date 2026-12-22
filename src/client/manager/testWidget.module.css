@@ -30,34 +30,20 @@
   }
 }
 
+/* The buttons take the font of what they are in */
 .test-bar {
   display: flex;
   gap: var(--soroe-space-xs);
   align-items: center;
   padding: var(--soroe-space-xs);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  white-space: nowrap;
 }
 
 .small-tool {
   width: 28px;
   height: 28px;
-}
-
-.test-run,
-.test-count {
-  display: inline-flex;
-  gap: var(--soroe-space-s);
-  align-items: center;
-  height: 28px;
-  padding: 0 var(--soroe-space-m);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-medium);
-  color: var(--soroe-text);
-  white-space: nowrap;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
 }
 
 /* with large counts in a narrow sidebar, the label gives way */
@@ -82,21 +68,6 @@
 
 .test-count.is-warning {
   color: var(--soroe-warning);
-}
-
-.test-run:hover,
-.test-count:hover {
-  background: var(--soroe-surface-hover);
-}
-
-.test-count.is-active {
-  background: var(--soroe-accent-soft);
-}
-
-.test-run:disabled {
-  cursor: default;
-  background: none;
-  opacity: 0.6;
 }
 
 .collapse > svg {
@@ -145,16 +116,6 @@
   color: var(--soroe-success);
 }
 
-.test-link {
-  padding: 0;
-  font-family: inherit;
-  color: var(--soroe-accent);
-  text-decoration: underline;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
-
 .test-line {
   display: flex;
   align-items: center;
@@ -165,43 +126,24 @@
 }
 
 .test-check {
-  display: flex;
   flex: 1;
   gap: var(--soroe-space-m);
-  align-items: center;
-}
-
-.test-check input {
-  margin: 0;
-  accent-color: var(--soroe-accent);
 }
 
 .test-result {
-  display: inline-flex;
-  gap: var(--soroe-space-s);
-  align-items: center;
   justify-content: center;
   min-width: 28px;
-  height: 28px;
-  padding: 0 var(--soroe-space-m);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  color: var(--soroe-text);
-  text-decoration: none;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-s);
 }
 
-.test-result:hover {
-  background: var(--soroe-surface-hover);
-}
-
-.test-result:disabled,
 .test-result.is-off {
-  cursor: default;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+}
+
+/* No tests yet: its dot says so, so it is not faded too */
+.test-result:disabled {
+  opacity: 1;
 }
 
 .test-dot {

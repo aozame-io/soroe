@@ -24,6 +24,8 @@ npm view @soroe/soroe dist-tags
 
 - [ドキュメントと説明の中の検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)。サイドバーの検索で、MDX や
   Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
+- [Soroe UI](./ui/index.md)。Soroe 自身の画面を作っている部品を、React、Preact、hono/jsx のアプリで使えます。
+  パッケージは `@soroe/ui` です
 - [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
 - [好きなビューポートのサイズ](./essentials/viewport.md#any-size): プレビューの端をドラッグするか、幅と高さを数値で入れる。
   縦横比も固定できる
@@ -138,4 +140,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: dadcb04d62bf -->
+<!-- translated from: 0f32e056c9e4 -->

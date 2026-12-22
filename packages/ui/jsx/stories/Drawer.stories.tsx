@@ -19,7 +19,6 @@ const meta: Meta<ConfirmDialogProps> = {
     title: 'Delete “Report”?',
     description: 'It cannot be brought back.',
     confirmLabel: 'Delete',
-    cancelLabel: 'Cancel',
     onConfirm: fn(),
   },
 };
@@ -42,7 +41,7 @@ export const Side: StoryObj<ConfirmDialogProps> = {
   render: () => (
     <>
       <Button opens="pages">Pages</Button>
-      <Drawer id="pages" title="Pages" side="start" closeLabel="Close">
+      <Drawer id="pages" title="Pages" side="start">
         <NavList
           label="Pages"
           items={[
@@ -68,7 +67,7 @@ export const Open: StoryObj<ConfirmDialogProps> = {
   render: () => (
     <>
       <Button opens="details">Details</Button>
-      <Drawer id="details" title="Details of the first report" closeLabel="Close">
+      <Drawer id="details" title="Details of the first report">
         It was made yesterday.
       </Drawer>
     </>

@@ -4,6 +4,8 @@
   gap: var(--soroe-space-xs);
   align-items: center;
   margin: 0 var(--soroe-space-m) var(--soroe-space-m);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
 }
 
 .changes[hidden] {
@@ -11,24 +13,7 @@
 }
 
 .changes-toggle {
-  display: flex;
   flex: 1;
-  gap: var(--soroe-space-s);
-  align-items: center;
   min-width: 0;
-  padding: var(--soroe-space-xs) var(--soroe-space-m);
-  font: inherit;
-  font-size: var(--soroe-text-s);
-  font-weight: var(--soroe-weight-medium);
   color: var(--soroe-accent);
-  text-align: left;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--soroe-radius-m);
-}
-
-.changes-toggle:hover,
-.changes-toggle.is-active {
-  background: var(--soroe-accent-soft);
 }

@@ -19,7 +19,6 @@ const meta: Meta<ColorPickerProps> = {
   args: {
     label: 'Accent color',
     value: '#5b5bd6',
-    partLabels: { h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' },
     swatches: [
       { value: '#5b5bd6', title: 'Indigo' },
       { value: '#0f7b4d', title: 'Green' },
@@ -37,7 +36,7 @@ function Accent({ value: first, ...props }: ColorPickerProps) {
 export const Default: StoryObj<ColorPickerProps> = {
   render: (args) => <Accent {...args} />,
   play: async ({ canvas, userEvent }) => {
-    const hex = canvas.getByRole('textbox', { name: 'Hex' });
+    const hex = canvas.getByRole('textbox', { name: 'Color code' });
     await userEvent.click(canvas.getByRole('button', { name: 'Green' }));
     await waitFor(() => expect(hex).toHaveValue('#0f7b4d'));
     await userEvent.clear(hex);

@@ -1,0 +1,269 @@
+/** Soroe UI の props の説明の簡体字中国語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
+export const PROPS_ZH: Readonly<Record<string, string>> = {
+  'What the color says. `neutral` says nothing: a count, a tag.':
+    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
+  'What a color says. `neutral` says nothing: a count, a tag.':
+    '颜色表达的意思。`neutral` 不表达任何意思，例如数量、标签。',
+  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
+    '`primary`：这里最重要的那件事，每个界面最多一个。`danger`：无法撤销。',
+  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
+    '要打开的 `Dialog` 的 id。由浏览器完成，所以不需要客户端 JavaScript。',
+  'The id of a `Dialog` to close, in the same way.': '要关闭的 `Dialog` 的 id，方式相同。',
+  'A built-in icon by name, an icon of any other set (`<Star />`), or `{ svg }`: SVG markup for a 16×16 view box.':
+    '内置图标的名称、其他图标集的图标（`<Star />`），或 `{ svg }`：用于 16×16 视图框的 SVG 标记。',
+  'The accessible name and the tooltip.': '无障碍名称和工具提示。',
+  'What the `opens` and `closes` of a `Button` name.':
+    '`Button` 的 `opens` 和 `closes` 所写的名称。',
+  'The whole message, line breaks included.': '完整的消息，包括换行。',
+  'For the result of what the user did: a screen reader reads it when it appears.':
+    '用于用户操作的结果：出现时屏幕阅读器会朗读。',
+  'The label.': '标签。',
+  "The language of the label, when it is not the UI's.": '标签的语言，当它与界面语言不同时。',
+  '`radiogroup` for radio buttons, `group` for checkboxes.':
+    '单选按钮用 `radiogroup`，复选框用 `group`。',
+  'The question, for screen readers.': '问题，供屏幕阅读器使用。',
+  'Next to each other instead of below.': '横向排列，而不是纵向。',
+  'Marks a value that cannot be used, for the eye and for screen readers.':
+    '标记不能使用的值，眼睛和屏幕阅读器都能识别。',
+  'For JSON and the like: a fixed-width font.': '用于 JSON 等：等宽字体。',
+  'A built-in icon, or one of another set: `name={<Star />}`. It gets the size and the color of ours.':
+    '内置图标，或其他图标集的图标：`name={<Star />}`。它会使用这里的大小和颜色。',
+  'The sizes are tokens (`--soroe-icon-*`).': '尺寸是令牌（`--soroe-icon-*`）。',
+  'Makes it a toggle, with a check mark while it is on.': '让它成为开关，打开时显示对勾。',
+  'The shortcut, already formatted for the platform.': '快捷键，已按所在平台的写法。',
+  'The `id` of the `Tabs`.': '`Tabs` 的 `id`。',
+  'The selected tab, which names the view.': '选中的标签页，它是视图的名称。',
+  'What the tabs switch, for screen readers.': '标签页切换的是什么，供屏幕阅读器使用。',
+  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
+    '把标签页与 `TabPanel` 关联起来：与那里的 `tabs` 使用同一个 `id`。',
+  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
+    '突出显示没有 `aria-pressed` 的工具：例如打开菜单的工具，当其中有项目开启时。',
+  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
+    '无障碍名称和工具提示，包括快捷键：`Zoom in [⌥ +]`。',
+  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
+    '保持按下状态的工具是开还是关。只执行操作的工具请省略。',
+  'Below the checkboxes.': '显示在复选框下方。',
+  "An item with the value '' resets the choice.": "值为 '' 的项目会重置选择。",
+  "Matched against the items' values.": '与各项目的值进行比较。',
+  'An icon before the value.': '值前面的图标。',
+  'Tooltip, when it says more than the label.': '工具提示，当它比标签说得更多时。',
+  'Shows the label before the value, for a tool without an icon.':
+    '在值前面显示标签，用于没有图标的工具。',
+  'The language and the country: `ja-JP`. They decide the dates, the digits and the direction.':
+    '语言和地区：`ja-JP`。它决定日期、数字和书写方向。',
+  'Which way it is written. Else as the locale is.': '书写方向。省略时由 `locale` 决定。',
+  '`system` follows the setting of the device. Left out it is light, or that of the provider around.':
+    '`system` 跟随设备的设置。省略时为浅色，或与外层的 provider 相同。',
+  'What the components say themselves, by language: `{ ja }`. Else it is English.':
+    '组件自带的文字，按语言传入：`{ ja }`。没有时为英文。',
+  'Called when the app changed one with `useUi`, to keep it for the next visit.':
+    '用 `useUi` 更改时调用，可以保存下来供下次访问使用。',
+  'For a page with a strict Content-Security-Policy: the nonce of its `style-src`.':
+    '用于 Content-Security-Policy 较严格的页面：`style-src` 的 nonce。',
+  '`false` leaves the styles out, for a page that links `@soroe/ui/styles.css`.':
+    '设为 `false` 时不写入样式，用于链接了 `@soroe/ui/styles.css` 的页面。',
+  'Draws the control: `(control) => <TextField {...control} name="title" />`.':
+    '绘制控件：`(control) => <TextField {...control} name="title" />`。',
+  'The id of the control. Left out, it gets one of its own.': '控件的 id。省略时会自动生成。',
+  'The word that says it has to be filled in, after the label: `Required`. Not only a `*`.':
+    '说明必须填写的文字，显示在标签之后：`Required`。不要只写 `*`。',
+  'What to write, before the user gets it wrong.': '在用户出错之前，说明该怎么填写。',
+  'Why the value cannot be used, and what to do. It marks the control as invalid.':
+    '这个值为什么不能用，以及该怎么办。控件会被标记为无效。',
+  'Where it is in the outline: one `1` a page, and none skipped. The size follows from it.':
+    '在页面标题结构中的级别。每页一个 `1`，不要跳级。大小由它决定。',
+  'The text of the button.': '按钮的文字。',
+  '`MenuItem`s and `MenuSeparator`s.': '`MenuItem` 和 `MenuSeparator`。',
+  'Shown in place of the label, which becomes the accessible name and the tooltip.':
+    '代替标签显示的内容，标签则成为无障碍名称和工具提示。',
+  'The side of the button that the list lines up with.': '列表与按钮的哪一侧对齐。',
+  'After the text: a `Button` that does something about it, or closes it.':
+    '文字之后的内容：用于处理或关闭消息的 `Button`。',
+  'Interrupts a screen reader when it appears. Only for what cannot wait.':
+    '出现时会打断屏幕阅读器。只用于不能等待的内容。',
+  'What is going on, for screen readers.': '正在进行什么，供屏幕阅读器使用。',
+  'Side by side, on to the next line when there is no room.': '横向排列，空间不足时换行。',
+  'The space between: tokens.': '间距，取自令牌。',
+  'In a row: where what is in it goes.': '横向排列时内容的对齐方式。',
+  'What the rows are, for screen readers.': '这些行是什么，供屏幕阅读器使用。',
+  '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
+    '`<thead>` 和 `<tbody>`。当一行的第一个单元格是该行的名称时，使用 `<th scope="row">`。',
+  'Makes the title a heading, so that screen readers can go from one to the next.':
+    '让标题成为真正的标题元素，屏幕阅读器可以逐个跳转。',
+  'Of those with the same name, the browser keeps one open.':
+    '同名的几个中，浏览器只保持一个打开。',
+  'Whether it starts open. The browser opens and closes it.':
+    '初始时是否打开。打开和关闭由浏览器完成。',
+  'What the fields have in common, or the question that the choices answer.':
+    '这些字段的共同点，或选项所回答的问题。',
+  'What is wrong with them together. For one field, use the `error` of its `FormField`.':
+    '整组的问题。单个字段的问题请用它的 `FormField` 的 `error`。',
+  'Turns all of them off.': '禁用其中所有控件。',
+  'What the range is of, for screen readers.': '这是什么的范围，供屏幕阅读器使用。',
+  "The value in words, with its unit: `(value) => value + ' px'`. Shown, and read.":
+    "带单位的文字值：`(value) => value + ' px'`。会显示，也会被朗读。",
+  "The names of its two ends: `['From', 'To']`.": "两端的名称：`['From', 'To']`。",
+  'How many digits there are.': '数字的位数。',
+  'The names of the buttons: `Decrease` and `Increase`.': '按钮的名称：`Decrease` 和 `Increase`。',
+  'The name of the button that shows what was typed: `Show password`.':
+    '显示已输入内容的按钮的名称：`Show password`。',
+  'The name of the button that empties the field: `Clear`.': '清空输入框的按钮的名称：`Clear`。',
+  'What is chosen, for screen readers.': '选择的是什么，供屏幕阅读器使用。',
+  'The name in the form that is sent.': '在发送的表单中的名称。',
+  'What is measured, for screen readers.': '度量的是什么，供屏幕阅读器使用。',
+  'The value in words: `3 of 5 GB`. Say there, too, what the color says.':
+    '用文字表示的值：`3 of 5 GB`。颜色表达的意思也请写在这里。',
+  'Whether it is getting too much, or too little.': '是否过多或过少。',
+  'The name of this part of the page: `Breadcrumbs`.': '页面这一部分的名称：`Breadcrumbs`。',
+  'From the top to the page itself, which needs no `href`.':
+    '从最上层到当前页面。当前页面不需要 `href`。',
+  'Said after the title of a step that is behind: `Done`.':
+    '在已完成步骤的标题之后朗读的文字：`Done`。',
+  'The page that is shown.': '当前显示的页面。',
+  'Pages below it.': '它下面的页面。',
+  'The name of this part of the page: `Pages`.': '页面这一部分的名称：`Pages`。',
+  'The page that is open, from 1.': '当前打开的页，从 1 开始。',
+  'How many there are.': '总页数。',
+  'The address of a page. Links work before any client JavaScript, and in a new tab.':
+    '某一页的地址。链接在客户端 JavaScript 加载之前就能使用，也能在新标签页中打开。',
+  'For the digits of the pages: `ar-EG`. Left out, those of the provider.':
+    '用于页码的数字：`ar-EG`。省略时与 provider 相同。',
+  'To change the page without loading: it takes the place of following the link.':
+    '用于不重新加载就切换页面：它会代替跟随链接。',
+  'How many lines of text will be here.': '这里将有几行文字。',
+  'Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '把它从 `NoticeArea` 中移除：时间已到，或用户关闭了它。',
+  'The name of the button that closes it: `Close`.': '关闭按钮的名称：`Close`。',
+  'How long it stays, in seconds. The time stops while the pointer or the focus is on it.':
+    '显示的时间，以秒为单位。指针或焦点在上面时会停止计时。',
+  'What the `opens` of a `Button` names.': '`Button` 的 `opens` 所写的名称。',
+  'The question, with what it is about: `Delete “Report”?`.':
+    '说明针对什么的问题：`Delete “Report”?`。',
+  'What happens, and whether it can be undone.': '会发生什么，以及能否撤销。',
+  'What the button does, not `OK` or `Yes`: `Delete`.':
+    '按钮的作用，不要写 `OK` 或 `Yes`，而是 `Delete`。',
+  'The name of the panel.': '面板的名称。',
+  'A few words more. Nothing that the user has to know: touch screens may not show it.':
+    '补充的几个字。触摸屏可能不显示，所以不要写用户必须知道的内容。',
+  'Draws the control: `(control) => <Button {...control}>Save</Button>`.':
+    '绘制控件：`(control) => <Button {...control}>Save</Button>`。',
+  'The picture. Without one, the first letters of the name show.': '图片。没有时显示名字的首字母。',
+  'The name is written beside it: screen readers do not have to say it twice.':
+    '名字就写在旁边：屏幕阅读器不必读两遍。',
+  'What it is, for screen readers: a long one is scrolled with the keyboard.':
+    '这是什么，供屏幕阅读器使用。较长的内容可用键盘滚动。',
+  'What is copied.': '要复制的内容。',
+  'Else `Copy`.': '省略时为 `Copy`。',
+  'Shown, and said, once it is done: `Copied`.': '完成后显示并朗读的文字：`Copied`。',
+  'When the browser does not allow it.': '浏览器不允许时。',
+  'The least width of a column. As many as fit stand next to each other.':
+    '列的最小宽度。能放下几列就并排几列。',
+  'What changes in it is read at once. Keep it on the page while it is empty.':
+    '内容变化时会立即朗读。为空时也请保留在页面上。',
+  'What they are, for screen readers.': '这些是什么，供屏幕阅读器使用。',
+  'Makes each of them removable.': '让每一项都可以移除。',
+  'The name of the button that removes one: `(title) => "Remove " + title`.':
+    '移除按钮的名称：`(title) => "Remove " + title`。',
+  'What there is to choose. With `onSearch`, what was found for the words so far.':
+    '可选的内容。使用 `onSearch` 时，为按当前文字找到的内容。',
+  '`undefined` when the field is emptied.': '输入框被清空时为 `undefined`。',
+  'Given by a `FormField`.': '由 `FormField` 提供。',
+  'Finds the items elsewhere, such as on a server. Called for each change of the words.':
+    '在别处查找，例如服务器。文字每次变化时调用。',
+  '`Searching`, while the items are on their way.': '等待项目到达时的文字：`Searching`。',
+  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
+    "朗读的文字，没有结果时也会显示：`(count) => count === 0 ? 'No results' : ...`。",
+  'The name of the button that opens the list: `Show the list`.':
+    '打开列表的按钮的名称：`Show the list`。',
+  'The name of the list of what is chosen: `Chosen`.': '已选内容列表的名称：`Chosen`。',
+  'What the `opens` of a `Button` names. For a shortcut of the app, call `showModal()` on it.':
+    '`Button` 的 `opens` 所写的名称。要用应用的快捷键打开，请对它调用 `showModal()`。',
+  'The name of the field, also shown in it: `Find a command`.':
+    '输入框的名称，也显示在其中：`Find a command`。',
+  'What is said, and shown when there is none.': '朗读的文字，没有结果时也会显示。',
+  'A second line, smaller.': '较小的第二行。',
+  'Other words that find it.': '也能用来找到它的其他词。',
+  'Its shortcut, written for the platform.': '快捷键，按所在平台的写法。',
+  'The ids of what is chosen.': '已选项的 id。',
+  'Any number of them. Else choosing one lets the other go.':
+    '可以选任意多个。否则选中一个会取消另一个。',
+  'The id of what is chosen.': '已选项的 id。',
+  'Shown while nothing is chosen: `Choose one`.': '尚未选择时显示的文字：`Choose one`。',
+  'Its name in a form that is sent.': '在发送的表单中的名称。',
+  'The day that is chosen: `2026-12-22`.': '选中的日期：`2026-12-22`。',
+  'The language and the country: `ja-JP`. They say the words, the digits, the day a week begins with, the days off and the calendar. Left out, it is that of the provider, or of the page. Another calendar is asked for as `ja-JP-u-ca-japanese`.':
+    '语言和地区：`ja-JP`。它决定文字、数字、一周的第一天、休息日和历法。省略时与 provider 或页面相同。其他历法写作 `ja-JP-u-ca-japanese`。',
+  'The first and the last day that can be chosen: `2026-12-22`.':
+    '可以选择的第一天和最后一天：`2026-12-22`。',
+  'Whether a day cannot be chosen, such as one that is taken.':
+    '某一天是否不能选择，例如已被占用。',
+  'The day a week begins with, 0 for Sunday. Else as usual in the country.':
+    '一周从哪天开始，0 为星期日。省略时按当地的习惯。',
+  'For a page that is drawn on a server, which may be a day ahead of the user: see `todayIn`.':
+    '用于在服务器上绘制的页面，服务器可能比用户早一天：请看 `todayIn`。',
+  'What is special about a day, such as the name of a holiday. It gets a dot, and is written below.':
+    '这一天的特别之处，例如节假日的名称。会显示圆点，并写在下方。',
+  'While it is typed, one end or both may be missing.': '输入过程中，一端或两端可能没有值。',
+  'Called with both ends, in their order.': '以先后顺序传入两端。',
+  "What to do, for the first and for the second day: `['Choose the first day', 'Choose the last day']`.":
+    "选择第一天和第二天时的说明：`['Choose the first day', 'Choose the last day']`。",
+  'Given by a `FormField`, whose label then names every part.':
+    '由 `FormField` 提供，它的标签会成为每个部分的名称。',
+  'Its name in a form that is sent, with the value as in `value`.':
+    '在发送的表单中的名称，值的形式与 `value` 相同。',
+  "The names of the parts for screen readers. Else the browser's words in that language.":
+    '各部分的名称，供屏幕阅读器使用。省略时使用浏览器在该语言中的说法。',
+  "The language and the country that say how the date is typed: `de-DE`. With `-u-ca-` also in which calendar: `ja-JP-u-ca-japanese`. Left out, it is that of the provider. Without either it is the browser's own field.":
+    '决定日期输入方式的语言和地区：`de-DE`。加上 `-u-ca-` 还可以指定历法：`ja-JP-u-ca-japanese`。省略时与 provider 相同，两者都没有时为浏览器自带的输入框。',
+  "The browser's own field, in the order the user has set, with the picker a phone has for it.":
+    '使用浏览器自带的输入框，顺序按用户的设置，在手机上显示系统的选择器。',
+  '`bday` lets the browser fill in the birthday.': '使用 `bday` 时，浏览器可以填入生日。',
+  'The language and the country that say whether there are 12 or 24 hours. As in `DateField`.':
+    '决定使用 12 还是 24 小时制的语言和地区，与 `DateField` 相同。',
+  "The browser's own field, as in `DateField`.": '使用浏览器自带的输入框，与 `DateField` 相同。',
+  'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
+    '时间的间隔，以秒为单位。小于 60 时，输入框中也会有秒。',
+  'As `2026-12-22`. `undefined` while there is no whole date.':
+    '形如 `2026-12-22`。没有完整日期时为 `undefined`。',
+  'The name of the button that opens the calendar: `Open the calendar`.':
+    '打开日历的按钮的名称：`Open the calendar`。',
+  "The names of the parts that are typed. Else the browser's words in that language.":
+    '各输入部分的名称。省略时使用浏览器在该语言中的说法。',
+  "The names of the two fields: `['From', 'To']`.": "两个输入框的名称：`['From', 'To']`。",
+  'The first one names the row.': '第一列是行的名称。',
+  'Already in their order: sorting is up to you, or to your server.':
+    '已经排好的行：排序由你或你的服务器完成。',
+  'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
+    '已选行的 id。有 `onSelect` 时，每行都有一个复选框。',
+  'Shown when there are no rows: an `Empty`.': '没有行时显示的内容：一个 `Empty`。',
+  'Its title becomes a button that sorts by it.': '它的标题会成为按该列排序的按钮。',
+  'For numbers: at the end, so that the digits stand under each other.':
+    '用于数字：靠末端对齐，让各位数字上下对齐。',
+  'What is in it, for screen readers.': '里面是什么，供屏幕阅读器使用。',
+  'The ids of the items that are open.': '已展开项目的 id。',
+  'An item was pressed, or Enter or Space on it.': '点击了某个项目，或在上面按了 Enter 或空格。',
+  'The id of the chosen item.': '已选项目的 id。',
+  'What is in it. An empty list is a folder with nothing in it.':
+    '里面的内容。空列表表示一个空文件夹。',
+  'The height of each item, in pixels. All of them have the same.':
+    '每一项的高度，以像素为单位。所有项目相同。',
+  'The height of the part that shows, in pixels.': '可见部分的高度，以像素为单位。',
+  'What the color is for, for screen readers.': '颜色的用途，供屏幕阅读器使用。',
+  'As `#5b5bd6`.': '形如 `#5b5bd6`。',
+  "The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`.":
+    "各部分的名称：`{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`。",
+  'For the digits that screen readers hear: `ar-EG`.': '用于屏幕阅读器朗读的数字：`ar-EG`。',
+  'Colors to take at once, such as those of the brand.': '可以直接选用的颜色，例如品牌色。',
+  'What to put in it: `Drop pictures here, or choose them`.':
+    '要放入什么：`Drop pictures here, or choose them`。',
+  'More about it, such as the kinds and the size.': '更多说明，例如类型和大小。',
+  'As in HTML: `image/*,.pdf`.': '与 HTML 相同：`image/*,.pdf`。',
+  'Files that were dropped and that `accept` does not take. Say so, with a `Notice`.':
+    '放入的文件中 `accept` 不接受的那些。请用 `Notice` 告知用户。',
+  'Called with all of them, in the new order.': '以新的顺序传入所有项目。',
+  'The name of the handle: `(title) => "Move " + title`.':
+    '手柄的名称：`(title) => "Move " + title`。',
+  'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
+    '移动后朗读的文字：`(title, place, count) => title + ", " + place + " of " + count`。',
+  'What shows of an item. Else its title.': '项目的显示内容。省略时显示标题。',
+};

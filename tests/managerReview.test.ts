@@ -107,7 +107,7 @@ describe('a story opened from the review', () => {
   test('"Exit review" keeps the story and drops the bar', async () => {
     cards()[0]?.click();
     await flush();
-    $('.soroe-review-bar .soroe-btn').click();
+    $('.soroe-review-bar .soroe-btn:last-child').click();
     expect(path()).toBe('/story/button--primary');
     expect(bar().hidden).toBe(true);
   });

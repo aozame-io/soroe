@@ -3,6 +3,7 @@
 import type { ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
+import { useWords } from './context';
 
 import s from './tags.module.css';
 
@@ -29,8 +30,9 @@ export function Tags<Id extends string>({
   label,
   items,
   onRemove,
-  removeLabel = String,
+  removeLabel,
 }: TagsProps<Id>): ReactNode {
+  const words = useWords();
   return (
     <ul className={s['tags']} aria-label={label} tabIndex={-1}>
       {items.map(({ id, title }) => (
@@ -39,7 +41,7 @@ export function Tags<Id extends string>({
           {onRemove === undefined ? null : (
             <IconButton
               icon="close"
-              label={removeLabel(title)}
+              label={(removeLabel ?? words.remove)(title)}
               onClick={(e: { currentTarget: unknown }) => {
                 focusNext(e.currentTarget);
                 onRemove(id);

@@ -8,6 +8,7 @@ import { relative } from 'node:path';
 import { loadConfig, type ConfigOverrides } from './config';
 import { isRecord } from './guards';
 import { log } from './log';
+import { isHeld } from './runnerPage';
 import { withTimeout } from './timeout';
 import type { IndexEntry } from './types';
 import {
@@ -125,7 +126,8 @@ export async function checkVisual(
       }
     }
   } finally {
-    await view.evaluate('globalThis.__SOROE__.endCapture()');
+    // A story that hangs in one of its modes holds the page, which the runner then replaces
+    if (!(await isHeld(view))) await view.evaluate('globalThis.__SOROE__.endCapture()');
     await setViewport(view, DEFAULT_VIEWPORT);
     if (media) await setMedia(view, {});
   }

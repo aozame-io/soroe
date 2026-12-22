@@ -1,0 +1,51 @@
+/** What the provider hands down. Three contexts, so that a change draws only what reads it. */
+import { createContext, useContext, useEffect, useState } from '#jsx';
+
+import { en, type Words } from './words';
+
+/** `system` follows the setting of the device. */
+export type Theme = 'light' | 'dark' | 'system';
+
+export type Ui = {
+  /** Undefined where the app gave none: the components then go by the `lang` of the page. */
+  locale: string | undefined;
+  theme: Theme;
+  /** Changes it for everything in the provider. */
+  setLocale: (locale: string) => void;
+  setTheme: (theme: Theme) => void;
+};
+
+const nothing = (): void => undefined;
+export const NO_PROVIDER: Ui = {
+  locale: undefined,
+  theme: 'light',
+  setLocale: nothing,
+  setTheme: nothing,
+};
+
+export const LocaleContext = /* @__PURE__ */ createContext<string | undefined>(undefined);
+export const WordsContext = /* @__PURE__ */ createContext<Words>(en);
+export const UiContext = /* @__PURE__ */ createContext<Ui>(NO_PROVIDER);
+
+/** The language and the theme of the app, and how to change them: for a switch in a header. */
+export const useUi = (): Ui => useContext(UiContext);
+
+/** The words the components say themselves, in the language of the app. */
+export const useWords = (): Words => useContext(WordsContext);
+
+/** The locale of the provider, if there is one. */
+export const useGivenLocale = (): string | undefined => useContext(LocaleContext);
+
+/**
+ * The locale of a component: its own, that of the provider, or the `lang` of the page. A server does
+ * not know the page, so that comes only after the first draw.
+ */
+export function useLocale(own: string | undefined): string {
+  const given = useGivenLocale();
+  const [page, setPage] = useState<string | undefined>(undefined);
+  const known = own ?? given;
+  useEffect(() => {
+    if (known === undefined) setPage(document.documentElement.lang || undefined);
+  }, [known]);
+  return known ?? page ?? 'en';
+}

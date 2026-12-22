@@ -22,10 +22,6 @@ const meta: Meta<Args> = {
   args: {
     label: 'Tasks',
     items: ['Buy milk', 'Water the plants', 'Call Ada'].map((title) => ({ id: title, title })),
-    moveLabel: (title) => `Move ${title}`,
-    upLabel: 'Up',
-    downLabel: 'Down',
-    movedText: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
   },
 };
 export default meta;
@@ -41,7 +37,7 @@ export const Default: StoryObj<Args> = {
     const titles = () => canvas.getAllByRole('listitem').map((el) => el.textContent);
     const handle = canvas.getByRole('button', { name: 'Move Buy milk' });
     await userEvent.click(handle);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Down' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Move down' }));
     await waitFor(() => expect(titles()).toEqual(['Water the plants', 'Buy milk', 'Call Ada']));
     handle.focus();
     await userEvent.keyboard('{End}');

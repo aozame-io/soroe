@@ -81,22 +81,8 @@
 }
 
 .shortcut-input {
-  width: 100%;
-  padding: var(--soroe-space-s) var(--soroe-space-m);
   text-align: center;
   cursor: pointer;
-  background: var(--soroe-input-bg);
-  border: 1px solid var(--soroe-input-border);
-  border-radius: var(--soroe-radius-input);
-}
-
-.shortcut-input:focus {
-  outline: 2px solid var(--soroe-accent);
-  outline-offset: -1px;
-}
-
-.shortcut-input.is-error {
-  border-color: var(--soroe-danger);
 }
 
 .shortcut-input[aria-disabled="true"] {
