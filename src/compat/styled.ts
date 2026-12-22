@@ -14,96 +14,24 @@ import {
   type ReactNode,
 } from 'react';
 
-import { isRecord } from '../guards';
+import {
+  asInterpolation,
+  fromArgs,
+  serialize,
+  type Interpolation,
+  type Props,
+  type SerializedStyles,
+  type Theme,
+} from './cssText';
 
-export type Theme = Record<string, unknown>;
-const ThemeContext = createContext<Theme>({});
+export type { Interpolation, SerializedStyles, Theme } from './cssText';
 
-/** What `css` returns; interpolate it into other styles. */
-export type SerializedStyles = { styles: string; toString: () => string };
+const ThemeContext = createContext<Theme | undefined>(undefined);
+let defaultTheme = (): Theme => ({});
 
-type Props = Record<string, unknown>;
-export type Interpolation =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | SerializedStyles
-  | ((props: Props) => Interpolation)
-  | readonly Interpolation[]
-  | { readonly [key: string]: Interpolation };
-
-const UNITLESS = new Set([
-  'flex',
-  'flexGrow',
-  'flexShrink',
-  'fontWeight',
-  'lineHeight',
-  'opacity',
-  'order',
-  'zIndex',
-  'zoom',
-  'gridRow',
-  'gridColumn',
-]);
-
-const kebab = (key: string): string =>
-  key.startsWith('--') ? key : key.replaceAll(/[A-Z]/gu, (c) => `-${c.toLowerCase()}`);
-
-function isSerialized(v: unknown): v is SerializedStyles {
-  return isRecord(v) && typeof v['styles'] === 'string';
-}
-
-function declaration(key: string, value: Interpolation, props: Props): string {
-  if (isRecord(value) && !isSerialized(value)) {
-    const selector = key.includes('&') || key.startsWith('@') ? key : `& ${key}`;
-    return `${selector}{${serialize(value, props)}}`;
-  }
-  const resolved = typeof value === 'function' ? value(props) : value;
-  if (resolved === null || resolved === undefined || typeof resolved === 'boolean') return '';
-  if (typeof resolved === 'number') {
-    const unit = resolved !== 0 && !UNITLESS.has(key) ? 'px' : '';
-    return `${kebab(key)}:${String(resolved)}${unit};`;
-  }
-  if (typeof resolved === 'string') return `${kebab(key)}:${resolved};`;
-  // An array of values: fallbacks, one declaration each (as emotion does).
-  if (Array.isArray(resolved))
-    return resolved.map((v: Interpolation) => declaration(key, v, props)).join('');
-  // A function returned styles: nest them under the key like an object.
-  return isSerialized(resolved) ? '' : declaration(key, resolved, props);
-}
-
-/** Turns any interpolation into CSS text (declarations and nested rules). */
-export function serialize(value: Interpolation, props: Props): string {
-  if (value === null || value === undefined || typeof value === 'boolean') return '';
-  if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (typeof value === 'function') return serialize(value(props), props);
-  if (Array.isArray(value)) return value.map((v: Interpolation) => serialize(v, props)).join('');
-  if (isSerialized(value)) return value.styles;
-  return Object.entries(value)
-    .map(([k, v]) => declaration(k, v, props))
-    .join('');
-}
-
-/** Tagged template or style objects / functions, like emotion's arguments. */
-function fromArgs(args: readonly unknown[], props: Props): string {
-  const [first, ...rest] = args;
-  if (Array.isArray(first) && 'raw' in first) {
-    const strings: readonly string[] = first;
-    return strings
-      .map((s, i) => {
-        const v = rest[i];
-        return i < rest.length ? `${s}${serialize(asInterpolation(v), props)}` : s;
-      })
-      .join('');
-  }
-  return args.map((a) => serialize(asInterpolation(a), props)).join('');
-}
-
-function asInterpolation(v: unknown): Interpolation {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- アドオンが渡す値は emotion と同じ形（文字列・数・関数・オブジェクト・配列）の約束
-  return v as Interpolation;
+/** The theme where no `ThemeProvider` is around, such as an addon's block on a docs page. */
+export function setDefaultTheme(theme: () => Theme): void {
+  defaultTheme = theme;
 }
 
 let sheet: HTMLStyleElement | undefined;
@@ -126,11 +54,29 @@ function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
+/** CSS text of every class made here, by name. */
+const cssOf = new Map<string, string>();
+
 /** Class name for the CSS text (inserted once). */
 function classFor(cssText: string): string {
   const name = `wcs-${hash(cssText)}`;
+  cssOf.set(name, cssText);
   insert(`.${name}{${cssText}}`);
   return name;
+}
+
+/**
+ * The `className` of an element with its own styles and one given by its parent. As in emotion,
+ * classes made here are merged into one with the parent's styles last, so those win.
+ */
+function classNames(own: string, given: unknown): string | undefined {
+  const names = typeof given === 'string' ? given.split(/\s+/u).filter((n) => n !== '') : [];
+  const text = [own, ...names.map((n) => cssOf.get(n) ?? '')].filter((t) => t !== '').join(';');
+  const out = [
+    ...(text === '' ? [] : [classFor(text)]),
+    ...names.filter((n) => cssOf.get(n) === undefined),
+  ];
+  return out.length === 0 ? undefined : out.join(' ');
 }
 
 export function css(...args: unknown[]): SerializedStyles {
@@ -145,9 +91,30 @@ export function keyframes(...args: unknown[]): string {
   return name;
 }
 
+/**
+ * emotion's `jsx`: `createElement` with a `css` prop (a style object, `css`…`` styles, a list of
+ * them, or a function of the theme). The styles arrive as a class.
+ */
+export function jsx(type: unknown, props: Props | null, ...children: ReactNode[]): ReactNode {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- タグ名かコンポーネント。React がどちらも受ける
+  const tag = type as string;
+  if (props === null || !Object.hasOwn(props, 'css')) return createElement(tag, props, ...children);
+  const key = typeof props['key'] === 'string' ? props['key'] : undefined;
+  return createElement(WithCss, { key, type: tag, given: props, content: children });
+}
+
+function WithCss(p: { type: string; given: Props; content: ReactNode[] }): ReactNode {
+  const theme = useTheme();
+  const { css: styles, className, key: _key, ...rest } = p.given;
+  const value = asInterpolation(styles);
+  // As in emotion, a `css` function gets the theme itself, not the props.
+  const text = serialize(typeof value === 'function' ? value(theme) : value, {});
+  return createElement(p.type, { ...rest, className: classNames(text, className) }, ...p.content);
+}
+
 /** Global styles: `<Global styles={css`body { … }`} />`. */
 export function Global({ styles }: { styles: Interpolation }): null {
-  const theme = useContext(ThemeContext);
+  const theme = useTheme();
   const text = serialize(styles, { theme });
   useInsertionEffect(() => {
     const el = document.createElement('style');
@@ -214,16 +181,14 @@ function createStyled(tag: unknown): Styled {
   return (...styles) => {
     // React 19 passes `ref` as a prop, so it is forwarded with the others.
     function Component(props: Props): ReactNode {
-      const theme = useContext(ThemeContext);
+      const theme = useTheme();
       const as = props['as'] ?? tag;
-      const cls = classFor(fromArgs(styles, { ...props, theme }));
       const own: Props = {};
       for (const [k, v] of Object.entries(props)) {
         if (k === 'as' || k === 'theme' || k.startsWith('$')) continue;
         if (typeof as !== 'string' || k === 'ref' || forwardable(k)) own[k] = v;
       }
-      const extra = typeof props['className'] === 'string' ? ` ${props['className']}` : '';
-      own['className'] = `${cls}${extra}`;
+      own['className'] = classNames(fromArgs(styles, { ...props, theme }), props['className']);
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- タグ名かコンポーネント（styled(Button) など）。React がどちらも受ける
       return createElement(as as string, own);
     }
@@ -257,13 +222,13 @@ export function ThemeProvider({
   theme: Theme | ((outer: Theme) => Theme);
   children?: ReactNode;
 }): ReactNode {
-  const outer = useContext(ThemeContext);
+  const outer = useContext(ThemeContext) ?? {};
   const value = typeof theme === 'function' ? theme(outer) : { ...outer, ...theme };
   return createElement(ThemeContext.Provider, { value }, children);
 }
 
 export function useTheme(): Theme {
-  return useContext(ThemeContext);
+  return useContext(ThemeContext) ?? defaultTheme();
 }
 
 export function withTheme<P extends Props>(Component: ComponentType<P>): ComponentType<P> {

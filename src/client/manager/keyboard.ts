@@ -12,6 +12,7 @@ import {
 } from './layout';
 import { openSelectedInEditor } from './openInEditor';
 import { findShortcut, getConfig } from './registry';
+import { openRowMenu } from './rowMenu';
 import { closeSettings, isSettings, openSettings } from './settings';
 import { type KeyCombo, matchShortcut, type ShortcutAction } from './shortcuts';
 import { branchKeys, filterEntries, leafOrder } from './sidebarTree';
@@ -72,6 +73,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     nextStory: () => stepStory(app, 1),
     collapseAll: () => setExpanded(app, []),
     expandAll: () => setExpanded(app, branchKeys(state.index)),
+    contextMenu: openRowMenu,
     remount: () => app.post({ type: 'rerun' }),
     openInIsolation: () => {
       globalThis.open(iframeUrl(), '_blank');

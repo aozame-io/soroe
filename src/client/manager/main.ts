@@ -1,6 +1,6 @@
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
-import { isRecord, stringArray } from '../../guards';
+import { stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
@@ -9,6 +9,7 @@ import { startAddons } from './api';
 import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { managerContext } from './context';
+import { connectDevServer } from './devServer';
 import { debounce, h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
@@ -27,6 +28,7 @@ import {
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
+import { rowMenuButton } from './rowMenu';
 import { registerSettings } from './settings';
 import { renderTree } from './sidebar';
 import { installSidebarMenu } from './sidebarMenu';
@@ -34,8 +36,9 @@ import { treeStatuses } from './sidebarStatus';
 import { ancestorKeys, buildTree, filterEntries, leafOrder } from './sidebarTree';
 import { config, state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
-import { sidebarIndex } from './tagFilter';
+import { sidebarIndex, unfilteredIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
+import { renderTestStatusBar } from './testStatusBar';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
@@ -102,7 +105,8 @@ const app: App = {
     renderTagFilter();
     renderReviewChrome(app);
     renderChangesButton(app);
-    const tree = buildTree(sidebarIndex());
+    renderTestStatusBar(app);
+    const tree = buildTree(sidebarIndex(), unfilteredIndex());
     sidebarBody.replaceChildren(
       renderTree({
         options: getConfig().sidebar,
@@ -113,6 +117,7 @@ const app: App = {
         selectedId: state.selectedId,
         expanded: state.expanded,
         matches: filterEntries(sidebarIndex(), state.query),
+        rowMenu: (n, isRoot) => rowMenuButton(app, n, isRoot),
         onSelect: (id) => app.select(id),
         onToggle: (key) => {
           if (!state.expanded.delete(key)) state.expanded.add(key);
@@ -190,9 +195,7 @@ async function loadIndex(): Promise<void> {
   state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
 }
 
-async function onDevMessage(raw: unknown): Promise<void> {
-  const msg: unknown = JSON.parse(String(raw));
-  if (!isRecord(msg)) return;
+async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
   if (msg['type'] === 'review') {
     onReviewMessage(msg);
     return;
@@ -229,19 +232,6 @@ async function onDevMessage(raw: unknown): Promise<void> {
   app.renderSidebar();
 }
 
-function connectDevServer(): void {
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  const ws = new WebSocket(`${proto}://${location.host}/__soroe/ws`);
-  ws.addEventListener('message', (ev) => void onDevMessage(ev.data));
-  ws.addEventListener(
-    'close',
-    () => {
-      setTimeout(connectDevServer, 1000);
-    },
-    { once: true },
-  );
-}
-
 export async function boot(): Promise<void> {
   startAddons(app);
   applyTheme();
@@ -269,6 +259,6 @@ export async function boot(): Promise<void> {
   applyLayout(app);
   if (config.dev) {
     void loadChanges();
-    connectDevServer();
+    connectDevServer(app, (msg) => void onDevMessage(msg));
   }
 }

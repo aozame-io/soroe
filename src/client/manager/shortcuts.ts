@@ -32,6 +32,7 @@ const DEFAULT_SHORTCUTS = {
   aboutPage: ['meta', ','],
   collapseAll: ['meta', 'shift', 'ArrowUp'],
   expandAll: ['meta', 'shift', 'ArrowDown'],
+  contextMenu: ['meta', 'shift', 'U'],
   remount: ['alt', 'R'],
   openInEditor: ['alt', 'shift', 'E'],
   openInIsolation: ['alt', 'shift', 'I'],

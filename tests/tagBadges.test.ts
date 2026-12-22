@@ -14,7 +14,6 @@ import {
   shouldDisplay,
   styleText,
   type TagBadgeParameter,
-  tooltipText,
 } from '../src/addons/tagBadges/shared';
 import {
   getConfig,
@@ -132,10 +131,6 @@ describe('display rules', () => {
     expect(
       styleText({ fontSize: 12, fontWeight: 700, color: 'red', borderColor: '#000', x: undefined }),
     ).toBe('font-size:12px;font-weight:700;color:red;box-shadow:inset 0 0 0 1px #000');
-    expect(tooltipText('hi')).toBe('hi');
-    expect(tooltipText({ title: 'New', desc: 'Recently added' })).toBe('New\nRecently added');
-    expect(tooltipText({ links: [] })).toBeUndefined();
-    expect(tooltipText(undefined)).toBeUndefined();
   });
 });
 
@@ -179,6 +174,15 @@ describe('sidebar tree tags', () => {
     expect(button?.parent).toBe('Forms');
     expect(input?.children[0]?.children[0]?.parent).toBe('forms-input--basic');
   });
+
+  test('filters that leave stories out do not change them', () => {
+    const entries = Object.values(INDEX.entries).filter((e) => e.id === 'forms-button--ghost');
+    const few: StoryIndex = { v: 5, entries: Object.fromEntries(entries.map((e) => [e.id, e])) };
+    const button = (tree: ReturnType<typeof buildTree>): string[] | undefined =>
+      tree[0]?.children[0]?.tags;
+    expect(button(buildTree(few))).toContain('deprecated');
+    expect(button(buildTree(few, INDEX))).toEqual(['dev', 'new', 'v:1.0.0']);
+  });
 });
 
 describe('the addon in the manager', () => {
@@ -191,6 +195,7 @@ describe('the addon in the manager', () => {
         : { ...e, args: {}, initialArgs: {}, argTypes: {}, parameters: {} };
     },
     getData: (id: string) => INDEX.entries[id],
+    on: () => () => undefined,
   } as unknown as API;
 
   beforeAll(async () => {
@@ -282,7 +287,9 @@ describe('the addon in the manager', () => {
     });
     const el = tool();
     const b = el instanceof HTMLElement ? el.querySelector('.soroe-tag-badge') : null;
-    expect(b?.getAttribute('title')).toBe('T\nD');
     expect(b?.getAttribute('style')).toContain('color:red');
+    const box = b?.nextElementSibling;
+    expect(b?.getAttribute('popovertarget')).toBe(box?.id ?? '');
+    expect(box?.textContent).toBe('TD');
   });
 });

@@ -17,7 +17,8 @@ import type { AddonEntry, Features } from './define';
 import { isRecord, stringArray } from './guards';
 import { log } from './log';
 import { ownPath, PACKAGE_ROOT } from './ownPaths';
-import { type StaticDirEntry, toStaticDirEntries } from './staticDirs';
+import type { ServerChannel } from './serverChannel';
+import { type StaticDirsHook, toStaticDirsHook } from './staticDirs';
 
 export type ResolvedAddon = {
   /** The name from the config (or the core addon's id). */
@@ -32,9 +33,9 @@ export type ResolvedAddon = {
    */
   mdxCompiler?: (() => Promise<unknown>) | undefined;
   /** The preset's `staticDirs(entries, options)`: gets the folders so far, returns all of them. */
-  staticDirs?:
-    | ((entries: StaticDirEntry[], configDir: string) => Promise<StaticDirEntry[]>)
-    | undefined;
+  staticDirs?: StaticDirsHook | undefined;
+  /** The preset's `experimental_serverChannel(channel, options)`: runs in the dev server at start. */
+  serverChannel?: ((channel: ServerChannel) => Promise<unknown>) | undefined;
   /** The preset's `experimental_indexers(existing, options)`. */
   indexers?: IndexerHook | undefined;
 };
@@ -78,6 +79,7 @@ const STORYBOOK_ADDONS: Readonly<Record<string, string>> = {
   'storybook-addon-tag-badges': '@soroe/soroe/addons/tag-badges',
   'storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
   '@vueless/storybook-dark-mode': '@soroe/soroe/addons/dark-mode',
+  '@storybook/addon-mcp': 'builtin',
   '@storybook/addon-vitest': 'builtin',
   '@storybook/addon-coverage': 'builtin',
   '@storybook/addon-essentials': 'builtin',
@@ -186,7 +188,8 @@ async function applyPreset(
       ),
     );
   const mdx = preset['mdxCompiler'];
-  const { staticDirs } = preset;
+  const staticDirs = toStaticDirsHook(preset['staticDirs'], options);
+  const channelHook = preset['experimental_serverChannel'];
   const indexers = toIndexerHook(preset['experimental_indexers'], options);
   return {
     managerEntries: await absolute(await callHook(preset, 'managerEntries', options)),
@@ -198,15 +201,11 @@ async function applyPreset(
             Promise.resolve(Reflect.apply(mdx, preset, [options])),
         }
       : {}),
-    ...(typeof staticDirs === 'function'
+    ...(staticDirs === undefined ? {} : { staticDirs }),
+    ...(typeof channelHook === 'function'
       ? {
-          staticDirs: async (entries, configDir): Promise<StaticDirEntry[]> => {
-            const out: unknown = await Reflect.apply(staticDirs, preset, [
-              entries,
-              { ...options, configDir },
-            ]);
-            return toStaticDirEntries(out) ?? entries;
-          },
+          serverChannel: (channel: ServerChannel): Promise<unknown> =>
+            Promise.resolve(Reflect.apply(channelHook, preset, [channel, options])),
         }
       : {}),
   };

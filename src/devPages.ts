@@ -7,7 +7,7 @@ import type { Server } from 'bun';
 import { buildManager, type ManagerBundle } from './builder';
 import type { ResolvedConfig } from './config';
 import { managerHtml } from './managerHtml';
-import { html } from './serverParts';
+import { html, type SocketData } from './serverParts';
 
 /** Pages allowed to embed the dev server, as in Storybook 11: its own and ones on this machine. */
 const FRAME_ANCESTORS = [
@@ -36,8 +36,11 @@ export type DevManager = {
   asset: (path: string) => Blob | undefined;
 };
 
-/** The manager page; with `--preview-only` nothing is built and `/` answers 404, as in Storybook. */
-export async function devManager(first: ResolvedConfig): Promise<DevManager> {
+/**
+ * The manager page; with `--preview-only` nothing is built and `/` answers 404, as in Storybook.
+ * `wsToken` lets the page send over the dev socket.
+ */
+export async function devManager(first: ResolvedConfig, wsToken: string): Promise<DevManager> {
   let config = first;
   let bundle: ManagerBundle | undefined;
   let page = '';
@@ -48,7 +51,7 @@ export async function devManager(first: ResolvedConfig): Promise<DevManager> {
     },
     refresh(next) {
       config = next;
-      if (bundle !== undefined) page = managerHtml(next, true, bundle);
+      if (bundle !== undefined) page = managerHtml(next, true, bundle, wsToken);
     },
     respond: () =>
       bundle === undefined
@@ -69,7 +72,7 @@ const LOOPBACK: Readonly<Record<string, string>> = { '0.0.0.0': '127.0.0.1', '::
  * `node:http` rather than `fetch`: `fetch` would send this through the user's `HTTP_PROXY`, which
  * can't reach this machine.
  */
-function getOwn(server: Server<undefined>, path: string): Promise<Response> {
+function getOwn(server: Server<SocketData>, path: string): Promise<Response> {
   const hostname = server.hostname ?? 'localhost';
   const { promise, resolve, reject } = Promise.withResolvers<Response>();
   const request = server.protocol === 'https' ? httpsRequest : httpRequest;
@@ -109,7 +112,7 @@ function getOwn(server: Server<undefined>, path: string): Promise<Response> {
  */
 export function previewPage(getConfig: () => ResolvedConfig): {
   bundlePath: string;
-  respond: (req: Request, server: Server<undefined>) => Promise<Response>;
+  respond: (req: Request, server: Server<SocketData>) => Promise<Response>;
 } {
   const bundlePath = `/__soroe/${crypto.randomUUID()}/iframe.html`;
   return {

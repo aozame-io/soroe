@@ -1,5 +1,6 @@
 /** Manager state, persisted UI preferences and constants. */
 import { isRecord, stringArray, stringOr } from '../../guards';
+import type { StatusValue } from '../../statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
 import type {
   A11yMode,
@@ -22,6 +23,10 @@ type ManagerConfig = {
   tags: Record<string, unknown>;
   /** Storybook's `docs.docsMode` / `--docs`: the sidebar lists docs pages only. */
   docsMode: boolean;
+  /** Dev server only: allows this page to send to it. */
+  wsToken: string | undefined;
+  /** An addon listens to the channel in the dev server. */
+  serverChannel: boolean;
 };
 
 /** Written by the server into `<script type="application/json" id="soroe-config">`. */
@@ -47,6 +52,8 @@ function readConfig(): ManagerConfig {
       : {},
     tags: isRecord(c['tags']) ? c['tags'] : {},
     docsMode: c['docsMode'] === true,
+    wsToken: stringOr(c['wsToken']),
+    serverChannel: c['serverChannel'] === true,
   };
 }
 
@@ -105,6 +112,8 @@ export type State = {
   tagFilters: { included: string[]; excluded: string[] };
   /** Status filters (`statuses=` in the URL). */
   statusFilters: StatusSelection;
+  /** Statuses picked with the error and warning buttons (not in the URL). */
+  testFilters: Set<StatusValue>;
 };
 
 export const state: State = {
@@ -140,6 +149,7 @@ export const state: State = {
   page: undefined,
   tagFilters: { included: [], excluded: [] },
   statusFilters: { included: [], excluded: [] },
+  testFilters: new Set(),
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */

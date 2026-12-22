@@ -100,10 +100,39 @@ function tags(value: unknown): Record<string, string[]> | undefined {
   return out;
 }
 
-async function component(value: unknown, read: ManifestReader): Promise<Component | undefined> {
+/** What to read of a catalog; everything by default. */
+export type Want = {
+  /** The stories of every component. */
+  stories: boolean;
+  /** The one entry to read whole; the others stay as they are in the lists. */
+  entry?: string | undefined;
+  /** A docs list that cannot be read counts as empty. */
+  docsOptional?: boolean;
+};
+
+/** For the files that are not wanted: their values are missing. */
+const skip: ManifestReader = () => Promise.resolve(undefined);
+
+/** The reader for a docs page inside something read with `outer`. */
+const readerOf = (
+  page: unknown,
+  outer: ManifestReader,
+  reader: ManifestReader,
+  want: Want | undefined,
+): ManifestReader => (isRecord(page) && page['id'] === want?.entry ? reader : outer);
+
+async function component(
+  value: unknown,
+  reader: ManifestReader,
+  want: Want | undefined,
+): Promise<Component | undefined> {
   if (!isRecord(value) || typeof value['id'] !== 'string') return undefined;
   const { docgen, stories, docs, ...rest } = value;
-  const [gen, storyDocs] = await Promise.all([deref(docgen, read), deref(stories, read)]);
+  const read = want === undefined || want.entry === value['id'] ? reader : skip;
+  const [gen, storyDocs] = await Promise.all([
+    deref(docgen, read),
+    deref(stories, want?.stories === true ? reader : read),
+  ]);
   const merged: Record<string, unknown> = { ...(isRecord(gen) ? gen : {}), ...rest };
   const storyList =
     isRecord(storyDocs) && !Array.isArray(storyDocs) ? storyDocs['stories'] : stories;
@@ -114,7 +143,9 @@ async function component(value: unknown, read: ManifestReader): Promise<Componen
       ? Object.values(storyList)
       : [];
   const pages = isRecord(docs)
-    ? await Promise.all(Object.values(docs).map((d) => docEntry(d, read)))
+    ? await Promise.all(
+        Object.values(docs).map((d) => docEntry(d, readerOf(d, read, reader, want))),
+      )
     : [];
   const found = pages.filter((p) => p !== undefined);
   const { error } = merged;
@@ -137,18 +168,27 @@ async function component(value: unknown, read: ManifestReader): Promise<Componen
 }
 
 /** The components and docs pages of a catalog, from its manifest files. */
-export async function loadCatalog(read: ManifestReader): Promise<Catalog> {
-  const [components, docs] = [
-    parse(await read(COMPONENTS_MANIFEST), COMPONENTS_MANIFEST),
-    parse(await read(DOCS_MANIFEST), DOCS_MANIFEST),
-  ];
+export async function loadCatalog(read: ManifestReader, want?: Want): Promise<Catalog> {
+  const [componentsText, docsText] = await Promise.all([
+    read(COMPONENTS_MANIFEST),
+    want?.docsOptional === true ? read(DOCS_MANIFEST).catch(() => undefined) : read(DOCS_MANIFEST),
+  ]);
+  const components = parse(componentsText, COMPONENTS_MANIFEST);
+  const docs = parse(docsText, DOCS_MANIFEST);
   const componentMap = isRecord(components) ? components['components'] : undefined;
   const docMap = isRecord(docs) ? docs['docs'] : undefined;
+  const page = want === undefined ? read : skip;
   const [c, d] = await Promise.all([
     Promise.all(
-      Object.values(isRecord(componentMap) ? componentMap : {}).map((v) => component(v, read)),
+      Object.values(isRecord(componentMap) ? componentMap : {}).map((v) =>
+        component(v, read, want),
+      ),
     ),
-    Promise.all(Object.values(isRecord(docMap) ? docMap : {}).map((v) => docEntry(v, read))),
+    Promise.all(
+      Object.values(isRecord(docMap) ? docMap : {}).map((v) =>
+        docEntry(v, readerOf(v, page, read, want)),
+      ),
+    ),
   ]);
   return {
     components: c.filter((x) => x !== undefined),
