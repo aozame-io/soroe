@@ -17,6 +17,7 @@ playwright-report
 docs/.snippets
 site/.vitepress/cache
 site/.vitepress/dist
+site/.vitepress/channels
 
 # bench/: measured numbers stay out of git (rerun the scripts)
 bench/results*/

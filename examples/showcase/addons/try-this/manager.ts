@@ -8,11 +8,14 @@ type TryThis = {
   /** What the story shows off */
   feature: string;
   steps: string[];
-  /** Page of the documentation, after `https://aozame-io.github.io/soroe/` */
+  /** Page of the documentation, from the root of the docs site */
   docs: string;
 };
 
-const DOCS = 'https://aozame-io.github.io/soroe/';
+// On the website the docs of the same version are two folders up; anywhere else, the released ones
+const DOCS = location.pathname.endsWith('/demo/showcase/')
+  ? new URL('../../', location.href).href
+  : 'https://aozame-io.github.io/soroe/';
 
 function Panel(): HTMLElement {
   const guide = useParameter<TryThis>('tryThis');

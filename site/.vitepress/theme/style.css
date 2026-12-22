@@ -70,3 +70,19 @@ h1:lang(ja),
 .tagline:lang(ja) {
   word-break: auto-phrase;
 }
+
+.soroe-notice {
+  max-width: 1152px;
+  padding: 10px 16px;
+  margin: 0 auto 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-brand-soft);
+  border-radius: 8px;
+}
+
+.soroe-notice a {
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
