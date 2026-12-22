@@ -7,7 +7,7 @@ import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { currentLocale, setLocale } from '../i18n';
-import { fetchIndex } from '../preview/loader';
+import { fetchIndex, shareIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
@@ -185,8 +185,8 @@ listenToPreview((msg, ev) => {
 });
 
 // ---------- index & live reload ----------
-async function loadIndex(): Promise<void> {
-  state.index = mergeIndexes(await fetchIndex('index.json'), refIndexEntries());
+async function loadIndex(own = fetchIndex()): Promise<void> {
+  state.index = mergeIndexes(await own, refIndexEntries());
 }
 
 /** The story the page was opened with, while it is not in the index (its catalog needs a login). */
@@ -255,6 +255,9 @@ async function startUi(): Promise<void> {
 }
 
 export async function boot(): Promise<void> {
+  // asked for before anything is waited for; a dev server's index changes, so it is not shared
+  const index = config.dev ? fetchIndex() : shareIndex();
+  void Promise.allSettled([index]); // a failure is reported where the index is awaited, below
   await startUi();
   startAddons(app);
   applyTheme();
@@ -272,7 +275,7 @@ export async function boot(): Promise<void> {
   applyUrlLayout(layoutParams(location.search));
   renderPage();
   await loadRefs();
-  await loadIndex();
+  await loadIndex(index);
   // a page shown before the index came (the review names its stories from it) renders again
   if (state.page !== undefined) renderPage();
   if (state.selectedId === undefined) {

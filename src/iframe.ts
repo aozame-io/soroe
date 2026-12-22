@@ -55,10 +55,39 @@ export function devDefines(define: Record<string, string>): string {
   return `<script>${script.replaceAll('</', String.raw`<\/`)}</script>`;
 }
 
+/** The files a stylesheet of the build was made of, by its output path (Bun's metafile). */
+function stylesheets(metafile: unknown): Map<string, string[]> {
+  const outputs = isRecord(metafile) ? metafile['outputs'] : undefined;
+  if (!isRecord(outputs)) return new Map();
+  return new Map(
+    Object.entries(outputs).flatMap(([path, out]): [string, string[]][] =>
+      path.endsWith('.css') && isRecord(out) && isRecord(out['inputs'])
+        ? [[outputPath(path), Object.keys(out['inputs'])]]
+        : [],
+    ),
+  );
+}
+
+/**
+ * Takes out of `files` the stylesheets of lazily loaded story chunks whose every source is in the
+ * page's own stylesheet too: Bun puts the CSS of the whole catalog there, in import order, so the
+ * same rules would be downloaded twice, one request per story file, before anything is drawn.
+ */
+export function dropRepeatedCss(html: string, files: Map<string, Blob>, metafile: unknown): void {
+  const sheets = stylesheets(metafile);
+  const inPage = new Set(
+    [...sheets].flatMap(([path, inputs]) => (html.includes(`./${path}"`) ? inputs : [])),
+  );
+  for (const [path, inputs] of sheets) {
+    if (!html.includes(`./${path}"`) && inputs.length > 0 && inputs.every((i) => inPage.has(i)))
+      files.delete(path);
+  }
+}
+
 /**
  * Adds what Bun's HTML bundler leaves out of `iframe.html`:
- * - stylesheets of lazily loaded story chunks (Bun emits them but nothing loads them), linked up
- *   front like before so a story never renders unstyled;
+ * - stylesheets of lazily loaded story chunks that the page's own one lacks (nothing else loads
+ *   them), linked up front so a story never renders unstyled;
  * - `modulepreload` for chunks the entry imports statically, so they download in parallel with it;
  * - the user's `previewHead`, last, so it can override the catalog's styles.
  */
