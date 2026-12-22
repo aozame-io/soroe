@@ -1,6 +1,6 @@
 # Storybook addons
 
-The default catalog UI contains no React, which keeps it small (about 62 KB). Addon packages written for
+The default catalog UI contains no React, which keeps it small (about 64 KB). Addon packages written for
 Storybook render React components in its UI, so they need the **React compatibility mode**. Turn it on
 when you want to use such a package as it is:
 

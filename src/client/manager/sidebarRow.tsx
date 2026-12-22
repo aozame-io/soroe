@@ -1,0 +1,180 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #preact */
+/** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
+import type { ComponentChildren } from '#preact';
+import { cx } from '#ui';
+
+import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../statusStore';
+import { t } from '../i18n';
+import type { SidebarItem, SidebarOptions } from './sidebarOptions';
+import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';
+import type { TreeNode } from './sidebarTree';
+import { Dom, Icon } from './view';
+
+import s from './tree.module.css';
+
+/** What the rows show, apart from the selection and the open branches. The same object means the same rows. */
+export type SidebarRows = {
+  options?: SidebarOptions | undefined;
+  tree: TreeNode[];
+  matches: Set<string> | null;
+  /** Status of each row that has one, by node key (`treeStatuses`). */
+  statuses?: Map<string, RowStatus> | undefined;
+  /** The modified filter is on: modified rows show their change icon. */
+  modifiedFilter?: boolean | undefined;
+  /** The ⋯ button of a row (dev server only). */
+  rowMenu?: ((n: TreeNode, isRoot: boolean) => ComponentChildren) | undefined;
+  onSelect: (entryId: string) => void;
+  onToggle: (key: string) => void;
+};
+
+type RowProps = {
+  n: TreeNode;
+  rows: SidebarRows;
+  depth: number;
+  /** A top-level group shown as a section header. */
+  isRoot?: boolean;
+  selected?: boolean | undefined;
+  open?: boolean | undefined;
+};
+
+/** Of each level: a chevron and its gap, so an entry's icon is under its parent's. */
+const INDENT = 20;
+const indent = (depth: number): string => `padding-left:${String(8 + depth * INDENT)}px`;
+
+const itemOf = (n: TreeNode, type: SidebarItem['type']): SidebarItem => ({
+  id: n.id ?? n.key,
+  name: n.label,
+  type,
+  tags: n.tags,
+  storyTags: n.storyTags,
+  parent: n.parent,
+});
+
+// The parts below are called, not rendered as components, which would cost time in a long tree.
+
+function label({ n, rows }: RowProps, type: SidebarItem['type']) {
+  const custom = rows.options?.renderLabel?.(itemOf(n, type)) ?? n.label;
+  return custom instanceof Node ? (
+    <Dom class={s['node-label']} node={custom} />
+  ) : (
+    <span class={s['node-label']}>{custom}</span>
+  );
+}
+
+function statuses({ n, rows }: RowProps) {
+  const icons = statusIcons(rows.statuses?.get(n.key), rows.modifiedFilter).map((it) => {
+    const name = statusValueShortName(it.value);
+    return (
+      <span
+        key={it.value}
+        class={cx(s['status'], s[`is-${name}`])}
+        title={t(STATUS_DESCRIPTIONS[it.value])}
+        data-status={name}
+      >
+        <Icon name={it.icon} />
+      </span>
+    );
+  });
+  return icons.length > 1 ? <span class={s['statuses']}>{icons}</span> : icons;
+}
+
+function chevron({ open = false }: RowProps) {
+  return (
+    <span class={cx(s['chevron'], open && s['is-open'])}>
+      <Icon name="chevron" size="s" />
+    </span>
+  );
+}
+
+function header(p: RowProps) {
+  return (
+    <button
+      type="button"
+      class={cx(s['node'], s['root-label'])}
+      onClick={() => p.rows.onToggle(`root:${p.n.key}`)}
+    >
+      {chevron(p)}
+      {label(p, 'root')}
+      {statuses(p)}
+    </button>
+  );
+}
+
+function branch(p: RowProps) {
+  const { n, rows } = p;
+  return (
+    <button
+      type="button"
+      class={cx(
+        s['node'],
+        s['branch'],
+        s[`is-${n.kind}`],
+        statusRowClass(rows.statuses?.get(n.key)),
+      )}
+      style={indent(p.depth)}
+      aria-label={rows.options?.renderAriaLabel?.(itemOf(n, n.kind))}
+      onClick={() => rows.onToggle(n.key)}
+    >
+      {chevron(p)}
+      <Icon name={n.kind === 'component' ? 'component' : 'folder'} />
+      {label(p, n.kind)}
+      {statuses(p)}
+    </button>
+  );
+}
+
+function leaf(p: RowProps, id: string) {
+  const { n, rows, selected = false } = p;
+  const kind = n.kind === 'docs' ? 'docs' : 'story';
+  return (
+    <a
+      class={cx(
+        s['node'],
+        s['leaf'],
+        s[`is-${n.kind}`],
+        statusRowClass(rows.statuses?.get(n.key)),
+        selected && s['is-selected'],
+      )}
+      href={`?path=/${kind}/${id}`}
+      data-id={id}
+      data-nodetype={n.kind}
+      aria-label={rows.options?.renderAriaLabel?.(itemOf(n, n.kind))}
+      style={indent(p.depth)}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        rows.onSelect(id);
+      }}
+    >
+      <Icon name={n.kind === 'test' ? 'test' : kind} />
+      {label(p, n.kind)}
+      {statuses(p)}
+    </a>
+  );
+}
+
+function testToggle({ n, rows, open = false }: RowProps) {
+  return (
+    <button
+      type="button"
+      class={cx(s['test-toggle'], s['chevron'], open && s['is-open'])}
+      aria-label={t(open ? 'Collapse tests' : 'Expand tests')}
+      onClick={() => rows.onToggle(n.key)}
+    >
+      <Icon name="chevron" size="s" />
+    </button>
+  );
+}
+
+export function Row(p: RowProps) {
+  const { n, rows, isRoot = false } = p;
+  const entry = isRoot ? header : branch;
+  return (
+    <div class={s['row']}>
+      {n.id === undefined ? entry(p) : leaf(p, n.id)}
+      {rows.rowMenu?.(n, isRoot)}
+      {n.id !== undefined && n.children.length > 0 ? testToggle(p) : null}
+    </div>
+  );
+}

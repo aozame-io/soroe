@@ -13,8 +13,8 @@
  *     });
  *   });
  *
- * The UI has no framework: `render` returns DOM nodes (build them with `h`, or render your own
- * framework into an element you return) instead of React elements.
+ * `render` returns DOM nodes (build them with `h`, or render your own framework into an element you
+ * return) instead of React elements.
  */
 export {
   h,
@@ -71,5 +71,5 @@ export {
   type StatusTypeId,
   type StatusValue,
 } from './statusStore';
-export type { SidebarItem, SidebarOptions } from './client/manager/sidebar';
+export type { SidebarItem, SidebarOptions } from './client/manager/sidebarOptions';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
