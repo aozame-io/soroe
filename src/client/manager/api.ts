@@ -26,6 +26,7 @@ import { state, store } from './state';
 import { clearStatuses, connectStatuses } from './statusApi';
 import { statusFilterApi } from './statuses';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
+import { drawToolbarOnce } from './toolbarOnce';
 import { notify } from './ui';
 import { syncUrl } from './url';
 
@@ -123,8 +124,10 @@ function layoutToggle(key: 'panelOpen' | 'sidebarOpen' | 'fullscreen', app: App)
 
 function createApi(app: App, ops: Ops = app): API {
   const refresh = (): void => {
-    ops.renderToolbar();
-    ops.renderPanel();
+    drawToolbarOnce(() => {
+      ops.renderToolbar();
+      ops.renderPanel();
+    });
   };
   const addonState = new Map<string, unknown>();
   const api: API = {
