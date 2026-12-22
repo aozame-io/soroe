@@ -7,7 +7,10 @@
 import { reactive, ref, type Ref } from 'vue';
 
 import { action, frameworkParameters, onEnterStory, recordParam, reportAction } from '../../shared';
-import { route, router, targetPath, type RouteTarget } from './route';
+import { navigateTo, route, router } from './route';
+
+export { useCookie } from './cookie';
+export { navigateTo } from './route';
 
 export {
   computed,
@@ -78,14 +81,6 @@ export function getRouter(): typeof router {
   return router;
 }
 
-export function navigateTo(
-  to: RouteTarget,
-  options: { replace?: boolean; external?: boolean } = {},
-) {
-  reportAction('nuxt.navigateTo', [targetPath(to), options]);
-  return options.replace === true ? router.replace(to) : router.push(to);
-}
-
 export const abortNavigation = action('nuxt.abortNavigation', (_error?: unknown) => false);
 
 // ---- state ----
@@ -109,15 +104,6 @@ export function useState<T>(key: string, init?: () => T): Ref<T> {
 export function clearNuxtState(keys?: string | string[]): void {
   if (keys === undefined) states.clear();
   else for (const k of Array.isArray(keys) ? keys : [keys]) states.delete(k);
-}
-
-export function useCookie<T = string | undefined>(
-  name: string,
-  options: { default?: () => T } = {},
-): Ref<T> {
-  const cookies = recordParam(frameworkParameters('nuxt'), 'cookies');
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- cookie の値の型は呼び出し側が型引数で決める
-  return ref(Object.hasOwn(cookies, name) ? cookies[name] : options.default?.()) as Ref<T>;
 }
 
 // ---- config ----

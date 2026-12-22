@@ -179,7 +179,7 @@ export async function compileSfc(
 }
 
 /** The project's `vue/dist/vue.esm-bundler.js` (Vue's full build), if it has one. */
-function fullBuild(root: string, importer: string): string | undefined {
+export function fullBuild(root: string, importer: string): string | undefined {
   const dir = packageDir('vue', root) ?? packageDir('vue', dirname(importer));
   const full = dir === undefined ? undefined : join(dir, 'dist', 'vue.esm-bundler.js');
   return full !== undefined && existsSync(full) ? full : undefined;
@@ -208,18 +208,24 @@ function importFullBuild(code: string, full: string | undefined): string {
     : code.replaceAll(/(?<head>from\s*)(?<q>["'])vue\k<q>/gu, `$<head>${JSON.stringify(full)}`);
 }
 
-/** Registers the `.vue` loader; `transform` may rewrite each file's source before compiling. */
+/**
+ * Registers the `.vue` loader; `transform` may rewrite each file's source before compiling, and
+ * `finish` the compiled module.
+ */
 export function setupVue(
   build: PluginBuilder,
   transform?: (source: string, path: string) => string | Promise<string>,
+  finish?: (code: string, path: string) => string | Promise<string>,
 ): void {
   setupVueFullBuild(build);
   const root = pluginRoot(build);
   build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
     const raw = await Bun.file(path).text();
     // a wrapping plugin's transform (Nuxt's auto-imports) reads more than this file: not cached
-    if (transform !== undefined) {
-      const { code, ts } = await compileSfc(path, await transform(raw, path));
+    if (transform !== undefined || finish !== undefined) {
+      const sfc = await compileSfc(path, (await transform?.(raw, path)) ?? raw);
+      const { ts } = sfc;
+      const code = (await finish?.(sfc.code, path)) ?? sfc.code;
       return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
     }
     const { version } = await import('@vue/compiler-sfc');
