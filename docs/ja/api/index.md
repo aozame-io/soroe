@@ -23,6 +23,7 @@
 | `@soroe/soroe/manager`                                 | マネージャー API、フック、UI のヘルパー                                                           | `storybook/manager-api`               |
 | `@soroe/soroe/theming`                                 | `create`、`themes`                                                                                | `storybook/theming`                   |
 | `@soroe/soroe/core-events`                             | イベント名                                                                                        | `storybook/internal/core-events`      |
+| `@soroe/soroe/viewport`                                | `INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`                                                          | `storybook/viewport`                  |
 | `@soroe/soroe/highlight`                               | Highlight のイベント                                                                              | `storybook/highlight`                 |
 | `@soroe/soroe/blocks`                                  | MDX 用の Doc blocks                                                                               | `@storybook/addon-docs/blocks`        |
 | `@soroe/soroe/vitest`                                  | Vitest プラグイン                                                                                 | `@storybook/addon-vitest`             |
@@ -36,4 +37,4 @@
 `@soroe/soroe` 自体がエクスポートする `fn`、`find`、`type`、`waitFor`、`assert`、`sleep` は、互換のために残している古い
 ヘルパーです。新しいコードでは、`storybook/test` を使うのと同じように `@soroe/soroe/test` のものを使ってください。
 
-<!-- translated from: 26ce01af9e6c -->
+<!-- translated from: df03163eae25 -->

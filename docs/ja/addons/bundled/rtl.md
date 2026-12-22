@@ -1,0 +1,44 @@
+# RTL
+
+_0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
+
+RTL アドオンは、ストーリーの表示を左から右と右から左で切り替えるボタンをツールバーに追加します。コミュニティのアドオン
+`storybook-addon-rtl` と同じ働きをし、使う global も同じです。`addons` にその名前を書いても、これが読み込まれます。
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['@soroe/soroe/addons/rtl'] });
+```
+
+ボタンは global の `addonRtl`（`'ltr'` か `'rtl'`）を設定します。これが、ストーリーを描画する要素の `dir` 属性になります。最初から
+右から左にするには、`initialGlobals` を使います。
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = { initialGlobals: { addonRtl: 'rtl' } };
+
+export default preview;
+```
+
+ストーリーで向きを固定することもできます。そのストーリーではボタンが無効になります。
+
+```tsx file=src/components/Button.stories.tsx
+import type { Meta, StoryObj } from '@soroe/soroe';
+
+import { Button } from './Button';
+
+const meta = { component: Button, args: { label: 'שמירה' } } satisfies Meta<typeof Button>;
+export default meta;
+
+export const RightToLeft: StoryObj<typeof meta> = { globals: { addonRtl: 'rtl' } };
+```
+
+CSF Next では、`@soroe/soroe/addons/rtl` から `addonRtl` をインポートして、`definePreview` に `addons: [addonRtl()]` と
+書きます。
+
+言語に合わせてコンポーネントも変わる場合は、代わりに [i18n アドオン](./i18n.md)を使ってください。ロケールメニューが `<html>` の
+`lang` と `dir` を設定します。
+
+<!-- translated from: e989f783b0cf -->

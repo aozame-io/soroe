@@ -75,17 +75,18 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/dark-mode`     | 目录界面的浅色/深色切换（[深色模式](./bundled/dark-mode.md)）                                                           |
 | `@soroe/soroe/addons/react-router`  | React 故事中的 React Router，以及日志面板（[React Router](./bundled/react-router.md)）                                  |
 | `@soroe/soroe/addons/msw`           | 故事中的 Mock Service Worker（[模拟网络请求](../writing-stories/mocking-data-and-modules/mocking-network-requests.md)） |
+| `@soroe/soroe/addons/rtl`           | 将故事切换为从右到左显示的按钮（[RTL](./bundled/rtl.md)）                                                               |
 | `@soroe/soroe/addons/react-i18next` | React 故事中的 react-i18next，通过“区域设置”菜单切换（[react-i18next](./bundled/react-i18next.md)）                     |
 
 ### Storybook 插件名称 {#storybook-addon-names}
 
 Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自身提供功能的插件，只需列出名称，无需安装对应的包：
 
-| 列出的名称                                                                                                                                                                                                                                                                                                         | 加载内容                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`msw-storybook-addon`    | 上面的自带插件                           |
-| `@storybook/addon-docs`、`@storybook/addon-a11y`、`@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp`，以及以前的 essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`） | 不加载任何内容：这些功能是内置的         |
-| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                  | 不加载任何内容，并显示警告：没有对应功能 |
+| 列出的名称                                                                                                                                                                                                                                                                                                                             | 加载内容                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `@storybook/addon-themes`、`@storybook/addon-links`、`@storybook/addon-designs`、`storybook-addon-pseudo-states`、`storybook-addon-tag-badges`、`storybook-dark-mode`、`@vueless/storybook-dark-mode`、`storybook-addon-remix-react-router`、`storybook-i18n`、`storybook-react-i18next`、`storybook-addon-rtl`、`msw-storybook-addon` | 上面的自带插件                           |
+| `@storybook/addon-docs`、`@storybook/addon-a11y`、`@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp`，以及以前的 essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                     | 不加载任何内容：这些功能是内置的         |
+| `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 不加载任何内容，并显示警告：没有对应功能 |
 
 设置 `managerMode: 'react'` 时，如果安装了第一行中的包，就会加载该包而不是自带插件（`msw-storybook-addon` 在两种模式下都是如此）。导入仍然使用 Soroe 的
 模块名（`@soroe/soroe/addons/themes`，而不是 `@storybook/addon-themes`），参见[从 Storybook 迁移](../migration.md#3-rewrite-imports)。
@@ -101,4 +102,4 @@ Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自
 - [插件 API](./addons-api.md)：hook、管理器 API 和预览 API
 - [编写预设](./writing-presets.md)
 
-<!-- translated from: 899ae68193b3 -->
+<!-- translated from: 5b427a3dc77e -->

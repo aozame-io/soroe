@@ -31,6 +31,22 @@ export default defineConfig({
 - **開発サーバー**を合成できるのは、同じマシンのカタログだけです。
   [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security) を設定すれば、ほかからも合成できます。
 
+## 非公開のカタログ {#private-catalogs}
+
+_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
+
+相手のカタログはブラウザーが直接読み込むので、ログインが必要なカタログも、自分のブラウザーで見られるなら使えます。
+
+- **Cookie**: カタログが要求を断ると、そのサイトに対する閲覧者の Cookie を付けてもう一度要求します。このときサーバーは、
+  `access-control-allow-origin` に自分のカタログのアドレス（`*` は不可）を、`access-control-allow-credentials` に `true` を
+  付けて応える必要があります。Cookie には `SameSite=None; Secure` が必要です。
+- **サインインのページ**: `index.json` に対してステータス 401 と JSON `{ "loginUrl": "https://…" }` を返すカタログには、
+  サイドバーに**サインイン**ボタンが付きます。押すとそのページが別のウィンドウで開き、ウィンドウを閉じるとカタログを読み直します。
+  Storybook が求める応答もこれと同じです。
+- **Basic 認証**: URL にユーザー名とパスワードを書きます: `https://user:password@design.example.com`。索引の要求に
+  `Authorization` ヘッダーとして付きます。ストーリー自体は iframe に表示され、そこではブラウザーが自分でパスワードを尋ねます。
+  カタログを開ける人は誰でもページからこのパスワードを読めるので、ほかの場所でも使えるパスワードは書かないでください。
+
 ## 依存パッケージのカタログ {#catalogs-of-your-dependencies}
 
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
@@ -58,4 +74,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: a4bcaecbfd2c -->
+<!-- translated from: c9efa4820229 -->

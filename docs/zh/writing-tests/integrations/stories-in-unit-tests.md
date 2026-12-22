@@ -73,7 +73,32 @@ export default preview;
 - 如果故事依赖插件的预览模块，也请一并传入：`setProjectAnnotations([addonPreview, preview])`。
 - `Primary.play({ canvasElement })` 针对你挂载到的元素运行 play 函数。
 
-**尚未支持**：可移植故事中的 `Story.run()` 和完整的 play 上下文（`canvas`、`userEvent`、`mount`）。要在具备全部所需内容的环境中运行 play 函数，请
-使用 [Vitest 或 bun test](./vitest.md)，它们与目录使用同一套渲染流程。
+## 运行整个故事 {#run-the-whole-story}
 
-<!-- translated from: 417b7a77ff6a -->
+_0.1.0-alpha.1 之后新增（[更新内容](../../whats-new.md)）。_
+
+有了渲染器，合成后的故事可以自行渲染：`run()` 依次执行加载器、`beforeEach`、play 函数（可使用 `canvas`、`userEvent`、`mount` 等）和
+`afterEach`，其中任何一个失败都会 reject。
+
+```tsx file=src/components/ButtonRun.test.tsx
+import { expect, test } from 'bun:test';
+
+import { composeStories, setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/react';
+
+import preview from '../../.soroe/preview';
+import * as stories from './Button.stories';
+
+setProjectAnnotations(preview, { renderer });
+const { Primary } = composeStories(stories);
+
+test('primary button', async () => {
+  await Primary.run();
+  expect(document.querySelector('button')?.textContent).toBe('Save');
+});
+```
+
+详细说明见[可移植故事参考](../../api/portable-stories.md#running-a-story)。要在不编写测试的情况下运行项目的所有故事，请使用
+[Vitest 或 bun test](./vitest.md)。
+
+<!-- translated from: 44f279d85533 -->

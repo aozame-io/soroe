@@ -106,11 +106,34 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 `<Story>.composed` 是与 meta 和预览合并之后的故事，包含最终的 `args`、`argTypes`、`parameters`、`tags` 等。`<Story>.input` 是你所写的
 内容。要在目录之外渲染故事，请使用[可移植故事](../api/portable-stories.md)。
 
-**尚未支持**：一次调用即可渲染并执行 play 的 `<Story>.run()`。单元测试中请改用 `composeStories`。
+## 在测试中运行故事 {#running-a-story-in-a-test}
+
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+`<Story>.run()` 渲染故事并运行到底：加载器、`beforeEach`、play 函数、`afterEach`。它需要 DOM 和渲染器，渲染器只需传入一次：
+
+```ts file=src/components/Alert.test.ts
+import { expect, test } from 'bun:test';
+
+import { setProjectAnnotations } from '@soroe/soroe';
+import * as renderer from '@soroe/soroe/vanilla';
+
+import preview from '../../.soroe/preview';
+import { Failure } from './Alert.stories';
+
+setProjectAnnotations(preview, { renderer });
+
+test('a failure says so', async () => {
+  await Failure.run();
+  expect(document.body.textContent).toContain('Failed');
+});
+```
+
+`run()` 接受要替换的部分上下文，例如 `args` 或 `canvasElement`（[可移植故事](../api/portable-stories.md#running-a-story)）。
 
 ## 混用两种写法 {#mixing-styles}
 
 工厂写法的故事和 CSF 3 对象写法的故事可以共存于同一项目，但每个文件只用一种写法。从 CSF 3 迁移文件只需机械替换：把
 `satisfies Meta<…>` 和默认导出换成 `preview.meta(…)`，把每个 `export const X: Story = {…}` 换成 `export const X = meta.story({…})`。
 
-<!-- translated from: 22d59049f669 -->
+<!-- translated from: 15655cc3c7e9 -->

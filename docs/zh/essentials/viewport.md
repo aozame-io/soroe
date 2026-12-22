@@ -38,6 +38,23 @@ export const Landscape: Story = { globals: { viewport: { value: 'mobile2', isRot
 
 `parameters.viewport.disable` 对部分故事移除该工具。
 
-**尚未支持**：Storybook 导出的设备列表（`INITIAL_VIEWPORTS`、`MINIMAL_VIEWPORTS`）；请自行编写所需的选项。
+## 设备列表 {#device-lists}
 
-<!-- translated from: ce0dd59e46e9 -->
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+`@soroe/soroe/viewport` 导出 Storybook 在 `storybook/viewport` 中提供的列表：`MINIMAL_VIEWPORTS`（默认菜单）和
+`INITIAL_VIEWPORTS`，后者包含 `iphone14`、`ipad11p` 等手机和平板。
+
+```tsx file=.soroe/preview.tsx project=devices
+import type { Preview } from '@soroe/soroe';
+import { INITIAL_VIEWPORTS } from '@soroe/soroe/viewport';
+
+const preview: Preview = {
+  parameters: { viewport: { options: INITIAL_VIEWPORTS } },
+  initialGlobals: { viewport: { value: 'ipad11p', isRotated: false } },
+};
+
+export default preview;
+```
+
+<!-- translated from: 78cff6fed40f -->

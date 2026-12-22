@@ -17,6 +17,13 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
+- [文档页上的控件](./writing-docs/autodocs.md#args-table)：在阅读说明的地方直接更改第一个故事的 args，MDX 中的 `<Controls>` 块也支持
+- “无障碍”面板中的[通过和无法判定列表](./writing-tests/accessibility-testing.md#seeing-the-problem)
+- 视口工具的[设备列表](./essentials/viewport.md#device-lists)
+- 单元测试中的 [`Story.run()`](./api/portable-stories.md#running-a-story)，支持加载器和完整的 play 上下文
+- [私有目录](./sharing/composition.md#private-catalogs)，侧边栏中有登录按钮
+- [RTL 插件](./addons/bundled/rtl.md)，对应 `storybook-addon-rtl`
+
 ## 0.1.0-alpha.1 之后 {#after-010-alpha1}
 
 npm 上尚未提供：
@@ -75,4 +82,4 @@ npm 上尚未提供：
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e9804e48eb5b -->
+<!-- translated from: 69dbe8ffb20e -->

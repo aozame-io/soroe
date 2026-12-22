@@ -19,6 +19,14 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+- [ドキュメントページのコントロール](./writing-docs/autodocs.md#args-table): 説明を読みながら、その場で最初のストーリーの args を
+  変えられる。MDX の `<Controls>` ブロックでも使える
+- アクセシビリティパネルの、[合格と要確認の一覧](./writing-tests/accessibility-testing.md#seeing-the-problem)
+- ビューポートツールの[端末の一覧](./essentials/viewport.md#device-lists)
+- 単体テストで使う [`Story.run()`](./api/portable-stories.md#running-a-story)。ローダーと、完全な play のコンテキストに対応する
+- [非公開のカタログ](./sharing/composition.md#private-catalogs)。サイドバーにサインインのボタンが付く
+- `storybook-addon-rtl` にあたる [RTL アドオン](./addons/bundled/rtl.md)
+
 ## 0.1.0-alpha.1 より後 {#after-010-alpha1}
 
 まだ npm に無いもの:
@@ -81,4 +89,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: e9804e48eb5b -->
+<!-- translated from: 69dbe8ffb20e -->

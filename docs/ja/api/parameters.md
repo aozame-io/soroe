@@ -26,7 +26,8 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `docs.codePanel`                                         | `false` でコードタブを隠す                                                        | [コードパネル](../writing-docs/code-panel.md#hiding-the-tab)                                              |
 | `docs.theme`                                             | `@soroe/soroe/theming` のテーマ                                                   | [テーマ](../configure/theming.md)                                                                         |
 | `docs.disable`                                           | `true` でドキュメントページからストーリーを外す                                   | [Autodocs](../writing-docs/autodocs.md)                                                                   |
-| `docs.argTypes`                                          | args の表の `{ include, exclude, sort }`                                          | [Autodocs](../writing-docs/autodocs.md#args-table)                                                        |
+| `docs.controls`                                          | args の表の `{ include, exclude, sort }`                                          | [Autodocs](../writing-docs/autodocs.md#args-table)                                                        |
+| `docs.argTypes`                                          | `<ArgTypes>` ブロックの `{ include, exclude, sort }`                              | [ドキュメントブロック](../writing-docs/doc-blocks.md)                                                     |
 | `docs.extractArgTypes`                                   | docgen を置き換える `(component) => argTypes`                                     | [サブコンポーネント](../writing-stories/stories-for-multiple-components.md#subcomponents)                 |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }` | [ビジュアルテスト](../writing-tests/visual-testing.md)                                                    |
 | `chromatic`                                              | `visual` より低い優先度で読む（`modes`、`diffThreshold`、`disableSnapshot` など） | [ビジュアルテスト](../writing-tests/visual-testing.md#coming-from-chromatic)                              |
@@ -38,4 +39,4 @@ Soroe と同梱アドオンが読むすべての parameters です。プレビ�
 | `nextjs`                                                 | `{ navigation, router, headers, cookies, draftMode }`                             | [Next.js](../get-started/frameworks/nextjs.md)                                                            |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                                                 |
 
-<!-- translated from: 35b8256ab9bc -->
+<!-- translated from: e8df934b8a52 -->

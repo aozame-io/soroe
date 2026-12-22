@@ -44,7 +44,7 @@ export const Secondary: Story = {
 1. 组件的标题
 2. 组件的说明：meta 上方的 JSDoc 注释，或 `parameters.docs.description.component`
 3. 渲染后的第一个故事，带有“显示代码”开关
-4. 根据 `argTypes` 和故事的 args 生成的 args 表
+4. 该故事的 args 表，带有控件：更改值会重新渲染故事
 5. 其余所有故事，每个都包含名称、JSDoc 注释（或 `parameters.docs.description.story`）、渲染后的故事及其源代码
 
 注释用 Markdown 编写，从源文件中读取，无需运行文件。
@@ -66,10 +66,14 @@ export const Secondary: Story = {
 
 表中列出每个 arg 的说明、类型和默认值，并按 `table.category` 分组。这些信息来自组件的 props（[docgen](#docgen)）、`argTypes`
 以及 args 本身。推断的信息不够时，请用 `argTypes.<name>.description` 和
-`table: { type: { summary }, defaultValue: { summary } }` 补充。用 `table: { disable: true }` 隐藏某一行。值在故事视图的“控件”
-面板中编辑，表格本身是只读的。
+`table: { type: { summary }, defaultValue: { summary } }` 补充。用 `table: { disable: true }` 隐藏某一行。
 
-`parameters.docs.argTypes` 可以用 `include`、`exclude`（名称或正则表达式）和 `sort`（`'alpha'`、`'requiredFirst'`）调整表格。如果 meta
+这里的控件与[“控件”面板](../essentials/controls.md)相同。编辑会改变故事、“显示代码”中的代码，以及页面上显示该故事的其他所有位置。行中的按钮
+恢复该 arg，表头中的按钮恢复全部。编辑只在此页面内有效，不会写入 URL。显示在独立 iframe 中的故事（`docs.story.inline: false`）不会随之改变。
+
+_文档页上的控件是 0.1.0-alpha.1 之后新增的（[更新内容](../whats-new.md)）。_
+
+`parameters.docs.controls` 可以用 `include`、`exclude`（名称或正则表达式）和 `sort`（`'alpha'`、`'requiredFirst'`）调整表格。如果 meta
 中有 `subcomponents`，表格会为每个组件显示一个标签页（[子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)）。
 
 ## Docgen {#docgen}
@@ -117,7 +121,8 @@ part 和 state。这些 arg 名称会设置元素的对应部分，参见 [Lit](
 | `docs.story.height`          | 故事的最小高度，或其 iframe 的高度（默认 `100px`）                 |
 | `docs.theme`                 | 页面主题，例如 `@soroe/soroe/theming` 的 `themes.dark`             |
 | `docs.disable`               | 从页面中去掉故事                                                   |
-| `docs.argTypes`              | args 表的 `include`、`exclude`、`sort`                             |
+| `docs.controls`              | args 表的 `include`、`exclude`、`sort`                             |
+| `docs.argTypes`              | MDX 中 `<ArgTypes>` 块的相同设置                                   |
 | `docs.extractArgTypes`       | 代替 docgen，返回组件的 argTypes                                   |
 | `docs.toc`                   | 页面旁边的目录（[文档块](./doc-blocks.md)）                        |
 
@@ -142,4 +147,4 @@ export default meta;
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
-<!-- translated from: db703ddc3e3c -->
+<!-- translated from: 606440300661 -->

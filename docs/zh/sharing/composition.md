@@ -29,6 +29,19 @@ export default defineConfig({
 - **开发服务器**只能被同一台机器上的目录组合，除非它设置了
   [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security)。
 
+## 私有目录 {#private-catalogs}
+
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+另一个目录由浏览器直接加载，因此只要你的浏览器有权查看，需要登录的目录也可以使用：
+
+- **Cookie**：目录拒绝请求时，会带上读者在该站点的 Cookie 再次请求。此时服务器必须在 `access-control-allow-origin` 中返回你的目录的地址
+  （不能是 `*`），并返回 `access-control-allow-credentials: true`；其 Cookie 需要 `SameSite=None; Secure`。
+- **登录页面**：如果目录对 `index.json` 返回状态码 401 和 JSON `{ "loginUrl": "https://…" }`，侧边栏中会出现**登录**按钮。点击后在新窗口中
+  打开该页面，窗口关闭后会重新加载目录。Storybook 所要求的响应也是如此。
+- **Basic 认证**：把用户名和密码写在 URL 中：`https://user:password@design.example.com`。请求索引时，它们作为 `Authorization` 标头发送。
+  故事本身显示在 iframe 中，由浏览器自行询问密码。任何能打开你的目录的人都能从页面中读到这个密码，因此不要使用在其他地方也有效的密码。
+
 ## 依赖包的目录 {#catalogs-of-your-dependencies}
 
 _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
@@ -55,4 +68,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: a4bcaecbfd2c -->
+<!-- translated from: c9efa4820229 -->

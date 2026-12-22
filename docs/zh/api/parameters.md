@@ -25,7 +25,8 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `docs.codePanel`                                         | `false` 隐藏“代码”标签页                                                          | [“代码”面板](../writing-docs/code-panel.md#hiding-the-tab)                              |
 | `docs.theme`                                             | `@soroe/soroe/theming` 的主题                                                     | [界面主题](../configure/theming.md)                                                     |
 | `docs.disable`                                           | `true` 使故事不出现在文档页中                                                     | [Autodocs](../writing-docs/autodocs.md)                                                 |
-| `docs.argTypes`                                          | args 表的 `{ include, exclude, sort }`                                            | [Autodocs](../writing-docs/autodocs.md#args-table)                                      |
+| `docs.controls`                                          | args 表的 `{ include, exclude, sort }`                                            | [Autodocs](../writing-docs/autodocs.md#args-table)                                      |
+| `docs.argTypes`                                          | `<ArgTypes>` 块的 `{ include, exclude, sort }`                                    | [文档块](../writing-docs/doc-blocks.md)                                                 |
 | `docs.extractArgTypes`                                   | `(component) => argTypes`，代替 docgen                                            | [子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)           |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }` | [视觉测试](../writing-tests/visual-testing.md)                                          |
 | `chromatic`                                              | 同样会读取，优先级低于 `visual`（`modes`、`diffThreshold`、`disableSnapshot` 等） | [视觉测试](../writing-tests/visual-testing.md#coming-from-chromatic)                    |
@@ -37,4 +38,4 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `nextjs`                                                 | `{ navigation, router, headers, cookies, draftMode }`                             | [Next.js](../get-started/frameworks/nextjs.md)                                          |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                               |
 
-<!-- translated from: 35b8256ab9bc -->
+<!-- translated from: e8df934b8a52 -->
