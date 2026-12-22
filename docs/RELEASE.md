@@ -29,7 +29,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 
 ## サイトの版
 
-https://aozame-io.github.io/soroe/ は npm に出した版にそろえる。決めているのは `site/channels.ts`、作るのは `mise run site:channels`。
+<https://aozame-io.github.io/soroe/> は npm に出した版にそろえる。決めているのは `site/channels.ts`、作るのは `mise run site:channels`。
 
 | パス                        | 出すもの                                                                                            |
 | --------------------------- | --------------------------------------------------------------------------------------------------- |
