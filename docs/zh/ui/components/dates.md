@@ -21,13 +21,6 @@ import {
 } from '@soroe/ui/react';
 import { useState } from 'react';
 
-const calendar = {
-  locale: 'en-US',
-  previousLabel: 'Previous month',
-  nextLabel: 'Next month',
-  openLabel: 'Open the calendar',
-};
-
 export default function Booking() {
   const [birthday, setBirthday] = useState<string | undefined>('1990-04-01');
   const [visit, setVisit] = useState<string>();
@@ -36,26 +29,16 @@ export default function Booking() {
   return (
     <Stack>
       <FormField label="Birthday">
-        {(control) => (
-          <DateField {...control} locale="en-US" value={birthday} onChange={setBirthday} />
-        )}
+        {(control) => <DateField {...control} value={birthday} onChange={setBirthday} />}
       </FormField>
       <FormField label="Visit">
-        {(control) => (
-          <DatePicker {...control} {...calendar} value={visit} onChange={setVisit} name="visit" />
-        )}
+        {(control) => <DatePicker {...control} value={visit} onChange={setVisit} name="visit" />}
       </FormField>
       <FormField label="Time">
-        {(control) => <TimeField {...control} locale="en-US" value={time} onChange={setTime} />}
+        {(control) => <TimeField {...control} value={time} onChange={setTime} />}
       </FormField>
       <Fieldset legend="Your stay">
-        <DateRangePicker
-          {...calendar}
-          value={stay}
-          onChange={setStay}
-          endLabels={['From', 'To']}
-          hints={['Choose the first day', 'Choose the last day']}
-        />
+        <DateRangePicker value={stay} onChange={setStay} />
       </Fieldset>
     </Stack>
   );
@@ -64,7 +47,9 @@ export default function Booking() {
 
 值是文本：日期为 `2026-12-22`，时间为 `09:30`，为空或尚未填完整时为 `undefined`。请不要用 `new Date('2026-12-22')` 转成 `Date` 再转回来。那是 UTC 的零点，在美洲还是前一天。
 
-用户看到的样子取决于语言，请看[语言和地区](../languages.md#dates)。
+用户看到的样子取决于 `UiProvider` 的 `locale`，请看[语言和地区](../languages.md#dates)。
+
+加上 `native` 后，`DateField` 和 `TimeField` 会成为浏览器自带的输入框，手机上会显示系统自己的选择器。
 
 <!-- props: DatePicker DateField TimeField DateRangePicker DateRange -->
 
@@ -83,9 +68,6 @@ export default function Appointment() {
   const [day, setDay] = useState<string>();
   return (
     <Calendar
-      locale="en-US"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       min="2026-12-22"
       max="2027-03-31"
@@ -123,8 +105,6 @@ export default function Holidays() {
   return (
     <Calendar
       locale="en-GB"
-      previousLabel="Previous month"
-      nextLabel="Next month"
       today="2026-12-22"
       noteOf={(date) => HOLIDAYS[date]}
       value={day}
@@ -141,4 +121,4 @@ export default function Holidays() {
 - Page Up 和 Page Down：上个月和下个月；同时按 Shift 则为一年
 - Enter 或空格：选择这一天
 
-<!-- translated from: 0e3ccdc9eac3 -->
+<!-- translated from: b2bdb571fde8 -->

@@ -88,7 +88,6 @@ export default function Orders() {
       onSort={setSort}
       selected={selected}
       onSelect={setSelected}
-      selectAllLabel="Choose all"
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
       empty={<Empty>No orders yet.</Empty>}
     />
@@ -96,7 +95,7 @@ export default function Orders() {
 }
 ```
 
-使用 `onSelect` 时，务必用 `selectAllLabel` 和 `selectLabel` 为复选框命名。在其他页选中的行会保留在 `selected` 中。
+使用 `onSelect` 时，务必用 `selectLabel` 为每一行的复选框命名。在其他页选中的行会保留在 `selected` 中。
 
 <!-- props: DataTable Column Sort Table -->
 
@@ -193,17 +192,7 @@ export default function Playlist() {
     { id: 'b', title: 'Rain' },
     { id: 'c', title: 'Harbor' },
   ]);
-  return (
-    <SortableList
-      label="Songs"
-      items={songs}
-      onOrder={setSongs}
-      moveLabel={(title) => `Move ${title}`}
-      upLabel="Up"
-      downLabel="Down"
-      movedText={(title, place, count) => `${title}, ${place} of ${count}`}
-    />
-  );
+  return <SortableList label="Songs" items={songs} onOrder={setSongs} />;
 }
 ```
 
@@ -227,7 +216,6 @@ export default function Filters() {
       label="Filters"
       items={filters}
       onRemove={(id) => setFilters((all) => all.filter((filter) => filter.id !== id))}
-      removeLabel={(title) => `Remove ${title}`}
     />
   );
 }
@@ -261,4 +249,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 8dc8d28eefcd -->
+<!-- translated from: a5201890af02 -->

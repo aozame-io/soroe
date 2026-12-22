@@ -87,14 +87,7 @@ export default function SignUp() {
           hint="8 characters or more"
           error={errors.password}
         >
-          {(control) => (
-            <PasswordField
-              {...control}
-              name="password"
-              autoComplete="new-password"
-              showLabel="Show password"
-            />
-          )}
+          {(control) => <PasswordField {...control} name="password" autoComplete="new-password" />}
         </FormField>
         <Fieldset legend="Terms" error={errors.terms}>
           <Choice type="checkbox" name="terms" checked={accepted} onChange={setAccepted}>
@@ -141,14 +134,7 @@ export function CountryField({ countries }: { countries: ListItem[] }) {
     <>
       <FormField label="Country">
         {(control) => (
-          <ComboBox
-            {...control}
-            items={countries}
-            value={country}
-            onChange={setCountry}
-            openLabel="Show the list"
-            countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
-          />
+          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
         )}
       </FormField>
       <input type="hidden" name="country" value={country?.id ?? ''} />
@@ -201,4 +187,4 @@ export default function Delivery() {
 値、エラー、変わったことの知らせ方が分かるライブラリなら、どれとも組み合わせられます。エラーを `FormField` に、値とハンドラーを入力欄に
 渡してください。部品は、ライブラリが知らないと困るような状態を持ちません。
 
-<!-- translated from: 3133493b3278 -->
+<!-- translated from: 9ba357678a62 -->

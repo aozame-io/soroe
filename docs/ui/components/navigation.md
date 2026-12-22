@@ -94,8 +94,6 @@ export default function Pages() {
   return (
     <Pagination
       label="Pages"
-      previousLabel="Previous page"
-      nextLabel="Next page"
       page={page}
       count={12}
       href={(to) => `?page=${to}`}
@@ -117,7 +115,6 @@ export default function Checkout() {
     <Steps
       label="Checkout"
       current="pay"
-      doneLabel="Done"
       items={[
         { id: 'address', title: 'Address' },
         { id: 'pay', title: 'Payment' },

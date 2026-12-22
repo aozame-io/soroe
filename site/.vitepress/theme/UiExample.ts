@@ -17,13 +17,12 @@ export const UiExample = defineComponent(
     let resized: ResizeObserver | undefined;
 
     onMounted(() => {
-      // 明暗はブラウザーで初めて分かる。後から変わったときは、読み直さずに中の印だけ変える
+      // 明暗はブラウザーで初めて分かる。後から変わったときは、読み直さずに中へ知らせる（site/ui/examples.ts が受け取る）
       src.value = `${withBase(`/${DIR}/`)}?show=${props.show}&theme=${theme()}`;
     });
     onBeforeUnmount(() => resized?.disconnect());
     watch(isDark, () => {
-      const root = frame.value?.contentDocument?.documentElement;
-      if (root !== undefined) root.dataset['soroeTheme'] = theme();
+      frame.value?.contentWindow?.postMessage({ soroeTheme: theme() }, location.origin);
     });
     const onLoad = (): void => {
       const body = frame.value?.contentDocument?.body;
@@ -33,7 +32,6 @@ export const UiExample = defineComponent(
         content.value = body.offsetHeight;
       });
       resized.observe(body);
-      body.ownerDocument.documentElement.dataset['soroeTheme'] = theme();
     };
     return () => {
       const labels = LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;

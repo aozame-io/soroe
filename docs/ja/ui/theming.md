@@ -6,60 +6,88 @@ Soroe UI の色、大きさ、書体は、どれも `--soroe-` で始まる CSS 
 
 ## ライトとダーク {#light-and-dark}
 
-テーマは属性で決めます。何も書かなければライトです。
+テーマはライトです。変えるときは `UiProvider` に `dark` か `system` を渡します。`system` は端末の設定に合わせます。
+中の部品からは `useUi` で変えられます。選んだものは `onChange` で保存します。
 
-```html
-<html data-soroe-theme="dark"></html>
+```tsx file=src/ThemedApp.tsx
+import { SegmentedControl, UiProvider, useUi, type Theme } from '@soroe/ui/react';
+
+const THEMES: { id: Theme; title: string }[] = [
+  { id: 'light', title: 'Light' },
+  { id: 'dark', title: 'Dark' },
+  { id: 'system', title: 'System' },
+];
+const saved = THEMES.find(({ id }) => id === localStorage.getItem('theme'))?.id ?? 'system';
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useUi();
+  return <SegmentedControl label="Theme" items={THEMES} selected={theme} onSelect={setTheme} />;
+}
+
+export function ThemedApp() {
+  return (
+    <UiProvider theme={saved} onChange={({ theme }) => localStorage.setItem('theme', theme)}>
+      <ThemeSwitch />
+    </UiProvider>
+  );
+}
 ```
 
-Soroe UI がシステムの設定に自動で合わせることはありません。ダークテーマがあるかどうかは、アプリにしか分からないからです。合わせる
-ときは、ページが描かれる前に、`<head>` で次を動かします。
+テーマを変えても、部品は描き直しません。CSS 変数だけが変わります。
 
-```html
-<script>
-  const dark = matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => {
-    document.documentElement.dataset.soroeTheme = dark.matches ? 'dark' : 'light';
-  };
-  dark.addEventListener('change', apply);
-  apply();
-</script>
+### サーバーで描くページ {#pages-drawn-on-a-server}
+
+`<html>` 要素にもテーマを書きます。JavaScript が動く前の最初の表示から、正しい色になります。
+
+```tsx nocheck
+<html lang="en" data-soroe-theme={theme}>
+  <body>
+    <UiProvider theme={theme}>{children}</UiProvider>
+  </body>
+</html>
 ```
 
-この属性は、ページの一部にも付けられます。文字の色と背景は外側から受け継がれるので、そこで指定し直します。
+使う人がテーマを選べるなら、サーバーがそれを知っている必要があります。たとえば `onChange` でクッキーに保存します。`system` なら
+何も要りません。
+
+### ページの一部だけ {#a-part-of-the-page}
+
+`UiProvider` の中にもう 1 つ置くと、渡したものだけが変わります。背景は自分で塗ってください。
 
 ```tsx file=src/DarkPart.tsx live
-import { Button, Heading, Stack, Switch } from '@soroe/ui/react';
+import { Button, Heading, Stack, Switch, UiProvider } from '@soroe/ui/react';
 
-const dark = {
+const box = {
   padding: 'var(--soroe-space-xl)',
-  color: 'var(--soroe-text)',
   background: 'var(--soroe-bg)',
   borderRadius: 'var(--soroe-radius-m)',
 };
 
 export default function DarkPart() {
   return (
-    <div data-soroe-theme="dark" style={dark}>
-      <Stack>
-        <Heading level={2}>Always dark</Heading>
-        <Switch defaultChecked>Notifications</Switch>
-        <Stack row>
-          <Button tone="primary">Save</Button>
-          <Button>Cancel</Button>
+    <UiProvider theme="dark">
+      <div style={box}>
+        <Stack>
+          <Heading level={2}>Always dark</Heading>
+          <Switch defaultChecked>Notifications</Switch>
+          <Stack row>
+            <Button tone="primary">Save</Button>
+            <Button>Cancel</Button>
+          </Stack>
         </Stack>
-      </Stack>
-    </div>
+      </div>
+    </UiProvider>
   );
 }
 ```
 
 ## 自分の色を使う {#your-own-colors}
 
-自分の CSS で、ライトとダークの両方の変数を書きます。自分の CSS はレイヤーに入っていないので、こちらが勝ちます。
+自分の CSS に、ライトとダーク、使うなら `system` の変数を書きます。自分の CSS はレイヤーに入っていないので、こちらが勝ちます。
 
 ```css
-:root {
+:root,
+[data-soroe-theme] {
   --soroe-accent: #0f7b4d;
   --soroe-on-accent: #fff;
   --soroe-switch-on: #0f7b4d;
@@ -70,9 +98,17 @@ export default function DarkPart() {
   --soroe-on-accent: #0f1012;
   --soroe-switch-on: #5fd39f;
 }
+
+@media (prefers-color-scheme: dark) {
+  [data-soroe-theme='system'] {
+    --soroe-accent: #5fd39f;
+    --soroe-on-accent: #0f1012;
+    --soroe-switch-on: #5fd39f;
+  }
+}
 ```
 
-必ず両方を書いてください。`:root` だけに書いた値は、ダークテーマの値まで置き換えてしまいます。
+`:root` に書くだけでは足りません。`UiProvider` は自分の要素にテーマを付けるので、そちらの値のほうが近くなるからです。
 
 はじめから入っている色には十分なコントラストがありますが、自分の色にあるとは限りません。乗せる相手の色と比べてください。文字（`--soroe-accent` の上の
 `--soroe-on-accent`、`--soroe-bg` と `--soroe-surface` の上の `--soroe-accent`）は 4.5:1 以上、入力欄やスイッチの縁は 3:1 以上が必要です。Soroe の
@@ -131,4 +167,4 @@ export const WideButton = () => <Button className="full-width">Continue</Button>
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。中の作りの都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 9a202dc08b42 -->
+<!-- translated from: 4d5d0080fe1a -->

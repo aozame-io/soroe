@@ -88,7 +88,6 @@ export default function Orders() {
       onSort={setSort}
       selected={selected}
       onSelect={setSelected}
-      selectAllLabel="Choose all"
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
       empty={<Empty>No orders yet.</Empty>}
     />
@@ -96,7 +95,7 @@ export default function Orders() {
 }
 ```
 
-With `onSelect`, always give the checkboxes names with `selectAllLabel` and `selectLabel`. Rows that were chosen on another page
+With `onSelect`, always give the checkbox of each row a name with `selectLabel`. Rows that were chosen on another page
 stay in `selected`.
 
 <!-- props: DataTable Column Sort Table -->
@@ -195,17 +194,7 @@ export default function Playlist() {
     { id: 'b', title: 'Rain' },
     { id: 'c', title: 'Harbor' },
   ]);
-  return (
-    <SortableList
-      label="Songs"
-      items={songs}
-      onOrder={setSongs}
-      moveLabel={(title) => `Move ${title}`}
-      upLabel="Up"
-      downLabel="Down"
-      movedText={(title, place, count) => `${title}, ${place} of ${count}`}
-    />
-  );
+  return <SortableList label="Songs" items={songs} onOrder={setSongs} />;
 }
 ```
 
@@ -229,7 +218,6 @@ export default function Filters() {
       label="Filters"
       items={filters}
       onRemove={(id) => setFilters((all) => all.filter((filter) => filter.id !== id))}
-      removeLabel={(title) => `Remove ${title}`}
     />
   );
 }

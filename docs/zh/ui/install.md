@@ -28,11 +28,13 @@ import './app.css';
 import Hello from './Hello';
 
 createRoot(document.querySelector('#root')!).render(
-  <UiProvider>
+  <UiProvider locale="en-US">
     <Hello />
   </UiProvider>,
 );
 ```
+
+应用的[语言和地区](./languages.md)以及[主题](./theming.md#light-and-dark)也传给它。不传时，组件使用英文和浅色主题。
 
 样式随组件一起引入：打包工具只会加入你用到的组件的样式。由 Hono 在服务器上绘制页面时，`UiProvider` 会把样式写进页面。
 
@@ -186,4 +188,4 @@ export default app;
 
 渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 832f8178b582 -->
+<!-- translated from: 85bc24a75f39 -->

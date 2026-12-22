@@ -85,7 +85,7 @@ export default function CopyLink() {
   return (
     <Stack row>
       <Code>https://example.com/r/8f2k</Code>
-      <CopyButton text="https://example.com/r/8f2k" label="Copy" copiedLabel="Copied" />
+      <CopyButton text="https://example.com/r/8f2k" />
     </Stack>
   );
 }
@@ -93,4 +93,4 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: 6c09bc5bcb8f -->
+<!-- translated from: 64cd2a24907a -->

@@ -85,7 +85,7 @@ export default function CopyLink() {
   return (
     <Stack row>
       <Code>https://example.com/r/8f2k</Code>
-      <CopyButton text="https://example.com/r/8f2k" label="Copy" copiedLabel="Copied" />
+      <CopyButton text="https://example.com/r/8f2k" />
     </Stack>
   );
 }
