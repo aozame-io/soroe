@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
@@ -58,7 +59,7 @@ function Content({ item, level, open }: TreeRow) {
     <>
       <span style={{ width: `calc(${String(level - 1)} * var(--soroe-space-xl))` }} />
       <span className={cx(s['arrow'], open && s['is-open'])}>
-        {item.children === undefined ? null : <Icon name="chevron" size="s" />}
+        {item.children === undefined ? null : <Icon name={ChevronRightIcon} size="s" />}
       </span>
       {item.icon === undefined ? null : <Icon name={item.icon} />}
       <span>{item.title}</span>

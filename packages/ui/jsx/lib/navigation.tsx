@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CheckIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -97,7 +98,7 @@ export function Steps({ label, items, current, doneLabel }: StepsProps) {
       {items.map(({ id, title }, i) => (
         <li key={id} aria-current={i === at ? 'step' : undefined}>
           <span className={cx(s['step-number'], i < at && s['is-done'])}>
-            {i < at ? <Icon name="check" /> : i + 1}
+            {i < at ? <Icon name={CheckIcon} /> : i + 1}
           </span>
           {title}
           {i < at ? <span className={s['step-done']}>{doneLabel ?? words.done}</span> : null}

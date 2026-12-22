@@ -5,6 +5,7 @@ _在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
 用于一排小工具，如编辑器或预览上方的工具栏。表单或页面的操作请使用放在 [`Stack`](./layout.md#beside-and-below) 中的 [`Button`](./buttons.md)。
 
 ```tsx file=src/PictureTools.tsx live=220
+import { EyeIcon, GridIcon, ZoomInIcon, ZoomOutIcon } from '@soroe/icons/react';
 import { Stack, ToolButton, ToolMenu, ToolSeparator } from '@soroe/ui/react';
 import { useState } from 'react';
 
@@ -16,12 +17,12 @@ export default function PictureTools() {
   return (
     <Stack>
       <Stack row gap="s" role="group" aria-label="Picture tools">
-        <ToolButton icon="zoomOut" label="Zoom out" onClick={() => setZoom(zoom - 10)} />
-        <ToolButton icon="zoomIn" label="Zoom in" onClick={() => setZoom(zoom + 10)} />
+        <ToolButton icon={<ZoomOutIcon />} label="Zoom out" onClick={() => setZoom(zoom - 10)} />
+        <ToolButton icon={<ZoomInIcon />} label="Zoom in" onClick={() => setZoom(zoom + 10)} />
         <ToolSeparator />
-        <ToolButton icon="grid" label="Grid" active={grid} onClick={() => setGrid(!grid)} />
+        <ToolButton icon={<GridIcon />} label="Grid" active={grid} onClick={() => setGrid(!grid)} />
         <ToolMenu
-          icon="eye"
+          icon={<EyeIcon />}
           label="Layers"
           items={[layer('photo', 'Photo'), layer('text', 'Text')]}
           onToggle={(id, on) =>
@@ -45,4 +46,4 @@ Tab 键会停在每个工具上。工具很多时，对使用键盘的人来说�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 9d625846c65c -->
+<!-- translated from: 1c20a1c14b08 -->

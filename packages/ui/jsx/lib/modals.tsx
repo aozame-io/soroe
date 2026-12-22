@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CloseIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -22,7 +23,7 @@ export function Drawer({ side = 'end', closeLabel, className, children, ...props
   return (
     <Dialog {...props} className={cx(s['drawer'], side === 'start' && s['is-start'], className)}>
       <span className={s['close']}>
-        <IconButton icon="close" label={closeLabel ?? words.close} {...closes} />
+        <IconButton icon={<CloseIcon />} label={closeLabel ?? words.close} {...closes} />
       </span>
       {children}
     </Dialog>

@@ -7,24 +7,11 @@ import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
 
+import { buildIcons, FRAMEWORKS, type Framework } from './build';
 import { listIcons, picture } from './list';
 import own from './package.json' with { type: 'json' };
 
 const HERE = import.meta.dir;
-const FRAMEWORKS = ['preact', 'react', 'hono'] as const;
-type Framework = (typeof FRAMEWORKS)[number];
-
-async function script(framework: Framework): Promise<string> {
-  const { outputs } = await Bun.build({
-    entrypoints: [join(HERE, 'src/icons.ts')],
-    conditions: [framework],
-    external: FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
-  });
-  const [js] = outputs;
-  if (js === undefined) throw new Error(`nothing was built for ${framework}`);
-  return js.text();
-}
-
 /** The types, with the picture of each icon in its comment: editors show it. */
 async function declarations(framework: Framework, temp: string): Promise<string> {
   const config = join(temp, `${framework}.json`);
@@ -68,13 +55,13 @@ async function declarations(framework: Framework, temp: string): Promise<string>
 }
 
 export async function packIcons(outdir: string): Promise<void> {
+  await buildIcons(outdir);
   // Not there until something is installed for this package alone
   await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
     for (const framework of FRAMEWORKS) {
       // oxlint-disable no-await-in-loop -- 型の生成は同期の重い処理なので、並べても速くならない
-      await Bun.write(join(outdir, `${framework}.js`), await script(framework));
       await Bun.write(join(outdir, `${framework}.d.ts`), await declarations(framework, temp));
       // oxlint-enable no-await-in-loop
     }

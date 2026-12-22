@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronDownIcon } from '#icons';
 import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
@@ -74,7 +75,7 @@ function Field<T extends ListItem>(
         />
         <IconButton
           className={s['toggle']}
-          icon="chevron"
+          icon={<ChevronDownIcon />}
           label={openLabel}
           tabIndex={-1}
           disabled={disabled}

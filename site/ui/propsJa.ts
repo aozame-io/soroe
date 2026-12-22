@@ -9,8 +9,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
     '開く `Dialog` の id。ブラウザーが開くので、クライアントの JavaScript が無くても動きます。',
   'The id of a `Dialog` to close, in the same way.': '閉じる `Dialog` の id。仕組みは同じです。',
-  'A built-in icon by name, an icon of any other set (`<Star />`), or `{ svg }`: SVG markup for a 16×16 view box.':
-    '名前で選ぶ組み込みのアイコンか、ほかのセットのアイコン（`<Star />`）、または `{ svg }`。`{ svg }` は 16×16 の枠に描いた SVG の中身です。',
+  'An icon of `@soroe/icons` or of any other set: `<SearchIcon />`.':
+    '`@soroe/icons` か、ほかのアイコン集のアイコン。例: `<SearchIcon />`。',
   'The accessible name and the tooltip.': 'アクセシブルな名前とツールチップ。',
   'What the `opens` and `closes` of a `Button` name.':
     '`Button` の `opens` と `closes` に書く名前。',
@@ -27,9 +27,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Marks a value that cannot be used, for the eye and for screen readers.':
     '使えない値の印を付けます。目で見ても、読み上げソフトでも分かります。',
   'For JSON and the like: a fixed-width font.': 'JSON などのため。等幅の書体になります。',
-  'A built-in icon, or one of another set: `name={<Star />}`. It gets the size and the color of ours.':
-    '組み込みのアイコンか、ほかのセットのアイコン。例: `name={<Star />}`。大きさと色はこちらに合わせます。',
-  'The sizes are tokens (`--soroe-icon-*`).': '大きさはトークンです（`--soroe-icon-*`）。',
   'Makes it a toggle, with a check mark while it is on.':
     'オンとオフの項目にします。オンの間はチェックの印が付きます。',
   'The shortcut, already formatted for the platform.':

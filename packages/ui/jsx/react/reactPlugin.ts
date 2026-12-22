@@ -12,6 +12,9 @@ const plugin: BunPlugin = {
           ? join(import.meta.dir, '../runtime.react.ts')
           : await Bun.resolve(path.replace('#jsx', 'react'), import.meta.dir),
     }));
+    build.onResolve({ filter: /^#icon-names$/u }, () => ({
+      path: join(import.meta.dir, '../iconNames.library.ts'),
+    }));
     build.onResolve({ filter: /^#icon-runtime$/u }, () => ({
       path: join(import.meta.dir, '../../../icons/src/runtime.react.ts'),
     }));

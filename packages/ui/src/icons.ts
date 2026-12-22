@@ -3,6 +3,10 @@ import { cx } from './dom';
 
 import s from './icons.module.css';
 
+/** The two that the list of a select draws by itself, without the drawings of all others. */
+export const CHECK = '<path d="m3 8.5 3 3 7-7"/>';
+export const CHEVRON = '<path d="m6 4 4 4-4 4"/>';
+
 const ICONS = {
   search: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/>',
   zoomIn: '<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/>',
@@ -27,7 +31,7 @@ const ICONS = {
   turn: '<ellipse cx="8" cy="8" rx="6.5" ry="2.8"/><path d="M8 1.5c1.6 0 2.8 2.9 2.8 6.5S9.6 14.5 8 14.5 5.2 11.6 5.2 8 6.4 1.5 8 1.5Z"/>',
   angle: '<path d="M3 2.5v11h11M3 8a5.5 5.5 0 0 1 5.5 5.5M3 13.5l8-8"/>',
   undo: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7"/>',
-  chevron: '<path d="m6 4 4 4-4 4"/>',
+  chevron: CHEVRON,
   chevrons: '<path d="m3.5 4 4 4-4 4M8.5 4l4 4-4 4"/>',
   up: '<path d="m4 10 4-4 4 4"/>',
   play: '<path d="M4.5 2.8v10.4L13 8Z"/>',
@@ -64,7 +68,7 @@ const ICONS = {
   editor: '<path d="m10.5 2.5 3 3-8 8h-3v-3z"/><path d="m9 4 3 3"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',
   minus: '<path d="M3 8h10"/>',
-  check: '<path d="m3 8.5 3 3 7-7"/>',
+  check: CHECK,
   pass: '<circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.8 1.8 3.2-3.5"/>',
   fail: '<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>',
   info: '<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.4M8 5.1v.1"/>',
@@ -92,7 +96,11 @@ export type IconRef = IconName | { svg: string };
 /** The sizes are tokens (`--soroe-icon-*`). */
 export type IconSize = 's' | 'm' | 'l';
 
-export function icon(name: IconRef, size: IconSize = 'm'): SVGSVGElement {
+export const icon = (name: IconRef, size?: IconSize): SVGSVGElement =>
+  drawIcon(iconPaths(name), size);
+
+/** An icon from what is inside its `<svg>`. */
+export function drawIcon(markup: string, size: IconSize = 'm'): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   const attrs: Record<string, string> = {
     class: cx(s['icon'], s[`is-${size}`]) ?? '',
@@ -105,6 +113,6 @@ export function icon(name: IconRef, size: IconSize = 'm'): SVGSVGElement {
     'aria-hidden': 'true',
   };
   for (const [k, v] of Object.entries(attrs)) svg.setAttribute(k, v);
-  svg.innerHTML = iconPaths(name);
+  svg.innerHTML = markup;
   return svg;
 }

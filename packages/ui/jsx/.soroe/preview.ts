@@ -11,6 +11,18 @@ const preview: Preview = {
     // 24px targets are in WCAG 2.2 AA; axe leaves that rule off
     a11y: { test: 'error', rules: { 'target-size': { enabled: true } } },
     controls: { expanded: true },
+    // English, and with it the words of `UiProvider`: the play functions look for them
+    i18n: {
+      defaultLocale: 'en-US',
+      locales: {
+        'en-US': 'English',
+        'ja-JP': '日本語',
+        'zh-CN': '简体中文',
+        'de-DE': 'Deutsch',
+        'ar-EG': 'العربية',
+        'th-TH': 'ไทย',
+      },
+    },
   },
   decorators: [withSurface],
 };

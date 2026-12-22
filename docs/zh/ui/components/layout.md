@@ -73,28 +73,6 @@ export default function Products() {
 
 ## 图标 {#icons}
 
-```tsx file=src/Icons.tsx live
-import { Icon, Stack } from '@soroe/ui/react';
+图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-const heart = {
-  svg: '<path d="M8 13.5 2.7 8.3a3.2 3.2 0 0 1 4.5-4.5l.8.8.8-.8a3.2 3.2 0 0 1 4.5 4.5Z"/>',
-};
-
-export default function Icons() {
-  return (
-    <Stack row>
-      <Icon name="search" />
-      <Icon name="cog" size="l" />
-      <Icon name={heart} />
-    </Stack>
-  );
-}
-```
-
-- 图标的颜色与周围文字相同，对屏幕阅读器没有名称。名称来自旁边的文字，或 `IconButton` 的 `label`
-- 要使用自己的图标，请传入 `{ svg }`：16×16 的 `<svg>` 内部的内容，用线条绘制。它会原样进入页面，所以绝不要放入来自用户的内容
-- 所有内置图标都在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中。它们是为 Soroe 的界面绘制的，所以缺少许多常见图标
-
-<!-- props: Icon -->
-
-<!-- translated from: 8841458dfc02 -->
+<!-- translated from: cae1108c6b91 -->

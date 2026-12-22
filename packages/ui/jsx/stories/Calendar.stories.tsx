@@ -21,7 +21,6 @@ const meta: Meta<CalendarProps> = {
   title: '部品/Calendar',
   component: Calendar,
   args: {
-    locale: 'en',
     today: '2026-12-22',
     value: '2026-12-10',
   },

@@ -151,9 +151,13 @@ export async function buildUi(outdir: string): Promise<void> {
     });
   // The components have hooks and handlers: in a React framework with server components, they are for
   // the browser. A plain function (`todayIn`) stays one that a server component can call.
-  const components = new Set(
-    sources.filter((path) => path.endsWith('.tsx')).map((path) => `${basename(path, '.tsx')}.js`),
-  );
+  // The words have functions in them, which a server component may only hand on by reference.
+  const components = new Set([
+    ...sources
+      .filter((path) => path.endsWith('.tsx'))
+      .map((path) => `${basename(path, '.tsx')}.js`),
+    'words.js',
+  ]);
   const marked = (framework: Framework, name: string, js: string): string =>
     framework === 'react' && components.has(name) ? `'use client';\n${js}` : js;
   await Promise.all([

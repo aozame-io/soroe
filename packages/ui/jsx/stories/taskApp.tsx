@@ -1,4 +1,6 @@
 /** @jsxImportSource #jsx */
+import { CheckIcon, CloseIcon, ResetIcon } from '@soroe/icons';
+
 import { useState } from '#jsx';
 
 import {
@@ -112,7 +114,7 @@ function TaskTable({ tasks, onToggle }: { tasks: Task[]; onToggle: (id: number) 
             </td>
             <td>
               <IconButton
-                icon={done ? 'reset' : 'check'}
+                icon={done ? <ResetIcon /> : <CheckIcon />}
                 label={done ? `Reopen: ${title}` : `Finish: ${title}`}
                 onClick={() => onToggle(id)}
               />
@@ -173,7 +175,7 @@ export function TaskApp() {
         {said === '' ? null : (
           <Notice
             tone="success"
-            actions={<IconButton icon="close" label="Close" onClick={() => setSaid('')} />}
+            actions={<IconButton icon={<CloseIcon />} label="Close" onClick={() => setSaid('')} />}
           >
             {said}
           </Notice>

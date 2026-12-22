@@ -75,30 +75,6 @@ export default function Products() {
 
 ## アイコン {#icons}
 
-```tsx file=src/Icons.tsx live
-import { Icon, Stack } from '@soroe/ui/react';
+アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と、部品での使い方は[アイコン](../icons.md)を見てください。
 
-const heart = {
-  svg: '<path d="M8 13.5 2.7 8.3a3.2 3.2 0 0 1 4.5-4.5l.8.8.8-.8a3.2 3.2 0 0 1 4.5 4.5Z"/>',
-};
-
-export default function Icons() {
-  return (
-    <Stack row>
-      <Icon name="search" />
-      <Icon name="cog" size="l" />
-      <Icon name={heart} />
-    </Stack>
-  );
-}
-```
-
-- アイコンは周りの文字と同じ色になり、読み上げソフトには名前がありません。隣の文字か、`IconButton` の `label` が名前になります
-- 自分のアイコンは `{ svg }` で渡します。16×16 の `<svg>` の中身を、線で描いたものです。そのままページに入るので、使う人が書いた
-  ものは絶対に入れないでください
-- 入っているアイコンは、すべて [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)で見られます。Soroe の画面のために描いたものなので、
-  よくあるアイコンでも無いものが多くあります
-
-<!-- props: Icon -->
-
-<!-- translated from: 8841458dfc02 -->
+<!-- translated from: cae1108c6b91 -->

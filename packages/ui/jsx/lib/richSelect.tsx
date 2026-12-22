@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -116,7 +117,7 @@ export function RichSelect(props: RichSelectProps) {
         {chosen?.icon === undefined ? null : <Icon name={chosen.icon} />}
         <span className={s['value']}>{chosen?.title ?? placeholder}</span>
         <span className={s['arrow']}>
-          <Icon name="chevron" size="s" />
+          <Icon name={ChevronRightIcon} size="s" />
         </span>
       </button>
       {name === undefined ? null : <input type="hidden" name={name} value={value ?? ''} />}

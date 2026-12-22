@@ -1,20 +1,20 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CircleCheckIcon, CircleXIcon, InfoIcon, WarningIcon, type Icon as Drawing } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
-import type { IconName } from '../../src/icons';
 import { Icon } from '../icon';
 
 import s from './notice.module.css';
 
 export type NoticeTone = 'info' | 'success' | 'warning' | 'danger';
 
-const ICONS: Record<NoticeTone, IconName> = {
-  info: 'info',
-  success: 'pass',
-  warning: 'warn',
-  danger: 'fail',
+const ICONS: Record<NoticeTone, Drawing> = {
+  info: InfoIcon,
+  success: CircleCheckIcon,
+  warning: WarningIcon,
+  danger: CircleXIcon,
 };
 
 export type NoticeProps = {

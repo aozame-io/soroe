@@ -48,6 +48,6 @@ _在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
 
 ## 组织页面 {#arrange-the-page}
 
-- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`、`Icon`：[布局](./layout.md)
+- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: dfca41ed3abd -->
+<!-- translated from: c82da1b006bf -->

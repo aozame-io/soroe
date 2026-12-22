@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronDownIcon, ChevronUpIcon, GripIcon } from '#icons';
 import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -29,8 +30,6 @@ export type SortableListProps<T extends { id: string; title: string }> = {
   /** What shows of an item. Else its title. */
   children?: (item: T) => ReactNode;
 };
-
-const HANDLE = { svg: '<path d="M6 3.5v.01M10 3.5v.01M6 8v.01M10 8v.01M6 12.5v.01M10 12.5v.01"/>' };
 
 /**
  * Items that the user puts in order: by dragging a handle, with the arrow keys on it, or, after a
@@ -118,7 +117,7 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
             >
               <IconButton
                 className={s['handle']}
-                icon={HANDLE}
+                icon={<GripIcon />}
                 label={moveLabel(title)}
                 aria-pressed={ariaBool(picked === id)}
                 onClick={() => {
@@ -132,14 +131,13 @@ export function SortableList<T extends { id: string; title: string }>(props: Sor
               {picked === id ? (
                 <span className={s['buttons']}>
                   <IconButton
-                    icon="up"
+                    icon={<ChevronUpIcon />}
                     label={upLabel}
                     aria-disabled={at === 0 ? 'true' : undefined}
                     onClick={() => move(at, at - 1)}
                   />
                   <IconButton
-                    className={s['down']}
-                    icon="up"
+                    icon={<ChevronDownIcon />}
                     label={downLabel}
                     aria-disabled={isLast ? 'true' : undefined}
                     onClick={() => move(at, at + 1)}

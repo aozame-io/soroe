@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CheckIcon } from '#icons';
 import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -59,7 +60,7 @@ export function Options<T extends ListItem>({
           {item.description === undefined ? null : <small>{item.description}</small>}
         </span>
         {after?.(item)}
-        <span className={s['check']}>{isSelected ? <Icon name="check" /> : null}</span>
+        <span className={s['check']}>{isSelected ? <Icon name={CheckIcon} /> : null}</span>
       </div>
     );
   };

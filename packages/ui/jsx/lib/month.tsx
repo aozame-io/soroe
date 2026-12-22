@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronLeftIcon, ChevronRightIcon } from '#icons';
 import { useEffect, useId, useRef, useState } from '#jsx';
 
 import { cx } from '../../src/dom';
@@ -132,7 +133,7 @@ export function Month(props: MonthProps & OwnProps) {
       <div className={s['head']}>
         <IconButton
           className={s['previous']}
-          icon="chevron"
+          icon={<ChevronLeftIcon />}
           label={props.previousLabel ?? words.previousMonth}
           aria-disabled={isLast(-1) ? 'true' : undefined}
           onClick={() => turn(-1)}
@@ -142,7 +143,7 @@ export function Month(props: MonthProps & OwnProps) {
         </span>
         <IconButton
           className={s['next']}
-          icon="chevron"
+          icon={<ChevronRightIcon />}
           label={props.nextLabel ?? words.nextMonth}
           aria-disabled={isLast(1) ? 'true' : undefined}
           onClick={() => turn(1)}

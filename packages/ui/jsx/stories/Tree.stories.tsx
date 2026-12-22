@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { ComponentIcon, FileIcon, FileTextIcon, FolderIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 
@@ -10,19 +11,19 @@ const FILES: TreeItem[] = [
   {
     id: 'src',
     title: 'src',
-    icon: 'folder',
+    icon: <FolderIcon />,
     children: [
       {
         id: 'src/jsx',
         title: 'jsx',
-        icon: 'folder',
-        children: [{ id: 'src/jsx/button', title: 'button.tsx', icon: 'story' }],
+        icon: <FolderIcon />,
+        children: [{ id: 'src/jsx/button', title: 'button.tsx', icon: <FileIcon /> }],
       },
-      { id: 'src/keys', title: 'keys.ts', icon: 'story' },
+      { id: 'src/keys', title: 'keys.ts', icon: <FileIcon /> },
     ],
   },
-  { id: 'docs', title: 'docs', icon: 'folder', children: [] },
-  { id: 'readme', title: 'README.md', icon: 'docs' },
+  { id: 'docs', title: 'docs', icon: <FolderIcon />, children: [] },
+  { id: 'readme', title: 'README.md', icon: <FileTextIcon /> },
 ];
 
 /**
@@ -104,11 +105,11 @@ export const OwnContent: StoryObj<TreeProps> = {
 const MANY: TreeItem[] = Array.from({ length: 500 }, (_, i) => ({
   id: `c${String(i)}`,
   title: `Component ${String(i)}`,
-  icon: 'component',
+  icon: <ComponentIcon />,
   children: Array.from({ length: 10 }, (__, k) => ({
     id: `c${String(i)}-${String(k)}`,
     title: `Story ${String(i)}.${String(k)}`,
-    icon: 'story',
+    icon: <FileIcon />,
   })),
 }));
 

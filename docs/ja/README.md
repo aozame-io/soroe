@@ -134,6 +134,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [インストール](./ui/install.md)
 - [テーマ](./ui/theming.md)
 - [フォーム](./ui/forms.md)
+- [アイコン](./ui/icons.md)
 - [言語と国](./ui/languages.md)
 - [アクセシビリティ](./ui/accessibility.md)
 - [部品の一覧](./ui/components/index.md): [ボタン](./ui/components/buttons.md)、
@@ -166,4 +167,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 95167cf2fa50 -->
+<!-- translated from: c94c7001c783 -->

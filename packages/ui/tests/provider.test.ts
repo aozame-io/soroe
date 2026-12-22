@@ -61,6 +61,16 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     if (framework !== 'hono') expect(await drawn()).toBe(times);
   });
 
+  test('an app changes the colors as the guide says, in the provider too', async () => {
+    await pages.load(framework);
+    await pages.read('#ui');
+    await run(
+      `document.head.append(Object.assign(document.createElement('style'), {
+        textContent: ':root, [data-soroe-theme] { --soroe-text: rgb(1, 2, 3) }' }))`,
+    );
+    expect(await look('#provider p', 'color')).toBe('rgb(1, 2, 3)');
+  });
+
   test('an icon of another set is as large as ours, and in the color of the text', async () => {
     await pages.load(framework);
     await pages.read('#ui');
@@ -71,8 +81,12 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
           getComputedStyle(shape.closest('svg')).width + ' ' + getComputedStyle(shape).stroke)`,
       );
     const theirs = await icons('#theirs path[d="M4 12h16"]');
-    expect(theirs).toEqual(await icons('#ours rect[x="5"]'));
-    expect(theirs).toHaveLength(12);
+    expect(theirs).toEqual(
+      await icons(
+        '#ours path[d="M6 5h6.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1ZM3 10.5V2.5h8"]',
+      ),
+    );
+    expect(theirs).toHaveLength(11);
     expect(theirs.every((shown) => /^1\d(\.\d+)?px rgb/u.test(shown))).toBe(true);
   });
 });
