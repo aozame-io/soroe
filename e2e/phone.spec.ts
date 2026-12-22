@@ -1,0 +1,88 @@
+/** 指で使う画面（スマホの縦・横とタブレット）。大きさと、指で押せるかを見る。 */
+import { devices } from '@playwright/test';
+
+import { expect, test } from './fixtures';
+import { part } from './part';
+import { urlOf } from './servers';
+
+const STORY = '?path=/story/components-button--primary';
+/** 指で狙える大きさ（px）。WCAG 2.2 AA の 24px より広く取る */
+const FINGER = 32;
+
+const { viewport, userAgent, hasTouch, isMobile } = devices['iPhone 13'];
+test.use({ viewport, userAgent, hasTouch, isMobile });
+
+test('should show the story first, and open the panel and the sidebar from the bottom', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
+  await expect(catalog.previewRoot()).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Addons' });
+  const bar = page.getByRole('region', { name: 'Navigation' });
+  await expect(panel).toBeHidden();
+  await bar.getByRole('button', { name: /^Toggle addons panel/u }).tap();
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await expect(bar).toBeInViewport({ ratio: 1 });
+
+  await bar.getByRole('button', { name: 'Button / Primary: Show sidebar' }).tap();
+  const danger = catalog.sidebarItem('components-button--danger');
+  const row = await danger.boundingBox();
+  expect(row?.height).toBeGreaterThanOrEqual(FINGER);
+  await danger.tap();
+  await expect(page.locator(part('sidebar'))).toBeHidden();
+  await expect(bar.getByRole('button', { name: /^Button \/ Danger/u })).toBeVisible();
+});
+
+test('should drag the panel by a finger next to its thin edge', async ({ catalog }) => {
+  const { page } = catalog;
+  await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
+  await page.getByRole('button', { name: /^Toggle addons panel/u }).tap();
+  const panel = page.getByRole('region', { name: 'Addons' });
+  const before = await panel.boundingBox();
+  if (before === null) throw new Error('no panel');
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number): Promise<unknown> =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: y === undefined ? [] : [{ x: 200, y }],
+    });
+  await touch('touchStart', before.y - 14);
+  await touch('touchMove', before.y - 60);
+  await touch('touchMove', before.y - 100);
+  await touch('touchEnd');
+  const after = await panel.boundingBox();
+  expect(after?.height).toBeGreaterThan(before.height + 60);
+});
+
+test('should not make Safari zoom into the fields, and give fingers room', async ({ catalog }) => {
+  const { page } = catalog;
+  await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
+  await page.getByRole('button', { name: /^Toggle addons panel/u }).tap();
+  const field = page.getByRole('region', { name: 'Addons' }).getByRole('textbox').first();
+  await expect(field).toHaveCSS('font-size', '16px');
+  const small = await page
+    .locator('button:visible')
+    .evaluateAll(
+      (all, min) =>
+        all
+          .filter((el) => el.getBoundingClientRect().height < min)
+          .map((el) => el.ariaLabel ?? el.textContent),
+      FINGER,
+    );
+  expect(small).toEqual([]);
+});
+
+test.describe('on its side', () => {
+  test.use({ viewport: { width: 844, height: 342 } });
+
+  test('should put the panel beside the canvas', async ({ catalog }) => {
+    const { page } = catalog;
+    await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
+    await page.getByRole('button', { name: /^Toggle addons panel/u }).tap();
+    const panel = await page.getByRole('region', { name: 'Addons' }).boundingBox();
+    const canvas = await catalog.iframe().boundingBox();
+    expect(panel?.x).toBeGreaterThan((canvas?.x ?? 0) + (canvas?.width ?? 0));
+    expect(canvas?.height).toBeGreaterThan(200);
+  });
+});

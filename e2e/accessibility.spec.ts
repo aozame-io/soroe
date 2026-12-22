@@ -129,7 +129,11 @@ test('the sidebar over a narrow window should have no WCAG 2.2 AA violation', as
 }) => {
   await catalog.open('react', STORY);
   await catalog.page.setViewportSize({ width: 320, height: 640 });
-  await catalog.toolbar().getByRole('button').first().click();
+  // first the story with the bar at the bottom, and the panel open
+  const bar = catalog.page.getByRole('region', { name: 'Navigation' });
+  await bar.getByRole('button', { name: /^Toggle addons panel/u }).click();
+  expect(await violations(catalog.page)).toEqual([]);
+  await bar.getByRole('button', { name: /: Show sidebar$/u }).click();
   await expect(catalog.search()).toBeVisible();
   expect(await violations(catalog.page)).toEqual([]);
 });

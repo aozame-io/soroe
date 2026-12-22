@@ -192,6 +192,7 @@ export const ja = {
   Grayscale: 'グレースケール',
   'Hide accessibility test result highlights': 'アクセシビリティのチェック結果の強調表示をやめる',
   'Hide addon panel': 'アドオンパネルを隠す',
+  'Hide sidebar': 'サイドバーを隠す',
   'Highlight elements with accessibility test results':
     'アクセシビリティのチェックで見つかった要素を強調表示',
   'How to declare languages': '言語を登録する方法',
@@ -225,6 +226,7 @@ export const ja = {
   'Move addon panel to right': 'アドオンパネルを右に移動',
   Name: '名前',
   Navigate: '画面遷移',
+  Navigation: 'ナビゲーション',
   New: '新規',
   'New route matches': '新しく一致したルート',
   'Newly added stories': '新しく追加されたストーリー',

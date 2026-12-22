@@ -30,6 +30,8 @@ npm view @soroe/soroe dist-tags
 - [端末の角度](./essentials/viewport.md#angle): 枠を付けた端末を、ドラッグで好きな角度に変えて見る
 - Measure の[ルーラー](./essentials/measure-and-outline.md#rulers)。ドラッグでの計測、2 つの要素の間の距離、ガイド線
 - [カラーピッカー](./essentials/color-picker.md)。同じ色の CSS 変数とコントラストも出ます
+- [スマートフォンとタブレット](./get-started/browse-stories.md#phones-and-tablets)で使いやすくなりました。画面の下のバーから
+  サイドバーとアドオンパネルを開けて、タッチ画面ではボタンが大きくなります
 - カタログの操作がすべて[キーボード](./get-started/browse-stories.md)だけでできます。サイドバーの矢印キーから、
   [ハイライトした要素](./essentials/highlight.md)のメニューまで
 - MDX の[ほかのページへのリンク](./writing-docs/mdx.md#links-to-other-pages)。`?path=/docs/…` の形で書きます
@@ -133,4 +135,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 66fa3e077541 -->
+<!-- translated from: 2674faf21e7c -->

@@ -6,13 +6,14 @@ import { viewportSize } from '../addons';
 import { t } from '../i18n';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
-import { isNarrow, storeSidebarOpen } from './narrow';
+import { hasBottomBar, isNarrow, storeOpen } from './narrow';
 import { syncNavValue } from './navSize';
-import { syncPanelValue } from './panelSize';
+import { onRight, syncPanelValue } from './panelSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
 import {
   app as root,
+  bottomBar,
   main as mainEl,
   panel,
   renderBrand,
@@ -113,12 +114,15 @@ export function shownParts(): { sidebar: boolean; panel: boolean; toolbar: boole
 /** After the part with the focus was hidden: on to the button that shows it again. */
 function rescueFocus(from: Element | null, shown: ReturnType<typeof shownParts>): void {
   if (!shown.sidebar && sidebar.contains(from)) {
-    const [button] = toolbar.querySelectorAll('button');
-    if (showSidebar.checkVisibility()) showSidebar.focus();
+    const bar = hasBottomBar();
+    const [button] = (bar ? bottomBar : toolbar).querySelectorAll('button');
+    if (!bar && showSidebar.checkVisibility()) showSidebar.focus();
     else button?.focus();
   }
   if (!shown.panel && panel.contains(from))
-    toolbar.querySelector<HTMLElement>(`[aria-label^="${t('Toggle addons panel')}"]`)?.focus();
+    mainEl.parentElement
+      ?.querySelector<HTMLElement>(`button[aria-label^="${t('Toggle addons panel')}"]`)
+      ?.focus();
 }
 
 export function applyLayout(app: App): void {
@@ -127,7 +131,9 @@ export function applyLayout(app: App): void {
   toggleClass(root, s['no-sidebar'], !shown.sidebar);
   toggleClass(root, s['no-panel'], !shown.panel);
   toggleClass(root, s['no-toolbar'], !shown.toolbar);
-  toggleClass(root, s['panel-right'], state.panelPosition === 'right');
+  toggleClass(root, s['panel-right'], onRight());
+  toggleClass(root, s['is-narrow'], isNarrow());
+  toggleClass(root, s['has-bottom-bar'], hasBottomBar());
   // Its button is hidden by the config; full screen keeps the canvas clear all the same
   const noButton = getConfig().toolbar?.['sidebar']?.hidden === true;
   toggleClass(root, s['no-sidebar-tool'], noButton && !state.fullscreen);
@@ -137,7 +143,7 @@ export function applyLayout(app: App): void {
   // shell.module.css shows it only where no toolbar button does the same
   showSidebar.hidden = shown.sidebar || !allowed;
   // In a narrow window the sidebar lies over the rest, which would hide what has the focus there
-  for (const el of [mainEl, root.querySelector<HTMLElement>(`.${s['page']}`)])
+  for (const el of [mainEl, bottomBar, root.querySelector<HTMLElement>(`.${s['page']}`)])
     if (el !== null) el.inert = shown.sidebar && isNarrow();
   syncNavValue();
   syncPanelValue();
@@ -163,7 +169,7 @@ export function toggleSidebar(app: App): void {
   // Full screen hides the sidebar whatever its own state is: showing it leaves full screen
   state.sidebarOpen = state.fullscreen || !state.sidebarOpen;
   state.fullscreen = false;
-  storeSidebarOpen();
+  storeOpen('sidebarOpen');
   applyLayout(app);
 }
 
@@ -175,7 +181,7 @@ export function revealSidebar(app: App): void {
 
 export function togglePanel(app: App): void {
   state.panelOpen = !state.panelOpen;
-  store.set('panelOpen', state.panelOpen);
+  storeOpen('panelOpen');
   applyLayout(app);
 }
 
@@ -194,7 +200,7 @@ export function togglePanelPosition(app: App): void {
   state.panelPosition = state.panelPosition === 'bottom' ? 'right' : 'bottom';
   store.set('panelPosition', state.panelPosition);
   state.panelOpen = true;
-  store.set('panelOpen', true);
+  storeOpen('panelOpen');
   applyLayout(app);
 }
 

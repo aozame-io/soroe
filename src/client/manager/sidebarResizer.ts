@@ -8,7 +8,7 @@ import { toggleClass } from '#ui';
 
 import type { App } from './app';
 import { applyLayout, revealSidebar } from './layout';
-import { storeSidebarOpen } from './narrow';
+import { storeOpen } from './narrow';
 import { DEFAULT_NAV, maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
 import { getConfig } from './registry';
 import { state, store } from './state';
@@ -31,7 +31,7 @@ function setOpen(app: App, open: boolean): void {
 
 function save(): void {
   store.set('navSize', navWidth());
-  storeSidebarOpen();
+  storeOpen('sidebarOpen');
 }
 
 function dragTo(app: App, x: number): void {

@@ -172,7 +172,6 @@ globalThis.addEventListener('popstate', () => {
 listenToSearch(app);
 listenToResizer();
 listenToTreeKeys();
-listenToNarrow(app);
 listenToSidebarResizer(app);
 listenToViewport(app);
 
@@ -248,6 +247,7 @@ async function startUi(): Promise<void> {
   labelUi();
   keepTabsInRow();
   installSidebarMenu(app);
+  listenToNarrow(app);
   renderTagFilter = installTagFilter(app);
   registerSettings(app);
   registerReview(app);
