@@ -47,6 +47,7 @@ function Card({ entry, id, onOpen }: CardProps) {
   const label = t('Review story {name}', { name });
   return (
     <div class={s['review-cell']}>
+      {/* oxlint-disable-next-line react/forbid-elements -- ストーリーの縮小表示を丸ごと押せるようにするもので、ボタンの見た目や高さは要らない */}
       <button
         type="button"
         class={s['review-card']}

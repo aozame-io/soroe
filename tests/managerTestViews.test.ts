@@ -63,7 +63,9 @@ test('the title, the time and the buttons of a run', async () => {
     draw(TestView, { app, scope });
   };
   const said = (): string[] =>
-    ['.soroe-test-title', '.soroe-test-description'].map((sel) => one(sel).textContent);
+    ['.soroe-test-title', '.soroe-test-description, [data-key="error"]'].map(
+      (sel) => one(sel).textContent,
+    );
   const labels = (): string[] => all('label').map((el) => el.textContent);
   const run = { success: 1, error: 0, total: 1, finishedAt: Date.now() };
 

@@ -7,7 +7,7 @@
  */
 import { useRef, useState } from '#preact';
 import { cx } from '#ui';
-import { Button } from '#ui/jsx';
+import { Button, TextField } from '#ui/jsx';
 
 import { t } from '../i18n';
 import { registry } from './registry';
@@ -44,8 +44,8 @@ function FixedRow({ command }: { command: Command }) {
   return (
     <div class={s['shortcut-row']}>
       <span>{command.label}</span>
-      <input
-        class={s['shortcut-input']}
+      <TextField
+        className={s['shortcut-input']}
         aria-label={command.label}
         aria-disabled="true"
         title={t('This shortcut cannot be changed.')}
@@ -92,10 +92,10 @@ function Row({ command, all }: { command: Command; all: Command[] }) {
   return (
     <div class={s['shortcut-row']}>
       <span>{label}</span>
-      <input
-        class={cx(s['shortcut-input'], mark === 'error' && s['is-error'])}
+      <TextField
+        className={s['shortcut-input']}
+        invalid={mark === 'error'}
         aria-label={label}
-        aria-invalid={mark === 'error' ? 'true' : 'false'}
         aria-describedby={mark === 'error' ? errorId : undefined}
         value={typed ?? keysLabel(keysOf(id, defaults))}
         placeholder={t('Type keys')}

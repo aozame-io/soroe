@@ -89,7 +89,7 @@ describe('settings pages', () => {
     key('b', { code: 'KeyB', altKey: true }, panel);
     await flush();
     expect(panel.getAttribute('aria-invalid')).toBe('true');
-    expect(panel.classList.contains('is-error')).toBe(true);
+    expect(panel.classList.contains('is-invalid')).toBe(true);
     panel.dispatchEvent(new Event('blur'));
     await flush();
     expect(panel.value).toBe('Alt A');

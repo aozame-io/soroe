@@ -946,6 +946,33 @@
       }
     },
     {
+      // **Soroe 自身の画面は Soroe UI の部品で作る**（packages/ui）。素の要素は、見た目・フォーカス・指で押せる
+      // 大きさがそろわず、直すたびに漏れる。部品で足りないときは部品を広げる。どうしても素の要素が要る所
+      // （サイドバーの何千もの行など）だけ、`oxlint-disable-next-line react/forbid-elements -- 理由` を付ける
+      "files": ["src/client/manager/**/*.tsx", "src/addons/**/*.tsx"],
+      "rules": {
+        "react/forbid-elements": [
+          "error",
+          {
+            "forbid": [
+              {
+                "element": "button",
+                "message": "Soroe UI の Button・IconButton・ToggleButton・Tool を使う"
+              },
+              {
+                "element": "input",
+                "message": "Soroe UI の TextField・Choice・Switch を使う"
+              },
+              { "element": "select", "message": "Soroe UI の Select か ToolSelect を使う" },
+              { "element": "textarea", "message": "Soroe UI の TextArea を使う" },
+              { "element": "a", "message": "Soroe UI の Link か ButtonLink を使う" },
+              { "element": "dialog", "message": "Soroe UI の Dialog を使う" }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/soroe.config.{js,cjs,mjs,ts}"],
       "rules": { "@soroe/no-uninstalled-addons": "off" }
     },

@@ -114,12 +114,13 @@
 .test-toggle {
   position: absolute;
   top: 50%;
-  right: 6px;
-  padding: var(--soroe-space-2xs);
-  cursor: pointer;
-  background: none;
-  border: 0;
+  right: 4px;
   translate: 0 -50%;
+  transition: rotate var(--soroe-motion-fast);
+}
+
+.test-toggle.is-open {
+  rotate: 90deg;
 }
 
 .chevron {

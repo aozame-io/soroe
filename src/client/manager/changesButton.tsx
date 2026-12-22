@@ -1,7 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { cx } from '#ui';
-import { Icon, Tool } from '#ui/jsx';
+import { Icon, ToggleButton, Tool } from '#ui/jsx';
 
 import { t } from '../i18n';
 
@@ -29,16 +28,16 @@ export function ChangesButton({ active, added, modified, onShow, onClear }: Chan
   const label = buttonLabel(active, added, modified);
   return (
     <>
-      <button
-        type="button"
-        class={cx(s['changes-toggle'], active && s['is-active'])}
-        aria-pressed={active ? 'true' : 'false'}
+      <ToggleButton
+        quiet
+        className={s['changes-toggle']}
+        pressed={active}
         aria-label={t('{label} since last commit', { label })}
-        onClick={active ? onClear : onShow}
+        onChange={(on) => (on ? onShow() : onClear())}
       >
         <Icon name="modified" />
         {label}
-      </button>
+      </ToggleButton>
       {active ? (
         <Tool title={t('Clear')} aria-label={t('Clear')} onClick={onClear}>
           <Icon name="reset" />

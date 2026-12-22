@@ -2,7 +2,7 @@
 /** @jsxImportSource #preact */
 /** The bar of the testing widget (./testWidget.ts): run all tests, unfold the rest, filter, clear. */
 import { cx } from '#ui';
-import { Icon, Tool } from '#ui/jsx';
+import { Button, Icon, ToggleButton, Tool } from '#ui/jsx';
 
 import type { StatusValue } from '../../statusStore';
 import { t } from '../i18n';
@@ -36,9 +36,9 @@ const KINDS = [
 
 function RunAll({ running }: { running: boolean }) {
   return (
-    <button
-      type="button"
-      class={s['test-run']}
+    <Button
+      quiet
+      className={s['test-run']}
       data-key="run-all"
       title={t(running ? 'Running tests…' : 'Start all tests')}
       disabled={running}
@@ -46,7 +46,7 @@ function RunAll({ running }: { running: boolean }) {
     >
       <Icon name="play" />
       {t(running ? 'Running…' : 'Run tests')}
-    </button>
+    </Button>
   );
 }
 
@@ -57,22 +57,23 @@ function Filter({ app, kind, count }: { app: App; kind: Kind; count: number }) {
   const { value, name, filter, icon, label, show, clear } = kind;
   const active = state.testFilters.has(value);
   return (
-    <button
-      type="button"
+    <ToggleButton
+      quiet
       id={`${name}-found-filter`}
       data-key={name}
-      class={cx(s['test-count'], s[`is-${filter}`], active && s['is-active'])}
-      aria-pressed={active ? 'true' : 'false'}
+      className={cx(s['test-count'], s[`is-${filter}`])}
+      pressed={active}
       aria-label={t(label, { n: count })}
       title={active ? t(clear) : t(show, { n: count })}
-      onClick={() => {
-        if (!state.testFilters.delete(value)) state.testFilters.add(value);
+      onChange={(on) => {
+        if (on) state.testFilters.add(value);
+        else state.testFilters.delete(value);
         app.renderSidebar();
       }}
     >
       <Icon name={icon} />
       {count < 1000 ? count : '999+'}
-    </button>
+    </ToggleButton>
   );
 }
 

@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
-import { Icon, Tool } from '#ui/jsx';
+import { Button, Choice, Icon, Tool } from '#ui/jsx';
 
 import { A11Y_TYPE_ID, COMPONENT_TEST_TYPE_ID, type TestWidgetState } from '../../testWidget/state';
 import { t } from '../i18n';
@@ -47,16 +47,16 @@ type CheckProps = {
 
 function Check({ tests, label, name, checked, onChange }: CheckProps) {
   return (
-    <label class={css['test-check']}>
-      <input
-        type="checkbox"
-        data-key={name}
-        checked={checked}
-        disabled={onChange === undefined || tests.status === 'running'}
-        onChange={onChange}
-      />
+    <Choice
+      type="checkbox"
+      className={css['test-check']}
+      data-key={name}
+      checked={checked}
+      disabled={onChange === undefined || tests.status === 'running'}
+      onChange={onChange}
+    >
       {label}
-    </label>
+    </Choice>
   );
 }
 
@@ -127,14 +127,9 @@ type HeadProps = ScopedProps & { settingsUpdated: boolean; showError: (() => voi
 function Head({ tests, scope, settingsUpdated, showError }: HeadProps) {
   const crashed = scope === undefined && tests.fatalError !== undefined;
   const below = crashed ? (
-    <button
-      type="button"
-      class={cx(css['test-description'], css['test-link'])}
-      data-key="error"
-      onClick={showError}
-    >
+    <Button size="s" data-key="error" onClick={showError}>
       {t('View full error')}
-    </button>
+    </Button>
   ) : (
     <div class={css['test-description']}>{description(tests, scope)}</div>
   );
