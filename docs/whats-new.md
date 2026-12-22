@@ -24,6 +24,7 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
 - A [toolbar](./get-started/browse-stories.md#toolbar) that never scrolls sideways: tools that do not fit are behind
