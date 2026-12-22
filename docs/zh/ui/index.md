@@ -1,0 +1,74 @@
+# Soroe UI
+
+_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
+
+Soroe UI 是一套包含 72 个组件的库，面向日常的 Web 应用：表单、菜单、对话框、表格、日历等。Soroe 自己的界面就是用它做的。它可以用于 **React**、**Preact** 和 **hono/jsx**，没有任何依赖，只需引入一个样式表，不必配置打包工具。
+
+不使用 Soroe 目录也可以使用 Soroe UI，反过来也一样。
+
+```tsx file=src/Invite.tsx live
+import { Badge, Button, Card, FormField, Heading, Stack, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Invite() {
+  const [members, setMembers] = useState(['Aoi']);
+  const [error, setError] = useState('');
+
+  function invite(form: FormData) {
+    const name = String(form.get('name')).trim();
+    setError(name === '' ? 'Write a name.' : '');
+    if (name !== '') setMembers((all) => [...all, name]);
+  }
+
+  return (
+    <Card>
+      <Stack>
+        <Heading level={2}>Members</Heading>
+        <Stack row gap="s">
+          {members.map((name) => (
+            <Badge key={name}>{name}</Badge>
+          ))}
+        </Stack>
+        <form action={invite} noValidate>
+          <Stack>
+            <FormField label="Name" required="Required" error={error}>
+              {(control) => <TextField {...control} name="name" />}
+            </FormField>
+            <Stack row>
+              <Button type="submit" tone="primary">
+                Invite
+              </Button>
+            </Stack>
+          </Stack>
+        </form>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+在网站上，本指南的示例会直接在页面里运行，运行的正是下方的代码。请试试用键盘操作，也试试深色主题。
+
+## 特点 {#what-you-get}
+
+- **默认无障碍。** 名称、角色、焦点和按键都遵循 ARIA 模式。目标是 WCAG 2.2 AA。哪些已经测试、哪些还没有，请看[无障碍](./accessibility.md)
+- **文字由你决定。** 组件不自带任何文字，每个标签都是属性，因此应用可以使用任何语言。请看[语言和地区](./languages.md)
+- **外观由你决定。** 颜色、尺寸和字体都是 CSS 变量，有浅色和深色两套。请看[主题](./theming.md)。你的 CSS 始终优先于组件的 CSS
+- **优先使用浏览器自身的功能。** 对话框、弹出框和折叠区都是浏览器自带的，其中一些在页面的 JavaScript 加载之前就能使用
+
+## 什么时候更适合用别的 {#when-something-else-is-a-better-fit}
+
+- 你需要图表、富文本编辑器或日程表。Soroe UI 没有这些，也没有加入的计划
+- 你想要完全没有样式的组件，自己绘制一切。Soroe UI 有自己的外观
+- 你要支持 2025 年以前的浏览器。请看[浏览器](./install.md#browsers)
+- 你现在就需要稳定的 API。在 1.0 之前，名称和属性仍可能随版本变化
+
+## 接下来 {#next}
+
+1. 在应用中[安装](./install.md)
+2. 浏览[组件](./components/index.md)
+3. 制作一个[表单](./forms.md)
+
+在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
+
+<!-- translated from: e2b0f8de213e -->

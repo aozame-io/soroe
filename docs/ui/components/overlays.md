@@ -1,0 +1,232 @@
+# Menus, dialogs and popovers
+
+_Added after 0.0.3 ([what's new](../../whats-new.md))._
+
+- A list of actions: `Menu`
+- Something the user has to answer or fill in before going on: `Dialog`
+- A yes or no before something that cannot be undone: `ConfirmDialog`
+- Details, or a menu on a small screen: `Drawer`
+- Some settings or an explanation, while the page stays in reach: `Popover`
+- A few words about a control: `Tooltip`
+
+Escape closes all of them, and the focus goes back to where it was.
+
+## A list of actions
+
+```tsx file=src/OrderMenu.tsx live=240
+import { Menu, MenuItem, MenuSeparator } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function OrderMenu() {
+  const [starred, setStarred] = useState(false);
+  return (
+    <Menu label="Actions">
+      <MenuItem title="Copy the link" icon="link" onClick={() => {}} />
+      <MenuItem title="Starred" checked={starred} onClick={() => setStarred(!starred)} />
+      <MenuSeparator />
+      <MenuItem title="Delete…" icon="clear" onClick={() => {}} />
+    </Menu>
+  );
+}
+```
+
+With `icon`, the button shows the icon and the label is its name: `icon={<Icon name="ellipsis" />}`. In a list, say what the menu is for:
+`label={'Actions for ' + name}`.
+
+An item with `checked` turns something on and off, and leaves the menu open. To choose a value, use a [`Select`](./choosing.md).
+
+<!-- props: Menu MenuItem -->
+
+## A dialog
+
+Give the dialog an `id`. The button with the same `opens` opens it, and the one with the same `closes` closes it. There is no state to keep:
+
+```tsx file=src/Rename.tsx live=320
+import { Button, Dialog, DialogActions, FormField, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Rename() {
+  const [name, setName] = useState('Report');
+  return (
+    <>
+      <Button opens="rename">Rename “{name}”…</Button>
+      <Dialog id="rename" title="Rename the file">
+        <form
+          method="dialog"
+          onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')))}
+        >
+          <FormField label="Name">
+            {(control) => <TextField {...control} name="name" defaultValue={name} />}
+          </FormField>
+          <DialogActions>
+            <Button closes="rename">Cancel</Button>
+            <Button type="submit" tone="primary">
+              Rename
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+- A form with `method="dialog"` closes the dialog when it is sent
+- `id`s are for the whole page, so two dialogs cannot share one
+- To open it from code, such as after a menu item, take the element and call the browser's own method. See the next example
+- The button that goes on is the last one in `DialogActions`
+
+<!-- props: Dialog -->
+
+## Ask before you delete
+
+`ConfirmDialog` starts with the focus on the button that does nothing.
+
+```tsx file=src/DeleteFile.tsx live=260
+import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
+import { useRef, useState } from 'react';
+
+export default function DeleteFile() {
+  const [deleted, setDeleted] = useState(false);
+  const around = useRef<HTMLDivElement>(null);
+  return (
+    <Stack ref={around}>
+      <Menu label="Report.pdf">
+        <MenuItem
+          title="Delete…"
+          icon="clear"
+          onClick={() => around.current?.querySelector('dialog')?.showModal()}
+        />
+      </Menu>
+      {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
+      <ConfirmDialog
+        id="delete-file"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        onConfirm={() => setDeleted(true)}
+      />
+    </Stack>
+  );
+}
+```
+
+If you can undo it, do not ask. Do it, and offer "Undo" in a [`Toast`](./feedback.md#a-message-that-goes-away).
+
+<!-- props: ConfirmDialog -->
+
+## At the side
+
+`Drawer` is a `Dialog` at the edge of the window.
+
+```tsx file=src/OrderDetails.tsx live=320
+import { Button, DataList, Drawer } from '@soroe/ui/react';
+
+export default function OrderDetails() {
+  return (
+    <>
+      <Button opens="order">Show the order</Button>
+      <Drawer id="order" title="Order 1042" closeLabel="Close">
+        <DataList
+          items={[
+            { name: 'Customer', value: 'Aoi Tanaka' },
+            { name: 'Total', value: '$48.00' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+<!-- props: Drawer -->
+
+## A small panel
+
+```tsx file=src/ViewSettings.tsx live=220
+import { Popover, Stack, Switch } from '@soroe/ui/react';
+
+export default function ViewSettings() {
+  return (
+    <Popover label="View" title="View settings">
+      <Stack>
+        <Switch defaultChecked>Show pictures</Switch>
+        <Switch>Show prices without tax</Switch>
+      </Stack>
+    </Popover>
+  );
+}
+```
+
+<!-- props: Popover -->
+
+## A few words more
+
+```tsx file=src/PublishHint.tsx live=140
+import { Button, Tooltip } from '@soroe/ui/react';
+
+export default function PublishHint() {
+  return (
+    <Tooltip text="Everyone with the link can see it">
+      {(control) => <Button {...control}>Publish</Button>}
+    </Tooltip>
+  );
+}
+```
+
+Touch screens may not show it, so nothing in it can be essential. An `IconButton` shows its `label` as a tooltip by itself.
+
+<!-- props: Tooltip -->
+
+## All actions by name
+
+`CommandPalette` finds actions by typing. Open it with a button, and with a shortcut of your app:
+
+```tsx file=src/Commands.tsx live=420
+import { Button, CommandPalette, Kbd, type Command } from '@soroe/ui/react';
+import { useEffect, useState } from 'react';
+
+const ID = 'commands';
+
+export default function Commands() {
+  const [last, setLast] = useState('nothing yet');
+  const run = (title: string) => () => setLast(title);
+  const commands: Command[] = [
+    { id: 'new', title: 'New order', icon: 'plus', keys: 'N', onRun: run('New order') },
+    { id: 'find', title: 'Find a customer', icon: 'search', onRun: run('Find a customer') },
+    { id: 'dark', title: 'Dark theme', icon: 'moon', onRun: run('Dark theme') },
+  ];
+
+  useEffect(() => {
+    const open = (event: KeyboardEvent) => {
+      if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      const dialog = document.querySelector(`#${ID}`);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    };
+    addEventListener('keydown', open);
+    return () => removeEventListener('keydown', open);
+  }, []);
+
+  return (
+    <>
+      <Button opens={ID}>
+        Commands <Kbd>Ctrl K</Kbd>
+      </Button>
+      <p>Last: {last}</p>
+      <CommandPalette
+        id={ID}
+        title="Commands"
+        searchLabel="Find a command"
+        commands={commands}
+        countText={(count) => (count === 0 ? 'No results' : `${count} results`)}
+      />
+    </>
+  );
+}
+```
+
+`keys` only shows a shortcut. Listening to it is up to your app. Everything in here should be reachable another way, too.
+
+<!-- props: CommandPalette Command -->

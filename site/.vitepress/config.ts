@@ -9,9 +9,14 @@ import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '..
 import { ENGLISH, LOCALES, translationOf } from '../locales';
 import { BASE, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
+import { examplesInDev } from '../ui/examples';
+import { withUi } from '../ui/markdown';
+import { describeUi, type Described } from '../ui/props';
 
 const docs = resolve(import.meta.dirname, '../../docs');
 const channel = currentChannel(process.env);
+/** Soroe UI の props。型を読むのに 1 秒ほどかかるので、表のあるページを出すときまで待つ */
+let described: ReadonlyMap<string, Described> | undefined;
 /** このビルドを置く URL */
 const home = SITE + channel.path;
 const icon =
@@ -123,6 +128,7 @@ export default defineConfig<ThemeConfig>({
       ['meta', { property: 'og:url', content: home + path }],
     ];
   },
+  vite: { plugins: [examplesInDev(docs, resolve(import.meta.dirname, 'cache'))] },
   markdown: {
     languageAlias: { svg: 'xml' },
     anchor: { slugify },
@@ -130,6 +136,14 @@ export default defineConfig<ThemeConfig>({
       // VitePress がリンクを読み替える前に、docs/ の外を指すものと例のカタログの行き先を直す
       md.core.ruler.push('soroe-docs', (state) => {
         const page = pagePath(state.env);
+        if (page !== undefined) {
+          state.tokens = withUi(
+            page,
+            state.tokens,
+            () => (described ??= describeUi()),
+            (html) => Object.assign(new state.Token('html_block', '', 0), { content: html }),
+          );
+        }
         if (translationOf(page ?? '') !== undefined) {
           for (const { children } of state.tokens) joinCjkLines(children ?? []);
         }

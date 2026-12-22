@@ -12,6 +12,8 @@ import { comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { buildExamples } from '../site/ui/examples';
+import { EXAMPLES_DIR } from '../site/ui/markdown';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 
 const root = resolve(import.meta.dir, '..');
@@ -69,6 +71,11 @@ const html = new Map(
 const channel = currentChannel(process.env);
 const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
+await buildExamples(
+  docs,
+  join(dist, EXAMPLES_DIR),
+  join(root, 'site/.vitepress/cache/ui-examples'),
+);
 for (const [name, dir] of Object.entries(DEMOS)) {
   const before = comparedWith(channel, name);
   const compare = before === undefined ? [] : ['--compare', before];

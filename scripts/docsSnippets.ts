@@ -11,6 +11,9 @@
  * 3. with `--test`, every story is rendered in Chrome with its play function and a11y checks
  *    (`soroe test`), and `*.test.ts(x)` samples run with `bun test` (happy-dom, from the fixture)
  *
+ * A block with `live` (docs/ui/) is a component of Soroe UI that the site also runs in the page. It
+ * gets a story here, so that `--test` opens it in Chrome and checks its accessibility.
+ *
  * Code blocks in ts / tsx / js / jsx / mdx must say `file=…`, or `nocheck` when they cannot run
  * on their own (a framework that is not installed here, a fragment of a larger file). The projects
  * live in docs/.snippets (git-ignored) so that `@soroe/soroe` and `react` resolve like they do in a
@@ -18,7 +21,7 @@
  */
 /* oxlint-disable no-await-in-loop -- ページのプロジェクトを順に書き、順に検査する（並べるとビルドの出力が混ざり、どこで落ちたか読めない） */
 import { cp, mkdir, rm, symlink } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import { translationOf } from '../site/locales';
 
@@ -69,6 +72,16 @@ export function parseBlocks(page: string, text: string): Snippet[] {
   }
   return blocks;
 }
+
+/** The story of a `live` block, beside its file. */
+const liveStory = (name: string): string => `import '@soroe/ui/styles.css';
+
+import Example from './${name}';
+
+export default { title: 'Live/${name}', component: Example };
+
+export const Default = {};
+`;
 
 function where(b: Block): string {
   return `${relative(ROOT, b.page)}:${String(b.line)}`;
@@ -128,6 +141,11 @@ async function main(): Promise<number> {
   await mkdir(join(OUT, 'node_modules/@soroe'), { recursive: true });
   // `@soroe/soroe` resolves to this repository, as an installed package would
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
+  if ([...projects.values()].flat().some(({ body }) => body.includes('@soroe/ui/'))) {
+    // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
+    const { packUi } = await import('../packages/ui/pack');
+    await packUi(join(OUT, 'node_modules/@soroe/ui'));
+  }
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);
     await cp(FIXTURE, dir, { recursive: true });
@@ -138,6 +156,10 @@ async function main(): Promise<number> {
       const target = join(dir, s.attrs.get('file') ?? '');
       await mkdir(dirname(target), { recursive: true });
       await Bun.write(target, s.body);
+      if (s.attrs.has('live')) {
+        const name = basename(target, '.tsx');
+        await Bun.write(join(dirname(target), `${name}.stories.tsx`), liveStory(name));
+      }
     }
     // What `bunx msw init public` does in the docs: MSW's service worker in the static folder
     if (snippets.some((s) => s.body.includes('@soroe/soroe/addons/msw'))) {

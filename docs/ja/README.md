@@ -128,6 +128,25 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [ポータブルストーリー](./api/portable-stories.md)
 - [レンダラー](./api/renderer.md)
 
+## Soroe UI
+
+- [はじめに](./ui/index.md)
+- [インストール](./ui/install.md)
+- [テーマ](./ui/theming.md)
+- [フォーム](./ui/forms.md)
+- [言語と国](./ui/languages.md)
+- [アクセシビリティ](./ui/accessibility.md)
+- [部品の一覧](./ui/components/index.md): [ボタン](./ui/components/buttons.md)、
+  [文字と数](./ui/components/text-fields.md)、
+  [選ぶ](./ui/components/choosing.md)、
+  [日付と時刻](./ui/components/dates.md)、
+  [知らせる](./ui/components/feedback.md)、
+  [メニュー、ダイアログ、ポップオーバー](./ui/components/overlays.md)、
+  [ナビゲーション](./ui/components/navigation.md)、
+  [データ](./ui/components/data.md)、
+  [レイアウト](./ui/components/layout.md)、
+  [ツールバー](./ui/components/toolbars.md)
+
 ## その他
 
 - [Storybook から移行する](./migration.md)
@@ -147,4 +166,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 8bbb334c69de -->
+<!-- translated from: 95167cf2fa50 -->

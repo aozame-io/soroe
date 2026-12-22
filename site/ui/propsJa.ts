@@ -1,0 +1,247 @@
+/** Soroe UI の props の説明の日本語訳。キーは部品のソース（packages/ui/jsx）のコメントで、1 行に直したもの。無いものは英語のまま出る */
+export const PROPS_JA: Readonly<Record<string, string>> = {
+  'Draws the control: `(control) => <TextField {...control} name="title" />`.':
+    '入力欄を描きます。例: `(control) => <TextField {...control} name="title" />`',
+  'The id of the control. Left out, it gets one of its own.': '入力欄の id。省くと自動で付きます。',
+  'The word that says it has to be filled in, after the label: `Required`. Not only a `*`.':
+    '必須であることを示す言葉。ラベルの後ろに出ます。例: `Required`。`*` だけにはしません。',
+  'What to write, before the user gets it wrong.': '間違える前に読んでほしい、書き方の説明。',
+  'Why the value cannot be used, and what to do. It marks the control as invalid.':
+    'その値が使えない理由と、どうすればよいか。入力欄にも誤りの印が付きます。',
+  'Where it is in the outline: one `1` a page, and none skipped. The size follows from it.':
+    'ページの見出しの中での段。`1` は 1 ページに 1 つで、途中を飛ばしません。大きさもこれで決まります。',
+  'The text of the button.': 'ボタンの文字。',
+  '`MenuItem`s and `MenuSeparator`s.': '`MenuItem` と `MenuSeparator`。',
+  'Shown in place of the label, which becomes the accessible name and the tooltip.':
+    'ラベルの代わりに見せるもの。ラベルはアクセシブルな名前とツールチップになります。',
+  'The side of the button that the list lines up with.': '一覧をボタンのどちら側にそろえるか。',
+  'After the text: a `Button` that does something about it, or closes it.':
+    '文の後ろに置くもの。対処したり閉じたりする `Button`。',
+  'Interrupts a screen reader when it appears. Only for what cannot wait.':
+    '現れたとき、読み上げに割り込みます。待てないことにだけ使います。',
+  'What is going on, for screen readers.': '何が進んでいるか。読み上げソフト用です。',
+  'Side by side, on to the next line when there is no room.':
+    '横に並べます。入りきらなければ次の行に折り返します。',
+  'The space between: tokens.': '間隔。トークンの大きさです。',
+  'In a row: where what is in it goes.': '横に並べたときの、中身の寄せ方。',
+  'What the rows are, for screen readers.': '何の行か。読み上げソフト用です。',
+  '`<thead>` and `<tbody>`. The first cell of a row is a `<th scope="row">` when it names the row.':
+    '`<thead>` と `<tbody>`。行の名前になる最初のセルは `<th scope="row">` にします。',
+  'Makes the title a heading, so that screen readers can go from one to the next.':
+    '題を見出しにします。読み上げソフトで見出しから見出しへ移れます。',
+  'Of those with the same name, the browser keeps one open.':
+    '同じ名前のものは、ブラウザーが 1 つだけ開いておきます。',
+  'Whether it starts open. The browser opens and closes it.':
+    'はじめから開いているか。開け閉めはブラウザーがします。',
+  'What the fields have in common, or the question that the choices answer.':
+    '欄に共通すること。または、選択肢が答える質問。',
+  'What is wrong with them together. For one field, use the `error` of its `FormField`.':
+    'まとまり全体の誤り。欄 1 つの誤りには、その `FormField` の `error` を使います。',
+  'Turns all of them off.': '中の欄を全部使えなくします。',
+  'What the range is of, for screen readers.': '何の範囲か。読み上げソフト用です。',
+  "The names of its two ends: `['From', 'To']`.": "両端の名前。例: `['From', 'To']`",
+  "The value in words, with its unit: `(value) => value + ' px'`. Shown, and read.":
+    "単位を付けた、言葉での値。例: `(value) => value + ' px'`。画面に出て、読み上げられます。",
+  'Marks a value that cannot be used, for the eye and for screen readers.':
+    '使えない値の印を付けます。目で見ても、読み上げソフトでも分かります。',
+  'How many digits there are.': '数字の桁数。',
+  'The names of the buttons: `Decrease` and `Increase`.':
+    'ボタンの名前。例: `Decrease` と `Increase`',
+  'The name of the button that shows what was typed: `Show password`.':
+    '打った文字を見せるボタンの名前。例: `Show password`',
+  'The name of the button that empties the field: `Clear`.':
+    '欄を空にするボタンの名前。例: `Clear`',
+  'What is chosen, for screen readers.': '何を選ぶのか。読み上げソフト用です。',
+  'The name in the form that is sent.': '送るフォームの中での名前。',
+  'What is measured, for screen readers.': '何の量か。読み上げソフト用です。',
+  'The value in words: `3 of 5 GB`. Say there, too, what the color says.':
+    '言葉での値。例: `3 of 5 GB`。色が伝えていることも、ここに書きます。',
+  'Whether it is getting too much, or too little.': '多すぎる、または少なすぎるか。',
+  'The name of this part of the page: `Breadcrumbs`.': 'ページのこの部分の名前。例: `Breadcrumbs`',
+  'From the top to the page itself, which needs no `href`.':
+    '一番上から今のページまで。今のページには `href` は要りません。',
+  'Said after the title of a step that is behind: `Done`.':
+    '終わった段階の題の後ろで読まれる言葉。例: `Done`',
+  'A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box.':
+    '名前で選ぶ組み込みのアイコンか、`{ svg }`。16×16 の枠に描いた SVG の中身（パス）です。',
+  'The page that is shown.': '今開いているページ。',
+  'Pages below it.': 'その下のページ。',
+  'The name of this part of the page: `Pages`.': 'ページのこの部分の名前。例: `Pages`',
+  'The page that is open, from 1.': '開いているページ。1 から数えます。',
+  'How many there are.': '全部でいくつあるか。',
+  'The address of a page. Links work before any client JavaScript, and in a new tab.':
+    'ページのアドレス。クライアントの JavaScript より先に使えて、新しいタブでも開けます。',
+  'To change the page without loading: it takes the place of following the link.':
+    '読み込み直さずにページを変えるとき。リンクで移動する代わりに呼ばれます。',
+  'How many lines of text will be here.': 'ここに入る文字の行数。',
+  'Take it out of the `NoticeArea`: its time is over, or the user closed it.':
+    '`NoticeArea` から取り除きます。時間が過ぎたか、使う人が閉じたときに呼ばれます。',
+  'The name of the button that closes it: `Close`.': '閉じるボタンの名前。例: `Close`',
+  'How long it stays, in seconds. The time stops while the pointer or the focus is on it.':
+    '出ている時間（秒）。ポインターかフォーカスが乗っている間は止まります。',
+  'What the `opens` of a `Button` names.': '`Button` の `opens` に書く名前。',
+  'The question, with what it is about: `Delete “Report”?`.':
+    '何についてかが分かる質問。例: `Delete “Report”?`',
+  'What happens, and whether it can be undone.': '何が起きるか、元に戻せるか。',
+  'What the button does, not `OK` or `Yes`: `Delete`.':
+    'ボタンがすること。`OK` や `Yes` ではなく、`Delete` のように書きます。',
+  'What the `opens` and `closes` of a `Button` name.':
+    '`Button` の `opens` と `closes` に書く名前。',
+  'The name of the panel.': '面の名前。',
+  'A few words more. Nothing that the user has to know: touch screens may not show it.':
+    '短い補足。タッチ画面では出ないことがあるので、知らないと困ることは書きません。',
+  'Draws the control: `(control) => <Button {...control}>Save</Button>`.':
+    '部品を描きます。例: `(control) => <Button {...control}>Save</Button>`',
+  'The picture. Without one, the first letters of the name show.':
+    '写真。無ければ、名前の頭文字が出ます。',
+  'The name is written beside it: screen readers do not have to say it twice.':
+    '隣に名前が書いてあります。読み上げソフトが 2 回読まずに済みます。',
+  'What it is, for screen readers: a long one is scrolled with the keyboard.':
+    '何のコードか。読み上げソフト用です。長いものはキーボードでスクロールします。',
+  'What is copied.': 'コピーするもの。',
+  'Shown, and said, once it is done: `Copied`.':
+    '終わったときに画面に出て、読み上げられる言葉。例: `Copied`',
+  'When the browser does not allow it.': 'ブラウザーが許さなかったとき。',
+  'The least width of a column. As many as fit stand next to each other.':
+    '列の最小の幅。入るだけ横に並びます。',
+  'What changes in it is read at once. Keep it on the page while it is empty.':
+    '中身が変わると、すぐに読み上げられます。空の間もページに置いておきます。',
+  'What they are, for screen readers.': '何のタグか。読み上げソフト用です。',
+  'Makes each of them removable.': '1 つずつ外せるようにします。',
+  'The name of the button that removes one: `(title) => "Remove " + title`.':
+    '外すボタンの名前。例: `(title) => "Remove " + title`',
+  'What there is to choose. With `onSearch`, what was found for the words so far.':
+    '選べるもの。`onSearch` を使うときは、今の言葉で見つかったもの。',
+  "What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`.":
+    "読み上げられる言葉。1 つも無いときは画面にも出ます。例: `(count) => count === 0 ? 'No results' : ...`",
+  'The name of the button that opens the list: `Show the list`.':
+    '一覧を開くボタンの名前。例: `Show the list`',
+  '`undefined` when the field is emptied.': '欄が空になると `undefined` です。',
+  'Given by a `FormField`.': '`FormField` が渡します。',
+  'Finds the items elsewhere, such as on a server. Called for each change of the words.':
+    'サーバーなど、ほかの場所で探します。言葉が変わるたびに呼ばれます。',
+  '`Searching`, while the items are on their way.':
+    '項目が届くのを待っている間の言葉。例: `Searching`',
+  'The name of the list of what is chosen: `Chosen`.': '選んだものの一覧の名前。例: `Chosen`',
+  'What the `opens` of a `Button` names. For a shortcut of the app, call `showModal()` on it.':
+    '`Button` の `opens` に書く名前。アプリのショートカットで開くなら、要素の `showModal()` を呼びます。',
+  'The name of the field, also shown in it: `Find a command`.':
+    '欄の名前。欄の中にも出ます。例: `Find a command`',
+  'What is said, and shown when there is none.':
+    '読み上げられる言葉。1 つも無いときは画面にも出ます。',
+  'A second line, smaller.': '小さい 2 行目。',
+  'Other words that find it.': 'これでも見つかる、ほかの言葉。',
+  'Its shortcut, written for the platform.': 'ショートカット。使う環境に合わせて書いたもの。',
+  'The ids of what is chosen.': '選んだものの id。',
+  'Any number of them. Else choosing one lets the other go.':
+    'いくつでも選べます。無ければ、1 つ選ぶと前のものは外れます。',
+  'The id of what is chosen.': '選んだものの id。',
+  'Shown while nothing is chosen: `Choose one`.': '何も選んでいない間に出る言葉。例: `Choose one`',
+  'Its name in a form that is sent.': '送るフォームの中での名前。',
+  'The language of the months and the days: `ja`.': '月と曜日の言語。例: `ja`',
+  'The day that is chosen: `2026-12-22`.': '選んだ日。例: `2026-12-22`',
+  'The first and the last day that can be chosen: `2026-12-22`.':
+    '選べる最初の日と最後の日。例: `2026-12-22`',
+  'Whether a day cannot be chosen, such as one that is taken.':
+    'その日が選べないか。もう埋まっている日などです。',
+  'The day a week begins with, 0 for Sunday. Else as usual for the language.':
+    '週の始まりの曜日。日曜が 0。省くと、その言語でふつうの曜日になります。',
+  'For a page that is drawn on a server, which may be a day ahead of the user.':
+    'サーバーで描くページのため。サーバーは、使う人より 1 日進んでいることがあります。',
+  'While it is typed, one end or both may be missing.':
+    '打っている間は、片方か両方が無いことがあります。',
+  'Called with both ends, in their order.': '両端が、日付の順で渡されます。',
+  "What to do, for the first and for the second day: `['Choose the first day', 'Choose the last day']`.":
+    "1 日目と 2 日目に、何をすればよいか。例: `['Choose the first day', 'Choose the last day']`",
+  'As `2026-12-22`. `undefined` while it is empty, or not yet a whole date.':
+    '`2026-12-22` の形。空のとき、まだ日付になっていないときは `undefined` です。',
+  'How far apart the times are, in seconds. Under 60, there are seconds in the field too.':
+    '時刻の刻み（秒）。60 より小さいと、欄に秒も出ます。',
+  'The name of the button that opens the calendar: `Open the calendar`.':
+    'カレンダーを開くボタンの名前。例: `Open the calendar`',
+  'As `2026-12-22`. `undefined` while there is no whole date.':
+    '`2026-12-22` の形。日付になっていない間は `undefined` です。',
+  "The names of the two fields: `['From', 'To']`.": "2 つの欄の名前。例: `['From', 'To']`",
+  'The first one names the row.': '最初の列が、行の名前になります。',
+  'Already in their order: sorting is up to you, or to your server.':
+    '並べ終わった行。並べ替えは、アプリかサーバーがします。',
+  'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
+    '選んだ行の id。`onSelect` があると、行ごとにチェックボックスが付きます。',
+  'Shown when there are no rows: an `Empty`.': '行が無いときに出すもの。`Empty` を渡します。',
+  'Its title becomes a button that sorts by it.': '題が、その列で並べ替えるボタンになります。',
+  'For numbers: at the end, so that the digits stand under each other.':
+    '数の列のため。桁がそろうように、端に寄せます。',
+  'What is in it, for screen readers.': '何が入っているか。読み上げソフト用です。',
+  'The ids of the items that are open.': '開いている項目の id。',
+  'An item was pressed, or Enter or Space on it.':
+    '項目が押されたか、その上で Enter か Space が押されました。',
+  'The id of the chosen item.': '選んだ項目の id。',
+  'What is in it. An empty list is a folder with nothing in it.':
+    '中に入っているもの。空の配列は、何も入っていないフォルダーです。',
+  'The height of each item, in pixels. All of them have the same.':
+    '項目の高さ（ピクセル）。どれも同じです。',
+  'The height of the part that shows, in pixels.': '見えている部分の高さ（ピクセル）。',
+  'What the color is for, for screen readers.': '何の色か。読み上げソフト用です。',
+  'As `#5b5bd6`.': '`#5b5bd6` の形。',
+  "The names of the parts: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`.":
+    "部分ごとの名前。例: `{ h: 'Hue', s: 'Saturation', v: 'Brightness', hex: 'Hex' }`",
+  'Colors to take at once, such as those of the brand.': 'すぐに選べる色。ブランドの色など。',
+  'What to put in it: `Drop pictures here, or choose them`.':
+    '何を入れる所か。例: `Drop pictures here, or choose them`',
+  'More about it, such as the kinds and the size.': '種類や大きさなど、詳しいこと。',
+  'As in HTML: `image/*,.pdf`.': 'HTML と同じ書き方。例: `image/*,.pdf`',
+  'Files that were dropped and that `accept` does not take. Say so, with a `Notice`.':
+    '落とされたうち、`accept` に合わないもの。`Notice` で伝えてください。',
+  'Called with all of them, in the new order.': '新しい順番で、全部の項目が渡されます。',
+  'The name of the handle: `(title) => "Move " + title`.':
+    '持ち手の名前。例: `(title) => "Move " + title`',
+  'Said after a move: `(title, place, count) => title + ", " + place + " of " + count`.':
+    '動かした後に読み上げられる言葉。例: `(title, place, count) => title + ", " + place + " of " + count`',
+  'What shows of an item. Else its title.': '項目の見せ方。省くと題が出ます。',
+  'What the color says. `neutral` says nothing: a count, a tag.':
+    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
+  'What a color says. `neutral` says nothing: a count, a tag.':
+    '色が伝えること。`neutral` は何も伝えません（件数やタグなど）。',
+  '`primary`: the one thing to do here, at most once in a view. `danger`: it cannot be undone.':
+    '`primary` は、ここでいちばんしてほしいこと。1 つの画面に 1 つまで。`danger` は、元に戻せないこと。',
+  'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
+    '開く `Dialog` の id。ブラウザーが開くので、クライアントの JavaScript が無くても動きます。',
+  'The id of a `Dialog` to close, in the same way.': '閉じる `Dialog` の id。仕組みは同じです。',
+  'The accessible name and the tooltip.': 'アクセシブルな名前とツールチップ。',
+  'The whole message, line breaks included.': 'メッセージの全文。改行もそのまま出ます。',
+  'For the result of what the user did: a screen reader reads it when it appears.':
+    '使う人がしたことの結果のため。現れると読み上げられます。',
+  'The label.': 'ラベル。',
+  "The language of the label, when it is not the UI's.":
+    'ラベルの言語。画面の言語と違うときに書きます。',
+  '`radiogroup` for radio buttons, `group` for checkboxes.':
+    'ラジオボタンなら `radiogroup`、チェックボックスなら `group`。',
+  'The question, for screen readers.': '質問。読み上げソフト用です。',
+  'Next to each other instead of below.': '縦ではなく横に並べます。',
+  'For JSON and the like: a fixed-width font.': 'JSON などのため。等幅の書体になります。',
+  'A built-in icon, or `{ svg }`: inner SVG markup drawn in a 16×16 view box.':
+    '組み込みのアイコンか、`{ svg }`。16×16 の枠に描いた SVG の中身です。',
+  'The sizes are tokens (`--soroe-icon-*`).': '大きさはトークンです（`--soroe-icon-*`）。',
+  'Makes it a toggle, with a check mark while it is on.':
+    'オンとオフの項目にします。オンの間はチェックの印が付きます。',
+  'The shortcut, already formatted for the platform.':
+    'ショートカット。使う環境に合わせて書いたもの。',
+  'The `id` of the `Tabs`.': '`Tabs` の `id`。',
+  'The selected tab, which names the view.': '選んだタブ。中身の名前になります。',
+  'What the tabs switch, for screen readers.': 'タブが何を切り替えるか。読み上げソフト用です。',
+  'Ties the tabs to their `TabPanel`: the same `id` there as `tabs`.':
+    'タブと `TabPanel` を結び付けます。そちらの `tabs` と同じ `id` にします。',
+  'Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on.':
+    '`aria-pressed` の無い道具を目立たせます。メニューを開く道具で、中のどれかがオンのときなどです。',
+  'The accessible name and the tooltip, with the shortcut: `Zoom in [⌥ +]`.':
+    'アクセシブルな名前とツールチップ。ショートカットも書きます。例: `Zoom in [⌥ +]`',
+  'On or off, for a tool that stays pressed. Leave it out for one that only does something.':
+    '押したままになる道具の、オンかオフ。何かをするだけの道具では省きます。',
+  'Below the checkboxes.': 'チェックボックスの下に出すもの。',
+  "An item with the value '' resets the choice.": "値が '' の項目は、選んだものを元に戻します。",
+  "Matched against the items' values.": '項目の値と比べます。',
+  'An icon before the value.': '値の前のアイコン。',
+  'Tooltip, when it says more than the label.': 'ツールチップ。ラベルより詳しいことを書くとき。',
+  'Shows the label before the value, for a tool without an icon.':
+    '値の前にラベルを出します。アイコンの無い道具のためです。',
+};

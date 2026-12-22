@@ -9,6 +9,7 @@ import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
+import { UiExample } from './UiExample';
 
 import './style.css';
 
@@ -72,5 +73,6 @@ export default {
   Layout,
   enhanceApp({ app }) {
     app.component('CatalogGallery', Gallery); // docs/gallery.md
+    app.component('UiExample', UiExample); // docs/ui/ の動く見本
   },
 } satisfies Theme;

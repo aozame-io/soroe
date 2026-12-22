@@ -18,6 +18,9 @@ export default {
     '**/catalog-static/**',
     'coverage/**',
     'site/.vitepress/{cache,dist}/**',
+    // mise run docs:check と pack:ui の出力（git にも入れない）
+    'docs/.snippets/**',
+    'dist/**',
   ],
   reportNeedlessDisables: true,
   reportInvalidScopeDisables: true,

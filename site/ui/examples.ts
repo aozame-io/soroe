@@ -1,0 +1,140 @@
+/**
+ * Soroe UI のガイド（docs/ui/）の、ページの中で動く見本。`live` と書いたコードを、そのまま React で動かす
+ * （読む人が見るコードと、動いているものを同じにするため）。見本は `export default` した部品 1 つ。
+ *
+ * サイトの CSS と混ざらないように iframe で出す。1 枚の HTML（`?show=<ページ>-<名前>`）を全部の見本で使う。
+ */
+import { rm } from 'node:fs/promises';
+import { basename, extname, join } from 'node:path';
+
+import { buildUi } from '../../packages/ui/build';
+import { parseBlocks } from '../../scripts/docsSnippets';
+import { exampleKey, EXAMPLES_DIR } from './markdown';
+
+const PAGE = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Soroe UI example</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        padding: 24px;
+        margin: 0;
+        font: var(--soroe-text-m) / 1.45 var(--soroe-font);
+        color: var(--soroe-text);
+        background: var(--soroe-bg);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
+`;
+
+/** 見本を全部 `outdir` に束ねる。`temp` は途中のファイルを置く所で、react が見つかるようにリポジトリの中にする */
+export async function buildExamples(docs: string, outdir: string, temp: string): Promise<string[]> {
+  await Promise.all([outdir, temp].map((dir) => rm(dir, { recursive: true, force: true })));
+  const ui = join(temp, 'ui');
+  await buildUi(ui);
+
+  const shown = new Map<string, string>();
+  for await (const page of new Bun.Glob('ui/**/*.md').scan({ cwd: docs })) {
+    const blocks = parseBlocks(page, await Bun.file(join(docs, page)).text());
+    if (!blocks.some(({ attrs }) => attrs.has('live'))) continue;
+    for (const { attrs, body } of blocks) {
+      const file = attrs.get('file');
+      if (file === undefined || attrs.has('project')) continue;
+      const path = join(temp, exampleKey(page), file);
+      // oxlint-disable-next-line no-await-in-loop -- 小さいファイルを順に書くだけ
+      await Bun.write(path, body);
+      if (attrs.has('live')) shown.set(exampleKey(page, file), path);
+    }
+  }
+  const imports = [...shown].map(
+    ([key, path]) => `${JSON.stringify(key)}: () => import(${JSON.stringify(path)}),`,
+  );
+  const entry = join(temp, 'main.tsx');
+  await Bun.write(
+    entry,
+    `import { createRoot } from 'react-dom/client';
+const all: Record<string, () => Promise<{ default: () => React.ReactNode }>> = {
+${imports.join('\n')}
+};
+const query = new URLSearchParams(location.search);
+document.documentElement.dataset.soroeTheme = query.get('theme') ?? 'light';
+const Example = (await all[query.get('show') ?? '']?.())?.default;
+const root = document.querySelector('#root');
+if (Example !== undefined && root !== null) createRoot(root).render(<Example />);
+`,
+  );
+  await Bun.build({
+    entrypoints: [entry],
+    outdir,
+    minify: true,
+    splitting: true,
+    naming: { entry: '[name].[ext]', chunk: '[name]-[hash].[ext]' },
+    define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [
+      {
+        name: 'packed-ui',
+        setup: (build) => {
+          build.onResolve({ filter: /^@soroe\/ui\/\w+$/u }, ({ path }) => ({
+            path: join(ui, `${basename(path)}.js`),
+          }));
+        },
+      },
+    ],
+  });
+  await Bun.write(join(outdir, 'styles.css'), Bun.file(join(ui, 'styles.css')));
+  await Bun.write(join(outdir, 'index.html'), PAGE);
+  return [...shown.keys()];
+}
+
+type Response = {
+  setHeader: (name: string, value: string) => void;
+  end: (body: Uint8Array) => void;
+};
+
+async function send(path: string, response: Response, next: () => void): Promise<void> {
+  const file = Bun.file(path);
+  if (!(await file.exists())) {
+    next();
+    return;
+  }
+  response.setHeader('Content-Type', file.type);
+  response.end(await file.bytes());
+}
+
+/** `mise run site:dev` で見本を出す Vite のプラグイン。見本を直したら、サーバーを起こし直す */
+export const examplesInDev = (docs: string, cache: string) => ({
+  name: 'soroe-ui-examples',
+  apply: 'serve' as const,
+  async configureServer(server: {
+    middlewares: {
+      use: (
+        handler: (
+          request: { url?: string | undefined },
+          response: Response,
+          next: () => void,
+        ) => void,
+      ) => void;
+    };
+  }) {
+    const outdir = join(cache, 'ui-examples');
+    await buildExamples(docs, outdir, join(cache, 'ui-examples-source'));
+    server.middlewares.use((request, response, next) => {
+      const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+      if (!pathname.includes(`/${EXAMPLES_DIR}/`)) {
+        next();
+        return;
+      }
+      const name = extname(pathname) === '' ? 'index.html' : basename(pathname);
+      void send(join(outdir, name), response, next);
+    });
+  },
+});
