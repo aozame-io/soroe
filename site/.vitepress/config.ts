@@ -2,13 +2,19 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
+import {
+  defineConfig,
+  type AdditionalConfig,
+  type DefaultTheme,
+  type LocaleConfig,
+} from 'vitepress';
 
-import { currentChannel } from '../channels';
-import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
+import { currentChannel, uiMenu } from '../channels';
+import { EXCLUDED, joinCjkLines, readSidebar, siteHref, slugify } from '../docs';
 import { firstLanguageScript } from '../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
-import { BASE, FONT_CSS, REPO, SITE } from '../meta';
+import { BASE, DEMO_DIR, FONT_CSS, REPO, SITE } from '../meta';
+import { partOf, UI_LABELS } from '../parts';
 import { isCurrent } from '../translations';
 import { examplesInDev } from '../ui/examples';
 import { withUi } from '../ui/markdown';
@@ -28,6 +34,25 @@ export type ThemeConfig = DefaultTheme.Config & {
   notice: ReturnType<typeof currentChannel>['notice'];
 };
 
+/** SNS などに貼られたときの、サイトの名前と絵 */
+const shared = (name: string, image?: string): [string, Record<string, string>][] => [
+  ['meta', { property: 'og:site_name', content: name }],
+  [
+    'meta',
+    { name: 'twitter:card', content: image === undefined ? 'summary' : 'summary_large_image' },
+  ],
+  ...(image === undefined
+    ? []
+    : [
+        ['meta', { property: 'og:image', content: image }] satisfies [
+          string,
+          Record<string, string>,
+        ],
+      ]),
+];
+
+const RAW = 'https://raw.githubusercontent.com/aozame-io/soroe/main';
+
 const NOINDEX: [string, Record<string, string>] = ['meta', { name: 'robots', content: 'noindex' }];
 
 /** markdown-it に VitePress が渡す env から、docs/ からのパスを取る（env の型は any。見出しだけを読む回には無い） */
@@ -45,23 +70,77 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
     {
       text: text.docs,
       link: `${base}get-started/`,
-      activeMatch: `^${base}(?!examples|gallery|api/|ui/|$)`,
+      activeMatch: `^${base}(?!examples|gallery|api/|$)`,
     },
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
     { text: text.gallery, link: `${base}gallery` },
-    { text: 'Soroe UI', link: `${base}ui/`, activeMatch: `^${base}ui/` },
+    { text: 'Soroe UI', link: `${base}ui/` },
     ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };
 
+/** Soroe UI の側のヘッダー。Soroe へのリンクは、戻る 1 つだけ */
+const uiNav = (text: (typeof UI_LABELS)[string], base: string): DefaultTheme.NavItem[] => {
+  const menu = uiMenu(channel.menu);
+  return [
+    {
+      text: text.guide,
+      link: `${base}install`,
+      activeMatch: `^${base}(?:install|theming|forms|languages|accessibility)`,
+    },
+    { text: text.components, link: `${base}components/`, activeMatch: `^${base}components/` },
+    { text: text.icons, link: `${base}icons` },
+    { text: text.catalog, link: `/${DEMO_DIR}/ui/`, target: '_self' },
+    { text: text.soroe, link: base.slice(0, -'ui/'.length) },
+    ...(menu.length > 1 ? [{ text: channel.label, items: menu }] : []),
+  ];
+};
+
+/**
+ * Soroe UI（docs/ui/ と訳の ui/）を、Soroe とは別のサイトとして見せる設定。
+ * ビルドは 1 つのままなので、行き来するリンクや切れたリンクの検査はそのまま効く。
+ */
+async function uiSites(): Promise<Record<string, AdditionalConfig<ThemeConfig>>> {
+  const entries = Object.entries(UI_LABELS).map(async ([key, labels]) => {
+    const code = key === 'root' ? undefined : key;
+    const base = code === undefined ? '/ui/' : `/${code}/ui/`;
+    const config: AdditionalConfig<ThemeConfig> = {
+      title: 'Soroe UI',
+      description: labels.description,
+      themeConfig: {
+        // テーマは logoLink に base を付けない
+        logoLink: BASE + channel.path + base.slice(1),
+        nav: uiNav(labels, base),
+        sidebar: await readSidebar(docs, 'ui/', code),
+        // 索引は言語ごとに 1 つなので、探すときに Soroe UI のページだけに絞る（Soroe の側は下の設定で逆に絞る）
+        search: {
+          provider: 'local',
+          options: {
+            miniSearch: {
+              searchOptions: { filter: ({ id }: { id: string }) => /^[^#]*\/ui\//u.test(id) },
+            },
+          },
+        },
+        socialLinks: socialLinks('@soroe/ui'),
+      },
+    };
+    return [base, config] as const;
+  });
+  return Object.fromEntries(await Promise.all(entries));
+}
+
+const socialLinks = (name: string): DefaultTheme.SocialLink[] => [
+  { icon: 'github', link: REPO },
+  { icon: 'npm', link: `https://www.npmjs.com/package/${name}` },
+];
+
 async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
   const entries = Object.entries(LOCALES).map(async ([code, locale]) => {
-    const readme = await readFile(resolve(docs, code, 'README.md'), 'utf8');
     const themeConfig: DefaultTheme.Config = {
       ...locale.theme,
       nav: nav(locale, code),
-      sidebar: sidebarFromReadme(readme, code),
+      sidebar: await readSidebar(docs, '', code),
     };
     const { label, lang, description } = locale;
     return [code, { label, lang, description, themeConfig }] as const;
@@ -89,6 +168,7 @@ export default defineConfig<ThemeConfig>({
   description: ENGLISH.description,
   lang: ENGLISH.lang,
   locales: { root: { label: ENGLISH.label }, ...(await translated()) },
+  additionalConfig: await uiSites(),
   base: BASE + channel.path,
   srcDir: docs,
   srcExclude: EXCLUDED,
@@ -102,16 +182,6 @@ export default defineConfig<ThemeConfig>({
     // 日本語の書体。scripts/site.ts がビルドの最後に作る（site:dev には無く、端末のフォントになる）
     ['link', { rel: 'stylesheet', href: `${BASE}${channel.path}${FONT_CSS}` }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:site_name', content: 'Soroe' }],
-    [
-      'meta',
-      {
-        property: 'og:image',
-        content:
-          'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png',
-      },
-    ],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ...(channel.path === '' ? [] : [NOINDEX]),
   ],
   /** 原文が変わって古くなった訳に印を付ける（テーマがページの上に知らせを出す） */
@@ -140,6 +210,9 @@ export default defineConfig<ThemeConfig>({
         'link',
         { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' },
       ]),
+      ...(partOf(pageData.relativePath) === 'ui/'
+        ? shared('Soroe UI')
+        : shared('Soroe', `${RAW}/docs/images/showcase-light.png`)),
       ['link', { rel: 'canonical', href: home + path }],
       ['meta', { property: 'og:title', content: pageData.title }],
       ['meta', { property: 'og:url', content: home + path }],
@@ -181,21 +254,21 @@ export default defineConfig<ThemeConfig>({
   themeConfig: {
     notice: channel.notice,
     nav: nav(ENGLISH),
-    sidebar: sidebarFromReadme(await readFile(resolve(docs, 'README.md'), 'utf8')),
+    sidebar: await readSidebar(docs, ''),
     outline: [2, 3],
     search: {
       provider: 'local',
       options: {
-        miniSearch: { options: { tokenize } },
+        miniSearch: {
+          options: { tokenize },
+          searchOptions: { filter: ({ id }: { id: string }) => !/^[^#]*\/ui\//u.test(id) },
+        },
         locales: Object.fromEntries(
           Object.entries(LOCALES).map(([code, { search }]) => [code, { translations: search }]),
         ),
       },
     },
-    socialLinks: [
-      { icon: 'github', link: REPO },
-      { icon: 'npm', link: 'https://www.npmjs.com/package/@soroe/soroe' },
-    ],
+    socialLinks: socialLinks('@soroe/soroe'),
     footer: {
       message:
         'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.',

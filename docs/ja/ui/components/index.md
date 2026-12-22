@@ -1,7 +1,5 @@
 # 部品の一覧（Components）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 したいことから探して、ページを開いてください。見本と props があります。サイトでは、ソースから作った props の表も各ページに出ます。
 
 ## 何かをする {#do-something}
@@ -51,4 +49,4 @@ _0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
 
 - `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: c82da1b006bf -->
+<!-- translated from: de362809d242 -->

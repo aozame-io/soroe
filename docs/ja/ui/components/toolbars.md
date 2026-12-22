@@ -1,7 +1,5 @@
 # ツールバー（Toolbars）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 エディターやプレビューの上にあるような、小さい道具の並びです。フォームやページの操作には、[`Stack`](./layout.md#beside-and-below) に入れた
 [`Button`](./buttons.md) を使ってください。
 
@@ -47,4 +45,4 @@ Tab キーは道具ごとに止まります。数が多いと、キーボード�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 1c20a1c14b08 -->
+<!-- translated from: 666f74d0adf5 -->

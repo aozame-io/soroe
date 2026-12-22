@@ -1,7 +1,5 @@
 # 组件（Components）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 按照你想做的事查找，然后打开页面查看示例和属性。在网站上，每个页面还有根据源代码生成的属性表。
 
 ## 执行操作 {#do-something}
@@ -50,4 +48,4 @@ _在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
 
 - `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: c82da1b006bf -->
+<!-- translated from: de362809d242 -->

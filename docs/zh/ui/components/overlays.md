@@ -1,7 +1,5 @@
 # 菜单、对话框和弹出框（Overlays）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 - 操作列表：`Menu`
 - 继续之前用户必须回答或填写的内容：`Dialog`
 - 无法撤销的操作之前的确认：`ConfirmDialog`
@@ -227,4 +225,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 1dd93b515229 -->
+<!-- translated from: 134f78f2fe87 -->

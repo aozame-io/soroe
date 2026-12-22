@@ -1,7 +1,5 @@
 # Install Soroe UI
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 Soroe UI is a prerelease, so ask for the `alpha` version:
 
 ```sh

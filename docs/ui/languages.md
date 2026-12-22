@@ -1,7 +1,5 @@
 # Languages and countries
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 ## The language of your app
 
 Give `UiProvider` the `locale` of your app: the language and the country. Dates, digits and the direction of writing follow from it.

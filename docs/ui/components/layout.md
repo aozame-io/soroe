@@ -1,7 +1,5 @@
 # Layout
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 ## Beside and below
 
 `Stack` puts things below each other, and with `row` beside each other. No component has a margin of its own, so the space

@@ -1,7 +1,5 @@
 # アクセシビリティ
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 Soroe UI の目標は、**WCAG 2.2 の AA** と、AAA のうちの 4 つです。文字のコントラスト 7:1（1.4.6。アクセントの色だけは 4.5:1）、
 例外なくキーボードで操作できること（2.1.3）、見やすいフォーカスの線（2.4.13）、動きを減らす設定の人には動かさないこと（2.3.3）です。
 
@@ -42,4 +40,4 @@ Soroe UI の目標は、**WCAG 2.2 の AA** と、AAA のうちの 4 つです�
 画面ごとにストーリーを書いて、Soroe に axe を回させます。[アクセシビリティテスト](../writing-tests/accessibility-testing.md)を見てください。
 キー操作とフォーカスは、[play 関数](../writing-stories/play-function.md)で確かめます。
 
-<!-- translated from: faa49145cb5c -->
+<!-- translated from: b54fe83c0161 -->

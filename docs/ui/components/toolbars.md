@@ -1,7 +1,5 @@
 # Toolbars
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 For a bar of small tools, such as the one over an editor or a preview. For the actions of a form or a page, use
 [`Button`](./buttons.md)s in a [`Stack`](./layout.md#beside-and-below).
 

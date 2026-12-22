@@ -1,0 +1,34 @@
+# Soroe UI 文档
+
+这些页面也可以在网站上阅读：<https://aozame-io.github.io/soroe/zh/ui/>。另有[英文](../../ui/README.md)和[日文](../../ja/ui/README.md)版本。
+
+Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@soroe/icons` 中。请先看[概览](./index.md)。不使用组件目录 [Soroe](../README.md)
+也可以使用它，因此它有自己的指南。
+
+## 快速开始
+
+- [安装](./install.md)
+
+## 指南
+
+- [主题](./theming.md)
+- [表单](./forms.md)
+- [图标](./icons.md)
+- [语言和地区](./languages.md)
+- [无障碍](./accessibility.md)
+
+## 组件
+
+- [组件](./components/index.md)
+- [按钮](./components/buttons.md)
+- [文本和数字](./components/text-fields.md)
+- [选择](./components/choosing.md)
+- [日期和时间](./components/dates.md)
+- [反馈](./components/feedback.md)
+- [菜单、对话框和弹出框](./components/overlays.md)
+- [导航](./components/navigation.md)
+- [数据](./components/data.md)
+- [布局](./components/layout.md)
+- [工具栏](./components/toolbars.md)
+
+<!-- translated from: b9e11e0ac418 -->

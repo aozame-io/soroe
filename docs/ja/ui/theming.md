@@ -1,7 +1,5 @@
 # テーマ
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 Soroe UI の色、大きさ、書体は、どれも `--soroe-` で始まる CSS 変数です。変数を変えると、すべての部品が変わります。
 
 ## ライトとダーク {#light-and-dark}
@@ -167,4 +165,4 @@ export const WideButton = () => <Button className="full-width">Continue</Button>
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。中の作りの都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: 4d5d0080fe1a -->
+<!-- translated from: 85e51843686b -->

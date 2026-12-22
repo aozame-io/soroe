@@ -1,7 +1,5 @@
 # Accessibility
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 The goal of Soroe UI is **WCAG 2.2, level AA**, and four criteria of level AAA: text at 7:1 (1.4.6; the accent color
 stays at 4.5:1), everything by keyboard without exception (2.1.3), a focus line that is easy to see (2.4.13),
 and no motion for people who ask for less (2.3.3).

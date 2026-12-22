@@ -1,10 +1,24 @@
-# Soroe UI
+---
+layout: home
+title: 用于 React、Preact 和 hono/jsx 的组件
+hero:
+  name: Soroe UI
+  text: 用于 React、Preact 和 hono/jsx 的组件
+  tagline: 72 个面向日常 Web 应用的无障碍组件。没有依赖，不用导入 CSS，也不必配置打包工具。
+  actions:
+    - theme: brand
+      text: 安装
+      link: /zh/ui/install
+    - theme: alt
+      text: 查看组件
+      link: /zh/ui/components/
+    - theme: alt
+      text: 打开目录
+      link: /demo/ui/
+      target: _self
+---
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
-Soroe UI 是一套包含 72 个组件的库，面向日常的 Web 应用：表单、菜单、对话框、表格、日历等。Soroe 自己的界面就是用它做的。它可以用于 **React**、**Preact** 和 **hono/jsx**，没有任何依赖。样式随组件一起引入，不用导入 CSS，也不必配置打包工具。
-
-不使用 Soroe 目录也可以使用 Soroe UI，反过来也一样。
+## 试一试 {#try-it}
 
 ```tsx file=src/Invite.tsx live
 import { Badge, Button, Card, FormField, Heading, Stack, TextField } from '@soroe/ui/react';
@@ -56,6 +70,8 @@ export default function Invite() {
 - **外观由你决定。** 颜色、尺寸和字体都是 CSS 变量，有浅色和深色两套。请看[主题](./theming.md)。你的 CSS 始终优先于组件的 CSS
 - **优先使用浏览器自身的功能。** 对话框、弹出框和折叠区都是浏览器自带的，其中一些在页面的 JavaScript 加载之前就能使用
 
+Soroe 自己的界面就是用它做的。不使用 Soroe 目录也可以使用 Soroe UI，反过来也一样。
+
 ## 什么时候更适合用别的 {#when-something-else-is-a-better-fit}
 
 - 你需要图表、富文本编辑器或日程表。Soroe UI 没有这些，也没有加入的计划
@@ -71,4 +87,4 @@ export default function Invite() {
 
 在 [Soroe UI 目录](https://aozame-io.github.io/soroe/demo/ui/)中可以看到每个组件的每种状态。
 
-<!-- translated from: 46498dd19ef0 -->
+<!-- translated from: e8c48410dc69 -->

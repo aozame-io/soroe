@@ -1,7 +1,5 @@
 # 图标
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
 `@soroe/icons` 提供应用中常用的图标，每个图标是一个组件。应用只包含所导入的图标，每个约 0.1 KB，没有依赖、样式或设置。不使用 Soroe UI 的应用也可以使用。
 
 ```sh
@@ -131,4 +129,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 02a485dd4962 -->
+<!-- translated from: ce2114ec0d6f -->

@@ -1,7 +1,5 @@
 # 文字と数（Text and numbers）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 どの部品も `<input>` か `<textarea>` の属性を受け取ります。[`FormField`](../forms.md) の中に入れて、ラベルを付けます。
 
 ```tsx file=src/Fields.tsx live
@@ -96,4 +94,4 @@ export default function Pictures() {
 
 <!-- props: DropZone FileField -->
 
-<!-- translated from: 0ec870b7b1ff -->
+<!-- translated from: f32c771e34f8 -->

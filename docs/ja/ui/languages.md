@@ -1,7 +1,5 @@
 # 言語と国
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 ## アプリの言語 {#the-language-of-your-app}
 
 `UiProvider` の `locale` に、アプリの言語と国を渡します。日付、数字、書く向きがこれで決まります。`en` ではなく `en-GB` のように、国まで
@@ -144,4 +142,4 @@ export default function RightToLeft() {
 
 自分の CSS では、`margin-left` の代わりに `margin-inline-start` を使うと、一緒に向きが変わります。
 
-<!-- translated from: cccce77a8ce2 -->
+<!-- translated from: a98eaa8df6ee -->
