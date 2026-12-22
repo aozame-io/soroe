@@ -61,6 +61,16 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     if (framework !== 'hono') expect(await drawn()).toBe(times);
   });
 
+  test('an app changes the colors as the guide says, in the provider too', async () => {
+    await pages.load(framework);
+    await pages.read('#ui');
+    await run(
+      `document.head.append(Object.assign(document.createElement('style'), {
+        textContent: ':root, [data-soroe-theme] { --soroe-text: rgb(1, 2, 3) }' }))`,
+    );
+    expect(await look('#provider p', 'color')).toBe('rgb(1, 2, 3)');
+  });
+
   test('an icon of another set is as large as ours, and in the color of the text', async () => {
     await pages.load(framework);
     await pages.read('#ui');
