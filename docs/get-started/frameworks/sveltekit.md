@@ -98,6 +98,9 @@ export const Failure: Story = {
 };
 ```
 
+Stories can also be [written in Svelte](./svelte.md#writing-stories-in-svelte), in
+`*.stories.svelte` files. Import `defineMeta` from `@soroe/soroe/svelte`.
+
 ## Docs pages
 
 The stories of a docs page share one document, and so one set of `$app/*` mocks. When a story sets up

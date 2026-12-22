@@ -2,116 +2,20 @@
 import { relative } from 'node:path';
 
 import type { ResolvedConfig } from './config';
-import {
-  combineTags,
-  DEFAULT_TAGS,
-  isExportStory,
-  sanitize,
-  storyNameFromExport,
-  testEntry,
-  toId,
-} from './csf';
-import {
-  exportPosition,
-  extractMetaSource,
-  extractStorySource,
-  findStoryName,
-  findStoryTags,
-  findStoryTests,
-  jsDocBefore,
-  matchString,
-  matchStoryFilter,
-  matchStringArray,
-  metaPosition,
-  storyHasPlay,
-  topLevelProps,
-} from './csfSource';
+import { combineTags, DEFAULT_TAGS, sanitize, storyNameFromExport, testEntry, toId } from './csf';
+import { analyzeCsf, csfIndexer, titleOf, type CsfFileInfo } from './csfIndexer';
+import { extractMetaSource, matchStringArray } from './csfSource';
+import { applyIndexers, indexWith, type CustomIndex } from './customIndexer';
+import type { Indexer } from './define';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
-import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
+import { importPathOf, type TitleSpec } from './storiesSpec';
 import { sortEntries } from './storySort';
+import { svelteIndexer } from './svelteCsf/indexer';
 import type { IndexEntry, StoryIndex } from './types';
 
+export { analyzeCsf } from './csfIndexer';
 export { extractStorySource, topLevelProps } from './csfSource';
-
-const LOADERS = { '.tsx': 'tsx', '.ts': 'ts', '.jsx': 'jsx' } as const;
-const transpilers = new Map<string, Bun.Transpiler>();
-
-function transpilerFor(file: string): Bun.Transpiler {
-  const loader = Object.entries(LOADERS).find(([ext]) => file.endsWith(ext))?.[1] ?? 'js';
-  const transpiler = transpilers.get(loader) ?? new Bun.Transpiler({ loader });
-  transpilers.set(loader, transpiler);
-  return transpiler;
-}
-
-export type CsfFileInfo = {
-  title: string;
-  metaId?: string | undefined;
-  /** Markdown from the JSDoc above the meta. */
-  description?: string | undefined;
-  stories: {
-    exportName: string;
-    name: string;
-    source?: string | undefined;
-    description?: string | undefined;
-    /** Story-level `tags`, merged with the meta's in the index. */
-    tags: string[];
-    /** Names of the story's `.test()` calls (CSF Factories). */
-    tests: string[];
-  }[];
-  tags: string[];
-};
-
-/**
- * Statically analyse a CSF file without executing it. Uses Bun's native
- * transpiler for the export list and light-weight pattern matching for meta.
- */
-export function analyzeCsf(
-  code: string,
-  file: string,
-  relPath: string,
-  titleSpecs: readonly TitleSpec[] = [],
-): CsfFileInfo {
-  const { exports } = transpilerFor(file).scan(code);
-  const metaSrc = extractMetaSource(code) ?? '{}';
-  const metaFilter = {
-    includeStories: matchStoryFilter(metaSrc, 'includeStories'),
-    excludeStories: matchStoryFilter(metaSrc, 'excludeStories'),
-  };
-  const tests = findStoryTests(code);
-  const stories = exports
-    .filter((key) => isExportStory(key, metaFilter))
-    .toSorted((a, b) => exportPosition(code, a) - exportPosition(code, b))
-    .map((exportName) => {
-      const source = extractStorySource(code, exportName);
-      return {
-        exportName,
-        name: findStoryName(code, exportName) ?? storyNameFromExport(exportName),
-        source,
-        description: jsDocBefore(code, exportPosition(code, exportName)),
-        // Storybook adds `play-fn` to stories with a play function (the meta's counts for all).
-        tags: [
-          ...findStoryTags(code, exportName),
-          ...(storyHasPlay(code, exportName) ? ['play-fn'] : []),
-        ],
-        tests: tests.get(exportName) ?? [],
-      };
-    });
-  const title = matchString(metaSrc, 'title');
-  return {
-    title:
-      title === undefined || title === ''
-        ? titleFor(relPath, titleSpecs)
-        : prefixedTitle(relPath, titleSpecs, title),
-    metaId: matchString(metaSrc, 'id'),
-    stories,
-    tags: [
-      ...matchStringArray(metaSrc, 'tags'),
-      ...(topLevelProps(metaSrc).has('play') ? ['play-fn'] : []),
-    ],
-    description: jsDocBefore(code, metaPosition(code)),
-  };
-}
 
 function entriesForFile(info: CsfFileInfo, rel: string, projectTags: string[]): IndexEntry[] {
   const kind = info.metaId ?? info.title;
@@ -186,22 +90,67 @@ function entriesCached(
   return { entries, meta };
 }
 
-/** `meta`: importPath and the meta's own tags and JSDoc (for attached MDX pages). */
-type FileResult = { entries: IndexEntry[]; meta?: readonly [string, MetaFacts]; error?: string };
+type CustomHit = CustomIndex & { code: string; key: string; indexer: Indexer };
+const customIndexed = new Map<string, CustomHit>();
+
+/** As with CSF files, a file is indexed again only when its text changed. */
+async function customCached(
+  indexer: Indexer,
+  file: string,
+  config: ResolvedConfig,
+  projectTags: string[],
+): Promise<CustomIndex> {
+  const rel = relative(config.root, file).replaceAll('\\', '/');
+  const code = await Bun.file(file).text();
+  const key = `${config.root}\0${JSON.stringify(config.titleSpecs)}\0${projectTags.join('\0')}`;
+  const hit = customIndexed.get(file);
+  if (hit?.code === code && hit.key === key && hit.indexer === indexer) return hit;
+  const found = await indexWith(indexer, file, {
+    root: config.root,
+    projectTags,
+    makeTitle: (title) => titleOf(rel, config.titleSpecs, title),
+  });
+  customIndexed.set(file, { ...found, code, key, indexer });
+  return found;
+}
+
+/** Files that can hold CSF: read as such when no other indexer matches, whatever their name. */
+const SCRIPT = /\.[cm]?[jt]sx?$/u;
+
+/** `metas`: importPath and the meta's own tags and JSDoc (for attached MDX pages). */
+type FileResult = {
+  entries: IndexEntry[];
+  /** What the catalog imports for the file's entries. */
+  modules: string[];
+  metas: (readonly [string, MetaFacts])[];
+  error?: string;
+};
 
 async function indexFile(
   config: ResolvedConfig,
   file: string,
   projectTags: string[],
+  indexers: readonly Indexer[],
 ): Promise<FileResult> {
   const rel = relative(config.root, file).replaceAll('\\', '/');
   try {
+    // (`search` ignores `lastIndex`, which a `g` flag would carry from file to file)
+    const indexer = indexers.find((i) => file.search(i.test) !== -1);
+    if (indexer === undefined && !SCRIPT.test(file))
+      throw new Error(`No matching indexer found for ${file}`);
+    if (indexer !== undefined && indexer !== csfIndexer) {
+      const { entries, meta, modules } = await customCached(indexer, file, config, projectTags);
+      const paths = new Set(entries.map((e) => e.importPath));
+      return { entries, modules, metas: [...paths].map((p) => [p, meta]) };
+    }
     const code = await Bun.file(file).text();
     const { entries, meta } = entriesCached(code, file, rel, config.titleSpecs, projectTags);
-    return { entries, meta: [importPathOf(rel), meta] };
+    return { entries, modules: [file], metas: [[importPathOf(rel), meta]] };
   } catch (error) {
     return {
       entries: [],
+      modules: SCRIPT.test(file) ? [file] : [],
+      metas: [],
       error: `${rel}: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
@@ -237,6 +186,7 @@ function named(e: IndexEntry, name: string): IndexEntry {
   return { ...e, name, id: e.id.replace(/--docs$/u, `--${sanitize(name)}`) };
 }
 
+/** `files`: what the catalog imports (the preview entry's importers). */
 export async function buildIndex(
   config: ResolvedConfig,
   knownFiles?: string[],
@@ -244,18 +194,19 @@ export async function buildIndex(
   // As in Storybook, `stories` may match MDX pages too: they are indexed with the `docs` ones.
   const found = knownFiles ?? (await findStoryFiles(config));
   const files = found.filter((f) => !isMdx(f));
-  const [projectTags, docFiles] = await Promise.all([
+  const [indexers, projectTags, docFiles] = await Promise.all([
+    applyIndexers([svelteIndexer, csfIndexer], config.indexers),
     readProjectTags(config.preview),
     findStoryFiles({ root: config.root, stories: config.docs }),
   ]);
   const [results, pages] = await Promise.all([
-    Promise.all(files.map((file) => indexFile(config, file, projectTags))),
+    Promise.all(files.map((file) => indexFile(config, file, projectTags, indexers))),
     indexMarkdownDocs(config),
   ]);
   const mdxFiles = mdxPages(config, [...new Set([...found.filter(isMdx), ...docFiles])]);
   const errors = results.flatMap((r) => (r.error === undefined ? [] : [r.error]));
   const csfEntries = results.flatMap((r) => r.entries);
-  const metas = new Map(results.flatMap((r) => (r.meta === undefined ? [] : [r.meta])));
+  const metas = new Map(results.flatMap((r) => r.metas));
   const fromCsf = { projectTags, metas };
   const mdxEntries = await Promise.all(
     mdxFiles.map((f) => indexMdx(f, config, csfEntries, fromCsf)),
@@ -283,7 +234,7 @@ export async function buildIndex(
   const ordered = sortEntries([...entries.values()], config.storySort, fileOrder);
   return {
     index: { v: 5, entries: Object.fromEntries(ordered.map((e) => [e.id, e])) },
-    files: [...files, ...mdxFiles],
+    files: [...new Set([...results.flatMap((r) => r.modules), ...mdxFiles])],
     errors,
   };
 }

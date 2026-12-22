@@ -287,7 +287,7 @@ export type RendererModule = {
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
-  sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+  sourceSnippet?: (c: unknown, args: Args, name: string, p?: Parameters) => string | undefined;
   /**
    * Storybook's `parameters.docs.extractArgTypes`: arg types read from the component itself (its
    * docgen), merged under the story's own. `parameters.docs.extractArgTypes` overrides it.
