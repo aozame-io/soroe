@@ -143,7 +143,7 @@ for (const fw of fws) {
 }
 p();
 p(
-  "soroe's node_modules includes the Bun executable for the platform (`@oven/bun-*`, ~150 MB of it), so npm/pnpm users without Bun can run it.",
+  "Without Bun on PATH, soroe's first command also downloads the Bun executable (~160 MB, once per cache). That is not in these times: `ci.ts` measures it.",
 );
 writeFileSync(outFile, `${lines.join('\n')}\n`);
 console.log(`wrote ${outFile}`);
