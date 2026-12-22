@@ -113,6 +113,28 @@ describe('sidebar resizer', () => {
     expect(isHidden()).toBe(true);
   });
 
+  test('a button on the edge brings the hidden sidebar back, also without the toolbar', () => {
+    const button = $('.soroe-show-sidebar');
+    expect(button.hidden).toBe(true);
+    booted.api.toggleToolbar(false);
+    key('Home', {}, handle());
+    expect(button.hidden).toBe(false);
+    expect(button.title).toBe('Show sidebar [Alt S]');
+    button.click();
+    expect(isHidden()).toBe(false);
+    expect(button.hidden).toBe(true);
+    expect(document.activeElement).toBe($('.soroe-sidebar'));
+    // full screen without a toolbar would have no way back either
+    booted.api.toggleFullscreen(true);
+    expect(button.hidden).toBe(false);
+    booted.api.toggleToolbar(true);
+    expect(button.hidden).toBe(true);
+    // the toolbar's button leaves full screen
+    $('.soroe-toolbar [aria-label^="Toggle sidebar"]').click();
+    expect(isHidden()).toBe(false);
+    expect(booted.api.getIsFullscreen()).toBe(false);
+  });
+
   test('has no handle in full screen or where layoutCustomisations hides the sidebar', () => {
     expect(handle().hidden).toBe(false);
     booted.api.toggleFullscreen(true);
@@ -123,5 +145,6 @@ describe('sidebar resizer', () => {
     expect(width()).toBe('300px');
     booted.api.togglePanel(true);
     expect(handle().hidden).toBe(true);
+    expect($('.soroe-show-sidebar').hidden).toBe(true);
   });
 });

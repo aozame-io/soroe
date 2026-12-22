@@ -1,6 +1,13 @@
 # サイドバーと URL
 
-## ルート {#width}
+## 幅 {#width}
+
+サイドバーの右端をドラッグすると、幅を変えられます。左端まで寄せるとサイドバーは閉じます。ウィンドウの左端に出るボタンを押すか、
+左端からドラッグすると、また開きます。右端はキーボードでも動かせます。Tab でフォーカスし、← と →（Shift を押すと大きく）で幅を変え、
+Home で閉じ、End で最大にします。幅はブラウザに保存されます。だれもドラッグしていないうちは、
+[機能と動作](./features-and-behavior.md)の `navSize` の幅です。
+
+## ルート {#roots}
 
 タイトルの最初の区切りまでがルートです。既定では節の見出しとして表示され、その下にコンポーネントが並びます。普通のフォルダと
 して表示したり、最初から閉じておいたりするには、`.soroe/manager.ts` で設定します。
@@ -16,7 +23,7 @@ addons.setConfig({
 });
 ```
 
-## 並び順 {#roots}
+## 並び順 {#order}
 
 項目は、ファイルが見つかった順に並びます。`stories` のパターンの順、パターンの中ではパスの順、ファイルの中ではストーリーを
 書いた順です（ドキュメントページが先頭）。並べ替えるには、`soroe.config.ts` で `storySort` を設定します。Storybook の
@@ -43,7 +50,7 @@ export default defineConfig({
 - タイトルは、その下に入れ子になったタイトルより前に来ます（`Forms` は `Forms/Input` より前）。
 - 2 つの index の項目を比べる関数 `(a, b) => number` も渡せます。
 
-## 独自のラベル {#order}
+## 独自のラベル {#custom-labels}
 
 `sidebar.renderLabel({ id, name, type })` は、項目に表示する文字列を返します。並べ替えのために付けた番号を取り除く、といった
 使い方ができます。
@@ -55,13 +62,6 @@ addons.setConfig({
   sidebar: { renderLabel: ({ name }) => name.replace(/^\d+-/u, '') },
 });
 ```
-
-## 幅 {#custom-labels}
-
-サイドバーの右端をドラッグすると幅が変わります。左端までドラッグするとサイドバーが隠れ、ウィンドウの左端から
-ドラッグすると戻ります。端はキーボードでも操作できます。Tab でフォーカスし、← と →（Shift で大きく動く）、サイドバーを
-隠す Home、最大の幅にする End を使います。幅はブラウザーに保存されます。誰もドラッグしていないうちは、
-[機能と動作](./features-and-behavior.md)の `navSize` の幅です。
 
 ## URL {#urls}
 
@@ -83,4 +83,4 @@ id は Storybook の規則に従う（[コンポーネントの名前](../writin
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: 33ca0834a56d -->
+<!-- translated from: 4d2f37d04c4b -->

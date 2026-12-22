@@ -4,6 +4,7 @@ import { isRecord } from '../../guards';
 import { toTheme } from '../../theming';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
+import type { ViewMode } from '../channel';
 import { plainText } from './plainText';
 import { applyVision } from './vision';
 
@@ -74,11 +75,22 @@ const LAYOUTS = ['centered', 'fullscreen', 'padded'];
  * `parameters.layout` → Storybook's body classes (`sb-main-padded`...), which projects' CSS may
  * target too. Docs pages are fullscreen; `'none'` (or an unknown name) leaves the body unstyled.
  */
-export function setLayout(layout: unknown): void {
+function setLayout(layout: unknown): void {
   const name = typeof layout === 'string' ? layout : 'padded';
   document.body.dataset['layout'] = name;
   const applied = name === 'docs' ? 'fullscreen' : name;
   for (const l of LAYOUTS) document.body.classList.toggle(`sb-main-${l}`, l === applied);
+}
+
+let shown: string | undefined;
+
+/** Lays the page out. Another story or docs page starts at its top; the same one stays in place. */
+export function startPage(view: ViewMode, id: string, layout: unknown): void {
+  setLayout(layout);
+  if (shown === `${view}:${id}`) return;
+  shown = `${view}:${id}`;
+  document.documentElement.scrollTop = 0;
+  document.documentElement.scrollLeft = 0;
 }
 
 const DOCS_VARS = [

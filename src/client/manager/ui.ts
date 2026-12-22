@@ -49,6 +49,12 @@ export const sidebarResizer = h('div', {
   'aria-orientation': 'vertical',
   'aria-valuemin': 0,
 });
+/** Always on the edge of the window while the sidebar is hidden, whatever else is hidden too. */
+export const showSidebar = h(
+  'button',
+  { type: 'button', class: 'soroe-show-sidebar', hidden: true },
+  icon('chevron', 18),
+);
 const toast = h('div', { class: 'soroe-toast', role: 'status' });
 export const panel = h(
   'section',
@@ -85,7 +91,7 @@ export const sidebar = h(
   sidebarBody,
 );
 
-app.append(sidebar, sidebarResizer, main, toast);
+app.append(sidebar, sidebarResizer, showSidebar, main, toast);
 
 /** The texts of these elements. They exist before the UI's language is known, so boot sets them. */
 export function labelUi(): void {
@@ -98,6 +104,8 @@ export function labelUi(): void {
   sidebarResizer.ariaLabel = t('Sidebar resize handle');
   panel.ariaLabel = t('Addons');
   sidebar.ariaLabel = t('Sidebar');
+  showSidebar.title = `${t('Show sidebar')} [${shortcutLabel('toggleNav')}]`;
+  showSidebar.ariaLabel = showSidebar.title;
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;

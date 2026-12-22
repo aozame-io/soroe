@@ -440,6 +440,23 @@ describe('preview runtime', () => {
     await flush();
   });
 
+  test('another story or docs page starts at its top; the same one stays in place', async () => {
+    const page = document.documentElement;
+    const show = async (id: string, viewMode: 'docs' | 'story'): Promise<number> => {
+      const event = viewMode === 'docs' ? 'docsRendered' : 'storyRendered';
+      const seen = posted(event).length;
+      page.scrollTop = 400;
+      deliver({ type: 'selectStory', id, viewMode });
+      await waitFor(() => posted(event).length > seen);
+      return page.scrollTop;
+    };
+    expect(await show('button--primary', 'story')).toBe(0);
+    expect(await show('button--primary', 'story')).toBe(400);
+    expect(await show('guide--docs', 'docs')).toBe(0);
+    expect(await show('guide--docs', 'docs')).toBe(400);
+    expect(await show('button--primary', 'docs')).toBe(0);
+  });
+
   test('a docs page that is replaced while loading is dropped', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });

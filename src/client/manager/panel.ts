@@ -47,6 +47,7 @@ export function renderPanel(app: App): void {
   if (panelBody.dataset['panel'] !== active.id) {
     panelBody.replaceChildren();
     panelBody.dataset['panel'] = active.id;
+    panelBody.scrollTop = 0;
   }
   try {
     const out = active.render(ctx, panelBody);

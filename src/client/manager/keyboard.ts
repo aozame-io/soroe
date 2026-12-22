@@ -61,7 +61,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     toggleNav: () => toggleSidebar(app),
     toolbar: () => toggleToolbar(app),
     search: () => {
-      if (!state.sidebarOpen) toggleSidebar(app);
+      if (!state.sidebarOpen || state.fullscreen) toggleSidebar(app);
       search.focus();
       search.select();
     },
