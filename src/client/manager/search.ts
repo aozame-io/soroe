@@ -1,5 +1,6 @@
 import type { App } from './app';
 import { debounce } from './dom';
+import { closeNarrowSidebar } from './narrowSidebar';
 import { state } from './state';
 import { search, sidebarBody } from './ui';
 
@@ -19,7 +20,9 @@ export function listenToSearch(app: App): void {
         sidebarBody.querySelector<HTMLElement>('.soroe-leaf.is-story') ??
         sidebarBody.querySelector<HTMLElement>('.soroe-leaf');
       const id = first?.dataset['id'];
-      if (id !== undefined) app.select(id);
+      if (id === undefined) return;
+      app.select(id);
+      closeNarrowSidebar(app);
     } else if (e.key === 'Escape') {
       search.value = '';
       state.query = '';

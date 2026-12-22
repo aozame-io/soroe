@@ -1,14 +1,20 @@
-/** i18n addon (preview): keeps `<html lang dir>` in step with `globals.locale` before each render. */
+/**
+ * i18n addon (preview): keeps `<html lang dir>` in step with `globals.locale` before each render. On a
+ * docs page, where stories of several locales are shown together, it is the story's own element.
+ */
 import { definePreviewAddon } from '../../addon';
 import { isRecord, stringOr } from '../../guards';
 import { useEffect, useGlobals } from '../../previewHooks';
 import { directionOf, LOCALE_GLOBAL } from './shared';
 
-/** Mirrors `globals.locale` onto `<html lang dir>` so CSS logical properties and `:dir()` follow it. */
-function applyLocale(globals: Record<string, unknown>, parameters: Record<string, unknown>): void {
+/** Mirrors `globals.locale` onto `lang` and `dir` so CSS logical properties and `:dir()` follow it. */
+function applyLocale(
+  root: HTMLElement,
+  globals: Record<string, unknown>,
+  parameters: Record<string, unknown>,
+): void {
   const i18n = isRecord(parameters['i18n']) ? parameters['i18n'] : {};
   const locale = stringOr(globals[LOCALE_GLOBAL]) ?? stringOr(i18n['defaultLocale']);
-  const root = document.documentElement;
   if (locale === undefined || locale === '') {
     root.removeAttribute('dir');
     return;
@@ -33,7 +39,8 @@ export default definePreviewAddon({
         // oxlint-disable-next-line react-hooks/exhaustive-deps
         [],
       );
-      applyLocale(context.globals, context.parameters);
+      const root = context.viewMode === 'docs' ? context.canvasElement : document.documentElement;
+      applyLocale(root, context.globals, context.parameters);
       const story: unknown = Story();
       return story;
     },

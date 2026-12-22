@@ -1,4 +1,5 @@
 /** Layout options of `addons.setConfig()` (Storybook's names) and the panel resizer. */
+import { isNarrow } from './narrow';
 import { applyNavSize } from './navSize';
 import { getConfig, setConfig } from './registry';
 import { state, store } from './state';
@@ -23,6 +24,7 @@ export function applyManagerConfig(initial = false): void {
   size('--panel-w', store.get('panelW'), c.rightPanelWidth);
   if (!initial) return;
   if (c.showNav !== undefined && unset('sidebarOpen')) state.sidebarOpen = c.showNav;
+  if (isNarrow()) state.sidebarOpen = false;
   if (c.showPanel !== undefined && unset('panelOpen')) state.panelOpen = c.showPanel;
   if (c.showToolbar !== undefined && unset('toolbarOpen')) state.toolbarOpen = c.showToolbar;
   if (c.panelPosition !== undefined && unset('panelPosition'))
@@ -48,12 +50,10 @@ export function applyUrlLayout(p: LayoutParams): void {
   if (p.shortcuts !== undefined) setConfig({ enableShortcuts: p.shortcuts });
 }
 
-/** Same width as in styles.css: a narrow window shows the panel below the canvas anyway. */
-const NARROW = '(max-width: 760px)';
-
 function move(ev: PointerEvent): void {
   const rect = mainEl.getBoundingClientRect();
-  if (state.panelPosition === 'right' && !matchMedia(NARROW).matches) {
+  // A narrow window shows the panel below the canvas anyway
+  if (state.panelPosition === 'right' && !isNarrow()) {
     const width = Math.min(rect.width - 160, Math.max(200, rect.right - ev.clientX));
     mainEl.style.setProperty('--panel-w', `${width}px`);
   } else {

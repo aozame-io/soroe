@@ -67,6 +67,9 @@ and the size. To start every reader with the panel on the right, set
 [`panelPosition`](../configure/features-and-behavior.md). In a narrow window the panel is always at
 the bottom.
 
+On a phone, or in any narrow window, the sidebar starts closed so that you see the story first. Open it
+with the first button of the toolbar. It closes when you pick a story or tap beside it.
+
 ## The row menu
 
 _Added after 0.0.2 ([what's new](../whats-new.md))._
