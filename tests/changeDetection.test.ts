@@ -186,3 +186,36 @@ test('outside a git repository there is nothing to detect', async () => {
     await rm(plain, { recursive: true, force: true });
   }
 });
+
+test('a change during a scan is scanned once more, and nothing is pushed after closing', async () => {
+  const config = await loadConfig(dir);
+  const { index } = await buildIndex(config);
+  const pushed: ChangesMessage[] = [];
+  let scans = 0;
+  const during = Promise.withResolvers<undefined>();
+  const detection = changeDetection(
+    async () => {
+      scans += 1;
+      await during.promise;
+      return { config, index };
+    },
+    (msg) => {
+      pushed.push(msg);
+    },
+  );
+  const first = detection.rescan();
+  const second = detection.rescan();
+  const third = detection.rescan();
+  expect(scans).toBe(1);
+  during.resolve(undefined);
+  await Promise.all([first, second, third]);
+  expect(scans).toBe(2);
+  await detection.rescan();
+  expect(scans).toBe(3);
+  const before = pushed.length;
+  await Bun.write(join(dir, 'src/Late.stories.js'), "export default { title: 'Late' };\n");
+  await Bun.write(join(dir, 'src/button.js'), "export const button = () => 'late';\n");
+  detection.close();
+  await detection.rescan();
+  expect(pushed).toHaveLength(before);
+});
