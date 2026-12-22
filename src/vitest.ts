@@ -30,6 +30,8 @@ import type { Globals } from './types';
 export type SoroeTestOptions = {
   /** Folder with `soroe.config.*`. Default: Vite's `root`, else the current directory. */
   cwd?: string | undefined;
+  /** The folder with the config, as `--config-dir` (relative to `cwd`). */
+  configDir?: string | undefined;
   /** Which stories become tests. A story with the `!test` tag never does. */
   tags?: TagFilter | undefined;
   /** Check accessibility for stories with `parameters.a11y.test: 'error'`. Default: true. */
@@ -46,9 +48,10 @@ export type SoroeTestOptions = {
 export type SoroeVitePlugin = {
   name: string;
   enforce: 'post';
-  config: (
-    user: unknown,
-  ) => Promise<{ test: { include: string[] }; optimizeDeps: { include: string[] } }>;
+  config: (user: unknown) => Promise<{
+    test: { include: string[]; exclude: string[] };
+    optimizeDeps: { include: string[] };
+  }>;
   transform: (code: string, id: string) => { code: string; map: null } | undefined;
 };
 
@@ -103,7 +106,8 @@ const EXPORTS_QUERY = 'soroe-exports';
 /** Lines appended to a stories file. The file imports itself to read its own exports. */
 export function storyTestFooter(
   file: string,
-  config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titleSpecs' | 'addons'>,
+  config: Pick<ResolvedConfig, 'root' | 'rendererPath' | 'preview' | 'titleSpecs' | 'addons'> &
+    Partial<Pick<ResolvedConfig, 'strictMode'>>,
   options: Pick<SoroeTestOptions, 'tags' | 'a11y' | 'initialGlobals'> = {},
 ): string {
   const settings = {
@@ -123,6 +127,7 @@ export function storyTestFooter(
       ? 'const __wcUser = undefined;'
       : `import * as __wcUser from ${json(config.preview)};`,
     ...addons.map((path, i) => `import * as __wcAddon${String(i)} from ${json(path)};`),
+    ...(config.strictMode === true ? ['__wcRenderer.configure?.({ strictMode: true });'] : []),
     `import * as __wcSelf from ${json(`./${basename(file)}?${EXPORTS_QUERY}`)};`,
     `const __wcPreview = __wcProject([${addons.map((_, i) => `__wcAddon${String(i)}`).join(', ')}], __wcUser);`,
     // Only browser mode has a page to resize
@@ -142,11 +147,16 @@ export function soroeTest(options: SoroeTestOptions = {}): SoroeVitePlugin {
     async config(user) {
       const root = isRecord(user) && typeof user['root'] === 'string' ? user['root'] : undefined;
       const viteRoot = resolve(root ?? process.cwd());
-      config = await loadConfig(options.cwd ?? viteRoot);
+      config = await loadConfig(options.cwd ?? viteRoot, { configDir: options.configDir });
       isStoryFile = matcher(config);
       const base = relative(viteRoot, config.root);
       return {
-        test: { include: config.stories.map((p) => (base === '' ? p : join(base, p))) },
+        test: {
+          include: config.stories.map((p) => (base === '' ? p : join(base, p))),
+          // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
+          // to a component without story exports.
+          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte'],
+        },
         optimizeDeps: { include: await browserDeps(config) },
       };
     },

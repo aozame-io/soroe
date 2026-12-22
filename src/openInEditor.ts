@@ -3,12 +3,11 @@
  * editor with `Bun.openInEditor` (`$VISUAL` / `$EDITOR`, or `[debug] editor` in bunfig.toml), like
  * Storybook's "Open in editor".
  *
- * Only files inside the project open, and only for a JSON request from the catalog's own page: a
- * cross-site page cannot send `content-type: application/json` without a CORS preflight, which
- * this endpoint never allows.
+ * Only files inside the project open, and only for a JSON request from the catalog's own page.
  */
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
+import { isOwnJsonRequest } from './devRequest';
 import { isRecord } from './guards';
 
 export const OPEN_IN_EDITOR_ENDPOINT = '/__soroe/open-in-editor';
@@ -25,11 +24,6 @@ function readPayload(body: unknown): Payload | undefined {
     line: optionalNumber(body['line']),
     column: optionalNumber(body['column']),
   };
-}
-
-function sameOrigin(req: Request): boolean {
-  const origin = req.headers.get('origin');
-  return origin === null || origin === new URL(req.url).origin;
 }
 
 /** GUI editors `Bun.openInEditor` finds on the PATH by itself. */
@@ -88,8 +82,7 @@ export function openInEditorHandler(
 ): (req: Request) => Promise<Response> {
   return async (req) => {
     if (req.method !== 'POST') return reply({}, 'Use POST', 405);
-    if (!(req.headers.get('content-type') ?? '').startsWith('application/json') || !sameOrigin(req))
-      return reply({}, 'Forbidden', 403);
+    if (!isOwnJsonRequest(req)) return reply({}, 'Forbidden', 403);
     const payload = readPayload(await req.json().catch(() => undefined));
     if (payload === undefined) return reply({}, 'No file was provided to open', 400);
     const path = resolve(root(), payload.file);

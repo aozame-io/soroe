@@ -65,7 +65,12 @@ export async function sourceFor(
   renderer: RendererModule,
 ): Promise<SourceInfo | undefined> {
   const p = sourceParams(prepared.parameters);
-  const generated = renderer.sourceSnippet?.(prepared.component, args, prepared.name);
+  const generated = renderer.sourceSnippet?.(
+    prepared.component,
+    args,
+    prepared.name,
+    prepared.parameters,
+  );
   let code = pick(p, originalSource(entry), generated);
   if (code === undefined) return undefined;
   if (p.transform !== undefined) {

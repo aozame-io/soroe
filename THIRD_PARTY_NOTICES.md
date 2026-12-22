@@ -54,6 +54,7 @@ vision simulator's filters) is taken from Storybook's a11y addon (`visionSimulat
 `src/spy.ts` follows `storybook/test`'s spy registry (`test/spy.ts`), and the SvelteKit mocks
 (`src/frameworks/sveltekit/preview.ts`, `mocks/{navigation,forms,state.svelte}.ts`) port
 `@storybook/sveltekit`'s (`src/preview.ts`, `src/mocks/`, `static/app-state-mock.svelte.js`).
+`src/svelteCsf/` follows the Svelte CSF of `@storybook/svelte` (`src/svelte-csf/`).
 Source: <https://github.com/storybookjs/storybook>, MIT License, Copyright (c)
 2024 Storybook.
 

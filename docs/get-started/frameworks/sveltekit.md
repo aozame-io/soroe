@@ -92,6 +92,9 @@ export const Failure: Story = {
 };
 ```
 
+Stories can also be [written in Svelte](./svelte.md#writing-stories-in-svelte), in
+`*.stories.svelte` files. Import `defineMeta` from `@soroe/soroe/svelte`.
+
 A complete project lives in [`examples/sveltekit`](../../../examples/sveltekit).
 
 ## Limitations

@@ -36,7 +36,7 @@ function validate(key: string, value: unknown): boolean {
 
 const EQUAL = Symbol('deeply equal');
 
-function deepEqual(a: unknown, b: unknown): boolean {
+export function deepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
   if (Array.isArray(a) && Array.isArray(b))

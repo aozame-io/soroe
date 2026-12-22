@@ -23,11 +23,13 @@ export default {
         // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
+        // *.stories.svelte を変換した結果（src/svelteCsf/compile.ts）から読まれる
+        'src/svelteCsf/runtime.ts',
         // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む
         'examples/*/soroe.config.ts',
         'examples/*/.soroe/preview.tsx',
         'examples/*/.soroe/manager.ts',
-        'examples/*/{src,app}/**/*.stories.{ts,tsx}',
+        'examples/*/{src,app}/**/*.stories.{ts,tsx,svelte}',
         // 実アプリ風のカタログ（mise の test:apps）。フレームワークごとの置き場が 1 段深いだけで、読まれ方は上と同じ
         'examples/apps/*/soroe.config.ts',
         'examples/apps/*/.soroe/preview.{ts,tsx}',

@@ -44,6 +44,22 @@ export const InAToolbar: Story = {
   [Next.js](./nextjs.md)).
 - In [docs pages](../../writing-docs/mdx.md), MDX can use your React components directly.
 
+## Strict mode
+
+To render every story inside React's `<StrictMode>`, set the option Storybook has under `framework`:
+
+```ts file=soroe.config.ts project=strict
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  framework: { name: 'react', options: { strictMode: true } },
+});
+```
+
+`framework: { name: '@storybook/react-vite', options }` copied from a `main.ts` works too, and the Next.js
+preset takes `nextjs({ strictMode: true })`. React's extra checks only run in development: with
+`soroe dev`, `bun test` and Vitest, not in a built catalog.
+
 ## Portable stories
 
 For unit tests outside the catalog, `@soroe/soroe/react` exports the React `defaultRender` that

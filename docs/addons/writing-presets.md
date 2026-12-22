@@ -48,6 +48,25 @@ Paths returned by a preset are relative to the preset file. Other preset functio
 (`viteFinal`, `webpackFinal`, `babel`, `managerHead`...) are not called: Bun does the bundling, and
 bundler plugins go in `bunfig.toml`.
 
+## Indexing other story formats
+
+`experimental_indexers(existing, options)` returns the list of indexers, as in Storybook. It runs
+before the one of the project's config. See
+[Story indexers](../api/main-config.md#story-indexers).
+
+```ts file=addons/labels/preset.ts
+import type { Indexer } from '@soroe/soroe';
+
+const labels: Indexer = {
+  test: /\.labels\.json$/,
+  createIndex: async (_fileName, { makeTitle }) => [
+    { type: 'story', exportName: 'Default', title: makeTitle() },
+  ],
+};
+
+export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
+```
+
 ## Compiling MDX
 
 A preset can also export `mdxCompiler(options)`, which returns (a promise of) a function

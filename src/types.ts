@@ -260,6 +260,12 @@ export type StoryIndex = {
   entries: Record<string, IndexEntry>;
 };
 
+/** `framework.options` a renderer reads. */
+export type RendererSettings = {
+  /** React: render stories inside `<StrictMode>`. */
+  strictMode?: boolean | undefined;
+};
+
 export type RendererModule = {
   /**
    * Mount the story into `el`. `storyFn` runs the decorated story; renderers
@@ -267,6 +273,8 @@ export type RendererModule = {
    * so hooks in decorators/render functions work. Called again on re-render.
    */
   render: (storyFn: () => RenderResult, el: HTMLElement, context: StoryContext) => Promise<void>;
+  /** Applies the options of the config's `framework`, before the first render. */
+  configure?: ((options: RendererSettings) => void) | undefined;
   /** Clean up everything mounted into `el`. */
   unmount: (el: HTMLElement) => void;
   /**
@@ -279,7 +287,7 @@ export type RendererModule = {
   /** Default render when the story has none: `(args) => <Component {...args}/>`. */
   defaultRender?: (component: unknown, args: Args) => RenderResult;
   /** Optional source snippet generator for the docs/source panel. */
-  sourceSnippet?: (component: unknown, args: Args, name: string) => string | undefined;
+  sourceSnippet?: (c: unknown, args: Args, name: string, p?: Parameters) => string | undefined;
   /**
    * Storybook's `parameters.docs.extractArgTypes`: arg types read from the component itself (its
    * docgen), merged under the story's own. `parameters.docs.extractArgTypes` overrides it.
