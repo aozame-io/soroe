@@ -11,7 +11,7 @@ bunx soroe test --visual    # also compare screenshots (see Visual tests)
 
 Chrome 通过 `--browser <path>`、环境变量 `BUN_CHROME_PATH` 或 Bun 的自动检测找到。带有 `!test` 标签的故事会被跳过。
 
-故事在多个浏览器页面中同时运行：与 Storybook 的 test-runner 一样，默认数量为 CPU 数减 1。可以用 `--maxWorkers <n>` 设置（`--maxWorkers 1` 表示
+故事在多个浏览器页面中同时运行：与 Storybook 的 test-runner 一样，默认数量为 CPU 数减 1（只有 2 个 CPU 时为 2）。可以用 `--maxWorkers <n>` 设置（`--maxWorkers 1` 表示
 逐个运行）。
 
 ## GitHub Actions {#github-actions}
@@ -105,4 +105,4 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: 5d72a010f44e -->
+<!-- translated from: a9df1f45e37f -->

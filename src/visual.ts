@@ -11,12 +11,13 @@ import { dirname, join } from 'node:path';
 import { compareImages, type Area } from './imageDiff';
 import { decodePng, encodePng } from './png';
 import { percent } from './visualReport';
-import { DEFAULT_VIEWPORT, modeSlug, type Viewport, type VisualSettings } from './visualSettings';
-
-/** What to do when a story has no baseline yet. */
-export type MissingBaseline = 'write' | 'fail' | 'skip';
-
-export const MISSING_MODES: readonly MissingBaseline[] = ['write', 'fail', 'skip'];
+import {
+  DEFAULT_VIEWPORT,
+  modeSlug,
+  type MissingBaseline,
+  type Viewport,
+  type VisualSettings,
+} from './visualSettings';
 
 export type SnapshotOptions = {
   /** Folder that holds the baselines (already including the platform folder). */

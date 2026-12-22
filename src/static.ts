@@ -7,7 +7,6 @@ import { BuildError } from './buildError';
 import { pruneCompileCache } from './compileCache';
 import { loadConfig, type ConfigOverrides, type ResolvedConfig } from './config';
 import type { CoverageFilter } from './coverage/report';
-import { prerenderAstro } from './frameworks/astro/server';
 import { buildIndex } from './indexer';
 import { log } from './log';
 import { managerHtml } from './managerHtml';
@@ -85,7 +84,10 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const [preview, manager, astro] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
     config.previewOnly ? undefined : buildManager(config),
-    prerenderAstro(config, files),
+    // Astro stories need a bundler plugin of the project's: without one there is nothing to load
+    config.plugins.length === 0
+      ? []
+      : import('./frameworks/astro/server').then((m) => m.prerenderAstro(config, files)),
   ]);
 
   // the compile cache keeps what this build used (edits would otherwise pile up in it)

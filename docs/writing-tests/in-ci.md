@@ -14,7 +14,7 @@ Chrome is found through `--browser <path>`, the `BUN_CHROME_PATH` environment va
 automatic detection. Stories tagged `!test` are skipped.
 
 Stories run in several browser pages at once: one fewer than the CPUs by default, like Storybook's
-test-runner. Set the number with `--maxWorkers <n>` (`--maxWorkers 1` runs them one after another).
+test-runner (two on a machine with two CPUs). Set the number with `--maxWorkers <n>` (`--maxWorkers 1` runs them one after another).
 
 ## GitHub Actions
 

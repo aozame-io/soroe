@@ -17,14 +17,12 @@ import { dirname, join, sep } from 'node:path';
 
 import { log } from '../log';
 import { compileStyle, forgetPostcssConfig, type Style } from './compile';
-import { CSS_MODULE } from './languages';
+import { isCssModule } from './languages';
 import { findPostcssConfig } from './postcssConfig';
 import { externalPublicUrls } from './publicUrls';
 import { rewriteUrls } from './resolve';
 
 const VIRTUAL = 'soroe-style';
-
-export const isCssModule = (path: string): boolean => CSS_MODULE.test(path);
 
 /** Relative `url()`s become `data:` URLs, for CSS that ends up in a script. */
 export async function inlineAssets(css: string, dir: string): Promise<string> {

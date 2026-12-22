@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /**
  * How docgen picks the component a story file documents (Storybook's findMatchingComponent), and the
  * type forms package declarations use (JSDoc tags mid-line, unions, indexed access, conditionals).
  */
 import { describeType, jsDoc } from '../src/docgen/source';
-import { mainComponent, storyComponents } from '../src/docgen/storyComponents';
+import { mainComponent, readStory, storyComponents } from '../src/docgen/storyComponents';
 import { propsOfType } from '../src/docgen/types';
 
 describe('type reading', () => {
@@ -81,4 +84,21 @@ describe('the component a story file documents', () => {
     ]);
     expect(found.subcomponents).toEqual(['B', 'Def']);
   });
+});
+
+test('a story file is read once, and again when its text changed', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'soroe-read-story-'));
+  try {
+    const file = join(root, 'Button.stories.tsx');
+    await Bun.write(file, "import { Button } from './Button';\nexport const A = () => <Button />;");
+    const first = await readStory(root, file);
+    expect(first.main).toBe('Button');
+    expect(first.imports).toContain('./Button');
+    expect(await readStory(root, file)).toBe(first);
+    await Bun.write(file, "import { Card } from 'ui';\nexport default { component: Card };");
+    const next = await readStory(root, file);
+    expect([next.main, next.imports]).toEqual(['Card', ['ui']]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

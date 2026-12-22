@@ -19,7 +19,6 @@ import {
   platformDir,
   readBaseline,
   snapshotFile,
-  type MissingBaseline,
   type SnapshotOptions,
   type VisualResult,
 } from './visual';
@@ -37,6 +36,7 @@ import {
   DEFAULT_VIEWPORT,
   mergeVisualSettings,
   toVisualSettings,
+  type MissingBaseline,
   type VisualSettings,
 } from './visualSettings';
 
