@@ -2,11 +2,11 @@
 /** @jsxImportSource #jsx */
 import { useId, type ReactNode } from '#jsx';
 
-import { cx } from '../../src/dom';
-import { ariaBool } from '../aria';
-import { Button, type ButtonProps } from '../button';
+import { cx } from '../src/dom';
+import { ariaBool } from './aria';
+import { Button, type ButtonProps } from './button';
 
-import s from './toggle.module.css';
+import s from '../src/toggle.module.css';
 
 export type ToggleButtonProps = Omit<ButtonProps, 'tone' | 'onChange' | 'opens' | 'closes'> & {
   pressed: boolean;

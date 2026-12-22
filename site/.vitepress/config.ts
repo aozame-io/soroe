@@ -7,11 +7,16 @@ import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
-import { BASE, DEMO_DIR, FONT_CSS, REPO, SITE } from '../meta';
+import { BASE, FONT_CSS, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
+import { examplesInDev } from '../ui/examples';
+import { withUi } from '../ui/markdown';
+import { describeUi, type Described } from '../ui/props';
 
 const docs = resolve(import.meta.dirname, '../../docs');
 const channel = currentChannel(process.env);
+/** Soroe UI の props。型を読むのに 1 秒ほどかかるので、表のあるページを出すときまで待つ */
+let described: ReadonlyMap<string, Described> | undefined;
 /** このビルドを置く URL */
 const home = SITE + channel.path;
 const icon =
@@ -39,12 +44,12 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
     {
       text: text.docs,
       link: `${base}get-started/`,
-      activeMatch: `^${base}(?!examples|gallery|api/|$)`,
+      activeMatch: `^${base}(?!examples|gallery|api/|ui/|$)`,
     },
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
     { text: text.gallery, link: `${base}gallery` },
-    { text: 'Soroe UI', link: `/${DEMO_DIR}/ui/`, target: '_self' },
+    { text: 'Soroe UI', link: `${base}ui/`, activeMatch: `^${base}ui/` },
     ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };
@@ -132,6 +137,7 @@ export default defineConfig<ThemeConfig>({
       ['meta', { property: 'og:url', content: home + path }],
     ];
   },
+  vite: { plugins: [examplesInDev(docs, resolve(import.meta.dirname, 'cache'))] },
   markdown: {
     languageAlias: { svg: 'xml' },
     anchor: { slugify },
@@ -139,6 +145,14 @@ export default defineConfig<ThemeConfig>({
       // VitePress がリンクを読み替える前に、docs/ の外を指すものと例のカタログの行き先を直す
       md.core.ruler.push('soroe-docs', (state) => {
         const page = pagePath(state.env);
+        if (page !== undefined) {
+          state.tokens = withUi(
+            page,
+            state.tokens,
+            () => (described ??= describeUi()),
+            (html) => Object.assign(new state.Token('html_block', '', 0), { content: html }),
+          );
+        }
         if (translationOf(page ?? '') !== undefined) {
           for (const { children } of state.tokens) joinCjkLines(children ?? []);
         }

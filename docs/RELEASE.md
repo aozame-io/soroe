@@ -20,6 +20,7 @@ CI は 1 回しか回らない（Release は CI を呼び直さず、CI が通�
 | `@soroe/addon-a11y`    | `packages/addon-a11y`    |
 | `@soroe/eslint-plugin` | `packages/eslint-plugin` |
 | `@soroe/ui`            | `packages/ui`            |
+| `@soroe/icons`         | `packages/icons`         |
 
 - 版がそろっていないと `mise run check`（`lint:deps`）と Release が落ちる
 - **版の数字が飛んだり戻ったりしても落ちる**。正式版とプレリリースは別々に進み、それぞれ 1 段だけ進んだ版しか通さない（決まりは `scripts/releaseVersion.ts` の `allowedNext`）

@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../../src/dom';
 import { Icon } from '../icon';
+import { useWords } from './context';
 import { Table } from './table';
 
 import s from './dataTable.module.css';
@@ -64,7 +65,8 @@ type AllBoxProps = { label: string; count: number; of: number; onChange: (on: bo
 /** A table whose rows can be sorted by a column and chosen. For a plain one use `Table`. */
 export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>) {
   const { label, columns, rows, sort, onSort, selected = [], onSelect, empty } = props;
-  const { selectAllLabel = '', selectLabel = ({ id }) => id } = props;
+  const words = useWords();
+  const { selectAllLabel = words.selectAll, selectLabel = ({ id }) => id } = props;
   const count = rows.filter(({ id }) => selected.includes(id)).length;
   const isEmpty = rows.length === 0 && empty !== undefined;
   /** What is chosen on another page stays chosen. */

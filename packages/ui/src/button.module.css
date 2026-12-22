@@ -48,6 +48,23 @@
   background: var(--soroe-surface-hover);
 }
 
+/* Among others in a bar or a row, where a line around each would be too much */
+.btn.is-quiet {
+  background: none;
+  border-color: transparent;
+}
+
+.btn.is-quiet:hover:not(:disabled) {
+  background: var(--soroe-surface-hover);
+  border-color: transparent;
+}
+
+.btn.is-small {
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+}
+
 /* The one thing to do on a page or in a dialog */
 .btn.is-primary {
   color: var(--soroe-on-accent);

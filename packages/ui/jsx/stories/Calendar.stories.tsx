@@ -11,7 +11,7 @@ import { Calendar, Grid, RangeCalendar, Muted, type CalendarProps, type DateRang
  *
  * - 日は `2026-12-22` の形の文字。時刻も時差も持たないので、誕生日がずれない
  * - 矢印で日、Home と End で週の端、Page Up と Page Down で月、Shift を足すと年を動く
- * - 言葉・数字・週の始まり・週末・右から左の並び・暦は `locale` に合う。言葉のファイルは要らない。ブラウザーが持っている
+ * - 言葉・数字・週の始まり・週末・右から左の並び・暦は `locale` に合う。どれもブラウザーが持っている
  * - ほかの暦で見せるときは `ja-JP-u-ca-japanese`（和暦）のように書く。渡す日と受け取る日は、いつも西暦の `2026-12-22`
  * - 祝日などは `noteOf` で渡す。点が付き、下に名前が出る。祝日の一覧は持っていない
  * - お店の時刻で今日を決めるなら `today={todayIn('Asia/Tokyo')}`
@@ -24,8 +24,6 @@ const meta: Meta<CalendarProps> = {
     locale: 'en',
     today: '2026-12-22',
     value: '2026-12-10',
-    previousLabel: 'Previous month',
-    nextLabel: 'Next month',
   },
 };
 export default meta;
@@ -50,14 +48,7 @@ function One({ value: first, ...props }: CalendarProps) {
 }
 function Range({ value: _one, onChange: _change, ...props }: CalendarProps) {
   const [value, setValue] = useState<DateRange>({ start: '2026-12-10', end: '2026-12-16' });
-  return (
-    <RangeCalendar
-      {...props}
-      value={value}
-      onChange={setValue}
-      hints={['Choose the first day', 'Choose the last day']}
-    />
-  );
+  return <RangeCalendar {...props} value={value} onChange={setValue} />;
 }
 
 export const Default: StoryObj<CalendarProps> = {

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
+import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 import { LIST_MOVES, takeKey, type ListKeyEvent } from './listNav';
 import { followDrag, gapAt, withMoved } from './reorder';
@@ -18,13 +19,13 @@ export type SortableListProps<T extends { id: string; title: string }> = {
   /** Called with all of them, in the new order. */
   onOrder: (items: T[]) => void;
   /** The name of the handle: `(title) => "Move " + title`. */
-  moveLabel: (title: string) => string;
+  moveLabel?: (title: string) => string;
   /** `Up` */
-  upLabel: string;
+  upLabel?: string;
   /** `Down` */
-  downLabel: string;
+  downLabel?: string;
   /** Said after a move: `(title, place, count) => title + ", " + place + " of " + count`. */
-  movedText: (title: string, place: number, count: number) => string;
+  movedText?: (title: string, place: number, count: number) => string;
   /** What shows of an item. Else its title. */
   children?: (item: T) => ReactNode;
 };
@@ -36,7 +37,9 @@ const HANDLE = { svg: '<path d="M6 3.5v.01M10 3.5v.01M6 8v.01M10 8v.01M6 12.5v.0
  * press on it, with two buttons for those who can neither drag nor type.
  */
 export function SortableList<T extends { id: string; title: string }>(props: SortableListProps<T>) {
-  const { label, items, onOrder, moveLabel, upLabel, downLabel, movedText } = props;
+  const words = useWords();
+  const { label, items, onOrder, moveLabel = words.move, movedText = words.moved } = props;
+  const { upLabel = words.moveUp, downLabel = words.moveDown } = props;
   const { children = ({ title }: T) => title } = props;
   const listRef = useRef<HTMLUListElement>(null);
   const [picked, setPicked] = useState<string | undefined>(undefined);

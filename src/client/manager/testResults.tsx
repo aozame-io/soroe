@@ -6,6 +6,7 @@
  */
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
+import { Button, ButtonLink } from '#ui/jsx';
 
 import { A11Y_TYPE_ID, isFullRun, type TestWidgetState } from '../../testWidget/state';
 import { t } from '../i18n';
@@ -92,9 +93,9 @@ export function Results({ app, tests, typeId, panel, name, scope }: ResultsProps
   const label = t(message);
   const first = by.error[0] ?? by.warning[0] ?? by.success[0];
   return (
-    <button
-      type="button"
-      class={css['test-result']}
+    <Button
+      quiet
+      className={css['test-result']}
       data-key={name}
       title={label}
       aria-label={problems > 0 ? `${label} (${String(problems)})` : label}
@@ -103,7 +104,7 @@ export function Results({ app, tests, typeId, panel, name, scope }: ResultsProps
     >
       {problems > 0 ? problems : null}
       <StatusDot kind={kind} running={tests.status === 'running'} />
-    </button>
+    </Button>
   );
 }
 
@@ -147,8 +148,9 @@ export function CoverageResult({ tests }: { tests: TestWidgetState }) {
     );
   const label = t('Open coverage report ({n}% coverage)', { n: coverage.percentage });
   return (
-    <a
-      class={css['test-result']}
+    <ButtonLink
+      quiet
+      className={css['test-result']}
       data-key="coverage-report"
       href="/coverage/index.html"
       target="_blank"
@@ -158,6 +160,6 @@ export function CoverageResult({ tests }: { tests: TestWidgetState }) {
     >
       {`${String(coverage.percentage)}%`}
       <StatusDot kind={coverage.status} running={running} percentage={coverage.percentage} />
-    </a>
+    </ButtonLink>
   );
 }

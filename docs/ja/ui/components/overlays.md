@@ -1,0 +1,228 @@
+# メニュー、ダイアログ、ポップオーバー（Overlays）
+
+_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
+
+- 操作の一覧: `Menu`
+- 先に進む前に、答えたり書いたりしてもらうこと: `Dialog`
+- 元に戻せないことの前の確認: `ConfirmDialog`
+- 詳しい情報や、小さい画面のメニュー: `Drawer`
+- ページを触れるままにして、設定や説明を出す: `Popover`
+- 部品についての短い補足: `Tooltip`
+
+どれも Escape で閉じ、フォーカスは元の場所に戻ります。
+
+## 操作の一覧 {#a-list-of-actions}
+
+```tsx file=src/OrderMenu.tsx live=240
+import { Menu, MenuItem, MenuSeparator } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function OrderMenu() {
+  const [starred, setStarred] = useState(false);
+  return (
+    <Menu label="Actions">
+      <MenuItem title="Copy the link" icon="link" onClick={() => {}} />
+      <MenuItem title="Starred" checked={starred} onClick={() => setStarred(!starred)} />
+      <MenuSeparator />
+      <MenuItem title="Delete…" icon="clear" onClick={() => {}} />
+    </Menu>
+  );
+}
+```
+
+`icon` を渡すと、ボタンにはアイコンが出て、ラベルは名前になります。例: `icon={<Icon name="ellipsis" />}`。一覧の中では、何のメニューかを
+書いてください。例: `label={'Actions for ' + name}`
+
+`checked` のある項目はオンとオフを切り替え、メニューは開いたままです。値を選ぶなら [`Select`](./choosing.md) を使ってください。
+
+<!-- props: Menu MenuItem -->
+
+## ダイアログ {#a-dialog}
+
+ダイアログに `id` を付けます。同じ `opens` のボタンが開き、同じ `closes` のボタンが閉じます。状態を持つ必要はありません。
+
+```tsx file=src/Rename.tsx live=320
+import { Button, Dialog, DialogActions, FormField, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Rename() {
+  const [name, setName] = useState('Report');
+  return (
+    <>
+      <Button opens="rename">Rename “{name}”…</Button>
+      <Dialog id="rename" title="Rename the file">
+        <form
+          method="dialog"
+          onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')))}
+        >
+          <FormField label="Name">
+            {(control) => <TextField {...control} name="name" defaultValue={name} />}
+          </FormField>
+          <DialogActions>
+            <Button closes="rename">Cancel</Button>
+            <Button type="submit" tone="primary">
+              Rename
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+- `method="dialog"` のフォームは、送るとダイアログを閉じます
+- `id` はページ全体で 1 つだけです。2 つのダイアログで同じものは使えません
+- メニューの項目を押したあとのように、コードから開くときは、要素を取ってブラウザーのメソッドを呼びます。次の例を見てください
+- 先に進むボタンは、`DialogActions` の最後に置きます
+
+<!-- props: Dialog -->
+
+## 消す前に確かめる {#ask-before-you-delete}
+
+`ConfirmDialog` は、何もしないほうのボタンにフォーカスがある状態で開きます。
+
+```tsx file=src/DeleteFile.tsx live=260
+import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
+import { useRef, useState } from 'react';
+
+export default function DeleteFile() {
+  const [deleted, setDeleted] = useState(false);
+  const around = useRef<HTMLDivElement>(null);
+  return (
+    <Stack ref={around}>
+      <Menu label="Report.pdf">
+        <MenuItem
+          title="Delete…"
+          icon="clear"
+          onClick={() => around.current?.querySelector('dialog')?.showModal()}
+        />
+      </Menu>
+      {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
+      <ConfirmDialog
+        id="delete-file"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        onConfirm={() => setDeleted(true)}
+      />
+    </Stack>
+  );
+}
+```
+
+元に戻せることなら、聞かないでください。実行してから、[`Toast`](./feedback.md#a-message-that-goes-away) で「元に戻す」を出します。
+
+<!-- props: ConfirmDialog -->
+
+## 画面の端に出す {#at-the-side}
+
+`Drawer` は、ウィンドウの端に出る `Dialog` です。
+
+```tsx file=src/OrderDetails.tsx live=320
+import { Button, DataList, Drawer } from '@soroe/ui/react';
+
+export default function OrderDetails() {
+  return (
+    <>
+      <Button opens="order">Show the order</Button>
+      <Drawer id="order" title="Order 1042">
+        <DataList
+          items={[
+            { name: 'Customer', value: 'Aoi Tanaka' },
+            { name: 'Total', value: '$48.00' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+<!-- props: Drawer -->
+
+## 小さい面 {#a-small-panel}
+
+```tsx file=src/ViewSettings.tsx live=220
+import { Popover, Stack, Switch } from '@soroe/ui/react';
+
+export default function ViewSettings() {
+  return (
+    <Popover label="View" title="View settings">
+      <Stack>
+        <Switch defaultChecked>Show pictures</Switch>
+        <Switch>Show prices without tax</Switch>
+      </Stack>
+    </Popover>
+  );
+}
+```
+
+<!-- props: Popover -->
+
+## 短い補足 {#a-few-words-more}
+
+```tsx file=src/PublishHint.tsx live=140
+import { Button, Tooltip } from '@soroe/ui/react';
+
+export default function PublishHint() {
+  return (
+    <Tooltip text="Everyone with the link can see it">
+      {(control) => <Button {...control}>Publish</Button>}
+    </Tooltip>
+  );
+}
+```
+
+タッチ画面では出ないことがあるので、知らないと困ることは書かないでください。`IconButton` は、`label` がそのままツールチップになります。
+
+<!-- props: Tooltip -->
+
+## すべての操作を名前で探す {#all-actions-by-name}
+
+`CommandPalette` は、打って操作を探します。ボタンと、アプリのショートカットで開けるようにします。
+
+```tsx file=src/Commands.tsx live=420
+import { Button, CommandPalette, Kbd, type Command } from '@soroe/ui/react';
+import { useEffect, useState } from 'react';
+
+const ID = 'commands';
+
+export default function Commands() {
+  const [last, setLast] = useState('nothing yet');
+  const run = (title: string) => () => setLast(title);
+  const commands: Command[] = [
+    { id: 'new', title: 'New order', icon: 'plus', keys: 'N', onRun: run('New order') },
+    { id: 'find', title: 'Find a customer', icon: 'search', onRun: run('Find a customer') },
+    { id: 'dark', title: 'Dark theme', icon: 'moon', onRun: run('Dark theme') },
+  ];
+
+  useEffect(() => {
+    const open = (event: KeyboardEvent) => {
+      if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      const dialog = document.querySelector(`#${ID}`);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    };
+    addEventListener('keydown', open);
+    return () => removeEventListener('keydown', open);
+  }, []);
+
+  return (
+    <>
+      <Button opens={ID}>
+        Commands <Kbd>Ctrl K</Kbd>
+      </Button>
+      <p>Last: {last}</p>
+      <CommandPalette id={ID} title="Commands" searchLabel="Find a command" commands={commands} />
+    </>
+  );
+}
+```
+
+`keys` はショートカットを見せるだけです。キーを受け取るのはアプリの仕事です。ここにある操作は、ほかの方法でもできるようにしてください。
+
+<!-- props: CommandPalette Command -->
+
+<!-- translated from: 021b96b26eb1 -->

@@ -14,7 +14,7 @@ import { FormField, NumberField, type NumberFieldProps } from '../index';
 const meta: Meta<NumberFieldProps> = {
   title: '部品/NumberField',
   component: NumberField,
-  args: { decreaseLabel: 'Decrease', increaseLabel: 'Increase', min: 0, max: 5, defaultValue: 4 },
+  args: { min: 0, max: 5, defaultValue: 4 },
   render: (args) => (
     <FormField label="Copies">{(control) => <NumberField {...control} {...args} />}</FormField>
   ),

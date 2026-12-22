@@ -84,6 +84,11 @@ description = "デザインシステムを、アプリに入れられるパッ�
 depends = ["setup"]
 run = "bun packages/ui/pack.ts dist/ui"
 
+[tasks."pack:icons"]
+description = "アイコン（packages/icons）を、npm に出す形（JS・型）で dist/icons に書き出す"
+depends = ["setup"]
+run = "bun packages/icons/pack.ts dist/icons"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -236,13 +241,15 @@ run = "bunx --bun knip --treat-config-hints-as-errors"
 [tasks.typecheck]
 description = "型チェック（bun check。TypeScript 本体は入れていない）"
 depends = ["setup"]
-# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
+# hono/jsx と Preact の例は JSX の変換先が違い、packages/ui/jsx と packages/icons は 3 つのフレームワークで見て、メタフレームワークの例はエイリアス（@/・$lib・#imports）が違うので、tsconfig を分けて別に見る
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
   "bun check --no-script -p packages/ui/jsx",
   "bun check --no-script -p packages/ui/jsx/tsconfig.react.json",
   "bun check --no-script -p packages/ui/jsx/tsconfig.hono.json",
+  "bun check --no-script -p packages/icons/tsconfig.react.json",
+  "bun check --no-script -p packages/icons/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
   "bun check --no-script -p examples/nextjs",
   "bun check --no-script -p examples/astro",

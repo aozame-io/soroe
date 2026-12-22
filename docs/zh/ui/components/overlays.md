@@ -1,0 +1,227 @@
+# 菜单、对话框和弹出框（Overlays）
+
+_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
+
+- 操作列表：`Menu`
+- 继续之前用户必须回答或填写的内容：`Dialog`
+- 无法撤销的操作之前的确认：`ConfirmDialog`
+- 详细信息，或小屏幕上的菜单：`Drawer`
+- 一些设置或说明，同时仍可操作页面：`Popover`
+- 关于控件的几个字：`Tooltip`
+
+按 Escape 可以关闭所有这些，焦点会回到原来的位置。
+
+## 操作列表 {#a-list-of-actions}
+
+```tsx file=src/OrderMenu.tsx live=240
+import { Menu, MenuItem, MenuSeparator } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function OrderMenu() {
+  const [starred, setStarred] = useState(false);
+  return (
+    <Menu label="Actions">
+      <MenuItem title="Copy the link" icon="link" onClick={() => {}} />
+      <MenuItem title="Starred" checked={starred} onClick={() => setStarred(!starred)} />
+      <MenuSeparator />
+      <MenuItem title="Delete…" icon="clear" onClick={() => {}} />
+    </Menu>
+  );
+}
+```
+
+传入 `icon` 时，按钮显示图标，标签成为它的名称：`icon={<Icon name="ellipsis" />}`。在列表中，请写明菜单针对的是什么：`label={'Actions for ' + name}`。
+
+带有 `checked` 的项目用于开关，并让菜单保持打开。要选择一个值，请使用 [`Select`](./choosing.md)。
+
+<!-- props: Menu MenuItem -->
+
+## 对话框 {#a-dialog}
+
+给对话框一个 `id`。`opens` 与之相同的按钮打开它，`closes` 与之相同的按钮关闭它。不需要保存状态：
+
+```tsx file=src/Rename.tsx live=320
+import { Button, Dialog, DialogActions, FormField, TextField } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Rename() {
+  const [name, setName] = useState('Report');
+  return (
+    <>
+      <Button opens="rename">Rename “{name}”…</Button>
+      <Dialog id="rename" title="Rename the file">
+        <form
+          method="dialog"
+          onSubmit={(event) => setName(String(new FormData(event.currentTarget).get('name')))}
+        >
+          <FormField label="Name">
+            {(control) => <TextField {...control} name="name" defaultValue={name} />}
+          </FormField>
+          <DialogActions>
+            <Button closes="rename">Cancel</Button>
+            <Button type="submit" tone="primary">
+              Rename
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </>
+  );
+}
+```
+
+- 带有 `method="dialog"` 的表单在发送时会关闭对话框
+- `id` 在整个页面中必须唯一，两个对话框不能共用
+- 要从代码中打开，例如在点击菜单项之后，请取得元素并调用浏览器自己的方法。请看下一个示例
+- 继续操作的按钮放在 `DialogActions` 的最后
+
+<!-- props: Dialog -->
+
+## 删除之前先询问 {#ask-before-you-delete}
+
+`ConfirmDialog` 打开时，焦点在什么都不做的按钮上。
+
+```tsx file=src/DeleteFile.tsx live=260
+import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
+import { useRef, useState } from 'react';
+
+export default function DeleteFile() {
+  const [deleted, setDeleted] = useState(false);
+  const around = useRef<HTMLDivElement>(null);
+  return (
+    <Stack ref={around}>
+      <Menu label="Report.pdf">
+        <MenuItem
+          title="Delete…"
+          icon="clear"
+          onClick={() => around.current?.querySelector('dialog')?.showModal()}
+        />
+      </Menu>
+      {deleted ? <Notice>Report.pdf is deleted.</Notice> : null}
+      <ConfirmDialog
+        id="delete-file"
+        title="Delete “Report.pdf”?"
+        description="It is gone for everyone, and cannot be brought back."
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        onConfirm={() => setDeleted(true)}
+      />
+    </Stack>
+  );
+}
+```
+
+如果可以撤销，就不要询问。直接执行，并在 [`Toast`](./feedback.md#a-message-that-goes-away) 中提供“撤销”。
+
+<!-- props: ConfirmDialog -->
+
+## 在侧边 {#at-the-side}
+
+`Drawer` 是位于窗口边缘的 `Dialog`。
+
+```tsx file=src/OrderDetails.tsx live=320
+import { Button, DataList, Drawer } from '@soroe/ui/react';
+
+export default function OrderDetails() {
+  return (
+    <>
+      <Button opens="order">Show the order</Button>
+      <Drawer id="order" title="Order 1042">
+        <DataList
+          items={[
+            { name: 'Customer', value: 'Aoi Tanaka' },
+            { name: 'Total', value: '$48.00' },
+          ]}
+        />
+      </Drawer>
+    </>
+  );
+}
+```
+
+<!-- props: Drawer -->
+
+## 小面板 {#a-small-panel}
+
+```tsx file=src/ViewSettings.tsx live=220
+import { Popover, Stack, Switch } from '@soroe/ui/react';
+
+export default function ViewSettings() {
+  return (
+    <Popover label="View" title="View settings">
+      <Stack>
+        <Switch defaultChecked>Show pictures</Switch>
+        <Switch>Show prices without tax</Switch>
+      </Stack>
+    </Popover>
+  );
+}
+```
+
+<!-- props: Popover -->
+
+## 补充几个字 {#a-few-words-more}
+
+```tsx file=src/PublishHint.tsx live=140
+import { Button, Tooltip } from '@soroe/ui/react';
+
+export default function PublishHint() {
+  return (
+    <Tooltip text="Everyone with the link can see it">
+      {(control) => <Button {...control}>Publish</Button>}
+    </Tooltip>
+  );
+}
+```
+
+触摸屏上可能不显示，所以不要放必不可少的内容。`IconButton` 会自动把 `label` 显示为工具提示。
+
+<!-- props: Tooltip -->
+
+## 按名称查找所有操作 {#all-actions-by-name}
+
+`CommandPalette` 通过输入查找操作。请用按钮和应用的快捷键打开它：
+
+```tsx file=src/Commands.tsx live=420
+import { Button, CommandPalette, Kbd, type Command } from '@soroe/ui/react';
+import { useEffect, useState } from 'react';
+
+const ID = 'commands';
+
+export default function Commands() {
+  const [last, setLast] = useState('nothing yet');
+  const run = (title: string) => () => setLast(title);
+  const commands: Command[] = [
+    { id: 'new', title: 'New order', icon: 'plus', keys: 'N', onRun: run('New order') },
+    { id: 'find', title: 'Find a customer', icon: 'search', onRun: run('Find a customer') },
+    { id: 'dark', title: 'Dark theme', icon: 'moon', onRun: run('Dark theme') },
+  ];
+
+  useEffect(() => {
+    const open = (event: KeyboardEvent) => {
+      if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      const dialog = document.querySelector(`#${ID}`);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+    };
+    addEventListener('keydown', open);
+    return () => removeEventListener('keydown', open);
+  }, []);
+
+  return (
+    <>
+      <Button opens={ID}>
+        Commands <Kbd>Ctrl K</Kbd>
+      </Button>
+      <p>Last: {last}</p>
+      <CommandPalette id={ID} title="Commands" searchLabel="Find a command" commands={commands} />
+    </>
+  );
+}
+```
+
+`keys` 只是显示快捷键，监听按键由你的应用负责。这里的所有操作也应该能通过其他方式完成。
+
+<!-- props: CommandPalette Command -->
+
+<!-- translated from: 021b96b26eb1 -->

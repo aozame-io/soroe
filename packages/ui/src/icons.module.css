@@ -7,6 +7,19 @@
   stroke-linejoin: round;
 }
 
+/* An icon of another set. Its own fill and stroke stay; one without them is filled */
+.given {
+  display: inline-block;
+  flex: none;
+  fill: currentcolor;
+}
+
+.given > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .is-s {
   width: var(--soroe-icon-s);
   height: var(--soroe-icon-s);

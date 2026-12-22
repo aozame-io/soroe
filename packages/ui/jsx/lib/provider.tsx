@@ -1,10 +1,34 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import type { ReactNode } from '#jsx';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
+import {
+  LocaleContext,
+  NO_PROVIDER,
+  UiContext,
+  useUi,
+  useWords,
+  WordsContext,
+  type Theme,
+  type Ui,
+} from './context';
+import { directionOf } from './dates';
 import { providerStyles } from './providerStyles';
+import { wordsFor, type WordsByLanguage } from './words';
+
+import s from './provider.module.css';
 
 export type UiProviderProps = {
+  /** The language and the country: `ja-JP`. They decide the dates, the digits and the direction. */
+  locale?: string | undefined;
+  /** Which way it is written. Else as the locale is. */
+  dir?: 'ltr' | 'rtl' | undefined;
+  /** `system` follows the setting of the device. Left out it is light, or that of the provider around. */
+  theme?: Theme | undefined;
+  /** What the components say themselves, by language: `{ ja }`. Else it is English. */
+  words?: WordsByLanguage | undefined;
+  /** Called when the app changed one with `useUi`, to keep it for the next visit. */
+  onChange?: (chosen: { locale: string | undefined; theme: Theme }) => void;
   /** For a page with a strict Content-Security-Policy: the nonce of its `style-src`. */
   nonce?: string;
   /** `false` leaves the styles out, for a page that links `@soroe/ui/styles.css`. */
@@ -12,18 +36,76 @@ export type UiProviderProps = {
   children?: ReactNode;
 };
 
+const THEME = 'data-soroe-theme';
+
 /**
- * Around the whole app, once, inside `<body>`. With hono/jsx on a server it puts the styles on the
- * page. Where a bundler brings the styles with the components, it draws only its children.
+ * Around the whole app, once, inside `<body>`: the language and the theme for all that is in it. With
+ * hono/jsx on a server it also puts the styles on the page; elsewhere the components bring theirs.
  */
-export function UiProvider({ nonce, styles = true, children }: UiProviderProps) {
+export function UiProvider({
+  dir,
+  words,
+  onChange,
+  nonce,
+  styles = true,
+  children,
+  ...props
+}: UiProviderProps) {
+  const outer = useUi();
+  const outerWords = useWords();
+  const isOutermost = outer === NO_PROVIDER;
+  const given = { locale: props.locale ?? outer.locale, theme: props.theme ?? outer.theme };
+  /** What was chosen inside, until the app gives something else than it did then. */
+  const [chosen, setChosen] = useState({ given, now: given });
+  const locale = chosen.given.locale === given.locale ? chosen.now.locale : given.locale;
+  const theme = chosen.given.theme === given.theme ? chosen.now.theme : given.theme;
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  // The same object while nothing changed, so that nothing is drawn again for it
+  const ui = useMemo((): Ui => {
+    const change = (now: Pick<Ui, 'locale' | 'theme'>): void => {
+      setChosen({ given: { locale: given.locale, theme: given.theme }, now });
+      onChangeRef.current?.(now);
+    };
+    return {
+      locale,
+      theme,
+      setLocale: (next) => change({ locale: next, theme }),
+      setTheme: (next) => change({ locale, theme: next }),
+    };
+  }, [locale, theme, given.locale, given.theme]);
+  useEffect(() => {
+    // The page behind the app, its scrollbars, and what an app puts beside it
+    if (!isOutermost) return undefined;
+    const page = document.documentElement;
+    const before = page.getAttribute(THEME);
+    page.setAttribute(THEME, theme);
+    return () => {
+      if (before === null) page.removeAttribute(THEME);
+      else page.setAttribute(THEME, before);
+    };
+  }, [isOutermost, theme]);
+  const ownWords = words === undefined ? outerWords : wordsFor(locale, words);
   return (
-    <>
-      {styles && providerStyles !== '' ? (
-        // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
-        <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
-      ) : null}
-      {children}
-    </>
+    <UiContext.Provider value={ui}>
+      <LocaleContext.Provider value={locale}>
+        <WordsContext.Provider value={ownWords}>
+          <div
+            className={s['provider']}
+            lang={locale}
+            dir={dir ?? (locale === undefined ? undefined : directionOf(locale))}
+            data-soroe-theme={theme}
+          >
+            {isOutermost && styles && providerStyles !== '' ? (
+              // oxlint-disable-next-line react/no-danger -- the design system's own CSS, put in by the build
+              <style nonce={nonce} dangerouslySetInnerHTML={{ __html: providerStyles }} />
+            ) : null}
+            {children}
+          </div>
+        </WordsContext.Provider>
+      </LocaleContext.Provider>
+    </UiContext.Provider>
   );
 }

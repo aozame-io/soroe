@@ -1,0 +1,96 @@
+# ボタン（Buttons）
+
+_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
+
+```tsx file=src/Buttons.tsx live
+import { Button, IconButton, Stack } from '@soroe/ui/react';
+
+export default function Buttons() {
+  return (
+    <Stack row>
+      <Button tone="primary">Save</Button>
+      <Button>Cancel</Button>
+      <Button tone="danger">Delete…</Button>
+      <Button disabled>Publish</Button>
+      <IconButton icon="cog" label="Settings" />
+    </Stack>
+  );
+}
+```
+
+- `primary` は、その画面でいちばんしてほしいこと 1 つに使います。2 つあると、どちらも目立ちません
+- `danger` は、元に戻せないことに使います。実行する前に [`ConfirmDialog`](./overlays.md#ask-before-you-delete) で確かめてください
+- 何が起きるかを書きます。「OK」ではなく「レポートを削除」です。先にダイアログが開くなら、最後に `…` を付けます
+- 押せないボタンは、理由を教えてくれません。押せるままにして、押したあとに足りないものを伝えるほうがよいことも多いです
+
+`Button` は、`type="submit"` を付けない限りフォームを送りません。
+
+<!-- props: Button IconButton -->
+
+## ボタンに見えるリンク {#a-link-that-looks-like-a-button}
+
+`ButtonLink` は別のアドレスに移動します。ふつうのリンクには [`Link`](./navigation.md#links) を使ってください。
+
+```tsx file=src/GetStarted.tsx live
+import { ButtonLink } from '@soroe/ui/react';
+
+export default function GetStarted() {
+  return (
+    <ButtonLink href="https://aozame-io.github.io/soroe/ui/install" target="_blank" tone="primary">
+      Get started
+    </ButtonLink>
+  );
+}
+```
+
+<!-- props: ButtonLink -->
+
+## オンとオフ {#on-and-off}
+
+`ToggleButton` は押したままになります。ラベルはどちらの状態でも同じにします。読み上げソフトが「太字、オン」のように状態を足します。
+
+```tsx file=src/Format.tsx live
+import { Stack, ToggleButton } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Format() {
+  const [bold, setBold] = useState(true);
+  const [italic, setItalic] = useState(false);
+  return (
+    <Stack row gap="s">
+      <ToggleButton pressed={bold} onChange={setBold}>
+        Bold
+      </ToggleButton>
+      <ToggleButton pressed={italic} onChange={setItalic}>
+        Italic
+      </ToggleButton>
+    </Stack>
+  );
+}
+```
+
+設定には [`Switch`](./choosing.md#on-or-off) を使います。いくつかから 1 つを選ぶなら
+[`SegmentedControl`](./choosing.md#one-of-a-few) です。
+
+<!-- props: ToggleButton -->
+
+## コピー {#copy}
+
+`CopyButton` は文字列をクリップボードに入れて、コピーできたことを伝えます。ブラウザーが許すのは `https` と `localhost` だけです。
+
+```tsx file=src/CopyLink.tsx live
+import { Code, CopyButton, Stack } from '@soroe/ui/react';
+
+export default function CopyLink() {
+  return (
+    <Stack row>
+      <Code>https://example.com/r/8f2k</Code>
+      <CopyButton text="https://example.com/r/8f2k" />
+    </Stack>
+  );
+}
+```
+
+<!-- props: CopyButton -->
+
+<!-- translated from: 64cd2a24907a -->

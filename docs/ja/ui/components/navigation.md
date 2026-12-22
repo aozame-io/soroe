@@ -1,0 +1,183 @@
+# ナビゲーション（Navigation）
+
+_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
+
+リンクはどれも本物の `<a href>` です。新しいタブで開けますし、どのルーターとも使えます。ページを読み込み直さずに移動するには、多くのルーターが
+しているようにアプリの一番上でクリックを受け取るか、`onClick` でルーターを呼びます。
+
+## リンク {#links}
+
+```tsx file=src/Links.tsx live
+import { Link, Stack } from '@soroe/ui/react';
+
+export default function Links() {
+  return (
+    <Stack>
+      <p>
+        Read the <Link href="#terms">terms</Link> before you order.
+      </p>
+      <Link href="https://aozame-io.github.io/soroe/" target="_blank">
+        Soroe (new tab)
+      </Link>
+    </Stack>
+  );
+}
+```
+
+<!-- props: Link -->
+
+## アプリのページ {#the-pages-of-an-app}
+
+`NavList` はページを並べます。ページの下にページを置けます。開いているものには `current` を付けます。
+
+```tsx file=src/MainMenu.tsx live
+import { NavList } from '@soroe/ui/react';
+
+export default function MainMenu() {
+  return (
+    <NavList
+      label="Main menu"
+      items={[
+        { title: 'Orders', href: '#orders', icon: 'docs', current: true },
+        {
+          title: 'Settings',
+          href: '#settings',
+          icon: 'cog',
+          items: [
+            { title: 'Shop', href: '#settings-shop' },
+            { title: 'Members', href: '#settings-members' },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
+本文の前にメニューがあるなら、ページの先頭に `<SkipLink to="content">Skip to content</SkipLink>` を置き、`<main>` に `id="content"` を付けます。
+キーボードで操作しているときだけ見えます。
+
+<!-- props: NavList NavItem SkipLink -->
+
+## 今いる場所 {#where-the-page-is}
+
+```tsx file=src/Crumbs.tsx live
+import { Breadcrumbs } from '@soroe/ui/react';
+
+export default function Crumbs() {
+  return (
+    <Breadcrumbs
+      label="Breadcrumbs"
+      items={[
+        { title: 'Shop', href: '#shop' },
+        { title: 'Orders', href: '#orders' },
+        { title: 'Order 1042' },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: Breadcrumbs -->
+
+## 長い一覧のページ送り {#pages-of-a-long-list}
+
+`href` でページごとのアドレスを作るので、JavaScript より先にリンクが使えます。`onChange` を渡すと、アプリが自分でページを切り替えます。
+
+```tsx file=src/Pages.tsx live
+import { Pagination } from '@soroe/ui/react';
+import { useState } from 'react';
+
+export default function Pages() {
+  const [page, setPage] = useState(4);
+  return (
+    <Pagination
+      label="Pages"
+      page={page}
+      count={12}
+      href={(to) => `?page=${to}`}
+      onChange={setPage}
+    />
+  );
+}
+```
+
+<!-- props: Pagination -->
+
+## 手順 {#steps}
+
+```tsx file=src/Checkout.tsx live
+import { Steps } from '@soroe/ui/react';
+
+export default function Checkout() {
+  return (
+    <Steps
+      label="Checkout"
+      current="pay"
+      items={[
+        { id: 'address', title: 'Address' },
+        { id: 'pay', title: 'Payment' },
+        { id: 'check', title: 'Check' },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: Steps -->
+
+## 1 ページの中の切り替え {#views-of-one-page}
+
+`Tabs` の `id` と `TabPanel` の `tabs` は同じにします。これで中身とタブが結び付きます。
+
+```tsx file=src/OrderTabs.tsx live
+import { Stack, TabPanel, Tabs } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const VIEWS = [
+  { id: 'items', title: 'Items' },
+  { id: 'history', title: 'History' },
+] as const;
+
+export default function OrderTabs() {
+  const [view, setView] = useState<'items' | 'history'>('items');
+  return (
+    <Stack>
+      <Tabs id="order" label="Order" items={VIEWS} selected={view} onSelect={setView} />
+      <TabPanel tabs="order" selected={view}>
+        {view === 'items' ? 'Two coffees and a cake' : 'Ordered on December 22'}
+      </TabPanel>
+    </Stack>
+  );
+}
+```
+
+それぞれに別のアドレスが要るなら、それはページです。`NavList` を使ってください。
+
+<!-- props: Tabs TabPanel -->
+
+## 開閉 {#open-and-close}
+
+`Disclosure` は、読みたい人だけが読む詳しい話を隠します。`Accordion` はそれを並べます。`name` を同じにすると、開くのは 1 つだけになります。
+どちらも JavaScript が無くても動きます。
+
+```tsx file=src/Questions.tsx live
+import { Accordion, Disclosure } from '@soroe/ui/react';
+
+export default function Questions() {
+  return (
+    <Accordion>
+      <Disclosure title="When will it arrive?" name="questions" open>
+        In 2 to 3 days.
+      </Disclosure>
+      <Disclosure title="Can I send it back?" name="questions">
+        Yes, within 30 days.
+      </Disclosure>
+    </Accordion>
+  );
+}
+```
+
+<!-- props: Disclosure -->
+
+<!-- translated from: 38ec665aa58f -->

@@ -130,6 +130,11 @@ export default {
       ],
       project: ['**/*.{ts,tsx}'],
     },
+    // アイコン。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
+    'packages/icons': {
+      entry: ['src/runtime.*.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
     // lint のプラグイン（@soroe/eslint-plugin）。入口は package.json の exports と tests/ を knip が見つける
     'packages/eslint-plugin': {
       // oxlint は tests/runtimes.test.ts が実行ファイルをパスで起こす（import しない）

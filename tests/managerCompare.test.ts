@@ -13,7 +13,9 @@ const bar = (): HTMLElement => $('.soroe-bar');
 const frame = (): HTMLIFrameElement | null => layer().querySelector('iframe');
 const slider = (): HTMLElement => $('[role="slider"]');
 const button = (name: string): HTMLElement => {
-  const found = $$('button').find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name);
+  const found = $$('button, .soroe-segment').find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent) === name,
+  );
   if (found === undefined) throw new Error(`no button ${name}`);
   return found;
 };
