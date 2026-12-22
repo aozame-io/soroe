@@ -34,7 +34,11 @@ test('should show the story first, and open the panel and the sidebar from the b
   await expect(bar.getByRole('button', { name: /^Button \/ Danger/u })).toBeVisible();
 });
 
-test('should drag the panel by a finger next to its thin edge', async ({ catalog }) => {
+test('should drag the panel by a finger next to its thin edge', async ({
+  catalog,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can be sent a finger that moves (CDP)');
   const { page } = catalog;
   await page.goto(`${urlOf('react', catalog.mode)}/${STORY}`);
   await page.getByRole('button', { name: /^Toggle addons panel/u }).tap();

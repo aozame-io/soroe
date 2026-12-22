@@ -24,6 +24,21 @@ declare global {
 
 type Violation = { id: string; targets: string[] };
 
+/** `rgb(…)` の相対輝度（WCAG の式）。 */
+function luminance(color: string): number {
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/gu) ?? []).map((n) => {
+    const c = Number(n) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** 2 色のコントラスト比。axe は入力欄の案内の文字（placeholder）の色を見ない。 */
+function contrast(a: string, b: string): number {
+  const [dark = 0, light = 0] = [luminance(a), luminance(b)].toSorted((x, y) => x - y);
+  return (light + 0.05) / (dark + 0.05);
+}
+
 /** 開いている画面の違反。`frame` を渡すと、その中（preview が描く docs ページなど）を見る。 */
 async function violations(page: Page, frame?: string): Promise<Violation[]> {
   const target =
@@ -119,6 +134,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await open?.(catalog);
         expect(await violations(catalog.page)).toEqual([]);
       });
+
+    // 色を書かないとブラウザの既定の灰色になり、Safari では薄すぎる
+    test('the hint in the search box should be readable', async ({ catalog }) => {
+      await catalog.open('react', STORY);
+      const { hint, box } = await catalog.search().evaluate((el) => ({
+        hint: getComputedStyle(el, '::placeholder').color,
+        box: getComputedStyle(el).backgroundColor,
+      }));
+      expect(contrast(hint, box)).toBeGreaterThanOrEqual(4.5);
+    });
 
     test('a row menu should have no WCAG 2.2 AA violation', async ({ catalog, mode }) => {
       test.skip(mode === 'build', 'the row menu is only on the dev server');

@@ -447,6 +447,17 @@ description = "E2E が使う Chromium を入れる（初回と @playwright/test 
 depends = ["setup"]
 run = "bunx --bun playwright install chromium"
 
+[tasks."test:e2e:webkit"]
+description = "E2E を Safari のエンジン（Playwright の WebKit）で回す。ビルドの全部と、dev にしか無いもの（HMR など）"
+depends = ["setup"]
+env = { E2E_BROWSER = "webkit" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:webkit:install"]
+description = "test:e2e:webkit が使う WebKit を入れる（初回と @playwright/test を上げたとき）。Linux では --with-deps で OS のライブラリも入れる"
+depends = ["setup"]
+run = "bunx --bun playwright install webkit"
+
 [tasks."release:version"]
 description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
 depends = ["setup"]
