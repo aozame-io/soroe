@@ -165,7 +165,7 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
     '--soroe-text': t.textColor,
     '--soroe-text-muted': t.textMutedColor,
     '--soroe-accent': t.colorSecondary,
-    '--soroe-accent-soft': `color-mix(in srgb, ${t.colorSecondary} 14%, transparent)`,
+    '--soroe-accent-soft': `color-mix(in srgb, ${t.colorSecondary} ${t.base === 'dark' ? '14%' : '8%'}, transparent)`,
     '--soroe-on-accent': t.textInverseColor,
     '--soroe-font': t.fontBase,
     '--soroe-font-mono': t.fontCode,

@@ -2,11 +2,11 @@
 /** @jsxImportSource #jsx */
 import type { ReactNode } from '#jsx';
 
-import { cx } from '../src/dom';
-import { MenuBody, MenuDetails } from './menu';
+import { cx } from '../../src/dom';
+import { MenuBody, MenuDetails } from '../menu';
 
-import b from '../src/button.module.css';
-import s from '../src/menuButton.module.css';
+import b from '../../src/button.module.css';
+import s from './menuButton.module.css';
 
 export type MenuProps = {
   /** The text of the button. */

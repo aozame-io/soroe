@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import s from '../src/progress.module.css';
+import s from './progress.module.css';
 
 export type ProgressProps = {
   /** What is going on, for screen readers. */

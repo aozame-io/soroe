@@ -1,6 +1,4 @@
 import { checkedOf, cx, h, type Attrs, type Child } from './dom';
-import { icon, type IconRef } from './icons';
-import { kbd } from './kbd';
 import { holdMenu } from './keys';
 
 import s from './menu.module.css';
@@ -15,36 +13,6 @@ export const menuBody = (attrs: Attrs = {}, ...children: Child[]): HTMLElement =
 /** What a menu opens from: the button and the `menuBody`, which is placed below it. */
 export const menuAnchor = (attrs: Attrs, ...children: Child[]): HTMLElement =>
   h('div', { ...attrs, class: cx(s['menu'], attrs['class']) }, ...children);
-
-/** One action of a menu: a toggle with a check mark when it has `checked`, or with an icon of its own. */
-export function menuItem(o: {
-  title: string;
-  onClick: () => void;
-  checked?: boolean | undefined;
-  icon?: IconRef | undefined;
-  /** The shortcut, already formatted for the platform. */
-  keys?: string | undefined;
-}): HTMLButtonElement {
-  const toggle = o.checked !== undefined;
-  return h(
-    'button',
-    {
-      class: s['menu-item'],
-      type: 'button',
-      role: toggle ? 'menuitemcheckbox' : 'menuitem',
-      'aria-checked': toggle ? String(o.checked) : null,
-      onClick: o.onClick,
-    },
-    o.icon === undefined
-      ? h('span', { class: s['menu-check'] }, o.checked === true ? icon('check') : null)
-      : icon(o.icon),
-    h('span', { class: s['menu-title'] }, o.title),
-    o.keys === undefined ? null : kbd(o.keys),
-  );
-}
-
-/** A line between groups of menu items. */
-export const menuSeparator = (): HTMLElement => h('hr', { class: s['menu-sep'] });
 
 /** A menu item that holds a checkbox: the menu stays open while several are ticked. */
 export function menuCheckbox(o: {

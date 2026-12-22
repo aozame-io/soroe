@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import type { ReactNode } from '#jsx';
 
-import s from '../src/table.module.css';
+import s from './table.module.css';
 
 export type TableProps = {
   /** What the rows are, for screen readers. */

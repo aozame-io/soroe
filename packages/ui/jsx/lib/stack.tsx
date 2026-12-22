@@ -2,9 +2,9 @@
 /** @jsxImportSource #jsx */
 import type { ComponentProps } from '#jsx';
 
-import { cx } from '../src/dom';
+import { cx } from '../../src/dom';
 
-import s from '../src/stack.module.css';
+import s from './stack.module.css';
 
 export type StackProps = ComponentProps<'div'> & {
   /** Side by side, on to the next line when there is no room. */

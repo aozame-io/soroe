@@ -56,7 +56,7 @@
   --soroe-text: var(--soroe-base-gray-900);
   --soroe-text-muted: var(--soroe-base-gray-600);
   --soroe-accent: var(--soroe-base-indigo-600);
-  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 10%, transparent);
+  --soroe-accent-soft: color-mix(in srgb, var(--soroe-accent) 8%, transparent);
   --soroe-on-accent: var(--soroe-base-gray-0);
   --soroe-danger: var(--soroe-base-red-600);
   --soroe-danger-soft: var(--soroe-base-red-100);

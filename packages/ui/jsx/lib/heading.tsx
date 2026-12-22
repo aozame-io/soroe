@@ -2,9 +2,9 @@
 /** @jsxImportSource #jsx */
 import type { ComponentProps } from '#jsx';
 
-import { cx } from '../src/dom';
+import { cx } from '../../src/dom';
 
-import s from '../src/heading.module.css';
+import s from './heading.module.css';
 
 export type HeadingProps = ComponentProps<'h1'> & {
   /** Where it is in the outline: one `1` a page, and none skipped. The size follows from it. */

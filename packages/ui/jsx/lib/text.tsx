@@ -2,9 +2,9 @@
 /** @jsxImportSource #jsx */
 import type { ComponentProps, ReactNode } from '#jsx';
 
-import { cx } from '../src/dom';
+import { cx } from '../../src/dom';
 
-import s from '../src/text.module.css';
+import s from './text.module.css';
 
 export type LinkProps = ComponentProps<'a'> & { href: string };
 

@@ -2,9 +2,9 @@
 /** @jsxImportSource #jsx */
 import { useId, type ReactNode } from '#jsx';
 
-import { cx } from '../src/dom';
+import { cx } from '../../src/dom';
 
-import s from '../src/formField.module.css';
+import s from './formField.module.css';
 
 /** What ties the control to its label and its messages. Spread it on the control. */
 export type FormControl = {

@@ -16,7 +16,8 @@ Soroe 自身の画面（管理画面と docs ページ）を作るための決�
 - **部品**（`packages/ui/src/*.ts`）: 要素を返す関数と、その CSS Modules
 - **画面**（`src/client/`）: 部品を並べた管理画面と docs ページ
 
-フレームワークは使いません。部品はどれも、渡した値から DOM の要素を 1 つ作って返す関数です。
+管理画面は、下の JSX の部品を Preact で使います。ここの関数は、アドオン・docs ページ・Controls の表のためのものです。
+フレームワークは使わず、渡した値から DOM の要素を 1 つ作って返します。
 
 ```ts
 import { button, icon } from '@soroe/ui';
@@ -98,7 +99,8 @@ hono/jsx は `@soroe/ui/hono` です。
 1. 2 か所以上で使うか、確かめる。1 か所だけなら画面の側に置く
 2. `src/<名前>.ts` と `src/<名前>.module.css` を作り、`src/index.ts` から出す
 3. 文言は引数でもらう。部品の中に書くと、日本語と中国語に訳せない
-4. `stories/<名前>.stories.ts` に、状態ごとのストーリーと使い方を書く。JSX だけの部品は `jsx/<名前>.tsx` と `jsx/stories/` に置く
+4. `stories/<名前>.stories.ts` に、状態ごとのストーリーと使い方を書く。JSX だけの部品は `jsx/lib/<名前>.tsx`・`jsx/lib/<名前>.module.css` と `jsx/stories/` に置く。
+   Soroe の画面でも使うようになったら `jsx/` に移して `jsx/soroe.ts` から出す（`@soroe/soroe` に入るのはこちらだけ）
 5. `mise run test:stories` で、描画・操作・アクセシビリティを確かめる
 
 ## トークンを足す

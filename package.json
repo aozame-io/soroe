@@ -112,7 +112,7 @@
     "#preact/jsx-dev-runtime": "./vendor/preact.js",
     "#preact/jsx-runtime": "./vendor/preact.js",
     "#ui": "./packages/ui/src/index.ts",
-    "#ui/jsx": "./packages/ui/jsx/index.ts",
+    "#ui/jsx": "./packages/ui/jsx/soroe.ts",
     "#ui/*": "./packages/ui/src/*.ts",
     "#ui/*.css": "./packages/ui/src/*.css",
     "#vendor/*": "./vendor/*"
@@ -122,6 +122,7 @@
     "src",
     "packages/ui/jsx/*.ts",
     "packages/ui/jsx/*.tsx",
+    "!packages/ui/jsx/index.ts",
     "!packages/ui/jsx/preactPlugin.ts",
     "!packages/ui/jsx/runtime.{hono,react}.ts",
     "!packages/ui/jsx/soroe.config.ts",

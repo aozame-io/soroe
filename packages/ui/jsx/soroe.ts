@@ -1,0 +1,64 @@
+/**
+ * The components that Soroe's own screens are made of (`#ui/jsx`). They are in the package that
+ * people install, so a component that only the library has stays in ./lib, and moves here when a
+ * screen needs it. tests/uiShipped.test.ts keeps the two apart.
+ */
+export { Badge, Dot, type BadgeProps } from './badge';
+export {
+  Button,
+  ButtonLink,
+  IconButton,
+  type ButtonLinkProps,
+  type ButtonProps,
+  type ButtonTone,
+  type IconButtonProps,
+} from './button';
+export { Dialog, DialogActions, type DialogProps } from './dialog';
+export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
+export {
+  Choice,
+  Choices,
+  Select,
+  Switch,
+  TextArea,
+  TextField,
+  type ChoiceProps,
+  type ChoicesProps,
+  type SelectProps,
+  type SwitchProps,
+  type TextAreaProps,
+  type TextFieldProps,
+} from './field';
+export { Icon, type IconProps } from './icon';
+export { Kbd } from './kbd';
+export {
+  MenuAnchor,
+  MenuBody,
+  MenuCheckbox,
+  MenuDetails,
+  MenuField,
+  MenuItem,
+  MenuSeparator,
+  type MenuCheckboxProps,
+  type MenuItemProps,
+} from './menu';
+export { Log, LogName, LogText, PanelHead } from './panel';
+export {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  type TabPanelProps,
+  type TabProps,
+  type TabsProps,
+} from './tabs';
+export {
+  Tool,
+  ToolButton,
+  ToolMenu,
+  ToolSeparator,
+  type ToolButtonProps,
+  type ToolMenuProps,
+  type ToolProps,
+} from './toolbar';
+export { ToolSelect, type ToolSelectProps } from './toolSelect';

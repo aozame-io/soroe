@@ -41,8 +41,9 @@ function over(value: string, background: string): string {
     .map((n) => n.toString(16).padStart(2, '0'))
     .join('')}`;
 }
-function contrast(theme: Theme, fg: string, bg: string): number {
-  const surface = resolveToken(all[theme], '--soroe-surface');
+/** `on` is what lies under a color that lets it through. */
+function contrast(theme: Theme, fg: string, bg: string, on = '--soroe-surface'): number {
+  const surface = resolveToken(all[theme], on);
   const [a, b] = [fg, bg].map((n) => luminance(over(resolveToken(all[theme], n), surface)));
   return (Math.max(a ?? 0, b ?? 0) + 0.05) / (Math.min(a ?? 0, b ?? 0) + 0.05);
 }
@@ -82,6 +83,7 @@ describe('sizes', () => {
 });
 
 const ON_SURFACES = ['--soroe-bg', '--soroe-surface', '--soroe-surface-hover'];
+const SOFT = ['accent', 'danger', 'success', 'warning'].map((name) => `--soroe-${name}`);
 /** Text people read. AAA (WCAG 1.4.6) */
 const READ: [string, string][] = [
   ...['--soroe-text', '--soroe-text-muted'].flatMap((fg) =>
@@ -130,6 +132,23 @@ describe.each(THEMES)('contrast in the %s theme', (theme) => {
     expect(low).toEqual([]);
   });
 });
+
+test.each(THEMES)(
+  'soft fills of the %s theme keep their text readable on the page and on surfaces',
+  (theme) => {
+    // Not on the hover color: a fill takes its place, it does not lie on it
+    const low = SOFT.flatMap((fg) =>
+      ['--soroe-bg', '--soroe-surface'].map((on) => ({
+        fg,
+        on,
+        ratio: contrast(theme, fg, `${fg}-soft`, on),
+      })),
+    )
+      .filter(({ fg, ratio }) => ratio < (fg === '--soroe-accent' ? 4.5 : 7))
+      .map(({ fg, on, ratio }) => `${fg} on its fill on ${on}: ${ratio.toFixed(2)}`);
+    expect(low).toEqual([]);
+  },
+);
 
 test.each(THEMES)('the %s theme of `@soroe/soroe/theming` has the same values', (theme) => {
   const vars = create({ base: theme });

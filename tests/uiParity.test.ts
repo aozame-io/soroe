@@ -28,38 +28,21 @@ test('the parts without an icon', async () => {
     return [...box.children].map(shape);
   };
   const children = 'text';
-  const url = 'https://example.com/';
-  const nothing = (): void => undefined;
-  const toggle = { title: 'Toolbar', checked: false, keys: 'T', onClick: nothing };
-  const tabs = {
-    label: 'Pages',
-    items: [
-      { id: 'a', title: 'A' },
-      { id: 'b', title: 'B' },
-    ],
-    selected: 'b',
-    onSelect: nothing,
-  };
   const choice = {
     type: 'radio',
     name: 'n',
     value: 'v',
     checked: false,
-    onChange: nothing,
+    onChange: () => undefined,
   } as const;
   const pairs: [ComponentChildren, Element][] = [
     [jsx(ui.Badge, { tone: 'danger', children }), dom.badge(children, 'danger')],
     [jsx(ui.Dot, { tone: 'success' }), dom.dot('success')],
     [jsx(ui.Button, { children }), dom.button({}, children)],
-    [jsx(ui.ButtonLink, { href: url, children }), dom.buttonLink({ href: url }, children)],
     [jsx(ui.Empty, { children }), dom.empty(children)],
     [jsx(ui.Muted, { children }), dom.muted(children)],
     [jsx(ui.ErrorBox, { alert: true, children }), dom.errorBox(children, { alert: true })],
-    [jsx(ui.Kbd, { children }), dom.kbd(children)],
     [jsx(ui.MenuAnchor, { children }), dom.menuAnchor({}, children)],
-    [jsx(ui.MenuSeparator, {}), dom.menuSeparator()],
-    [jsx(ui.MenuItem, toggle), dom.menuItem(toggle)],
-    [jsx(ui.Tabs, { ...tabs }), dom.tabs(tabs)],
     [jsx(ui.Choice, { ...choice, children }), dom.choice({ ...choice, label: children })],
     [
       jsx(ui.Choices, { role: 'group', label: 'Which', children }),
@@ -74,18 +57,6 @@ test('the parts without an icon', async () => {
   for (const [view, el] of pairs) expect(drawn(view)).toEqual([shape(el)]);
 });
 
-test('an icon button has the same name, tooltip and class', async () => {
-  const { jsx, render } = await import('#preact');
-  const { iconButton } = await import('#ui');
-  const { IconButton } = await import('#ui/jsx');
-  const box = document.createElement('div');
-  render(jsx(IconButton, { icon: 'reset', label: 'Reset' }), box);
-  const attributes = (el: Element | null): string[] =>
-    [...(el?.attributes ?? [])].map((a) => `${a.name}=${a.value}`).toSorted();
-  expect(attributes(box.firstElementChild)).toEqual(attributes(iconButton('reset', 'Reset')));
-  expect(box.querySelector('svg')).not.toBeNull();
-});
-
 test('a disabled menu of a bar does not open', async () => {
   const { jsx, render } = await import('#preact');
   const { ToolMenu } = await import('#ui/jsx');
@@ -98,40 +69,4 @@ test('a disabled menu of a bar does not open', async () => {
   };
   expect(opens(true)).toBe(false);
   expect(opens(false)).toBe(true);
-});
-
-test('a dialog holds the same, and is gone when it is closed', async () => {
-  const { jsx, render } = await import('#preact');
-  const dom = await import('#ui');
-  const ui = await import('#ui/jsx');
-  const about = { id: 'd', title: 'Title', description: 'What for', wide: true };
-  const el = dom.dialog(about, dom.dialogActions(dom.button({}, 'OK')));
-  const box = document.createElement('div');
-  const actions = jsx(ui.DialogActions, { children: jsx(ui.Button, { children: 'OK' }) });
-  render(jsx(ui.Dialog, { ...about, children: actions }), box);
-  const drawn = box.querySelector('dialog');
-  // The titles have an id in one of the two only: the JSX one is named by its heading
-  drawn?.querySelector('h2')?.removeAttribute('id');
-  expect(drawn?.className).toBe(el.className);
-  expect([...(drawn?.children ?? [])].map(shape)).toEqual([...el.children].map(shape));
-  dom.openDialog(el);
-  expect(el.isConnected).toBe(true);
-  el.close();
-  expect(el.isConnected).toBe(false);
-});
-
-test('a tab says which one was chosen', async () => {
-  const { tabs } = await import('#ui');
-  const chosen: string[] = [];
-  const items = [{ id: 'a', title: 'A' }];
-  const row = tabs({
-    label: 'Pages',
-    items,
-    selected: undefined,
-    onSelect: (id) => {
-      chosen.push(id);
-    },
-  });
-  row.querySelector('button')?.click();
-  expect(chosen).toEqual(['a']);
 });

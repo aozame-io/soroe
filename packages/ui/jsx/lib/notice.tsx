@@ -2,11 +2,11 @@
 /** @jsxImportSource #jsx */
 import type { ReactNode } from '#jsx';
 
-import { cx } from '../src/dom';
-import type { IconName } from '../src/icons';
-import { Icon } from './icon';
+import { cx } from '../../src/dom';
+import type { IconName } from '../../src/icons';
+import { Icon } from '../icon';
 
-import s from '../src/notice.module.css';
+import s from './notice.module.css';
 
 export type NoticeTone = 'info' | 'success' | 'warning' | 'danger';
 
