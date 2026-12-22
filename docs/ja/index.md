@@ -11,8 +11,9 @@ hero:
       text: はじめる
       link: /ja/get-started/
     - theme: alt
-      text: 実際に動く例
-      link: /ja/examples
+      text: ショーケースを開く
+      link: /demo/showcase/
+      target: _self
     - theme: alt
       text: Storybook から移行する
       link: /ja/migration
@@ -37,4 +38,4 @@ features:
     link: /ja/faq
 ---
 
-<!-- translated from: 36ea8da1d2df -->
+<!-- translated from: 91eda7cf96e3 -->

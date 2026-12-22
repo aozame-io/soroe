@@ -158,7 +158,7 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
     e.preventDefault();
     o.onNavigate(s.id);
   });
-  const mount = h('div', { class: 'soroe-docs-mount' });
+  const mount = h('div', { class: 'soroe-docs-mount sb-unstyled' });
   const framed = frameStory(mount, s, params.story, show.frame);
   const layout = stringOr(prepared.parameters['layout'], 'padded');
   const el = h(

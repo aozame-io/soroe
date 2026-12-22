@@ -10,9 +10,10 @@ import { addons, type API, toolButton, types, useParameter } from '../../manager
 import { themes } from '../../theming';
 import {
   applyClasses,
+  currentMode,
+  DARK_QUERY,
   DARK_MODE_EVENT_NAME,
   type DarkModeParameters,
-  type DarkModeStore,
   type Mode,
   readStore,
   UPDATE_DARK_MODE_EVENT_NAME,
@@ -20,16 +21,8 @@ import {
 } from './shared';
 
 const ADDON_ID = 'storybook/dark-mode';
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-const prefersDark = (): boolean =>
-  typeof matchMedia === 'function' && matchMedia(DARK_QUERY).matches;
 
 const isMode = (value: unknown): value is Mode => value === 'light' || value === 'dark';
-
-/** The mode in effect: the saved one, else the OS setting. */
-export const currentMode = (store: DarkModeStore = readStore()): Mode =>
-  store.current ?? (prefersDark() ? 'dark' : 'light');
 
 function apply(api: API | undefined, mode: Mode): void {
   const store = readStore();

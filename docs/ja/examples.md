@@ -1,7 +1,22 @@
 # 実際に動く例
 
-[`examples/`](../../examples) フォルダのソースが変わるたびに、`soroe build` でビルドしているカタログです。コントロールパネルで args を
+[`examples/`](../../examples) フォルダから `soroe build` でビルドしたカタログです。コントロールパネルで args を
 変え、インタラクションパネルで play 関数を実行し、生成されたドキュメントページを見てみてください。
+
+## まずはショーケースから {#start-here-the-showcase}
+
+**[ショーケースを開く](https://aozame-io.github.io/soroe/demo/showcase/)**。React で使える[アドオン](./addons/index.md)を有効にした、小さなコーヒー店のカタログです。
+ストーリーごとに、何を試すとよいかを **Try this** パネルが教えてくれます。
+
+- いろいろな種類の[コントロール](./essentials/controls.md)、[アクション](./essentials/actions.md)、[ビューポート](./essentials/viewport.md)
+- [ブランドのテーマ](./essentials/themes.md)、[ダークモード](./addons/bundled/dark-mode.md)、右から左に書く言語を含む [3 つの言語](./addons/bundled/react-i18next.md)
+- 1 手ずつ進められる[フォームのテスト](./writing-tests/interaction-testing.md)と、違反のあるストーリーも入れた[アクセシビリティ検査](./writing-tests/accessibility-testing.md)
+- モックした[リクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、[ルート](./addons/bundled/react-router.md)
+- [疑似状態](./addons/bundled/pseudo-states.md)、[デザイン](./addons/bundled/design.md)、[タグのバッジ](./addons/bundled/tag-badges.md)、[リンク](./addons/bundled/links.md)
+- [DevTools 風のツール](./addons/bundled/devtools.md)。ポインターを重ねた要素のスタイル、動きを減らす設定、コンソール
+- [MDX のページ](./writing-docs/mdx.md)と、[同じサイドバーに並ぶ](./sharing/composition.md) Vue と Svelte のカタログ
+
+ソースは [`examples/showcase`](../../examples/showcase) にあります。ほぼコンポーネントとストーリーだけのカタログは、[シンプルな React 版](https://aozame-io.github.io/soroe/demo/react/)をご覧ください。
 
 ## 1 つのアプリを 7 つのレンダラーで {#one-app-seven-renderers}
 
@@ -28,10 +43,4 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [スタイルと CSS](./configure/styling-and-css.md)   |
 
-## アドオン {#addons}
-
-[この React のカタログ](https://aozame-io.github.io/soroe/demo/addons/)では、複数の[アドオン](./addons/index.md)を有効にして
-います。アクセシビリティ検査、疑似状態、DevTools 風のツール、リンク、デザイン、MSW、ロケール、MDX のページです。ソースは
-[`examples/react`](../../examples/react) にあります。
-
-<!-- translated from: b5b07d4696ea -->
+<!-- translated from: 3ceeceb2dad0 -->

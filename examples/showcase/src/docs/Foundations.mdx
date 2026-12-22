@@ -1,0 +1,66 @@
+import {
+  Canvas,
+  ColorItem,
+  ColorPalette,
+  IconGallery,
+  IconItem,
+  Meta,
+  Typeset,
+} from '@soroe/soroe/blocks';
+
+import * as ButtonStories from '../components/Button.stories';
+import { CoffeeBag } from '../components/CoffeeBag';
+import { coffees } from '../lib/shop';
+
+<Meta title="Foundations" />
+
+# Foundations
+
+What the components are made of. This page is MDX with Soroe's doc blocks.
+
+## Colors
+
+<ColorPalette>
+  <ColorItem
+    title="Indigo"
+    subtitle="The default brand"
+    colors={{ Soft: '#ecebfb', Brand: '#5b5bd6', Strong: '#4141b0' }}
+  />
+  <ColorItem
+    title="Forest"
+    subtitle="Theme menu"
+    colors={{ Soft: '#e3f3ea', Brand: '#1f7a4d', Strong: '#145c38' }}
+  />
+  <ColorItem
+    title="Sunset"
+    subtitle="Theme menu"
+    colors={{ Soft: '#fdeadf', Brand: '#b8420f', Strong: '#8f3009' }}
+  />
+</ColorPalette>
+
+## States
+
+Every state of a button, in the colors above.
+
+<Canvas of={ButtonStories.EveryState} />
+
+## Type
+
+<Typeset
+  fontSizes={[15, 17, 22, 36, 52]}
+  fontWeight={700}
+  sampleText="Roasted this morning"
+  fontFamily="system-ui, sans-serif"
+/>
+
+## Bags
+
+Each coffee has a color of its own.
+
+<IconGallery>
+  {coffees.map((coffee) => (
+    <IconItem key={coffee.id} name={coffee.id}>
+      <CoffeeBag color={coffee.color} />
+    </IconItem>
+  ))}
+</IconGallery>

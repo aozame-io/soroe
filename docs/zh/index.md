@@ -11,8 +11,9 @@ hero:
       text: 快速开始
       link: /zh/get-started/
     - theme: alt
-      text: 在线示例
-      link: /zh/examples
+      text: 打开展示目录
+      link: /demo/showcase/
+      target: _self
     - theme: alt
       text: 从 Storybook 迁移
       link: /zh/migration
@@ -37,4 +38,4 @@ features:
     link: /zh/faq
 ---
 
-<!-- translated from: 36ea8da1d2df -->
+<!-- translated from: 91eda7cf96e3 -->

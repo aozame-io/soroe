@@ -3,8 +3,8 @@ import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
 import { defineComponent, h } from 'vue';
 
-import dark from '../../../docs/images/overview-dark.png';
-import light from '../../../docs/images/overview-light.png';
+import dark from '../../../docs/images/showcase-dark.png';
+import light from '../../../docs/images/showcase-light.png';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
 
@@ -18,11 +18,15 @@ const Layout = defineComponent(() => {
     const code = translationOf(page.value.relativePath)?.code;
     const { alt, open } =
       (code === undefined ? undefined : LOCALES[code])?.screenshot ?? ENGLISH.screenshot;
-    return h('a', { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/react/`), target: '_self' }, [
-      h('img', { class: 'soroe-shot-light', src: light, alt, width: 1280, height: 800 }),
-      h('img', { class: 'soroe-shot-dark', src: dark, alt, width: 1280, height: 800 }),
-      h('span', { class: 'soroe-shot-label' }, open),
-    ]);
+    return h(
+      'a',
+      { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/showcase/`), target: '_self' },
+      [
+        h('img', { class: 'soroe-shot-light', src: light, alt, width: 1280, height: 800 }),
+        h('img', { class: 'soroe-shot-dark', src: dark, alt, width: 1280, height: 800 }),
+        h('span', { class: 'soroe-shot-label' }, open),
+      ],
+    );
   };
 
   const outdated = () => {

@@ -136,9 +136,8 @@ describe('preview', () => {
     expect(decorator?.(() => 'story', context)).toBe('story');
     expect(html.classList.contains('dark')).toBe(true);
     emit(DARK_MODE_EVENT_NAME, false);
-    // Without a rendered story, the event alone has no parameters to go by.
-    expect(html.classList.contains('dark')).toBe(true);
-    decorator?.(() => 'story', context);
+    // A docs page has no current story: the last one drawn says where the classes go.
+    expect(html.classList.contains('dark')).toBe(false);
     expect(html.classList.contains('light')).toBe(true);
     decorator?.(() => 'story', { parameters: {} } as unknown as StoryContext);
     expect(html.classList.contains('light')).toBe(true);
@@ -154,6 +153,16 @@ describe('preview', () => {
     runEffects();
     emit(DARK_MODE_EVENT_NAME, false);
     expect(withHooks('d', context, useDarkMode)).toBe(false);
+  });
+
+  test('useDarkMode follows the OS until a mode is saved', async () => {
+    localStorage.clear();
+    const { useDarkMode } = await import('../src/addons/darkMode/index');
+    const { withHooks } = await import('../src/previewHooks');
+    osDark = true;
+    const context = { id: 'x--os', parameters: {} } as unknown as StoryContext;
+    expect(withHooks('d', context, useDarkMode)).toBe(true);
+    osDark = false;
   });
 
   test('useDarkMode for React components', async () => {
