@@ -1,0 +1,61 @@
+# What's new
+
+These pages describe the current source, which can be ahead of the version on npm. Sections that say
+"Added after 0.0.2" need a later version than that one. To see which version you have, and which one
+npm has:
+
+```sh
+bunx soroe --version
+npm view @soroe/soroe version
+```
+
+To read the documentation of a released version, open its tag: [docs for 0.0.2](https://github.com/aozame-io/soroe/tree/v0.0.2/docs).
+The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
+
+## After 0.0.2
+
+### In the catalog
+
+- [Save a value from the Controls panel](./essentials/controls.md#saving-changes-to-the-story-file) to
+  the story file, or make a new story from it
+- [Marks on the stories you changed](./get-started/browse-stories.md#sidebar), from the git diff, and a
+  [menu on each sidebar row](./get-started/browse-stories.md#the-row-menu)
+- Stories in an iframe of their own on docs pages, with
+  [`docs.story`](./writing-docs/autodocs.md#customizing-the-page), and
+  [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) to hide the Code tab
+- `storySort` orders the sidebar by [the same rules](./configure/sidebar-and-urls.md) as Storybook 11
+
+### Frameworks and styles
+
+- [Stories written in Svelte](./get-started/frameworks/svelte.md#writing-stories-in-svelte)
+  (`*.stories.svelte`)
+- Args tables for [Svelte components and custom elements](./writing-docs/autodocs.md#docgen), and
+  [arg names for the slots, parts and CSS properties](./get-started/frameworks/lit.md#args) of an element
+- [Sass](./configure/styling-and-css.md#sass) and [PostCSS](./configure/styling-and-css.md#postcss)
+- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig) and Styled JSX
+- SvelteKit 3's `$app/env`, `$app/manifest`, and files in `static/`
+  ([SvelteKit](./get-started/frameworks/sveltekit.md))
+- React's [strict mode](./get-started/frameworks/react.md#strict-mode)
+
+### Testing
+
+- [Vitest runs per theme, locale or viewport](./writing-tests/integrations/vitest.md#once-per-theme-locale-or-viewport)
+- [Unhandled errors](./writing-tests/interaction-testing.md#unhandled-errors) fail a story
+
+### AI agents
+
+- [`soroe tools`](./ai/tools.md), [agent skills](./ai/skills.md) and an [MCP server](./ai/mcp.md)
+
+### Configuration and addons
+
+- [`--config-dir`](./api/cli.md#a-config-folder) and [`--preview-only`](./api/cli.md#preview-only)
+- [Story indexers](./api/main-config.md#story-indexers) and the
+  [`security`](./api/main-config.md#security) option
+- [Catalogs of your dependencies](./sharing/composition.md#catalogs-of-your-dependencies) are composed
+  by themselves
+- A bundled [MSW addon](./writing-stories/mocking-data-and-modules/mocking-network-requests.md). With
+  0.0.2, install `msw-storybook-addon` as
+  [its documentation](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)
+  describes
+- [Tooltips and MDX blocks](./addons/bundled/tag-badges.md#tooltips) for tag badges
+- [Addon code in the dev server](./addons/writing-presets.md#running-in-the-dev-server)

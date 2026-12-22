@@ -4,12 +4,16 @@ Accessibility checks for Soroe with [axe-core](https://github.com/dequelabs/axe-
 Storybook's a11y addon: the Accessibility panel, the vision simulator, and `parameters.a11y` in
 `soroe test`, Vitest and bun test.
 
+![The Accessibility panel reports that a text field has no label](https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/accessibility.png)
+
 ```sh
-bun add -d @soroe/addon-a11y
+bun add -d @soroe/soroe @soroe/addon-a11y   # or npm i -D, pnpm add -D, yarn add -D
 ```
 
 ```ts
 // soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
 export default defineConfig({
   addons: ['@soroe/addon-a11y'],
 });

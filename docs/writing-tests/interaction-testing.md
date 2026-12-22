@@ -4,6 +4,8 @@ An interaction test renders a story, acts on it like a user, and asserts on the 
 Soroe, interaction tests are [play functions](../writing-stories/play-function.md) and tests
 attached with [`.test()`](../writing-stories/csf-factories.md#tests-attached-to-a-story).
 
+![The Interactions panel lists the steps of a login form test, all passed, with buttons to step back and forward](../images/interactions.png)
+
 ```tsx file=src/components/LoginForm.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, waitFor } from '@soroe/soroe/test';
@@ -81,6 +83,8 @@ Before each story renders, spies are put back in their initial state. Choose how
 | `test.restoreMocks: false` | Leave mocks as they are |
 
 ## Unhandled errors
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 An error that nothing catches while the play function runs (thrown in an event handler or a timer, or
 a rejected promise) fails the story, even when every assertion passed. The Interactions panel lists

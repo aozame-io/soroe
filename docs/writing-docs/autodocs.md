@@ -3,6 +3,8 @@
 Add the `autodocs` tag to a component's stories and Soroe generates a docs page for it. The page
 is listed first under the component in the sidebar, named "Docs".
 
+![A generated docs page: the component's name, its first story and the table of its args](../images/autodocs.png)
+
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 

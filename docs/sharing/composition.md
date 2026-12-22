@@ -34,6 +34,8 @@ export default defineConfig({
 
 ## Catalogs of your dependencies
 
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
 A package can say where its catalog is published, in its `package.json`:
 
 ```json

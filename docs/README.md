@@ -7,6 +7,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Introduction](./get-started/index.md)
 - [Install](./get-started/install.md)
+- [What's new](./whats-new.md): what the current source has that 0.0.2 on npm does not
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
@@ -98,7 +99,8 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md),
   [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
-  [React Router](./addons/bundled/react-router.md), [react-i18next](./addons/bundled/react-i18next.md)
+  [React Router](./addons/bundled/react-router.md),
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md), [react-i18next](./addons/bundled/react-i18next.md)
 - [Write an addon](./addons/writing-addons.md)
 - [Addon types](./addons/addon-types.md)
 - [Addons API](./addons/addons-api.md)
@@ -131,4 +133,5 @@ These pages are written in Japanese:
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and
 `mise run test:docs` in Chrome). Samples are written on top of the small project in
-[`_fixture/`](./_fixture/README.md); see `scripts/docsSnippets.ts` for the conventions.
+[`_fixture/`](./_fixture/README.md); see `scripts/docsSnippets.ts` for the conventions. The screenshots in
+`images/` are taken from the example catalog with `mise run docs:screenshots`.

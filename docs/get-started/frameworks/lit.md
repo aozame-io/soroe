@@ -77,6 +77,8 @@ export const Twice: Story = {
 
 ## Args
 
+_Added after 0.0.2 ([what's new](../../whats-new.md))._
+
 An arg sets the element's property of that name, or the attribute if the class only observes one
 (`max-count`). As in Storybook 11, other parts of the element have arg names of their own:
 
