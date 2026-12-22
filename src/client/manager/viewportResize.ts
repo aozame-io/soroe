@@ -4,20 +4,32 @@
  * Soroe adds the ratio that can be kept.
  */
 import { jsx, render } from '#preact';
-import { toggleClass } from '#ui';
 
 import { viewportGlobal, viewportOptions } from '../addons';
 import type { App } from './app';
+import {
+  deviceAngle,
+  drawDevice,
+  isFramed,
+  setAngle,
+  setDragging,
+  setFramed,
+  sizeAt,
+  sizeCanvas,
+  watchCanvas,
+} from './canvasSize';
 import { comparing } from './compareSource';
+import { type Angle, FRONT, isFront, pulled } from './deviceTilt';
+import { TurnPad } from './deviceTools';
 import { feature, globalOf, state } from './state';
 import { canvas, frameWrap, viewportBar, viewportHandles } from './ui';
 import { ViewportBar, ViewportHandles } from './viewportFrame';
 import { fitSize, ratioOf, type Side, type Size, turnedRatio } from './viewportSize';
 
-import s from './shell.module.css';
-
 const STEP = 10;
 const BIG_STEP = 50;
+/** Degrees that a drag turns the device by. */
+const PER_PIXEL = 0.4;
 
 let app: App | undefined;
 /** What is on screen: during a drag it is ahead of the global. */
@@ -27,61 +39,26 @@ let lastPicked: string | undefined;
 /** The ratio that is kept, and the size it belongs to: another size from elsewhere ends it. */
 let kept: { id: string; ratio: number; size: Size } | undefined;
 
+/** A drag on the device turns it. */
+let turning = false;
+
 const current = (): ReturnType<typeof viewportGlobal> =>
   viewportGlobal({ viewport: globalOf('viewport').value });
 
 const sameSize = (a: Size, b: Size): boolean => a.w === b.w && a.h === b.h;
 
-/** The width inside the padding; unlimited where nothing is laid out. */
-function roomFor(el: HTMLElement): number {
-  const { paddingLeft, paddingRight } = getComputedStyle(el);
-  const room =
-    el.clientWidth - (Number.parseFloat(paddingLeft) || 0) - (Number.parseFloat(paddingRight) || 0);
-  return room > 0 ? room : Number.POSITIVE_INFINITY;
-}
-
-function sizeCanvas(size: Size | undefined): void {
-  const zoom = state.viewMode === 'docs' ? 1 : state.zoom;
-  const side = comparing() === 'side';
-  const columns = side ? 2 : 1;
-  let scale = zoom;
-  let width: string;
-  let height: string;
-  toggleClass(canvas, s['is-fixed'], size !== undefined);
-  if (size === undefined) {
-    // Side by side, each frame keeps the width of the whole canvas and is drawn at half the size, so
-    // that media queries see the same width as without the comparison
-    scale = zoom / columns;
-    width = `${100 / zoom}%`;
-    height = `${100 / scale}%`;
-    frameWrap.style.width = '';
-    frameWrap.style.height = '';
-  } else {
-    if (side) scale *= Math.min(1, roomFor(canvas) / (size.w * columns));
-    width = `${size.w}px`;
-    height = `${size.h}px`;
-    frameWrap.style.width = `${size.w * scale * columns}px`;
-    frameWrap.style.height = `${size.h * scale}px`;
-  }
-  toggleClass(frameWrap, s['is-side'], side);
-  for (const frame of frameWrap.querySelectorAll('iframe')) {
-    frame.style.width = width;
-    frame.style.height = height;
-    frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
-  }
-}
-
 function draw(): void {
+  drawDevice();
   const size = feature('viewport') ? shown : undefined;
   if (size === undefined) {
     render(null, viewportBar);
     render(null, viewportHandles);
     return;
   }
+  const angle = deviceAngle();
   const { locked } = globalOf('viewport');
   const { value = '' } = current();
   const options = viewportOptions(state.parameters);
-  if (Object.hasOwn(options, value)) lastPicked = value;
   const back = lastPicked === undefined || lastPicked === value ? undefined : options[lastPicked];
   render(
     jsx(ViewportBar, {
@@ -91,14 +68,35 @@ function draw(): void {
       onSize: resize,
       onRatio: keepRatio,
       onRotate: rotate,
+      device: {
+        framed: isFramed(),
+        onFramed: () => {
+          setFramed(!isFramed());
+          showViewport(shown);
+        },
+        canTurn: angle !== undefined,
+        turning,
+        onTurning: () => {
+          turning = !turning;
+          draw();
+        },
+        angle: angle ?? FRONT,
+        onAngle: turnTo,
+      },
       back: locked ? undefined : back?.name,
       onBack: () => setGlobal(lastPicked, current().isRotated),
     }),
     viewportBar,
   );
-  // Side by side there are two previews, scaled to fit: the fields size both
+  if (angle !== undefined && turning) {
+    const onReset = (): void => turnTo(FRONT);
+    render(jsx(TurnPad, { angle, onDrag: startTurn, onKey: turnByKey, onReset }), viewportHandles);
+    return;
+  }
+  // Side by side there are two previews, scaled to fit: the fields size both.
+  // Seen at an angle, an edge is not where the pointer would pull it
   render(
-    locked || comparing() === 'side'
+    locked || comparing() === 'side' || (angle !== undefined && !isFront(angle))
       ? null
       : jsx(ViewportHandles, { size, onDrag: startDrag, onStep: step }),
     viewportHandles,
@@ -108,8 +106,11 @@ function draw(): void {
 /** Shows the preview at `size`, or as large as the canvas. */
 export function showViewport(size: Size | undefined): void {
   shown = size;
+  const { value } = current();
+  if (value === undefined) lastPicked = undefined;
+  else if (Object.hasOwn(viewportOptions(state.parameters), value)) lastPicked = value;
   if (kept !== undefined && (size === undefined || !sameSize(size, kept.size))) kept = undefined;
-  sizeCanvas(size);
+  sizeCanvas(size, lastPicked);
   draw();
 }
 
@@ -169,20 +170,6 @@ function step(side: 'w' | 'h', e: KeyboardEvent): void {
   resize(side, shown[side] + (e.key === more ? by : -by));
 }
 
-/** The size at which the dragged edge is under the pointer. The preview is centered while it fits. */
-function sizeAt(x: number, y: number, top: number): Size {
-  const area = canvas.getBoundingClientRect();
-  const style = getComputedStyle(canvas);
-  const left = Number.parseFloat(style.paddingLeft) || 0;
-  const room = canvas.clientWidth - left - (Number.parseFloat(style.paddingRight) || 0);
-  const fromLeft = x - area.left - left;
-  const centered = 2 * fromLeft - room;
-  return {
-    w: (centered <= room ? centered : fromLeft + canvas.scrollLeft) / state.zoom,
-    h: (y - area.top + canvas.scrollTop - top) / state.zoom,
-  };
-}
-
 /** Scrolls the canvas along with an edge that is dragged out of it, and only that way. */
 function keepInView(handle: HTMLElement, side: Side): void {
   const at = handle.getBoundingClientRect();
@@ -196,29 +183,65 @@ function startDrag(side: Side, e: PointerEvent): void {
   if (e.button !== 0 || !(handle instanceof HTMLElement) || shown === undefined) return;
   e.preventDefault();
   handle.setPointerCapture(e.pointerId);
-  // The canvas would swallow the pointer
-  frameWrap.style.pointerEvents = 'none';
   const edge = frameWrap.getBoundingClientRect();
   const grab = { x: e.clientX - edge.right, y: e.clientY - edge.bottom };
   const top = edge.top - canvas.getBoundingClientRect().top + canvas.scrollTop;
   const before = shown;
+  setDragging(true);
   const drag = new AbortController();
   const { signal } = drag;
   const move = (ev: PointerEvent): void => {
     const at = sizeAt(ev.clientX - grab.x, ev.clientY - grab.y, top);
     shown = fitted({ w: side === 'h' ? before.w : at.w, h: side === 'w' ? before.h : at.h }, side);
-    sizeCanvas(shown);
+    sizeCanvas(shown, lastPicked);
     draw();
     keepInView(handle, side);
   };
   const end = (): void => {
     drag.abort();
-    frameWrap.style.pointerEvents = '';
+    setDragging(false);
     if (shown !== undefined && !sameSize(shown, before)) commit(shown);
   };
   handle.addEventListener('pointermove', move, { signal });
   handle.addEventListener('pointerup', end, { signal });
   handle.addEventListener('pointercancel', end, { signal });
+}
+
+function turnTo(angle: Angle): void {
+  setAngle(angle);
+  draw();
+}
+
+function turnByKey(e: KeyboardEvent): void {
+  const angle = deviceAngle();
+  if (angle === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+  const by = e.shiftKey ? 15 : 5;
+  if (e.key === 'ArrowLeft') turnTo(pulled(angle, -by, 0));
+  else if (e.key === 'ArrowRight') turnTo(pulled(angle, by, 0));
+  else if (e.key === 'ArrowUp') turnTo(pulled(angle, 0, -by));
+  else if (e.key === 'ArrowDown') turnTo(pulled(angle, 0, by));
+  else if (e.key === 'Home') turnTo(FRONT);
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+/** Turns the device as if its front was held by the pointer. */
+function startTurn(e: PointerEvent): void {
+  const pad = e.currentTarget;
+  const from = deviceAngle();
+  if (e.button !== 0 || !(pad instanceof HTMLElement) || from === undefined) return;
+  pad.setPointerCapture(e.pointerId);
+  const drag = new AbortController();
+  const { signal } = drag;
+  const move = (ev: PointerEvent): void =>
+    turnTo(
+      pulled(from, (ev.clientX - e.clientX) * PER_PIXEL, (ev.clientY - e.clientY) * PER_PIXEL),
+    );
+  const end = (): void => drag.abort();
+  pad.addEventListener('pointermove', move, { signal });
+  pad.addEventListener('pointerup', end, { signal });
+  pad.addEventListener('pointercancel', end, { signal });
 }
 
 /** A size to start from by hand: what the canvas shows now, a little smaller so that its edges show. */
@@ -230,4 +253,5 @@ export function freeSize(): string {
 
 export function listenToViewport(manager: App): void {
   app = manager;
+  watchCanvas(() => showViewport(shown));
 }

@@ -77,4 +77,83 @@ test.describe('addon-viewport', () => {
     await expect(catalog.iframe()).toHaveCSS('height', '460px');
     await expect(catalog.iframe()).toHaveCSS('width', '818px');
   });
+
+  for (const [name, kind, size] of [
+    [/^iPhone 17 402/u, 'island', '402x874'],
+    [/^iPad Pro 11-inch \(M4/u, 'tablet', '834x1210'],
+    [/^MacBook Air 13-inch/u, 'laptop', '1470x956'],
+    [/^Full HD/u, 'monitor', '1920x1080'],
+  ] as const) {
+    test(`should show the whole ${kind} around a story of the same size`, async ({ catalog }) => {
+      await catalog.pickTool('Viewport', name);
+      await catalog.page.getByRole('button', { name: 'Device frame' }).click();
+      const art = catalog.page.locator('[data-device]');
+      await expect(art).toHaveAttribute('data-device', kind);
+      await expect(art).toBeInViewport({ ratio: 1 });
+      const html = catalog.preview().locator('html');
+      expect(await html.evaluate(() => `${innerWidth}x${innerHeight}`)).toBe(size);
+    });
+  }
+
+  test('should remember the device frame', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    const button = page.getByRole('button', { name: 'Device frame' });
+    await button.click();
+    await page.reload();
+    await catalog.waitUntilLoaded();
+    await expect(page.locator('[data-device]')).toBeVisible();
+    await button.click();
+    await expect(page.locator('[data-device]')).toHaveCount(0);
+  });
+
+  test('should keep the edge under the pointer while a device is resized', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await page.getByRole('button', { name: 'Device frame' }).click();
+    const handle = page.getByRole('separator', { name: 'Viewport width handle' });
+    const at = async (): Promise<{ x: number; y: number }> => {
+      const box = await handle.boundingBox();
+      if (box === null) throw new Error('no handle');
+      return { x: box.x + box.width / 2, y: box.y + 50 };
+    };
+    const start = await at();
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 40, start.y, { steps: 4 });
+    const moved = await at();
+    expect(Math.abs(moved.x - start.x - 40)).toBeLessThan(2);
+    await page.mouse.up();
+    await expect(page.locator('[data-device]')).toBeInViewport({ ratio: 1 });
+  });
+
+  test('should turn the device by a drag, and keep it on the canvas', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await page.getByRole('button', { name: 'Device frame' }).click();
+    const turn = page.getByRole('button', { name: 'Turn the device by dragging' });
+    await turn.click();
+    const pad = page.getByRole('slider', { name: 'Turn the device' });
+    const box = await pad.boundingBox();
+    if (box === null) throw new Error('nothing to drag');
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 150, y - 60, { steps: 5 });
+    await page.mouse.up();
+    await expect(pad).toHaveAttribute('aria-valuetext', 'Turned 60°, tipped 24°');
+    await expect(page.locator('[data-device]')).toBeInViewport({ ratio: 1 });
+    await pad.press('Home');
+    await expect(pad).toHaveAttribute('aria-valuetext', 'Turned 0°, tipped 0°');
+  });
+
+  test('should let the story be used at an angle', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await page.getByRole('button', { name: 'Device frame' }).click();
+    await page.getByRole('button', { name: 'Angle' }).click();
+    await page.getByRole('option', { name: 'From the left' }).click();
+    await catalog.preview().getByRole('button').first().click();
+    await expect(catalog.preview().getByRole('button').first()).toBeFocused();
+  });
 });
