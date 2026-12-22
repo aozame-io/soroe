@@ -11,6 +11,8 @@ import {
   ConfirmDialog,
   CopyButton,
   DataList,
+  DatePicker,
+  DateRangePicker,
   Disclosure,
   Drawer,
   Fieldset,
@@ -35,10 +37,12 @@ import {
   Slider,
   Steps,
   Tags,
+  TimeField,
   Toast,
   ToggleButton,
   Tooltip,
   VisuallyHidden,
+  type DateRange,
   type ListItem,
 } from '../../jsx/index';
 
@@ -47,6 +51,14 @@ const valueOf = (event: unknown) => (event as { target: HTMLInputElement }).targ
 
 const FRUITS = ['Apple', 'Banana', 'Cherry'].map((title) => ({ id: title, title }));
 const found = { items: FRUITS, countText: String, openLabel: 'Open the list' };
+
+const calendar = {
+  locale: 'en',
+  today: '2026-12-22',
+  previousLabel: 'Previous month',
+  nextLabel: 'Next month',
+  openLabel: 'Open the calendar',
+};
 
 export function createGallery(useState: UseState) {
   return function Gallery() {
@@ -63,6 +75,9 @@ export function createGallery(useState: UseState) {
     const [some, setSome] = useState<ListItem[]>([]);
     const [rich, setRich] = useState('Apple');
     const [listed, setListed] = useState<string[]>([]);
+    const [day, setDay] = useState<string | undefined>('2026-12-31');
+    const [time, setTime] = useState<string | undefined>('09:30');
+    const [stay, setStay] = useState<DateRange>({ start: undefined, end: undefined });
     const names = [{ title: 'Home', href: '#home' }, { title: 'Docs' }];
     return (
       <section id="gallery">
@@ -101,6 +116,16 @@ export function createGallery(useState: UseState) {
           onChange={setRich}
         />
         <ListBox label="Listed" items={FRUITS} multiple selected={listed} onChange={setListed} />
+        <DatePicker aria-label="Day" {...calendar} value={day} onChange={setDay} />
+        <DateRangePicker
+          {...calendar}
+          openLabel="Open the stay"
+          endLabels={['From', 'To']}
+          hints={['First day', 'Last day']}
+          value={stay}
+          onChange={setStay}
+        />
+        <TimeField aria-label="Time" value={time} onChange={setTime} />
         <CommandPalette
           id="palette"
           title="Commands"
@@ -190,6 +215,9 @@ export function createGallery(useState: UseState) {
         </output>
         <output id="chosen">
           {JSON.stringify([one?.id ?? null, some.map(({ id }) => id), rich, listed])}
+        </output>
+        <output id="days">
+          {JSON.stringify([day ?? null, stay.start ?? null, stay.end ?? null, time ?? null])}
         </output>
       </section>
     );

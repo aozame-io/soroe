@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from '#jsx';
 
 import type { IconRef } from '../../src/icons';
 import { Button, IconButton } from '../button';
-import { AUTO, holdBeside, MANUAL } from './popup';
+import { AUTO, holdPopover, MANUAL } from './popup';
 import { holdTooltip } from './tooltip';
 
 import s from './overlay.module.css';
@@ -52,22 +52,7 @@ export type PopoverProps = {
 export function Popover({ label, icon, title, align = 'start', children }: PopoverProps) {
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const panel = ref.current;
-    if (panel === null) return undefined;
-    let letGo = (): void => undefined;
-    const onToggle = (): void => {
-      letGo();
-      const button = panel.previousElementSibling;
-      const isOpen = panel.matches(':popover-open') && button !== null;
-      letGo = isOpen ? holdBeside(panel, button, { side: 'below', align }) : () => undefined;
-    };
-    panel.addEventListener('toggle', onToggle);
-    return () => {
-      panel.removeEventListener('toggle', onToggle);
-      letGo();
-    };
-  }, [align]);
+  useEffect(() => (ref.current === null ? undefined : holdPopover(ref.current, align)), [align]);
   // The browser opens it, gives the focus back, and tells screen readers that the button opens it
   const opener: Record<string, string> = { command: 'toggle-popover', commandfor: id };
   return (

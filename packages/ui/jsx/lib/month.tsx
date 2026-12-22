@@ -1,0 +1,179 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { useEffect, useId, useRef, useState } from '#jsx';
+
+import { cx } from '../../src/dom';
+import { ariaBool } from '../aria';
+import { IconButton } from '../button';
+import {
+  addMonths,
+  dateOf,
+  dayAt,
+  localToday,
+  weekStartOf,
+  weeksOf,
+  within,
+  type Weekday,
+} from './dates';
+import { takeKey, type ListKeyEvent } from './listNav';
+
+import s from './calendar.module.css';
+
+/** What both calendars take. */
+export type MonthProps = {
+  /** The language of the months and the days: `ja`. */
+  locale: string;
+  /** `Previous month` */
+  previousLabel: string;
+  /** `Next month` */
+  nextLabel: string;
+  /** The first and the last day that can be chosen: `2026-12-22`. */
+  min?: string | undefined;
+  max?: string | undefined;
+  /** Whether a day cannot be chosen, such as one that is taken. */
+  isOff?: ((day: string) => boolean) | undefined;
+  /** The day a week begins with, 0 for Sunday. Else as usual for the language. */
+  weekStart?: Weekday;
+  /** For a page that is drawn on a server, which may be a day ahead of the user. */
+  today?: string;
+};
+
+type OwnProps = {
+  /** The day whose month shows first. */
+  first: string | undefined;
+  isSelected: (day: string) => boolean;
+  /** Whether the first or the last of the selected days. */
+  isEnd?: (day: string) => boolean;
+  onChoose: (day: string) => void;
+  /** The pointer or the keys came to a day. */
+  onReach?: (day: string) => void;
+};
+
+/** One month as a grid. The focus is on one day at a time, and the arrows move it. */
+export function Month(props: MonthProps & OwnProps) {
+  const { locale, min, max, isOff, isSelected, isEnd = isSelected, onChoose, onReach } = props;
+  const { today = localToday(), weekStart = weekStartOf(locale) } = props;
+  const titleId = useId();
+  const [moved, setMoved] = useState<string | undefined>(undefined);
+  const at = moved ?? within(props.first ?? today, min, max);
+  const gridRef = useRef<HTMLTableElement>(null);
+  /** The day the keys went to. Its cell gets the focus once it is drawn. */
+  const wantedRef = useRef('');
+  useEffect(() => {
+    if (wantedRef.current !== at) return;
+    wantedRef.current = '';
+    gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, [at]);
+
+  const format = (options: Intl.DateTimeFormatOptions): ((day: string) => string) => {
+    const intl = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+    return (day) => intl.format(dateOf(day));
+  };
+  const long = format({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const month = format({ year: 'numeric', month: 'long' });
+  const weekday = { short: format({ weekday: 'short' }), long: format({ weekday: 'long' }) };
+  const canChoose = (day: string): boolean =>
+    day === within(day, min, max) && isOff?.(day) !== true;
+  const choose = (day: string): void => {
+    setMoved(day);
+    if (canChoose(day)) onChoose(day);
+  };
+  const turn = (count: number): void => setMoved(within(addMonths(at, count), min, max));
+  /** Whether nothing of the month beside it can be chosen. */
+  const isLast = (count: number): boolean =>
+    within(addMonths(at, count), min, max).slice(0, 7) === at.slice(0, 7);
+  const onKeyDown = (e: ListKeyEvent & { currentTarget: unknown }): void => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Enter' || e.key === ' ') choose(at);
+    else {
+      const rtl =
+        e.currentTarget instanceof Element && getComputedStyle(e.currentTarget).direction === 'rtl';
+      const day = dayAt(e.key, at, { shift: e.shiftKey, rtl, weekStart });
+      if (day === undefined) return;
+      const to = within(day, min, max);
+      if (to !== at) {
+        wantedRef.current = to;
+        setMoved(to);
+        onReach?.(to);
+      }
+    }
+    takeKey(e);
+  };
+  const weeks = weeksOf(at, weekStart);
+  const isOutside = (day: string): boolean => day.slice(0, 7) !== at.slice(0, 7);
+  return (
+    <div className={s['month']}>
+      <div className={s['head']}>
+        <IconButton
+          className={s['previous']}
+          icon="chevron"
+          label={props.previousLabel}
+          aria-disabled={isLast(-1) ? 'true' : undefined}
+          onClick={() => turn(-1)}
+        />
+        <span className={s['title']} id={titleId} aria-live="polite">
+          {month(at)}
+        </span>
+        <IconButton
+          className={s['next']}
+          icon="chevron"
+          label={props.nextLabel}
+          aria-disabled={isLast(1) ? 'true' : undefined}
+          onClick={() => turn(1)}
+        />
+      </div>
+      <table
+        ref={gridRef}
+        className={s['grid']}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- 矢印で動く表（ARIA の grid）
+        role="grid"
+        aria-labelledby={titleId}
+        onKeyDown={onKeyDown}
+      >
+        <thead>
+          <tr>
+            {weeks[0]?.map((day) => (
+              <th key={day} scope="col" aria-label={weekday.long(day)}>
+                {weekday.short(day)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={week[0]}>
+              {week.map((day) =>
+                isOutside(day) ? (
+                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- 隣の月の日の所は空ける
+                  <td key={day} />
+                ) : (
+                  <td
+                    key={day}
+                    className={cx(
+                      s['day'],
+                      isSelected(day) && s['is-selected'],
+                      isEnd(day) && s['is-end'],
+                      day === today && s['is-today'],
+                    )}
+                    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- 利用者の試験の getByRole は、grid の中の td を gridcell と見ない
+                    role="gridcell"
+                    tabIndex={day === at ? 0 : -1}
+                    aria-label={long(day)}
+                    aria-selected={ariaBool(isSelected(day))}
+                    aria-current={day === today ? 'date' : undefined}
+                    aria-disabled={canChoose(day) ? undefined : 'true'}
+                    data-day={day}
+                    onClick={() => choose(day)}
+                    onMouseEnter={() => onReach?.(day)}
+                  >
+                    {String(Number(day.slice(8)))}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
