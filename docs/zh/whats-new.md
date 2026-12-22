@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本。该版本是
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本，标有“0.1.0-alpha.1 之后新增”的章节则需要更新的版本。0.1.0-alpha.1 是
 [预发布版本](./get-started/install.md#pre-releases)：普通安装得到的仍是 0.0.2，因此请用标签来安装：
 
 ```sh
@@ -16,6 +16,12 @@ npm view @soroe/soroe dist-tags
 
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.1 之后 {#after-0-1-0-alpha-1}
+
+npm 上尚未提供：
+
+- [DevTools 插件](./addons/bundled/devtools.md)：所指元素的样式和对比度、深色模式、减少动态效果、打印样式、放慢动画，以及“控制台”面板
 
 ## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
 
@@ -63,4 +69,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 647c3ed59852 -->
+<!-- translated from: 529c70e5049b -->

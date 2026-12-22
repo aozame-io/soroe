@@ -30,7 +30,7 @@
 
 ## 插件 {#addons}
 
-[这个 React 目录](https://aozame-io.github.io/soroe/demo/addons/)启用了多个[插件](./addons/index.md)：无障碍检查、伪类状态、链接、设计稿、MSW、区域设置和 MDX 页面。其源代码位于
+[这个 React 目录](https://aozame-io.github.io/soroe/demo/addons/)启用了多个[插件](./addons/index.md)：无障碍检查、伪类状态、类似 DevTools 的工具、链接、设计稿、MSW、区域设置和 MDX 页面。其源代码位于
 [`examples/react`](../../examples/react)。
 
-<!-- translated from: 8c2f37616c74 -->
+<!-- translated from: b5b07d4696ea -->

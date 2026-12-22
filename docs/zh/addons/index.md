@@ -68,6 +68,7 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/themes`        | 组件的主题切换器（[主题](../essentials/themes.md)）                                                                     |
 | `@soroe/soroe/addons/i18n`          | “区域设置”菜单（[区域设置](./bundled/i18n.md)）                                                                         |
 | `@soroe/soroe/addons/pseudo-states` | 强制显示 `:hover`、`:focus` 等状态（[伪类状态](./bundled/pseudo-states.md)）                                            |
+| `@soroe/soroe/addons/devtools`      | 所指元素的样式、深色模式等媒体特性、“控制台”面板（[DevTools](./bundled/devtools.md)）                                   |
 | `@soroe/soroe/addons/links`         | 故事之间的链接（[链接](./bundled/links.md)）                                                                            |
 | `@soroe/soroe/addons/design`        | 显示 Figma 画框或图片的“设计”面板（[设计稿](./bundled/design.md)）                                                      |
 | `@soroe/soroe/addons/tag-badges`    | 侧边栏和工具栏中的标签徽章（[标签徽章](./bundled/tag-badges.md)）                                                       |
@@ -100,4 +101,4 @@ Storybook 的 `main.ts` 中的 `addons` 列表可以原样复制。由 Soroe 自
 - [插件 API](./addons-api.md)：hook、管理器 API 和预览 API
 - [编写预设](./writing-presets.md)
 
-<!-- translated from: dc73c9768979 -->
+<!-- translated from: 899ae68193b3 -->

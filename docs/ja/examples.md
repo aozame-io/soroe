@@ -31,7 +31,7 @@
 ## アドオン {#addons}
 
 [この React のカタログ](https://aozame-io.github.io/soroe/demo/addons/)では、複数の[アドオン](./addons/index.md)を有効にして
-います。アクセシビリティ検査、疑似状態、リンク、デザイン、MSW、ロケール、MDX のページです。ソースは
+います。アクセシビリティ検査、疑似状態、DevTools 風のツール、リンク、デザイン、MSW、ロケール、MDX のページです。ソースは
 [`examples/react`](../../examples/react) にあります。
 
-<!-- translated from: 8c2f37616c74 -->
+<!-- translated from: b5b07d4696ea -->

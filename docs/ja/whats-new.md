@@ -1,7 +1,8 @@
 # 新着情報
 
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
-書いてある節には、0.1.0-alpha.1 以降が必要です。これは[プレリリース](./get-started/install.md#pre-releases)で、普通に
+書いてある節には 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節にはそれより新しいバージョンが
+必要です。0.1.0-alpha.1 は[プレリリース](./get-started/install.md#pre-releases)で、普通に
 入れると 0.0.2 になるので、タグを付けて入れてください:
 
 ```sh
@@ -17,6 +18,13 @@ npm view @soroe/soroe dist-tags
 
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.2 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
+
+## 0.1.0-alpha.1 より後 {#after-0-1-0-alpha-1}
+
+まだ npm に無いもの:
+
+- [DevTools アドオン](./addons/bundled/devtools.md): ポインターを重ねた要素のスタイルとコントラスト、ダークモード、
+  動きを減らす設定、印刷用のスタイル、アニメーションの減速、コンソールパネル
 
 ## 0.1.0-alpha.1 {#_0-1-0-alpha-1}
 
@@ -65,4 +73,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 647c3ed59852 -->
+<!-- translated from: 529c70e5049b -->

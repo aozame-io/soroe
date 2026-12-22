@@ -72,6 +72,7 @@ export const parameters = { flags: { strict: true } };
 | `@soroe/soroe/addons/themes`        | コンポーネントのテーマ切り替え（[Themes](../essentials/themes.md)）                                                                               |
 | `@soroe/soroe/addons/i18n`          | ロケールメニュー（[ロケール](./bundled/i18n.md)）                                                                                                 |
 | `@soroe/soroe/addons/pseudo-states` | `:hover`、`:focus` などの状態を強制する（[疑似状態](./bundled/pseudo-states.md)）                                                                 |
+| `@soroe/soroe/addons/devtools`      | ポインターを重ねた要素のスタイル、ダークモードなどのメディア特性、コンソールパネル（[DevTools](./bundled/devtools.md)）                           |
 | `@soroe/soroe/addons/links`         | ストーリー間のリンク（[リンク](./bundled/links.md)）                                                                                              |
 | `@soroe/soroe/addons/design`        | Figma のフレームや画像を出すデザインパネル（[デザイン](./bundled/design.md)）                                                                     |
 | `@soroe/soroe/addons/tag-badges`    | サイドバーとツールバーに出すタグのバッジ（[タグバッジ](./bundled/tag-badges.md)）                                                                 |
@@ -108,4 +109,4 @@ Storybook の React 製 UI 向けに書かれたアドオンのパッケージ�
 - [アドオン API](./addons-api.md): フック、マネージャー API、プレビュー API
 - [プリセットを書く](./writing-presets.md)
 
-<!-- translated from: dc73c9768979 -->
+<!-- translated from: 899ae68193b3 -->
