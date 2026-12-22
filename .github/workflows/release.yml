@@ -136,8 +136,11 @@ jobs:
           # 非公開リポジトリでは provenance を付けない（npm が受け付けない）
           REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
-          # packages/ui は、作ったフォルダ（dist/ui）を出す
-          bun packages/ui/pack.ts dist/ui
+          # pack.ts のあるパッケージは、作ったフォルダ（dist/<フォルダ名>）を出す
+          for pack in packages/*/pack.ts; do
+            dir=${pack%/pack.ts}
+            bun "$pack" "dist/${dir##*/}"
+          done
           bun scripts/release.ts publish
           # 古い版を指す dist-tag をこの版に寄せる（npm i @soroe/soroe@beta が、出た正式版より古い beta を入れないように）
           bun scripts/release.ts retag

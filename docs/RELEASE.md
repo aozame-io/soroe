@@ -169,7 +169,7 @@ npm の org `soroe` に入っていて、2FA を有効にしたアカウント�
 
 npm は最初に出した版に `latest` を付けるので、名前を作った直後の `latest` は中身の無い版を指す。正式版がまだ無いパッケージでは、Release がプレリリースを出すたびに `latest` もその版に寄せる。
 
-リポジトリの側では、`packages/` に足して `version` を本体とそろえ、上の表に足す。
+リポジトリの側では、`packages/` に足して `version` を本体とそろえ、上の表に足す。組み立てたフォルダを出すパッケージは、`packages/<名前>/pack.ts <出力先>` でそのフォルダを作れるようにし、package.json に `"private": true` と `"publishConfig": { "directory": "../../dist/<名前>" }` を書く（`packages/ui` と同じ）。ほかに足す設定は無い。
 
 ## うまくいかないとき
 
