@@ -20,6 +20,8 @@ import {
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 import surface from './surface.module.css';
 
 /**
@@ -92,7 +94,7 @@ export const Default: StoryObj<UiProviderProps> = {
       </div>
     </UiProvider>
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('button', { name: '次の月' })).toBeVisible();
     await userEvent.click(canvas.getByText('简体中文'));
     await waitFor(() => expect(canvas.getByRole('button', { name: '下个月' })).toBeVisible());
@@ -107,7 +109,7 @@ export const Default: StoryObj<UiProviderProps> = {
     await userEvent.click(canvas.getByText('Light'));
     await userEvent.click(canvas.getByText('日本語'));
     await waitFor(() => expect(canvas.getByRole('button', { name: '次の月' })).toBeVisible());
-  },
+  }),
 };
 /** 中にもう 1 つ。渡した国だけが変わり、テーマは外のまま。向きも国に合わせて右からになる。 */
 export const Nested: StoryObj<UiProviderProps> = {

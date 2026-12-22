@@ -3,11 +3,14 @@
  * `classTarget` in the canvas (the original addon does this from the UI, reaching into the iframe;
  * here the canvas does it itself, so it also works when the canvas is on another origin).
  */
+import { UPDATE_GLOBALS } from '../../coreEvents';
 import { isRecord } from '../../guards';
-import { addons, currentContext } from '../../previewApi';
-import type { Decorator } from '../../types';
+import { addons, currentContext, emit } from '../../previewApi';
+import type { Decorator, StoryContext } from '../../types';
+import { darkenCanvas } from './canvas';
 import {
   applyClasses,
+  canvasMode,
   currentMode,
   DARK_MODE_EVENT_NAME,
   type DarkModeParameters,
@@ -16,6 +19,8 @@ import {
 } from './shared';
 
 let mode: Mode | undefined;
+/** The mode the stories were last drawn in. */
+let drawn: Mode | undefined;
 /** Parameters of the last story drawn: a docs page has no current story when the mode changes. */
 let lastParameters: Record<string, unknown> | undefined;
 
@@ -24,22 +29,31 @@ function paramsOf(parameters: Record<string, unknown> | undefined): DarkModePara
   return isRecord(value) ? value : {};
 }
 
-function style(params: DarkModeParameters): void {
+function style(params: DarkModeParameters, context?: StoryContext): void {
   if (params.stylePreview !== true) return;
   const target = document.querySelector(params.classTarget ?? 'body');
   if (target === null) return;
   const { canvas, current } = readStore();
-  applyClasses(target, mode ?? canvas ?? current ?? params.current ?? currentMode(), params);
+  const wanted = mode ?? canvas ?? current ?? params.current ?? currentMode();
+  applyClasses(target, wanted, params);
+  if (context !== undefined) darkenCanvas(context, wanted === 'dark');
 }
 
 addons.getChannel().on(DARK_MODE_EVENT_NAME, (dark: boolean) => {
   mode = dark ? 'dark' : 'light';
-  style(paramsOf(currentContext()?.parameters ?? lastParameters));
+  const shown = currentContext();
+  style(paramsOf(shown?.parameters ?? lastParameters), shown);
+  // The hooks of a story draw it again, but not on a docs page: changed globals draw the page again
+  if (shown === undefined && drawn !== undefined && drawn !== mode) {
+    drawn = mode;
+    emit(UPDATE_GLOBALS, { globals: {} });
+  }
 });
 
 const withDarkMode: Decorator = (Story, context) => {
   lastParameters = context.parameters;
-  style(paramsOf(lastParameters));
+  drawn = canvasMode();
+  style(paramsOf(lastParameters), context);
   return Story();
 };
 

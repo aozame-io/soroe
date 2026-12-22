@@ -219,8 +219,11 @@ describe('manager', () => {
     expect($('.soroe-leaf.is-selected').dataset['id']).toBe('components-button--secondary');
     expect($('main').style.getPropertyValue('--panel-h')).toBe('240px');
     expect(sockets[0]?.url).toBe('ws://localhost:6006/__soroe/ws');
-    // Only "no a11y checks" is sent before the preview says it is ready.
-    expect(preview.posted).toEqual([{ soroe: true, type: 'setA11y', enabled: false }]);
+    // Nothing else is sent before the preview says it is ready.
+    expect(preview.posted).toEqual([
+      { soroe: true, type: 'setColorMode', mode: 'light' },
+      { soroe: true, type: 'setA11y', enabled: false },
+    ]);
   });
 
   test('previewReady → globals, toolbar pickers, and the selected story is requested', () => {
@@ -678,7 +681,7 @@ describe('manager', () => {
       argTypes: ARG_TYPES,
       storyGlobals: { backgrounds: 'brand', outline: true, viewport: 'tablet', theme: 'dark' },
     });
-    expect(toolSelectOf('Background').disabled).toBe(true);
+    expect(toolSelectOf('Background color').disabled).toBe(true);
     expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
     expect($('.soroe-toolbar button[title="Set by this story (globals)"]', 'button').disabled).toBe(
       true,
@@ -692,10 +695,10 @@ describe('manager', () => {
       argTypes: ARG_TYPES,
       parameters: { backgrounds: { disable: true }, viewport: { disable: true } },
     });
-    expect(() => toolSelectOf('Background')).toThrow();
+    expect(() => toolSelectOf('Background color')).toThrow();
     expect(() => toolSelectOf('Viewport')).toThrow();
     fromPreview({ ...prepared, argTypes: ARG_TYPES });
-    expect(toolSelectOf('Background').disabled).toBe(false);
+    expect(toolSelectOf('Background color').disabled).toBe(false);
     fromPreview({ type: 'docsRendered', id: 'components-button--docs' });
   });
 
@@ -709,7 +712,7 @@ describe('manager', () => {
     tool('Reset zoom').click();
     expect(iframe.style.transform).toBe('');
 
-    const bg = toolSelectOf('Background');
+    const bg = toolSelectOf('Background color');
     expect(openList(bg).map((o) => o.textContent)).toEqual(['Reset background', 'Brand']);
     bg.click();
     pick(bg, 'brand');
@@ -718,7 +721,7 @@ describe('manager', () => {
       globals: { backgrounds: { value: 'brand', grid: false } },
     });
     expect($('.soroe-swatch-dot').getAttribute('style')).toContain('#123456');
-    pick(toolSelectOf('Background'), '');
+    pick(toolSelectOf('Background color'), '');
     expect(lastPost()).toMatchObject({ globals: { backgrounds: { grid: false } } });
 
     tool('Apply a grid').click();

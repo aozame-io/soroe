@@ -29,7 +29,7 @@ export function ThemePage({ app }: { app: App }) {
         value={chosenMode() ?? ''}
         choose={(value) => {
           chooseMode(isColorMode(value) ? value : undefined);
-          applyTheme();
+          applyTheme(app);
           app.renderToolbar();
         }}
       />

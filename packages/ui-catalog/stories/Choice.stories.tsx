@@ -5,6 +5,8 @@ import { Choice, Choices, type ChoicesProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 選択肢です。1 つだけ選ぶなら `radio`、いくつでも選べるなら `checkbox`。
  *
@@ -59,11 +61,11 @@ function Tags() {
 
 export const One: StoryObj<ChoicesProps> = {
   render: ({ inline }) => <Sizes inline={inline} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByText('M'));
     await expect(await canvas.findByRole('radio', { name: 'M', checked: true })).toBeVisible();
     await expect(canvas.getByRole('radio', { name: 'S' })).not.toBeChecked();
-  },
+  }),
 };
 export const Inline: StoryObj<ChoicesProps> = {
   args: { inline: true },
@@ -71,11 +73,11 @@ export const Inline: StoryObj<ChoicesProps> = {
 };
 export const Several: StoryObj<ChoicesProps> = {
   render: () => <Tags />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByText('stable'));
     await expect(
       await canvas.findByRole('checkbox', { name: 'stable', checked: true }),
     ).toBeVisible();
     await expect(canvas.getByRole('checkbox', { name: 'new' })).toBeChecked();
-  },
+  }),
 };

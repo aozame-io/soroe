@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 import { FormField, NumberField, type NumberFieldProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 量を入れる欄です。打っても、ボタンや上下の矢印で増減してもよい。
  *
@@ -22,7 +24,7 @@ export default meta;
 
 export const Default: StoryObj<NumberFieldProps> = {
   args: { onInput: fn() },
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole('spinbutton', { name: 'Copies' });
     const more = canvas.getByRole('button', { name: 'Increase' });
     await userEvent.click(more);
@@ -31,6 +33,6 @@ export const Default: StoryObj<NumberFieldProps> = {
     await expect(args.onInput).toHaveBeenCalledOnce();
     await userEvent.click(canvas.getByRole('button', { name: 'Decrease' }));
     await expect(field).toHaveValue(4);
-  },
+  }),
 };
 export const Disabled: StoryObj<NumberFieldProps> = { args: { disabled: true } };

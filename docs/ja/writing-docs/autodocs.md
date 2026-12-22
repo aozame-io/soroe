@@ -123,20 +123,20 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 
 ## ページを変える {#customizing-the-page}
 
-| parameter                    | 効果                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `docs.description.component` | コンポーネントの説明を置き換える                                               |
-| `docs.description.story`     | ストーリーの説明を置き換える                                                   |
-| `docs.source`                | ソースの表示方法（[コードパネル](./code-panel.md)）                            |
-| `docs.canvas.sourceState`    | `'shown'` で「コードを表示」を開き、`'none'` で消す（`'hidden'` は閉じた状態） |
-| `docs.story.inline`          | `false` で、ストーリーを専用の iframe に描画する（既定 `true`）                |
-| `docs.story.height`          | ストーリーの最小の高さ、または iframe の高さ（既定 `100px`）                   |
-| `docs.theme`                 | ページのテーマ。例: `@soroe/soroe/theming` の `themes.dark`                    |
-| `docs.disable`               | ページからストーリーを外す                                                     |
-| `docs.controls`              | args の表の `include`、`exclude`、`sort`                                       |
-| `docs.argTypes`              | MDX の `<ArgTypes>` ブロックの、同じ設定                                       |
-| `docs.extractArgTypes`       | docgen の代わりに、コンポーネントの argTypes を返す                            |
-| `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                          |
+| parameter                    | 効果                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `docs.description.component` | コンポーネントの説明を置き換える                                                                        |
+| `docs.description.story`     | ストーリーの説明を置き換える                                                                            |
+| `docs.source`                | ソースの表示方法（[コードパネル](./code-panel.md)）                                                     |
+| `docs.canvas.sourceState`    | `'shown'` で「コードを表示」を開き、`'none'` で消す（`'hidden'` は閉じた状態）                          |
+| `docs.story.inline`          | `false` で、ストーリーを専用の iframe に描画する（既定 `true`）                                         |
+| `docs.story.height`          | ストーリーの最小の高さ、または iframe の高さ（既定 `100px`）                                            |
+| `docs.theme`                 | ページのテーマ。例: `@soroe/soroe/theming` の `themes.dark`。無ければカタログの画面と同じライトかダーク |
+| `docs.disable`               | ページからストーリーを外す                                                                              |
+| `docs.controls`              | args の表の `include`、`exclude`、`sort`                                                                |
+| `docs.argTypes`              | MDX の `<ArgTypes>` ブロックの、同じ設定                                                                |
+| `docs.extractArgTypes`       | docgen の代わりに、コンポーネントの argTypes を返す                                                     |
+| `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                                                   |
 
 自分でページを書くには、同じストーリーに `<Meta of={…} />` を向けた MDX ファイルを作ります（[MDX](./mdx.md)）。生成された
 ページと置き換わります。
@@ -162,4 +162,4 @@ export default meta;
 export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
-<!-- translated from: 606440300661 -->
+<!-- translated from: 9a09269ddc0c -->

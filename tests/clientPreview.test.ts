@@ -447,6 +447,26 @@ describe('preview runtime', () => {
     await docsRendered(2);
     expect(posted('docsRendered')).toHaveLength(2);
 
+    // The page is light or dark as the UI is; the box of a story only when its components are.
+    const box = () => docs.querySelector<HTMLElement>('.sbdocs-preview');
+    expect(docs.dataset['soroeTheme']).toBeUndefined();
+    deliver({ type: 'setColorMode', mode: 'dark' });
+    expect(docs.dataset['soroeTheme']).toBe('dark');
+    expect(box()?.dataset['soroeTheme']).toBe('light');
+    // A background is behind each story, and not behind the text of the page.
+    const globals = { theme: 'Dark', backgrounds: { value: 'dark', grid: true } };
+    deliver({ type: 'setGlobals', globals });
+    await docsRendered(3);
+    expect(box()?.dataset['soroeTheme']).toBe('dark');
+    expect(box()?.style.background).toBe('#333');
+    expect(box()?.dataset['soroeGrid']).toBe('');
+    expect(document.body.style.background).toBe('');
+    expect(document.documentElement.dataset['soroeDark']).toBeUndefined();
+    deliver({ type: 'setGlobals', globals: { theme: undefined, backgrounds: undefined } });
+    deliver({ type: 'setColorMode', mode: 'light' });
+    await docsRendered(4);
+    expect(docs.dataset['soroeTheme']).toBeUndefined();
+
     // "Open ↗" asks the manager to navigate.
     (docs.querySelector('.soroe-docs-open') as HTMLElement).click();
     expect(posted('navigate')[0]).toMatchObject({ id: 'button--primary' });

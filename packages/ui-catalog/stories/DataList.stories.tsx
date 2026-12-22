@@ -16,6 +16,8 @@ import {
   type DataListProps,
 } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * 1 つのものについての、項目と値です。同じ種類のものをいくつもくらべるなら `Table`。
  *
@@ -39,9 +41,9 @@ const meta: Meta<DataListProps> = {
 export default meta;
 
 export const Default: StoryObj<DataListProps> = {
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getAllByRole('definition')).toHaveLength(3);
-  },
+  }),
 };
 export const People: StoryObj<DataListProps> = {
   render: () => (
@@ -58,10 +60,10 @@ export const People: StoryObj<DataListProps> = {
       </Stack>
     </Stack>
   ),
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getAllByRole('img')).toHaveLength(2);
     await expect(canvas.getByRole('img', { name: 'Alan Turing' })).toHaveTextContent('AT');
-  },
+  }),
 };
 export const Snippet: StoryObj<DataListProps> = {
   render: () => (
@@ -70,10 +72,10 @@ export const Snippet: StoryObj<DataListProps> = {
       <CopyButton text="bun install" />
     </Stack>
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Copy' }));
     await expect(await canvas.findByText('Copied')).toBeVisible();
-  },
+  }),
 };
 export const InColumns: StoryObj<DataListProps> = {
   render: () => (

@@ -12,6 +12,8 @@ import {
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 type File = { id: string; name: string; size: number; state: 'Pass' | 'Fail' };
 const FILES: File[] = [
   { id: 'button', name: 'Button.tsx', size: 1204, state: 'Pass' },
@@ -66,7 +68,7 @@ function Files(props: Args) {
 
 export const Default: StoryObj<Args> = {
   render: (args) => <Files {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const names = () => canvas.getAllByRole('rowheader').map((el) => el.textContent);
     await expect(names()).toEqual(['Accordion.tsx', 'Button.tsx', 'Dialog.tsx']);
     await userEvent.click(canvas.getByRole('button', { name: 'Bytes' }));
@@ -79,7 +81,7 @@ export const Default: StoryObj<Args> = {
     await userEvent.click(canvas.getByRole('checkbox', { name: 'Choose Button.tsx' }));
     const all = canvas.getByRole('checkbox', { name: 'Choose all' });
     await waitFor(() => expect(all).toBePartiallyChecked());
-  },
+  }),
 };
 export const NoRows: StoryObj<Args> = {
   args: { rows: [], empty: <Empty>No files yet</Empty> },

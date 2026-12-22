@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect } from '@soroe/soroe/test';
 import { Accordion, Disclosure } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 type Args = { name?: string };
 
 /**
@@ -29,7 +31,7 @@ export default meta;
 export const Default: StoryObj<Args> = {};
 export const OneOpen: StoryObj<Args> = {
   args: { name: 'questions' },
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const [first, second] = canvas.getAllByText('Yes, on the settings page.');
     await userEvent.click(
       canvas.getByRole('heading', { name: 'Can I change it later?', level: 3 }),
@@ -38,5 +40,5 @@ export const OneOpen: StoryObj<Args> = {
     await userEvent.click(canvas.getByRole('heading', { name: 'How do I cancel?' }));
     await expect(second).toBeVisible();
     await expect(first).not.toBeVisible();
-  },
+  }),
 };

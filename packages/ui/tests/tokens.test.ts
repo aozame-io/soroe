@@ -26,9 +26,11 @@ function luminance(hex: string): number {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-/** `color-mix(in srgb, <hex> N%, transparent)` over a background. */
+/** `color-mix(in srgb, <hex> N%, <hex or transparent>)`, over a background when it lets that through. */
 function over(value: string, background: string): string {
-  const mix = /^color-mix\(in srgb, (?<hex>#\w+) (?<pct>\d+)%, transparent\)$/u.exec(value)?.groups;
+  const mix = /^color-mix\(in srgb, (?<hex>#\w+) (?<pct>\d+)%, (?<with>#\w+|transparent)\)$/u.exec(
+    value,
+  )?.groups;
   if (mix === undefined) return value;
   const part = (hex: string, i: number): number =>
     Number.parseInt(
@@ -36,8 +38,9 @@ function over(value: string, background: string): string {
       16,
     );
   const a = Number(mix['pct']) / 100;
+  const other = mix['with'] === 'transparent' ? background : (mix['with'] ?? '');
   return `#${[1, 3, 5]
-    .map((i) => Math.round(part(mix['hex'] ?? '', i) * a + part(background, i) * (1 - a)))
+    .map((i) => Math.round(part(mix['hex'] ?? '', i) * a + part(other, i) * (1 - a)))
     .map((n) => n.toString(16).padStart(2, '0'))
     .join('')}`;
 }
@@ -66,6 +69,18 @@ describe('names', () => {
   });
 });
 
+test('in the dark, what lies higher is lighter', () => {
+  const steps = [
+    '--soroe-bg',
+    '--soroe-surface',
+    '--soroe-surface-raised',
+    '--soroe-surface-hover',
+    '--soroe-border',
+  ];
+  const light = steps.map((name) => luminance(over(resolveToken(all.dark, name), '')));
+  expect(light).toEqual(light.toSorted((a, b) => a - b));
+});
+
 describe('sizes', () => {
   test('no text is smaller than 12px', () => {
     const sizes = Object.keys(TOKENS.text).map((n) => Number.parseInt(all.light.get(n) ?? '', 10));
@@ -82,7 +97,12 @@ describe('sizes', () => {
   });
 });
 
-const ON_SURFACES = ['--soroe-bg', '--soroe-surface', '--soroe-surface-hover'];
+const ON_SURFACES = [
+  '--soroe-bg',
+  '--soroe-surface',
+  '--soroe-surface-raised',
+  '--soroe-surface-hover',
+];
 const SOFT = ['accent', 'danger', 'success', 'warning'].map((name) => `--soroe-${name}`);
 /** Text people read. AAA (WCAG 1.4.6) */
 const READ: [string, string][] = [
@@ -176,6 +196,9 @@ test.each(THEMES)('the %s theme of `@soroe/soroe/theming` has the same values', 
     '--soroe-input-text': vars.inputTextColor,
   };
   const long = (v: string): string => v.replace(/^#(\w)(\w)(\w)$/u, '#$1$1$2$2$3$3');
-  const css = Object.keys(pairs).map((name) => [name, long(resolveToken(all[theme], name))]);
+  const css = Object.keys(pairs).map((name) => [
+    name,
+    long(over(resolveToken(all[theme], name), '')),
+  ]);
   expect(Object.fromEntries(css)).toEqual(pairs);
 });

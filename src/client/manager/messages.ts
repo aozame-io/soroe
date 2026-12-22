@@ -15,6 +15,7 @@ import { keptGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
+import { uiTheme } from './uiMode';
 import { applyUrlGlobals, syncUrl, urlArgsApplied } from './url';
 
 const MAX_ACTIONS = 200;
@@ -33,6 +34,7 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     ...(urlArgs === undefined ? {} : { urlArgs }),
     globals: state.globals,
     locale: currentLocale(),
+    colorMode: uiTheme().mode,
     ...(reveal?.id === state.selectedId ? { reveal } : {}),
   });
 }

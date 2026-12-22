@@ -6,6 +6,8 @@ export const TOKENS = {
   color: {
     '--soroe-bg': '一番下の地。サイドバー',
     '--soroe-surface': '中身を載せる面。パネル・メニュー・ダイアログ',
+    '--soroe-surface-raised':
+      '面の上に重なるもの。メニュー・ダイアログ・カード。ダークでは面より少し明るい',
     '--soroe-surface-hover': 'ポインターが乗った行やボタン、控えめな塗り',
     '--soroe-border': '領域の境目と、箱の枠',
     '--soroe-text': '本文',

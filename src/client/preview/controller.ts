@@ -1,4 +1,3 @@
-import { readAnnotations } from '../../annotations';
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
@@ -23,7 +22,8 @@ import { createActions } from './actions';
 import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
-import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './dom';
+import { docsTheme } from './docsTheme';
+import { applyDocsGlobals, applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
@@ -100,8 +100,9 @@ export function createController(o: ControllerOptions) {
     clear();
     showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
-    applyDocsTheme(docsRoot, preview);
+    docsTheme.apply(preview);
     docsId = entry.id;
+    applyDocsGlobals(globals);
     if (isMdxEntry(entry)) {
       docsCleanup = await renderMdxDocs(docsOptions(entry));
     } else if (entry.html === undefined) {
@@ -109,8 +110,7 @@ export function createController(o: ControllerOptions) {
       if (mine !== token) return;
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
-      applyGlobals(globals, readAnnotations(meta).parameters);
-      applyDocsTheme(docsRoot, preview, meta);
+      docsTheme.apply(preview, meta);
       // Storybook's `parameters.docs.page`: the project's own autodocs page
       const page = docsPage(preview, meta);
       docsCleanup = await (page === undefined

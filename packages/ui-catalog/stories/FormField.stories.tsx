@@ -10,6 +10,8 @@ import {
   type FormFieldProps,
 } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 /**
  * フォームの 1 項目です。ラベル・説明・エラーを、入力欄と結びます。
  *
@@ -32,28 +34,28 @@ const meta: Meta<FormFieldProps> = {
 export default meta;
 
 export const Default: StoryObj<FormFieldProps> = {
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('textbox', { name: 'Name' });
     await expect(field).toHaveAccessibleDescription('Shown in the sidebar.');
     await userEvent.click(canvas.getByText('Name'));
     await expect(field).toHaveFocus();
-  },
+  }),
 };
 export const Required: StoryObj<FormFieldProps> = {
   args: { required: 'Required' },
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getByRole('textbox', { name: /^Name/u })).toBeRequired();
-  },
+  }),
 };
 export const WithError: StoryObj<FormFieldProps> = {
   args: { error: 'The name is taken. Choose another one.' },
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     const field = canvas.getByRole('textbox', { name: 'Name' });
     await expect(field).toBeInvalid();
     await expect(field).toHaveAccessibleDescription(
       'Shown in the sidebar. The name is taken. Choose another one.',
     );
-  },
+  }),
 };
 export const EveryControl: StoryObj<FormFieldProps> = {
   render: () => (

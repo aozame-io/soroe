@@ -5,6 +5,8 @@ import { Tags, type TagsProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 短い言葉の並びです。付いているラベルや、効いている絞り込みなど。
  *
@@ -37,12 +39,12 @@ function Removable({ items: first, ...props }: TagsProps) {
 export const Default: StoryObj<TagsProps> = {};
 export const Remove: StoryObj<TagsProps> = {
   render: (args) => <Removable {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Remove stable' }));
     await expect(canvas.getByRole('button', { name: 'Remove docs' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(canvas.getByRole('button', { name: 'Remove new' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(canvas.getByRole('list', { name: 'Filters' })).toHaveFocus();
-  },
+  }),
 };

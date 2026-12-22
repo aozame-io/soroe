@@ -5,6 +5,8 @@ import { Button, NoticeArea, Toast, type ToastProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 終わったことを、少しの間だけ知らせます。`NoticeArea` の中に出します。
  *
@@ -38,7 +40,7 @@ function Saving(props: ToastProps) {
 export const Default: StoryObj<ToastProps> = {
   args: { seconds: 0.3 },
   render: (args) => <Saving {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const toast = await canvas.findByText('Everything is saved.');
     await userEvent.hover(toast);
@@ -46,12 +48,12 @@ export const Default: StoryObj<ToastProps> = {
     await expect(toast).toBeVisible();
     await userEvent.unhover(toast);
     await waitFor(() => expect(canvas.queryByText('Everything is saved.')).toBeNull());
-  },
+  }),
 };
 export const WithAction: StoryObj<ToastProps> = {
   args: { children: 'The task is deleted.', tone: 'info', actions: <Button>Undo</Button> },
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
     await expect(args.onClose).toHaveBeenCalledOnce();
-  },
+  }),
 };

@@ -11,7 +11,7 @@
   align-items: center;
   min-height: var(--soroe-control-l);
   padding: var(--soroe-space-xs) var(--soroe-space-s);
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border-bottom: 1px solid var(--soroe-border);
 }
 

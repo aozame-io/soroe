@@ -56,11 +56,7 @@
 
 /* The days off of the country. They can be chosen as any other */
 .day.is-weekend {
-  background: var(--soroe-bg);
-}
-
-.day.is-weekend:hover {
-  background: var(--soroe-surface-hover);
+  color: var(--soroe-text-muted);
 }
 
 .day.is-noted::after {

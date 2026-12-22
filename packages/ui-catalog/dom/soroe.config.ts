@@ -9,6 +9,7 @@ export default defineConfig({
     'docs/**/*.mdx',
     '../docs/{Accessibility,Components,Tokens}.mdx',
   ],
-  addons: ['@soroe/addon-a11y', '@soroe/addon-mdx', '@soroe/soroe/addons/themes'],
+  addons: ['@soroe/addon-a11y', '@soroe/addon-mdx', '@soroe/soroe/addons/dark-mode'],
+  features: { backgrounds: false },
   storySort: { order: ['デザインシステム', ['はじめに', 'ルール', 'トークン'], '部品'] },
 });

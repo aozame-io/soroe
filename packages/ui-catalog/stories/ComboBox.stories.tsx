@@ -12,6 +12,7 @@ import {
 import { useState } from '#jsx';
 
 import { COUNTRIES } from './countries';
+import { inEnglish } from './language';
 
 /**
  * 長い一覧から、打って探して選ぶ欄です。いくつも選ぶなら `MultiSelect`。
@@ -76,7 +77,7 @@ function Remote(props: ComboBoxProps) {
 
 export const Default: StoryObj<ComboBoxProps> = {
   render: (args) => <Country {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('combobox', { name: 'Country' });
     await userEvent.type(field, 'ｊａｐ');
     const option = await canvas.findByRole('option', { name: 'Japan' });
@@ -91,22 +92,22 @@ export const Default: StoryObj<ComboBoxProps> = {
     await expect(await canvas.findByRole('status')).toHaveTextContent('No results');
     await userEvent.tab();
     await waitFor(() => expect(field).toHaveValue('Japan'));
-  },
+  }),
 };
 /** 開いたままの見本。 */
 export const Open: StoryObj<ComboBoxProps> = {
   args: { value: COUNTRIES[1] },
   render: (args) => <Country {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show the list' }));
     await expect(canvas.getByRole('combobox')).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => expect(canvas.getByRole('option', { name: 'Brazil' })).toBeVisible());
-  },
+  }),
 };
 export const Several: StoryObj<ComboBoxProps> = {
   render: (args) => <Countries {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const field = canvas.getByRole('combobox', { name: 'Countries' });
     await userEvent.type(field, 'can');
     await userEvent.click(await canvas.findByRole('option', { name: 'Canada' }));
@@ -115,14 +116,14 @@ export const Several: StoryObj<ComboBoxProps> = {
     await expect(field).toHaveFocus();
     await userEvent.keyboard('{Backspace}');
     await waitFor(() => expect(canvas.queryByRole('button', { name: 'Remove Canada' })).toBeNull());
-  },
+  }),
 };
 export const FromServer: StoryObj<ComboBoxProps> = {
   render: (args) => <Remote {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole('combobox'), 'bra');
     await expect(canvas.getByRole('status')).toHaveTextContent('Searching…');
     await userEvent.click(await canvas.findByRole('option', { name: 'Brazil' }));
     await waitFor(() => expect(canvas.getByRole('combobox')).toHaveValue('Brazil'));
-  },
+  }),
 };

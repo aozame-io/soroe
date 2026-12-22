@@ -5,6 +5,8 @@ import { ColorPicker, type ColorPickerProps } from '@soroe/ui/preact';
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * 色相・あざやかさ・明るさ、または色の番号で、好きな色を選びます。
  *
@@ -34,7 +36,7 @@ function Accent({ value: first, ...props }: ColorPickerProps) {
 
 export const Default: StoryObj<ColorPickerProps> = {
   render: (args) => <Accent {...args} />,
-  play: async ({ canvas, userEvent }) => {
+  play: inEnglish(async ({ canvas, userEvent }) => {
     const hex = canvas.getByRole('textbox', { name: 'Color code' });
     await userEvent.click(canvas.getByRole('button', { name: 'Green' }));
     await waitFor(() => expect(hex).toHaveValue('#0f7b4d'));
@@ -43,5 +45,5 @@ export const Default: StoryObj<ColorPickerProps> = {
     await userEvent.tab();
     await waitFor(() => expect(hex).toHaveValue('#ff8800'));
     await expect(canvas.getByRole('slider', { name: 'Hue' })).toHaveValue('32');
-  },
+  }),
 };

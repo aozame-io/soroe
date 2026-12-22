@@ -85,7 +85,6 @@ addons.register(ADDON_ID, (api) => {
   addons.add(`${ADDON_ID}/tool`, {
     type: types.TOOL,
     title: 'Themes',
-    match: ({ viewMode }) => viewMode === 'story',
     render: () => ThemesTool(),
   });
 });

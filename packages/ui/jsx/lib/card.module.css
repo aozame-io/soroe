@@ -1,6 +1,6 @@
 .card {
   padding: var(--soroe-space-l);
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
 }

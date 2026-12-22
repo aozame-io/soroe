@@ -5,6 +5,8 @@ import { FormField, RangeSlider, Slider, type SliderProps } from '@soroe/ui/prea
 
 import { useState } from '#jsx';
 
+import { inEnglish } from './language';
+
 /**
  * だいたいの値を選びます。ぴったりの値が要るときは `NumberField`。
  *
@@ -53,25 +55,25 @@ function moveTo(slider: HTMLElement, value: string): void {
 export const Default: StoryObj<SliderProps> = {
   args: { onChange: fn() },
   render: (args) => <Volume {...args} />,
-  play: async ({ canvas, args }) => {
+  play: inEnglish(async ({ canvas, args }) => {
     const slider = canvas.getByRole('slider', { name: 'Volume' });
     await expect(slider).toHaveAttribute('aria-valuetext', '40%');
     moveTo(slider, '70');
     await expect(await canvas.findByText('70%')).toBeVisible();
     await expect(slider).toHaveAttribute('aria-valuetext', '70%');
     await expect(args.onChange).toHaveBeenCalledWith(70);
-  },
+  }),
 };
 export const Range: StoryObj<SliderProps> = {
   render: () => <Price />,
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     const from = canvas.getByRole('slider', { name: 'From' });
     moveTo(from, '90');
     await expect(await canvas.findByText('60 – 60')).toBeVisible();
     await expect(from).toHaveValue('60');
     moveTo(from, '30');
     await expect(await canvas.findByText('30 – 60')).toBeVisible();
-  },
+  }),
 };
 export const Disabled: StoryObj<SliderProps> = {
   args: { disabled: true, 'aria-label': 'Volume' },

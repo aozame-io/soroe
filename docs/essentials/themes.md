@@ -1,7 +1,8 @@
 # Themes
 
 The themes addon adds a toolbar menu to switch the theme your components are rendered with. Enable it
-in the config, then choose a decorator for the way your styles switch themes.
+in the config, then choose a decorator for the way your styles switch themes. While a theme called `dark` is picked, the page
+behind the story is dark too, unless your styles color it.
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

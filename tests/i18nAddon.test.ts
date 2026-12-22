@@ -79,6 +79,16 @@ describe('manager: Locale tool', () => {
     storyGlobals = {};
   });
 
+  test('a docs page has no story to ask: the locales of the project', async () => {
+    const { state } = await import('../src/client/manager/state');
+    const own = i18n;
+    i18n = undefined;
+    state.locales = { en: 'English', ja: '日本語' };
+    expect(openList(select()).map((option) => option.textContent)).toEqual(['English', '日本語']);
+    state.locales = {};
+    i18n = own;
+  });
+
   test('no menu without locales, or when the project has its own locale global', () => {
     i18n = undefined;
     expect(render()).toBeNull();

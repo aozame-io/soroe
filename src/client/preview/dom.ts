@@ -1,7 +1,5 @@
 /** DOM helpers of the preview iframe (error overlay, layout, globals that act on the page). */
-import { unwrapFactory } from '../../factoryTags';
-import { isRecord } from '../../guards';
-import { themes, themeToCssVars, toTheme } from '../../theming';
+import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, Parameters } from '../../types';
 import { backgroundColor, backgroundGlobal, backgroundsDisabled, gridCellSize } from '../addons';
 import type { ViewMode } from '../channel';
@@ -55,19 +53,34 @@ export function setFeatures(next: Record<string, boolean>): void {
   Reflect.set(globalThis, 'FEATURES', { ...STORYBOOK_FEATURES, ...next });
 }
 
+/** `globals.backgrounds` on the page of a story, or on the box of one on a docs page. */
+export function applyBackground(el: HTMLElement, globals: Globals, parameters: Parameters): void {
+  const on = features['backgrounds'] !== false;
+  el.style.background = on ? (backgroundColor(globals, parameters) ?? '') : '';
+  const grid = on && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
+  el.toggleAttribute('data-soroe-grid', grid);
+  const cell = `${String(gridCellSize(parameters))}px`;
+  if (grid) el.style.setProperty('background-size', `${cell} ${cell}`, 'important');
+}
+
+/** Whether the components are in a theme that is called dark: its other names are the project's own. */
+export const isDarkTheme = ({ [THEME_GLOBAL]: theme }: Globals): boolean =>
+  typeof theme === 'string' && theme.toLowerCase() === 'dark';
+
 /** Built-in globals, as in Storybook: `backgrounds` (`{ value, grid }`), `outline` and `vision`. */
 export function applyGlobals(globals: Globals, parameters: Parameters = {}): void {
-  const backgrounds = features['backgrounds'] !== false;
-  document.body.style.background = backgrounds ? (backgroundColor(globals, parameters) ?? '') : '';
+  applyBackground(document.body, globals, parameters);
+  document.documentElement.toggleAttribute('data-soroe-dark', isDarkTheme(globals));
   document.body.toggleAttribute(
     'data-soroe-outline',
     features['outline'] !== false && globals['outline'] === true,
   );
-  const grid = backgrounds && backgroundGlobal(globals).grid && !backgroundsDisabled(parameters);
-  document.body.toggleAttribute('data-soroe-grid', grid);
-  const cell = `${String(gridCellSize(parameters))}px`;
-  if (grid) document.body.style.setProperty('background-size', `${cell} ${cell}`, 'important');
   applyVision(globals['vision']);
+}
+
+/** The same on a docs page, where the background is behind each story, not behind the text. */
+export function applyDocsGlobals(globals: Globals): void {
+  applyGlobals({ ...globals, [THEME_GLOBAL]: undefined }, { backgrounds: { disable: true } });
 }
 
 const LAYOUTS = ['centered', 'fullscreen', 'padded'];
@@ -92,33 +105,6 @@ export function startPage(view: ViewMode, id: string, layout: unknown): void {
   shown = `${view}:${id}`;
   document.documentElement.scrollTop = 0;
   document.documentElement.scrollLeft = 0;
-}
-
-function docsThemeOf(value: unknown): unknown {
-  const annotations = unwrapFactory(value);
-  const params = isRecord(annotations) ? annotations['parameters'] : undefined;
-  const docs = isRecord(params) ? params['docs'] : undefined;
-  return isRecord(docs) ? docs['theme'] : undefined;
-}
-
-/** Everything a theme can set: with fonts of its own, which the base themes leave to the stylesheet. */
-const THEME_VARS = Object.keys(
-  themeToCssVars({ ...themes.light, fontBase: 'inherit', fontCode: 'inherit' }),
-);
-
-/**
- * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages. Like Storybook,
- * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
- */
-export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {
-  const theme = toTheme(layers.map((l) => docsThemeOf(l)).findLast((t) => t !== undefined));
-  for (const k of THEME_VARS) el.style.removeProperty(k);
-  if (theme === undefined) delete el.dataset['soroeTheme'];
-  else {
-    el.dataset['soroeTheme'] = theme.base;
-    for (const [k, v] of Object.entries(themeToCssVars(theme))) el.style.setProperty(k, v);
-  }
-  el.style.colorScheme = theme?.base ?? '';
 }
 
 const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/u;

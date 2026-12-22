@@ -3,7 +3,7 @@
   width: min(360px, calc(100vw - 2 * var(--soroe-space-xl)));
   padding: var(--soroe-space-xl);
   color: var(--soroe-text);
-  background: var(--soroe-surface);
+  background: var(--soroe-surface-raised);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-m);
 }

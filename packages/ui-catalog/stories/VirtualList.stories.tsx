@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { VirtualList, type VirtualListProps } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 type Line = { id: string };
 const LINES: Line[] = Array.from({ length: 10_000 }, (_, i) => ({ id: `Line ${String(i + 1)}` }));
 
@@ -23,11 +25,11 @@ const meta: Meta<VirtualListProps<Line>> = {
 export default meta;
 
 export const Default: StoryObj<VirtualListProps<Line>> = {
-  play: async ({ canvas }) => {
+  play: inEnglish(async ({ canvas }) => {
     await expect(canvas.getAllByRole('listitem').length).toBeLessThan(20);
     canvas.getByRole('region', { name: 'Lines' }).scrollTop = 32 * 5000;
     const line = await canvas.findByText('Line 5001');
     await waitFor(() => expect(line).toBeVisible());
     await expect(line).toHaveAttribute('aria-posinset', '5001');
-  },
+  }),
 };

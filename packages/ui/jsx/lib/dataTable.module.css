@@ -50,7 +50,17 @@ table td.box {
   width: var(--soroe-icon-l);
   height: var(--soroe-icon-l);
   margin: var(--soroe-space-2xs);
+  vertical-align: middle;
   accent-color: var(--soroe-accent);
+}
+
+/* The browser draws an empty one in its own gray, which is another gray than ours in the dark */
+.box > input:not(:checked, :indeterminate) {
+  box-sizing: border-box;
+  appearance: none;
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-s);
 }
 
 .box > input:focus-visible {

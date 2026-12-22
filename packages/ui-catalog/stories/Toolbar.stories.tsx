@@ -4,6 +4,8 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn, screen } from '@soroe/soroe/test';
 import { Tool, ToolButton, ToolMenu, ToolSelect, ToolSeparator } from '@soroe/ui/preact';
 
+import { inEnglish } from './language';
+
 import s from './layout.module.css';
 
 type Args = { onClick: () => void; onChange: (value: string) => void };
@@ -34,11 +36,11 @@ export const Buttons: StoryObj<Args> = {
       </Tool>
     </div>
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('button', { name: 'Grid', pressed: true })).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Remount' }));
     await expect(args.onClick).toHaveBeenCalledOnce();
-  },
+  }),
 };
 
 export const Select: StoryObj<Args> = {
@@ -55,13 +57,13 @@ export const Select: StoryObj<Args> = {
       onChange={onChange}
     />
   ),
-  play: async ({ canvas, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, userEvent, args }) => {
     canvas.getByRole('button', { name: 'Theme: Light' }).focus();
     await userEvent.keyboard('{ArrowDown}');
     // The list hangs on <body>, outside the story
     await userEvent.click(screen.getByRole('option', { name: 'Dark' }));
     await expect(args.onChange).toHaveBeenCalledWith('dark');
-  },
+  }),
 };
 
 export const Menu: StoryObj<Args> = {
@@ -77,7 +79,7 @@ export const Menu: StoryObj<Args> = {
       onToggle={(id) => onChange(id)}
     />
   ),
-  play: async ({ canvas, canvasElement, userEvent, args }) => {
+  play: inEnglish(async ({ canvas, canvasElement, userEvent, args }) => {
     const summary = canvasElement.querySelector('summary');
     if (summary === null) throw new Error('no menu');
     await userEvent.click(summary);
@@ -87,5 +89,5 @@ export const Menu: StoryObj<Args> = {
     await expect(summary).toHaveFocus();
     await expect(canvas.getByLabelText(':focus')).not.toBeVisible();
     await userEvent.click(summary);
-  },
+  }),
 };
