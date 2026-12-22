@@ -145,13 +145,14 @@ export default function Plan() {
 ## 始终展开的列表 {#a-list-that-is-always-open}
 
 ```tsx file=src/Views.tsx live
+import { FileTextIcon, GridIcon, MapPinIcon } from '@soroe/icons/react';
 import { ListBox, type ListItem } from '@soroe/ui/react';
 import { useState } from 'react';
 
 const VIEWS: ListItem[] = [
-  { id: 'list', title: 'List', icon: 'docs', description: 'One below the other' },
-  { id: 'grid', title: 'Grid', icon: 'grid', description: 'With pictures' },
-  { id: 'map', title: 'Map', icon: 'location', description: 'Where they are', disabled: true },
+  { id: 'list', title: 'List', icon: <FileTextIcon />, description: 'One below the other' },
+  { id: 'grid', title: 'Grid', icon: <GridIcon />, description: 'With pictures' },
+  { id: 'map', title: 'Map', icon: <MapPinIcon />, description: 'Where they are', disabled: true },
 ];
 
 export default function Views() {
@@ -299,4 +300,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: c898a01a3df4 -->
+<!-- translated from: eb1d8384f5f5 -->

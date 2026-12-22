@@ -50,10 +50,6 @@ button.handle {
   background: var(--soroe-accent-soft);
 }
 
-.handle > svg {
-  stroke-width: 2.4;
-}
-
 .content {
   flex: 1;
   min-width: 0;
@@ -66,8 +62,4 @@ button.handle {
 
 .buttons {
   display: inline-flex;
-}
-
-.down > svg {
-  rotate: 180deg;
 }

@@ -14,6 +14,7 @@ Escape closes all of them, and the focus goes back to where it was.
 ## A list of actions
 
 ```tsx file=src/OrderMenu.tsx live=240
+import { LinkIcon, TrashIcon } from '@soroe/icons/react';
 import { Menu, MenuItem, MenuSeparator } from '@soroe/ui/react';
 import { useState } from 'react';
 
@@ -21,16 +22,16 @@ export default function OrderMenu() {
   const [starred, setStarred] = useState(false);
   return (
     <Menu label="Actions">
-      <MenuItem title="Copy the link" icon="link" onClick={() => {}} />
+      <MenuItem title="Copy the link" icon={<LinkIcon />} onClick={() => {}} />
       <MenuItem title="Starred" checked={starred} onClick={() => setStarred(!starred)} />
       <MenuSeparator />
-      <MenuItem title="Delete…" icon="clear" onClick={() => {}} />
+      <MenuItem title="Delete…" icon={<TrashIcon />} onClick={() => {}} />
     </Menu>
   );
 }
 ```
 
-With `icon`, the button shows the icon and the label is its name: `icon={<Icon name="ellipsis" />}`. In a list, say what the menu is for:
+With `icon`, the button shows the icon and the label is its name: `icon={<EllipsisIcon />}`. In a list, say what the menu is for:
 `label={'Actions for ' + name}`.
 
 An item with `checked` turns something on and off, and leaves the menu open. To choose a value, use a [`Select`](./choosing.md).
@@ -83,6 +84,7 @@ export default function Rename() {
 `ConfirmDialog` starts with the focus on the button that does nothing.
 
 ```tsx file=src/DeleteFile.tsx live=260
+import { TrashIcon } from '@soroe/icons/react';
 import { ConfirmDialog, Menu, MenuItem, Notice, Stack } from '@soroe/ui/react';
 import { useRef, useState } from 'react';
 
@@ -94,7 +96,7 @@ export default function DeleteFile() {
       <Menu label="Report.pdf">
         <MenuItem
           title="Delete…"
-          icon="clear"
+          icon={<TrashIcon />}
           onClick={() => around.current?.querySelector('dialog')?.showModal()}
         />
       </Menu>
@@ -184,6 +186,7 @@ Touch screens may not show it, so nothing in it can be essential. An `IconButton
 `CommandPalette` finds actions by typing. Open it with a button, and with a shortcut of your app:
 
 ```tsx file=src/Commands.tsx live=420
+import { MoonIcon, PlusIcon, SearchIcon } from '@soroe/icons/react';
 import { Button, CommandPalette, Kbd, type Command } from '@soroe/ui/react';
 import { useEffect, useState } from 'react';
 
@@ -193,9 +196,9 @@ export default function Commands() {
   const [last, setLast] = useState('nothing yet');
   const run = (title: string) => () => setLast(title);
   const commands: Command[] = [
-    { id: 'new', title: 'New order', icon: 'plus', keys: 'N', onRun: run('New order') },
-    { id: 'find', title: 'Find a customer', icon: 'search', onRun: run('Find a customer') },
-    { id: 'dark', title: 'Dark theme', icon: 'moon', onRun: run('Dark theme') },
+    { id: 'new', title: 'New order', icon: <PlusIcon />, keys: 'N', onRun: run('New order') },
+    { id: 'find', title: 'Find a customer', icon: <SearchIcon />, onRun: run('Find a customer') },
+    { id: 'dark', title: 'Dark theme', icon: <MoonIcon />, onRun: run('Dark theme') },
   ];
 
   useEffect(() => {

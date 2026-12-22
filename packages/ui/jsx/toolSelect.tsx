@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronRightIcon } from '#icons';
 import type { ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
@@ -63,7 +64,7 @@ export function ToolSelect(props: ToolSelectProps) {
     >
       {prefix}
       <span>{showLabel ? name : (chosen?.title ?? label)}</span>
-      <Icon name="chevron" size="s" />
+      <Icon name={ChevronRightIcon} size="s" />
     </button>
   );
 }

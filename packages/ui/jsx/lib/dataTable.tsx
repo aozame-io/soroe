@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { ChevronUpIcon, ChevronsUpDownIcon } from '#icons';
 import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../../src/dom';
@@ -40,8 +41,6 @@ export type DataTableProps<Row extends { id: string }> = {
   /** Shown when there are no rows: an `Empty`. */
   empty?: ReactNode;
 };
-
-const ARROWS = { svg: '<path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3"/>' };
 
 /** A checkbox for all of them, which also says when it is only some. */
 function AllBox({ label, count, of, onChange }: AllBoxProps) {
@@ -87,7 +86,7 @@ export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>
           <button className={s['sort']} type="button" onClick={() => sortBy(id)}>
             {title}
             <span className={cx(s['arrows'], direction !== undefined && s[`is-${direction}`])}>
-              <Icon name={direction === undefined ? ARROWS : 'up'} size="s" />
+              <Icon name={direction === undefined ? ChevronsUpDownIcon : ChevronUpIcon} size="s" />
             </span>
           </button>
         ) : (

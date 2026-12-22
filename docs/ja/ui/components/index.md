@@ -49,6 +49,6 @@ _0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
 
 ## ページを組み立てる {#arrange-the-page}
 
-- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`、`Icon`: [レイアウト](./layout.md)
+- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: dfca41ed3abd -->
+<!-- translated from: c82da1b006bf -->

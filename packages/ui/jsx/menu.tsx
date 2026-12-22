@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CheckIcon } from '#icons';
 import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../src/dom';
@@ -44,7 +45,9 @@ export function MenuItem({ title, onClick, checked, icon, keys }: MenuItemProps)
       onClick={onClick}
     >
       {icon === undefined ? (
-        <span className={s['menu-check']}>{checked === true ? <Icon name="check" /> : null}</span>
+        <span className={s['menu-check']}>
+          {checked === true ? <Icon name={CheckIcon} /> : null}
+        </span>
       ) : (
         <Icon name={icon} />
       )}

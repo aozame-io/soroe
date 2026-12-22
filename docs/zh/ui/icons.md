@@ -34,6 +34,31 @@ Preact 请从 `@soroe/icons/preact` 导入，hono/jsx 请从 `@soroe/icons/hono`
 - 屏幕阅读器会跳过图标，因为旁边的文字已经说明了意思。没有文字时，请给图标加上 `label`，或使用自带 `label` 的 [`IconButton`](./components/buttons.md)
 - `strokeWidth` 是线条的粗细，省略时为 1.3。传入的其他内容（`className`、`style`、`id` 等）都会加到 `<svg>` 上
 
+## 在 Soroe UI 中使用 {#in-soroe-ui}
+
+名为 `icon` 的属性接受元素。大小由组件决定，所以不要写 `size`。
+
+```tsx file=src/InUi.tsx live
+import { SaveIcon, SearchIcon, SettingsIcon } from '@soroe/icons/react';
+import { Button, IconButton, NavList, Stack } from '@soroe/ui/react';
+
+export default function InUi() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button>
+          <SaveIcon /> Save
+        </Button>
+        <IconButton icon={<SettingsIcon />} label="Settings" />
+      </Stack>
+      <NavList label="Pages" items={[{ title: 'Search', href: '#search', icon: <SearchIcon /> }]} />
+    </Stack>
+  );
+}
+```
+
+其他图标集的图标也可以用同样的方式传入（`icon={<Star />}`），大小相同。
+
 ## 所有图标 {#all-icons}
 
 按下图标即可复制导入它的那一行代码。
@@ -66,4 +91,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 26a02169022b -->
+<!-- translated from: 39c5d6e7f9ed -->

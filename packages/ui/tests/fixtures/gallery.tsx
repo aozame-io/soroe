@@ -1,5 +1,7 @@
 /** @jsxImportSource #jsx */
 /** The components of the library that TaskApp has no use for, with what they report. */
+import { LinkIcon } from '@soroe/icons';
+
 import {
   Accordion,
   Avatar,
@@ -179,7 +181,7 @@ export function createGallery(useState: UseState) {
         </Accordion>
         <Separator />
         <Tooltip text="Everyone sees it.">
-          {(control) => <IconButton {...control} icon="link" label="Share" />}
+          {(control) => <IconButton {...control} icon={<LinkIcon />} label="Share" />}
         </Tooltip>
         <Popover label="Size…" title="Size">
           In the popover

@@ -28,7 +28,7 @@ export {
   type TextAreaProps,
   type TextFieldProps,
 } from './field';
-export { Icon, type IconLike, type IconProps } from './icon';
+export type { IconLike } from './icon';
 export { Kbd } from './kbd';
 export {
   MenuBody,

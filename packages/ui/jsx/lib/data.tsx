@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
+import { CheckIcon, CopyIcon } from '#icons';
 import { useEffect, useState, type ReactNode } from '#jsx';
 
 import { Button } from '../button';
@@ -57,7 +58,7 @@ export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProp
   return (
     <span className={s['copy']}>
       <Button onClick={() => void copy()}>
-        <Icon name={copied ? 'check' : 'copy'} />
+        <Icon name={copied ? CheckIcon : CopyIcon} />
         {label ?? words.copy}
       </Button>
       {/* The name of the button stays: what changes in it is not read for sure */}

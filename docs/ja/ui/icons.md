@@ -37,6 +37,31 @@ Preact では `@soroe/icons/preact`、hono/jsx では `@soroe/icons/hono` から
   `label` を持つ [`IconButton`](./components/buttons.md) を使ってください
 - `strokeWidth` は線の太さで、書かなければ 1.3 です。`className`、`style`、`id` など、ほかに渡したものは `<svg>` に付きます
 
+## Soroe UI の部品で使う {#in-soroe-ui}
+
+`icon` という名前の props に、要素を渡します。大きさは部品が決めるので、`size` は書かないでください。
+
+```tsx file=src/InUi.tsx live
+import { SaveIcon, SearchIcon, SettingsIcon } from '@soroe/icons/react';
+import { Button, IconButton, NavList, Stack } from '@soroe/ui/react';
+
+export default function InUi() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button>
+          <SaveIcon /> Save
+        </Button>
+        <IconButton icon={<SettingsIcon />} label="Settings" />
+      </Stack>
+      <NavList label="Pages" items={[{ title: 'Search', href: '#search', icon: <SearchIcon /> }]} />
+    </Stack>
+  );
+}
+```
+
+ほかのアイコン集のものも `icon={<Star />}` のように渡せて、同じ大きさになります。
+
 ## すべてのアイコン {#all-icons}
 
 アイコンを押すと、読み込むための 1 行をコピーします。
@@ -69,4 +94,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 26a02169022b -->
+<!-- translated from: 39c5d6e7f9ed -->

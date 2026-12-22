@@ -9,8 +9,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The id of a `Dialog` to open. The browser does it, so it works without client JavaScript.':
     '要打开的 `Dialog` 的 id。由浏览器完成，所以不需要客户端 JavaScript。',
   'The id of a `Dialog` to close, in the same way.': '要关闭的 `Dialog` 的 id，方式相同。',
-  'A built-in icon by name, an icon of any other set (`<Star />`), or `{ svg }`: SVG markup for a 16×16 view box.':
-    '内置图标的名称、其他图标集的图标（`<Star />`），或 `{ svg }`：用于 16×16 视图框的 SVG 标记。',
+  'An icon of `@soroe/icons` or of any other set: `<SearchIcon />`.':
+    '`@soroe/icons` 或其他图标集的图标，例如 `<SearchIcon />`。',
   'The accessible name and the tooltip.': '无障碍名称和工具提示。',
   'What the `opens` and `closes` of a `Button` name.':
     '`Button` 的 `opens` 和 `closes` 所写的名称。',
@@ -26,9 +26,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Marks a value that cannot be used, for the eye and for screen readers.':
     '标记不能使用的值，眼睛和屏幕阅读器都能识别。',
   'For JSON and the like: a fixed-width font.': '用于 JSON 等：等宽字体。',
-  'A built-in icon, or one of another set: `name={<Star />}`. It gets the size and the color of ours.':
-    '内置图标，或其他图标集的图标：`name={<Star />}`。它会使用这里的大小和颜色。',
-  'The sizes are tokens (`--soroe-icon-*`).': '尺寸是令牌（`--soroe-icon-*`）。',
   'Makes it a toggle, with a check mark while it is on.': '让它成为开关，打开时显示对勾。',
   'The shortcut, already formatted for the platform.': '快捷键，已按所在平台的写法。',
   'The `id` of the `Tabs`.': '`Tabs` 的 `id`。',

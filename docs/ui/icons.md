@@ -39,6 +39,31 @@ components can draw them, and then no JavaScript of the icon goes to the browser
 - `strokeWidth` is the width of the line, 1.3 if you leave it out. Everything else you give goes to the `<svg>`: `className`,
   `style`, `id`
 
+## In Soroe UI
+
+The props with the name `icon` take the element. The component gives it its size, so leave `size` out.
+
+```tsx file=src/InUi.tsx live
+import { SaveIcon, SearchIcon, SettingsIcon } from '@soroe/icons/react';
+import { Button, IconButton, NavList, Stack } from '@soroe/ui/react';
+
+export default function InUi() {
+  return (
+    <Stack>
+      <Stack row>
+        <Button>
+          <SaveIcon /> Save
+        </Button>
+        <IconButton icon={<SettingsIcon />} label="Settings" />
+      </Stack>
+      <NavList label="Pages" items={[{ title: 'Search', href: '#search', icon: <SearchIcon /> }]} />
+    </Stack>
+  );
+}
+```
+
+An icon of any other set works the same way, and gets the same size: `icon={<Star />}`.
+
 ## All icons
 
 Press an icon to copy the line that imports it.

@@ -1,4 +1,5 @@
 /** @jsxImportSource #jsx */
+import { ResetIcon } from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, fn } from '@soroe/soroe/test';
 
@@ -30,7 +31,9 @@ export const Primary: StoryObj<ButtonProps> = { args: { tone: 'primary' } };
 export const Danger: StoryObj<ButtonProps> = { args: { tone: 'danger', children: 'Delete' } };
 export const Disabled: StoryObj<ButtonProps> = { args: { disabled: true } };
 export const IconOnly: StoryObj<ButtonProps> = {
-  render: ({ onClick }) => <IconButton icon="reset" label="Reset all controls" onClick={onClick} />,
+  render: ({ onClick }) => (
+    <IconButton icon={<ResetIcon />} label="Reset all controls" onClick={onClick} />
+  ),
 };
 export const Link: StoryObj<ButtonProps> = {
   render: () => <ButtonLink href="https://aozame-io.github.io/soroe/">Documentation</ButtonLink>,
