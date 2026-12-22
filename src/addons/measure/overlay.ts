@@ -43,12 +43,17 @@ function place(el: HTMLElement, x: number, y: number, w: number, h: number): voi
 
 export type BoxSides = { margin: Sides; border: Sides; padding: Sides };
 
-/** How large a pixel of this page is on the screen: the catalog zooms by scaling the canvas. */
+/**
+ * How large a pixel of this page is on the screen: the catalog zooms by scaling the canvas. The frame's
+ * own transform tells it; its box on the screen also gets narrower when a device is turned.
+ */
 export function canvasScale(): number {
   try {
     const frame = globalThis.frameElement;
-    const width = frame?.getBoundingClientRect().width ?? 0;
-    return width > 0 && innerWidth > 0 ? width / innerWidth : 1;
+    if (!frame) return 1;
+    // `matrix(0.5, 0, 0, 0.5, 0, 0)`, or `none`
+    const scale = Number(/\(([\d.]+)/u.exec(getComputedStyle(frame).transform)?.[1]);
+    return scale > 0 ? scale : 1;
   } catch {
     return 1; // a page of another origin
   }

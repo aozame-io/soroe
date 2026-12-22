@@ -76,7 +76,9 @@ test.describe('hmr', () => {
     await field.fill('there');
     await expect(catalog.previewRoot()).toHaveText('Hello, there!');
     await bar.getByRole('button', { name: 'Update story' }).click();
-    await expect(catalog.page.getByRole('status')).toContainText('Updated story Default.');
+    await expect(
+      catalog.page.getByRole('status').filter({ hasText: 'Updated story Default.' }),
+    ).toHaveCount(1);
     await expect(bar).toHaveCount(0);
     await expect(field).toHaveValue('there');
     await expect(catalog.previewRoot()).toHaveText('Hello, there!');

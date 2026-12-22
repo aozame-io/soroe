@@ -85,15 +85,14 @@
   padding: var(--soroe-space-s) var(--soroe-space-m);
   text-align: center;
   cursor: pointer;
-  outline: none;
   background: var(--soroe-input-bg);
   border: 1px solid var(--soroe-input-border);
   border-radius: var(--soroe-radius-input);
 }
 
 .shortcut-input:focus {
-  border-color: var(--soroe-accent);
-  box-shadow: 0 0 0 3px var(--soroe-accent-soft);
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -1px;
 }
 
 .shortcut-input.is-error {
@@ -101,10 +100,15 @@
 }
 
 .shortcut-input[aria-disabled="true"] {
+  color: var(--soroe-text-muted);
   cursor: default;
-  opacity: 0.6;
 }
 
 .shortcut-mark {
   color: var(--soroe-success);
+}
+
+.shortcut-error {
+  grid-column: 1 / -1;
+  color: var(--soroe-danger);
 }

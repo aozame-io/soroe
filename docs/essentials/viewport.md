@@ -65,6 +65,39 @@ The bar above the canvas also has:
 A side can be from 40 to 9999 pixels. The size is part of the URL, so a reload or a shared link keeps it.
 The kept ratio is not. The fields and edges are locked in a story that sets the viewport itself.
 
+## Device frame
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+The device button above the canvas draws a device around the story: a phone, a tablet, a laptop or a
+monitor, whichever fits the viewport. Rotating the viewport turns the phone or the tablet with it.
+
+- The story keeps its viewport size, so breakpoints and media queries give the same result as without the
+  frame. The device is only drawn smaller when it would not fit the canvas.
+- The camera has a strip of its own above the screen and never covers the story. The strip takes the
+  story's background color.
+- The frames are simple drawings, not exact pictures of a product.
+
+Your browser remembers whether the frame is on. It is not part of the URL, and it is left out of a
+[side-by-side comparison](../sharing/compare.md) and of screenshots in visual tests.
+
+## Angle
+
+_Added after 0.0.3 ([what's new](../whats-new.md))._
+
+With the frame on, the device can be seen from another side:
+
+- **Turn the device by dragging**: press the button, then drag the device. The arrow keys turn it by 5
+  degrees, or by 15 with Shift. Double-click it or press Home for the front. While the button is on, a drag
+  or a click does not reach the story.
+- **Angle**: pick a side, such as from the left or from above. The story keeps working at that angle.
+
+The device turns up to 75 degrees each way. The angle lasts until the page is reloaded, and is not part of the
+URL. To drag the edges again, go back to the front.
+
+This shows the shape of the screen in perspective. It does not show how a real panel's colors and brightness
+change at an angle.
+
 ## Device lists
 
 _Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._

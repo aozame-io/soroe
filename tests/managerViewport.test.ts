@@ -49,6 +49,95 @@ beforeEach(() => {
   pick(toolSelectOf('Viewport'), 'iphone17');
 });
 
+describe('device frame', () => {
+  const art = (): SVGElement | null => document.querySelector<SVGElement>('[data-device]');
+  const toggle = (): void => button('Device frame').click();
+
+  test('is off until asked for, follows the viewport, and is kept for the next visit', async () => {
+    expect(art()).toBeNull();
+    toggle();
+    await flush();
+    expect(button('Device frame').getAttribute('aria-pressed')).toBe('true');
+    expect(art()?.dataset['device']).toBe('island');
+    // The story keeps its size, and the global says nothing about the frame
+    expect(size()).toBe('402px 874px');
+    expect(viewport()).toEqual({ value: 'iphone17', isRotated: false });
+    for (const [id, kind] of [
+      ['iphone14', 'notch'],
+      ['iphoneSE3', 'home'],
+      ['pixel10', 'punch'],
+      ['ipadpro11m4', 'tablet'],
+      ['macbookair13', 'laptop'],
+      ['monitorfhd', 'monitor'],
+    ] as const) {
+      pick(toolSelectOf('Viewport'), id);
+      expect(art()?.dataset['device']).toBe(kind);
+      button('Rotate viewport').click();
+      expect(art()).not.toBeNull();
+    }
+    pick(toolSelectOf('Viewport'), '');
+    expect(art()).toBeNull();
+    pick(toolSelectOf('Viewport'), 'iphone17');
+    expect(art()).not.toBeNull();
+    toggle();
+    expect(art()).toBeNull();
+  });
+});
+
+describe('device angle', () => {
+  const turned = (): string => $('.soroe-turn-box').style.transform;
+  const pad = (): HTMLElement => $('.soroe-turn-pad');
+  const said = (): string | null => pad().getAttribute('aria-valuetext');
+
+  test('a drag, the keys and the menu turn the device; the front has no transform', async () => {
+    expect(document.querySelector('[title="Turn the device by dragging"]')).toBeNull();
+    button('Device frame').click();
+    button('Turn the device by dragging').click();
+    expect(turned()).toBe('');
+    pointer(pad(), 'pointerdown', 100, 100, 2);
+    pointer(pad(), 'pointermove', 200, 100);
+    expect(turned()).toBe('');
+    pointer(pad(), 'pointerdown', 100, 100);
+    pointer(pad(), 'pointermove', 200, 50);
+    pointer(pad(), 'pointerup', 200, 50);
+    pointer(pad(), 'pointermove', 300, 300);
+    expect(turned()).toContain('rotateX(20deg) rotateY(40deg)');
+    expect(said()).toBe('Turned 40°, tipped 20°');
+    // The story keeps its size, and the global knows nothing of it
+    expect(size()).toBe('402px 874px');
+    expect(viewport()).toEqual({ value: 'iphone17', isRotated: false });
+
+    key('ArrowLeft', { shiftKey: true }, pad());
+    key('ArrowRight', {}, pad());
+    key('ArrowUp', {}, pad());
+    key('ArrowDown', { shiftKey: true }, pad());
+    key('ArrowDown', { ctrlKey: true }, pad());
+    key('a', {}, pad());
+    expect(said()).toBe('Turned 30°, tipped 10°');
+    key('Home', {}, pad());
+    expect(turned()).toBe('');
+
+    pick(toolSelectOf('Angle'), 'left');
+    expect(turned()).toContain('rotateX(0deg) rotateY(40deg)');
+    pad().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(turned()).toBe('');
+
+    // Without the drag, the story is within reach at any angle; the edges are not
+    button('Turn the device by dragging').click();
+    expect(handle('width')).not.toBeNull();
+    pick(toolSelectOf('Angle'), 'corner');
+    expect(document.querySelector('.soroe-turn-pad')).toBeNull();
+    expect(document.querySelector('[aria-label="Viewport width handle"]')).toBeNull();
+    button('Device frame').click();
+    expect(turned()).toBe('');
+    button('Device frame').click();
+    pick(toolSelectOf('Angle'), 'front');
+    button('Device frame').click();
+    await flush();
+    expect(handle('width')).not.toBeNull();
+  });
+});
+
 describe('viewport size', () => {
   test('the menu has the devices under headings, with their sizes', () => {
     const texts = openList(toolSelectOf('Viewport')).map((o) => o.textContent);

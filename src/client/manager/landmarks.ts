@@ -4,10 +4,10 @@
  */
 import { hasClass } from '#ui';
 
+import { focusTree } from './treeKeys';
 import { iframe, panel, app as root, sidebar } from './ui';
 
 import s from './shell.module.css';
-import tree from './tree.module.css';
 
 function landmarks(): HTMLElement[] {
   const page = root.querySelector<HTMLElement>(`.${s['page']}`);
@@ -20,11 +20,7 @@ function landmarks(): HTMLElement[] {
 }
 
 function focusIn(landmark: HTMLElement): void {
-  const target =
-    landmark === sidebar
-      ? (sidebar.querySelector<HTMLElement>(`.${tree['leaf']}.${tree['is-selected']}`) ?? sidebar)
-      : landmark;
-  target.focus();
+  if (landmark !== sidebar || !focusTree()) landmark.focus();
 }
 
 export function moveLandmark(delta: 1 | -1): void {

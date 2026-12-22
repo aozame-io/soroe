@@ -22,6 +22,10 @@ const ICONS = {
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',
   ratio: '<rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M4 8V6h2M12 8v2h-2"/>',
+  device:
+    '<path d="M3 10.5v-7h10V6M1.5 10.5h7v2h-6z"/><rect x="10.5" y="7.5" width="4" height="6.5" rx="1"/>',
+  turn: '<ellipse cx="8" cy="8" rx="6.5" ry="2.8"/><path d="M8 1.5c1.6 0 2.8 2.9 2.8 6.5S9.6 14.5 8 14.5 5.2 11.6 5.2 8 6.4 1.5 8 1.5Z"/>',
+  angle: '<path d="M3 2.5v11h11M3 8a5.5 5.5 0 0 1 5.5 5.5M3 13.5l8-8"/>',
   undo: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a4 4 0 0 1 0 8H7"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
   chevrons: '<path d="m3.5 4 4 4-4 4M8.5 4l4 4-4 4"/>',

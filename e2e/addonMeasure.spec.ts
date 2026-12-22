@@ -60,6 +60,24 @@ test.describe('rulers', () => {
     await showGap();
   });
 
+  test('should keep the size of the rulers when a framed device is turned', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await page.getByRole('button', { name: 'Device frame' }).click();
+    const button = catalog.previewRoot().getByRole('button');
+    const thickness = async (): Promise<number> => {
+      await catalog.previewRoot().getByLabel('Email').hover();
+      await button.hover(); // the rulers look at the scale when the pointer moves
+      const top = ruler(catalog).getByRole('button', { name: 'Horizontal ruler' });
+      return top.evaluate((el) => (el instanceof HTMLElement ? el.offsetHeight : 0));
+    };
+    const upright = await thickness();
+    expect(upright).toBeGreaterThanOrEqual(20);
+    await page.getByRole('button', { name: 'Angle' }).click();
+    await page.getByRole('option', { name: 'From the left' }).click();
+    expect(await thickness()).toBe(upright);
+  });
+
   test('should add, move and remove guides by pointer and by keyboard', async ({ catalog }) => {
     const { keyboard, mouse } = catalog.page;
     const top = ruler(catalog).getByRole('button', { name: 'Horizontal ruler' });

@@ -1,9 +1,9 @@
-/** Layout options of `addons.setConfig()` (Storybook's names) and the panel resizer. */
+/** Layout options of `addons.setConfig()` (Storybook's names). */
 import { isNarrow } from './narrow';
 import { applyNavSize } from './navSize';
 import { getConfig, setConfig } from './registry';
 import { state, store } from './state';
-import { iframe, main as mainEl, resizer } from './ui';
+import { main as mainEl } from './ui';
 import type { LayoutParams } from './urlParams';
 
 const unset = (key: string): boolean => store.get(key) === undefined;
@@ -48,35 +48,4 @@ export function applyUrlLayout(p: LayoutParams): void {
       '$<id>',
     );
   if (p.shortcuts !== undefined) setConfig({ enableShortcuts: p.shortcuts });
-}
-
-function move(ev: PointerEvent): void {
-  const rect = mainEl.getBoundingClientRect();
-  // A narrow window shows the panel below the canvas anyway
-  if (state.panelPosition === 'right' && !isNarrow()) {
-    const width = Math.min(rect.width - 160, Math.max(270, rect.right - ev.clientX));
-    mainEl.style.setProperty('--panel-w', `${width}px`);
-  } else {
-    const height = Math.min(rect.height - 120, Math.max(80, rect.bottom - ev.clientY));
-    mainEl.style.setProperty('--panel-h', `${height}px`);
-  }
-}
-
-export function listenToResizer(): void {
-  resizer.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    resizer.setPointerCapture(e.pointerId);
-    iframe.style.pointerEvents = 'none';
-    resizer.addEventListener('pointermove', move);
-    resizer.addEventListener(
-      'pointerup',
-      () => {
-        resizer.removeEventListener('pointermove', move);
-        store.set('panelH', mainEl.style.getPropertyValue('--panel-h'));
-        store.set('panelW', mainEl.style.getPropertyValue('--panel-w'));
-        iframe.style.pointerEvents = '';
-      },
-      { once: true },
-    );
-  });
 }

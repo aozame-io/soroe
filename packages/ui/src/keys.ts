@@ -55,7 +55,7 @@ const MENU_MOVES: Partial<Record<string, 'next' | 'previous' | 'first' | 'last'>
 };
 
 /** The item a key goes to in a menu: arrows, Home, End, or the next one that starts with the letter. */
-function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefined {
+export function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefined {
   if (isShortcut(e)) return undefined;
   const items = all(menu, MENU_ITEMS);
   const { activeElement } = document;

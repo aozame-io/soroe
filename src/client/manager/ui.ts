@@ -45,14 +45,15 @@ export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: tru
 export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe, compareLayer);
 /** The handles around the preview while it has a fixed size (./viewportFrame.tsx draws them). */
 export const viewportHandles = h('div', { class: s['viewport-handles'] });
-export const canvas = h(
-  'div',
-  { class: s['canvas'] },
-  h('div', { class: s['frame-box'] }, frameWrap, viewportHandles),
-);
+/** The device drawn around the preview (./deviceFrameArt.tsx), behind it. */
+export const deviceArt = h('div', { class: s['device-art'] });
+/** What is turned when the device is seen from another side. */
+export const turnBox = h('div', { class: s['turn-box'] }, deviceArt, frameWrap);
+export const frameBox = h('div', { class: s['frame-box'] }, turnBox, viewportHandles);
+export const canvas = h('div', { class: s['canvas'] }, frameBox);
 /** The size fields above the canvas (./viewportFrame.tsx draws them). */
 export const viewportBar = h('div');
-export const banner = h('div', { class: s['banner'], hidden: true });
+export const banner = h('div', { class: s['banner'], role: 'alert', hidden: true });
 export const toolbar = h('div', { class: s['toolbar'], role: 'toolbar' });
 export const panelTabs = tabList({ class: s['panel-tabs'] });
 /** Buttons after the tabs. Not in the tablist, which may only hold tabs. */
@@ -60,7 +61,7 @@ export const panelTools = h('div', { class: s['panel-tools'] });
 /** The row of the tabs and the buttons. */
 export const panelBar = h('div', { class: s['panel-bar'] }, panelTabs, panelTools);
 export const panelBody = h('div', { class: s['panel-body'] });
-export const resizer = h('div', { class: s['resizer'] });
+export const resizer = h('div', { class: s['resizer'], role: 'separator', tabindex: 0 });
 /** Handle on the edge of the sidebar (./sidebarResizer.ts). */
 export const sidebarResizer = h('div', {
   class: s['sidebar-resizer'],
@@ -75,6 +76,8 @@ export const showSidebar = h(
   { type: 'button', class: s['show-sidebar'], hidden: true },
   icon('chevron', 'l'),
 );
+/** Says what changed on the screen, for screen readers only. */
+export const liveText = h('div', { class: s['live'], role: 'status' });
 const toast = h('div', { class: s['toast'], role: 'status' });
 export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
 export const main = h(
@@ -112,7 +115,7 @@ export const sidebar = h(
   sidebarBody,
 );
 
-app.append(sidebar, sidebarResizer, showSidebar, main, toast);
+app.append(sidebar, sidebarResizer, showSidebar, main, toast, liveText);
 
 export const showSidebarLabel = (): string =>
   `${t('Show sidebar')} [${shortcutLabel('toggleNav')}]`;
@@ -124,10 +127,13 @@ export function labelUi(): void {
   sidebarBody.ariaLabel = t('Stories');
   iframe.title = t('Story preview');
   compareBar.ariaLabel = t('Compare before and after');
-  resizer.title = t('Drag to resize');
+  resizer.title = t('Drag or use the arrow keys to resize');
+  resizer.ariaLabel = t('Addon panel resize handle');
   sidebarResizer.title = t('Drag or use ← → to resize');
   sidebarResizer.ariaLabel = t('Sidebar resize handle');
   panel.ariaLabel = t('Addons');
+  panelTabs.ariaLabel = t('Addons');
+  toolbar.ariaLabel = t('Toolbar');
   sidebar.ariaLabel = t('Sidebar');
   showSidebar.title = showSidebarLabel();
   showSidebar.ariaLabel = showSidebar.title;

@@ -23,6 +23,8 @@ npm view @soroe/soroe dist-tags
 - [比较每个故事更改前后的样子](./sharing/compare.md)：滑块、并排或差异视图
 - [任意视口尺寸](./essentials/viewport.md#any-size)：拖动预览的边缘，输入宽度和高度，并可锁定宽高比
 - 视口菜单中新增从手机到显示器的[真实设备](./essentials/viewport.md#device-lists)
+- [设备边框](./essentials/viewport.md#device-frame)：把故事放进手机、平板、笔记本电脑或显示器中查看
+- [设备角度](./essentials/viewport.md#angle)：拖动带边框的设备来改变角度
 - Measure 中的[标尺](./essentials/measure-and-outline.md#rulers)：拖动测量、两个元素的间距、参考线
 - [颜色拾取器](./essentials/color-picker.md)：同时显示匹配的 CSS 变量和对比度
 
@@ -119,4 +121,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eeea85dc611d -->
+<!-- translated from: c2bd5149aa4b -->

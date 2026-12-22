@@ -55,15 +55,14 @@
   padding: var(--soroe-space-m) calc(2 * var(--soroe-space-3xl)) var(--soroe-space-m)
     var(--soroe-space-3xl);
   text-overflow: ellipsis;
-  outline: none;
   background: var(--soroe-surface);
-  border: 1px solid var(--soroe-border);
+  border: 1px solid var(--soroe-input-border);
   border-radius: var(--soroe-radius-m);
 }
 
 .search:focus {
-  border-color: var(--soroe-accent);
-  box-shadow: 0 0 0 3px var(--soroe-accent-soft);
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -1px;
 }
 
 .search::-webkit-search-cancel-button {

@@ -6,6 +6,7 @@ import { Icon, TextField, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx'
 
 import { MAX_SIDE, MIN_SIDE } from '../addons';
 import { t } from '../i18n';
+import { DeviceTools, type DeviceToolsProps } from './deviceTools';
 import { RATIOS, type Side, type Size } from './viewportSize';
 
 import s from './viewportFrame.module.css';
@@ -69,13 +70,14 @@ type ViewportBarProps = {
   onSize: (side: 'w' | 'h', value: number) => void;
   onRatio: (id: string) => void;
   onRotate: () => void;
+  device: DeviceToolsProps;
   /** The device to go back to, after its size was changed by hand. */
   back: string | undefined;
   onBack: () => void;
 };
 
 export function ViewportBar(props: ViewportBarProps) {
-  const { size, locked, ratio, onSize, onRatio, onRotate, back, onBack } = props;
+  const { size, locked, ratio, onSize, onRatio, onRotate, device, back, onBack } = props;
   const lockedText = t('Set by this story (globals)');
   return (
     <div class={s['bar']} role="group" aria-label={t('Viewport size')}>
@@ -100,6 +102,7 @@ export function ViewportBar(props: ViewportBarProps) {
         onClick={onRotate}
         disabled={locked}
       />
+      <DeviceTools {...device} />
       <ToolSeparator />
       <ToolSelect
         label={t('Aspect ratio')}

@@ -7,7 +7,7 @@ import { Empty } from '#ui/jsx';
 import { sanitize } from '../../csf';
 import { t } from '../i18n';
 import { Row, type SidebarRows } from './sidebarRow';
-import { isRoot, type TreeNode } from './sidebarTree';
+import { isRoot, rowId, type TreeNode } from './sidebarTree';
 
 import s from './tree.module.css';
 
@@ -49,7 +49,7 @@ function Section({ n, ...props }: Omit<EntryProps, 'depth'>) {
   const collapsedAtStart = p.options?.collapsedRoots?.includes(sanitize(n.key)) === true;
   const open = p.matches !== null || collapsedAtStart === p.expanded.has(`root:${n.key}`);
   return (
-    <li role="treeitem" aria-expanded={open}>
+    <li role="treeitem" tabIndex={-1} aria-labelledby={rowId(n)} aria-expanded={open}>
       <Row n={n} rows={rows} depth={0} isRoot open={open} />
       {open ? <Entries {...props} n={n} depth={0} /> : null}
     </li>
@@ -76,7 +76,13 @@ class Entry extends Component<EntryProps> {
           p.expanded.has(n.key) ||
           (isLeaf && n.children.some((c) => c.id === p.selectedId));
     return (
-      <li role="treeitem" aria-expanded={open} aria-selected={selected}>
+      <li
+        role="treeitem"
+        tabIndex={-1}
+        aria-labelledby={rowId(n)}
+        aria-expanded={open}
+        aria-selected={selected}
+      >
         <Row n={n} rows={rows} depth={depth} selected={selected} open={open} />
         {open === true ? <Entries {...props} n={n} depth={depth + 1} /> : null}
       </li>

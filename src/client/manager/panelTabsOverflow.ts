@@ -76,6 +76,16 @@ function roomForTabs(style: CSSStyleDeclaration): number {
 
 function fit(): void {
   if (panelTabs.clientWidth === 0) return; // the panel is not shown
+  const hadFocus = panelTabs.contains(document.activeElement);
+  layOut();
+  // The arrow keys choose a tab that may have been hidden until now, which could not take the focus
+  if (hadFocus)
+    tabsOf()
+      .find((tab) => tab.getAttribute('aria-selected') === 'true')
+      ?.focus();
+}
+
+function layOut(): void {
   const tabs = tabsOf();
   more.hidden = true;
   for (const tab of tabs) tab.hidden = false;

@@ -31,13 +31,17 @@ test('the hover boxes: focus by Tab, a pause, and a canvas that is zoomed', asyn
   Reflect.deleteProperty(field, 'matches');
   overlay.disable();
 
-  const frame = (width: number) => ({ getBoundingClientRect: () => ({ width }) });
+  const frame = document.createElement('div'); // happy-dom loads no iframe
+  document.body.append(frame);
   const own = Object.getOwnPropertyDescriptor(globalThis, 'frameElement');
   const setFrame = (get: () => unknown): void => {
     Object.defineProperty(globalThis, 'frameElement', { configurable: true, get });
   };
-  setFrame(() => frame(innerWidth / 2));
+  setFrame(() => frame);
+  expect(canvasScale()).toBe(1);
+  frame.style.transform = 'scale(0.5)';
   expect(canvasScale()).toBe(0.5);
+  frame.remove();
   setFrame(() => null);
   expect(canvasScale()).toBe(1);
   setFrame(() => {

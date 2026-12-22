@@ -3,13 +3,24 @@ import { toggleClass } from '#ui';
 
 import { themeToCssVars } from '../../theming';
 import { viewportSize } from '../addons';
+import { t } from '../i18n';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
-import { storeSidebarOpen } from './narrow';
+import { isNarrow, storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
+import { syncPanelValue } from './panelSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
-import { app as root, renderBrand, showSidebar, sidebar, sidebarResizer } from './ui';
+import {
+  app as root,
+  main as mainEl,
+  panel,
+  renderBrand,
+  showSidebar,
+  sidebar,
+  sidebarResizer,
+  toolbar,
+} from './ui';
 import { DARK, uiTheme } from './uiMode';
 import { showViewport } from './viewportResize';
 
@@ -99,8 +110,20 @@ export function shownParts(): { sidebar: boolean; panel: boolean; toolbar: boole
   };
 }
 
+/** After the part with the focus was hidden: on to the button that shows it again. */
+function rescueFocus(from: Element | null, shown: ReturnType<typeof shownParts>): void {
+  if (!shown.sidebar && sidebar.contains(from)) {
+    const [button] = toolbar.querySelectorAll('button');
+    if (showSidebar.checkVisibility()) showSidebar.focus();
+    else button?.focus();
+  }
+  if (!shown.panel && panel.contains(from))
+    toolbar.querySelector<HTMLElement>(`[aria-label^="${t('Toggle addons panel')}"]`)?.focus();
+}
+
 export function applyLayout(app: App): void {
   const shown = shownParts();
+  const focused = document.activeElement;
   toggleClass(root, s['no-sidebar'], !shown.sidebar);
   toggleClass(root, s['no-panel'], !shown.panel);
   toggleClass(root, s['no-toolbar'], !shown.toolbar);
@@ -113,8 +136,13 @@ export function applyLayout(app: App): void {
   sidebarResizer.hidden = state.fullscreen || !allowed;
   // shell.module.css shows it only where no toolbar button does the same
   showSidebar.hidden = shown.sidebar || !allowed;
+  // In a narrow window the sidebar lies over the rest, which would hide what has the focus there
+  for (const el of [mainEl, root.querySelector<HTMLElement>(`.${s['page']}`)])
+    if (el !== null) el.inert = shown.sidebar && isNarrow();
   syncNavValue();
+  syncPanelValue();
   app.renderToolbar();
+  rescueFocus(focused, shown);
   syncA11y(app);
 }
 

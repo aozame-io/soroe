@@ -26,6 +26,8 @@ Not on npm yet:
 - [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
   height, and keep the aspect ratio
 - [Real devices](./essentials/viewport.md#device-lists) in the viewport menu, from phones to monitors
+- [Device frames](./essentials/viewport.md#device-frame): see a story in a phone, a tablet, a laptop or a monitor
+- [Device angle](./essentials/viewport.md#angle): turn the framed device by dragging it
 - [Rulers](./essentials/measure-and-outline.md#rulers) in Measure: drag to measure, the gap between two elements, guide lines
 - A [color picker](./essentials/color-picker.md) that names the matching CSS variables and the contrast
 

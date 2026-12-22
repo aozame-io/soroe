@@ -5,6 +5,7 @@
  */
 import { jsx, render } from '#preact';
 import { menuBody } from '#ui';
+import { menuItemForKey } from '#ui/keys';
 
 import { t } from '../i18n';
 import type { App } from './app';
@@ -18,6 +19,7 @@ import { config, state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
 import type { TestScope } from './testScope';
 import { canRunTests, onTestState } from './testState';
+import { focusedRow } from './treeKeys';
 import { copy, sidebarBody } from './ui';
 
 import s from './rowMenu.module.css';
@@ -94,39 +96,54 @@ function testScope(n: TreeNode): TestScope | undefined {
   return storyIds.length === 0 ? undefined : { kind: n.kind, storyIds };
 }
 
+/** In a box with more than a menu, the arrows and Tab go round all its buttons. */
+function buttonForKey(box: HTMLElement, e: KeyboardEvent): HTMLElement | undefined {
+  const back = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey);
+  if (!back && e.key !== 'ArrowDown' && e.key !== 'Tab') return menuItemForKey(box, e);
+  const all = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], summary')];
+  const at = all.findIndex((el) => el.matches(':focus'));
+  return back ? all.at(at <= 0 ? -1 : at - 1) : all[(at + 1) % all.length];
+}
+
 let close = (): void => undefined;
 
 /** Shows the menu under the button. It is outside the tree, which is redrawn at any time. */
 function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: OpenedBy): void {
   close();
-  const menu = menuBody({ class: s['row-menu'], 'aria-label': t('Context menu') });
   const scope = testScope(n);
+  // A menu may only hold menu items: with the tests in it, the box is a dialog with a menu inside
+  const role = scope === undefined ? 'menu' : 'dialog';
+  const menu = menuBody({ class: s['row-menu'], role, 'aria-label': t('Context menu') });
+  const row = button.closest('[role="treeitem"]');
+  const focused = document.activeElement;
+  const back = focused instanceof HTMLElement && row?.contains(focused) === true ? focused : button;
   const entries = items(app, n, isRoot, by);
   const draw = (): void => render(jsx(RowMenu, { app, items: entries, scope, close }), menu);
   const onPointer = (e: Event): void => {
     if (e.target instanceof Node && !menu.contains(e.target)) close();
   };
   const onKey = (e: KeyboardEvent): void => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (e.key === 'Escape') {
-      close();
-      button.focus();
-    } else if (step === undefined) return;
-    else {
-      const all = [...menu.querySelectorAll<HTMLElement>('button:not(:disabled)')];
-      const at = all.findIndex((el) => el.contains(document.activeElement));
-      all.at((at + step) % all.length)?.focus();
+    if (e.key === 'Escape') close();
+    else if (e.key === 'Tab' && scope === undefined) {
+      close(); // and on from the row
+      return;
+    } else {
+      const next = scope === undefined ? menuItemForKey(menu, e) : buttonForKey(menu, e);
+      if (next === undefined) return;
+      next.focus();
     }
     e.preventDefault();
     e.stopPropagation();
   };
   close = () => {
+    const hadFocus = menu.contains(document.activeElement);
     menu.remove();
     for (const stop of stops) stop();
     button.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onKey, true);
     close = () => undefined;
+    if (hadFocus) back.focus();
   };
   draw();
   // The tests in it are kept up to date while it is open
@@ -142,8 +159,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   const below = bottom + 2 + height <= innerHeight;
   menu.style.left = `${String(Math.max(8, right - width))}px`;
   menu.style.top = `${String(below ? bottom + 2 : Math.max(8, top - 2 - height))}px`;
-  if (by === 'keyboard')
-    (menu.querySelector<HTMLElement>('[role="menuitem"]') ?? menu.querySelector('button'))?.focus();
+  (menu.querySelector<HTMLElement>('[role="menuitem"]') ?? menu.querySelector('button'))?.focus();
 }
 
 const openers = new WeakMap<Element, (by: OpenedBy) => void>();
@@ -160,12 +176,15 @@ export function hasRowMenu(app: App, n: TreeNode, isRoot: boolean): boolean {
   return items(app, n, isRoot, 'pointer').length > 0 || testScope(n) !== undefined;
 }
 
+/** What the ⋯ button of a row opens. */
+export const rowMenuRole = (n: TreeNode): 'dialog' | 'menu' =>
+  testScope(n) === undefined ? 'menu' : 'dialog';
+
 export const openRowMenuFrom = (button: Element): void => openers.get(button)?.('pointer');
 
 /** Opens the menu of the focused row, or of the selected story. */
 export function openRowMenu(): void {
-  const focused = document.activeElement?.closest(`.${tree['node']}`);
-  const row = focused ?? sidebarBody.querySelector(`.${tree['is-selected']}`);
-  const button = row?.parentElement?.querySelector(`:scope > .${tree['row-menu-button']}`);
+  const row = focusedRow() ?? sidebarBody.querySelector(`.${tree['is-selected']}`)?.closest('li');
+  const button = row?.querySelector(`:scope > .${tree['row']} > .${tree['row-menu-button']}`);
   if (button instanceof Element) openers.get(button)?.('keyboard');
 }

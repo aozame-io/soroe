@@ -8,13 +8,13 @@ import { t } from '../i18n';
 import type { App } from './app';
 import type { Content, OwnView } from './registry';
 import { slot } from './slot';
-import { state } from './state';
+import { config, state } from './state';
 import { setPageHandler } from './storybookApi';
 import { app as root } from './ui';
 
 import s from './shell.module.css';
 
-type Page = { id: string; render: () => Content | OwnView };
+type Page = { id: string; title?: string; render: () => Content | OwnView };
 
 const pages = new Map<string, Page>();
 const view = h('section', { class: s['page'], tabindex: -1 });
@@ -26,8 +26,12 @@ setPageHandler((id, page) => {
 });
 
 /** A page of the UI itself (the settings pages, the review). */
-export function addPage(id: string, url: string, render: () => OwnView): void {
-  pages.set(url, { id, render });
+export function addPage(
+  id: string,
+  { url, title }: { url: string; title: string },
+  render: () => OwnView,
+): void {
+  pages.set(url, { id, title, render });
 }
 
 export function isPage(url: string): boolean {
@@ -43,6 +47,7 @@ export function renderPage(): void {
     shown.clear();
     return;
   }
+  document.title = `${page.title ?? page.id} · ${config.title}`;
   try {
     shown.show(page.render());
   } catch (error) {
@@ -55,4 +60,6 @@ export function showPage(app: App, url: string): void {
   state.page = url;
   renderPage();
   app.renderSidebar();
+  // Not when it was opened from the page itself, such as with its tabs
+  if (!view.contains(document.activeElement)) view.focus();
 }

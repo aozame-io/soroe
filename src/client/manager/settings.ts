@@ -6,11 +6,13 @@ import { jsx } from '#preact';
 
 import { t } from '../i18n';
 import type { App } from './app';
-import { revealSidebar } from './layout';
+import { revealSidebar, shownParts } from './layout';
 import { addPage, renderPage, showPage } from './pages';
 import { getConfig } from './registry';
 import { SettingsPage, type SettingsTab } from './settingsPage';
 import { state } from './state';
+import { focusTree } from './treeKeys';
+import { iframe } from './ui';
 import { syncUrl } from './url';
 
 const settingsTabs = (): { id: SettingsTab; title: string }[] => [
@@ -45,11 +47,14 @@ export function closeSettings(app: App): void {
     renderPage();
     syncUrl(false);
   } else app.select(state.selectedId);
+  // The page is gone, and the focus with it
+  if (document.activeElement === document.body && !(shownParts().sidebar && focusTree()))
+    iframe.focus();
 }
 
 export function registerSettings(app: App): void {
-  for (const { id: tab } of settingsTabs())
-    addPage('settings', `/settings/${tab}`, () =>
+  for (const { id: tab, title } of settingsTabs())
+    addPage('settings', { url: `/settings/${tab}`, title }, () =>
       jsx(SettingsPage, {
         app,
         tab,

@@ -71,7 +71,7 @@ test.describe('settings', () => {
   test('should move between landmarks with F6', async ({ catalog }) => {
     const { page } = catalog;
     await page.locator('body').press('F6');
-    await expect(catalog.sidebarItem('components-button--primary')).toBeFocused();
+    await expect(page.getByRole('treeitem', { selected: true })).toBeFocused();
     await page.keyboard.press('F6');
     await expect(page.locator('#storybook-preview-iframe')).toBeFocused();
     await page.keyboard.press('F6');
