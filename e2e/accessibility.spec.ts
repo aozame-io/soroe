@@ -9,7 +9,7 @@ import type { Page } from '@playwright/test';
 import { type CatalogPage, expect, test } from './fixtures';
 
 const AXE = new URL('../node_modules/axe-core/axe.min.js', import.meta.url);
-const ROW_RULES = new Set(['label-content-name-mismatch', 'target-size']);
+const TREE_ROW = /^li\[(?:aria-labelledby|data-item)/u;
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 declare global {
@@ -41,11 +41,10 @@ async function violations(page: Page, frame?: string): Promise<Violation[]> {
   return found
     .map(({ id, targets }) => ({
       id,
-      // ツリーの行は子の行も中に持つので、行 1 本を見る規則は当たらない。名前は自分の行の文字だけで正しく、
-      // 高さは 28px ある（開いたメニューの下になると、残りの面積で小さいと言われる）
+      // ツリーの行の高さは 28px ある。開いたメニューの下になると、残りの面積で小さいと言われる
       targets: targets.filter(
         (at) =>
-          !(ROW_RULES.has(id) && at.startsWith('li[aria-labelledby')) &&
+          !(id === 'target-size' && TREE_ROW.test(at)) &&
           // ルーラーの数字は目盛りの飾り（aria-hidden）で、ボタンの名前ではない
           !(id === 'label-content-name-mismatch' && at.startsWith('div[data-soroe-ruler')),
       ),

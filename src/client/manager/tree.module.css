@@ -2,13 +2,6 @@
   --row-h: 28px;
 }
 
-.tree,
-.tree ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
 .node {
   display: flex;
   gap: var(--soroe-space-s);
@@ -72,8 +65,8 @@
   outline-offset: -2px;
 }
 
-/* The focus is on the whole row with its children; the ring goes around the row itself */
-[role="treeitem"] {
+/* The ring goes around the entry, without the space above a section */
+[role="treeitem"]:focus-visible {
   outline: 0;
 }
 
@@ -144,12 +137,8 @@
   align-items: center;
 }
 
-/* A search can show thousands of rows: the browser leaves out the work for those out of sight. They
-   stay in the page for find-in-page and screen readers. Their size is that of `.node`: one line */
 .row {
   position: relative;
-  contain-intrinsic-block-size: auto max(var(--row-h), calc(1lh + 2 * var(--soroe-space-xs)));
-  content-visibility: auto;
 }
 
 /* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */

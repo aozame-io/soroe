@@ -12,11 +12,11 @@ import {
   takeKey,
   type ListItem,
   type ListKeyEvent,
-} from './listNav';
+} from '../listNav';
+import { createTyped } from '../typed';
 import { optionId } from './optionId';
 import { Options } from './options';
 import { keepFocus, MANUAL, showBeside } from './popup';
-import { createTyped } from './typed';
 
 import f from '../../src/field.module.css';
 import s from './choose.module.css';

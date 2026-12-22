@@ -5,9 +5,6 @@ import { useId, useState } from '#jsx';
 import { Dialog } from '../dialog';
 import { TextField } from '../field';
 import { Kbd } from '../kbd';
-import { useWords } from './context';
-import { inputOf, type FieldEvent } from './input';
-import { VisuallyHidden } from './layout';
 import {
   ARROWS,
   isComposing,
@@ -16,7 +13,10 @@ import {
   takeKey,
   type ListItem,
   type ListKeyEvent,
-} from './listNav';
+} from '../listNav';
+import { useWords } from './context';
+import { inputOf, type FieldEvent } from './input';
+import { VisuallyHidden } from './layout';
 import { optionId } from './optionId';
 import { Options } from './options';
 

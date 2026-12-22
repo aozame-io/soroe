@@ -156,6 +156,8 @@ export default function Files() {
 
 向右键打开文件夹，向左键关闭，输入字母会跳到下一个以它开头的项目。
 
+要在行里放链接、徽标等更多内容，请用 `children` 来绘制。在行上按 Enter 会按下其中第一个链接或按钮。有几千个项目也没问题：先显示看得见的部分，其余随后补上，所以浏览器的查找也能找到全部项目。
+
 <!-- props: Tree TreeItem -->
 
 ## 成千上万行 {#thousands-of-rows}
@@ -249,4 +251,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: a5201890af02 -->
+<!-- translated from: 0043dba27a3e -->

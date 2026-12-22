@@ -69,3 +69,5 @@ export {
   type ToolProps,
 } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
+export { Tree, type TreeProps, type TreeRow } from './tree';
+export type { TreeItem } from './treeNav';

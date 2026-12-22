@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from '#jsx';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { IconButton } from '../button';
+import { takeKey, type ListKeyEvent } from '../listNav';
 import { addMonths, calendarOf, dayAt, monthStart, weeksOf } from './calendars';
 import { useLocale, useWords } from './context';
 import {
@@ -17,7 +18,6 @@ import {
   within,
   type Weekday,
 } from './dates';
-import { takeKey, type ListKeyEvent } from './listNav';
 
 import s from './calendar.module.css';
 

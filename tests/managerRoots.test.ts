@@ -8,7 +8,7 @@ import { $$, bootManager, entry, managerConfigScript } from './managerBoot';
 setupDom(managerConfigScript({ dev: false }));
 
 const top = (): string[] =>
-  $$('.soroe-tree > li').map((li) => li.querySelector('button')?.textContent ?? '');
+  $$('.soroe-tree > [aria-level="1"]').map((li) => li.querySelector('button')?.textContent ?? '');
 
 beforeAll(async () => {
   await bootManager({

@@ -10,12 +10,14 @@ import type { TreeNode } from './sidebarTree';
 import s from './tree.module.css';
 
 /** The ⋯ button of a row, or nothing for a row without a menu. The menu is in ./rowMenu.ts. */
-export function RowMenuButton({ app, n, isRoot }: { app: App; n: TreeNode; isRoot: boolean }) {
+type RowMenuButtonProps = { app: App; n: TreeNode; isRoot: boolean; current: boolean };
+
+export function RowMenuButton({ app, n, isRoot, current }: RowMenuButtonProps) {
   if (!hasRowMenu(app, n, isRoot)) return null;
   return (
     <Tool
       className={s['row-menu-button']}
-      tabIndex={-1}
+      tabIndex={current ? 0 : -1}
       title={t('Open context menu')}
       aria-label={t('Open context menu')}
       aria-haspopup={rowMenuRole(n)}

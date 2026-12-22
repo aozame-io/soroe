@@ -1,4 +1,4 @@
-import type { ListItem } from './listNav';
+import type { ListItem } from '../listNav';
 
 /** The `id` of the element of an item, for `aria-activedescendant`. The item's own may hold anything. */
 export function optionId(
