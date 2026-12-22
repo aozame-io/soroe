@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in Soroe doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Japanese is welcome too. 日本語でも大丈夫です。
+
+        For a security problem, use [private vulnerability reporting](https://github.com/aozame-io/soroe/security/advisories/new) instead of an issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected, and the full error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can it be reproduced?
+      description: A link to a small repository, or the story and config files that show the problem.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versions
+      description: Soroe, your framework, the operating system, and the browser if it matters.
+      placeholder: Soroe 0.1.0-alpha.2, React 19, macOS 26, Chrome
+    validations:
+      required: true

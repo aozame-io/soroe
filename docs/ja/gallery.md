@@ -8,7 +8,8 @@ Soroe でビルドしたカタログを、実際に開いて試せます。前�
 各プロジェクトが Soroe を使ったり、確認や推奨をしたりしているわけではありません。名前と商標は、それぞれの持ち主のものです。
 カタログごとに、含まれるものすべてのライセンスと表記を付けています。ほかのサイトから画像を読み込むストーリーもあります。
 
-プロジェクトのメンテナーで、カタログの変更や取り下げを希望する方は、GitHub の [aozame-io](https://github.com/aozame-io) までご連絡ください。
+プロジェクトのメンテナーで、カタログの変更や取り下げを希望する方は、[issue](https://github.com/aozame-io/soroe/issues/new/choose) を立てるか、
+GitHub の [aozame-io](https://github.com/aozame-io) までご連絡ください。
 :::
 
 <div class="soroe-github-only">
@@ -26,4 +27,4 @@ Soroe でビルドしたカタログを、実際に開いて試せます。前�
 プロジェクト側に必要だった[小さな修正](../../bench/oss/README.md#project-patches-applied-for-both-tools)も一緒に置いています。
 自分のプロジェクトで試すには、[Storybook からの移行](./migration.md)をご覧ください。
 
-<!-- translated from: 3f86cb81ab48 -->
+<!-- translated from: cf9c49975a48 -->
