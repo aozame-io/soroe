@@ -14,6 +14,8 @@ export type Overrides = {
   args?: Args;
   /** Args from the URL, not yet in the types of the story's args. */
   urlArgs?: Args;
+  /** `false`: the story opens as it is before its play function, which waits for the user. */
+  autoplay?: boolean;
 };
 
 /** Words found by the search on docs page `id`, under a heading or a prop's name (or neither). */
@@ -36,7 +38,7 @@ export type ToPreview =
   | { type: 'setGlobals'; globals: Globals }
   /** The UI was switched to light or dark. */
   | { type: 'setColorMode'; mode: ColorMode }
-  | { type: 'rerun' }
+  | { type: 'rerun'; autoplay?: boolean }
   /** The dev server has a new index. */
   | { type: 'indexChanged' }
   /** Interactions debugger: go to start / back one / next one / to the end / to interaction `index`. */

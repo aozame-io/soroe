@@ -10,6 +10,7 @@ import {
   PanelLeftIcon,
   PanelRightIcon,
   PencilIcon,
+  PlayIcon,
   ReloadIcon,
 } from '#icons';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
@@ -19,6 +20,7 @@ import { Badge, Icon, Tool, ToolButton, ToolSeparator } from '#ui/jsx';
 import { THEME_GLOBAL } from '../../addons/themes/shared';
 import { t } from '../i18n';
 import type { App } from './app';
+import { isHeld, remount, runInteractions } from './autoplay';
 import { toggleCompare } from './compare';
 import { canCompare, source } from './compareSource';
 import { isLanguageGlobal } from './componentSettings';
@@ -106,12 +108,22 @@ function endItems(app: App): Item[] {
           />,
         )
       : []),
+    ...(isHeld() && !docs
+      ? core(
+          'play',
+          <ToolButton
+            icon={<PlayIcon />}
+            label={t('Run interactions')}
+            onClick={() => runInteractions(app)}
+          />,
+        )
+      : []),
     ...core(
       'remount',
       <ToolButton
         icon={<ReloadIcon />}
         label={`${t('Remount component')} [${shortcutLabel('remount')}]`}
-        onClick={() => app.post({ type: 'rerun' })}
+        onClick={() => remount(app)}
       />,
     ),
     ...core(

@@ -122,7 +122,7 @@ describe('play', () => {
     expect(posts.at(-1)).toMatchObject({ status: 'paused' });
     expect(session.control('next')).toBeUndefined();
     await flush();
-    expect(session.control('back')).toBe(2);
+    expect(session.control('back')).toEqual({ pauseAt: 2 });
     await paused;
     const again = session.start(
       's',
@@ -134,7 +134,7 @@ describe('play', () => {
       1,
     );
     await flush();
-    expect(session.control('goto', -3)).toBe(0);
+    expect(session.control('goto', -3)).toEqual({ pauseAt: 0 });
     await again;
     const failing = session.start(
       'f',
@@ -156,7 +156,7 @@ describe('play', () => {
       0,
     );
     await flush();
-    expect(session.control('start')).toBe(0);
+    expect(session.control('start')).toEqual({ pauseAt: 0 });
     await last;
     const ended = session.start(
       's',
