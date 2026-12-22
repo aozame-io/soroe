@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource preact */
 /**
  * Preact renderer. Stories write JSX with `jsxImportSource: "preact"`

@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 /**
  * The Next.js framework's preview annotations (loaded through ./preset.ts before the project's
  * addons and preview, as Storybook's framework annotations are), after Storybook's

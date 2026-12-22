@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 /** `next/dynamic`: `React.lazy` + `Suspense`, with the `loading` component as the fallback. */
 import { createElement, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 

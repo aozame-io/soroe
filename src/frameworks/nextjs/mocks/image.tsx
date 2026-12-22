@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 /* oxlint-disable react/only-export-components -- next/image と同じ形（Image と getImageProps）を 1 つのモジュールから出す */
 /**
  * `next/image` for the catalog: a plain `<img>` (no optimization server).
