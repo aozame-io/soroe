@@ -45,3 +45,5 @@ export {
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { Skeleton, type SkeletonProps } from './lib/skeleton';
 export { Toast, type ToastProps } from './lib/toast';
+export { ConfirmDialog, Drawer, type ConfirmDialogProps, type DrawerProps } from './lib/modals';
+export { Popover, Tooltip, type PopoverProps, type TooltipProps } from './lib/overlay';

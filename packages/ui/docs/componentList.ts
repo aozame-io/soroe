@@ -69,10 +69,10 @@ export const GROUPS: Record<string, Planned[]> = {
   '4. 重ねて出す': [
     { title: 'ダイアログ', have: 'Dialog', aria: 'Modal', mantine: 'Modal' },
     { title: 'メニュー', have: 'Menu', aria: 'Menu', mantine: 'Menu' },
-    { title: '言葉の補足', aria: 'Tooltip', mantine: 'Tooltip' },
-    { title: 'ボタンの横の小さい面', aria: 'Popover', mantine: 'Popover' },
-    { title: '端から出る面', aria: 'Sheet', mantine: 'Drawer' },
-    { title: '確認のダイアログ', aria: 'Modal', mantine: 'Modals manager' },
+    { title: '言葉の補足', have: 'Tooltip', aria: 'Tooltip', mantine: 'Tooltip' },
+    { title: 'ボタンの横の小さい面', have: 'Popover', aria: 'Popover', mantine: 'Popover' },
+    { title: '端から出る面', have: 'Drawer', aria: 'Sheet', mantine: 'Drawer' },
+    { title: '確認のダイアログ', have: 'ConfirmDialog', aria: 'Modal', mantine: 'Modals manager' },
   ],
   '5. 並べて見せる': [
     { title: '並べる', have: 'Stack', aria: 'Group', mantine: 'Stack / Group / Flex' },
