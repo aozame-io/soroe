@@ -2,8 +2,11 @@ import { jsx, render } from '#preact';
 
 import type { App } from './app';
 import { BottomBar } from './bottomBar';
+import { renderCompare } from './compare';
 import { PanelTools } from './panelTools';
+import { refreshSettings } from './settings';
 import { Toolbar } from './toolbar';
+import { askForToolbar } from './toolbarOnce';
 import { bottomBar, panelTools, toolbar } from './ui';
 
 /** What an addon's button keeps when the addon makes it anew. */
@@ -22,7 +25,7 @@ function labelTools(): void {
 }
 
 /** Draws the toolbar, the buttons at the end of the panel's tabs and the bar at the bottom. */
-export function renderToolbar(app: App): void {
+function draw(app: App): void {
   const before = document.activeElement;
   const focused = toolOf(before);
   render(jsx(Toolbar, { app }), toolbar);
@@ -34,4 +37,13 @@ export function renderToolbar(app: App): void {
       ?.focus({ preventScroll: true });
   render(jsx(PanelTools, { app }), panelTools);
   render(jsx(BottomBar, { app }), bottomBar);
+}
+
+/** The toolbar and what shows the same choices: the comparison and the settings page. */
+export function renderToolbar(app: App): void {
+  askForToolbar(() => {
+    draw(app);
+    renderCompare(app);
+    refreshSettings();
+  });
 }
