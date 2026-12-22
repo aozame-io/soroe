@@ -2,7 +2,7 @@
   flex: none;
   fill: none;
   stroke: currentcolor;
-  stroke-width: 1.3;
+  stroke-width: var(--soroe-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

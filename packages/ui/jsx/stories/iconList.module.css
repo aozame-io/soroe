@@ -48,3 +48,22 @@
   font-size: var(--soroe-space-2xl);
   line-height: 1;
 }
+
+.theme {
+  font-size: var(--soroe-text-2xl);
+}
+
+.theme.is-thin {
+  /* stylelint-disable-next-line soroe/known-tokens -- テーマでの変え方の見本 */
+  --soroe-icon-stroke: 1;
+}
+
+.theme.is-normal {
+  /* stylelint-disable-next-line soroe/known-tokens -- テーマでの変え方の見本 */
+  --soroe-icon-stroke: 1.3;
+}
+
+.theme.is-thick {
+  /* stylelint-disable-next-line soroe/known-tokens -- テーマでの変え方の見本 */
+  --soroe-icon-stroke: 1.8;
+}
