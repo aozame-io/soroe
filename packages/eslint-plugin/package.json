@@ -1,6 +1,6 @@
 {
   "name": "@soroe/eslint-plugin",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Lint rules for Soroe story files (Component Story Format). The same rules as eslint-plugin-storybook, for ESLint, oxlint and bun lint.",
   "keywords": [
     "eslint",

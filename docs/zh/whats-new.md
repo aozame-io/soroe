@@ -1,6 +1,6 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本，标有“0.1.0-alpha.1 之后新增”的章节则需要更新的版本。0.1.0-alpha.1 是
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本，标有“0.1.0-alpha.1 之后新增”的章节需要 0.1.0-alpha.2 或更高版本。这两个版本都是
 [预发布版本](./get-started/install.md#pre-releases)：普通安装得到的仍是 0.0.2，因此请用标签来安装：
 
 ```sh
@@ -24,9 +24,9 @@ npm view @soroe/soroe dist-tags
 - [私有目录](./sharing/composition.md#private-catalogs)，侧边栏中有登录按钮
 - [RTL 插件](./addons/bundled/rtl.md)，对应 `storybook-addon-rtl`
 
-## 0.1.0-alpha.1 之后 {#after-010-alpha1}
+## 0.1.0-alpha.2 {#010-alpha2}
 
-npm 上尚未提供：
+自 0.1.0-alpha.1 以来新增：
 
 - 侧边栏中的[测试小组件](./writing-tests/index.md#the-testing-widget)：运行所有故事或某一行的测试，支持监听模式和覆盖率
 - 开发服务器运行时新增的故事文件无需重启即可打开
@@ -82,4 +82,4 @@ npm 上尚未提供：
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 69dbe8ffb20e -->
+<!-- translated from: 47b7ce50af4b -->
