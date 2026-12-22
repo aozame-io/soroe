@@ -108,7 +108,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
 
   test('styled, css, keyframes, Global, ThemeProvider and withTheme', async () => {
     const t = await import('../src/compat/theming');
-    const { serialize } = await import('../src/compat/styled');
+    const { serialize } = await import('../src/compat/cssText');
     const spin = t.keyframes`from { rotate: 0deg } to { rotate: 360deg }`;
     expect(spin).toMatch(/^wck-/u);
     const shared = t.css({ margin: 0, zIndex: 2, lineHeight: 1.5 });

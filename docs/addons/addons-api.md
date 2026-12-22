@@ -74,13 +74,19 @@ also colour the row. `experimental_getStatusStore(typeId)` returns a store for o
 addon's id): `set`, `unset(storyIds?)`, `getAll`, `onAllStatusChange` and `onSelect`. Setting a status
 with another type id throws. `experimental_useStatusStore(selector?)` reads them in a `render`
 function, and `internal_fullStatusStore` holds every type. The preview has the same store:
-`experimental_getStatusStore` from `@soroe/soroe/preview-api`. Changes in either one reach the other.
+`experimental_getStatusStore` from `@soroe/soroe/preview-api`. So has the dev server, from
+`@soroe/soroe/core-server`, for the [server part of an addon](./writing-presets.md#running-in-the-dev-server).
+Changes in any of them reach the others.
 
 The values are `status-value:` + `pending`, `success`, `new`, `modified`, `affected`, `reviewing`,
 `warning`, `error` or `unknown`. The filter panel lists `new`, `modified` and `related` (`affected`)
 while statuses of the `storybook/change-detection` type exist, and `reviewing` while a story has one.
 `api.addStatusFilters(values, excluded)`, `removeStatusFilters`, `setAllStatusFilters` and
 `resetStatusFilters` change the filters. The URL keeps them as `statuses=new;!related`.
+
+While a story has an error or a warning, the dev server's sidebar has a bar at the bottom with a button
+for each: it counts them and shows only their stories. Its last button removes the statuses, as
+`api.clearStatuses()` does; those of change detection and reviews stay.
 
 ```ts file=addons/lint-status/manager.ts
 import { addons, experimental_getStatusStore } from '@soroe/soroe/manager';

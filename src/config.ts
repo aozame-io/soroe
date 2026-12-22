@@ -22,6 +22,7 @@ import { toRefConfigs, toRefs, type Ref } from './refs';
 import { resolveStaticDirs, type StaticDir } from './staticDirs';
 import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
+import { mcpEndpoint } from './tools/mcpHttp';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
 import { toVisualSettings, type VisualSettings } from './visualSettings';
 
@@ -88,6 +89,8 @@ export type ResolvedConfig = {
   indexers: IndexerHook[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
+  /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
+  mcpEndpoint: string;
   /** `test --coverage` file filter: `@storybook/addon-coverage`'s `options.istanbul`. */
   coverage: CoverageFilter;
   /** Defaults for the visual tests of every story (`parameters.visual` overrides them). */
@@ -241,6 +244,7 @@ export async function loadConfig(
     ],
     // As in Storybook, a catalog built for tests composes nothing
     refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
+    mcpEndpoint: mcpEndpoint(user.addons ?? []),
     coverage: coverageOptions(user.addons ?? []),
     visual: toVisualSettings(user.visual),
     visualDir: abs(user.visual?.dir ?? '__visual__'),

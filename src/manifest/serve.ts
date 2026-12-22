@@ -5,12 +5,13 @@
  */
 import type { ResolvedConfig } from '../config';
 import { mcpResponse } from '../tools/mcp';
+import { refusal } from '../tools/mcpHttp';
 import { toolSources } from '../tools/sources';
 import type { StoryIndex } from '../types';
 import { buildManifests, type ManifestFiles } from './files';
 
 export type ManifestRoutes = {
-  /** The response for `pathname`, or undefined when it is not a manifest file or `/mcp`. */
+  /** The response for `pathname`, or undefined when it is not a manifest file or the MCP endpoint. */
   respond: (req: Request, pathname: string) => Promise<Response | undefined>;
   /** Files changed: the next request makes the manifests again. */
   invalidate: () => void;
@@ -21,6 +22,8 @@ export function manifestRoutes(
     config: ResolvedConfig;
     index: StoryIndex;
     ready?: Promise<unknown> | undefined;
+    /** The name the server listens on (`--host`). */
+    host?: string | undefined;
   },
 ): ManifestRoutes {
   let files: Promise<ManifestFiles> | undefined;
@@ -34,7 +37,9 @@ export function manifestRoutes(
   };
   return {
     async respond(req, pathname) {
-      if (pathname === '/mcp') {
+      if (pathname === current().config.mcpEndpoint) {
+        const refused = refusal(req, current().host);
+        if (refused !== undefined) return refused;
         sources ??= toolSources(async () => {
           await current().ready;
           const { config, index } = current();

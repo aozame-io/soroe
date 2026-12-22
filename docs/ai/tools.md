@@ -107,6 +107,20 @@ bunx soroe tools inspect a11y-tree --storyId patterns-loginform--invalid-submit
 bunx soroe tools inspect screenshot --storyId components-button--primary --viewport 375x667
 ```
 
+## Composed catalogs
+
+When the catalog [composes others](../sharing/composition.md), `docs list` lists each one under its title
+and id; this catalog is `local`. `docs show` and `docs show-story` take `--storybookId <id>` to read
+from one of them (the name is Storybook's, for the same instructions to work):
+
+```sh
+bunx soroe tools docs show --id button --storybookId design
+```
+
+Without it they read `local`. An id that `local` lacks and exactly one other catalog has is shown from
+there, with a note. The tools read the [manifests](./manifests.md) that the other catalog publishes, so
+one built without them, or that needs a login, is named with the reason instead.
+
 ## Options
 
 | Option                    | What it does                                                                                             |
@@ -124,8 +138,6 @@ arguments that take a string (`--id 123` is the id `"123"`).
 
 The dev server's [MCP endpoint](./mcp.md) has the same tools. The [agent skills](./skills.md)
 tell agents when to run these tools.
-
-**Not yet supported:** composed catalogs (`refs`) are not listed.
 
 **Differs from Storybook:** there is no `--attach` option: the tools always read
 the project themselves (`--port` only says where the dev server runs).

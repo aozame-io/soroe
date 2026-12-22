@@ -15,7 +15,13 @@ import { reviewToolset } from './review';
 import { toolSources } from './sources';
 import { storiesToolset } from './stories';
 import { testToolset } from './testRun';
-import { argProblems, type Tool, type ToolContext, type Toolset } from './toolset';
+import {
+  argProblems,
+  withComposedArgs,
+  type Tool,
+  type ToolContext,
+  type Toolset,
+} from './toolset';
 
 const TOOLSETS: Toolset[] = [
   storiesToolset,
@@ -157,7 +163,9 @@ function toolsetHelp(set: Toolset): string {
       '',
       `  ${set.id} ${t.name}`,
       '',
-      ...[t.description(ref), '', ...argLines(t)].map((l) => (l === '' ? l : `    ${l}`)),
+      ...[t.description(ref), '', ...argLines(withComposedArgs(t))].map((l) =>
+        l === '' ? l : `    ${l}`,
+      ),
     ]),
   ].join('\n');
 }
@@ -186,14 +194,15 @@ async function dispatch(p: Parsed): Promise<Outcome> {
     };
   }
   if (toolName === undefined) return { code: 0, text: toolsetHelp(set) };
-  const tool = set.tools.find((t) => t.name === toolName);
-  if (tool === undefined) {
+  const named = set.tools.find((t) => t.name === toolName);
+  if (named === undefined) {
     const known = set.tools.map((t) => `- \`${t.name}\``).join('\n');
     return {
       code: 1,
       text: `Unknown tool \`${toolName}\`. The \`${set.id}\` toolset provides:\n\n${known}\n\nRun \`${COMMAND} ${set.id}\` for their descriptions.`,
     };
   }
+  const tool = withComposedArgs(named);
   if (p.help) return { code: 0, text: toolHelp(set, tool) };
   const path = ref(set.id, tool.name);
   if (rest.length > 0 && tool.positional === undefined)
@@ -229,6 +238,7 @@ async function dispatch(p: Parsed): Promise<Outcome> {
     ref,
     call: (s, t, a) =>
       `${ref(s, t)}${Object.entries(a)
+        .filter(([, v]) => v !== undefined)
         .map(([k, v]) => ` --${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
         .join('')}`,
     transport: 'cli',

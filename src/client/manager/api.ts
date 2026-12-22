@@ -12,6 +12,7 @@ import { resolveStoryId } from '../../storyLinks';
 import type { Args, Globals } from '../../types';
 import type { App } from './app';
 import { managerContext } from './context';
+import { sendToServer } from './devServer';
 import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
 import { applyLayout, shownParts, togglePanelPosition, toggleToolbar } from './layout';
@@ -21,7 +22,7 @@ import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from '.
 import { closeSettings, openSettings } from './settings';
 import { shortcutKeys } from './shortcuts';
 import { state, store } from './state';
-import { connectStatuses } from './statusApi';
+import { clearStatuses, connectStatuses } from './statusApi';
 import { statusFilterApi } from './statuses';
 import { loadAddons, routerData, type API, type Channel, type Listener } from './storybookApi';
 import { notify } from './ui';
@@ -131,6 +132,7 @@ function createApi(app: App, ops: Ops = app): API {
       syncUrl();
       app.renderSidebar();
     }),
+    clearStatuses,
     getCurrentStoryData: () => {
       const entry =
         state.selectedId === undefined ? undefined : state.index.entries[state.selectedId];
@@ -268,11 +270,14 @@ export function startAddons(app: App): void {
   const reg = registry();
   reg.send = (event, args) => {
     app.post({ type: 'addonEvent', event, args });
+    sendToServer(event, args);
   };
   const api = createApi(app);
   reg.refresh = api.refresh;
   reg.receive = (event, args) => {
-    if (!handleCoreEvent(api, app, event, args[0])) dispatchEvent(event, args);
+    if (handleCoreEvent(api, app, event, args[0])) return;
+    sendToServer(event, args);
+    dispatchEvent(event, args);
   };
   setStateReader(() => ({
     ...routerData({ storyId: state.selectedId, viewMode: state.viewMode }),

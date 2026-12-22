@@ -73,6 +73,10 @@ export type TagBadgesOptions = { compactSidebar?: boolean; legacyTagIntersection
 
 export const KEY = 'tagBadges';
 export const OPTIONS_KEY = 'tagBadgesOptions';
+export const ADDON_ID = 'storybook/addon-tag-badges';
+/** An MDX page asks the manager, which has the config, for the badges of some tags. */
+export const BADGES_REQUEST = `${ADDON_ID}/requestMdxBadgeRender`;
+export const BADGES_RESPONSE = `${ADDON_ID}/mdxBadgeRenderResponse`;
 
 export function getTagParts(tag: string): { prefix: string; suffix: string | null } {
   const [prefix = '', ...rest] = tag.split(':');
@@ -158,7 +162,7 @@ export const defaultConfig: TagBadgeParameters = [
   versionBadge,
 ];
 
-const DISPLAY_DEFAULTS = {
+export const DISPLAY_DEFAULTS = {
   mdx: ['story', 'component'],
   sidebar: [
     { type: 'story', skipInherited: true },
@@ -215,12 +219,15 @@ export type ShownBadge = { tag: string; badge: Badge };
 export function badgesFor(
   configs: TagBadgeParameters,
   context: BadgeContext,
-  entry: BadgeEntry,
+  entry: Pick<BadgeEntry, 'type' | 'tags'> & Partial<BadgeEntry>,
   parent?: BadgeEntry,
 ): ShownBadge[] {
   const seen = new Set<string>();
   const out: ShownBadge[] = [];
   let shownAbove: Set<string> | undefined;
+  const { id, name } = entry;
+  // An MDX page only sends the tags: a badge function then gets no entry
+  const known = id === undefined || name === undefined ? undefined : { ...entry, id, name };
   const parentShows = (tag: string): boolean => {
     if (parent === undefined || parent.type === 'root' || !parent.tags.includes(tag)) return false;
     shownAbove ??= new Set(badgesFor(configs, context, parent).map((b) => b.tag));
@@ -233,7 +240,7 @@ export function badgesFor(
       if (seen.has(tag)) continue;
       if (decision === 'skip-inherited' && parentShows(tag)) continue;
       seen.add(tag);
-      out.push({ tag, badge: badgeOf(config, tag, context, entry) });
+      out.push({ tag, badge: badgeOf(config, tag, context, known) });
     }
   }
   return out;
@@ -289,11 +296,4 @@ export function styleText(style: BadgeStyle): string {
     });
   if (borderColor !== undefined) decls.push(`box-shadow:inset 0 0 0 1px ${String(borderColor)}`);
   return decls.join(';');
-}
-
-/** Plain text of a tooltip. */
-export function tooltipText(tooltip: Badge['tooltip']): string | undefined {
-  if (tooltip === undefined || typeof tooltip === 'string') return tooltip;
-  const text = [tooltip.title, tooltip.desc].filter((s) => s !== undefined && s !== '').join('\n');
-  return text === '' ? undefined : text;
 }

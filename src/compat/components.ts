@@ -5,13 +5,17 @@
  */
 import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 
-type Children = { children?: ReactNode | undefined };
+import type { Styled, WithChildren } from './componentsBox';
+
+export { ActionBar, Bar, Placeholder, ScrollArea, TabsView } from './componentsBox';
+export type { ActionItem, BarProps, TabProps, TabsViewProps } from './componentsBox';
+
 type Click = { onClick?: ((event: unknown) => void) | undefined };
 
 const cls = (...names: (string | false | undefined)[]): string =>
   names.filter((n) => typeof n === 'string' && n !== '').join(' ');
 
-export type ButtonProps = Children &
+export type ButtonProps = WithChildren &
   Click & {
     ariaLabel?: string | false | undefined;
     tooltip?: string | undefined;
@@ -61,7 +65,7 @@ export const ToggleButton = Button;
 export type SelectOption = { title: string; value: string; icon?: ReactNode | undefined };
 
 export function Select(
-  p: Children & {
+  p: WithChildren & {
     options: SelectOption[];
     defaultOptions?: string | string[] | undefined;
     onSelect?: ((value: string) => void) | undefined;
@@ -98,22 +102,21 @@ export function Select(
 export function AddonPanel({
   active,
   children,
-}: Children & { active?: boolean | undefined }): ReactNode {
+}: WithChildren & { active?: boolean | undefined }): ReactNode {
   return active === false
     ? null
     : createElement('div', { className: 'soroe-addon-panel' }, children);
 }
 
-export function Badge({ children, status }: Children & { status?: string | undefined }): ReactNode {
+export function Badge({
+  children,
+  status,
+}: WithChildren & { status?: string | undefined }): ReactNode {
   return createElement(
     'span',
     { className: cls('soroe-badge', status !== undefined && status !== '' && `is-${status}`) },
     children,
   );
-}
-
-export function Placeholder({ children }: Children): ReactNode {
-  return createElement('div', { className: 'soroe-empty' }, children);
 }
 
 export function Separator(): ReactNode {
@@ -122,32 +125,26 @@ export function Separator(): ReactNode {
 
 export function Spaced({
   children,
-}: Children & { row?: boolean | undefined; col?: number | undefined }): ReactNode {
+}: WithChildren & { row?: boolean | undefined; col?: number | undefined }): ReactNode {
   return createElement('div', { className: 'soroe-spaced' }, children);
 }
 
-export function Bar({ children }: Children & { border?: boolean | undefined }): ReactNode {
-  return createElement('div', { className: 'soroe-addon-bar' }, children);
-}
-
-export function ScrollArea({
-  children,
-}: Children & { vertical?: boolean | undefined; horizontal?: boolean | undefined }) {
-  return createElement('div', { className: 'soroe-scroll' }, children);
-}
-
 export function Link(
-  p: Children &
+  p: WithChildren &
+    Styled &
     Click & {
       href?: string | undefined;
       target?: string | undefined;
+      rel?: string | undefined;
       withArrow?: boolean | undefined;
     },
 ): ReactNode {
+  const { href, target, rel, onClick, style } = p;
   return createElement(
     'a',
-    { className: 'soroe-a', href: p.href, target: p.target, onClick: p.onClick },
+    { className: cls('soroe-a', p.className), href, target, rel, onClick, style },
     p.children,
+    p.withArrow === true ? ' ›' : null,
   );
 }
 
@@ -189,7 +186,7 @@ type TooltipContent = ReactNode | ((api: { onHide: () => void }) => ReactNode);
 
 /** Opens `tooltip` under its children on click (a `<details>` menu, like the built-in tools). */
 export function WithTooltip(
-  p: Children & {
+  p: WithChildren & {
     tooltip: TooltipContent;
     closeOnOutsideClick?: boolean | undefined;
     trigger?: string | undefined;
@@ -227,18 +224,18 @@ export function TabButton(p: ButtonProps): ReactNode {
 }
 
 /** Plain headings and text, as `storybook/internal/components` re-exports them. */
-export function H1({ children }: Children): ReactNode {
+export function H1({ children }: WithChildren): ReactNode {
   return createElement('h1', null, children);
 }
-export function H2({ children }: Children): ReactNode {
+export function H2({ children }: WithChildren): ReactNode {
   return createElement('h2', null, children);
 }
-export function H3({ children }: Children): ReactNode {
+export function H3({ children }: WithChildren): ReactNode {
   return createElement('h3', null, children);
 }
-export function P({ children }: Children): ReactNode {
+export function P({ children }: WithChildren): ReactNode {
   return createElement('p', null, children);
 }
-export function Code({ children }: Children): ReactNode {
+export function Code({ children }: WithChildren): ReactNode {
   return createElement('code', { className: 'soroe-code' }, children);
 }
