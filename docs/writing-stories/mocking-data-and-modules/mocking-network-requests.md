@@ -1,5 +1,8 @@
 # Mocking network requests
 
+_The bundled addon was added after 0.0.2 ([what's new](../../whats-new.md)). With 0.0.2, follow
+[its own page](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)._
+
 For components that fetch their own data, answer the requests in the story instead of changing the
 component. Soroe uses the real [Mock Service Worker](https://mswjs.io/) (MSW, 2.8 or later, or 3), through
 a bundled addon with the same API as

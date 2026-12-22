@@ -301,6 +301,11 @@ description = "docs/ のコードサンプルを型チェックし、ページ�
 depends = ["setup"]
 run = "bun scripts/docsSnippets.ts"
 
+[tasks."docs:screenshots"]
+description = "README と docs/ の画面（docs/images/*.png）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする）"
+depends = ["setup"]
+run = "bun scripts/screenshots.ts"
+
 [tasks."test:docs"]
 description = "docs/ のコードサンプルを型チェック・ビルドし、ヘッドレス Chrome で全ストーリーの描画・play・a11y と、単体テストのサンプル（bun test）まで回す"
 depends = ["setup"]

@@ -27,6 +27,8 @@ CSS Modules (`*.module.css`, `*.module.scss`) work: the default import is the ma
 
 ## Sass
 
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
 `.scss` and `.sass` files are compiled with the project's own compiler, on the dev server and in
 builds:
 
@@ -38,6 +40,8 @@ bun add -d sass          # or sass-embedded
 of `tsconfig.json`. A change to a partial updates the canvas without a reload.
 
 ## PostCSS
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 A PostCSS config is used when the project has one, as in Storybook with Vite: `postcss.config.js` (or
 `.mjs`, `.cjs`, `.ts`...), `.postcssrc` (JSON or YAML) or `postcss` in `package.json`, in the project folder

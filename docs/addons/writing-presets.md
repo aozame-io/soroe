@@ -50,6 +50,8 @@ bundler plugins go in `bunfig.toml`.
 
 ## Running in the dev server
 
+_Added after 0.0.2 ([what's new](../whats-new.md))._
+
 `experimental_serverChannel(channel, options)` runs once when `soroe dev` starts, as in Storybook.
 `channel` has `on`, `once`, `off` and `emit`: events that the addon emits in the catalog UI arrive here,
 and events emitted here arrive in the UI and the canvas. Return the channel. Built catalogs have no
@@ -98,6 +100,8 @@ addons.register('acme/lint', (api) => {
 Only pages that the dev server itself served can send events to it.
 
 ## Indexing other story formats
+
+_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 `experimental_indexers(existing, options)` returns the list of indexers, as in Storybook. It runs
 before the one of the project's config. See

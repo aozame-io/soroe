@@ -1,0 +1,128 @@
+/**
+ * README と docs/ に載せるカタログの画面を撮り直す（`mise run docs:screenshots`）。
+ *
+ * 例のカタログを静的にビルドして配信し、ヘッドレス Chrome で docs/images/*.png に書き出す。
+ * 静的ビルドで撮るのは、dev だけの表示（git の変更の印など）が手元の状態しだいで写り込むのを防ぐため。
+ * OS とフォントで画素が変わるので CI では回さない。UI の見た目を変えたら手で撮り直してコミットする。
+ * 使い方: bun scripts/screenshots.ts [撮る画像の名前...]（省くと全部）
+ */
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import { chromium, type Browser, type Page } from '@playwright/test';
+
+type Shot = {
+  /** docs/images/<name>.png */
+  name: string;
+  /** カタログの URL の `?` より後ろ */
+  query: string;
+  colorScheme?: 'light' | 'dark';
+  /** 開くアドオンパネルのタブ */
+  panel?: string;
+  /** 撮る前に出そろうのを待つ文字（パネルの中） */
+  waitFor?: string;
+};
+
+/** 撮るカタログ（実アプリ風の例） */
+const EXAMPLE = 'examples/apps/react';
+
+const DASHBOARD = 'path=/story/pages-dashboard--default';
+
+const SHOTS: Shot[] = [
+  { name: 'overview-light', query: DASHBOARD },
+  {
+    name: 'overview-dark',
+    query: `${DASHBOARD}&globals=theme:dark`,
+    colorScheme: 'dark',
+  },
+  {
+    name: 'controls',
+    query: 'path=/story/components-button--primary',
+    panel: 'Controls',
+  },
+  {
+    name: 'interactions',
+    query: 'path=/story/forms-loginform--shows-validation-errors',
+    panel: 'Interactions',
+    waitFor: 'Pass',
+  },
+  {
+    name: 'accessibility',
+    query: 'path=/story/components-textfield--default&args=label:;placeholder:',
+    panel: 'Accessibility',
+    waitFor: 'Form elements must have labels',
+  },
+  { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
+];
+
+const root = resolve(import.meta.dir, '..');
+const only = process.argv.slice(2);
+const shots = only.length === 0 ? SHOTS : SHOTS.filter((s) => only.includes(s.name));
+if (shots.length === 0) {
+  console.error(`撮れる画像: ${SHOTS.map((s) => s.name).join(', ')}`);
+  process.exit(2);
+}
+
+/** 描画と、フォント・画像の読み込みまで済むのを待つ。 */
+async function settle(page: Page, shot: Shot): Promise<void> {
+  const preview = page.frameLocator('iframe.soroe-iframe');
+  await preview.locator('#storybook-root:not(:empty), #docs-root:not([hidden])').first().waitFor();
+  if (shot.panel !== undefined) {
+    await page.getByRole('tab', { name: shot.panel }).click();
+  }
+  if (shot.waitFor !== undefined) {
+    await page.locator('.soroe-panel-body').getByText(shot.waitFor).first().waitFor();
+  }
+  await page.waitForLoadState('networkidle');
+  // play が動かしたスクロールとフォーカスを戻す
+  await preview.locator('body').evaluate((body) => {
+    const { activeElement } = body.ownerDocument;
+    if (activeElement instanceof HTMLElement) activeElement.blur();
+    body.ownerDocument.defaultView?.scrollTo(0, 0);
+  });
+}
+
+async function take(browser: Browser, base: string, shot: Shot): Promise<void> {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 2,
+    colorScheme: shot.colorScheme ?? 'light',
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(10_000);
+  await page.goto(`${base}/?${shot.query}`);
+  await settle(page, shot);
+  const path = join(root, 'docs/images', `${shot.name}.png`);
+  await page.screenshot({ path, animations: 'disabled' });
+  await page.close();
+  console.log(`docs/images/${shot.name}.png`);
+}
+
+/** ビルドしたカタログを空いているポートで配る。 */
+function serve(dir: string): Bun.Server<undefined> {
+  return Bun.serve({
+    port: 0,
+    async fetch(request) {
+      const { pathname } = new URL(request.url);
+      const file = Bun.file(join(dir, pathname === '/' ? 'index.html' : pathname));
+      return (await file.exists()) ? new Response(file) : new Response(null, { status: 404 });
+    },
+  });
+}
+
+const work = await mkdtemp(join(tmpdir(), 'soroe-screenshots-'));
+const chrome = process.env['BUN_CHROME_PATH'];
+const browser = await chromium.launch(
+  chrome === undefined || chrome === '' ? {} : { executablePath: chrome },
+);
+try {
+  await Bun.$`bun src/cli.ts build --cwd ${EXAMPLE} -o ${work}`.cwd(root).quiet();
+  const server = serve(work);
+  /* oxlint-disable no-await-in-loop -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
+  for (const shot of shots) await take(browser, `http://localhost:${String(server.port)}`, shot);
+  await server.stop(true);
+} finally {
+  await browser.close();
+  await rm(work, { recursive: true, force: true });
+}
