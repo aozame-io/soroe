@@ -32,6 +32,7 @@ soroe <command> [options]
 | `--https`                    | `dev`、`preview` | HTTPS で配信する。`--ssl-cert <file>` と `--ssl-key <file>`（必要なら `--ssl-ca <file>`）を付ける |
 | `--docs`                     | `dev`、`build`   | サイドバーにドキュメントページだけを出す（`docs.docsMode`）                                       |
 | `--preview-only`             | `dev`、`build`   | カタログの UI 無しでキャンバスだけにする（[下記](#preview-only)）                                 |
+| `--compare <url>`            | `dev`、`build`   | ストーリーを、このアドレスのカタログと変更前後で比べる（[変更前後の比較](../sharing/compare.md)） |
 | `--test`                     | `build`          | ドキュメントページと docgen を省く。テストだけに使うカタログ向け（設定の `build.test`）           |
 | `--check`                    | `build`          | カタログをビルドできるかだけを確かめ、出力は書かない（[下記](#check-the-build)）                  |
 | `--ci`                       | `dev`、`preview` | CI モード。ブラウザーを決して開かない                                                             |
@@ -127,4 +128,4 @@ bunx soroe build --check
 インストールを更新・修復するコマンド（`upgrade`、`migrate`、`automigrate`、`doctor`、`add`、`remove`、`info`）に
 対応するものはありません。
 
-<!-- translated from: 1c4859c249dc -->
+<!-- translated from: 72b36d0fa868 -->

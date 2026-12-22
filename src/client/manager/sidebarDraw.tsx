@@ -1,12 +1,11 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Puts the sidebar tree on the page. */
-import { render } from '#preact';
+import { render, type ComponentChildren } from '#preact';
 
 import { Sidebar, type SidebarProps } from './sidebar';
 import type { SidebarRows } from './sidebarRow';
 import type { TreeNode } from './sidebarTree';
-import { Dom } from './view';
 
 export type { SidebarProps } from './sidebar';
 
@@ -47,7 +46,7 @@ function changedSince(before: Drawn, p: SidebarProps): Set<TreeNode> {
 }
 
 /** Draws the tree in `body`, with `after` below it. Only the entries that changed are drawn again. */
-export function drawSidebar(body: HTMLElement, p: SidebarProps, after: Node[] = []): void {
+export function drawSidebar(body: HTMLElement, p: SidebarProps, after?: ComponentChildren): void {
   const before = last?.body === body && sameRows(last.rows, p) ? last : undefined;
   const rows = before?.rows ?? p;
   const changed = before === undefined ? new Set<TreeNode>() : changedSince(before, p);
@@ -55,10 +54,7 @@ export function drawSidebar(body: HTMLElement, p: SidebarProps, after: Node[] = 
   render(
     <>
       <Sidebar p={p} rows={rows} changed={changed} />
-      {after.map((node, i) => (
-        // oxlint-disable-next-line react/no-array-index-key -- 中身は毎回作り直した要素で、並びのほかに目印が無い
-        <Dom key={i} node={node} />
-      ))}
+      {after}
     </>,
     body,
   );

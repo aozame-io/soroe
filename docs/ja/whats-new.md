@@ -18,6 +18,12 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
+## 次のリリース {#next-release}
+
+まだ npm にはありません:
+
+- [ストーリーを変更の前後で見比べる](./sharing/compare.md)機能。スライダー、並べる、差分の 3 つの見方があります
+
 ## 0.0.3 {#003}
 
 プレリリースの [0.1.0-alpha.1](#010-alpha1)、[0.1.0-alpha.2](#010-alpha2)、[0.1.0-alpha.3](#010-alpha3) で増えたもの
@@ -117,4 +123,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 55d82b551ddb -->
+<!-- translated from: 846acdaae7dd -->

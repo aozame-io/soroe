@@ -2,7 +2,7 @@
 /** @jsxImportSource #jsx */
 import { useId, type ComponentProps, type ReactNode } from '#jsx';
 
-import { cx } from '../src/dom';
+import { checkedOf, cx } from '../src/dom';
 
 import s from '../src/field.module.css';
 
@@ -39,5 +39,52 @@ export function Switch({ children, id, ...props }: SwitchProps) {
       <span className={s['switch-track']} />
       {children}
     </label>
+  );
+}
+
+export type ChoiceProps = {
+  type: 'radio' | 'checkbox';
+  /** The label. */
+  children: ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  name?: string | undefined;
+  value?: string | undefined;
+  /** The language of the label, when it is not the UI's. */
+  lang?: string | undefined;
+};
+
+/** A radio button or a checkbox with its label. Radio buttons of one question share a `name`. */
+export function Choice({ type, children, checked, onChange, name, value, lang }: ChoiceProps) {
+  return (
+    <label className={s['option']} lang={lang}>
+      <input
+        type={type}
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={(e: { target: EventTarget | null }) => onChange(checkedOf(e))}
+      />
+      <span>{children}</span>
+    </label>
+  );
+}
+
+export type ChoicesProps = {
+  /** `radiogroup` for radio buttons, `group` for checkboxes. */
+  role?: 'group' | 'radiogroup';
+  /** The question, for screen readers. */
+  label?: string;
+  /** Next to each other instead of below. */
+  inline?: boolean;
+  children: ReactNode;
+};
+
+/** The choices of one question. */
+export function Choices({ role, label, inline = false, children }: ChoicesProps) {
+  return (
+    <div className={cx(s['options'], inline && s['is-inline'])} role={role} aria-label={label}>
+      {children}
+    </div>
   );
 }

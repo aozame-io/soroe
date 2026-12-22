@@ -181,6 +181,7 @@ async function main(args: string[]): Promise<void> {
       open: { type: 'boolean', default: false },
       'no-open': { type: 'boolean', default: false },
       'initial-path': { type: 'string' },
+      compare: { type: 'string' },
       'exact-port': { type: 'boolean', default: false },
       https: { type: 'boolean', default: false },
       'ssl-cert': { type: 'string' },
@@ -245,6 +246,7 @@ async function main(args: string[]): Promise<void> {
       test: values.test,
       previewOnly: values['preview-only'],
       configDir: values['config-dir'],
+      compare: values.compare,
     },
   });
 }

@@ -4,6 +4,7 @@ import { toggleClass } from '#ui';
 import { themeToCssVars, toTheme } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
+import { comparing } from './compareSource';
 import type { LayoutState } from './managerConfig';
 import { storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
@@ -13,7 +14,6 @@ import {
   app as root,
   canvas,
   frameWrap,
-  iframe,
   renderBrand,
   showSidebar,
   sidebar,
@@ -53,25 +53,47 @@ export function watchSystemTheme(): void {
   matchMedia(DARK).addEventListener('change', applyTheme);
 }
 
+/** The width inside the padding; unlimited where nothing is laid out. */
+function roomFor(el: HTMLElement): number {
+  const { paddingLeft, paddingRight } = getComputedStyle(el);
+  const room =
+    el.clientWidth - (Number.parseFloat(paddingLeft) || 0) - (Number.parseFloat(paddingRight) || 0);
+  return room > 0 ? room : Number.POSITIVE_INFINITY;
+}
+
 /** Sizes the canvas from `globals.viewport` + `parameters.viewport` (Storybook 9 shape). */
 export function applyViewport(): void {
   const docs = state.viewMode === 'docs';
   const globals = { ...state.globals, ...state.storyGlobals };
   const size = docs ? undefined : viewportSize(globals, state.parameters);
   toggleClass(canvas, s['is-fixed'], size !== undefined);
+  const zoom = docs ? 1 : state.zoom;
+  const side = comparing() === 'side';
+  const columns = side ? 2 : 1;
+  let scale = zoom;
+  let width: string;
+  let height: string;
   if (size === undefined) {
-    const pct = docs ? '100%' : `${100 / state.zoom}%`;
+    // Side by side, each frame keeps the width of the whole canvas and is drawn at half the size, so
+    // that media queries see the same width as without the comparison
+    scale = zoom / columns;
+    width = `${100 / zoom}%`;
+    height = `${100 / scale}%`;
     frameWrap.style.width = '';
     frameWrap.style.height = '';
-    iframe.style.width = pct;
-    iframe.style.height = pct;
   } else {
-    frameWrap.style.width = `${size.w * state.zoom}px`;
-    frameWrap.style.height = `${size.h * state.zoom}px`;
-    iframe.style.width = `${size.w}px`;
-    iframe.style.height = `${size.h}px`;
+    if (side) scale *= Math.min(1, roomFor(canvas) / (size.w * columns));
+    width = `${size.w}px`;
+    height = `${size.h}px`;
+    frameWrap.style.width = `${size.w * scale * columns}px`;
+    frameWrap.style.height = `${size.h * scale}px`;
   }
-  iframe.style.transform = state.zoom === 1 || docs ? '' : `scale(${state.zoom})`;
+  toggleClass(frameWrap, s['is-side'], side);
+  for (const frame of frameWrap.querySelectorAll('iframe')) {
+    frame.style.width = width;
+    frame.style.height = height;
+    frame.style.transform = scale === 1 ? '' : `scale(${scale})`;
+  }
 }
 
 export function setZoom(z: number): void {

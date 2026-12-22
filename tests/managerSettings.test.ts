@@ -62,15 +62,19 @@ describe('settings pages', () => {
     expect(input('Go to next landmark').getAttribute('aria-disabled')).toBe('true');
   });
 
-  test('rebinding a shortcut: type keys, leave the field to save', () => {
+  test('rebinding a shortcut: type keys, leave the field to save', async () => {
     const field = input('Toggle sidebar');
     field.dispatchEvent(new Event('focus'));
+    await flush();
     expect(field.value).toBe('');
     key('Shift', { shiftKey: true }, field);
+    await flush();
     expect(field.value).toBe('');
     key('b', { code: 'KeyB', altKey: true }, field);
+    await flush();
     expect(field.value).toBe('Alt B');
     field.dispatchEvent(new Event('blur'));
+    await flush();
     expect($$('.soroe-shortcut-mark').some((m) => m.textContent === '✓')).toBe(true);
     expect(JSON.parse(localStorage.getItem('soroe:shortcuts') ?? '{}')).toEqual({
       toggleNav: ['alt', 'B'],
@@ -80,30 +84,40 @@ describe('settings pages', () => {
     // a binding another command has is refused
     const panel = input('Toggle addons');
     panel.dispatchEvent(new Event('focus'));
+    await flush();
     key('b', { code: 'KeyB', altKey: true }, panel);
+    await flush();
     expect(panel.getAttribute('aria-invalid')).toBe('true');
     panel.dispatchEvent(new Event('blur'));
+    await flush();
     expect(panel.value).toBe('Alt A');
 
     // Backspace restores the default
     field.dispatchEvent(new Event('focus'));
+    await flush();
     key('Backspace', {}, field);
+    await flush();
     expect(api?.getShortcutKeys()['toggleNav']).toEqual(['alt', 'S']);
 
     // fixed ones ignore focus
     const f6 = input('Go to next landmark');
     f6.dispatchEvent(new Event('focus'));
+    await flush();
     expect(f6.value).toBe('F6');
   });
 
-  test('a rebound addon shortcut, and Restore defaults', () => {
+  test('a rebound addon shortcut, and Restore defaults', async () => {
     const field = input('Say hi');
     field.dispatchEvent(new Event('focus'));
+    await flush();
     key('j', { code: 'KeyJ', altKey: true, shiftKey: true }, field);
+    await flush();
     field.dispatchEvent(new Event('blur'));
+    await flush();
     key('j', { code: 'KeyJ', altKey: true, shiftKey: true });
     expect(document.body.dataset['hi']).toBe('1');
     $('#restoreDefaultsHotkeys').click();
+    await flush();
     expect(localStorage.getItem('soroe:shortcuts')).toBe('{}');
     expect(input('Say hi').value).toBe('Alt H');
   });

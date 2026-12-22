@@ -3,7 +3,7 @@ import { refIframeUrl } from '../../refs';
 import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
-import { state } from './state';
+import { COMPARE_VIEWS, state } from './state';
 import { parseStatusesParam, statusesParam } from './statuses';
 import { readTagsParam, tagsParam } from './tagFilter';
 import { customParams } from './urlParams';
@@ -62,6 +62,7 @@ export function syncUrl(replace = true): void {
     ...(tags === undefined
       ? []
       : [`tags=${encodeURIComponent(tags).replaceAll('%3B', ';').replaceAll('%24', '$')}`]),
+    ...(state.compare === undefined ? [] : [`compare=${state.compare}`]),
     ...(statuses === undefined ? [] : [`statuses=${statuses}`]),
     ...customParams(location.search),
   ].join('&')}`;
@@ -85,6 +86,7 @@ export function readUrl(): void {
   pendingUrlArgs = state.urlArgs !== undefined;
   urlGlobals = parseArgsParam(params.get('globals'));
   applyUrlGlobals();
+  state.compare = COMPARE_VIEWS.find((v) => v === params.get('compare'));
   readTagsParam(location.search);
   state.statusFilters = parseStatusesParam(params.get('statuses'));
 }

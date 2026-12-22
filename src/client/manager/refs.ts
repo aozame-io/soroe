@@ -70,7 +70,7 @@ async function fetchWith(ref: Ref, credentials: RequestCredentials): Promise<Ref
  * Without cookies first: a public catalog allows any origin (`*`), and browsers refuse that answer to
  * a request with cookies. Then with them, for a private catalog the reader has signed in to.
  */
-async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
+export async function fetchRefIndex(ref: Ref): Promise<RefAnswer> {
   const open = await fetchWith(ref, 'omit');
   if (open !== undefined && 'data' in open) return open;
   const answer = (await fetchWith(ref, 'include')) ?? open;

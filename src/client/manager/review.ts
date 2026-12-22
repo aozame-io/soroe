@@ -1,16 +1,18 @@
 /**
  * The curated review of `soroe tools review create` (Storybook 11's review): the dev server holds
- * it, the manager shows it on its page (`?path=/review/`, ./reviewPage.ts), and a story opened from
+ * it, the manager shows it on its page (`?path=/review/`, ./reviewPage.tsx), and a story opened from
  * it gets a bar to go back and step through the others. A newer review waits until the person
  * takes it; one made before files changed is marked stale.
  */
-import { button, h, icon, toggleClass, tool } from '#ui';
+import { jsx, render } from '#preact';
+import { h, icon, toggleClass } from '#ui';
 
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import type { App } from './app';
 import { addPage, showPage } from './pages';
-import { renderReviewPage, type ReviewView } from './reviewPage';
+import { ReviewBar } from './reviewBar';
+import { ReviewPage, type ReviewView } from './reviewPage';
 import { config, state } from './state';
 import { canvas, notify, sidebarHead } from './ui';
 import { syncUrl } from './url';
@@ -91,54 +93,20 @@ function renderBar(app: App): void {
   const showing = at !== undefined && state.page === undefined && at.storyId === state.selectedId;
   bar.hidden = !showing;
   if (!showing || slot === undefined) return;
-  const index = slot;
-  const entry = state.index.entries[at.storyId];
-  const step = (by: number, label: string, iconName: 'back' | 'chevron') =>
-    tool(
-      {
-        title: label,
-        'aria-label': label,
-        disabled: all[index + by] === undefined,
-        onClick: () => openSlot(app, index + by),
+  render(
+    jsx(ReviewBar, {
+      storyId: at.storyId,
+      entry: state.index.entries[at.storyId],
+      index: slot,
+      count: all.length,
+      onOpen: (index) => openSlot(app, index),
+      onBack: () => openReview(app),
+      onExit: () => {
+        slot = undefined;
+        renderBar(app);
       },
-      icon(iconName, 'l'),
-    );
-  bar.replaceChildren(
-    h(
-      'button',
-      { class: s['review-back'], onClick: () => openReview(app) },
-      icon('back', 'l'),
-      t('Back to review'),
-    ),
-    h(
-      'span',
-      { class: s['review-bar-title'] },
-      entry === undefined ? at.storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`,
-    ),
-    h(
-      'span',
-      { class: s['review-progress'], role: 'status', 'aria-label': t('Review progress') },
-      t('{i} of {n}', { i: index + 1, n: all.length }),
-      h(
-        'span',
-        { class: s['review-progress-track'] },
-        h('span', {
-          class: s['review-progress-fill'],
-          style: `width: ${String(((index + 1) / all.length) * 100)}%`,
-        }),
-      ),
-    ),
-    step(-1, t('Previous story'), 'back'),
-    step(1, t('Next story'), 'chevron'),
-    button(
-      {
-        onClick: () => {
-          slot = undefined;
-          renderBar(app);
-        },
-      },
-      t('Exit review'),
-    ),
+    }),
+    bar,
   );
 }
 
@@ -192,7 +160,7 @@ function view(app: App): ReviewView {
 export function registerReview(app: App): void {
   appRef = app;
   entryButton.title = t('Open the curated review to spot-check your changes');
-  addPage('review', REVIEW_PATH, t('Review'), () => renderReviewPage(view(app)));
+  addPage('review', REVIEW_PATH, () => jsx(ReviewPage, { view: view(app) }));
   entryButton.addEventListener('click', () => openReview(app));
   if (config.dev) void loadReview();
 }
