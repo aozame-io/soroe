@@ -12,8 +12,10 @@
  */
 import { isRecord } from './guards';
 
+export type ColorMode = 'light' | 'dark';
+
 export type ThemeVars = {
-  base: 'light' | 'dark';
+  base: ColorMode;
   colorPrimary: string;
   /** Accent of the UI: selection, active tools, focus rings, switches. */
   colorSecondary: string;

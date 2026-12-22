@@ -28,8 +28,9 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
   them, without a mark in the tree. The marks follow your edits and commits as you work.
 - **Tests** run from the [testing widget](../writing-tests/index.md#the-testing-widget) at the bottom
   (dev server only, added after 0.1.0-alpha.1).
-- The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page and the
-  layout toggles.
+- The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page, the
+  [**Language**](../configure/features-and-behavior.md#language) and
+  [**Theme**](../configure/features-and-behavior.md#theme) of the UI and of your components, and the layout toggles.
 
 ## Canvas
 

@@ -52,6 +52,7 @@ describe('settings pages', () => {
       'About',
       'Keyboard shortcuts',
       'Language',
+      'Theme',
     ]);
     expect($('.soroe-tab[aria-selected="true"]').textContent).toBe('Keyboard shortcuts');
     // every Storybook command, then the addon's
@@ -155,6 +156,7 @@ describe('settings pages', () => {
     expect($$('.soroe-settings .soroe-tab').map((t) => t.textContent)).toEqual([
       'About',
       'Language',
+      'Theme',
     ]);
     api?.closeSettings();
     setConfig({ enableShortcuts: true });
@@ -175,11 +177,21 @@ describe('sidebar menu', () => {
     return found;
   };
 
+  test('the Language and Theme entries open their pages', () => {
+    for (const title of ['Language', 'Theme']) {
+      open();
+      item(title).click();
+      expect(path()).toBe(`/settings/${title.toLowerCase()}`);
+      expect($('.soroe-settings h1').textContent).toBe(title);
+    }
+    api?.closeSettings();
+  });
+
   test('settings pages, layout toggles, navigation and addon shortcuts', () => {
     open();
     const titles = $$('.soroe-sidebar-menu .soroe-menu-title').map((t) => t.textContent);
     expect(titles.join(' | ')).toBe(
-      'About soroe | Keyboard shortcuts | Language | Show sidebar | Show toolbar | Show addons panel | ' +
+      'About soroe | Keyboard shortcuts | Language | Theme | Show sidebar | Show toolbar | Show addons panel | ' +
         'Previous component or page | Next component or page | Previous story | Next story | ' +
         'Collapse all | Say hi',
     );

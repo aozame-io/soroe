@@ -73,7 +73,13 @@ export type StorySource = { code: string; language: string };
 export type A11yMode = 'error' | 'todo' | 'off';
 
 export type ToManager =
-  | { type: 'previewReady'; globalTypes: Record<string, GlobalType>; initialGlobals: Globals }
+  | {
+      type: 'previewReady';
+      globalTypes: Record<string, GlobalType>;
+      initialGlobals: Globals;
+      /** The i18n addons' locales: code to name. */
+      locales?: Record<string, string>;
+    }
   /** Story modules were hot-updated: send the current selection again. */
   | { type: 'storiesUpdated' }
   | {

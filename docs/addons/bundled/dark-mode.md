@@ -4,7 +4,8 @@ The dark-mode addon adds a toolbar button that switches the catalog UI between i
 themes, remembers the choice, and tells your stories about it. It reads the same parameters as the
 community addon `storybook-dark-mode` (and its fork `@vueless/storybook-dark-mode`).
 
-Without it, the UI follows the OS setting, like Storybook.
+Without it, the UI follows the OS setting or the choice
+[on the settings page](../../configure/features-and-behavior.md#theme).
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -32,8 +33,11 @@ const preview: Preview = {
 export default preview;
 ```
 
-Which mode applies: the one the user picked with the button; else `current`; else the OS setting
+Which mode applies: the one the user picked with the button or on the settings page; else `current`; else the OS setting
 (followed while it changes). The choice is saved in `localStorage`.
+
+Your stories follow the UI's mode. To give them one of their own, pick it under **Light or dark
+components** on the settings page (added after 0.1.0-alpha.3).
 
 | `parameters.darkMode`     | What it does                                                                                    |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -45,7 +49,7 @@ Which mode applies: the one the user picked with the button; else `current`; els
 
 ## Use the mode in stories
 
-`useDarkMode()` returns whether the catalog is dark, and renders the story again when it changes.
+`useDarkMode()` returns whether your stories are to be dark, and renders the story again when it changes.
 In decorators and render functions, import it from `@soroe/soroe/addons/dark-mode`:
 
 ```ts file=src/withMode.ts
@@ -69,6 +73,6 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 }
 ```
 
-The addon sends `DARK_MODE` (with `true` for dark) on the channel whenever the mode is applied, and
+The addon sends `DARK_MODE` (with `true` for dark) on the channel whenever the stories' mode is applied, and
 switches when a story sends `UPDATE_DARK_MODE` (with `'light'`, `'dark'`, or nothing to toggle). Both
 names are exported as `DARK_MODE_EVENT_NAME` and `UPDATE_DARK_MODE_EVENT_NAME`.

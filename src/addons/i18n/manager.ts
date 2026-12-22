@@ -1,5 +1,6 @@
 /** i18n addon (manager): the "Locale" toolbar menu for `globals.locale`. */
 import { t } from '../../client/i18n';
+import { updateChoice } from '../../client/manager/componentChoices';
 import { stringOr } from '../../guards';
 import {
   addons,
@@ -32,6 +33,7 @@ function LocaleTool(): HTMLElement | null {
     value: stringOr(globals[LOCALE_GLOBAL]) ?? config.defaultLocale,
     disabled: locked,
     onChange: (value) => {
+      updateChoice(LOCALE_GLOBAL, value);
       updateGlobals({ [LOCALE_GLOBAL]: value });
       // storybook-i18n tells the canvas too.
       api.emit(LOCALE_CHANGED, value);

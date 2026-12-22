@@ -30,7 +30,7 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
 import { listenToSearch } from './search';
-import { registerSettings } from './settings';
+import { refreshSettings, registerSettings } from './settings';
 import { sidebarData } from './sidebarData';
 import { drawSidebar } from './sidebarDraw';
 import { installSidebarMenu, installTagFilter } from './sidebarPopups';
@@ -139,6 +139,7 @@ const app: App = {
   renderToolbar: () => {
     renderToolbar(app);
     renderCompare(app);
+    refreshSettings();
   },
   context: managerContext,
 };
@@ -275,8 +276,11 @@ export async function boot(): Promise<void> {
     state.selectedId = firstStoryId();
     awaited = { id, shown: state.selectedId };
   }
-  if (state.selectedId === undefined || state.page !== undefined) app.renderSidebar();
-  else app.select(state.selectedId, false);
+  if (state.selectedId === undefined || state.page !== undefined) {
+    app.renderSidebar();
+    // The story behind the page says which themes there are
+    if (state.previewReady) requestSelected(app, false);
+  } else app.select(state.selectedId, false);
   applyViewport();
   applyLayout(app);
   if (config.dev) {

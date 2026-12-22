@@ -4,14 +4,14 @@
  * from `@soroe/soroe/addons/dark-mode/react`.
  */
 import { useChannel, useState } from '../../previewHooks';
-import { currentMode, DARK_MODE_EVENT_NAME } from './shared';
+import { canvasMode, DARK_MODE_EVENT_NAME } from './shared';
 
 export { DARK_MODE_EVENT_NAME, UPDATE_DARK_MODE_EVENT_NAME } from './shared';
 export type { DarkModeParameters } from './shared';
 
-/** Whether the catalog is in dark mode. Re-renders the story when it changes. */
+/** Whether the stories are to be dark: the catalog's mode, or the one picked for the components. Re-renders the story when it changes. */
 export function useDarkMode(): boolean {
-  const [isDark, setIsDark] = useState(() => currentMode() === 'dark');
+  const [isDark, setIsDark] = useState(() => canvasMode() === 'dark');
   useChannel({
     [DARK_MODE_EVENT_NAME]: (dark: boolean) => {
       setIsDark(dark);
