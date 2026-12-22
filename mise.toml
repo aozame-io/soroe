@@ -67,17 +67,17 @@ run = "bun src/cli.ts dev --cwd examples/react"
 [tasks."dev:ui"]
 description = "デザインシステム（packages/ui。トークン・ルール・部品）のカタログを開く"
 depends = ["setup"]
-run = "bun src/cli.ts dev --cwd packages/ui"
+run = "bun src/cli.ts dev --cwd packages/ui-catalog/dom"
 
 [tasks."dev:ui-jsx"]
-description = "デザインシステムの JSX の部品（packages/ui/jsx）のカタログを、Preact で開く"
+description = "デザインシステムの JSX の部品のカタログ（packages/ui-catalog）を、Preact で開く"
 depends = ["setup"]
-run = "bun src/cli.ts dev --cwd packages/ui/jsx"
+run = "bun src/cli.ts dev --cwd packages/ui-catalog"
 
 [tasks."dev:ui-react"]
 description = "同じ部品とストーリーのカタログを、React で開く"
 depends = ["setup"]
-run = "bun src/cli.ts dev --cwd packages/ui/jsx/react"
+run = "bun src/cli.ts dev --cwd packages/ui-catalog/react"
 
 [tasks."pack:ui"]
 description = "デザインシステムを、アプリに入れられるパッケージの形（JS・型・CSS）で dist/ui に書き出す。npm に出すのもこれ（docs/RELEASE.md）"
@@ -248,6 +248,8 @@ run = [
   "bun check --no-script -p packages/ui/jsx",
   "bun check --no-script -p packages/ui/jsx/tsconfig.react.json",
   "bun check --no-script -p packages/ui/jsx/tsconfig.hono.json",
+  "bun check --no-script -p packages/ui-catalog",
+  "bun check --no-script -p packages/ui-catalog/tsconfig.react.json",
   "bun check --no-script -p packages/icons/tsconfig.react.json",
   "bun check --no-script -p packages/icons/tsconfig.hono.json",
   "bun check --no-script -p examples/preact",
@@ -287,9 +289,9 @@ description = "例のカタログの全ストーリーをヘッドレス Chrome 
 depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
-  "bun src/cli.ts test --cwd packages/ui",
-  "bun src/cli.ts test --cwd packages/ui/jsx",
-  "bun src/cli.ts test --cwd packages/ui/jsx/react",
+  "bun src/cli.ts test --cwd packages/ui-catalog/dom",
+  "bun src/cli.ts test --cwd packages/ui-catalog",
+  "bun src/cli.ts test --cwd packages/ui-catalog/react",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",

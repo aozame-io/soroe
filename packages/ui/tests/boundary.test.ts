@@ -1,4 +1,4 @@
-/** What Stylelint cannot see of the design system's rules (../docs/Rules.mdx). */
+/** What Stylelint cannot see of the design system's rules (../../ui-catalog/dom/docs/Rules.mdx). */
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 
@@ -13,7 +13,7 @@ const read = async (glob: string): Promise<Map<string, string>> => {
 };
 const code = await read('**/*.ts');
 const jsx = join(src, '../jsx');
-/** Not the stories, the React catalog or what is installed. */
+/** Not what is installed. */
 const inJsx = await Array.fromAsync(new Bun.Glob('**/*.{ts,tsx}').scan({ cwd: jsx }));
 const components = inJsx.filter((file) => /^(?:lib\/)?\w+\.tsx?$/u.test(file));
 
@@ -36,10 +36,7 @@ test('imports only its own files and the drawings of the icons, and keeps nothin
 test('the JSX components take the framework only through #jsx, and the CSS and helpers from src/', async () => {
   const texts = await Promise.all(
     components
-      .filter(
-        (file) =>
-          !file.startsWith('runtime.') && !['soroe.config.ts', 'preactPlugin.ts'].includes(file),
-      )
+      .filter((file) => !file.startsWith('runtime.'))
       .map(async (file) => [file, await Bun.file(join(jsx, file)).text()] as const),
   );
   const wrong = texts.flatMap(([file, text]) =>

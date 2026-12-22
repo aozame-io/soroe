@@ -23,7 +23,8 @@
   "exports": {
     ".": "./src/icons.ts",
     "./drawings": "./src/drawings.ts",
-    "./list": "./list.ts"
+    "./list": "./list.ts",
+    "./search": "./search.ts"
   },
   "imports": {
     "#icon-runtime": {

@@ -1,0 +1,43 @@
+/** The list of components in the catalog says what is really there. */
+import { expect, test } from 'bun:test';
+import { join } from 'node:path';
+
+import { GROUPS } from '../docs/componentList';
+
+const catalog = join(import.meta.dir, '..');
+const ui = join(catalog, '../ui');
+const all = Object.values(GROUPS).flat();
+
+test('each component that the list has is exported', async () => {
+  const texts = await Promise.all(
+    ['jsx/index.ts', 'jsx/soroe.ts'].map((file) => Bun.file(join(ui, file)).text()),
+  );
+  const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
+  const have = all.flatMap((part) => part.have ?? []);
+  expect(have.length).toBeGreaterThan(20);
+  expect(have.filter((name) => !exported.has(name))).toEqual([]);
+});
+
+test('the page shows every group, and no title twice', async () => {
+  const page = await Bun.file(join(catalog, 'docs/Components.mdx')).text();
+  const shown = [...page.matchAll(/componentTable\('(?<group>[^']+)'\)/gu)].map(
+    (m) => m.groups?.['group'],
+  );
+  expect(shown).toEqual(Object.keys(GROUPS));
+  expect(new Set(all.map((part) => part.title)).size).toBe(all.length);
+});
+
+test('each public component is in a story', async () => {
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  const names = [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
+    (m.groups?.['list'] ?? '')
+      .split(',')
+      .map((name) => name.trim())
+      .filter((name) => /^[A-Z]\w*$/u.test(name)),
+  );
+  expect(names.length).toBeGreaterThan(60);
+  const files = await Array.fromAsync(new Bun.Glob('stories/*.tsx').scan(catalog));
+  const texts = await Promise.all(files.map((file) => Bun.file(join(catalog, file)).text()));
+  const drawn = new Set(texts.flatMap((text) => text.match(/(?<=<|component: )[A-Z]\w*/gu) ?? []));
+  expect(names.filter((name) => !drawn.has(name))).toEqual([]);
+});

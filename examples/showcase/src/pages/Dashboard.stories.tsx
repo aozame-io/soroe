@@ -25,6 +25,7 @@ const meta = {
     mocked(currentRole).mockReturnValue('staff');
   },
   parameters: {
+    tools: ['locale'],
     layout: 'fullscreen',
     msw: { handlers: [http.get('/api/stock', () => HttpResponse.json(stock))] },
     tryThis: {
@@ -32,6 +33,7 @@ const meta = {
       steps: [
         'Controls: rename the shop, look at the last 7 days, or hide the team.',
         'Sun / moon button: the catalog and the page turn dark together.',
+        'Locale menu: the same page in Japanese, Chinese or Arabic.',
         'Viewport menu: the same page on a phone.',
         'The stock at the end of the page comes from a mocked server.',
       ],
@@ -47,6 +49,8 @@ export const Default: Story = {};
 export const NoOrders: Story = { args: { orders: [] } };
 export const Phone: Story = { globals: { viewport: { value: 'phone', isRotated: false } } };
 export const TurnsThePage: Story = {
+  // The test looks for English words
+  globals: { locale: 'en' },
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByText('1–5 of 60')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Next' }));

@@ -68,6 +68,23 @@ It offers what the project has declared: the items of a `locale` toolbar menu in
 browser keeps it for the next visit. A link with a locale in `globals=` wins over it, and so does a
 story that sets its own.
 
+Until the user picks one, components are shown in the project's own language. To start in the browser's
+language instead, set `componentLocale` (added after 0.1.0-alpha.4):
+
+```ts file=.soroe/manager.ts project=component-locale
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ componentLocale: 'browser' });
+```
+
+The first visit then uses the declared language that is closest to the browser's: a visitor who reads
+`en-GB` gets `en-US` if there is no `en-GB`, but one who reads Traditional Chinese does not get Simplified
+Chinese. When none is close, the project's own language stays. The settings page gets the choice
+**Automatic**, and links always name the language, so that everyone who opens one sees the same. Tests and
+screenshots open stories without the catalog around them, so their language does not change. A story whose play function
+looks for text in one language should set it with `globals: { locale: 'en' }`, because in the catalog it also
+runs in the visitor's language.
+
 **Differs from Storybook:** Storybook's UI is in English only, and it has no settings for components.
 
 ## Theme

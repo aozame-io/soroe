@@ -182,13 +182,25 @@
       "name": "@soroe/ui",
       "version": "0.1.0-alpha.4",
       "devDependencies": {
-        "@soroe/icons": "workspace:*",
-        "@soroe/soroe": "workspace:*",
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
         "preact": "11.3.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
+      },
+    },
+    "packages/ui-catalog": {
+      "name": "@soroe/ui-catalog",
+      "version": "0.0.3",
+      "devDependencies": {
+        "@soroe/addon-a11y": "workspace:*",
+        "@soroe/addon-mdx": "workspace:*",
+        "@soroe/icons": "workspace:*",
+        "@soroe/soroe": "workspace:*",
+        "@soroe/ui": "workspace:*",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
       },
     },
     "site": {
@@ -725,6 +737,8 @@
     "@soroe/soroe": ["soroe@root:", {}],
 
     "@soroe/ui": ["@soroe/ui@workspace:packages/ui"],
+
+    "@soroe/ui-catalog": ["@soroe/ui-catalog@workspace:packages/ui-catalog"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

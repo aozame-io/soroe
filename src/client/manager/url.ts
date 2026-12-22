@@ -1,6 +1,8 @@
 /** Keeps `?path=/story/<id>&args=…&globals=…` in sync with the manager state, in Storybook's format. */
+import { LOCALE_GLOBAL } from '../../addons/i18n/shared';
 import { refIframeUrl } from '../../refs';
 import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
+import { followsBrowser } from './componentChoices';
 import { isPage } from './pages';
 import { refEntryOf } from './refs';
 import { COMPARE_VIEWS, state } from './state';
@@ -43,7 +45,10 @@ function argsParam(): string {
 }
 
 function globalsParam(): string {
-  return buildArgsParam(state.initialGlobals, state.globals);
+  // Where the browser decides, a link without a language would open in the reader's: always say it
+  const { [LOCALE_GLOBAL]: _, ...others } = state.initialGlobals;
+  const known = followsBrowser(LOCALE_GLOBAL) ? others : state.initialGlobals;
+  return buildArgsParam(known, state.globals);
 }
 
 export function syncUrl(replace = true): void {
