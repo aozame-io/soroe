@@ -5,7 +5,7 @@
 import { appendFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 
-import { loadConfig, type UserConfig } from './config';
+import { loadConfig, type ConfigOverrides } from './config';
 import { isRecord } from './guards';
 import { log } from './log';
 import { withTimeout } from './timeout';
@@ -149,7 +149,7 @@ export function reportVisual(results: VisualResult[]): string[] {
 
 export async function prepareVisual(
   cwd: string | undefined,
-  overrides: Partial<UserConfig>,
+  overrides: ConfigOverrides,
   o: ScreenshotOptions,
   timeout: number,
 ): Promise<VisualRun> {

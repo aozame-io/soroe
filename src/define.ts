@@ -132,8 +132,9 @@ export type UserConfig = {
     | undefined;
   /**
    * The framework, as Storybook's `framework` in main.ts: an addon entry (usually a preset file)
-   * whose preview annotations come before every addon's and the project's. Set by the framework
-   * presets (`...sveltekit()`), not by hand.
+   * whose preview annotations come before every addon's and the project's. The meta-framework
+   * presets (`...sveltekit()`) set it. A renderer's name, or a Storybook framework package that is
+   * one here, picks the renderer: `{ name: 'react', options: { strictMode: true } }`.
    */
   framework?: AddonEntry | undefined;
   /**
@@ -162,15 +163,32 @@ export type UserConfig = {
   /**
    * Other catalogs to show in the sidebar (composition), keyed by a short id used in URLs.
    * Works with soroe and Storybook static builds: `{ design: { title: 'Design system', url: 'https://…' } }`.
-   * `false` turns a ref off.
+   * `false` or `{ disable: true }` turns a ref off. Dependencies whose `package.json` has a `storybook.url` are added by
+   * themselves, under their package name.
    */
-  refs?: Record<string, RefConfig | false> | undefined;
+  refs?: Record<string, RefConfig | { disable: boolean } | false> | undefined;
+  /** Storybook's `security` options for the dev server. */
+  security?: SecurityOptions | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
   /** Storybook's `build` options: `test` is what `build --test` leaves out (all on by default). */
   build?: { test?: TestBuildOptions | undefined } | undefined;
   /** How much the CLI prints (Storybook's `logLevel`): `trace`, `debug`, `info` (default), `warn`, `error` or `silent`. `--loglevel` and `--quiet` win. */
   logLevel?: LogLevel | undefined;
+};
+
+/** Storybook's `security` in main.ts. */
+type SecurityOptions = {
+  /**
+   * Lets any website show the dev server in a frame. By default only pages of the dev server itself
+   * and of `localhost` can. Static builds are never restricted.
+   */
+  insecureRemoteIframeEmbed?: boolean | undefined;
+  /**
+   * Accepted so that a main.ts can be copied, but without effect: the catalog UI and the canvas are
+   * always on one origin and only talk to each other.
+   */
+  insecureIframeMessaging?: boolean | undefined;
 };
 
 /** `previewHead` / `previewBody` / `managerHead`: HTML, or a function from the HTML so far to the new HTML. */

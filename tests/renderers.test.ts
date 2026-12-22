@@ -126,6 +126,30 @@ describe('react renderer', () => {
     el.remove();
   });
 
+  test('strictMode renders stories inside <StrictMode>, which renders twice in development', async () => {
+    const { createElement } = await import('react');
+    const renders = async (): Promise<number> => {
+      let count = 0;
+      const Counted = (): string => {
+        count += 1;
+        return 'x';
+      };
+      const el = document.createElement('div');
+      await react.render(() => createElement(Counted), el, ctx(el));
+      expect(el.textContent).toBe('x');
+      react.unmount(el);
+      return count;
+    };
+    expect(await renders()).toBe(1);
+    react.configure?.({ strictMode: true });
+    try {
+      expect(await renders()).toBe(2);
+    } finally {
+      react.configure?.({});
+    }
+    expect(await renders()).toBe(1);
+  });
+
   test('source snippets name memo / forwardRef components and elements', async () => {
     const { forwardRef, memo, createElement } = await import('react');
     function Inner(): null {

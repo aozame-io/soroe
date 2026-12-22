@@ -5,6 +5,8 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './builder';
 import { isLogLevel, log, LOG_LEVELS, setLogLevel } from './log';
+import { MISSING_MODES } from './visual';
+import type { ScreenshotOptions } from './visualRunner';
 
 export const HELP = `
 ${log.bold('soroe')} ${log.dim(`v${VERSION}`)} — Bun-native UI component catalog
@@ -28,6 +30,9 @@ ${log.bold('Commands')}
 
 ${log.bold('Options')}
   --cwd <dir>        Project root (default: current directory)
+  -c, --config-dir <dir>
+                     Folder with soroe.config.*, preview.* and manager.* (default: the root's
+                     soroe.config.* and .soroe/)
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
   -o, --out <dir>    Output directory for build
@@ -38,6 +43,7 @@ ${log.bold('Options')}
   --https            dev / preview: serve over HTTPS with --ssl-cert, --ssl-key (and --ssl-ca)
   --ci               No browser opening (CI mode)
   --docs             dev / build: docs pages only in the sidebar (docs.docsMode)
+  --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
   --test             build: leave docs pages out, for test runs (build.test)
   --smoke-test       dev: exit after a successful start (code 1 if the index has errors)
   --stats-json [dir] build: write Bun's bundle metafile as preview-stats.json (default: --out)
@@ -93,5 +99,24 @@ export function tlsOptions(values: {
     cert: Bun.file(resolve(cert)),
     key: Bun.file(resolve(key)),
     ...(ca === undefined ? {} : { ca: Bun.file(resolve(ca)) }),
+  };
+}
+
+export function screenshotOptions(values: {
+  visual: boolean;
+  update: boolean;
+  snapshots?: string | undefined;
+  report?: string | undefined;
+  missing?: string | undefined;
+}): ScreenshotOptions | undefined {
+  if (!values.visual && !values.update) return undefined;
+  const missing = MISSING_MODES.find((m) => m === values.missing);
+  if (values.missing !== undefined && missing === undefined)
+    throw new Error(`--missing must be one of ${MISSING_MODES.join(', ')}`);
+  return {
+    update: values.update,
+    dir: values.snapshots === undefined ? undefined : resolve(values.snapshots),
+    reportDir: values.report === undefined ? undefined : resolve(values.report),
+    missing,
   };
 }

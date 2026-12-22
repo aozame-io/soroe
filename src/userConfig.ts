@@ -6,7 +6,7 @@ import { publicEnv } from './frameworks/env';
 import { isRecord, stringArray, stringOr, stringRecord } from './guards';
 import { isLogLevel } from './log';
 import { toMockSpecs } from './mocking/modules';
-import { toRefs } from './refs';
+import { toRefConfigs } from './refs';
 import { toStaticDirEntries } from './staticDirs';
 import { toStoriesEntries } from './storiesSpec';
 import type { StorySort, StorySortOrder } from './storySort';
@@ -45,9 +45,8 @@ export function toUserConfig(value: unknown): UserConfig {
       value['managerMode'] === 'react' || value['managerMode'] === 'light'
         ? value['managerMode']
         : undefined,
-    refs: isRecord(value['refs'])
-      ? Object.fromEntries(toRefs(value['refs']).map((r) => [r.id, r]))
-      : undefined,
+    refs: toRefConfigs(value['refs']),
+    security: toSecurity(value['security']),
     visual: toVisualConfig(value['visual']),
     logLevel: isLogLevel(value['logLevel']) ? value['logLevel'] : undefined,
     build: toBuild(value['build']),
@@ -128,6 +127,11 @@ export function envDefines(root: string, option: UserConfig['env']): Record<stri
   return Object.fromEntries(
     Object.entries(env).map(([k, v]) => [`process.env.${k}`, JSON.stringify(v)]),
   );
+}
+
+function toSecurity(value: unknown): UserConfig['security'] {
+  if (!isRecord(value)) return undefined;
+  return { insecureRemoteIframeEmbed: value['insecureRemoteIframeEmbed'] === true };
 }
 
 function toBuild(value: unknown): UserConfig['build'] {
