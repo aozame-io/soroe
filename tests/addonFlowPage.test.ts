@@ -18,6 +18,7 @@ const story = (id: string, name: string): IndexEntry => ({
   tags: [],
 });
 
+const opened: unknown[] = [];
 let flowPage: typeof FlowPage;
 beforeAll(async () => {
   // happy-dom never loads iframe pages and logs each attempt
@@ -27,7 +28,9 @@ beforeAll(async () => {
   });
   hub().bridge = {
     post: () => undefined,
-    navigate: () => undefined,
+    navigate: (target) => {
+      opened.push(target);
+    },
     rerender: () => undefined,
     context: () => undefined,
     entries: () => [story('shop--list', 'List'), story('shop--empty', 'Empty')],
@@ -86,6 +89,24 @@ test('the menu shows another story of the screen', () => {
   expect(all('a')[0]?.getAttribute('href')).toBe('./?path=/story/shop--empty');
 });
 
+test('a click opens the story that is shown; with a modifier key it stays a link', () => {
+  // As in the catalog, where the page is in an iframe
+  const parent = Object.getOwnPropertyDescriptor(globalThis, 'parent');
+  Object.defineProperty(globalThis, 'parent', { value: {}, configurable: true });
+  const click = (el: Element | undefined, init: MouseEventInit = {}): boolean => {
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+    el?.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const [name, cover] = all('a');
+  expect([click(name), click(cover)]).toEqual([true, true]);
+  expect(opened).toEqual([{ storyId: 'shop--list' }, { storyId: 'shop--list' }]);
+  expect(click(name, { ctrlKey: true })).toBe(false);
+  expect(opened).toHaveLength(2);
+  if (parent === undefined) Reflect.deleteProperty(globalThis, 'parent');
+  else Object.defineProperty(globalThis, 'parent', parent);
+});
+
 test('a screen without its story says so, and lines to it are drawn as planned', () => {
   expect(document.body.textContent).toContain('There is no story "shop--gone"');
   expect(document.body.textContent).toContain('No story yet');
@@ -123,6 +144,14 @@ test('zoom', () => {
   expect(document.body.textContent).toContain('125%');
   press('Zoom out');
   expect(document.body.textContent).toContain('100%');
+  // Fit: half as wide as the map
+  const view = all('[role="region"]')[0];
+  const map = view?.firstElementChild?.firstElementChild;
+  if (view === undefined || !(map instanceof HTMLElement)) throw new Error('no map');
+  const width = Number.parseFloat(map.style.width) / 2;
+  Object.defineProperty(view, 'clientWidth', { value: width, configurable: true });
+  press('Fit');
+  expect(document.body.textContent).toContain('50%');
 });
 
 test('a flow without screens', () => {

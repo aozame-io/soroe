@@ -9,6 +9,7 @@ import type { ToManager } from '../src/client/channel';
 import type { StoryResult } from '../src/client/preview/recorder';
 import type { Preview } from '../src/client/preview/runtime';
 import type { CsfModule } from '../src/compose';
+import { storyFrame } from '../src/previewApi';
 import type { IndexEntry, StoryContext } from '../src/types';
 import { deliver, flush, jsonFetch, setupDom, waitFor } from './dom';
 
@@ -471,6 +472,10 @@ describe('preview runtime', () => {
     expect(box()?.dataset['soroeTheme']).toBe('dark');
     expect(box()?.style.background).toBe('#333');
     expect(box()?.dataset['soroeGrid']).toBe('');
+    // A story in a frame of its own (an addon's storyFrame()) gets the globals on screen in its URL
+    const src = storyFrame('button--primary').getAttribute('src') ?? '';
+    expect(src).toStartWith('iframe.html?viewMode=story&id=button--primary&globals=');
+    expect(decodeURIComponent(src)).toContain('theme:Dark');
     expect(document.body.style.background).toBe('');
     expect(document.documentElement.dataset['soroeDark']).toBeUndefined();
     deliver({ type: 'setGlobals', globals: { theme: undefined, backgrounds: undefined } });
