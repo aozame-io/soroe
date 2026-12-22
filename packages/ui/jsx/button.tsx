@@ -43,15 +43,10 @@ export function Button({ tone = 'neutral', className, opens, closes, ...props }:
 
 export type ButtonLinkProps = ComponentProps<'a'> & { href: string; tone?: ButtonTone };
 
-/** A link that looks like a button. It opens in a new tab: links in the UI lead out of the catalog. */
+/** A link that looks like a button: it leads somewhere, where a `Button` does something. */
 export function ButtonLink({ tone = 'neutral', className, children, ...props }: ButtonLinkProps) {
   return (
-    <a
-      target="_blank"
-      rel="noreferrer"
-      {...props}
-      className={cx(s['btn'], toneClass(tone), className)}
-    >
+    <a {...props} className={cx(s['btn'], toneClass(tone), className)}>
       {children}
     </a>
   );

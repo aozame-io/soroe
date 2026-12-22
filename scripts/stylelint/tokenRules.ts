@@ -5,6 +5,7 @@
  *   soroe/token-values   色・文字・余白・角丸・影・重なり順・動きの長さを、値で直に書かせない
  *   soroe/known-tokens   無いトークンと、元の値（--soroe-base-*）を使わせない。トークンを上書きさせない
  *   soroe/modules-only   ふつうの CSS と :global を書かせない（Storybook の sb-unstyled を避けるときだけは通す）
+ *   soroe/both-directions  右と左を直に書かせない（アラビア語などでは画面が左右逆になる）
  */
 /* oxlint-disable node/no-sync -- Stylelint が設定を読むときに 1 回だけ */
 import { readFileSync } from 'node:fs';
@@ -80,6 +81,10 @@ function rule(ruleName: string, check: (root: Root, report: Report) => void): st
 /** var(--x) は、トークンの名前だけを残して外す（名前の中の数字を値と取り違えない） */
 const withoutVars = (value: string): string => value.replaceAll(/var\(\s*--[\w-]+/gu, 'var(');
 
+/** 空白で並んだ値を 1 つずつに分ける。calc(1px + 2px) の中では分けない */
+const valuesOf = (value: string): string[] =>
+  value.match(/(?:[^\s(]|\((?:[^()]|\([^()]*\))*\))+/gu) ?? [];
+
 const tokenValues = rule('soroe/token-values', (root, report) => {
   root.walkDecls((decl) => {
     // トークンに無い変数（部品の中だけの --dot など）にも色は書かせない
@@ -132,4 +137,33 @@ const modulesOnly = rule('soroe/modules-only', (root, report) => {
   });
 });
 
-export default [tokenValues, knownTokens, modulesOnly];
+/** 右と左のある書き方 → 文字の向きに合わせて入れ替わる書き方 */
+const SIDES: [RegExp, string][] = [
+  [
+    /^(?:margin|padding|border|scroll-margin|scroll-padding)-(?:left|right)\b/u,
+    '-inline-start・-inline-end',
+  ],
+  [/^(?:left|right)$/u, 'inset-inline-start・inset-inline-end'],
+  [/^border-(?:top|bottom)-(?:left|right)-radius$/u, 'border-start-start-radius など'],
+];
+/** 上・右・下・左の 4 つを並べて書けるもの */
+const FOUR =
+  /^(?:margin|padding|inset|border-width|border-style|border-color|scroll-margin|scroll-padding)$/u;
+
+const bothDirections = rule('soroe/both-directions', (root, report) => {
+  root.walkDecls((decl) => {
+    const side = SIDES.find(([prop]) => prop.test(decl.prop));
+    if (side !== undefined)
+      report(decl, `${decl.prop} は右から左の言葉で逆にならない。${side[1]} を使う`);
+    if (/^(?:text-align|float|clear)$/u.test(decl.prop) && /^(?:left|right)$/u.test(decl.value))
+      report(
+        decl,
+        `${decl.prop} に「${decl.value}」を書かない。文字の向きに合う書き方（start・end など）を使う`,
+      );
+    const [, right, , left] = FOUR.test(decl.prop) ? valuesOf(decl.value) : [];
+    if (left !== undefined && left !== right)
+      report(decl, `${decl.prop} の右と左を別の値にしない。-block と -inline に分けて書く`);
+  });
+});
+
+export default [tokenValues, knownTokens, modulesOnly, bothDirections];
