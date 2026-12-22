@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
+import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 
@@ -69,6 +70,7 @@ const html = new Map(
 const channel = currentChannel(process.env);
 const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
+await writeJapaneseFont(root, dist);
 for (const [name, dir] of Object.entries(DEMOS)) {
   const before = comparedWith(channel, name);
   const compare = before === undefined ? [] : ['--compare', before];
@@ -76,6 +78,8 @@ for (const [name, dir] of Object.entries(DEMOS)) {
   await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)} ${compare}`.cwd(
     root,
   );
+  // oxlint-disable-next-line no-await-in-loop -- 上のビルドの続き
+  await linkJapaneseFont(join(dist, DEMO_DIR, name), base);
 }
 // ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
 const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);

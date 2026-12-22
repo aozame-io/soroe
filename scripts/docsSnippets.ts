@@ -27,6 +27,7 @@ const DOCS = join(ROOT, 'docs');
 const FIXTURE = join(DOCS, '_fixture');
 const OUT = join(DOCS, '.snippets');
 const CLI = join(ROOT, 'src/cli.ts');
+const FONT_PACKAGE = '@fontsource-variable/noto-sans-jp';
 /** Languages whose blocks must be checked or say why not. */
 const CODE = new Set(['ts', 'tsx', 'js', 'jsx', 'mjs', 'mdx']);
 
@@ -138,6 +139,12 @@ async function main(): Promise<number> {
       const target = join(dir, s.attrs.get('file') ?? '');
       await mkdir(dirname(target), { recursive: true });
       await Bun.write(target, s.body);
+    }
+    // What `bun add -d @fontsource-variable/noto-sans-jp` does in the docs (a dependency of site/)
+    if (snippets.some((s) => s.body.includes(`./node_modules/${FONT_PACKAGE}`))) {
+      await cp(join(ROOT, 'node_modules', FONT_PACKAGE), join(dir, 'node_modules', FONT_PACKAGE), {
+        recursive: true,
+      });
     }
     // What `bunx msw init public` does in the docs: MSW's service worker in the static folder
     if (snippets.some((s) => s.body.includes('@soroe/soroe/addons/msw'))) {

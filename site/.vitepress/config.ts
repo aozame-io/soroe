@@ -7,7 +7,7 @@ import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
-import { BASE, DEMO_DIR, REPO, SITE } from '../meta';
+import { BASE, DEMO_DIR, FONT_CSS, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
 
 const docs = resolve(import.meta.dirname, '../../docs');
@@ -93,6 +93,8 @@ export default defineConfig<ThemeConfig>({
   ...(channel.path === '' ? { sitemap: { hostname: SITE } } : {}),
   head: [
     ['link', { rel: 'icon', href: icon }],
+    // 日本語の書体。scripts/site.ts がビルドの最後に作る（site:dev には無く、端末のフォントになる）
+    ['link', { rel: 'stylesheet', href: `${BASE}${channel.path}${FONT_CSS}` }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Soroe' }],
     [
@@ -116,9 +118,15 @@ export default defineConfig<ThemeConfig>({
     const outdated = !isCurrent(source ?? '', text ?? '');
     return outdated ? { frontmatter: { outdated } } : undefined;
   },
-  transformHead({ pageData }) {
+  transformHead({ pageData, assets }) {
     const path = pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/u, '$1');
+    // 書体を先に取って、読み込み中に文字の形が変わるのを防ぐ
+    const fonts = assets.filter((file) => /soroe-sans\.[\w-]+\.woff2$/u.test(file));
     return [
+      ...fonts.map((href): [string, Record<string, string>] => [
+        'link',
+        { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' },
+      ]),
       ['link', { rel: 'canonical', href: home + path }],
       ['meta', { property: 'og:title', content: pageData.title }],
       ['meta', { property: 'og:url', content: home + path }],

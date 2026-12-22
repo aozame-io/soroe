@@ -16,6 +16,7 @@ import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHook
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { Overrides, ToManager, ViewMode } from '../channel';
+import { showDocsRoot } from '../fonts';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
@@ -97,8 +98,7 @@ export function createController(o: ControllerOptions) {
 
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     clear();
-    root.hidden = true;
-    docsRoot.hidden = false;
+    showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
     applyDocsTheme(docsRoot, preview);
     docsId = entry.id;

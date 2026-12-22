@@ -57,8 +57,8 @@ export const TOKENS = {
     '--soroe-weight-bold': '見出しと表の見出し',
   },
   font: {
-    '--soroe-font': 'コード以外の全部',
-    '--soroe-font-mono': 'コード・値・ファイル名',
+    '--soroe-font': 'コード以外の全部。英字は Geist、日本語と中国語は端末のフォント',
+    '--soroe-font-mono': 'コード・値・ファイル名。英字は Geist Mono',
   },
   space: {
     '--soroe-space-2xs': 'くっつけて並べるものの間。ツールバーのボタン',
