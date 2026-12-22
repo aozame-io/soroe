@@ -12,3 +12,23 @@ export { Progress, Spinner, type ProgressProps } from './lib/progress';
 export { Stack, type StackProps } from './lib/stack';
 export { Table, type TableProps } from './lib/table';
 export { Disclosure, Link, type DisclosureProps, type LinkProps } from './lib/text';
+export { Fieldset, type FieldsetProps } from './lib/fieldset';
+export { RangeSlider, Slider, type RangeSliderProps, type SliderProps } from './lib/slider';
+export {
+  CodeField,
+  FileField,
+  NumberField,
+  PasswordField,
+  SearchField,
+  type CodeFieldProps,
+  type FileFieldProps,
+  type NumberFieldProps,
+  type PasswordFieldProps,
+  type SearchFieldProps,
+} from './lib/textFields';
+export {
+  SegmentedControl,
+  ToggleButton,
+  type SegmentedControlProps,
+  type ToggleButtonProps,
+} from './lib/toggle';
