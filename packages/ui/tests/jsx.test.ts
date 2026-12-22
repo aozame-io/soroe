@@ -122,7 +122,9 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.evaluate(
       'new Promise((r) => setTimeout(() => requestAnimationFrame(() => r(1)), 50))',
     );
-    return JSON.parse(await view.evaluate<string>('document.querySelector("output").textContent'));
+    return JSON.parse(
+      await view.evaluate<string>('document.querySelector("main > output").textContent'),
+    );
   };
   const load = async (script: string): Promise<void> => {
     await Bun.write(
@@ -131,6 +133,8 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     );
     await view.navigate(`${server.url.href}${framework}.html`);
   };
+
+  const START = `<script type="module">import { start } from './page-${framework}.js'; start(document.getElementById('root'));</script>`;
 
   test.skipIf(framework === 'preact')(
     'without client JavaScript, the buttons open and close the dialog',
@@ -146,9 +150,7 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
   );
 
   test('hydrated, fields and buttons report what the user does', async () => {
-    await load(
-      `<script type="module">import { start } from './page-${framework}.js'; start(document.getElementById('root'));</script>`,
-    );
+    await load(START);
     expect(await state()).toEqual({ name: '', on: false, clicks: 0, closed: false });
     await view.click('#name');
     await view.type('abc');
@@ -156,10 +158,43 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(
       await view.evaluate<string | null>('document.activeElement.getAttribute("aria-invalid")'),
     ).toBe('true');
-    await view.click('label');
+    await view.click('main > label');
     await view.click('#count');
     await view.click('#open');
     await view.press('Escape');
     expect(await state()).toEqual({ name: 'abc', on: true, clicks: 1, closed: true });
+  });
+
+  test('tabs, tools and menus keep what the user chose', async () => {
+    await load(START);
+    const bar = async (): Promise<unknown> => {
+      await state();
+      return JSON.parse(await view.evaluate<string>('document.querySelector("#bar").textContent'));
+    };
+    const has = (selector: string) =>
+      view.evaluate<boolean>(`document.querySelector(${JSON.stringify(selector)}) !== null`);
+    expect(await bar()).toEqual({ tab: 'a', theme: 'light', hover: false, grid: false });
+    await view.click('[role="tab"]:last-child');
+    await view.click('[aria-label="Grid"]');
+    expect(await bar()).toMatchObject({ tab: 'b', grid: true });
+    expect(await has('[role="tab"]:last-child[aria-selected="true"]')).toBe(true);
+    expect(await has('[aria-label="Grid"][aria-pressed="true"]')).toBe(true);
+    expect(await has('[role="menuitemcheckbox"][aria-checked="true"] svg')).toBe(true);
+
+    await view.click('[data-tool="Theme"]');
+    expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
+    await view.click('[role="option"][data-value="dark"]');
+    expect(await bar()).toMatchObject({ theme: 'dark' });
+    expect(await has('[role="listbox"]')).toBe(false);
+    expect(await has('[data-tool="Theme"][aria-expanded="false"][aria-label="Theme: Dark"]')).toBe(
+      true,
+    );
+
+    await view.click('summary');
+    await view.click('details input');
+    expect(await bar()).toMatchObject({ hover: true });
+    expect(await has('details[open]')).toBe(true); // stays open for the next one
+    await view.click('[role="tab"]');
+    expect(await has('details[open]')).toBe(false);
   });
 });

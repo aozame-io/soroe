@@ -40,7 +40,12 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
   const wrong = texts.flatMap(([file, text]) =>
     [...text.matchAll(/from '(?<spec>[^']+)'/gu)]
       .map((m) => m.groups?.['spec'] ?? '')
-      .filter((spec) => !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:dom|icons|\w+\.module\.css))$/u.test(spec))
+      .filter(
+        (spec) =>
+          !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:badge|dom|icons|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+            spec,
+          ),
+      )
       .map((spec) => `${file}: ${spec}`),
   );
   expect(texts.length).toBeGreaterThan(3);

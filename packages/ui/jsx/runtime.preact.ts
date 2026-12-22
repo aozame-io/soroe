@@ -4,7 +4,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 
-export { useId } from 'preact/hooks';
+export { useEffect, useId, useRef } from 'preact/hooks';
 // The JSX runtime too (`#jsx/jsx-runtime`), so that where Preact comes from is said only here
 export { Fragment, jsx, jsxDEV, jsxs, type JSX } from 'preact/jsx-runtime';
 export type ReactNode = ComponentChildren;

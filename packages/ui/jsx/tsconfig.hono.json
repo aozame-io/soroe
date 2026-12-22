@@ -4,5 +4,5 @@
   "compilerOptions": {
     "customConditions": ["hono"]
   },
-  "include": ["index.ts", "../tests/fixtures/page.tsx", "../../../types"]
+  "include": ["index.ts", "../tests/fixtures/*.tsx", "../../../types"]
 }

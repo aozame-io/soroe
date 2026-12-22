@@ -10,6 +10,7 @@ import {
   Switch,
   TextField,
 } from '../../jsx/index';
+import { createBar } from './bar';
 
 /** The field that fired an event, whichever type the framework gives the event. */
 const field = (event: unknown) => (event as { currentTarget: HTMLInputElement }).currentTarget;
@@ -17,6 +18,7 @@ const field = (event: unknown) => (event as { currentTarget: HTMLInputElement })
 type UseState = <T>(first: T) => [T, (next: T) => void];
 
 export function createPage(useState: UseState) {
+  const Bar = createBar(useState);
   return function Page() {
     const [name, setName] = useState('');
     const [on, setOn] = useState(false);
@@ -57,6 +59,7 @@ export function createPage(useState: UseState) {
         <Empty>
           Nothing yet. Press <Kbd>A</Kbd>.
         </Empty>
+        <Bar />
         <output>{JSON.stringify({ name, on, clicks, closed })}</output>
       </main>
     );

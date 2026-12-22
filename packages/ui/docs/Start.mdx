@@ -27,7 +27,7 @@ panel.append(button({ onClick: reset }, icon('reset'), t('Reset')));
 ## Preact・React・hono/jsx で使う
 
 `packages/ui/jsx` に、同じ CSS とトークンで作った JSX の部品があります。今あるのは
-Button・Dialog・TextField・Switch・Icon・Empty・Kbd です。`mise run dev:ui-jsx` で、Preact で描いたカタログが開きます。
+Button・Dialog・TextField・Switch・Icon・Tabs と、ツールバーやメニューの部品などです。`mise run dev:ui-jsx` で、Preact で描いたカタログが開きます。
 まだ npm には公開していません。
 
 - ソースは 1 つです。フレームワークごとに違うのは `runtime.*.ts` だけで、部品からは `#jsx` で読みます。

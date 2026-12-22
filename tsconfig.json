@@ -66,7 +66,7 @@
     "bench",
     // JSX の部品は、フレームワークごとの tsconfig で見る
     "packages/ui/jsx",
-    "packages/ui/tests/fixtures/page.tsx",
+    "packages/ui/tests/fixtures/*.tsx",
     "examples/hono",
     "examples/preact",
     "examples/nextjs",

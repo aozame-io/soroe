@@ -9,7 +9,7 @@
     ".",
     "soroe.config.ts",
     ".soroe/preview.ts",
-    "../tests/fixtures/page.tsx",
+    "../tests/fixtures/*.tsx",
     "../../../types"
   ],
   "exclude": ["runtime.react.ts", "runtime.hono.ts"]
