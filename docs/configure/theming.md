@@ -84,6 +84,16 @@ addons.setConfig({
 });
 ```
 
+Your components can use the same font, because `previewHead` loads it in the canvas too. Name it in their
+own CSS, as in your app. If your app already loads its fonts from CSS that `.soroe/preview.ts` imports, stories
+show them without `previewHead`:
+
+```css
+body {
+  font-family: 'Noto Sans JP Variable', sans-serif;
+}
+```
+
 The files are copied as they are, so this adds almost nothing to the build time. The catalog grows by
 the size of the package (about 5 MB for Noto Sans JP). Chinese works the same way, for example with
 `@fontsource-variable/noto-sans-sc`. For docs pages, set the same `fontBase` and `fontCode` in

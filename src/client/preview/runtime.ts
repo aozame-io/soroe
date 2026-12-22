@@ -14,10 +14,11 @@ import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../t
 import { parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
-import { setLocale } from '../i18n';
+import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
-import { setFeatures } from './dom';
+import { followCatalogLinks } from './docsLinks';
+import { mustFind, setFeatures } from './dom';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
@@ -142,6 +143,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     entries: () => entries,
   });
   if (options.features?.['highlight'] !== false) installHighlights();
+  followCatalogLinks(mustFind('#docs-root'), post);
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);
@@ -153,8 +155,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   listenToManager((msg) => {
     switch (msg.type) {
       case 'selectStory': {
-        void setLocale(msg.locale ?? 'en'); // docs pages wait for it
-        document.documentElement.dataset['soroeLocale'] = msg.locale ?? 'en'; // picks the fonts
+        showLocale(msg.locale ?? 'en');
         void run(() => controller.select(msg.id, msg.viewMode, msg, msg.globals));
         break;
       }

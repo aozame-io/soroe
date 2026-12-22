@@ -28,6 +28,7 @@ npm view @soroe/soroe dist-tags
 - Measure 中的[标尺](./essentials/measure-and-outline.md#rulers)：拖动测量、两个元素的间距、参考线
 - [颜色拾取器](./essentials/color-picker.md)：同时显示匹配的 CSS 变量和对比度
 - 目录中的所有操作都可以只用[键盘](./get-started/browse-stories.md)完成：从侧边栏的方向键，到[高亮元素](./essentials/highlight.md)的菜单
+- MDX 中[指向其他页面的链接](./writing-docs/mdx.md#links-to-other-pages)：写作 `?path=/docs/…`
 - 目录界面采用新字体，并可[换成自己的字体](./configure/theming.md#fonts)
 
 ## 0.0.3 {#003}
@@ -123,4 +124,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 3c36e007c5e9 -->
+<!-- translated from: 9ad0deddaaad -->

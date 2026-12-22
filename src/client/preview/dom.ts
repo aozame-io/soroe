@@ -101,15 +101,15 @@ function docsThemeOf(value: unknown): unknown {
   return isRecord(docs) ? docs['theme'] : undefined;
 }
 
-/**
- * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages. Like Storybook,
- * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
- */
 /** Everything a theme can set: with fonts of its own, which the base themes leave to the stylesheet. */
 const THEME_VARS = Object.keys(
   themeToCssVars({ ...themes.light, fontBase: 'inherit', fontCode: 'inherit' }),
 );
 
+/**
+ * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages. Like Storybook,
+ * docs stay light unless a theme is set, whatever the catalog UI uses. Later layers win.
+ */
 export function applyDocsTheme(el: HTMLElement, ...layers: unknown[]): void {
   const theme = toTheme(layers.map((l) => docsThemeOf(l)).findLast((t) => t !== undefined));
   for (const k of THEME_VARS) el.style.removeProperty(k);

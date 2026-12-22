@@ -7,7 +7,7 @@ import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
-import { BASE, FONT_CSS, REPO, SITE } from '../meta';
+import { BASE, DEMO_DIR, FONT_CSS, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
 
 const docs = resolve(import.meta.dirname, '../../docs');
@@ -44,6 +44,7 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
     { text: text.gallery, link: `${base}gallery` },
+    { text: 'Soroe UI', link: `/${DEMO_DIR}/ui/`, target: '_self' },
     ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };

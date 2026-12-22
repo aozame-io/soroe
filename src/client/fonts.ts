@@ -6,6 +6,7 @@
  */
 import mono from '../../packages/ui/src/fonts/soroe-mono.woff2';
 import sans from '../../packages/ui/src/fonts/soroe-sans.woff2';
+import { type Locale, setLocale } from './i18n';
 
 let isAdded = false;
 
@@ -34,4 +35,10 @@ export function showDocsRoot(root: HTMLElement, docsRoot: HTMLElement): void {
   addFonts();
   root.hidden = true;
   docsRoot.hidden = false;
+}
+
+/** The language of Soroe's own texts in the preview, which also picks the fonts (purpose.css). */
+export function showLocale(locale: Locale): void {
+  void setLocale(locale); // docs pages wait for it
+  document.documentElement.dataset['soroeLocale'] = locale;
 }

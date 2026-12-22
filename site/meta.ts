@@ -22,6 +22,7 @@ export const DEMO_DIR = 'demo';
 /** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */
 export const DEMOS: Record<string, string> = {
   showcase: 'examples/showcase',
+  ui: 'packages/ui/jsx',
   react: 'examples/apps/react',
   preact: 'examples/apps/preact',
   vue: 'examples/apps/vue',

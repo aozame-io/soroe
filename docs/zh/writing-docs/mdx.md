@@ -86,6 +86,15 @@ import { Meta } from '@soroe/soroe/blocks';
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
 
+## 链接到其他页面 {#links-to-other-pages}
+
+要链接到目录中的页面或故事，请写出地址中从 `?path=` 开始的部分：
+
+```md
+See the [Button page](?path=/docs/components-button--docs) or
+[its disabled state](?path=/story/components-button--disabled).
+```
+
 ## 使用自己的组件 {#using-your-own-components}
 
 MDX 可以导入并渲染你的组件（React 或 hono/jsx）：
@@ -130,4 +139,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 在开发服务器上保存 MDX 文件时，只重新编译并渲染该页面。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: 05d559266998 -->
+<!-- translated from: e4a413ba56b0 -->

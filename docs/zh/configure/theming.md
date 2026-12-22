@@ -76,6 +76,14 @@ addons.setConfig({
 });
 ```
 
+`previewHead` 也会在画布中加载同一字体，因此组件也可以使用它。像在应用中一样，在组件自己的 CSS 里写上字体名即可。如果 `.soroe/preview.ts` 导入的 CSS 已经加载了应用的字体，不需要 `previewHead`，故事中也会显示：
+
+```css
+body {
+  font-family: 'Noto Sans JP Variable', sans-serif;
+}
+```
+
 文件会原样复制，因此几乎不增加构建时间。目录会增大，增量为包的大小（Noto Sans JP 约 5 MB）。中文字体的做法相同，例如 `@fontsource-variable/noto-sans-sc`。文档页请在下文的 `parameters.docs.theme` 中设置相同的 `fontBase` 和 `fontCode`。
 
 ## 文档页 {#docs-pages}
@@ -93,4 +101,4 @@ export default preview;
 
 如果要切换的是组件而不是目录的主题，参见[主题](../essentials/themes.md)。
 
-<!-- translated from: 130cd326f1c0 -->
+<!-- translated from: 419caf0f69d8 -->

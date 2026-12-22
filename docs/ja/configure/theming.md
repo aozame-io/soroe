@@ -82,6 +82,16 @@ addons.setConfig({
 });
 ```
 
+`previewHead` がキャンバスにも同じフォントを読み込むので、コンポーネントでも使えます。アプリと同じように、コンポーネントの
+CSS に名前を書いてください。アプリのフォントを読み込む CSS を `.soroe/preview.ts` でインポートしているなら、`previewHead` が
+なくてもストーリーに出ます。
+
+```css
+body {
+  font-family: 'Noto Sans JP Variable', sans-serif;
+}
+```
+
 ファイルはそのままコピーするので、ビルド時間はほとんど延びません。カタログは、パッケージの分だけ大きくなります
 （Noto Sans JP で約 5 MB）。中国語も、`@fontsource-variable/noto-sans-sc` などで同じようにできます。
 ドキュメントページには、下の `parameters.docs.theme` で同じ `fontBase` と `fontCode` を渡します。
@@ -101,4 +111,4 @@ export default preview;
 
 カタログではなくコンポーネントのテーマを切り替えるには、[Themes](../essentials/themes.md) を見てください。
 
-<!-- translated from: 130cd326f1c0 -->
+<!-- translated from: 419caf0f69d8 -->
