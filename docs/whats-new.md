@@ -1,7 +1,8 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later. That version is a
+"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later version than
+that one. 0.1.0-alpha.1 is a
 [pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
 it by its tag:
 
@@ -28,6 +29,8 @@ Not on npm yet:
   [in Vue and Svelte components](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)
 - On the dev server, edits to a component inside a story's component, and to a Svelte component's
   `<style>`, show at once
+- A [DevTools addon](./addons/bundled/devtools.md): styles and contrast of the hovered element, dark mode,
+  reduced motion, print styles and slow animations, and a Console panel
 
 ## 0.1.0-alpha.1
 

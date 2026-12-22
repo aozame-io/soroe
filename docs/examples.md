@@ -32,5 +32,5 @@ requests are mocked with [MSW](./writing-stories/mocking-data-and-modules/mockin
 ## Addons
 
 [This React catalog](https://aozame-io.github.io/soroe/demo/addons/) turns on several
-[addons](./addons/index.md): accessibility checks, pseudo states, links, designs, MSW, locales and MDX pages.
+[addons](./addons/index.md): accessibility checks, pseudo states, DevTools-like tools, links, designs, MSW, locales and MDX pages.
 Its source is in [`examples/react`](../examples/react).
