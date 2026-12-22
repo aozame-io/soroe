@@ -4,12 +4,16 @@
  * keys (Shift for bigger steps), Home (hide) and End (widest). While the sidebar is hidden, a button
  * takes its place.
  */
+import { toggleClass } from '#ui';
+
 import type { App } from './app';
 import { applyLayout, revealSidebar } from './layout';
 import { storeSidebarOpen } from './narrow';
 import { maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
 import { state, store } from './state';
 import { app as root, showSidebar, sidebarResizer as handle } from './ui';
+
+import s from './shell.module.css';
 
 /** Dragged this close to the edge of the window, the sidebar hides. */
 const SNAP = 30;
@@ -39,13 +43,13 @@ function startDrag(app: App, e: PointerEvent): void {
   if (e.button !== 0) return;
   e.preventDefault();
   handle.setPointerCapture(e.pointerId);
-  root.classList.add('is-resizing-sidebar');
+  toggleClass(root, s['is-resizing-sidebar'], true);
   const before = navWidth();
   const drag = new AbortController();
   const { signal } = drag;
   const end = (): void => {
     drag.abort();
-    root.classList.remove('is-resizing-sidebar');
+    toggleClass(root, s['is-resizing-sidebar'], false);
     // Hidden: it opens again at the width it had before the drag
     setNavWidth(state.sidebarOpen ? Math.max(MIN_NAV, navWidth()) : before);
     save();

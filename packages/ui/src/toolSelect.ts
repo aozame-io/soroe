@@ -2,7 +2,11 @@
  * A toolbar button with an icon and the chosen value, that opens the list of values, as Storybook's
  * `Select`. The list hangs on <body>, because the toolbar scrolls sideways and would clip it.
  */
-import { h, icon } from './dom';
+import { cx, h } from './dom';
+import { icon } from './icons';
+
+import m from './menu.module.css';
+import s from './toolSelect.module.css';
 
 export type SelectItem = { value: string; title: string; description?: string | undefined };
 
@@ -78,7 +82,7 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
     return h(
       'div',
       {
-        class: 'soroe-menu-item',
+        class: m['menu-item'],
         role: 'option',
         tabindex: -1,
         title: it.description,
@@ -89,14 +93,14 @@ export function toggleSelectList(button: HTMLElement, o: ListOptions): void {
           if (!selected) o.onChange(it.value);
         },
       },
-      h('span', { class: 'soroe-menu-check' }, selected ? icon('check', 16) : null),
+      h('span', { class: m['menu-check'] }, selected ? icon('check') : null),
       it.title,
     );
   });
   const list = h(
     'div',
     {
-      class: 'soroe-select-list',
+      class: s['select-list'],
       role: 'listbox',
       tabindex: -1,
       'aria-label': o.label,
@@ -141,7 +145,7 @@ export function toolSelect(
     'button',
     {
       type: 'button',
-      class: `soroe-select ${resettable && chosen !== undefined ? 'is-active' : ''}`,
+      class: cx(s['select'], resettable && chosen !== undefined && s['is-active']),
       title: o.title ?? name,
       'aria-label': name,
       'aria-haspopup': 'listbox',
@@ -162,7 +166,7 @@ export function toolSelect(
     },
     o.prefix ?? null,
     h('span', null, o.showLabel === true ? name : (chosen?.title ?? o.label)),
-    icon('chevron', 14),
+    icon('chevron', 's'),
   );
   // The toolbar was drawn again under an open list
   if (opened?.label === o.label && !opened.button.isConnected) {

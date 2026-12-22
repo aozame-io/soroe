@@ -1,0 +1,101 @@
+/* settings pages (?path=/settings/about, /settings/shortcuts) */
+.settings {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.settings-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  padding-right: var(--soroe-space-m);
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.settings-tabs {
+  flex: 1;
+  border-bottom: 0;
+}
+
+.settings-body {
+  width: 100%;
+  max-width: 640px;
+  padding: var(--soroe-space-2xl) var(--soroe-space-2xl) var(--soroe-space-3xl);
+  margin: 0 auto;
+}
+
+.about {
+  display: grid;
+  gap: var(--soroe-space-m);
+  justify-items: center;
+  margin-top: var(--soroe-space-2xl);
+  text-align: center;
+}
+
+.about-title {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  margin: 0;
+  font-size: var(--soroe-text-xl);
+}
+
+.shortcuts h1,
+.language h1 {
+  margin: 0 0 var(--soroe-space-xl);
+  font-size: var(--soroe-text-xl);
+}
+
+.shortcut-grid {
+  display: grid;
+  gap: var(--soroe-space-2xs);
+  margin-bottom: var(--soroe-space-xl);
+}
+
+.shortcut-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 16px;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  padding: var(--soroe-space-xs) 0;
+}
+
+.shortcut-head {
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shortcut-input {
+  width: 100%;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.shortcut-input:focus {
+  border-color: var(--soroe-accent);
+  box-shadow: 0 0 0 3px var(--soroe-accent-soft);
+}
+
+.shortcut-input.is-error {
+  border-color: var(--soroe-danger);
+}
+
+.shortcut-input[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.shortcut-mark {
+  color: var(--soroe-success);
+}

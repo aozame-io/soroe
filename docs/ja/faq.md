@@ -59,7 +59,10 @@ UI は英語・日本語・簡体字中国語に対応していて、ブラウ�
 
 ## 不具合はどこに報告すればよいですか？ {#how-do-i-report-a-bug}
 
-Soroe は当面 1 人で開発していて、issue とプルリクエストはまだ受け付けていません。セキュリティの問題は、
-[SECURITY.md](../../SECURITY.md) に書いた方法で報告できます。
+[GitHub の issue](https://github.com/aozame-io/soroe/issues/new/choose) で報告してください。日本語でも英語でも
+かまいません。機能の要望や、Storybook との違いも受け付けています。Soroe は当面 1 人で開発しているため、プルリクエストは
+まだ受け付けていません。
 
-<!-- translated from: ebf738fd3abe -->
+セキュリティの問題は issue に書かず、[SECURITY.md](../../SECURITY.md) に書いた方法で、非公開で報告してください。
+
+<!-- translated from: 7fce9962cce2 -->

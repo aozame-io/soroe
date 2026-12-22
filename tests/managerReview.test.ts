@@ -59,7 +59,7 @@ describe('the review page', () => {
       'Buttons',
       'Cards',
     ]);
-    expect($$('.soroe-review-label').map((e) => e.textContent)).toEqual([
+    expect($$('.soroe-review-cell > span').map((e) => e.textContent)).toEqual([
       'Button / Primary',
       'Button / Secondary',
       'Card / Basic',
@@ -105,7 +105,7 @@ describe('a story opened from the review', () => {
   test('"Exit review" keeps the story and drops the bar', async () => {
     cards()[0]?.click();
     await flush();
-    $('.soroe-review-exit').click();
+    $('.soroe-review-bar .soroe-btn').click();
     expect(path()).toBe('/story/button--primary');
     expect(bar().hidden).toBe(true);
   });
@@ -141,7 +141,7 @@ describe('the dev server pushes changes', () => {
   });
 
   test('dismissing it leaves the page waiting for the next one', async () => {
-    $('.soroe-review-dismiss').click();
+    $('.soroe-review-header .soroe-btn').click();
     await flush();
     expect(posted.at(-1)).toBe('__soroe/review/dismiss');
     expect(path()).toBe('/story/button--primary');

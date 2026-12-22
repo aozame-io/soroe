@@ -2,15 +2,18 @@
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
  */
+import { icon, menuAnchor, menuBody, menuItem, menuSeparator, tool } from '#ui';
+
 import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { actions } from './keyboard';
 import { getConfig, registry } from './registry';
 import { openSettings } from './settings';
 import { keysLabel, shortcutLabel, type ShortcutAction } from './shortcuts';
 import { state } from './state';
 import { sidebarHead } from './ui';
+
+import s from './sidebarMenu.module.css';
 
 type Item = {
   title: string;
@@ -29,8 +32,8 @@ function items(app: App): Item[][] {
     checked,
   });
   const addons = [...registry().shortcuts.values()]
-    .filter((s) => s.showInMenu === true)
-    .map((s) => ({ title: s.label, run: s.run, keys: shortcuts ? keysLabel(s.keys) : undefined }));
+    .filter((a) => a.showInMenu === true)
+    .map((a) => ({ title: a.label, run: a.run, keys: shortcuts ? keysLabel(a.keys) : undefined }));
   return [
     [
       { title: t('About soroe'), run: run.aboutPage },
@@ -51,40 +54,16 @@ function items(app: App): Item[][] {
   ];
 }
 
-function menuItem(it: Item, close: () => void): HTMLElement {
-  return h(
-    'button',
-    {
-      class: 'soroe-menu-item soroe-menu-action',
-      role: it.checked === undefined ? 'menuitem' : 'menuitemcheckbox',
-      'aria-checked': it.checked === undefined ? null : String(it.checked),
-      onClick: () => {
-        close();
-        it.run();
-      },
-    },
-    h('span', { class: 'soroe-menu-check' }, it.checked === true ? icon('check', 16) : null),
-    h('span', { class: 'soroe-menu-title' }, it.title),
-    it.keys === undefined ? null : h('kbd', null, it.keys),
-  );
-}
-
 export function installSidebarMenu(app: App): void {
-  const body = h('div', {
-    class: 'soroe-menu-body soroe-sidebar-menu',
-    role: 'menu',
-    hidden: true,
-  });
-  const toggle = h(
-    'button',
+  const body = menuBody({ class: s['sidebar-menu'], hidden: true });
+  const toggle = tool(
     {
-      class: 'soroe-tool',
       title: t('Settings'),
       'aria-label': t('Settings'),
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
     },
-    icon('cog'),
+    icon('cog', 'l'),
   );
   const close = (): void => {
     body.hidden = true;
@@ -93,14 +72,23 @@ export function installSidebarMenu(app: App): void {
   const open = (): void => {
     const nodes: HTMLElement[] = [];
     for (const group of items(app).filter((g) => g.length > 0)) {
-      if (nodes.length > 0) nodes.push(h('hr', { class: 'soroe-menu-sep' }));
-      for (const it of group) nodes.push(menuItem(it, close));
+      if (nodes.length > 0) nodes.push(menuSeparator());
+      for (const it of group)
+        nodes.push(
+          menuItem({
+            ...it,
+            onClick: () => {
+              close();
+              it.run();
+            },
+          }),
+        );
     }
     body.replaceChildren(...nodes);
     body.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
   };
-  const wrap = h('div', { class: 'soroe-menu' }, toggle, body);
+  const wrap = menuAnchor({ class: s['anchor'] }, toggle, body);
   toggle.addEventListener('click', () => {
     if (toggle.getAttribute('aria-expanded') === 'true') close();
     else open();

@@ -5,11 +5,32 @@
  */
 import { createElement, useState, type CSSProperties, type ReactNode } from 'react';
 
-import { keepFocus, toggleSelectList } from '../client/manager/toolSelect';
+import type { Tone } from '#ui';
+import { keepFocus, toggleSelectList } from '#ui/toolSelect';
+
 import type { Styled, WithChildren } from './componentsBox';
+import {
+  badgeClasses,
+  buttonClasses,
+  menuClasses,
+  selectClasses,
+  tabClasses,
+  toolbarClasses,
+} from './uiClasses';
+
+import s from './compat.module.css';
 
 export { ActionBar, Bar, Placeholder, ScrollArea, TabsView } from './componentsBox';
 export type { ActionItem, BarProps, TabProps, TabsViewProps } from './componentsBox';
+
+/** Storybook's names for what a badge says. */
+const BADGE_TONES: Partial<Record<string, Tone>> = {
+  positive: 'success',
+  warning: 'warning',
+  negative: 'danger',
+  critical: 'danger',
+  active: 'accent',
+};
 
 type Click = { onClick?: ((event: unknown) => void) | undefined };
 
@@ -40,8 +61,9 @@ export function Button(p: ButtonProps): ReactNode {
     {
       type: 'button',
       className: cls(
-        ghost ? 'soroe-tool' : 'soroe-btn',
-        p.active === true && 'is-active',
+        ghost ? toolbarClasses['tool'] : buttonClasses['btn'],
+        ghost && s['addon-tool'],
+        ghost && p.active === true && toolbarClasses['is-active'],
         p.className,
       ),
       title: p.tooltip ?? p.title,
@@ -84,7 +106,7 @@ export function Select(
     'button',
     {
       type: 'button',
-      className: 'soroe-select',
+      className: selectClasses['select'],
       title: p.ariaLabel,
       'aria-label': [name, chosen?.title].filter(Boolean).join(': '),
       'aria-haspopup': 'listbox',
@@ -114,9 +136,7 @@ export function AddonPanel({
   active,
   children,
 }: WithChildren & { active?: boolean | undefined }): ReactNode {
-  return active === false
-    ? null
-    : createElement('div', { className: 'soroe-addon-panel' }, children);
+  return active === false ? null : createElement('div', { className: s['addon-panel'] }, children);
 }
 
 export function Badge({
@@ -125,19 +145,21 @@ export function Badge({
 }: WithChildren & { status?: string | undefined }): ReactNode {
   return createElement(
     'span',
-    { className: cls('soroe-badge', status !== undefined && status !== '' && `is-${status}`) },
+    {
+      className: cls(badgeClasses['badge'], badgeClasses[`is-${BADGE_TONES[status ?? ''] ?? ''}`]),
+    },
     children,
   );
 }
 
 export function Separator(): ReactNode {
-  return createElement('span', { className: 'soroe-sep' });
+  return createElement('span', { className: toolbarClasses['sep'] });
 }
 
 export function Spaced({
   children,
 }: WithChildren & { row?: boolean | undefined; col?: number | undefined }): ReactNode {
-  return createElement('div', { className: 'soroe-spaced' }, children);
+  return createElement('div', { className: s['spaced'] }, children);
 }
 
 export function Link(
@@ -153,7 +175,7 @@ export function Link(
   const { href, target, rel, onClick, style } = p;
   return createElement(
     'a',
-    { className: cls('soroe-a', p.className), href, target, rel, onClick, style },
+    { className: cls(s['link'], p.className), href, target, rel, onClick, style },
     p.children,
     p.withArrow === true ? ' ›' : null,
   );
@@ -173,7 +195,7 @@ export type TooltipLink = {
 export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[][] }): ReactNode {
   return createElement(
     'div',
-    { className: 'soroe-menu-body', role: 'menu' },
+    { className: menuClasses['menu-body'], role: 'menu' },
     links.flat().map((l) =>
       createElement(
         l.href === undefined ? 'button' : 'a',
@@ -182,7 +204,8 @@ export function TooltipLinkList({ links }: { links: TooltipLink[] | TooltipLink[
           type: l.href === undefined ? 'button' : undefined,
           href: l.href,
           role: 'menuitem',
-          className: cls('soroe-menu-item', l.active === true && 'is-active'),
+          className: menuClasses['menu-item'],
+          'aria-current': l.active === true ? 'true' : undefined,
           onClick: l.onClick,
         },
         l.icon ?? null,
@@ -211,13 +234,13 @@ export function WithTooltip(
   return createElement(
     'details',
     {
-      className: 'soroe-menu',
+      className: menuClasses['menu'],
       open,
       onToggle: (e: { currentTarget: { open: boolean } }) => {
         setOpen(e.currentTarget.open);
       },
     },
-    createElement('summary', { className: 'soroe-addon-summary' }, p.children),
+    createElement('summary', null, p.children),
     open ? content : null,
   );
 }
@@ -227,7 +250,7 @@ export function TabButton(p: ButtonProps): ReactNode {
     'button',
     {
       type: 'button',
-      className: cls('soroe-tab', p.active === true && 'is-active'),
+      className: cls(tabClasses['tab'], p.active === true && tabClasses['is-active']),
       onClick: p.onClick,
     },
     p.children,
@@ -248,5 +271,5 @@ export function P({ children }: WithChildren): ReactNode {
   return createElement('p', null, children);
 }
 export function Code({ children }: WithChildren): ReactNode {
-  return createElement('code', { className: 'soroe-code' }, children);
+  return createElement('code', null, children);
 }

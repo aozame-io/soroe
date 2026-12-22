@@ -2,15 +2,19 @@
  * F6 / Shift+F6 move the focus between the landmarks, as in Storybook: sidebar, preview (or the
  * page shown instead of it) and the addon panel, skipping the hidden ones.
  */
+import { hasClass } from '#ui';
+
 import { iframe, panel, app as root, sidebar } from './ui';
 
+import s from './shell.module.css';
+import tree from './tree.module.css';
+
 function landmarks(): HTMLElement[] {
-  const cls = root.classList;
-  const page = root.querySelector<HTMLElement>('.soroe-page');
+  const page = root.querySelector<HTMLElement>(`.${s['page']}`);
   const list: (HTMLElement | null)[] = [
-    cls.contains('no-sidebar') ? null : sidebar,
-    cls.contains('is-page') ? page : iframe,
-    cls.contains('is-page') || cls.contains('no-panel') ? null : panel,
+    hasClass(root, s['no-sidebar']) ? null : sidebar,
+    hasClass(root, s['is-page']) ? page : iframe,
+    hasClass(root, s['is-page']) || hasClass(root, s['no-panel']) ? null : panel,
   ];
   return list.filter((l) => l !== null);
 }
@@ -18,7 +22,7 @@ function landmarks(): HTMLElement[] {
 function focusIn(landmark: HTMLElement): void {
   const target =
     landmark === sidebar
-      ? (sidebar.querySelector<HTMLElement>('.soroe-leaf.is-selected') ?? sidebar)
+      ? (sidebar.querySelector<HTMLElement>(`.${tree['leaf']}.${tree['is-selected']}`) ?? sidebar)
       : landmark;
   target.focus();
 }

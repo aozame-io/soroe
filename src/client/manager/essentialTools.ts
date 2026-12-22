@@ -1,4 +1,6 @@
 /** Backgrounds (with grid), outline and viewport tools, in Storybook 9's globals shapes. */
+import { h, icon, toolButton, toolSelect } from '#ui';
+
 import {
   backgroundGlobal,
   backgroundOptions,
@@ -12,10 +14,9 @@ import {
 import { t } from '../i18n';
 import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { globalOf, state } from './state';
-import { toolSelect } from './toolSelect';
-import { toolButton } from './widgets';
+
+import s from './tools.module.css';
 
 type Item = HTMLElement | null;
 
@@ -33,7 +34,7 @@ export function backgroundTools(app: App): Item[] {
   const picker = toolSelect({
     label: t('Background'),
     title: locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
-    prefix: h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
+    prefix: h('span', { class: s['swatch-dot'], style: `background:${swatch}` }),
     items: [
       { value: '', title: t('Reset background') },
       ...Object.entries(options).map(([value, b]) => ({ value, title: b.name })),

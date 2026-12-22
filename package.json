@@ -19,6 +19,7 @@
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aozame-io/soroe.git"
@@ -105,11 +106,15 @@
   "imports": {
     "#internal/*": "./src/*",
     "#package.json": "./package.json",
+    "#ui": "./packages/ui/src/index.ts",
+    "#ui/*": "./packages/ui/src/*.ts",
+    "#ui/*.css": "./packages/ui/src/*.css",
     "#vendor/*": "./vendor/*"
   },
   "files": [
     "bin",
     "src",
+    "packages/ui/src",
     "vendor",
     "LICENSE",
     "README.md",

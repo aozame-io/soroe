@@ -99,6 +99,7 @@ export const TOKENS = {
   motion: {
     '--soroe-motion-fast': 'ホバー・スイッチ・小さな回転',
     '--soroe-motion-slow': '現れるもの・動くもの',
+    '--soroe-motion-loop': '動いている間くり返すもの（1 回分）',
   },
 } as const satisfies Record<string, Record<`--soroe-${string}`, string>>;
 

@@ -14,6 +14,8 @@ import {
 
 import { jsx, type Theme } from './styled';
 
+import s from './compat.module.css';
+
 export type WithChildren = { children?: ReactNode | undefined };
 /** Styles from `styled(X)` or emotion's `css` prop arrive as a class. */
 export type Styled = { className?: string | undefined; style?: CSSProperties | undefined };
@@ -23,7 +25,7 @@ const line = (theme: Theme): string => `1px solid ${themed(theme, 'appBorderColo
 export function ScrollArea({
   children,
 }: WithChildren & { vertical?: boolean | undefined; horizontal?: boolean | undefined }) {
-  return createElement('div', { className: 'soroe-scroll' }, children);
+  return createElement('div', { className: s['scroll'] }, children);
 }
 
 /** The first child is the title, a second one the description below it. */

@@ -9,7 +9,8 @@ We built the open-source catalogs ourselves, from the public repositories, to sh
 Soroe. The projects do not use, review or endorse Soroe. Names and trademarks belong to their owners. Each
 catalog comes with the licenses and notices of everything in it, and some stories load images from other sites.
 
-If you maintain one of these projects and want its catalog changed or removed, contact
+If you maintain one of these projects and want its catalog changed or removed, open an
+[issue](https://github.com/aozame-io/soroe/issues/new/choose) or contact
 [aozame-io](https://github.com/aozame-io) on GitHub.
 :::
 

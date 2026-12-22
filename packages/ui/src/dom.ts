@@ -26,8 +26,11 @@ function setProp(
   }
 }
 
-/** Joins class names, leaving out what is not set: `cx(s['tab'], active && s['is-active'])`. */
-export function cx(...names: (string | false | undefined)[]): string | undefined {
+/**
+ * Joins class names, leaving out what is not set: `cx(s['tab'], active && s['is-active'])`. It also
+ * takes the `class` of attributes given to a component, which may be of any type.
+ */
+export function cx(...names: (AttrValue | Handler)[]): string | undefined {
   const set = names.filter((n) => typeof n === 'string' && n !== '');
   return set.length === 0 ? undefined : set.join(' ');
 }
@@ -56,6 +59,15 @@ function append(el: HTMLElement, children: Child[]): void {
     else el.append(c instanceof Node ? c : String(c));
   }
 }
+
+/** Sets or removes a class of a CSS Module on an element that stays on the page. */
+export function toggleClass(el: Element, name: string | undefined, on?: boolean): void {
+  if (name !== undefined) el.classList.toggle(name, on);
+}
+
+/** Whether an element has a class of a CSS Module (`false` for one the module does not have). */
+export const hasClass = (el: Element, name: string | undefined): boolean =>
+  name !== undefined && el.classList.contains(name);
 
 /** Value of the form control that fired `event`, or '' for anything else. */
 export function valueOf(event: Event): string {

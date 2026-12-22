@@ -2,18 +2,30 @@
  * "Update story" and "Create new story" of the Controls panel (dev server only), as in Storybook:
  * a bar under the controls once an arg changed, which writes the args to the story's file.
  */
-import './saveStory.css';
+import {
+  button,
+  dialog,
+  dialogActions,
+  errorBox,
+  h,
+  icon,
+  openDialog,
+  textField,
+  valueOf,
+} from '#ui';
+
 import { STORY_PREPARED } from '../../coreEvents';
 import { isRecord } from '../../guards';
 import type { Args } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
 import { isChanged } from './controls';
-import { h, icon, valueOf } from './dom';
 import { refEntryOf } from './refs';
 import { listen } from './registry';
 import { config, state } from './state';
 import { notify } from './ui';
+
+import s from './saveStory.module.css';
 
 const ENDPOINT = '/__soroe/save-story';
 /** How long the messages stay, and how long the canvas may take to show the saved file (Storybook's values). */
@@ -135,9 +147,8 @@ function toExportName(typed: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-function openDialog(app: App): void {
-  const input = h('input', {
-    class: 'soroe-input',
+function openCreateDialog(app: App): void {
+  const input = textField({
     placeholder: t('Story export name'),
     'aria-label': t('Story export name'),
     onInput: (e) => {
@@ -146,13 +157,9 @@ function openDialog(app: App): void {
       create.disabled = name === '';
     },
   });
-  const create = h('button', { class: 'soroe-btn', type: 'submit', disabled: true }, t('Create'));
-  const cancel = h(
-    'button',
-    { class: 'soroe-btn', type: 'button', onClick: () => dialog.close() },
-    t('Cancel'),
-  );
-  const problem = h('div', { class: 'soroe-error', role: 'alert', hidden: true });
+  const create = button({ type: 'submit', disabled: true }, t('Create'));
+  const cancel = button({ onClick: () => el.close() }, t('Cancel'));
+  const problem = errorBox('', { alert: true, hidden: true });
   const submit = async (): Promise<void> => {
     const name = input.value.replaceAll(/[^a-z0-9]/giu, '');
     if (name === '' || create.disabled) return;
@@ -160,7 +167,7 @@ function openDialog(app: App): void {
     problem.hidden = true;
     try {
       const saved = await request(app, name);
-      dialog.close();
+      el.close();
       notify(
         t('Story created — Added story {name} based on {source}.', {
           name: saved.newStoryName,
@@ -184,19 +191,18 @@ function openDialog(app: App): void {
         void submit();
       },
     },
-    h('h2', null, t('Create new story')),
-    h('p', { class: 'soroe-muted' }, t('This will add a new story to your existing stories file.')),
     input,
     problem,
-    h('div', { class: 'soroe-dialog-actions' }, cancel, create),
+    dialogActions(cancel, create),
   );
-  const dialog = h(
-    'dialog',
-    { class: 'soroe-dialog', 'aria-label': t('Create new story'), onClose: () => dialog.remove() },
+  const el = dialog(
+    {
+      title: t('Create new story'),
+      description: t('This will add a new story to your existing stories file.'),
+    },
     form,
   );
-  document.body.append(dialog);
-  dialog.showModal();
+  openDialog(el);
   input.focus();
 }
 
@@ -220,47 +226,41 @@ function saveBar(app: App): HTMLElement {
     await update(app);
     save.disabled = false;
   };
-  const save = h(
-    'button',
+  const save = button(
     {
-      class: 'soroe-btn',
       title: t('Save changes to story'),
       onClick: () => void run(),
     },
-    icon('check', 16),
+    icon('check'),
     t('Update story'),
   );
-  const create = h(
-    'button',
+  const create = button(
     {
-      class: 'soroe-btn',
       title: t('Create new story with these settings'),
-      onClick: () => openDialog(app),
+      onClick: () => openCreateDialog(app),
     },
-    icon('added', 16),
+    icon('added'),
     t('Create new story'),
   );
-  const reset = h(
-    'button',
+  const reset = button(
     {
-      class: 'soroe-btn',
       title: t('Reset changes'),
       onClick: () => app.post({ type: 'resetArgs' }),
     },
-    icon('reset', 16),
+    icon('reset'),
     t('Reset'),
   );
   return h(
     'div',
-    { class: 'soroe-save-bar', role: 'group', 'aria-label': t('Save changes') },
+    { class: s['save-bar'], role: 'group', 'aria-label': t('Save changes') },
     h('span', null, t('You modified this story. Do you want to save your changes?')),
-    h('div', { class: 'soroe-save-actions' }, save, create, reset),
+    h('div', { class: s['save-actions'] }, save, create, reset),
   );
 }
 
 /** Shows or removes the bar at the end of the Controls panel's view. */
 export function syncSaveBar(app: App, view: HTMLElement): void {
-  const bar = view.querySelector('.soroe-save-bar');
+  const bar = view.querySelector(`.${s['save-bar']}`);
   if (!canSave()) bar?.remove();
   else if (bar === null) view.append(saveBar(app));
 }

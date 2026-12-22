@@ -3,12 +3,13 @@
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
+import { errorBox, h, toolButton, toolSeparator } from '#ui';
+
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import { listenToA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { keepWhileTyping, renderControls } from './controls';
-import { h } from './dom';
 import {
   backgroundTools,
   outlineTool,
@@ -22,13 +23,14 @@ import { actionsView, codeView, interactionsView } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
 import { syncSaveBar } from './saveStory';
 import { feature, state } from './state';
-import { toolButton } from './widgets';
+
+import s from './saveStory.module.css';
 
 function controlsView(app: App, el: HTMLElement): Element | null {
   if (state.error !== undefined && Object.keys(state.argTypes).length === 0)
-    return h('pre', { class: 'soroe-error' }, state.error.message);
+    return errorBox(state.error.message);
   // Keep the focused input while typing
-  const kept = el.querySelector<HTMLElement>('.soroe-controls-view');
+  const kept = el.querySelector<HTMLElement>(`.${s['controls-view']}`);
   if (kept !== null && keepWhileTyping(el.querySelector('.soroe-controls'), state)) {
     syncSaveBar(app, kept);
     return kept;
@@ -46,7 +48,7 @@ function controlsView(app: App, el: HTMLElement): Element | null {
     onReset: (keys) =>
       app.post(keys === undefined ? { type: 'resetArgs' } : { type: 'resetArgs', keys }),
   });
-  const view = h('div', { class: 'soroe-controls-view' }, table);
+  const view = h('div', { class: s['controls-view'] }, table);
   syncSaveBar(app, view);
   return view;
 }
@@ -115,7 +117,7 @@ function registerTools(app: App): void {
       toolButton('zoomIn', t('Zoom in'), () => setZoom(state.zoom * 1.25)),
       toolButton('zoomOut', t('Zoom out'), () => setZoom(state.zoom / 1.25)),
       toolButton('zoomReset', t('Reset zoom'), () => setZoom(1)),
-      h('span', { class: 'soroe-sep' }),
+      toolSeparator(),
     ],
   });
   // As in Storybook, the grid belongs to the backgrounds feature.

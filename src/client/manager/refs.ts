@@ -5,6 +5,8 @@
  * A composed catalog lives on another origin (or at least is another app), so it does not speak
  * our postMessage protocol: the canvas shows it, the addon panel only links to the original.
  */
+import { empty, h } from '#ui';
+
 import { isRecord } from '../../guards';
 import {
   composeRefIndex,
@@ -18,7 +20,6 @@ import {
 } from '../../refs';
 import type { IndexEntry } from '../../types';
 import { t } from '../i18n';
-import { h } from './dom';
 import { state } from './state';
 import { iframe, panelBody } from './ui';
 import { previewSrc } from './urlParams';
@@ -154,9 +155,7 @@ export function pointCanvas(id: string | undefined): boolean {
 export function renderRefPanel(entry: RefEntry): void {
   const params = new URLSearchParams({ path: `/${entry.type}/${entry.id}` });
   panelBody.replaceChildren(
-    h(
-      'div',
-      { class: 'soroe-empty' },
+    empty(
       h(
         'p',
         null,

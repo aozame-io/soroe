@@ -1,9 +1,17 @@
 /** Toolbar building blocks, also for addons (exported from `@soroe/soroe/manager`). */
-import { cx, h, valueOf } from './dom';
+import { cx, h, toggleClass, type Attrs, type Child } from './dom';
 import { icon, type IconRef } from './icons';
 import { menuBody, menuCheckbox, menuDetails } from './menu';
 
 import s from './toolbar.module.css';
+
+/** A button of a bar, for what `toolButton` has no argument for. Pressed or open, it is highlighted. */
+export const tool = (attrs: Attrs, ...content: Child[]): HTMLButtonElement =>
+  h('button', { type: 'button', ...attrs, class: cx(s['tool'], attrs['class']) }, ...content);
+
+/** Highlights a tool that has no `aria-pressed`: one that opens a menu, while something in it is on. */
+export const setToolActive = (el: Element, active: boolean): void =>
+  toggleClass(el, s['is-active'], active);
 
 export function toolButton(
   name: IconRef,
@@ -12,53 +20,19 @@ export function toolButton(
   active = false,
   disabled = false,
 ): HTMLButtonElement {
-  return h(
-    'button',
+  return tool(
     {
-      class: cx(s['tool'], active && s['is-active']),
-      type: 'button',
       title,
       'aria-label': title,
       'aria-pressed': String(active),
       disabled,
       onClick,
     },
-    icon(name),
+    icon(name, 'l'),
   );
 }
 
 export const toolSeparator = (): HTMLElement => h('span', { class: s['sep'] });
-
-export type SelectItem = { value: string; title: string };
-
-/** A compact `<select>` for the toolbar. `value` is matched against the items' values. */
-export function toolSelect(o: {
-  label: string;
-  items: readonly SelectItem[];
-  value: string | undefined;
-  onChange: (value: string) => void;
-  prefix?: Node | null;
-  disabled?: boolean;
-}): HTMLElement {
-  return h(
-    'label',
-    { class: s['select'], title: o.label },
-    o.prefix ?? null,
-    h(
-      'select',
-      {
-        'aria-label': o.label,
-        disabled: o.disabled === true,
-        onChange: (e) => {
-          o.onChange(valueOf(e));
-        },
-      },
-      o.items.map((it) =>
-        h('option', { value: it.value, selected: it.value === o.value }, it.title),
-      ),
-    ),
-  );
-}
 
 export type MenuItem = { id: string; title: string; checked: boolean };
 
@@ -83,7 +57,7 @@ export function toolMenu(o: {
         if (o.disabled === true) e.preventDefault();
       },
     },
-    icon(o.icon),
+    icon(o.icon, 'l'),
   );
   const items = o.items.map((it) =>
     menuCheckbox({
@@ -92,5 +66,8 @@ export function toolMenu(o: {
       onChange: (checked) => o.onToggle(it.id, checked),
     }),
   );
-  return menuDetails(summary, menuBody({ role: 'group', label: o.label }, items, o.footer ?? null));
+  return menuDetails(
+    summary,
+    menuBody({ role: 'group', 'aria-label': o.label, class: s['popup'] }, items, o.footer ?? null),
+  );
 }

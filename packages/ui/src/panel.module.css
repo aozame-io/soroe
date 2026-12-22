@@ -1,0 +1,41 @@
+.head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.log {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.log > li {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: baseline;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.log time {
+  font-family: var(--soroe-font);
+}
+
+.log-name {
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-accent);
+}
+
+.log-text {
+  flex: 1;
+  word-break: break-all;
+  white-space: pre-wrap;
+}

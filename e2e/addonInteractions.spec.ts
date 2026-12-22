@@ -1,35 +1,36 @@
 /** Interactions パネル: play 関数の段（step）と成否、やり直し。 */
 import { expect, test } from './fixtures';
+import { part } from './part';
 
 test.describe('addon-interactions', () => {
   test('should step through interactions and pass', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await catalog.viewAddonPanel('Interactions');
-    const status = catalog.panelContent().locator('.soroe-play-status');
+    const status = catalog.panelContent().locator(part('play-status'));
     await expect(status).toHaveText('Pass');
     // step() の中の操作も段として並ぶ（Storybook と同じ）
-    const steps = catalog.panelContent().locator('.soroe-play ol > li');
+    const steps = catalog.panelContent().locator(`${part('play')} ol > li`);
     await expect(steps.filter({ hasText: 'type "hello"' })).toHaveCount(1);
     await expect(steps.filter({ hasText: 'counter shows 5/10' })).toHaveCount(1);
-    await expect(steps.locator('.soroe-dot.is-failed')).toHaveCount(0);
+    await expect(steps.locator(`${part('dot')}${part('is-danger')}`)).toHaveCount(0);
     await expect(catalog.previewRoot().locator('input')).toHaveValue('hello');
   });
 
   test('should render with mount() inside play and run afterEach', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--prefilled');
     await catalog.viewAddonPanel('Interactions');
-    await expect(catalog.panelContent().locator('.soroe-play-status')).toHaveText('Pass');
+    await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     // play の中で mount の前に args を変えたので、最初から値が入っている
     await expect(catalog.previewRoot().locator('input')).toHaveValue('web');
     // afterEach の expect も段として並ぶ
-    await expect(catalog.panelContent().locator('.soroe-play ol > li')).toHaveCount(2);
+    await expect(catalog.panelContent().locator(`${part('play')} ol > li`)).toHaveCount(2);
   });
 
   test('should step back and forward with the debugger', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await catalog.viewAddonPanel('Interactions');
     const panel = catalog.panelContent();
-    const status = panel.locator('.soroe-play-status');
+    const status = panel.locator(part('play-status'));
     await expect(status).toHaveText('Pass');
 
     await panel.getByRole('button', { name: 'Go to start' }).click();
@@ -37,7 +38,7 @@ test.describe('addon-interactions', () => {
     await expect(catalog.previewRoot().locator('input')).toHaveValue('');
     await expect(panel.getByRole('button', { name: 'Go to start' })).toBeDisabled();
 
-    const done = panel.locator('.soroe-play ol > li:not(.is-pending)');
+    const done = panel.locator(`${part('play')} ol > li:not(${part('is-pending')})`);
     await expect(done).toHaveCount(0);
     await panel.getByRole('button', { name: 'Go forward' }).click();
     await expect(done).not.toHaveCount(0);
@@ -51,17 +52,17 @@ test.describe('addon-interactions', () => {
   test('should rerun the play function', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/patterns-loginform--invalid-submit');
     await catalog.viewAddonPanel('Interactions');
-    await expect(catalog.panelContent().locator('.soroe-play-status')).toHaveText('Pass');
+    await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     await catalog.panelContent().getByRole('button', { name: 'Rerun' }).click();
-    await expect(catalog.panelContent().locator('.soroe-play-status')).toHaveText('Pass');
+    await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     await expect(catalog.previewRoot()).toContainText('Enter a valid email');
   });
 
   test('should mark the tab of a story with a play function', async ({ catalog }) => {
     await catalog.open('react', 'path=/story/components-forms-textfield--typing');
     await expect(
-      catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-dot'),
-    ).toHaveClass(/is-passed/u);
+      catalog.page.getByRole('tab', { name: /^Interactions/u }).locator(part('dot')),
+    ).toHaveClass(/is-success/u);
   });
 
   test('should say when a story has no play function', async ({ catalog }) => {

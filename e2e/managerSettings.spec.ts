@@ -1,5 +1,6 @@
 /** 設定ページ（About・キーボードショートカット）、サイドバーのメニュー、F6 の移動、エディタで開く。 */
 import { expect, test } from './fixtures';
+import { part } from './part';
 
 test.describe('settings', () => {
   test.beforeEach(async ({ catalog }) => {
@@ -25,7 +26,7 @@ test.describe('settings', () => {
     await expect(page).toHaveURL(/path=\/story\/components-button--primary/u);
     await catalog.waitUntilLoaded();
     await page.locator('body').press('Alt+b');
-    await expect(page.locator('.soroe-sidebar')).toBeHidden();
+    await expect(page.locator(part('sidebar'))).toBeHidden();
     await page.locator('body').press('Alt+b');
 
     // the binding survives a reload, and Restore defaults puts it back

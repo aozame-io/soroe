@@ -13,7 +13,7 @@ import { Meta } from '@soroe/soroe/blocks';
 - 色・文字の大きさと太さ・余白・角丸・影・重なり順・動きの長さは、トークンで書く … **Stylelint**
 - `--soroe-base-*` を部品や画面から使わない … **Stylelint**
 - 無い名前のトークンを使わない、トークンをほかの場所で上書きしない … **Stylelint**
-- TypeScript から付ける `style` にも、色や大きさを直に書かない … **boundary.test.ts**
+- TypeScript から付ける `style` にも、色や大きさを直に書かない（ボタンの位置を測って開く一覧の座標だけは別） … **boundary.test.ts**
 - 使い道で選ぶ。色が同じでも、入力欄に `--soroe-button-bg` を使わない … **レビュー**
 
 幅や高さは、その部品にしか無い寸法（ダイアログの幅など）なら直に書いてかまいません。

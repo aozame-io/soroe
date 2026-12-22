@@ -155,8 +155,9 @@ Everything is in [docs/](docs/README.md), also in [Japanese](docs/ja/README.md) 
 
 ## Contributing
 
-Soroe is developed by one person for now and does not accept issues or pull requests yet. To report a
-security problem, see [SECURITY.md](SECURITY.md).
+Bug reports and feature requests are welcome as [issues](https://github.com/aozame-io/soroe/issues/new/choose),
+in English or Japanese. Soroe is developed by one person for now and does not accept pull requests yet.
+Please don't open an issue for a security problem; [SECURITY.md](SECURITY.md) says how to report one privately.
 
 ## Development
 

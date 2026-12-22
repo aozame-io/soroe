@@ -1,7 +1,9 @@
+import { checkedOf, h, valueOf } from '#ui/dom';
+import { muted } from '#ui/feedback';
+
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t } from '../i18n';
-import { checkedOf, h, valueOf } from './dom';
 
 type Set = (value: unknown) => void;
 type Input = {
@@ -214,15 +216,10 @@ export function controlFor(
   idPrefix = '',
 ): HTMLElement {
   if (at.action !== undefined && at.action !== false) {
-    return h(
-      'span',
-      { class: 'soroe-muted' },
-      'action → ',
-      h('code', null, typeof at.action === 'string' ? at.action : key),
-    );
+    return muted('action → ', h('code', null, typeof at.action === 'string' ? at.action : key));
   }
   const config = configOf(at.control);
-  if (config === undefined) return h('span', { class: 'soroe-muted' }, '—');
+  if (config === undefined) return muted('—');
   return INPUTS[config.type]({
     id: `ctl-${idPrefix}${key}`,
     value,

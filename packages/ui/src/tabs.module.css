@@ -1,8 +1,10 @@
 .tabs {
   display: flex;
+  flex: none;
   gap: var(--soroe-space-2xs);
   padding: 0 var(--soroe-space-m);
-  overflow-x: auto;
+  overflow: auto hidden; /* `hidden`: no scrollbar next to a row of tabs */
+  overscroll-behavior-x: contain;
   background: var(--soroe-bar-bg);
   border-bottom: 1px solid var(--soroe-border);
 }

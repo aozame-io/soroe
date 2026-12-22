@@ -4,6 +4,8 @@ import { closeNarrowSidebar } from './narrowSidebar';
 import { state } from './state';
 import { search, sidebarBody } from './ui';
 
+import tree from './tree.module.css';
+
 /** The search box over the sidebar: filters while typing, Enter opens the first match, Escape clears. */
 export function listenToSearch(app: App): void {
   search.addEventListener(
@@ -17,8 +19,8 @@ export function listenToSearch(app: App): void {
     if (e.key === 'Enter') {
       // Prefer a story over a docs page. A selector list matches in document order, so query twice.
       const first =
-        sidebarBody.querySelector<HTMLElement>('.soroe-leaf.is-story') ??
-        sidebarBody.querySelector<HTMLElement>('.soroe-leaf');
+        sidebarBody.querySelector<HTMLElement>(`.${tree['leaf']}[data-nodetype="story"]`) ??
+        sidebarBody.querySelector<HTMLElement>(`.${tree['leaf']}`);
       const id = first?.dataset['id'];
       if (id === undefined) return;
       app.select(id);

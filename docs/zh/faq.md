@@ -50,6 +50,9 @@
 
 ## 如何报告 bug？ {#how-do-i-report-a-bug}
 
-Soroe 目前由一个人开发，暂不接受 issue 和 pull request。安全问题可以按照 [SECURITY.md](../../SECURITY.md) 中的说明报告。
+请在 GitHub 上[提交 issue](https://github.com/aozame-io/soroe/issues/new/choose)，使用英文或日文均可。也欢迎在那里提出功能需求，
+或反馈与 Storybook 的差异。Soroe 目前由一个人开发，暂不接受 pull request。
 
-<!-- translated from: ebf738fd3abe -->
+安全问题请不要提交 issue，而是按照 [SECURITY.md](../../SECURITY.md) 中的说明私下报告。
+
+<!-- translated from: 7fce9962cce2 -->

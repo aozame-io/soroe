@@ -450,15 +450,15 @@ describe('manager', () => {
       'x'.repeat(300),
     ]);
     action([1]);
-    const items = $$('.soroe-action-list li');
+    const items = $$('.soroe-log li');
     expect(items).toHaveLength(3);
     expect(items[2]?.textContent).toContain('clickEvent {"target":"button"}×2');
     expect(items[1]?.textContent).toContain('focusEvent, <Icon />, undefined, {"__fn":"f"}, "xxx');
     expect(items[1]?.textContent).toContain('…');
-    expect($('.soroe-actions-head').textContent).toContain('4 calls');
+    expect($('.soroe-head').textContent).toContain('4 calls');
     for (let i = 0; i < 205; i += 1) action([i]);
-    expect($$('.soroe-action-list li')).toHaveLength(200);
-    $('.soroe-actions-head .soroe-btn').click();
+    expect($$('.soroe-log li')).toHaveLength(200);
+    $('.soroe-head .soroe-btn').click();
     expect($('.soroe-panel-body').textContent).toContain('No actions yet');
   });
 
@@ -489,8 +489,8 @@ describe('manager', () => {
       error: 'outside a step',
     });
     expect($('.soroe-play > .soroe-error').textContent).toBe('outside a step');
-    expect(tab('Interactions').querySelector('.soroe-dot.is-failed')).not.toBeNull();
-    $('.soroe-play-head > .soroe-btn:not(.soroe-play-ctl)').click();
+    expect(tab('Interactions').querySelector('.soroe-dot.is-danger')).not.toBeNull();
+    $('.soroe-play-head > .soroe-btn:not(.soroe-play-controls .soroe-btn)').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     // The step debugger: paused in the middle, every control and every step can be used.
     fromPreview({
@@ -503,7 +503,7 @@ describe('manager', () => {
       ],
     });
     for (const label of ['Go to start', 'Go back', 'Go forward', 'Go to end']) {
-      const button = $(`.soroe-play-ctl[title="${label}"]`, 'button');
+      const button = $(`.soroe-play-controls .soroe-btn[title="${label}"]`, 'button');
       expect(button.disabled).toBe(false);
       button.click();
     }
@@ -554,9 +554,13 @@ describe('manager', () => {
       passes: [],
       incomplete: [],
     });
-    expect($$('.soroe-impact').map((s) => s.textContent)).toEqual(['critical', 'minor', 'unknown']);
-    expect($('.soroe-a11y .soroe-muted').textContent).toBe('3 violations (fails soroe test)');
-    $('.soroe-a11y .soroe-btn').click();
+    expect($$('.soroe-a11y-head .soroe-badge').map((s) => s.textContent)).toEqual([
+      'critical',
+      'minor',
+      'unknown',
+    ]);
+    expect($('.soroe-head .soroe-muted').textContent).toBe('3 violations (fails soroe test)');
+    $('.soroe-head .soroe-btn').click();
     expect(lastPost()).toMatchObject({ type: 'rerun' });
     fromPreview({
       type: 'a11yResults',
@@ -566,7 +570,7 @@ describe('manager', () => {
       passes: [],
       incomplete: [],
     });
-    expect($('.soroe-a11y .soroe-muted').textContent).toBe('1 violation');
+    expect($('.soroe-head .soroe-muted').textContent).toBe('1 violation');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
@@ -575,7 +579,7 @@ describe('manager', () => {
       passes: [],
       incomplete: [],
     });
-    expect($('.soroe-a11y .soroe-muted').textContent).toBe('No violations found.');
+    expect($('.soroe-head .soroe-muted').textContent).toBe('No violations found.');
     fromPreview({
       type: 'a11yResults',
       id: 'components-button--secondary',
@@ -633,7 +637,7 @@ describe('manager', () => {
     });
     tab('Code').click();
     expect($('.soroe-code code').textContent).toBe('<Button label="Hi" />');
-    $('.soroe-copy').click();
+    $('.soroe-code .soroe-btn').click();
     await flush();
     expect(copied).toEqual(['<Button label="Hi" />']);
     expect($('.soroe-toast').textContent).toBe('Copied');
@@ -747,7 +751,7 @@ describe('manager', () => {
     expect(copied.at(-1)).toBe(location.href);
 
     // Like Storybook, the UI follows the OS color scheme (happy-dom reports light).
-    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(document.documentElement.dataset['soroeTheme']).toBe('light');
 
     const app = $('#app');
     expect(tool('Toggle addons panel').title).toBe('Toggle addons panel [Alt A]');
@@ -1057,7 +1061,8 @@ describe('manager', () => {
   });
 
   test('dom helpers', async () => {
-    const { h, mustFind, valueOf, checkedOf } = await import('../src/client/manager/dom');
+    const { h, valueOf, checkedOf } = await import('#ui');
+    const { mustFind } = await import('../src/client/manager/dom');
     expect(() => mustFind('#missing')).toThrow('Missing element: #missing');
     const opt = h(
       'option',

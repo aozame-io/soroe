@@ -1,12 +1,14 @@
 /** Buttons at the end of the addon panel's tab bar: move it to the right / bottom, and hide it. */
+import { icon, toggleClass, toolButton, type IconName } from '#ui';
+
 import { t } from '../i18n';
 import type { App } from './app';
-import { icon, type IconName } from './dom';
 import { togglePanel, togglePanelPosition } from './layout';
 import { shortcutLabel } from './shortcuts';
 import { state } from './state';
 import { panelTools, toolbar } from './ui';
-import { toolButton } from './widgets';
+
+import s from './shell.module.css';
 
 type Buttons = { position: HTMLElement; hide: HTMLElement };
 
@@ -14,7 +16,7 @@ let buttons: Buttons | undefined;
 
 function create(app: App): Buttons {
   const position = toolButton('panelRight', '', () => togglePanelPosition(app));
-  position.classList.add('soroe-panel-position');
+  toggleClass(position, s['panel-position'], true);
   const hide = toolButton('close', '', () => {
     togglePanel(app);
     // The button is gone with the panel: go on from the one that brings it back
@@ -36,7 +38,7 @@ export function renderPanelTools(app: App): void {
   buttons ??= create(app);
   const right = state.panelPosition === 'right';
   const name: IconName = right ? 'panel' : 'panelRight';
-  buttons.position.replaceChildren(icon(name));
+  buttons.position.replaceChildren(icon(name, 'l'));
   label(
     buttons.position,
     `${right ? t('Move addon panel to bottom') : t('Move addon panel to right')} [${shortcutLabel('panelPosition')}]`,

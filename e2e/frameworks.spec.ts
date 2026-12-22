@@ -1,5 +1,6 @@
 /** React 以外のレンダラー（hono/jsx・フレームワークなし/Web Components）でも同じ画面が動く。 */
 import { expect, test } from './fixtures';
+import { part } from './part';
 
 test.describe('framework-hono', () => {
   test('should render, take controls and log actions', async ({ catalog }) => {
@@ -13,15 +14,13 @@ test.describe('framework-hono', () => {
 
     await catalog.viewAddonPanel('Actions');
     await catalog.previewRoot().getByRole('switch').click();
-    await expect(catalog.panelContent().locator('.soroe-action-name').first()).toHaveText(
-      'onToggle',
-    );
+    await expect(catalog.panelContent().locator(part('log-name')).first()).toHaveText('onToggle');
   });
 
   test('should run the play function', async ({ catalog }) => {
     await catalog.open('hono', 'path=/story/hono-toggle--click-toggles');
     await catalog.viewAddonPanel('Interactions');
-    await expect(catalog.panelContent().locator('.soroe-play-status')).toHaveText('Pass');
+    await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     await expect(catalog.previewRoot().getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   });
 
@@ -57,7 +56,7 @@ test.describe('framework-vanilla', () => {
     await catalog.sidebarItem(testId).click();
     await expect(catalog.sidebarItem(testId)).toHaveClass(/is-selected/u);
     await catalog.viewAddonPanel('Interactions');
-    await expect(catalog.panelContent().locator('.soroe-play-status')).toHaveText('Pass');
+    await expect(catalog.panelContent().locator(part('play-status'))).toHaveText('Pass');
     await expect(catalog.previewRoot().locator('counter-button')).toContainText('20');
   });
 
@@ -68,8 +67,6 @@ test.describe('framework-vanilla', () => {
     await expect(counter).toContainText('10');
     await counter.getByRole('button').click();
     await expect(counter).toContainText('15');
-    await expect(catalog.panelContent().locator('.soroe-action-name').first()).toHaveText(
-      'onChange',
-    );
+    await expect(catalog.panelContent().locator(part('log-name')).first()).toHaveText('onChange');
   });
 });

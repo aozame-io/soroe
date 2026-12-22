@@ -59,5 +59,9 @@ the [i18n addon](./addons/bundled/i18n.md).
 
 ## How do I report a bug?
 
-Soroe is developed by one person for now and does not accept issues or pull requests yet. Security
-problems can be reported as described in [SECURITY.md](../SECURITY.md).
+Open an [issue on GitHub](https://github.com/aozame-io/soroe/issues/new/choose), in English or Japanese. Feature
+requests and differences from Storybook are welcome there too. Soroe is developed by one person for now and
+does not accept pull requests yet.
+
+Please don't open an issue for a security problem. Report it privately, as described in
+[SECURITY.md](../SECURITY.md).
