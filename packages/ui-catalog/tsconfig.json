@@ -4,6 +4,12 @@
   "compilerOptions": {
     "jsxImportSource": "preact"
   },
-  "include": [".", ".soroe/preview.ts", "dom/.soroe/preview.ts", "../../types"],
+  "include": [
+    ".",
+    ".soroe/manager.ts",
+    ".soroe/preview.ts",
+    "dom/.soroe/preview.ts",
+    "../../types"
+  ],
   "exclude": ["react"]
 }

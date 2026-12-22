@@ -19,12 +19,12 @@ import { showDocsRoot } from '../fonts';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, markdownArticle, storyMessage } from './controllerParts';
+import { cleanupSlot, docsTimer, markdownArticle, storyMessage } from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
 import { docsTheme } from './docsTheme';
 import { applyDocsGlobals, applyGlobals, mustFind, showError, startPage } from './dom';
-import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
+import { cleanupRendered, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { editsOf, overriddenArgs } from './overrides';
@@ -103,11 +103,13 @@ export function createController(o: ControllerOptions) {
     docsTheme.apply(preview);
     docsId = entry.id;
     applyDocsGlobals(globals);
+    const timer = docsTimer(post);
     if (isMdxEntry(entry)) {
-      docsCleanup = await renderMdxDocs(docsOptions(entry));
+      docsCleanup = await renderMdxDocs({ ...docsOptions(entry), onLoaded: timer.start });
     } else if (entry.html === undefined) {
       const [modules] = await Promise.all([loadTitleModules(index, entry, load), localeReady()]);
       if (mine !== token) return;
+      timer.start();
       const mod = modules.get(entry.importPath) ?? {};
       const meta = csfMeta(mod);
       docsTheme.apply(preview, meta);
@@ -115,10 +117,9 @@ export function createController(o: ControllerOptions) {
       const page = docsPage(preview, meta);
       docsCleanup = await (page === undefined
         ? renderDocs({ ...docsOptions(entry), mod, modules })
-        : renderMdxDocs({ ...docsOptions(entry), page }));
+        : renderMdxDocs({ ...docsOptions(entry), page, onLoaded: timer.start }));
     } else docsRoot.append(markdownArticle(entry.html));
-    runDocsHooks(entry);
-    post({ type: 'docsRendered', id: entry.id });
+    timer.done(entry);
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {

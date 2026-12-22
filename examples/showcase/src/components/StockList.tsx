@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { currentRole } from '../lib/session';
 import type { StockItem } from '../lib/shop';
@@ -14,6 +15,7 @@ async function load(init?: RequestInit): Promise<State> {
 
 /** What is left in the store room, from `GET /api/stock`. Managers can restock. */
 export function StockList() {
+  const { t } = useTranslation();
   const [state, setState] = useState<State>('loading');
   useEffect(() => {
     const page = new AbortController();
@@ -28,7 +30,7 @@ export function StockList() {
 
   if (state === 'loading') {
     return (
-      <div className="stock" aria-busy="true" role="status" aria-label="Loading the stock">
+      <div className="stock" aria-busy="true" role="status" aria-label={t('loadingStock')}>
         <div className="skeleton" />
         <div className="skeleton" />
         <div className="skeleton" />
@@ -37,28 +39,27 @@ export function StockList() {
   }
   if ('error' in state) {
     return (
-      <p
-        className="stock notice"
-        role="alert"
-      >{`The store room is offline (${String(state.error)})`}</p>
+      <p className="stock notice" role="alert">
+        {t('stockOffline', { error: state.error })}
+      </p>
     );
   }
-  if (state.length === 0) return <p className="stock">Nothing in stock yet</p>;
+  if (state.length === 0) return <p className="stock">{t('noStock')}</p>;
   return (
     <div className="stock">
       <ul>
         {state.map(({ id, name, left }) => (
           <li key={id}>
-            <span>{name}</span>
+            <span>{t(id, name)}</span>
             <strong className={left < 10 ? 'low' : undefined}>
-              {left === 0 ? 'Sold out' : `${String(left)} left`}
+              {left === 0 ? t('soldOut') : t('left', { left })}
             </strong>
           </li>
         ))}
       </ul>
       {currentRole() === 'manager' ? (
         <Button
-          label="Restock"
+          label={t('restock')}
           variant="primary"
           onClick={() => {
             void (async () => {

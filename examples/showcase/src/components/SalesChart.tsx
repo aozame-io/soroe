@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 export type SalesChartProps = {
   /** Sales of each week, oldest first */
   sales: number[];
@@ -20,6 +22,7 @@ export function SalesChart({
   color = 'var(--brand)',
   showAverage = true,
 }: SalesChartProps) {
+  const { t } = useTranslation();
   const shown = sales.slice(-weeks);
   const top = Math.max(...shown, 1);
   const average = shown.reduce((sum, n) => sum + n, 0) / Math.max(shown.length, 1);
@@ -29,13 +32,13 @@ export function SalesChart({
   return (
     <figure className="chart">
       <figcaption>
-        <span>Weekly sales</span>
-        <strong>{`${String(Math.round(average))} on average`}</strong>
+        <span>{t('weeklySales')}</span>
+        <strong>{t('onAverage', { average: Math.round(average) })}</strong>
       </figcaption>
       <svg
         viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
         role="img"
-        aria-label={`Sales of the last ${String(shown.length)} weeks`}
+        aria-label={t('salesOfWeeks', { weeks: shown.length })}
       >
         {kind === 'bars' ? (
           shown.map((n, i) => (

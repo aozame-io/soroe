@@ -28,6 +28,8 @@ export type MdxDocsOptions = Omit<DocsOptions, 'mod'> & {
    * with `<Meta isTemplate />`): rendered attached to that file instead of an MDX entry's content.
    */
   page?: unknown;
+  /** Called when the page's code is loaded, right before it is rendered. */
+  onLoaded?: () => void;
 };
 
 type CsfFile = { importPath: string; mod: CsfModule; title: string; stories: IndexEntry[] };
@@ -122,6 +124,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     o.page === undefined ? o.load(o.entry.importPath) : { default: o.page },
     localeReady(),
   ]);
+  o.onLoaded?.();
   const content = page.default;
   if (typeof content !== 'function') throw new Error(`${o.entry.importPath} has no default export`);
 

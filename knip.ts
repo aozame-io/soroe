@@ -80,6 +80,7 @@ export default {
         'e2e/*.spec.ts',
         // HMR の E2E が e2e/.hmr に写して CLI に読ませるカタログ
         'e2e/fixtures/*/soroe.config.ts',
+        'e2e/fixtures/*/.soroe/{manager,preview}.ts',
         'e2e/fixtures/*/src/**/*.stories.ts',
       ],
       // 例の bunfig.toml に書く Tailwind のプラグインと、
@@ -122,7 +123,7 @@ export default {
     'packages/ui-catalog': {
       entry: [
         '**/soroe.config.ts',
-        '**/.soroe/preview.ts',
+        '**/.soroe/{manager,preview}.ts',
         '**/stories/*.stories.{ts,tsx}',
         '**/docs/*.mdx',
         '{preactPlugin,react/reactPlugin}.ts',

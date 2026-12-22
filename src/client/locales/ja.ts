@@ -283,6 +283,7 @@ export const ja = {
   'Remount component': 'コンポーネントを再マウント',
   'Remove {kind} filter: {title}': '{kind}フィルターを解除: {title}',
   'Render time': '描画時間',
+  'Render time of the whole page': 'ページ全体の描画時間',
   Rendering: '表示環境',
   Required: '必須',
   Rerun: '再実行',

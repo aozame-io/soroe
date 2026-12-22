@@ -105,13 +105,13 @@ export function Toolbar({ app }: { app: App }) {
           ))
         : null}
       <span class={s['spacer']} />
-      {story && state.renderMs !== undefined ? (
+      {state.renderMs === undefined ? null : (
         <Core id="renderTime">
-          <span title={t('Render time')}>
+          <span title={story ? t('Render time') : t('Render time of the whole page')}>
             <Badge>{`${String(state.renderMs)} ms`}</Badge>
           </span>
         </Core>
-      ) : null}
+      )}
       <Tools app={app} area="end" />
       {canCompare() ? (
         <Core id="compare">

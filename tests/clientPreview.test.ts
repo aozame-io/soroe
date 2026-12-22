@@ -91,6 +91,8 @@ type MountPlay = StoryContext & {
   mount: (ui?: unknown) => Promise<unknown>;
   step: (l: string, f: () => unknown) => Promise<void>;
 };
+/** How long the code of the MDX page takes to load. */
+const SLOW_LOAD = 100;
 let slowGate = Promise.withResolvers<undefined>();
 
 /** Errors outside the play function's own call stack, as the browser reports them. */
@@ -285,6 +287,7 @@ beforeAll(async () => {
       './Button.stories.ts': async () => buttonStories,
       './Guide.md': async () => ({}),
       './Page.mdx': async () => {
+        await flush(SLOW_LOAD);
         const { jsx } = await import('../src/client/mdx/jsx-runtime');
         const { Canvas } = await import('../src/client/mdx/blocks');
         return { default: () => jsx(Canvas, { of: buttonStories['Primary'] }) };
@@ -379,11 +382,17 @@ describe('preview runtime', () => {
 
   test('MDX docs pages mount their stories', async () => {
     posts = [];
+    const start = performance.now();
     deliver({ type: 'selectStory', id: 'guides-page--docs', viewMode: 'docs' });
     await waitFor(() => posted('docsRendered').length > 0);
+    const took = performance.now() - start;
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.querySelector('.soroe-markdown .soroe-docs-mount')?.textContent).toBe('Hi');
     expect(posted('docsRendered')).toHaveLength(1);
+    // The render time leaves out loading the page's code
+    const ms = Number(Reflect.get(posted('docsRendered')[0] ?? {}, 'ms'));
+    expect(ms).toBeGreaterThanOrEqual(0);
+    expect(took - ms).toBeGreaterThan(SLOW_LOAD * 0.9);
   });
 
   test('render errors show the error overlay and are reported', async () => {
