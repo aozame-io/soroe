@@ -15,10 +15,12 @@
   const pages = $derived(Math.ceil(sorted.length / pageSize));
   const visible = $derived(sorted.slice(page * pageSize, page * pageSize + pageSize));
   function toggle(key: SortKey) {
-    sort = sort?.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' };
+    sort =
+      sort?.key === key ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' };
     page = 0;
   }
-  const ariaSort = (key: SortKey) => (sort?.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined);
+  const ariaSort = (key: SortKey) =>
+    sort?.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined;
   const arrow = (key: SortKey) => (sort?.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '');
 </script>
 
@@ -31,7 +33,10 @@
         <tr>
           <th>Order</th>
           {#each COLUMNS as c (c.key)}
-            <th class={c.num ? 'num' : undefined} aria-sort={ariaSort(c.key)}><button type="button" onclick={() => toggle(c.key)}>{c.label + arrow(c.key)}</button></th>
+            <th class={c.num ? 'num' : undefined} aria-sort={ariaSort(c.key)}
+              ><button type="button" onclick={() => toggle(c.key)}>{c.label + arrow(c.key)}</button
+              ></th
+            >
           {/each}
           <th>Status</th>
         </tr>
@@ -49,7 +54,9 @@
       </tbody>
     </table>
     <div class="table__footer">
-      <span role="status">{`${page * pageSize + 1}–${Math.min((page + 1) * pageSize, sorted.length)} of ${sorted.length}`}</span>
+      <span role="status"
+        >{`${page * pageSize + 1}–${Math.min((page + 1) * pageSize, sorted.length)} of ${sorted.length}`}</span
+      >
       <Button label="Previous" size="sm" disabled={page === 0} onClick={() => (page -= 1)} />
       <Button label="Next" size="sm" disabled={page >= pages - 1} onClick={() => (page += 1)} />
     </div>

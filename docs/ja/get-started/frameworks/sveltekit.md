@@ -47,9 +47,10 @@ Storybook 11 と同じく、モックはストーリーの `beforeEach` で用�
 
 <form
   method="POST"
-  use:enhance={() => async ({ result }) => {
-    message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
-  }}
+  use:enhance={() =>
+    async ({ result }) => {
+      message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
+    }}
 >
   <input name="email" type="email" aria-label="Email" />
   <button>Subscribe</button>
@@ -134,4 +135,4 @@ export const Newsletter: StoryObj<typeof meta> = {
 - `beforeNavigate`、`onNavigate`、`snapshot` はコールバックを受け取りますが、呼び出しません。
 - `$env/*/private` は意図的に拒否しています。
 
-<!-- translated from: 54b6ce1c40e7 -->
+<!-- translated from: d6193ac198a4 -->

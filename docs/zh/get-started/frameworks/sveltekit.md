@@ -42,9 +42,10 @@ plugins = ["@soroe/soroe/sveltekit/plugin"]
 
 <form
   method="POST"
-  use:enhance={() => async ({ result }) => {
-    message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
-  }}
+  use:enhance={() =>
+    async ({ result }) => {
+      message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
+    }}
 >
   <input name="email" type="email" aria-label="Email" />
   <button>Subscribe</button>
@@ -126,4 +127,4 @@ export const Newsletter: StoryObj<typeof meta> = {
 - `beforeNavigate`、`onNavigate` 和 `snapshot` 接受回调，但从不调用它们。
 - 有意拒绝 `$env/*/private`。
 
-<!-- translated from: 54b6ce1c40e7 -->
+<!-- translated from: d6193ac198a4 -->

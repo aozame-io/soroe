@@ -49,9 +49,10 @@ setting it is an error), and every mock goes back to its default before each sto
 
 <form
   method="POST"
-  use:enhance={() => async ({ result }) => {
-    message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
-  }}
+  use:enhance={() =>
+    async ({ result }) => {
+      message = result.type === 'success' ? 'Subscribed' : 'Something went wrong';
+    }}
 >
   <input name="email" type="email" aria-label="Email" />
   <button>Subscribe</button>

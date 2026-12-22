@@ -9,7 +9,9 @@
       const next = await loadUsers(endpoint);
       if (live) state = next;
     })();
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   });
 </script>
 
@@ -24,7 +26,9 @@
     {#each state.users as u (u.id)}
       <li class="users__item">
         <span class="avatar" aria-hidden="true">{initials(u.name)}</span>
-        <span class="users__meta"><strong>{u.name}</strong><span class="users__email">{u.email}</span></span>
+        <span class="users__meta"
+          ><strong>{u.name}</strong><span class="users__email">{u.email}</span></span
+        >
       </li>
     {/each}
   </ul>

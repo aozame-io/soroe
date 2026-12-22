@@ -10,7 +10,14 @@
     onrate?: (value: number) => void;
   };
 
-  let { label, max = 5, initial = 0, readonly = false, color = '#ff3e00', onrate }: Props = $props();
+  let {
+    label,
+    max = 5,
+    initial = 0,
+    readonly = false,
+    color = '#ff3e00',
+    onrate,
+  }: Props = $props();
 
   const rating = createRating(initial, max);
   const stars = $derived(Array.from({ length: max }, (_, i) => i + 1));
@@ -34,8 +41,8 @@
       disabled={readonly}
       onclick={() => pick(star)}
       onmouseenter={() => rating.hover(star)}
-      onmouseleave={() => rating.hover(undefined)}
-    >★</button>
+      onmouseleave={() => rating.hover(undefined)}>★</button
+    >
   {/each}
   <output>{rating.value} / {max}</output>
 </div>

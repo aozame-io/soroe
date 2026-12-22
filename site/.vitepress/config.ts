@@ -137,7 +137,8 @@ export default defineConfig<ThemeConfig>({
           // `style={{ … }}` のようなコードを Vue の式として読ませない
           if (token.type === 'code_inline') token.attrSet('v-pre', '');
           const href = token.type === 'link_open' ? token.attrGet('href') : null;
-          const to = href === null || page === undefined ? undefined : siteHref(page, href);
+          const to =
+            typeof href === 'string' && page !== undefined ? siteHref(page, href) : undefined;
           if (to === undefined) continue;
           token.attrSet('href', to);
           // 例のカタログはこのサイトのページではないので、サイト内の画面遷移に乗せない
