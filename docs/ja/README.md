@@ -55,6 +55,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [インタラクションテスト](./writing-tests/interaction-testing.md)
 - [アクセシビリティテスト](./writing-tests/accessibility-testing.md)
 - [ビジュアルテスト](./writing-tests/visual-testing.md)
+- [Baseline の確認](./writing-tests/baseline.md)
 - [テストカバレッジ](./writing-tests/test-coverage.md)
 - [CI でのテスト](./writing-tests/in-ci.md)
 - [Vitest と bun test](./writing-tests/integrations/vitest.md)
@@ -167,4 +168,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: c964517c5f55 -->
+<!-- translated from: 25acea88a38d -->

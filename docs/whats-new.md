@@ -28,6 +28,9 @@ Not on npm yet:
   `componentLocale: 'browser'`
 - A [toolbar](./get-started/browse-stories.md#toolbar) that never scrolls sideways: tools that do not fit are behind
   one button, a light and dark theme is switched with one press, and docs pages have the same toolbar as stories
+- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
+  browsers do not support widely yet
+- Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
 
 ## 0.1.0-alpha.4
 

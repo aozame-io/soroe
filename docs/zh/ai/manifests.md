@@ -48,7 +48,7 @@ export const Internal: Story = { args: { label: 'Debug' }, tags: ['!manifest'] }
 
 在 meta 上写 `tags: ['!manifest']` 可以排除整个文件，写 `<Meta tags={['!manifest']} />` 可以排除 MDX 页面。
 
-要完全不写出清单：
+要两者都不写出（[插件添加的清单](../addons/writing-presets.md#adding-manifests)仍会写出）：
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -93,4 +93,4 @@ Svelte 组件和自定义元素（`renderer: 'lit'`）以 TypeScript 接口和�
 运行 TypeScript 编译器的工具）。对于 Lit，`onSomething` 形式的 arg 显示为监听器（`@something=${…}`），这正是 Soroe 渲染的内容；Storybook 则显示为属性。代码片段
 保留故事文件中 args 的原有写法，不重新格式化。不会写出 Storybook 的 `template`（用于实时代码片段）。
 
-<!-- translated from: 0c67b664d7ac -->
+<!-- translated from: d375fd4b1192 -->
