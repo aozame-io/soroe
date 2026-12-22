@@ -335,6 +335,11 @@ description = "ドキュメントサイトと、載せる例のカタログ（si
 depends = ["setup"]
 run = "bun scripts/site.ts"
 
+[tasks."site:catalogs"]
+description = "サイトのギャラリーに載せる公開プロジェクトのカタログ（site/gallery.ts）を site/.vitepress/catalogs にビルドする。ネットワークを使う"
+depends = ["setup"]
+run = "bun scripts/siteCatalogs.ts"
+
 [tasks."site:channels"]
 description = "公開するサイトの全チャンネル（npm に出した正式版・プレリリースと main。site/channels.ts）を site/.vitepress/channels にビルドする"
 depends = ["setup"]

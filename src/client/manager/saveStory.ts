@@ -227,7 +227,7 @@ function saveBar(app: App): HTMLElement {
       title: t('Save changes to story'),
       onClick: () => void run(),
     },
-    icon('check', 14),
+    icon('check', 16),
     t('Update story'),
   );
   const create = h(
@@ -237,7 +237,7 @@ function saveBar(app: App): HTMLElement {
       title: t('Create new story with these settings'),
       onClick: () => openDialog(app),
     },
-    icon('added', 14),
+    icon('added', 16),
     t('Create new story'),
   );
   const reset = h(
@@ -247,7 +247,7 @@ function saveBar(app: App): HTMLElement {
       title: t('Reset changes'),
       onClick: () => app.post({ type: 'resetArgs' }),
     },
-    icon('reset', 14),
+    icon('reset', 16),
     t('Reset'),
   );
   return h(

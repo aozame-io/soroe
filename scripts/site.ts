@@ -5,10 +5,12 @@
  * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
  * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
+import { cp, exists } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
+import { CATALOG_DIR } from '../site/gallery';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 
@@ -69,4 +71,9 @@ stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(h
 for (const [name, dir] of Object.entries(DEMOS)) {
   // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
   await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)}`.cwd(root);
+}
+// ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
+const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);
+if (process.env['SITE_VERSION'] === undefined && (await exists(catalogs))) {
+  await cp(catalogs, join(dist, CATALOG_DIR), { recursive: true });
 }

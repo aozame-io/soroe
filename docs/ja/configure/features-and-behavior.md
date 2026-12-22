@@ -6,7 +6,7 @@
 import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
-  navSize: 260,
+  navSize: 320,
   bottomPanelHeight: 300,
   rightPanelWidth: 400,
   panelPosition: 'right',
@@ -82,4 +82,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 65188629534b -->
+<!-- translated from: 497b1e76d55e -->

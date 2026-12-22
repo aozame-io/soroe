@@ -14,7 +14,7 @@
   --ok: #1f9d55;
   --warn: #c98a00;
   --radius: 6px;
-  --sidebar-w: 260px;
+  --sidebar-w: 300px;
   --panel-h: 280px;
   --panel-w: 400px;
   --toolbar-h: 40px;
@@ -61,8 +61,16 @@ body {
   margin: 0;
 }
 
+/* Storybook pins the page too: scrolled past its end, it would show the browser's background */
+html {
+  overscroll-behavior-y: none;
+}
+
 body {
-  font: 13px/1.45 var(--font);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font: 14px/1.45 var(--font);
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -94,7 +102,7 @@ kbd {
   /* As high as the window, not as the story list: the list scrolls */
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, var(--sidebar-w)) minmax(100px, 1fr);
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -153,6 +161,40 @@ kbd {
   left: 0;
 }
 
+/* On the edge of the window while the sidebar is hidden, where the canvas is: the panel's text starts
+   too close to the edge */
+.soroe-show-sidebar {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  padding: 0;
+  color: var(--accent-text);
+  cursor: pointer;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0 8px 8px 0;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 25%);
+}
+
+.soroe-show-sidebar:hover {
+  width: 30px;
+}
+
+.soroe-show-sidebar:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.soroe-show-sidebar[hidden],
+.is-resizing-sidebar .soroe-show-sidebar {
+  display: none;
+}
+
 #app.is-resizing-sidebar {
   cursor: col-resize;
   user-select: none;
@@ -171,7 +213,7 @@ kbd {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
@@ -187,7 +229,7 @@ kbd {
   place-items: center;
   width: 24px;
   height: 24px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--accent-text);
   background: var(--accent);
   border-radius: 6px;
@@ -210,7 +252,7 @@ kbd {
   position: absolute;
   right: 8px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid var(--border);
   border-radius: 4px;
 }
@@ -318,7 +360,7 @@ kbd {
 /* top-level groups as section headers (setConfig sidebar.showRoots, on by default) */
 .soroe-root-label {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -402,7 +444,8 @@ kbd {
   gap: 2px;
   align-items: center;
   padding: 0 8px;
-  overflow-x: auto;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain; /* else a swipe past the end goes back a page */
   color: var(--bar-text, var(--muted));
   scrollbar-width: none;
   background: var(--bar-bg, var(--surface));
@@ -477,7 +520,7 @@ kbd {
   flex: none;
   padding: 2px 8px;
   margin-right: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--surface-2);
   border-radius: 99px;
@@ -581,7 +624,8 @@ kbd {
   flex: none;
   gap: 2px;
   padding: 0 8px;
-  overflow-x: auto;
+  overflow: auto hidden; /* `hidden`: no scrollbar next to a row of tabs */
+  overscroll-behavior-x: contain;
   background: var(--bar-bg, var(--surface));
   border-bottom: 1px solid var(--border);
 }
@@ -618,7 +662,7 @@ kbd {
 .soroe-tab.is-active::after {
   position: absolute;
   right: 8px;
-  bottom: -1px;
+  bottom: 0;
   left: 8px;
   height: 2px;
   content: "";
@@ -628,7 +672,7 @@ kbd {
 
 .soroe-count {
   padding: 0 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   background: var(--surface-2);
@@ -725,7 +769,7 @@ kbd {
 
 .soroe-action-list time {
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .soroe-play {
@@ -847,7 +891,10 @@ kbd {
   display: grid;
   gap: 2px;
   min-width: 180px;
+  max-height: calc(100dvh - 100px); /* a menu longer than a low window scrolls */
   padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -926,7 +973,7 @@ kbd {
 }
 
 .soroe-code-lang {
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1123,7 +1170,7 @@ kbd {
 
 .soroe-impact {
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   text-transform: uppercase;
@@ -1291,7 +1338,7 @@ kbd {
 
 .soroe-menu-check {
   display: inline-flex;
-  width: 14px;
+  width: 16px;
   color: var(--accent);
 }
 
@@ -1382,7 +1429,7 @@ kbd {
 }
 
 .soroe-shortcut-head {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -1495,14 +1542,14 @@ kbd {
 }
 
 .soroe-filter-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .soroe-filter-invert {
   min-width: 52px;
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
   background: none;

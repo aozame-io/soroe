@@ -36,14 +36,17 @@ type Labels = Pick<(typeof LOCALES)[string], 'nav'>;
 const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
   const base = code === undefined ? '/' : `/${code}/`;
   return [
-    { text: text.docs, link: `${base}get-started/`, activeMatch: `^${base}(?!examples|api/|$)` },
+    {
+      text: text.docs,
+      link: `${base}get-started/`,
+      activeMatch: `^${base}(?!examples|gallery|api/|$)`,
+    },
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
+    { text: text.gallery, link: `${base}gallery` },
     ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };
-
-const editLink = `${REPO}/edit/main/docs/:path`;
 
 async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
   const entries = Object.entries(LOCALES).map(async ([code, locale]) => {
@@ -52,7 +55,6 @@ async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
       ...locale.theme,
       nav: nav(locale, code),
       sidebar: sidebarFromReadme(readme, code),
-      editLink: { ...locale.theme.editLink, pattern: editLink },
     };
     const { label, lang, description } = locale;
     return [code, { label, lang, description, themeConfig }] as const;
@@ -163,7 +165,6 @@ export default defineConfig<ThemeConfig>({
       { icon: 'github', link: REPO },
       { icon: 'npm', link: 'https://www.npmjs.com/package/@soroe/soroe' },
     ],
-    editLink: { pattern: editLink, text: 'Edit this page on GitHub' },
     footer: {
       message:
         'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.',

@@ -14,6 +14,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [What's a story?](./get-started/whats-a-story.md)
 - [Browse stories](./get-started/browse-stories.md)
 - [Live examples](./examples.md)
+- [Gallery](./gallery.md)
 - [Frameworks](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md),
   [Preact](./get-started/frameworks/preact.md), [Vue](./get-started/frameworks/vue.md),
   [Svelte](./get-started/frameworks/svelte.md), [Lit](./get-started/frameworks/lit.md),

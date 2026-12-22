@@ -2,7 +2,7 @@
 
 ## 宽度 {#width}
 
-拖动侧边栏的右边缘可以调整其宽度。一直拖到最左侧时，侧边栏会隐藏；从窗口左边缘向右拖动可以重新显示。该边缘也支持键盘操作：用 Tab 键聚焦后，按 ← 和 →
+拖动侧边栏的右边缘可以调整其宽度。一直拖到最左侧时，侧边栏会隐藏；此时点击窗口左边缘的按钮，或从该边缘向右拖动，都可以重新显示。该边缘也支持键盘操作：用 Tab 键聚焦后，按 ← 和 →
 调整（同时按 Shift 则步幅更大），按 Home 隐藏侧边栏，按 End 调到最宽。宽度保存在浏览器中。在有人拖动之前，宽度为[功能与行为](./features-and-behavior.md)中的
 `navSize`。
 
@@ -76,4 +76,4 @@ id 遵循 Storybook 的规则（参见[组件命名](../writing-stories/naming-c
 
 没有 `dev` 标签的故事不会列出，带有配置了 `hideFromSidebar` 的标签的条目则始终隐藏（参见[标签](../writing-stories/tags.md)）。
 
-<!-- translated from: 33ca0834a56d -->
+<!-- translated from: 4d2f37d04c4b -->

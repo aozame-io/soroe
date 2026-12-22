@@ -3,7 +3,9 @@ import { describe, expect, test } from 'bun:test';
 
 import { channelEnv, channels, currentChannel } from '../site/channels';
 import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
+import { OPEN_SOURCE, SAMPLES } from '../site/gallery';
 import { translationOf } from '../site/locales';
+import { DEMOS } from '../site/meta';
 import { isCurrent, stamp } from '../site/translations';
 
 describe('sidebarFromReadme', () => {
@@ -210,5 +212,14 @@ describe('currentChannel', () => {
       menu: [],
       notice: undefined,
     });
+  });
+});
+
+describe('ギャラリー', () => {
+  test('カードごとに画面写真があり、見本はサイトに載せるカタログから選んでいる', async () => {
+    const ids = [...OPEN_SOURCE, ...SAMPLES].map(({ id }) => id);
+    const images = await Array.fromAsync(new Bun.Glob('*.jpg').scan('site/gallery'));
+    expect(images.toSorted()).toEqual(ids.map((id) => `${id}.jpg`).toSorted());
+    expect(SAMPLES.filter(({ id }) => !(id in DEMOS))).toEqual([]);
   });
 });

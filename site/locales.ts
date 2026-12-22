@@ -12,9 +12,21 @@ export type Locale = {
   /** `<html lang>` */
   lang: string;
   description: string;
-  nav: { docs: string; api: string; examples: string };
+  nav: { docs: string; api: string; examples: string; gallery: string };
   /** トップページの画面写真 */
   screenshot: { alt: string; open: string };
+  /** ギャラリー（docs/gallery.md）のカード */
+  gallery: {
+    filter: string;
+    openSource: string;
+    samples: string;
+    unofficial: string;
+    /** `{count}` に数が入る */
+    stories: string;
+    source: string;
+    licenses: string;
+    empty: string;
+  };
   /** npm の正式版でないものを見ているときの断り書き（site/channels.ts） */
   channel: { prerelease: string; unreleased: string; released: string };
   /** 原文が変わったのに訳が追いついていないページの上に出す */
@@ -28,10 +40,20 @@ export const ENGLISH = {
   lang: 'en',
   description:
     'A lightweight, fast UI component catalog that runs on Bun, with the stories you already write for Storybook.',
-  nav: { docs: 'Docs', api: 'API', examples: 'Live examples' },
+  nav: { docs: 'Docs', api: 'API', examples: 'Live examples', gallery: 'Gallery' },
   screenshot: {
     alt: 'A Soroe catalog: the components in a sidebar, a coffee shop page in the canvas and a panel of things to try below',
     open: 'Open this catalog',
+  },
+  gallery: {
+    filter: 'Filter by name',
+    openSource: 'Open-source projects',
+    samples: 'Soroe examples',
+    unofficial: 'Unofficial build',
+    stories: '{count} stories',
+    source: 'Source',
+    licenses: 'Licenses',
+    empty: 'No catalog matches.',
   },
   channel: {
     prerelease: 'These pages describe {version}, a prerelease. To install it:',
@@ -47,10 +69,20 @@ export const LOCALES: Record<string, Locale> = {
     lang: 'ja',
     description:
       'Bun で動く、軽くて速い UI コンポーネントカタログ。Storybook 向けに書いたストーリーがそのまま使えます。',
-    nav: { docs: 'ドキュメント', api: 'API', examples: '実際に動く例' },
+    nav: { docs: 'ドキュメント', api: 'API', examples: '実際に動く例', gallery: 'ギャラリー' },
     screenshot: {
       alt: 'Soroe のカタログ。サイドバーにコンポーネント、キャンバスにコーヒー店のページ、その下に試し方を書いたパネルが並ぶ',
       open: 'このカタログを開く',
+    },
+    gallery: {
+      filter: '名前で絞り込む',
+      openSource: 'オープンソースのプロジェクト',
+      samples: 'Soroe の見本',
+      unofficial: '非公式ビルド',
+      stories: 'ストーリー {count} 個',
+      source: 'ソース',
+      licenses: 'ライセンス',
+      empty: '当てはまるカタログがありません。',
     },
     channel: {
       prerelease: 'プレリリース {version} のドキュメントです。インストールするには:',
@@ -66,7 +98,6 @@ export const LOCALES: Record<string, Locale> = {
       outline: { level: [2, 3], label: 'このページの内容' },
       docFooter: { prev: '前のページ', next: '次のページ' },
       lastUpdated: { text: '最終更新' },
-      editLink: { pattern: '', text: 'このページを GitHub で編集する' },
       footer: {
         message:
           'MIT ライセンスで公開しています。Storybook・Bun の公式プロジェクトではなく、提携や推奨もありません。',
@@ -100,10 +131,20 @@ export const LOCALES: Record<string, Locale> = {
     label: '简体中文',
     lang: 'zh-CN',
     description: '基于 Bun 的轻量、快速的 UI 组件目录，可直接使用你为 Storybook 编写的故事。',
-    nav: { docs: '文档', api: 'API', examples: '在线示例' },
+    nav: { docs: '文档', api: 'API', examples: '在线示例', gallery: '目录展示' },
     screenshot: {
       alt: 'Soroe 的组件目录：侧边栏列出组件，画布中显示咖啡店页面，下方是介绍试用方法的面板',
       open: '打开这个目录',
+    },
+    gallery: {
+      filter: '按名称筛选',
+      openSource: '开源项目',
+      samples: 'Soroe 示例',
+      unofficial: '非官方构建',
+      stories: '{count} 个故事',
+      source: '源代码',
+      licenses: '许可证',
+      empty: '没有匹配的目录。',
     },
     channel: {
       prerelease: '本文档对应预发布版本 {version}。安装命令：',
@@ -118,7 +159,6 @@ export const LOCALES: Record<string, Locale> = {
       outline: { level: [2, 3], label: '本页内容' },
       docFooter: { prev: '上一页', next: '下一页' },
       lastUpdated: { text: '最后更新' },
-      editLink: { pattern: '', text: '在 GitHub 上编辑此页' },
       footer: {
         message: '基于 MIT 许可证发布。与 Storybook 和 Bun 没有隶属关系，也未获得其认可。',
       },

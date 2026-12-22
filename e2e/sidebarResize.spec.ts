@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
+import { urlOf } from './servers';
 
 async function sidebarWidth(page: Page): Promise<number> {
   const box = await page.locator('.soroe-sidebar').boundingBox();
@@ -39,6 +40,24 @@ test.describe('sidebar width', () => {
     await drag(page, 2, 300);
     await expect(page.locator('.soroe-sidebar')).toBeVisible();
     expect(await sidebarWidth(page)).toBe(300);
+  });
+
+  test('should offer a button to show the hidden sidebar, on every page', async ({ catalog }) => {
+    const { page } = catalog;
+    const sidebar = page.locator('.soroe-sidebar');
+    const show = page.getByRole('button', { name: /^Show sidebar/u });
+    await expect(show).toBeHidden();
+    await page.locator('body').press('Alt+t'); // no toolbar
+    await page.locator('body').press('Alt+s');
+    await expect(sidebar).toBeHidden();
+    await page.reload();
+    await show.click();
+    await expect(sidebar).toBeVisible();
+    await page.locator('body').press('Alt+s');
+    await page.goto(`${urlOf('react', catalog.mode)}/?path=/settings/about`);
+    await show.click();
+    await expect(sidebar).toBeVisible();
+    await expect(show).toBeHidden();
   });
 
   test('should resize with the arrow keys', async ({ catalog }) => {
@@ -92,5 +111,40 @@ test.describe('sidebar scrolling', () => {
     await expect(page).toHaveURL(/components-button--danger/u);
     await page.setViewportSize({ width: 1280, height: 500 });
     await expect(sidebar).toBeVisible();
+  });
+
+  test('should keep the page in place when scrolling past its end', async ({ catalog }) => {
+    const { page } = catalog;
+    await catalog.open('react', 'path=/story/components-button--primary');
+    // The elastic scrolling itself only exists on macOS and iOS: check what turns it off
+    await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
+    await expect(page.locator('body')).toHaveCSS('position', 'fixed');
+    await page.locator('.soroe-sidebar').hover();
+    await page.mouse.wheel(0, 5000);
+    const sidebar = await page.locator('.soroe-sidebar').boundingBox();
+    expect(sidebar?.y).toBe(0);
+  });
+
+  test('should scroll a menu that is longer than the window', async ({ catalog }) => {
+    const { page } = catalog;
+    await page.setViewportSize({ width: 1280, height: 320 });
+    await page.goto(`${urlOf('react', catalog.mode)}/?path=/story/components-button--primary`);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    const last = page.locator('.soroe-sidebar-menu').getByRole('menuitem').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+  });
+
+  test('should not show a scrollbar on the rows of tabs', async ({ catalog }) => {
+    const { page } = catalog;
+    for (const path of ['/settings/about', '/story/components-button--primary']) {
+      // oxlint-disable-next-line no-await-in-loop -- 1 つのページで順番に開く
+      await page.goto(`${urlOf('react', catalog.mode)}/?path=${path}`);
+      const tabs = page.getByRole('tablist').first();
+      // oxlint-disable-next-line no-await-in-loop -- 同上
+      await expect(tabs).toBeVisible();
+      // oxlint-disable-next-line no-await-in-loop -- 同上
+      expect(await tabs.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+    }
   });
 });

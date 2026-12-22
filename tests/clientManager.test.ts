@@ -639,7 +639,9 @@ describe('manager', () => {
       source: { code: '', language: 'tsx' },
     });
     expect($('.soroe-panel-body').textContent).toBe('No source available.');
+    $('.soroe-panel-body').scrollTop = 100;
     tab('Controls').click();
+    expect($('.soroe-panel-body').scrollTop).toBe(0); // another panel starts at its top
   });
 
   test('render time, errors without controls', () => {

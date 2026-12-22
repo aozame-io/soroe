@@ -63,7 +63,7 @@ function menuItem(it: Item, close: () => void): HTMLElement {
         it.run();
       },
     },
-    h('span', { class: 'soroe-menu-check' }, it.checked === true ? icon('check', 14) : null),
+    h('span', { class: 'soroe-menu-check' }, it.checked === true ? icon('check', 16) : null),
     h('span', { class: 'soroe-menu-title' }, it.title),
     it.keys === undefined ? null : h('kbd', null, it.keys),
   );
