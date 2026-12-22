@@ -9,6 +9,7 @@ export default defineConfig({
     '@soroe/addon-a11y',
     '@soroe/soroe/addons/pseudo-states',
     '@soroe/soroe/addons/links',
+    '@soroe/soroe/addons/devtools',
     '@soroe/soroe/addons/design',
     '@soroe/soroe/addons/msw',
     '@soroe/soroe/addons/i18n',

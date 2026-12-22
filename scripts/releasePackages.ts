@@ -12,12 +12,22 @@ export type Manifest = {
   version: string;
   private: boolean;
   files: string[];
+  /** peerDependencies（名前 → 範囲） */
+  peers: Record<string, string>;
   /** package.json の中身そのまま（書き戻すとき用） */
   raw: Record<string, unknown>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** 値が文字列のものだけを取り出す（オブジェクトでなければ空） */
+function stringEntries(value: unknown): Record<string, string> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter((e): e is [string, string] => typeof e[1] === 'string'),
+  );
 }
 
 /** package.json の文字列を読む（name・version が無ければ止める） */
@@ -33,6 +43,7 @@ export function parseManifest(text: string, where: string): Manifest {
     version: raw['version'],
     private: raw['private'] === true,
     files,
+    peers: stringEntries(raw['peerDependencies']),
     raw,
   };
 }
@@ -73,6 +84,33 @@ export async function exists(path: string): Promise<boolean> {
 /** GitHub Actions の注釈つきのエラー（手元ではそのまま読める） */
 export function annotate(message: string, file?: string): void {
   console.error(file === undefined ? `::error::${message}` : `::error file=${file}::${message}`);
+}
+
+/** 全パッケージが本体と同じ版で、peerDependencies の本体の範囲にその版が入っているか */
+export async function packagesAligned(name: string, version: string): Promise<boolean> {
+  let ok = true;
+  const dirs = await packages();
+  const manifests = await Promise.all(dirs.map(async (dir) => ({ dir, pkg: await manifest(dir) })));
+  for (const { dir, pkg } of manifests) {
+    const { version: current, peers } = pkg;
+    if (current !== version) {
+      annotate(
+        `version を本体と同じ ${version} にする（いま: ${current}）。mise run release:version で一緒に上げる`,
+        `${dir}/package.json`,
+      );
+      ok = false;
+    }
+    // semver の範囲は、同じ x.y.z のプレリリースを書いていないとプレリリースを含まない（>=0.0.1 は 0.1.0-alpha.1 を含まない）。
+    // 外れていると、本体と一緒に入れるときに npm が ERESOLVE で落ちる
+    const range = peers[name];
+    if (range === undefined || Bun.semver.satisfies(version, range)) continue;
+    annotate(
+      `peerDependencies の ${name}（${range}）に ${version} が入っていない。プレリリースも入る範囲を足す（例: || >=0.1.0-0）`,
+      `${dir}/package.json`,
+    );
+    ok = false;
+  }
+  return ok;
 }
 
 const REGISTRY = 'https://registry.npmjs.org';
@@ -124,10 +162,7 @@ export async function distTags(name: string): Promise<Record<string, string>> {
   const res = await fetch(`${REGISTRY}/-/package/${encoded(name)}/dist-tags`);
   if (!res.ok) throw new Error(`${name} の dist-tag を読めない（HTTP ${String(res.status)}）`);
   const tags: unknown = await res.json();
-  if (!isRecord(tags)) return {};
-  return Object.fromEntries(
-    Object.entries(tags).filter((e): e is [string, string] => typeof e[1] === 'string'),
-  );
+  return stringEntries(tags);
 }
 
 /** ソースに版を書いているパッケージ（ESLint プラグインの meta。JSON の import を避けて直書きしている）も合わせる */
