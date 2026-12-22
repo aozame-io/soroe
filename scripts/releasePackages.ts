@@ -2,8 +2,10 @@
  * 公開するパッケージ（本体と packages/*）の package.json と、npm のレジストリの読み取り（scripts/release.ts から使う）。
  * 依存のパッケージは使わない（release.yml の version・release ジョブは bun install をしない）。
  */
-import { access, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+
+import { missingFiles } from './releaseFiles';
 
 export type Manifest = {
   name: string;
@@ -78,16 +80,6 @@ export async function publishDir(dir: string): Promise<string> {
   return output === undefined ? dir : join(dir, output);
 }
 
-/** ファイルでもディレクトリでも、あれば true */
-async function exists(path: string): Promise<boolean> {
-  try {
-    await access(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** GitHub Actions の注釈つきのエラー（手元ではそのまま読める） */
 export function annotate(message: string, file?: string): void {
   console.error(file === undefined ? `::error::${message}` : `::error file=${file}::${message}`);
@@ -120,35 +112,21 @@ export async function packagesAligned(name: string, version: string): Promise<bo
   return ok;
 }
 
-/** files に書いた 1 つに当たるファイルがあるか。まとめて書いたもの（*.ts）は、1 つでも当たればよい */
-async function matches(dir: string, path: string): Promise<boolean> {
-  if (!/[*?{[]/u.test(path)) return exists(join(dir, path));
-  const { done } = await new Bun.Glob(path).scan({ cwd: dir, dot: true }).next();
-  return done !== true;
-}
-
-/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため）。外すもの（!）は見ない */
+/** 全部のパッケージの files があるか（npm は files に書いたパスが無くても黙って飛ばすため） */
 export async function filesPresent(dirs: string[]): Promise<boolean> {
-  let ok = true;
-  const declared = await Promise.all(
+  const missing = await Promise.all(
     dirs.map(async (dir) => {
       const { files } = await manifest(dir);
-      return Promise.all(
-        files
-          .filter((path) => !path.startsWith('!'))
-          .map(async (path) => ({ dir, path, found: await matches(dir, path) })),
-      );
+      const paths = await missingFiles(dir, files);
+      return paths.map((path) => ({ dir, path }));
     }),
   );
-  for (const { dir, path, found } of declared.flat()) {
-    if (found) continue;
+  for (const { dir, path } of missing.flat())
     annotate(
       `files の ${path} が無い（生成物なら mise の postinstall で作られるはず）`,
       `${dir}/package.json`,
     );
-    ok = false;
-  }
-  return ok;
+  return missing.flat().length === 0;
 }
 
 const REGISTRY = 'https://registry.npmjs.org';
