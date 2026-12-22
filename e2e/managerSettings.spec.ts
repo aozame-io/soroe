@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 
 test.describe('settings', () => {
   test.beforeEach(async ({ catalog }) => {
-    await catalog.open('react');
+    await catalog.open('react', 'path=/story/components-button--primary');
   });
 
   test('should open the shortcuts page from the menu and rebind a shortcut', async ({

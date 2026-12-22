@@ -16,6 +16,7 @@ export const DEMO_DIR = 'demo';
 
 /** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */
 export const DEMOS: Record<string, string> = {
+  showcase: 'examples/showcase',
   react: 'examples/apps/react',
   preact: 'examples/apps/preact',
   vue: 'examples/apps/vue',
@@ -28,5 +29,4 @@ export const DEMOS: Record<string, string> = {
   sveltekit: 'examples/sveltekit',
   astro: 'examples/astro',
   tailwind: 'examples/tailwind',
-  addons: 'examples/react',
 };

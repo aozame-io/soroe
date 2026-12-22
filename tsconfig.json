@@ -78,6 +78,8 @@
     // Storybook の出力と突き合わせる部品（.oxlintrc.json を参照）
     "tests/fixtures/storybook-docgen/svelte",
     "tests/fixtures/storybook-docgen/lit",
+    // 本物の Nuxt で動かすプロジェクト（自動インポートの名前は Nuxt が入って初めて型が付く）
+    "tests/fixtures/nuxt-project",
     // msw の生成物（npx msw init）
     "**/mockServiceWorker.js"
   ]

@@ -3,14 +3,16 @@ import { expect, test } from './fixtures';
 
 test.describe('manager', () => {
   test.beforeEach(async ({ catalog }) => {
-    await catalog.open('react');
+    await catalog.open('react', 'path=/story/components-button--primary');
   });
 
   test.describe('sidebar', () => {
-    test('opens the first story when no path is given', async ({ catalog }) => {
-      await expect(catalog.page).toHaveURL(/path=\/story\/components-button--primary/u);
-      await expect(catalog.sidebarItem('components-button--primary')).toHaveClass(/is-selected/u);
-      await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
+    test('opens the first entry, a docs page included, when no path is given', async ({
+      catalog,
+    }) => {
+      await catalog.open('react');
+      await expect(catalog.page).toHaveURL(/path=\/docs\/introduction--welcome/u);
+      await expect(catalog.sidebarItem('introduction--welcome')).toHaveClass(/is-selected/u);
     });
 
     test('navigates to a story and updates the URL', async ({ catalog }) => {

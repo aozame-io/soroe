@@ -607,6 +607,7 @@ body.soroe-grid {
   margin: 0 0 10px;
   font-size: 0.875em;
   font-weight: 600;
+  color: var(--docs-text);
   text-transform: uppercase;
 }
 

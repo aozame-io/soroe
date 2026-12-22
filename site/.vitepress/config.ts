@@ -2,16 +2,27 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { defineConfig } from 'vitepress';
+import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 
-import { EXCLUDED, sidebarFromReadme, siteHref } from '../docs';
+import { currentChannel } from '../channels';
+import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
+import { ENGLISH, LOCALES, translationOf } from '../locales';
 import { BASE, REPO, SITE } from '../meta';
+import { isCurrent } from '../translations';
 
 const docs = resolve(import.meta.dirname, '../../docs');
-const description =
-  'A lightweight, fast UI component catalog that runs on Bun, with the stories you already write for Storybook.';
+const channel = currentChannel(process.env);
+/** このビルドを置く URL */
+const home = SITE + channel.path;
 const icon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E";
+
+/** 既定のテーマの設定に、ページの上の断り書き（theme/index.ts が出す）を足したもの */
+export type ThemeConfig = DefaultTheme.Config & {
+  notice: ReturnType<typeof currentChannel>['notice'];
+};
+
+const NOINDEX: [string, Record<string, string>] = ['meta', { name: 'robots', content: 'noindex' }];
 
 /** markdown-it に VitePress が渡す env から、docs/ からのパスを取る（env の型は any。見出しだけを読む回には無い） */
 function pagePath(env: unknown): string | undefined {
@@ -20,17 +31,63 @@ function pagePath(env: unknown): string | undefined {
     : undefined;
 }
 
-export default defineConfig({
+type Labels = Pick<(typeof LOCALES)[string], 'nav'>;
+
+const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
+  const base = code === undefined ? '/' : `/${code}/`;
+  return [
+    { text: text.docs, link: `${base}get-started/`, activeMatch: `^${base}(?!examples|api/|$)` },
+    { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
+    { text: text.examples, link: `${base}examples` },
+    ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
+  ];
+};
+
+const editLink = `${REPO}/edit/main/docs/:path`;
+
+async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
+  const entries = Object.entries(LOCALES).map(async ([code, locale]) => {
+    const readme = await readFile(resolve(docs, code, 'README.md'), 'utf8');
+    const themeConfig: DefaultTheme.Config = {
+      ...locale.theme,
+      nav: nav(locale, code),
+      sidebar: sidebarFromReadme(readme, code),
+      editLink: { ...locale.theme.editLink, pattern: editLink },
+    };
+    const { label, lang, description } = locale;
+    return [code, { label, lang, description, themeConfig }] as const;
+  });
+  return Object.fromEntries(await Promise.all(entries));
+}
+
+/**
+ * 検索の索引と検索語を単語に分ける。VitePress の既定は空白と記号で切るだけなので、日本語・中国語は
+ * 1 文がまるごと 1 語になって途中の語で当たらない。漢字・かなの続きは 2 文字ずつに分ける。
+ * 文字列にしてブラウザにも渡されるので、外の変数を使わない。
+ */
+function tokenize(text: string): string[] {
+  return text.split(/[\n\r\p{Z}\p{P}]+/u).flatMap((word) =>
+    word.split(/([\p{sc=Han}\p{sc=Hira}\p{sc=Kana}ー々]+)/u).flatMap((part, index) => {
+      if (index % 2 === 0) return part === '' ? [] : [part];
+      const pairs = Array.from(part.matchAll(/(?=(..))/gu), ([, pair]) => pair ?? '');
+      return pairs.length === 0 ? [part] : pairs;
+    }),
+  );
+}
+
+export default defineConfig<ThemeConfig>({
   title: 'Soroe',
-  description,
-  lang: 'en',
-  base: BASE,
+  description: ENGLISH.description,
+  lang: ENGLISH.lang,
+  locales: { root: { label: ENGLISH.label }, ...(await translated()) },
+  base: BASE + channel.path,
   srcDir: docs,
   srcExclude: EXCLUDED,
   cleanUrls: true,
   ignoreDeadLinks: 'localhostLinks',
   lastUpdated: true,
-  sitemap: { hostname: SITE },
+  // 検索には直下だけを出す（同じページがチャンネルの数だけ並ばないように）
+  ...(channel.path === '' ? { sitemap: { hostname: SITE } } : {}),
   head: [
     ['link', { rel: 'icon', href: icon }],
     ['meta', { property: 'og:type', content: 'website' }],
@@ -40,25 +97,40 @@ export default defineConfig({
       {
         property: 'og:image',
         content:
-          'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/overview-light.png',
+          'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png',
       },
     ],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ...(channel.path === '' ? [] : [NOINDEX]),
   ],
+  /** 原文が変わって古くなった訳に印を付ける（テーマがページの上に知らせを出す） */
+  async transformPageData({ relativePath }) {
+    const translation = translationOf(relativePath);
+    if (translation === undefined) return undefined;
+    const [source, text] = await Promise.all(
+      [translation.source, relativePath].map((page) => readFile(resolve(docs, page), 'utf8')),
+    );
+    const outdated = !isCurrent(source ?? '', text ?? '');
+    return outdated ? { frontmatter: { outdated } } : undefined;
+  },
   transformHead({ pageData }) {
     const path = pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/u, '$1');
     return [
-      ['link', { rel: 'canonical', href: SITE + path }],
+      ['link', { rel: 'canonical', href: home + path }],
       ['meta', { property: 'og:title', content: pageData.title }],
-      ['meta', { property: 'og:url', content: SITE + path }],
+      ['meta', { property: 'og:url', content: home + path }],
     ];
   },
   markdown: {
     languageAlias: { svg: 'xml' },
+    anchor: { slugify },
     config(md) {
       // VitePress がリンクを読み替える前に、docs/ の外を指すものと例のカタログの行き先を直す
       md.core.ruler.push('soroe-docs', (state) => {
         const page = pagePath(state.env);
+        if (translationOf(page ?? '') !== undefined) {
+          for (const { children } of state.tokens) joinCjkLines(children ?? []);
+        }
         for (const token of state.tokens.flatMap((block) => block.children ?? [])) {
           // `style={{ … }}` のようなコードを Vue の式として読ませない
           if (token.type === 'code_inline') token.attrSet('v-pre', '');
@@ -73,19 +145,24 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    nav: [
-      { text: 'Docs', link: '/get-started/', activeMatch: '^/(?!examples|api/|$)' },
-      { text: 'API', link: '/api/', activeMatch: '^/api/' },
-      { text: 'Live examples', link: '/examples' },
-    ],
+    notice: channel.notice,
+    nav: nav(ENGLISH),
     sidebar: sidebarFromReadme(await readFile(resolve(docs, 'README.md'), 'utf8')),
     outline: [2, 3],
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: {
+        miniSearch: { options: { tokenize } },
+        locales: Object.fromEntries(
+          Object.entries(LOCALES).map(([code, { search }]) => [code, { translations: search }]),
+        ),
+      },
+    },
     socialLinks: [
       { icon: 'github', link: REPO },
       { icon: 'npm', link: 'https://www.npmjs.com/package/@soroe/soroe' },
     ],
-    editLink: { pattern: `${REPO}/edit/main/docs/:path`, text: 'Edit this page on GitHub' },
+    editLink: { pattern: editLink, text: 'Edit this page on GitHub' },
     footer: {
       message:
         'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.',

@@ -4,6 +4,7 @@
  */
 import { isRecord } from '../../guards';
 import { applyPatch, diffStatuses, toStatusPatch } from '../../statusPatch';
+import type { TestCommand } from '../../testWidget/state';
 import type { App } from './app';
 import { dispatchEvent } from './registry';
 import { config } from './state';
@@ -14,6 +15,11 @@ let socket: WebSocket | undefined;
 function post(msg: Record<string, unknown>): void {
   if (config.wsToken !== undefined && socket?.readyState === WebSocket.OPEN)
     socket.send(JSON.stringify(msg));
+}
+
+/** A command of the test widget (./testWidget.ts). */
+export function sendTestCommand(command: TestCommand): void {
+  post({ type: 'tests', ...command });
 }
 
 /** An addon's event also goes to the dev server when an addon listens there. */

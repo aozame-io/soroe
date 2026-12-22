@@ -4,7 +4,7 @@
  */
 import { join } from 'node:path';
 
-import { coverageFilter, writeCoverage, type CoverageFilter } from './report';
+import { coverageFilter, writeCoverage, type CoverageFilter, type CoverageResult } from './report';
 import { inlineSourceMap, type DecodedMap } from './sourceMap';
 import { addScript, mergeCoverage, type CoverageMap, type V8Function } from './v8';
 
@@ -47,7 +47,8 @@ async function takeCoverage(
 }
 
 /**
- * Takes the coverage of every page, writes the reports to `dir` and returns the summary table.
+ * Takes the coverage of every page, writes the reports to `dir` (with `html`, pages to browse
+ * too) and returns the summary.
  */
 export async function collectCoverage(
   views: Bun.WebView[],
@@ -55,7 +56,8 @@ export async function collectCoverage(
   baseUrl: string,
   built: { root: string; coverage: CoverageFilter },
   dir: string,
-): Promise<string> {
+  html = false,
+): Promise<CoverageResult> {
   const map: CoverageMap = new Map();
   const options = {
     outDir,
@@ -65,5 +67,5 @@ export async function collectCoverage(
   };
   // oxlint-disable-next-line no-await-in-loop -- ページを順に読む（同じチャンクの地図を共有する）
   for (const view of views) await takeCoverage(view, map, options);
-  return writeCoverage(map, dir, built.root);
+  return writeCoverage(map, dir, built.root, html);
 }

@@ -85,3 +85,18 @@ test('inside the manager: the story is selected again without a reload', async (
   await until(`${IFRAME}?.document.querySelector("#msg")?.textContent === "two"`);
   expect(await view.evaluate<number | undefined>(`${IFRAME}.__marker`)).toBe(2);
 });
+
+test('a story file added while the page is open can be shown, and removed again', async () => {
+  const file = join(dir, 'src/Added.stories.ts');
+  await Bun.write(
+    file,
+    "export default { title: 'Added' };\nexport const Story = { render: () => '<p id=\"added\">new</p>' };\n",
+  );
+  await srv.rebuild();
+  await view.navigate(`${srv.url}?path=/story/added--story`);
+  await until(`${IFRAME}?.document.querySelector("#added")?.textContent === "new"`);
+  await rm(file);
+  await srv.rebuild();
+  await view.navigate(`${srv.url}?path=/story/hot--story`);
+  await until(`${IFRAME}?.document.querySelector("#msg") != null`);
+});

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import type { StoryResult } from './client/preview/recorder';
 import type { ConfigOverrides } from './config';
 import { collectCoverage, startCoverage } from './coverage/collect';
+import type { CoverageResult } from './coverage/report';
 import { log } from './log';
 import { runStory, waitForRuntime } from './runnerPage';
 import { report } from './runnerReport';
@@ -43,6 +44,16 @@ export type TestOptions = ConfigOverrides & {
   maxWorkers?: number | undefined;
   /** Code coverage of the project's files, written into this folder (`--coverage`). */
   coverageDir?: string | undefined;
+  /** Also write the coverage as pages to browse. */
+  coverageHtml?: boolean | undefined;
+  /** `false` leaves the accessibility checks out. */
+  a11y?: boolean | undefined;
+  /** Stops the run: `runTests` cleans up and rejects. */
+  signal?: AbortSignal | undefined;
+  /** The build is done and this many stories are about to run. */
+  onStart?: ((total: number) => void) | undefined;
+  /** A story finished (in the order they finish). */
+  onResult?: ((result: StoryResult) => void) | undefined;
 };
 
 export type TestSummary = {
@@ -52,8 +63,8 @@ export type TestSummary = {
   results: StoryResult[];
   /** Only with `screenshots`. */
   visual?: { results: VisualResult[]; report: string } | undefined;
-  /** Only with `coverageDir`: the table of covered lines and functions per file. */
-  coverage?: string | undefined;
+  /** Only with `coverageDir`. */
+  coverage?: CoverageResult | undefined;
 };
 
 /** Stories to run: `!test` opts a story (or a whole file via meta tags) out. */
@@ -102,6 +113,23 @@ export async function openView(
   return view;
 }
 
+/** (A function: the signal changes while a story is awaited, which narrowing does not know.) */
+const isAborted = (signal: AbortSignal | undefined): boolean => signal?.aborted === true;
+
+/** Rejects as soon as `signal` aborts, without waiting for the story on screen. */
+async function unlessAborted<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (signal === undefined) return work;
+  const { promise, reject } = Promise.withResolvers<never>();
+  const abort = (): void => reject(signal.reason);
+  signal.addEventListener('abort', abort, { once: true });
+  if (signal.aborted) abort();
+  try {
+    return await Promise.race([work, promise]);
+  } finally {
+    signal.removeEventListener('abort', abort);
+  }
+}
+
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const {
     filter,
@@ -112,6 +140,11 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     screenshots,
     maxWorkers,
     coverageDir,
+    coverageHtml = false,
+    a11y = true,
+    signal,
+    onStart,
+    onResult,
     ...buildOptions
   } = opts;
   const coverage = coverageDir !== undefined;
@@ -130,6 +163,7 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       quiet: true,
       coverage,
     });
+    signal?.throwIfAborted();
     const { index } = built;
     const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
@@ -141,6 +175,8 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       )),
     );
 
+    signal?.throwIfAborted();
+    onStart?.(run.length);
     if (!quiet) log.info(`testing ${log.bold(String(run.length))} stories`);
     const done: { entry: IndexEntry; result: StoryResult; shots: VisualResult[]; shot: boolean }[] =
       [];
@@ -157,9 +193,14 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     // Each page runs one story at a time (mocks and globals are page-wide); the pages share the queue.
     const work = async (view: Bun.WebView): Promise<void> => {
       for (let i = cursor, entry = run[i]; entry !== undefined; i = cursor, entry = run[i]) {
+        if (isAborted(signal)) return;
         cursor += 1;
         // oxlint-disable-next-line no-await-in-loop -- 1つのページではストーリーを順番に実行する
-        let result = await runStory(view, entry, timeout, visualRun !== undefined);
+        let result = await runStory(view, entry, timeout, {
+          visual: visualRun !== undefined,
+          a11y,
+        });
+        if (isAborted(signal)) return;
         const shot = result.status === 'passed';
         const shots =
           visualRun === undefined || !shot
@@ -172,10 +213,11 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
           result = { ...result, status: 'failed', error };
         }
         done[i] = { entry, result, shots, shot };
+        onResult?.(result);
         flush();
       }
     };
-    await Promise.all(views.map((view) => work(view)));
+    await unlessAborted(Promise.all(views.map((view) => work(view))), signal);
     const results = done.map((d) => d.result);
     const visual = done.flatMap((d) => d.shots);
     const failed = results.filter((r) => r.status === 'failed').length;
@@ -187,7 +229,14 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
       coverage:
         coverageDir === undefined
           ? undefined
-          : await collectCoverage(views, outDir, serverUrl(server.current), built, coverageDir),
+          : await collectCoverage(
+              views,
+              outDir,
+              serverUrl(server.current),
+              built,
+              coverageDir,
+              coverageHtml,
+            ),
     };
     if (visualRun === undefined) return summary;
     // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.

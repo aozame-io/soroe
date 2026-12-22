@@ -1,0 +1,78 @@
+# 更新内容
+
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.1.0-alpha.1 或更高版本，标有“0.1.0-alpha.1 之后新增”的章节则需要更新的版本。0.1.0-alpha.1 是
+[预发布版本](./get-started/install.md#pre-releases)：普通安装得到的仍是 0.0.2，因此请用标签来安装：
+
+```sh
+bun add -d @soroe/soroe@alpha
+```
+
+要查看你使用的版本以及 npm 上的版本：
+
+```sh
+bunx soroe --version
+npm view @soroe/soroe dist-tags
+```
+
+要阅读某个已发布版本的文档，请打开对应的标签：[0.0.2 的文档](https://github.com/aozame-io/soroe/tree/v0.0.2/docs)。各版本的发布说明见
+[GitHub Releases](https://github.com/aozame-io/soroe/releases)。
+
+## 0.1.0-alpha.1 之后 {#after-010-alpha1}
+
+npm 上尚未提供：
+
+- 侧边栏中的[测试小组件](./writing-tests/index.md#the-testing-widget)：运行所有故事或某一行的测试，支持监听模式和覆盖率
+- 开发服务器运行时新增的故事文件无需重启即可打开
+- [Less 和 Stylus](./configure/styling-and-css.md#less-and-stylus)
+- [Vue 和 Svelte 组件中](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)的 `<style lang="scss">` 及其他样式语言
+- 在开发服务器上，对故事组件内部的组件以及 Svelte 组件 `<style>` 的编辑会立即显示
+- Nuxt：[项目自己的 `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt)，包括其模块、层和自动导入
+- [DevTools 插件](./addons/bundled/devtools.md)：所指元素的样式和对比度、深色模式、减少动态效果、打印样式、放慢动画，以及“控制台”面板
+
+## 0.1.0-alpha.1 {#010-alpha1}
+
+自 0.0.2 以来新增：
+
+### 目录 {#in-the-catalog}
+
+- [保存“控件”面板中的值](./essentials/controls.md#saving-changes-to-the-story-file)：写入故事文件，或据此新建故事
+- 根据 git diff 在[你改动过的故事上显示标记](./get-started/browse-stories.md#sidebar)，以及
+  [侧边栏每一行的菜单](./get-started/browse-stories.md#the-row-menu)
+- 用 [`docs.story`](./writing-docs/autodocs.md#customizing-the-page) 在文档页中以独立的 iframe 显示故事，用
+  [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) 隐藏“代码”标签页
+- [插件面板上的按钮](./get-started/browse-stories.md#addon-panel)，可将面板移到右侧或隐藏
+- [日文和简体中文](./configure/features-and-behavior.md#language)的界面
+- `storySort` 按照与 Storybook 11 [相同的规则](./configure/sidebar-and-urls.md)排列侧边栏
+
+### 框架与样式 {#frameworks-and-styles}
+
+- [用 Svelte 编写的故事](./get-started/frameworks/svelte.md#writing-stories-in-svelte)（`*.stories.svelte`）
+- [Svelte 组件和自定义元素](./writing-docs/autodocs.md#docgen)的 args 表，以及对应元素的
+  [插槽、part 和 CSS 属性的 arg 名称](./get-started/frameworks/lit.md#args)
+- [Sass](./configure/styling-and-css.md#sass) 和 [PostCSS](./configure/styling-and-css.md#postcss)
+- Next.js：[`next.config`](./get-started/frameworks/nextjs.md#nextconfig)、Styled JSX，以及在构建时获取的
+  [Google Fonts](./get-started/frameworks/nextjs.md#fonts)
+- SvelteKit 3 的 `$app/env`、`$app/manifest` 和 `static/` 中的文件（[SvelteKit](./get-started/frameworks/sveltekit.md)）
+- React 的[严格模式](./get-started/frameworks/react.md#strict-mode)
+
+### 测试 {#testing}
+
+- [按主题、区域设置或视口分别运行 Vitest](./writing-tests/integrations/vitest.md#once-per-theme-locale-or-viewport)
+- [未处理的错误](./writing-tests/interaction-testing.md#unhandled-errors)会使故事失败
+
+### AI 代理 {#ai-agents}
+
+- [`soroe tools`](./ai/tools.md)、[代理技能](./ai/skills.md)和 [MCP 服务器](./ai/mcp.md)
+
+### 配置与插件 {#configuration-and-addons}
+
+- [`--config-dir`](./api/cli.md#a-config-folder) 和 [`--preview-only`](./api/cli.md#preview-only)
+- [故事索引器](./api/main-config.md#story-indexers)和 [`security`](./api/main-config.md#security) 选项
+- 自动组合[依赖包的目录](./sharing/composition.md#catalogs-of-your-dependencies)
+- 自带的 [MSW 插件](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)。使用 0.0.2 时，请按照
+  [该版本的文档](https://github.com/aozame-io/soroe/blob/v0.0.2/docs/writing-stories/mocking-data-and-modules/mocking-network-requests.md)
+  安装 `msw-storybook-addon`
+- 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
+- [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
+
+<!-- translated from: e9804e48eb5b -->

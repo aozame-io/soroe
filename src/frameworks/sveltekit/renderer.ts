@@ -10,6 +10,8 @@ import { withFramework } from '../shared';
 import { endDocsSetup } from './mocks/docsIsolation';
 import { pageDefaultsChanged } from './mocks/state.svelte';
 
+export { remountOnUpdate } from '../../renderers/svelte';
+
 export const { render, unmount, defaultRender, sourceSnippet, extractArgTypes } = withFramework({
   render: (storyFn, el, context) => {
     if (context.viewMode === 'docs') endDocsSetup(context.canvasElement, pageDefaultsChanged());

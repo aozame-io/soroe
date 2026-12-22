@@ -1,0 +1,37 @@
+import { ArgTypes, Canvas, Description, Meta, Primary, Title } from '@soroe/soroe/blocks';
+import { MDXBadges } from '@soroe/soroe/addons/tag-badges/manager-helpers';
+
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+<Title />
+
+<MDXBadges of={ButtonStories} />
+
+<Description />
+
+<Primary />
+
+This page is written in **MDX**: Markdown with live stories in it. The other components have pages
+Soroe makes from their stories and types.
+
+## Props
+
+<ArgTypes of={ButtonStories} />
+
+## States
+
+Every state needs a look of its own, in every theme.
+
+<Canvas of={ButtonStories.EveryState} />
+
+## Which one to use
+
+| Variant     | Use it for                      | How many per view |
+| ----------- | ------------------------------- | ----------------- |
+| `primary`   | The one thing people came to do | One               |
+| `secondary` | Everything else                 | A few             |
+| `danger`    | What cannot be undone           | One, with a check |
+
+<Canvas of={ButtonStories.Danger} sourceState="shown" />

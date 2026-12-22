@@ -1,7 +1,10 @@
 /** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
 
-import { sidebarFromReadme, siteHref } from '../site/docs';
+import { channelEnv, channels, currentChannel } from '../site/channels';
+import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
+import { translationOf } from '../site/locales';
+import { isCurrent, stamp } from '../site/translations';
 
 describe('sidebarFromReadme', () => {
   test('見出しごとにリンクを拾い、サイトに載せないページと外のリンクは落とす', () => {
@@ -25,6 +28,54 @@ describe('sidebarFromReadme', () => {
         ],
       },
     ]);
+  });
+
+  test('訳の目次は、その言語のページへつなぐ', () => {
+    const readme =
+      '## はじめに\n- [インストール](./get-started/install.md)\n- [訳の決まり](./README.md)';
+    expect(sidebarFromReadme(readme, 'ja')).toEqual([
+      {
+        text: 'はじめに',
+        collapsed: false,
+        items: [{ text: 'インストール', link: '/ja/get-started/install.md' }],
+      },
+    ]);
+  });
+});
+
+describe('訳のページ', () => {
+  test('言語のフォルダのページだけが訳', () => {
+    expect(translationOf('ja/api/cli.md')).toEqual({ code: 'ja', source: 'api/cli.md' });
+    expect(translationOf('api/cli.md')).toBeUndefined();
+    expect(translationOf('faq.md')).toBeUndefined();
+  });
+
+  test('印は、原文が変わると合わなくなり、付け直すと入れ替わる', () => {
+    const stamped = stamp('# FAQ\n', '# よくある質問\n');
+    expect(isCurrent('# FAQ\n', stamped)).toBe(true);
+    expect(isCurrent('# FAQ!\n', stamped)).toBe(false);
+    expect(isCurrent('# FAQ\n', '# よくある質問\n')).toBe(false);
+    const again = stamp('# FAQ!\n', stamped);
+    expect(isCurrent('# FAQ!\n', again)).toBe(true);
+    expect(again.match(/translated from/gu)).toHaveLength(1);
+  });
+
+  test.each([
+    ['日本語の', '続き', '日本語の続き'],
+    ['文が終わる。', 'CSF', '文が終わる。CSF'],
+    ['日本語の', 'args', '日本語の\nargs'],
+    ['two', 'words', 'two\nwords'],
+  ])('折り返しは、日本語・中国語の字のあいだと全角の約物の隣だけ消す: %s / %s', (a, b, joined) => {
+    const tokens = [
+      { type: 'text', content: a },
+      { type: 'strong_close', content: '' },
+      { type: 'softbreak', content: '' },
+      { type: 'text', content: b },
+    ];
+    joinCjkLines(tokens);
+    expect(
+      tokens.map(({ type, content }) => (type === 'softbreak' ? '\n' : content)).join(''),
+    ).toBe(joined);
   });
 });
 
@@ -53,5 +104,111 @@ describe('siteHref', () => {
     ['examples.md', 'https://aozame-io.github.io/soroe/demo/vue/', '/demo/vue/'],
   ])('%s の %s は %s へ', (page, href, to) => {
     expect(siteHref(page, href)).toBe(to);
+  });
+});
+
+describe('見出しへのリンク', () => {
+  test.each([
+    ["Your project's Nuxt", 'your-projects-nuxt'],
+    ['next.config', 'nextconfig'],
+    ['Bundler plugins (bunfig.toml)', 'bundler-plugins-bunfigtoml'],
+    ['Vue, Svelte and MDX: the compile cache', 'vue-svelte-and-mdx-the-compile-cache'],
+    ['A & B', 'a--b'],
+  ])('id は GitHub と同じ: %s → %s', (heading, id) => {
+    expect(slugify(heading)).toBe(id);
+  });
+
+  test('行き先の見出しが無いリンクだけを挙げる', () => {
+    const pages = new Map([
+      [
+        'faq.html',
+        '<h2 id="a"><a href="#a"></a><a href="./api/cli#b"></a><a href="/soroe/api/#c"></a><a href="./api/cli.html#x"></a><a href="https://bun.sh/#y"></a>',
+      ],
+      ['api/cli.html', '<h2 id="b"><a href="../faq#z"></a>'],
+      ['api/index.html', '<h2 id="c">'],
+    ]);
+    expect(deadAnchors(pages, '/soroe/')).toEqual([
+      'faq.html の ./api/cli.html#x の行き先が無い',
+      'api/cli.html の ../faq#z の行き先が無い',
+    ]);
+  });
+
+  test('チャンネルのビルドでは、そのチャンネルの base から探す', () => {
+    const pages = new Map([
+      ['faq.html', '<a href="/soroe/main/api/cli#b"></a><a href="/soroe/main/api/cli#c"></a>'],
+      ['api/cli.html', '<h2 id="b">'],
+    ]);
+    expect(deadAnchors(pages, '/soroe/main/')).toEqual([
+      'faq.html の /soroe/main/api/cli#c の行き先が無い',
+    ]);
+  });
+});
+
+describe('channels', () => {
+  const paths = (versions: string[]) =>
+    channels(versions).map(({ path, version }) => `/${path} ${version ?? 'main'}`);
+
+  test('版が無ければ、直下も main', () => {
+    expect(paths([])).toEqual(['/ main', '/main/ main']);
+  });
+
+  test('正式版が出るまでは、一番新しいプレリリースが直下に出る', () => {
+    expect(paths(['0.1.0-alpha.9', '0.1.0-alpha.10', '0.1.0-beta.0'])).toEqual([
+      '/ 0.1.0-beta.0',
+      '/alpha/ 0.1.0-alpha.10',
+      '/beta/ 0.1.0-beta.0',
+      '/main/ main',
+    ]);
+  });
+
+  test('正式版が出たら直下は正式版だけを追い、それより古いプレリリースは消える', () => {
+    expect(paths(['0.1.0-alpha.2', '0.1.0-rc.0', '0.1.0', '0.2.0-alpha.0', 'x.y'])).toEqual([
+      '/ 0.1.0',
+      '/alpha/ 0.2.0-alpha.0',
+      '/main/ main',
+    ]);
+  });
+});
+
+describe('currentChannel', () => {
+  const at = (versions: string[], path: string) => {
+    const all = channels(versions);
+    const channel = all.find((c) => c.path === path);
+    if (channel === undefined) throw new Error(`no channel: ${path}`);
+    return currentChannel(channelEnv(channel, all));
+  };
+
+  test('正式版には断り書きが無く、切り替えに全チャンネルが並ぶ', () => {
+    const root = at(['0.1.0', '0.2.0-alpha.0'], '');
+    expect(root).toMatchObject({ path: '', label: 'v0.1.0', notice: undefined });
+    expect(root.menu.map(({ text, link }) => [text, link])).toEqual([
+      ['v0.1.0', 'https://aozame-io.github.io/soroe/'],
+      ['v0.2.0-alpha.0', 'https://aozame-io.github.io/soroe/alpha/'],
+      ['main (unreleased)', 'https://aozame-io.github.io/soroe/main/'],
+    ]);
+  });
+
+  test('プレリリースは入れ方を、main は出した版への行き先を断る', () => {
+    expect(at(['0.1.0-alpha.2'], '').notice).toEqual({
+      kind: 'prerelease',
+      version: '0.1.0-alpha.2',
+      tag: 'alpha',
+    });
+    // 直下と同じ版の /alpha/ は、切り替えに並べない
+    expect(at(['0.1.0-alpha.2'], '').menu).toHaveLength(2);
+    expect(at(['0.1.0'], 'main/').notice).toEqual({
+      kind: 'unreleased',
+      released: 'https://aozame-io.github.io/soroe/',
+    });
+    expect(at([], '').notice).toEqual({ kind: 'unreleased' });
+  });
+
+  test('環境変数が無い手元のビルドは、断り書きの無い直下', () => {
+    expect(currentChannel({})).toMatchObject({
+      path: '',
+      label: 'main',
+      menu: [],
+      notice: undefined,
+    });
   });
 });

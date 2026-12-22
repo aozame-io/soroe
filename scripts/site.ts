@@ -2,13 +2,15 @@
  * 公開するサイト（ドキュメントと例のカタログ）を site/.vitepress/dist に作る（`mise run site:build`）。
  * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
  *
- * 切れたリンクは VitePress が、目次（docs/README.md）に無いページと、
- * 例のカタログの一覧（docs/examples.md）の食い違いはこのスクリプトが落とす。
+ * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
+ * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
 import { join, resolve } from 'node:path';
 
-import { EXCLUDED, sidebarFromReadme } from '../site/docs';
-import { DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { currentChannel } from '../site/channels';
+import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
+import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { headingProblems, inspectTranslations } from './docsTranslations';
 
 const root = resolve(import.meta.dir, '..');
 const docs = join(root, 'docs');
@@ -22,13 +24,8 @@ async function problems(): Promise<string[]> {
   const listed = new Set(
     sidebarFromReadme(readme).flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
   );
-  const pages = await Array.fromAsync(new Bun.Glob('**/*.md').scan({ cwd: docs }));
-  const unlisted = pages.filter(
-    (page) =>
-      !listed.has(page) &&
-      !UNLISTED.has(page) &&
-      !EXCLUDED.some((pattern) => new Bun.Glob(pattern).match(page)),
-  );
+  const pages = await englishPages(docs);
+  const unlisted = pages.filter((page) => !listed.has(page) && !UNLISTED.has(page));
 
   const examples = await Bun.file(join(docs, 'examples.md')).text();
   const linked = new Set(
@@ -48,15 +45,27 @@ async function problems(): Promise<string[]> {
   ];
 }
 
-const found = await problems();
-if (found.length > 0) {
+function stopOn(found: readonly string[]): void {
+  if (found.length === 0) return;
   console.error(found.join('\n'));
   process.exit(1);
 }
 
+const translations = await inspectTranslations();
+stopOn([...(await problems()), ...translations.problems]);
+for (const notice of translations.notices) console.warn(notice);
+
 // VitePress が dist を作り直すので、例のカタログは後から入れる
 const built = await Bun.$`bunx --bun vitepress build site`.cwd(root).nothrow();
 if (built.exitCode !== 0) process.exit(built.exitCode);
+const files = await Array.fromAsync(new Bun.Glob('**/*.html').scan({ cwd: dist }));
+const html = new Map(
+  await Promise.all(
+    files.map(async (file) => [file, await Bun.file(join(dist, file)).text()] as const),
+  ),
+);
+const base = BASE + currentChannel(process.env).path;
+stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
 for (const [name, dir] of Object.entries(DEMOS)) {
   // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
   await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)}`.cwd(root);

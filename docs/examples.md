@@ -1,8 +1,29 @@
 # Live examples
 
-These catalogs are built with `soroe build` from the [`examples/`](../examples) folder each time the
-source changes. Change args in the Controls panel, run the play functions in the Interactions
-panel, and look at the generated docs pages.
+These catalogs are built with `soroe build` from the [`examples/`](../examples) folder. Change args in the Controls panel, run the play functions in the Interactions panel, and look at the generated docs pages.
+
+## Start here: the showcase
+
+**[Open the showcase](https://aozame-io.github.io/soroe/demo/showcase/)**: the catalog of a small
+coffee shop with the React [addons](./addons/index.md) turned on. A **Try this** panel says what to look at in each story:
+
+- every kind of [control](./essentials/controls.md), [actions](./essentials/actions.md) and
+  [viewports](./essentials/viewport.md)
+- [brand themes](./essentials/themes.md), [dark mode](./addons/bundled/dark-mode.md) and
+  [three languages](./addons/bundled/react-i18next.md), one of them right to left
+- [form tests](./writing-tests/interaction-testing.md) to step through, and
+  [accessibility checks](./writing-tests/accessibility-testing.md) with a story that fails
+- mocked [requests](./writing-stories/mocking-data-and-modules/mocking-network-requests.md),
+  [modules](./writing-stories/mocking-data-and-modules/mocking-modules.md) and
+  [routes](./addons/bundled/react-router.md)
+- [pseudo states](./addons/bundled/pseudo-states.md), [designs](./addons/bundled/design.md),
+  [tag badges](./addons/bundled/tag-badges.md) and [links](./addons/bundled/links.md)
+- [DevTools-like tools](./addons/bundled/devtools.md): styles under the pointer, reduced motion, the console
+- [MDX pages](./writing-docs/mdx.md), and the Vue and Svelte catalogs
+  [in the same sidebar](./sharing/composition.md)
+
+Its source is in [`examples/showcase`](../examples/showcase). For a catalog with little more than
+components and stories, look at [plain React](https://aozame-io.github.io/soroe/demo/react/).
 
 ## One app, seven renderers
 
@@ -28,9 +49,3 @@ requests are mocked with [MSW](./writing-stories/mocking-data-and-modules/mockin
 | [SvelteKit](https://aozame-io.github.io/soroe/demo/sveltekit/)   | [`examples/sveltekit`](../examples/sveltekit) | [SvelteKit](./get-started/frameworks/sveltekit.md) |
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../examples/tailwind)   | [Styling and CSS](./configure/styling-and-css.md)  |
-
-## Addons
-
-[This React catalog](https://aozame-io.github.io/soroe/demo/addons/) turns on several
-[addons](./addons/index.md): accessibility checks, pseudo states, links, designs, MSW, locales and MDX pages.
-Its source is in [`examples/react`](../examples/react).

@@ -1,0 +1,153 @@
+# メイン設定
+
+プロジェクトのルートに置く `soroe.config.ts`（または `.js`）です。型を効かせるにはオブジェクトを `defineConfig` で
+包みます。オプションはすべて省略できます。
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  title: 'Acme UI',
+  stories: ['src/**/*.stories.{ts,tsx}'],
+  docs: ['src/**/*.mdx', 'docs/**/*.md'],
+  renderer: 'react',
+  storySort: { order: ['Introduction', 'Components', '*'] },
+  addons: ['@soroe/soroe/addons/themes'],
+  features: { measure: false },
+  tags: { experimental: { defaultFilterSelection: 'exclude' } },
+  port: 6006,
+  outDir: 'catalog-static',
+  visual: { threshold: 0.1 },
+});
+```
+
+| オプション              | 型と既定値                                                                                                                                                                                         | 参照                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `title`                 | `string`。サイドバーの一番上に出る                                                                                                                                                                 | ロゴは[テーマ](../configure/theming.md)                                              |
+| `stories`               | glob か `{ directory, files, titlePrefix }`。既定は `['src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}', 'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}']`                                           | [ストーリーを書く](../writing-stories/index.md)                                      |
+| `docs`                  | glob。既定は `['src/**/*.docs.md', 'src/**/*.mdx', 'docs/**/*.{md,mdx}']`。Storybook の `{ defaultName, docsMode }` でも可（glob は既定のまま）                                                    | [ドキュメントを書く](../writing-docs/index.md)                                       |
+| `renderer`              | `'react' \| 'preact' \| 'vue' \| 'svelte' \| 'lit' \| 'hono' \| 'vanilla'` かモジュールのパス。既定は `package.json` から検出                                                                      | [フレームワーク](../get-started/frameworks/index.md)                                 |
+| `framework`             | `{ name: 'react', options: { strictMode: true } }`: オプション付きのレンダラー、または `@storybook/react-vite` のような Storybook のフレームワークパッケージ。フレームワークのプリセットが設定する | [React](../get-started/frameworks/react.md#strict-mode)                              |
+| `preview`               | プレビューファイルのパス。既定は `.soroe/preview.ts(x)` か `catalog.preview.ts(x)`                                                                                                                 | [プレビュー](./preview.md)                                                           |
+| `manager`               | マネージャーファイルのパス。既定は `.soroe/manager.ts(x)`                                                                                                                                          | [機能と動作](../configure/features-and-behavior.md)                                  |
+| `storySort`             | `{ order, method, locales, includeNames }`、order の配列、または比較関数                                                                                                                           | [サイドバーと URL](../configure/sidebar-and-urls.md)                                 |
+| `addons`                | パッケージ名、パス、または `{ name, options }`                                                                                                                                                     | [アドオン](../addons/index.md)                                                       |
+| `experimental_indexers` | `(existing) => Indexer[]`: ほかの形式のファイルをストーリーにする方法                                                                                                                              | [ストーリーインデクサー](#story-indexers)                                            |
+| `typescript`            | `{ reactDocgen: false }` で docgen を無効にする                                                                                                                                                    | [Docgen](../writing-docs/autodocs.md#docgen)                                         |
+| `features`              | `{ actions, backgrounds, componentsManifest, controls, highlight, interactions, measure, outline, toolbars, viewport }`。既定はすべて `true`                                                       | [基本機能](../essentials/index.md)、[マニフェスト](../ai/manifests.md)               |
+| `tags`                  | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                                                                    | [タグ](../writing-stories/tags.md)                                                   |
+| `managerMode`           | `'light'`（既定）か `'react'`                                                                                                                                                                      | [Storybook のアドオン](../addons/storybook-addons.md)                                |
+| `refs`                  | `{ [id]: { title, url, expanded?, disable? } \| false }`。`storybook.url` を持つ依存パッケージは自動で追加される                                                                                   | [コンポジション](../sharing/composition.md)                                          |
+| `mocks`                 | モジュールのパスかパッケージ名、または `{ path, spy }`                                                                                                                                             | [モジュールのモック](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
+| `staticDirs`            | 配信し、ビルドにコピーするフォルダ: `'public'` か `{ from, to }`。既定は、あれば `['public']`                                                                                                      | [アセット](../configure/images-and-assets.md)                                        |
+| `previewHead`           | キャンバスのページの `<head>` に足す HTML、または関数 `(head) => html`                                                                                                                             | [アセット](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)         |
+| `previewBody`           | キャンバスのページの `<body>` の先頭に足す HTML、または関数                                                                                                                                        | [アセット](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)         |
+| `managerHead`           | カタログの UI の `<head>` に足す HTML、または関数                                                                                                                                                  | [アセット](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)         |
+| `env`                   | `{ NAME: value }` か `(env) => env`。ストーリーで `process.env.NAME` として読める。`STORYBOOK_*` の変数は最初から渡される                                                                          | [環境変数](../configure/environment-variables.md)                                    |
+| `define`                | `{ [expression]: code }`。ビルド時に置き換える                                                                                                                                                     | [環境変数](../configure/environment-variables.md)                                    |
+| `port`                  | dev と preview のサーバーのポート。既定 `6006`                                                                                                                                                     | [CLI](./cli.md)                                                                      |
+| `outDir`                | ビルドの出力フォルダ。既定 `catalog-static`                                                                                                                                                        | [公開](../sharing/publish.md)                                                        |
+| `logLevel`              | `'trace' \| 'debug' \| 'info' \| 'warn' \| 'error' \| 'silent'`。既定 `'info'`。`--loglevel` / `--quiet` が優先                                                                                    | [CLI](./cli.md)                                                                      |
+| `security`              | `{ insecureRemoteIframeEmbed: true }` で、どの Web サイトからも開発サーバーを埋め込めるようにする（[下記](#security)）                                                                             | [埋め込み](../sharing/embed.md)                                                      |
+| `build`                 | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`: `build --test` で省くもの（最初の 3 つは既定で `true`）                                                         | [CLI](./cli.md)                                                                      |
+| `visual`                | `parameters.visual` の既定値と、`dir`、`reportDir`                                                                                                                                                 | [ビジュアルテスト](../writing-tests/visual-testing.md)                               |
+
+フレームワークのプリセット（`nextjs()`、`nuxt()`、`sveltekit()`、`astro()`）は、自分の設定にスプレッドする部分的な
+設定を返します。
+
+## セキュリティ {#security}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。訪れた Web サイトが、
+隠したフレームであなたの手元のカタログを開けないようにするためです。ほかの場所のページに埋め込む必要があるなら、
+`security: { insecureRemoteIframeEmbed: true }` を設定します。ビルドしたカタログに制限はありません。
+
+**Storybook との違い**: `insecureIframeMessaging` は受け付けますが、何もしません。カタログの UI とキャンバスは常に同じ
+オリジンにあり、ほかからのメッセージを無視します。[合成したカタログ](../sharing/composition.md)はメッセージをやり取りせずに
+表示します。
+
+## ストーリーインデクサー {#story-indexers}
+
+_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
+
+インデクサーは、パスが `test` に一致するファイルを読み、サイドバーの項目を返します。CSF ではないファイルをストーリーに
+したいときに追加します。ファイルは `stories` にも一致する必要があります。`experimental_indexers` は、それまでの
+インデクサー（組み込みのもの、続いてアドオンのプリセットのもの）を受け取ります。返したリストの中で、`test` がファイルに
+一致する最初のものがそのファイルを読みます。
+
+```ts file=soroe.config.ts project=indexers
+import { defineConfig, type Indexer } from '@soroe/soroe';
+
+const labels: Indexer = {
+  test: /\.labels\.json$/,
+  createIndex: async (fileName, { makeTitle }) => {
+    const found: Record<string, string> = await Bun.file(fileName).json();
+    return Object.keys(found).map((exportName) => ({
+      type: 'story',
+      exportName,
+      // A title of your own goes through makeTitle() too, which adds the `titlePrefix`
+      title: makeTitle(),
+      tags: ['labels'],
+    }));
+  },
+};
+
+export default defineConfig({
+  stories: ['src/**/*.stories.tsx', 'src/**/*.labels.json'],
+  experimental_indexers: (existing) => [...existing, labels],
+});
+```
+
+index はただの一覧です。ストーリーを表示するとき、キャンバスはそのファイルをインポートして、エクスポート `exportName` を
+描画します。そのため、ファイルは CSF モジュールになる必要があります。CSF として読み込む
+[Bun プラグイン](https://bun.com/docs/bundler/plugins)を書き、`bunfig.toml` に並べてください。項目の `importPath` で、別の
+場所を指すこともできます。別のファイルか、自分のプラグインが解決する `virtual:` モジュールです。
+
+```ts file=src/components/labelsPlugin.ts project=indexers
+import type { BunPlugin } from 'bun';
+
+const labelsPlugin: BunPlugin = {
+  name: 'labels',
+  setup(build) {
+    build.onLoad({ filter: /\.labels\.json$/ }, async ({ path }) => {
+      const found: Record<string, string> = await Bun.file(path).json();
+      const stories = Object.entries(found).map(
+        ([name, text]) => `export const ${name} = { args: { label: ${JSON.stringify(text)} } };`,
+      );
+      return {
+        loader: 'js',
+        contents: `import { Button } from './Button';
+export default { component: Button };
+${stories.join('\n')}`,
+      };
+    });
+  },
+};
+
+export default labelsPlugin;
+```
+
+項目は `exportName` を持ち、Storybook と同じく、`name`、`title`、`metaId`、`tags`、`metaTags`（ドキュメントページのタグ）、
+`importPath` を付けられます。
+
+## Storybook の `main.ts` との比較 {#compared-with-storybooks-maints}
+
+| Storybook                                                           | Soroe                                                                                                                  |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `stories`（`{ directory, files, titlePrefix }` オブジェクトを含む） | `stories`                                                                                                              |
+| `framework`                                                         | React、Preact、Vue、Svelte、Web Components、HTML のパッケージは同じ。Next.js と SvelteKit はフレームワークのプリセット |
+| `security`                                                          | 同じ（`insecureIframeMessaging` は効果なし: [セキュリティ](#security)）                                                |
+| `staticDirs`                                                        | `staticDirs`                                                                                                           |
+| `previewHead`、`previewBody`、`managerHead`                         | 同じ                                                                                                                   |
+| `docs`（`defaultName`、`docsMode`）、`build.test`、`logLevel`       | 同じ                                                                                                                   |
+| `env`                                                               | `env`（ほかの式には `define`）                                                                                         |
+| `typescript.reactDocgen: false`                                     | `typescript.reactDocgen: false`（ほかの `typescript` オプションは無視される）                                          |
+| `viteFinal`、`webpackFinal`、`swc`、`babel`、`core.builder`         | 不要。TypeScript は Bun がコンパイルし、バンドラーのプラグインは `bunfig.toml` に書く                                  |
+| `experimental_indexers`                                             | 同じ                                                                                                                   |
+| `core.disableTelemetry`                                             | 不要。何も収集しない                                                                                                   |
+
+**未対応**: アドオンのプリセットは、`previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
+渡されます）。
+
+<!-- translated from: 81ec5b1b1493 -->

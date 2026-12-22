@@ -71,6 +71,17 @@ const type = (el: HTMLInputElement, value: string): void => {
 const shown = (el: Element): string[] =>
   [...el.querySelectorAll('.soroe-docs-mount')].map((m) => m.textContent);
 
+/** Stories render one after another, so how long an edit takes depends on the machine: check until it holds. */
+async function rendered(check: () => void, deadline = Date.now() + 3000): Promise<void> {
+  await flush();
+  try {
+    check();
+  } catch (error) {
+    if (Date.now() > deadline) throw error;
+    await rendered(check, deadline);
+  }
+}
+
 describe('the autodocs page', () => {
   test('edits the primary story, and resets it', async () => {
     log.length = 0;
@@ -79,8 +90,9 @@ describe('the autodocs page', () => {
     const label = input(el, 'label');
     type(label, 'A');
     type(label, 'AB');
-    await flush();
-    expect(shown(el)).toEqual(['AB', 'S']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['AB', 'S']);
+    });
     // Both edits in one render, with the story's hooks around it
     expect(log).toEqual(['set up Go', 'set up S', 'undo Go', 'set up AB']);
     // The input keeps the focus; the row is marked
@@ -89,27 +101,32 @@ describe('the autodocs page', () => {
     expect(find(el, '.soroe-docs-source code').textContent).toContain('AB');
 
     find(el, '[data-arg="label"] .soroe-col-reset button').click();
-    await flush();
-    expect(shown(el)).toEqual(['Go', 'S']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['Go', 'S']);
+    });
     expect(input(el, 'label').value).toBe('Go');
 
     input(el, 'loud').click();
-    await flush();
-    expect(shown(el)[0]).toBe('Go!');
+    await rendered(() => {
+      expect(shown(el)[0]).toBe('Go!');
+    });
     expect(find(el, '[data-arg="loud"]').textContent).toContain('True');
     find(el, 'thead button').click();
-    await flush();
-    expect(shown(el)[0]).toBe('Go');
+    await rendered(() => {
+      expect(shown(el)[0]).toBe('Go');
+    });
   });
 
   test('a render that fails shows its error until the next one', async () => {
     const el = await docs(csf());
     type(input(el, 'label'), 'boom');
-    await flush();
-    expect(shown(el)[0]).toContain('no render');
+    await rendered(() => {
+      expect(shown(el)[0]).toContain('no render');
+    });
     type(input(el, 'label'), 'ok');
-    await flush();
-    expect(shown(el)[0]).toBe('ok');
+    await rendered(() => {
+      expect(shown(el)[0]).toBe('ok');
+    });
   });
 
   test('updateArgs / resetArgs of a story (useArgs) work on the page too', async () => {
@@ -118,16 +135,19 @@ describe('the autodocs page', () => {
       storyId: 'comp-button--small',
       updatedArgs: { label: 'X', size: 'm' },
     });
-    await flush();
-    expect(shown(el)).toEqual(['Go', 'Xm']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['Go', 'Xm']);
+    });
     emit(RESET_STORY_ARGS, { storyId: 'comp-button--small', argNames: ['label'] });
-    await flush();
-    expect(shown(el)).toEqual(['Go', 'Sm']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['Go', 'Sm']);
+    });
     emit(RESET_STORY_ARGS, { storyId: 'comp-button--small' });
     emit(UPDATE_STORY_ARGS, undefined);
     emit(RESET_STORY_ARGS, undefined);
-    await flush();
-    expect(shown(el)).toEqual(['Go', 'S']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['Go', 'S']);
+    });
   });
 
   test('edits survive rendering the page again, and nothing renders once it is gone', async () => {
@@ -189,16 +209,18 @@ describe('MDX pages', () => {
     const [first, second] = [...el.querySelectorAll('.soroe-docs-controls')];
     if (first === undefined || second === undefined) throw new Error('no tables');
     type(input(first, 'label'), 'both');
-    await flush();
-    expect(shown(el)).toEqual(['both', 'both', 'S']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['both', 'both', 'S']);
+    });
     // Radio groups of the two tables are apart, and follow each other
     const radio = (table: Element): HTMLInputElement[] => [
       ...table.querySelectorAll<HTMLInputElement>('[data-arg="size"] input'),
     ];
     expect(radio(first)[0]?.name).not.toBe(radio(second)[0]?.name);
     radio(second)[1]?.click();
-    await flush();
-    expect(shown(el)).toEqual(['bothm', 'bothm', 'S']);
+    await rendered(() => {
+      expect(shown(el)).toEqual(['bothm', 'bothm', 'S']);
+    });
     expect(second.querySelectorAll('tr[data-arg]')).toHaveLength(1);
     const table = find(el, '.soroe-args-table');
     expect(table.querySelectorAll('tbody tr')).toHaveLength(1);

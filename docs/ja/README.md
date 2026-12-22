@@ -1,0 +1,145 @@
+# Soroe ドキュメント
+
+このドキュメントは Web サイトでも読めます: <https://aozame-io.github.io/soroe/ja/>。
+[英語](../README.md)と[簡体字中国語](../zh/README.md)でも読めます。
+
+Soroe は、UI コンポーネントを単体で作り、ドキュメントにし、テストするための、Bun ネイティブのワークショップです。
+Component Story Format のファイルを読むので、Storybook 向けに書いたストーリーがほぼそのまま動きます。
+
+## はじめに
+
+- [Soroe とは](./get-started/index.md)
+- [インストール](./get-started/install.md)
+- [新着情報](./whats-new.md): 0.1.0-alpha.1 で 0.0.2 から増えた機能と、その入れ方
+- [ストーリーとは](./get-started/whats-a-story.md)
+- [ストーリーを見る](./get-started/browse-stories.md)
+- [実際に動く例](./examples.md)
+- [フレームワーク](./get-started/frameworks/index.md): [React](./get-started/frameworks/react.md)、
+  [Preact](./get-started/frameworks/preact.md)、[Vue](./get-started/frameworks/vue.md)、
+  [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
+  [hono/jsx](./get-started/frameworks/hono.md)、[HTML と Web Components](./get-started/frameworks/html.md)、
+  [Next.js](./get-started/frameworks/nextjs.md)、[Nuxt](./get-started/frameworks/nuxt.md)、
+  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)
+
+## ストーリーを書く
+
+- [ストーリーの書き方](./writing-stories/index.md)
+- [Args](./writing-stories/args.md)
+- [Parameters](./writing-stories/parameters.md)
+- [デコレーター](./writing-stories/decorators.md)
+- [play 関数](./writing-stories/play-function.md)
+- [ローダー](./writing-stories/loaders.md)
+- [タグ](./writing-stories/tags.md)
+- [コンポーネントの名前と階層](./writing-stories/naming-components-and-hierarchy.md)
+- [複数のコンポーネントのストーリー](./writing-stories/stories-for-multiple-components.md)
+- [データとモジュールのモック](./writing-stories/mocking-data-and-modules/index.md):
+  [ネットワークリクエスト](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、
+  [モジュール](./writing-stories/mocking-data-and-modules/mocking-modules.md)、
+  [プロバイダー](./writing-stories/mocking-data-and-modules/mocking-providers.md)
+- [CSF Factories](./writing-stories/csf-factories.md)
+- [TypeScript](./writing-stories/typescript.md)
+
+## ドキュメントを書く
+
+- [概要](./writing-docs/index.md)
+- [Autodocs](./writing-docs/autodocs.md)
+- [MDX](./writing-docs/mdx.md)
+- [Markdown のページ](./writing-docs/markdown.md)
+- [Doc blocks](./writing-docs/doc-blocks.md)
+- [コードパネル](./writing-docs/code-panel.md)
+
+## テスト
+
+- [UI のテスト方法](./writing-tests/index.md)
+- [インタラクションテスト](./writing-tests/interaction-testing.md)
+- [アクセシビリティテスト](./writing-tests/accessibility-testing.md)
+- [ビジュアルテスト](./writing-tests/visual-testing.md)
+- [テストカバレッジ](./writing-tests/test-coverage.md)
+- [CI でのテスト](./writing-tests/in-ci.md)
+- [Vitest と bun test](./writing-tests/integrations/vitest.md)
+- [単体テストでストーリーを使う](./writing-tests/integrations/stories-in-unit-tests.md)
+
+## 共有
+
+- [概要](./sharing/index.md)
+- [公開](./sharing/publish.md)
+- [埋め込み](./sharing/embed.md)
+- [コンポジション](./sharing/composition.md)
+
+## AI
+
+- [マニフェスト](./ai/manifests.md)
+- [エージェント向けツール](./ai/tools.md)
+- [エージェントスキル](./ai/skills.md)
+- [MCP サーバー](./ai/mcp.md)
+
+## 基本機能
+
+- [概要](./essentials/index.md)
+- [アクション](./essentials/actions.md)
+- [Backgrounds](./essentials/backgrounds.md)
+- [コントロール](./essentials/controls.md)
+- [Highlight](./essentials/highlight.md)
+- [Measure と Outline](./essentials/measure-and-outline.md)
+- [Themes](./essentials/themes.md)
+- [ツールバーと globals](./essentials/toolbars-and-globals.md)
+- [ビューポート](./essentials/viewport.md)
+
+## 設定
+
+- [概要](./configure/index.md)
+- [スタイルと CSS](./configure/styling-and-css.md)
+- [画像・フォント・アセット](./configure/images-and-assets.md)
+- [環境変数](./configure/environment-variables.md)
+- [ストーリーのレイアウトと描画](./configure/story-layout.md)
+- [サイドバーと URL](./configure/sidebar-and-urls.md)
+- [機能と動作](./configure/features-and-behavior.md)
+- [テーマ](./configure/theming.md)
+- [ESLint プラグイン](./configure/integration/eslint-plugin.md)
+
+## アドオン
+
+- [アドオンを使う](./addons/index.md)
+- 同梱のアドオン: [ロケール](./addons/bundled/i18n.md)、[疑似状態](./addons/bundled/pseudo-states.md)、
+  [DevTools](./addons/bundled/devtools.md)、
+  [リンク](./addons/bundled/links.md)、[デザイン](./addons/bundled/design.md)、
+  [タグバッジ](./addons/bundled/tag-badges.md)、[ダークモード](./addons/bundled/dark-mode.md)、
+  [React Router](./addons/bundled/react-router.md)、
+  [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md)、[react-i18next](./addons/bundled/react-i18next.md)
+- [アドオンを書く](./addons/writing-addons.md)
+- [アドオンの種類](./addons/addon-types.md)
+- [アドオン API](./addons/addons-api.md)
+- [プリセットを書く](./addons/writing-presets.md)
+- [Storybook のアドオン（互換モード）](./addons/storybook-addons.md)
+
+## API リファレンス
+
+- [概要とエントリーポイント](./api/index.md)
+- [メイン設定](./api/main-config.md)
+- [プレビュー](./api/preview.md)
+- [CSF](./api/csf.md)
+- [Parameters](./api/parameters.md)
+- [ArgTypes](./api/arg-types.md)
+- [CLI](./api/cli.md)
+- [ポータブルストーリー](./api/portable-stories.md)
+- [レンダラー](./api/renderer.md)
+
+## その他
+
+- [Storybook から移行する](./migration.md)
+- [よくある質問](./faq.md)
+
+## コントリビューター向け
+
+次のページは日本語で書かれています。
+
+- [PLAN.md](../PLAN.md): 設計の判断
+- [STORYBOOK-PARITY.md](../STORYBOOK-PARITY.md): Storybook との機能ごとの比較
+- [_translations.md](../_translations.md): 日本語と中国語のページを最新に保つ方法
+
+ページのコードサンプルはすべて、型チェック・ビルド・実行をしています（`mise run docs:check` と、Chrome で動かす
+`mise run test:docs`）。サンプルは [`_fixture/`](../_fixture/README.md) の小さなプロジェクトの上に書いています。
+書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
+例のカタログから撮っています。
+
+<!-- translated from: 94762225e0cf -->

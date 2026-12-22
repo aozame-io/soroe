@@ -5,6 +5,7 @@ import { cleanupSlot } from './controllerParts';
 import type { DocsPage, Section } from './docs';
 import { h } from './docsParts';
 import { toError } from './dom';
+import { plainText } from './plainText';
 
 export type Mounted = { mount: HTMLElement; cleanup: () => Promise<void> };
 
@@ -34,7 +35,7 @@ async function mountStory(
       });
     } catch (error) {
       mount.querySelector(':scope > .soroe-docs-error')?.remove();
-      mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
+      mount.append(h('pre', { class: 'soroe-docs-error' }, plainText(toError(error).message)));
       try {
         await undo.run();
       } catch (undoError) {

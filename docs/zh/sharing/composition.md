@@ -1,0 +1,58 @@
+# 组合
+
+组合功能可以在你的目录中显示其他目录：它们的故事显示在你的侧边栏中专属的标题下，可以搜索，并在你的画布中打开。你可以借此把设计
+系统和使用它的应用放在一起浏览，或在一处查看多个团队的目录。它支持其他 Soroe 构建，以及 Storybook 构建（第 6 版及以后）。
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  refs: {
+    design: { title: 'Design system', url: 'https://design.example.com' },
+    legacy: { title: 'Legacy', url: 'https://legacy.example.com/storybook', expanded: false },
+    // Temporarily turned off
+    experiments: false,
+  },
+});
+```
+
+- 键（`design`）是一个简短的 id。ref 中故事的 id 形如 `design_button--primary`，与 Storybook 的格式相同，因此指向
+  `?path=/story/design_button--primary` 的链接可以使用。
+- `expanded: false` 让 ref 在侧边栏中默认折叠。
+- 对方的目录必须允许对其 `index.json`（Storybook 6 为 `stories.json`）的跨源请求。Soroe 的开发服务器和 `soroe preview` 默认已经
+  允许。
+- 画布会加载 ref 自己的 `iframe.html`。控件等面板属于对方的目录，因此面板中会显示一个链接，用来在那里打开该故事。
+- 无法加载的 ref 不会出现在侧边栏中，浏览器控制台会显示警告。
+
+- 没有 `title` 时，标签由键生成（`design-system` 变为“Design System”）。
+- `build --test` 和 `soroe test` 不包含组合进来的目录。
+- **开发服务器**只能被同一台机器上的目录组合，除非它设置了
+  [`security.insecureRemoteIframeEmbed`](../api/main-config.md#security)。
+
+## 依赖包的目录 {#catalogs-of-your-dependencies}
+
+_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
+
+包可以在自己的 `package.json` 中注明其目录的发布地址：
+
+```json
+{
+  "name": "@acme/design-system",
+  "storybook": { "title": "Acme design system", "url": "https://design.example.com" }
+}
+```
+
+在 `dependencies` 或 `devDependencies` 中列出该包的项目，无需任何配置就会显示这个目录。要排除它或指向其他地址，请用包名作为键：
+
+```ts file=soroe.config.ts project=dependencies
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  refs: {
+    '@acme/design-system': { disable: true },
+    '@acme/icons': { title: 'Icons (local)', url: 'http://localhost:7007' },
+  },
+});
+```
+
+<!-- translated from: a4bcaecbfd2c -->

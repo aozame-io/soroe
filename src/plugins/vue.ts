@@ -10,7 +10,8 @@
  * ```
  *
  * `<script setup>`, `<script lang="ts">` and `<style scoped>` are supported. Styles
- * become CSS modules of their own, so Bun bundles and hot-reloads them like any CSS.
+ * become CSS modules of their own, so Bun bundles and hot-reloads them like any CSS. As with Vite,
+ * `<style lang="scss">` (Sass, Less, Stylus) and the project's PostCSS config come before Vue's part.
  *
  * As in Storybook's Vue builders, `vue` resolves to Vue's full build (runtime + template compiler),
  * so stories and decorators can return `{ components, setup, template: '...' }`.
@@ -28,14 +29,7 @@ import { recordingReads } from '../docgen/declarations';
 import { vueDocgen } from '../docgen/vue';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir } from '../frameworks/singleCopy';
-
-const STYLE_NAMESPACE = 'soroe-vue-style';
-const STYLE_PREFIX = 'vue-style:';
-
-/** Short, stable id per file: Vue uses it for scoped CSS (`data-v-<id>`). */
-function scopeId(path: string): string {
-  return Bun.hash(path).toString(36).slice(0, 8);
-}
+import { scopeId, setupVueStyles, styleImports } from './vueStyles';
 
 /**
  * Lets `defineProps<Props>()` use types imported from other files, as `@vitejs/plugin-vue` does.
@@ -84,7 +78,7 @@ function recordingFs(
   return {
     fileExists: (file) => base.fileExists(seen(file)),
     readFile: (file) => base.readFile(seen(file)),
-    realpath: (file) => base.realpath(file),
+    realpath: base.realpath,
   };
 }
 
@@ -171,9 +165,7 @@ export async function compileSfc(
       '_sfc_main.render = _sfc_render;',
     );
   }
-  descriptor.styles.forEach((_, i) => {
-    parts.unshift(`import ${JSON.stringify(`${STYLE_PREFIX}${path}?${i}`)};`);
-  });
+  parts.unshift(...styleImports(path, descriptor.styles));
   if (scoped) parts.push(`_sfc_main.__scopeId = ${JSON.stringify(`data-v-${id}`)};`);
   const docgen =
     descriptor.scriptSetup === null
@@ -186,26 +178,8 @@ export async function compileSfc(
   return { code: parts.join('\n'), ts };
 }
 
-async function compileSfcStyle(path: string, index: number): Promise<string> {
-  const { compileStyle, parse } = await import('@vue/compiler-sfc');
-  const { descriptor } = parse(await Bun.file(path).text(), { filename: path });
-  const style = descriptor.styles[index];
-  if (style === undefined) return '';
-  if (style.lang !== undefined && style.lang !== 'css')
-    throw new Error(`vue plugin: <style lang="${style.lang}"> is not supported (${path})`);
-  const result = compileStyle({
-    source: style.content,
-    filename: path,
-    id: `data-v-${scopeId(path)}`,
-    scoped: style.scoped === true,
-  });
-  if (result.errors.length > 0)
-    throw new AggregateError(result.errors, `vue plugin: cannot compile a style of ${path}`);
-  return result.code;
-}
-
 /** The project's `vue/dist/vue.esm-bundler.js` (Vue's full build), if it has one. */
-function fullBuild(root: string, importer: string): string | undefined {
+export function fullBuild(root: string, importer: string): string | undefined {
   const dir = packageDir('vue', root) ?? packageDir('vue', dirname(importer));
   const full = dir === undefined ? undefined : join(dir, 'dist', 'vue.esm-bundler.js');
   return full !== undefined && existsSync(full) ? full : undefined;
@@ -234,18 +208,24 @@ function importFullBuild(code: string, full: string | undefined): string {
     : code.replaceAll(/(?<head>from\s*)(?<q>["'])vue\k<q>/gu, `$<head>${JSON.stringify(full)}`);
 }
 
-/** Registers the `.vue` loader; `transform` may rewrite each file's source before compiling. */
+/**
+ * Registers the `.vue` loader; `transform` may rewrite each file's source before compiling, and
+ * `finish` the compiled module.
+ */
 export function setupVue(
   build: PluginBuilder,
   transform?: (source: string, path: string) => string | Promise<string>,
+  finish?: (code: string, path: string) => string | Promise<string>,
 ): void {
   setupVueFullBuild(build);
   const root = pluginRoot(build);
   build.onLoad({ filter: /\.vue$/u }, async ({ path }) => {
     const raw = await Bun.file(path).text();
     // a wrapping plugin's transform (Nuxt's auto-imports) reads more than this file: not cached
-    if (transform !== undefined) {
-      const { code, ts } = await compileSfc(path, await transform(raw, path));
+    if (transform !== undefined || finish !== undefined) {
+      const sfc = await compileSfc(path, (await transform?.(raw, path)) ?? raw);
+      const { ts } = sfc;
+      const code = (await finish?.(sfc.code, path)) ?? sfc.code;
       return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
     }
     const { version } = await import('@vue/compiler-sfc');
@@ -254,18 +234,7 @@ export function setupVue(
       return { contents: importFullBuild(code, fullBuild(root, path)), loader: ts ? 'ts' : 'js' };
     });
   });
-  build.onResolve({ filter: new RegExp(`^${STYLE_PREFIX}`, 'u') }, ({ path }) => ({
-    path: path.slice(STYLE_PREFIX.length),
-    namespace: STYLE_NAMESPACE,
-  }));
-  build.onLoad({ filter: /.*/u, namespace: STYLE_NAMESPACE }, async ({ path }) => {
-    const [file = '', index = '0'] = path.split('?');
-    const { version } = await import('@vue/compiler-sfc');
-    return cached(root, ['vue-style', version, path, await Bun.file(file).text()], async () => ({
-      contents: await compileSfcStyle(file, Number(index)),
-      loader: 'css',
-    }));
-  });
+  setupVueStyles(build, root);
 }
 
 const vuePlugin: BunPlugin = {

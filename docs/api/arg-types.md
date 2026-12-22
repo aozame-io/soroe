@@ -45,5 +45,6 @@ export default meta;
 export const Default: StoryObj<typeof meta> = {};
 ```
 
-Arg types are not generated from TypeScript types: describe what the inferred controls
-([Controls](../essentials/controls.md#inferred-controls)) do not cover.
+The component's props become arg types by themselves ([Docgen](../writing-docs/autodocs.md#docgen)), and args
+without one get a control from their value ([Controls](../essentials/controls.md#inferred-controls)). Write
+what these do not cover: your `argTypes` take precedence.

@@ -3,9 +3,6 @@
  * `parameters.nuxt` of the story being rendered, and the story is wrapped in `<Suspense>`
  * so components with a top-level `await useFetch(...)` render once their data is there.
  */
-import { h, isVNode, Suspense, type Component } from 'vue';
-
-import { isRecord } from '../../guards';
 import {
   defaultRender as vueDefaultRender,
   extractArgTypes as vueExtractArgTypes,
@@ -13,17 +10,11 @@ import {
   sourceSnippet as vueSourceSnippet,
   unmount as vueUnmount,
 } from '../../renderers/vue';
-import type { RendererModule, RenderResult } from '../../types';
+import type { RendererModule } from '../../types';
 import { withFramework } from '../shared';
+import { suspended } from './suspended';
 
-const isComponent = (v: unknown): v is Component => typeof v === 'function' || isRecord(v);
-
-/** Puts what the story returned (a VNode or a component) inside `<Suspense>`. */
-function suspended(result: RenderResult): RenderResult {
-  if (isVNode(result)) return h(Suspense, null, { default: () => result });
-  if (isComponent(result)) return h(Suspense, null, { default: () => h(result) });
-  return result;
-}
+export { remountOnUpdate } from '../../renderers/vue';
 
 const base = withFramework({
   render: vueRender,

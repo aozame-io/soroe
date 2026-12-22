@@ -1,8 +1,8 @@
 # What's new
 
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
-"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later one than that.
-0.1.0-alpha.1 is a
+"Added after 0.0.2" need 0.1.0-alpha.1 or later, and "Added after 0.1.0-alpha.1" a later version than
+that one. 0.1.0-alpha.1 is a
 [pre-release](./get-started/install.md#pre-releases): a plain install still gives you 0.0.2, so ask for
 it by its tag:
 
@@ -22,8 +22,20 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 ## After 0.1.0-alpha.1
 
-Not in a version on npm yet when this was written:
+Not on npm yet:
 
+- [A testing widget](./writing-tests/index.md#the-testing-widget) in the sidebar runs the tests of all
+  stories, or of one row, with watch mode and coverage
+- Story files you add while the dev server runs can be opened without a restart
+- [Less and Stylus](./configure/styling-and-css.md#less-and-stylus)
+- `<style lang="scss">` and other style languages
+  [in Vue and Svelte components](./configure/styling-and-css.md#styles-in-vue-and-svelte-components)
+- On the dev server, edits to a component inside a story's component, and to a Svelte component's
+  `<style>`, show at once
+- Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
+  modules, layers and auto-imports
+- A [DevTools addon](./addons/bundled/devtools.md): styles and contrast of the hovered element, dark mode,
+  reduced motion, print styles and slow animations, and a Console panel
 - [Controls on docs pages](./writing-docs/autodocs.md#args-table): change the first story's args where
   you read about them, also with the `<Controls>` block in MDX
 - Lists of [passed and inconclusive checks](./writing-tests/accessibility-testing.md#seeing-the-problem) in

@@ -1,6 +1,7 @@
 # Soroe documentation
 
-These pages are also a website: <https://aozame-io.github.io/soroe/>.
+These pages are also a website: <https://aozame-io.github.io/soroe/>. They are also in
+[Japanese](./ja/README.md) and [Simplified Chinese](./zh/README.md).
 
 Soroe is a Bun-native workshop for building, documenting and testing UI components in isolation.
 It reads Component Story Format files, so stories written for Storybook work with few or no changes.
@@ -99,7 +100,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 ## Addons
 
 - [Using addons](./addons/index.md)
-- Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md),
+- Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md), [DevTools](./addons/bundled/devtools.md),
   [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
   [React Router](./addons/bundled/react-router.md),
@@ -134,6 +135,7 @@ These pages are written in Japanese:
 
 - [PLAN.md](./PLAN.md): design decisions
 - [STORYBOOK-PARITY.md](./STORYBOOK-PARITY.md): feature-by-feature comparison with Storybook
+- [_translations.md](./_translations.md): how the Japanese and Chinese pages are kept up to date
 
 Every code sample in these pages is type-checked, built and run (`mise run docs:check`, and
 `mise run test:docs` in Chrome). Samples are written on top of the small project in

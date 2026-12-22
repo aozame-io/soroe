@@ -33,6 +33,11 @@ export type DarkModeStore = Omit<DarkModeParameters, 'current'> & {
   userHasExplicitlySetTheTheme?: boolean;
 };
 
+export const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+const prefersDark = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia(DARK_QUERY).matches;
+
 const storage = (): Storage | undefined => {
   try {
     return globalThis.localStorage;
@@ -55,6 +60,10 @@ export function readStore(): DarkModeStore {
 export function writeStore(next: DarkModeStore): void {
   storage()?.setItem(STORAGE_KEY, JSON.stringify(next));
 }
+
+/** The mode in effect: the saved one, else the OS setting. */
+export const currentMode = (store: DarkModeStore = readStore()): Mode =>
+  store.current ?? (prefersDark() ? 'dark' : 'light');
 
 const classList = (value: string | string[] | undefined, fallback: string): string[] =>
   value === undefined ? [fallback] : [value].flat();

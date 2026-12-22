@@ -20,6 +20,8 @@
 import { cp, mkdir, rm, symlink } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
+import { translationOf } from '../site/locales';
+
 const ROOT = resolve(import.meta.dir, '..');
 const DOCS = join(ROOT, 'docs');
 const FIXTURE = join(DOCS, '_fixture');
@@ -34,7 +36,7 @@ type Snippet = Block & { body: string };
 const runTests = process.argv.includes('--test');
 
 /** Fenced blocks of one Markdown file, with the `key=value` / `flag` words after the language. */
-function parseBlocks(page: string, text: string): Snippet[] {
+export function parseBlocks(page: string, text: string): Snippet[] {
   const blocks: Snippet[] = [];
   const lines = text.split('\n');
   let open: { fence: string; block: Block; body: string[] } | undefined;
@@ -81,6 +83,8 @@ async function main(): Promise<number> {
   const pages: string[] = [];
   for await (const file of new Bun.Glob('**/*.md').scan({ cwd: DOCS })) {
     if (file.startsWith('_fixture/') || file.startsWith('.snippets/')) continue;
+    // 訳のサンプルは原文と同じもの（scripts/site.ts が見る）なので、原文の分だけ確かめる
+    if (translationOf(file) !== undefined) continue;
     pages.push(join(DOCS, file));
   }
   pages.sort();

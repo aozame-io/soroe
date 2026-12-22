@@ -1,6 +1,11 @@
 # ドキュメントと例のカタログ（site/）を GitHub Pages に出す。https://aozame-io.github.io/soroe/
 #
-# main に入った docs・例・本体の変更をそのまま出す（ドキュメントは npm の版ではなく今のソースに合わせて書いている）。
+# npm に出した版と、サイトの版をそろえる（site/channels.ts）。
+#   /        一番新しい正式版（まだ無いうちは一番新しいプレリリース。それも無ければ main）
+#   /alpha/  など、正式版より新しいプレリリースのチャンネル
+#   /main/   まだ npm に出していない main
+# Pages は 1 回のデプロイで全体が入れ替わるので、毎回全チャンネルを作る。
+# main に入ったときと、Release がタグを打った後（release.yml の site ジョブが起動する）に動く。
 # PR では出さない。壊れていないかは CI の `mise run site:build` が見る。
 #
 # **最初の 1 回だけ、リポジトリの Settings → Pages → Source を「GitHub Actions」にする。** していないと deploy で落ちる。
@@ -17,6 +22,8 @@ on:
       - 'src/**'
       - 'site/**'
       - 'scripts/site.ts'
+      - 'scripts/docsTranslations.ts'
+      - 'scripts/siteChannels.ts'
       - 'bun.lock'
       - 'mise.toml'
       - '.github/workflows/site.yml'
@@ -33,14 +40,14 @@ jobs:
   build:
     name: サイトをビルドする
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # ページの「最終更新」を git の履歴から出すので全部取る
+          # ページの「最終更新」を git の履歴から出し、版のチャンネルをタグから作るので全部取る
           fetch-depth: 0
       - name: mise（ツールと依存関係）
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -51,10 +58,10 @@ jobs:
           cache: false
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: mise run site:build
+      - run: mise run site:channels
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site/.vitepress/dist
+          path: site/.vitepress/channels
 
   deploy:
     name: GitHub Pages に出す

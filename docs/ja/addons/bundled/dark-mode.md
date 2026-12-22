@@ -1,0 +1,76 @@
+# ダークモード
+
+dark-mode アドオンは、カタログの UI をライトとダークのテーマで切り替えるボタンをツールバーに追加します。選択を記憶し、
+ストーリーにも伝えます。parameters は、コミュニティ製アドオン `storybook-dark-mode`（とそのフォーク
+`@vueless/storybook-dark-mode`）と同じものを読みます。
+
+このアドオンが無い場合、UI は Storybook と同じく OS の設定に従います。
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({ addons: ['@soroe/soroe/addons/dark-mode'] });
+```
+
+```ts file=.soroe/preview.ts
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    darkMode: {
+      // Mode on the first visit (default: the OS setting)
+      current: 'light',
+      // Changes to the UI's dark theme
+      dark: { appBg: '#101114' },
+      // Also put the `dark` / `light` class on the canvas's <html>
+      stylePreview: true,
+      classTarget: 'html',
+    },
+  },
+};
+
+export default preview;
+```
+
+適用されるモードは、ユーザーがボタンで選んだもの、`current`、OS の設定（変わったらそれに従う）の順で決まります。
+選択は `localStorage` に保存されます。
+
+| `parameters.darkMode`     | 働き                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `current`                 | 初回訪問時のモード。`'light'` か `'dark'`                                                   |
+| `dark`、`light`           | UI のダーク／ライトテーマに上書きで重ねるテーマ変数（[テーマ](../../configure/theming.md)） |
+| `darkClass`、`lightClass` | 各モードのクラス名（文字列かリスト）。既定は `dark` / `light`                               |
+| `classTarget`             | UI とキャンバスでクラスを付ける要素のセレクター。既定は `body`                              |
+| `stylePreview`            | キャンバス内の `classTarget` にもクラスを付ける                                             |
+
+## ストーリーでモードを使う {#use-the-mode-in-stories}
+
+`useDarkMode()` はカタログがダークかどうかを返し、切り替わるとストーリーを描画し直します。
+デコレーターと render 関数では、`@soroe/soroe/addons/dark-mode` からインポートします。
+
+```ts file=src/withMode.ts
+import type { Decorator } from '@soroe/soroe';
+import { useDarkMode } from '@soroe/soroe/addons/dark-mode';
+
+export const withMode: Decorator = (Story) => {
+  document.documentElement.dataset['mode'] = useDarkMode() ? 'dark' : 'light';
+  return Story();
+};
+```
+
+React コンポーネントの中では、`@soroe/soroe/addons/dark-mode/react` の React フックを使います。
+
+```tsx file=src/ThemeWrapper.tsx
+import { useDarkMode } from '@soroe/soroe/addons/dark-mode/react';
+import type { ReactNode } from 'react';
+
+export function ThemeWrapper({ children }: { children: ReactNode }) {
+  return <div className={useDarkMode() ? 'theme-dark' : 'theme-light'}>{children}</div>;
+}
+```
+
+アドオンは、モードを適用するたびにチャンネルへ `DARK_MODE`（ダークなら `true`）を送ります。ストーリーが
+`UPDATE_DARK_MODE` を送ると切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も、
+`DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
+
+<!-- translated from: 6d1b68b6846b -->

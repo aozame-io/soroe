@@ -1,26 +1,69 @@
-/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真を足す。 */
-import { withBase, type Theme } from 'vitepress';
+/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
+import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
-import { h } from 'vue';
+import { defineComponent, h } from 'vue';
 
-import dark from '../../../docs/images/overview-dark.png';
-import light from '../../../docs/images/overview-light.png';
+import dark from '../../../docs/images/showcase-dark.png';
+import light from '../../../docs/images/showcase-light.png';
+import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
+import type { ThemeConfig } from '../config';
 
 import './style.css';
 
-const alt =
-  'A Soroe catalog: the components in a sidebar, a dashboard page in the canvas and its controls below';
+const Layout = defineComponent(() => {
+  const { page, frontmatter, theme } = useData<ThemeConfig>();
+  const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
-/** トップページの画面写真。押すと、写っているカタログの実物が開く */
-const screenshot = () =>
-  h('a', { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/react/`), target: '_self' }, [
-    h('img', { class: 'soroe-shot-light', src: light, alt, width: 1280, height: 800 }),
-    h('img', { class: 'soroe-shot-dark', src: dark, alt, width: 1280, height: 800 }),
-    h('span', { class: 'soroe-shot-label' }, 'Open this catalog'),
-  ]);
+  /** トップページの画面写真。押すと、写っているカタログの実物が開く */
+  const screenshot = () => {
+    const { alt, open } = labels().screenshot;
+    return h(
+      'a',
+      { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/showcase/`), target: '_self' },
+      [
+        h('img', { class: 'soroe-shot-light', src: light, alt, width: 1280, height: 800 }),
+        h('img', { class: 'soroe-shot-dark', src: dark, alt, width: 1280, height: 800 }),
+        h('span', { class: 'soroe-shot-label' }, open),
+      ],
+    );
+  };
 
-export default {
-  extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, { 'home-hero-after': screenshot }),
-} satisfies Theme;
+  const outdated = () => {
+    const translation = translationOf(page.value.relativePath);
+    if (translation === undefined || frontmatter.value['outdated'] !== true) return undefined;
+    const { text, link } = LOCALES[translation.code]?.outdated ?? {};
+    const href = withBase(`/${translation.source.replace(/(?:(^|\/)index)?\.md$/u, '$1')}`);
+    return h('p', { class: 'soroe-outdated' }, [text, ' ', h('a', { href, lang: 'en' }, link)]);
+  };
+
+  /** まだ正式版でないものを見ているときの断り書き。本文の頭と、トップページの一番上に出す */
+  const channelNotice = () => {
+    const { notice } = theme.value;
+    if (notice === undefined) return undefined;
+    const text = labels().channel;
+    if (notice.kind === 'prerelease') {
+      const { version, tag } = notice;
+      return h('p', { class: 'soroe-notice' }, [
+        text.prerelease.replace('{version}', version),
+        ' ',
+        h('code', `bun add -d @soroe/soroe@${tag}`),
+      ]);
+    }
+    const { released } = notice;
+    return h('p', { class: 'soroe-notice' }, [
+      text.unreleased,
+      ' ',
+      released === undefined ? null : h('a', { href: released, target: '_self' }, text.released),
+    ]);
+  };
+
+  return () =>
+    h(DefaultTheme.Layout, null, {
+      'home-hero-before': channelNotice,
+      'home-hero-after': screenshot,
+      'doc-before': () => [channelNotice(), outdated()],
+    });
+});
+
+export default { extends: DefaultTheme, Layout } satisfies Theme;

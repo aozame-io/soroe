@@ -1,6 +1,8 @@
 /**
- * Bun bundler plugin for Nuxt projects: compiles `.vue` files (like `@soroe/soroe/plugins/vue`)
- * after adding Nuxt's auto-imports, resolves `~/` `@/` `~~/` `@@/` and `#imports` / `#app` /
+ * Bun bundler plugin for Nuxt projects. With `nuxt` installed, the project's `nuxt.config`, layers
+ * and modules decide what is imported and from where (./projectPlugin.ts). Without it (components
+ * written for Nuxt in a package of their own), this file imitates the basics: it compiles `.vue`
+ * files after adding Nuxt's auto-imports, resolves `~/` `@/` `~~/` `@@/` and `#imports` / `#app` /
  * `#components`, and swaps Nuxt's runtime for browser mocks (`./mocks`).
  *
  * ```toml
@@ -25,6 +27,8 @@ import {
   srcDirOf,
   type ImportTable,
 } from './autoImports';
+import { hasNuxt } from './project';
+import { setupProject } from './projectPlugin';
 
 const COMPONENTS_NAMESPACE = 'soroe-nuxt-components';
 
@@ -41,6 +45,10 @@ const nuxtPlugin: BunPlugin = {
   name: 'soroe:nuxt',
   setup(build) {
     const root = pluginRoot(build);
+    if (hasNuxt(root)) {
+      setupProject(build, root);
+      return;
+    }
     const src = srcDirOf(root);
     // First: its `vue` resolver (Vue's full build) has to win over the single-copy one.
     setupVue(build, async (source, path) =>

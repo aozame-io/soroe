@@ -21,7 +21,7 @@ import {
 
 import { vueArgTypes } from '../docgen/argTypes';
 import { isRecord } from '../guards';
-import type { Args, RenderResult, RendererModule } from '../types';
+import type { Args, RenderResult, RendererModule, StoryContext } from '../types';
 
 // Vue's esm-bundler builds read these flags, which bundlers usually define; unset, Vue warns in dev.
 const flags: Record<string, unknown> = globalThis;
@@ -29,11 +29,22 @@ flags['__VUE_OPTIONS_API__'] ??= true;
 flags['__VUE_PROD_DEVTOOLS__'] ??= false;
 flags['__VUE_PROD_HYDRATION_MISMATCH_DETAILS__'] ??= false;
 
-type State = { app: App; node: ShallowRef<VNode | null>; failed: Error | undefined };
+/** What {@link vueRenderer}'s `prepare` gives back: called once the app is on the page, and off it. */
+export type Prepared = { mounted: () => void; unmounted: () => void };
+/** Sets up a story's app before it is mounted (plugins, `provide`...). */
+type Prepare = (app: App, el: HTMLElement, context: StoryContext) => Promise<Prepared>;
+
+type State = {
+  app: App;
+  node: ShallowRef<VNode | null>;
+  failed: Error | undefined;
+  /** Until the app is mounted, where mounting has to wait. */
+  ready: Promise<void> | undefined;
+  prepared: Prepared | undefined;
+};
 
 /** Read through a function: the error handler sets it while `render` awaits. */
 const failure = (state: State): Error | undefined => state.failed;
-const roots = new WeakMap<HTMLElement, State>();
 
 // Options objects and functional components are both components to Vue; it reports anything else.
 const isComponent = (v: unknown): v is Component => typeof v === 'function' || isRecord(v);
@@ -46,35 +57,76 @@ function toVNode(result: unknown): VNode | null {
   throw new TypeError(`vue renderer: story returned an unrenderable value (${typeof result})`);
 }
 
-function mount(el: HTMLElement): State {
+function createState(): State {
   const node = shallowRef<VNode | null>(null);
   const app = createApp(defineComponent({ name: 'StoryRoot', setup: () => () => node.value }));
-  const state: State = { app, node, failed: undefined };
+  const state: State = { app, node, failed: undefined, ready: undefined, prepared: undefined };
   app.config.errorHandler = (error) => {
     state.failed = error instanceof Error ? error : new Error(String(error));
   };
-  app.mount(el);
   return state;
 }
 
-export const render: RendererModule['render'] = async (storyFn, el) => {
-  const state = roots.get(el) ?? mount(el);
-  roots.set(el, state);
-  state.failed = undefined;
-  state.node.value = toVNode(storyFn());
-  await nextTick();
-  const failed = failure(state);
-  if (failed !== undefined) {
-    state.node.value = null;
-    await nextTick();
-    throw failed;
-  }
-};
+/** `render` / `unmount` of a Vue renderer: one app per element, set up by `prepare` if given. */
+export function vueRenderer(prepare?: Prepare): Pick<RendererModule, 'render' | 'unmount'> {
+  const roots = new WeakMap<HTMLElement, State>();
 
-export const unmount: RendererModule['unmount'] = (el) => {
-  roots.get(el)?.app.unmount();
-  roots.delete(el);
-};
+  function mount(el: HTMLElement, context: StoryContext): State {
+    const state = createState();
+    roots.set(el, state);
+    if (prepare === undefined) {
+      state.app.mount(el);
+      return state;
+    }
+    state.ready = (async () => {
+      const prepared = await prepare(state.app, el, context);
+      // The story was left in the meantime
+      if (roots.get(el) !== state) {
+        prepared.unmounted();
+        return;
+      }
+      state.prepared = prepared;
+      state.app.mount(el);
+      prepared.mounted();
+      state.ready = undefined;
+    })();
+    return state;
+  }
+
+  return {
+    render: async (storyFn, el, context) => {
+      const state = roots.get(el) ?? mount(el, context);
+      if (state.ready !== undefined) {
+        try {
+          await state.ready;
+        } catch (error) {
+          roots.delete(el);
+          throw error;
+        }
+        if (roots.get(el) !== state) return;
+      }
+      state.failed = undefined;
+      state.node.value = toVNode(storyFn());
+      await nextTick();
+      const failed = failure(state);
+      if (failed !== undefined) {
+        state.node.value = null;
+        await nextTick();
+        throw failed;
+      }
+    },
+    unmount: (el) => {
+      const state = roots.get(el);
+      roots.delete(el);
+      if (state === undefined || state.ready !== undefined) return;
+      state.app.unmount();
+      state.prepared?.unmounted();
+    },
+  };
+}
+
+export const { render, unmount } = vueRenderer();
+export const remountOnUpdate = true;
 
 /**
  * Storybook's Vue decorators return a component whose template places the story with `<story />`
