@@ -1,0 +1,34 @@
+# Soroe UI documentation
+
+These pages are also a website: <https://aozame-io.github.io/soroe/ui/>. They are also in
+[Japanese](../ja/ui/README.md) and [Simplified Chinese](../zh/ui/README.md).
+
+Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/icons` for the icons; see the
+[overview](./index.md). It has its own guide, because you can use it without
+[Soroe](../README.md), the component catalog.
+
+## Get started
+
+- [Install](./install.md)
+
+## Guides
+
+- [Theming](./theming.md)
+- [Forms](./forms.md)
+- [Icons](./icons.md)
+- [Languages and countries](./languages.md)
+- [Accessibility](./accessibility.md)
+
+## Components
+
+- [Components](./components/index.md)
+- [Buttons](./components/buttons.md)
+- [Text and numbers](./components/text-fields.md)
+- [Choosing](./components/choosing.md)
+- [Dates and times](./components/dates.md)
+- [Feedback](./components/feedback.md)
+- [Menus, dialogs and popovers](./components/overlays.md)
+- [Navigation](./components/navigation.md)
+- [Data](./components/data.md)
+- [Layout](./components/layout.md)
+- [Toolbars](./components/toolbars.md)

@@ -19,6 +19,9 @@ type StartOptions = {
   serviceWorker?: { url: string };
 };
 const started: StartOptions[] = [];
+/** The addon looks at whether a worker answers for this page; here one does, unless a test says otherwise. */
+const serviceWorker: { controller: object | null } = { controller: {} };
+Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: serviceWorker });
 
 const says = (name: string): AnyHandler => http.get(ENDPOINT, () => HttpResponse.json({ name }));
 
@@ -153,7 +156,32 @@ export async function testMswAddon(
       next,
       next,
       next,
-      undefined,
+      '/mockServiceWorker.js',
     ]);
+  });
+
+  test('a page that got the worker of the page before it, which left, starts a new one', async () => {
+    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const urls = (): (string | undefined)[] => started.map((o) => o.serviceWorker?.url);
+    started.length = 0;
+    await defaultSetup();
+    expect(urls()).toEqual(['/mockServiceWorker.js']);
+    started.length = 0;
+    serviceWorker.controller = null;
+    const { stop } = shared;
+    const order: string[] = [];
+    shared.stop = () => {
+      order.push(`stopped after ${String(started.length)}`);
+    };
+    try {
+      await defaultSetup();
+    } finally {
+      serviceWorker.controller = {};
+      shared.stop = stop;
+    }
+    expect(order).toEqual(['stopped after 1']);
+    // Another address: the browser gives the old worker back for the same one
+    expect(urls()).toEqual(['/mockServiceWorker.js', '/mockServiceWorker.js?new']);
+    expect(started[1]?.onUnhandledFrame).toBe(started[0]?.onUnhandledFrame);
   });
 }

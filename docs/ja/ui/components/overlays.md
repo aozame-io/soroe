@@ -1,7 +1,5 @@
 # メニュー、ダイアログ、ポップオーバー（Overlays）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 - 操作の一覧: `Menu`
 - 先に進む前に、答えたり書いたりしてもらうこと: `Dialog`
 - 元に戻せないことの前の確認: `ConfirmDialog`
@@ -228,4 +226,4 @@ export default function Commands() {
 
 <!-- props: CommandPalette Command -->
 
-<!-- translated from: 1dd93b515229 -->
+<!-- translated from: 134f78f2fe87 -->

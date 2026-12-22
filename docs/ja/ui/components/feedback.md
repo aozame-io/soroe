@@ -1,7 +1,5 @@
 # 知らせる（Feedback）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 ## ページの中のお知らせ {#a-message-in-the-page}
 
 `Notice` は、見落としてほしくない文を、関係のある場所に出します。消えません。
@@ -154,4 +152,4 @@ export default function NoOrders() {
 
 <!-- props: Empty ErrorBox -->
 
-<!-- translated from: 9a9a23b5eff7 -->
+<!-- translated from: b076f26f3ee2 -->

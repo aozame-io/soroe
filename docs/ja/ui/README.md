@@ -1,0 +1,35 @@
+# Soroe UI ドキュメント
+
+このドキュメントは Web サイトでも読めます: <https://aozame-io.github.io/soroe/ja/ui/>。
+[英語](../../ui/README.md)と[簡体字中国語](../../zh/ui/README.md)でも読めます。
+
+Soroe UI は、React、Preact、hono/jsx で使う部品のセットです。アイコンは `@soroe/icons` にあります。
+まずは[概要](./index.md)をどうぞ。コンポーネントカタログの [Soroe](../README.md) が無くても使えるので、ガイドも分けています。
+
+## はじめに
+
+- [インストール](./install.md)
+
+## ガイド
+
+- [テーマ](./theming.md)
+- [フォーム](./forms.md)
+- [アイコン](./icons.md)
+- [言語と国](./languages.md)
+- [アクセシビリティ](./accessibility.md)
+
+## 部品
+
+- [部品の一覧](./components/index.md)
+- [ボタン](./components/buttons.md)
+- [文字と数](./components/text-fields.md)
+- [選ぶ](./components/choosing.md)
+- [日付と時刻](./components/dates.md)
+- [知らせる](./components/feedback.md)
+- [メニュー、ダイアログ、ポップオーバー](./components/overlays.md)
+- [ナビゲーション](./components/navigation.md)
+- [データ](./components/data.md)
+- [レイアウト](./components/layout.md)
+- [ツールバー](./components/toolbars.md)
+
+<!-- translated from: b9e11e0ac418 -->

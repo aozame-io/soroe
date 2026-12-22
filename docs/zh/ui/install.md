@@ -1,7 +1,5 @@
 # 安装 Soroe UI
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
 Soroe UI 是预发布版本，所以请安装 `alpha` 版：
 
 ```sh
@@ -188,4 +186,4 @@ export default app;
 
 渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 85bc24a75f39 -->
+<!-- translated from: 9bddf4345e78 -->

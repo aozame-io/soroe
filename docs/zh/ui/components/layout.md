@@ -1,7 +1,5 @@
 # 布局（Layout）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 ## 横向和纵向排列 {#beside-and-below}
 
 `Stack` 把内容纵向排列，加上 `row` 则横向排列。组件自身都没有外边距，所以间距始终由这里决定。
@@ -75,4 +73,4 @@ export default function Products() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: cae1108c6b91 -->
+<!-- translated from: 3b7d4fd18684 -->

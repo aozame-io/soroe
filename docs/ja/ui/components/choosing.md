@@ -1,7 +1,5 @@
 # 選ぶ（Choosing）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 どれが合うかは、選ぶものの数と、いつ効くかで決まります。
 
 - オンかオフ、すぐ効く: `Switch`
@@ -301,4 +299,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: eb1d8384f5f5 -->
+<!-- translated from: e959073e1b93 -->

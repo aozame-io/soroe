@@ -1,7 +1,5 @@
 # ボタン（Buttons）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 ```tsx file=src/Buttons.tsx live
 import { SettingsIcon } from '@soroe/icons/react';
 import { Button, IconButton, Stack } from '@soroe/ui/react';
@@ -94,4 +92,4 @@ export default function CopyLink() {
 
 <!-- props: CopyButton -->
 
-<!-- translated from: 1b2c6e9e47e9 -->
+<!-- translated from: db9d77fabe9d -->

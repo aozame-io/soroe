@@ -8,6 +8,7 @@ import light from '../../../docs/images/showcase-light.png';
 import { LANGUAGE_KEY } from '../../firstLanguage';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
+import { partOf } from '../../parts';
 import type { ThemeConfig } from '../config';
 import { Gallery } from './Gallery';
 import { UiExample } from './UiExample';
@@ -26,8 +27,11 @@ const Layout = defineComponent(() => {
   });
   const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
-  /** トップページの画面写真。押すと、写っているカタログの実物が開く */
+  const isUi = () => partOf(page.value.relativePath) === 'ui/';
+
+  /** Soroe のトップページの画面写真。押すと、写っているカタログの実物が開く */
   const screenshot = () => {
+    if (isUi()) return undefined;
     const { alt, open } = labels().screenshot;
     return h(
       'a',
@@ -58,10 +62,11 @@ const Layout = defineComponent(() => {
       return h('p', { class: 'soroe-notice' }, [
         text.prerelease.replace('{version}', version),
         ' ',
-        h('code', `bun add -d @soroe/soroe@${tag}`),
+        h('code', isUi() ? `bun add @soroe/ui@${tag}` : `bun add -d @soroe/soroe@${tag}`),
       ]);
     }
-    const { released } = notice;
+    const released =
+      isUi() && notice.released !== undefined ? `${notice.released}ui/` : notice.released;
     return h('p', { class: 'soroe-notice' }, [
       text.unreleased,
       ' ',
@@ -71,7 +76,7 @@ const Layout = defineComponent(() => {
 
   return () =>
     h(DefaultTheme.Layout, null, {
-      'home-hero-before': channelNotice,
+      'home-hero-before': () => [channelNotice(), outdated()],
       'home-hero-after': screenshot,
       'doc-before': () => [channelNotice(), outdated()],
     });

@@ -1,7 +1,5 @@
 # 导航（Navigation）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 所有链接都是真正的 `<a href>` 元素，所以可以在新标签页中打开，也能与任何路由库配合。为了不重新加载页面，可以像大多数路由库那样在应用顶层统一监听点击，或者在 `onClick` 中调用路由。
 
 ## 链接 {#links}
@@ -178,4 +176,4 @@ export default function Questions() {
 
 <!-- props: Disclosure -->
 
-<!-- translated from: 401ccf7ee5d3 -->
+<!-- translated from: 848484face9b -->

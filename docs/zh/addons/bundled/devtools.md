@@ -21,7 +21,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 - 文字与背景的对比度，以及达到的 WCAG 级别（未达到时为 `✕ AA`）。如果背景不是纯色（例如图片或渐变），则不显示；
 - 与该元素匹配的规则所使用的 CSS 变量及其值，包括被其他规则覆盖的规则。
 
-对应 globals 中的 `inspect`。
+对应 globals 中的 `inspect`。检查与[测量（Measure）](../../essentials/measure-and-outline.md)不会同时启用：打开其中一个，
+另一个就会关闭。
 
 ## 呈现环境（Rendering） {#rendering}
 
@@ -76,4 +77,4 @@ export const Calm: Story = { globals: { rendering: { reducedMotion: 'reduce' } }
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: d5f773a74803 -->
+<!-- translated from: 76662a6e6a28 -->

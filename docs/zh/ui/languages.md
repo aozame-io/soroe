@@ -1,7 +1,5 @@
 # 语言和地区
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
 ## 应用的语言 {#the-language-of-your-app}
 
 把应用的语言和地区作为 `locale` 传给 `UiProvider`，日期、数字和书写方向都由它决定。请连同国家或地区一起写，用 `en-GB` 而不是 `en`：
@@ -138,4 +136,4 @@ export default function RightToLeft() {
 
 在自己的 CSS 中，请写 `margin-inline-start` 而不是 `margin-left`，这样你的部分也会一起反转。
 
-<!-- translated from: cccce77a8ce2 -->
+<!-- translated from: a98eaa8df6ee -->

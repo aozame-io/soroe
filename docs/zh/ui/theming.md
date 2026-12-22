@@ -1,7 +1,5 @@
 # 主题
 
-_在 0.0.3 之后添加（[新内容](../whats-new.md)）。_
-
 Soroe UI 的每种颜色、尺寸和字体都是以 `--soroe-` 开头的 CSS 变量。修改变量，所有组件都会随之改变。
 
 ## 浅色和深色 {#light-and-dark}
@@ -215,4 +213,4 @@ export default function OwnButtons() {
 
 不要针对组件自己的类名（`soroe-button-btn` 等）编写 CSS。它们属于内部细节，任何版本都可能改变。
 
-<!-- translated from: aa8780c84ab0 -->
+<!-- translated from: 99746fed3bc2 -->

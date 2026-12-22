@@ -1,7 +1,5 @@
 # Data
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 - Rows and columns: `Table`. To sort them or choose some: `DataTable`
 - The facts about one thing: `DataList`
 - Things inside of things: `Tree`

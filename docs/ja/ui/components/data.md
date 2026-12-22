@@ -1,7 +1,5 @@
 # データ（Data）
 
-_0.0.3 より後に追加（[新着情報](../../whats-new.md)）。_
-
 - 行と列: `Table`。並べ替えや行の選択があるなら `DataTable`
 - 1 つのものについての項目と値: `DataList`
 - 入れ子のもの: `Tree`
@@ -256,4 +254,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: c03e4cd7795c -->
+<!-- translated from: 2e8291cb2a01 -->

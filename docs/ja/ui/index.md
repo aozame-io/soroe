@@ -1,12 +1,24 @@
-# Soroe UI
+---
+layout: home
+title: React、Preact、hono/jsx の UI 部品
+hero:
+  name: Soroe UI
+  text: React、Preact、<wbr>hono/jsx の UI 部品
+  tagline: web アプリでよく使う 72 個の部品が、はじめからアクセシブルです。依存パッケージも、CSS の読み込みも、バンドラーの設定も要りません。
+  actions:
+    - theme: brand
+      text: インストール
+      link: /ja/ui/install
+    - theme: alt
+      text: 部品を見る
+      link: /ja/ui/components/
+    - theme: alt
+      text: カタログを開く
+      link: /demo/ui/
+      target: _self
+---
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
-Soroe UI は、web アプリでよく使う 72 個の部品です。フォーム、メニュー、ダイアログ、表、カレンダーなどがそろっています。
-Soroe 自身の画面もこれで作っています。**React**・**Preact**・**hono/jsx** で動き、依存パッケージはありません。
-スタイルは部品と一緒に入るので、CSS の読み込みも、バンドラーの設定も要りません。
-
-カタログの Soroe が無くても Soroe UI は使えます。その逆もできます。
+## 試してみる {#try-it}
 
 ```tsx file=src/Invite.tsx live
 import { Badge, Button, Card, FormField, Heading, Stack, TextField } from '@soroe/ui/react';
@@ -62,6 +74,8 @@ export default function Invite() {
   アプリの CSS は、部品の CSS にいつも勝ちます
 - **ブラウザーの機能を使う。** ダイアログ、ポップオーバー、開閉はブラウザーのものです。ページの JavaScript が読み込まれる前から動くものもあります
 
+Soroe 自身の画面もこれで作っています。カタログの Soroe が無くても Soroe UI は使えます。その逆もできます。
+
 ## ほかの選択肢のほうがよいとき {#when-something-else-is-a-better-fit}
 
 - グラフ、文章のエディター、予定表が要る。Soroe UI には無く、入れる予定もありません
@@ -77,4 +91,4 @@ export default function Invite() {
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)では、すべての部品をすべての状態で見られます。
 
-<!-- translated from: c35d11de6ba2 -->
+<!-- translated from: d868eb909cdc -->

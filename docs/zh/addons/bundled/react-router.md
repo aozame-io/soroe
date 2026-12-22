@@ -88,5 +88,6 @@ export const Default: StoryObj<typeof meta> = {};
 
 - 面板不使用 React：条目显示为可以展开的文本，而不是对象查看器。
 - `withRouter` 是普通的装饰器，因此在没有 Storybook 包的项目中也能使用。
+- 导航之后，面板中显示的是真实的 URL（`/users/42?tab=about`）。原插件会把 `?` 和 `#` 各重复一次。
 
-<!-- translated from: 1757c7a1396c -->
+<!-- translated from: 14878ac41506 -->

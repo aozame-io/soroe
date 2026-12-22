@@ -146,7 +146,7 @@ describe('withRouter', () => {
     const nav = logged[1]?.data as { data: Record<string, unknown> };
     expect(nav.data['navigationType']).toBe('PUSH');
     expect(nav.data['searchParams']).toEqual({ x: ['1', '2'] });
-    expect(nav.data['url']).toBe('/next??x=1&x=2##h');
+    expect(nav.data['url']).toBe('/next?x=1&x=2#h');
     await unmount();
   });
 

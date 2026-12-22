@@ -1,7 +1,5 @@
 # Components
 
-_Added after 0.0.3 ([what's new](../../whats-new.md))._
-
 Look for what you want to do, and open the page for examples and props. On the website, each page
 also has a table of the props, made from the source.
 

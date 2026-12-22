@@ -1,7 +1,5 @@
 # 工具栏（Toolbars）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 用于一排小工具，如编辑器或预览上方的工具栏。表单或页面的操作请使用放在 [`Stack`](./layout.md#beside-and-below) 中的 [`Button`](./buttons.md)。
 
 ```tsx file=src/PictureTools.tsx live=220
@@ -46,4 +44,4 @@ Tab 键会停在每个工具上。工具很多时，对使用键盘的人来说�
 
 <!-- props: ToolButton ToolMenu Tool -->
 
-<!-- translated from: 1c20a1c14b08 -->
+<!-- translated from: 666f74d0adf5 -->

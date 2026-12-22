@@ -1,7 +1,5 @@
 # 选择（Choosing）
 
-_在 0.0.3 之后添加（[新内容](../../whats-new.md)）。_
-
 该用哪一个，取决于选项的数量以及选择何时生效：
 
 - 开或关，立即生效：`Switch`
@@ -300,4 +298,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: eb1d8384f5f5 -->
+<!-- translated from: e959073e1b93 -->

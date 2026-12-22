@@ -1,7 +1,5 @@
 # アイコン
 
-_0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
-
 `@soroe/icons` には、アプリでよく使うアイコンが、1 つずつ部品として入っています。アプリに入るのは読み込んだものだけで、1 つ
 約 0.1 KB です。依存パッケージも、スタイルも、設定もありません。Soroe UI を使わないアプリでも使えます。
 
@@ -140,4 +138,4 @@ export default function Links() {
 }
 ```
 
-<!-- translated from: 02a485dd4962 -->
+<!-- translated from: ce2114ec0d6f -->

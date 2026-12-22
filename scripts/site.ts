@@ -2,17 +2,18 @@
  * 公開するサイト（ドキュメントと例のカタログ）を site/.vitepress/dist に作る（`mise run site:build`）。
  * main に入ると .github/workflows/site.yml がこれを GitHub Pages に出す。
  *
- * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
+ * 切れたリンクは VitePress が、見出しの無い `#…` のリンク、目次（docs/README.md と docs/ui/README.md）に無いページ、例のカタログの一覧（docs/examples.md）の
  * 食い違い、訳（docs/ja・docs/zh）と原文の食い違いはこのスクリプトが落とす。
  */
 import { cp, exists } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { comparedWith, currentChannel } from '../site/channels';
-import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
+import { deadAnchors, englishPages, readSidebar } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { linkJapaneseFont, writeJapaneseFont } from '../site/japaneseFont';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { PARTS, partOf } from '../site/parts';
 import { buildExamples } from '../site/ui/examples';
 import { EXAMPLES_DIR } from '../site/ui/markdown';
 import { headingProblems, inspectTranslations } from './docsTranslations';
@@ -21,13 +22,13 @@ const root = resolve(import.meta.dir, '..');
 const docs = join(root, 'docs');
 const dist = join(root, 'site/.vitepress/dist');
 
-/** 目次に出さないページ。トップページだけ */
-const UNLISTED = new Set(['index.md']);
+/** 目次に出さないページ。Soroe と Soroe UI のトップページだけ */
+const UNLISTED = new Set(PARTS.map((part) => `${part}index.md`));
 
 async function problems(): Promise<string[]> {
-  const readme = await Bun.file(join(docs, 'README.md')).text();
+  const sidebars = await Promise.all(PARTS.map((part) => readSidebar(docs, part)));
   const listed = new Set(
-    sidebarFromReadme(readme).flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
+    sidebars.flat().flatMap(({ items }) => items.map(({ link }) => link.slice(1))),
   );
   const pages = await englishPages(docs);
   const unlisted = pages.filter((page) => !listed.has(page) && !UNLISTED.has(page));
@@ -40,7 +41,7 @@ async function problems(): Promise<string[]> {
       .map((rest) => rest.slice(0, rest.indexOf('/'))),
   );
   return [
-    ...unlisted.map((page) => `docs/${page} が目次（docs/README.md）に無い`),
+    ...unlisted.map((page) => `docs/${page} が目次（docs/${partOf(page)}README.md）に無い`),
     ...Object.keys(DEMOS)
       .filter((name) => !linked.has(name))
       .map((name) => `例のカタログ ${name} へのリンクが docs/examples.md に無い`),

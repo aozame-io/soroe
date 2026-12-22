@@ -92,5 +92,6 @@ export const Default: StoryObj<typeof meta> = {};
 
 - パネルは React を使っていません。記録は、オブジェクトインスペクターではなく、展開できるテキストで表示します。
 - `withRouter` は普通のデコレーターなので、Storybook のパッケージが無いプロジェクトでも動きます。
+- 画面を移ったあと、パネルには実際の URL（`/users/42?tab=about`）が出ます。元のアドオンでは `?` と `#` が 2 つずつ付きます。
 
-<!-- translated from: 1757c7a1396c -->
+<!-- translated from: 14878ac41506 -->

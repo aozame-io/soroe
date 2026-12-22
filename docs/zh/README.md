@@ -130,23 +130,7 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 
 ## Soroe UI
 
-- [简介](./ui/index.md)
-- [安装](./ui/install.md)
-- [主题](./ui/theming.md)
-- [表单](./ui/forms.md)
-- [图标](./ui/icons.md)
-- [语言和地区](./ui/languages.md)
-- [无障碍](./ui/accessibility.md)
-- [组件](./ui/components/index.md)：[按钮](./ui/components/buttons.md)、
-  [文本和数字](./ui/components/text-fields.md)、
-  [选择](./ui/components/choosing.md)、
-  [日期和时间](./ui/components/dates.md)、
-  [反馈](./ui/components/feedback.md)、
-  [菜单、对话框和弹出框](./ui/components/overlays.md)、
-  [导航](./ui/components/navigation.md)、
-  [数据](./ui/components/data.md)、
-  [布局](./ui/components/layout.md)、
-  [工具栏](./ui/components/toolbars.md)
+请看 [Soroe UI 文档](./ui/README.md)：构成 Soroe 自身界面的组件，可用于你自己的应用。它是单独的指南和网站。
 
 ## 更多
 
@@ -166,4 +150,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 25acea88a38d -->
+<!-- translated from: 001b1c49c84b -->

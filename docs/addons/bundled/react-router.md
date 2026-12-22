@@ -95,3 +95,5 @@ manager (functions, class instances) are shown in a plain form.
 
 - The panel has no React: entries are shown as text you can expand, not as an object inspector.
 - `withRouter` is a plain decorator, so it also works in projects without Storybook's packages.
+- After a navigation, the URL in the panel is the real one (`/users/42?tab=about`). The original doubles
+  the `?` and the `#`.

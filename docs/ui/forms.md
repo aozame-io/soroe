@@ -1,7 +1,5 @@
 # Forms
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
 `FormField` gives a control its label, its hint and its error, and ties them together for screen readers. It
 hands your function an object: spread that on the control.
 

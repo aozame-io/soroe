@@ -7,7 +7,7 @@
  * `MAX` of them at random (fixed seed, so reruns pick the same ones), writes each into the file in
  * turn and runs the test files that import it (directly or through other src files) with
  * `bun test --bail`. Of those, only the ones that execute the changed line are run: the first time,
- * each test file runs once with coverage (kept under $WORK until a file in src, tests or packages/ui changes).
+ * each test file runs once with coverage (kept under $WORK until a file in one of `DIRS` changes).
  * Coverage doesn't see other processes, so tests that start one (the CLI, Chrome) are always run too,
  * last. A mutant the tests still pass on "survived": either a gap in the tests or a
  * change that makes no difference (a cache size, a fast path). Read the survivors, not the score.
@@ -23,6 +23,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import packageJson from '../../package.json';
+import addonA11y from '../../packages/addon-a11y/package.json';
+import addonBaseline from '../../packages/addon-baseline/package.json';
+import addonMdx from '../../packages/addon-mdx/package.json';
 
 const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
 
@@ -120,16 +123,33 @@ function mutantsOf(file: string, code: string): Mutant[] {
   return out;
 }
 
-/** Where code and its tests are: the catalog, and the design system it is drawn with. */
-const DIRS = ['src', 'tests', 'packages/ui'];
+/** Where code and its tests are: the catalog, its addon packages, and the design system it is drawn with. */
+const DIRS = [
+  'src',
+  'tests',
+  'packages/ui',
+  'packages/addon-a11y',
+  'packages/addon-baseline',
+  'packages/addon-mdx',
+];
 const filesIn = (glob: string): string[] =>
   DIRS.flatMap((d) => [...new Bun.Glob(`${d}/${glob}`).scanSync(ROOT)]).filter(
     (f) => !f.includes('node_modules/'),
   );
 
-const IMPORTS = Object.entries(packageJson.imports);
+/** `exports` of a package here as `imports` entries: `./preview` → `@soroe/addon-a11y/preview`. */
+const exportsOf = (name: string, dir: string, paths: Record<string, string>): [string, string][] =>
+  Object.entries(paths).map(([sub, path]) => [`${name}${sub.slice(1)}`, join(dir, path)]);
 
-/** The file (its ending may be missing) that an import names: relative, or one of package.json's `imports`. */
+const IMPORTS = [
+  ...Object.entries(packageJson.imports),
+  ...exportsOf(packageJson.name, '.', packageJson.exports),
+  ...exportsOf(addonA11y.name, 'packages/addon-a11y', addonA11y.exports),
+  ...exportsOf(addonBaseline.name, 'packages/addon-baseline', addonBaseline.exports),
+  ...exportsOf(addonMdx.name, 'packages/addon-mdx', addonMdx.exports),
+];
+
+/** The file (its ending may be missing) that an import names: relative, or one of `IMPORTS`. */
 function importedBase(from: string, spec: string): string | undefined {
   if (spec.startsWith('.')) return resolve(dirname(join(ROOT, from)), spec);
   for (const [name, path] of IMPORTS) {

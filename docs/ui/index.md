@@ -1,12 +1,24 @@
-# Soroe UI
+---
+layout: home
+title: Components for React, Preact and hono/jsx
+hero:
+  name: Soroe UI
+  text: Components for React, Preact and hono/jsx
+  tagline: 72 accessible components for everyday web apps. No dependencies, no CSS to import, nothing to set up in your bundler.
+  actions:
+    - theme: brand
+      text: Install
+      link: /ui/install
+    - theme: alt
+      text: See the components
+      link: /ui/components/
+    - theme: alt
+      text: Open the catalog
+      link: /demo/ui/
+      target: _self
+---
 
-_Added after 0.0.3 ([what's new](../whats-new.md))._
-
-Soroe UI is a set of 72 components for everyday web apps: forms, menus, dialogs, tables, calendars and
-more. Soroe's own screens are built with it. It works in **React**, **Preact** and **hono/jsx**, has no
-dependencies, and brings its styles along: there is no CSS to import and nothing to set up in your bundler.
-
-You do not need Soroe, the catalog, to use Soroe UI, and the other way round.
+## Try it
 
 ```tsx file=src/Invite.tsx live
 import { Badge, Button, Card, FormField, Heading, Stack, TextField } from '@soroe/ui/react';
@@ -62,6 +74,8 @@ the keyboard, and in the dark theme.
   Your CSS always wins over the CSS of the components
 - **The browser first.** Dialogs, popovers and disclosures are the browser's own. Some of them work before
   the JavaScript of the page has loaded
+
+Soroe's own screens are built with it. You do not need Soroe, the component catalog, to use Soroe UI, and the other way round.
 
 ## When something else is a better fit
 
