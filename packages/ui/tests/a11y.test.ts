@@ -44,6 +44,8 @@ beforeAll(async () => {
   });
   await view.navigate(`${server.url.href}iframe.html`);
   await waitForRuntime(view, 30_000);
+  // Else the page has no focus events once the Tab key has left it for the browser's own buttons
+  await view.cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
 }, 60_000);
 afterAll(async () => {
   view.close();

@@ -1,0 +1,29 @@
+.skeleton {
+  display: grid;
+  gap: var(--soroe-space-m);
+  width: 100%;
+}
+
+.skeleton > span {
+  height: var(--soroe-text-m);
+  background: var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+  animation: soroe-skeleton var(--soroe-motion-loop) ease-in-out infinite alternate;
+}
+
+.skeleton > span:last-child:not(:first-child) {
+  width: 60%;
+}
+
+@keyframes soroe-skeleton {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton > span {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+}

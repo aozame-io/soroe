@@ -1,0 +1,22 @@
+.avatar {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--soroe-control-l);
+  height: var(--soroe-control-l);
+  overflow: hidden;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  object-fit: cover;
+  background: var(--soroe-surface-hover);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.avatar.is-l {
+  width: calc(2 * var(--soroe-control-m));
+  height: calc(2 * var(--soroe-control-m));
+  font-size: var(--soroe-text-xl);
+}

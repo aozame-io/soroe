@@ -1,0 +1,134 @@
+.skip {
+  position: absolute;
+  top: var(--soroe-space-m);
+  left: var(--soroe-space-m);
+  z-index: var(--soroe-layer-popup);
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  color: var(--soroe-accent);
+  background: var(--soroe-surface);
+  border-radius: var(--soroe-radius-s);
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.crumbs,
+.nav,
+.steps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.crumbs li + li::before {
+  margin: 0 var(--soroe-space-m);
+  color: var(--soroe-text-muted);
+  content: "/" / "";
+}
+
+.crumbs a {
+  display: inline-block;
+  min-height: var(--soroe-control-s);
+  color: var(--soroe-accent);
+  text-underline-offset: 2px;
+}
+
+.crumbs a[aria-current] {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav {
+  display: grid;
+  gap: var(--soroe-space-2xs);
+}
+
+.nav .nav {
+  margin-inline-start: var(--soroe-space-xl);
+}
+
+.nav a {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-m);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--soroe-radius-s);
+}
+
+.nav a:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.nav a[aria-current] {
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-accent);
+  background: var(--soroe-accent-soft);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m) var(--soroe-space-2xl);
+}
+
+.steps li {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  color: var(--soroe-text-muted);
+}
+
+.steps li[aria-current] {
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+}
+
+.step-number {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--soroe-control-s);
+  height: var(--soroe-control-s);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-full);
+}
+
+.step-number.is-done {
+  color: var(--soroe-accent);
+  border-color: var(--soroe-accent);
+}
+
+.steps li[aria-current] .step-number {
+  color: var(--soroe-on-accent);
+  background: var(--soroe-accent);
+  border-color: transparent;
+}
+
+.step-done {
+  font-size: var(--soroe-text-s);
+}
+
+.skip:focus,
+.crumbs a:focus-visible,
+.nav a:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+}
+
+@media (forced-colors: active) {
+  .nav a[aria-current],
+  .steps li[aria-current] .step-number {
+    color: HighlightText;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

@@ -4,7 +4,7 @@
  */
 
 /** What is used of a key event, which each framework types in its own way. */
-type KeyEvent = Pick<
+export type KeyEvent = Pick<
   KeyboardEvent,
   'altKey' | 'ctrlKey' | 'currentTarget' | 'key' | 'metaKey' | 'preventDefault' | 'stopPropagation'
 >;
@@ -58,7 +58,8 @@ const MENU_MOVES: Partial<Record<string, 'next' | 'previous' | 'first' | 'last'>
 function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefined {
   if (isShortcut(e)) return undefined;
   const items = all(menu, MENU_ITEMS);
-  const at = items.findIndex((item) => item.matches(':focus'));
+  const { activeElement } = document;
+  const at = activeElement instanceof HTMLElement ? items.indexOf(activeElement) : -1;
   const move = MENU_MOVES[e.key];
   if (move !== undefined) return step(items, at, move);
   if (e.key.length !== 1 || e.key === ' ') return undefined;

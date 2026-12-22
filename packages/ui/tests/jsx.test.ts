@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { warmChrome } from '../../../tests/chrome';
 import { buildUi, fixedName, fixNames, FRAMEWORKS, type Framework } from '../build';
+import { bundlePage } from './bundlePage';
 
 warmChrome();
 
@@ -15,39 +16,13 @@ let view: Bun.WebView;
 let server: Bun.Server<undefined>;
 const pages = new Map<Framework, string>();
 
-/** The page fixture with the compiled components, as a script that sets `window.ui`. */
-async function bundle(framework: Framework): Promise<string> {
-  const { outputs } = await Bun.build({
-    entrypoints: [join(import.meta.dir, `fixtures/${framework}.ts`)],
-    define: { 'process.env.NODE_ENV': '"production"' },
-    conditions: [framework],
-    plugins: [
-      {
-        name: 'compiled-components',
-        setup(build) {
-          build.onResolve({ filter: /(?:\/jsx|^\.\.)\/index$/u }, () => ({
-            path: join(dir, `${framework}.js`),
-          }));
-          // The compiled file is in a temp folder, without node_modules
-          build.onResolve({ filter: /^(?:preact|react|hono)(?:\/|$)/u }, ({ path }) => ({
-            path: Bun.resolveSync(path, import.meta.dir),
-          }));
-        },
-      },
-    ],
-  });
-  const [js] = outputs;
-  if (js === undefined) throw new Error('nothing was built');
-  return js.text();
-}
-
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'soroe-ui-'));
   await buildUi(dir);
   for (const framework of FRAMEWORKS) {
     const file = join(dir, `page-${framework}.js`);
     // oxlint-disable-next-line no-await-in-loop -- 同上
-    await Bun.write(file, await bundle(framework));
+    await Bun.write(file, await bundlePage(framework, dir));
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const page = (await import(file)) as { html: () => string };
     pages.set(framework, page.html());
@@ -92,6 +67,9 @@ test('class names say the file once', () => {
   );
 });
 
+/** What `useId` gives, in each framework. */
+const OWN_ID = /:r\w+:|_R_\w+_/u;
+
 test('React and hono/jsx give the same HTML on the server, and the stylesheet has its classes', async () => {
   const seen = (['react', 'hono'] as const).map((framework) => {
     // The order of the attributes is up to the framework
@@ -103,7 +81,7 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
           const own = [...el.attributes].filter(
             ([k]) => !(el.tagName === 'select' && k === 'value') && k !== 'selected',
           );
-          const attributes = own.map(([k, v]) => `${k}=${v}`).toSorted();
+          const attributes = own.map(([k, v]) => `${k}=${v.replace(OWN_ID, 'id')}`).toSorted();
           tags.push([el.tagName, ...attributes].join(' '));
         },
       })
@@ -225,6 +203,53 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.press('Enter');
     expect(await focused()).toBe('More');
     expect(await state()).toMatchObject({ clicks: 10 });
+  });
+
+  test('the other components of the library report what the user does', async () => {
+    await load(START);
+    await state();
+    const gallery = async (): Promise<unknown> => {
+      await state();
+      return JSON.parse(
+        await view.evaluate<string>('document.querySelector("#gallery > output").textContent'),
+      );
+    };
+    const press = (...names: string[]) =>
+      view.evaluate(`${JSON.stringify(names)}.forEach((name) =>
+        [...document.querySelectorAll('#gallery :is(button, a, input)')]
+          .find((el) => (el.ariaLabel ?? el.textContent) === name || el.value === name).click())`);
+    await press('Clear', 'More copies', 'More copies', 'm', 'Bold', 'Next', 'Remove new');
+    expect(await gallery()).toEqual({
+      words: '',
+      copies: '2',
+      volume: 40,
+      price: [20, 60],
+      size: 'm',
+      bold: true,
+      page: 3,
+      tags: ['docs'],
+      toast: true,
+    });
+    await view.evaluate('document.querySelector("#gallery [type=range]").focus()');
+    await view.press('ArrowRight');
+    await press('Close the toast', 'Show password');
+    expect(await gallery()).toMatchObject({ volume: 41, toast: false });
+    const seen = (selector: string) =>
+      view.evaluate<boolean>(
+        `document.querySelector(${JSON.stringify(selector)}).checkVisibility()`,
+      );
+    expect(
+      await view.evaluate<string>(
+        `document.querySelector('#gallery [aria-label="Password"]').type`,
+      ),
+    ).toBe('text');
+    expect(await seen('[popover="auto"]')).toBe(false);
+    await press('Size…');
+    expect(await seen('[popover="auto"]')).toBe(true);
+    await view.press('Tab');
+    await view.evaluate(`document.querySelector('[aria-label="Share"]').focus()`);
+    await state();
+    expect(await seen('[role="tooltip"]')).toBe(true);
   });
 
   test('a small app of only these components: a form, tabs, a table and a notice', async () => {
