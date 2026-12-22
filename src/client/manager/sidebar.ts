@@ -1,9 +1,10 @@
 /** Sidebar tree rendering (the data is built in sidebarTree.ts). */
 import { cx, empty, h, icon, toggleClass } from '#ui';
 
+import { sanitize } from '../../csf';
 import { t } from '../i18n';
 import { statusIcon, statusRowClass, type RowStatus } from './sidebarStatus';
-import type { TreeNode } from './sidebarTree';
+import { isRoot, type TreeNode } from './sidebarTree';
 
 import s from './tree.module.css';
 
@@ -74,14 +75,8 @@ const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string
   p.options?.renderAriaLabel?.(itemOf(n, type));
 
 /** A row: the entry, its ⋯ button, and the toggle of a story's tests. */
-const row = (node: HTMLElement, n: TreeNode, p: SidebarProps, isRoot = false): HTMLElement =>
-  h('div', { class: s['row'] }, node, p.rowMenu?.(n, isRoot) ?? null);
-
-const rootId = (key: string): string =>
-  key
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9-]+/gu, '-')
-    .replaceAll(/^-+|-+$/gu, '');
+const row = (node: HTMLElement, n: TreeNode, p: SidebarProps, root = false): HTMLElement =>
+  h('div', { class: s['row'] }, node, p.rowMenu?.(n, root) ?? null);
 
 /** A drawn row and the rows below it. */
 type Row = {
@@ -132,7 +127,7 @@ const chevronOf = (): HTMLElement => h('span', { class: s['chevron'] }, icon('ch
 function renderRoot(n: TreeNode, p: SidebarProps): Row | null {
   if (p.matches !== null && !hasMatch(n, p.matches)) return null;
   const key = `root:${n.key}`;
-  const collapsedAtStart = p.options?.collapsedRoots?.includes(rootId(n.key)) === true;
+  const collapsedAtStart = p.options?.collapsedRoots?.includes(sanitize(n.key)) === true;
   const chevron = chevronOf();
   const button = h(
     'button',
@@ -252,10 +247,9 @@ const allRows = (rows: Row[]): Row[] => rows.flatMap((r) => [r, ...allRows(r.chi
 const controls = ({ li }: Row): Element[] => [...(li.firstElementChild?.children ?? [])];
 
 export function treeView(p: SidebarProps): TreeView {
-  const roots = p.options?.showRoots !== false;
   const rows = p.tree
     .map((n) =>
-      roots && n.kind === 'group' && p.plainGroups?.has(n.key) !== true
+      isRoot(n, { showRoots: p.options?.showRoots, plainGroups: p.plainGroups })
         ? renderRoot(n, p)
         : renderNode(n, p, 0),
     )

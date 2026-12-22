@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
-import { autoTitle, isExportStory, sanitize, storyNameFromExport, toId } from '../src/csf';
+import { storiesOf } from '../src/compose';
+import {
+  autoTitle,
+  inNamedOrder,
+  isExportStory,
+  sanitize,
+  storyNameFromExport,
+  toId,
+} from '../src/csf';
 import { titleFor, toTitleSpec } from '../src/storiesSpec';
 
 describe('csf', () => {
@@ -71,6 +79,15 @@ describe('csf', () => {
     );
   });
 
+  test('__namedExportsOrder: listed stories in that order, the others after them', () => {
+    expect(inNamedOrder(['A', 'B', 'C', 'D'], ['C', 'A'])).toEqual(['C', 'A', 'B', 'D']);
+    expect(inNamedOrder(['A', 'B'], undefined)).toEqual(['A', 'B']);
+    expect(storiesOf({ default: {}, A: {}, B: {}, __namedExportsOrder: ['B', 'A'] })).toEqual([
+      'B',
+      'A',
+    ]);
+  });
+
   test('isExportStory', () => {
     expect(isExportStory('default')).toBe(false);
     expect(isExportStory('__namedExportsOrder')).toBe(false);
@@ -78,6 +95,14 @@ describe('csf', () => {
     expect(isExportStory('helper', { excludeStories: ['helper'] })).toBe(false);
     expect(isExportStory('Primary', { includeStories: /^P/u })).toBe(true);
     expect(isExportStory('Secondary', { includeStories: /^P/u })).toBe(false);
+    // A `g` filter answers the same every time (it remembers where its last match ended).
+    const global = /^P/gu;
+    const again = ['Primary', 'Primary', 'Primary'].map((key) =>
+      isExportStory(key, { includeStories: global }),
+    );
+    expect(again).toEqual([true, true, true]);
+    // Two underscores are only a name, as in Storybook
+    expect(isExportStory('__Draft')).toBe(true);
   });
 
   test('autoTitle keeps the case and dedupes like Storybook', () => {

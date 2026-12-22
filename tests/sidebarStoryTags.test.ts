@@ -17,7 +17,7 @@ test('docs pages and tests do not count, unless there is nothing else', () => {
     }),
     entry('Guide', 'Docs', { tags: ['dev', 'beta'], type: 'docs' }),
   ];
-  const [forms, guide] = buildTree({
+  const [guide, forms] = buildTree({
     v: 5,
     entries: Object.fromEntries(entries.map((e) => [e.id, e])),
   });

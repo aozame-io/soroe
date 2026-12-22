@@ -68,18 +68,35 @@ function startCase(key: string): string {
     .trim();
 }
 
+/**
+ * Story exports in the order of the file's `__namedExportsOrder` (Storybook's, written by tools that
+ * reorder exports). Storybook refuses a list that leaves a story out; here those stories go last.
+ */
+export function inNamedOrder(keys: readonly string[], order: unknown): string[] {
+  if (!Array.isArray(order) || order.length === 0) return [...keys];
+  const at = (key: string): number => {
+    const i = order.indexOf(key);
+    return i === -1 ? order.length : i;
+  };
+  return keys.toSorted((a, b) => at(a) - at(b));
+}
+
 type StoryFilter = string[] | RegExp | undefined;
 
 function matches(filter: StoryFilter, key: string): boolean | undefined {
   if (filter === undefined) return undefined;
-  return Array.isArray(filter) ? filter.includes(key) : filter.test(key);
+  // `search`, not `test`: a `g` flag would make `test` start where the last match ended.
+  return Array.isArray(filter) ? filter.includes(key) : key.search(filter) !== -1;
 }
+
+/** Exports that are never stories, whatever `includeStories` says. */
+const NOT_STORIES = new Set(['default', '__esModule', '__namedExportsOrder']);
 
 export function isExportStory(
   key: string,
   meta: { includeStories?: StoryFilter; excludeStories?: StoryFilter } = {},
 ): boolean {
-  if (key === 'default' || key.startsWith('__')) return false;
+  if (NOT_STORIES.has(key)) return false;
   if (matches(meta.includeStories, key) === false) return false;
   return matches(meta.excludeStories, key) !== true;
 }
@@ -124,7 +141,7 @@ export function combineTags(...tags: string[]): string[] {
   const out = new Set<string>();
   for (const tag of tags) {
     if (tag.startsWith('!')) out.delete(tag.slice(1));
-    else out.add(tag);
+    else if (tag.trim() !== '') out.add(tag);
   }
   return [...out];
 }

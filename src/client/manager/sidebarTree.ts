@@ -54,12 +54,30 @@ function hoistTags(n: TreeNode): string[][] {
   return [n.tags];
 }
 
+export type RootRules = {
+  /** `sidebar.showRoots`. */
+  showRoots?: boolean | undefined;
+  /** Titles of composed catalogs: folders that are never roots and come last. */
+  plainGroups?: ReadonlySet<string> | undefined;
+};
+
+/** Is this top-level node shown as a section header? */
+export const isRoot = (n: TreeNode, { showRoots, plainGroups }: RootRules): boolean =>
+  showRoots !== false && n.kind === 'group' && plainGroups?.has(n.key) !== true;
+
 /**
- * The tree of an index. When filters left entries out, `full` is the index with them: components
- * and groups keep the tags they have without filters.
+ * The tree of an index. Top-level titles without a group come before the roots, as in Storybook.
+ * When filters left entries out, `full` is the index with them: components and groups keep the tags
+ * they have without filters.
  */
-export function buildTree(index: StoryIndex, full: StoryIndex = index): TreeNode[] {
-  const tree = treeOf(index);
+export function buildTree(
+  index: StoryIndex,
+  full: StoryIndex = index,
+  rules: RootRules = {},
+): TreeNode[] {
+  const place = (n: TreeNode): number =>
+    rules.plainGroups?.has(n.key) === true ? 2 : Number(isRoot(n, rules));
+  const tree = treeOf(index).toSorted((a, b) => place(a) - place(b));
   if (Object.keys(full.entries).length === Object.keys(index.entries).length) return tree;
   const hoisted = new Map<string, TreeNode>();
   const walk = (nodes: TreeNode[], visit: (n: TreeNode) => void): void => {
@@ -121,23 +139,27 @@ function treeOf(index: StoryIndex): TreeNode[] {
   return root.children;
 }
 
-/** Every term must appear in "title name tags" (case-insensitive). Returns matching ids, or null without a query. */
-export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
-  const terms = query
+/** Lower-case words; a slash in a title separates words too. */
+const words = (text: string): string[] =>
+  text
     .toLowerCase()
-    .split(/\s+/u)
-    .filter((t) => t !== '');
+    .split(/[\s/]+/u)
+    .filter((word) => word !== '');
+
+/** Every word must appear in the title or the story name (case-insensitive). Returns matching ids, or null without a query. */
+export function filterEntries(index: StoryIndex, query: string): Set<string> | null {
+  const terms = words(query);
   if (terms.length === 0) return null;
   const out = new Set<string>();
   for (const e of Object.values(index.entries)) {
-    const hay = `${e.title} ${e.name} ${e.tags.join(' ')}`.toLowerCase().replaceAll('/', ' ');
+    const hay = words(`${e.title} ${e.name}`).join(' ');
     if (terms.every((t) => hay.includes(t))) out.add(e.id);
   }
   return out;
 }
 
 /** Flat list of visible leaves in order — used for keyboard navigation. */
-export function leafOrder(index: StoryIndex): IndexEntry[] {
+export function leafOrder(index: StoryIndex, rules: RootRules = {}): IndexEntry[] {
   const out: IndexEntry[] = [];
   const walk = (nodes: TreeNode[]): void => {
     for (const n of nodes) {
@@ -146,7 +168,7 @@ export function leafOrder(index: StoryIndex): IndexEntry[] {
       walk(n.children);
     }
   };
-  walk(buildTree(index));
+  walk(buildTree(index, index, rules));
   return out;
 }
 

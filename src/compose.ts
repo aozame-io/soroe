@@ -5,7 +5,7 @@
 import { readAnnotations, type NormalizedAnnotations } from './annotations';
 import { filterArgTypes, inferArgTypes, inferControls } from './argTypes';
 import { latestComponent } from './client/preview/refresh';
-import { isExportStory, storyNameFromExport, toId } from './csf';
+import { inNamedOrder, isExportStory, storyNameFromExport, toId } from './csf';
 import { componentArgTypes } from './docgen/argTypes';
 import { inferredComponent } from './docgen/registry';
 import { csfMeta } from './factoryTags';
@@ -211,7 +211,8 @@ export { createContext, withLoaders } from './storyContext';
 /** All stories of a CSF module in export order. */
 export function storiesOf(mod: CsfModule): string[] {
   const meta = readAnnotations(csfMeta(mod));
-  return Object.keys(mod).filter((k) => isExportStory(k, meta));
+  const keys = Object.keys(mod).filter((k) => isExportStory(k, meta));
+  return inNamedOrder(keys, mod['__namedExportsOrder']);
 }
 
 /**

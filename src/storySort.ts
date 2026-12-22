@@ -51,6 +51,8 @@ function compareWith(
   for (let depth = 0; depth < Math.max(pa.length, pb.length); depth += 1) {
     const na = pa[depth];
     const nb = pb[depth];
+    // both end here: `/Button` starts with an empty level (Storybook compares no further)
+    if ((na ?? '') === '' && (nb ?? '') === '') return 0;
     // a shorter title comes first
     if (na === undefined || na === '') return -1;
     if (nb === undefined || nb === '') return 1;
@@ -60,7 +62,10 @@ function compareWith(
         return position(order, na, wildcard) - position(order, nb, wildcard);
       }
       if (config.method !== 'alphabetical') return 0;
-      return na.localeCompare(nb, config.locales, { numeric: true, sensitivity: 'accent' });
+      return na.localeCompare(nb, config.locales === '' ? undefined : config.locales, {
+        numeric: true,
+        sensitivity: 'accent',
+      });
     }
     const at = order.includes(na) ? order.indexOf(na) : order.indexOf('*');
     const nested = order[at + 1];

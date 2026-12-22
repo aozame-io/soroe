@@ -11,7 +11,8 @@ The sidebar lists every component and its stories, grouped by the slashes in the
 (`Components/Forms/TextField`). Top-level groups can be shown as section headings ("roots") or as
 folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
-- **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names.
+- **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names: every
+  word you type must appear in them, in any order (`forms button`, `Forms/Button`).
 - **Filter by tag** with the button next to the search field. Include or exclude tags, or use the
   built-in filters for docs pages, stories with a play function and tests. The selection is kept in
   the URL (`tags=`), so you can share a filtered view.

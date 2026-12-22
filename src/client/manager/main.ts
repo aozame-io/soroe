@@ -30,6 +30,7 @@ import {
   refTitles,
   refIndexEntries,
   renderRefPanel,
+  rootRules,
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
@@ -148,12 +149,12 @@ const app: App = {
 };
 
 /** What the bare URL opens: the first entry, docs pages included (Storybook's `*` selection). */
-const firstEntryId = (): string | undefined => leafOrder(state.index)[0]?.id;
+const firstEntryId = (): string | undefined => leafOrder(state.index, rootRules())[0]?.id;
 
 function firstStoryId(): string | undefined {
-  const visible = leafOrder(sidebarIndex());
+  const visible = leafOrder(sidebarIndex(), rootRules());
   // everything filtered out: still open something
-  const leaves = visible.length > 0 ? visible : leafOrder(state.index);
+  const leaves = visible.length > 0 ? visible : leafOrder(state.index, rootRules());
   return (leaves.find((e) => e.type === 'story') ?? leaves[0])?.id;
 }
 
@@ -263,6 +264,7 @@ export async function boot(): Promise<void> {
     applyTheme();
     applyManagerConfig();
     applyLayout(app);
+    app.renderSidebar();
     app.renderToolbar();
     app.renderPanel();
   });
