@@ -38,19 +38,47 @@ const workerUrl = (): string =>
     ? './mockServiceWorker.js'
     : '/mockServiceWorker.js';
 
-/** Starts a Service Worker (`mockServiceWorker.js` at the root of the catalog, from `msw init`). */
+const withoutQuery = (url: string): string => url.replace(/\?.*$/u, '');
+
+/** The address of the worker that is registered for this page already, if it is MSW's. */
+async function registeredUrl(url: string): Promise<string | undefined> {
+  const registration = await navigator.serviceWorker.getRegistration();
+  const worker = registration?.active ?? registration?.waiting ?? registration?.installing;
+  const address = worker?.scriptURL;
+  return address !== undefined && withoutQuery(address) === new URL(url, location.href).href
+    ? address
+    : undefined;
+}
+
+/**
+ * Starts a Service Worker (`mockServiceWorker.js` at the root of the catalog, from `msw init`).
+ *
+ * All canvases that are open share one worker, and to start one can replace it. A canvas that was
+ * waiting for the replaced one would wait forever, so they start one after another (a lock is shared by
+ * all pages of a site), and each takes the worker that the one before it has registered.
+ */
 export const defaultSetup: SetupFunction = async () => {
   const { setupWorker } = await import('msw/browser');
   const worker = setupWorker();
   const url = workerUrl();
-  await worker.start({ ...startOptions, serviceWorker: { url } });
-  // When a catalog is reloaded, the old page has the worker unregister itself while the new page
-  // starts. The new page may then be given that same worker, and as a worker only takes over pages when
-  // it is new, every request would go to the real network. Another address makes it a new one.
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller === null) {
-    await worker.stop();
-    await worker.start({ ...startOptions, serviceWorker: { url: `${url}?new` } });
+  const start = (address: string): Promise<unknown> =>
+    worker.start({ ...startOptions, serviceWorker: { url: address } });
+  if (!('serviceWorker' in navigator)) {
+    await start(url);
+    return worker;
   }
+  await navigator.locks.request('soroe/msw', async () => {
+    const registered = await registeredUrl(url);
+    await start(registered ?? url);
+    // When a catalog is reloaded, the old page has the worker unregister itself while the new page
+    // starts. The new page may then be given that same worker, and as a worker only takes over pages
+    // when it is new, every request would go to the real network. Another address makes it a new one.
+    // (With a worker registered and no control, the page was reloaded past it: MSW reloads it again.)
+    if (registered === undefined && navigator.serviceWorker.controller === null) {
+      await worker.stop();
+      await start(`${url}?new`);
+    }
+  });
   return worker;
 };
 

@@ -20,8 +20,35 @@ type StartOptions = {
 };
 const started: StartOptions[] = [];
 /** The addon looks at whether a worker answers for this page; here one does, unless a test says otherwise. */
-const serviceWorker: { controller: object | null } = { controller: {} };
+const serviceWorker: { controller: object | null; registered: string | undefined } & object = {
+  controller: {},
+  registered: undefined,
+};
+Object.assign(serviceWorker, {
+  getRegistration: () =>
+    Promise.resolve(
+      serviceWorker.registered === undefined
+        ? undefined
+        : { active: { scriptURL: serviceWorker.registered } },
+    ),
+});
 Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: serviceWorker });
+/** The lock that all canvases share: one after another. */
+let lock: Promise<unknown> = Promise.resolve();
+Object.defineProperty(navigator, 'locks', {
+  configurable: true,
+  value: {
+    request: async (_name: string, held: () => Promise<unknown>) => {
+      const before = lock;
+      const mine = (async () => {
+        await before;
+        return held();
+      })();
+      lock = mine;
+      return mine;
+    },
+  },
+});
 
 const says = (name: string): AnyHandler => http.get(ENDPOINT, () => HttpResponse.json({ name }));
 
@@ -183,5 +210,55 @@ export async function testMswAddon(
     // Another address: the browser gives the old worker back for the same one
     expect(urls()).toEqual(['/mockServiceWorker.js', '/mockServiceWorker.js?new']);
     expect(started[1]?.onUnhandledFrame).toBe(started[0]?.onUnhandledFrame);
+  });
+
+  test('a page takes the worker that another canvas has registered, whichever address it has', async () => {
+    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
+    const at = 'http://localhost:6006/ui';
+    const startedAt = async (registered: string): Promise<(string | undefined)[]> => {
+      started.length = 0;
+      serviceWorker.registered = registered;
+      await defaultSetup();
+      return started.map((o) => o.serviceWorker?.url);
+    };
+    Object.defineProperty(globalThis, 'location', {
+      value: new URL(`${at}/iframe.html?id=a--b`),
+      configurable: true,
+    });
+    try {
+      const renewed = `${at}/mockServiceWorker.js?new`;
+      expect(await startedAt(renewed)).toEqual([renewed]);
+      // Reloaded past the worker: another canvas may use it, so it is not replaced
+      serviceWorker.controller = null;
+      expect(await startedAt(renewed)).toEqual([renewed]);
+      serviceWorker.controller = {};
+      // Not MSW's: the site's own worker
+      expect(await startedAt(`${at}/sw.js`)).toEqual(['./mockServiceWorker.js']);
+    } finally {
+      serviceWorker.controller = {};
+      serviceWorker.registered = undefined;
+      if (before === undefined) Reflect.deleteProperty(globalThis, 'location');
+      else Object.defineProperty(globalThis, 'location', before);
+    }
+  });
+
+  test('two that start at once take turns', async () => {
+    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    started.length = 0;
+    serviceWorker.controller = null;
+    const { stop } = shared;
+    // The first gets a new worker, which takes over the second page too
+    shared.stop = () => {
+      serviceWorker.controller = {};
+    };
+    try {
+      await Promise.all([defaultSetup(), defaultSetup()]);
+    } finally {
+      serviceWorker.controller = {};
+      shared.stop = stop;
+    }
+    const plain = '/mockServiceWorker.js';
+    expect(started.map((o) => o.serviceWorker?.url)).toEqual([plain, `${plain}?new`, plain]);
   });
 }
