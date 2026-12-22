@@ -26,32 +26,23 @@ export type Status = 0 | 1 | 2;
 
 /** One entry of browser-compat-data: its status, its feature (index in `features`), when it became Baseline. */
 export type Entry = [status: Status, feature: number, since: string];
-/** A use of a web API in a file: its compat key, the code, and whether the file tests for it first. */
-export type ApiUse = [key: string, code: string, detected: boolean];
 
 /** `manifests/baseline.json`, written by the preset. */
 export type BaselineManifest = {
   v: 1;
   features: [id: string, name: string][];
   keys: Record<string, Entry>;
-  /** Project file (from the root) → the web APIs it uses. */
-  files: Record<string, ApiUse[]>;
-  /** Story file (its `importPath`) → the project files it imports, directly or not. */
-  stories: Record<string, string[]>;
 };
 
 /** Why a use does no harm where the feature is missing. */
-export type Cover = 'supports' | 'fallback' | 'detected';
+export type Cover = 'supports' | 'fallback';
 export type Use = {
-  kind: 'css' | 'html' | 'js';
   key: string;
-  /** The code: a declaration, a tag, an expression. */
+  /** The code: a declaration or a tag. */
   code: string;
   cover?: Cover | undefined;
-  /** Selector of the elements (CSS and HTML). */
-  selector?: string | undefined;
-  /** The file (JavaScript). */
-  file?: string | undefined;
+  /** Selector of the elements. */
+  selector: string;
 };
 
 export type FeatureResult = {
@@ -68,12 +59,10 @@ export type Report = {
   target: Target;
   /** `parameters.baseline.test: 'error'` */
   strict: boolean;
-  /** Features of the HTML and CSS below the target; these can fail a test. */
+  /** Features below the target; these can fail a test. */
   outside: FeatureResult[];
   /** Below the target, but every use is covered by `@supports` or a fallback. */
   covered: FeatureResult[];
-  /** Web APIs of the files the story imports, below the target. For information only. */
-  scripts: FeatureResult[];
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -97,7 +86,7 @@ export function meets([status, , since]: Entry, target: Target): boolean {
 }
 
 const isSame = (a: Use, b: Use): boolean =>
-  a.code === b.code && a.file === b.file && a.selector === b.selector && a.cover === b.cover;
+  a.code === b.code && a.selector === b.selector && a.cover === b.cover;
 
 /** The features below the target with their uses, limited ones first. */
 function group(manifest: BaselineManifest, uses: Use[], target: Target): FeatureResult[] {
@@ -129,21 +118,12 @@ export function report(
 ): Report {
   const { target, ignore, test } = settings;
   const kept = (f: FeatureResult): boolean => !ignore.includes(f.id);
-  const page = group(
-    manifest,
-    uses.filter((u) => u.kind !== 'js'),
-    target,
-  ).filter(kept);
+  const page = group(manifest, uses, target).filter(kept);
   return {
     storyId,
     target,
     strict: test === 'error',
     outside: page.filter((f) => !isCovered(f)),
     covered: page.filter(isCovered),
-    scripts: group(
-      manifest,
-      uses.filter((u) => u.kind === 'js'),
-      target,
-    ).filter((f) => kept(f) && !isCovered(f)),
   };
 }

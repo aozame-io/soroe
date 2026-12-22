@@ -66,14 +66,13 @@ const feature = (id: string, status: Status, uses: FeatureResult['uses']): Featu
   uses,
 });
 const css = (selector: string, more = {}): FeatureResult['uses'][number] => ({
-  kind: 'css',
   key: 'k',
   code: `code of ${selector}`,
   selector,
   ...more,
 });
 const answer = (more: Partial<Report>): void => {
-  const empty = { storyId, target: 'widely', strict: false, outside: [], covered: [], scripts: [] };
+  const empty = { storyId, target: 'widely', strict: false, outside: [], covered: [] };
   listeners[RESULT]?.(storyId, { ...empty, ...more });
 };
 
@@ -97,7 +96,7 @@ test('asks for the story once, and again after it was drawn again', () => {
   expect(draw().textContent).toBe('Could not check the story: Error: no data');
 });
 
-test('three lists, with where each use is and what covers it', () => {
+test('two lists, with where each use is and what covers it', () => {
   const many = [1, 2, 3, 4, 5, 6, 7].map((n) => css(`.n${String(n)}`));
   answer({
     target: 'newly',
@@ -109,14 +108,12 @@ test('three lists, with where each use is and what covers it', () => {
     covered: [
       feature('c', 2, [css('.c', { cover: 'supports' }), css('.d', { cover: 'fallback' })]),
     ],
-    scripts: [feature('d', 0, [{ kind: 'js', key: 'k', code: 'new D()', file: 'src/d.ts' }])],
   });
   const el = draw();
   expect(el.textContent).toContain('Target: newly available (fails soroe test)');
   expect([...el.querySelectorAll('h3')].map((title) => title.textContent)).toEqual([
     'HTML and CSS below the target (2)',
     'Below the target, but covered (1)',
-    'JavaScript in the files this story imports (1)',
   ]);
   const text = (id: string): string =>
     el.querySelector(`[data-feature="${id}"]`)?.textContent ?? '';
@@ -126,8 +123,6 @@ test('three lists, with where each use is and what covers it', () => {
   expect(text('b').split('code of .b')).toHaveLength(2);
   expect(text('c')).toContain('code of .c inside @supports');
   expect(text('c')).toContain('code of .d has a fallback');
-  expect(text('d')).toEndWith('new D() src/d.ts');
-  // There is nothing on the canvas to show for JavaScript
   expect(el.querySelectorAll('[aria-pressed]')).toHaveLength(3);
   answer({ target: 2024 });
   expect(draw().textContent).toContain('Target: Baseline 2024');

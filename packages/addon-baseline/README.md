@@ -1,7 +1,7 @@
 # @soroe/addon-baseline
 
-[Baseline](https://web.dev/baseline) checks for Soroe: a panel that lists the HTML, CSS and JavaScript
-features of a story that browsers do not support widely yet, and `parameters.baseline` to fail
+[Baseline](https://web.dev/baseline) checks for Soroe: a panel that lists the HTML and CSS features
+of a story that browsers do not support widely yet, and `parameters.baseline` to fail
 `soroe test` on them.
 
 ```sh

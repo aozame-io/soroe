@@ -96,12 +96,13 @@ Each export is a story. The Controls panel edits its args, and the play function
 
 ## Packages
 
-| Package                                                                      | What it is                                                    |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | The catalog, the `soroe` command and the bundled addons       |
-| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | Accessibility checks with axe-core                            |
-| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | Documentation pages in MDX                                    |
-| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | Lint rules for story files, for ESLint, oxlint and `bun lint` |
+| Package                                                                        | What it is                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                   | The catalog, the `soroe` command and the bundled addons       |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)         | Accessibility checks with axe-core                            |
+| [`@soroe/addon-baseline`](https://www.npmjs.com/package/@soroe/addon-baseline) | How widely browsers support the HTML and CSS in use           |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | Documentation pages in MDX                                    |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | Lint rules for story files, for ESLint, oxlint and `bun lint` |
 
 Only the first one is required. To add an addon, install it and list it in `soroe.config.ts`:
 

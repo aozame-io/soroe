@@ -74,7 +74,7 @@ export type Matches = (selector: string) => boolean;
 /** The uses in the declarations of one block, with those that an earlier one of the same property backs up. */
 function declarationUses(
   declarations: CssNode[],
-  selector: string | undefined,
+  selector: string,
   scope: Pick<Scope, 'cover'>,
   { has, functionKey, unitKey }: Lookup,
 ): Use[] {
@@ -87,7 +87,7 @@ function declarationUses(
     seen.add(property);
     const code = `${property}: ${textOf(value)}`;
     const add = (key: string | undefined, cover = scope.cover): void => {
-      if (key !== undefined && has(key)) uses.push({ kind: 'css', key, code, cover, selector });
+      if (key !== undefined && has(key)) uses.push({ key, code, cover, selector });
     };
     add(`css.properties.${property}`);
     const cover = scope.cover ?? backed;
@@ -124,13 +124,11 @@ export function checkSheet(text: string, matches: Matches, lookup: Lookup): Use[
     for (const [selector, resting] of live)
       for (const m of selector.matchAll(PSEUDOS)) {
         const key = `css.selectors.${m.groups?.['name'] ?? ''}`;
-        if (lookup.has(key))
-          uses.push({ kind: 'css', key, code: selector, cover, selector: resting });
+        if (lookup.has(key)) uses.push({ key, code: selector, cover, selector: resting });
       }
     for (const key of atRules)
       if (lookup.has(key))
         uses.push({
-          kind: 'css',
           key,
           code: `@${key.slice('css.at-rules.'.length).replace('.', ' ')}`,
           cover,

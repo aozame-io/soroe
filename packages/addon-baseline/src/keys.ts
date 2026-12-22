@@ -29,7 +29,7 @@ const entryOf = (support: Support, feature: number): Entry => [
 const isOld = ([status, , since]: Entry): boolean =>
   status === 2 && Number(since.slice(0, 4)) < FIRST_YEAR;
 
-/** Every compat key worth reporting, with its feature. `api.*` and `javascript.*` are for the JS scan. */
+/** Every compat key of HTML, CSS and SVG worth reporting, with its feature. */
 export function compatKeys(
   features: Record<string, Feature>,
 ): Pick<BaselineManifest, 'features' | 'keys'> {
@@ -38,7 +38,7 @@ export function compatKeys(
   for (const [id, feature] of Object.entries(features)) {
     if (feature.kind !== 'feature') continue;
     const entries = Object.entries(feature.status?.by_compat_key ?? {})
-      .filter(([key]) => !key.startsWith(SKIPPED))
+      .filter(([key]) => PAGE.test(key) && !key.startsWith(SKIPPED))
       .map(([key, support]) => [key, entryOf(support, names.length)] as const)
       .filter(([, entry]) => !isOld(entry));
     if (entries.length === 0) continue;
@@ -47,10 +47,3 @@ export function compatKeys(
   }
   return { features: names, keys };
 }
-
-/** Leaves out the API keys that no file of the project uses. */
-export const usedKeys = (
-  keys: Record<string, Entry>,
-  used: ReadonlySet<string>,
-): Record<string, Entry> =>
-  Object.fromEntries(Object.entries(keys).filter(([key]) => PAGE.test(key) || used.has(key)));

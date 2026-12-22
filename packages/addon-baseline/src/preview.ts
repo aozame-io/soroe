@@ -15,23 +15,16 @@ import {
 } from './shared';
 
 type Context = { id: string; parameters: Record<string, unknown> };
-type Entries = { entries: Record<string, { importPath: string } | undefined> };
 
-let loaded: Promise<[BaselineManifest, Entries]> | undefined;
+let loaded: Promise<BaselineManifest> | undefined;
 
-async function json<T>(path: string): Promise<T> {
-  const response = await fetch(new URL(path, document.baseURI));
-  if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by the preset and by soroe
-  return (await response.json()) as T;
-}
-
-async function read(): Promise<[BaselineManifest, Entries]> {
+async function read(): Promise<BaselineManifest> {
   try {
-    return await Promise.all([
-      json<BaselineManifest>('manifests/baseline.json'),
-      json<Entries>('index.json'),
-    ]);
+    const path = 'manifests/baseline.json';
+    const response = await fetch(new URL(path, document.baseURI));
+    if (!response.ok) throw new Error(`${path}: ${String(response.status)}`);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by the preset
+    return (await response.json()) as BaselineManifest;
   } catch (error) {
     // Asked for again next time
     loaded = undefined;
@@ -39,19 +32,14 @@ async function read(): Promise<[BaselineManifest, Entries]> {
   }
 }
 
-function load(): Promise<[BaselineManifest, Entries]> {
-  // While developing, the project's files change under the page
-  if (process.env.NODE_ENV === 'development') return read();
+function load(): Promise<BaselineManifest> {
   loaded ??= read();
   return loaded;
 }
 
 async function check({ id, parameters }: Context): Promise<Report> {
-  const [[manifest, { entries }], { checkStory }] = await Promise.all([
-    load(),
-    import('./checkStory'),
-  ]);
-  const uses = await checkStory(document, entries[id]?.importPath ?? '', manifest);
+  const [manifest, { checkStory }] = await Promise.all([load(), import('./checkStory')]);
+  const uses = await checkStory(document, manifest);
   return report(id, manifest, uses, settingsOf(parameters));
 }
 

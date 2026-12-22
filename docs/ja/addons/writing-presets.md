@@ -121,7 +121,7 @@ export const experimental_indexers = (existing: Indexer[]) => [...existing, labe
 
 ## マニフェストを足す {#adding-manifests}
 
-_まだ npm にはありません（[新着情報](../whats-new.md)）。_
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。_
 
 `experimental_manifests(existing, options)` は、Storybook と同じく、ビルドにデータを足します。それまでの
 [マニフェスト](../ai/manifests.md)を名前ごとに受け取り、足したものと合わせてすべて返します。それぞれが `manifests/<name>.json` に
@@ -146,4 +146,4 @@ export const experimental_manifests = async (
 してください。Soroe がこれを呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` は
 こうしたプリセットの 1 つです。
 
-<!-- translated from: e83181400787 -->
+<!-- translated from: 944c2a6d454c -->

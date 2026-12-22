@@ -117,7 +117,7 @@ export const experimental_indexers = (existing: Indexer[]) => [...existing, labe
 
 ## 添加清单 {#adding-manifests}
 
-_尚未发布到 npm（[更新内容](../whats-new.md)）。_
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
 
 与 Storybook 一样，`experimental_manifests(existing, options)` 向构建中添加数据。它按名称接收目前为止的[清单](../ai/manifests.md)，并返回全部清单。每个清单
 都会写入 `manifests/<name>.json`，开发服务器则在每次请求时重新生成。`options` 中有 `manifestEntries`（带 `manifest` 标签的故事和页面）、故事 `index` 和项目的
@@ -139,4 +139,4 @@ export const experimental_manifests = async (
 预设还可以导出 `mdxCompiler(options)`，它返回一个函数（或其 Promise）：`(source, { file, jsxImportSource }) => Promise<string>`。该函数把 `.mdx` 页面转换为 JS
 模块，并把相对导入改为绝对路径。只有项目中有 `.mdx` 文件时，Soroe 才会调用它。`@soroe/addon-mdx` 就是这样的预设。
 
-<!-- translated from: e83181400787 -->
+<!-- translated from: 944c2a6d454c -->

@@ -20,14 +20,13 @@ function statusBadge(status: Status): HTMLElement {
   return h('span', { class: `${s['status'] ?? ''} ${s[name] ?? ''}` }, text);
 }
 
-function useLine({ code, cover, file }: Use): HTMLElement {
+function useLine({ code, cover }: Use): HTMLElement {
   const note =
-    file ??
-    (cover === 'supports'
+    cover === 'supports'
       ? t('inside @supports')
       : cover === 'fallback'
         ? t('has a fallback')
-        : undefined);
+        : undefined;
   return h(
     'p',
     { class: s['code'] },
@@ -46,15 +45,12 @@ export type PanelActions = {
 /** The same declaration in several rules is one line; the outline shows all their elements. */
 const lines = (uses: Use[]): Use[] =>
   uses.filter(
-    (use, i) =>
-      uses.findIndex((u) => u.code === use.code && u.file === use.file && u.cover === use.cover) ===
-      i,
+    (use, i) => uses.findIndex((u) => u.code === use.code && u.cover === use.cover) === i,
   );
 
 function featureItem(feature: FeatureResult, { toggle, shown }: PanelActions): HTMLElement {
   const { id, name, status, since, uses } = feature;
   const shownUses = lines(uses);
-  const onPage = uses.some((u) => u.selector !== undefined);
   return h(
     'li',
     { class: s['feature'], 'data-feature': id },
@@ -69,21 +65,19 @@ function featureItem(feature: FeatureResult, { toggle, shown }: PanelActions): H
         id,
       ),
       since === '' ? null : h('span', { class: s['where'] }, t('since {date}', { date: since })),
-      onPage
-        ? h(
-            'button',
-            {
-              type: 'button',
-              class: s['button'],
-              'aria-pressed': shown === id ? 'true' : 'false',
-              'aria-label': `${t('Show on the canvas')}: ${name}`,
-              onClick: () => {
-                toggle(feature);
-              },
-            },
-            t('Show on the canvas'),
-          )
-        : null,
+      h(
+        'button',
+        {
+          type: 'button',
+          class: s['button'],
+          'aria-pressed': shown === id ? 'true' : 'false',
+          'aria-label': `${t('Show on the canvas')}: ${name}`,
+          onClick: () => {
+            toggle(feature);
+          },
+        },
+        t('Show on the canvas'),
+      ),
     ),
     ...shownUses.slice(0, MAX_USES).map(useLine),
     shownUses.length > MAX_USES
@@ -96,14 +90,12 @@ function section(
   title: string,
   features: FeatureResult[],
   actions: PanelActions,
-  note?: string,
 ): HTMLElement | null {
   if (features.length === 0) return null;
   return h(
     'section',
     { class: s['section'] },
     h('h3', null, `${title} (${String(features.length)})`),
-    note === undefined ? null : h('p', { class: s['note'] }, note),
     h('ul', { class: s['list'] }, ...features.map((f) => featureItem(f, actions))),
   );
 }
@@ -117,7 +109,7 @@ export const note = (text: string): HTMLElement =>
   h('div', { class: s['head'] }, h('p', { class: s['note'] }, text));
 
 export function reportView(report: Report, actions: PanelActions): HTMLElement {
-  const { target, strict, outside, covered, scripts } = report;
+  const { target, strict, outside, covered } = report;
   return h(
     'div',
     null,
@@ -140,11 +132,5 @@ export function reportView(report: Report, actions: PanelActions): HTMLElement {
         )
       : section(t('HTML and CSS below the target'), outside, actions),
     section(t('Below the target, but covered'), covered, actions),
-    section(
-      t('JavaScript in the files this story imports'),
-      scripts,
-      actions,
-      t('For information: it never fails a test. Packages are not checked.'),
-    ),
   );
 }

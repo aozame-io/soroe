@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 
-import { swap } from './swap';
-
 import './tip.css';
 
-/** Uses new HTML, CSS and JavaScript on purpose: the Baseline panel tells how new. */
+/** Uses new CSS on purpose: the Baseline panel tells how new. */
 const meta: Meta = {
   title: 'HTML/Tip',
 };
@@ -18,9 +16,7 @@ export const Default: StoryObj = {
     const button = document.createElement('button');
     button.textContent = 'Change';
     button.addEventListener('click', () => {
-      swap(() => {
-        tip.textContent = 'Changed.';
-      });
+      tip.textContent = 'Changed.';
     });
     const root = document.createElement('div');
     root.append(tip, button);

@@ -1,10 +1,10 @@
 # Baseline checks
 
-_Not on npm yet ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
 
 [Baseline](https://web.dev/baseline) says how widely browsers support a feature of the web platform.
-The Baseline addon looks at the HTML and CSS of the story on screen, and at the JavaScript behind it,
-and lists the features that your users' browsers may not have.
+The Baseline addon looks at the HTML and CSS of the story on screen, and lists the
+features that your users' browsers may not have.
 
 | Status           | Meaning                                               |
 | ---------------- | ----------------------------------------------------- |
@@ -28,13 +28,12 @@ export default defineConfig({
 
 ## The Baseline panel
 
-The panel checks a story when you open it, so a closed panel costs nothing. It has up to three lists:
+The panel checks a story when you open it, so a closed panel costs nothing. It has up to two lists:
 
 - **HTML and CSS below the target**: what you may want to change. **Show on the canvas** outlines the
   elements that use the feature, and the id links to its page on [webstatus.dev](https://webstatus.dev/).
 - **Below the target, but covered**: features you already handle, because they are inside `@supports`, or
   an older value of the same property comes before them.
-- **JavaScript in the files this story imports**: for information only.
 
 A rule counts when an element of the story matches its selector, whatever state the element is in:
 `.button:hover` counts for a button nobody points at.
@@ -70,17 +69,13 @@ Vitest and bun test do not run this check: there is no built catalog to read the
 
 ## What it can't see
 
-- **JavaScript** is read from the source files that the story file imports, directly or not. Packages are
-  left out, and so are methods of values whose type the source does not say: `new CloseWatcher()` and
-  `document.startViewTransition()` are found, `element.showPopover()` is not. A feature the file tests
-  for (`if ('startViewTransition' in document)`) is not listed. Because of these limits, JavaScript never
-  fails a test.
-- **Syntax** such as `??=` is not reported. The build target of your app decides what becomes of it.
+- **JavaScript** is not checked. A linter that reads your source, such as
+  [`eslint-plugin-baseline-js`](https://github.com/3ru/eslint-plugin-baseline-js), does that better.
 - **CSS added with `insertRule`**, as some CSS-in-JS libraries do in production builds: the browser has
   already dropped the declarations that it does not know.
 - **Vendor-prefixed properties**, custom properties and values of `cursor` are skipped on purpose.
 
-For JavaScript and for code that has no story, a linter sees more:
+For CSS that no story shows, a linter sees more:
 [`@eslint/css`](https://github.com/eslint/css) and
 [`stylelint-plugin-use-baseline`](https://github.com/ryo-manba/stylelint-plugin-use-baseline) have rules
 for Baseline too.

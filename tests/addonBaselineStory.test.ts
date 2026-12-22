@@ -21,15 +21,8 @@ const manifest: BaselineManifest = {
       'html.global_attributes.popover.hint',
       'svg.elements.filter',
       'css.properties.zoom',
-      'api.EyeDropper',
-      'api.Popover',
     ].map((key) => [key, entry]),
   ),
-  files: {
-    'src/a.ts': [['api.EyeDropper', 'new EyeDropper()', true]],
-    'src/b.ts': [['api.Popover', 'showPopover()', false]],
-  },
-  stories: { './A.stories.ts': ['src/a.ts', 'src/b.ts', 'src/none.ts'] },
 };
 const root = (): Element => {
   const el = document.querySelector('#storybook-root');
@@ -39,7 +32,7 @@ const root = (): Element => {
 /** The uses found in a story that shows `html`, as `key: code`. */
 async function usesOf(html: string): Promise<string[]> {
   root().innerHTML = html;
-  const uses = await checkStory(document, './Other.stories.ts', manifest);
+  const uses = await checkStory(document, manifest);
   return uses.map(({ key, code }) => `${key}: ${code}`);
 }
 
@@ -72,15 +65,6 @@ test('style sheets count for what the story shows, also inside its shadow roots'
   document.head.innerHTML = '<style>.shown { zoom: 2 } .other { zoom: 3 }</style>';
   expect(await usesOf('<p class="shown"></p>')).toEqual(['css.properties.zoom: zoom: 2']);
   expect(await usesOf('<p></p>')).toEqual([]);
-});
-
-test('scripts: those of the files the story imports, and whether the code looks first', async () => {
-  root().innerHTML = '';
-  const uses = await checkStory(document, './A.stories.ts', manifest);
-  expect(uses.map(({ key, cover }) => [key, cover])).toEqual([
-    ['api.EyeDropper', 'detected'],
-    ['api.Popover', undefined],
-  ]);
 });
 
 test('names shared by several keys mean the shortest; lengths are units, not functions', () => {
