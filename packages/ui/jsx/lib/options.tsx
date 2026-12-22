@@ -64,7 +64,15 @@ export function Options<T extends ListItem>({
     );
   };
   return (
-    <div {...props} ref={list} id={id} className={cx(s['options'], className)} role="listbox">
+    // Chrome lets the Tab key into anything that scrolls, unless it has a `tabindex`
+    <div
+      tabIndex={-1}
+      {...props}
+      ref={list}
+      id={id}
+      className={cx(s['options'], className)}
+      role="listbox"
+    >
       {byGroup(items).map(([group, own]) =>
         group === undefined ? (
           own.map(option)

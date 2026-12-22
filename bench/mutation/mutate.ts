@@ -7,7 +7,7 @@
  * `MAX` of them at random (fixed seed, so reruns pick the same ones), writes each into the file in
  * turn and runs the test files that import it (directly or through other src files) with
  * `bun test --bail`. Of those, only the ones that execute the changed line are run: the first time,
- * each test file runs once with coverage (kept under $WORK until a file in src or tests changes).
+ * each test file runs once with coverage (kept under $WORK until a file in src, tests or packages/ui changes).
  * Coverage doesn't see other processes, so tests that start one (the CLI, Chrome) are always run too,
  * last. A mutant the tests still pass on "survived": either a gap in the tests or a
  * change that makes no difference (a cache size, a fast path). Read the survivors, not the score.
@@ -16,10 +16,13 @@
  * the checkout while it runs. Results go to results/<file>.json.
  *
  *   bun bench/mutation/mutate.ts src/csf.ts src/storySort.ts   # given files
+ *   bun bench/mutation/mutate.ts packages/ui/jsx/tabs.tsx      # a part of the design system
  *   MAX=40 bun bench/mutation/mutate.ts src/png.ts              # more mutants per file (default 25)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+
+import packageJson from '../../package.json';
 
 const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
 
@@ -117,18 +120,33 @@ function mutantsOf(file: string, code: string): Mutant[] {
   return out;
 }
 
-/** Test files that import `target`, directly or through other files under src/. */
+/** Where code and its tests are: the catalog, and the design system it is drawn with. */
+const DIRS = ['src', 'tests', 'packages/ui'];
+const filesIn = (glob: string): string[] =>
+  DIRS.flatMap((d) => [...new Bun.Glob(`${d}/${glob}`).scanSync(ROOT)]).filter(
+    (f) => !f.includes('node_modules/'),
+  );
+
+const IMPORTS = Object.entries(packageJson.imports);
+
+/** The file (its ending may be missing) that an import names: relative, or one of package.json's `imports`. */
+function importedBase(from: string, spec: string): string | undefined {
+  if (spec.startsWith('.')) return resolve(dirname(join(ROOT, from)), spec);
+  for (const [name, path] of IMPORTS) {
+    const [start = '', end] = name.split('*');
+    if (spec === name) return join(ROOT, path);
+    if (end !== undefined && spec.startsWith(start) && spec.endsWith(end))
+      return join(ROOT, path.replace('*', spec.slice(start.length, spec.length - end.length)));
+  }
+  return undefined;
+}
+
+/** Test files that import `target`, directly or through other files. */
 function testsFor(target: string): string[] {
-  const files = ['src', 'tests'].flatMap((d) => [
-    ...new Bun.Glob(`${d}/**/*.{ts,tsx}`).scanSync(ROOT),
-  ]);
+  const files = filesIn('**/*.{ts,tsx}');
   const users = new Map<string, Set<string>>();
   const link = (from: string, spec: string): void => {
-    const base = spec.startsWith('#internal/')
-      ? join(ROOT, 'src', spec.slice('#internal/'.length))
-      : spec.startsWith('.')
-        ? resolve(dirname(join(ROOT, from)), spec)
-        : undefined;
+    const base = importedBase(from, spec);
     if (base === undefined) return;
     const hit = [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts')].find(
       (c) => /\.tsx?$/u.test(c) && existsSync(c),
@@ -169,9 +187,7 @@ type Hits = Map<string, Map<number, number>>;
 
 function hitsOf(target: string, tests: string[]): Hits {
   const hash = new Bun.CryptoHasher('sha256');
-  for (const d of ['src', 'tests'])
-    for (const f of [...new Bun.Glob(`${d}/**/*`).scanSync(ROOT)].toSorted())
-      hash.update(f).update(readFileSync(join(ROOT, f)));
+  for (const f of filesIn('**/*').toSorted()) hash.update(f).update(readFileSync(join(ROOT, f)));
   const dir = join(WORK, 'coverage', hash.digest('hex').slice(0, 16));
   mkdirSync(dir, { recursive: true });
   return new Map(

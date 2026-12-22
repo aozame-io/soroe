@@ -92,6 +92,11 @@ describe('row menu', () => {
     expect(opened).toEqual([{ file: './src/b.tsx' }, { file: './src/b.tsx' }]);
     menuButton('Docs')?.click();
     expect(titles()).toEqual(['Open in editor']);
+    expect(menuButton('Docs')?.getAttribute('aria-haspopup')).toBe('menu');
+    expect(menuButton('Docs')?.getAttribute('aria-expanded')).toBe('true');
+    expect(menuButton('Button')?.getAttribute('aria-expanded')).toBe('false');
+    await pick('Open in editor');
+    expect($$('.soroe-row-menu')).toEqual([]); // a pick closes it
   });
 
   test('a click elsewhere and Escape close it', () => {

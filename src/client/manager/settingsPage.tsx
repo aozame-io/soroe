@@ -27,7 +27,7 @@ function About() {
       </h1>
       <p>{t('You are on soroe {version}.', { version: config.version })}</p>
       <p>
-        <ButtonLink href="https://www.npmjs.com/package/soroe">
+        <ButtonLink href="https://aozame-io.github.io/soroe/">
           <Icon name="docs" />
           {t('Documentation')}
         </ButtonLink>
