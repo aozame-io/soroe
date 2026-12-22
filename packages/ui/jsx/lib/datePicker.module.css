@@ -1,0 +1,32 @@
+.picker {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}
+
+/* There is a button for the calendar already */
+.field::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.popup {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--soroe-space-s));
+  max-height: calc(100dvh - 2 * var(--soroe-space-m));
+  padding: var(--soroe-space-m);
+  margin: 0;
+  overflow: auto;
+  color: var(--soroe-text);
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}

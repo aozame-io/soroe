@@ -61,6 +61,27 @@ export function holdBeside(
   };
 }
 
+/** Keeps a `popover` beside the element before it while it is open. Returns what lets it go. */
+export function holdPopover(
+  panel: HTMLElement,
+  align: 'start' | 'center' | 'end',
+  onToggle?: (isOpen: boolean) => void,
+): () => void {
+  let letGo: (() => void) | undefined;
+  const toggled = (): void => {
+    letGo?.();
+    const anchor = panel.previousElementSibling;
+    const isOpen = panel.matches(':popover-open') && anchor !== null;
+    letGo = isOpen ? holdBeside(panel, anchor, { side: 'below', align }) : undefined;
+    onToggle?.(isOpen);
+  };
+  panel.addEventListener('toggle', toggled);
+  return () => {
+    panel.removeEventListener('toggle', toggled);
+    letGo?.();
+  };
+}
+
 /** Shows the list of a field below it, at least as wide, with the item at the keys in sight. */
 export function showBeside(popup: HTMLElement | null, field: HTMLElement | null) {
   if (popup === null || field === null) return undefined;
