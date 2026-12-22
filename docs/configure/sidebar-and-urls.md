@@ -1,5 +1,13 @@
 # Sidebar & URLs
 
+## Width
+
+Drag the right edge of the sidebar to resize it. Dragged all the way to the left, the sidebar hides;
+drag from the left edge of the window to bring it back. The edge also takes the keyboard: focus it
+with Tab, then use ← and → (with Shift for bigger steps), Home to hide the sidebar and End for the
+widest size. The width is kept in the browser. Before anyone drags it, it is `navSize` from
+[Features and behavior](./features-and-behavior.md).
+
 ## Roots
 
 The first segment of each title is a root. By default roots are shown as section headings, with their

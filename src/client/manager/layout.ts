@@ -3,9 +3,10 @@ import { themeToCssVars, toTheme } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
+import { syncNavValue } from './navSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
-import { app as root, canvas, frameWrap, iframe, renderBrand } from './ui';
+import { app as root, canvas, frameWrap, iframe, renderBrand, sidebarResizer } from './ui';
 
 const DARK = '(prefers-color-scheme: dark)';
 let themed: string[] = [];
@@ -113,6 +114,9 @@ export function applyLayout(app: App): void {
   root.classList.toggle('no-panel', !shown.panel);
   root.classList.toggle('no-toolbar', !shown.toolbar);
   root.classList.toggle('panel-right', state.panelPosition === 'right');
+  // No handle where dragging could not show the sidebar
+  sidebarResizer.hidden = state.fullscreen || !customised('showSidebar', true);
+  syncNavValue();
   app.renderToolbar();
   syncA11y(app);
 }

@@ -41,6 +41,16 @@ export const toolbar = h('div', { class: 'soroe-toolbar', role: 'toolbar' });
 export const panelTabs = h('div', { class: 'soroe-tabs', role: 'tablist' });
 export const panelBody = h('div', { class: 'soroe-panel-body' });
 export const resizer = h('div', { class: 'soroe-resizer', title: 'Drag to resize' });
+/** Handle on the edge of the sidebar (./sidebarResizer.ts). */
+export const sidebarResizer = h('div', {
+  class: 'soroe-sidebar-resizer',
+  role: 'separator',
+  tabindex: 0,
+  title: 'Drag or use ← → to resize',
+  'aria-label': 'Sidebar resize handle',
+  'aria-orientation': 'vertical',
+  'aria-valuemin': 0,
+});
 const toast = h('div', { class: 'soroe-toast', role: 'status' });
 export const panel = h(
   'section',
@@ -77,7 +87,7 @@ export const sidebar = h(
   sidebarBody,
 );
 
-app.append(sidebar, main, toast);
+app.append(sidebar, sidebarResizer, main, toast);
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 

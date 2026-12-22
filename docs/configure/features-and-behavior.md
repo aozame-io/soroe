@@ -24,7 +24,7 @@ addons.setConfig({
 
 | Option                                | Meaning                                                                                |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
-| `navSize`                             | Sidebar width in pixels                                                                |
+| `navSize`                             | Sidebar width in pixels, until the user drags it                                       |
 | `bottomPanelHeight`                   | Height of the panel at the bottom                                                      |
 | `rightPanelWidth`                     | Width of the panel on the right                                                        |
 | `panelPosition`                       | `'bottom'` or `'right'`                                                                |
