@@ -48,7 +48,7 @@ import { sidebarIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
 import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
-import { renderToolbar } from './toolbar';
+import { renderToolbar } from './toolbarDraw';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';

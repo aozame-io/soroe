@@ -34,7 +34,10 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
   const files = await Array.fromAsync(new Bun.Glob('*.{ts,tsx}').scan({ cwd: dir }));
   const texts = await Promise.all(
     files
-      .filter((file) => !file.startsWith('runtime.') && file !== 'soroe.config.ts')
+      .filter(
+        (file) =>
+          !file.startsWith('runtime.') && !['soroe.config.ts', 'preactPlugin.ts'].includes(file),
+      )
       .map(async (file) => [file, await Bun.file(join(dir, file)).text()] as const),
   );
   const wrong = texts.flatMap(([file, text]) =>

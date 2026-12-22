@@ -1,23 +1,21 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #preact */
 /**
  * Built-in panels (Controls, Actions, Interactions, Accessibility with @soroe/addon-a11y, Code) and toolbar tools
  * (zoom, backgrounds, grid, outline, viewport). As in Storybook, they are part of the core;
  * addons use the public `addons.add()` on top of the same registry.
  */
-import { errorBox, h, toolButton, toolSeparator } from '#ui';
+import { errorBox, h } from '#ui';
+import { ToolButton, ToolSeparator } from '#ui/jsx';
 
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import { listenToA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { keepWhileTyping, renderControls } from './controls';
-import {
-  backgroundTools,
-  outlineTool,
-  toggleOutline,
-  viewportTools,
-  visionTool,
-} from './essentialTools';
+import { BackgroundTools, OutlineTool, ViewportTools, VisionTool } from './essentialTools';
 import { setZoom } from './layout';
+import { toggleOutline } from './outline';
 import { a11yView } from './panelA11y';
 import { actionsView, codeView, interactionsView } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
@@ -113,16 +111,22 @@ function registerTools(app: App): void {
     id: 'zoom',
     order: 10,
     match: isStory,
-    render: () => [
-      toolButton('zoomIn', t('Zoom in'), () => setZoom(state.zoom * 1.25)),
-      toolButton('zoomOut', t('Zoom out'), () => setZoom(state.zoom / 1.25)),
-      toolButton('zoomReset', t('Reset zoom'), () => setZoom(1)),
-      toolSeparator(),
-    ],
+    render: () => (
+      <>
+        <ToolButton icon="zoomIn" label={t('Zoom in')} onClick={() => setZoom(state.zoom * 1.25)} />
+        <ToolButton
+          icon="zoomOut"
+          label={t('Zoom out')}
+          onClick={() => setZoom(state.zoom / 1.25)}
+        />
+        <ToolButton icon="zoomReset" label={t('Reset zoom')} onClick={() => setZoom(1)} />
+        <ToolSeparator />
+      </>
+    ),
   });
   // As in Storybook, the grid belongs to the backgrounds feature.
   if (feature('backgrounds'))
-    addTool({ id: 'storybook/background', order: 20, render: () => backgroundTools(app) });
+    addTool({ id: 'storybook/background', order: 20, render: () => <BackgroundTools app={app} /> });
   if (feature('outline')) {
     addShortcut({
       id: 'storybook/outline-outline',
@@ -135,7 +139,7 @@ function registerTools(app: App): void {
     addTool({
       id: 'storybook/outline',
       order: 40,
-      render: () => outlineTool(app, `${t('Apply outlines to the preview')} [alt O]`),
+      render: () => <OutlineTool app={app} />,
     });
   }
   if (feature('viewport'))
@@ -143,7 +147,7 @@ function registerTools(app: App): void {
       id: 'storybook/viewport',
       order: 50,
       match: isStory,
-      render: () => viewportTools(app),
+      render: () => <ViewportTools app={app} />,
     });
   // As in Storybook, the vision simulator belongs to the a11y addon.
   if (feature('a11y'))
@@ -151,7 +155,7 @@ function registerTools(app: App): void {
       id: 'storybook/a11y/vision',
       order: 60,
       match: isStory,
-      render: () => visionTool(app),
+      render: () => <VisionTool app={app} />,
     });
 }
 

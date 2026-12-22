@@ -205,7 +205,7 @@ describe('the addon in the manager', () => {
   });
 
   const ctx = { storyId: current, viewMode: 'story', parameters: {} } as unknown as ManagerContext;
-  const tool = (): Node | (Node | null)[] | null =>
+  const tool = () =>
     visibleTools(ctx, 'start')
       .find((t) => t.id === 'storybook/addon-tag-badges/tool')
       ?.render(ctx) ?? null;

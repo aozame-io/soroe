@@ -4,4 +4,5 @@
  * a user's project is another copy, and stays apart.
  */
 export { Component, render } from 'preact';
+export { useEffect, useId, useRef, useState } from 'preact/hooks';
 export { Fragment, jsx, jsxDEV, jsxs } from 'preact/jsx-runtime';

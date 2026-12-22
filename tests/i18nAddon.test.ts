@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
 import { LOCALE_CHANGED } from '../src/addons/i18n/index';
-import { visibleTools, type ManagerContext } from '../src/client/manager/registry';
+import { visibleTools, type ManagerContext, type ToolSpec } from '../src/client/manager/registry';
 import { loadAddons } from '../src/client/manager/storybookApi';
 import { UPDATE_GLOBALS } from '../src/coreEvents';
 import type { API } from '../src/manager';
@@ -48,7 +48,7 @@ describe('manager: Locale tool', () => {
   });
 
   const ctx = { storyId: 'a--b', viewMode: 'story', parameters: {} } as unknown as ManagerContext;
-  const render = (): Node | (Node | null)[] | null =>
+  const render = (): ReturnType<ToolSpec['render']> =>
     visibleTools(ctx, 'start')
       .find((t) => t.id === 'soroe/i18n/tool')
       ?.render(ctx) ?? null;

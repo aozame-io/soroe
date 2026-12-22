@@ -9,7 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..');
-const files = await Array.fromAsync(new Bun.Glob('src/**/*.tsx').scan(ROOT));
+const found = await Promise.all(
+  ['src/**/*.tsx', 'packages/ui/jsx/*.tsx'].map((glob) =>
+    Array.fromAsync(new Bun.Glob(glob).scan(ROOT)),
+  ),
+);
+const files = found.flat();
 const dir = await mkdtemp(join(tmpdir(), 'soroe-own-jsx-'));
 
 afterAll(async () => {

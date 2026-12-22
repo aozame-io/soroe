@@ -33,6 +33,12 @@ export type ManagerContext = {
 
 export type Content = Node | string | null | undefined;
 
+/**
+ * A Preact element, which Soroe's own tools return. Its type is not named here: addon authors' type
+ * checks read this file, and they have no Preact (tests/managerTypes.test.ts).
+ */
+export type OwnView = { type: unknown; props: object; key: unknown };
+
 export type PanelSpec = {
   id: string;
   title: string | (() => Content);
@@ -57,7 +63,7 @@ export type ToolSpec = {
   area?: 'start' | 'end';
   match?: (ctx: ManagerContext) => boolean;
   paramKey?: string;
-  render: (ctx: ManagerContext) => Node | (Node | null)[] | null;
+  render: (ctx: ManagerContext) => Node | (Node | null)[] | OwnView | null;
 };
 
 export type ShortcutEntry = {

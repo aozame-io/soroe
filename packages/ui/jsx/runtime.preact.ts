@@ -1,6 +1,6 @@
 /**
  * What the components need from the framework, for Preact, under React's names (`runtime.react.ts`).
- * This is the default: Soroe's own UI is drawn with Preact. Without preact/compat.
+ * Without preact/compat. Soroe's own UI takes its own copy of Preact (`runtime.soroe.ts`).
  */
 import type { ComponentChildren, JSX } from 'preact';
 

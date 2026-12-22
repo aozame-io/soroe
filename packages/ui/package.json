@@ -13,12 +13,14 @@
     "#jsx": {
       "react": "./jsx/runtime.react.ts",
       "hono": "./jsx/runtime.hono.ts",
-      "default": "./jsx/runtime.preact.ts"
+      "preact": "./jsx/runtime.preact.ts",
+      "default": "./jsx/runtime.soroe.ts"
     },
     "#jsx/*": {
       "react": "react/*",
       "hono": "hono/jsx/*",
-      "default": "./jsx/runtime.preact.ts"
+      "preact": "./jsx/runtime.preact.ts",
+      "default": "./jsx/runtime.soroe.ts"
     }
   },
   "devDependencies": {

@@ -3,13 +3,14 @@
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
+import { Icon } from '#ui/jsx';
 
 import { STATUS_DESCRIPTIONS, statusValueShortName } from '../../statusStore';
 import { t } from '../i18n';
 import type { SidebarItem, SidebarOptions } from './sidebarOptions';
 import { statusIcons, statusRowClass, type RowStatus } from './sidebarStatus';
 import type { TreeNode } from './sidebarTree';
-import { Dom, Icon } from './view';
+import { Dom } from './view';
 
 import s from './tree.module.css';
 
