@@ -195,3 +195,20 @@ test('msw: should still answer after the catalog is reloaded again and again', a
     await expect(name).toBeVisible();
   }
 });
+
+test('msw: should answer in two canvases that start at once, also after a reload', async ({
+  catalog,
+}) => {
+  const { page } = catalog;
+  await catalog.open('react', 'path=/story/patterns-profilecard--default&compare=side');
+  const both = [catalog.previewRoot(), page.frameLocator('iframe[title^="Before"]')].map((canvas) =>
+    canvas.getByRole('heading', { name: 'Aoki Sato' }),
+  );
+  // They share one worker: starting it for one must not take it away from the other
+  for (let i = 0; i < 4; i += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- 同じページを続けて読み直す試験
+    if (i > 0) await page.reload();
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    for (const name of both) await expect(name).toBeVisible();
+  }
+});
