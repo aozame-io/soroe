@@ -18,6 +18,12 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
+## Next release
+
+Not on npm yet:
+
+- [Compare each story before and after a change](./sharing/compare.md), with a slider, side by side, or as a difference
+
 ## 0.0.3
 
 Everything that came in the pre-releases [0.1.0-alpha.1](#010-alpha1), [0.1.0-alpha.2](#010-alpha2) and

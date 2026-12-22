@@ -38,6 +38,7 @@ export default defineConfig({
 | `tags`                  | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                                                                    | [タグ](../writing-stories/tags.md)                                                   |
 | `managerMode`           | `'light'`（既定）か `'react'`                                                                                                                                                                      | [Storybook のアドオン](../addons/storybook-addons.md)                                |
 | `refs`                  | `{ [id]: { title, url, expanded?, disable? } \| false }`。`storybook.url` を持つ依存パッケージは自動で追加される                                                                                   | [コンポジション](../sharing/composition.md)                                          |
+| `compare`               | 変更前の同じカタログ。url か `{ url, title? }`。`--compare` が優先                                                                                                                                 | [変更前後の比較](../sharing/compare.md)                                              |
 | `mocks`                 | モジュールのパスかパッケージ名、または `{ path, spy }`                                                                                                                                             | [モジュールのモック](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
 | `staticDirs`            | 配信し、ビルドにコピーするフォルダ: `'public'` か `{ from, to }`。既定は、あれば `['public']`                                                                                                      | [アセット](../configure/images-and-assets.md)                                        |
 | `previewHead`           | キャンバスのページの `<head>` に足す HTML、または関数 `(head) => html`                                                                                                                             | [アセット](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)         |
@@ -150,4 +151,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは、`previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: 81ec5b1b1493 -->
+<!-- translated from: 485082ef63c3 -->

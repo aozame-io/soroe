@@ -1,0 +1,142 @@
+/* Comparing a story with its version from before a change (./compareView.tsx) */
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-row: 1;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-width: 0;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.bar[hidden],
+.layer[hidden] {
+  display: none;
+}
+
+.notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--soroe-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  white-space: nowrap;
+}
+
+.name:last-child {
+  justify-self: end;
+}
+
+.hint {
+  justify-self: end;
+  color: var(--soroe-text-muted);
+}
+
+.views {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+}
+
+.choice {
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-m);
+  font: inherit;
+  color: var(--soroe-text);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--soroe-radius-s);
+}
+
+.choice:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.choice.is-on {
+  border-color: var(--soroe-text-muted);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -2px;
+}
+
+/* Over the canvas; what it does not draw on stays the story's */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--soroe-layer-raised);
+  pointer-events: none;
+}
+
+.before {
+  position: absolute;
+  inset: 0;
+}
+
+.before > iframe {
+  pointer-events: auto;
+}
+
+[data-dragging] iframe {
+  pointer-events: none;
+}
+
+/* Black where both are the same. The current story below is the one to use */
+.layer.is-diff {
+  mix-blend-mode: difference;
+}
+
+.layer.is-diff .before > iframe {
+  pointer-events: none;
+}
+
+/* The line between the versions, with a wider strip and a knob to grab */
+.slider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: col-resize;
+  outline: 0;
+  transform: translateX(-50%);
+}
+
+.slider::before {
+  position: absolute;
+  inset: 0 5px;
+  content: "";
+  background: var(--soroe-accent);
+}
+
+.slider::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  content: "";
+  background: var(--soroe-accent);
+  border: 2px solid var(--soroe-on-accent);
+  border-radius: var(--soroe-radius-full);
+  box-shadow: var(--soroe-shadow-m);
+  transform: translate(-50%, -50%);
+}
+
+.slider:focus-visible::after {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: 2px;
+}

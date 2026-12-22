@@ -37,6 +37,7 @@ export default defineConfig({
 | `tags`                  | `{ [tag]: { defaultFilterSelection, hideFromSidebar, hideFromAutodocs, hideFromFilterPanel } }`                                                        | [标签](../writing-stories/tags.md)                                         |
 | `managerMode`           | `'light'`（默认）或 `'react'`                                                                                                                          | [Storybook 插件](../addons/storybook-addons.md)                            |
 | `refs`                  | `{ [id]: { title, url, expanded?, disable? } \| false }`。带有 `storybook.url` 的依赖包会自动添加                                                      | [组合](../sharing/composition.md)                                          |
+| `compare`               | 更改前的同一个目录：url 或 `{ url, title? }`。`--compare` 优先                                                                                         | [比较更改前后](../sharing/compare.md)                                      |
 | `mocks`                 | 模块路径或包名，或 `{ path, spy }`                                                                                                                     | [模拟模块](../writing-stories/mocking-data-and-modules/mocking-modules.md) |
 | `staticDirs`            | 提供服务并复制到构建结果中的文件夹：`'public'` 或 `{ from, to }`。如果存在，默认为 `['public']`                                                        | [资源](../configure/images-and-assets.md)                                  |
 | `previewHead`           | 添加到画布页面 `<head>` 的 HTML，或函数 `(head) => html`                                                                                               | [资源](../configure/images-and-assets.md#adding-tags-to-the-canvas-head)   |
@@ -140,4 +141,4 @@ export default labelsPlugin;
 
 **尚未支持**：插件预设不能向 `previewHead`、`previewBody` 或 `managerHead` 添加内容（这些函数会收到空字符串）。
 
-<!-- translated from: 81ec5b1b1493 -->
+<!-- translated from: 485082ef63c3 -->

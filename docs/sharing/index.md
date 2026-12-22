@@ -6,3 +6,4 @@ link stories from pull requests and design reviews, and embed them in other page
 - [Publish](./publish.md): build and host the catalog
 - [Embed](./embed.md): show a single story in another page
 - [Composition](./composition.md): show other catalogs in your sidebar
+- [Compare before and after](./compare.md): compare each story with an earlier version of the catalog

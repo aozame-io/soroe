@@ -17,7 +17,7 @@ export type { StaticDirEntry } from './staticDirs';
 export type { Viewport, VisualMode, VisualSettings } from './visualSettings';
 export { isVisualTest } from './isVisualTest';
 export type { StorySort, StorySortOrder } from './storySort';
-export type { RefConfig } from './refs';
+export type { CompareConfig, RefConfig } from './refs';
 export { fn, isMock, mocked, type Mock, type MockResult } from './fn';
 export { sb } from './sb';
 export {

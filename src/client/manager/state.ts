@@ -80,6 +80,10 @@ function storedBoolean(k: string, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback;
 }
 
+/** How a story is shown beside its earlier version (./compare.ts). */
+export type CompareView = 'slider' | 'side' | 'diff';
+export const COMPARE_VIEWS: readonly CompareView[] = ['slider', 'side', 'diff'];
+
 export type State = {
   index: StoryIndex;
   selectedId: string | undefined;
@@ -115,6 +119,8 @@ export type State = {
   fullscreen: boolean;
   zoom: number;
   previewReady: boolean;
+  /** Comparing with the catalog of the config's `compare` (`compare=` in the URL). */
+  compare: CompareView | undefined;
   urlArgs: Args | undefined;
   /** URL of the addon page shown instead of the canvas (`types.experimental_PAGE`). */
   page: string | undefined;
@@ -156,6 +162,7 @@ export const state: State = {
   fullscreen: false,
   zoom: 1,
   previewReady: false,
+  compare: undefined,
   urlArgs: undefined,
   page: undefined,
   tagFilters: { included: [], excluded: [] },

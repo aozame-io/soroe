@@ -66,6 +66,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [公開](./sharing/publish.md)
 - [埋め込み](./sharing/embed.md)
 - [コンポジション](./sharing/composition.md)
+- [変更前後の比較](./sharing/compare.md)
 
 ## AI
 
@@ -144,4 +145,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: b682d162e632 -->
+<!-- translated from: cc5f2b8c5cfd -->

@@ -146,6 +146,7 @@
 .canvas-area {
   position: relative;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr); /* the bar of a comparison, then the canvas */
   min-height: 0;
 }
 
@@ -191,6 +192,7 @@
 
 .canvas {
   position: relative;
+  grid-row: 2;
   min-height: 0;
   overflow: hidden;
   background: var(--soroe-preview-bg);
@@ -205,9 +207,11 @@
 }
 
 .frame-wrap {
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  isolation: isolate; /* the difference blends with the story, not with the UI */
 }
 
 .canvas.is-fixed .frame-wrap {
@@ -222,6 +226,21 @@
   background: var(--soroe-preview-bg);
   border: 0;
   transform-origin: 0 0;
+}
+
+/* two stories side by side: the current one in the right half */
+.frame-wrap.is-side > .iframe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+}
+
+.frame-wrap.is-side::after {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  content: "";
+  background: var(--soroe-border);
 }
 
 .resizer {

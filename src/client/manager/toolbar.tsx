@@ -7,6 +7,8 @@ import { Badge, ToolButton, ToolSelect, ToolSeparator } from '#ui/jsx';
 import type { GlobalType } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
+import { toggleCompare } from './compare';
+import { canCompare } from './compareSource';
 import { updateChoice } from './componentChoices';
 import { toolbarItems } from './componentSettings';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
@@ -95,6 +97,16 @@ export function Toolbar({ app }: { app: App }) {
         </Core>
       ) : null}
       <Tools app={app} area="end" />
+      {canCompare() ? (
+        <Core id="compare">
+          <ToolButton
+            icon="compare"
+            label={t('Compare before and after')}
+            onClick={() => toggleCompare(app)}
+            active={state.compare !== undefined}
+          />
+        </Core>
+      ) : null}
       <Core id="remount">
         <ToolButton
           icon="reload"
