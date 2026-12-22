@@ -1,0 +1,172 @@
+/**
+ * The words the components say themselves, such as the name of a button with only an icon. English
+ * comes along; other languages are given to the provider: `words={{ ja, 'zh-Hans': zhHans }}`. An app
+ * carries only the ones it names.
+ */
+export type Words = {
+  /** Calendar */
+  previousMonth: string;
+  nextMonth: string;
+  openCalendar: string;
+  chooseFirstDay: string;
+  chooseLastDay: string;
+  /** The two ends of a range, of days or of numbers. */
+  from: string;
+  to: string;
+  /** Pagination */
+  previousPage: string;
+  nextPage: string;
+  /** Lists to choose from */
+  openList: string;
+  /** What a search came to, also for 0. */
+  found: (count: number) => string;
+  chosen: string;
+  selectAll: string;
+  remove: (title: string) => string;
+  /** Fields */
+  clear: string;
+  showPassword: string;
+  decrease: string;
+  increase: string;
+  hue: string;
+  saturation: string;
+  brightness: string;
+  colorCode: string;
+  /** Dialogs, notices and the rest */
+  close: string;
+  cancel: string;
+  copy: string;
+  copied: string;
+  done: string;
+  /** SortableList */
+  move: (title: string) => string;
+  moveUp: string;
+  moveDown: string;
+  moved: (title: string, place: number, count: number) => string;
+};
+
+export const en: Words = {
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  openCalendar: 'Open the calendar',
+  chooseFirstDay: 'Choose the first day',
+  chooseLastDay: 'Choose the last day',
+  from: 'From',
+  to: 'To',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  openList: 'Show the list',
+  found: (count) => {
+    if (count === 0) return 'No results';
+    return count === 1 ? '1 result' : `${String(count)} results`;
+  },
+  chosen: 'Chosen',
+  selectAll: 'Choose all',
+  remove: (title) => `Remove ${title}`,
+  clear: 'Clear',
+  showPassword: 'Show password',
+  decrease: 'Decrease',
+  increase: 'Increase',
+  hue: 'Hue',
+  saturation: 'Saturation',
+  brightness: 'Brightness',
+  colorCode: 'Color code',
+  close: 'Close',
+  cancel: 'Cancel',
+  copy: 'Copy',
+  copied: 'Copied',
+  done: 'Done',
+  move: (title) => `Move ${title}`,
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  moved: (title, place, count) => `${title}, ${String(place)} of ${String(count)}`,
+};
+
+export const ja: Words = {
+  previousMonth: '前の月',
+  nextMonth: '次の月',
+  openCalendar: 'カレンダーを開く',
+  chooseFirstDay: '最初の日を選んでください',
+  chooseLastDay: '最後の日を選んでください',
+  from: '開始',
+  to: '終了',
+  previousPage: '前のページ',
+  nextPage: '次のページ',
+  openList: '一覧を開く',
+  found: (count) => (count === 0 ? '見つかりません' : `${String(count)} 件`),
+  chosen: '選んだもの',
+  selectAll: 'すべて選ぶ',
+  remove: (title) => `${title}を外す`,
+  clear: '消す',
+  showPassword: 'パスワードを表示',
+  decrease: '減らす',
+  increase: '増やす',
+  hue: '色相',
+  saturation: '彩度',
+  brightness: '明るさ',
+  colorCode: 'カラーコード',
+  close: '閉じる',
+  cancel: 'キャンセル',
+  copy: 'コピー',
+  copied: 'コピーしました',
+  done: '完了',
+  move: (title) => `${title}を移動`,
+  moveUp: '上へ',
+  moveDown: '下へ',
+  moved: (title, place, count) => `${title}、${String(count)} 件中 ${String(place)} 番目`,
+};
+
+export const zhHans: Words = {
+  previousMonth: '上个月',
+  nextMonth: '下个月',
+  openCalendar: '打开日历',
+  chooseFirstDay: '请选择开始日期',
+  chooseLastDay: '请选择结束日期',
+  from: '从',
+  to: '到',
+  previousPage: '上一页',
+  nextPage: '下一页',
+  openList: '展开列表',
+  found: (count) => (count === 0 ? '没有结果' : `${String(count)} 条结果`),
+  chosen: '已选择',
+  selectAll: '全选',
+  remove: (title) => `移除${title}`,
+  clear: '清除',
+  showPassword: '显示密码',
+  decrease: '减少',
+  increase: '增加',
+  hue: '色相',
+  saturation: '饱和度',
+  brightness: '亮度',
+  colorCode: '颜色代码',
+  close: '关闭',
+  cancel: '取消',
+  copy: '复制',
+  copied: '已复制',
+  done: '已完成',
+  move: (title) => `移动${title}`,
+  moveUp: '上移',
+  moveDown: '下移',
+  moved: (title, place, count) => `${title}，第 ${String(place)} 项，共 ${String(count)} 项`,
+};
+
+/** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */
+export type WordsByLanguage = Partial<Record<string, Partial<Words>>>;
+
+const whole = new WeakMap<Partial<Words>, Words>();
+/** The words for a locale: `zh-CN` finds `zh-CN`, `zh-Hans` or `zh`, in this order. */
+export function wordsFor(locale: string | undefined, all: WordsByLanguage | undefined): Words {
+  if (locale === undefined || all === undefined) return en;
+  const { baseName, language, script } = new Intl.Locale(locale).maximize();
+  const { region = '' } = new Intl.Locale(baseName);
+  const own =
+    all[new Intl.Locale(locale).baseName] ??
+    all[`${language}-${region}`] ??
+    all[`${language}-${script ?? ''}`] ??
+    all[language];
+  if (own === undefined) return en;
+  // The same object as before, so that nothing is drawn again for it
+  const words = whole.get(own) ?? { ...en, ...own };
+  whole.set(own, words);
+  return words;
+}

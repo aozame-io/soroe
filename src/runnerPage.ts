@@ -37,6 +37,19 @@ async function runtimeReady(view: Bun.WebView, fresh = false): Promise<boolean> 
   }
 }
 
+/**
+ * Whether the page still waits for a story that never ended. It takes no other story then, because
+ * `Bun.WebView` runs one `evaluate` at a time. (A reload would have ended the wait.)
+ */
+export async function isHeld(view: Bun.WebView): Promise<boolean> {
+  try {
+    await view.evaluate('0');
+    return false;
+  } catch (error) {
+    return error instanceof Error && error.message.includes('already pending');
+  }
+}
+
 /** After a reload started under a story: wait for the new page, not the old one still unloading. */
 async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
   const deadline = Date.now() + timeout;

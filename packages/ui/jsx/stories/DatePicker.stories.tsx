@@ -40,9 +40,6 @@ const meta: Meta<DatePickerProps> = {
     locale: 'en',
     today: '2026-12-22',
     value: '2026-12-10',
-    previousLabel: 'Previous month',
-    nextLabel: 'Next month',
-    openLabel: 'Open the calendar',
   },
 };
 export default meta;
@@ -63,13 +60,7 @@ function Stay({ value: _one, onChange: _change, ...props }: DatePickerProps) {
   const [value, setValue] = useState<DateRange>({ start: '2026-12-10', end: undefined });
   return (
     <Fieldset legend="Your stay">
-      <DateRangePicker
-        {...props}
-        value={value}
-        onChange={setValue}
-        endLabels={['From', 'To']}
-        hints={['Choose the first day', 'Choose the last day']}
-      />
+      <DateRangePicker {...props} value={value} onChange={setValue} />
     </Fieldset>
   );
 }

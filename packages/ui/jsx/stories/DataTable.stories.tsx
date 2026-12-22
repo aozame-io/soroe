@@ -53,7 +53,6 @@ function Files(props: Args) {
       onSort={setSort}
       selected={selected}
       onSelect={setSelected}
-      selectAllLabel="Choose all"
       selectLabel={({ name }) => `Choose ${name}`}
     />
   );

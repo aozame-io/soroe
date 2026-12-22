@@ -42,15 +42,7 @@ function Volume({ value: first, onChange, ...props }: SliderProps) {
 
 function Price() {
   const [value, setValue] = useState<[number, number]>([20, 60]);
-  return (
-    <RangeSlider
-      label="Price"
-      endLabels={['From', 'To']}
-      value={value}
-      onChange={setValue}
-      step={10}
-    />
-  );
+  return <RangeSlider label="Price" value={value} onChange={setValue} step={10} />;
 }
 
 /** What dragging does, which the tests cannot do. */

@@ -64,6 +64,11 @@ export default {
       },
     },
     {
+      // 端末の設定に合わせるときの、ダークのトークン。purpose.css と同じ行（試験で比べる）
+      files: ['packages/ui/jsx/lib/provider.module.css'],
+      rules: { 'soroe/token-values': null, 'soroe/known-tokens': null },
+    },
+    {
       // Tailwind CSS v4 の入口。Tailwind の書き方（`@import 'tailwindcss'`・`@theme` など）を通す
       files: ['examples/tailwind/**/*.css'],
       rules: {

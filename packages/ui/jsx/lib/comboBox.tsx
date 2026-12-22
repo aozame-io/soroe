@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 
 import { IconButton } from '../button';
 import { TextField } from '../field';
+import { useWords } from './context';
 import { VisuallyHidden } from './layout';
 import type { ListItem } from './listNav';
 import { Options } from './options';
@@ -29,9 +30,9 @@ type FieldProps<T extends ListItem> = {
   /** `Searching`, while the items are on their way. */
   loading?: string | undefined;
   /** What is said, and shown when there is none: `(count) => count === 0 ? 'No results' : ...`. */
-  countText: (count: number) => string;
+  countText?: (count: number) => string;
   /** The name of the button that opens the list: `Show the list`. */
-  openLabel: string;
+  openLabel?: string;
 };
 
 /** The field with its list, for both of the components below. */
@@ -44,7 +45,9 @@ function Field<T extends ListItem>(
     children?: ReactNode;
   },
 ) {
-  const { combo, value, selected, children, loading, countText, openLabel } = props;
+  const words = useWords();
+  const { combo, value, selected, children, loading } = props;
+  const { countText = words.found, openLabel = words.openList } = props;
   const { id, invalid = false, required = false, disabled = false, placeholder = '' } = props;
   const field = useRef<HTMLSpanElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -135,15 +138,16 @@ export function ComboBox<T extends ListItem>({ value, onChange, ...props }: Comb
 
 export type MultiSelectProps<T extends ListItem = ListItem> = FieldProps<T> & {
   /** The name of the list of what is chosen: `Chosen`. */
-  chosenLabel: string;
-  removeLabel: (title: string) => string;
+  chosenLabel?: string;
+  removeLabel?: (title: string) => string;
   value: readonly T[];
   onChange: (value: T[]) => void;
 };
 
 /** Finds several items in a long list. What is chosen shows above the field, to be taken away. */
 export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
-  const { chosenLabel, removeLabel, value, onChange, ...field } = props;
+  const words = useWords();
+  const { chosenLabel = words.chosen, removeLabel, value, onChange, ...field } = props;
   const without = (id: string): T[] => value.filter((item) => item.id !== id);
   const combo = useCombo<T>({
     items: field.items,
@@ -168,7 +172,7 @@ export function MultiSelect<T extends ListItem>(props: MultiSelectProps<T>) {
           <Tags
             label={chosenLabel}
             items={value}
-            removeLabel={removeLabel}
+            removeLabel={removeLabel ?? words.remove}
             onRemove={(id) => onChange(without(id))}
           />
         )}

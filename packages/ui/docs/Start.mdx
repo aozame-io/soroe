@@ -82,8 +82,17 @@ import { Button, FormField, TextField } from '@soroe/ui/react';
 </FormField>;
 ```
 
-ダークにするには、`<html>` に `data-soroe-theme="dark"` を付けます。ライトは `light` です。
-Next.js のサーバーコンポーネントからも読めるように、`react.js` には `'use client'` が付いています。
+言葉・国・テーマは、アプリのいちばん外に置く `UiProvider` に渡します。Preact でも hono/jsx でも同じです。
+
+```tsx
+import { ja, UiProvider } from '@soroe/ui/react';
+
+<UiProvider locale="ja-JP" theme="system" words={{ ja }}>
+  <App />
+</UiProvider>;
+```
+
+中から変えるときは `useUi()` の `setLocale` と `setTheme` を呼びます。Next.js のサーバーコンポーネントからも読めるように、`react.js` には `'use client'` が付いています。
 動く見本は `packages/ui/tests/fixtures/reactApp` にあります。Preact は `@soroe/ui/preact`、
 hono/jsx は `@soroe/ui/hono` です。
 
@@ -95,7 +104,7 @@ hono/jsx は `@soroe/ui/hono` です。
 
 1. 2 か所以上で使うか、確かめる。1 か所だけなら画面の側に置く
 2. `src/<名前>.ts` と `src/<名前>.module.css` を作り、`src/index.ts` から出す
-3. 文言は引数でもらう。部品の中に書くと、日本語と中国語に訳せない
+3. 文言は引数でもらう。JSX の部品が自分で言う言葉は `jsx/lib/words.ts` に足す。部品の中に書くと、日本語と中国語に訳せない
 4. `stories/<名前>.stories.ts` に、状態ごとのストーリーと使い方を書く。JSX だけの部品は `jsx/lib/<名前>.tsx`・`jsx/lib/<名前>.module.css` と `jsx/stories/` に置く。
    Soroe の画面でも使うようになったら `jsx/` に移して `jsx/soroe.ts` から出す（`@soroe/soroe` に入るのはこちらだけ）
 5. `mise run test:stories` で、描画・操作・アクセシビリティを確かめる

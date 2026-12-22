@@ -2,6 +2,7 @@
 /** @jsxImportSource #jsx */
 import { useState } from '#jsx';
 
+import { useWords } from './context';
 import { Month, type MonthProps } from './month';
 
 import s from './calendar.module.css';
@@ -28,11 +29,13 @@ export type RangeCalendarProps = MonthProps & {
   /** Called with both ends, in their order. */
   onChange: (range: { start: string; end: string }) => void;
   /** What to do, for the first and for the second day: `['Choose the first day', 'Choose the last day']`. */
-  hints: readonly [string, string];
+  hints?: readonly [string, string];
 };
 
 /** From one day to another: choose the one, then the other. In any order. */
 export function RangeCalendar({ value, onChange, hints, ...props }: RangeCalendarProps) {
+  const words = useWords();
+  const hintTexts = hints ?? [words.chooseFirstDay, words.chooseLastDay];
   /** The end that was chosen first, until the other is. */
   const [anchor, setAnchor] = useState<string | undefined>(undefined);
   const [reached, setReached] = useState('');
@@ -58,7 +61,7 @@ export function RangeCalendar({ value, onChange, hints, ...props }: RangeCalenda
         onReach={setReached}
       />
       <div className={s['hint']} role="status">
-        {hints[anchor === undefined ? 0 : 1]}
+        {hintTexts[anchor === undefined ? 0 : 1]}
       </div>
     </div>
   );

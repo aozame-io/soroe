@@ -15,7 +15,7 @@ import { CodeField, FormField, PasswordField, type PasswordFieldProps } from '..
 const meta: Meta<PasswordFieldProps> = {
   title: '部品/PasswordField',
   component: PasswordField,
-  args: { showLabel: 'Show password', autoComplete: 'current-password' },
+  args: { autoComplete: 'current-password' },
   render: (args) => (
     <FormField label="Password">{(control) => <PasswordField {...control} {...args} />}</FormField>
   ),

@@ -12,7 +12,7 @@ import type { ConfigOverrides } from './config';
 import { collectCoverage, startCoverage } from './coverage/collect';
 import type { CoverageResult } from './coverage/report';
 import { log } from './log';
-import { runStory, waitForRuntime } from './runnerPage';
+import { isHeld, runStory, waitForRuntime } from './runnerPage';
 import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
@@ -169,12 +169,9 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
+    const open = () => openView(url, browser, timeout, coverage);
     const count = Math.max(1, Math.min(maxWorkers ?? defaultWorkers(), run.length));
-    views.push(
-      ...(await Promise.all(
-        Array.from({ length: count }, () => openView(url, browser, timeout, coverage)),
-      )),
-    );
+    views.push(...(await Promise.all(Array.from({ length: count }, open))));
 
     signal?.throwIfAborted();
     onStart?.(run.length);
@@ -192,11 +189,24 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     };
     let cursor = 0;
     // Each page runs one story at a time (mocks and globals are page-wide); the pages share the queue.
-    const work = async (view: Bun.WebView): Promise<void> => {
+    const work = async (first: Bun.WebView): Promise<void> => {
+      let view = first;
       for (let i = cursor, entry = run[i]; entry !== undefined; i = cursor, entry = run[i]) {
         if (isAborted(signal)) return;
         cursor += 1;
         // oxlint-disable-next-line no-await-in-loop -- 1つのページではストーリーを順番に実行する
+        if (await isHeld(view)) {
+          // The story before hangs: only that one fails. What it covered is read at the end.
+          if (!coverage) view.close();
+          // oxlint-disable-next-line no-await-in-loop -- 同上
+          view = await open();
+          views.push(view);
+          if (isAborted(signal)) {
+            view.close(); // the others are closed already
+            return;
+          }
+        }
+        // oxlint-disable-next-line no-await-in-loop -- 同上
         let result = await runStory(view, entry, timeout, {
           visual: visualRun !== undefined,
           a11y,

@@ -1,7 +1,7 @@
 /** @jsxImportSource #jsx */
 import type { Meta, StoryObj } from '@soroe/soroe';
 
-import { Button, Log, LogName, LogText, Muted, PanelHead } from '../index';
+import { Button, Log, LogName, LogText, Muted, PanelHead } from '../soroe';
 
 /**
  * 下のパネルの中身です。上の帯（`PanelHead`）と、起きたことの一覧（`Log`）で作ります。

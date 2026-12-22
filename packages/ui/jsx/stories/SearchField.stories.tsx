@@ -14,7 +14,7 @@ import { SearchField, type SearchFieldProps } from '../index';
 const meta: Meta<SearchFieldProps> = {
   title: '部品/SearchField',
   component: SearchField,
-  args: { 'aria-label': 'Search', clearLabel: 'Clear', placeholder: 'Find components' },
+  args: { 'aria-label': 'Search', placeholder: 'Find components' },
 };
 export default meta;
 
