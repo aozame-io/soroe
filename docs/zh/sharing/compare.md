@@ -1,0 +1,54 @@
+# 比较更改前后
+
+_0.0.3 之后新增（[更新内容](../whats-new.md)）。_
+
+在设计评审中，目录可以把每个故事更改前的样子与现在的样子放在一起显示。两边都是真实的故事，而不是图片：你可以点击、输入，也可以
+调整大小。请提供更改前的同一个目录的地址，例如从 main 分支构建的目录：
+
+```ts file=soroe.config.ts
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: { url: 'https://design.example.com/main', title: 'main' },
+});
+```
+
+也可以写成 `compare: 'https://…'`；没有 `title` 时，界面显示“更改前”。之后，每个故事的工具栏中都会出现**比较更改前后**按钮。
+
+## 三种视图 {#the-three-views}
+
+- **滑块**：两个版本重叠显示。拖动分界线，或让它获得焦点后使用方向键（按住 Shift 步长更大，Home 和 End 移到两端）。点击**更改前**或
+  **更改后**，只显示该版本。
+- **并排**：每个版本都保持整个画布的宽度，并缩小到一半显示，因此响应式布局与不比较时相同。对于小组件，请放大，或选择较小的视口：
+  两个并排能放下时不会缩小。
+- **差异**：相同的部分为黑色。稍有偏移，其后的内容都会亮起，因此请用它查找更改从哪里开始，而不要用它判断更改有多大。
+
+另一个版本会得到相同的 args、全局变量（主题、语言等）、视口和缩放比例，两边也会一起滚动。在地址中加上 `compare=slider`、
+`compare=side` 或 `compare=diff` 会打开对应的视图，因此用**复制链接**就能让评审者看到与你完全相同的画面。
+
+## 用于 pull request {#for-a-pull-request}
+
+把基础分支和 pull request 构建到同一个文件夹中，并让其中一个指向另一个。`--compare` 可以在不修改配置的情况下设置地址：
+
+```sh
+bunx soroe build -o review --compare ./before
+git worktree add ../base origin/main
+(cd ../base && bun install && bunx soroe build -o "$OLDPWD/review/before")
+bunx soroe preview -o review
+```
+
+请先构建 pull request：构建会清空输出文件夹。
+
+把 `review/` 上传到任意静态托管服务即可分享。相对地址以目录自身的页面为起点。
+
+要了解**哪些**故事发生了变化，请运行
+[与基础分支比较的视觉测试](../writing-tests/visual-testing.md#comparing-against-the-base-branch-instead)。
+
+## 限制 {#limits}
+
+- 与[组合](./composition.md)一样，另一个目录必须允许对其 `index.json` 的跨源请求。Soroe 开发服务器和 `soroe preview` 都允许。
+- 如果另一个目录中没有某个故事（新增或已重命名），界面会给出提示，并只显示当前版本。组合目录中的故事和文档页不能比较。
+- 无法写入地址的 args（例如函数）在另一个版本中保持其原有的值。
+- 一起滚动需要两边都使用此版本的 Soroe。与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
+
+<!-- translated from: 111ab6ed1376 -->

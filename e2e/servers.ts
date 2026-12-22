@@ -27,11 +27,13 @@ export function urlOf(catalog: Catalog, mode: Mode): string {
 export function commandOf(catalog: Catalog, mode: Mode): string {
   const { cwd, port } = SERVERS[catalog];
   const cli = 'bun src/cli.ts';
+  // 見比べる画面（compare.spec.ts）のために、自分自身を「変更前」のカタログにする
+  const compare = catalog === 'react' ? ' --compare .' : '';
   if (mode === 'dev') {
     const copy = catalog === 'hmr' ? 'rm -rf e2e/.hmr && cp -R e2e/fixtures/hmr e2e/.hmr && ' : '';
-    return `${copy}exec ${cli} dev --cwd ${cwd} -p ${String(port.dev)}`;
+    return `${copy}exec ${cli} dev --cwd ${cwd} -p ${String(port.dev)}${compare}`;
   }
   // 出力先は例の中（catalog-static）を避け、E2E 専用の e2e/.out/<例> にする
   const out = `e2e/.out/${catalog}`;
-  return `${cli} build --cwd ${cwd} -o "$PWD/${out}" && exec ${cli} preview --cwd ${cwd} -o "$PWD/${out}" -p ${String(port.build)}`;
+  return `${cli} build --cwd ${cwd} -o "$PWD/${out}"${compare} && exec ${cli} preview --cwd ${cwd} -o "$PWD/${out}" -p ${String(port.build)}`;
 }

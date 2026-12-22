@@ -5,6 +5,7 @@ import { mustFind } from './dom';
 import { shortcutLabel } from './shortcuts';
 import { previewSrc } from './urlParams';
 
+import c from './compare.module.css';
 import s from './shell.module.css';
 import side from './sidebar.module.css';
 
@@ -38,7 +39,10 @@ export const iframe = h('iframe', {
   class: s['iframe'],
   src: previewSrc(location.search),
 });
-export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe);
+/** Over the canvas while comparing: the story before the change, and the slider (./compare.ts). */
+export const compareLayer = h('div', { class: c['layer'], hidden: true });
+export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: true });
+export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe, compareLayer);
 export const canvas = h('div', { class: s['canvas'] }, frameWrap);
 export const banner = h('div', { class: s['banner'], hidden: true });
 export const toolbar = h('div', { class: s['toolbar'], role: 'toolbar' });
@@ -72,7 +76,7 @@ export const main = h(
   'main',
   { class: s['main'] },
   toolbar,
-  h('div', { class: s['canvas-area'] }, canvas, banner),
+  h('div', { class: s['canvas-area'] }, compareBar, canvas, banner),
   resizer,
   panel,
 );
@@ -108,6 +112,7 @@ export function labelUi(): void {
   search.ariaLabel = t('Search stories');
   sidebarBody.ariaLabel = t('Stories');
   iframe.title = t('Story preview');
+  compareBar.ariaLabel = t('Compare before and after');
   resizer.title = t('Drag to resize');
   sidebarResizer.title = t('Drag or use ← → to resize');
   sidebarResizer.ariaLabel = t('Sidebar resize handle');

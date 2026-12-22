@@ -22,6 +22,7 @@ import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, fetchIndex } from './loader';
 import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty } from './recorder';
+import { shareScroll } from './scroll';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -80,6 +81,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   // Addon annotations come first, so the user's preview can override them and its decorators wrap theirs.
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
+  if (embedded) shareScroll(globalThis.parent);
   const recorder = createRecorder();
   // What the page holds before any story: anything a story adds to <body> later counts as its output.
   const initialBody = new Set(document.body.children);

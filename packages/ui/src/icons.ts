@@ -17,6 +17,7 @@ const ICONS = {
   expand: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
   panel: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M2 10h12"/>',
   panelRight: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M10 2v12"/>',
+  compare: '<path d="M8 1.5v13M6 3H2.5v10H6M10 3h3.5v10H10"/><path d="M4 8h1M11 8h1"/>',
   sidebar: '<rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 2v12"/>',
   rotate:
     '<rect x="4" y="2" width="8" height="12" rx="1"/><path d="M1.5 8a6.5 6.5 0 0 0 2.5 5M14.5 8A6.5 6.5 0 0 0 12 3"/>',

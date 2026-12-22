@@ -12,6 +12,7 @@ import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
 import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
+import { renderCompare } from './compare';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
 import { handleShortcut, installKeyboard } from './keyboard';
@@ -142,10 +143,14 @@ const app: App = {
   },
   renderPanel: () => {
     renderPanel(app);
+    renderCompare(app); // the args it shows may have changed
     const ref = refEntryOf(state.selectedId);
     if (ref !== undefined) renderRefPanel(ref);
   },
-  renderToolbar: () => renderToolbar(app),
+  renderToolbar: () => {
+    renderToolbar(app);
+    renderCompare(app);
+  },
   context: managerContext,
 };
 
