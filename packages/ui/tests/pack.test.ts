@@ -76,6 +76,27 @@ test('the types fit Preact and hono/jsx too', async () => {
   expect(exitCode, stdout.toString()).toBe(0);
 }, 30_000);
 
+test('a bundler takes the same files for the page and for the server, except for hono', async () => {
+  const root = join(app, 'node_modules/@soroe/ui');
+  const { exports } = (await Bun.file(join(root, 'package.json')).json()) as {
+    exports: Record<string, Record<string, string>>;
+  };
+  // Next.js draws on a server with `node` and `module`: with other files than in the browser, the app
+  // and the provider would have two contexts, and the server would draw the default language
+  const resolve = (framework: string, ...conditions: string[]): string | undefined =>
+    Object.entries(exports[`./${framework}`] ?? {}).find(([name]) =>
+      conditions.includes(name),
+    )?.[1];
+  for (const framework of ['react', 'preact']) {
+    expect(resolve(framework, 'node', 'module')).toBe(resolve(framework, 'browser', 'module'));
+    expect(resolve(framework, 'node')).toBe(`./${framework}.server.js`);
+  }
+  expect(resolve('hono', 'node', 'module')).toBe('./hono.server.js');
+  // A server component hands `ja` to the provider: it has functions, so only a reference can go
+  expect(await Bun.file(join(root, 'react/words.js')).text()).toStartWith("'use client';");
+  expect(await Bun.file(join(root, 'react/dates.js')).text()).not.toContain('use client');
+});
+
 test('a component brings its own styles, and not those of the others', async () => {
   const entry = join(app, 'one.ts');
   await Bun.write(entry, "import { Button } from '@soroe/ui/react';\nconsole.log(Button);\n");

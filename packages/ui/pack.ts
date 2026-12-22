@@ -59,21 +59,25 @@ const since = (framework: Framework): string =>
   `>=${own.devDependencies[framework].split('.')[0] ?? ''}`;
 
 /**
- * Which script runs where (`exports` conditions, the first that fits). A bundler for the browser takes
- * the components that import their CSS; what runs a server without one takes the single file. React's
- * server components come first: their bundler also says `node`, and it needs to see the CSS.
+ * Which script runs where (`exports` conditions, the first that fits). A bundler takes the components
+ * that import their CSS, also for the HTML it draws on a server: Next.js mixes what a server component
+ * imports with what a client component imports, and two copies would not share the provider. What runs a
+ * server without a bundler takes the single file. For hono/jsx a server comes first, bundled or not,
+ * because its provider has to bring the styles.
  */
 const entry = (framework: Framework): Record<string, string> => {
   const styled = `./${framework}/index.js`;
   const server = `./${framework}.server.js`;
+  const bundled = { module: styled };
   return {
     types: `./${framework}.d.ts`,
     ...(framework === 'react' ? { 'react-server': styled } : {}),
+    ...(framework === 'hono' ? {} : bundled),
     ...Object.fromEntries(
       ['workerd', 'worker', 'edge-light', 'deno', 'bun', 'node'].map((name) => [name, server]),
     ),
     browser: styled,
-    module: styled,
+    ...bundled,
     default: server,
   };
 };

@@ -92,7 +92,7 @@ import { ja, UiProvider } from '@soroe/ui/react';
 </UiProvider>;
 ```
 
-中から変えるときは `useUi()` の `setLocale` と `setTheme` を呼びます。Next.js のサーバーコンポーネントからも読めるように、`react.js` には `'use client'` が付いています。
+中から変えるときは `useUi()` の `setLocale` と `setTheme` を呼びます。React では部品のファイルに `'use client'` が付いているので、Next.js のサーバーコンポーネントからも使えます。
 動く見本は `packages/ui/tests/fixtures/reactApp` にあります。Preact は `@soroe/ui/preact`、
 hono/jsx は `@soroe/ui/hono` です。
 
