@@ -107,7 +107,7 @@ export type FullStatusStore = StatusStore & {
 };
 
 /** Where a change came from: another side's copy of the store, or `undefined` for this one. */
-export type StatusSource = 'preview' | 'manager' | 'server' | undefined;
+type StatusSource = 'preview' | 'manager' | 'server' | undefined;
 
 type StateListener = (
   state: StatusesByStoryIdAndTypeId,

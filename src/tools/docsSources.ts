@@ -22,7 +22,7 @@ export type DocsSource = {
 };
 
 /** A composed catalog behind a login: only its own MCP endpoint can be asked. */
-export class PrivateSourceError extends Error {
+class PrivateSourceError extends Error {
   readonly endpoint: string;
   constructor(ref: Ref) {
     const endpoint = `${ref.url}/mcp`;

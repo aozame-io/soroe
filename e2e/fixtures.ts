@@ -68,10 +68,12 @@ export class CatalogPage {
   private async expandPath(level: Locator, [part, ...rest]: string[]): Promise<void> {
     if (part === undefined) return;
     const branch = level.locator(':scope > li[role="treeitem"]').filter({
-      has: this.page.locator(':scope > .soroe-node', { hasText: new RegExp(`^${part}$`, 'u') }),
+      has: this.page.locator(':scope > .soroe-row > .soroe-node', {
+        hasText: new RegExp(`^${part}$`, 'u'),
+      }),
     });
     if ((await branch.getAttribute('aria-expanded')) === 'false') {
-      await branch.locator(':scope > .soroe-node').click();
+      await branch.locator(':scope > .soroe-row > .soroe-node').click();
     }
     await this.expandPath(branch.locator(':scope > ul'), rest);
   }

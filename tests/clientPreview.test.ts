@@ -402,7 +402,7 @@ describe('preview runtime', () => {
   test('docs pages: generated, standalone markdown, and docs view mode of a story', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'button--docs', viewMode: 'docs' });
-    await flush(50);
+    await waitFor(() => posted('docsRendered').length === 1);
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.hidden).toBe(false);
     expect(root().hidden).toBe(true);
@@ -415,8 +415,7 @@ describe('preview runtime', () => {
 
     // Globals re-render the whole docs page.
     deliver({ type: 'setGlobals', globals: { grid: true } });
-    await flush(50);
-    expect(posted('docsRendered')).toHaveLength(2);
+    await waitFor(() => posted('docsRendered').length === 2);
 
     // "Open ↗" asks the manager to navigate.
     (docs.querySelector('.soroe-docs-open') as HTMLElement).click();
