@@ -32,7 +32,7 @@ catches a renderer that silently draws nothing. Tag a story that is empty on pur
 
 ## The testing widget
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
+_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
 
 In the dev server, the widget at the bottom of the sidebar runs your tests without leaving the
 catalog. It works like the one of Storybook's Vitest addon, but needs no Vitest and no setup: it
