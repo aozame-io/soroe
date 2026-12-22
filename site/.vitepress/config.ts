@@ -43,8 +43,6 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
   ];
 };
 
-const editLink = `${REPO}/edit/main/docs/:path`;
-
 async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
   const entries = Object.entries(LOCALES).map(async ([code, locale]) => {
     const readme = await readFile(resolve(docs, code, 'README.md'), 'utf8');
@@ -52,7 +50,6 @@ async function translated(): Promise<LocaleConfig<DefaultTheme.Config>> {
       ...locale.theme,
       nav: nav(locale, code),
       sidebar: sidebarFromReadme(readme, code),
-      editLink: { ...locale.theme.editLink, pattern: editLink },
     };
     const { label, lang, description } = locale;
     return [code, { label, lang, description, themeConfig }] as const;
@@ -162,7 +159,6 @@ export default defineConfig<ThemeConfig>({
       { icon: 'github', link: REPO },
       { icon: 'npm', link: 'https://www.npmjs.com/package/@soroe/soroe' },
     ],
-    editLink: { pattern: editLink, text: 'Edit this page on GitHub' },
     footer: {
       message:
         'Released under the MIT License. Not affiliated with or endorsed by Storybook or Bun.',
