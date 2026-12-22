@@ -11,8 +11,8 @@ function open(from: Element): void {
     },
     textField({ 'aria-label': 'Story export name', placeholder: 'Story export name' }),
     dialogActions(
-      button({ label: 'Cancel', onClick: () => el.close() }),
-      button({ label: 'Create', onClick: () => el.close() }),
+      button({ onClick: () => el.close() }, 'Cancel'),
+      button({ onClick: () => el.close() }, 'Create'),
     ),
   );
   // A dialog is added to <body>, outside the story's theme
@@ -33,7 +33,7 @@ export default meta;
 
 export const Default: StoryObj = {
   render: () => {
-    const opener = button({ label: 'Create new story', onClick: () => open(opener) });
+    const opener = button({ onClick: () => open(opener) }, 'Create new story');
     return opener;
   },
   play: async ({ canvas, userEvent }) => {

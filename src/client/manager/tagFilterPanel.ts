@@ -4,10 +4,11 @@
  * its checkbox or excluded with "Exclude"; "Select all" / "Clear filters", and "Reset filters"
  * back to the config's default selection.
  */
+import { button, h, icon, iconButton, menuAnchor, menuBody, muted, setToolActive, tool } from '#ui';
+
 import type { IndexEntry } from '../../types';
 import { t, tNodes } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { state } from './state';
 import { statusFilterItems } from './statusApi';
 import { toStatusSelection, type StatusSelection } from './statuses';
@@ -22,6 +23,8 @@ import {
 } from './tagFilter';
 import { searchRow } from './ui';
 import { syncUrl } from './url';
+
+import s from './tagFilter.module.css';
 
 type Item = { id: string; type: 'built-in' | 'tag' | 'status'; title: string; count: number };
 type Selection = { included: string[]; excluded: string[] };
@@ -79,11 +82,11 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
   const filter = isExcluded ? t('exclude {title}', { title }) : title;
   return h(
     'div',
-    { class: `soroe-filter-item ${isExcluded ? 'is-excluded' : ''}` },
+    { class: s['filter-item'] },
     h(
       'label',
       {
-        class: 'soroe-filter-label',
+        class: s['filter-label'],
         title: t(
           isIncluded || isExcluded ? 'Remove {kind} filter: {title}' : 'Add {kind} filter: {title}',
           { kind, title },
@@ -102,18 +105,13 @@ function itemRow(it: Item, selection: Selection, change: (next: Selection) => vo
           );
         },
       }),
-      h(
-        'span',
-        null,
-        it.title,
-        isExcluded ? h('span', { class: 'soroe-muted' }, ` ${t('(excluded)')}`) : null,
-      ),
+      h('span', null, it.title, isExcluded ? muted(` ${t('(excluded)')}`) : null),
     ),
-    h(isExcluded ? 's' : 'span', { class: 'soroe-filter-count' }, String(it.count)),
+    h(isExcluded ? 's' : 'span', { class: s['filter-count'] }, String(it.count)),
     h(
       'button',
       {
-        class: 'soroe-filter-invert',
+        class: s['filter-invert'],
         'aria-label': t(isExcluded ? 'Include {kind}: {title}' : 'Exclude {kind}: {title}', {
           kind,
           title,
@@ -142,7 +140,7 @@ function panelContent(
     return [
       h(
         'p',
-        { class: 'soroe-filter-empty' },
+        { class: s['filter-empty'] },
         tNodes('No tags yet. Add {tags} to stories to filter them here.', {
           tags: h('code', null, 'tags'),
         }),
@@ -153,21 +151,17 @@ function panelContent(
   const hasDefaults = defaults.included.length + defaults.excluded.length > 0;
   const head = h(
     'div',
-    { class: 'soroe-filter-head' },
+    { class: s['filter-head'] },
     active() === 0
-      ? h(
-          'button',
+      ? button(
           {
-            class: 'soroe-btn',
             id: 'select-all',
             onClick: () => change({ included: tagItems.map((i) => i.id), excluded: [] }),
           },
           t('Select all'),
         )
-      : h(
-          'button',
+      : button(
           {
-            class: 'soroe-btn',
             id: 'deselect-all',
             onClick: () => {
               changeStatuses({ included: [], excluded: [] });
@@ -177,18 +171,12 @@ function panelContent(
           t('Clear filters'),
         ),
     hasDefaults
-      ? h(
-          'button',
-          {
-            class: 'soroe-icon-btn',
-            id: 'reset-filters',
-            'aria-label': t('Reset filters'),
-            title: t('Reset to default selection'),
-            disabled: same(state.tagFilters, defaults),
-            onClick: () => change(defaults),
-          },
-          icon('reset', 16),
-        )
+      ? iconButton('reset', t('Reset filters'), {
+          id: 'reset-filters',
+          title: t('Reset to default selection'),
+          disabled: same(state.tagFilters, defaults),
+          onClick: () => change(defaults),
+        })
       : null,
   );
   const group = (type: Item['type']): HTMLElement | null => {
@@ -197,7 +185,7 @@ function panelContent(
       ? null
       : h(
           'div',
-          { class: 'soroe-filter-group' },
+          { class: s['filter-group'] },
           list.map((i) =>
             i.type === 'status'
               ? itemRow(i, state.statusFilters, (next) => {
@@ -212,27 +200,23 @@ function panelContent(
 
 /** Adds the button; returns a function that redraws it after the selection or index changed. */
 export function installTagFilter(app: App): () => void {
-  const body = h('div', {
-    class: 'soroe-menu-body soroe-filter-panel',
+  const body = menuBody({
+    class: s['filter-panel'],
     role: 'dialog',
     'aria-label': t('Tag filters'),
     hidden: true,
   });
-  const button = h(
-    'button',
-    { class: 'soroe-tool soroe-filter-button', 'aria-expanded': 'false' },
-    icon('filter'),
-  );
-  const wrap = h('div', { class: 'soroe-menu soroe-filter' }, button, body);
+  const toggle = tool({ 'aria-expanded': 'false' }, icon('filter', 'l'));
+  const wrap = menuAnchor({ class: s['filter'] }, toggle, body);
   const render = (): void => {
     const n = active();
     const label =
       n === 0
         ? t('Tag filters')
         : t(n === 1 ? '{n} active tag filter' : '{n} active tag filters', { n });
-    button.setAttribute('aria-label', label);
-    button.title = label;
-    button.classList.toggle('is-active', n > 0);
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    setToolActive(toggle, n > 0);
     if (body.hidden === false) body.replaceChildren(...panelContent(change, changeStatuses));
   };
   const change = (next: TagSelection): void => {
@@ -249,14 +233,14 @@ export function installTagFilter(app: App): () => void {
   };
   const close = (): void => {
     body.hidden = true;
-    button.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-expanded', 'false');
   };
-  button.addEventListener('click', () => {
+  toggle.addEventListener('click', () => {
     if (body.hidden === false) {
       close();
     } else {
       body.hidden = false;
-      button.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-expanded', 'true');
       render();
     }
   });

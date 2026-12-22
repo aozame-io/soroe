@@ -3,12 +3,13 @@
  * shows a "Sign in" button, which opens that page in a window of its own. When the window closes,
  * the catalog is loaded again (Storybook reloads the whole page).
  */
-import { t } from '../i18n';
-import { h, icon } from './dom';
+import { button, h, icon } from '#ui';
 
-import './refLogin.css';
+import { t } from '../i18n';
 import { refLogins } from './refs';
 import { notify } from './ui';
+
+import s from './refLogin.module.css';
 
 const LOCK = {
   svg: '<rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/>',
@@ -34,15 +35,10 @@ export function refLoginBlocks(onSignedIn: () => void): HTMLElement[] {
   return refLogins().map(({ ref, loginUrl }) =>
     h(
       'section',
-      { class: 'soroe-ref-login', 'aria-label': ref.title },
+      { class: s['ref-login'], 'aria-label': ref.title },
       h('h3', null, ref.title),
       h('p', null, t('Sign in to browse this catalog.')),
-      h(
-        'button',
-        { class: 'soroe-btn', onClick: () => signIn(ref.id, loginUrl, onSignedIn) },
-        icon(LOCK, 16),
-        t('Sign in'),
-      ),
+      button({ onClick: () => signIn(ref.id, loginUrl, onSignedIn) }, icon(LOCK), t('Sign in')),
     ),
   );
 }

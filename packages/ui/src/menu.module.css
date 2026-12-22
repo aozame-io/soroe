@@ -19,7 +19,10 @@
   display: grid;
   gap: var(--soroe-space-2xs);
   min-width: 180px;
+  max-height: calc(100dvh - 100px); /* a menu longer than a low window scrolls */
   padding: var(--soroe-space-s);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--soroe-text);
   background: var(--soroe-surface);
   border: 1px solid var(--soroe-border);
@@ -64,7 +67,7 @@
 
 .menu-check {
   display: inline-flex;
-  width: var(--soroe-icon-s);
+  width: var(--soroe-icon-m);
   color: var(--soroe-accent);
 }
 

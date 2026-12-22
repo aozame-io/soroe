@@ -4,6 +4,8 @@
  * matches, and the calls and results of route actions and loaders. The tab title counts them,
  * Clear empties the log, and selecting another story starts a new one.
  */
+import { button, empty, log, logName, muted, panelHead } from '#ui';
+
 import { t, tNodes } from '../../client/i18n';
 import { STORY_CHANGED } from '../../coreEvents';
 import { isRecord } from '../../guards';
@@ -43,11 +45,11 @@ function eventItem(event: LoggedEvent): HTMLElement {
     { 'data-event': event.type },
     h(
       'details',
-      { class: 'soroe-action-args' },
+      null,
       h(
         'summary',
         null,
-        h('span', { class: 'soroe-action-name' }, labels()[event.type] ?? event.type),
+        logName(labels()[event.type] ?? event.type),
         ' ',
         h('code', null, preview),
       ),
@@ -64,14 +66,8 @@ function RouterPanel(api: API): HTMLElement {
   };
   const list =
     events.length > 0
-      ? h(
-          'ol',
-          { class: 'soroe-action-list' },
-          events.map((e) => eventItem(e)),
-        )
-      : h(
-          'div',
-          { class: 'soroe-empty' },
+      ? log(events.map((e) => eventItem(e)))
+      : empty(
           tNodes(
             'No router events yet. Wrap the story with {withRouter} to log its navigations, route matches, actions and loaders here.',
             { withRouter: h('code', null, 'withRouter') },
@@ -79,12 +75,10 @@ function RouterPanel(api: API): HTMLElement {
         );
   return h(
     'div',
-    { class: 'soroe-actions' },
-    h(
-      'div',
-      { class: 'soroe-actions-head' },
-      h('span', { class: 'soroe-muted' }, t('{n} events', { n: events.length })),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 16), t('Clear')),
+    null,
+    panelHead(
+      muted(t('{n} events', { n: events.length })),
+      button({ onClick: clear }, icon('clear'), t('Clear')),
     ),
     list,
   );

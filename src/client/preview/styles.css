@@ -1,3 +1,6 @@
+/* not tokens/scheme.css: the page is the project's, its color scheme too */
+@import url("../../../packages/ui/src/tokens/base.css");
+@import url("../../../packages/ui/src/tokens/purpose.css");
 @import url("../controls.css");
 
 /*
@@ -277,14 +280,17 @@ body.soroe-grid {
   overflow-x: auto;
   font-size: 14px;
 
-  --surface: var(--docs-content-bg);
-  --surface-2: var(--docs-hover-bg);
-  --border: var(--docs-border);
-  --muted: var(--docs-muted);
-  --accent: var(--docs-accent);
-  --accent-soft: color-mix(in srgb, var(--docs-accent) 20%, transparent);
-  --danger: #d6334b;
-  --mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
+  --soroe-surface: var(--docs-content-bg);
+  --soroe-surface-hover: var(--docs-hover-bg);
+  --soroe-border: var(--docs-border);
+  --soroe-text-muted: var(--docs-muted);
+  --soroe-accent: var(--docs-accent);
+  --soroe-accent-soft: color-mix(in srgb, var(--docs-accent) 20%, transparent);
+  --soroe-switch-off: var(--docs-border);
+  --soroe-switch-on: var(--docs-accent);
+  --soroe-input-bg: var(--docs-content-bg);
+  --soroe-input-border: var(--docs-border);
+  --soroe-input-text: var(--docs-text);
 }
 
 .soroe-docs-controls :is(input, select, textarea) {

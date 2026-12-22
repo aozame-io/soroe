@@ -3,13 +3,16 @@
  * interactions, coverage and accessibility. In the widget at the bottom of the sidebar for all
  * stories, and in the ⋯ menu of a sidebar row for the stories in it, as in Storybook's Vitest addon.
  */
+import { cx, h, icon, tool } from '#ui';
+
 import { A11Y_TYPE_ID, COMPONENT_TEST_TYPE_ID, type TestWidgetState } from '../../testWidget/state';
 import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { feature } from './state';
 import { coverageResult, results, type TestScope } from './testResults';
 import { command, testState } from './testState';
+
+import css from './testWidget.module.css';
 
 /** "2 minutes ago", as Storybook words it. */
 export function relativeTime(ms: number): string {
@@ -44,7 +47,7 @@ function checkbox(
 ): HTMLElement {
   return h(
     'label',
-    { class: 'soroe-test-check' },
+    { class: css['test-check'] },
     h('input', {
       type: 'checkbox',
       'data-key': o.key,
@@ -58,10 +61,9 @@ function checkbox(
 
 function runButton(s: TestWidgetState, scope: TestScope | undefined): HTMLElement {
   if (s.status !== 'running')
-    return h(
-      'button',
+    return tool(
       {
-        class: 'soroe-tool',
+        class: css['small-tool'],
         'data-key': 'run',
         title: t('Start test run'),
         'aria-label': t('Start test run'),
@@ -72,14 +74,13 @@ function runButton(s: TestWidgetState, scope: TestScope | undefined): HTMLElemen
             storyIds: scope?.storyIds,
           }),
       },
-      icon('play', 16),
+      icon('play'),
     );
   const done = s.run.success + s.run.error;
   const label = t(s.cancelling ? 'Stopping the test run…' : 'Stop test run');
-  return h(
-    'button',
+  return tool(
     {
-      class: 'soroe-tool soroe-test-stop',
+      class: cx(css['small-tool'], css['test-stop']),
       'data-key': 'run',
       title: label,
       'aria-label': label,
@@ -88,7 +89,7 @@ function runButton(s: TestWidgetState, scope: TestScope | undefined): HTMLElemen
       style: `--percentage: ${String(Math.round((done / Math.max(1, s.run.total ?? 1)) * 100))}%`,
       onClick: () => command({ action: 'cancel' }),
     },
-    icon('stop', 16),
+    icon('stop'),
   );
 }
 
@@ -96,10 +97,9 @@ function watchButton(s: TestWidgetState): HTMLElement {
   const running = s.status === 'running';
   const on = s.watching ? t('Watch mode is enabled') : t('Watch mode is disabled');
   const title = running ? t('Watch mode unavailable while running') : on;
-  return h(
-    'button',
+  return tool(
     {
-      class: `soroe-tool${s.watching ? ' is-active' : ''}`,
+      class: css['small-tool'],
       'data-key': 'watch',
       title,
       'aria-label': t('Watch mode'),
@@ -107,12 +107,12 @@ function watchButton(s: TestWidgetState): HTMLElement {
       disabled: running,
       onClick: () => command({ action: 'watch', to: !s.watching }),
     },
-    icon('eye', 16),
+    icon('eye'),
   );
 }
 
 const row = (left: Node | string, right: HTMLElement): HTMLElement =>
-  h('div', { class: 'soroe-test-line' }, left, right);
+  h('div', { class: css['test-line'] }, left, right);
 
 /** Everything as it is now; drawn again on every change (`replaceKeepingFocus`). */
 export function testView(
@@ -128,28 +128,32 @@ export function testView(
   return [
     h(
       'div',
-      { class: 'soroe-test-head' },
+      { class: css['test-head'] },
       h(
         'div',
-        { class: 'soroe-test-info' },
+        { class: css['test-info'] },
         h(
           'div',
-          { class: crashed ? 'soroe-test-title is-crashed' : 'soroe-test-title' },
+          { class: cx(css['test-title'], crashed && css['is-crashed']) },
           t(crashed ? 'Component tests did not complete' : 'Run component tests'),
         ),
         o.settingsUpdated === true
-          ? h('div', { class: 'soroe-test-description is-updated' }, t('Settings updated'))
+          ? h(
+              'div',
+              { class: cx(css['test-description'], css['is-updated']) },
+              t('Settings updated'),
+            )
           : crashed
             ? h(
                 'button',
                 {
-                  class: 'soroe-test-description soroe-test-link',
+                  class: cx(css['test-description'], css['test-link']),
                   'data-key': 'error',
                   onClick: o.showError,
                 },
                 t('View full error'),
               )
-            : h('div', { class: 'soroe-test-description' }, description(s, scope)),
+            : h('div', { class: css['test-description'] }, description(s, scope)),
       ),
       scope === undefined ? watchButton(s) : null,
       runButton(s, scope),

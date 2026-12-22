@@ -1,0 +1,31 @@
+/* Storybook React addons (managerMode: 'react'): their buttons may hold an icon and a label. */
+.react-addon {
+  display: contents;
+}
+
+.addon-tool {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  width: auto;
+  min-width: 30px;
+  padding: 0 var(--soroe-space-m);
+  white-space: nowrap;
+}
+
+.addon-panel,
+.scroll {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+
+.spaced {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.link {
+  color: var(--soroe-accent);
+}

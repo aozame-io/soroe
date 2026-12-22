@@ -1,3 +1,7 @@
+import { h } from '#ui/dom';
+import { empty } from '#ui/feedback';
+import { icon } from '#ui/icons';
+
 /** The controls table (the Controls panel, `<Controls>` on docs pages): one row per arg, grouped by `table.category`. */
 import {
   type ArgTypesSort,
@@ -11,7 +15,6 @@ import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes } from '../i18n';
 import { controlFor } from './controlInputs';
-import { h, icon } from './dom';
 
 export type ControlsProps = {
   /** `parameters.controls`: `expanded`, `sort` and `presetColors` are read here. */
@@ -150,9 +153,7 @@ function withPresetColors(at: ArgType, presetColors: ControlConfig['presetColors
 export function renderControls(p: ControlsProps): HTMLElement {
   const rows = visibleRows(p);
   if (rows.length === 0) {
-    return h(
-      'div',
-      { class: 'soroe-empty' },
+    return empty(
       tNodes('This story has no args. Add {args} to get interactive controls.', {
         args: h('code', null, 'args'),
       }),

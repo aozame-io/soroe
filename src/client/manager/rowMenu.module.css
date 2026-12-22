@@ -1,0 +1,19 @@
+.row-menu {
+  position: fixed;
+  z-index: var(--soroe-layer-popup);
+  width: max-content;
+}
+
+/* in the ⋯ menu of a sidebar row */
+.test-section {
+  min-width: 240px;
+  padding-bottom: var(--soroe-space-xs);
+  margin-bottom: var(--soroe-space-xs);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.test-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}

@@ -1,3 +1,5 @@
+import { h } from '#ui';
+
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { stringArray } from '../../guards';
@@ -11,7 +13,6 @@ import type { App } from './app';
 import { loadChanges, onChangesMessage, renderChangesButton } from './changes';
 import { managerContext } from './context';
 import { connectDevServer } from './devServer';
-import { h } from './dom';
 import { handleShortcut, installKeyboard } from './keyboard';
 import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layout';
 import { uiLocale } from './locale';
@@ -50,6 +51,8 @@ import { renderToolbar } from './toolbar';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
 import { layoutParams } from './urlParams';
+
+import row from './tree.module.css';
 
 function resetStoryState(): void {
   urlArgsApplied();
@@ -96,7 +99,7 @@ const app: App = {
     app.renderSidebar();
     app.renderPanel();
     requestAnimationFrame(() =>
-      sidebarBody.querySelector('.is-selected')?.scrollIntoView({ block: 'nearest' }),
+      sidebarBody.querySelector(`.${row['is-selected']}`)?.scrollIntoView({ block: 'nearest' }),
     );
   },
   setGlobals: (patch: Globals) => {

@@ -1,0 +1,289 @@
+/* The testing widget at the bottom of the sidebar (./testWidget.ts, ./testView.ts) */
+.test-wrapper {
+  flex: none;
+  margin: 0 var(--soroe-space-m) var(--soroe-space-m);
+}
+
+.test-widget {
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  transition: border-color var(--soroe-motion-slow);
+}
+
+.test-widget.is-running {
+  border-color: var(--soroe-accent);
+  animation: test-glow var(--soroe-motion-loop) ease-in-out infinite;
+}
+
+.test-widget.is-positive {
+  border-color: var(--soroe-success);
+}
+
+.test-widget.is-negative {
+  border-color: var(--soroe-danger);
+}
+
+@keyframes test-glow {
+  50% {
+    border-color: var(--soroe-border);
+  }
+}
+
+.test-bar {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding: var(--soroe-space-xs);
+}
+
+.small-tool {
+  width: 28px;
+  height: 28px;
+}
+
+.test-run,
+.test-count {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--soroe-space-m);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+/* with large counts in a narrow sidebar, the label gives way */
+.test-run {
+  min-width: 28px;
+  overflow: hidden;
+}
+
+.test-run > svg,
+.test-count {
+  flex: none;
+}
+
+.test-count {
+  gap: var(--soroe-space-xs);
+  padding: 0 var(--soroe-space-s);
+}
+
+.test-count.is-error {
+  color: var(--soroe-danger);
+}
+
+.test-count.is-warning {
+  color: var(--soroe-warning);
+}
+
+.test-run:hover,
+.test-count:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.test-count.is-active {
+  background: var(--soroe-accent-soft);
+}
+
+.test-run:disabled {
+  cursor: default;
+  background: none;
+  opacity: 0.6;
+}
+
+.collapse > svg {
+  transition: rotate var(--soroe-motion-slow);
+}
+
+.collapse.is-open > svg {
+  rotate: 180deg;
+}
+
+.test-details {
+  padding: var(--soroe-space-xs);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.test-head {
+  display: flex;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) 0 var(--soroe-space-s) var(--soroe-space-m);
+}
+
+.test-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.test-title {
+  font-size: var(--soroe-text-s);
+}
+
+.test-title.is-crashed {
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-danger);
+}
+
+.test-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.test-description.is-updated {
+  color: var(--soroe-success);
+}
+
+.test-link {
+  padding: 0;
+  font-family: inherit;
+  color: var(--soroe-accent);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.test-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding-left: var(--soroe-space-m);
+  font-size: var(--soroe-text-s);
+}
+
+.test-check {
+  display: flex;
+  flex: 1;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.test-check input {
+  margin: 0;
+  accent-color: var(--soroe-accent);
+}
+
+.test-result {
+  display: inline-flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--soroe-space-m);
+  font: inherit;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.test-result:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.test-result:disabled,
+.test-result.is-off {
+  cursor: default;
+  background: none;
+}
+
+.test-dot {
+  --dot: var(--soroe-text-muted);
+
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: var(--soroe-space-xs);
+  background: var(--dot);
+  border-radius: var(--soroe-radius-full);
+}
+
+.test-dot.is-positive {
+  --dot: var(--soroe-success);
+}
+
+.test-dot.is-warning {
+  --dot: var(--soroe-warning);
+}
+
+.test-dot.is-negative {
+  --dot: var(--soroe-danger);
+}
+
+.test-dot.is-critical {
+  --dot: var(--soroe-text);
+}
+
+.test-dot.is-pie {
+  width: 12px;
+  height: 12px;
+  margin: 1px;
+  background: conic-gradient(
+    var(--dot) var(--percentage),
+    color-mix(in srgb, var(--dot) 30%, transparent) 0
+  );
+}
+
+.test-dot.is-running {
+  animation: test-pulse var(--soroe-motion-loop) ease-in-out infinite;
+}
+
+@keyframes test-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* the progress is a ring around the stop icon */
+.test-stop {
+  position: relative;
+}
+
+.test-stop::before {
+  position: absolute;
+  inset: 3px;
+  content: "";
+  background: conic-gradient(var(--soroe-accent) var(--percentage), var(--soroe-border) 0);
+  border-radius: var(--soroe-radius-full);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), var(--soroe-text) 0);
+}
+
+.test-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.test-error {
+  max-height: 60vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-widget.is-running,
+  .test-dot.is-running {
+    animation: none;
+  }
+}

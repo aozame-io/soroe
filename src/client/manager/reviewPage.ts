@@ -2,10 +2,13 @@
  * The review page (`?path=/review/`): the review's title and summary, its groups of stories as
  * live previews, and banners for a newer review and for files changed since this one was made.
  */
+import { button, cx, h, hasClass, icon, toggleClass, tool } from '#ui';
+
 import type { IndexEntry, StoryIndex } from '../../types';
 import { t } from '../i18n';
-import { h, icon } from './dom';
 import { copy } from './ui';
+
+import s from './review.module.css';
 
 type Collection = { title: string; rationale: string; storyIds: string[] };
 
@@ -65,18 +68,18 @@ function card(entry: IndexEntry | undefined, id: string, onOpen: () => void): HT
   const label = entry === undefined ? id : `${component} / ${entry.name}`;
   return h(
     'div',
-    { class: 'soroe-review-cell' },
+    { class: s['review-cell'] },
     h(
       'button',
       {
-        class: 'soroe-review-card',
+        class: s['review-card'],
         title: t('Review story {name}', { name: label }),
         'aria-label': t('Review story {name}', { name: label }),
         onClick: onOpen,
       },
       h(
         'span',
-        { class: 'soroe-review-frame' },
+        { class: s['review-frame'] },
         h('iframe', {
           src: `iframe.html?id=${encodeURIComponent(id)}&viewMode=story`,
           title: label,
@@ -85,12 +88,7 @@ function card(entry: IndexEntry | undefined, id: string, onOpen: () => void): HT
         }),
       ),
     ),
-    h(
-      'span',
-      { class: 'soroe-review-label' },
-      h('strong', null, component),
-      entry === undefined ? '' : ` / ${entry.name}`,
-    ),
+    h('span', null, h('strong', null, component), entry === undefined ? '' : ` / ${entry.name}`),
   );
 }
 
@@ -98,24 +96,22 @@ function banner(view: ReviewView): HTMLElement | undefined {
   if (view.pending)
     return h(
       'div',
-      { class: 'soroe-review-banner', role: 'status' },
+      { class: s['review-banner'], role: 'status' },
       h('span', null, t('A new review is available.')),
-      h('button', { class: 'soroe-btn', onClick: () => void view.accept() }, t('Update')),
+      button({ onClick: () => void view.accept() }, t('Update')),
     );
   if (view.review?.stale !== true) return undefined;
   return h(
     'div',
-    { class: 'soroe-review-banner is-stale', role: 'status' },
-    icon('warn', 16),
+    { class: cx(s['review-banner'], s['is-stale']), role: 'status' },
+    icon('warn'),
     h('span', null, t('Code changes detected. This review may be stale.')),
-    h(
-      'button',
+    button(
       {
-        class: 'soroe-btn',
         title: t('Copy prompt to refresh this review'),
         onClick: () => void copy(REFRESH_PROMPT, t('Prompt copied')),
       },
-      icon('copy', 16),
+      icon('copy'),
       t('Copy prompt'),
     ),
   );
@@ -125,32 +121,37 @@ function collection(view: ReviewView, c: Collection, index: number, first: numbe
   const id = `review-collection-title-${String(index)}`;
   const body = h(
     'div',
-    { class: 'soroe-review-grid' },
+    { class: s['review-grid'] },
     c.storyIds.map((storyId, i) =>
       card(view.index.entries[storyId], storyId, () => view.open(first + i)),
     ),
   );
-  const toggle = h(
-    'button',
-    { class: 'soroe-tool', 'aria-expanded': 'true', 'aria-controls': id, title: t('Collapse') },
-    icon('chevron'),
+  const toggle = tool(
+    {
+      class: s['review-toggle'],
+      'aria-expanded': 'true',
+      'aria-controls': id,
+      title: t('Collapse'),
+    },
+    icon('chevron', 'l'),
   );
   const section = h(
     'section',
-    { class: 'soroe-review-collection', 'aria-labelledby': id },
+    { class: s['review-collection'], 'aria-labelledby': id },
     h(
       'header',
       null,
       h('h2', { id }, c.title),
-      h('span', { class: 'soroe-review-count' }, String(c.storyIds.length)),
+      h('span', { class: s['review-count'] }, String(c.storyIds.length)),
       toggle,
     ),
-    h('p', { class: 'soroe-review-rationale' }, c.rationale),
+    h('p', { class: s['review-rationale'] }, c.rationale),
     body,
   );
   toggle.addEventListener('click', () => {
-    const open = section.classList.toggle('is-collapsed');
-    toggle.setAttribute('aria-expanded', String(!open));
+    const collapsed = !hasClass(section, s['is-collapsed']);
+    toggleClass(section, s['is-collapsed'], collapsed);
+    toggle.setAttribute('aria-expanded', String(!collapsed));
   });
   return section;
 }
@@ -160,14 +161,10 @@ export function renderReviewPage(view: ReviewView): Node {
   if (review === null)
     return h(
       'div',
-      { class: 'soroe-review is-empty' },
+      { class: cx(s['review'], s['is-empty']) },
       view.pending
         ? banner(view)
-        : h(
-            'p',
-            { class: 'soroe-review-waiting' },
-            t('Waiting for the agent to display a review…'),
-          ),
+        : h('p', { class: s['review-waiting'] }, t('Waiting for the agent to display a review…')),
     );
   const count = review.collections.reduce((n, c) => n + c.storyIds.length, 0);
   let first = 0;
@@ -179,19 +176,17 @@ export function renderReviewPage(view: ReviewView): Node {
   const when = ago(review.createdAt);
   return h(
     'div',
-    { class: 'soroe-review' },
+    { class: s['review'] },
     h(
       'header',
-      { class: 'soroe-review-header' },
-      h(
-        'button',
+      { class: s['review-header'] },
+      tool(
         {
-          class: 'soroe-tool',
           title: t('Close review screen'),
           'aria-label': t('Close review screen'),
           onClick: view.close,
         },
-        icon('back'),
+        icon('back', 'l'),
       ),
       h(
         'div',
@@ -199,7 +194,7 @@ export function renderReviewPage(view: ReviewView): Node {
         h('h1', null, review.title),
         h(
           'p',
-          { class: 'soroe-review-meta' },
+          { class: s['review-meta'] },
           t(
             count === 1
               ? 'Showing {n} story for quick review'
@@ -209,23 +204,19 @@ export function renderReviewPage(view: ReviewView): Node {
           when === '' ? '' : ` • ${when}`,
         ),
       ),
-      h(
-        'button',
-        { class: 'soroe-btn soroe-review-dismiss', onClick: () => void view.dismiss() },
-        t('Dismiss'),
-      ),
+      button({ onClick: () => void view.dismiss() }, t('Dismiss')),
     ),
     banner(view),
     h(
       'div',
-      { class: 'soroe-review-summary' },
+      { class: s['review-summary'] },
       h('strong', null, `${t('Summary:')} `),
       ...inlineMarkdown(review.description),
     ),
     sections,
     h(
       'p',
-      { class: 'soroe-review-footer' },
+      { class: s['review-footer'] },
       t(
         count === 1
           ? 'This review shows the {n} story most relevant for you to spot-check right now.'

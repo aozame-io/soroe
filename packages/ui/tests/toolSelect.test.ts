@@ -1,12 +1,12 @@
 /** The toolbar's button with a list of values: keyboard, focus, and the toolbar drawn again. */
 import { afterEach, describe, expect, test } from 'bun:test';
 
-import { openList, setupDom } from './dom';
-import { key } from './managerBoot';
+import { openList, setupDom } from '../../../tests/dom';
+import { key } from '../../../tests/managerBoot';
 
 setupDom();
 
-const { toolSelect } = await import('../src/client/manager/toolSelect');
+const { toolSelect } = await import('../src/toolSelect');
 
 const picked: string[] = [];
 const items = ['Light', 'Dark', 'Dim'].map((title) => ({ value: title.toLowerCase(), title }));

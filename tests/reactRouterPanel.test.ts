@@ -61,7 +61,7 @@ describe('React Router panel', () => {
     dispatchEvent(EVENTS.ACTION_SETTLED, [undefined]);
     expect(title()).toBe('React Router (3)');
     const items = [...view().querySelectorAll('li')];
-    expect(items.map((li) => li.querySelector('.soroe-action-name')?.textContent)).toEqual([
+    expect(items.map((li) => li.querySelector('.soroe-log-name')?.textContent)).toEqual([
       'Story rendered',
       'Loader settled',
       'Action settled',
@@ -80,7 +80,7 @@ describe('React Router panel', () => {
 
   test('another story starts a new log', () => {
     dispatchEvent(EVENTS.NAVIGATION, [{ key: 'n', data: {} }]);
-    expect(view().querySelector('.soroe-action-name')?.textContent).toBe('Navigate');
+    expect(view().querySelector('.soroe-log-name')?.textContent).toBe('Navigate');
     dispatchEvent(STORY_CHANGED, ['c--d']);
     expect(title()).toBe('React Router');
   });

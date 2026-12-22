@@ -7,13 +7,14 @@ import s from './dialog.module.css';
  * (Escape, or `dialog.close()`) removes it again.
  */
 export function dialog(
-  o: { title: string; description?: Child; wide?: boolean },
+  o: { title: string; description?: Child; wide?: boolean; id?: string },
   ...children: Child[]
 ): HTMLDialogElement {
   const el = h(
     'dialog',
     {
       class: cx(s['dialog'], o.wide === true && s['is-wide']),
+      id: o.id,
       'aria-label': o.title,
       onClose: () => el.remove(),
     },

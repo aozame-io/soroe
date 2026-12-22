@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
-import { expect, fn } from '@soroe/soroe/test';
+import { expect, fn, screen } from '@soroe/soroe/test';
 
-import { toolButton, toolMenu, toolSelect, toolSeparator } from '../src';
+import { icon, toolButton, toolMenu, toolSelect, toolSeparator } from '../src';
 import { row } from './row';
 
 type Args = { onClick: () => void; onChange: (value: string) => void };
@@ -11,7 +11,7 @@ type Args = { onClick: () => void; onChange: (value: string) => void };
  *
  * - `toolButton` はアイコンだけ。名前（`title`）にはショートカットも添える（`Zoom in [⌥ +]`）
  * - 入・切のあるものは `active` を渡す。色だけでなく `aria-pressed` にも入る
- * - 1 つ選ぶなら `toolSelect`、いくつも選ぶなら `toolMenu`
+ * - 1 つ選ぶなら `toolSelect`（アイコンと今の値のボタンから一覧が開く）、いくつも選ぶなら `toolMenu`
  * - 役割の違うまとまりの間にだけ `toolSeparator` を置く
  */
 const meta: Meta<Args> = {
@@ -40,9 +40,11 @@ export const Buttons: StoryObj<Args> = {
 };
 
 export const Select: StoryObj<Args> = {
+  parameters: { docs: { story: { inline: false, height: '160px' } } },
   render: ({ onChange }) =>
     toolSelect({
       label: 'Theme',
+      prefix: icon('palette'),
       items: [
         { value: 'light', title: 'Light' },
         { value: 'dark', title: 'Dark' },
@@ -51,7 +53,9 @@ export const Select: StoryObj<Args> = {
       onChange,
     }),
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'Theme' }), 'dark');
+    await userEvent.click(canvas.getByRole('button', { name: 'Theme: Light' }));
+    // The list hangs on <body>, outside the story
+    await userEvent.click(screen.getByRole('option', { name: 'Dark' }));
     await expect(args.onChange).toHaveBeenCalledWith('dark');
   },
 };

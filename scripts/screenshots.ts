@@ -13,6 +13,7 @@ import { basename, join, resolve } from 'node:path';
 
 import { chromium, type Browser, type Page } from '@playwright/test';
 
+import { part } from '../e2e/part';
 import { CATALOG_DIR, OPEN_SOURCE, SAMPLES } from '../site/gallery';
 import { DEMOS } from '../site/meta';
 
@@ -95,13 +96,13 @@ if (shots.length === 0) {
 
 /** 描画と、フォント・画像の読み込みまで済むのを待つ。 */
 async function settle(page: Page, shot: Shot): Promise<void> {
-  const preview = page.frameLocator('iframe.soroe-iframe');
+  const preview = page.frameLocator('#storybook-preview-iframe');
   await preview.locator('#storybook-root:not(:empty), #docs-root:not([hidden])').first().waitFor();
   if (shot.panel !== undefined) {
     await page.getByRole('tab', { name: shot.panel }).click();
   }
   if (shot.waitFor !== undefined) {
-    await page.locator('.soroe-panel-body').getByText(shot.waitFor).first().waitFor();
+    await page.locator(part('panel-body')).getByText(shot.waitFor).first().waitFor();
   }
   await page.waitForLoadState('networkidle');
   // play が動かしたスクロールとフォーカスを戻す

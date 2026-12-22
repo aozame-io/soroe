@@ -74,7 +74,7 @@ describe('save from controls', () => {
   });
 
   test('the tab counts the args it lists, without the hidden ones', () => {
-    const count = () => $$('.soroe-count').map((el) => el.textContent);
+    const count = () => $$('.soroe-tab .soroe-badge').map((el) => el.textContent);
     prepare(INITIAL);
     expect(count()).toEqual(['2']);
     prepare(INITIAL, {

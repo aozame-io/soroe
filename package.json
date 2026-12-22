@@ -106,11 +106,15 @@
   "imports": {
     "#internal/*": "./src/*",
     "#package.json": "./package.json",
+    "#ui": "./packages/ui/src/index.ts",
+    "#ui/*": "./packages/ui/src/*.ts",
+    "#ui/*.css": "./packages/ui/src/*.css",
     "#vendor/*": "./vendor/*"
   },
   "files": [
     "bin",
     "src",
+    "packages/ui/src",
     "vendor",
     "LICENSE",
     "README.md",

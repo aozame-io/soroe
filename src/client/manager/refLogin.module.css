@@ -1,0 +1,16 @@
+.ref-login {
+  padding: var(--soroe-space-m) var(--soroe-space-l) var(--soroe-space-l);
+  margin-top: var(--soroe-space-m);
+  border-top: 1px solid var(--soroe-border);
+}
+
+.ref-login h3 {
+  margin: 0 0 var(--soroe-space-xs);
+  font-size: var(--soroe-text-m);
+}
+
+.ref-login p {
+  margin: 0 0 var(--soroe-space-m);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}

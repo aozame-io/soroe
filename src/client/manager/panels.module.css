@@ -1,0 +1,110 @@
+.play {
+  padding: var(--soroe-space-l);
+}
+
+.play ol {
+  padding: 0;
+  margin: var(--soroe-space-m) 0;
+  list-style: none;
+}
+
+.play li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  padding: var(--soroe-space-s) 0;
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.play-error {
+  flex-basis: 100%;
+  margin: var(--soroe-space-xs) 0 0;
+}
+
+.play-status {
+  display: inline-block;
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  font-weight: var(--soroe-weight-bold);
+  border-radius: var(--soroe-radius-full);
+}
+
+.play-status.is-passed {
+  color: var(--soroe-success);
+  background: var(--soroe-success-soft);
+}
+
+.play-status.is-failed {
+  color: var(--soroe-danger);
+  background: var(--soroe-danger-soft);
+}
+
+.play-status.is-running,
+.play-status.is-paused {
+  color: var(--soroe-warning);
+  background: var(--soroe-warning-soft);
+}
+
+.play-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: center;
+}
+
+.play-controls {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+}
+
+.play li.is-jumpable {
+  cursor: pointer;
+}
+
+.play li.is-jumpable:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.play li.is-pending {
+  opacity: 0.45;
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.code-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.code-lang {
+  font: var(--soroe-text-s) var(--soroe-font-mono);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.code pre {
+  display: flex;
+  gap: var(--soroe-space-xl);
+  padding: var(--soroe-space-l) var(--soroe-space-xl);
+  margin: 0;
+  overflow: auto;
+  white-space: pre;
+}
+
+.code-lines {
+  color: var(--soroe-text-muted);
+  text-align: right;
+  user-select: none;
+  opacity: 0.6;
+}

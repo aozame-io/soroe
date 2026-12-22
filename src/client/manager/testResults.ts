@@ -2,15 +2,18 @@
  * The results at the end of each line of "Run component tests" (./testView.ts): how many stories
  * have problems, or how much is covered, and a dot in the colour of the outcome.
  */
+import { cx, h } from '#ui';
+
 import type { StatusValue } from '../../statusStore';
 import { A11Y_TYPE_ID, isFullRun, type TestWidgetState } from '../../testWidget/state';
 import { t } from '../i18n';
 import type { MessageKey } from '../locales/ja';
 import type { App } from './app';
-import { h } from './dom';
 import { togglePanel } from './layout';
 import { state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
+
+import css from './testWidget.module.css';
 
 /** The sidebar row the view is for (none: all stories). */
 export type TestScope = { kind: string; storyIds: string[] };
@@ -33,9 +36,14 @@ export function storiesByStatus(
   };
 }
 
-const dot = (kind: Dot, running: boolean, percentage?: number): HTMLElement =>
+const statusDot = (kind: Dot, running: boolean, percentage?: number): HTMLElement =>
   h('span', {
-    class: `soroe-test-dot is-${kind}${running ? ' is-running' : ''}${percentage === undefined ? '' : ' is-pie'}`,
+    class: cx(
+      css['test-dot'],
+      css[`is-${kind}`],
+      running && css['is-running'],
+      percentage !== undefined && css['is-pie'],
+    ),
     style: percentage === undefined ? null : `--percentage: ${String(percentage)}%`,
   });
 
@@ -91,7 +99,7 @@ export function results(
   return h(
     'button',
     {
-      class: 'soroe-test-result',
+      class: css['test-result'],
       'data-key': o.key,
       title: label,
       'aria-label': problems > 0 ? `${label} (${String(problems)})` : label,
@@ -99,14 +107,19 @@ export function results(
       onClick: () => openResult(app, first, o.panel),
     },
     problems > 0 ? String(problems) : null,
-    dot(kind, s.status === 'running'),
+    statusDot(kind, s.status === 'running'),
   );
 }
 
 const none = (label: string, content: Node): HTMLElement =>
   h(
     'span',
-    { class: 'soroe-test-result is-off', role: 'img', title: label, 'aria-label': label },
+    {
+      class: cx(css['test-result'], css['is-off']),
+      role: 'img',
+      title: label,
+      'aria-label': label,
+    },
     content,
   );
 
@@ -114,22 +127,23 @@ const none = (label: string, content: Node): HTMLElement =>
 export function coverageResult(s: TestWidgetState): HTMLElement {
   const running = s.status === 'running';
   const { coverage, triggeredBy } = s.run;
-  if (s.watching) return none(t('Coverage is not measured in watch mode'), dot('unknown', false));
+  if (s.watching)
+    return none(t('Coverage is not measured in watch mode'), statusDot('unknown', false));
   if (triggeredBy !== undefined && !isFullRun(triggeredBy))
-    return none(t('Coverage is only measured when all tests run'), dot('unknown', false));
+    return none(t('Coverage is only measured when all tests run'), statusDot('unknown', false));
   if (coverage === undefined) {
     if (s.fatalError !== undefined)
-      return none(t('No coverage: the tests did not complete'), dot('critical', false));
+      return none(t('No coverage: the tests did not complete'), statusDot('critical', false));
     return none(
       t(running ? 'Coverage comes when the tests are done' : 'Run tests to see the coverage'),
-      dot('unknown', running),
+      statusDot('unknown', running),
     );
   }
   const label = t('Open coverage report ({n}% coverage)', { n: coverage.percentage });
   return h(
     'a',
     {
-      class: 'soroe-test-result',
+      class: css['test-result'],
       'data-key': 'coverage-report',
       href: '/coverage/index.html',
       target: '_blank',
@@ -137,6 +151,6 @@ export function coverageResult(s: TestWidgetState): HTMLElement {
       'aria-label': label,
     },
     `${String(coverage.percentage)}%`,
-    dot(coverage.status, running, coverage.percentage),
+    statusDot(coverage.status, running, coverage.percentage),
   );
 }

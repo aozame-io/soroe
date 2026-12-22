@@ -33,7 +33,7 @@ export default {
     {
       // Soroe 自身の画面。値はトークンで、スタイルは CSS Modules で書く（決まりは packages/ui/docs/Rules.mdx）。
       // 例（examples/）と利用者のプロジェクトには効かせない
-      files: ['packages/ui/**/*.css'],
+      files: ['packages/ui/**/*.css', 'src/**/*.module.css'],
       rules: {
         'soroe/token-values': true,
         'soroe/known-tokens': true,

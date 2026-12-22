@@ -3,18 +3,20 @@
  * stories become statuses of type `storybook/change-detection`, and a button under the search
  * shows only the new and modified ones.
  */
-import './changes.css';
+import { cx, h, icon, tool } from '#ui';
+
 import { isRecord } from '../../guards';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../statusStore';
 import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { state } from './state';
 import { experimental_getStatusStore, internal_fullStatusStore } from './statusApi';
 import { matchesStatuses, type StatusSelection } from './statuses';
 import { filterableEntries, matchesTags } from './tagFilter';
 import { searchRow } from './ui';
 import { syncUrl } from './url';
+
+import s from './changes.module.css';
 
 const ENDPOINT = '__soroe/changes';
 const NEW: StatusValue = 'status-value:new';
@@ -37,9 +39,9 @@ function apply(changes: unknown): void {
     return [{ ...status, description: '', sidebarContextMenu: false }];
   });
   const now = Object.values(store.getAll()).flatMap((byType) =>
-    Object.values(byType).map((s) => [s.storyId, s.value]),
+    Object.values(byType).map(({ storyId, value }) => [storyId, value]),
   );
-  if (key(now) === key(next.map((s) => [s.storyId, s.value]))) return;
+  if (key(now) === key(next.map(({ storyId, value }) => [storyId, value]))) return;
   if (now.length > 0) store.unset();
   if (next.length > 0) store.set(next);
 }
@@ -59,7 +61,7 @@ export async function loadChanges(): Promise<void> {
   }
 }
 
-const row = h('div', { class: 'soroe-changes', hidden: true });
+const row = h('div', { class: s['changes'], hidden: true });
 searchRow.after(row);
 
 /** New and modified stories among those the other filters let through. */
@@ -69,7 +71,7 @@ function counts(): { added: number; modified: number } {
   let modified = 0;
   for (const e of filterableEntries(state.index)) {
     if (!matchesTags(e, state.tagFilters) || !matchesStatuses(e)) continue;
-    const values = new Set(Object.values(all[e.id] ?? {}).map((s) => s.value));
+    const values = new Set(Object.values(all[e.id] ?? {}).map(({ value }) => value));
     if (values.has(NEW)) added += 1;
     if (values.has(MOD)) modified += 1;
   }
@@ -102,7 +104,7 @@ export function renderChangesButton(app: App): void {
     h(
       'button',
       {
-        class: `soroe-changes-toggle${active ? ' is-active' : ''}`,
+        class: cx(s['changes-toggle'], active && s['is-active']),
         'aria-pressed': String(active),
         'aria-label': t('{label} since last commit', { label }),
         onClick: () => {
@@ -110,15 +112,11 @@ export function renderChangesButton(app: App): void {
           else set({ included: [...others(included), NEW, MOD], excluded: others(excluded) });
         },
       },
-      icon('modified', 16),
+      icon('modified'),
       label,
     ),
     active
-      ? h(
-          'button',
-          { class: 'soroe-tool', title: t('Clear'), 'aria-label': t('Clear'), onClick: clear },
-          icon('reset', 16),
-        )
+      ? tool({ title: t('Clear'), 'aria-label': t('Clear'), onClick: clear }, icon('reset'))
       : '',
   );
 }

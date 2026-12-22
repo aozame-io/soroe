@@ -52,7 +52,7 @@ describe('published package', () => {
     expect(paths.length).toBeGreaterThan(100);
     const outside = paths.filter(
       (p) =>
-        !/^(?:bin|src)\//u.test(p) &&
+        !/^(?:bin|src|packages\/ui\/src)\//u.test(p) &&
         !VENDOR.includes(p) &&
         // the copy of @vitest/spy that vendor/testing.js and vendor/spy.js share
         !/^vendor\/chunk-[a-z0-9]+\.js$/u.test(p) &&
