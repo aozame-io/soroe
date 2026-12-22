@@ -22,6 +22,7 @@ import { handlePreviewMessage, requestSelected } from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import { keepTabsInRow } from './panelTabsOverflow';
 import { RefLogins } from './refLogin';
 import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
@@ -231,6 +232,7 @@ async function startUi(): Promise<void> {
   await setLocale(uiLocale());
   document.documentElement.lang = currentLocale();
   labelUi();
+  keepTabsInRow();
   installSidebarMenu(app);
   renderTagFilter = installTagFilter(app);
   registerSettings(app);
