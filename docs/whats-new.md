@@ -35,7 +35,7 @@ Not on npm yet:
 - A search that shows thousands of stories, and a sidebar with all of them open, appear at once
 - Soroe UI's [`Tree`](./ui/components/data.md) takes rows of your own and thousands of items
 - [Docs pages](./writing-docs/autodocs.md) follow the light or dark theme of the catalog UI, and so does the page behind
-  stories that follow it
+  stories that follow it. The catalog no longer flashes white while it loads in the dark theme
 - The background tool names the grays "Light gray" and "Dark gray", so that they are not taken for the
   [dark mode](./addons/bundled/dark-mode.md)
 - [Your own look for Soroe UI](./ui/theming.md#your-own-colors): colors, corners, sizes and fonts as `tokens` of `UiProvider`,

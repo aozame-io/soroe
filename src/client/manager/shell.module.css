@@ -362,9 +362,15 @@
   display: block;
   width: 100%;
   height: 100%;
+  color-scheme: light; /* as in the page inside: where the two differ, browsers put white behind that page */
   background: var(--soroe-preview-bg);
   border: 0;
   transform-origin: 0 0;
+}
+
+/* Nothing is drawn yet: the color of a page in the UI's theme, not a flash of white in the dark */
+.iframe.is-loading {
+  background: var(--soroe-surface);
 }
 
 /* two stories side by side: the current one in the right half */

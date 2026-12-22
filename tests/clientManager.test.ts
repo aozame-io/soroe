@@ -656,6 +656,22 @@ describe('manager', () => {
     expect($('.soroe-panel-body').scrollTop).toBe(0); // another panel starts at its top
   });
 
+  test('the canvas has the color of the UI until something is drawn', async () => {
+    const { setCanvasLoading } = await import('../src/client/manager/ui');
+    const loading = (): boolean => $('#storybook-preview-iframe').classList.contains('is-loading');
+    const id = 'components-button--secondary';
+    for (const drawn of [
+      { type: 'storyRendered', id, ms: 12 },
+      { type: 'storyError', id, message: 'kaboom' },
+      { type: 'docsRendered', id: 'components-button--docs', ms: 34 },
+    ]) {
+      setCanvasLoading(true);
+      expect(loading()).toBe(true);
+      fromPreview(drawn);
+      expect(loading()).toBe(false);
+    }
+  });
+
   test('render time, errors without controls', () => {
     fromPreview({ type: 'storyRendered', id: 'components-button--secondary', ms: 12 });
     expect($('.soroe-badge').textContent).toBe('12 ms');
@@ -759,6 +775,7 @@ describe('manager', () => {
 
     // Like Storybook, the UI follows the OS color scheme (happy-dom reports light).
     expect(document.documentElement.dataset['soroeTheme']).toBe('light');
+    expect(localStorage.getItem('soroe:shownMode')).toBe('"light"');
 
     const app = $('#app');
     expect(tool('Toggle addons panel').title).toBe('Toggle addons panel [Alt A]');

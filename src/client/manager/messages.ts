@@ -15,6 +15,7 @@ import { startingGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
+import { setCanvasLoading } from './ui';
 import { uiTheme } from './uiMode';
 import { applyUrlGlobals, syncUrl, urlArgsApplied } from './url';
 
@@ -125,6 +126,7 @@ export function handlePreviewMessage(
       break;
     }
     case 'storyRendered': {
+      setCanvasLoading(false);
       state.renderMs = msg.ms;
       state.error = undefined;
       drawDevice();
@@ -133,6 +135,7 @@ export function handlePreviewMessage(
       break;
     }
     case 'storyError': {
+      setCanvasLoading(false);
       state.error = { message: msg.message, stack: msg.stack };
       app.renderPanel();
       dispatchEvent(STORY_ERRORED, [{ title: msg.message, description: msg.stack ?? '' }]);
@@ -168,6 +171,7 @@ export function handlePreviewMessage(
       break;
     }
     case 'docsRendered': {
+      setCanvasLoading(false);
       // A page that finishes after another entry was opened says nothing about that one
       if (msg.id === state.selectedId && state.viewMode === 'docs') {
         state.renderMs = msg.ms;

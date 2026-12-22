@@ -22,7 +22,7 @@ import { getConfig } from './registry';
 import type { RootRules } from './sidebarTree';
 import { state } from './state';
 import { fetchParts } from './textSearch';
-import { iframe } from './ui';
+import { iframe, setCanvasLoading } from './ui';
 import { previewSrc } from './urlParams';
 
 function readRefs(): Ref[] {
@@ -157,6 +157,8 @@ export function pointCanvas(id: string | undefined): boolean {
   const entry = refEntryOf(id);
   if (entry !== undefined) {
     iframe.src = refIframeUrl(entry);
+    // The other catalog does not say when it has drawn its story
+    setCanvasLoading(false);
     state.previewReady = false;
     showingRef = true;
     return true;
@@ -164,6 +166,7 @@ export function pointCanvas(id: string | undefined): boolean {
   if (showingRef) {
     // Our preview reloads and says `previewReady`, which selects the story again.
     iframe.src = previewSrc(location.search);
+    setCanvasLoading(true);
     state.previewReady = false;
     showingRef = false;
   }
