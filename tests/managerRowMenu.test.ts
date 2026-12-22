@@ -106,6 +106,23 @@ describe('row menu', () => {
     expect(button?.getAttribute('aria-expanded')).toBe('false');
   });
 
+  test('it takes the arrow keys only while it is open', () => {
+    const isTaken = (): boolean => {
+      const arrow = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(arrow);
+      return arrow.defaultPrevented;
+    };
+    expect(isTaken()).toBe(false);
+    menuButton('Primary')?.click();
+    expect(isTaken()).toBe(true);
+    key('Escape');
+    expect(isTaken()).toBe(false);
+  });
+
   test('the shortcut opens it for the focused row, with an entry to go there', async () => {
     row('Primary').querySelector<HTMLElement>('.soroe-node')?.focus();
     key('U', { code: 'KeyU', ctrlKey: true, shiftKey: true });

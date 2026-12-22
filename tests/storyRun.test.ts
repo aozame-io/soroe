@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import * as ButtonStories from '../examples/react/src/components/Button.stories';
 import rtlPreview from '../src/addons/rtl/preview';
 import { definePreview } from '../src/csfFactories';
-import { isMock } from '../src/fn';
+import { fn, isMock } from '../src/fn';
 import { composeStories, composeStory, setProjectAnnotations } from '../src/portable';
 import { useEffect } from '../src/previewHooks';
 // oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す
@@ -93,6 +93,28 @@ describe('run()', () => {
     await story.run({ args: { label: 'given' }, canvasElement: host });
     expect(host.textContent).toBe('given');
     expect(seen).toEqual([{ label: 'given' }, true]);
+  });
+
+  test('calls of the last run are forgotten, and a render without a canvas gets an element', async () => {
+    const onSave = fn();
+    const story = composeStory(
+      {
+        args: { onSave },
+        play: ({ args }: PlayContext) => {
+          onSave(Object.keys(args));
+        },
+      },
+      meta,
+      { renderer: vanilla },
+    );
+    await story.run();
+    await story.run();
+    expect(onSave.mock.calls).toHaveLength(1);
+    const where = composeStory(
+      { render: (_: unknown, { canvasElement }: StoryContext) => canvasElement.tagName },
+      meta,
+    );
+    expect(where()).toBe('DIV');
   });
 
   test('a play that destructures mount renders by itself', async () => {

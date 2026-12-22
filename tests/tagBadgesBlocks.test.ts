@@ -102,6 +102,38 @@ describe('tooltips', () => {
     expect(tip?.style.top).toBe('6px');
   });
 
+  test('opens centred under the badge, but inside the window', () => {
+    const el = renderBadge({ text: 'New', tooltip: 'Fresh' }, 'toolbar');
+    const badge = el.querySelector('button');
+    const tip = el.querySelector<HTMLElement>('[role="tooltip"]');
+    if (badge === null || tip === null) throw new Error('no badge');
+    const at = (left: number): string => {
+      badge.getBoundingClientRect = () => new DOMRect(left, 20, 40, 10);
+      badge.dispatchEvent(new Event('focus'));
+      return `${tip.style.left} ${tip.style.top}`;
+    };
+    Object.defineProperty(tip, 'offsetWidth', { value: 100 });
+    expect(at(300)).toBe('270px 36px');
+    expect(at(0)).toBe('8px 36px');
+    expect(at(innerWidth - 40)).toBe(`${String(innerWidth - 108)}px 36px`);
+  });
+
+  test('a badge is a button only where it can open something', () => {
+    const shown = (context: 'sidebar' | 'toolbar', tooltip?: string, compact = false): string[] => {
+      const el = renderBadge(
+        { text: 'New', shortText: 'N', ...(tooltip === undefined ? {} : { tooltip }) },
+        context,
+        compact,
+      );
+      const badge = el.querySelector<HTMLElement>('button') ?? el;
+      return [badge.tagName, badge.textContent, badge.style.cursor, badge.title, badge.style.width];
+    };
+    expect(shown('toolbar', 'Fresh')).toEqual(['BUTTON', 'New', 'help', '', '']);
+    expect(shown('toolbar', '')).toEqual(['SPAN', 'New', '', '', '']);
+    expect(shown('toolbar')).toEqual(['SPAN', 'New', '', '', '']);
+    expect(shown('sidebar', 'Fresh', true)).toEqual(['SPAN', 'N', '', 'New', '40px']);
+  });
+
   test('a message opens with a click and has its links', () => {
     let clicked = 0;
     const links = [

@@ -175,8 +175,11 @@ describe('helpers', () => {
     const { ago } = await import('../src/client/manager/reviewPage');
     const now = 10 * 86_400_000;
     expect(ago(undefined, now)).toBe('');
+    expect(ago(now - 59_000, now)).toBe('just now');
+    expect(ago(now - 60_000, now)).toBe('1m ago');
     expect(ago(now - 5 * 60_000, now)).toBe('5m ago');
     expect(ago(now - 3 * 3_600_000, now)).toBe('3h ago');
+    expect(ago(now - 86_400_000, now)).toBe('1d ago');
     expect(ago(now - 2 * 86_400_000, now)).toBe('2d ago');
   });
 });

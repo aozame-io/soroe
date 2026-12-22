@@ -96,6 +96,41 @@ describe('manifests of a catalog', () => {
     expect(files.get(MANIFEST_DEBUGGER)).toContain('Clickable action');
   });
 
+  test('a Vue component is described from its <script setup>, when it has one', async () => {
+    const root = join(outDir, 'vue');
+    const files = {
+      'soroe.config.ts': "export default { stories: ['*.stories.ts'], renderer: 'vue' };",
+      'Badge.vue':
+        '<script setup lang="ts">\ndefineProps<{\n  /** What it says. */\n  label: string;\n}>();\n</script>\n<template><b>{{ label }}</b></template>\n',
+      'Old.vue': '<template><i>old</i></template>\n',
+      'Badge.stories.ts':
+        "import Badge from './Badge.vue';\nexport default { title: 'Badge', component: Badge };\nexport const New = { args: { label: 'New' } };\n",
+      'Old.stories.ts':
+        "import Old from './Old.vue';\nexport default { title: 'Old', component: Old };\nexport const Plain = {};\n",
+    };
+    await Promise.all(Object.entries(files).map(([f, text]) => Bun.write(join(root, f), text)));
+    const config = await loadConfig(root);
+    const { index } = await buildIndex(config);
+    const made = await buildManifests(config, index);
+    const text = (path: string): string => made.get(`services/core/${path}`) ?? '';
+    expect(text('docgen/badge.json')).toContain('What it says.');
+    expect(pick(parse(text('docgen/badge.json')), 'components', 'badge')).toMatchObject({
+      renderer: 'vue3',
+    });
+    expect(text('docgen/old.json')).not.toContain('apiDescription');
+    const badge = pick(parse(text('story-docs/badge.json')), 'components', 'badge');
+
+    expect(pick(badge, 'stories', 'badge--new', 'snippet')).toBe(
+      `<script lang="ts" setup>
+import Badge from './Badge.vue';
+</script>
+
+<template>
+  <Badge label="New" />
+</template>`,
+    );
+  });
+
   test('a component whose file cannot be read reports the error', async () => {
     const config = await loadConfig(fixture);
     const { index } = await buildIndex(config);
