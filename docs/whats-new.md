@@ -22,6 +22,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [Search in docs and descriptions](./get-started/browse-stories.md#search-in-docs-and-descriptions): the sidebar's search
+  also finds the text of MDX and Markdown pages, components, props and tags, and opens the page at that place
 - [Soroe UI](./ui/index.md), the components that Soroe's own screens are built with, for your React, Preact and hono/jsx
   apps, as the package `@soroe/ui`
 - [Icons](./ui/icons.md) for the same three, one component each, as the package `@soroe/icons`

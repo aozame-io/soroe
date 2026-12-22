@@ -12,7 +12,8 @@ The sidebar lists every component and its stories, grouped by the slashes in the
 folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 
 - **Search** with `⌘ K` / `Ctrl K`. The search matches titles and story names: every
-  word you type must appear in them, in any order (`forms button`, `Forms/Button`).
+  word you type must appear in them, in any order (`forms button`, `Forms/Button`). It also looks in
+  [the text of the catalog](#search-in-docs-and-descriptions).
 - **Filter by tag** with the button next to the search field. Include or exclude tags, or use the
   built-in filters for docs pages, stories with a play function and tests. The selection is kept in
   the URL (`tags=`), so you can share a filtered view.
@@ -31,6 +32,29 @@ folders; see [Sidebar & URLs](../configure/sidebar-and-urls.md).
 - The gear menu next to the title opens the **About** page, the **Keyboard shortcuts** page, the
   [**Language**](../configure/features-and-behavior.md#language) and
   [**Theme**](../configure/features-and-behavior.md#theme) of the UI and of your components, and the layout toggles.
+
+## Search in docs and descriptions
+
+Added after 0.0.3. Below the stories whose names match, the search lists what it found in:
+
+- Markdown and MDX pages, section by section;
+- component names and descriptions;
+- the names and descriptions of props;
+- story descriptions, and your own tags.
+
+Each result shows the text around the words. Click it to open the docs page at that place, with the
+words marked. A component without a docs page opens its first story. `Enter` opens the first story
+that matches by name, or else the first of these results.
+
+A result has every word you type, in the text or in the title: `button size` finds the `size` prop of
+Button. Upper and lower case, and full-width and normal letters (`Ａ` and `A`), are the same, and a word
+can be part of a longer one, so Japanese and Chinese need no spaces.
+
+The search reads the source files of your pages and stories. It does not find text that a component
+draws, values that code computes, or the code of your stories. The texts are in
+`soroe-search.json`, which the browser downloads with the first search.
+
+**Differs from Storybook:** Storybook's search looks at names only.
 
 ## Canvas
 

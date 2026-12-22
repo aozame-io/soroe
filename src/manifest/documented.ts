@@ -3,13 +3,15 @@ import { basename, dirname, resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { cemApiDescription } from '../docgen/cemApi';
+import { cemArgTypes } from '../docgen/cemArgTypes';
 import { readModule } from '../docgen/declarations';
 import { storyTags, type ElementFinder } from '../docgen/elements';
 import { documentedComponent, type FileDocs } from '../docgen/sidecar';
 import { svelteDocgen } from '../docgen/svelte';
-import { svelteApiDescription } from '../docgen/svelteInfo';
+import { svelteApiDescription, svelteArgTypes } from '../docgen/svelteInfo';
 import type { DocgenInfo } from '../docgen/types';
 import { vueDocgen } from '../docgen/vue';
+import type { ArgTypes } from '../types';
 import type { ComponentDocs } from './build';
 import { litSnippet } from './litSnippet';
 import { jsxSnippet, vueSnippet, type StorySnippet } from './snippets';
@@ -54,6 +56,18 @@ type Documented = {
   snippet: (exportName: string) => StorySnippet;
 };
 
+const docgenMembers = ({ props, events = {} }: DocgenInfo): ComponentDocs['members'] =>
+  [...Object.entries(props), ...Object.entries(events)].map(([name, { description }]) => ({
+    name,
+    description,
+  }));
+
+const argTypeMembers = (argTypes: ArgTypes): ComponentDocs['members'] =>
+  Object.entries(argTypes).map(([key, { name = key, description = '' }]) => ({
+    name,
+    description,
+  }));
+
 async function jsxDocs(r: Reading): Promise<Documented> {
   const documented = r.config.docgen
     ? await documentedComponent(r.config.root, r.file, r.cache)
@@ -65,6 +79,7 @@ async function jsxDocs(r: Reading): Promise<Documented> {
     docs: {
       name: info.displayName,
       reactDocgenTypescript: info,
+      members: docgenMembers(info),
       jsDocTags: jsDocTags ?? {},
       ...(info.description === '' ? {} : { description: info.description }),
     },
@@ -84,6 +99,7 @@ async function vueDocs({ code, file, local, spec }: Reading): Promise<Documented
         : {
             apiDescription: vueApiDescription(local ?? info.displayName, info),
             renderer: 'vue3',
+            members: docgenMembers(info),
           },
     snippet: (exportName) =>
       vueSnippet(
@@ -114,6 +130,7 @@ function svelteDocs({ config, code, file, local, spec }: Reading): Documented {
       ...commentDocs(info, info.tags),
       apiDescription: svelteApiDescription(info),
       renderer: 'svelte',
+      members: argTypeMembers(svelteArgTypes(info)),
     },
     snippet,
   };
@@ -134,6 +151,7 @@ function litDocs({ code, file, find }: Reading): Documented {
             ),
             apiDescription: cemApiDescription(element),
             renderer: 'web-components',
+            members: argTypeMembers(cemArgTypes(element)),
           }),
     },
     snippet: (exportName) => litSnippet(code, exportName, tag, element),

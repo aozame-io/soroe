@@ -9,7 +9,7 @@
 侧边栏列出所有组件及其故事，按标题中的斜杠分组（`Components/Forms/TextField`）。最上层的分组可以显示为区域标题（“根”），也可以显示为文件夹，参见
 [侧边栏与 URL](../configure/sidebar-and-urls.md)。
 
-- **搜索**：按 `⌘ K` / `Ctrl K`。可以匹配标题和故事名称：输入的每个词都必须出现，顺序不限（`forms button`、`Forms/Button`）。
+- **搜索**：按 `⌘ K` / `Ctrl K`。可以匹配标题和故事名称：输入的每个词都必须出现，顺序不限（`forms button`、`Forms/Button`）。也可以搜索[文档和说明中的文字](#search-in-docs-and-descriptions)。
 - **按标签筛选**：使用搜索框旁边的按钮。可以包含或排除标签，也可以使用针对文档页、带有 play 函数的故事和测试的内置筛选项。所选内容保留在 URL 中（`tags=`），因此可以分享筛选后的
   视图。
 - 如果组件有**文档页**，它会显示为组件的第一个条目（参见 [Autodocs](../writing-docs/autodocs.md)）；独立的 Markdown 或 MDX 页面则显示在其标题所决定的位置。
@@ -19,6 +19,23 @@
   它们，但树中没有标记。标记会随着你的编辑和提交而变化。
 - **测试**可以从底部的[测试小组件](../writing-tests/index.md#the-testing-widget)运行（仅限开发服务器，0.1.0-alpha.1 之后新增）。
 - 标题旁边的齿轮菜单可以打开**关于**页面、**键盘快捷键**页面、界面和组件的[**语言**](../configure/features-and-behavior.md#language)与[**主题**](../configure/features-and-behavior.md#theme)，以及切换布局。
+
+## 在文档和说明中搜索 {#search-in-docs-and-descriptions}
+
+0.0.3 之后新增。在名称匹配的故事下方，会列出在以下内容中找到的结果：
+
+- Markdown 和 MDX 页面（按标题分段）
+- 组件的名称和说明
+- 属性的名称和说明
+- 故事的说明，以及你自己添加的标签
+
+每个结果都会显示匹配词前后的文字。点击后会打开文档页中的对应位置，并标出匹配的词。没有文档页的组件会打开它的第一个故事。按 `Enter` 会打开名称匹配的第一个故事；如果没有，则打开这里的第一个结果。
+
+输入的每个词都必须出现在文字或标题中：`button size` 会找到 Button 的 `size` 属性。不区分大小写，也不区分全角和半角字母（`Ａ` 和 `A`）。词可以是更长词语的一部分，因此中文和日文不需要用空格分隔。
+
+搜索读取的是页面和故事的源文件，不会找到组件渲染出的文字、由代码计算的值，也不会找到故事的代码。这些文字保存在 `soroe-search.json` 中，浏览器在第一次搜索时才会下载。
+
+**与 Storybook 的区别**：Storybook 的搜索只匹配名称。
 
 ## 画布 {#canvas}
 
@@ -101,4 +118,4 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: d2c4b6a4006d -->
+<!-- translated from: f2893191f26f -->

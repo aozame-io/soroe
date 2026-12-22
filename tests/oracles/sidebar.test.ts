@@ -144,7 +144,7 @@ describe('search', () => {
 
   oracle({
     law: 'For every query, the search finds the entries whose title or story name has every typed word, in any order or case, and no others',
-    authority: 'docs/get-started/browse-stories.md: "The search matches titles and story names."',
+    authority: 'docs/get-started/browse-stories.md: "The search matches titles and story names"',
     inputs: record({
       stories: array(story, { maxLength: 6 }),
       query: array(typed, { minLength: 1, maxLength: 3 }),

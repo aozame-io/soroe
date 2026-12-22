@@ -22,6 +22,8 @@ npm view @soroe/soroe dist-tags
 
 まだ npm にはありません:
 
+- [ドキュメントと説明の中の検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)。サイドバーの検索で、MDX や
+  Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
 - [Soroe UI](./ui/index.md)。Soroe 自身の画面を作っている部品を、React、Preact、hono/jsx のアプリで使えます。
   パッケージは `@soroe/ui` です
 - 同じ 3 つのフレームワークで使える[アイコン](./ui/icons.md)。1 つずつ部品になっています。パッケージは `@soroe/icons` です
@@ -139,4 +141,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 86893427483c -->
+<!-- translated from: f31f4d84e51d -->
