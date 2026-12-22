@@ -153,9 +153,6 @@ export const state: State = {
 };
 
 /** The value the story actually sees, and whether the story fixed it (toolbar shows it locked). */
-/** Tooltip of a toolbar item whose global the story fixed with `globals`. */
-export const LOCKED = 'Set by this story (globals)';
-
 export function globalOf(key: string): { value: unknown; locked: boolean } {
   const locked = Object.hasOwn(state.storyGlobals, key);
   return { value: locked ? state.storyGlobals[key] : state.globals[key], locked };

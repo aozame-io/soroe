@@ -1,5 +1,6 @@
 import type { ThemeVars } from '../../theming';
 import type { IndexEntry } from '../../types';
+import type { Locale } from '../i18n';
 import type { SidebarOptions } from './sidebar';
 
 /** What `layoutCustomisations` functions get (the part of Storybook's `State` they use). */
@@ -24,6 +25,10 @@ type Customisation = (state: LayoutState, defaultValue: boolean) => boolean | un
 export type ManagerConfig = {
   /** A complete theme from `create()` or `themes.*`. Unset: follow the OS, like Storybook's `themes.normal`. */
   theme?: ThemeVars | undefined;
+  /**
+   * Language of the catalog UI. Unset: the browser's. A user's own choice (settings, Language) wins.
+   */
+  locale?: Locale | undefined;
   /** Id of the panel to open first (unless the user picked another one before). */
   selectedPanel?: string | undefined;
   /** `false` turns off the keyboard shortcuts. */

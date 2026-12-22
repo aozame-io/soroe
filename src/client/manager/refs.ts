@@ -15,6 +15,7 @@ import {
   type RefEntry,
 } from '../../refs';
 import type { IndexEntry } from '../../types';
+import { t } from '../i18n';
 import { h } from './dom';
 import { state } from './state';
 import { iframe, panelBody } from './ui';
@@ -122,12 +123,17 @@ export function renderRefPanel(entry: RefEntry): void {
       h(
         'p',
         null,
-        `This ${entry.type === 'docs' ? 'page' : 'story'} comes from “${entry.ref.title}”.`,
+        t(
+          entry.type === 'docs'
+            ? 'This page comes from “{title}”.'
+            : 'This story comes from “{title}”.',
+          { title: entry.ref.title },
+        ),
       ),
       h(
         'a',
         { href: `${entry.ref.url}/?${params.toString()}`, target: '_blank', rel: 'noopener' },
-        'Open it in its own catalog to use the addons',
+        t('Open it in its own catalog to use the addons'),
       ),
     ),
   );

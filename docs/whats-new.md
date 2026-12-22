@@ -25,6 +25,7 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
   [`docs.codePanel`](./writing-docs/code-panel.md#hiding-the-tab) to hide the Code tab
 - [Buttons on the addon panel](./get-started/browse-stories.md#addon-panel) that move it to the right
   side or hide it
+- The UI in [Japanese and Simplified Chinese](./configure/features-and-behavior.md#language)
 - `storySort` orders the sidebar by [the same rules](./configure/sidebar-and-urls.md) as Storybook 11
 
 ### Frameworks and styles

@@ -1,5 +1,6 @@
 /** Storybook's default keyboard shortcuts, bound to manager actions. */
 import type { IndexEntry } from '../../types';
+import { t } from '../i18n';
 import type { App } from './app';
 import { moveLandmark } from './landmarks';
 import {
@@ -78,7 +79,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     openInIsolation: () => {
       globalThis.open(iframeUrl(), '_blank');
     },
-    copyStoryLink: () => void copy(location.href, 'Link copied'),
+    copyStoryLink: () => void copy(location.href, t('Link copied')),
     shortcutsPage: () => openSettings(app, 'shortcuts'),
     aboutPage: () => openSettings(app, 'about'),
     openInEditor: openSelectedInEditor,

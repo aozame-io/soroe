@@ -2,6 +2,7 @@
 import { isRecord } from '../../guards';
 import type { PlayStatus } from '../channel';
 import { highlightInto } from '../highlight';
+import { t, tNodes } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state, type ActionLog } from './state';
@@ -52,9 +53,10 @@ export function actionsView(app: App): HTMLElement {
       : h(
           'div',
           { class: 'soroe-empty' },
-          'No actions yet. Interact with the story; calls to function args (e.g. ',
-          h('code', null, 'onClick'),
-          ') are logged here.',
+          tNodes(
+            'No actions yet. Interact with the story; calls to function args (e.g. {arg}) are logged here.',
+            { arg: h('code', null, 'onClick') },
+          ),
         );
   return h(
     'div',
@@ -62,19 +64,15 @@ export function actionsView(app: App): HTMLElement {
     h(
       'div',
       { class: 'soroe-actions-head' },
-      h('span', { class: 'soroe-muted' }, `${total} calls`),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), 'Clear'),
+      h('span', { class: 'soroe-muted' }, t('{n} calls', { n: total })),
+      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 14), t('Clear')),
     ),
     list,
   );
 }
 
-const STATUS_LABEL = {
-  running: 'Running…',
-  paused: 'Paused',
-  passed: 'Pass',
-  failed: 'Fail',
-} as const;
+const statusLabel = (status: PlayStatus): string =>
+  ({ running: t('Running…'), paused: t('Paused'), passed: t('Pass'), failed: t('Fail') })[status];
 
 type PlayAction = 'start' | 'back' | 'next' | 'end';
 
@@ -97,11 +95,11 @@ function debuggerControls(app: App, status: PlayStatus, position: number): HTMLE
     );
   return h(
     'div',
-    { class: 'soroe-play-controls', role: 'group', 'aria-label': 'Debugger' },
-    button('start', 'Go to start', '⏮', canRewind),
-    button('back', 'Go back', '◀', canRewind),
-    button('next', 'Go forward', '▶', canForward),
-    button('end', 'Go to end', '⏭', canForward),
+    { class: 'soroe-play-controls', role: 'group', 'aria-label': t('Debugger') },
+    button('start', t('Go to start'), '⏮', canRewind),
+    button('back', t('Go back'), '◀', canRewind),
+    button('next', t('Go forward'), '▶', canForward),
+    button('end', t('Go to end'), '⏭', canForward),
   );
 }
 
@@ -111,9 +109,7 @@ export function interactionsView(app: App): HTMLElement {
     return h(
       'div',
       { class: 'soroe-empty' },
-      'This story has no ',
-      h('code', null, 'play'),
-      ' function.',
+      tNodes('This story has no {play} function.', { play: h('code', null, 'play') }),
     );
   }
   const position = play.steps.filter((s) => s.status !== 'pending').length;
@@ -124,7 +120,7 @@ export function interactionsView(app: App): HTMLElement {
       {
         class: `is-${s.status} ${jumpable ? 'is-jumpable' : ''}`,
         style: `padding-left:${String((s.depth ?? 0) * 16)}px`,
-        title: jumpable ? 'Go to this interaction' : undefined,
+        title: jumpable ? t('Go to this interaction') : undefined,
         onClick: jumpable
           ? () => app.post({ type: 'playControl', action: 'goto', index })
           : undefined,
@@ -142,13 +138,13 @@ export function interactionsView(app: App): HTMLElement {
     h(
       'div',
       { class: 'soroe-play-head' },
-      h('div', { class: `soroe-play-status is-${play.status}` }, STATUS_LABEL[play.status]),
+      h('div', { class: `soroe-play-status is-${play.status}` }, statusLabel(play.status)),
       debuggerControls(app, play.status, position),
       h(
         'button',
         { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
         icon('reload', 14),
-        'Rerun',
+        t('Rerun'),
       ),
     ),
     h('ol', null, steps),
@@ -168,7 +164,7 @@ function lineNumbers(code: string): HTMLElement {
 export function codeView(): HTMLElement {
   const { source } = state;
   if (source === undefined || source.code === '')
-    return h('div', { class: 'soroe-empty' }, 'No source available.');
+    return h('div', { class: 'soroe-empty' }, t('No source available.'));
   const { code, language } = source;
   return h(
     'div',
@@ -179,9 +175,9 @@ export function codeView(): HTMLElement {
       h('span', { class: 'soroe-code-lang' }, language),
       h(
         'button',
-        { class: 'soroe-btn soroe-copy', onClick: () => void copy(code, 'Copied') },
+        { class: 'soroe-btn soroe-copy', onClick: () => void copy(code, t('Copied')) },
         icon('copy', 14),
-        'Copy',
+        t('Copy'),
       ),
     ),
     h(

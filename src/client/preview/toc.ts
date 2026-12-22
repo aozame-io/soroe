@@ -4,6 +4,7 @@
  */
 import { readAnnotations } from '../../annotations';
 import { isRecord, stringOr } from '../../guards';
+import { t } from '../i18n';
 
 export type TocParameters = {
   /** Where to look for headings (default: the docs page). */
@@ -130,7 +131,7 @@ export function addTableOfContents(article: HTMLElement, p: TocParameters): () =
   const title = document.createElement('h2');
   title.id = 'table-of-contents';
   title.className = p.title === undefined || p.title === null ? 'soroe-sr-only' : 'soroe-toc-title';
-  title.textContent = p.title ?? 'Table of contents';
+  title.textContent = p.title ?? t('Table of contents');
   const nav = document.createElement('nav');
   nav.setAttribute('aria-labelledby', title.id);
   nav.append(title, list(items));

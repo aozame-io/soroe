@@ -4,6 +4,7 @@
  * addons use the public `addons.add()` on top of the same registry.
  */
 import { isRecord } from '../../guards';
+import { t } from '../i18n';
 import { listenToA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { isChanged, renderControls, visibleRows } from './controls';
@@ -77,7 +78,7 @@ function registerPanels(app: App): void {
   if (feature('controls')) {
     addPanel({
       id: 'controls',
-      title: 'Controls',
+      title: t('Controls'),
       order: 10,
       paramKey: 'controls',
       badge: (ctx) => Object.keys(ctx.argTypes).length,
@@ -87,7 +88,7 @@ function registerPanels(app: App): void {
   if (feature('actions')) {
     addPanel({
       id: 'actions',
-      title: 'Actions',
+      title: t('Actions'),
       order: 20,
       paramKey: 'actions',
       badge: () => state.actions.length,
@@ -97,7 +98,7 @@ function registerPanels(app: App): void {
   if (feature('interactions')) {
     addPanel({
       id: 'interactions',
-      title: 'Interactions',
+      title: t('Interactions'),
       order: 30,
       badge: () => state.play?.steps.length ?? 0,
       status: () => (state.play?.status === 'paused' ? 'running' : state.play?.status),
@@ -109,7 +110,7 @@ function registerPanels(app: App): void {
     listenToA11yHighlight(app);
     addPanel({
       id: 'a11y',
-      title: 'Accessibility',
+      title: t('Accessibility'),
       order: 40,
       badge: () => state.a11y?.violations.length ?? 0,
       render: () => a11yView(app),
@@ -117,7 +118,7 @@ function registerPanels(app: App): void {
   }
   addPanel({
     id: 'code',
-    title: 'Code',
+    title: t('Code'),
     order: 50,
     // As in Storybook 11: shown unless `parameters.docs.codePanel` is false
     match: ({ parameters }) =>
@@ -132,9 +133,9 @@ function registerTools(app: App): void {
     order: 10,
     match: isStory,
     render: () => [
-      toolButton('zoomIn', 'Zoom in', () => setZoom(state.zoom * 1.25)),
-      toolButton('zoomOut', 'Zoom out', () => setZoom(state.zoom / 1.25)),
-      toolButton('zoomReset', 'Reset zoom', () => setZoom(1)),
+      toolButton('zoomIn', t('Zoom in'), () => setZoom(state.zoom * 1.25)),
+      toolButton('zoomOut', t('Zoom out'), () => setZoom(state.zoom / 1.25)),
+      toolButton('zoomReset', t('Reset zoom'), () => setZoom(1)),
       h('span', { class: 'soroe-sep' }),
     ],
   });
@@ -144,7 +145,7 @@ function registerTools(app: App): void {
   if (feature('outline')) {
     addShortcut({
       id: 'storybook/outline-outline',
-      label: 'Toggle Outline',
+      label: t('Toggle Outline'),
       keys: ['alt', 'O'],
       run: () => {
         toggleOutline(app);
@@ -153,7 +154,7 @@ function registerTools(app: App): void {
     addTool({
       id: 'storybook/outline',
       order: 40,
-      render: () => outlineTool(app, 'Apply outlines to the preview [alt O]'),
+      render: () => outlineTool(app, `${t('Apply outlines to the preview')} [alt O]`),
     });
   }
   if (feature('viewport'))

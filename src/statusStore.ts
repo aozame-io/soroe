@@ -44,7 +44,7 @@ export function toStatusValue(shortName: string): StatusValue | undefined {
 export const statusValueShortName = (value: StatusValue): string =>
   value === 'status-value:affected' ? 'related' : value.slice(PREFIX.length);
 
-export const STATUS_DESCRIPTIONS: Record<StatusValue, string> = {
+export const STATUS_DESCRIPTIONS = {
   'status-value:pending': 'Stories with pending status',
   'status-value:success': 'Stories with passing tests',
   'status-value:new': 'Newly added stories',
@@ -54,7 +54,7 @@ export const STATUS_DESCRIPTIONS: Record<StatusValue, string> = {
   'status-value:warning': 'Stories with warnings',
   'status-value:error': 'Stories with failing tests',
   'status-value:unknown': 'Stories with unknown status',
-};
+} as const satisfies Record<StatusValue, string>;
 
 /** Least to most critical: a group shows the most critical status of its stories. */
 const STATUS_PRIORITY: StatusValue[] = [

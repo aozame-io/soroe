@@ -6,6 +6,7 @@
  * Ctrl and ⌘ count as the same modifier ("meta"), as Storybook binds both.
  */
 import { isRecord, stringArray } from '../../guards';
+import { t } from '../i18n';
 import {
   type KeyCollection,
   type KeyEventLike,
@@ -51,31 +52,31 @@ const ACTIONS = Object.keys(DEFAULT_SHORTCUTS).filter(
 );
 
 /** Names on the shortcuts page, as Storybook's. Actions without one are not listed there. */
-export const SHORTCUT_LABELS: Partial<Record<ShortcutAction, string>> = {
-  fullScreen: 'Go full screen',
-  togglePanel: 'Toggle addons',
-  panelPosition: 'Toggle addons orientation',
-  toggleNav: 'Toggle sidebar',
-  toolbar: 'Toggle toolbar',
-  search: 'Focus search',
-  focusNav: 'Focus sidebar',
-  focusIframe: 'Focus preview area',
-  focusPanel: 'Focus addons',
-  prevComponent: 'Previous component or page',
-  nextComponent: 'Next component or page',
-  prevStory: 'Previous story',
-  nextStory: 'Next story',
-  shortcutsPage: 'Go to shortcuts page',
-  aboutPage: 'Go to about page',
-  collapseAll: 'Collapse all items on sidebar',
-  expandAll: 'Expand all items on sidebar',
-  remount: 'Reload story',
-  openInEditor: 'Open story in editor',
-  openInIsolation: 'Open story in isolation',
-  copyStoryLink: 'Copy story link to clipboard',
-  goToPreviousLandmark: 'Go to previous landmark',
-  goToNextLandmark: 'Go to next landmark',
-};
+export const shortcutLabels = (): Partial<Record<ShortcutAction, string>> => ({
+  fullScreen: t('Go full screen'),
+  togglePanel: t('Toggle addons'),
+  panelPosition: t('Toggle addons orientation'),
+  toggleNav: t('Toggle sidebar'),
+  toolbar: t('Toggle toolbar'),
+  search: t('Focus search'),
+  focusNav: t('Focus sidebar'),
+  focusIframe: t('Focus preview area'),
+  focusPanel: t('Focus addons'),
+  prevComponent: t('Previous component or page'),
+  nextComponent: t('Next component or page'),
+  prevStory: t('Previous story'),
+  nextStory: t('Next story'),
+  shortcutsPage: t('Go to shortcuts page'),
+  aboutPage: t('Go to about page'),
+  collapseAll: t('Collapse all items on sidebar'),
+  expandAll: t('Expand all items on sidebar'),
+  remount: t('Reload story'),
+  openInEditor: t('Open story in editor'),
+  openInIsolation: t('Open story in isolation'),
+  copyStoryLink: t('Copy story link to clipboard'),
+  goToPreviousLandmark: t('Go to previous landmark'),
+  goToNextLandmark: t('Go to next landmark'),
+});
 
 /** F6 / Shift+F6 cannot be rebound (Storybook's are hard-coded too). */
 export const FIXED_SHORTCUTS = new Set<string>(['goToPreviousLandmark', 'goToNextLandmark']);

@@ -1,4 +1,5 @@
 /** Sidebar tree rendering (the data is built in sidebarTree.ts). */
+import { t } from '../i18n';
 import { h, icon } from './dom';
 import { statusIcon, statusRowClass, type RowStatus } from './sidebarStatus';
 import type { TreeNode } from './sidebarTree';
@@ -148,7 +149,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
         'button',
         {
           class: `soroe-test-toggle soroe-chevron ${open ? 'is-open' : ''}`,
-          'aria-label': open ? 'Collapse tests' : 'Expand tests',
+          'aria-label': t(open ? 'Collapse tests' : 'Expand tests'),
           onClick: () => p.onToggle(n.key),
         },
         icon('chevron', 12),
@@ -217,7 +218,7 @@ export function renderTree(p: SidebarProps): HTMLElement {
   if (items.length > 0) return h('ul', { class: 'soroe-tree', role: 'tree' }, items);
   const message =
     p.matches === null
-      ? 'No stories found. Check the "stories" globs in your config.'
-      : 'No stories match your search.';
+      ? t('No stories found. Check the "stories" globs in your config.')
+      : t('No stories match your search.');
   return h('div', { class: 'soroe-empty' }, message);
 }

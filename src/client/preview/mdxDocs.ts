@@ -4,6 +4,7 @@ import type { CsfModule } from '../../compose';
 import { csfMeta } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import type { IndexEntry, RendererModule, StoryContext } from '../../types';
+import { localeReady } from '../i18n';
 import { loadDocsReact } from '../mdx/docsReact';
 import { append, reactIslands } from '../mdx/jsx-runtime';
 import { showScope, withScope, type MdxScope, type Resolved } from '../mdx/scope';
@@ -114,6 +115,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
   const [files, page] = await Promise.all([
     loadCsfFiles(o),
     o.page === undefined ? o.load(o.entry.importPath) : { default: o.page },
+    localeReady(),
   ]);
   const content = page.default;
   if (typeof content !== 'function') throw new Error(`${o.entry.importPath} has no default export`);

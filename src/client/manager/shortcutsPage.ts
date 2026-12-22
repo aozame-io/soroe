@@ -3,6 +3,7 @@
  * the new keys, leave the field to save. Backspace restores the default; a binding another command
  * already has is refused.
  */
+import { t } from '../i18n';
 import { h } from './dom';
 import { registry } from './registry';
 import type { KeyCollection } from './shortcut';
@@ -15,14 +16,14 @@ import {
   restoreShortcut,
   sameKeys,
   setShortcut,
-  SHORTCUT_LABELS,
+  shortcutLabels,
 } from './shortcuts';
 
 type Command = { id: string; label: string; defaults?: KeyCollection | undefined };
 
 /** Core commands, then the shortcuts addons registered with `api.setAddonShortcut`. */
 function commands(): Command[] {
-  const core = Object.entries(SHORTCUT_LABELS).map(([id, label]) => ({ id, label }));
+  const core = Object.entries(shortcutLabels()).map(([id, label]) => ({ id, label }));
   const addons = [...registry().shortcuts.values()].map((s) => ({
     id: s.id,
     label: s.label,
@@ -40,9 +41,9 @@ function row(command: Command, all: Command[]): HTMLElement {
     class: 'soroe-shortcut-input',
     'aria-label': command.label,
     'aria-disabled': fixed ? 'true' : null,
-    title: fixed ? 'This shortcut cannot be changed.' : null,
+    title: fixed ? t('This shortcut cannot be changed.') : null,
     value: keysLabel(current()),
-    placeholder: 'Type keys',
+    placeholder: t('Type keys'),
     spellcheck: 'false',
     readonly: true,
   });
@@ -96,15 +97,15 @@ export function renderShortcutsPage(): Node {
   const render = (): void => {
     const all = commands();
     root.replaceChildren(
-      h('h1', null, 'Keyboard shortcuts'),
+      h('h1', null, t('Keyboard shortcuts')),
       h(
         'div',
         { class: 'soroe-shortcut-grid' },
         h(
           'div',
           { class: 'soroe-shortcut-row soroe-shortcut-head' },
-          h('span', null, 'Commands'),
-          h('span', null, 'Shortcut'),
+          h('span', null, t('Commands')),
+          h('span', null, t('Shortcut')),
         ),
         all.map((c) => row(c, all)),
       ),
@@ -118,7 +119,7 @@ export function renderShortcutsPage(): Node {
             render();
           },
         },
-        'Restore defaults',
+        t('Restore defaults'),
       ),
     );
   };

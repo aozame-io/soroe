@@ -8,6 +8,7 @@ import {
 } from '../../coreEvents';
 /** Handles messages coming from the preview iframe. */
 import type { ToManager } from '../channel';
+import { currentLocale } from '../i18n';
 import type { App } from './app';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
@@ -27,6 +28,7 @@ export function requestSelected(app: App, includeDiff: boolean): void {
     viewMode: state.viewMode,
     args,
     globals: state.globals,
+    locale: currentLocale(),
   });
 }
 

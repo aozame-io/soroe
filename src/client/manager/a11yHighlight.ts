@@ -11,6 +11,7 @@ import {
  * "Learn how to resolve this violation" opening that violation in the tab.
  */
 import type { A11yViolation } from '../channel';
+import { t } from '../i18n';
 import type { App } from './app';
 import { listen, send } from './registry';
 import { state, store } from './state';
@@ -37,7 +38,7 @@ function menu(violations: A11yViolation[]): HighlightMenuItem[][] {
         id: `${TYPE}.${v.id}`,
         iconLeft: 'info',
         iconRight: 'shareAlt',
-        title: 'Learn how to resolve this violation',
+        title: t('Learn how to resolve this violation'),
         clickable: true,
         selectors,
       },

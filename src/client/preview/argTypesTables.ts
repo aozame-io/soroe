@@ -8,6 +8,7 @@ import type { PreparedStory } from '../../compose';
 import { csfMeta, unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
 import type { ArgType, ArgTypes, Args, Parameters, RendererModule } from '../../types';
+import { t } from '../i18n';
 import { argsTable, h } from './docsParts';
 
 type Descriptor = string[] | RegExp | undefined;
@@ -47,7 +48,7 @@ function table(argTypes: ArgTypes, args: Args, settings: Record<string, unknown>
   const ordered: Record<string, ArgType> = Object.fromEntries(sorted);
   const out = argsTable(ordered, args);
   return out.childElementCount === 0
-    ? h('p', { class: 'soroe-docs-empty' }, 'No inputs found for this component.')
+    ? h('p', { class: 'soroe-docs-empty' }, t('No inputs found for this component.'))
     : out;
 }
 
@@ -63,7 +64,7 @@ function tabs(panels: [string, HTMLElement][]): HTMLElement {
     panel.setAttribute('role', 'tabpanel');
     panel.hidden = i !== 0;
     tab.addEventListener('click', () => {
-      for (const t of list.children) t.setAttribute('aria-selected', String(t === tab));
+      for (const other of list.children) other.setAttribute('aria-selected', String(other === tab));
       panels.forEach(([, p], j) => {
         p.hidden = j !== i;
       });
@@ -88,7 +89,7 @@ export function docsArgTypes(o: {
   const subs = isRecord(o.subcomponents) ? Object.entries(o.subcomponents) : [];
   if (subs.length === 0) return main;
   return tabs([
-    [componentName(o.component) ?? 'Main', main],
+    [componentName(o.component) ?? t('Main'), main],
     ...subs.map(([name, c]): [string, HTMLElement] => [
       name,
       table(extracted(o.parameters, c, o.extractArgTypes), {}, settings),

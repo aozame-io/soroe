@@ -17,6 +17,7 @@ import { resetModuleMocks } from '../../mocking/runtime';
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
+import { t } from '../i18n';
 import { createSlugger, slugHeadings } from '../mdx/slugs';
 import { storyArgTypes } from './argTypesTables';
 import { frameStory, type StoryFrame } from './docsFrame';
@@ -148,7 +149,11 @@ export function section(o: DocsOptions, s: IndexEntry, show: SectionShow = {}): 
   const params = docsParams(prepared.parameters);
   if (params.disable === true) return undefined;
 
-  const open = h('a', { href: '#', class: 'soroe-docs-open', title: 'Open story' }, 'Open ↗');
+  const open = h(
+    'a',
+    { href: '#', class: 'soroe-docs-open', title: t('Open story') },
+    `${t('Open')} ↗`,
+  );
   open.addEventListener('click', (e) => {
     e.preventDefault();
     o.onNavigate(s.id);
@@ -186,7 +191,7 @@ async function appendSource(
     const details = h(
       'details',
       { class: 'soroe-docs-source' },
-      h('summary', {}, 'Show code'),
+      h('summary', {}, t('Show code')),
       copyButton(info.code),
       h('pre', {}, highlightInto(h('code', { class: `language-${info.language}` }), info.code)),
     );
@@ -266,8 +271,8 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     .filter((s) => !s.prepared.usesMount && !docsDisabled(s.prepared.parameters));
 
   sections.forEach((s, i) => {
-    if (i === 0) page.append(h('h2', {}, 'Primary'));
-    if (i === 1) page.append(h('h2', {}, 'Stories'));
+    if (i === 0) page.append(h('h2', { 'data-slug': 'Primary' }, t('Primary')));
+    if (i === 1) page.append(h('h2', { 'data-slug': 'Stories' }, t('Stories')));
     page.append(s.el);
     if (i === 0) page.append(storyArgTypes(s.prepared, s.mod, o.renderer.extractArgTypes));
   });

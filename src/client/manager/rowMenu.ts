@@ -3,6 +3,8 @@
  * editor, copy the story name, and expand or collapse everything in a section. Ctrl/⌘+Shift+U opens
  * it for the focused row, or for the selected story.
  */
+import { t } from '../i18n';
+
 import './rowMenu.css';
 import type { App } from './app';
 import { h, icon, type IconName } from './dom';
@@ -17,10 +19,10 @@ import { copy, sidebarBody } from './ui';
 type OpenedBy = 'pointer' | 'keyboard';
 type Item = { title: string; icon: IconName; run: () => void; keys?: string | undefined };
 
-const GO_TO: Partial<Record<TreeNode['kind'], string>> = {
-  docs: 'Go to page',
-  story: 'Go to story',
-  test: 'Go to test',
+const goToLabel = (kind: TreeNode['kind']): string | undefined => {
+  if (kind === 'docs') return t('Go to page');
+  if (kind === 'test') return t('Go to test');
+  return kind === 'story' ? t('Go to story') : undefined;
 };
 
 const ids = (n: TreeNode): string[] => [
@@ -49,13 +51,13 @@ function expandItem(app: App, n: TreeNode): Item[] {
     store.set('expanded', [...state.expanded]);
     app.renderSidebar();
   };
-  return [{ title: collapse ? 'Collapse all' : 'Expand all', icon: 'expand', run }];
+  return [{ title: t(collapse ? 'Collapse all' : 'Expand all'), icon: 'expand', run }];
 }
 
 function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): Item[] {
   const { id } = n;
   const out: Item[] = [];
-  const goTo = GO_TO[n.kind];
+  const goTo = goToLabel(n.kind);
   if (openedBy === 'keyboard' && id !== undefined && goTo !== undefined)
     out.push({
       title: goTo,
@@ -66,12 +68,12 @@ function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): Item
   if (file !== undefined) {
     const keys = getConfig().enableShortcuts === false ? undefined : shortcutLabel('openInEditor');
     const run = (): void => void openInEditor({ file });
-    out.push({ title: 'Open in editor', icon: 'editor', keys, run });
+    out.push({ title: t('Open in editor'), icon: 'editor', keys, run });
   }
   if (id !== undefined && n.kind !== 'docs') {
     const name = state.index.entries[id]?.exportName ?? '';
-    const run = (): void => void copy(name, 'Story name copied');
-    out.push({ title: 'Copy story name', icon: 'copy', run });
+    const run = (): void => void copy(name, t('Story name copied'));
+    out.push({ title: t('Copy story name'), icon: 'copy', run });
   }
   return isRoot ? [...out, ...expandItem(app, n)] : out;
 }
@@ -99,7 +101,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   );
   const menu = h(
     'div',
-    { class: 'soroe-menu-body soroe-row-menu', role: 'menu', 'aria-label': 'Context menu' },
+    { class: 'soroe-menu-body soroe-row-menu', role: 'menu', 'aria-label': t('Context menu') },
     entries,
   );
   const onPointer = (e: Event): void => {
@@ -149,8 +151,8 @@ export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLEleme
     'button',
     {
       class: 'soroe-tool soroe-row-menu-button',
-      title: 'Open context menu',
-      'aria-label': 'Open context menu',
+      title: t('Open context menu'),
+      'aria-label': t('Open context menu'),
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
       onClick: () => openers.get(button)?.('pointer'),

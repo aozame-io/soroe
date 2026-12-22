@@ -2,6 +2,7 @@
  * Addon pages (`types.experimental_PAGE`): a page at `?path=<url>` shown instead of the canvas and
  * the panel, as in Storybook. Addons link to it with `api.navigate(url)`.
  */
+import { t } from '../i18n';
 import type { App } from './app';
 import { h } from './dom';
 import { state } from './state';
@@ -9,7 +10,7 @@ import { setPageHandler, type Addon_PageType, types } from './storybookApi';
 import { app as root } from './ui';
 
 const pages = new Map<string, Addon_PageType & { id: string }>();
-const view = h('section', { class: 'soroe-page', 'aria-label': 'Page', tabindex: -1 });
+const view = h('section', { class: 'soroe-page', tabindex: -1 });
 root.append(view);
 
 setPageHandler((id, page) => {
@@ -29,6 +30,7 @@ export function isPage(url: string): boolean {
 export function renderPage(): void {
   const page = state.page === undefined ? undefined : pages.get(state.page);
   root.classList.toggle('is-page', page !== undefined);
+  view.ariaLabel = t('Page');
   if (page === undefined) {
     view.replaceChildren();
     return;

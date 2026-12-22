@@ -6,6 +6,7 @@
 import './changes.css';
 import { isRecord } from '../../guards';
 import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../statusStore';
+import { t } from '../i18n';
 import type { App } from './app';
 import { h, icon } from './dom';
 import { state } from './state';
@@ -75,6 +76,13 @@ function counts(): { added: number; modified: number } {
   return { added, modified };
 }
 
+function buttonLabel(active: boolean, added: boolean, modified: boolean): string {
+  if (added && modified)
+    return t(active ? 'Showing new and modified stories' : 'Show new and modified stories');
+  if (added) return t(active ? 'Showing new stories' : 'Show new stories');
+  return t(active ? 'Showing modified stories' : 'Show modified stories');
+}
+
 /** The "Show new and modified stories" button (with the sidebar). */
 export function renderChangesButton(app: App): void {
   const { included, excluded } = state.statusFilters;
@@ -82,8 +90,7 @@ export function renderChangesButton(app: App): void {
   const { added, modified } = counts();
   row.hidden = added === 0 && modified === 0;
   if (row.hidden) return;
-  const which = added > 0 && modified > 0 ? 'new and modified' : added > 0 ? 'new' : 'modified';
-  const label = `${active ? 'Showing' : 'Show'} ${which} stories`;
+  const label = buttonLabel(active, added > 0, modified > 0);
   const set = (next: StatusSelection): void => {
     state.statusFilters = next;
     syncUrl();
@@ -97,7 +104,7 @@ export function renderChangesButton(app: App): void {
       {
         class: `soroe-changes-toggle${active ? ' is-active' : ''}`,
         'aria-pressed': String(active),
-        'aria-label': `${label} since last commit`,
+        'aria-label': t('{label} since last commit', { label }),
         onClick: () => {
           if (active) clear();
           else set({ included: [...others(included), NEW, MOD], excluded: others(excluded) });
@@ -109,7 +116,7 @@ export function renderChangesButton(app: App): void {
     active
       ? h(
           'button',
-          { class: 'soroe-tool', title: 'Clear', 'aria-label': 'Clear', onClick: clear },
+          { class: 'soroe-tool', title: t('Clear'), 'aria-label': t('Clear'), onClick: clear },
           icon('reset', 14),
         )
       : '',
