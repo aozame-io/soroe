@@ -6,7 +6,7 @@
 import { addons } from '@soroe/soroe/manager';
 
 addons.setConfig({
-  navSize: 260,
+  navSize: 320,
   bottomPanelHeight: 300,
   rightPanelWidth: 400,
   panelPosition: 'right',
@@ -79,4 +79,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: 65188629534b -->
+<!-- translated from: 497b1e76d55e -->

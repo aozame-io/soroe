@@ -34,7 +34,7 @@ function elements(v: A11yViolation): HTMLElement {
         h(
           'button',
           { class: 'soroe-btn', onClick: () => jumpToElement(n.target) },
-          icon('location', 14),
+          icon('location', 16),
           t('Jump to element'),
         ),
         h('pre', null, n.html),
@@ -121,7 +121,7 @@ export function a11yView(app: App): HTMLElement {
   const rerun = h(
     'button',
     { class: 'soroe-btn', onClick: () => app.post({ type: 'rerun' }) },
-    icon('reload', 14),
+    icon('reload', 16),
     t('Rerun'),
   );
   const n = a11y.violations.length;
@@ -148,7 +148,7 @@ export function a11yView(app: App): HTMLElement {
             : t('Highlight elements with accessibility test results'),
           onClick: () => toggleA11yHighlight(app),
         },
-        icon(isHighlighted() ? 'eyeOff' : 'eye', 14),
+        icon(isHighlighted() ? 'eyeOff' : 'eye', 16),
       ),
     ),
     listTabs(app, a11y),

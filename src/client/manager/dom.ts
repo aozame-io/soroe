@@ -134,7 +134,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 export type IconName = keyof typeof ICONS;
 
 /** A built-in icon by name, or `{ svg }`: inner SVG markup (paths) drawn in a 16×16 view box. */
-export function icon(name: IconName | { svg: string }, size = 16): SVGSVGElement {
+export function icon(name: IconName | { svg: string }, size = 18): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   const attrs: Record<string, string> = {
     class: 'soroe-icon',

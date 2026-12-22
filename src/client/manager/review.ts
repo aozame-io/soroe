@@ -50,7 +50,7 @@ const entryButton = h(
     class: 'soroe-review-entry',
     hidden: true,
   },
-  icon('eye', 14),
+  icon('eye', 16),
   h('span'),
 );
 sidebarHead.after(entryButton);

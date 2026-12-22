@@ -71,7 +71,7 @@ function createOverlay(options: HoverOptions): Overlay {
   Object.assign(label.style, {
     position: 'absolute',
     padding: '3px 6px',
-    font: '11px/1.4 ui-monospace, Menlo, monospace',
+    font: '12px/1.4 ui-monospace, Menlo, monospace',
     color: '#fff',
     whiteSpace: 'pre',
     background: 'rgb(29 35 48 / 95%)',

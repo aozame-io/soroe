@@ -106,7 +106,7 @@ function banner(view: ReviewView): HTMLElement | undefined {
   return h(
     'div',
     { class: 'soroe-review-banner is-stale', role: 'status' },
-    icon('warn', 14),
+    icon('warn', 16),
     h('span', null, t('Code changes detected. This review may be stale.')),
     h(
       'button',
@@ -115,7 +115,7 @@ function banner(view: ReviewView): HTMLElement | undefined {
         title: t('Copy prompt to refresh this review'),
         onClick: () => void copy(REFRESH_PROMPT, t('Prompt copied')),
       },
-      icon('copy', 14),
+      icon('copy', 16),
       t('Copy prompt'),
     ),
   );

@@ -14,7 +14,7 @@
   --ok: #1f9d55;
   --warn: #c98a00;
   --radius: 6px;
-  --sidebar-w: 260px;
+  --sidebar-w: 300px;
   --panel-h: 280px;
   --panel-w: 400px;
   --toolbar-h: 40px;
@@ -70,7 +70,7 @@ body {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  font: 13px/1.45 var(--font);
+  font: 14px/1.45 var(--font);
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -213,7 +213,7 @@ kbd {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
@@ -229,7 +229,7 @@ kbd {
   place-items: center;
   width: 24px;
   height: 24px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--accent-text);
   background: var(--accent);
   border-radius: 6px;
@@ -252,7 +252,7 @@ kbd {
   position: absolute;
   right: 8px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid var(--border);
   border-radius: 4px;
 }
@@ -360,7 +360,7 @@ kbd {
 /* top-level groups as section headers (setConfig sidebar.showRoots, on by default) */
 .soroe-root-label {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -520,7 +520,7 @@ kbd {
   flex: none;
   padding: 2px 8px;
   margin-right: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--surface-2);
   border-radius: 99px;
@@ -672,7 +672,7 @@ kbd {
 
 .soroe-count {
   padding: 0 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   background: var(--surface-2);
@@ -769,7 +769,7 @@ kbd {
 
 .soroe-action-list time {
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .soroe-play {
@@ -973,7 +973,7 @@ kbd {
 }
 
 .soroe-code-lang {
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1170,7 +1170,7 @@ kbd {
 
 .soroe-impact {
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   text-transform: uppercase;
@@ -1338,7 +1338,7 @@ kbd {
 
 .soroe-menu-check {
   display: inline-flex;
-  width: 14px;
+  width: 16px;
   color: var(--accent);
 }
 
@@ -1429,7 +1429,7 @@ kbd {
 }
 
 .soroe-shortcut-head {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -1542,14 +1542,14 @@ kbd {
 }
 
 .soroe-filter-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .soroe-filter-invert {
   min-width: 52px;
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
   background: none;

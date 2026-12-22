@@ -72,7 +72,7 @@ function runButton(s: TestWidgetState, scope: TestScope | undefined): HTMLElemen
             storyIds: scope?.storyIds,
           }),
       },
-      icon('play', 14),
+      icon('play', 16),
     );
   const done = s.run.success + s.run.error;
   const label = t(s.cancelling ? 'Stopping the test run…' : 'Stop test run');
@@ -88,7 +88,7 @@ function runButton(s: TestWidgetState, scope: TestScope | undefined): HTMLElemen
       style: `--percentage: ${String(Math.round((done / Math.max(1, s.run.total ?? 1)) * 100))}%`,
       onClick: () => command({ action: 'cancel' }),
     },
-    icon('stop', 14),
+    icon('stop', 16),
   );
 }
 
@@ -107,7 +107,7 @@ function watchButton(s: TestWidgetState): HTMLElement {
       disabled: running,
       onClick: () => command({ action: 'watch', to: !s.watching }),
     },
-    icon('eye', 14),
+    icon('eye', 16),
   );
 }
 

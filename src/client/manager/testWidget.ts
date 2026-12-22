@@ -88,7 +88,7 @@ function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElem
             app.renderSidebar();
           },
         },
-        icon(value === 'status-value:error' ? 'fail' : 'warn', 14),
+        icon(value === 'status-value:error' ? 'fail' : 'warn', 16),
         count < 1000 ? String(count) : '999+',
       ),
     ];
@@ -109,7 +109,7 @@ function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElem
         if (canRunTests()) command({ action: 'clear' });
       },
     },
-    icon('clear', 14),
+    icon('clear', 16),
   );
   return Object.keys(counts).length > 0 ? [...filters, clear] : filters;
 }
@@ -125,7 +125,7 @@ function runAll(): HTMLElement {
       disabled: running,
       onClick: () => command({ action: 'run', triggeredBy: 'run-all' }),
     },
-    icon('play', 14),
+    icon('play', 16),
     t(running ? 'Running…' : 'Run tests'),
   );
 }
@@ -147,7 +147,7 @@ function collapseButton(app: App): HTMLElement {
         renderTestWidget(app);
       },
     },
-    icon('up', 14),
+    icon('up', 16),
   );
 }
 
