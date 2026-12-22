@@ -3,6 +3,7 @@ import { themeToCssVars, toTheme } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
 import type { LayoutState } from './managerConfig';
+import { storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
@@ -136,7 +137,7 @@ export function syncA11y(app: App, force = false): void {
 
 export function toggleSidebar(app: App): void {
   state.sidebarOpen = !state.sidebarOpen;
-  store.set('sidebarOpen', state.sidebarOpen);
+  storeSidebarOpen();
   applyLayout(app);
 }
 

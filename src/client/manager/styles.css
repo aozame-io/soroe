@@ -1008,6 +1008,15 @@ kbd {
     box-shadow: 0 0 24px rgb(0 0 0 / 20%);
   }
 
+  /* what is beside the open sidebar: a tap there closes it */
+  #app:not(.no-sidebar) .soroe-main::before {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    content: "";
+    background: rgb(0 0 0 / 30%);
+  }
+
   .soroe-sidebar-resizer,
   #app.no-sidebar .soroe-sidebar {
     display: none;

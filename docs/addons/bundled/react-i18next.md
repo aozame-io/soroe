@@ -69,5 +69,6 @@ export const InJapanese: StoryObj<typeof meta> = { globals: { locale: 'ja' } };
 ```
 
 The addon includes the [i18n addon](./i18n.md), so `<html lang dir>` follow the locale and a story
-can set `parameters.locale`; don't list both. With CSF Next, register it in `definePreview` as
+can set `parameters.locale`; don't list both. On docs pages, each story gets a copy of the instance
+in its own language. With CSF Next, register it in `definePreview` as
 `addons: [i18nAddon()]`, with `i18nAddon` imported from `@soroe/soroe/addons/react-i18next`.

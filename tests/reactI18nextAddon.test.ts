@@ -71,6 +71,42 @@ describe('react-i18next addon', () => {
     Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
   });
 
+  test('on a docs page each story has its own language, without effects', async () => {
+    Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true);
+    const before = i18n.language;
+    const lang = document.documentElement.getAttribute('lang');
+    const show = async (id: string, locale: string) => {
+      const canvasElement = document.createElement('div');
+      const root = createRoot(canvasElement);
+      const context = {
+        id,
+        viewMode: 'docs',
+        canvasElement,
+        globals: { locale },
+        parameters: { i18n },
+      } as unknown as StoryContext;
+      await act(async () => {
+        root.render(storyWith(context));
+        await flush(5);
+      });
+      return { canvasElement, root };
+    };
+    const ja = await show('docs--ja', 'ja');
+    const en = await show('docs--en', 'en');
+    const shown = [ja, en].map(({ canvasElement: c }) => [c.textContent, c.lang, c.dir]);
+    expect(shown).toEqual([
+      ['こんにちは', 'ja', 'ltr'],
+      ['Hello', 'en', 'ltr'],
+    ]);
+    expect(i18n.language).toBe(before);
+    expect(document.documentElement.getAttribute('lang')).toBe(lang);
+    await act(async () => {
+      ja.root.unmount();
+      en.root.unmount();
+    });
+    Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+  });
+
   test('without parameters.i18n it says how to set it up and still renders', () => {
     const errors: unknown[] = [];
     const { error } = console;

@@ -5,6 +5,7 @@
  */
 import type { App } from './app';
 import { applyLayout } from './layout';
+import { storeSidebarOpen } from './narrow';
 import { maxNavWidth, MIN_NAV, navWidth, setNavWidth } from './navSize';
 import { state, store } from './state';
 import { app as root, sidebarResizer as handle } from './ui';
@@ -24,7 +25,7 @@ function setOpen(app: App, open: boolean): void {
 
 function save(): void {
   store.set('navSize', navWidth());
-  store.set('sidebarOpen', state.sidebarOpen);
+  storeSidebarOpen();
 }
 
 function dragTo(app: App, x: number): void {

@@ -71,15 +71,26 @@ test.describe('sidebar scrolling', () => {
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 
-  test('should show the canvas on a narrow screen while the sidebar is hidden', async ({
+  test('should lie over the canvas on a narrow screen only while it is in use', async ({
     catalog,
   }) => {
     const { page } = catalog;
-    await page.setViewportSize({ width: 600, height: 500 });
+    const sidebar = page.locator('.soroe-sidebar');
     await catalog.open('react', 'path=/story/components-button--primary');
-    await page.locator('body').press('Alt+s');
-    await expect(page.locator('.soroe-sidebar')).toBeHidden();
+    await page.setViewportSize({ width: 600, height: 500 });
+    await expect(sidebar).toBeHidden();
     const main = await page.locator('.soroe-main').boundingBox();
     expect(main?.width).toBe(600);
+    const toggle = page.locator('.soroe-toolbar button').first();
+    await toggle.click();
+    await expect(sidebar).toBeVisible();
+    await page.mouse.click(560, 300);
+    await expect(sidebar).toBeHidden();
+    await toggle.click();
+    await sidebar.locator('[data-id="components-button--danger"]').click();
+    await expect(sidebar).toBeHidden();
+    await expect(page).toHaveURL(/components-button--danger/u);
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await expect(sidebar).toBeVisible();
   });
 });

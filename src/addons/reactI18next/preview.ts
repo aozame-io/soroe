@@ -18,6 +18,7 @@ type I18next = {
   on: (event: 'languageChanged', listener: () => void) => void;
   off: (event: 'languageChanged', listener: () => void) => void;
   changeLanguage: (language: string) => unknown;
+  cloneInstance?: (options: { lng: string }) => unknown;
 };
 
 function isI18next(value: unknown): value is I18next {
@@ -35,6 +36,18 @@ parameters: {
 },
 `;
 
+/** Per instance, its copies for docs pages by language. */
+const copies = new WeakMap<I18next, Map<string, unknown>>();
+
+/** A copy of the instance in `language`, with the same translations. */
+function copyIn(language: string, i18n: I18next): unknown {
+  const known = copies.get(i18n) ?? new Map<string, unknown>();
+  copies.set(i18n, known);
+  const copy = known.get(language) ?? i18n.cloneInstance?.({ lng: language }) ?? i18n;
+  known.set(language, copy);
+  return copy;
+}
+
 const useI18nextDecorator: Decorator = (Story, context) => {
   const value: unknown = context.parameters['i18n'];
   const i18n = isI18next(value) ? value : undefined;
@@ -42,6 +55,12 @@ const useI18nextDecorator: Decorator = (Story, context) => {
   const language = i18n?.language;
   const [{ locale }] = useGlobals();
   const [key, setKey] = useState(0);
+  // The stories of a docs page are on screen together, each in its own locale, and effects do not
+  // run there: each one gets a copy in its language instead of switching the shared instance.
+  const copy =
+    context.viewMode === 'docs' && i18n !== undefined && typeof locale === 'string' && locale !== ''
+      ? copyIn(locale, i18n)
+      : undefined;
   useEffect(() => {
     if (i18n === undefined) return undefined;
     const onLanguageChanged = (): void => {
@@ -55,6 +74,7 @@ const useI18nextDecorator: Decorator = (Story, context) => {
   useEffect(() => {
     if (
       i18n !== undefined &&
+      copy === undefined &&
       typeof locale === 'string' &&
       locale !== '' &&
       language !== undefined &&
@@ -62,10 +82,12 @@ const useI18nextDecorator: Decorator = (Story, context) => {
     ) {
       void i18n.changeLanguage(locale);
     }
-  }, [language, locale, i18n]);
+  }, [language, locale, i18n, copy]);
   // The provider takes any i18next instance; the guard above only checks what the decorator calls.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  const provider = createElement(I18nextProvider, { i18n: value as never }, Story() as never);
+  const instance = (copy ?? value) as never;
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const provider = createElement(I18nextProvider, { i18n: instance }, Story() as never);
   return createElement(Fragment, { key }, provider);
 };
 
