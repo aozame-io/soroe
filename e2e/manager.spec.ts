@@ -157,8 +157,10 @@ test.describe('manager', () => {
       await catalog.waitUntilLoaded();
       await expect(page.locator('#app')).toHaveClass(/panel-right/u);
 
-      // a narrow window has no room beside the canvas: the panel goes below it
+      // a narrow window has no room beside the canvas: the panel goes below it, closed at first
       await page.setViewportSize({ width: 600, height: 800 });
+      await expect(panel).toBeHidden();
+      await page.getByRole('button', { name: /^Toggle addons panel/u }).click();
       await expect(back).toBeHidden();
       const [below, above] = [await panel.boundingBox(), await canvas.boundingBox()];
       expect(below?.y).toBeGreaterThanOrEqual((above?.y ?? 0) + (above?.height ?? 0));

@@ -1,9 +1,10 @@
 import { jsx, render } from '#preact';
 
 import type { App } from './app';
+import { BottomBar } from './bottomBar';
 import { PanelTools } from './panelTools';
 import { Toolbar } from './toolbar';
-import { panelTools, toolbar } from './ui';
+import { bottomBar, panelTools, toolbar } from './ui';
 
 /** What an addon's button keeps when the addon makes it anew. */
 function toolOf(el: Element | null): string | undefined {
@@ -11,7 +12,7 @@ function toolOf(el: Element | null): string | undefined {
   return el.dataset['tool'] ?? el.getAttribute('aria-label') ?? undefined;
 }
 
-/** Draws the toolbar and the buttons at the end of the panel's tabs. */
+/** Draws the toolbar, the buttons at the end of the panel's tabs and the bar at the bottom. */
 export function renderToolbar(app: App): void {
   const before = document.activeElement;
   const focused = toolOf(before);
@@ -22,4 +23,5 @@ export function renderToolbar(app: App): void {
       .find((b) => toolOf(b) === focused)
       ?.focus({ preventScroll: true });
   render(jsx(PanelTools, { app }), panelTools);
+  render(jsx(BottomBar, { app }), bottomBar);
 }

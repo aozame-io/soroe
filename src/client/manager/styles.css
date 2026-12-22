@@ -1,5 +1,6 @@
 /* The only ordinary CSS of the catalog UI: the tokens, and what every element starts from. The rest is in *.module.css. */
 @import url("../../../packages/ui/src/tokens.css");
+@import url("../../../packages/ui/src/tokens/touch.css");
 
 * {
   box-sizing: border-box;
@@ -40,4 +41,11 @@ pre,
 kbd {
   font-family: var(--soroe-font-mono);
   font-size: var(--soroe-text-s);
+}
+
+/* Safari on phones and tablets zooms the page into a field with smaller text, and stays there */
+@media (pointer: coarse) {
+  :root:root :is(input, select, textarea) {
+    font-size: var(--soroe-text-l);
+  }
 }

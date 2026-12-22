@@ -16,7 +16,7 @@ import { sendToServer } from './devServer';
 import { registerEssentials } from './essentials';
 import { setStateReader } from './hooks';
 import { applyLayout, shownParts, togglePanelPosition, toggleToolbar } from './layout';
-import { storeSidebarOpen } from './narrow';
+import { storeOpen } from './narrow';
 import { openInEditor } from './openInEditor';
 import { isPage, showPage } from './pages';
 import { addShortcut, dispatchEvent, listen, registry, send, setConfig } from './registry';
@@ -116,8 +116,7 @@ function channelFor(getApi: () => API, ops: Ops): Channel {
 function layoutToggle(key: 'panelOpen' | 'sidebarOpen' | 'fullscreen', app: App) {
   return (toggle?: boolean): void => {
     state[key] = toggle ?? !state[key];
-    if (key === 'sidebarOpen') storeSidebarOpen();
-    else if (key !== 'fullscreen') store.set(key, state[key]);
+    if (key !== 'fullscreen') storeOpen(key);
     applyLayout(app);
   };
 }

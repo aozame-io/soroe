@@ -128,10 +128,8 @@ test.describe('keyboard', () => {
     const { page } = catalog;
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${catalog.url('react')}/?${STORY}`);
-    await catalog
-      .toolbar()
-      .getByRole('button', { name: /sidebar/iu })
-      .press('Enter');
+    const opener = page.getByRole('button', { name: /: Show sidebar$/u });
+    await opener.press('Enter');
     await expect(page.getByRole('tree')).toBeVisible();
     for (let i = 0; i < 12; i += 1) {
       await page.keyboard.press('Tab');
@@ -142,6 +140,6 @@ test.describe('keyboard', () => {
     await page.getByRole('tree').locator('[tabindex="0"]').first().focus();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('tree')).toBeHidden();
-    await expect(catalog.toolbar().getByRole('button', { name: /sidebar/iu })).toBeFocused();
+    await expect(opener).toBeFocused();
   });
 });

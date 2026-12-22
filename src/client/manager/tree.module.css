@@ -1,3 +1,7 @@
+.tree {
+  --row-h: 28px;
+}
+
 .tree,
 .tree ul {
   padding: 0;
@@ -10,7 +14,7 @@
   gap: var(--soroe-space-s);
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--row-h);
   padding: var(--soroe-space-xs) var(--soroe-space-m);
   overflow: hidden;
   color: var(--soroe-text);
@@ -143,7 +147,7 @@
    stay in the page for find-in-page and screen readers. Their size is that of `.node`: one line */
 .row {
   position: relative;
-  contain-intrinsic-block-size: auto calc(1lh + 2 * var(--soroe-space-xs));
+  contain-intrinsic-block-size: auto max(var(--row-h), calc(1lh + 2 * var(--soroe-space-xs)));
   content-visibility: auto;
 }
 
@@ -186,4 +190,36 @@
 
 [role="treeitem"]:focus-visible > .row > .row-menu-button {
   opacity: 1;
+}
+
+/* Fingers need higher rows, and there is no pointer to rest on a row for its ⋯ button */
+@media (pointer: coarse) {
+  .tree {
+    --row-h: 40px;
+  }
+
+  .row-menu-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .test-toggle {
+    right: 0;
+    padding: var(--soroe-space-m);
+  }
+
+  .row:has(> .test-toggle) > .row-menu-button {
+    right: 34px;
+  }
+}
+
+@media (hover: none) {
+  .row-menu-button {
+    background: none;
+    opacity: 1;
+  }
+
+  .node.is-selected + .row-menu-button {
+    color: inherit;
+  }
 }
