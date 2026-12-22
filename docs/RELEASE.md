@@ -145,10 +145,13 @@ npm 側には「このリポジトリの `release.yml` が、環境 `npm` で動
 信頼の設定は「npm にあるパッケージ」にしか掛けられず、Trusted Publishing で新しい名前は作れない。なので、最初に 1 回だけ、中身の無い版で名前を作ってから信頼を設定する。トークンは作らない。
 npm の org `soroe` に入っていて、2FA を有効にしたアカウントで行う。
 
-1. ターミナルで名前を作る（どのフォルダでもよい）。ブラウザーが開いたら承認する。何個足すときも 1 回で済むように、`for name in` に全部並べる
+1. ターミナルで名前を作る（どのフォルダでもよい）。ブラウザーが開いたら承認する。`login` が終わってから次を貼る（一緒に貼ると、続きを `login` が読んでしまう）。何個足すときも 1 回で済むように、`for name in` に全部並べる
 
    ```sh
    npx npm@latest login
+   ```
+
+   ```sh
    for name in @soroe/ui @soroe/icons; do
      d=$(mktemp -d)
      echo "{\"name\":\"$name\",\"version\":\"0.0.0-placeholder.0\",\"license\":\"MIT\"}" > "$d/package.json"
