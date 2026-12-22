@@ -1,0 +1,25 @@
+.zone {
+  display: grid;
+  gap: var(--soroe-space-m);
+  justify-items: center;
+  padding: var(--soroe-space-2xl);
+  text-align: center;
+  background: var(--soroe-surface);
+  border: 2px dashed var(--soroe-input-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.zone.is-over {
+  background: var(--soroe-accent-soft);
+  border-color: var(--soroe-accent);
+  border-style: solid;
+}
+
+.title {
+  font-weight: var(--soroe-weight-bold);
+}
+
+.hint {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
