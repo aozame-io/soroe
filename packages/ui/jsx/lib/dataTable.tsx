@@ -1,0 +1,153 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource #jsx */
+import { useEffect, useRef, type ReactNode } from '#jsx';
+
+import { checkedOf, cx } from '../../src/dom';
+import { Icon } from '../icon';
+import { Table } from './table';
+
+import s from './dataTable.module.css';
+
+export type Column<Row> = {
+  id: string;
+  title: string;
+  cell: (row: Row) => ReactNode;
+  /** Its title becomes a button that sorts by it. */
+  sortable?: boolean;
+  /** For numbers: at the end, so that the digits stand under each other. */
+  end?: boolean;
+};
+
+export type Sort = { column: string; direction: 'ascending' | 'descending' };
+
+export type DataTableProps<Row extends { id: string }> = {
+  /** What the rows are, for screen readers. */
+  label: string;
+  /** The first one names the row. */
+  columns: readonly Column<Row>[];
+  /** Already in their order: sorting is up to you, or to your server. */
+  rows: readonly Row[];
+  sort?: Sort | undefined;
+  onSort?: (sort: Sort) => void;
+  /** The ids of the chosen rows. With `onSelect`, each row has a checkbox. */
+  selected?: readonly string[];
+  onSelect?: (selected: string[]) => void;
+  /** `Choose all` */
+  selectAllLabel?: string;
+  /** `(row) => "Choose " + row.name` */
+  selectLabel?: (row: Row) => string;
+  /** Shown when there are no rows: an `Empty`. */
+  empty?: ReactNode;
+};
+
+const ARROWS = { svg: '<path d="m5 6.5 3-3 3 3M5 9.5l3 3 3-3"/>' };
+
+/** A checkbox for all of them, which also says when it is only some. */
+function AllBox({ label, count, of, onChange }: AllBoxProps) {
+  const boxRef = useRef<HTMLInputElement>(null);
+  const isSome = count > 0 && count < of;
+  useEffect(() => {
+    if (boxRef.current !== null) boxRef.current.indeterminate = isSome;
+  }, [isSome]);
+  return (
+    <input
+      ref={boxRef}
+      type="checkbox"
+      aria-label={label}
+      checked={of > 0 && count === of}
+      onChange={(e: { target: EventTarget | null }) => onChange(checkedOf(e))}
+    />
+  );
+}
+type AllBoxProps = { label: string; count: number; of: number; onChange: (on: boolean) => void };
+
+/** A table whose rows can be sorted by a column and chosen. For a plain one use `Table`. */
+export function DataTable<Row extends { id: string }>(props: DataTableProps<Row>) {
+  const { label, columns, rows, sort, onSort, selected = [], onSelect, empty } = props;
+  const { selectAllLabel = '', selectLabel = ({ id }) => id } = props;
+  const count = rows.filter(({ id }) => selected.includes(id)).length;
+  const isEmpty = rows.length === 0 && empty !== undefined;
+  /** What is chosen on another page stays chosen. */
+  const elsewhere = (): string[] => selected.filter((id) => !rows.some((row) => row.id === id));
+  const select = (id: string, on: boolean): void => {
+    const others = selected.filter((other) => other !== id);
+    onSelect?.(on ? [...others, id] : others);
+  };
+  const sortBy = (column: string): void => {
+    const isTurned = sort?.column === column && sort.direction === 'ascending';
+    onSort?.({ column, direction: isTurned ? 'descending' : 'ascending' });
+  };
+  const head = ({ id, title, sortable, end }: Column<Row>): ReactNode => {
+    const direction = sort?.column === id ? sort.direction : undefined;
+    return (
+      <th key={id} scope="col" aria-sort={direction} className={cx(end === true && s['is-end'])}>
+        {sortable === true ? (
+          <button className={s['sort']} type="button" onClick={() => sortBy(id)}>
+            {title}
+            <span className={cx(s['arrows'], direction !== undefined && s[`is-${direction}`])}>
+              <Icon name={direction === undefined ? ARROWS : 'up'} size="s" />
+            </span>
+          </button>
+        ) : (
+          title
+        )}
+      </th>
+    );
+  };
+  return (
+    <Table label={label}>
+      <thead>
+        <tr>
+          {onSelect === undefined ? null : (
+            <th scope="col" className={s['box']}>
+              <AllBox
+                label={selectAllLabel}
+                count={count}
+                of={rows.length}
+                onChange={(on) =>
+                  onSelect([...elsewhere(), ...(on ? rows.map(({ id }) => id) : [])])
+                }
+              />
+            </th>
+          )}
+          {columns.map(head)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => {
+          const isSelected = selected.includes(row.id);
+          return (
+            <tr key={row.id} className={cx(isSelected && s['is-selected'])}>
+              {onSelect === undefined ? null : (
+                <td className={s['box']}>
+                  <input
+                    type="checkbox"
+                    aria-label={selectLabel(row)}
+                    checked={isSelected}
+                    onChange={(e: { target: EventTarget | null }) => select(row.id, checkedOf(e))}
+                  />
+                </td>
+              )}
+              {columns.map(({ id, cell, end }, i) =>
+                i === 0 ? (
+                  <th key={id} scope="row">
+                    {cell(row)}
+                  </th>
+                ) : (
+                  <td key={id} className={cx(end === true && s['is-end'])}>
+                    {cell(row)}
+                  </td>
+                ),
+              )}
+            </tr>
+          );
+        })}
+        {isEmpty ? (
+          <tr>
+            <td colSpan={columns.length + (onSelect === undefined ? 0 : 1)}>{empty}</td>
+          </tr>
+        ) : null}
+      </tbody>
+    </Table>
+  );
+}
