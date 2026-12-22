@@ -141,12 +141,49 @@ fetch mocked data too, and handlers are reset after each story.
 
 ## In bun test
 
-happy-dom has no service worker. As with Storybook's Vitest integration, answer the requests with
-MSW's Node interceptors instead: either pass a setup function to `mswLoader(setup)` that returns
-`setupServer()` from `msw/node`, or replace `msw/browser` in a test preload so the default setup
-works unchanged:
+happy-dom has no service worker, so answer the requests by intercepting `fetch` instead. Replace
+`msw/browser` in a test preload, and the addon's default setup works unchanged:
+
+```sh
+bun add -d @mswjs/interceptors
+```
 
 ```ts file=msw-node.ts
+import { mock } from 'bun:test';
+
+import { FetchInterceptor } from '@mswjs/interceptors/fetch/web';
+import type { AnyHandler } from 'msw';
+import { defineNetwork, InterceptorSource } from 'msw/experimental';
+
+await mock.module('msw/browser', () => ({
+  setupWorker: (...handlers: AnyHandler[]) => {
+    const network = defineNetwork({
+      // `as never`: the browser build's types and the Node ones MSW expects are declared separately
+      sources: [new InterceptorSource({ interceptors: [new FetchInterceptor() as never] })],
+      handlers,
+      onUnhandledFrame: 'bypass',
+      context: { quiet: true },
+    });
+    return Object.assign(network, {
+      start: () => network.enable(),
+      stop: () => network.disable(),
+    });
+  },
+}));
+```
+
+```toml
+[test]
+preload = ["./happydom.ts", "./msw-node.ts"]
+```
+
+`setupServer()` from `msw/node` does not work here with MSW 3: it no longer sees Bun's `fetch` (tried
+with MSW 3.0.11 and Bun 1.5.0). `defineNetwork` is what MSW 3 offers for this, and MSW still calls it
+experimental.
+
+With MSW 2, use `setupServer()` and leave out `@mswjs/interceptors`:
+
+```ts nocheck
 import { mock } from 'bun:test';
 
 await mock.module('msw/browser', async () => {
@@ -167,13 +204,5 @@ await mock.module('msw/browser', async () => {
   };
 });
 ```
-
-```toml
-[test]
-preload = ["./happydom.ts", "./msw-node.ts"]
-```
-
-This needs MSW 2 (`bun add -d msw@2`): the Node interceptors of MSW 3 do not see Bun's `fetch` yet
-(tried with MSW 3.0.13 and Bun 1.5.0). In the catalog both versions work.
 
 `soroe test` runs in a real browser, so it uses the service worker like the catalog does.

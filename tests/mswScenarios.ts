@@ -1,0 +1,132 @@
+/**
+ * The bundled msw addon answers stories' requests as msw-storybook-addon does: the same scenarios run
+ * on both, intercepting `fetch` instead of using a Service Worker. Run once per MSW version, each in its
+ * own file, because `msw/browser` and `msw` are replaced for the whole file.
+ */
+import { describe, expect, mock, test } from 'bun:test';
+
+import { type AnyHandler, http, HttpResponse } from 'msw';
+
+import { prepareStory, runBeforeEach } from '../src/compose';
+import { definePreview } from '../src/csfFactories';
+import { createContext, withLoaders } from '../src/storyContext';
+import type { LoaderFunction, Preview } from '../src/types';
+
+const ENDPOINT = 'http://api.test/user';
+type StartOptions = { onUnhandledRequest?: unknown; onUnhandledFrame?: unknown };
+const started: StartOptions[] = [];
+
+const says = (name: string): AnyHandler => http.get(ENDPOINT, () => HttpResponse.json({ name }));
+
+/** Loaders and beforeEach, as before a render; then what the story's `fetch` gets; then the cleanup. */
+async function run(preview: Preview, story: Record<string, unknown>): Promise<string> {
+  const prepared = prepareStory('Story', { ...story, render: () => '' }, { title: 'A' }, preview);
+  const context = await withLoaders(
+    prepared,
+    createContext(prepared, {}, {}, undefined as unknown as HTMLElement),
+  );
+  const cleanup = await runBeforeEach(prepared, context);
+  try {
+    const res = await fetch(ENDPOINT);
+    const body = (await res.json()) as { name: string };
+    return body.name;
+  } catch {
+    return 'not mocked';
+  } finally {
+    await cleanup();
+  }
+}
+
+/** `start` begins answering requests (until `stop()`), and gives what stories get as `msw`. */
+export async function testMswAddon(
+  start: (handlers: AnyHandler[]) => Promise<{ stop: () => void }>,
+): Promise<void> {
+  // A page has one Service Worker, so every `setupWorker()` answers through the same instance here
+  const shared = await start([]);
+  await mock.module('msw/browser', () => ({
+    setupWorker: () =>
+      Object.assign(shared, {
+        start: (options: StartOptions) => {
+          started.push(options);
+          return Promise.resolve(undefined);
+        },
+      }),
+  }));
+
+  const bundled = {
+    csf3: await import('../src/addons/msw/csf3'),
+    preview: await import('../src/addons/msw/preview'),
+  };
+  const original = {
+    csf3: await import('msw-storybook-addon/csf3'),
+    preview: await import('msw-storybook-addon/preview'),
+  };
+
+  describe.each([
+    ['bundled', bundled],
+    ['msw-storybook-addon', original],
+  ] as const)('%s', (_name, addon) => {
+    const loaders: LoaderFunction[] = [addon.csf3.mswLoader()];
+
+    test('mswLoader: every form of parameters.msw, and none left over for the next story', async () => {
+      const preview: Preview = { loaders };
+      const story = (msw: unknown): Record<string, unknown> => ({ parameters: { msw } });
+      expect(await run(preview, story([says('list')]))).toBe('list');
+      expect(await run(preview, story({ handlers: [says('handlers')] }))).toBe('handlers');
+      expect(await run(preview, story({ handlers: { a: says('one'), b: null } }))).toBe('one');
+      expect(await run(preview, story({ handlers: { a: [says('group')] } }))).toBe('group');
+      expect(await run(preview, story({}))).toBe('not mocked');
+      expect(await run(preview, {})).toBe('not mocked');
+    });
+
+    const use = {
+      beforeEach: ({ msw }: { msw: { use: (...h: AnyHandler[]) => void } }) => {
+        msw.use(says('beforeEach'));
+      },
+    };
+
+    test('the preview entry gives beforeEach({ msw }), and drops the handlers after the story', async () => {
+      const preview = addon.preview.default as Preview;
+      expect(await run(preview, use)).toBe('beforeEach');
+      expect(await run(preview, {})).toBe('not mocked');
+    });
+
+    test('both together (the addon listed, and mswLoader in the preview file)', async () => {
+      const annotations = addon.preview.default as Preview;
+      const preview: Preview = { ...annotations, loaders };
+      expect(await run(preview, { ...use, parameters: { msw: [says('parameters')] } })).toBe(
+        'beforeEach',
+      );
+      expect(await run(preview, { parameters: { msw: [says('parameters')] } })).toBe('parameters');
+    });
+  });
+
+  test('addonMsw(setup) in definePreview uses the given instance', async () => {
+    const { default: addonMsw } = await import('../src/addons/msw/index');
+    shared.stop();
+    const mine = await start([says('mine')]);
+    const preview = definePreview({ addons: [addonMsw(() => mine as never)] }).composed;
+    expect(await run(preview, {})).toBe('mine');
+  });
+
+  test("unhandled requests are reported (MSW 2 and 3), except assets and the catalog's own", async () => {
+    started.length = 0;
+    const { defaultSetup } = await import('../src/addons/msw/annotations');
+    await defaultSetup();
+    const [options] = started;
+    const paths = ['api/user', 'iframe.html', 'Button.stories.tsx', 'logo.png'];
+    const warned: string[] = [];
+    for (const path of paths) {
+      const request = new Request(`http://localhost/${path}`);
+      const warn = (): number => warned.push(path);
+      Reflect.apply(options?.onUnhandledRequest as () => void, undefined, [
+        request,
+        { warning: warn },
+      ]);
+      Reflect.apply(options?.onUnhandledFrame as () => void, undefined, [
+        { frame: { data: { request } }, defaults: { warn } },
+      ]);
+    }
+    expect(warned).toEqual(['api/user', 'api/user']);
+  });
+}
