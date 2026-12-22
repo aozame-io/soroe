@@ -123,7 +123,7 @@ test('a toast goes after its time, not while it is held, and never with an actio
       jsx(ui.Toast, {
         children,
         closeLabel: 'Close',
-        seconds: 0.03,
+        seconds: 0.4,
         onClose: () => void closed.push(children),
         ...more,
       }),
@@ -133,14 +133,14 @@ test('a toast goes after its time, not while it is held, and never with an actio
   const held = toast('held').firstElementChild;
   const focused = toast('focused').firstElementChild;
   toast('plain');
-  await flush(5);
+  await flush(60); // the listeners and the time start after it is drawn
   fire(held, new MouseEvent('mouseenter'));
   fire(focused, new FocusEvent('focus'));
-  await flush(100);
+  await flush(700);
   expect(closed).toEqual(['plain']);
   fire(held, new MouseEvent('mouseleave'));
   fire(focused, new FocusEvent('blur'));
-  await flush(100);
+  await flush(700);
   expect(closed.toSorted()).toEqual(['focused', 'held', 'plain']);
   failed.querySelector('button')?.click();
   expect(closed).toHaveLength(4);

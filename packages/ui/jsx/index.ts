@@ -47,3 +47,15 @@ export { Skeleton, type SkeletonProps } from './lib/skeleton';
 export { Toast, type ToastProps } from './lib/toast';
 export { ConfirmDialog, Drawer, type ConfirmDialogProps, type DrawerProps } from './lib/modals';
 export { Popover, Tooltip, type PopoverProps, type TooltipProps } from './lib/overlay';
+export { Avatar, type AvatarProps } from './lib/avatar';
+export {
+  Code,
+  CodeBlock,
+  CopyButton,
+  DataList,
+  type CodeBlockProps,
+  type CopyButtonProps,
+  type DataListProps,
+} from './lib/data';
+export { Grid, Separator, VisuallyHidden, type GridProps } from './lib/layout';
+export { Tags, type TagsProps } from './lib/tags';

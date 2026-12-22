@@ -142,6 +142,13 @@ test('a popover is opened by the browser, and named', async () => {
   fire(panel, new Event('toggle'));
   dispatchEvent(new Event('resize'));
   expect(panel.style.top).toBe('');
+  isOpen.now = true;
+  fire(panel, new Event('toggle'));
+  render(null, document.body);
+  await flush(60);
+  panel.style.top = '1px';
+  dispatchEvent(new Event('resize'));
+  expect(panel.style.top).toBe('1px');
 });
 
 test('a drawer and a question are dialogs, and each button says what it does', () => {
