@@ -5,13 +5,18 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
 
-import { compileStyle, forgetPostcssConfig } from '../src/styles/compile';
+import { compileStyle, forgetPostcssConfig, preprocess } from '../src/styles/compile';
+import { readStyle, styleBlockSource } from '../src/styles/languages';
 import { findPostcssConfig, loadPostcssConfig } from '../src/styles/postcssConfig';
-import { findCss, findSass, rebaseUrls } from '../src/styles/resolve';
-import { compileSass, setSassOptions } from '../src/styles/sass';
+import { findCss, findLess, findSass, rebaseUrls } from '../src/styles/resolve';
+import { setSassOptions } from '../src/styles/sass';
 import { BRAND, outside, project, removeProjects } from './styleProject';
 
 afterAll(removeProjects);
+
+/** Without the PostCSS config that the example around the project may have. */
+const compile = async (file: string, root: string): Promise<{ css: string; files: string[] }> =>
+  preprocess(await readStyle(file), root);
 
 describe('finding files', () => {
   let root = '';
@@ -76,7 +81,7 @@ describe('Sass', () => {
       'theme/deep/_size.sass': '.s\n  width: 1px',
       'bad.scss': "@use './nope';",
     });
-    const { css, files } = await compileSass(join(root, 'a.scss'), root);
+    const { css, files } = await compile(join(root, 'a.scss'), root);
     expect(css).toContain('.a .b');
     expect(css).toContain('color: red');
     expect(css).toContain('url("./theme/x.png")');
@@ -84,7 +89,7 @@ describe('Sass', () => {
       join(root, 'theme/_vars.scss'),
       join(root, 'theme/deep/_size.sass'),
     ]);
-    await expect(compileSass(join(root, 'bad.scss'), root)).rejects.toThrow('nope');
+    await expect(compile(join(root, 'bad.scss'), root)).rejects.toThrow('nope');
   });
 
   test("the project's options (Next.js's sassOptions)", async () => {
@@ -94,26 +99,115 @@ describe('Sass', () => {
     });
     const file = join(root, 'a.scss');
     setSassOptions(root, { includePaths: ['styles'], loadPaths: [], additionalData: 1 });
-    await expect(compileSass(file, root)).rejects.toThrow('Undefined variable');
+    await expect(compile(file, root)).rejects.toThrow('Undefined variable');
     setSassOptions(root, {
       includePaths: ['styles'],
       additionalData: (source: string) =>
         Promise.resolve(source.replace('.a', '$brand: navy;\n.a')),
     });
-    const { css } = await compileSass(file, root);
+    const { css } = await compile(file, root);
     expect(css).toContain('color: navy');
     expect(css).toContain('.m');
     await Bun.write(file, '.a { color: $brand; }');
     setSassOptions(root, { prependData: '$brand: green;' });
-    const prepended = await compileSass(file, root);
+    const prepended = await compile(file, root);
     expect(prepended.css).toContain('color: green');
   });
 
   test('without a compiler the message says what to install', async () => {
     const root = await outside();
     await Bun.write(join(root, 'a.scss'), '');
-    await expect(compileSass(join(root, 'a.scss'), root)).rejects.toThrow('bun add -d sass');
+    await expect(compile(join(root, 'a.scss'), root)).rejects.toThrow('bun add -d sass');
   });
+});
+
+describe('Less', () => {
+  test('imports from folders and packages, url()s and plugins', async () => {
+    const root = await project({
+      'a.less':
+        "@import './theme/vars';\n@import '~kit/mixins';\n@import (reference) 'kit';\n@plugin './double';\n.a { color: @c; .b { .pad(); width: double(2px); &:extend(.ref); } }",
+      'theme/vars.less': "@import 'deep/size';\n@c: red;\n.v { background: url(x.png) }",
+      'theme/deep/size.less': '.s { background: url("y.png") }',
+      'double.js':
+        "functions.add('double', (n) => new tree.Dimension(n.value * 2, n.unit)); module.exports = {};",
+      'node_modules/kit/package.json': JSON.stringify({ name: 'kit', less: 'main.less' }),
+      'node_modules/kit/main.less': '.ref { top: 0 }',
+      'node_modules/kit/mixins.less': '.pad() { padding: 3px }',
+      'bad.less': '.a {\n  color: @nope;\n}',
+      'lost.less': "@import './nowhere';",
+    });
+    const { css, files } = await compile(join(root, 'a.less'), root);
+    expect(css).toContain('color: red');
+    expect(css).toMatch(/\.a \.b \{\s*padding: 3px;\s*width: 4px;/u);
+    expect(css).toMatch(/url\("?(?:\.\/)?theme\/x\.png"?\)/u);
+    expect(css).toMatch(/url\("?(?:\.\/)?theme\/deep\/y\.png"?\)/u);
+    expect(files).toContain(join(root, 'theme/vars.less'));
+    expect(files).toContain(join(root, 'theme/deep/size.less'));
+    expect(files).toContain(join(root, 'node_modules/kit/mixins.less'));
+    await expect(compile(join(root, 'bad.less'), root)).rejects.toThrow(/bad\.less:2: .*@nope/u);
+    await expect(compile(join(root, 'lost.less'), root)).rejects.toThrow('nowhere');
+  });
+
+  test('names stand for .less files, then .css', async () => {
+    const root = await project({ 'a.less': '', 'b.css': '', 'c/index.less': '' });
+    expect(findLess('a', root)).toBe(join(root, 'a.less'));
+    expect(findLess('./b', root)).toBe(join(root, 'b.css'));
+    expect(findLess('c', root)).toBe(join(root, 'c/index.less'));
+    expect(findLess('./b.css', root)).toBe(join(root, 'b.css'));
+    expect(findLess('./d', root)).toBeUndefined();
+  });
+
+  test('without a compiler the message says what to install', async () => {
+    const root = await outside();
+    await Bun.write(join(root, 'a.less'), '');
+    await expect(compile(join(root, 'a.less'), root)).rejects.toThrow('bun add -d less');
+  });
+});
+
+describe('Stylus', () => {
+  test('imports from folders and packages', async () => {
+    const root = await project({
+      'a.styl': "@import './vars'\n@import 'kit/size'\n.a\n  color c\n  .b\n    width w",
+      'vars.styl': 'c = red',
+      'node_modules/kit/size.styl': 'w = 3px',
+      'b.stylus': '.x\n  top 0',
+      'bad.styl': "@import './nope'",
+    });
+    const { css, files } = await compile(join(root, 'a.styl'), root);
+    expect(css).toMatch(/\.a \{\s*color: #f00;/u);
+    expect(css).toMatch(/\.a \.b \{\s*width: 3px;/u);
+    expect(files.toSorted()).toEqual([
+      join(root, 'node_modules/kit/size.styl'),
+      join(root, 'vars.styl'),
+    ]);
+    const other = await compile(join(root, 'b.stylus'), root);
+    expect(other.css).toContain('top: 0');
+    await expect(compile(join(root, 'bad.styl'), root)).rejects.toThrow('nope');
+  });
+
+  test('without a compiler the message says what to install', async () => {
+    const root = await outside();
+    await Bun.write(join(root, 'a.styl'), '');
+    await expect(compile(join(root, 'a.styl'), root)).rejects.toThrow('bun add -d stylus');
+  });
+});
+
+test("a component's style: languages, and indented ones indented as a whole", async () => {
+  const root = await project({});
+  const css = async (lang: string | undefined, source: string): Promise<string> => {
+    const block = styleBlockSource(join(root, 'A.svelte'), source, lang);
+    if (block === undefined) return 'unknown';
+    const result = await preprocess(block, root);
+    return result.css;
+  };
+  expect(await css('sass', '\n  .a\n    top: 0\n')).toContain('top: 0');
+  expect(await css('stylus', '\n    .a\n\n      top 0\n    .b\n      left 0\n')).toMatch(
+    /\.a \{[^}]*\}\s*\.b \{/u,
+  );
+  expect(await css('styl', '\n')).toBe('');
+  expect(await css(undefined, '.a{top:0}')).toBe('.a{top:0}');
+  expect(await css('postcss', '.a{top:0}')).toBe('.a{top:0}');
+  expect(await css('sss', '')).toBe('unknown');
 });
 
 describe('PostCSS config', () => {

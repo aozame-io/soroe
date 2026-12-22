@@ -222,6 +222,7 @@ type Runtime = {
   };
 };
 let runtime: Runtime;
+let remountOnUpdate = false;
 let failUnmount = false;
 let hot: Preview;
 
@@ -242,6 +243,9 @@ beforeAll(async () => {
   hot = await start({
     // A renderer whose unmount can be made to fail, to see message handler failures logged.
     renderer: {
+      get remountOnUpdate() {
+        return remountOnUpdate;
+      },
       ...vanilla,
       unmount: (el) => {
         if (failUnmount) throw new Error('unmount broke');
@@ -604,6 +608,18 @@ describe('preview runtime', () => {
     await runtime.controller.refresh();
     expect(document.querySelector('#docs-root .soroe-markdown')).not.toBeNull();
     globalThis.fetch = jsonFetch(indexWith([]));
+  });
+
+  test('hot updates take the story down first for renderers that keep mounted components', async () => {
+    deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story' });
+    await flush();
+    expect(root().childNodes.length).toBeGreaterThan(0);
+    await hot.hotUpdate({});
+    expect(root().childNodes.length).toBeGreaterThan(0);
+    remountOnUpdate = true;
+    await hot.hotUpdate({});
+    expect(root().childNodes).toHaveLength(0);
+    remountOnUpdate = false;
   });
 
   test('messages for other windows or with an unknown type are ignored', async () => {

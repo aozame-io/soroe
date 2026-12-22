@@ -16,6 +16,8 @@ import {
 import type { RendererModule, RenderResult } from '../../types';
 import { withFramework } from '../shared';
 
+export { remountOnUpdate } from '../../renderers/vue';
+
 const isComponent = (v: unknown): v is Component => typeof v === 'function' || isRecord(v);
 
 /** Puts what the story returned (a VNode or a component) inside `<Suspense>`. */
