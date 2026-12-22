@@ -10,7 +10,7 @@ isolation, with the stories you already write for Storybook.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-dark.png">
-  <img alt="A Soroe catalog: the components in a sidebar, every size and state of a button in the canvas, and controls to change them on the right" src="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png">
+  <img alt="A Soroe catalog: the components in a sidebar, a shop's dashboard with its figures and latest orders in the canvas, and controls to change it below" src="https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png">
 </picture>
 
 - **CSF compatible**: `Meta`, `StoryObj`, `args`, `argTypes`, `decorators`, `loaders`, `play`,

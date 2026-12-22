@@ -6,15 +6,15 @@ export type Coffee = {
   roast: Roast;
   price: number;
   stock: number;
-  /** Color behind the bag */
+  /** Color of the bag */
   color: string;
 };
 
 export const coffees: Coffee[] = [
-  { id: 'sunrise', roast: 'light', price: 14, stock: 24, color: '#ffb938' },
-  { id: 'harbor', roast: 'medium', price: 16, stock: 9, color: '#58b4e5' },
-  { id: 'midnight', roast: 'dark', price: 18, stock: 31, color: '#8f73ea' },
-  { id: 'meadow', roast: 'light', price: 15, stock: 0, color: '#f59bb4' },
+  { id: 'sunrise', roast: 'light', price: 14, stock: 24, color: '#d3d8e1' },
+  { id: 'harbor', roast: 'medium', price: 16, stock: 9, color: '#9aa3b4' },
+  { id: 'midnight', roast: 'dark', price: 18, stock: 31, color: '#3f4657' },
+  { id: 'meadow', roast: 'light', price: 15, stock: 0, color: '#e2e5eb' },
 ];
 
 export const money = (amount: number, locale = 'en'): string =>
@@ -27,4 +27,10 @@ export const stock: StockItem[] = [
   { id: 'harbor', name: 'Harbor house', left: 9 },
   { id: 'midnight', name: 'Midnight espresso', left: 31 },
   { id: 'meadow', name: 'Meadow decaf', left: 0 },
+];
+
+/** Bags sold each week, oldest first */
+export const weeklySales = [
+  42, 51, 48, 60, 57, 66, 71, 64, 78, 82, 75, 88, 93, 86, 97, 104, 99, 112, 108, 121, 117, 126, 134,
+  129,
 ];

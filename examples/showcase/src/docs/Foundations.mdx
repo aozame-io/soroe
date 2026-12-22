@@ -23,18 +23,23 @@ What the components are made of. This page is MDX with Soroe's doc blocks.
 <ColorPalette>
   <ColorItem
     title="Indigo"
-    subtitle="The default brand"
-    colors={{ Soft: '#dedafc', Brand: '#4f43d9', Strong: '#3529ad' }}
+    subtitle="The default accent"
+    colors={{ Brand: '#5b5bd6', Strong: '#4646b8' }}
   />
   <ColorItem
     title="Forest"
     subtitle="Theme menu"
-    colors={{ Soft: '#cdebd9', Brand: '#14744a', Strong: '#0c5534' }}
+    colors={{ Brand: '#1f7a4d', Strong: '#145c38' }}
   />
   <ColorItem
     title="Sunset"
     subtitle="Theme menu"
-    colors={{ Soft: '#ffd9cb', Brand: '#c2360c', Strong: '#932606' }}
+    colors={{ Brand: '#b8420f', Strong: '#8f3009' }}
+  />
+  <ColorItem
+    title="Neutral"
+    subtitle="Everything else"
+    colors={{ Surface: '#f6f7f9', Line: '#dfe2e8', Muted: '#5d6573', Text: '#1b1f29' }}
   />
 </ColorPalette>
 
@@ -47,15 +52,15 @@ Every state of a button, in the colors above.
 ## Type
 
 <Typeset
-  fontSizes={[17, 21, 26, 42, 76]}
+  fontSizes={[13, 14, 18, 24, 28]}
   fontWeight={700}
   sampleText="Roasted this morning"
-  fontFamily="Caprasimo, system-ui, sans-serif"
+  fontFamily="system-ui, sans-serif"
 />
 
 ## Bags
 
-Each coffee has a color of its own.
+The darker the roast, the darker the bag.
 
 <IconGallery>
   {coffees.map((coffee) => (
