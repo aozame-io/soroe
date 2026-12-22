@@ -24,6 +24,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import packageJson from '../../package.json';
 import addonA11y from '../../packages/addon-a11y/package.json';
+import addonBaseline from '../../packages/addon-baseline/package.json';
 import addonMdx from '../../packages/addon-mdx/package.json';
 
 const WORK = process.env['WORK'] ?? '/tmp/soroe-mutation';
@@ -123,7 +124,14 @@ function mutantsOf(file: string, code: string): Mutant[] {
 }
 
 /** Where code and its tests are: the catalog, its addon packages, and the design system it is drawn with. */
-const DIRS = ['src', 'tests', 'packages/ui', 'packages/addon-a11y', 'packages/addon-mdx'];
+const DIRS = [
+  'src',
+  'tests',
+  'packages/ui',
+  'packages/addon-a11y',
+  'packages/addon-baseline',
+  'packages/addon-mdx',
+];
 const filesIn = (glob: string): string[] =>
   DIRS.flatMap((d) => [...new Bun.Glob(`${d}/${glob}`).scanSync(ROOT)]).filter(
     (f) => !f.includes('node_modules/'),
@@ -137,6 +145,7 @@ const IMPORTS = [
   ...Object.entries(packageJson.imports),
   ...exportsOf(packageJson.name, '.', packageJson.exports),
   ...exportsOf(addonA11y.name, 'packages/addon-a11y', addonA11y.exports),
+  ...exportsOf(addonBaseline.name, 'packages/addon-baseline', addonBaseline.exports),
   ...exportsOf(addonMdx.name, 'packages/addon-mdx', addonMdx.exports),
 ];
 
