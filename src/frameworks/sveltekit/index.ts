@@ -20,7 +20,10 @@ export function sveltekit(): UserConfig {
     // beforeEach that resets the $app/* mocks before the project's (as Storybook's framework does)
     framework: ownPath('#internal/frameworks/sveltekit/preset'),
     // `src/lib/components/Button.stories.ts` → `components/Button` (Storybook's `{ directory, files }`)
-    stories: [{ directory: 'src/lib', files: '**/*.stories.{ts,js}' }, 'src/**/*.stories.{ts,js}'],
+    stories: [
+      { directory: 'src/lib', files: '**/*.stories.{ts,js,svelte}' },
+      'src/**/*.stories.{ts,js,svelte}',
+    ],
     docs: ['src/**/*.mdx', 'docs/**/*.{md,mdx}'],
   };
 }

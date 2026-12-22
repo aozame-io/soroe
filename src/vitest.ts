@@ -48,9 +48,10 @@ export type SoroeTestOptions = {
 export type SoroeVitePlugin = {
   name: string;
   enforce: 'post';
-  config: (
-    user: unknown,
-  ) => Promise<{ test: { include: string[] }; optimizeDeps: { include: string[] } }>;
+  config: (user: unknown) => Promise<{
+    test: { include: string[]; exclude: string[] };
+    optimizeDeps: { include: string[] };
+  }>;
   transform: (code: string, id: string) => { code: string; map: null } | undefined;
 };
 
@@ -150,7 +151,12 @@ export function soroeTest(options: SoroeTestOptions = {}): SoroeVitePlugin {
       isStoryFile = matcher(config);
       const base = relative(viteRoot, config.root);
       return {
-        test: { include: config.stories.map((p) => (base === '' ? p : join(base, p))) },
+        test: {
+          include: config.stories.map((p) => (base === '' ? p : join(base, p))),
+          // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
+          // to a component without story exports.
+          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte'],
+        },
         optimizeDeps: { include: await browserDeps(config) },
       };
     },
