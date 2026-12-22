@@ -358,7 +358,7 @@ describe('preview runtime', () => {
   test('MDX docs pages mount their stories', async () => {
     posts = [];
     deliver({ type: 'selectStory', id: 'guides-page--docs', viewMode: 'docs' });
-    await flush(50);
+    await waitFor(() => posted('docsRendered').length > 0);
     const docs = document.querySelector('#docs-root') as HTMLElement;
     expect(docs.querySelector('.soroe-mdx .soroe-docs-mount')?.textContent).toBe('Hi');
     expect(posted('docsRendered')).toHaveLength(1);
