@@ -164,6 +164,11 @@ export function handlePreviewMessage(
       break;
     }
     case 'docsRendered': {
+      // A page that finishes after another entry was opened says nothing about that one
+      if (msg.id === state.selectedId && state.viewMode === 'docs') {
+        state.renderMs = msg.ms;
+        app.renderToolbar();
+      }
       dispatchEvent(DOCS_RENDERED, [msg.id]);
       break;
     }

@@ -3,6 +3,7 @@ import type { PreparedStory } from '../../compose';
 import type { Args, IndexEntry, RendererModule } from '../../types';
 import type { ToManager } from '../channel';
 import { serializeArgTypes, serializeArgs } from '../serialize';
+import { runDocsHooks } from './hub';
 import { sourceFor } from './source';
 
 import s from './docs.module.css';
@@ -49,5 +50,26 @@ export async function storyMessage(
     argTypes: serializeArgTypes(c.prepared.argTypes),
     parameters: serializeArgs(c.prepared.parameters),
     storyGlobals: serializeArgs(c.prepared.storyGlobals),
+  };
+}
+
+/**
+ * Times a docs page and, once it is on screen, tells the addons and the manager. `start` is called
+ * again when the page's code is loaded: a story's time leaves out loading, too.
+ */
+export function docsTimer(post: (msg: ToManager) => void): {
+  start: () => void;
+  done: (entry: IndexEntry) => void;
+} {
+  let from = performance.now();
+  return {
+    start: () => {
+      from = performance.now();
+    },
+    done: (entry) => {
+      const ms = Math.round(performance.now() - from);
+      runDocsHooks(entry);
+      post({ type: 'docsRendered', id: entry.id, ms });
+    },
   };
 }
