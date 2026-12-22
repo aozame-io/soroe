@@ -9,6 +9,9 @@ const plugin: BunPlugin = {
     build.onResolve({ filter: /^#jsx(?:$|\/)/u }, () => ({
       path: join(import.meta.dir, 'runtime.preact.ts'),
     }));
+    build.onResolve({ filter: /^#icon-runtime$/u }, () => ({
+      path: join(import.meta.dir, '../../icons/src/runtime.preact.ts'),
+    }));
   },
 };
 export default plugin;

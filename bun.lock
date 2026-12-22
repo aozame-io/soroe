@@ -168,10 +168,21 @@
         "eslint",
       ],
     },
+    "packages/icons": {
+      "name": "@soroe/icons",
+      "version": "0.0.3",
+      "devDependencies": {
+        "dts-bundle-generator": "10.0.0",
+        "hono": "5.0.3",
+        "preact": "11.3.0",
+        "react": "19.3.1",
+      },
+    },
     "packages/ui": {
       "name": "@soroe/ui",
       "version": "0.0.3",
       "devDependencies": {
+        "@soroe/icons": "workspace:*",
         "@soroe/soroe": "workspace:*",
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
@@ -706,6 +717,8 @@
     "@soroe/addon-mdx": ["@soroe/addon-mdx@workspace:packages/addon-mdx"],
 
     "@soroe/eslint-plugin": ["@soroe/eslint-plugin@workspace:packages/eslint-plugin"],
+
+    "@soroe/icons": ["@soroe/icons@workspace:packages/icons"],
 
     "@soroe/site": ["@soroe/site@workspace:site"],
 

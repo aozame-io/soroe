@@ -100,7 +100,7 @@ const FOCUSED = `(() => {
 type Focused = { name: string; seen: boolean; again: boolean; size: number } | null;
 
 /** More than any story has, so that only a focus that is caught gets there. */
-const MOST_STOPS = 200;
+const MOST_STOPS = 400;
 
 /**
  * The Tab key goes on from where the story had the focus, and past the end of the page to nothing. So
