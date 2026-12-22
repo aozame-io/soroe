@@ -10,6 +10,9 @@ import { join } from 'node:path';
 import { runTests, type TestOptions } from '../src/runner';
 import { withTimeout } from '../src/timeout';
 import type { VisualResult } from '../src/visual';
+import { warmChrome } from './chrome';
+
+warmChrome();
 
 let dir: string;
 const out: string[] = [];

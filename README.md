@@ -65,6 +65,11 @@ Everything is in [docs/](docs/README.md):
 - [API reference](docs/api/index.md)
 - [Migrate from Storybook](docs/migration.md)
 
+## Contributing
+
+Soroe is developed by one person for now and does not accept issues or pull requests yet. To report a
+security problem, see [SECURITY.md](SECURITY.md).
+
 ## Development
 
 Every task runs through `mise run <task>` (`mise tasks` lists them). After cloning, `mise install`
