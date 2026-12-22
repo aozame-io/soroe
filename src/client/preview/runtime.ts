@@ -17,7 +17,8 @@ import { listenToManager, send, type ToManager, type ViewMode } from '../channel
 import { setLocale } from '../i18n';
 import { serializable, serializeArgs } from '../serialize';
 import { createController } from './controller';
-import { setFeatures } from './dom';
+import { followCatalogLinks } from './docsLinks';
+import { mustFind, setFeatures } from './dom';
 import { installHighlights } from './highlights';
 import { connectBridge, dispatch, renderedContext } from './hub';
 import { createLoader, embeddedIndex, fetchIndex } from './loader';
@@ -142,6 +143,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     entries: () => entries,
   });
   if (options.features?.['highlight'] !== false) installHighlights();
+  followCatalogLinks(mustFind('#docs-root'), post);
   for (const addon of addons) {
     try {
       setupOf(addon)?.(previewApi);

@@ -1,0 +1,27 @@
+import { Canvas, Meta } from '@soroe/soroe/blocks';
+
+import * as AppStories from '../stories/App.stories';
+
+<Meta title="Welcome" />
+
+# Soroe UI
+
+The components Soroe's own screens are made of, and more for everyday web apps. One source works in
+**Preact, React and hono/jsx**, with no dependencies. This small app is built from the components alone:
+
+<Canvas of={AppStories.Default} />
+
+## Where to look
+
+- [Components](?path=/docs/デザインシステム-部品の一覧--docs): the full list, next to their names in React Aria and Mantine
+- [Tokens](?path=/docs/デザインシステム-トークン--docs): colors, type and spacing, in light and dark
+- [Accessibility](?path=/docs/デザインシステム-アクセシビリティ--docs): the goal is WCAG 2.2 AA, and what is still to be checked by hand
+
+## Things to try
+
+- **Theme** in the toolbar shows every component in light or dark
+- **Viewport** shows a story at phone size
+- **Pseudo states** shows hover, focus and pressed without the pointer
+- **Interactions** plays the keyboard and form tests step by step; **Accessibility** lists what axe checked
+
+The notes on each component are in Japanese.

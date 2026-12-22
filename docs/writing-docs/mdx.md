@@ -89,6 +89,15 @@ import { Meta } from '@soroe/soroe/blocks';
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
 
+## Links to other pages
+
+Link to a page or a story of the catalog with its address, from `?path=` on:
+
+```md
+See the [Button page](?path=/docs/components-button--docs) or
+[its disabled state](?path=/story/components-button--disabled).
+```
+
 ## Using your own components
 
 MDX can import and render your components (React or hono/jsx):

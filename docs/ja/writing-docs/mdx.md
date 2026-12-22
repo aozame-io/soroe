@@ -87,6 +87,15 @@ import { Meta } from '@soroe/soroe/blocks';
 Components for Acme's products. Start with the **Components** section in the sidebar.
 ```
 
+## ほかのページへのリンク {#links-to-other-pages}
+
+カタログのページやストーリーへは、アドレスの `?path=` から後ろを書いてリンクします。
+
+```md
+See the [Button page](?path=/docs/components-button--docs) or
+[its disabled state](?path=/story/components-button--disabled).
+```
+
 ## 自分のコンポーネントを使う {#using-your-own-components}
 
 MDX では、自分のコンポーネント（React か hono/jsx）をインポートして描画できます。
@@ -132,4 +141,4 @@ export default defineConfig({
 - 開発サーバーで MDX ファイルを保存すると、そのページだけをコンパイルし直して描画します。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーは自分のレンダラーが描画します。
 
-<!-- translated from: 05d559266998 -->
+<!-- translated from: e4a413ba56b0 -->
