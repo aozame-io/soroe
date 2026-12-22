@@ -5,7 +5,7 @@
 import { posix } from 'node:path';
 
 import { LOCALES, translationOf } from './locales';
-import { BASE, DEMO_DIR, REPO, SITE } from './meta';
+import { DEMO_DIR, REPO, SITE } from './meta';
 
 type SidebarItem = { text: string; link: string };
 type SidebarSection = { text: string; collapsed: boolean; items: SidebarItem[] };
@@ -92,14 +92,14 @@ export const slugify = (heading: string): string =>
     .replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
     .replaceAll(' ', '-');
 
-/** サイトのページ（パス → HTML）にある、行き先の見出しが無い `#…` のリンク */
-export function deadAnchors(pages: ReadonlyMap<string, string>): string[] {
+/** サイトのページ（パス → HTML）にある、行き先の見出しが無い `#…` のリンク。`base` はサイトを置くパス */
+export function deadAnchors(pages: ReadonlyMap<string, string>, base: string): string[] {
   const dead: string[] = [];
   for (const [page, html] of pages) {
     for (const [, path = '', hash = ''] of html.matchAll(/<a [^>]*?href="([^"#]*)#([^"]+)"/gu)) {
       if (/^[a-z]+:/iu.test(path)) continue;
       const from = path === '' ? page : posix.join(posix.dirname(page), path);
-      const site = path.startsWith(BASE) ? path.slice(BASE.length) : from;
+      const site = path.startsWith(base) ? path.slice(base.length) : from;
       const target = `${site.replace(/(?:(^|\/)|\.html)$/u, (_, dir) => (dir === undefined ? '' : `${dir}index`))}.html`;
       if (pages.get(target)?.includes(`id="${decodeURIComponent(hash)}"`) !== true) {
         dead.push(`${page} の ${path}#${hash} の行き先が無い`);

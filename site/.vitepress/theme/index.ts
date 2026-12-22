@@ -1,4 +1,4 @@
-/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いときの知らせを足す。 */
+/** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
 import { defineComponent, h } from 'vue';
@@ -7,17 +7,17 @@ import dark from '../../../docs/images/showcase-dark.png';
 import light from '../../../docs/images/showcase-light.png';
 import { ENGLISH, LOCALES, translationOf } from '../../locales';
 import { DEMO_DIR } from '../../meta';
+import type { ThemeConfig } from '../config';
 
 import './style.css';
 
 const Layout = defineComponent(() => {
-  const { page, frontmatter } = useData();
+  const { page, frontmatter, theme } = useData<ThemeConfig>();
+  const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
   /** トップページの画面写真。押すと、写っているカタログの実物が開く */
   const screenshot = () => {
-    const code = translationOf(page.value.relativePath)?.code;
-    const { alt, open } =
-      (code === undefined ? undefined : LOCALES[code])?.screenshot ?? ENGLISH.screenshot;
+    const { alt, open } = labels().screenshot;
     return h(
       'a',
       { class: 'soroe-shot', href: withBase(`/${DEMO_DIR}/showcase/`), target: '_self' },
@@ -37,8 +37,33 @@ const Layout = defineComponent(() => {
     return h('p', { class: 'soroe-outdated' }, [text, ' ', h('a', { href, lang: 'en' }, link)]);
   };
 
+  /** まだ正式版でないものを見ているときの断り書き。本文の頭と、トップページの一番上に出す */
+  const channelNotice = () => {
+    const { notice } = theme.value;
+    if (notice === undefined) return undefined;
+    const text = labels().channel;
+    if (notice.kind === 'prerelease') {
+      const { version, tag } = notice;
+      return h('p', { class: 'soroe-notice' }, [
+        text.prerelease.replace('{version}', version),
+        ' ',
+        h('code', `bun add -d @soroe/soroe@${tag}`),
+      ]);
+    }
+    const { released } = notice;
+    return h('p', { class: 'soroe-notice' }, [
+      text.unreleased,
+      ' ',
+      released === undefined ? null : h('a', { href: released, target: '_self' }, text.released),
+    ]);
+  };
+
   return () =>
-    h(DefaultTheme.Layout, null, { 'home-hero-after': screenshot, 'doc-before': outdated });
+    h(DefaultTheme.Layout, null, {
+      'home-hero-before': channelNotice,
+      'home-hero-after': screenshot,
+      'doc-before': () => [channelNotice(), outdated()],
+    });
 });
 
 export default { extends: DefaultTheme, Layout } satisfies Theme;

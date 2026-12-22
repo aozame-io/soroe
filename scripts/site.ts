@@ -7,8 +7,9 @@
  */
 import { join, resolve } from 'node:path';
 
+import { currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
-import { DEMO_DIR, DEMOS, SITE } from '../site/meta';
+import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
 import { headingProblems, inspectTranslations } from './docsTranslations';
 
 const root = resolve(import.meta.dir, '..');
@@ -63,7 +64,8 @@ const html = new Map(
     files.map(async (file) => [file, await Bun.file(join(dist, file)).text()] as const),
   ),
 );
-stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html)]);
+const base = BASE + currentChannel(process.env).path;
+stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
 for (const [name, dir] of Object.entries(DEMOS)) {
   // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
   await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)}`.cwd(root);

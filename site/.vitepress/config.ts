@@ -4,14 +4,25 @@ import { resolve } from 'node:path';
 
 import { defineConfig, type DefaultTheme, type LocaleConfig } from 'vitepress';
 
+import { currentChannel } from '../channels';
 import { EXCLUDED, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../docs';
 import { ENGLISH, LOCALES, translationOf } from '../locales';
 import { BASE, REPO, SITE } from '../meta';
 import { isCurrent } from '../translations';
 
 const docs = resolve(import.meta.dirname, '../../docs');
+const channel = currentChannel(process.env);
+/** このビルドを置く URL */
+const home = SITE + channel.path;
 const icon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235b5bd6'/%3E%3Cpath d='M8 3 13 8 8 13 3 8Z' fill='white'/%3E%3C/svg%3E";
+
+/** 既定のテーマの設定に、ページの上の断り書き（theme/index.ts が出す）を足したもの */
+export type ThemeConfig = DefaultTheme.Config & {
+  notice: ReturnType<typeof currentChannel>['notice'];
+};
+
+const NOINDEX: [string, Record<string, string>] = ['meta', { name: 'robots', content: 'noindex' }];
 
 /** markdown-it に VitePress が渡す env から、docs/ からのパスを取る（env の型は any。見出しだけを読む回には無い） */
 function pagePath(env: unknown): string | undefined {
@@ -28,6 +39,7 @@ const nav = ({ nav: text }: Labels, code?: string): DefaultTheme.NavItem[] => {
     { text: text.docs, link: `${base}get-started/`, activeMatch: `^${base}(?!examples|api/|$)` },
     { text: text.api, link: `${base}api/`, activeMatch: `^${base}api/` },
     { text: text.examples, link: `${base}examples` },
+    ...(channel.menu.length > 1 ? [{ text: channel.label, items: channel.menu }] : []),
   ];
 };
 
@@ -63,18 +75,19 @@ function tokenize(text: string): string[] {
   );
 }
 
-export default defineConfig({
+export default defineConfig<ThemeConfig>({
   title: 'Soroe',
   description: ENGLISH.description,
   lang: ENGLISH.lang,
   locales: { root: { label: ENGLISH.label }, ...(await translated()) },
-  base: BASE,
+  base: BASE + channel.path,
   srcDir: docs,
   srcExclude: EXCLUDED,
   cleanUrls: true,
   ignoreDeadLinks: 'localhostLinks',
   lastUpdated: true,
-  sitemap: { hostname: SITE },
+  // 検索には直下だけを出す（同じページがチャンネルの数だけ並ばないように）
+  ...(channel.path === '' ? { sitemap: { hostname: SITE } } : {}),
   head: [
     ['link', { rel: 'icon', href: icon }],
     ['meta', { property: 'og:type', content: 'website' }],
@@ -84,10 +97,11 @@ export default defineConfig({
       {
         property: 'og:image',
         content:
-          'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/overview-light.png',
+          'https://raw.githubusercontent.com/aozame-io/soroe/main/docs/images/showcase-light.png',
       },
     ],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ...(channel.path === '' ? [] : [NOINDEX]),
   ],
   /** 原文が変わって古くなった訳に印を付ける（テーマがページの上に知らせを出す） */
   async transformPageData({ relativePath }) {
@@ -102,9 +116,9 @@ export default defineConfig({
   transformHead({ pageData }) {
     const path = pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/u, '$1');
     return [
-      ['link', { rel: 'canonical', href: SITE + path }],
+      ['link', { rel: 'canonical', href: home + path }],
       ['meta', { property: 'og:title', content: pageData.title }],
-      ['meta', { property: 'og:url', content: SITE + path }],
+      ['meta', { property: 'og:url', content: home + path }],
     ];
   },
   markdown: {
@@ -131,6 +145,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    notice: channel.notice,
     nav: nav(ENGLISH),
     sidebar: sidebarFromReadme(await readFile(resolve(docs, 'README.md'), 'utf8')),
     outline: [2, 3],
