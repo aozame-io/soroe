@@ -4,6 +4,7 @@
  * of their props (docgen/types.ts) and the defaults from destructuring. Storybook's React docs read
  * the same shape (`__docgenInfo`).
  */
+import { locate, readFile } from './declarations';
 import { jsDoc, matching, splitMembers, squash, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenInfo, type DocgenProp } from './types';
 
@@ -14,7 +15,32 @@ export type ComponentDoc = {
   exported: string;
   info: DocgenInfo;
   jsDocTags?: Record<string, string[]> | undefined;
+  /** The file that declares it, when it was found through an index file. */
+  file?: string;
 };
+
+/**
+ * An index file declares no components: the docs of those of `names` that the file at `path`
+ * re-exports and `declared` lacks, each with the file that declares it.
+ */
+export function reexportedDocs(
+  names: readonly string[],
+  path: string,
+  declared: readonly { exported: string }[],
+): ComponentDoc[] {
+  const missing = names.filter((name) => !declared.some((d) => d.exported === name));
+  const index = missing.length === 0 ? undefined : readFile(path);
+  if (index === undefined) return [];
+  return missing.flatMap((name) => {
+    const doc = locate(name, index, (local, ctx) => {
+      const own = componentDocs(ctx.src, ctx.path).find(
+        (d) => d.exported === local || d.name === local,
+      );
+      return own === undefined ? undefined : { ...own, file: ctx.path };
+    });
+    return doc === undefined ? [] : [{ ...doc, exported: name }];
+  });
+}
 
 /** `{ a, b = 'x', c: alias = 1, ...rest }` → defaults by prop name. */
 export function destructuredDefaults(pattern: string): Map<string, string> {

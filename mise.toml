@@ -69,6 +69,11 @@ description = "デザインシステム（packages/ui。トークン・ルール
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui"
 
+[tasks."dev:ui-jsx"]
+description = "デザインシステムの React / hono/jsx の部品（packages/ui/jsx）のカタログを、React で開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd packages/ui/jsx"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -264,6 +269,7 @@ depends = ["setup"]
 # Chrome は BUN_CHROME_PATH か Bun の自動検出で見つける
 run = [
   "bun src/cli.ts test --cwd packages/ui",
+  "bun src/cli.ts test --cwd packages/ui/jsx",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",

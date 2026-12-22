@@ -128,9 +128,11 @@ function typeProps(type: string, ctx: FileCtx, declCtx: FileCtx = ctx): Props | 
     .replace(/^\((?<inner>[\s\S]*)\)$/u, '$<inner>');
   // a conditional type (`C extends X ? A : B`) depends on its arguments: not followed
   if (/^[\w$.]+(?:<[^>]*>)?\s+extends\s/u.test(t)) return undefined;
-  const branches = splitTop(t, '|');
+  // split with the comments: they document the members of `A & { /** … */ b: string }`
+  const parenthesized = /^\s*\((?<inner>[\s\S]*)\)\s*$/u.exec(type)?.groups?.['inner'] ?? type;
+  const branches = splitTop(parenthesized, '|');
   if (branches.length > 1) return unionProps(branches.map((b) => typeProps(b, ctx)));
-  const parts = splitTop(t, '&');
+  const parts = splitTop(parenthesized, '&');
   if (parts.length > 1) {
     const props: Props = new Map();
     for (const p of parts) merge(props, typeProps(p, ctx));

@@ -6,5 +6,6 @@
     "customConditions": ["hono"]
   },
   "include": [".", "../../../types"],
-  "exclude": ["runtime.react.ts"]
+  // カタログは React で描く
+  "exclude": ["runtime.react.ts", "soroe.config.ts", ".soroe", "stories"]
 }
