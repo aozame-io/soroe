@@ -43,6 +43,10 @@ test.describe('addon-viewport', () => {
   test('should follow the drag of an edge and of the corner', async ({ catalog }) => {
     const { page } = catalog;
     await catalog.pickTool('Viewport', /^Small mobile/u);
+    // 端末のサイズは変えられない。「Custom size」にすると、そのサイズから変えられる
+    await expect(page.getByRole('group', { name: 'Viewport size' })).toContainText('320 × 568');
+    await expect(page.getByRole('separator', { name: /^Viewport/u })).toHaveCount(0);
+    await catalog.pickTool('Viewport', 'Custom size');
     const box = async (): Promise<{ x: number; y: number; width: number; height: number }> =>
       (await catalog.iframe().boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
     const start = await box();
@@ -107,9 +111,12 @@ test.describe('addon-viewport', () => {
     await expect(page.locator('[data-device]')).toHaveCount(0);
   });
 
-  test('should keep the edge under the pointer while a device is resized', async ({ catalog }) => {
+  test('should keep the edge under the pointer while a framed preview is resized', async ({
+    catalog,
+  }) => {
     const { page } = catalog;
     await catalog.pickTool('Viewport', /^iPhone 17 402/u);
+    await catalog.pickTool('Viewport', 'Custom size');
     await page.getByRole('button', { name: 'Device frame' }).click();
     const handle = page.getByRole('separator', { name: 'Viewport width handle' });
     const at = async (): Promise<{ x: number; y: number }> => {
@@ -120,9 +127,10 @@ test.describe('addon-viewport', () => {
     const start = await at();
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
-    await page.mouse.move(start.x + 40, start.y, { steps: 4 });
+    // 20px なら、まだスマートフォンの幅。タブレットの幅になると枠が太くなり、その分だけ端がずれる
+    await page.mouse.move(start.x + 20, start.y, { steps: 4 });
     const moved = await at();
-    expect(Math.abs(moved.x - start.x - 40)).toBeLessThan(2);
+    expect(Math.abs(moved.x - start.x - 20)).toBeLessThan(2);
     await page.mouse.up();
     await expect(page.locator('[data-device]')).toBeInViewport({ ratio: 1 });
   });

@@ -59,10 +59,12 @@ function draw(): void {
   const { locked } = globalOf('viewport');
   const { value = '' } = current();
   const options = viewportOptions(state.parameters);
+  const fixed = Object.hasOwn(options, value);
   const back = lastPicked === undefined || lastPicked === value ? undefined : options[lastPicked];
   render(
     jsx(ViewportBar, {
       size,
+      fixed,
       locked,
       ratio: kept?.id ?? '',
       onSize: resize,
@@ -93,10 +95,11 @@ function draw(): void {
     render(jsx(TurnPad, { angle, onDrag: startTurn, onKey: turnByKey, onReset }), viewportHandles);
     return;
   }
+  // A device has the size it has: `Custom size` is what sets it free.
   // Side by side there are two previews, scaled to fit: the fields size both.
   // Seen at an angle, an edge is not where the pointer would pull it
   render(
-    locked || comparing() === 'side' || (angle !== undefined && !isFront(angle))
+    fixed || locked || comparing() === 'side' || (angle !== undefined && !isFront(angle))
       ? null
       : jsx(ViewportHandles, { size, onDrag: startDrag, onStep: step }),
     viewportHandles,

@@ -24,15 +24,12 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
 - [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML, CSS and JavaScript features that
   browsers do not support widely yet
 - Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
-- [Docs pages](./writing-docs/autodocs.md) follow the light or dark theme of the catalog UI, and so does the page behind
-  stories that follow it
-- The background tool names the grays "Light gray" and "Dark gray", so that they are not taken for the
-  [dark mode](./addons/bundled/dark-mode.md)
 
 ## 0.1.0-alpha.4
 
