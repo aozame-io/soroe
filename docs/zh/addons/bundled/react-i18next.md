@@ -66,7 +66,7 @@ export const Default: StoryObj<typeof meta> = {};
 export const InJapanese: StoryObj<typeof meta> = { globals: { locale: 'ja' } };
 ```
 
-该插件包含 [i18n 插件](./i18n.md)，因此 `<html lang dir>` 会跟随区域设置，故事也可以设置 `parameters.locale`；请不要同时列出两者。使用 CSF Next 时，请在
+该插件包含 [i18n 插件](./i18n.md)，因此 `<html lang dir>` 会跟随区域设置，故事也可以设置 `parameters.locale`；请不要同时列出两者。在文档页面中，每个故事都会得到该实例的一个副本，并使用各自的语言。使用 CSF Next 时，请在
 `definePreview` 中以 `addons: [i18nAddon()]` 注册，其中 `i18nAddon` 从 `@soroe/soroe/addons/react-i18next` 导入。
 
-<!-- translated from: 6b5691f39116 -->
+<!-- translated from: 518873720e6d -->

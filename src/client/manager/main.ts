@@ -17,6 +17,7 @@ import { applyLayout, applyTheme, applyViewport, watchSystemTheme } from './layo
 import { uiLocale } from './locale';
 import { applyManagerConfig, applyUrlLayout, listenToResizer } from './managerLayout';
 import { handlePreviewMessage, requestSelected } from './messages';
+import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
 import { refLoginBlocks } from './refLogin';
@@ -124,7 +125,10 @@ const app: App = {
         expanded: state.expanded,
         matches: filterEntries(sidebarIndex(), state.query),
         rowMenu: (n, isRoot) => rowMenuButton(app, n, isRoot),
-        onSelect: (id) => app.select(id),
+        onSelect: (id) => {
+          app.select(id);
+          closeNarrowSidebar(app);
+        },
         onToggle: (key) => {
           if (!state.expanded.delete(key)) state.expanded.add(key);
           store.set('expanded', [...state.expanded]);
@@ -166,6 +170,7 @@ globalThis.addEventListener('popstate', () => {
 
 listenToSearch(app);
 listenToResizer();
+listenToNarrow(app);
 listenToSidebarResizer(app);
 
 // ---------- preview messages ----------
