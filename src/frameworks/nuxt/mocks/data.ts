@@ -10,6 +10,7 @@
  */
 import { ref, shallowRef, type Ref } from 'vue';
 
+import { isRecord } from '../../../guards';
 import { action, frameworkParameters, onEnterStory, recordParam } from '../../shared';
 
 function mocked(url: string): { found: boolean; value: unknown } {
@@ -22,14 +23,58 @@ function mocked(url: string): { found: boolean; value: unknown } {
 
 const logFetch = action<[url: string, options?: unknown]>('nuxt.$fetch');
 
-export function $fetch<T = unknown>(url: string, options?: unknown): Promise<T> {
-  logFetch(url, options);
-  const { found, value } = mocked(url);
-  if (!found)
-    return Promise.reject(new Error(`nuxt: no mocked response for ${url} (parameters.nuxt.fetch)`));
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 呼び出し側が型引数で決める応答の型。中身はストーリーの parameters が持つ
-  return Promise.resolve(structuredClone(value) as T);
+function withQuery(url: string, query: Record<string, unknown> | undefined): string {
+  if (query === undefined) return url;
+  const search = new URLSearchParams(
+    Object.entries(query)
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]): [string, string] => [k, String(v)]),
+  ).toString();
+  return search === '' ? url : `${url}?${search}`;
 }
+
+type RequestOptions = { baseURL?: string; query?: unknown; params?: unknown };
+
+function request(url: string, options: RequestOptions = {}): Promise<unknown> {
+  const { baseURL, query, params } = options;
+  const base = baseURL === undefined || baseURL === '/' ? '' : baseURL.replace(/\/$/u, '');
+  const search = query ?? params;
+  const target = withQuery(
+    base === '' || /^[a-z]+:/iu.test(url) ? url : `${base}/${url.replace(/^\//u, '')}`,
+    isRecord(search) ? search : undefined,
+  );
+  logFetch(target, options);
+  const { found, value } = mocked(target);
+  if (!found)
+    return Promise.reject(
+      new Error(`nuxt: no mocked response for ${target} (parameters.nuxt.fetch)`),
+    );
+  return Promise.resolve(structuredClone(value));
+}
+
+/** Nuxt's `$fetch` (ofetch), with `.raw()` and `.create()`, answering from the story. */
+export const $fetch = Object.assign(
+  <T = unknown>(url: string, options?: RequestOptions): Promise<T> =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- 呼び出し側が型引数で決める応答の型。中身はストーリーの parameters が持つ
+    request(url, options) as Promise<T>,
+  {
+    raw: async (url: string, options?: RequestOptions) => ({
+      _data: await request(url, options),
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+    }),
+    create: (defaults: RequestOptions) =>
+      Object.assign(
+        (url: string, options?: RequestOptions) => request(url, { ...defaults, ...options }),
+        {
+          raw: (url: string, options?: RequestOptions): Promise<unknown> =>
+            $fetch.raw(url, { ...defaults, ...options }),
+          create: (more: RequestOptions): unknown => $fetch.create({ ...defaults, ...more }),
+        },
+      ),
+  },
+);
 
 export type AsyncData<T> = {
   data: Ref<T | undefined>;
@@ -104,14 +149,6 @@ type FetchOptions<T> = {
   transform?: (v: T) => T;
   default?: () => T;
 };
-
-function withQuery(url: string, query: Record<string, unknown> | undefined): string {
-  if (query === undefined) return url;
-  const search = new URLSearchParams(
-    Object.entries(query).map(([k, v]): [string, string] => [k, String(v)]),
-  ).toString();
-  return search === '' ? url : `${url}?${search}`;
-}
 
 export function useFetch<T = unknown>(
   url: string | (() => string),

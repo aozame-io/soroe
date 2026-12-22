@@ -35,6 +35,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
   [arg names for the slots, parts and CSS properties](./get-started/frameworks/lit.md#args) of an element
 - [Sass](./configure/styling-and-css.md#sass) and [PostCSS](./configure/styling-and-css.md#postcss)
 - Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig) and Styled JSX
+- Nuxt: [your project's `nuxt.config`](./get-started/frameworks/nuxt.md#your-projects-nuxt), with its
+  modules, layers and auto-imports
 - SvelteKit 3's `$app/env`, `$app/manifest`, and files in `static/`
   ([SvelteKit](./get-started/frameworks/sveltekit.md))
 - React's [strict mode](./get-started/frameworks/react.md#strict-mode)

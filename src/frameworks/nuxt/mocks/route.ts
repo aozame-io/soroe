@@ -2,7 +2,14 @@
 import { reactive } from 'vue';
 
 import { isRecord } from '../../../guards';
-import { action, frameworkParameters, onEnterStory, recordParam, stringParam } from '../../shared';
+import {
+  action,
+  frameworkParameters,
+  onEnterStory,
+  recordParam,
+  reportAction,
+  stringParam,
+} from '../../shared';
 
 export type RouteLocation = {
   path: string;
@@ -85,3 +92,11 @@ export const router = {
     },
   },
 };
+
+export function navigateTo(
+  to: RouteTarget,
+  options: { replace?: boolean; external?: boolean } = {},
+) {
+  reportAction('nuxt.navigateTo', [targetPath(to), options]);
+  return options.replace === true ? router.replace(to) : router.push(to);
+}

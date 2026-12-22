@@ -80,6 +80,22 @@ describe('nuxt renderer', () => {
 });
 
 describe('#app data fetching', () => {
+  test('$fetch takes a base URL and a query, and has raw() and create()', async () => {
+    const el = document.createElement('div');
+    const fetch = { '/v1/a?x=1': 'with a query', '/v1/a': 'plain', 'https://o.test/a': 'other' };
+    await nuxt.render(() => vue.h('p'), el, ctx(el, 'fetch-options', { nuxt: { fetch } }));
+    const query = { x: 1, y: undefined };
+    expect(await app.$fetch<string>('/a', { baseURL: '/v1/', query })).toBe('with a query');
+    const api = app.$fetch.create({ baseURL: '/v1' });
+    expect(await api('a')).toBe('plain');
+    expect(await api('https://o.test/a')).toBe('other');
+    expect(await api.raw('a', { params: query })).toMatchObject({
+      _data: 'with a query',
+      ok: true,
+    });
+    expect(api.create({ query })).toBeFunction();
+  });
+
   test('$fetch, useAsyncData, useNuxtData, refresh and clear', async () => {
     await show(
       () => null,
