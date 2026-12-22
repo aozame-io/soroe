@@ -154,6 +154,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     switch (msg.type) {
       case 'selectStory': {
         void setLocale(msg.locale ?? 'en'); // docs pages wait for it
+        document.documentElement.dataset['soroeLocale'] = msg.locale ?? 'en'; // picks the fonts
         void run(() => controller.select(msg.id, msg.viewMode, msg, msg.globals));
         break;
       }

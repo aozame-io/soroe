@@ -20,7 +20,7 @@
     gap: 8px;
     max-width: 24rem;
     padding: 12px;
-    font-family: system-ui, sans-serif;
+    font-family: 'Noto Sans JP Variable', system-ui, sans-serif;
     border: 1px solid #e4e4ec;
     border-radius: 8px;
   }

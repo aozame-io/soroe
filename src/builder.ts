@@ -11,7 +11,7 @@ import type { ResolvedConfig } from './config';
 import { isVirtual } from './customIndexer';
 import { DOCGEN_IMPORT, docgenImporter } from './docgen/sidecar';
 import { isRecord, stringOr } from './guards';
-import { devDefines, devPreviewHead, finishIframeHtml, iframeHtml, outputPath } from './iframe';
+import { devDefines, devPreviewHead, finishIframeHtml, iframeHtml } from './iframe';
 import { compileMdx, isMdx } from './mdx';
 import { mockPlugin } from './mocking/modules';
 import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
@@ -250,7 +250,7 @@ export function buildManager(config: ResolvedConfig): Promise<ManagerBundle> {
       throw: false,
     });
     if (!result.success) throw new BuildError(result.logs.map((l) => formatLog(l)));
-    const files = new Map(result.outputs.map((o) => [outputPath(o.path), o as Blob]));
+    const files = await resolveAssetUrls(result.outputs);
     const find = (ext: string): string => {
       const path = [...files.keys()].find((p) => p.endsWith(ext));
       if (path === undefined) throw new BuildError([`the manager build emitted no ${ext} file`]);

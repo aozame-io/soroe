@@ -6,6 +6,7 @@ import { stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
+import { addFonts } from '../fonts';
 import { currentLocale, setLocale } from '../i18n';
 import { fetchIndex } from '../preview/loader';
 import { startAddons } from './api';
@@ -243,6 +244,7 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
 
 /** Picks the UI's language, then draws what does not change afterwards. */
 async function startUi(): Promise<void> {
+  addFonts();
   await setLocale(uiLocale());
   document.documentElement.lang = currentLocale();
   labelUi();
