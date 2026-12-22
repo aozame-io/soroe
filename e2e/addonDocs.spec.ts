@@ -75,7 +75,7 @@ test.describe('addon-docs', () => {
     await catalog.open('react', 'path=/docs/guides-status-badges--docs');
     await expect(catalog.tool('Zoom in')).toHaveCount(0);
     await expect(catalog.toolSelect('Viewport')).toHaveCount(0);
-    await expect(catalog.toolSelect('Background')).toBeVisible();
+    await expect(catalog.toolSelect('Background color')).toBeVisible();
     await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
   });
 
