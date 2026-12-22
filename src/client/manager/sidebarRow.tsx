@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
 import type { ComponentChildren } from '#preact';

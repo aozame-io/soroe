@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** The sidebar tree (its data is made in sidebarData.ts, its rows in sidebarRow.tsx). */
 import { Component } from '#preact';

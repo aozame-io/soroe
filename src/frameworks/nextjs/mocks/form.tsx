@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 /**
  * `next/form`: a `<form>` whose GET navigation goes to the story's mocked router (the App Router's
  * with `appDirectory`, else the Pages Router's) instead of leaving the story.

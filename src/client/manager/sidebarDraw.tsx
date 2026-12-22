@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** Puts the sidebar tree on the page. */
 import { render } from '#preact';

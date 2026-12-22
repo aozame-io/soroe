@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource hono/jsx/dom */
 /**
  * hono/jsx renderer (`hono/jsx/dom`). Stories write JSX with

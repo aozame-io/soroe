@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 /* oxlint-disable react/only-export-components -- next/link と同じ形（Link と useLinkStatus）を 1 つのモジュールから出す */
 /**
  * `next/link` for the catalog, as Storybook mocks it: an `<a>` whose clicks don't leave the story

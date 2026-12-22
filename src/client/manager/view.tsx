@@ -1,3 +1,4 @@
+/** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** What Soroe's Preact screens share: icons, and nodes that were made without Preact. */
 import { icon, type IconName, type IconSize } from '#ui';
