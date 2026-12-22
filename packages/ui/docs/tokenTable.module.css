@@ -8,7 +8,7 @@
 .table td {
   padding: var(--soroe-space-m) var(--soroe-space-l);
   vertical-align: middle;
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--soroe-border);
 }
 

@@ -64,9 +64,13 @@ export function CopyButton({ text, label, copiedLabel, onError }: CopyButtonProp
   );
 }
 
-/** A name from code in a text. */
+/** A name from code in a text. From the left in every language. */
 export function Code({ children }: { children: ReactNode }) {
-  return <code className={s['code']}>{children}</code>;
+  return (
+    <code className={s['code']} dir="ltr">
+      {children}
+    </code>
+  );
 }
 
 export type CodeBlockProps = {
@@ -80,7 +84,7 @@ export function CodeBlock({ label, children }: CodeBlockProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 横に長いコードを、キーボードでスクロールできるように
     <pre className={s['block']} role="region" aria-label={label} tabIndex={0}>
-      <code>{children}</code>
+      <code dir="ltr">{children}</code>
     </pre>
   );
 }

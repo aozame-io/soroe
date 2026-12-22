@@ -9,7 +9,8 @@ import { expect } from 'bun:test';
 
 import { integer, record, tuple } from 'fast-check';
 
-import { addDays, addMonths, weeksOf, type Weekday } from '../../packages/ui/jsx/lib/dates';
+import { addMonths, weeksOf } from '../../packages/ui/jsx/lib/calendars';
+import { addDays, type Weekday } from '../../packages/ui/jsx/lib/dates';
 import { oracle } from './oracle';
 
 const isLeap = (y: number): boolean => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;

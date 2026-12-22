@@ -116,15 +116,38 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await focused()).toBe('Friday, January 8, 2027');
     await press('Enter');
     expect(await focused()).toBe('Open the calendar');
-    expect(await days()).toEqual(['2027-01-08', null, null, '09:30']);
+    expect(await days()).toEqual(['2027-01-08', null, null, '09:30', '2026-12-15']);
     await open('Open the stay');
     await press('Enter', 'ArrowUp', 'Enter');
-    expect(await days()).toEqual(['2027-01-08', '2026-12-15', '2026-12-22', '09:30']);
-    // Part by part: an unfinished date is no date, and what is typed of it stays
-    await view.evaluate(`document.querySelector('[aria-label="From"]').focus()`);
+    expect(await days()).toEqual(['2027-01-08', '2026-12-15', '2026-12-22', '09:30', '2026-12-15']);
+    // Part by part, in the order of the language: an unfinished date is no date, and what is typed stays
+    const part = (name: string) =>
+      view.evaluate(`document.querySelector('[aria-label="${name}"]').focus()`);
+    await part('month From');
     await press('Backspace');
-    expect(await days()).toEqual(['2027-01-08', null, '2026-12-22', '09:30']);
+    expect(await days()).toEqual(['2027-01-08', null, '2026-12-22', '09:30', '2026-12-15']);
     await press('1', '1');
-    expect(await days()).toEqual(['2027-01-08', '2026-11-15', '2026-12-22', '09:30']);
+    expect(await focused()).toBe('day From');
+    await press('4');
+    expect(await focused()).toBe('year From');
+    expect(await days()).toEqual(['2027-01-08', '2026-11-04', '2026-12-22', '09:30', '2026-12-15']);
+    await press('ArrowLeft', 'ArrowDown', 'ArrowLeft', 'ArrowUp');
+    expect((await days()) as unknown[]).toContain('2026-12-03');
+    // 15 is three in the afternoon
+    await part('hour Time');
+    await press('1', '5');
+    expect(await focused()).toBe('minute Time');
+    expect((await days()) as unknown[]).toContain('15:30');
+    expect(
+      await view.evaluate<string>(
+        `[...document.querySelectorAll('[aria-label="Time"] [data-part]')].map((el) => el.value).join()`,
+      ),
+    ).toBe('03,30,pm');
+    // The browser's own field keeps a half-typed date too
+    await part('Native');
+    await press('Backspace');
+    expect(((await days()) as unknown[]).at(-1)).toBeNull();
+    await press('1', '1');
+    expect(((await days()) as unknown[]).at(-1)).toBe('2026-11-15');
   });
 });

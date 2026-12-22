@@ -14,8 +14,22 @@ export type ListItem = {
   disabled?: boolean;
 };
 
-/** So that half-width, full-width, capital and small letters find each other. */
-const plain = (text: string): string => text.normalize('NFKC').toLocaleLowerCase().trim();
+/**
+ * So that what is typed without care finds it: half-width and full-width, capital and small letters,
+ * `resume` and `résumé`, `strasse` and `Straße`, ひらがな and カタカナ. The marks of other scripts
+ * stay, where they make another letter: が is not か.
+ */
+const plain = (text: string): string =>
+  text
+    .normalize('NFKD')
+    .toLowerCase()
+    .replaceAll(/[\u0300-\u036F]/gu, '')
+    .replaceAll('ß', 'ss')
+    .replaceAll(/[\u30A1-\u30F6]/gu, (kana) =>
+      String.fromCodePoint((kana.codePointAt(0) ?? 0) - 0x60),
+    )
+    .normalize('NFKC')
+    .trim();
 
 /** The items that have every word of `text` in them. */
 export function matching<T extends ListItem>(items: readonly T[], text: string): readonly T[] {

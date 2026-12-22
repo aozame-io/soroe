@@ -1,4 +1,4 @@
-const letters = new Intl.Segmenter();
+const letters = /* @__PURE__ */ new Intl.Segmenter();
 const first = (word = ''): string =>
   letters.segment(word)[Symbol.iterator]().next().value?.segment ?? '';
 

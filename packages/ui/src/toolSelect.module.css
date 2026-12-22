@@ -72,8 +72,8 @@
 }
 
 .select-detail {
-  padding-left: var(--soroe-space-xl);
-  margin-left: auto;
+  padding-inline-start: var(--soroe-space-xl);
+  margin-inline-start: auto;
   font-size: var(--soroe-text-s);
   font-variant-numeric: tabular-nums;
   color: var(--soroe-text-muted);
