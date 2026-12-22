@@ -23,6 +23,7 @@ import { storyArgTypes } from './argTypesTables';
 import { frameStory, type StoryFrame } from './docsFrame';
 import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
 import { toError } from './dom';
+import { plainText } from './plainText';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
 
@@ -229,7 +230,7 @@ export async function mountStory(
     });
     return { mount, cleanup };
   } catch (error) {
-    mount.append(h('pre', { class: 'soroe-docs-error' }, toError(error).message));
+    mount.append(h('pre', { class: 'soroe-docs-error' }, plainText(toError(error).message)));
     try {
       await cleanup?.();
     } catch (undoError) {

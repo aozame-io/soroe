@@ -26,7 +26,7 @@ describe('play', () => {
     ).done;
     expect(reports.at(-1)).toEqual(['failed', 2, 'nope']);
     await runPlay(
-      () => Promise.reject(new Error('plain')),
+      () => Promise.reject(new Error('\u001B[31mplain\u001B[39m')),
       ctx(document.body),
       (status, _steps, error) => {
         reports.push([status, 0, error]);

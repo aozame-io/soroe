@@ -7,6 +7,7 @@ import type { ResolvedConfig } from '../config';
 import { mcpResponse } from '../tools/mcp';
 import { refusal } from '../tools/mcpHttp';
 import { toolSources } from '../tools/sources';
+import type { Project } from '../tools/toolset';
 import type { StoryIndex } from '../types';
 import { buildManifests, type ManifestFiles } from './files';
 
@@ -24,6 +25,8 @@ export function manifestRoutes(
     ready?: Promise<unknown> | undefined;
     /** The name the server listens on (`--host`). */
     host?: string | undefined;
+    /** Runs the tests of the MCP tools. */
+    runTests?: Project['runTests'];
   },
 ): ManifestRoutes {
   let files: Promise<ManifestFiles> | undefined;
@@ -42,8 +45,8 @@ export function manifestRoutes(
         if (refused !== undefined) return refused;
         sources ??= toolSources(async () => {
           await current().ready;
-          const { config, index } = current();
-          return { config, index };
+          const { config, index, runTests } = current();
+          return { config, index, runTests };
         }, manifests);
         return mcpResponse(req, sources);
       }

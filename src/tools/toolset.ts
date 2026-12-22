@@ -3,6 +3,7 @@
  * The `soroe tools` command runs them; their names follow Storybook 11's `storybook tools`.
  */
 import type { Ref } from '../refs';
+import type { TestSummary } from '../runner';
 import type { StoryIndex } from '../types';
 import type { StoryGraph } from './graph';
 import type { Catalog } from './load';
@@ -20,6 +21,10 @@ export type Project = {
   a11y: boolean;
   /** The dev server's port in the config. */
   port: number;
+  /** In the dev server: runs tests (all without `only`) so that the catalog's test widget shows them. */
+  runTests?:
+    | ((only: ReadonlySet<string> | undefined, a11y: boolean) => Promise<TestSummary>)
+    | undefined;
 };
 
 type ArgSpec = {

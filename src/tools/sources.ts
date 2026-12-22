@@ -9,7 +9,11 @@ import { storyGraph } from './graph';
 import { loadCatalog } from './load';
 import type { Project, ToolContext } from './toolset';
 
-type Loaded = { config: ResolvedConfig; index: StoryIndex };
+type Loaded = {
+  config: ResolvedConfig;
+  index: StoryIndex;
+  runTests?: Project['runTests'];
+};
 
 function once<T>(make: () => Promise<T>): () => Promise<T> {
   let value: Promise<T> | undefined;
@@ -29,7 +33,7 @@ export function toolSources(
       return buildManifests(config, index);
     });
   const project = once(async (): Promise<Project> => {
-    const { config, index } = await loaded();
+    const { config, index, runTests } = await loaded();
     return {
       root: config.root,
       configDir: config.configDir,
@@ -38,6 +42,7 @@ export function toolSources(
       configFiles: [config.configFile, config.preview].filter((f) => f !== undefined),
       a11y: config.features.a11y !== false,
       port: config.port,
+      runTests,
     };
   });
   const catalog = once(async () => {

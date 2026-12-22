@@ -49,8 +49,8 @@ async function importsOf(file: string): Promise<string[]> {
   );
 }
 
-/** A project file an import points to, or undefined for packages and assets. */
-async function target(spec: string, from: string): Promise<string | undefined> {
+/** A project file an import points to, or undefined for packages and (unless asked for) assets. */
+async function target(spec: string, from: string, assets: boolean): Promise<string | undefined> {
   if (spec === '' || spec.startsWith('node:') || spec.startsWith('bun:')) return undefined;
   let found: string;
   try {
@@ -59,29 +59,40 @@ async function target(spec: string, from: string): Promise<string | undefined> {
     return undefined;
   }
   if (!isAbsolute(found) || found.split(/[\\/]/u).includes('node_modules')) return undefined;
-  return SCRIPT.test(found) || MARKUP.test(found) ? normalize(found) : undefined;
+  return assets || SCRIPT.test(found) || MARKUP.test(found) ? normalize(found) : undefined;
 }
 
 /** The project files a file imports. */
-async function resolveImports(file: string): Promise<string[]> {
+async function resolveImports(file: string, assets: boolean): Promise<string[]> {
   const specs = await importsOf(file);
-  const targets = await Promise.all(specs.map((s) => target(s, file)));
+  const targets = await Promise.all(specs.map((s) => target(s, file, assets)));
   return targets.filter((t) => t !== undefined);
 }
 
-/** The graph of every story file in the index, read breadth-first (smallest depth first). */
-export async function storyGraph(root: string, index: StoryIndex): Promise<StoryGraph> {
-  const storyFiles = new Set(
+/** The graph of every story file in the index. */
+export function storyGraph(root: string, index: StoryIndex): Promise<StoryGraph> {
+  return importGraph(
     Object.values(index.entries)
       .filter((e) => e.type === 'story')
       .map((e) => resolve(root, e.importPath)),
   );
+}
+
+/**
+ * The graph of what `files` import, read breadth-first (smallest depth first). With `assets`, also
+ * the stylesheets, JSON and other files they import.
+ */
+export async function importGraph(
+  files: string[],
+  { assets = false }: { assets?: boolean } = {},
+): Promise<StoryGraph> {
+  const storyFiles = new Set(files);
   const graph: StoryGraph = new Map();
   const imports = new Map<string, Promise<string[]>>();
   const read = (file: string): Promise<string[]> => {
     let pending = imports.get(file);
     if (pending === undefined) {
-      pending = resolveImports(file);
+      pending = resolveImports(file, assets);
       imports.set(file, pending);
     }
     return pending;

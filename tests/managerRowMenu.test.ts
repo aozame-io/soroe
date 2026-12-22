@@ -122,8 +122,8 @@ describe('row menu', () => {
 
 describe('error and warning bar', () => {
   test('filters by errors or warnings, and clears the statuses', async () => {
-    const bar = $('.soroe-test-bar');
-    expect(bar.hidden).toBe(true);
+    const filters = (): string[] => $$('.soroe-test-bar [aria-pressed]').map((el) => el.id);
+    expect(filters()).toEqual([]);
     const { experimental_getStatusStore: storeOf } =
       await import('../src/client/manager/statusApi');
     storeOf('acme/lint').set([
@@ -134,7 +134,7 @@ describe('error and warning bar', () => {
       status('card--basic', 'status-value:reviewing', 'storybook/review'),
     ]);
     await flush();
-    expect(bar.hidden).toBe(false);
+    expect(filters()).toEqual(['errors-found-filter', 'warnings-found-filter']);
     expect($('#errors-found-filter').textContent).toBe('1');
     $('#errors-found-filter').click();
     await flush();
@@ -147,7 +147,7 @@ describe('error and warning bar', () => {
     await flush();
     $('#clear-statuses').click();
     await flush();
-    expect(bar.hidden).toBe(true);
+    expect(filters()).toEqual([]);
     expect(shown()).toContain('forms-button--docs');
     // a review is not a test result
     expect(types(storeOf('acme/lint').getAll())).toEqual(['storybook/review']);

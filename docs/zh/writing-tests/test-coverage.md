@@ -16,6 +16,13 @@ bunx soroe test --coverage
 
 用 `--coverage-directory <dir>` 选择其他文件夹。
 
+## 在目录中 {#in-the-catalog}
+
+_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
+
+在开发服务器的[测试小组件](./index.md#the-testing-widget)中开启**覆盖率**，然后运行全部测试。小组件会显示已运行的行所占的比例（与 Storybook 一样，低于 50% 为红色，低于 80% 为黄色），并提供报告
+（`/coverage/index.html`）的链接，可以查看每个文件的各行。监听模式以及只测试部分故事时，不测量覆盖率。
+
 ## 统计哪些文件 {#which-files-count}
 
 默认统计故事加载的所有项目文件，但不包括 `node_modules`、故事、MDX 页面、测试和模拟（`__tests__`、`__mocks__`、`*.test.*`、`*.spec.*`），以及
@@ -45,7 +52,6 @@ export default defineConfig({
 
 ## 尚未支持 {#not-yet-supported}
 
-- 侧边栏测试小组件中的覆盖率（目前还没有测试小组件）。
 - 来自 `@soroe/soroe/vitest` 或 `@soroe/soroe/bun-test` 的覆盖率：请使用它们各自的覆盖率功能（`vitest --coverage`、`bun test --coverage`）。
 
-<!-- translated from: 0bcbcd728a6d -->
+<!-- translated from: 9887fda25c59 -->

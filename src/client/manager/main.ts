@@ -41,7 +41,8 @@ import { config, state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
 import { sidebarIndex, unfilteredIndex } from './tagFilter';
 import { installTagFilter } from './tagFilterPanel';
-import { renderTestStatusBar } from './testStatusBar';
+import { onTestsMessage } from './testState';
+import { installTestWidget, renderTestWidget } from './testWidget';
 import { renderToolbar } from './toolbar';
 import { banner, iframe, labelUi, search, sidebarBody } from './ui';
 import { readUrl, syncUrl, urlArgsApplied } from './url';
@@ -108,7 +109,7 @@ const app: App = {
     renderTagFilter();
     renderReviewChrome(app);
     renderChangesButton(app);
-    renderTestStatusBar(app);
+    renderTestWidget(app);
     const tree = buildTree(sidebarIndex(), unfilteredIndex());
     sidebarBody.replaceChildren(
       renderTree({
@@ -209,6 +210,10 @@ async function onDevMessage(msg: Record<string, unknown>): Promise<void> {
     onChangesMessage(msg);
     return;
   }
+  if (msg['type'] === 'tests') {
+    onTestsMessage(msg);
+    return;
+  }
   if (msg['type'] === 'reload') {
     location.reload();
     return;
@@ -246,6 +251,7 @@ async function startUi(): Promise<void> {
   renderTagFilter = installTagFilter(app);
   registerSettings(app);
   registerReview(app);
+  installTestWidget(app);
 }
 
 export async function boot(): Promise<void> {

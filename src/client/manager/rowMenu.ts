@@ -1,7 +1,7 @@
 /**
  * The ⋯ menu of sidebar rows (dev server only), with Storybook's entries: open the story file in the
- * editor, copy the story name, and expand or collapse everything in a section. Ctrl/⌘+Shift+U opens
- * it for the focused row, or for the selected story.
+ * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
+ * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
 import { t } from '../i18n';
 
@@ -14,6 +14,10 @@ import { getConfig } from './registry';
 import { shortcutLabel } from './shortcuts';
 import type { TreeNode } from './sidebarTree';
 import { config, state, store } from './state';
+import { internal_fullStatusStore as fullStatusStore } from './statusApi';
+import type { TestScope } from './testResults';
+import { canRunTests, onTestState } from './testState';
+import { replaceKeepingFocus, testView } from './testView';
 import { copy, sidebarBody } from './ui';
 
 type OpenedBy = 'pointer' | 'keyboard';
@@ -78,6 +82,36 @@ function items(app: App, n: TreeNode, isRoot: boolean, openedBy: OpenedBy): Item
   return isRoot ? [...out, ...expandItem(app, n)] : out;
 }
 
+/** The stories to test from the row: its own, or all below it. None for docs pages and `!test` stories. */
+function testScope(n: TreeNode): TestScope | undefined {
+  if (!canRunTests() || n.kind === 'docs') return undefined;
+  const storyIds = ids(n).filter((id) => {
+    const entry = state.index.entries[id];
+    return entry?.type === 'story' && entry.tags.includes('test');
+  });
+  return storyIds.length === 0 ? undefined : { kind: n.kind, storyIds };
+}
+
+/** "Run component tests" at the top of the menu, kept up to date while it is open. */
+function testSection(app: App, n: TreeNode): { el: HTMLElement; stop: () => void } | undefined {
+  const scope = testScope(n);
+  if (scope === undefined) return undefined;
+  const el = h('div', {
+    class: 'soroe-test-section',
+    role: 'group',
+    'aria-label': t('Component tests'),
+  });
+  const draw = (): void => replaceKeepingFocus(el, testView(app, { scope }));
+  draw();
+  const stops = [onTestState(draw), fullStatusStore.onAllStatusChange(draw)];
+  return {
+    el,
+    stop: () => {
+      for (const stop of stops) stop();
+    },
+  };
+}
+
 let close = (): void => undefined;
 
 /** Shows the menu under the button. It is outside the tree, which is redrawn at any time. */
@@ -99,9 +133,11 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
       it.keys === undefined ? null : h('kbd', null, it.keys),
     ),
   );
+  const tests = testSection(app, n);
   const menu = h(
     'div',
     { class: 'soroe-menu-body soroe-row-menu', role: 'menu', 'aria-label': t('Context menu') },
+    tests?.el,
     entries,
   );
   const onPointer = (e: Event): void => {
@@ -114,14 +150,16 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
       button.focus();
     } else if (step === undefined) return;
     else {
-      const at = entries.findIndex((el) => el.contains(document.activeElement));
-      entries.at((at + step) % entries.length)?.focus();
+      const all = [...menu.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+      const at = all.findIndex((el) => el.contains(document.activeElement));
+      all.at((at + step) % all.length)?.focus();
     }
     e.preventDefault();
     e.stopPropagation();
   };
   close = () => {
     menu.remove();
+    tests?.stop();
     button.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onKey, true);
@@ -137,7 +175,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   const below = bottom + 2 + height <= innerHeight;
   menu.style.left = `${String(Math.max(8, right - width))}px`;
   menu.style.top = `${String(below ? bottom + 2 : Math.max(8, top - 2 - height))}px`;
-  if (by === 'keyboard') entries[0]?.focus();
+  if (by === 'keyboard') (entries[0] ?? menu.querySelector('button'))?.focus();
 }
 
 const openers = new WeakMap<HTMLElement, (by: OpenedBy) => void>();
@@ -146,7 +184,7 @@ const openers = new WeakMap<HTMLElement, (by: OpenedBy) => void>();
 export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLElement | null {
   const first = ids(n)[0];
   if (!config.dev || (first !== undefined && refEntryOf(first) !== undefined)) return null;
-  if (items(app, n, isRoot, 'pointer').length === 0) return null;
+  if (items(app, n, isRoot, 'pointer').length === 0 && testScope(n) === undefined) return null;
   const button = h(
     'button',
     {

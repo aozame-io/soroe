@@ -5,6 +5,7 @@ import type { BunPlugin } from 'bun';
 
 import { addonManagers, addonPreviews, writeManagerEntry } from './addonEntries';
 import { resolveAssetUrls } from './assetUrls';
+import { BuildError, formatLog } from './buildError';
 import { lightModeGuard, storybookCompat } from './compat/plugin';
 import type { ResolvedConfig } from './config';
 import { isVirtual } from './customIndexer';
@@ -17,6 +18,7 @@ import { ownDir, ownPath, PACKAGE_JSON } from './ownPaths';
 import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
+import { watchedDir } from './watchedDir';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
 const PREVIEW_CSS = ownPath('#internal/client/preview/styles.css');
@@ -65,7 +67,9 @@ export async function writePreviewEntry(
   storyFiles: string[],
   production = false,
 ): Promise<string> {
-  await mkdir(config.cacheDir, { recursive: true });
+  // Own file for production (other importers): a dev server may be serving the dev one
+  const dir = production ? join(config.cacheDir, 'static') : watchedDir(config.cacheDir, 'preview');
+  await mkdir(dir, { recursive: true });
   const targets = await Promise.all(
     storyFiles.map(async (f): Promise<[string, string, string]> => [
       isVirtual(f) ? f : importPathOf(relative(config.root, f).replaceAll('\\', '/')),
@@ -110,8 +114,7 @@ export async function writePreviewEntry(
     '}',
     '',
   ];
-  // Own file for production (other importers): a dev server may be serving the dev one
-  const entry = join(config.cacheDir, production ? 'static' : '', 'preview.ts');
+  const entry = join(dir, 'preview.ts');
   await writeIfChanged(entry, lines.join('\n'));
   return entry;
 }
@@ -269,32 +272,18 @@ export async function writeDevIframeHtml(
 ): Promise<string> {
   const entry = await writePreviewEntry(config, storyFiles);
   const rel = (p: string) => relative(config.cacheDir, p).replaceAll('\\', '/');
+  // The entry can be on another drive, which the page has no relative path to
+  const script = join(config.cacheDir, 'iframe.ts');
+  await writeIfChanged(script, `import ${JSON.stringify(entry)};\n`);
   const file = join(config.cacheDir, 'iframe.html');
   await writeIfChanged(
     file,
     iframeHtml(
       rel(PREVIEW_CSS),
-      rel(entry),
+      rel(script),
       devDefines(config.define) + devPreviewHead(config.previewHead),
       devPreviewHead(config.previewBody),
     ),
   );
   return file;
-}
-
-export class BuildError extends Error {
-  readonly messages: string[];
-
-  constructor(messages: string[]) {
-    super(messages.join('\n'));
-    this.name = 'BuildError';
-    this.messages = messages;
-  }
-}
-
-function formatLog(l: BuildMessage | ResolveMessage): string {
-  const pos = l.position
-    ? `${l.position.file}:${l.position.line}:${l.position.column}\n  ${l.position.lineText}\n`
-    : '';
-  return `${pos}${l.message}`;
 }

@@ -59,8 +59,7 @@ export function createController(o: ControllerOptions) {
   const plays = createPlaySession();
 
   const fail = (id: string, error: unknown) => {
-    const err = showError(errorEl, error);
-    post({ type: 'storyError', id, message: err.message, stack: err.stack ?? '' });
+    post({ type: 'storyError', id, ...showError(errorEl, error) });
   };
 
   function clear(): void {

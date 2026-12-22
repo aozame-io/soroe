@@ -1,0 +1,311 @@
+/* The testing widget at the bottom of the sidebar (./testWidget.ts, ./testView.ts) */
+#sidebar-bottom-wrapper {
+  flex: none;
+  margin: 0 10px 10px;
+}
+
+.soroe-test-widget {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 250ms;
+}
+
+.soroe-test-widget.is-running {
+  border-color: var(--accent);
+  animation: soroe-test-glow 1.5s ease-in-out infinite;
+}
+
+.soroe-test-widget.is-positive {
+  border-color: var(--ok);
+}
+
+.soroe-test-widget.is-negative {
+  border-color: var(--danger);
+}
+
+@keyframes soroe-test-glow {
+  50% {
+    border-color: var(--border);
+  }
+}
+
+.soroe-test-bar {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+}
+
+.soroe-test-widget .soroe-tool,
+.soroe-row-menu .soroe-tool {
+  width: 28px;
+  height: 28px;
+}
+
+.soroe-test-run,
+.soroe-test-count {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+/* with large counts in a narrow sidebar, the label gives way */
+.soroe-test-run {
+  min-width: 28px;
+  overflow: hidden;
+}
+
+.soroe-test-bar .soroe-tool,
+.soroe-test-run .soroe-icon,
+.soroe-test-count {
+  flex: none;
+}
+
+.soroe-test-count {
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.soroe-test-count.is-error {
+  color: var(--danger);
+}
+
+.soroe-test-count.is-warning {
+  color: var(--warn);
+}
+
+.soroe-test-run:hover,
+.soroe-test-count:hover {
+  background: var(--surface-2);
+}
+
+.soroe-test-count.is-active {
+  background: var(--accent-soft);
+}
+
+.soroe-test-run:disabled,
+.soroe-test-widget .soroe-tool:disabled,
+.soroe-row-menu .soroe-tool:disabled {
+  cursor: default;
+  background: none;
+  opacity: 0.6;
+}
+
+#testing-module-collapse-toggle .soroe-icon {
+  transition: rotate 250ms;
+}
+
+#testing-module-collapse-toggle.is-open .soroe-icon {
+  rotate: 180deg;
+}
+
+.soroe-test-details {
+  padding: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.soroe-test-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0 6px 8px;
+}
+
+.soroe-test-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.soroe-test-title {
+  font-size: 12px;
+}
+
+.soroe-test-title.is-crashed {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.soroe-test-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.soroe-test-description.is-updated {
+  color: var(--ok);
+}
+
+.soroe-test-link {
+  padding: 0;
+  font-family: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.soroe-test-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding-left: 8px;
+  font-size: 12px;
+}
+
+.soroe-test-check {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
+
+.soroe-test-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.soroe-test-result {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.soroe-test-result:hover {
+  background: var(--surface-2);
+}
+
+.soroe-test-result:disabled,
+.soroe-test-result.is-off {
+  cursor: default;
+  background: none;
+}
+
+.soroe-test-dot {
+  --dot: var(--muted);
+
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 4px;
+  background: var(--dot);
+  border-radius: 50%;
+}
+
+.soroe-test-dot.is-positive {
+  --dot: var(--ok);
+}
+
+.soroe-test-dot.is-warning {
+  --dot: var(--warn);
+}
+
+.soroe-test-dot.is-negative {
+  --dot: var(--danger);
+}
+
+.soroe-test-dot.is-critical {
+  --dot: var(--text);
+}
+
+.soroe-test-dot.is-pie {
+  width: 12px;
+  height: 12px;
+  margin: 1px;
+  background: conic-gradient(
+    var(--dot) var(--percentage),
+    color-mix(in srgb, var(--dot) 30%, transparent) 0
+  );
+}
+
+.soroe-test-dot.is-running {
+  animation: soroe-test-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes soroe-test-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* the progress is a ring around the stop icon */
+.soroe-test-stop {
+  position: relative;
+}
+
+.soroe-test-stop::before {
+  position: absolute;
+  inset: 3px;
+  content: "";
+  background: conic-gradient(var(--accent) var(--percentage), var(--border) 0);
+  border-radius: 50%;
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 0);
+}
+
+.soroe-test-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.soroe-dialog.soroe-test-error {
+  width: min(720px, calc(100vw - 32px));
+}
+
+.soroe-test-error .soroe-error {
+  max-height: 60vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* in the ⋯ menu of a sidebar row */
+.soroe-row-menu .soroe-test-section {
+  min-width: 240px;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.soroe-row-menu .soroe-test-section:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soroe-test-widget.is-running,
+  .soroe-test-dot.is-running {
+    animation: none;
+  }
+}

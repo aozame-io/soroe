@@ -26,7 +26,11 @@ function runner(): A11yRunner | undefined {
   return typeof run === 'function' ? (run as A11yRunner) : undefined;
 }
 
+/** Set on the page by a test run without accessibility checks (the test widget's checkbox). */
+export const SKIP_A11Y_FLAG = '__SOROE_SKIP_A11Y__';
+
 export function a11yMode(parameters: Record<string, unknown>): A11yMode {
+  if (Reflect.get(globalThis, SKIP_A11Y_FLAG) === true) return 'off';
   const { a11y } = parameters;
   const { test, disable } = isRecord(a11y) ? a11y : {};
   if (disable === true || runner() === undefined) return 'off';
