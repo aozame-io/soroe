@@ -128,11 +128,11 @@
     "!packages/ui/jsx/soroe.config.ts",
     "packages/ui/src",
     "vendor",
-    "LICENSE",
-    "README.md",
+    "/LICENSE",
+    "/README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
-  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui は画面のデザインシステムで、公開しない（private）",
+  "//workspaces": "packages/* は同じリポジトリで出す別パッケージ（@soroe/eslint-plugin・@soroe/addon-mdx など）。本体の依存ゼロを崩さないよう、本体からは読まない。packages/ui は画面のデザインシステムで、組み立てた dist/ui を @soroe/ui として出す（フォルダ自体は private）",
   "workspaces": [
     "packages/*",
     "site"

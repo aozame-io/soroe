@@ -13,7 +13,7 @@ export async function bundlePage(framework: Framework, dir: string): Promise<str
         name: 'compiled-components',
         setup(build) {
           build.onResolve({ filter: /(?:\/jsx|^\.\.)\/index$/u }, () => ({
-            path: join(dir, `${framework}.js`),
+            path: join(dir, `${framework}.server.js`),
           }));
           // The compiled file is in a temp folder, without node_modules
           build.onResolve({ filter: /^(?:preact|react|hono)(?:\/|$)/u }, ({ path }) => ({

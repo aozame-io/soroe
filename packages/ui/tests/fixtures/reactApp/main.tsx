@@ -12,6 +12,7 @@ import {
   Stack,
   Switch,
   TextField,
+  UiProvider,
 } from '@soroe/ui/react';
 import { StrictMode, useRef, useState, type ChangeEvent } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -84,6 +85,8 @@ const root = document.querySelector('#root');
 if (root !== null)
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <UiProvider>
+        <App />
+      </UiProvider>
     </StrictMode>,
   );

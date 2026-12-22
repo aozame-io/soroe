@@ -36,7 +36,7 @@
 }
 
 /* A toolbar scrolls sideways, which would clip the menu: fixed, at the place it would have there */
-.popup {
+div.popup {
   position: fixed;
   inset: auto;
   margin-top: var(--soroe-space-xs);

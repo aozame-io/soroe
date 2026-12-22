@@ -155,11 +155,29 @@ export function nextVersion(
 }
 
 /** a が b より古いか（a はプレリリースでもよい、b は正式版）。x.y.z を数で比べ、同じならプレリリースのほうが古い */
-export function olderThanRelease(a: string, b: string): boolean {
+function olderThanRelease(a: string, b: string): boolean {
   const pa = parse(a);
   const pb = parse(b);
   for (const key of ['x', 'y', 'z'] as const) {
     if (pa[key] !== pb[key]) return pa[key] < pb[key];
   }
   return a.includes('-');
+}
+
+/**
+ * version を出したあとで、version に向け直す dist-tag。
+ *   正式版なら、それより古い版を指す alpha・beta・rc。npm i @soroe/soroe@beta が、もう出た正式版より古い beta を
+ *     入れないようにするため。新しいプレリリース（例: 次の版の beta）を指すものは動かさない。無いものは作らない
+ *   プレリリースを指す latest。npm は最初に出した版に latest を付けるので、正式版がまだ無いパッケージでは
+ *     latest が最初の版（名前を取るためだけの中身の無い版も）を指したままになる。一番新しい版に寄せる
+ */
+export function tagsToMove(tags: Readonly<Record<string, string>>, version: string): string[] {
+  const { latest } = tags;
+  const stale = version.includes('-')
+    ? []
+    : STAGES.filter((tag) => {
+        const pointed = tags[tag];
+        return pointed !== undefined && olderThanRelease(pointed, version);
+      });
+  return [...(latest?.includes('-') === true ? ['latest'] : []), ...stale];
 }
