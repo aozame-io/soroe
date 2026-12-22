@@ -80,6 +80,7 @@ export function serveBunfig(
     ...(mocks ? [ownPath('#internal/mocking/servePlugin')] : []),
     ...ownPlugins(body),
     ownPath('#internal/styles/plugin'),
+    ownPath('#internal/axeFilePlugin'),
     ownPath('#internal/storyHotPlugin'),
   ];
   const line = `plugins = [${plugins.map((p) => JSON.stringify(p)).join(', ')}]`;

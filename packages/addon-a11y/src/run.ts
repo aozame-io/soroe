@@ -12,6 +12,8 @@
  */
 import type { ContextProp, ContextSpec, Result, RunOptions, Spec } from 'axe-core';
 
+import { loadAxe } from './axe';
+
 /** One axe-core rule with the elements it was about, trimmed to what soroe's Accessibility panel shows. */
 export type A11yViolation = {
   id: string;
@@ -106,7 +108,7 @@ export async function runAxe(
   root: HTMLElement,
   parameters: Record<string, unknown>,
 ): Promise<A11yResults> {
-  const { default: axe } = await import('axe-core');
+  const axe = await loadAxe();
   const { config, options, context } = axeSettings(root.ownerDocument, parameters);
   axe.reset();
   axe.configure(config);
