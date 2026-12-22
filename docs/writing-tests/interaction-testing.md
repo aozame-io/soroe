@@ -44,6 +44,19 @@ under `step()` labels. Failed assertions are shown with the expected and receive
 buttons to rewind to the start, step back, step forward or run to the end; clicking a row rewinds to
 it. Rewinding remounts the story and replays the calls up to that point.
 
+## Choose when interactions run
+
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+A story runs its interactions as soon as it opens, often faster than you can see. To look at the story
+first, turn off **Run when a story opens** in the Interactions panel. Stories then wait before their first
+interaction until you press **Run**, in the panel or in the toolbar, or step forward one interaction at a
+time. **Remount component** takes the story back to that point.
+
+Your browser remembers the choice. It changes nothing for `soroe test`, which always runs the interactions.
+
+**Differs from Storybook:** Storybook always runs the play function when a story opens.
+
 ## Setup and cleanup
 
 `beforeEach` runs before each render; return a function to clean up before the next one. It can be set

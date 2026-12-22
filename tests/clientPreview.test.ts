@@ -557,6 +557,64 @@ describe('preview runtime', () => {
     errors.mockRestore();
   });
 
+  describe('a story that is opened without playing', () => {
+    const statuses = () => posted('playStatus').flatMap((m) => ('status' in m ? [m.status] : []));
+    const last = () => posted('playStatus').at(-1);
+    const status = () => statuses().at(-1);
+    const open = async (id: string): Promise<void> => {
+      posts = [];
+      deliver({ type: 'selectStory', id, viewMode: 'story', autoplay: false });
+      await waitFor(() => status() === 'paused' && posted('storyRendered').length > 0);
+      await flush();
+    };
+    const label = () => root().querySelector('button')?.textContent;
+
+    test('waits before its first interaction, and runs to the end when asked', async () => {
+      await open('button--played');
+      expect(statuses()).toEqual(['paused']);
+      deliver({ type: 'playControl', action: 'end' });
+      await waitFor(() => status() === 'passed');
+      // Opened again, it waits again and knows its steps
+      await open('button--played');
+      expect(last()).toMatchObject({ steps: [{ label: 'find', status: 'pending' }] });
+    });
+
+    test('can be run one interaction at a time', async () => {
+      await open('button--played');
+      deliver({ type: 'playControl', action: 'next' });
+      await waitFor(() => status() !== 'paused');
+      await waitFor(() => status() !== 'running');
+      expect(last()).toMatchObject({ steps: [{ label: 'find', status: 'passed' }] });
+    });
+
+    test('still runs after its args were changed, with the new args', async () => {
+      await open('button--played');
+      deliver({ type: 'updateArgs', args: { label: 'Changed' } });
+      await waitFor(() => label() === 'Changed');
+      deliver({ type: 'playControl', action: 'end' });
+      await waitFor(() => status() === 'passed');
+      expect(label()).toBe('Changed');
+    });
+
+    test('goes back to waiting when it is remounted, and plays when it is rerun', async () => {
+      await open('button--played');
+      deliver({ type: 'rerun' });
+      await waitFor(() => status() === 'passed');
+      deliver({ type: 'rerun', autoplay: false });
+      await waitFor(() => status() === 'paused');
+    });
+
+    test('a debugger action does nothing on a story without a play function', async () => {
+      await open('button--played');
+      deliver({ type: 'selectStory', id: 'button--primary', viewMode: 'story', autoplay: false });
+      await waitFor(() => label() === 'Hi');
+      posts = [];
+      deliver({ type: 'playControl', action: 'end' });
+      await flush();
+      expect(posts).toEqual([]);
+    });
+  });
+
   test('keyboard shortcuts are forwarded unless the user is typing', () => {
     posts = [];
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));

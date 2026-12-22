@@ -1,25 +1,29 @@
 /** Selecting, rendering and re-rendering stories / docs pages inside the preview iframe. */
 import {
   createContext,
-  prepareStory,
   runAfterEach,
   runBeforeEach,
   withLoaders,
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
-import { csfMeta, storyExportFor } from '../../factoryTags';
+import { csfMeta } from '../../factoryTags';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
-import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { Overrides, ToManager, ViewMode } from '../channel';
 import { showDocsRoot } from '../fonts';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
-import { cleanupSlot, docsTimer, markdownArticle, storyMessage } from './controllerParts';
+import {
+  cleanupSlot,
+  docsTimer,
+  markdownArticle,
+  prepareEntry,
+  storyMessage,
+} from './controllerParts';
 import { renderDocs } from './docs';
 import { createDocsEdits, patchArgs } from './docsArgs';
 import { applyToDocs } from './docsGlobals';
@@ -67,7 +71,7 @@ export function createController(o: ControllerOptions) {
 
   function clear(): void {
     void cleanupRendered();
-    plays.cancel();
+    plays.reset();
     void beforeEachCleanup.run();
     resetPreviewHooks();
     if (current !== undefined) {
@@ -194,24 +198,17 @@ export function createController(o: ControllerOptions) {
     if (current?.entry.id !== entry.id) clear();
     docsRoot.hidden = true;
     root.hidden = false;
-    const prepared = prepareStory(
-      entry.exportName,
-      storyExportFor(mod, entry),
-      csfMeta(mod),
-      preview,
-      entry.title,
-      rendererOptions(renderer),
-    );
-    const c: Current = {
-      entry,
-      prepared: { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name },
-      args: overriddenArgs(prepared, over),
-    };
+    const prepared = prepareEntry(entry, mod, preview, renderer);
+    const c: Current = { entry, prepared, args: overriddenArgs(prepared, over) };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
     post(await storyMessage(c, 'storyPrepared', renderer));
     if (mine !== token) return;
-    await render(mine, true);
+    const held = over.autoplay === false && prepared.play !== undefined;
+    // A play that renders the story itself runs up to its first interaction
+    if (!held || prepared.usesMount) return render(mine, true, held ? 0 : undefined);
+    plays.hold(entry.id, post);
+    return render(mine, false);
   }
 
   async function select(
@@ -270,18 +267,19 @@ export function createController(o: ControllerOptions) {
       if (docsId !== undefined) await select(docsId, 'docs');
       else if (current !== undefined) await select(current.entry.id, 'story');
     },
-    async rerun(): Promise<void> {
-      if (current !== undefined) await select(current.entry.id, 'story', editsOf(current));
+    async rerun(autoplay = true): Promise<void> {
+      if (current === undefined) return;
+      await select(current.entry.id, 'story', { ...editsOf(current), autoplay });
     },
     /** Interactions debugger (Storybook's ⏮ ◀ ▶ ⏭): replays the story and pauses before interaction N. */
     async playControl(action: PlayAction, at?: number): Promise<void> {
       if (current === undefined) return;
-      const pauseAt = plays.control(action, at);
-      if (pauseAt === undefined) return;
+      const to = plays.control(action, at);
+      if (to === undefined) return;
       token += 1;
       const mine = token;
       renderer.unmount(root);
-      await render(mine, true, pauseAt);
+      await render(mine, true, to.pauseAt);
     },
     /** Turn checks on (and check the story on screen) or off. */
     async setA11y(enabled: boolean): Promise<void> {

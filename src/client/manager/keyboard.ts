@@ -2,6 +2,7 @@
 import type { IndexEntry } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
+import { remount } from './autoplay';
 import { moveLandmark } from './landmarks';
 import {
   exitFullscreen,
@@ -79,7 +80,7 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
     collapseAll: () => setExpanded(app, []),
     expandAll: () => setExpanded(app, branchKeys(state.index)),
     contextMenu: openRowMenu,
-    remount: () => app.post({ type: 'rerun' }),
+    remount: () => remount(app),
     openInIsolation: () => {
       globalThis.open(iframeUrl(), '_blank');
     },

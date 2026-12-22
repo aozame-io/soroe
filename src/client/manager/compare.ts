@@ -8,6 +8,7 @@ import { toggleClass } from '#ui';
 
 import { readScroll, sendScroll, type ScrollPosition } from '../scroll';
 import type { App } from './app';
+import { waitsToRun } from './autoplay';
 import { canCompare, comparing, loadSource, source, sourceStatus } from './compareSource';
 import { CompareBar, CompareLayer } from './compareView';
 import { applyViewport } from './layout';
@@ -70,7 +71,7 @@ function pointOther(app: App): void {
   clearTimeout(settle);
   // The globals are known once the canvas is ready
   if (source === undefined || (!state.previewReady && shown === undefined)) return;
-  const src = `${source.url}/${iframeUrl()}`;
+  const src = `${source.url}/${iframeUrl()}${waitsToRun() ? '&embed=true' : ''}`;
   if (src === shown?.src) return;
   const id = state.selectedId;
   if (shown?.id === id) {

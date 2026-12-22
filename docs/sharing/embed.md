@@ -14,6 +14,8 @@ Each story can be shown on its own, without the catalog around it, by opening `i
 Add `args=` and `globals=` in the same format as the catalog URL to choose a state, for example
 `&args=label:Buy+now&globals=backgrounds.value:dark`.
 
+Add `embed=true` to show a story without running its play function, as in Storybook.
+
 ## Embedding the catalog with a reduced UI
 
 To embed the full catalog but hide parts of its interface, open `index.html` with these query
