@@ -44,8 +44,8 @@ describe('defaults', () => {
     expect(config.outDir).toBe(join(dir, 'catalog-static'));
     expect(config.docsDefaultName).toBe('Docs');
     expect(config.stories).toEqual([
-      'src/**/*.stories.{ts,tsx,js,jsx,mjs}',
-      'stories/**/*.stories.{ts,tsx,js,jsx,mjs}',
+      'src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
+      'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
     ]);
     expect(config.preview).toBeUndefined();
     expect(config.manager).toBeUndefined();

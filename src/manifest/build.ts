@@ -10,6 +10,7 @@ import { basename, dirname, resolve } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
+import { isVirtual } from '../customIndexer';
 import { documentedComponent, type FileDocs } from '../docgen/sidecar';
 import { mainComponent, storyComponents } from '../docgen/storyComponents';
 import type { DocgenInfo } from '../docgen/types';
@@ -73,6 +74,7 @@ const isManifest = (e: IndexEntry): boolean => e.tags.includes('manifest');
 /** The component part of an entry id (`components-button--primary` → `components-button`). */
 const componentId = (id: string): string => id.split('--')[0] ?? id;
 
+const CSF = /\.[cm]?[jt]sx?$/u;
 const SCRIPT_SETUP = /<script\b[^>]*\bsetup\b[^>]*>(?<body>[\s\S]*?)<\/script>/u;
 
 async function vueComponentDocgen(file: string): Promise<DocgenInfo | undefined> {
@@ -103,6 +105,11 @@ async function componentDocs(
     stories: [],
     docs: [],
   };
+  // Only CSF can be read for snippets and descriptions, not what custom indexers point at.
+  if (!CSF.test(path) || isVirtual(path)) {
+    base.stories = stories.map((e) => ({ id: e.id, name: e.name }));
+    return base;
+  }
   try {
     const file = onDisk(config.root, path);
     const code = await Bun.file(file).text();

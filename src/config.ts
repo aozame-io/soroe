@@ -3,6 +3,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { A11Y_ADDON, resolveAddons, type ResolvedAddon } from './addonResolve';
 import { autoRefs } from './autoRefs';
 import { coverageOptions, type CoverageFilter } from './coverage/report';
+import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type {
   AddonEntry,
   Features,
@@ -84,6 +85,8 @@ export type ResolvedConfig = {
   managerMode: 'light' | 'react';
   /** Enabled addons (built-ins first), with absolute module paths. */
   addons: ResolvedAddon[];
+  /** `experimental_indexers` of the addon presets, then of the config. */
+  indexers: IndexerHook[];
   /** Composed catalogs (validated `refs`). */
   refs: Ref[];
   /** The dev server's MCP endpoint: `/mcp`, or `@storybook/addon-mcp`'s `options.endpoint`. */
@@ -235,6 +238,10 @@ export async function loadConfig(
       !(test === true && (user.build?.test?.disableDocgen ?? true)),
     managerMode: user.managerMode ?? 'light',
     addons,
+    indexers: [
+      ...addons.flatMap((a) => (a.indexers === undefined ? [] : [a.indexers])),
+      ...[toIndexerHook(user.experimental_indexers)].filter((h) => h !== undefined),
+    ],
     // As in Storybook, a catalog built for tests composes nothing
     refs: test === true ? [] : toRefs({ ...toRefConfigs(await autoRefs(dir)), ...user.refs }),
     mcpEndpoint: mcpEndpoint(user.addons ?? []),
