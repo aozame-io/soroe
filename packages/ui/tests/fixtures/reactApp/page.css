@@ -1,6 +1,4 @@
 /* stylelint-disable soroe/modules-only -- 利用者のアプリの CSS。Soroe の画面には入らない */
-@import url("@soroe/ui/styles.css");
-
 body {
   padding: var(--soroe-space-2xl);
   margin: 0;

@@ -59,6 +59,8 @@ describe('tabs', () => {
     row('direction: rtl');
     press('ArrowLeft');
     expect(chosen).toEqual(['C']);
+    press('ArrowRight');
+    expect(chosen).toEqual(['C', 'A']);
   });
 
   test('other keys and shortcuts are left to the page', () => {
@@ -129,6 +131,14 @@ describe('a menu', () => {
     summary.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }));
     expect(details.open).toBe(true);
     expect(focused()).toBe('Copy');
+  });
+
+  test('a click with the pointer is left to the browser', () => {
+    const { summary } = menu();
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+    summary.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(focused()).toBe('Actions');
   });
 
   test('Escape and Tab close it and give the focus back; the page does not get Escape', () => {

@@ -1,7 +1,7 @@
 /**
- * Writes the design system as a package an app can install: `bun packages/ui/pack.ts <folder>`.
+ * Writes the design system as the package that goes to npm: `bun packages/ui/pack.ts <folder>`.
  * The scripts and the stylesheet are those of build.ts, with type declarations for each framework.
- * It is not on npm (package.json is `private`); a project can take the folder with `file:`.
+ * scripts/release.ts publishes the folder that package.json names in `publishConfig`.
  */
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -45,14 +45,40 @@ async function declarations(framework: Framework, temp: string): Promise<string>
     { preferredConfigPath: config },
   );
   if (dts === undefined) throw new Error(`no declarations for ${framework}`);
-  return dts
-    .replaceAll('#jsx/', `${SOURCES[framework]}/`)
-    .replaceAll(/^(?<name>\treadonly \w+: )"<.*";$/gmu, '$<name>string;'); // the drawing of an icon
+  return (
+    dts
+      // Two source files import the same type of Preact from two places
+      .replace("import { Fragment, JSX } from 'preact/jsx-runtime';", '')
+      .replaceAll('#jsx/', `${SOURCES[framework]}/`)
+      .replaceAll(/^(?<name>\treadonly \w+: )"<.*";$/gmu, '$<name>string;')
+  ); // the drawing of an icon
 }
 
 /** The framework an app needs: from the major version the components are tested with. */
 const since = (framework: Framework): string =>
   `>=${own.devDependencies[framework].split('.')[0] ?? ''}`;
+
+/**
+ * Which script runs where (`exports` conditions, the first that fits). A bundler for the browser takes
+ * the components that import their CSS; what runs a server without one takes the single file. React's
+ * server components come first: their bundler also says `node`, and it needs to see the CSS.
+ */
+const entry = (framework: Framework): Record<string, string> => {
+  const styled = `./${framework}/index.js`;
+  const server = `./${framework}.server.js`;
+  return {
+    types: `./${framework}.d.ts`,
+    ...(framework === 'react' ? { 'react-server': styled } : {}),
+    ...Object.fromEntries(
+      ['workerd', 'worker', 'edge-light', 'deno', 'bun', 'node'].map((name) => [name, server]),
+    ),
+    browser: styled,
+    module: styled,
+    default: server,
+  };
+};
+
+const TEXTS = ['README.md', 'LICENSE'];
 
 export async function packUi(outdir: string): Promise<void> {
   await buildUi(outdir);
@@ -69,21 +95,43 @@ export async function packUi(outdir: string): Promise<void> {
   const manifest = {
     name: own.name,
     version: own.version,
-    private: true,
-    description: own.description,
+    description:
+      'Accessible UI components for React, Preact and hono/jsx from one source. No dependencies.',
+    keywords: ['components', 'design-system', 'ui', 'accessibility', 'react', 'preact', 'hono'],
     license: 'MIT',
     type: 'module',
+    homepage: 'https://github.com/aozame-io/soroe/tree/main/packages/ui#readme',
+    bugs: 'https://github.com/aozame-io/soroe/issues',
+    repository: {
+      type: 'git',
+      url: 'git+https://github.com/aozame-io/soroe.git',
+      directory: 'packages/ui',
+    },
+    files: [
+      ...FRAMEWORKS.flatMap((f) => [f, `${f}.server.js`, `${f}.d.ts`]),
+      'styles',
+      'styles.css',
+      ...TEXTS,
+    ],
     sideEffects: ['*.css'],
     exports: {
-      ...Object.fromEntries(
-        FRAMEWORKS.map((f) => [`./${f}`, { types: `./${f}.d.ts`, default: `./${f}.js` }]),
-      ),
+      ...Object.fromEntries(FRAMEWORKS.map((f) => [`./${f}`, entry(f)])),
       './styles.css': './styles.css',
+      './package.json': './package.json',
     },
     peerDependencies: Object.fromEntries(FRAMEWORKS.map((f) => [f, since(f)])),
     peerDependenciesMeta: Object.fromEntries(FRAMEWORKS.map((f) => [f, { optional: true }])),
   };
-  await Bun.write(join(outdir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  await Promise.all(TEXTS.map((name) => Bun.write(join(outdir, name), Bun.file(join(HERE, name)))));
+  const write = (file: string, value: object): Promise<number> =>
+    Bun.write(join(outdir, file), `${JSON.stringify(value, null, 2)}\n`);
+  await Promise.all([
+    write('package.json', manifest),
+    // Bun 1.5 keeps every stylesheet of the package when `sideEffects` is a list. Each folder says it
+    // for its own files instead, which all bundlers read.
+    ...FRAMEWORKS.map((f) => write(`${f}/package.json`, { type: 'module', sideEffects: false })),
+    write('styles/package.json', { sideEffects: true }),
+  ]);
 }
 
 if (import.meta.main) {
