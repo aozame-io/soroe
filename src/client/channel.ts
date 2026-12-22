@@ -7,16 +7,23 @@ const CHANNEL = 'soroe';
 
 export type ViewMode = 'story' | 'docs';
 
+/** What a story is shown with on top of its own args. */
+export type Overrides = {
+  /** What the user changed (`argsDelta`). */
+  args?: Args;
+  /** Args from the URL, not yet in the types of the story's args. */
+  urlArgs?: Args;
+};
+
 export type ToPreview =
-  | {
+  | (Overrides & {
       type: 'selectStory';
       id: string;
       viewMode: ViewMode;
-      args?: Args;
       globals?: Globals;
       /** The language of the UI, for the texts of docs pages (default English). */
       locale?: Locale;
-    }
+    })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }

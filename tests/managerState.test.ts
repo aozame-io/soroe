@@ -3,6 +3,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 
 // oxlint-disable-next-line import/no-namespace -- 型だけ（本体は setupDom の後に import する）
 import type * as StateModule from '../src/client/manager/state';
+import { mergeArgs } from '../src/urlArgs';
 import { setupDom } from './dom';
 
 // A broken config script: the manager falls back to its defaults.
@@ -39,5 +40,15 @@ describe('manager state', () => {
     state.initialArgs = { label: 'Hi', size: 'md' };
     state.args = { label: 'Hi', size: 'lg', onClick: { __fn: 'onClick' } };
     expect(diffArgs()).toEqual({ size: 'lg' });
+  });
+
+  test('diffArgs says what was removed, so that it stays removed', async () => {
+    const { diffArgs, state }: typeof StateModule = await import('../src/client/manager/state');
+    state.initialArgs = { items: ['a', 'b'], gone: 1 };
+    state.args = { items: ['a'] };
+    const diff = diffArgs();
+    expect(diff['items']).toHaveLength(2);
+    expect(Object.keys(diff)).toEqual(['items', 'gone']);
+    expect(mergeArgs(state.initialArgs, diff)).toEqual({ items: ['a'] });
   });
 });

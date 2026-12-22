@@ -203,7 +203,7 @@ beforeAll(async () => {
   history.replaceState(
     null,
     '',
-    '/?path=/story/components-button--secondary&globals=outline:!true',
+    '/?path=/story/components-button--secondary&globals=outline:!true;brand.dense:!true',
   );
   // the generated manager entry imports the addons, then calls boot()
   const { boot } = await import('../src/client/manager/main');
@@ -234,7 +234,7 @@ describe('manager', () => {
         locale: { toolbar: { items: ['en'] } },
         silent: { defaultValue: 1 },
       },
-      initialGlobals: { theme: 'light' },
+      initialGlobals: { theme: 'light', brand: { name: 'acme', dense: false } },
     });
     // A new preview is told again.
     expect(postsOf('setA11y')).toHaveLength(2);
@@ -242,7 +242,8 @@ describe('manager', () => {
       type: 'selectStory',
       id: 'components-button--secondary',
       viewMode: 'story',
-      globals: { theme: 'light', outline: true },
+      // the URL has only the changed key of `brand`
+      globals: { theme: 'light', outline: true, brand: { name: 'acme', dense: true } },
     });
     const theme = toolSelectOf('Theme');
     expect(theme.textContent).toBe('Theme: light');
@@ -251,7 +252,9 @@ describe('manager', () => {
     pick(theme, '"dark"');
     expect(toolSelectOf('Theme').textContent).toBe('Theme: Dark');
     expect(lastPost()).toMatchObject({ type: 'setGlobals', globals: { theme: 'dark' } });
-    expect(decodeURIComponent(location.search)).toContain('globals=theme:dark;outline:!true');
+    expect(decodeURIComponent(location.search)).toContain(
+      'globals=theme:dark;brand.dense:!true;outline:!true',
+    );
     expect(toolSelectOf('locale')).toBeDefined();
   });
 
@@ -769,7 +772,7 @@ describe('manager', () => {
     await flush();
     expect(lastPost()).toMatchObject({ type: 'selectStory', id: 'components-button--primary' });
     expect(decodeURIComponent(location.search)).toBe(
-      '?path=/story/components-button--primary&globals=theme:dark;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
+      '?path=/story/components-button--primary&globals=theme:dark;brand.dense:!true;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
     );
 
     const before = preview.posted.length;
@@ -922,7 +925,7 @@ describe('manager', () => {
     tool('Open canvas in new tab').click();
     // The standalone canvas keeps `false` globals; the manager URL drops them.
     expect(decodeURIComponent(opened.at(-1) ?? '')).toBe(
-      'iframe.html?id=intro--welcome&viewMode=docs&globals=theme:dark;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
+      'iframe.html?id=intro--welcome&viewMode=docs&globals=theme:dark;brand.name:acme;brand.dense:!true;outline:!false;backgrounds.value:!undefined;backgrounds.grid:!true;viewport.value:!undefined;viewport.isRotated:!false',
     );
     fromPreview({ type: 'navigate', id: 'does-not--exist' });
     expect(document.title).toContain('Welcome');

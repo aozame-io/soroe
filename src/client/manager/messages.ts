@@ -13,20 +13,21 @@ import type { App } from './app';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
 import { diffArgs, state } from './state';
-import { syncUrl, urlArgsApplied } from './url';
+import { applyUrlGlobals, syncUrl, urlArgsApplied } from './url';
 
 const MAX_ACTIONS = 200;
 
 /** Asks the preview to show the selected story, applying args from the URL once. */
 export function requestSelected(app: App, includeDiff: boolean): void {
   if (state.selectedId === undefined) return;
-  const args = { ...(includeDiff ? diffArgs() : {}), ...state.urlArgs };
+  const { urlArgs } = state;
   state.urlArgs = undefined;
   app.post({
     type: 'selectStory',
     id: state.selectedId,
     viewMode: state.viewMode,
-    args,
+    args: includeDiff ? diffArgs() : {},
+    ...(urlArgs === undefined ? {} : { urlArgs }),
     globals: state.globals,
     locale: currentLocale(),
   });
@@ -55,6 +56,7 @@ export function handlePreviewMessage(
       state.globalTypes = msg.globalTypes;
       state.initialGlobals = msg.initialGlobals;
       state.globals = { ...msg.initialGlobals, ...state.globals };
+      applyUrlGlobals();
       applyViewport();
       app.renderToolbar();
       dispatchEvent(SET_GLOBALS, [{ globals: state.globals, globalTypes: msg.globalTypes }]);

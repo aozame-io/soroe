@@ -271,6 +271,7 @@
     "bun-plugin-tailwind": "0.1.2",
     "chai": "6.3.0",
     "dts-bundle-generator": "10.0.0",
+    "fast-check": "4.11.1",
     "hono": "5.0.3",
     "i18next": "27.2.16",
     "knip": "6.57.0",

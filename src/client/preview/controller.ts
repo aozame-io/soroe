@@ -15,8 +15,7 @@ import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import { rendererOptions } from '../../rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
-import { mergeArgs } from '../../urlArgs';
-import type { ToManager, ViewMode } from '../channel';
+import type { Overrides, ToManager, ViewMode } from '../channel';
 import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
@@ -27,6 +26,7 @@ import { applyDocsTheme, applyGlobals, mustFind, showError, startPage } from './
 import { cleanupRendered, runDocsHooks, storyFinished, storyRendered } from './hub';
 import { loadTitleModules } from './loader';
 import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
+import { editsOf, overriddenArgs } from './overrides';
 import { createPlaySession, type PlayAction } from './play';
 import { watchUnhandledErrors } from './unhandledErrors';
 
@@ -188,7 +188,7 @@ export function createController(o: ControllerOptions) {
     if (mine === token) post({ type: 'a11yResults', id: prepared.id, mode, ...results });
   }
 
-  async function showStory(entry: IndexEntry, mine: number, overrides: Args): Promise<void> {
+  async function showStory(entry: IndexEntry, mine: number, over: Overrides): Promise<void> {
     const mod = await load(entry.importPath);
     if (mine !== token) return;
     if (current?.entry.id !== entry.id) clear();
@@ -205,7 +205,7 @@ export function createController(o: ControllerOptions) {
     const c: Current = {
       entry,
       prepared: { ...prepared, id: entry.id, name: entry.name === '' ? prepared.name : entry.name },
-      args: mergeArgs(prepared.initialArgs, overrides),
+      args: overriddenArgs(prepared, over),
     };
     current = c;
     startPage('story', entry.id, prepared.parameters['layout']);
@@ -217,7 +217,7 @@ export function createController(o: ControllerOptions) {
   async function select(
     id: string,
     viewMode: ViewMode,
-    overrides: Args = {},
+    overrides: Overrides = {},
     nextGlobals: Globals = {},
   ): Promise<void> {
     token += 1;
@@ -271,7 +271,7 @@ export function createController(o: ControllerOptions) {
       else if (current !== undefined) await select(current.entry.id, 'story');
     },
     async rerun(): Promise<void> {
-      if (current !== undefined) await select(current.entry.id, 'story', current.args);
+      if (current !== undefined) await select(current.entry.id, 'story', editsOf(current));
     },
     /** Interactions debugger (Storybook's ⏮ ◀ ▶ ⏭): replays the story and pauses before interaction N. */
     async playControl(action: PlayAction, at?: number): Promise<void> {

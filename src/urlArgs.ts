@@ -13,6 +13,8 @@ type Plain = Record<string, unknown>;
 
 const VALIDATION = /^[a-zA-Z0-9 _-]*$/u;
 const NUMBER = /^-?[0-9]+(?:\.[0-9]+)?$/u;
+/** 1e+21 and 1.5e-7, as JavaScript writes very large and very small numbers. */
+const EXPONENT = /^-?[0-9](?:\.[0-9]+)?e[+-][0-9]+$/u;
 const HEX = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/iu;
 const COLOR =
   /^(?<space>rgba?|hsla?)\((?<a>[0-9]{1,3}),\s?(?<b>[0-9]{1,3})%?,\s?(?<c>[0-9]{1,3})%?,?\s?(?<alpha>[0-9](?:\.[0-9]{1,2})?)?\)$/iu;
@@ -188,7 +190,10 @@ export function parseArgsParam(param: string | null | undefined): Plain {
   for (const part of param.split(';')) {
     const colon = part.indexOf(':');
     if (colon <= 0) continue;
-    setPath(out, decode(part.slice(0, colon)), decodeValue(decode(part.slice(colon + 1))));
+    const raw = part.slice(colon + 1);
+    // Looked at before the `+` of 1e+21 is read as a space
+    const value = EXPONENT.test(raw) ? Number(raw) : decodeValue(decode(raw));
+    setPath(out, decode(part.slice(0, colon)), value);
   }
   return Object.fromEntries(Object.entries(out).filter(([k, v]) => validate(k, v)));
 }
@@ -212,6 +217,22 @@ function combineArgs(value: unknown, update: unknown): unknown {
     if (next !== undefined) out[key] = next;
   }
   return out;
+}
+
+/**
+ * What the user changed: laid over `initial` with {@link mergeArgs}, it gives `args` again. Removed
+ * keys and list items are in it as `undefined`.
+ */
+export function argsDelta(initial: Plain, args: Plain): Plain {
+  const delta = deepDiff(initial, args);
+  return isPlainObject(delta) ? delta : {};
+}
+
+/** The URL's globals in full: a link holds only the changed keys, the others come from `initial`. */
+export function urlGlobalsOver(initial: Plain, urlGlobals: Plain): Plain {
+  return Object.fromEntries(
+    Object.entries(urlGlobals).map(([key, value]) => [key, combineArgs(initial[key], value)]),
+  );
 }
 
 /** {@link combineArgs} for two arg objects. */

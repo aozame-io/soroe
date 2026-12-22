@@ -147,6 +147,9 @@ Booleans are `!true` / `!false`, `!null` and `!undefined` are those values, colo
 values are read back from a URL: letters, digits, spaces, `-` and `_`, numbers, booleans, dates and
 colors.
 
+A value from a URL gets the type in `argTypes`, or the type of the story's own value: `label:2026` is
+the text `'2026'` when `label` is a string.
+
 ## Callback args
 
 Functions such as `onClick` should be spies: create them with `fn()` from `@soroe/soroe/test`. Their

@@ -10,7 +10,7 @@ import { previewApi, type PreviewAddon } from '../../previewApi';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
-import { parseArgsParam } from '../../urlArgs';
+import { parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { setLocale } from '../i18n';
@@ -144,7 +144,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     switch (msg.type) {
       case 'selectStory': {
         void setLocale(msg.locale ?? 'en'); // docs pages wait for it
-        void run(() => controller.select(msg.id, msg.viewMode, msg.args ?? {}, msg.globals ?? {}));
+        void run(() => controller.select(msg.id, msg.viewMode, msg, msg.globals));
         break;
       }
       case 'updateArgs': {
@@ -209,8 +209,9 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   }
   if (id !== null) {
     const viewMode: ViewMode = params.get('viewMode') === 'docs' ? 'docs' : 'story';
-    const args: Args = parseArgsParam(params.get('args'));
-    await controller.select(id, viewMode, args, parseArgsParam(params.get('globals')));
+    const urlArgs = parseArgsParam(params.get('args'));
+    const urlGlobals = urlGlobalsOver(globals, parseArgsParam(params.get('globals')));
+    await controller.select(id, viewMode, { urlArgs }, urlGlobals);
   }
 
   // Expose for automation / test runners.
@@ -234,7 +235,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         const cleared = Object.fromEntries([...modeKeys].map((k) => [k, undefined]));
         for (const key of Object.keys(modeGlobals)) modeKeys.add(key);
         testGlobals = { ...cleared, ...globals, ...modeGlobals };
-        await controller.select(storyId, 'story', args, testGlobals);
+        await controller.select(storyId, 'story', { args }, testGlobals);
         if (pageIsEmpty(document, initialBody)) recorder.renderedNothing(storyId);
         return recorder.result(storyId);
       },
