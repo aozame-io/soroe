@@ -109,9 +109,9 @@ describe('sidebar', () => {
   test("a story's tests: the toggle keeps the focus, a selected test keeps them open", async () => {
     const story = leaf('forms-button--primary');
     const toggle = $('.soroe-test-toggle');
-    expect(toggle.getAttribute('aria-label')).toBe('Expand tests');
+    expect(toggle.ariaLabel).toBe('Expand tests');
     await press(toggle);
-    expect(toggle.getAttribute('aria-label')).toBe('Collapse tests');
+    expect(toggle.ariaLabel).toBe('Collapse tests');
     expect(document.activeElement).toBe(toggle);
     await press(leaf(TEST));
     await press(toggle);
@@ -132,7 +132,7 @@ describe('sidebar', () => {
     expect(node('Button').isConnected).toBe(true);
   });
 
-  test('a new status shows in its row, which keeps the focus', async () => {
+  test('new statuses draw the rows anew, with the focus on the same control', async () => {
     const { experimental_getStatusStore: storeOf } =
       await import('../src/client/manager/statusApi');
     const story = leaf('forms-button--secondary');
@@ -142,7 +142,7 @@ describe('sidebar', () => {
       { ...status, storyId: 'forms-button--secondary', value: 'status-value:error' },
     ]);
     await flush();
-    expect(leaf('forms-button--secondary')).toBe(story);
+    expect(leaf('forms-button--secondary')).not.toBe(story);
     expect(leaf('forms-button--secondary').querySelector('[data-status="error"]')).not.toBeNull();
     expect(document.activeElement).toBe(leaf('forms-button--secondary'));
     $('.soroe-test-toggle').focus();

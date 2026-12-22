@@ -13,7 +13,6 @@
  * - vendor/postcssImport.js + .d.ts: postcss-import, run by the bundler (not the preview) in projects
  *   with a PostCSS config, as Vite does. soroe passes its own `resolve` and `load`, so the two
  *   packages postcss-import does that with are left out.
- * - vendor/preact.js + .d.ts: Preact, which draws the catalog's own screens (not the preview).
  * - vendor/LICENSES.md: the license of every package bundled above.
  *
  * The libraries are devDependencies, so their versions come from bun.lock. vendor/ is not
@@ -33,7 +32,6 @@ const TYPES_ENTRY = 'scripts/vendor/testing.types.ts';
 const SPY_ENTRY = 'scripts/vendor/spy.ts';
 const MARKDOWN_ENTRY = 'scripts/vendor/markdown.ts';
 const POSTCSS_ENTRY = 'scripts/vendor/postcssImport.ts';
-const PREACT_ENTRY = 'scripts/vendor/preact.ts';
 // vendor/ の外に置く（公開物に入れない）。node_modules ごと消えれば作り直す
 const STAMP = 'node_modules/.cache/soroe-vendor.stamp';
 
@@ -66,7 +64,6 @@ async function stamp(): Promise<string> {
     SPY_ENTRY,
     MARKDOWN_ENTRY,
     POSTCSS_ENTRY,
-    PREACT_ENTRY,
   ];
   for (const text of await Promise.all(files.map((file) => readFile(file)))) hash.update(text);
   return hash.digest('hex');
@@ -204,7 +201,6 @@ async function write(): Promise<void> {
   const testing = await bundle([ENTRY, SPY_ENTRY]);
   const markdown = await bundle([MARKDOWN_ENTRY]);
   const postcss = await bundle([POSTCSS_ENTRY], { target: 'bun', plugins: [withoutDefaults] });
-  const preact = await bundle([PREACT_ENTRY]);
   await writeFile(join(OUT, 'testing.d.ts'), types());
   // spy.js is a part of testing.js, so its types are those of testing.d.ts
   await writeFile(join(OUT, 'spy.d.ts'), SPY_TYPES);
@@ -221,13 +217,7 @@ export declare function postcssImport(options: {
 }): object;
 `,
   );
-  // Only for this repository's own type check: no type that users read refers to Preact
-  // (tests/managerTypes.test.ts), so its declarations are not copied
-  await writeFile(
-    join(OUT, 'preact.d.ts'),
-    "export * from 'preact';\nexport * from 'preact/jsx-runtime';\n",
-  );
-  const dirs = new Set([...testing, ...markdown, ...postcss, ...preact]);
+  const dirs = new Set([...testing, ...markdown, ...postcss]);
   await writeFile(join(OUT, 'LICENSES.md'), await licenses(dirs));
   await mkdir(dirname(STAMP), { recursive: true });
   await writeFile(STAMP, `${want}\n`);

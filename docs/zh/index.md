@@ -34,8 +34,8 @@ features:
     details: 根据组件及其类型生成文档页和 args 表，也可以用 Markdown 或 MDX 编写自己的页面。
     link: /zh/writing-docs/
   - title: 安装轻量
-    details: 目录界面体积很小，界面和测试所用的库都已内置，安装后不会增加其他依赖。
+    details: 目录界面不使用任何框架，测试库已经内置，安装后不会增加其他依赖。
     link: /zh/faq
 ---
 
-<!-- translated from: a868b596d403 -->
+<!-- translated from: 91eda7cf96e3 -->

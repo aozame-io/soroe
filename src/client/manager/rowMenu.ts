@@ -3,7 +3,7 @@
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
-import { h, menuBody, menuItem, type IconName } from '#ui';
+import { h, icon, menuBody, menuItem, tool, type IconName } from '#ui';
 
 import { t } from '../i18n';
 import type { App } from './app';
@@ -172,26 +172,34 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
   if (by === 'keyboard') (entries[0] ?? menu.querySelector('button'))?.focus();
 }
 
-const openers = new WeakMap<Element, (by: OpenedBy) => void>();
+const openers = new WeakMap<HTMLElement, (by: OpenedBy) => void>();
 
-/** Lets `openRowMenu` open the menu of a row from its button. */
-export function registerRowMenu(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement): void {
-  openers.set(button, (by) => open(app, n, isRoot, button, by));
-}
-
-/** Whether a row has a menu. Not in built catalogs, composed ones, and for groups. */
-export function hasRowMenu(app: App, n: TreeNode, isRoot: boolean): boolean {
+/** The ⋯ button of a row, or `null` for a row without a menu (built catalogs, composed ones, groups). */
+export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLElement | null {
   const first = ids(n)[0];
-  if (!config.dev || (first !== undefined && refEntryOf(first) !== undefined)) return false;
-  return items(app, n, isRoot, 'pointer').length > 0 || testScope(n) !== undefined;
+  if (!config.dev || (first !== undefined && refEntryOf(first) !== undefined)) return null;
+  if (items(app, n, isRoot, 'pointer').length === 0 && testScope(n) === undefined) return null;
+  const button = tool(
+    {
+      class: tree['row-menu-button'],
+      title: t('Open context menu'),
+      'aria-label': t('Open context menu'),
+      'aria-haspopup': 'menu',
+      'aria-expanded': 'false',
+      onClick: () => openers.get(button)?.('pointer'),
+    },
+    icon('ellipsis'),
+  );
+  openers.set(button, (by) => open(app, n, isRoot, button, by));
+  return button;
 }
-
-export const openRowMenuFrom = (button: Element): void => openers.get(button)?.('pointer');
 
 /** Opens the menu of the focused row, or of the selected story. */
 export function openRowMenu(): void {
-  const focused = document.activeElement?.closest(`.${tree['node']}`);
-  const row = focused ?? sidebarBody.querySelector(`.${tree['is-selected']}`);
-  const button = row?.parentElement?.querySelector(`:scope > .${tree['row-menu-button']}`);
-  if (button instanceof Element) openers.get(button)?.('keyboard');
+  const focused = document.activeElement?.closest<HTMLElement>(`.${tree['node']}`);
+  const row = focused ?? sidebarBody.querySelector<HTMLElement>(`.${tree['is-selected']}`);
+  const button = row?.parentElement?.querySelector<HTMLElement>(
+    `:scope > .${tree['row-menu-button']}`,
+  );
+  if (button instanceof HTMLElement) openers.get(button)?.('keyboard');
 }

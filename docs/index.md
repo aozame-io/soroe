@@ -34,6 +34,6 @@ features:
     details: Docs pages and args tables made from your components and their types, and pages of your own in Markdown or MDX.
     link: /writing-docs/
   - title: Light to install
-    details: The catalog UI is small, and everything it needs is bundled along with the testing libraries, so installing it adds no dependencies.
+    details: The catalog UI uses no framework, and the testing libraries are bundled, so installing it adds no dependencies.
     link: /faq
 ---

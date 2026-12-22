@@ -16,7 +16,7 @@ see [What's new](./whats-new.md).
 ## Why is it fast?
 
 Bun parses, bundles and serves everything natively, story files are indexed without running them, the
-dev server only rebuilds the files you change, and the catalog UI is small. A static
+dev server only rebuilds the files you change, and the catalog UI ships without a framework. A static
 build of a small catalog takes a fraction of a second ([measurements](../README.md#speed)).
 
 ## Can I use my Storybook stories?

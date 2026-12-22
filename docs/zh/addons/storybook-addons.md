@@ -1,6 +1,6 @@
 # Storybook 插件
 
-默认的目录界面不包含 React，因此体积很小（约 64 KB）。为 Storybook 编写的插件包会在其 UI 中渲染 React 组件，因此需要 **React 兼容模式**。要原样使用这类包时，
+默认的目录界面不包含 React，因此体积很小（约 62 KB）。为 Storybook 编写的插件包会在其 UI 中渲染 React 组件，因此需要 **React 兼容模式**。要原样使用这类包时，
 请启用它：
 
 ```ts nocheck
@@ -46,4 +46,4 @@ Storybook 模块时，构建会停止，并提示使用该设置。
 - 上面没有列出的组件（如 `TooltipProvider` 或 `PopoverProvider`）以及此模式下侧边栏的 `renderLabel` 均未提供，使用它们的插件无法运行。
 - 以 React 19 为前提：ref 作为 props 传递，而不使用 `forwardRef`。
 
-<!-- translated from: 23c8bf36bf9f -->
+<!-- translated from: 36fb8cfa3c29 -->

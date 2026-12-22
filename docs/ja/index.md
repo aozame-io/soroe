@@ -34,8 +34,8 @@ features:
     details: コンポーネントとその型からドキュメントページと args の表を作ります。Markdown や MDX で自分のページも書けます。
     link: /ja/writing-docs/
   - title: 軽いインストール
-    details: カタログの UI は小さく、UI とテストに使うライブラリは同梱しているので、入れても依存パッケージが増えません。
+    details: カタログの UI はフレームワークを使わず、テストのライブラリは同梱しているので、入れても依存パッケージが増えません。
     link: /ja/faq
 ---
 
-<!-- translated from: a868b596d403 -->
+<!-- translated from: 91eda7cf96e3 -->

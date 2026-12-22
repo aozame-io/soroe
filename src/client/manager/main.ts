@@ -1,8 +1,7 @@
-import { jsx } from '#preact';
 import { h } from '#ui';
 
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
-/** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. */
+/** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. Framework-free. */
 import { stringArray } from '../../guards';
 import { mergeIndexes } from '../../refs';
 import type { Globals } from '../../types';
@@ -35,7 +34,7 @@ import {
 } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
-import { RowMenuButton } from './rowMenuButton';
+import { rowMenuButton } from './rowMenu';
 import { listenToSearch } from './search';
 import { registerSettings } from './settings';
 import { sidebarData } from './sidebarData';
@@ -126,7 +125,7 @@ const app: App = {
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
         selectedId: state.selectedId,
         expanded: state.expanded,
-        rowMenu: (n, isRoot) => jsx(RowMenuButton, { app, n, isRoot }),
+        rowMenu: (n, isRoot) => rowMenuButton(app, n, isRoot),
         onSelect: (id) => {
           app.select(id);
           closeNarrowSidebar(app);
