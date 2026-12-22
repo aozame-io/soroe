@@ -59,7 +59,9 @@ Soroe keeps what it compiled from `.vue`, `.svelte` and `.mdx` files in
 way) and reads it back when a file, the files it read and the lockfile are unchanged. With 600
 Vue or Svelte stories that is most of the build: on 4 cores a cold build of 3–5 s becomes 0.5–1 s.
 Catalogs of React, Preact, Lit, HTML or hono/jsx have nothing to compile this way; their build is the
-same with or without it.
+same with or without it. The exception is a Next.js catalog with `next/font/google`: the
+[fonts' stylesheets](../get-started/frameworks/nextjs.md#fonts) are kept there too, which saves fetching
+them again.
 
 To keep it between CI runs, cache the folder:
 

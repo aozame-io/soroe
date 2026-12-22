@@ -34,7 +34,8 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 - Args tables for [Svelte components and custom elements](./writing-docs/autodocs.md#docgen), and
   [arg names for the slots, parts and CSS properties](./get-started/frameworks/lit.md#args) of an element
 - [Sass](./configure/styling-and-css.md#sass) and [PostCSS](./configure/styling-and-css.md#postcss)
-- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig) and Styled JSX
+- Next.js: [`next.config`](./get-started/frameworks/nextjs.md#nextconfig), Styled JSX, and
+  [Google Fonts](./get-started/frameworks/nextjs.md#fonts) fetched at build time
 - SvelteKit 3's `$app/env`, `$app/manifest`, and files in `static/`
   ([SvelteKit](./get-started/frameworks/sveltekit.md))
 - React's [strict mode](./get-started/frameworks/react.md#strict-mode)

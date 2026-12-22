@@ -227,19 +227,29 @@ describe('next/script, next/head, next/dynamic', () => {
 describe('next/font', () => {
   test('google and local fonts: class names, CSS, the css2 URL', async () => {
     const font = await import('../src/frameworks/nextjs/mocks/font');
-    const inter = font.googleFont(
-      'Inter',
-      { weight: '400', style: 'italic', variable: '--font-sans' },
-      true,
-    );
+    const options = { weight: '400', style: 'italic', variable: '--font-sans' };
+    const css = '@font-face { font-family: Inter; font-display: optional; }';
+    const inter = font.googleFont('Inter', options, { [font.sheetKey(options)]: css });
     expect(inter).toEqual({
-      className: '__className_inter',
+      className: '__className_inter-italic-400',
       style: { fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 400, fontStyle: 'italic' },
-      variable: '__variable_inter',
+      variable: '__variable_inter-italic-400',
     });
-    font.googleFont('Inter', { weight: '400', style: 'italic', variable: '--font-sans' }, true);
+    const styles = (): string[] =>
+      [
+        ...document.querySelectorAll(
+          'style[data-soroe-font^="Inter"], style[data-soroe-font^="inter"]',
+        ),
+      ].map((s) => s.textContent);
+    expect(styles()).toHaveLength(2);
+    expect(styles()[0]).toBe('@font-face { font-family: Inter; font-display: block; }');
+    expect(styles()[1]).toContain('font-style:italic;font-weight:400}');
+    expect(styles()[1]).toContain('.__variable_inter-italic-400{--font-sans:');
+    // A call whose CSS was not bundled asks Google Fonts, once
+    font.googleFont('Inter', { weight: '700' }, {});
+    font.googleFont('Inter', { weight: '700' }, {});
     expect(document.querySelectorAll('link[href*="family=Inter"]')).toHaveLength(1);
-    expect(document.querySelector('style[data-soroe-font]')?.textContent).toContain('--font-sans');
+    expect(font.sheetKey({ axes: ['opsz'] })).not.toBe(font.sheetKey({}));
     const mono = font.googleFont(
       'Roboto Mono',
       { weight: ['400', '700'], fallback: ['monospace'] },
@@ -268,14 +278,14 @@ describe('next/font', () => {
       },
       { './a.woff2': '/assets/a.woff2' },
     );
-    expect(local.className).toMatch(/^__className_local_font_\d+$/u);
-    const css = [...document.querySelectorAll('style[data-soroe-font]')]
+    expect(local.className).toMatch(/^__className_local_font_\d+-normal-400$/u);
+    const all = [...document.querySelectorAll('style[data-soroe-font]')]
       .map((s) => s.textContent)
       .join('\n');
-    expect(css).toContain('src:url("/assets/a.woff2")');
-    expect(css).toContain('font-weight:700');
-    expect(css).toContain('src:url("./b.woff2")');
-    expect(css).toContain('font-style:italic');
+    expect(all).toContain('src:url("/assets/a.woff2")');
+    expect(all).toContain('font-weight:700');
+    expect(all).toContain('src:url("./b.woff2")');
+    expect(all).toContain('font-style:italic');
     const single = font.localFont(
       { src: './c.woff2', display: 'optional', fallback: ['serif'] },
       {},
