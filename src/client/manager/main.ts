@@ -31,7 +31,7 @@ import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
 import { listenToSearch } from './search';
-import { refreshSettings, registerSettings } from './settings';
+import { registerSettings } from './settings';
 import { sidebarData } from './sidebarData';
 import { drawSidebar } from './sidebarDraw';
 import { installSidebarMenu, installTagFilter } from './sidebarPopups';
@@ -43,6 +43,7 @@ import { onTestsMessage } from './testState';
 import { installTestWidget, renderTestWidget } from './testWidget';
 import { refreshTexts } from './textResults';
 import { renderToolbar } from './toolbarDraw';
+import { drawToolbarOnce } from './toolbarOnce';
 import { keepToolsInRow } from './toolbarOverflow';
 import { banner, iframe, labelUi, sidebarBody } from './ui';
 import { readUrl, syncUrl } from './url';
@@ -59,31 +60,9 @@ const app: App = {
     if (iframe.contentWindow !== null) send(iframe.contentWindow, msg);
   },
   select: (id, push = true) => {
-    const entry = state.index.entries[id];
-    if (entry === undefined) return;
-    const changed = id !== state.selectedId;
-    if (changed) resetStoryState();
-    state.page = undefined;
-    renderPage();
-    if (id !== revealed) {
-      // Reveal a newly selected story once; the user can still collapse its component afterwards.
-      revealed = id;
-      for (const key of ancestorKeys(entry.title)) state.expanded.add(key);
-      store.set('expanded', [...state.expanded]);
-    }
-    state.selectedId = id;
-    state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
-    document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
-    // A composed (ref) entry is shown by the other catalog's own iframe
-    if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
-    syncUrl(!push);
-    applyLayout(app);
-    if (changed) dispatchEvent(STORY_CHANGED, [id]);
-    app.renderSidebar();
-    app.renderPanel();
-    requestAnimationFrame(() =>
-      sidebarBody.querySelector(`.${row['is-selected']}`)?.scrollIntoView({ block: 'nearest' }),
-    );
+    drawToolbarOnce(() => {
+      select(id, push);
+    });
   },
   setGlobals: (patch: Globals) => {
     state.globals = { ...state.globals, ...patch };
@@ -131,11 +110,37 @@ const app: App = {
   },
   renderToolbar: () => {
     renderToolbar(app);
-    renderCompare(app);
-    refreshSettings();
   },
   context: managerContext,
 };
+
+function select(id: string, push: boolean): void {
+  const entry = state.index.entries[id];
+  if (entry === undefined) return;
+  const changed = id !== state.selectedId;
+  if (changed) resetStoryState();
+  state.page = undefined;
+  renderPage();
+  if (id !== revealed) {
+    // Reveal a newly selected story once; the user can still collapse its component afterwards.
+    revealed = id;
+    for (const key of ancestorKeys(entry.title)) state.expanded.add(key);
+    store.set('expanded', [...state.expanded]);
+  }
+  state.selectedId = id;
+  state.viewMode = entry.type === 'docs' ? 'docs' : 'story';
+  document.title = `${entry.title.split('/').at(-1) ?? entry.title} › ${entry.name} · ${config.title}`;
+  // A composed (ref) entry is shown by the other catalog's own iframe
+  if (!pointCanvas(id) && state.previewReady) requestSelected(app, false);
+  syncUrl(!push);
+  applyLayout(app);
+  if (changed) dispatchEvent(STORY_CHANGED, [id]);
+  app.renderSidebar();
+  app.renderPanel();
+  requestAnimationFrame(() =>
+    sidebarBody.querySelector(`.${row['is-selected']}`)?.scrollIntoView({ block: 'nearest' }),
+  );
+}
 
 /** What the bare URL opens: the first entry, docs pages included (Storybook's `*` selection). */
 const firstEntryId = (): string | undefined => leafOrder(state.index, rootRules())[0]?.id;
@@ -166,8 +171,10 @@ listenToViewport(app);
 // ---------- preview messages ----------
 listenToPreview((msg, ev) => {
   if (ev.source !== iframe.contentWindow || isShowingRef()) return;
-  handlePreviewMessage(app, msg, (s) => {
-    handleShortcut(app, s);
+  drawToolbarOnce(() => {
+    handlePreviewMessage(app, msg, (s) => {
+      handleShortcut(app, s);
+    });
   });
 });
 
@@ -254,12 +261,13 @@ export async function boot(): Promise<void> {
   watchSystemTheme(app);
   applyManagerConfig(true);
   onConfig(() => {
-    applyTheme(app);
-    applyManagerConfig();
-    applyLayout(app);
-    app.renderSidebar();
-    app.renderToolbar();
-    app.renderPanel();
+    drawToolbarOnce(() => {
+      applyTheme(app);
+      applyManagerConfig();
+      applyLayout(app);
+      app.renderSidebar();
+      app.renderPanel();
+    });
   });
   readUrl();
   applyUrlLayout(layoutParams(location.search));
@@ -275,13 +283,16 @@ export async function boot(): Promise<void> {
     state.selectedId = firstStoryId();
     awaited = { id, shown: state.selectedId };
   }
-  if (state.selectedId === undefined || state.page !== undefined) {
-    app.renderSidebar();
-    // The story behind the page says which themes there are
-    if (state.previewReady) requestSelected(app, false);
-  } else app.select(state.selectedId, false);
-  applyViewport();
-  applyLayout(app);
+  const { selectedId } = state;
+  drawToolbarOnce(() => {
+    if (selectedId === undefined || state.page !== undefined) {
+      app.renderSidebar();
+      // The story behind the page says which themes there are
+      if (state.previewReady) requestSelected(app, false);
+    } else app.select(selectedId, false);
+    applyViewport();
+    applyLayout(app);
+  });
   if (config.dev) {
     void loadChanges();
     connectDevServer(app, (msg) => void onDevMessage(msg));
