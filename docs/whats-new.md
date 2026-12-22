@@ -26,6 +26,8 @@ Not on npm yet:
 - [Any viewport size](./essentials/viewport.md#any-size): drag the edges of the preview, type the width and
   height, and keep the aspect ratio
 - [Real devices](./essentials/viewport.md#device-lists) in the viewport menu, from phones to monitors
+- [Device frames](./essentials/viewport.md#device-frame): see a story in a phone, a tablet, a laptop or a monitor
+- [Device angle](./essentials/viewport.md#angle): turn the framed device by dragging it
 
 ## 0.0.3
 

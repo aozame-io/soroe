@@ -45,11 +45,12 @@ export const compareBar = h('div', { class: c['bar'], role: 'group', hidden: tru
 export const frameWrap = h('div', { class: s['frame-wrap'] }, iframe, compareLayer);
 /** The handles around the preview while it has a fixed size (./viewportFrame.tsx draws them). */
 export const viewportHandles = h('div', { class: s['viewport-handles'] });
-export const canvas = h(
-  'div',
-  { class: s['canvas'] },
-  h('div', { class: s['frame-box'] }, frameWrap, viewportHandles),
-);
+/** The device drawn around the preview (./deviceFrameArt.tsx), behind it. */
+export const deviceArt = h('div', { class: s['device-art'] });
+/** What is turned when the device is seen from another side. */
+export const turnBox = h('div', { class: s['turn-box'] }, deviceArt, frameWrap);
+export const frameBox = h('div', { class: s['frame-box'] }, turnBox, viewportHandles);
+export const canvas = h('div', { class: s['canvas'] }, frameBox);
 /** The size fields above the canvas (./viewportFrame.tsx draws them). */
 export const viewportBar = h('div');
 export const banner = h('div', { class: s['banner'], hidden: true });

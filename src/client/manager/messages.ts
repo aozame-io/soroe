@@ -10,6 +10,7 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
+import { drawDevice } from './canvasSize';
 import { keptGlobals } from './componentSettings';
 import { applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
@@ -105,6 +106,7 @@ export function handlePreviewMessage(
     case 'storyRendered': {
       state.renderMs = msg.ms;
       state.error = undefined;
+      drawDevice();
       app.renderToolbar();
       dispatchEvent(STORY_RENDERED, [msg.id]);
       break;
