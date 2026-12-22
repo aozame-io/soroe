@@ -3,7 +3,7 @@
  * The scripts and the stylesheet are those of build.ts, with type declarations for each framework.
  * It is not on npm (package.json is `private`); a project can take the folder with `file:`.
  */
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { generateDtsBundle } from 'dts-bundle-generator';
@@ -56,6 +56,8 @@ const since = (framework: Framework): string =>
 
 export async function packUi(outdir: string): Promise<void> {
   await buildUi(outdir);
+  // Not there until something is installed for this package alone
+  await mkdir(join(HERE, 'node_modules'), { recursive: true });
   const temp = await mkdtemp(join(HERE, 'node_modules/.types-'));
   try {
     for (const framework of FRAMEWORKS)
