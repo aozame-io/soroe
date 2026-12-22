@@ -1,0 +1,62 @@
+.progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--soroe-border);
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.progress::-webkit-progress-bar {
+  background: none;
+}
+
+.progress::-webkit-progress-value {
+  background: var(--soroe-accent);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--soroe-accent);
+}
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: var(--soroe-icon-m);
+  height: var(--soroe-icon-m);
+  border: 2px solid var(--soroe-border);
+  border-top-color: var(--soroe-accent);
+  border-radius: var(--soroe-radius-full);
+  animation: turn var(--soroe-motion-loop) linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* High contrast: the system draws every border alike, and no backgrounds */
+@media (forced-colors: active) {
+  .progress {
+    border: 1px solid CanvasText;
+  }
+
+  .progress::-webkit-progress-value {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .progress::-moz-progress-bar {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .spinner {
+    forced-color-adjust: none;
+    border-color: GrayText;
+    border-top-color: Highlight;
+  }
+}

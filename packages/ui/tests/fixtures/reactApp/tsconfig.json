@@ -1,0 +1,16 @@
+{
+  // 利用者の React のプロジェクトの設定。pack.test.ts が、詰めた部品の型をこれで確かめる
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["main.tsx"]
+}

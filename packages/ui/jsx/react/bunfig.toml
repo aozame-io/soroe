@@ -1,0 +1,3 @@
+# 部品とストーリーの `#jsx` を React につなぐ（../bunfig.toml は Preact）。
+[serve.static]
+plugins = ["./reactPlugin.ts"]

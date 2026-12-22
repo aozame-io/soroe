@@ -78,3 +78,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--soroe-text-muted);
 }
+
+/* High contrast: backgrounds are not drawn */
+@media (forced-colors: active) {
+  .select.is-active {
+    color: HighlightText;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

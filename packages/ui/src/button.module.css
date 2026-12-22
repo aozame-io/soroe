@@ -47,3 +47,29 @@
   color: var(--soroe-accent);
   background: var(--soroe-surface-hover);
 }
+
+/* The one thing to do on a page or in a dialog */
+.btn.is-primary {
+  color: var(--soroe-on-accent);
+  background: var(--soroe-accent);
+  border-color: transparent;
+}
+
+/* What cannot be undone */
+.btn.is-danger {
+  color: var(--soroe-on-accent);
+  background: var(--soroe-danger);
+  border-color: transparent;
+}
+
+.btn.is-primary:hover:not(:disabled) {
+  color: var(--soroe-on-accent);
+  background: color-mix(in srgb, var(--soroe-accent) 88%, var(--soroe-text));
+  border-color: transparent;
+}
+
+.btn.is-danger:hover:not(:disabled) {
+  color: var(--soroe-on-accent);
+  background: color-mix(in srgb, var(--soroe-danger) 88%, var(--soroe-text));
+  border-color: transparent;
+}

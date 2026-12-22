@@ -4,6 +4,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 
 import { checkedOf, cx } from '../src/dom';
 import type { IconRef } from '../src/icons';
+import { holdMenu } from '../src/keys';
 import { ariaBool } from './aria';
 import { Icon } from './icon';
 import { Kbd } from './kbd';
@@ -89,18 +90,10 @@ export function MenuField({ label, children }: { label: string; children: ReactN
   );
 }
 
-/** `<details>` as a menu: its `<summary>` opens it, a click elsewhere closes it. */
+/** `<details>` as a menu: its `<summary>` opens it; Escape, a click elsewhere and Tab close it. */
 export function MenuDetails({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const close = (e: Event): void => {
-      const details = ref.current;
-      if (details !== null && e.target instanceof Node && !details.contains(e.target))
-        details.open = false;
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, []);
+  useEffect(() => (ref.current === null ? undefined : holdMenu(ref.current)), []);
   return (
     <details ref={ref} className={s['menu']}>
       {children}

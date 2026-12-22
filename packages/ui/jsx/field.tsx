@@ -23,6 +23,41 @@ export function TextField({ invalid = false, className, ...props }: TextFieldPro
   );
 }
 
+export type TextAreaProps = ComponentProps<'textarea'> & {
+  /** Marks a value that cannot be used, for the eye and for screen readers. */
+  invalid?: boolean;
+  /** For JSON and the like: a fixed-width font. */
+  code?: boolean;
+};
+
+/** Several lines of text. */
+export function TextArea({ invalid = false, code = false, className, ...props }: TextAreaProps) {
+  return (
+    <textarea
+      rows={3}
+      aria-invalid={invalid ? 'true' : undefined}
+      {...props}
+      className={cx(s['input'], code && s['is-code'], invalid && s['is-invalid'], className)}
+    />
+  );
+}
+
+export type SelectProps = ComponentProps<'select'> & {
+  /** Marks a value that cannot be used, for the eye and for screen readers. */
+  invalid?: boolean;
+};
+
+/** One value out of a list, as `<option>`s: the browser's own list. In a bar, use `ToolSelect`. */
+export function Select({ invalid = false, className, ...props }: SelectProps) {
+  return (
+    <select
+      aria-invalid={invalid ? 'true' : undefined}
+      {...props}
+      className={cx(s['input'], invalid && s['is-invalid'], className)}
+    />
+  );
+}
+
 export type SwitchProps = Omit<ComponentProps<'input'>, 'type' | 'role' | 'className'> & {
   /** The label. */
   children: ReactNode;

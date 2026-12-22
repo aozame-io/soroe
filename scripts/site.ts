@@ -8,7 +8,7 @@
 import { cp, exists } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-import { currentChannel } from '../site/channels';
+import { comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, englishPages, sidebarFromReadme } from '../site/docs';
 import { CATALOG_DIR } from '../site/gallery';
 import { BASE, DEMO_DIR, DEMOS, SITE } from '../site/meta';
@@ -66,11 +66,16 @@ const html = new Map(
     files.map(async (file) => [file, await Bun.file(join(dist, file)).text()] as const),
   ),
 );
-const base = BASE + currentChannel(process.env).path;
+const channel = currentChannel(process.env);
+const base = BASE + channel.path;
 stopOn([...(await headingProblems(translations.current, dist)), ...deadAnchors(html, base)]);
 for (const [name, dir] of Object.entries(DEMOS)) {
+  const before = comparedWith(channel, name);
+  const compare = before === undefined ? [] : ['--compare', before];
   // oxlint-disable-next-line no-await-in-loop -- 1 本 1 秒未満。並べると CPU を取り合い、ログも混ざる
-  await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)}`.cwd(root);
+  await Bun.$`bun src/cli.ts build --cwd ${dir} -o ${join(dist, DEMO_DIR, name)} ${compare}`.cwd(
+    root,
+  );
 }
 // ギャラリーの公開プロジェクトのカタログ。公開するときは siteChannels.ts がサイトの直下に 1 つだけ置くので、手元で見るときだけ入れる
 const catalogs = join(root, 'site/.vitepress', CATALOG_DIR);

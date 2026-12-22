@@ -10,6 +10,7 @@ export {
   useEffect,
   useId,
   useRef,
+  useState,
   type JSX,
 } from '../../../vendor/preact';
 export type { ComponentProps, ReactNode } from './runtime.preact';

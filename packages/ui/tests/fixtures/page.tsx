@@ -7,9 +7,12 @@ import {
   Empty,
   Icon,
   Kbd,
+  Menu,
+  MenuItem,
   Switch,
   TextField,
 } from '../../jsx/index';
+import { TaskApp } from '../../jsx/stories/taskApp';
 import { createBar } from './bar';
 
 /** The field that fired an event, whichever type the framework gives the event. */
@@ -60,6 +63,11 @@ export function createPage(useState: UseState) {
           Nothing yet. Press <Kbd>A</Kbd>.
         </Empty>
         <Bar />
+        <Menu label="More">
+          <MenuItem title="Copy" onClick={() => setClicks(clicks + 10)} />
+          <MenuItem title="Paste" onClick={() => setClicks(clicks + 100)} />
+        </Menu>
+        <TaskApp />
         <output>{JSON.stringify({ name, on, clicks, closed })}</output>
       </main>
     );

@@ -11,7 +11,7 @@ import { basename, join } from 'node:path';
 import type { BunPlugin } from 'bun';
 
 /** The condition of `#jsx` in package.json → where the framework's JSX runtime is. */
-const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
+export const SOURCES = { preact: 'preact', react: 'react', hono: 'hono/jsx' } as const;
 export type Framework = keyof typeof SOURCES;
 export const FRAMEWORKS = ['preact', 'react', 'hono'] as const satisfies Framework[];
 
@@ -64,6 +64,9 @@ export async function buildUi(outdir: string): Promise<void> {
         external: FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
         conditions: [framework],
         plugins: [fixedNames(framework, sheets)],
+        // The components have hooks and handlers: in a React framework with server components, they
+        // are for the browser
+        ...(framework === 'react' ? { banner: "'use client';" } : {}),
       });
       await Bun.write(join(outdir, `${framework}.js`), js);
     }),

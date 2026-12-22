@@ -1,7 +1,7 @@
 /** ドキュメントサイト（site/）が docs/ をどう読み替えるか。サイト全体のビルドは `mise run site:build`（CI の check） */
 import { describe, expect, test } from 'bun:test';
 
-import { channelEnv, channels, currentChannel } from '../site/channels';
+import { channelEnv, channels, comparedWith, currentChannel } from '../site/channels';
 import { deadAnchors, joinCjkLines, sidebarFromReadme, siteHref, slugify } from '../site/docs';
 import { OPEN_SOURCE, SAMPLES } from '../site/gallery';
 import { translationOf } from '../site/locales';
@@ -220,6 +220,17 @@ describe('currentChannel', () => {
       menu: [],
       notice: undefined,
     });
+  });
+
+  test('main のショーケースだけが、公開済みの版のショーケースと見比べる', () => {
+    expect(comparedWith(at(['0.1.0'], 'main/'), 'showcase')).toBe(
+      'https://aozame-io.github.io/soroe/demo/showcase/',
+    );
+    expect(comparedWith(at(['0.1.0'], 'main/'), 'react')).toBeUndefined();
+    expect(comparedWith(at(['0.1.0'], ''), 'showcase')).toBeUndefined();
+    // 出した版がまだ無いときの直下と、手元のビルド
+    expect(comparedWith(at([], ''), 'showcase')).toBeUndefined();
+    expect(comparedWith(currentChannel({}), 'showcase')).toBeUndefined();
   });
 });
 

@@ -1,50 +1,14 @@
 /**
- * The design system for Preact, React and hono/jsx. One source; `build.ts` compiles it for each,
- * and Soroe's own UI takes the source as it is, with Preact.
+ * The design system for Preact, React and hono/jsx. One source; `build.ts` compiles it for each.
+ * Soroe's own screens take only ./soroe.ts.
  */
-export { Badge, Dot, type BadgeProps } from './badge';
-export {
-  Button,
-  ButtonLink,
-  IconButton,
-  type ButtonLinkProps,
-  type ButtonProps,
-  type IconButtonProps,
-} from './button';
-export { Dialog, DialogActions, type DialogProps } from './dialog';
-export { Empty, ErrorBox, Muted, type ErrorBoxProps } from './feedback';
-export {
-  Choice,
-  Choices,
-  Switch,
-  TextField,
-  type ChoiceProps,
-  type ChoicesProps,
-  type SwitchProps,
-  type TextFieldProps,
-} from './field';
-export { Icon, type IconProps } from './icon';
-export { Kbd } from './kbd';
-export {
-  MenuAnchor,
-  MenuBody,
-  MenuCheckbox,
-  MenuDetails,
-  MenuField,
-  MenuItem,
-  MenuSeparator,
-  type MenuCheckboxProps,
-  type MenuItemProps,
-} from './menu';
-export { Log, LogName, LogText, PanelHead } from './panel';
-export { Tab, TabList, Tabs, type TabProps, type TabsProps } from './tabs';
-export {
-  Tool,
-  ToolButton,
-  ToolMenu,
-  ToolSeparator,
-  type ToolButtonProps,
-  type ToolMenuProps,
-  type ToolProps,
-} from './toolbar';
-export { ToolSelect, type ToolSelectProps } from './toolSelect';
+export * from './soroe';
+export { Card } from './lib/card';
+export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
+export { Heading, type HeadingProps } from './lib/heading';
+export { Menu, type MenuProps } from './lib/menuButton';
+export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';
+export { Progress, Spinner, type ProgressProps } from './lib/progress';
+export { Stack, type StackProps } from './lib/stack';
+export { Table, type TableProps } from './lib/table';
+export { Disclosure, Link, type DisclosureProps, type LinkProps } from './lib/text';
