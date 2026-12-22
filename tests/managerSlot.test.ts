@@ -111,8 +111,7 @@ test('a second toast stays for its own time', async () => {
   expect(toast()).toBe(true);
   expect(document.querySelector('.soroe-toast')?.textContent).toBe('second');
   ui.notify('third', 0);
-  await Bun.sleep(20);
-  expect(toast()).toBe(false);
+  await waitFor(() => !toast()); // how soon a timer comes is up to how busy the machine is
 });
 
 test('what only some pages need is hidden at the start', () => {
