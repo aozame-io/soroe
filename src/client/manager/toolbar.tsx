@@ -10,6 +10,7 @@ import type { App } from './app';
 import { updateChoice } from './componentChoices';
 import { toolbarItems } from './componentSettings';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
+import { isNarrow } from './narrow';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { getConfig, visibleTools, type ToolSpec } from './registry';
 import { shortcutLabel } from './shortcuts';
@@ -137,7 +138,7 @@ export function Toolbar({ app }: { app: App }) {
       {story ? (
         <Core id="addons">
           <ToolButton
-            icon="panel"
+            icon={state.panelPosition === 'right' && !isNarrow() ? 'panelRight' : 'panel'}
             label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
             onClick={() => togglePanel(app)}
             active={state.panelOpen}

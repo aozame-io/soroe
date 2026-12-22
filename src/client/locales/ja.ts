@@ -182,6 +182,7 @@ export const ja = {
   'Measure on hover': 'ホバーで寸法を表示',
   Modified: '変更',
   'More contrast': 'コントラストを上げる',
+  'More panels': 'ほかのパネル',
   'Move addon panel to bottom': 'アドオンパネルを下に移動',
   'Move addon panel to right': 'アドオンパネルを右に移動',
   Name: '名前',

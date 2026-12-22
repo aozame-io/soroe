@@ -63,6 +63,9 @@ From left to right, the toolbar holds the tools that change how the canvas is sh
 
 Addons you install can add panels of their own, such as Design for a design file.
 
+Tabs that do not fit are in the list of the » button after them, and the Controls table changes its
+layout to fit the width of the panel.
+
 The two buttons at the end of the tabs move the panel to the right side of the canvas (or back to the
 bottom) and hide it. Drag the edge next to the canvas to resize it. Your browser remembers the place
 and the size. To start every reader with the panel on the right, set
