@@ -58,3 +58,12 @@
   border-radius: var(--soroe-radius-m);
   box-shadow: var(--soroe-shadow-m);
 }
+
+/* High contrast: backgrounds are not drawn */
+@media (forced-colors: active) {
+  .select.is-active {
+    color: HighlightText;
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

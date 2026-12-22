@@ -116,7 +116,13 @@ export default {
         'jsx/runtime.*.ts',
         // jsx/bunfig.toml の plugins からパスで読まれる
         'jsx/preactPlugin.ts',
+        'jsx/react/reactPlugin.ts',
+        'jsx/react/soroe.config.ts',
+        'jsx/react/.soroe/preview.ts',
+        'types.ts',
         'tests/fixtures/*.ts',
+        // pack.test.ts がほかの場所に写して、利用者のアプリとして束ねる
+        'tests/fixtures/reactApp/main.tsx',
       ],
       project: ['**/*.{ts,tsx}'],
     },

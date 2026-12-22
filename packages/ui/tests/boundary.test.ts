@@ -45,7 +45,7 @@ test('the JSX components take the framework only through #jsx, and the CSS and h
       .map((m) => m.groups?.['spec'] ?? '')
       .filter(
         (spec) =>
-          !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:badge|dom|icons|toolbar|toolSelect|\w+\.module\.css))$/u.test(
+          !/^(?:#jsx|\.\/\w+|\.\.\/src\/(?:badge|dom|icons|keys|toolbar|toolSelect|\w+\.module\.css))$/u.test(
             spec,
           ),
       )

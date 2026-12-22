@@ -1,4 +1,5 @@
 import { cx, h, type Attrs, type Child } from './dom';
+import { onTabKey } from './keys';
 
 import s from './tabs.module.css';
 
@@ -14,6 +15,10 @@ export const tab = (selected: boolean, attrs: Attrs, ...content: Child[]): HTMLB
       type: 'button',
       role: 'tab',
       'aria-selected': String(selected),
+      tabindex: selected ? 0 : -1, // Tab goes to the selected one, the arrows to the others
+      onKeydown: (e) => {
+        if (e instanceof KeyboardEvent) onTabKey(e);
+      },
       ...attrs,
       class: cx(s['tab'], selected && s['is-active'], attrs['class']),
     },

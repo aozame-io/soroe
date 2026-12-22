@@ -1,0 +1,30 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-l);
+}
+
+.stack.is-row {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.stack.is-between {
+  justify-content: space-between;
+}
+
+.stack.is-end {
+  justify-content: flex-end;
+}
+
+.stack.is-s {
+  gap: var(--soroe-space-xs);
+}
+
+.stack.is-m {
+  gap: var(--soroe-space-m);
+}
+
+.stack.is-xl {
+  gap: var(--soroe-space-2xl);
+}

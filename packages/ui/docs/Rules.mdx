@@ -27,7 +27,8 @@ import { Meta } from '@soroe/soroe/blocks';
 
 ## 色と文字
 
-- 文字と背景の明るさの比は 4.5:1 以上。ライトとダークの両方で … **tokens.test.ts・axe**
+- 読む文字と背景の明るさの比は 7:1 以上。`--soroe-accent` の文字だけは 4.5:1 以上。ライトとダークの両方で … **tokens.test.ts・axe**
+- 入力欄の枠・スイッチ・フォーカスの線は、まわりと 3:1 以上の差を付ける … **tokens.test.ts**
 - 12px より小さい文字を使わない … **tokens.test.ts**
 - 薄く見せたいときは `--soroe-text-muted`。`opacity` は使えない状態（disabled）だけ … **レビュー**
 - 色だけで伝えない。文字かアイコンを添える … **レビュー**
@@ -35,9 +36,14 @@ import { Meta } from '@soroe/soroe/blocks';
 
 ## 操作
 
-- キーボードだけで使える。フォーカスの位置が見える … **レビュー**
+- キーボードだけで使える。ARIA の手引き（APG）にある部品は、そのとおりのキーで動く … **ストーリーの play**
+- フォーカスの位置は 2px 以上の線（`outline`）で見せる。影や色だけにすると、ハイコントラストで消える … **a11y.test.ts**
+- 押せるものは 24px 四方以上 … **axe**
+- 背景と影が消えるハイコントラストでも、入・切や選んだものが分かる（`@media (forced-colors: active)`） … **レビュー**
+- 幅 320px でも、横にはみ出さない … **a11y.test.ts**
 - アイコンだけのボタンには名前（`aria-label`）を付ける … **axe**
-- 動きを減らす設定（`prefers-reduced-motion`）では、繰り返す動きを止める … **レビュー**
+- 動きの長さは `--soroe-motion-*`。動きを減らす設定（`prefers-reduced-motion`）では全部 0 になる … **Stylelint・a11y.test.ts**
+- くわしくは[アクセシビリティ](?path=/docs/デザインシステム-アクセシビリティ--docs)
 - Storybook と同じ機能は、同じ場所に同じ名前で置く。絵と配色は Soroe のものにする … **レビュー**
 
 ## 境目

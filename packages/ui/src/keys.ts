@@ -1,0 +1,129 @@
+/**
+ * The keyboard patterns of the ARIA Authoring Practices, on the elements themselves: the DOM
+ * functions and the JSX components share them.
+ */
+
+/** What is used of a key event, which each framework types in its own way. */
+type KeyEvent = Pick<
+  KeyboardEvent,
+  'altKey' | 'ctrlKey' | 'currentTarget' | 'key' | 'metaKey' | 'preventDefault' | 'stopPropagation'
+>;
+
+const isShortcut = (e: KeyEvent): boolean => e.altKey || e.ctrlKey || e.metaKey;
+
+/** Takes the key: the page neither scrolls nor runs a shortcut for it. */
+function take(e: KeyEvent): void {
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+const all = (el: Element, selector: string): HTMLElement[] => [
+  ...el.querySelectorAll<HTMLElement>(selector),
+];
+
+/** One on, one back (both go round), the first or the last. `at` is -1 when the focus is not on one. */
+function step(items: HTMLElement[], at: number, to: 'next' | 'previous' | 'first' | 'last') {
+  if (to === 'next') return items[(at + 1) % items.length];
+  if (to === 'previous') return items.at(at <= 0 ? -1 : at - 1);
+  return to === 'first' ? items[0] : items.at(-1);
+}
+
+/** On a tab: the arrows, Home and End go to another one and choose it. Tab leaves the row. */
+export function onTabKey(e: KeyEvent): void {
+  if (!(e.currentTarget instanceof HTMLElement) || isShortcut(e)) return;
+  const row = e.currentTarget.closest('[role="tablist"]');
+  if (row === null) return;
+  const back = getComputedStyle(row).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+  const forward = back === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+  const moves = { [back]: 'previous', [forward]: 'next', Home: 'first', End: 'last' } as const;
+  const move = moves[e.key];
+  if (move === undefined) return;
+  const tabs = all(row, '[role="tab"]:not(:disabled)');
+  const next = step(tabs, tabs.indexOf(e.currentTarget), move);
+  if (next === undefined) return;
+  take(e);
+  next.focus();
+  next.click();
+}
+
+const MENU_ITEMS = '[role^="menuitem"]:not(:disabled)';
+const MENU_MOVES: Partial<Record<string, 'next' | 'previous' | 'first' | 'last'>> = {
+  ArrowDown: 'next',
+  ArrowUp: 'previous',
+  Home: 'first',
+  End: 'last',
+};
+
+/** The item a key goes to in a menu: arrows, Home, End, or the next one that starts with the letter. */
+function menuItemForKey(menu: Element, e: KeyEvent): HTMLElement | undefined {
+  if (isShortcut(e)) return undefined;
+  const items = all(menu, MENU_ITEMS);
+  const at = items.findIndex((item) => item.matches(':focus'));
+  const move = MENU_MOVES[e.key];
+  if (move !== undefined) return step(items, at, move);
+  if (e.key.length !== 1 || e.key === ' ') return undefined;
+  const letter = e.key.toLowerCase();
+  return [...items.slice(at + 1), ...items.slice(0, at + 1)].find((item) =>
+    item.textContent.trim().toLowerCase().startsWith(letter),
+  );
+}
+
+/**
+ * Makes a `<details>` behave as a menu button: Escape, a click elsewhere and leaving with Tab close
+ * it. With a `role="menu"` in it, also the keys of a menu, and choosing an action closes it.
+ * Returns what takes the listeners away.
+ */
+export function holdMenu(details: HTMLDetailsElement): () => void {
+  const summary = details.querySelector('summary');
+  const menu = (): Element | null => details.querySelector('[role="menu"]');
+  const closeToButton = (): void => {
+    details.open = false;
+    summary?.focus();
+  };
+  const onPointer = (e: Event): void => {
+    if (!details.isConnected) stop();
+    else if (e.target instanceof Node && !details.contains(e.target)) details.open = false;
+  };
+  const onFocusOut = (e: FocusEvent): void => {
+    if (e.relatedTarget instanceof Node && !details.contains(e.relatedTarget)) details.open = false;
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') {
+      if (!details.open) return;
+      take(e);
+      closeToButton();
+      return;
+    }
+    const list = menu();
+    if (list === null || (!details.open && e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    const next = menuItemForKey(list, e);
+    if (e.key === 'Tab' && details.open) closeToButton(); // and on from the button
+    if (next === undefined) return;
+    take(e);
+    details.open = true;
+    next.focus();
+  };
+  const onClick = (e: MouseEvent): void => {
+    const list = menu();
+    if (list === null || !(e.target instanceof Element)) return;
+    if (list.contains(e.target)) {
+      if (e.target.closest('[role="menuitem"]') !== null) closeToButton();
+    } else if (e.detail === 0 && !details.open && !e.defaultPrevented) {
+      // Opened with Enter, Space or a screen reader: on to the first action
+      e.preventDefault();
+      details.open = true;
+      all(list, MENU_ITEMS)[0]?.focus();
+    }
+  };
+  document.addEventListener('pointerdown', onPointer);
+  details.addEventListener('focusout', onFocusOut);
+  details.addEventListener('keydown', onKey);
+  details.addEventListener('click', onClick);
+  function stop(): void {
+    document.removeEventListener('pointerdown', onPointer);
+    details.removeEventListener('focusout', onFocusOut);
+    details.removeEventListener('keydown', onKey);
+    details.removeEventListener('click', onClick);
+  }
+  return stop;
+}

@@ -11,7 +11,7 @@ import { classNames } from './cssModules';
 const ROOT = join(import.meta.dir, '..');
 
 async function read(glob: string): Promise<Map<string, string>> {
-  const scans = ['src', 'packages/ui/src'].map((dir) =>
+  const scans = ['src', 'packages/ui/src', 'packages/ui/jsx'].map((dir) =>
     Array.fromAsync(new Bun.Glob(`${dir}/${glob}`).scan({ cwd: ROOT })),
   );
   const found = await Promise.all(scans);

@@ -74,6 +74,16 @@ description = "デザインシステムの JSX の部品（packages/ui/jsx）の
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd packages/ui/jsx"
 
+[tasks."dev:ui-react"]
+description = "同じ部品とストーリーのカタログを、React で開く"
+depends = ["setup"]
+run = "bun src/cli.ts dev --cwd packages/ui/jsx/react"
+
+[tasks."pack:ui"]
+description = "デザインシステムを、アプリに入れられるパッケージの形（JS・型・CSS）で dist/ui に書き出す（npm には出さない）"
+depends = ["setup"]
+run = "bun packages/ui/pack.ts dist/ui"
+
 [tasks."dev:vanilla"]
 description = "例（フレームワークなし・Web Components）のカタログを開く"
 depends = ["setup"]
@@ -272,6 +282,7 @@ depends = ["setup"]
 run = [
   "bun src/cli.ts test --cwd packages/ui",
   "bun src/cli.ts test --cwd packages/ui/jsx",
+  "bun src/cli.ts test --cwd packages/ui/jsx/react",
   "bun src/cli.ts test --cwd examples/showcase",
   "bun src/cli.ts test --cwd examples/react",
   "bun src/cli.ts test --cwd examples/hono",

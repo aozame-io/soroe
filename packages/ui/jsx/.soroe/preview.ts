@@ -7,7 +7,8 @@ const preview: Preview = {
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
-    a11y: { test: 'error' },
+    // 24px targets are in WCAG 2.2 AA; axe leaves that rule off
+    a11y: { test: 'error', rules: { 'target-size': { enabled: true } } },
     controls: { expanded: true },
   },
   decorators: [withSurface],

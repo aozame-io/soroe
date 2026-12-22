@@ -6,15 +6,14 @@
   padding: var(--soroe-space-xs) var(--soroe-space-m);
   font: inherit;
   color: var(--soroe-input-text);
-  outline: none;
   background: var(--soroe-input-bg);
   border: 1px solid var(--soroe-input-border);
   border-radius: var(--soroe-radius-input);
 }
 
 .input:focus {
-  border-color: var(--soroe-accent);
-  box-shadow: 0 0 0 3px var(--soroe-accent-soft);
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -1px;
 }
 
 .input.is-invalid {
@@ -46,6 +45,7 @@
   display: inline-flex;
   gap: var(--soroe-space-m);
   align-items: center;
+  min-height: var(--soroe-control-s);
   color: var(--soroe-text-muted);
   cursor: pointer;
 }
@@ -107,10 +107,40 @@
   display: inline-flex;
   gap: var(--soroe-space-s);
   align-items: center;
+  min-height: var(--soroe-control-s);
   cursor: pointer;
 }
 
 .option input {
   margin: 0;
   accent-color: var(--soroe-accent);
+}
+
+.option input:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: 1px;
+}
+
+/* High contrast: the system takes the backgrounds away, and with them the switch */
+@media (forced-colors: active) {
+  .switch-track {
+    outline: 1px solid ButtonText;
+  }
+
+  .switch-track::after {
+    background: ButtonText;
+  }
+
+  .switch input:checked + .switch-track {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .switch input:checked + .switch-track::after {
+    background: HighlightText;
+  }
+
+  .switch input:disabled + .switch-track {
+    outline-color: GrayText;
+  }
 }

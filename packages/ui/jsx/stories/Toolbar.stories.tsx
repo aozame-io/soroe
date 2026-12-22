@@ -79,5 +79,9 @@ export const Menu: StoryObj<Args> = {
     await userEvent.click(summary);
     await userEvent.click(canvas.getByRole('checkbox', { name: ':focus' }));
     await expect(args.onChange).toHaveBeenCalledWith('focus');
+    await userEvent.keyboard('{Escape}');
+    await expect(summary).toHaveFocus();
+    await expect(canvas.getByLabelText(':focus')).not.toBeVisible();
+    await userEvent.click(summary);
   },
 };

@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from '#jsx';
 
 import { cx } from '../src/dom';
+import { onTabKey } from '../src/keys';
 import { ariaBool } from './aria';
 
 import s from '../src/tabs.module.css';
@@ -14,12 +15,15 @@ export function TabList({ className, ...props }: ComponentProps<'div'>) {
 
 export type TabProps = ComponentProps<'button'> & { selected: boolean };
 
+/** One tab. The Tab key goes to the selected one; the arrows, Home and End go to the others. */
 export function Tab({ selected, className, ...props }: TabProps) {
   return (
     <button
       type="button"
       role="tab"
       aria-selected={ariaBool(selected)}
+      tabIndex={selected ? 0 : -1}
+      onKeyDown={onTabKey}
       {...props}
       className={cx(s['tab'], selected && s['is-active'], className)}
     />
@@ -27,6 +31,8 @@ export function Tab({ selected, className, ...props }: TabProps) {
 }
 
 export type TabsProps<Id extends string = string> = {
+  /** Ties the tabs to their `TabPanel`: the same `id` there as `tabs`. */
+  id?: string | undefined;
   /** What the tabs switch, for screen readers. */
   label: string;
   items: readonly { id: Id; title: ReactNode }[];
@@ -35,21 +41,51 @@ export type TabsProps<Id extends string = string> = {
   className?: string | undefined;
 };
 
-/** A row of tabs. The view of the selected one is the caller's, with `role="tabpanel"`. */
+const tabId = (tabs: string, tab: string): string => `${tabs}-tab-${tab}`;
+const panelId = (tabs: string): string => `${tabs}-panel`;
+
+/** A row of tabs. Put the view of the selected one in a `TabPanel`. */
 export function Tabs<Id extends string>({
+  id: own,
   label,
   items,
   selected,
   onSelect,
   className,
 }: TabsProps<Id>) {
+  // With none selected, the Tab key still has to get in
+  const entry = items.some(({ id }) => id === selected) ? undefined : items[0]?.id;
   return (
     <TabList aria-label={label} className={className}>
       {items.map(({ id, title }) => (
-        <Tab key={id} selected={id === selected} onClick={() => onSelect(id)}>
+        <Tab
+          key={id}
+          selected={id === selected}
+          onClick={() => onSelect(id)}
+          {...(own === undefined ? {} : { id: tabId(own, id) })}
+          {...(own === undefined || id !== selected ? {} : { 'aria-controls': panelId(own) })}
+          {...(id === entry ? { tabIndex: 0 } : {})}
+        >
           {title}
         </Tab>
       ))}
     </TabList>
+  );
+}
+
+export type TabPanelProps = {
+  /** The `id` of the `Tabs`. */
+  tabs: string;
+  /** The selected tab, which names the view. */
+  selected: string;
+  children: ReactNode;
+};
+
+/** The view of the selected tab. */
+export function TabPanel({ tabs, selected, children }: TabPanelProps) {
+  return (
+    <div role="tabpanel" id={panelId(tabs)} aria-labelledby={tabId(tabs, selected)}>
+      {children}
+    </div>
   );
 }

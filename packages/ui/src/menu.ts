@@ -1,6 +1,7 @@
 import { checkedOf, cx, h, type Attrs, type Child } from './dom';
 import { icon, type IconRef } from './icons';
 import { kbd } from './kbd';
+import { holdMenu } from './keys';
 
 import s from './menu.module.css';
 
@@ -63,16 +64,9 @@ export function menuCheckbox(o: {
 export const menuField = (label: string, field: Child): HTMLElement =>
   h('label', { class: s['menu-item'] }, h('span', { class: s['menu-title'] }, label), field);
 
-/** `<details>` as a menu: `summary` opens it, a click elsewhere closes it. */
+/** `<details>` as a menu: `summary` opens it; Escape, a click elsewhere and Tab close it. */
 export function menuDetails(summary: HTMLElement, body: HTMLElement): HTMLDetailsElement {
   const details = h('details', { class: s['menu'] }, summary, body);
-  const close = (e: Event): void => {
-    if (!details.isConnected) {
-      document.removeEventListener('pointerdown', close);
-      return;
-    }
-    if (e.target instanceof Node && !details.contains(e.target)) details.open = false;
-  };
-  document.addEventListener('pointerdown', close);
+  holdMenu(details);
   return details;
 }

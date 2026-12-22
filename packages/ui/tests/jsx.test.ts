@@ -25,7 +25,7 @@ async function bundle(framework: Framework): Promise<string> {
       {
         name: 'compiled-components',
         setup(build) {
-          build.onResolve({ filter: /\/jsx\/index$/u }, () => ({
+          build.onResolve({ filter: /(?:\/jsx|^\.\.)\/index$/u }, () => ({
             path: join(dir, `${framework}.js`),
           }));
           // The compiled file is in a temp folder, without node_modules
@@ -99,7 +99,11 @@ test('React and hono/jsx give the same HTML on the server, and the stylesheet ha
     new HTMLRewriter()
       .on('*', {
         element: (el) => {
-          const attributes = [...el.attributes].map(([k, v]) => `${k}=${v}`).toSorted();
+          // The chosen <option>: hono/jsx only says it on the <select>, which a browser ignores
+          const own = [...el.attributes].filter(
+            ([k]) => !(el.tagName === 'select' && k === 'value') && k !== 'selected',
+          );
+          const attributes = own.map(([k, v]) => `${k}=${v}`).toSorted();
           tags.push([el.tagName, ...attributes].join(' '));
         },
       })
@@ -203,5 +207,45 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     expect(await has('details[open]')).toBe(true); // stays open for the next one
     await view.click('[role="tab"]');
     expect(await has('details[open]')).toBe(false);
+  });
+
+  test('a menu works with the keyboard', async () => {
+    await load(START);
+    const focused = () => view.evaluate<string>('document.activeElement.textContent');
+    await state(); // Preact and React add the listeners after the first paint
+    await view.evaluate('document.querySelector("summary[aria-haspopup]").focus()');
+    await view.press('ArrowDown');
+    expect(await focused()).toBe('Copy');
+    await view.press('p');
+    expect(await focused()).toBe('Paste');
+    await view.press('Escape');
+    expect(await focused()).toBe('More');
+    await view.press('Enter');
+    expect(await focused()).toBe('Copy');
+    await view.press('Enter');
+    expect(await focused()).toBe('More');
+    expect(await state()).toMatchObject({ clicks: 10 });
+  });
+
+  test('a small app of only these components: a form, tabs, a table and a notice', async () => {
+    await load(START);
+    const text = async (selector: string): Promise<string> => {
+      await state();
+      return view.evaluate<string>(`document.querySelector(${JSON.stringify(selector)}).innerText`);
+    };
+    const add = `[...document.querySelectorAll('button')].find((b) => b.textContent === 'Add').click()`;
+    await view.evaluate(add);
+    expect(await text('#task-title-error')).toBe('Write what to do.');
+    expect(await view.evaluate<string>('document.activeElement.id')).toBe('task-title');
+    await view.type('Water the plants');
+    await state();
+    await view.evaluate(add);
+    expect(await text('#task-title-error')).toBe('');
+    expect(await text('#views-panel')).toContain('Water the plants');
+    expect(await text('[role="status"]')).toContain('Added.');
+    await view.evaluate('document.querySelector("#views-tab-open").focus()');
+    await view.press('ArrowRight');
+    expect(await text('#views-panel')).toContain('Buy milk');
+    expect(await view.evaluate<string>('document.activeElement.id')).toBe('views-tab-done');
   });
 });
