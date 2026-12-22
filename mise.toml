@@ -226,10 +226,12 @@ run = [
 # 試験ファイルごとに作り直すが、React のスケジューラーや Vue・Svelte は読み込まれた時点の
 # setImmediate・document を握り続けるので、共有すると前のファイルの閉じた window を使い続けて固まる。
 
+# 1 件の制限時間は 20 秒（既定は 5 秒）。並べると CPU を取り合い、npm pack や Chrome を使う試験が遅いランナーで間に合わないことがある。
+
 [tasks.test]
 description = "bun test（CSF の解析・合成・インデックス・静的ビルド・dev サーバー）"
 depends = ["setup"]
-run = "bun test --parallel"
+run = "bun test --parallel --timeout 20000"
 
 [tasks."test:changed"]
 description = "main から変えたファイルが関わる試験だけ回す（pre-push）"
@@ -240,7 +242,7 @@ run = "bun test --isolate --changed=origin/main"
 [tasks."test:coverage"]
 description = "カバレッジつきで bun test。行・関数ともファイルごとに 90% 未満なら落とす（bunfig.toml）。どの試験からも読まれていない src・bin のファイルも落とす（scripts/coverageCheck.ts）"
 depends = ["setup"]
-run = ["bun test --parallel --coverage", "bun scripts/coverageCheck.ts"]
+run = ["bun test --parallel --timeout 20000 --coverage", "bun scripts/coverageCheck.ts"]
 
 [tasks."test:stories"]
 description = "例のカタログの全ストーリーをヘッドレス Chrome で描画し、play と a11y を確かめる（soroe test）"
