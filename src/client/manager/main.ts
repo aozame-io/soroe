@@ -23,17 +23,9 @@ import { handlePreviewMessage, requestSelected } from './messages';
 import { closeNarrowSidebar, listenToNarrow } from './narrowSidebar';
 import { renderPage } from './pages';
 import { renderPanel } from './panel';
+import { keepTabsInRow } from './panelTabsOverflow';
 import { refLoginBlocks } from './refLogin';
-import {
-  isShowingRef,
-  loadRefs,
-  pointCanvas,
-  refEntryOf,
-  refTitles,
-  refIndexEntries,
-  renderRefPanel,
-  rootRules,
-} from './refs';
+import { isShowingRef, loadRefs, pointCanvas, refTitles, refIndexEntries, rootRules } from './refs';
 import { dispatchEvent, getConfig, onConfig } from './registry';
 import { onReviewMessage, registerReview, renderReviewChrome } from './review';
 import { RowMenuButton } from './rowMenuButton';
@@ -144,8 +136,6 @@ const app: App = {
   renderPanel: () => {
     renderPanel(app);
     renderCompare(app); // the args it shows may have changed
-    const ref = refEntryOf(state.selectedId);
-    if (ref !== undefined) renderRefPanel(ref);
   },
   renderToolbar: () => {
     renderToolbar(app);
@@ -253,6 +243,7 @@ async function startUi(): Promise<void> {
   await setLocale(uiLocale());
   document.documentElement.lang = currentLocale();
   labelUi();
+  keepTabsInRow();
   installSidebarMenu(app);
   renderTagFilter = installTagFilter(app);
   registerSettings(app);

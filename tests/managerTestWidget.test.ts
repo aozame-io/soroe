@@ -1,5 +1,5 @@
 /** The sidebar's test widget, the test section of the ⋯ menu, and the dot on the tab's icon. */
-import { beforeAll, beforeEach, expect, test } from 'bun:test';
+import { beforeAll, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import type { StatusValue } from '../src/statusStore';
 import { INITIAL_STATE, type TestWidgetState } from '../src/testWidget/state';
@@ -75,7 +75,7 @@ beforeEach(() => {
 });
 
 test('times are told as in Storybook', async () => {
-  const { relativeTime } = await import('../src/client/manager/testView');
+  const { relativeTime } = await import('../src/client/manager/relativeTime');
   const [minute, hour, day] = [60_000, 3_600_000, 86_400_000];
   expect(
     [0, minute, 5 * minute, hour, 3 * hour, day, 4 * day].map((ms) => relativeTime(ms)),
@@ -152,6 +152,7 @@ test('a passed run is green for a moment and links the coverage', async () => {
     ['button--primary', TEST, 'status-value:success'],
     ['input--basic', TEST, 'status-value:success'],
   );
+  const timers = spyOn(globalThis, 'setTimeout');
   await show({
     status: 'succeeded',
     run: { ...run, finishedAt: Date.now(), coverage: { percentage: 91, status: 'positive' } },
@@ -163,6 +164,11 @@ test('a passed run is green for a moment and links the coverage', async () => {
   expect(control('coverage-report').getAttribute('href')).toBe('/coverage/index.html');
   expect(label('coverage-report')).toBe('Open coverage report (91% coverage)');
   expect(icon()).toContain(encodeURIComponent('#1f9d55'));
+  // Four seconds are too long to wait for here
+  const passedTimer = timers.mock.calls.find(([, ms]) => ms === 4000);
+  timers.mockRestore();
+  passedTimer?.[0]();
+  expect($('.soroe-test-widget').classList.contains('is-positive')).toBe(false);
 });
 
 test('problems are counted, and lead to their story and panel', async () => {

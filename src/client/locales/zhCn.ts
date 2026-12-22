@@ -183,6 +183,7 @@ export const zhCn: Messages = {
   'Measure on hover': '悬停时测量',
   Modified: '已修改',
   'More contrast': '提高对比度',
+  'More panels': '更多面板',
   'Move addon panel to bottom': '将插件面板移到底部',
   'Move addon panel to right': '将插件面板移到右侧',
   Name: '名称',

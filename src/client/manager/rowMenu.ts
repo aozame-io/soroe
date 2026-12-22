@@ -3,6 +3,7 @@
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
+import { jsx, render } from '#preact';
 import { h, menuBody, menuItem, type IconName } from '#ui';
 
 import { t } from '../i18n';
@@ -14,9 +15,9 @@ import { shortcutLabel } from './shortcuts';
 import type { TreeNode } from './sidebarTree';
 import { config, state, store } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
-import type { TestScope } from './testResults';
+import type { TestScope } from './testScope';
 import { canRunTests, onTestState } from './testState';
-import { replaceKeepingFocus, testView } from './testView';
+import { TestView } from './testView';
 import { copy, sidebarBody } from './ui';
 
 import s from './rowMenu.module.css';
@@ -103,7 +104,7 @@ function testSection(app: App, n: TreeNode): { el: HTMLElement; stop: () => void
     role: 'group',
     'aria-label': t('Component tests'),
   });
-  const draw = (): void => replaceKeepingFocus(el, testView(app, { scope }));
+  const draw = (): void => render(jsx(TestView, { app, scope }), el);
   draw();
   const stops = [onTestState(draw), fullStatusStore.onAllStatusChange(draw)];
   return {

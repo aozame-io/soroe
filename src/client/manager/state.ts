@@ -62,7 +62,14 @@ export const config = readConfig();
 
 export { store } from './store';
 
-export type ActionLog = { name: string; args: unknown[]; time: number; count: number };
+export type ActionLog = {
+  /** Tells a line of the log from the others. */
+  id: number;
+  name: string;
+  args: unknown[];
+  time: number;
+  count: number;
+};
 
 function oneOf<T extends string>(value: unknown, options: readonly T[], fallback: T): T {
   return options.find((o) => o === value) ?? fallback;

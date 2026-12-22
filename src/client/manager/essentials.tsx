@@ -10,14 +10,14 @@ import { ToolButton, ToolSeparator } from '#ui/jsx';
 
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
-import { listenToA11yHighlight } from './a11yHighlight';
+import { listenToA11yHighlight, syncA11yHighlight } from './a11yHighlight';
 import type { App } from './app';
 import { keepWhileTyping, renderControls } from './controls';
 import { BackgroundTools, OutlineTool, ViewportTools, VisionTool } from './essentialTools';
 import { setZoom } from './layout';
 import { toggleOutline } from './outline';
-import { a11yView } from './panelA11y';
-import { actionsView, codeView, interactionsView } from './panelViews';
+import { A11yPanel } from './panelA11y';
+import { ActionsPanel, CodePanel, InteractionsPanel } from './panelViews';
 import { addPanel, addShortcut, addTool, type ManagerContext } from './registry';
 import { syncSaveBar } from './saveStory';
 import { feature, state } from './state';
@@ -71,7 +71,7 @@ function registerPanels(app: App): void {
       order: 20,
       paramKey: 'actions',
       badge: () => state.actions.length,
-      render: () => actionsView(app),
+      render: () => <ActionsPanel app={app} />,
     });
   }
   if (feature('interactions')) {
@@ -81,7 +81,7 @@ function registerPanels(app: App): void {
       order: 30,
       badge: () => state.play?.steps.length ?? 0,
       status: () => (state.play?.status === 'paused' ? 'running' : state.play?.status),
-      render: () => interactionsView(app),
+      render: () => <InteractionsPanel app={app} />,
     });
   }
   // With @soroe/addon-a11y only (the config turns the feature off without it)
@@ -92,7 +92,10 @@ function registerPanels(app: App): void {
       title: t('Accessibility'),
       order: 40,
       badge: () => state.a11y?.violations.length ?? 0,
-      render: () => a11yView(app),
+      render: () => {
+        syncA11yHighlight();
+        return <A11yPanel app={app} />;
+      },
     });
   }
   addPanel({
@@ -102,7 +105,7 @@ function registerPanels(app: App): void {
     // As in Storybook 11: shown unless `parameters.docs.codePanel` is false
     match: ({ parameters }) =>
       !(isRecord(parameters['docs']) && parameters['docs']['codePanel'] === false),
-    render: () => codeView(),
+    render: () => <CodePanel />,
   });
 }
 

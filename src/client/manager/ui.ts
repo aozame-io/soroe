@@ -49,6 +49,8 @@ export const toolbar = h('div', { class: s['toolbar'], role: 'toolbar' });
 export const panelTabs = tabList({ class: s['panel-tabs'] });
 /** Buttons after the tabs. Not in the tablist, which may only hold tabs. */
 export const panelTools = h('div', { class: s['panel-tools'] });
+/** The row of the tabs and the buttons. */
+export const panelBar = h('div', { class: s['panel-bar'] }, panelTabs, panelTools);
 export const panelBody = h('div', { class: s['panel-body'] });
 export const resizer = h('div', { class: s['resizer'] });
 /** Handle on the edge of the sidebar (./sidebarResizer.ts). */
@@ -66,12 +68,7 @@ export const showSidebar = h(
   icon('chevron', 'l'),
 );
 const toast = h('div', { class: s['toast'], role: 'status' });
-export const panel = h(
-  'section',
-  { class: s['panel'], tabindex: -1 },
-  h('div', { class: s['panel-bar'] }, panelTabs, panelTools),
-  panelBody,
-);
+export const panel = h('section', { class: s['panel'], tabindex: -1 }, panelBar, panelBody);
 export const main = h(
   'main',
   { class: s['main'] },

@@ -129,7 +129,7 @@
 .main {
   display: grid;
   grid-template-rows: var(--toolbar-h) 1fr 5px var(--panel-h);
-  grid-template-columns: minmax(0, 1fr); /* the rows of tools and tabs scroll in a narrow window */
+  grid-template-columns: minmax(0, 1fr); /* the row of tools scrolls in a narrow window */
   min-width: 0;
   min-height: 0;
   background: var(--soroe-surface);
@@ -276,11 +276,21 @@
   padding: 0 var(--soroe-space-s);
 }
 
-/* the tabs scroll when the panel is narrow; the buttons stay */
+/* one row: panelTabsOverflow.ts hides the tabs that do not fit */
 .panel-tabs {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
   border-bottom: 0;
+}
+
+/* » after the tabs */
+.more-tabs {
+  align-self: center;
+}
+
+.more-tabs[hidden] {
+  display: none;
 }
 
 .panel-body {
@@ -362,7 +372,11 @@
 @media (width > 760px) {
   .app.panel-right .main {
     grid-template-rows: var(--toolbar-h) 1fr;
-    grid-template-columns: 1fr 5px var(--panel-w);
+
+    /* never too narrow for the controls, and never over the whole canvas (managerLayout.ts) */
+    grid-template-columns:
+      minmax(0, 1fr) 5px
+      min(max(270px, var(--panel-w)), calc(100% - 165px));
   }
 
   .app.panel-right.no-panel .main {
