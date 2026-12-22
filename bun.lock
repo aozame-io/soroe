@@ -173,6 +173,9 @@
       "version": "0.0.0",
       "devDependencies": {
         "@soroe/soroe": "workspace:*",
+        "hono": "5.0.3",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
       },
     },
     "site": {

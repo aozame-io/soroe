@@ -1,0 +1,10 @@
+{
+  // hono/jsx としての型チェックとビルド。React としてはリポジトリの tsconfig.json で見る
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "jsxImportSource": "hono/jsx",
+    "customConditions": ["hono"]
+  },
+  "include": [".", "../../../types"],
+  "exclude": ["runtime.react.ts"]
+}
