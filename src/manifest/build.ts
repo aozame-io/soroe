@@ -11,8 +11,7 @@ import { resolve } from 'node:path';
 import type { ResolvedConfig } from '../config';
 import { exportPosition, jsDocBefore, metaPosition } from '../csfSource';
 import { isVirtual } from '../customIndexer';
-import { elementFinder } from '../docgen/elements';
-import type { FileDocs } from '../docgen/sidecar';
+import { litElements, type FileDocs } from '../docgen/sidecar';
 import { mainComponent, storyComponents } from '../docgen/storyComponents';
 import type { DocgenInfo } from '../docgen/types';
 import type { IndexEntry, StoryIndex } from '../types';
@@ -162,10 +161,7 @@ export async function collectManifest(
     config,
     kind,
     cache: new Map<string, Promise<FileDocs>>(),
-    find:
-      kind === 'lit' && config.docgen
-        ? await elementFinder(config.root, config.preview)
-        : undefined,
+    find: kind === 'lit' && config.docgen ? await litElements(config) : undefined,
   };
   const components = await Promise.all(
     [...groups].map(([id, stories]) => componentDocs(shared, id, stories)),

@@ -159,6 +159,8 @@ export default function Files() {
 
 右の矢印でフォルダーが開き、左の矢印で閉じます。文字を打つと、その文字で始まる次の項目に移ります。
 
+行にリンクやバッジなどを足すときは、`children` で中身を描きます（0.1.0-alpha.4 より後に追加）。行で Enter を押すと、中の最初のリンクかボタンが押されます。項目は何千あってもかまいません。見える分を先に出し、残りをすぐ後から足すので、ブラウザーの検索でも全部見つかります。
+
 <!-- props: Tree TreeItem -->
 
 ## 何千もの行 {#thousands-of-rows}
@@ -254,4 +256,4 @@ export default function Small() {
 
 <!-- props: Avatar CodeBlock Kbd Code -->
 
-<!-- translated from: 985efcae7714 -->
+<!-- translated from: c03e4cd7795c -->

@@ -9,10 +9,10 @@ import {
   takeKey,
   type ListItem,
   type ListKeyEvent,
-} from './listNav';
+} from '../listNav';
+import { createTyped } from '../typed';
 import { optionId } from './optionId';
 import { Options } from './options';
-import { createTyped } from './typed';
 
 import s from './listBox.module.css';
 

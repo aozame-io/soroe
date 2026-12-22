@@ -1,7 +1,6 @@
 import { useId, useState } from '#jsx';
 
 import { ariaBool } from '../aria';
-import { inputOf, type FieldEvent } from './input';
 import {
   ARROWS,
   isComposing,
@@ -10,7 +9,8 @@ import {
   takeKey,
   type ListItem,
   type ListKeyEvent,
-} from './listNav';
+} from '../listNav';
+import { inputOf, type FieldEvent } from './input';
 import { optionId } from './optionId';
 
 type ComboOptions<T extends ListItem> = {

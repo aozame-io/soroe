@@ -11,8 +11,6 @@ import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
 import { type ConfigOverrides, loadConfig } from './config';
 import { encodeStories, serveBunfig, STORIES_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
-import { init } from './init';
-import { initAddon } from './initAddon';
 import { log } from './log';
 import { encodeMocks, MOCKS_ENV } from './mocking/modules';
 import { serveDir, serverUrl } from './serveStatic';
@@ -125,7 +123,14 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
   },
   preview: servePreview,
   index: printIndex,
-  init: (o) => (o.positionals[1] === 'addon' ? initAddon(o.cwd, o.positionals[2]) : init(o.cwd)),
+  init: async (o) => {
+    if (o.positionals[1] === 'addon') {
+      const { initAddon } = await import('./initAddon');
+      return initAddon(o.cwd, o.positionals[2]);
+    }
+    const { init } = await import('./init');
+    return init(o.cwd);
+  },
   test: async (o) => {
     const { runTests } = await import('./runner');
     const { passed, failed, skipped, coverage } = await runTests({

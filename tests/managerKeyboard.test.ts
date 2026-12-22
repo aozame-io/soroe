@@ -100,6 +100,7 @@ describe('sidebar tree', () => {
   test('a row is named by its own text, and its buttons can be reached from it only', async () => {
     const button = $('[aria-labelledby="soroe-row-Forms%2FButton"]');
     button.focus();
+    await flush();
     expect(document.querySelector('[id="soroe-row-Forms%2FButton"]')?.textContent).toBe('Button');
     const reachable = $$('.soroe-row-menu-button[tabindex="0"]');
     expect(reachable).toHaveLength(1);

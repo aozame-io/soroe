@@ -6,7 +6,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { ariaBool } from '../aria';
 import { Icon } from '../icon';
-import type { ListItem } from './listNav';
+import type { ListItem } from '../listNav';
 import { byGroup, optionId } from './optionId';
 
 import s from './options.module.css';

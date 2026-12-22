@@ -70,9 +70,9 @@ const ICONS = {
   fail: d.circleX,
   info: d.info,
   warn: d.warning,
-  added: 'M8 4.5v7M4.5 8h7',
+  added: d.plus,
   modified: d.dot,
-  affected: 'M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  affected: d.ring,
   design: d.layout,
 } as const;
 

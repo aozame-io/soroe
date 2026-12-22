@@ -27,12 +27,12 @@ test.describe('manager', () => {
 
     test('orders entries by storySort', async ({ catalog }) => {
       const top = catalog.page.locator(
-        `${part('tree')} > li > ${part('row')} > ${part('node')} > span:last-child`,
+        `[role="treeitem"][aria-level="1"] > ${part('row')} > ${part('node')} > span:last-child`,
       );
       // `*` keeps the file order (method "configure"): Patterns (src/) before Guides (docs/)
       await expect(top).toHaveText(['Introduction', 'Components', 'Patterns', 'Guides']);
       const components = catalog.page.locator(
-        `${part('tree')} > li:nth-child(2) > ul > li > ${part('row')} > ${part('node')} > span:last-child`,
+        `[role="treeitem"][aria-level="2"] > ${part('row')} > ${part('node')} > span:last-child`,
       );
       await expect(components.first()).toHaveText('Button');
     });

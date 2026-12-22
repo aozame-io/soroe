@@ -1,16 +1,16 @@
 /** The indexer of `*.svelte` files listed in `stories`: built in with the Svelte renderer. */
 import type { Indexer } from '../define';
 import { SVELTE_CSF_TAG } from './names';
-import { parseSvelteStories } from './parse';
-import { allTags } from './story';
 
 export const svelteIndexer: Indexer = {
   test: /\.svelte$/u,
   async createIndex(fileName, { makeTitle }) {
     // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modern: true の版。重なった宣言の 1 つが非推奨なだけ
-    const [code, { parse }] = await Promise.all([
+    const [code, { parse }, { parseSvelteStories }, { allTags }] = await Promise.all([
       Bun.file(fileName).text(),
       import('svelte/compiler'),
+      import('./parse'),
+      import('./story'),
     ]);
     const found = parseSvelteStories(code, fileName, parse);
     if (found === undefined)

@@ -20,7 +20,8 @@ const LANGUAGES: Partial<Record<string, Language>> = {
 export const PREPROCESSED = /\.(?:s[ac]ss|less|styl(?:us)?)$/u;
 /** Any stylesheet. */
 export const STYLESHEET = /\.(?:css|s[ac]ss|less|styl(?:us)?)$/u;
-export const CSS_MODULE = /\.module\.(?:css|s[ac]ss|less|styl(?:us)?)$/u;
+const CSS_MODULE = /\.module\.(?:css|s[ac]ss|less|styl(?:us)?)$/u;
+export const isCssModule = (path: string): boolean => CSS_MODULE.test(path);
 
 /** The language of `<style lang="...">`; undefined for one soroe does not know. */
 export const blockLanguage = (lang: string | undefined): Language | undefined =>

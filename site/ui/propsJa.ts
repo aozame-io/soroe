@@ -250,6 +250,17 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '数の列のため。桁がそろうように、端に寄せます。',
   'What is in it, for screen readers.': '何が入っているか。読み上げソフト用です。',
   'The ids of the items that are open.': '開いている項目の id。',
+  'No line around it until it is pointed at: for a bar, a row, or beside a more important one.':
+    '指すまで枠を出しません。バーや行の中、またはもっと大事なボタンの横で使います。',
+  '`s` for rows and narrow bars.': '行や狭いバーでは `s`。',
+  'Gets what is open then, and the item that was opened or closed. Without it, all stays as it is.':
+    'そのあと開いている項目と、開いた（閉じた）項目を受け取ります。省くと、開け閉めできなくなります。',
+  'Whether a letter leads to the next item that starts with it. Not where letters are shortcuts.':
+    '文字を打つと、その文字で始まる次の項目に移るか。文字をショートカットに使う所では `false` にします。',
+  'Draws the content of a row, in place of the arrow, the icon and the title. A link or a button in it does its own work: Enter on the row presses the first one. Keep the function the same while nothing changes, and the rows are not drawn again.':
+    '矢印・アイコン・題の代わりに、行の中身を描きます。中のリンクやボタンは自分の仕事をし、行で Enter を押すと最初の 1 つが押されます。何も変わらない間は同じ関数を渡すと、行を描き直しません。',
+  'The id of what names a row, when `children` puts more in it than its name.':
+    '行の名前になる要素の id。`children` で名前以外のものも行に入れるときに使います。',
   'An item was pressed, or Enter or Space on it.':
     '項目が押されたか、その上で Enter か Space が押されました。',
   'The id of the chosen item.': '選んだ項目の id。',

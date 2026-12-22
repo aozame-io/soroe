@@ -65,6 +65,9 @@ export {
   type ToolProps,
 } from './toolbar';
 export { ToolSelect, type ToolSelectProps } from './toolSelect';
+export { Tree, type TreeProps, type TreeRow } from './tree';
+export type { TreeItem } from './treeNav';
+export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';
 export { useUi, type Theme, type Ui } from './lib/context';
 export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
@@ -127,7 +130,6 @@ export { Tags, type TagsProps } from './lib/tags';
 export { ComboBox, MultiSelect, type ComboBoxProps, type MultiSelectProps } from './lib/comboBox';
 export { CommandPalette, type Command, type CommandPaletteProps } from './lib/command';
 export { ListBox, type ListBoxProps } from './lib/listBox';
-export type { ListItem } from './lib/listNav';
 export { RichSelect, type RichSelectProps } from './lib/richSelect';
 export {
   Calendar,
@@ -145,8 +147,6 @@ export {
   type DateRangePickerProps,
 } from './lib/datePicker';
 export { DataTable, type Column, type DataTableProps, type Sort } from './lib/dataTable';
-export { Tree, type TreeProps } from './lib/tree';
-export type { TreeItem } from './lib/treeNav';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
