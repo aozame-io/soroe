@@ -1,6 +1,14 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
 /** One row of the sidebar tree: the entry, its ⋯ button, and the toggle of a story's tests. */
+import {
+  ChevronRightIcon,
+  ComponentIcon,
+  FileIcon,
+  FileTextIcon,
+  FlaskIcon,
+  FolderIcon,
+} from '#icons';
 import type { ComponentChildren } from '#preact';
 import { cx } from '#ui';
 import { Icon, IconButton } from '#ui/jsx';
@@ -40,6 +48,8 @@ type RowProps = {
   /** The row the Tab key comes to: only its buttons are tab stops. */
   current: boolean;
 };
+
+const LEAF_ICONS = { docs: FileTextIcon, story: FileIcon };
 
 /** Of each level: a chevron and its gap, so an entry's icon is under its parent's. */
 const INDENT = 20;
@@ -85,7 +95,7 @@ function statuses({ n, rows }: RowProps) {
 function chevron({ open }: RowProps) {
   return (
     <span class={cx(s['chevron'], open && s['is-open'])}>
-      <Icon name="chevron" size="s" />
+      <Icon name={ChevronRightIcon} size="s" />
     </span>
   );
 }
@@ -126,7 +136,7 @@ function branch(p: RowProps) {
       onClick={() => rows.onToggle(n.key)}
     >
       {chevron(p)}
-      <Icon name={n.kind === 'component' ? 'component' : 'folder'} />
+      <Icon name={n.kind === 'component' ? ComponentIcon : FolderIcon} />
       {label(p, n.kind)}
       {statuses(p)}
     </button>
@@ -159,7 +169,7 @@ function leaf(p: RowProps, id: string) {
         rows.onSelect(id);
       }}
     >
-      <Icon name={n.kind === 'test' ? 'test' : kind} />
+      <Icon name={n.kind === 'test' ? FlaskIcon : LEAF_ICONS[kind]} />
       {label(p, n.kind)}
       {statuses(p)}
     </a>
@@ -169,7 +179,7 @@ function leaf(p: RowProps, id: string) {
 function testToggle({ n, rows, open, current }: RowProps) {
   return (
     <IconButton
-      icon="chevron"
+      icon={<ChevronRightIcon />}
       label={t(open ? 'Collapse tests' : 'Expand tests')}
       tabIndex={current ? 0 : -1}
       className={cx(s['test-toggle'], open && s['is-open'])}
