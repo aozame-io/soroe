@@ -98,7 +98,6 @@ export const LOCALES: Record<string, Locale> = {
       outline: { level: [2, 3], label: 'このページの内容' },
       docFooter: { prev: '前のページ', next: '次のページ' },
       lastUpdated: { text: '最終更新' },
-      editLink: { pattern: '', text: 'このページを GitHub で編集する' },
       footer: {
         message:
           'MIT ライセンスで公開しています。Storybook・Bun の公式プロジェクトではなく、提携や推奨もありません。',
@@ -160,7 +159,6 @@ export const LOCALES: Record<string, Locale> = {
       outline: { level: [2, 3], label: '本页内容' },
       docFooter: { prev: '上一页', next: '下一页' },
       lastUpdated: { text: '最后更新' },
-      editLink: { pattern: '', text: '在 GitHub 上编辑此页' },
       footer: {
         message: '基于 MIT 许可证发布。与 Storybook 和 Bun 没有隶属关系，也未获得其认可。',
       },

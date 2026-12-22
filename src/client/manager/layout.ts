@@ -7,7 +7,15 @@ import { storeSidebarOpen } from './narrow';
 import { syncNavValue } from './navSize';
 import { getConfig } from './registry';
 import { config, state, store } from './state';
-import { app as root, canvas, frameWrap, iframe, renderBrand, sidebarResizer } from './ui';
+import {
+  app as root,
+  canvas,
+  frameWrap,
+  iframe,
+  renderBrand,
+  showSidebar,
+  sidebarResizer,
+} from './ui';
 
 const DARK = '(prefers-color-scheme: dark)';
 let themed: string[] = [];
@@ -115,8 +123,11 @@ export function applyLayout(app: App): void {
   root.classList.toggle('no-panel', !shown.panel);
   root.classList.toggle('no-toolbar', !shown.toolbar);
   root.classList.toggle('panel-right', state.panelPosition === 'right');
-  // No handle where dragging could not show the sidebar
-  sidebarResizer.hidden = state.fullscreen || !customised('showSidebar', true);
+  // Neither the handle nor the button where they could not show the sidebar
+  const allowed = customised('showSidebar', true);
+  sidebarResizer.hidden = state.fullscreen || !allowed;
+  // Full screen keeps the canvas clear: the toolbar, when there is one, has the way back
+  showSidebar.hidden = shown.sidebar || !allowed || (state.fullscreen && shown.toolbar);
   syncNavValue();
   app.renderToolbar();
   syncA11y(app);
@@ -136,7 +147,9 @@ export function syncA11y(app: App, force = false): void {
 }
 
 export function toggleSidebar(app: App): void {
-  state.sidebarOpen = !state.sidebarOpen;
+  // Full screen hides the sidebar whatever its own state is: showing it leaves full screen
+  state.sidebarOpen = state.fullscreen || !state.sidebarOpen;
+  state.fullscreen = false;
   storeSidebarOpen();
   applyLayout(app);
 }
