@@ -21,6 +21,8 @@ test.describe('addon-toolbars', () => {
     );
     await catalog.toolSelect('Theme').selectOption({ label: 'Theme: Dark' });
     await expect(catalog.previewRoot().locator('.acme-root')).toHaveAttribute('data-theme', 'dark');
+    // 例の暗いテーマは、部品の周りだけでなくキャンバス全体を塗る
+    await expect(catalog.previewBody()).toHaveCSS('background-color', 'rgb(22, 22, 29)');
     await expect(catalog.page).toHaveURL(/globals=.*theme/u);
   });
 
