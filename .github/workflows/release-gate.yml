@@ -29,6 +29,12 @@ concurrency:
   group: release-gate-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    # 明示の bash は pipefail つき（既定は -e だけ）。`gh api … | jq` の gh が落ちたら、
+    # 空の版どうしを比べて「版は変わっていない」と通さずに、ここで落とす
+    shell: bash
+
 jobs:
   version:
     name: version を変える PR か

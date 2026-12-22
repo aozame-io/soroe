@@ -20,6 +20,8 @@
   // 先頭プロパティの前に改行があれば多行のまま（縦並びで読ませている設定オブジェクトを潰さない）
   "objectWrap": "preserve",
   "sortImports": {},
+  // .svelte も整形する（既定では飛ばされる）。.astro は bun fmt がまだ読めない
+  "svelte": true,
   // package.json のキーは並べ替えない（説明キーの位置に意味を持たせるため）
   "sortPackageJson": false,
   "ignorePatterns": [

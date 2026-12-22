@@ -11,7 +11,7 @@ Storybook の軽い代わりを Bun だけで作る。ここには「何を作�
 
 ## 全体の形
 
-```
+```text
 soroe dev / build
   ├─ indexer     ストーリーのファイルを実行せずに読み、index.json を作る
   │                Bun.Glob で探し、Bun.Transpiler.scan で export を取り、meta は文字列として読む
