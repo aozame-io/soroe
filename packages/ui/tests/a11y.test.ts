@@ -103,11 +103,13 @@ type Focused = { name: string; seen: boolean; again: boolean; size: number } | n
 async function tabThrough(): Promise<string[]> {
   await view.evaluate('document.activeElement?.blur()');
   const wrong: string[] = [];
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 100; i += 1) {
     // oxlint-disable-next-line no-await-in-loop -- 1 つずつ進む
     await view.press('Tab');
     // oxlint-disable-next-line no-await-in-loop -- 同上
     const at = await view.evaluate<Focused>(FOCUSED);
+    // From the last control of the story the first Tab goes out, and the next one starts at the top
+    if (at === null && i === 0) continue;
     if (at === null || at.again) return wrong;
     if (!at.seen) wrong.push(`no focus line on ${at.name}`);
     if (at.size === 0) wrong.push(`the focus is on ${at.name}, which is not visible`);
