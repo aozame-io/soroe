@@ -1,3 +1,6 @@
+import { h } from '#ui/dom';
+import { icon } from '#ui/icons';
+
 /** The controls table (the Controls panel, `<Controls>` on docs pages): one row per arg, grouped by `table.category`. */
 import {
   type ArgTypesSort,
@@ -11,7 +14,6 @@ import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes } from '../i18n';
 import { controlFor } from './controlInputs';
-import { h, icon } from './dom';
 
 export type ControlsProps = {
   /** `parameters.controls`: `expanded`, `sort` and `presetColors` are read here. */

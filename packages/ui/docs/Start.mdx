@@ -19,9 +19,9 @@ Soroe 自身の画面（管理画面と docs ページ）を作るための決�
 フレームワークは使いません。部品はどれも、渡した値から DOM の要素を 1 つ作って返す関数です。
 
 ```ts
-import { button } from '@soroe/ui';
+import { button, icon } from '@soroe/ui';
 
-panel.append(button({ label: t('Reset'), icon: 'reset', onClick: reset }));
+panel.append(button({ onClick: reset }, icon('reset'), t('Reset')));
 ```
 
 ## 部品を足す

@@ -3,6 +3,8 @@
  * (the most critical of the other statuses). A component or group shows the most critical of each
  * below it. Related stories show no change icon, modified ones only while that filter is on.
  */
+import { cx, h, icon, type IconName } from '#ui';
+
 import {
   STATUS_DESCRIPTIONS,
   mostCriticalStatus,
@@ -11,9 +13,10 @@ import {
   type StatusValue,
 } from '../../statusStore';
 import { t } from '../i18n';
-import { h, icon, type IconName } from './dom';
 import type { TreeNode } from './sidebarTree';
 import { storyStatus } from './statusApi';
+
+import s from './tree.module.css';
 
 const ICON: Partial<Record<StatusValue, IconName>> = {
   'status-value:pending': 'reload',
@@ -64,11 +67,11 @@ function one(value: StatusValue): HTMLElement | null {
   return h(
     'span',
     {
-      class: `soroe-status is-${statusValueShortName(value)}`,
+      class: cx(s['status'], s[`is-${statusValueShortName(value)}`]),
       title: t(STATUS_DESCRIPTIONS[value]),
       'data-status': statusValueShortName(value),
     },
-    icon(name, 16),
+    icon(name),
   );
 }
 
@@ -83,11 +86,11 @@ export function statusIcon(
     one(value.test),
   ].filter((e) => e !== null);
   if (icons.length === 0) return null;
-  return icons.length === 1 ? (icons[0] ?? null) : h('span', { class: 'soroe-statuses' }, icons);
+  return icons.length === 1 ? (icons[0] ?? null) : h('span', { class: s['statuses'] }, icons);
 }
 
 /** Rows whose label takes the status colour (Storybook colours errors and warnings). */
-export const statusRowClass = (value: RowStatus | undefined): string =>
+export const statusRowClass = (value: RowStatus | undefined): string | undefined =>
   value?.test === 'status-value:error' || value?.test === 'status-value:warning'
-    ? ` has-status-${statusValueShortName(value.test)}`
-    : '';
+    ? s[`has-status-${statusValueShortName(value.test)}`]
+    : undefined;

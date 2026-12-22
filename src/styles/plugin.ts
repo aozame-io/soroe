@@ -7,13 +7,13 @@
  * Plain CSS in a project without a PostCSS config never comes here, except CSS Modules on the dev
  * server (dev.ts says why).
  */
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
 import { PACKAGE_ROOT } from '../ownPaths';
-import { compileStyle } from './compile';
+import { compileStyle, type Style } from './compile';
 import { isCssModule, serveStyle } from './dev';
 import { PREPROCESSED, STYLESHEET } from './languages';
 import { findPostcssConfig } from './postcssConfig';
@@ -22,8 +22,14 @@ import { externalPublicUrls } from './publicUrls';
 const CSS = /\.css$/u;
 const COMPILED_NAMESPACE = 'soroe-compiled-css';
 const TEXT_NAMESPACE = 'soroe-css-text';
-/** soroe's own stylesheets (examples/ in this repository are projects, not soroe). */
-const isOwn = (path: string): boolean => path.startsWith(resolve(PACKAGE_ROOT, 'src'));
+const OWN = ['src', 'packages/ui/src'].map((dir) => join(PACKAGE_ROOT, dir) + sep);
+/** soroe's own stylesheets, which the project's PostCSS leaves alone (examples/ in this repository are projects, not soroe). */
+const isOwn = (path: string): boolean => OWN.some((dir) => path.startsWith(dir));
+const asWritten = async (path: string): Promise<Style> => ({
+  css: await readText(path),
+  files: [],
+  dirs: [],
+});
 
 async function readText(path: string): Promise<string> {
   const file = Bun.file(path);
@@ -91,7 +97,11 @@ export function setupStyles(build: PluginBuilder): void {
     return;
   }
   build.onLoad({ filter: STYLESHEET }, async ({ path }) => {
-    if (isOwn(path) || !(postcss || PREPROCESSED.test(path) || isCssModule(path))) return undefined;
+    if (isOwn(path)) {
+      if (!isCssModule(path)) return undefined;
+      return { contents: await serveStyle(path, root, () => asWritten(path)), loader: 'js' };
+    }
+    if (!(postcss || PREPROCESSED.test(path) || isCssModule(path))) return undefined;
     return { contents: await serveStyle(path, root), loader: 'js' };
   });
 }

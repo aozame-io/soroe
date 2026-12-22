@@ -1,7 +1,8 @@
+import { checkedOf, h, valueOf } from '#ui/dom';
+
 /** One input per control type. Values coming from the preview are untrusted, so everything is narrowed here. */
 import type { ArgType, ControlConfig } from '../../types';
 import { t } from '../i18n';
-import { checkedOf, h, valueOf } from './dom';
 
 type Set = (value: unknown) => void;
 type Input = {

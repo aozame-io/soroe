@@ -1,5 +1,6 @@
 /** Accessibility パネル: タブを開いたときだけ axe が走り、結果が出て、やり直せる。違反の強調表示と色覚シミュレーター。 */
 import { expect, test } from './fixtures';
+import { part } from './part';
 
 test.describe('addon-a11y', () => {
   test('should run axe and report no violations', async ({ catalog }) => {
@@ -61,7 +62,7 @@ test.describe('addon-a11y', () => {
     await expect(menu).toBeVisible();
     expect(await menu.evaluate((m) => m.matches(':popover-open'))).toBe(true);
     await menu.getByRole('button', { name: 'Learn how to resolve this violation' }).first().click();
-    await expect(catalog.panelContent().locator('li.is-selected')).toHaveCount(1);
+    await expect(catalog.panelContent().locator(`li${part('is-selected')}`)).toHaveCount(1);
     await catalog.panelContent().getByRole('button', { name: 'Jump to element' }).first().click();
     // the element blinks (SCROLL_INTO_VIEW's highlight, drawn on the same box)
     await expect(boxes.first()).toHaveCSS('animation-name', /^kf-/u);

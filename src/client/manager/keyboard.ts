@@ -22,6 +22,8 @@ import { sidebarIndex } from './tagFilter';
 import { copy, iframe, panelBody, search, sidebarBody } from './ui';
 import { iframeUrl } from './url';
 
+import tree from './tree.module.css';
+
 function visibleLeaves(): IndexEntry[] {
   const index = sidebarIndex();
   const matches = filterEntries(index, state.query);
@@ -65,7 +67,8 @@ export function actions(app: App): Record<ShortcutAction, () => void> {
       search.focus();
       search.select();
     },
-    focusNav: () => sidebarBody.querySelector<HTMLElement>('.is-selected, .soroe-node')?.focus(),
+    focusNav: () =>
+      sidebarBody.querySelector<HTMLElement>(`.${tree['is-selected']}, .${tree['node']}`)?.focus(),
     focusIframe: () => iframe.focus(),
     focusPanel: () => panelBody.querySelector<HTMLElement>('button, input, select, a')?.focus(),
     prevComponent: () => stepComponent(app, -1),

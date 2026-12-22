@@ -1,21 +1,20 @@
 /** Addons panel below the canvas: one tab per registered panel, and the active panel's view. */
+import { badge, dot, errorBox, tab } from '#ui';
+
 import type { App } from './app';
-import { h } from './dom';
 import { applyLayout } from './layout';
+import { PLAY_TONES } from './playTones';
 import { visiblePanels, type PanelSpec } from './registry';
 import { state, store } from './state';
 import { panelBody, panelTabs } from './ui';
 
 function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
   const ctx = app.context();
-  const badge = panel.badge?.(ctx);
+  const count = panel.badge?.(ctx);
   const status = panel.status?.(ctx);
-  return h(
-    'button',
+  return tab(
+    active,
     {
-      role: 'tab',
-      class: `soroe-tab ${active ? 'is-active' : ''}`,
-      'aria-selected': String(active),
       'data-panel': panel.id,
       onClick: () => {
         state.panelTab = panel.id;
@@ -24,10 +23,8 @@ function tabButton(app: App, panel: PanelSpec, active: boolean): HTMLElement {
       },
     },
     typeof panel.title === 'function' ? (panel.title() ?? panel.id) : panel.title,
-    badge === undefined || badge === 0 || badge === ''
-      ? null
-      : h('span', { class: 'soroe-count' }, String(badge)),
-    status === undefined ? null : h('span', { class: `soroe-dot is-${status}` }),
+    count === undefined || count === 0 || count === '' ? null : badge(String(count)),
+    status === undefined ? null : dot(PLAY_TONES[status]),
   );
 }
 
@@ -57,6 +54,6 @@ export function renderPanel(app: App): void {
     if (!kept) panelBody.replaceChildren(out ?? '');
   } catch (error) {
     console.error(`[soroe] panel "${active.id}" failed to render`, error);
-    panelBody.replaceChildren(h('pre', { class: 'soroe-error' }, String(error)));
+    panelBody.replaceChildren(errorBox(String(error)));
   }
 }

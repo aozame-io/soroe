@@ -2,15 +2,19 @@
  * The settings pages, as Storybook's: `?path=/settings/about` and `?path=/settings/shortcuts`, and
  * `?path=/settings/language`, with tabs and a close button, shown instead of the canvas and the panel.
  */
+import { buttonLink, choice, choices, h, icon, muted, tabs, tool } from '#ui';
+
 import { isLocale, LANGUAGES, t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { automaticLocale } from './locale';
 import { addPage, renderPage, showPage } from './pages';
 import { getConfig } from './registry';
 import { renderShortcutsPage } from './shortcutsPage';
 import { config, state, store } from './state';
 import { syncUrl } from './url';
+
+import s from './settings.module.css';
+import side from './sidebar.module.css';
 
 export type SettingsTab = 'about' | 'shortcuts' | 'language';
 
@@ -45,23 +49,13 @@ export function closeSettings(app: App): void {
 function about(): Node {
   return h(
     'div',
-    { class: 'soroe-about' },
-    h('h1', { class: 'soroe-about-title' }, h('span', { class: 'soroe-logo-mark' }, '◆'), 'soroe'),
+    { class: s['about'] },
+    h('h1', { class: s['about-title'] }, h('span', { class: side['logo-mark'] }, '◆'), 'soroe'),
     h('p', null, t('You are on soroe {version}.', { version: config.version })),
     h(
       'p',
       null,
-      h(
-        'a',
-        {
-          class: 'soroe-btn',
-          href: 'https://www.npmjs.com/package/soroe',
-          target: '_blank',
-          rel: 'noreferrer',
-        },
-        icon('docs', 16),
-        t('Documentation'),
-      ),
+      buttonLink({ href: 'https://www.npmjs.com/package/soroe' }, icon('docs'), t('Documentation')),
     ),
   );
 }
@@ -70,33 +64,25 @@ function about(): Node {
 function language(): Node {
   const chosen = store.get('locale');
   const option = (value: string, title: string): HTMLElement =>
-    h(
-      'label',
-      { class: 'soroe-option', lang: isLocale(value) ? value : null },
-      h('input', {
-        type: 'radio',
-        name: 'soroe-locale',
-        value,
-        checked: value === (isLocale(chosen) ? chosen : ''),
-        onChange: () => {
-          store.set('locale', isLocale(value) ? value : null);
-          location.reload();
-        },
-      }),
-      h('span', null, title),
-    );
+    choice({
+      type: 'radio',
+      name: 'soroe-locale',
+      label: title,
+      lang: isLocale(value) ? value : undefined,
+      value,
+      checked: value === (isLocale(chosen) ? chosen : ''),
+      onChange: () => {
+        store.set('locale', isLocale(value) ? value : null);
+        location.reload();
+      },
+    });
   return h(
     'div',
-    { class: 'soroe-language' },
+    { class: s['language'] },
     h('h1', null, t('Language')),
-    h(
-      'p',
-      { class: 'soroe-muted' },
-      t('The language of the catalog UI. Stories are not affected.'),
-    ),
-    h(
-      'div',
-      { class: 'soroe-options', role: 'radiogroup', 'aria-label': t('Language') },
+    h('p', null, muted(t('The language of the catalog UI. Stories are not affected.'))),
+    choices(
+      { role: 'radiogroup', label: t('Language') },
       option('', t('Automatic ({language})', { language: LANGUAGES[automaticLocale()] })),
       Object.entries(LANGUAGES).map(([value, title]) => option(value, title)),
     ),
@@ -106,41 +92,30 @@ function language(): Node {
 const PAGES: Record<SettingsTab, () => Node> = { about, shortcuts: renderShortcutsPage, language };
 
 function view(app: App, tab: SettingsTab): Node {
-  const tabs = allTabs().filter(({ id }) => id !== 'shortcuts' || shortcutsOn());
+  const items = allTabs().filter(({ id }) => id !== 'shortcuts' || shortcutsOn());
   return h(
     'div',
-    { class: 'soroe-settings' },
+    { class: s['settings'] },
     h(
       'div',
-      { class: 'soroe-settings-bar' },
-      h(
-        'div',
-        { class: 'soroe-tabs', role: 'tablist' },
-        tabs.map(({ id, title }) =>
-          h(
-            'button',
-            {
-              class: `soroe-tab ${id === tab ? 'is-active' : ''}`,
-              role: 'tab',
-              'aria-selected': String(id === tab),
-              onClick: () => openSettings(app, id),
-            },
-            title,
-          ),
-        ),
-      ),
-      h(
-        'button',
+      { class: s['settings-bar'] },
+      tabs({
+        label: t('Settings'),
+        items,
+        selected: tab,
+        onSelect: (id) => openSettings(app, id),
+        class: s['settings-tabs'],
+      }),
+      tool(
         {
-          class: 'soroe-tool',
           title: t('Close settings page'),
           'aria-label': t('Close settings page'),
           onClick: () => closeSettings(app),
         },
-        icon('close'),
+        icon('close', 'l'),
       ),
     ),
-    h('div', { class: 'soroe-settings-body', role: 'tabpanel' }, PAGES[tab]()),
+    h('div', { class: s['settings-body'], role: 'tabpanel' }, PAGES[tab]()),
   );
 }
 

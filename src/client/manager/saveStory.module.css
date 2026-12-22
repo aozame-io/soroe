@@ -1,0 +1,26 @@
+/* Controls: "Update story" / "Create new story" (dev server only) */
+.controls-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--soroe-layer-raised);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m) var(--soroe-space-xl);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  margin-top: auto;
+  background: var(--soroe-surface-hover);
+  border-top: 1px solid var(--soroe-border);
+}
+
+.save-actions {
+  display: flex;
+  gap: var(--soroe-space-s);
+}

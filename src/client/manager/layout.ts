@@ -1,4 +1,6 @@
 /** Theme, viewport, zoom and the sidebar / panel / fullscreen toggles. */
+import { toggleClass } from '#ui';
+
 import { themeToCssVars, toTheme } from '../../theming';
 import { viewportSize } from '../addons';
 import type { App } from './app';
@@ -17,6 +19,8 @@ import {
   sidebarResizer,
 } from './ui';
 
+import s from './shell.module.css';
+
 const DARK = '(prefers-color-scheme: dark)';
 let themed: string[] = [];
 
@@ -29,7 +33,7 @@ export function applyTheme(): void {
   for (const k of themed) html.style.removeProperty(k);
   themed = [];
   const theme = toTheme(getConfig().theme);
-  html.dataset['theme'] = theme?.base ?? (matchMedia(DARK).matches ? 'dark' : 'light');
+  html.dataset['soroeTheme'] = theme?.base ?? (matchMedia(DARK).matches ? 'dark' : 'light');
   if (theme !== undefined) {
     for (const [k, v] of Object.entries(themeToCssVars(theme))) {
       html.style.setProperty(k, v);
@@ -53,7 +57,7 @@ export function applyViewport(): void {
   const docs = state.viewMode === 'docs';
   const globals = { ...state.globals, ...state.storyGlobals };
   const size = docs ? undefined : viewportSize(globals, state.parameters);
-  canvas.classList.toggle('is-fixed', size !== undefined);
+  toggleClass(canvas, s['is-fixed'], size !== undefined);
   if (size === undefined) {
     const pct = docs ? '100%' : `${100 / state.zoom}%`;
     frameWrap.style.width = '';
@@ -119,10 +123,10 @@ export function shownParts(): { sidebar: boolean; panel: boolean; toolbar: boole
 
 export function applyLayout(app: App): void {
   const shown = shownParts();
-  root.classList.toggle('no-sidebar', !shown.sidebar);
-  root.classList.toggle('no-panel', !shown.panel);
-  root.classList.toggle('no-toolbar', !shown.toolbar);
-  root.classList.toggle('panel-right', state.panelPosition === 'right');
+  toggleClass(root, s['no-sidebar'], !shown.sidebar);
+  toggleClass(root, s['no-panel'], !shown.panel);
+  toggleClass(root, s['no-toolbar'], !shown.toolbar);
+  toggleClass(root, s['panel-right'], state.panelPosition === 'right');
   // Neither the handle nor the button where they could not show the sidebar
   const allowed = customised('showSidebar', true);
   sidebarResizer.hidden = state.fullscreen || !allowed;

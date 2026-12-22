@@ -1,0 +1,175 @@
+.tree,
+.tree ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.node {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: var(--soroe-space-xs) var(--soroe-space-m);
+  overflow: hidden;
+  color: var(--soroe-text);
+  text-align: left;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.node-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* status icons (experimental_getStatusStore), as Storybook's sidebar */
+.status {
+  display: inline-flex;
+  flex: none;
+  color: var(--soroe-text-muted);
+}
+
+.status.is-success {
+  color: var(--soroe-success);
+}
+
+.status.is-error,
+.node.has-status-error {
+  color: var(--soroe-danger);
+}
+
+.status.is-warning,
+.node.has-status-warning {
+  color: var(--soroe-warning);
+}
+
+.status.is-new,
+.status.is-modified,
+.status.is-related,
+.status.is-reviewing {
+  color: var(--soroe-accent);
+}
+
+.node:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--soroe-accent);
+  outline-offset: -2px;
+}
+
+/* top-level groups as section headers (setConfig sidebar.showRoots, on by default) */
+.root-label {
+  margin-top: var(--soroe-space-m);
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.leaf > svg {
+  color: var(--soroe-text-muted);
+}
+
+.branch.is-group > svg {
+  color: var(--soroe-text-muted);
+}
+
+.branch.is-component > svg {
+  color: var(--soroe-accent);
+}
+
+.leaf.is-docs > svg {
+  color: var(--soroe-warning);
+}
+
+.leaf.is-selected {
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-on-accent);
+  background: var(--soroe-accent);
+}
+
+.leaf.is-selected > svg,
+.leaf.is-selected .status {
+  color: inherit;
+}
+
+/* a story with `.test()` entries: the link plus a toggle for its tests */
+.test-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  padding: var(--soroe-space-2xs);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  translate: 0 -50%;
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--soroe-text-muted);
+  transition: transform var(--soroe-motion-fast);
+}
+
+.chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.statuses {
+  display: inline-flex;
+  flex: none;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+}
+
+/* The ⋯ menu of sidebar rows (./rowMenu.ts): the button shows on hover and focus */
+.row {
+  position: relative;
+}
+
+.row-menu-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  color: var(--soroe-text-muted);
+  background: var(--soroe-surface-hover);
+  opacity: 0;
+  translate: 0 -50%;
+}
+
+.row-menu-button:hover {
+  color: var(--soroe-accent);
+}
+
+.row-menu-button:focus-visible,
+.row-menu-button[aria-expanded="true"],
+.row:hover > .row-menu-button {
+  opacity: 1;
+}
+
+/* room for the button left of the status icons and the toggle of a story's tests */
+.node:has(> .status, > .statuses) + .row-menu-button {
+  right: 26px;
+}
+
+.node:has(> .statuses) + .row-menu-button {
+  right: 42px;
+}
+
+.row:has(> .test-toggle) > .row-menu-button {
+  right: 28px;
+}

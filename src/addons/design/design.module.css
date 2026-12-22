@@ -1,0 +1,27 @@
+/* design panel */
+.designs {
+  display: grid;
+  gap: var(--soroe-space-l);
+  height: 100%;
+}
+
+.design {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.design iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 240px;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}
+
+.design img {
+  max-width: 100%;
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+}

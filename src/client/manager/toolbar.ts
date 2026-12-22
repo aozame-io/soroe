@@ -1,8 +1,9 @@
+import { badge, h, toolButton, toolField, toolSeparator, valueOf } from '#ui';
+
 import type { GlobalType } from '../../types';
 import { t } from '../i18n';
 /** Toolbar above the canvas: core buttons around the tools registered by essentials and addons. */
 import type { App } from './app';
-import { h, valueOf } from './dom';
 import { toggleFullscreen, togglePanel, toggleSidebar } from './layout';
 import { openSelectedInEditor, selectedFile } from './openInEditor';
 import { renderPanelTools } from './panelTools';
@@ -11,7 +12,8 @@ import { shortcutLabel } from './shortcuts';
 import { feature, globalOf, state } from './state';
 import { copy, toolbar } from './ui';
 import { iframeUrl } from './url';
-import { toolButton, toolSeparator } from './widgets';
+
+import s from './shell.module.css';
 
 type Item = Node | null;
 
@@ -20,12 +22,8 @@ function globalPicker(app: App, key: string, g: GlobalType): Item {
   if (tb === undefined) return null;
   const prefix = tb.title === undefined ? '' : `${tb.title}: `;
   const { value: current, locked } = globalOf(key);
-  return h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : (g.description ?? key),
-    },
+  return toolField(
+    locked ? t('Set by this story (globals)') : (g.description ?? key),
     h(
       'select',
       {
@@ -84,12 +82,9 @@ export function renderToolbar(app: App): void {
     ...(feature('toolbars')
       ? Object.entries(state.globalTypes).map(([key, g]) => globalPicker(app, key, g))
       : []),
-    h('span', { class: 'soroe-spacer' }),
+    h('span', { class: s['spacer'] }),
     story && state.renderMs !== undefined
-      ? core(
-          'renderTime',
-          h('span', { class: 'soroe-badge', title: t('Render time') }, `${state.renderMs} ms`),
-        )
+      ? core('renderTime', h('span', { title: t('Render time') }, badge(`${state.renderMs} ms`)))
       : null,
     ...tools(ctx, 'end'),
     core(

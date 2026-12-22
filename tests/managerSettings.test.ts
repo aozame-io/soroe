@@ -154,7 +154,7 @@ describe('sidebar menu', () => {
   };
   const isOpen = (): boolean => toggle().getAttribute('aria-expanded') === 'true';
   const item = (title: string): HTMLElement => {
-    const found = $$('.soroe-sidebar-menu .soroe-menu-action').find((b) =>
+    const found = $$('.soroe-sidebar-menu .soroe-menu-item').find((b) =>
       b.textContent.startsWith(title),
     );
     if (found === undefined) throw new Error(`no item ${title}`);

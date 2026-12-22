@@ -1,8 +1,11 @@
 /** Sidebar tree rendering (the data is built in sidebarTree.ts). */
+import { cx, empty, h, icon } from '#ui';
+
 import { t } from '../i18n';
-import { h, icon } from './dom';
 import { statusIcon, statusRowClass, type RowStatus } from './sidebarStatus';
 import type { TreeNode } from './sidebarTree';
+
+import s from './tree.module.css';
 
 /** `addons.setConfig({ sidebar })`, as in Storybook. */
 export type SidebarOptions = {
@@ -64,7 +67,7 @@ const itemOf = (n: TreeNode, type: TreeNode['kind'] | 'root'): SidebarItem => ({
 
 function nodeLabel(n: TreeNode, p: SidebarProps, type: TreeNode['kind'] | 'root'): Node | string {
   const custom = p.options?.renderLabel?.(itemOf(n, type));
-  return h('span', { class: 'soroe-node-label' }, custom ?? n.label);
+  return h('span', { class: s['node-label'] }, custom ?? n.label);
 }
 
 const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string | undefined =>
@@ -72,7 +75,7 @@ const ariaLabel = (n: TreeNode, p: SidebarProps, type: TreeNode['kind']): string
 
 /** A row: the entry, its ⋯ button, and the toggle of a story's tests. */
 const row = (node: HTMLElement, n: TreeNode, p: SidebarProps, isRoot = false): HTMLElement =>
-  h('div', { class: 'soroe-row' }, node, p.rowMenu?.(n, isRoot) ?? null);
+  h('div', { class: s['row'] }, node, p.rowMenu?.(n, isRoot) ?? null);
 
 const rootId = (key: string): string =>
   key
@@ -88,12 +91,12 @@ function renderRoot(n: TreeNode, p: SidebarProps): HTMLElement | null {
   const open = p.matches !== null || collapsedAtStart === toggled;
   const li = h(
     'li',
-    { role: 'treeitem', 'aria-expanded': String(open), class: 'soroe-root' },
+    { role: 'treeitem', 'aria-expanded': String(open) },
     row(
       h(
         'button',
-        { class: 'soroe-node soroe-root-label', onClick: () => p.onToggle(`root:${n.key}`) },
-        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 14)),
+        { class: cx(s['node'], s['root-label']), onClick: () => p.onToggle(`root:${n.key}`) },
+        h('span', { class: cx(s['chevron'], open && s['is-open']) }, icon('chevron', 's')),
         nodeLabel(n, p, 'root'),
         statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
       ),
@@ -125,7 +128,13 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
   const link = h(
     'a',
     {
-      class: `soroe-node soroe-leaf ${selected ? 'is-selected' : ''} is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+      class: cx(
+        s['node'],
+        s['leaf'],
+        selected && s['is-selected'],
+        s[`is-${n.kind}`],
+        statusRowClass(p.statuses?.get(n.key)),
+      ),
       href: `?path=/${kind}/${id}`,
       'data-id': id,
       'data-nodetype': n.kind,
@@ -137,7 +146,7 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
         p.onSelect(id);
       },
     },
-    icon(n.kind === 'test' ? 'test' : kind, 16),
+    icon(n.kind === 'test' ? 'test' : kind),
     nodeLabel(n, p, n.kind),
     statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
   );
@@ -154,11 +163,11 @@ function renderLeaf(n: TreeNode, id: string, p: SidebarProps, depth: number): HT
       h(
         'button',
         {
-          class: `soroe-test-toggle soroe-chevron ${open ? 'is-open' : ''}`,
+          class: cx(s['test-toggle'], s['chevron'], open && s['is-open']),
           'aria-label': t(open ? 'Collapse tests' : 'Expand tests'),
           onClick: () => p.onToggle(n.key),
         },
-        icon('chevron', 14),
+        icon('chevron', 's'),
       ),
     ),
   );
@@ -187,13 +196,18 @@ function renderNode(n: TreeNode, p: SidebarProps, depth: number): HTMLElement | 
       h(
         'button',
         {
-          class: `soroe-node soroe-branch is-${n.kind}${statusRowClass(p.statuses?.get(n.key))}`,
+          class: cx(
+            s['node'],
+            s['branch'],
+            s[`is-${n.kind}`],
+            statusRowClass(p.statuses?.get(n.key)),
+          ),
           style: pad,
           'aria-label': ariaLabel(n, p, n.kind),
           onClick: () => p.onToggle(n.key),
         },
-        h('span', { class: `soroe-chevron ${open ? 'is-open' : ''}` }, icon('chevron', 14)),
-        icon(n.kind === 'component' ? 'component' : 'folder', 16),
+        h('span', { class: cx(s['chevron'], open && s['is-open']) }, icon('chevron', 's')),
+        icon(n.kind === 'component' ? 'component' : 'folder'),
         nodeLabel(n, p, n.kind),
         statusIcon(p.statuses?.get(n.key), p.modifiedFilter),
       ),
@@ -221,10 +235,10 @@ export function renderTree(p: SidebarProps): HTMLElement {
         : renderNode(n, p, 0),
     )
     .filter((li) => li !== null);
-  if (items.length > 0) return h('ul', { class: 'soroe-tree', role: 'tree' }, items);
+  if (items.length > 0) return h('ul', { class: s['tree'], role: 'tree' }, items);
   const message =
     p.matches === null
       ? t('No stories found. Check the "stories" globs in your config.')
       : t('No stories match your search.');
-  return h('div', { class: 'soroe-empty' }, message);
+  return empty(message);
 }

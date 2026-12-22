@@ -35,9 +35,9 @@ describe('theming', () => {
 
   test('maps to the manager CSS variables', () => {
     const vars = themeToCssVars(create({ base: 'light', appBorderRadius: 10, barBg: '#eee' }));
-    expect(vars['--radius']).toBe('10px');
-    expect(vars['--bar-bg']).toBe('#eee');
-    expect(vars['--accent']).toBe(themes.light.colorSecondary);
+    expect(vars['--soroe-radius-m']).toBe('10px');
+    expect(vars['--soroe-bar-bg']).toBe('#eee');
+    expect(vars['--soroe-accent']).toBe(themes.light.colorSecondary);
   });
 });
 

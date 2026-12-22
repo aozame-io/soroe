@@ -16,7 +16,17 @@
  * The UI has no framework: `render` returns DOM nodes (build them with `h`, or render your own
  * framework into an element you return) instead of React elements.
  */
-export { h, icon, type IconName } from './client/manager/dom';
+export {
+  h,
+  icon,
+  toolButton,
+  toolMenu,
+  toolSelect,
+  toolSeparator,
+  type IconName,
+  type MenuItem,
+  type SelectItem,
+} from '#ui';
 export {
   addons,
   types,
@@ -63,11 +73,3 @@ export {
 } from './statusStore';
 export type { SidebarItem, SidebarOptions } from './client/manager/sidebar';
 export { controlOrMetaKey, type KeyCollection } from './client/manager/shortcut';
-export {
-  toolButton,
-  toolMenu,
-  toolSelect,
-  toolSeparator,
-  type MenuItem,
-  type SelectItem,
-} from './client/manager/widgets';

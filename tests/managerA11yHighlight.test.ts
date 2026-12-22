@@ -30,7 +30,7 @@ const violation = (id: string, targets: string[]): A11yViolation => ({
   helpUrl: `https://example.com/${id}`,
   nodes: targets.map((target) => ({ target, html: `<i class="${target}">` })),
 });
-const toggle = (): HTMLElement => $('.soroe-a11y [aria-pressed]');
+const toggle = (): HTMLElement => $('.soroe-panel-body [aria-pressed]');
 
 beforeAll(async () => {
   boot = await bootManager({ url: '/?path=/story/button--primary', entries: [STORY] });
@@ -100,9 +100,9 @@ describe('a11y highlights', () => {
   });
 
   test('passes and inconclusive checks have a list each, and are outlined there', () => {
-    const tabs = (): string[] => $$('.soroe-a11y [role="tab"]').map((b) => b.textContent);
+    const tabs = (): string[] => $$('.soroe-panel-body [role="tab"]').map((b) => b.textContent);
     const open = (name: string): void =>
-      $$('.soroe-a11y [role="tab"]')
+      $$('.soroe-panel-body [role="tab"]')
         .find((b) => b.textContent.startsWith(name))
         ?.click();
     const results = {
@@ -126,18 +126,18 @@ describe('a11y highlights', () => {
       '1 element',
       '2 elements',
     ]);
-    expect($$('.soroe-a11y-list .soroe-impact')).toHaveLength(0);
+    expect($$('.soroe-a11y-list .soroe-a11y-head .soroe-badge')).toHaveLength(0);
     const [options] = events(HIGHLIGHT).at(-1) ?? [];
     expect(options).toMatchObject({ selectors: ['.p', '.q', '.r'] });
     expect(options).toHaveProperty('menu.0.1.title', 'Show this check in the panel');
     open('Inconclusive');
-    expect($('.soroe-a11y .soroe-empty').textContent).toBe(
+    expect($('.soroe-panel-body .soroe-empty').textContent).toBe(
       'No inconclusive accessibility checks found.',
     );
     fromPreview({ ...results, passes: [], incomplete: [violation('color-contrast', ['.c'])] });
     expect($('.soroe-a11y-list > li').dataset['rule']).toBe('color-contrast');
     open('Passes');
-    expect($('.soroe-a11y .soroe-empty').textContent).toBe(
+    expect($('.soroe-panel-body .soroe-empty').textContent).toBe(
       'No passing accessibility checks found.',
     );
     // A click in the highlight menu goes to the list of that rule
@@ -146,7 +146,9 @@ describe('a11y highlights', () => {
       event: HIGHLIGHT_MENU_CLICK,
       args: ['storybook/a11y/others', 'violations.label', {}],
     });
-    expect($('.soroe-a11y [role="tab"][aria-selected="true"]').textContent).toBe('Violations2');
+    expect($('.soroe-panel-body [role="tab"][aria-selected="true"]').textContent).toBe(
+      'Violations2',
+    );
     expect($('.soroe-a11y-list > li.is-selected').dataset['rule']).toBe('label');
   });
 

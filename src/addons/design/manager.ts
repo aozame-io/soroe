@@ -1,3 +1,5 @@
+import { empty, errorBox, panelHead } from '#ui';
+
 import { t } from '../../client/i18n';
 import { isRecord } from '../../guards';
 /**
@@ -12,6 +14,8 @@ import { isRecord } from '../../guards';
 import { addons, h, types, useParameter } from '../../manager';
 import { designsOf, figmaImagesRequest, figmaTarget, type DesignSpec } from './spec';
 
+import s from './design.module.css';
+
 function figmaEmbed(url: string): string {
   return `https://www.figma.com/embed?embed_host=soroe&url=${encodeURIComponent(url)}`;
 }
@@ -24,13 +28,9 @@ function figspecView(spec: DesignSpec): HTMLElement {
       ? undefined
       : figmaImagesRequest(target, spec.accessToken);
   if (request === undefined) {
-    return h(
-      'p',
-      { class: 'soroe-empty' },
-      t('figspec needs a Figma URL with ?node-id= and an accessToken.'),
-    );
+    return empty(t('figspec needs a Figma URL with ?node-id= and an accessToken.'));
   }
-  const box = h('div', { class: 'soroe-design-figspec' }, t('Loading from Figma…'));
+  const box = h('div', null, t('Loading from Figma…'));
   void (async () => {
     try {
       const res = await fetch(request.url, { headers: request.headers });
@@ -42,11 +42,7 @@ function figspecView(spec: DesignSpec): HTMLElement {
       box.replaceChildren(h('img', { src, alt: spec.name ?? t('Design') }));
     } catch (error) {
       box.replaceChildren(
-        h(
-          'p',
-          { class: 'soroe-error' },
-          t('Could not load the frame: {error}', { error: String(error) }),
-        ),
+        errorBox(t('Could not load the frame: {error}', { error: String(error) })),
       );
     }
   })();
@@ -59,15 +55,9 @@ function view(spec: DesignSpec): HTMLElement {
     { href: spec.url, target: '_blank', rel: 'noreferrer' },
     t('Open in new tab'),
   );
-  const head = h(
-    'div',
-    { class: 'soroe-actions-head' },
-    h('strong', null, spec.name ?? spec.type),
-    open,
-  );
-  if (spec.type === 'link') return h('section', { class: 'soroe-design' }, head);
-  if (spec.type === 'figspec')
-    return h('section', { class: 'soroe-design is-image' }, head, figspecView(spec));
+  const head = panelHead(h('strong', null, spec.name ?? spec.type), open);
+  if (spec.type === 'link') return h('section', { class: s['design'] }, head);
+  if (spec.type === 'figspec') return h('section', { class: s['design'] }, head, figspecView(spec));
   const body =
     spec.type === 'image'
       ? h('img', { src: spec.url, alt: spec.name ?? t('Design') })
@@ -78,7 +68,7 @@ function view(spec: DesignSpec): HTMLElement {
           loading: 'lazy',
           referrerpolicy: 'no-referrer',
         });
-  return h('section', { class: `soroe-design is-${spec.type}` }, head, body);
+  return h('section', { class: s['design'] }, head, body);
 }
 
 const ADDON_ID = 'storybook/design';
@@ -93,7 +83,7 @@ function designsView(designs: DesignSpec[]): HTMLElement {
   if (kept !== undefined) return kept;
   const el = h(
     'div',
-    { class: 'soroe-designs' },
+    { class: s['designs'] },
     designs.map((d) => view(d)),
   );
   views.clear();

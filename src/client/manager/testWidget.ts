@@ -3,7 +3,8 @@
  * runs all tests, counts the errors and warnings (each a filter for its stories) and clears the
  * statuses, and above it, once expanded, the test settings and results (./testView.ts).
  */
-import './testWidget.css';
+import { button, cx, dialog, dialogActions, errorBox, h, icon, openDialog, tool } from '#ui';
+
 import type { StatusValue } from '../../statusStore';
 import {
   A11Y_TYPE_ID,
@@ -13,7 +14,6 @@ import {
 } from '../../testWidget/state';
 import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { state } from './state';
 import { clearStatuses, internal_fullStatusStore as fullStatusStore } from './statusApi';
 import { showTestStatus } from './testFavicon';
@@ -21,6 +21,9 @@ import { storiesByStatus } from './testResults';
 import { canRunTests, command, onTestState, testState } from './testState';
 import { replaceKeepingFocus, testView } from './testView';
 import { sidebar } from './ui';
+
+import shell from './shell.module.css';
+import s from './testWidget.module.css';
 
 const KINDS = [
   {
@@ -54,17 +57,21 @@ let passedTimer: ReturnType<typeof setTimeout> | undefined;
 let updatedTimer: ReturnType<typeof setTimeout> | undefined;
 let timeTimer: ReturnType<typeof setTimeout> | undefined;
 
-const details = h('div', { class: 'soroe-test-details', id: 'testing-module-content' });
-const bar = h('div', { class: 'soroe-test-bar' });
+const details = h('div', { class: s['test-details'], id: 'testing-module-content' });
+const bar = h('div', { class: s['test-bar'] });
 const card = h(
   'section',
-  { class: 'soroe-test-widget', id: 'storybook-testing-module' },
+  { class: s['test-widget'], id: 'storybook-testing-module' },
   details,
   bar,
 );
-const wrapper = h('div', { id: 'sidebar-bottom-wrapper', hidden: true }, card);
+const wrapper = h(
+  'div',
+  { id: 'sidebar-bottom-wrapper', class: s['test-wrapper'], hidden: true },
+  card,
+);
 /** Read out by screen readers when a run starts and ends. */
-const live = h('div', { class: 'soroe-test-live', 'aria-live': 'polite' });
+const live = h('div', { class: s['test-live'], 'aria-live': 'polite' });
 sidebar.append(wrapper, live);
 
 function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElement[] {
@@ -79,7 +86,7 @@ function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElem
         {
           id: `${name}-found-filter`,
           'data-key': name,
-          class: `soroe-test-count is-${filter}${active ? ' is-active' : ''}`,
+          class: cx(s['test-count'], s[`is-${filter}`], active && s['is-active']),
           'aria-pressed': String(active),
           'aria-label': t(label, { n: count }),
           title: active ? t(clearLabel) : t(show, { n: count }),
@@ -88,17 +95,16 @@ function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElem
             app.renderSidebar();
           },
         },
-        icon(value === 'status-value:error' ? 'fail' : 'warn', 16),
+        icon(value === 'status-value:error' ? 'fail' : 'warn'),
         count < 1000 ? String(count) : '999+',
       ),
     ];
   });
-  const clear = h(
-    'button',
+  const clear = tool(
     {
       id: 'clear-statuses',
       'data-key': 'clear',
-      class: 'soroe-tool',
+      class: s['small-tool'],
       title: t(running ? 'Can’t clear statuses while tests are running' : 'Clear all statuses'),
       'aria-label': t('Clear all statuses'),
       disabled: running,
@@ -109,7 +115,7 @@ function barButtons(app: App, counts: Partial<Record<string, number>>): HTMLElem
         if (canRunTests()) command({ action: 'clear' });
       },
     },
-    icon('clear', 16),
+    icon('clear'),
   );
   return Object.keys(counts).length > 0 ? [...filters, clear] : filters;
 }
@@ -119,25 +125,24 @@ function runAll(): HTMLElement {
   return h(
     'button',
     {
-      class: 'soroe-test-run',
+      class: s['test-run'],
       'data-key': 'run-all',
       title: t(running ? 'Running tests…' : 'Start all tests'),
       disabled: running,
       onClick: () => command({ action: 'run', triggeredBy: 'run-all' }),
     },
-    icon('play', 16),
+    icon('play'),
     t(running ? 'Running…' : 'Run tests'),
   );
 }
 
 function collapseButton(app: App): HTMLElement {
   const label = t(collapsed ? 'Expand testing module' : 'Collapse testing module');
-  return h(
-    'button',
+  return tool(
     {
       id: 'testing-module-collapse-toggle',
       'data-key': 'collapse',
-      class: `soroe-tool${collapsed ? '' : ' is-open'}`,
+      class: cx(s['small-tool'], s['collapse'], !collapsed && s['is-open']),
       title: label,
       'aria-label': label,
       'aria-expanded': String(!collapsed),
@@ -147,7 +152,7 @@ function collapseButton(app: App): HTMLElement {
         renderTestWidget(app);
       },
     },
-    icon('up', 16),
+    icon('up'),
   );
 }
 
@@ -155,32 +160,21 @@ function collapseButton(app: App): HTMLElement {
 function showError(): void {
   const { fatalError } = testState();
   if (fatalError === undefined) return;
-  const dialog = h(
-    'dialog',
-    {
-      class: 'soroe-dialog soroe-test-error',
-      'aria-label': t('Test error details'),
-      onClose: () => dialog.remove(),
-    },
-    h('h2', null, t('Test error details')),
+  const el = dialog(
+    { title: t('Test error details'), wide: true },
     // most stacks start with the message
-    h(
-      'pre',
-      { class: 'soroe-error' },
+    errorBox(
       fatalError.stack?.includes(fatalError.message) === true
         ? fatalError.stack
         : [fatalError.message, fatalError.stack].filter((text) => text !== undefined).join('\n'),
+      { class: s['test-error'] },
     ),
-    h(
-      'div',
-      { class: 'soroe-dialog-actions' },
-      h('button', { class: 'soroe-btn', onClick: () => dialog.close() }, t('Close')),
-      h(
-        'button',
+    dialogActions(
+      button({ onClick: () => el.close() }, t('Close')),
+      button(
         {
-          class: 'soroe-btn',
           onClick: () => {
-            dialog.close();
+            el.close();
             command({ action: 'run', triggeredBy: 'global' });
           },
         },
@@ -188,8 +182,7 @@ function showError(): void {
       ),
     ),
   );
-  document.body.append(dialog);
-  dialog.showModal();
+  openDialog(el);
 }
 
 export function renderTestWidget(app: App): void {
@@ -216,16 +209,16 @@ export function renderTestWidget(app: App): void {
   if (wrapper.hidden) return;
   const frame =
     fatalError !== undefined || (running && errors > 0)
-      ? 'is-negative'
+      ? s['is-negative']
       : settingsUpdated || (passed && errors + warnings === 0)
-        ? 'is-positive'
-        : '';
-  card.className = ['soroe-test-widget', running ? 'is-running' : '', frame].join(' ').trim();
+        ? s['is-positive']
+        : undefined;
+  card.className = cx(s['test-widget'], running && s['is-running'], frame) ?? '';
   details.hidden = !runnable || collapsed;
   replaceKeepingFocus(details, details.hidden ? [] : testView(app, { settingsUpdated, showError }));
   replaceKeepingFocus(bar, [
     ...(runnable ? [runAll()] : []),
-    h('span', { class: 'soroe-spacer' }),
+    h('span', { class: shell['spacer'] }),
     ...(runnable ? [collapseButton(app)] : []),
     ...barButtons(app, counts),
   ]);

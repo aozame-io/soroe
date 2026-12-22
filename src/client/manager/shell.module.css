@@ -1,0 +1,367 @@
+.app {
+  /* The sizes the user can drag; navSize.ts and managerLayout.ts set them */
+  --sidebar-w: 300px;
+  --panel-h: 280px;
+  --panel-w: 400px;
+  --toolbar-h: 40px;
+
+  position: relative;
+  display: grid;
+
+  /* As high as the window, not as the story list: the list scrolls */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--sidebar-w)) minmax(100px, 1fr);
+  height: 100%;
+  overflow: hidden;
+}
+
+.app.no-sidebar {
+  grid-template-columns: 0 1fr;
+}
+
+/* sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--soroe-bg);
+  border-right: 1px solid var(--soroe-border);
+}
+
+/* Lies over the sidebar's border; positioned against the sidebar's grid column */
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: var(--soroe-layer-sticky);
+  grid-column: 1 / 2;
+  width: 8px;
+  touch-action: none;
+  cursor: col-resize;
+  outline: 0;
+}
+
+.sidebar-resizer[hidden] {
+  display: none;
+}
+
+.sidebar-resizer::after {
+  position: absolute;
+  inset: 0 3px;
+  content: "";
+  background: var(--soroe-accent);
+  opacity: 0;
+  transition: opacity var(--soroe-motion-fast);
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+.is-resizing-sidebar .sidebar-resizer::after {
+  opacity: 1;
+}
+
+.sidebar-resizer:focus-visible::after {
+  inset: 0 2px;
+}
+
+.app.no-sidebar .sidebar-resizer {
+  right: auto;
+  left: 0;
+}
+
+/* On the edge of the window while the sidebar is hidden, where the canvas is: the panel's text starts
+   too close to the edge */
+.show-sidebar {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  z-index: var(--soroe-layer-sticky);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  padding: 0;
+  color: var(--soroe-on-accent);
+  cursor: pointer;
+  background: var(--soroe-accent);
+  border: 0;
+  border-radius: 0 var(--soroe-radius-m) var(--soroe-radius-m) 0;
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.show-sidebar:hover {
+  width: 30px;
+}
+
+.show-sidebar:focus-visible {
+  outline: 2px solid var(--soroe-text);
+  outline-offset: 2px;
+}
+
+.show-sidebar[hidden],
+.is-resizing-sidebar .show-sidebar {
+  display: none;
+}
+
+.app.is-resizing-sidebar {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* the canvas would swallow the pointer */
+.is-resizing-sidebar iframe {
+  pointer-events: none;
+}
+
+/* main */
+.main {
+  display: grid;
+  grid-template-rows: var(--toolbar-h) 1fr 5px var(--panel-h);
+  min-width: 0;
+  min-height: 0;
+  background: var(--soroe-surface);
+}
+
+.app.no-panel .main {
+  grid-template-rows: var(--toolbar-h) 1fr 0 0;
+}
+
+.app.is-page .main {
+  display: none;
+}
+
+.canvas-area {
+  position: relative;
+  display: grid;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: 0 var(--soroe-space-m);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain; /* else a swipe past the end goes back a page */
+  color: var(--soroe-bar-text);
+  scrollbar-width: none;
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.banner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--soroe-layer-raised);
+  max-height: 40vh;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  overflow: auto;
+  color: var(--soroe-danger);
+  background: var(--soroe-danger-soft);
+  border-bottom: 1px solid var(--soroe-danger);
+}
+
+.banner pre {
+  margin: var(--soroe-space-s) 0 0;
+  white-space: pre-wrap;
+}
+
+.banner[hidden] {
+  display: none;
+}
+
+.canvas {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--soroe-preview-bg);
+}
+
+.canvas.is-fixed {
+  display: grid;
+  place-items: start center;
+  padding: var(--soroe-space-xl);
+  overflow: auto;
+  background: var(--soroe-surface-hover);
+}
+
+.frame-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.canvas.is-fixed .frame-wrap {
+  background: var(--soroe-preview-bg);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--soroe-preview-bg);
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.resizer {
+  cursor: row-resize;
+  background: var(--soroe-border);
+  opacity: 0.5;
+}
+
+.resizer:hover {
+  background: var(--soroe-accent);
+  opacity: 1;
+}
+
+/* panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--soroe-border);
+}
+
+.panel-bar {
+  display: flex;
+  flex: none;
+  background: var(--soroe-bar-bg);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.panel-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 var(--soroe-space-s);
+}
+
+/* the tabs scroll when the panel is narrow; the buttons stay */
+.panel-tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.panel-body {
+  flex: 1;
+  overflow: auto;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  font-weight: var(--soroe-weight-medium);
+  color: var(--soroe-bg);
+  pointer-events: none;
+  background: var(--soroe-text);
+  border-radius: var(--soroe-radius-full);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: all var(--soroe-motion-fast);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (width <= 760px) {
+  .app,
+  .app.no-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--soroe-layer-menu);
+    width: min(86vw, 300px);
+    box-shadow: var(--soroe-shadow-m);
+  }
+
+  /* what is beside the open sidebar: a tap there closes it */
+  .app:not(.no-sidebar) .main::before {
+    position: fixed;
+    inset: 0;
+    z-index: var(--soroe-layer-sticky);
+    content: "";
+    background: var(--soroe-backdrop);
+  }
+
+  .sidebar-resizer,
+  .panel-position,
+  .app.no-sidebar .sidebar {
+    display: none;
+  }
+}
+
+/* layout states: last, so they win over the component rules above */
+.app.no-sidebar .sidebar {
+  visibility: hidden;
+}
+
+.app.no-panel .panel,
+.app.no-panel .resizer {
+  display: none;
+}
+
+/* Alt+T hides the toolbar, Alt+D moves the addon panel to the right (as in Storybook) */
+.app.no-toolbar {
+  --toolbar-h: 0px;
+}
+
+.app.no-toolbar .toolbar {
+  visibility: hidden;
+  overflow: hidden;
+}
+
+/* not in a narrow window: there is no room beside the canvas, so the panel stays below it */
+@media (width > 760px) {
+  .app.panel-right .main {
+    grid-template-rows: var(--toolbar-h) 1fr;
+    grid-template-columns: 1fr 5px var(--panel-w);
+  }
+
+  .app.panel-right.no-panel .main {
+    grid-template-columns: 1fr 0 0;
+  }
+
+  .app.panel-right .toolbar {
+    grid-column: 1 / -1;
+  }
+
+  .app.panel-right .resizer {
+    cursor: col-resize;
+  }
+
+  .app.panel-right .panel {
+    border-top: 0;
+    border-left: 1px solid var(--soroe-border);
+  }
+}
+
+/* addon pages (types.experimental_PAGE) */
+.page {
+  display: none;
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+  overflow: auto;
+  background: var(--soroe-surface);
+}
+
+.app.is-page .page {
+  display: block;
+}

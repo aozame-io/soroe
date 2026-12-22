@@ -1,8 +1,24 @@
-import { cx, h, type Child } from './dom';
+import { cx, h, type Attrs, type Child } from './dom';
 
 import s from './tabs.module.css';
 
 export type Tab<Id extends string = string> = { id: Id; title: Child };
+
+export const tabList = (attrs: Attrs, ...children: Child[]): HTMLElement =>
+  h('div', { role: 'tablist', ...attrs, class: cx(s['tabs'], attrs['class']) }, ...children);
+
+export const tab = (selected: boolean, attrs: Attrs, ...content: Child[]): HTMLButtonElement =>
+  h(
+    'button',
+    {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(selected),
+      ...attrs,
+      class: cx(s['tab'], selected && s['is-active'], attrs['class']),
+    },
+    ...content,
+  );
 
 /** A row of tabs. The view of the selected one is the caller's, with `role="tabpanel"`. */
 export function tabs<Id extends string>(o: {
@@ -13,21 +29,10 @@ export function tabs<Id extends string>(o: {
   onSelect: (id: Id) => void;
   class?: string | undefined;
 }): HTMLElement {
-  return h(
-    'div',
-    { class: cx(s['tabs'], o.class), role: 'tablist', 'aria-label': o.label },
+  return tabList(
+    { 'aria-label': o.label, class: o.class },
     o.items.map(({ id, title }) =>
-      h(
-        'button',
-        {
-          class: cx(s['tab'], id === o.selected && s['is-active']),
-          type: 'button',
-          role: 'tab',
-          'aria-selected': String(id === o.selected),
-          onClick: () => o.onSelect(id),
-        },
-        title,
-      ),
+      tab(id === o.selected, { onClick: () => o.onSelect(id) }, title),
     ),
   );
 }

@@ -40,6 +40,8 @@ import type { StatusesByStoryIdAndTypeId } from '../statusStore';
 import { ThemeProvider } from './styled';
 import { managerTheme } from './theming';
 
+import s from './compat.module.css';
+
 export { types, type API } from '../client/manager/storybookApi';
 export type { StorybookState } from '../client/manager/hooks';
 export { experimental_getStatusStore, internal_fullStatusStore } from '../client/manager/statusApi';
@@ -76,7 +78,7 @@ function mount(
   let m = mounts.get(id);
   if (m === undefined) {
     const el = document.createElement('div');
-    el.className = 'soroe-react-addon';
+    el.className = s['react-addon'] ?? '';
     el.dataset['addon'] = id;
     m = { el, root: createRoot(el) };
     mounts.set(id, m);

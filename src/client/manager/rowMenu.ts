@@ -3,11 +3,10 @@
  * editor, copy the story name, expand or collapse everything in a section, and run the tests of the
  * stories in the row. Ctrl/⌘+Shift+U opens it for the focused row, or for the selected story.
  */
-import { t } from '../i18n';
+import { h, icon, menuBody, menuItem, tool, type IconName } from '#ui';
 
-import './rowMenu.css';
+import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon, type IconName } from './dom';
 import { openInEditor } from './openInEditor';
 import { refEntryOf } from './refs';
 import { getConfig } from './registry';
@@ -19,6 +18,9 @@ import type { TestScope } from './testResults';
 import { canRunTests, onTestState } from './testState';
 import { replaceKeepingFocus, testView } from './testView';
 import { copy, sidebarBody } from './ui';
+
+import s from './rowMenu.module.css';
+import tree from './tree.module.css';
 
 type OpenedBy = 'pointer' | 'keyboard';
 type Item = { title: string; icon: IconName; run: () => void; keys?: string | undefined };
@@ -97,7 +99,7 @@ function testSection(app: App, n: TreeNode): { el: HTMLElement; stop: () => void
   const scope = testScope(n);
   if (scope === undefined) return undefined;
   const el = h('div', {
-    class: 'soroe-test-section',
+    class: s['test-section'],
     role: 'group',
     'aria-label': t('Component tests'),
   });
@@ -118,25 +120,17 @@ let close = (): void => undefined;
 function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: OpenedBy): void {
   close();
   const entries = items(app, n, isRoot, by).map((it) =>
-    h(
-      'button',
-      {
-        class: 'soroe-menu-item soroe-menu-action',
-        role: 'menuitem',
-        onClick: () => {
-          close();
-          it.run();
-        },
+    menuItem({
+      ...it,
+      onClick: () => {
+        close();
+        it.run();
       },
-      icon(it.icon, 16),
-      h('span', { class: 'soroe-menu-title' }, it.title),
-      it.keys === undefined ? null : h('kbd', null, it.keys),
-    ),
+    }),
   );
   const tests = testSection(app, n);
-  const menu = h(
-    'div',
-    { class: 'soroe-menu-body soroe-row-menu', role: 'menu', 'aria-label': t('Context menu') },
+  const menu = menuBody(
+    { class: s['row-menu'], 'aria-label': t('Context menu') },
     tests?.el,
     entries,
   );
@@ -185,17 +179,16 @@ export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLEleme
   const first = ids(n)[0];
   if (!config.dev || (first !== undefined && refEntryOf(first) !== undefined)) return null;
   if (items(app, n, isRoot, 'pointer').length === 0 && testScope(n) === undefined) return null;
-  const button = h(
-    'button',
+  const button = tool(
     {
-      class: 'soroe-tool soroe-row-menu-button',
+      class: tree['row-menu-button'],
       title: t('Open context menu'),
       'aria-label': t('Open context menu'),
       'aria-haspopup': 'menu',
       'aria-expanded': 'false',
       onClick: () => openers.get(button)?.('pointer'),
     },
-    icon('ellipsis', 16),
+    icon('ellipsis'),
   );
   openers.set(button, (by) => open(app, n, isRoot, button, by));
   return button;
@@ -203,8 +196,10 @@ export function rowMenuButton(app: App, n: TreeNode, isRoot: boolean): HTMLEleme
 
 /** Opens the menu of the focused row, or of the selected story. */
 export function openRowMenu(): void {
-  const focused = document.activeElement?.closest<HTMLElement>('.soroe-sidebar-body .soroe-node');
-  const row = focused ?? sidebarBody.querySelector<HTMLElement>('.is-selected');
-  const button = row?.parentElement?.querySelector<HTMLElement>(':scope > .soroe-row-menu-button');
+  const focused = document.activeElement?.closest<HTMLElement>(`.${tree['node']}`);
+  const row = focused ?? sidebarBody.querySelector<HTMLElement>(`.${tree['is-selected']}`);
+  const button = row?.parentElement?.querySelector<HTMLElement>(
+    `:scope > .${tree['row-menu-button']}`,
+  );
   if (button instanceof HTMLElement) openers.get(button)?.('keyboard');
 }

@@ -3,8 +3,9 @@
  * the new keys, leave the field to save. Backspace restores the default; a binding another command
  * already has is refused.
  */
+import { button, cx, h, toggleClass } from '#ui';
+
 import { t } from '../i18n';
-import { h } from './dom';
 import { registry } from './registry';
 import type { KeyCollection } from './shortcut';
 import {
@@ -19,15 +20,17 @@ import {
   shortcutLabels,
 } from './shortcuts';
 
+import s from './settings.module.css';
+
 type Command = { id: string; label: string; defaults?: KeyCollection | undefined };
 
 /** Core commands, then the shortcuts addons registered with `api.setAddonShortcut`. */
 function commands(): Command[] {
   const core = Object.entries(shortcutLabels()).map(([id, label]) => ({ id, label }));
-  const addons = [...registry().shortcuts.values()].map((s) => ({
-    id: s.id,
-    label: s.label,
-    defaults: s.keys,
+  const addons = [...registry().shortcuts.values()].map(({ id, label, keys }) => ({
+    id,
+    label,
+    defaults: keys,
   }));
   return [...core, ...addons];
 }
@@ -36,9 +39,9 @@ function row(command: Command, all: Command[]): HTMLElement {
   const fixed = FIXED_SHORTCUTS.has(command.id);
   const current = (): KeyCollection => keysOf(command.id, command.defaults);
   let pending: KeyCollection | undefined;
-  const mark = h('span', { class: 'soroe-shortcut-mark', 'aria-hidden': 'true' });
+  const mark = h('span', { class: s['shortcut-mark'], 'aria-hidden': 'true' });
   const input = h('input', {
-    class: 'soroe-shortcut-input',
+    class: s['shortcut-input'],
     'aria-label': command.label,
     'aria-disabled': fixed ? 'true' : null,
     title: fixed ? t('This shortcut cannot be changed.') : null,
@@ -48,7 +51,7 @@ function row(command: Command, all: Command[]): HTMLElement {
     readonly: true,
   });
   const show = (state: 'valid' | 'error' | ''): void => {
-    input.classList.toggle('is-error', state === 'error');
+    toggleClass(input, s['is-error'], state === 'error');
     input.setAttribute('aria-invalid', String(state === 'error'));
     mark.textContent = state === 'valid' ? '✓' : '';
   };
@@ -89,30 +92,28 @@ function row(command: Command, all: Command[]): HTMLElement {
       show(saved ? 'valid' : '');
     });
   }
-  return h('div', { class: 'soroe-shortcut-row' }, h('span', null, command.label), input, mark);
+  return h('div', { class: s['shortcut-row'] }, h('span', null, command.label), input, mark);
 }
 
 export function renderShortcutsPage(): Node {
-  const root = h('div', { class: 'soroe-shortcuts' });
+  const root = h('div', { class: s['shortcuts'] });
   const render = (): void => {
     const all = commands();
     root.replaceChildren(
       h('h1', null, t('Keyboard shortcuts')),
       h(
         'div',
-        { class: 'soroe-shortcut-grid' },
+        { class: s['shortcut-grid'] },
         h(
           'div',
-          { class: 'soroe-shortcut-row soroe-shortcut-head' },
+          { class: cx(s['shortcut-row'], s['shortcut-head']) },
           h('span', null, t('Commands')),
           h('span', null, t('Shortcut')),
         ),
         all.map((c) => row(c, all)),
       ),
-      h(
-        'button',
+      button(
         {
-          class: 'soroe-btn',
           id: 'restoreDefaultsHotkeys',
           onClick: () => {
             restoreAllShortcuts();

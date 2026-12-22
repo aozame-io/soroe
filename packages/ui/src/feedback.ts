@@ -14,9 +14,9 @@ export const muted = (...children: Child[]): HTMLElement =>
 export function errorBox(
   message: Child,
   o: { alert?: boolean; hidden?: boolean; class?: string | undefined } = {},
-): HTMLElement {
+): HTMLPreElement {
   return h(
-    'div',
+    'pre',
     { class: cx(s['error'], o.class), role: o.alert === true ? 'alert' : null, hidden: o.hidden },
     message,
   );

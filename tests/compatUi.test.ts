@@ -49,7 +49,7 @@ describe('storybook/internal/components and storybook/theming stand-ins (happy-d
     expect(html).toContain('aria-pressed="true"');
     expect(html).not.toContain('hidden');
     expect(html).toContain('<a href="#a" role="menuitem" class="soroe-menu-item">A</a>');
-    expect(html).toContain('class="soroe-menu-item is-active"');
+    expect(html).toContain('aria-current="true"');
     expect(html).toContain('class="soroe-tab is-active"');
 
     const { createRoot } = await import('react-dom/client');

@@ -1,4 +1,6 @@
 /** Backgrounds (with grid), outline and viewport tools, in Storybook 9's globals shapes. */
+import { h, toolButton, toolField, valueOf } from '#ui';
+
 import {
   backgroundGlobal,
   backgroundOptions,
@@ -12,9 +14,9 @@ import {
 import { t } from '../i18n';
 import { VISION_FILTERS } from '../visionFilters';
 import type { App } from './app';
-import { h, valueOf } from './dom';
 import { globalOf, state } from './state';
-import { toolButton } from './widgets';
+
+import s from './tools.module.css';
 
 type Item = HTMLElement | null;
 
@@ -29,13 +31,9 @@ export function backgroundTools(app: App): Item[] {
   };
   const swatch =
     current.value === undefined ? 'transparent' : (options[current.value]?.value ?? 'transparent');
-  const picker = h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
-    },
-    h('span', { class: 'soroe-swatch-dot', style: `background:${swatch}` }),
+  const picker = toolField(
+    locked ? t('Set by this story (globals)') : t('Change the background of the preview'),
+    h('span', { class: s['swatch-dot'], style: `background:${swatch}` }),
     h(
       'select',
       {
@@ -98,12 +96,8 @@ export function viewportTools(app: App): Item[] {
   const set = (patch: { value?: string | undefined; isRotated?: boolean }): void => {
     app.setGlobals({ viewport: { ...current, ...patch } });
   };
-  const select = h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Set by this story (globals)') : t('Change the size of the preview'),
-    },
+  const select = toolField(
+    locked ? t('Set by this story (globals)') : t('Change the size of the preview'),
     h(
       'select',
       {
@@ -141,12 +135,8 @@ export function viewportTools(app: App): Item[] {
 export function visionTool(app: App): HTMLElement {
   const { value, locked } = globalOf('vision');
   const current = typeof value === 'string' ? value : undefined;
-  return h(
-    'label',
-    {
-      class: 'soroe-select',
-      title: locked ? t('Vision filter set by story globals') : t('Change vision filter'),
-    },
+  return toolField(
+    locked ? t('Vision filter set by story globals') : t('Change vision filter'),
     h(
       'select',
       {

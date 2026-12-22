@@ -215,13 +215,13 @@ test('a crash opens the widget and shows its error', async () => {
   expect(text('.soroe-test-live')).toBe('Test run crashed.');
   expect(text('.soroe-test-title')).toBe('Component tests did not complete');
   control('error').click();
-  expect(text('.soroe-test-error pre')).toBe('no Chrome\nat x');
-  const [close, rerun] = $$('.soroe-test-error button');
+  expect(text('.soroe-test-error')).toBe('no Chrome\nat x');
+  const [close, rerun] = $$('.soroe-dialog button');
   rerun?.click();
   expect(sent()).toEqual([{ type: 'tests', action: 'run', triggeredBy: 'global' }]);
   close?.click();
   await flush();
-  expect($$('.soroe-test-error')).toEqual([]);
+  expect($$('.soroe-dialog')).toEqual([]);
   await show({});
 });
 

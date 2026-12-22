@@ -4,16 +4,18 @@
  * it gets a bar to go back and step through the others. A newer review waits until the person
  * takes it; one made before files changed is marked stale.
  */
-import './review.css';
+import { button, h, icon, toggleClass, tool } from '#ui';
+
 import { isRecord } from '../../guards';
 import { t } from '../i18n';
 import type { App } from './app';
-import { h, icon } from './dom';
 import { addPage, showPage } from './pages';
 import { renderReviewPage, type ReviewView } from './reviewPage';
 import { config, state } from './state';
 import { canvas, notify, sidebarHead } from './ui';
 import { syncUrl } from './url';
+
+import s from './review.module.css';
 
 const REVIEW_PATH = '/review/';
 const ENDPOINT = '__soroe/review';
@@ -47,15 +49,15 @@ function slots(): { storyId: string; collection: number }[] {
 const entryButton = h(
   'button',
   {
-    class: 'soroe-review-entry',
+    class: s['review-entry'],
     hidden: true,
   },
-  icon('eye', 16),
+  icon('eye'),
   h('span'),
 );
 sidebarHead.after(entryButton);
 
-const bar = h('div', { class: 'soroe-review-bar', role: 'toolbar', hidden: true });
+const bar = h('div', { class: s['review-bar'], role: 'toolbar', hidden: true });
 // floats over the canvas so the toolbar and the canvas keep their place in the grid
 canvas.after(bar);
 
@@ -92,48 +94,44 @@ function renderBar(app: App): void {
   const index = slot;
   const entry = state.index.entries[at.storyId];
   const step = (by: number, label: string, iconName: 'back' | 'chevron') =>
-    h(
-      'button',
+    tool(
       {
-        class: 'soroe-tool',
         title: label,
         'aria-label': label,
         disabled: all[index + by] === undefined,
         onClick: () => openSlot(app, index + by),
       },
-      icon(iconName),
+      icon(iconName, 'l'),
     );
   bar.replaceChildren(
     h(
       'button',
-      { class: 'soroe-review-back', onClick: () => openReview(app) },
-      icon('back'),
+      { class: s['review-back'], onClick: () => openReview(app) },
+      icon('back', 'l'),
       t('Back to review'),
     ),
     h(
       'span',
-      { class: 'soroe-review-bar-title' },
+      { class: s['review-bar-title'] },
       entry === undefined ? at.storyId : `${entry.title.split('/').at(-1) ?? ''} / ${entry.name}`,
     ),
     h(
       'span',
-      { class: 'soroe-review-progress', role: 'status', 'aria-label': t('Review progress') },
+      { class: s['review-progress'], role: 'status', 'aria-label': t('Review progress') },
       t('{i} of {n}', { i: index + 1, n: all.length }),
       h(
         'span',
-        { class: 'soroe-review-progress-track' },
+        { class: s['review-progress-track'] },
         h('span', {
-          class: 'soroe-review-progress-fill',
+          class: s['review-progress-fill'],
           style: `width: ${String(((index + 1) / all.length) * 100)}%`,
         }),
       ),
     ),
     step(-1, t('Previous story'), 'back'),
     step(1, t('Next story'), 'chevron'),
-    h(
-      'button',
+    button(
       {
-        class: 'soroe-tool soroe-review-exit',
         onClick: () => {
           slot = undefined;
           renderBar(app);
@@ -150,7 +148,7 @@ let appRef: App | undefined;
 export function renderReviewChrome(app: App): void {
   const count = slots().length;
   entryButton.hidden = review.current === null && review.pending === null;
-  entryButton.classList.toggle('is-active', state.page === REVIEW_PATH);
+  toggleClass(entryButton, s['is-active'], state.page === REVIEW_PATH);
   entryButton.lastElementChild?.replaceChildren(
     count > 0 ? `${t('Review')} · ${String(count)}` : t('Review'),
   );

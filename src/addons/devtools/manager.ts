@@ -1,6 +1,18 @@
 /**
  * DevTools addon (manager): the Inspect button (`I`), the Rendering menu and the Console panel.
  */
+import {
+  badge,
+  button,
+  empty,
+  log,
+  logText,
+  menuField,
+  muted,
+  panelHead,
+  setToolActive,
+} from '#ui';
+
 import { t } from '../../client/i18n';
 import type { MessageKey } from '../../client/locales/ja';
 import { STORY_CHANGED } from '../../coreEvents';
@@ -51,10 +63,8 @@ function choice(
   options: readonly [value: string | number | null, title: string][],
   onPick: (value: unknown) => void,
 ): HTMLElement {
-  return h(
-    'label',
-    { class: 'soroe-menu-item' },
-    h('span', { style: 'flex: 1' }, label),
+  return menuField(
+    label,
     h(
       'select',
       {
@@ -140,7 +150,8 @@ function RenderingTool(): HTMLElement {
     ),
   });
   const active = Object.keys(current).length > 0;
-  menu.querySelector('summary')?.classList.toggle('is-active', active);
+  const summary = menu.querySelector('summary');
+  if (summary !== null) setToolActive(summary, active);
   if (menu instanceof HTMLDetailsElement && !disabled) keepOpen(menu);
   return menu;
 }
@@ -165,41 +176,32 @@ export function appendMessages(
 }
 
 const COLORS: Partial<Record<ConsoleMessage['level'], string>> = {
-  error: 'var(--danger)',
-  warn: 'var(--warn)',
-  debug: 'var(--muted)',
+  error: 'var(--soroe-danger)',
+  warn: 'var(--soroe-warning)',
+  debug: 'var(--soroe-text-muted)',
 };
 
 function ConsolePanel(api: API): HTMLElement {
   const lines = linesOf(api);
-  if (lines.length === 0)
-    return h(
-      'div',
-      { class: 'soroe-empty' },
-      t('What the story writes to the console is shown here.'),
-    );
+  if (lines.length === 0) return empty(t('What the story writes to the console is shown here.'));
   const clear = (): void => {
     void api.setAddonState(ADDON_ID, []);
   };
   return h(
     'div',
-    { class: 'soroe-actions' },
-    h(
-      'div',
-      { class: 'soroe-actions-head' },
-      h('span', { class: 'soroe-muted' }, t('{n} messages', { n: lines.length })),
-      h('button', { class: 'soroe-btn', onClick: clear }, icon('clear', 16), t('Clear')),
+    null,
+    panelHead(
+      muted(t('{n} messages', { n: lines.length })),
+      button({ onClick: clear }, icon('clear'), t('Clear')),
     ),
-    h(
-      'ol',
-      { class: 'soroe-action-list' },
+    log(
       lines.map(({ level, text, count }) =>
         h(
           'li',
           { 'data-level': level, style: `color: ${COLORS[level] ?? 'inherit'}` },
           h('span', { style: 'min-width: 40px' }, level),
-          h('span', { class: 'soroe-action-args' }, text),
-          count > 1 ? h('span', { class: 'soroe-badge' }, `×${String(count)}`) : null,
+          logText(text),
+          count > 1 ? badge(`×${String(count)}`) : null,
         ),
       ),
     ),

@@ -1,5 +1,6 @@
 /** The badge element of the sidebar, the toolbar and MDX pages, and what its `tooltip` opens. */
-import { h } from '../../client/manager/dom';
+import { h } from '#ui/dom';
+
 import {
   type Badge,
   type BadgeContext,
@@ -17,8 +18,8 @@ const TOOLTIP_STYLE = styleText({
   padding: '8px 12px',
   border: '1px solid #8884',
   borderRadius: 6,
-  background: 'var(--surface, Canvas)',
-  color: 'var(--text, CanvasText)',
+  background: 'var(--soroe-surface, Canvas)',
+  color: 'var(--soroe-text, CanvasText)',
   boxShadow: '0 2px 10px #0003',
   font: '14px/1.5 system-ui, sans-serif',
   textAlign: 'start',
@@ -48,7 +49,7 @@ function message({ title, desc, links: given = [] }: BadgeTooltipMessage): (HTML
           { style: 'display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px' },
           links.map((link) => {
             const onClick = (): void => link.onClick?.();
-            const style = 'color:var(--accent, LinkText);font:inherit';
+            const style = 'color:var(--soroe-accent, LinkText);font:inherit';
             // Without an address it is a button; the message stays open, as after a link
             return link.href === undefined
               ? h(
@@ -118,8 +119,8 @@ export function renderBadge(badge: Badge, context: BadgeContext, compact = false
     fontWeight: 700,
     borderRadius: '3em',
     padding: context === 'sidebar' ? '3px 8px' : '4px 12px',
-    backgroundColor: 'var(--surface-2, #ecf4f9)',
-    color: 'var(--text, #2e3438)',
+    backgroundColor: 'var(--soroe-surface-hover, #ecf4f9)',
+    color: 'var(--soroe-text, #2e3438)',
     whiteSpace: 'nowrap',
     ...(isButton ? { cursor: 'help' } : {}),
   };

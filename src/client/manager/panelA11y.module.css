@@ -1,0 +1,57 @@
+.a11y-list details summary {
+  margin-top: var(--soroe-space-s);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+}
+
+.a11y-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.a11y-list > li {
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.a11y-list > li.is-selected {
+  background: var(--soroe-accent-soft);
+  box-shadow: inset 3px 0 0 var(--soroe-accent);
+}
+
+.a11y-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-m);
+  align-items: baseline;
+}
+
+.a11y-head a {
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-accent);
+}
+
+.a11y-nodes {
+  padding: 0;
+  margin: var(--soroe-space-m) 0 0;
+  list-style: none;
+}
+
+.a11y-nodes li {
+  padding: var(--soroe-space-xs) 0;
+  font-family: var(--soroe-font-mono);
+  font-size: var(--soroe-text-s);
+}
+
+.jump {
+  margin-left: var(--soroe-space-m);
+  font-family: inherit;
+}
+
+.a11y-nodes pre {
+  margin: var(--soroe-space-2xs) 0 0;
+  color: var(--soroe-text-muted);
+  white-space: pre-wrap;
+}

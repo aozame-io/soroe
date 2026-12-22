@@ -27,7 +27,7 @@
   --soroe-space-3xl: 32px;
   --soroe-icon-s: 14px;
   --soroe-icon-m: 16px;
-  --soroe-icon-l: 20px;
+  --soroe-icon-l: 18px;
   --soroe-control-s: 24px;
   --soroe-control-m: 28px;
   --soroe-control-l: 32px;
@@ -41,6 +41,7 @@
   --soroe-layer-popup: 40;
   --soroe-motion-fast: 0.15s;
   --soroe-motion-slow: 0.25s;
+  --soroe-motion-loop: 1.5s;
   --soroe-font:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --soroe-font-mono: ui-monospace, "SFMono-Regular", menlo, consolas, monospace;
@@ -85,8 +86,6 @@
   --soroe-shadow-s: 0 1px 2px rgb(0 0 0 / 20%);
   --soroe-shadow-m: 0 6px 24px rgb(0 0 0 / 12%);
   --soroe-backdrop: rgb(0 0 0 / 40%);
-
-  color-scheme: light;
 }
 
 [data-soroe-theme="dark"] {
@@ -123,6 +122,4 @@
   --soroe-code-tag: var(--soroe-base-red-300);
   --soroe-code-attr: var(--soroe-base-blue-300);
   --soroe-shadow-m: 0 6px 24px rgb(0 0 0 / 40%);
-
-  color-scheme: dark;
 }

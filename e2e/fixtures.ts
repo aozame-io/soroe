@@ -8,6 +8,7 @@
 import { test as base, expect, type FrameLocator, type Locator, type Page } from '@playwright/test';
 
 import { isRecord } from '../src/guards';
+import { part } from './part';
 import { urlOf, type Catalog, type Mode } from './servers';
 
 export { expect } from '@playwright/test';
@@ -42,7 +43,7 @@ export class CatalogPage {
 
   /** サイドバーのストーリー・docs の行。 */
   sidebarItem(id: string): Locator {
-    return this.page.locator(`.soroe-sidebar [data-id="${id}"]`);
+    return this.page.locator(`${part('sidebar')} [data-id="${id}"]`);
   }
 
   /** サイドバーからストーリーを開き、描画を待つ。閉じているグループ・コンポーネントは開いてからたどる。 */
@@ -65,15 +66,15 @@ export class CatalogPage {
   }
 
   /** 枝を 1 段ずつ開く。上の段が開くまで下の段は DOM に無いので、順番に待つ。 */
-  private async expandPath(level: Locator, [part, ...rest]: string[]): Promise<void> {
-    if (part === undefined) return;
+  private async expandPath(level: Locator, [name, ...rest]: string[]): Promise<void> {
+    if (name === undefined) return;
     const branch = level.locator(':scope > li[role="treeitem"]').filter({
-      has: this.page.locator(':scope > .soroe-row > .soroe-node', {
-        hasText: new RegExp(`^${part}$`, 'u'),
+      has: this.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
+        hasText: new RegExp(`^${name}$`, 'u'),
       }),
     });
     if ((await branch.getAttribute('aria-expanded')) === 'false') {
-      await branch.locator(':scope > .soroe-row > .soroe-node').click();
+      await branch.locator(`:scope > ${part('row')} > ${part('node')}`).click();
     }
     await this.expandPath(branch.locator(':scope > ul'), rest);
   }
@@ -83,7 +84,7 @@ export class CatalogPage {
   }
 
   preview(): FrameLocator {
-    return this.page.frameLocator('iframe.soroe-iframe');
+    return this.page.frameLocator('#storybook-preview-iframe');
   }
 
   /** preview の中のストーリーの根。 */
@@ -100,7 +101,7 @@ export class CatalogPage {
   }
 
   iframe(): Locator {
-    return this.page.locator('iframe.soroe-iframe');
+    return this.page.locator('#storybook-preview-iframe');
   }
 
   toolbar(): Locator {
@@ -125,7 +126,7 @@ export class CatalogPage {
   }
 
   panelContent(): Locator {
-    return this.page.locator('.soroe-panel-body');
+    return this.page.locator(part('panel-body'));
   }
 
   /** Controls の 1 行（引数の名前で探す）。 */

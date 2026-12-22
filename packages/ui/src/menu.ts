@@ -1,5 +1,5 @@
-import { checkedOf, cx, h, type Child } from './dom';
-import { icon } from './icons';
+import { checkedOf, cx, h, type Attrs, type Child } from './dom';
+import { icon, type IconRef } from './icons';
 import { kbd } from './kbd';
 
 import s from './menu.module.css';
@@ -8,22 +8,19 @@ import s from './menu.module.css';
  * The box of a popup menu. Whoever opens it places it and sets `hidden`. A box of checkboxes
  * (`menuCheckbox`) is a labelled `group`: a `menu` may only hold menu items.
  */
-export function menuBody(
-  o: { role?: 'menu' | 'group'; label?: string | undefined; class?: string | undefined } = {},
-  ...children: Child[]
-): HTMLElement {
-  return h(
-    'div',
-    { class: cx(s['menu-body'], o.class), role: o.role ?? 'menu', 'aria-label': o.label },
-    ...children,
-  );
-}
+export const menuBody = (attrs: Attrs = {}, ...children: Child[]): HTMLElement =>
+  h('div', { role: 'menu', ...attrs, class: cx(s['menu-body'], attrs['class']) }, ...children);
 
-/** One action of a menu. With `checked` it is a toggle and shows a check mark. */
+/** What a menu opens from: the button and the `menuBody`, which is placed below it. */
+export const menuAnchor = (attrs: Attrs, ...children: Child[]): HTMLElement =>
+  h('div', { ...attrs, class: cx(s['menu'], attrs['class']) }, ...children);
+
+/** One action of a menu: a toggle with a check mark when it has `checked`, or with an icon of its own. */
 export function menuItem(o: {
   title: string;
   onClick: () => void;
   checked?: boolean | undefined;
+  icon?: IconRef | undefined;
   /** The shortcut, already formatted for the platform. */
   keys?: string | undefined;
 }): HTMLButtonElement {
@@ -37,7 +34,9 @@ export function menuItem(o: {
       'aria-checked': toggle ? String(o.checked) : null,
       onClick: o.onClick,
     },
-    h('span', { class: s['menu-check'] }, o.checked === true ? icon('check', 's') : null),
+    o.icon === undefined
+      ? h('span', { class: s['menu-check'] }, o.checked === true ? icon('check') : null)
+      : icon(o.icon),
     h('span', { class: s['menu-title'] }, o.title),
     o.keys === undefined ? null : kbd(o.keys),
   );
@@ -59,6 +58,10 @@ export function menuCheckbox(o: {
     o.title,
   );
 }
+
+/** A menu item that holds a field, such as a `<select>`, with its label before it. */
+export const menuField = (label: string, field: Child): HTMLElement =>
+  h('label', { class: s['menu-item'] }, h('span', { class: s['menu-title'] }, label), field);
 
 /** `<details>` as a menu: `summary` opens it, a click elsewhere closes it. */
 export function menuDetails(summary: HTMLElement, body: HTMLElement): HTMLDetailsElement {

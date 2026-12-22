@@ -2,10 +2,11 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures';
+import { part } from './part';
 import { urlOf } from './servers';
 
 async function sidebarWidth(page: Page): Promise<number> {
-  const box = await page.locator('.soroe-sidebar').boundingBox();
+  const box = await page.locator(part('sidebar')).boundingBox();
   return Math.round(box?.width ?? 0);
 }
 
@@ -36,15 +37,15 @@ test.describe('sidebar width', () => {
   test('should hide at the window edge and come back', async ({ catalog }) => {
     const { page } = catalog;
     await drag(page, await sidebarWidth(page), 5);
-    await expect(page.locator('.soroe-sidebar')).toBeHidden();
+    await expect(page.locator(part('sidebar'))).toBeHidden();
     await drag(page, 2, 300);
-    await expect(page.locator('.soroe-sidebar')).toBeVisible();
+    await expect(page.locator(part('sidebar'))).toBeVisible();
     expect(await sidebarWidth(page)).toBe(300);
   });
 
   test('should offer a button to show the hidden sidebar, on every page', async ({ catalog }) => {
     const { page } = catalog;
-    const sidebar = page.locator('.soroe-sidebar');
+    const sidebar = page.locator(part('sidebar'));
     const show = page.getByRole('button', { name: /^Show sidebar/u });
     await expect(show).toBeHidden();
     await page.locator('body').press('Alt+t'); // no toolbar
@@ -94,13 +95,13 @@ test.describe('sidebar scrolling', () => {
     catalog,
   }) => {
     const { page } = catalog;
-    const sidebar = page.locator('.soroe-sidebar');
+    const sidebar = page.locator(part('sidebar'));
     await catalog.open('react', 'path=/story/components-button--primary');
     await page.setViewportSize({ width: 600, height: 500 });
     await expect(sidebar).toBeHidden();
-    const main = await page.locator('.soroe-main').boundingBox();
+    const main = await page.locator(part('main')).boundingBox();
     expect(main?.width).toBe(600);
-    const toggle = page.locator('.soroe-toolbar button').first();
+    const toggle = page.locator(`${part('toolbar')} button`).first();
     await toggle.click();
     await expect(sidebar).toBeVisible();
     await page.mouse.click(560, 300);
@@ -119,9 +120,9 @@ test.describe('sidebar scrolling', () => {
     // The elastic scrolling itself only exists on macOS and iOS: check what turns it off
     await expect(page.locator('html')).toHaveCSS('overscroll-behavior-y', 'none');
     await expect(page.locator('body')).toHaveCSS('position', 'fixed');
-    await page.locator('.soroe-sidebar').hover();
+    await page.locator(part('sidebar')).hover();
     await page.mouse.wheel(0, 5000);
-    const sidebar = await page.locator('.soroe-sidebar').boundingBox();
+    const sidebar = await page.locator(part('sidebar')).boundingBox();
     expect(sidebar?.y).toBe(0);
   });
 
@@ -130,7 +131,7 @@ test.describe('sidebar scrolling', () => {
     await page.setViewportSize({ width: 1280, height: 320 });
     await page.goto(`${urlOf('react', catalog.mode)}/?path=/story/components-button--primary`);
     await page.getByRole('button', { name: 'Settings' }).click();
-    const last = page.locator('.soroe-sidebar-menu').getByRole('menuitem').last();
+    const last = page.locator(part('sidebar-menu')).getByRole('menuitem').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });
   });

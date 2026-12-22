@@ -22,7 +22,8 @@
   outline-offset: -2px;
 }
 
-.tool.is-active {
+.tool.is-active,
+.tool[aria-pressed="true"] {
   color: var(--soroe-bar-selected);
   background: var(--soroe-accent-soft);
 }
@@ -32,6 +33,14 @@
   cursor: default;
   background: none;
   opacity: 0.5;
+}
+
+/* A toolbar scrolls sideways, which would clip the menu: fixed, at the place it would have there */
+.popup {
+  position: fixed;
+  top: auto;
+  left: auto;
+  margin-top: var(--soroe-space-xs);
 }
 
 .sep {

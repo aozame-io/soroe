@@ -1,5 +1,6 @@
 /** manager の画面（サイドバー・検索・ナビゲーション・レイアウトの切り替え・キーボード操作）。 */
 import { expect, test } from './fixtures';
+import { part } from './part';
 
 test.describe('manager', () => {
   test.beforeEach(async ({ catalog }) => {
@@ -26,21 +27,23 @@ test.describe('manager', () => {
 
     test('orders entries by storySort', async ({ catalog }) => {
       const top = catalog.page.locator(
-        '.soroe-tree > li > .soroe-row > .soroe-node > span:last-child',
+        `${part('tree')} > li > ${part('row')} > ${part('node')} > span:last-child`,
       );
       // `*` keeps the file order (method "configure"): Patterns (src/) before Guides (docs/)
       await expect(top).toHaveText(['Introduction', 'Components', 'Patterns', 'Guides']);
       const components = catalog.page.locator(
-        '.soroe-tree > li:nth-child(2) > ul > li > .soroe-row > .soroe-node > span:last-child',
+        `${part('tree')} > li:nth-child(2) > ul > li > ${part('row')} > ${part('node')} > span:last-child`,
       );
       await expect(components.first()).toHaveText('Button');
     });
 
     test('collapses and expands a component', async ({ catalog }) => {
       const badge = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .soroe-row > .soroe-node', { hasText: /^Badge$/u }),
+        has: catalog.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
+          hasText: /^Badge$/u,
+        }),
       });
-      const toggle = badge.locator(':scope > .soroe-row > .soroe-node');
+      const toggle = badge.locator(`:scope > ${part('row')} > ${part('node')}`);
       await expect(badge).toHaveAttribute('aria-expanded', 'false');
       await toggle.click();
       await expect(badge).toHaveAttribute('aria-expanded', 'true');
@@ -51,9 +54,11 @@ test.describe('manager', () => {
 
     test('collapses the component that holds the selected story', async ({ catalog }) => {
       const button = catalog.page.getByRole('treeitem').filter({
-        has: catalog.page.locator(':scope > .soroe-row > .soroe-node', { hasText: /^Button$/u }),
+        has: catalog.page.locator(`:scope > ${part('row')} > ${part('node')}`, {
+          hasText: /^Button$/u,
+        }),
       });
-      await button.locator(':scope > .soroe-row > .soroe-node').click();
+      await button.locator(`:scope > ${part('row')} > ${part('node')}`).click();
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
       await expect(catalog.previewRoot().getByRole('button', { name: 'Button' })).toBeVisible();
@@ -69,8 +74,8 @@ test.describe('manager', () => {
 
     test('shows an empty state when nothing matches', async ({ catalog }) => {
       await catalog.search().fill('no-such-story-xyz');
-      await expect(catalog.page.locator('.soroe-sidebar a[data-id]')).toHaveCount(0);
-      await expect(catalog.page.locator('.soroe-sidebar .soroe-empty')).toHaveText(
+      await expect(catalog.page.locator(`${part('sidebar')} a[data-id]`)).toHaveCount(0);
+      await expect(catalog.page.locator(`${part('sidebar')} ${part('empty')}`)).toHaveText(
         'No stories match your search.',
       );
     });
@@ -83,8 +88,8 @@ test.describe('manager', () => {
       // the story's play function types into the preview; let it finish, or it takes the focus
       // from the search box between the fill and the Escape below
       await expect(
-        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator('.soroe-dot'),
-      ).toHaveClass(/is-passed/u);
+        catalog.page.getByRole('tab', { name: /^Interactions/u }).locator(part('dot')),
+      ).toHaveClass(/is-success/u);
       await catalog.search().fill('login');
       await catalog.search().press('Escape');
       await expect(catalog.search()).toHaveValue('');
@@ -119,7 +124,7 @@ test.describe('manager', () => {
 
   test.describe('layout', () => {
     test('toggles the sidebar from the toolbar and with Alt+S', async ({ catalog }) => {
-      const sidebar = catalog.page.locator('.soroe-sidebar');
+      const sidebar = catalog.page.locator(part('sidebar'));
       await catalog.tool('Toggle sidebar').click();
       await expect(sidebar).toBeHidden();
       await catalog.page.locator('body').press('Alt+s');
@@ -136,8 +141,8 @@ test.describe('manager', () => {
 
     test('moves the addon panel to the right and back with its button', async ({ catalog }) => {
       const { page } = catalog;
-      const panel = page.locator('.soroe-panel');
-      const canvas = page.locator('.soroe-canvas-area');
+      const panel = page.locator(part('panel'));
+      const canvas = page.locator(part('canvas-area'));
       await page.getByRole('button', { name: /^Move addon panel to right/u }).click();
       const back = page.getByRole('button', { name: /^Move addon panel to bottom/u });
       await expect(back).toBeFocused();
@@ -168,18 +173,18 @@ test.describe('manager', () => {
 
     test('toggles fullscreen with Alt+F', async ({ catalog }) => {
       await catalog.page.locator('body').press('Alt+f');
-      await expect(catalog.page.locator('.soroe-sidebar')).toBeHidden();
+      await expect(catalog.page.locator(part('sidebar'))).toBeHidden();
       await expect(catalog.page.getByRole('region', { name: 'Addons' })).toBeHidden();
       await catalog.page.locator('body').press('Alt+f');
-      await expect(catalog.page.locator('.soroe-sidebar')).toBeVisible();
+      await expect(catalog.page.locator(part('sidebar'))).toBeVisible();
     });
 
     test('follows the system color scheme', async ({ catalog }) => {
       const html = catalog.page.locator('html');
       await catalog.page.emulateMedia({ colorScheme: 'dark' });
-      await expect(html).toHaveAttribute('data-theme', 'dark');
+      await expect(html).toHaveAttribute('data-soroe-theme', 'dark');
       await catalog.page.emulateMedia({ colorScheme: 'light' });
-      await expect(html).toHaveAttribute('data-theme', 'light');
+      await expect(html).toHaveAttribute('data-soroe-theme', 'light');
     });
 
     test('keeps the layout after a reload', async ({ catalog }) => {
