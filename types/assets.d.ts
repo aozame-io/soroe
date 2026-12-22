@@ -7,3 +7,21 @@ declare module '*.module.css' {
 
 // CSS などの副作用 import に型を付ける（noUncheckedSideEffectImports で落ちないように）
 declare module '*.css';
+
+// 書体のファイル。中身は URL（bun test ではファイルのパス）
+declare module '*.woff2' {
+  const url: string;
+  export default url;
+}
+
+// 型が付いていないパッケージ（site/japaneseFont.ts が使う分だけ）
+declare module 'subset-font' {
+  export default function subsetFont(
+    font: Buffer,
+    text: string,
+    options: {
+      targetFormat: 'woff2';
+      variationAxes?: Record<string, { min: number; max: number }>;
+    },
+  ): Promise<Buffer<ArrayBuffer>>;
+}

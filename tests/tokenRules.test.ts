@@ -11,7 +11,12 @@ async function reported(css: string, codeFilename = '/x/a.module.css'): Promise<
     codeFilename,
     config: {
       plugins: tokenRules,
-      rules: { 'soroe/token-values': true, 'soroe/known-tokens': true, 'soroe/modules-only': true },
+      rules: {
+        'soroe/token-values': true,
+        'soroe/known-tokens': true,
+        'soroe/modules-only': true,
+        'soroe/both-directions': true,
+      },
     },
   });
   return results.flatMap(({ warnings }) => warnings.map(({ rule }) => rule));
@@ -69,4 +74,21 @@ describe('design system rules for Stylelint', () => {
     expect(await reported('.a { top: 0 }', '/x/a.css')).toEqual(['soroe/modules-only']);
     expect(await reported(':global(.a) { top: 0 }')).toEqual(['soroe/modules-only']);
   });
+
+  test.each([
+    'margin-left: 0',
+    'border-right: 0',
+    'left: 0',
+    'text-align: right',
+    'border-top-left-radius: 0',
+    'padding: 0 var(--soroe-space-s) 0 calc(var(--soroe-space-s) + 1px)',
+  ])('left and right are not written: %s', async (declaration) => {
+    expect(await reported(`.a { ${declaration} }`)).toEqual(['soroe/both-directions']);
+  });
+  test.each(['margin-inline-start: 0', 'text-align: end', 'padding: 0 1px 1px 1px', 'top: 0'])(
+    'what fits both directions passes: %s',
+    async (declaration) => {
+      expect(await reported(`.a { ${declaration} }`)).toEqual([]);
+    },
+  );
 });

@@ -11,12 +11,18 @@ export const SITE = 'https://aozame-io.github.io/soroe/';
 /** サイトを置くパス（`/soroe/`）。VitePress の base */
 export const BASE = new URL(SITE).pathname;
 
+/** 日本語の書体の CSS の場所（site/japaneseFont.ts が作る） */
+export const FONT_CSS = 'fonts/ja.css';
+/** 上に入っていない字の CSS。好きな字を打てる例のカタログだけが読む */
+export const REST_CSS = 'fonts/ja-rest.css';
+
 /** 例のカタログを置くフォルダ。`<SITE>demo/<名前>/` で開く */
 export const DEMO_DIR = 'demo';
 
 /** 名前 → カタログのフォルダ。docs/examples.md のリンクと揃っているかは scripts/site.ts が見る */
 export const DEMOS: Record<string, string> = {
   showcase: 'examples/showcase',
+  ui: 'packages/ui/jsx',
   react: 'examples/apps/react',
   preact: 'examples/apps/preact',
   vue: 'examples/apps/vue',

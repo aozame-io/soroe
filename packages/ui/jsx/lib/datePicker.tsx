@@ -6,6 +6,7 @@ import { IconButton } from '../button';
 import { Calendar, RangeCalendar, type DateRange } from './calendar';
 import { DateField } from './dateField';
 import type { MonthProps } from './month';
+import type { PartLabels } from './partsField';
 import { AUTO, holdPopover } from './popup';
 
 import s from './datePicker.module.css';
@@ -15,12 +16,16 @@ const CALENDAR = {
   svg: '<rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/>',
 };
 
+const NONE: PartLabels = {};
+
 type OwnProps = {
   /** The name of the button that opens the calendar: `Open the calendar`. */
   openLabel: string;
   invalid?: boolean;
   required?: boolean;
   disabled?: boolean;
+  /** The names of the parts that are typed. Else the browser's words in that language. */
+  partLabels?: PartLabels;
 };
 
 /** Fields with a button at the end that opens a calendar. */
@@ -96,7 +101,14 @@ export function DatePicker(props: DatePickerProps) {
     name,
     ...rest
   } = props;
-  const { value, onChange, 'aria-label': label, 'aria-describedby': hint, ...month } = rest;
+  const {
+    value,
+    onChange,
+    'aria-label': label,
+    'aria-describedby': hint,
+    partLabels = NONE,
+    ...month
+  } = rest;
   return (
     <WithCalendar
       openLabel={openLabel}
@@ -116,7 +128,7 @@ export function DatePicker(props: DatePickerProps) {
         {...(id === undefined ? {} : { id })}
         {...(name === undefined ? {} : { name })}
         {...{ value, onChange, invalid, required, disabled }}
-        className={s['field']}
+        {...{ partLabels, locale: month.locale }}
         min={month.min}
         max={month.max}
         aria-label={label}
@@ -139,13 +151,20 @@ export type DateRangePickerProps = MonthProps &
 /** Two dates to type, or to choose from one calendar. Say what they are for with a `Fieldset`. */
 export function DateRangePicker(props: DateRangePickerProps) {
   const { openLabel, invalid = false, required = false, disabled = false, ...rest } = props;
-  const { value, onChange, endLabels, hints, 'aria-describedby': hint, ...month } = rest;
+  const {
+    value,
+    onChange,
+    endLabels,
+    hints,
+    'aria-describedby': hint,
+    partLabels = NONE,
+    ...month
+  } = rest;
   const { start, end } = value;
   const isTurned = start !== undefined && end !== undefined && start > end;
   const field = (key: 'start' | 'end', label: string): ReactNode => (
     <DateField
-      {...{ required, disabled }}
-      className={s['field']}
+      {...{ required, disabled, partLabels, locale: month.locale }}
       invalid={invalid || isTurned}
       min={month.min}
       max={month.max}

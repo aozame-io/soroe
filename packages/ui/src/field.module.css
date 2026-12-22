@@ -73,8 +73,8 @@ select.input[multiple] {
 
 .switch-track::after {
   position: absolute;
+  inset-inline-start: 2px;
   top: 2px;
-  left: 2px;
   width: 14px;
   height: 14px;
   content: "";
@@ -90,6 +90,10 @@ select.input[multiple] {
 
 .switch input:checked + .switch-track::after {
   transform: translateX(14px);
+}
+
+.switch input:checked + .switch-track:dir(rtl)::after {
+  transform: translateX(-14px);
 }
 
 .switch input:focus-visible + .switch-track {

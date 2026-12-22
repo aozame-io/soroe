@@ -33,6 +33,7 @@ async function runWorker(
   try {
     const summary = await runTests({
       ...overrides,
+      previewOnly: true, // the dev server that started this run has built the catalog UI
       cwd,
       only: storyIds === undefined ? undefined : new Set(storyIds),
       quiet: true,

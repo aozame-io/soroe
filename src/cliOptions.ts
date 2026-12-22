@@ -47,6 +47,7 @@ ${log.bold('Options')}
   --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
   --test             build: leave docs pages out, for test runs (build.test)
   --check            build: report whether the catalog builds (exit code 0 or 1), write no output
+                     (soroe test makes this check too: a CI job needs only one)
   --smoke-test       dev: exit after a successful start (code 1 if the index has errors)
   --stats-json [dir] build: write Bun's bundle metafile as preview-stats.json (default: --out)
   --loglevel <level> trace | debug | info | warn | error | silent (default: info)

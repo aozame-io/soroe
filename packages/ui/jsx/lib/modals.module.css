@@ -25,6 +25,6 @@ dialog.drawer.is-start {
 
 @media (forced-colors: active) {
   dialog.drawer {
-    border-width: 0 0 0 1px;
+    border-inline-start-width: 1px;
   }
 }
