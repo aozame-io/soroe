@@ -282,7 +282,7 @@ export async function renderDocs(o: DocsOptions): Promise<() => void> {
     if (i === 0) page.append(h('h2', {}, 'Primary'));
     if (i === 1) page.append(h('h2', {}, 'Stories'));
     page.append(s.el);
-    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod));
+    if (i === 0) page.append(storyArgTypes(s.prepared, s.mod, o.renderer.extractArgTypes));
   });
   slugHeadings(page, createSlugger());
   const toc = tocParameters(o.preview, csfMeta(o.mod));

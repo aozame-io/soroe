@@ -11,6 +11,7 @@ import {
   testEntry,
   toId,
 } from './csf';
+import { topLevelProps } from './csfObject';
 import {
   exportPosition,
   extractMetaSource,
@@ -24,7 +25,6 @@ import {
   matchStringArray,
   metaPosition,
   storyHasPlay,
-  topLevelProps,
 } from './csfSource';
 import { findStoryFiles, indexMarkdownDocs, markdown } from './markdownDocs';
 import { indexMdx, isMdx, mdxPages, type MetaFacts } from './mdx';
@@ -32,7 +32,8 @@ import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './stories
 import { sortEntries } from './storySort';
 import type { IndexEntry, StoryIndex } from './types';
 
-export { extractStorySource, topLevelProps } from './csfSource';
+export { topLevelProps } from './csfObject';
+export { extractStorySource } from './csfSource';
 
 const LOADERS = { '.tsx': 'tsx', '.ts': 'ts', '.jsx': 'jsx' } as const;
 const transpilers = new Map<string, Bun.Transpiler>();

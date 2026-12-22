@@ -16,11 +16,14 @@
  */
 // oxlint-disable node/no-sync -- Bun の dev サーバーに渡すプラグインの onResolve は同期で答える
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
 import { cached } from '../compileCache';
+import { recordingReads } from '../docgen/declarations';
+import { svelteDocgen } from '../docgen/svelte';
+import { svelteInfo } from '../docgen/svelteInfo';
 import { pluginRoot } from '../frameworks/pluginRoot';
 import { packageDir, resolveExports } from '../frameworks/singleCopy';
 import { isRecord } from '../guards';
@@ -60,6 +63,26 @@ export function svelteExport(path: string, importer: string): string | undefined
   return target === undefined ? undefined : join(dir, target);
 }
 
+/**
+ * The compiled component with its docgen as `__docgenInfo` (as Vue components have). Packages'
+ * components go without: a barrel of icons would carry thousands of tables no page shows.
+ */
+function withDocgen(
+  code: string,
+  source: string,
+  path: string,
+  read: (path: string) => void,
+): string {
+  const component = /\bexport default function (?<name>[\w$]+)/u.exec(code)?.groups?.['name'];
+  if (component === undefined || path.includes('/node_modules/')) return code;
+  const info = recordingReads(read, () =>
+    svelteInfo(svelteDocgen(source, path, basename(path, '.svelte'))),
+  );
+  return info === undefined
+    ? code
+    : `${code}\n${component}.__docgenInfo = ${JSON.stringify(info)};\n`;
+}
+
 /** Registers the `.svelte` / `.svelte.ts` loaders (also used by the SvelteKit plugin). */
 export function setupSvelte(build: PluginBuilder): void {
   // Every bare import of the build comes here: answers are kept per importing folder
@@ -75,14 +98,14 @@ export function setupSvelte(build: PluginBuilder): void {
     const source = await Bun.file(path).text();
     // oxlint-disable-next-line typescript/no-deprecated -- 呼ぶのは modernAst: true の版。重なった宣言の 1 つが非推奨なだけ
     const { compile, VERSION } = await import('svelte/compiler');
-    return cached(root, ['svelte', VERSION, path, source], () => {
+    return cached(root, ['svelte+docgen', VERSION, path, source], (read) => {
       const result = compile(source, {
         filename: path,
         generate: 'client',
         css: 'injected',
         modernAst: true,
       });
-      return { contents: result.js.code, loader: 'js' };
+      return { contents: withDocgen(result.js.code, source, path, read), loader: 'js' };
     });
   });
   build.onLoad({ filter: /\.svelte\.[jt]s$/u }, async ({ path }) => {

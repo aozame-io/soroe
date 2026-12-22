@@ -1,0 +1,958 @@
+{
+  "_source": "Storybook 11.0.7 (@storybook/svelte): what its docgen server and story docs report for these files. Left out: rows where Soroe says more or prints the type as written (tests/docgenParity.test.ts)",
+  "components": {
+    "Generic": {
+      "file": "Generic.svelte",
+      "argTypes": {
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "T[]",
+            "required": true
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "T[]"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "render": {
+          "name": "render",
+          "type": {
+            "name": "other",
+            "value": "Snippet<[T]>",
+            "required": true
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Snippet<[T]>"
+            },
+            "defaultValue": {},
+            "category": "slots"
+          }
+        }
+      },
+      "apiDescription": "## Props\n\n```\nexport interface GenericProps<T extends { id: string }> {\n  items: T[];\n  render: Snippet<[T]>;\n  pick?: T; // bind:pick={...}\n}\n```"
+    },
+    "Inline": {
+      "file": "Inline.svelte",
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "2"
+            },
+            "category": "properties"
+          }
+        }
+      },
+      "apiDescription": "## Props\n\n```\nexport interface InlineProps {\n  label: string;\n  size?: number = 2;\n}\n```"
+    },
+    "Kitchen": {
+      "file": "Kitchen.svelte",
+      "description": "Shows a list of items.",
+      "argTypes": {
+        "title": {
+          "name": "title",
+          "description": "The title.",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "description": "The tone.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "info",
+              "warning"
+            ],
+            "required": false
+          },
+          "options": [
+            "info",
+            "warning"
+          ],
+          "table": {
+            "type": {
+              "summary": "\"info\" | \"warning\""
+            },
+            "defaultValue": {
+              "summary": "\"info\""
+            },
+            "category": "properties"
+          }
+        },
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "Item[]",
+            "required": true
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "Item[]"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "value": {
+          "name": "value",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "\"x\""
+            },
+            "category": "properties"
+          }
+        },
+        "count": {
+          "name": "count",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "3"
+            },
+            "category": "properties"
+          }
+        },
+        "ratio": {
+          "name": "ratio",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "open": {
+          "name": "open",
+          "type": {
+            "name": "boolean",
+            "required": false
+          },
+          "control": {
+            "type": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "properties"
+          }
+        },
+        "level": {
+          "name": "level",
+          "type": {
+            "name": "enum",
+            "value": [
+              1,
+              2,
+              3
+            ],
+            "required": true
+          },
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "table": {
+            "type": {
+              "summary": "1 | 2 | 3"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "mixed": {
+          "name": "mixed",
+          "type": {
+            "name": "other",
+            "value": "string | number",
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "string | number"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "onselect": {
+          "name": "onselect",
+          "type": {
+            "name": "function",
+            "raw": "(item: Item, index: number) => void",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "(item: Item, index: number) => void"
+            },
+            "defaultValue": {
+              "summary": "function"
+            },
+            "category": "events"
+          }
+        },
+        "formatter": {
+          "name": "formatter",
+          "type": {
+            "name": "function",
+            "raw": "(n: number) => string",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "(n: number) => string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "children": {
+          "name": "children",
+          "type": {
+            "name": "other",
+            "value": "Snippet<[]>",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Snippet<[]>"
+            },
+            "defaultValue": {},
+            "category": "slots"
+          }
+        },
+        "row": {
+          "name": "row",
+          "type": {
+            "name": "other",
+            "value": "Snippet<[Item]>",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Snippet<[Item]>"
+            },
+            "defaultValue": {},
+            "category": "slots"
+          }
+        },
+        "data": {
+          "name": "data",
+          "type": {
+            "name": "other",
+            "value": "Record<string, number>",
+            "required": true
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "Record<string, number>"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "date": {
+          "name": "date",
+          "type": {
+            "name": "other",
+            "value": "Date",
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "Date"
+            },
+            "defaultValue": {
+              "summary": "new Date(0)"
+            },
+            "category": "properties"
+          }
+        },
+        "empty": {
+          "name": "empty",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "anything": {
+          "name": "anything",
+          "type": {
+            "name": "other",
+            "value": "any",
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "fallback": {
+          "name": "fallback",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "\"none\""
+            },
+            "category": "properties"
+          }
+        },
+        "computed": {
+          "name": "computed",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "..."
+            },
+            "category": "properties"
+          }
+        },
+        "list": {
+          "name": "list",
+          "type": {
+            "name": "other",
+            "value": "string[]",
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "string[]"
+            },
+            "defaultValue": {
+              "summary": "['a', 'b']"
+            },
+            "category": "properties"
+          }
+        },
+        "renamed": {
+          "name": "renamed",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "\"it's\""
+            },
+            "category": "properties"
+          }
+        },
+        "testId": {
+          "name": "testId",
+          "description": "Shared by every widget.",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        }
+      }
+    },
+    "Legacy": {
+      "file": "Legacy.svelte",
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "description": "The label.",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "info",
+              "warning"
+            ],
+            "required": false
+          },
+          "options": [
+            "info",
+            "warning"
+          ],
+          "table": {
+            "type": {
+              "summary": "\"info\" | \"warning\""
+            },
+            "defaultValue": {
+              "summary": "\"info\""
+            },
+            "category": "properties"
+          }
+        },
+        "count": {
+          "name": "count",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "0"
+            },
+            "category": "properties"
+          }
+        },
+        "flag": {
+          "name": "flag",
+          "type": {
+            "name": "boolean",
+            "required": false
+          },
+          "control": {
+            "type": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "properties"
+          }
+        },
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "other",
+            "value": "string[]",
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "string[]"
+            },
+            "defaultValue": {
+              "summary": "[]"
+            },
+            "category": "properties"
+          }
+        },
+        "optional": {
+          "name": "optional",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "cb": {
+          "name": "cb",
+          "type": {
+            "name": "function",
+            "raw": "() => void",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {
+              "summary": "function"
+            },
+            "category": "properties"
+          }
+        },
+        "constant": {
+          "name": "constant",
+          "type": {
+            "name": "literal",
+            "value": 5,
+            "required": false
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "5"
+            },
+            "defaultValue": {
+              "summary": "5"
+            },
+            "category": "properties"
+          }
+        },
+        "focus": {
+          "name": "focus",
+          "type": {
+            "name": "function",
+            "raw": "() => void",
+            "required": false
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "event_click": {
+          "name": "click",
+          "control": false,
+          "action": "click",
+          "table": {
+            "category": "events",
+            "type": {
+              "summary": "PointerEvent"
+            }
+          }
+        },
+        "event_close": {
+          "name": "close",
+          "control": false,
+          "action": "close",
+          "table": {
+            "category": "events",
+            "type": {
+              "summary": "CustomEvent<string>"
+            }
+          }
+        },
+        "slot_header": {
+          "name": "header",
+          "description": "`title`",
+          "control": false,
+          "table": {
+            "category": "slots",
+            "type": {
+              "summary": "{ title: string; }"
+            }
+          }
+        },
+        "slot_default": {
+          "name": "default",
+          "description": "`count`",
+          "control": false,
+          "table": {
+            "category": "slots",
+            "type": {
+              "summary": "{ count: number; }"
+            }
+          }
+        }
+      }
+    },
+    "LegacyJs": {
+      "file": "LegacyJs.svelte",
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "description": "The label",
+          "type": {
+            "name": "other",
+            "value": "any",
+            "required": true
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "size": {
+          "name": "size",
+          "description": "How big",
+          "type": {
+            "name": "enum",
+            "value": [
+              "s",
+              "m"
+            ],
+            "required": false
+          },
+          "options": [
+            "s",
+            "m"
+          ],
+          "table": {
+            "type": {
+              "summary": "\"s\" | \"m\""
+            },
+            "defaultValue": {
+              "summary": "\"m\""
+            },
+            "category": "properties"
+          }
+        },
+        "n": {
+          "name": "n",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "1"
+            },
+            "category": "properties"
+          }
+        },
+        "slot_default": {
+          "name": "default",
+          "control": false,
+          "table": {
+            "category": "slots",
+            "type": {
+              "summary": "{}"
+            }
+          }
+        }
+      },
+      "apiDescription": "## Props\n\n```\nexport interface LegacyJsProps {\n  /** The label */\n  label: any;\n  /** How big */\n  size?: \"s\" | \"m\" = \"m\";\n  n?: number = 1;\n}\n```\n\n## Slots\n\nEach slot is typed with the props it passes to its content.\n\n```\nexport interface LegacyJsSlots {\n  default: {};\n}\n```"
+    },
+    "None": {
+      "file": "None.svelte",
+      "argTypes": {}
+    },
+    "Plain": {
+      "file": "Plain.svelte",
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "description": "The label",
+          "type": {
+            "name": "string",
+            "required": true
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "kind": {
+          "name": "kind",
+          "description": "Which kind",
+          "type": {
+            "name": "enum",
+            "value": [
+              "a",
+              "b"
+            ],
+            "required": false
+          },
+          "options": [
+            "a",
+            "b"
+          ],
+          "table": {
+            "type": {
+              "summary": "\"a\" | \"b\""
+            },
+            "defaultValue": {
+              "summary": "\"a\""
+            },
+            "category": "properties"
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "2"
+            },
+            "category": "properties"
+          }
+        }
+      },
+      "apiDescription": "## Props\n\n```\nexport interface PlainProps {\n  /** The label */\n  label: string;\n  /** Which kind */\n  kind?: \"a\" | \"b\" = \"a\";\n  size?: number = 2;\n}\n```"
+    },
+    "Untyped": {
+      "file": "Untyped.svelte",
+      "argTypes": {
+        "label": {
+          "name": "label",
+          "type": {
+            "name": "other",
+            "value": "any",
+            "required": true
+          },
+          "control": {
+            "type": "object"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "size": {
+          "name": "size",
+          "type": {
+            "name": "number",
+            "required": false
+          },
+          "control": {
+            "type": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "2"
+            },
+            "category": "properties"
+          }
+        },
+        "on": {
+          "name": "on",
+          "type": {
+            "name": "boolean",
+            "required": false
+          },
+          "control": {
+            "type": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "true"
+            },
+            "category": "properties"
+          }
+        },
+        "name": {
+          "name": "name",
+          "type": {
+            "name": "string",
+            "required": false
+          },
+          "control": {
+            "type": "text"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "\"x\""
+            },
+            "category": "properties"
+          }
+        }
+      },
+      "apiDescription": "## Props\n\n```\nexport interface UntypedProps {\n  label: any;\n  size?: number = 2;\n  on?: boolean = true;\n  name?: string = \"x\";\n}\n```"
+    }
+  }
+}

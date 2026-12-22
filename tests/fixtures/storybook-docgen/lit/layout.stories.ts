@@ -1,0 +1,14 @@
+import './kitchen';
+export default { title: 'x/kitchen', component: 'fx-kitchen' };
+export const W78 = { args: { label: '12345678901234567890123456789012345678901234567' } };
+export const W66 = { args: { label: '1234567890123456789012345678901234567890123456789012345678' } };
+export const W67 = { args: { label: '12345678901234567890123456789012345678901234567890123456789' } };
+export const W68 = { args: { label: '123456789012345678901234567890123456789012345678901234567890' } };
+export const W69 = { args: { label: '1234567890123456789012345678901234567890123456789012345678901' } };
+export const S1 = { args: { 'default-slot': '<b>x</b>' } };
+export const S2 = { args: { 'default-slot': 'Hi', 'header-slot': 'x' } };
+export const S3 = { args: { 'header-slot': 'x' } };
+export const S4 = { args: { 'default-slot': 'Hi <b>x</b> there' } };
+export const S5 = { args: { label: '12345678901234567890123456789012345678901234567890', 'default-slot': 'Hi there you' } };
+export const S6 = { args: { 'default-slot': '<b>x</b><i>y</i>', 'base-part': 'color: red' } };
+export const S8 = { args: { label: '1234567890123456789012345678901234567890123456789012345678901234567890', 'default-slot': 'Hi there you' } };

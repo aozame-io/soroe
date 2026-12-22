@@ -1,0 +1,34 @@
+{
+  "_source": "Storybook 11.0.7: services/core/story-docs of the story file beside this one",
+  "stories": {
+    "Two": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { createRawSnippet } from 'svelte';\n</script>\n\n<Kitchen\n  title=\"T\"\n  row={createRawSnippet((x) => ({ render: () => `<i>${x()}</i>` }))}\n>\n{#snippet children()}<b>hi</b>{/snippet}\n</Kitchen>"
+    },
+    "Str": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n</script>\n\n<Kitchen title=\"T\" children=\"text\" footer=\"x\" />"
+    },
+    "False": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { Icon as Ico } from './data';\n</script>\n\n<Kitchen\n  title=\"T\"\n  open={false}\n  aria-label=\"x\"\n  data-x={1}\n  n={null}\n  t={`tpl`}\n  b={'a{b}'}\n  nl={'a\\nb'}\n  amp={'a & <b>'}\n  icon={Ico}\n/>"
+    },
+    "Fn": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n</script>\n\n<Kitchen title=\"T\" />"
+    },
+    "Fn2": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n</script>\n\n<Kitchen title=\"T\" />",
+      "warning": "The render function is not reflected in this snippet."
+    },
+    "LongKids": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { rows } from './data';\n</script>\n\n<Kitchen\n  title=\"A rather long title for the kitchen sink\"\n  items={rows}\n  tone=\"warning\"\n>\n{#snippet children()}<b>hi</b>{/snippet}\n</Kitchen>"
+    },
+    "Kids3": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n</script>\n\n<Kitchen title=\"T\">\n{#snippet children()}<b>hi</b>{/snippet}\n</Kitchen>"
+    },
+    "Decor": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n</script>\n\n<Kitchen title=\"T\" />"
+    },
+    "Shorthand": {
+      "snippet": "<script>\n  import Kitchen from './Kitchen.svelte';\n  import { rows } from './data';\n</script>\n\n<Kitchen title=\"T\" rows={rows} />",
+      "warning": "Incomplete snippet: `handler() { return 1; }` could not be resolved statically."
+    }
+  }
+}

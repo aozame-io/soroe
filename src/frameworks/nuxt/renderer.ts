@@ -8,6 +8,7 @@ import { h, isVNode, Suspense, type Component } from 'vue';
 import { isRecord } from '../../guards';
 import {
   defaultRender as vueDefaultRender,
+  extractArgTypes as vueExtractArgTypes,
   render as vueRender,
   sourceSnippet as vueSourceSnippet,
   unmount as vueUnmount,
@@ -29,10 +30,11 @@ const base = withFramework({
   unmount: vueUnmount,
   defaultRender: vueDefaultRender,
   sourceSnippet: vueSourceSnippet,
+  extractArgTypes: vueExtractArgTypes,
 });
 
 export const render: RendererModule['render'] = async (storyFn, el, context) => {
   await base.render(() => suspended(storyFn()), el, context);
 };
 
-export const { unmount, defaultRender, sourceSnippet } = base;
+export const { unmount, defaultRender, sourceSnippet, extractArgTypes } = base;

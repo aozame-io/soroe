@@ -158,7 +158,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
       const prepared = options === undefined ? undefined : section(options, e)?.prepared;
       return prepared === undefined || options === undefined
         ? document.createElement('div')
-        : storyArgTypes(prepared, options.mod);
+        : storyArgTypes(prepared, options.mod, options.renderer.extractArgTypes);
     },
     source: (e) => originalSource(e),
     mountComponent: (el, render) => {

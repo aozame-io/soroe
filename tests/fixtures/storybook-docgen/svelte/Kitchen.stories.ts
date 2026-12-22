@@ -1,0 +1,11 @@
+import { createRawSnippet } from 'svelte';
+import { fn } from 'storybook/test';
+import Kitchen from './Kitchen.svelte';
+import { rows } from './data';
+export default { title: 'x/Kitchen', component: Kitchen, args: { title: 'T', items: [{ id: 'a', label: 'A' }], onselect: fn() } };
+export const Plain = {};
+export const Values = { args: { title: "it's \"q\"", open: true, level: 2, ratio: -1, config: { a: 1 }, count: undefined, value: null, formatter: (n) => `${n}`, data: rows } };
+export const Kids = { args: { children: createRawSnippet(() => ({ render: () => '<b>hi</b>' })) } };
+export const Rendered = { render: (args) => ({ Component: Kitchen, props: args }) };
+export const Long = { args: { title: 'A rather long title for the kitchen', tone: 'warning', testId: 'kitchen-1', empty: 'nothing', list: ['a', 'b'] } };
+export const Spread = { args: { ...Plain.args, ...rows, title: 'S' } };

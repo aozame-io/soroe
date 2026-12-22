@@ -1,0 +1,10 @@
+import { html } from 'lit';
+import { fn } from 'storybook/test';
+import './kitchen';
+import { rows } from './data';
+export default { title: 'x/kitchen', component: 'fx-kitchen', args: { label: 'T', items: [{ id: 'a' }] } };
+export const Plain = {};
+export const Values = { args: { label: 'it\'s "q" <b>', open: true, disabled: false, count: 2, 'tone-name': 'warning', plain: 6, data: { a: 'b' }, formatter: (n) => `${n}`, size: 's' } };
+export const Kids = { args: { 'default-slot': '<b>hi</b>', 'header-slot': 'Head', '--fx-color': 'blue', 'base-part': 'color: red', 'loading-state': 'opacity: 0.5', 'fx-select-event': fn(), 'show-method': 'x' } };
+export const Rendered = { render: (args) => html`<fx-kitchen .label=${args.label}></fx-kitchen>` };
+export const Long = { args: { label: 'A rather long title for the kitchen', name: 'field-name', old: 'something', nothing: 'x', 'tone-name': 'info' } };

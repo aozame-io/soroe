@@ -4,91 +4,9 @@
  * renderers, a single-file component for Vue. Nothing is executed: args that are not literals are
  * kept as written (JSX) or reported in `warning` (Vue), as Storybook does.
  */
-import {
-  extractMetaSource,
-  extractStorySource,
-  objectMembers,
-  storyObject,
-  topLevelProps,
-  type ObjectMember,
-} from '../csfSource';
+import { asFunction, customRender, storyArgs, stringValue, WIDTH, type Arg } from './storySource';
 
 export type StorySnippet = { snippet?: string | undefined; warning?: string | undefined };
-
-/** Prettier's default line width, which Storybook's snippets are formatted to. */
-const WIDTH = 80;
-
-type Arg = { key: string; value: string };
-
-const STRING = /^(?<q>['"])(?<s>(?:\\.|(?!\k<q>)[^\\])*)\k<q>$/u;
-
-/** The text of a plain string literal (`'a'`, `"b"`), or undefined. */
-function stringValue(raw: string): string | undefined {
-  const g = STRING.exec(raw)?.groups;
-  if (g === undefined) return undefined;
-  const s = g['s'] ?? '';
-  return s.includes('\\') ? undefined : s;
-}
-
-/**
- * The story's args in order: the meta's, then the story's (a key the meta has keeps its place).
- * `...Other.args` of another story of the file is followed; other spreads can't be read.
- */
-export function storyArgs(code: string, exportName: string): { args: Arg[]; unresolved: string[] } {
-  const merged = new Map<string, string>();
-  const unresolved: string[] = [];
-  const add = (members: ObjectMember[], seen: Set<string>): void => {
-    for (const m of members) {
-      if ('key' in m) {
-        merged.set(m.key, m.value);
-        continue;
-      }
-      const other = /^(?<name>[A-Za-z_$][\w$]*)\.args$/u.exec(m.spread)?.groups?.['name'];
-      const obj = other === undefined ? undefined : storyObject(code, other);
-      // a story without `args` has none of its own
-      const args = obj === undefined ? undefined : (topLevelProps(obj).get('args') ?? '{}');
-      if (other === undefined || seen.has(other) || args?.startsWith('{') !== true) {
-        unresolved.push(`...${m.spread}`);
-        continue;
-      }
-      add(objectMembers(args), new Set([...seen, other]));
-    }
-  };
-  const metaArgs = topLevelProps(extractMetaSource(code) ?? '{}').get('args');
-  if (metaArgs?.startsWith('{') === true) add(objectMembers(metaArgs), new Set());
-  const obj = storyObject(code, exportName);
-  const args = obj === undefined ? undefined : topLevelProps(obj).get('args');
-  if (args?.startsWith('{') === true) add(objectMembers(args), new Set([exportName]));
-  return { args: [...merged].map(([key, value]) => ({ key, value })), unresolved };
-}
-
-/** The story's own `render` (or the meta's), or a function story's body, as written. */
-function customRender(code: string, exportName: string): string | undefined {
-  const obj = storyObject(code, exportName);
-  if (obj === undefined) {
-    // `export const Primary = () => <Button />` (CSF 2)
-    const src = extractStorySource(code, exportName);
-    const fn = src === undefined ? undefined : /[=]\s*(?<fn>[\s\S]+?);?\s*$/u.exec(src);
-    return fn?.groups?.['fn'];
-  }
-  return (
-    topLevelProps(obj).get('render') ?? topLevelProps(extractMetaSource(code) ?? '{}').get('render')
-  );
-}
-
-/**
- * `render: (args) => …` as written, its lines moved left so that the last one (the closing
- * bracket) starts the line, as if it were not inside the story object.
- */
-function asFunction(render: string): string {
-  const lines = render.split('\n');
-  const last = /^[ \t]*/u.exec(lines.at(-1) ?? '')?.[0].length ?? 0;
-  const text = [
-    lines[0] ?? '',
-    ...lines.slice(1).map((l) => l.slice(Math.min(last, /^[ \t]*/u.exec(l)?.[0].length ?? 0))),
-  ].join('\n');
-  return text;
-}
 
 function jsxAttr({ key, value }: Arg): string {
   if (value === 'true') return key;

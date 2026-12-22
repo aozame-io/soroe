@@ -242,6 +242,15 @@ body.soroe-grid {
   border-bottom: 1px solid var(--docs-border);
 }
 
+.soroe-args-table .soroe-args-category td {
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--docs-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .soroe-args-table .soroe-type {
   margin-top: 4px;
 }

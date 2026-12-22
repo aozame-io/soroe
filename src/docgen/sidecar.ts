@@ -1,5 +1,5 @@
 /**
- * Build-time docgen for JSX components: for every story file, the components it imports from the
+ * Build-time docgen for JSX components and custom elements: for every story file, the components it imports from the
  * project are read (docgen/react.ts) and their docgen is written to a small module the story's
  * importer loads alongside it. Nothing is added to the component modules themselves, so bundler
  * plugins that read them (Tailwind's) and hot updates are unaffected.
@@ -9,10 +9,12 @@ import { dirname, extname, join, relative } from 'node:path';
 
 import type { ResolvedConfig } from '../config';
 import { ownPath } from '../ownPaths';
+import { elementFinder, elementInfo, storyTags, type ElementFinder } from './elements';
 import { packageQueryUrl, prewarm, type PackageQuery } from './packageEndpoint';
 import { packageComponentDoc } from './packages';
 import { componentDocs, type ComponentDoc } from './react';
 import { mainComponent, storyComponents } from './storyComponents';
+import type { ComponentDocInfo } from './types';
 
 const COMPONENT_FILE = /\.[cm]?[jt]sx?$/u;
 const transpiler = new Bun.Transpiler({ loader: 'tsx' });
@@ -28,12 +30,17 @@ function resolveFrom(spec: string, dir: string): string | undefined {
   }
 }
 
+/** A custom element's docgen, by its tag. */
+type ElementDoc = { exported: string; info: ComponentDocInfo };
+
 /** A module's components with docgen; `main`: the export the story file documents. */
 type FileDocs = {
   file: string;
-  docs: ComponentDoc[];
+  docs: (ComponentDoc | ElementDoc)[];
   main?: string;
   pkg?: boolean;
+  /** Custom elements: known by their tag, so the module doesn't import them. */
+  elements?: boolean;
   /** Dev: a package component whose docgen the page asks the dev server for (`packageEndpoint`). */
   lazy?: PackageQuery;
 };
@@ -118,6 +125,16 @@ async function storyDocgen(
   return out.filter((d) => d.docs.length > 0 || d.lazy !== undefined);
 }
 
+/** Docgen of the custom elements a story file's meta names. */
+async function elementDocs(story: string, find: ElementFinder): Promise<FileDocs[]> {
+  const { tags } = storyTags(await Bun.file(story).text());
+  const docs = tags.flatMap((tag) => {
+    const d = find(tag, story);
+    return d === undefined ? [] : [{ exported: tag, info: elementInfo(tag, d) }];
+  });
+  return docs.length === 0 ? [] : [{ file: story, docs, elements: true }];
+}
+
 /**
  * The module's code: `[module namespace | null, export name, docgen][]`. A production build
  * imports the component modules, so the docgen is tied to the component objects themselves (names
@@ -131,14 +148,16 @@ function moduleCode(story: string, files: FileDocs[], linked: boolean): string {
     ? [
         `export * as story from ${JSON.stringify(story)};`,
         ...files.map((f, i) =>
-          f.pkg === true
-            ? `import { ${f.docs[0]?.exported ?? 'default'} as c${i}_ } from ${JSON.stringify(f.file)};`
-            : `import * as c${i} from ${JSON.stringify(f.file)};`,
+          f.elements === true
+            ? ''
+            : f.pkg === true
+              ? `import { ${f.docs[0]?.exported ?? 'default'} as c${i}_ } from ${JSON.stringify(f.file)};`
+              : `import * as c${i} from ${JSON.stringify(f.file)};`,
         ),
       ]
     : [];
   const ns = (f: FileDocs, i: number): string => {
-    if (!linked) return 'null';
+    if (!linked || f.elements === true) return 'null';
     return f.pkg === true ? `{ ${JSON.stringify(f.docs[0]?.exported)}: c${i}_ }` : `c${i}`;
   };
   const rows = files.flatMap((f, i) =>
@@ -172,13 +191,14 @@ function moduleCode(story: string, files: FileDocs[], linked: boolean): string {
 
 /**
  * Writes a docgen module for each story file whose imports have components (`linked`: tied to the
- * component modules, for production builds) and returns story file → that module.
+ * component modules, for production builds; `find`: the components are custom elements) and returns story file → that module.
  */
 export async function writeDocgenModules(
   root: string,
   cacheDir: string,
   storyFiles: readonly string[],
   linked: boolean,
+  find?: ElementFinder,
 ): Promise<Map<string, string>> {
   const cache = new Map<string, Promise<FileDocs>>();
   const out = new Map<string, string>();
@@ -189,7 +209,9 @@ export async function writeDocgenModules(
       .filter((f) => COMPONENT_FILE.test(f))
       .map(async (story): Promise<[string, FileDocs[]]> => [
         story,
-        await storyDocgen(root, story, cache, !linked),
+        await (find === undefined
+          ? storyDocgen(root, story, cache, !linked)
+          : elementDocs(story, find)),
       ]),
   );
   await Promise.all(
@@ -213,8 +235,8 @@ export async function writeDocgenModules(
 /** The preview entry's import of `registerDocgen`, which the importers below call. */
 export const DOCGEN_IMPORT = `import { registerDocgen } from ${JSON.stringify(ownPath('#internal/docgen/registry'))};`;
 
-/** Renderers whose components are not JSX functions (Vue's plugin adds its own docgen). */
-const NO_DOCGEN = new Set(['vue', 'svelte', 'lit', 'vanilla']);
+/** Renderers whose components are not JSX functions (Vue's and Svelte's plugins add their own docgen). */
+const NO_DOCGEN = new Set(['vue', 'svelte', 'vanilla']);
 
 /**
  * Writes the docgen modules and returns the code of a story file's importer: the story module,
@@ -229,7 +251,13 @@ export async function docgenImporter(
   const docgen =
     !config.docgen || NO_DOCGEN.has(config.renderer)
       ? new Map<string, string>()
-      : await writeDocgenModules(config.root, config.cacheDir, storyFiles, linked);
+      : await writeDocgenModules(
+          config.root,
+          config.cacheDir,
+          storyFiles,
+          linked,
+          config.renderer === 'lit' ? await elementFinder(config.root, config.preview) : undefined,
+        );
   return (file, target) => {
     const doc = docgen.get(file);
     if (doc === undefined) return `() => import(${JSON.stringify(target)})`;
@@ -250,7 +278,10 @@ export async function documentedComponent(
   cache = new Map<string, Promise<FileDocs>>(),
 ): Promise<{ doc: ComponentDoc; file: string } | undefined> {
   for (const f of await storyDocgen(root, story, cache, false)) {
-    const doc = f.main === undefined ? undefined : f.docs.find((d) => d.exported === f.main);
+    const doc =
+      f.main === undefined
+        ? undefined
+        : f.docs.find((d): d is ComponentDoc => 'name' in d && d.exported === f.main);
     if (doc !== undefined) return { doc, file: f.file };
   }
   return undefined;

@@ -1,13 +1,13 @@
 /**
  * The args table of a docs page, as Storybook's `<ArgTypes>` block: `parameters.docs.argTypes`
  * (`include`, `exclude`, `sort`) and one tab per `subcomponents` entry next to the component.
- * There is no docgen, so a subcomponent's rows come from `parameters.docs.extractArgTypes`.
+ * A subcomponent's rows come from its docgen (`parameters.docs.extractArgTypes`, else the renderer's).
  */
 import { filterArgTypes, sortArgTypes, toSort } from '../../argTypes';
 import type { PreparedStory } from '../../compose';
 import { csfMeta, unwrapFactory } from '../../factoryTags';
 import { isRecord } from '../../guards';
-import type { ArgType, ArgTypes, Args, Parameters } from '../../types';
+import type { ArgType, ArgTypes, Args, Parameters, RendererModule } from '../../types';
 import { argsTable, h } from './docsParts';
 
 type Descriptor = string[] | RegExp | undefined;
@@ -17,17 +17,20 @@ function descriptor(value: unknown): Descriptor {
   return Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : undefined;
 }
 
-/** Storybook's getComponentName: `displayName`, then `name`. */
+/** Storybook's getComponentName: `displayName`, then `name`; a custom element is named by its tag. */
 function componentName(component: unknown): string | undefined {
+  if (typeof component === 'string' && component.includes('-')) return component;
   if (typeof component !== 'function' && !isRecord(component)) return undefined;
   const { displayName, name } = component as { displayName?: unknown; name?: unknown };
   if (typeof displayName === 'string' && displayName !== '') return displayName;
   return typeof name === 'string' && name !== '' ? name : undefined;
 }
 
-function extracted(parameters: Parameters, component: unknown): ArgTypes {
+type Extract = RendererModule['extractArgTypes'];
+
+function extracted(parameters: Parameters, component: unknown, renderer: Extract): ArgTypes {
   const docs = isRecord(parameters['docs']) ? parameters['docs'] : {};
-  const extract = docs['extractArgTypes'];
+  const extract = docs['extractArgTypes'] ?? renderer;
   if (typeof extract !== 'function') return {};
   const out: unknown = Reflect.apply(extract, undefined, [component]);
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- extractArgTypes は argTypes を返す約束（Storybook と同じ）
@@ -77,6 +80,7 @@ export function docsArgTypes(o: {
   parameters: Parameters;
   component: unknown;
   subcomponents: unknown;
+  extractArgTypes?: Extract;
 }): HTMLElement {
   const docs = isRecord(o.parameters['docs']) ? o.parameters['docs'] : {};
   const settings = isRecord(docs['argTypes']) ? docs['argTypes'] : {};
@@ -87,13 +91,17 @@ export function docsArgTypes(o: {
     [componentName(o.component) ?? 'Main', main],
     ...subs.map(([name, c]): [string, HTMLElement] => [
       name,
-      table(extracted(o.parameters, c), {}, settings),
+      table(extracted(o.parameters, c, o.extractArgTypes), {}, settings),
     ]),
   ]);
 }
 
 /** The table for a prepared story of a CSF module (subcomponents come from its meta). */
-export function storyArgTypes(prepared: PreparedStory, mod: Record<string, unknown>): HTMLElement {
+export function storyArgTypes(
+  prepared: PreparedStory,
+  mod: Record<string, unknown>,
+  extractArgTypes?: Extract,
+): HTMLElement {
   const meta = unwrapFactory(csfMeta(mod));
   return docsArgTypes({
     argTypes: prepared.argTypes,
@@ -101,5 +109,6 @@ export function storyArgTypes(prepared: PreparedStory, mod: Record<string, unkno
     parameters: prepared.parameters,
     component: prepared.component,
     subcomponents: isRecord(meta) ? meta['subcomponents'] : undefined,
+    extractArgTypes,
   });
 }

@@ -1,0 +1,650 @@
+{
+  "_source": "Storybook 11.0.7 (@storybook/web-components): what its docgen server and story docs report for these files. Left out: rows where Soroe says more or prints the type as written (tests/docgenParity.test.ts)",
+  "components": {
+    "fx-kitchen": {
+      "file": "kitchen.ts",
+      "description": "A kitchen sink.\n\nSecond paragraph.",
+      "argTypes": {
+        "fx-bare-event": {
+          "name": "fx-bare",
+          "type": {
+            "name": "other",
+            "value": "Event"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Event"
+            },
+            "category": "events"
+          }
+        },
+        "fx-change-event": {
+          "name": "fx-change",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent"
+            },
+            "category": "events"
+          }
+        },
+        "fx-close-event": {
+          "name": "fx-close",
+          "description": "When closed",
+          "type": {
+            "name": "other",
+            "value": "Event"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Event"
+            },
+            "category": "events"
+          }
+        },
+        "fx-plain-event": {
+          "name": "fx-plain",
+          "type": {
+            "name": "other",
+            "value": "Event"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "Event"
+            },
+            "category": "events"
+          }
+        },
+        "fx-select-event": {
+          "name": "fx-select",
+          "description": "When selected",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<string>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<string>"
+            },
+            "category": "events"
+          }
+        },
+        "fx-typed-event": {
+          "name": "fx-typed",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent"
+            },
+            "category": "events"
+          }
+        },
+        "hide-method": {
+          "name": "hide",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "category": "methods"
+          }
+        },
+        "show-method": {
+          "name": "show",
+          "description": "Opens it.",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "(animate: boolean = true, ...rest: string[]) => Promise<void>"
+            },
+            "category": "methods"
+          }
+        },
+        "validate-method": {
+          "name": "validate",
+          "description": "Checks it.",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "(strict: boolean, note?: string) => boolean"
+            },
+            "category": "methods"
+          }
+        },
+        "default-slot": {
+          "name": "default",
+          "description": "The default content",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "slots"
+          }
+        },
+        "header-slot": {
+          "name": "header",
+          "description": "The header",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "slots"
+          }
+        },
+        "base-part": {
+          "name": "base",
+          "description": "The wrapper",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "loading-state": {
+          "name": "loading",
+          "description": "While loading",
+          "type": {
+            "name": "string"
+          },
+          "control": false,
+          "table": {
+            "category": "css states"
+          }
+        },
+        "--fx-color": {
+          "name": "--fx-color",
+          "description": "The text color",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {
+              "summary": "red"
+            },
+            "category": "css custom properties"
+          }
+        },
+        "--fx-gap": {
+          "name": "--fx-gap",
+          "description": "The gap",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "<length>"
+            },
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--fx-plain": {
+          "name": "--fx-plain",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "camelCase": {
+          "name": "camelCase",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "true"
+            },
+            "category": "properties"
+          }
+        },
+        "data": {
+          "name": "data",
+          "type": {
+            "name": "object",
+            "value": {}
+          },
+          "table": {
+            "type": {
+              "summary": "Record<string, string>"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "fixed": {
+          "name": "fixed",
+          "type": {
+            "name": "string"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "'f'"
+            },
+            "category": "properties"
+          }
+        },
+        "formatter": {
+          "name": "formatter",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "(n: number) => string"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "input": {
+          "name": "input",
+          "type": {
+            "name": "other",
+            "value": "HTMLInputElement"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "HTMLInputElement"
+            },
+            "defaultValue": {},
+            "category": "properties"
+          }
+        },
+        "internal": {
+          "name": "internal",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "properties"
+          }
+        },
+        "plain": {
+          "name": "plain",
+          "description": "Just a field.",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "5"
+            },
+            "category": "properties"
+          }
+        },
+        "tone": {
+          "name": "tone",
+          "type": {
+            "name": "enum",
+            "value": [
+              "info",
+              "warning"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "Tone"
+            },
+            "defaultValue": {
+              "summary": "'info'"
+            },
+            "category": "properties"
+          }
+        },
+        "computedValue": {
+          "name": "computedValue",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "config": {
+          "name": "config",
+          "type": {
+            "name": "object",
+            "value": {}
+          },
+          "table": {
+            "type": {
+              "summary": "{ a: number }"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "count": {
+          "name": "count",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "3"
+            },
+            "category": "attributes"
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "description": "Not usable.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "items": {
+          "name": "items",
+          "type": {
+            "name": "array",
+            "value": {
+              "name": "other",
+              "value": "Item"
+            }
+          },
+          "table": {
+            "type": {
+              "summary": "Item[]"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "label": {
+          "name": "label",
+          "description": "The label.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "'Hi'"
+            },
+            "category": "attributes"
+          }
+        },
+        "name": {
+          "name": "name",
+          "description": "The form name.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "''"
+            },
+            "category": "attributes"
+          }
+        },
+        "nothing": {
+          "name": "nothing",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string | null"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "old": {
+          "name": "old",
+          "description": "Old one.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "open": {
+          "name": "open",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "size": {
+          "name": "size",
+          "description": "The size.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "s",
+              "m"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "'s' | 'm'"
+            },
+            "defaultValue": {
+              "summary": "'m'"
+            },
+            "category": "attributes"
+          }
+        },
+        "tone-name": {
+          "name": "tone-name",
+          "type": {
+            "name": "enum",
+            "value": [
+              "info",
+              "warning"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "Tone"
+            },
+            "defaultValue": {
+              "summary": "'info'"
+            },
+            "category": "attributes"
+          }
+        }
+      }
+    },
+    "fx-statics": {
+      "file": "statics.ts",
+      "description": "Written without decorators.",
+      "argTypes": {
+        "change-event": {
+          "name": "change",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent"
+            },
+            "category": "events"
+          }
+        },
+        "maxCount": {
+          "name": "maxCount",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "5"
+            },
+            "category": "properties"
+          }
+        },
+        "max-count": {
+          "name": "max-count",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "5"
+            },
+            "category": "attributes"
+          }
+        },
+        "open": {
+          "name": "open",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        }
+      }
+    },
+    "fx-vanilla": {
+      "file": "vanilla.ts",
+      "description": "Plain element.",
+      "argTypes": {
+        "toggle-method": {
+          "name": "toggle",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "category": "methods"
+          }
+        },
+        "value": {
+          "name": "value",
+          "description": "The value",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "''"
+            },
+            "category": "properties"
+          }
+        },
+        "color": {
+          "name": "color",
+          "description": "The color",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        },
+        "open": {
+          "name": "open",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "attributes"
+          }
+        }
+      }
+    }
+  }
+}

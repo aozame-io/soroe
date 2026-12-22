@@ -1,7 +1,7 @@
 /** `parameters.controls`: include / exclude / matchers (preview) and expanded / sort / presetColors (panel). */
 import { describe, expect, test } from 'bun:test';
 
-import { filterArgTypes } from '../src/argTypes';
+import { filterArgTypes, groupByCategory } from '../src/argTypes';
 import { serializable } from '../src/client/serialize';
 import { prepareStory } from '../src/compose';
 import type { ArgType } from '../src/types';
@@ -30,6 +30,21 @@ describe('preview side', () => {
       'label',
       'n',
     ]);
+  });
+
+  test('categories keep their order, after the rows without one', () => {
+    const at = (category?: string): ArgType =>
+      category === undefined ? {} : { table: { category } };
+    const groups = groupByCategory([
+      ['b', at('events')],
+      ['a', at()],
+      ['c', at('events')],
+    ]);
+    expect([...groups].map(([name, rows]) => [name, rows.map(([k]) => k)])).toEqual([
+      ['', ['a']],
+      ['events', ['b', 'c']],
+    ]);
+    expect([...groupByCategory([['b', at('events')]]).keys()]).toEqual(['events']);
   });
 
   test('matchers pick color and date controls by arg name', () => {
