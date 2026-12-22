@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { ChevronLeftIcon, ChevronRightIcon } from '#icons';
 import { Button, Icon, ToolButton } from '#ui/jsx';
 
 import type { IndexEntry } from '../../types';
@@ -24,7 +25,7 @@ export function ReviewBar(props: ReviewBarProps) {
   return (
     <>
       <Button quiet className={s['review-back']} onClick={onBack}>
-        <Icon name="back" size="l" />
+        <Icon name={ChevronLeftIcon} size="l" />
         {t('Back to review')}
       </Button>
       <span class={s['review-bar-title']}>
@@ -40,13 +41,13 @@ export function ReviewBar(props: ReviewBarProps) {
         </span>
       </span>
       <ToolButton
-        icon="back"
+        icon={<ChevronLeftIcon />}
         label={t('Previous story')}
         disabled={index === 0}
         onClick={() => onOpen(index - 1)}
       />
       <ToolButton
-        icon="chevron"
+        icon={<ChevronRightIcon />}
         label={t('Next story')}
         disabled={index + 1 === count}
         onClick={() => onOpen(index + 1)}

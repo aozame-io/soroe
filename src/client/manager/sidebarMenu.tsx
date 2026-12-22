@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { SettingsIcon } from '#icons';
 /**
  * The menu next to the brand, as Storybook's: the settings pages, the layout toggles, moving
  * between stories, and addon shortcuts registered with `showInMenu`.
@@ -87,7 +88,7 @@ export function SidebarMenu({ app, open, setOpen }: SidebarMenuProps) {
         aria-expanded={open ? 'true' : 'false'}
         onClick={() => setOpen(!open)}
       >
-        <Icon name="cog" size="l" />
+        <Icon name={SettingsIcon} size="l" />
       </Tool>
       <MenuBody className={s['sidebar-menu']} hidden={!open}>
         {groups.map((group, i) => (

@@ -4,6 +4,7 @@
  * The bar at the bottom of a narrow window, as in Storybook: which story this is, which opens the
  * sidebar, and the button of the addon panel, both where the thumb is.
  */
+import { PanelBottomIcon, PanelLeftIcon, PanelRightIcon } from '#icons';
 import { Button, Icon, ToolButton } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -39,12 +40,12 @@ export function BottomBar({ app }: { app: App }) {
         aria-expanded={state.sidebarOpen ? 'true' : 'false'}
         onClick={() => revealSidebar(app)}
       >
-        <Icon name="sidebar" size="l" />
+        <Icon name={PanelLeftIcon} size="l" />
         <span class={s['current-name']}>{name}</span>
       </Button>
       {state.page === undefined && state.viewMode !== 'docs' ? (
         <ToolButton
-          icon={onRight() ? 'panelRight' : 'panel'}
+          icon={onRight() ? <PanelRightIcon /> : <PanelBottomIcon />}
           label={`${t('Toggle addons panel')} [${shortcutLabel('togglePanel')}]`}
           onClick={() => togglePanel(app)}
           active={shownParts().panel}

@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { CloseIcon, FileTextIcon, PanelLeftIcon } from '#icons';
 /** What the settings pages show: a bar with tabs and a close button, and the page of the tab. */
 import { useEffect, useRef } from '#preact';
 import { ButtonLink, Icon, Tabs, Tool } from '#ui/jsx';
@@ -28,7 +29,7 @@ function About() {
       <p>{t('You are on soroe {version}.', { version: config.version })}</p>
       <p>
         <ButtonLink href="https://aozame-io.github.io/soroe/" target="_blank" rel="noreferrer">
-          <Icon name="docs" />
+          <Icon name={FileTextIcon} />
           {t('Documentation')}
         </ButtonLink>
       </p>
@@ -73,7 +74,7 @@ export function SettingsPage({
           aria-label={showSidebarLabel()}
           onClick={onShowSidebar}
         >
-          <Icon name="sidebar" size="l" />
+          <Icon name={PanelLeftIcon} size="l" />
         </Tool>
         <Tabs
           label={t('Settings')}
@@ -87,7 +88,7 @@ export function SettingsPage({
           aria-label={t('Close settings page')}
           onClick={onClose}
         >
-          <Icon name="close" size="l" />
+          <Icon name={CloseIcon} size="l" />
         </Tool>
       </div>
       <div key={tab} class={s['settings-body']} role="tabpanel">

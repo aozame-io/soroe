@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { EyeIcon, EyeOffIcon, MapPinIcon, ReloadIcon } from '#icons';
 /** Accessibility tab: what axe-core found, reported by the preview after each render. */
 import type { Tone } from '#ui';
 import { Badge, Button, Empty, Icon, Link, Muted, PanelHead, Tabs } from '#ui/jsx';
@@ -39,7 +40,7 @@ function Elements({ nodes }: { nodes: A11yViolation['nodes'] }) {
         <li key={n.target}>
           <code>{n.target}</code>
           <Button className={s['jump']} onClick={() => jumpToElement(n.target)}>
-            <Icon name="location" />
+            <Icon name={MapPinIcon} />
             {t('Jump to element')}
           </Button>
           <pre>{n.html}</pre>
@@ -137,7 +138,7 @@ export function A11yPanel({ app }: { app: App }) {
       <PanelHead>
         <Muted>{summary}</Muted>
         <Button onClick={() => app.post({ type: 'rerun' })}>
-          <Icon name="reload" />
+          <Icon name={ReloadIcon} />
           {t('Rerun')}
         </Button>
         <Button
@@ -149,7 +150,7 @@ export function A11yPanel({ app }: { app: App }) {
           }
           onClick={() => toggleA11yHighlight(app)}
         >
-          <Icon name={isHighlighted() ? 'eyeOff' : 'eye'} />
+          <Icon name={isHighlighted() ? EyeOffIcon : EyeIcon} />
         </Button>
       </PanelHead>
       <ListTabs app={app} results={a11y} />

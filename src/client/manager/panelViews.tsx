@@ -1,7 +1,8 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
-import { cx } from '#ui';
 /** Contents of the Actions, Interactions and Code tabs. */
+import { CopyIcon, ReloadIcon, TrashIcon } from '#icons';
+import { cx } from '#ui';
 import {
   Badge,
   Button,
@@ -57,7 +58,7 @@ export function ActionsPanel({ app }: { app: App }) {
             app.renderPanel();
           }}
         >
-          <Icon name="clear" />
+          <Icon name={TrashIcon} />
           {t('Clear')}
         </Button>
       </PanelHead>
@@ -160,7 +161,7 @@ export function InteractionsPanel({ app }: { app: App }) {
           position={steps.filter((step) => step.status !== 'pending').length}
         />
         <Button onClick={() => app.post({ type: 'rerun' })}>
-          <Icon name="reload" />
+          <Icon name={ReloadIcon} />
           {t('Rerun')}
         </Button>
       </div>
@@ -193,7 +194,7 @@ export function CodePanel() {
       <div class={s['code-head']}>
         <span class={s['code-lang']}>{language}</span>
         <Button onClick={() => void copy(code, t('Copied'))}>
-          <Icon name="copy" />
+          <Icon name={CopyIcon} />
           {t('Copy')}
         </Button>
       </div>

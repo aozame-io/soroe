@@ -1,5 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #preact */
+import { DotIcon, ResetIcon } from '#icons';
 import { Icon, ToggleButton, Tool } from '#ui/jsx';
 
 import { t } from '../i18n';
@@ -35,12 +36,12 @@ export function ChangesButton({ active, added, modified, onShow, onClear }: Chan
         aria-label={t('{label} since last commit', { label })}
         onChange={(on) => (on ? onShow() : onClear())}
       >
-        <Icon name="modified" />
+        <Icon name={DotIcon} />
         {label}
       </ToggleButton>
       {active ? (
         <Tool title={t('Clear')} aria-label={t('Clear')} onClick={onClear}>
-          <Icon name="reset" />
+          <Icon name={ResetIcon} />
         </Tool>
       ) : null}
     </>
