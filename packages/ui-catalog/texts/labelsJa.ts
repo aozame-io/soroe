@@ -182,4 +182,10 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Lyrics Alone': '歌詞だけ',
   'Only The Player': 'プレイヤーだけ',
   Plain: '背景の色なし',
+  Actions: '操作',
+  Talk: '会話',
+  Quotes: '引用',
+  Receipts: '届き具合',
+  Writing: '入力中',
+  Mentions: 'メンション',
 };

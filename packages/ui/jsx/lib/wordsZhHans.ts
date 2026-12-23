@@ -2,11 +2,13 @@
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
 import { errorsZhHans } from './wordsErrors';
+import { zhHansMessages } from './wordsMessages';
 import { zhHansMusic } from './wordsMusic';
 import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansMessages,
   ...zhHansVoice,
   ...zhHansMusic,
   previousMonth: '上个月',

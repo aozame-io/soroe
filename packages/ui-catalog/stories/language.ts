@@ -4,13 +4,15 @@ import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
 import { jaMarkdown } from './wordsMarkdownJa';
 import { zhMarkdown } from './wordsMarkdownZh';
+import { jaMessages } from './wordsMessagesJa';
+import { zhMessages } from './wordsMessagesZh';
 import { jaShow } from './wordsShowJa';
 import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown },
-  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown },
+  ja: { ...ja, ...jaShow, ...jaCharts, ...jaMarkdown, ...jaMessages },
+  zh: { ...zh, ...zhShow, ...zhCharts, ...zhMarkdown, ...zhMessages },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

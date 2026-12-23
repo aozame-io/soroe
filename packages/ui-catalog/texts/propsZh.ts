@@ -793,6 +793,98 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'Buttons below the message: copy, try again, a rating.': '消息下方的按钮：复制、重试、评价。',
   'The message. Text, or what the app draws from Markdown.':
     '消息内容。可以是文字，也可以是应用根据 Markdown 绘制的内容。',
+  'The person, or the name of the group.': '人名或群组的名称。',
+  'The picture. Without one, the first letters of the name show.': '图片。没有时显示名字的首字母。',
+  'A group: a picture with corners, where a circle is a person.':
+    '群组：图片带边角，而个人是圆形。',
+  'The last message, on one line.': '最后一条消息，显示为一行。',
+  'When it came, as the app writes times: `10:42`, `Yesterday`.':
+    '收到的时间，按应用的写法传入。例如：`10:42`、`Yesterday`',
+  'How many messages have not been read.': '未读消息的数量。',
+  'One of them mentions the person at the screen.': '未读消息中有一条提及了屏幕前的人。',
+  'No notifications: the number of unread ones is not in the accent color.':
+    '不发通知：未读数量不使用强调色。',
+  'Kept at the top. The app puts it there.': '固定在顶部的对话。排列顺序由应用决定。',
+  'The other person is writing. Said in place of the last message.':
+    '对方正在输入。代替最后一条消息显示。',
+  'What was written and not sent. Shown in place of the last message.':
+    '已写但未发送的内容。代替最后一条消息显示。',
+  'A page of its own: the row is a link.': '对话自己的页面：这一行成为链接。',
+  'What is in it, for screen readers: `Conversations`.':
+    '列表的内容，供读屏软件使用。例如：`Conversations`',
+  'In the order they show, the newest first.': '按显示的顺序排列，新的在前。',
+  'The `id` of the one that is open.': '当前打开的对话的 `id`。',
+  'Told the `id` of the one that is pressed.': '传入被按下的对话的 `id`。',
+  'At the end of a row: a `Menu` to pin it, mute it or leave.':
+    '放在行末的内容：用于置顶、静音或退出的 `Menu`。',
+  'Shown when there are none: an `Empty`.': '没有对话时显示的内容：`Empty`。',
+  'The day, or that what follows is new: `Today`, `New messages`.':
+    '日期，或说明之后是新消息的文字。例如：`Today`、`New messages`',
+  'What follows has not been read yet: the line is in the accent color.':
+    '之后的内容还没有读过：线条使用强调色。',
+  'What happened: `Grace joined`, `Ada deleted a message`.':
+    '发生的事。例如：`Grace joined`、`Ada deleted a message`',
+  'Before the words: `<UserPlusIcon />`.': '文字前的图标。例如：`<UserPlusIcon />`',
+  'How far the message got: to the server, to the others, or seen by them.':
+    '消息到达的程度：已到服务器、已送达对方、已被阅读。',
+  'How many have read it, where more than two people talk: `Read by 3`.':
+    '已读的人数，用于两人以上的对话。例如：`Read by 3`',
+  'Who has read it. Shown as small pictures in place of the words.':
+    '已读的人。以小图片代替文字显示。',
+  'Who is writing now. Nobody: the line stays empty, so that nothing moves.':
+    '正在输入的人。没有人时保留空行，画面不会移动。',
+  'With more people than this, only how many they are.': '人数超过这个值时，只显示人数。',
+  'How the names are joined, as in `Intl`. Left out, that of the provider.':
+    '连接名字的语言，写法与 `Intl` 相同。省略时使用 Provider 的语言。',
+  'Who wrote the message that is quoted.': '被引用的消息的作者。',
+  'What it is, in place of the name, for another use: `Pinned by Ada`.':
+    '用于其他用途时，代替名字的说明。例如：`Pinned by Ada`',
+  'Before the words: `<PinIcon />`.': '文字前的图标。例如：`<PinIcon />`',
+  'The start of the message. It is cut off after a line.': '消息的开头。超出一行的部分会被截断。',
+  'A small picture, for a message with one.': '带图片的消息的小图。',
+  'Pressed: go to that message.': '按下时调用：请跳转到那条消息。',
+  'With it a button takes it away: above the field, while the reply is being written.':
+    '传入后会显示移除引用的按钮：在写回复时，用于输入框上方。',
+  'The name of that button: `Cancel the reply`.': '该按钮的名称。例如：`Cancel the reply`',
+  'How many replies there are.': '回复的数量。',
+  'Who replied.': '回复的人。',
+  'When the last one came: `10:42`, a `RelativeTime`.':
+    '最后一条回复的时间。例如：`10:42`、`RelativeTime`',
+  'Opens the replies: in a panel beside the conversation, or on a page of their own.':
+    '打开回复：显示在对话旁边的面板中，或单独的页面上。',
+  'What screen readers call it: `Thumbs up`. Left out, they read the emoji in their own words.':
+    '供读屏软件使用的名称。例如：`Thumbs up`。省略时，读屏软件会用自己的说法读出表情。',
+  'The person at the screen is one of them.': '屏幕前的人也在其中。',
+  'Who they are, as far as the app knows.': '做出回应的人，传入应用已知的部分。',
+  'Told the emoji that is pressed: put it there, or take it back if it is `mine`. Without it they only show.':
+    '传入被按下的表情：添加回应，如果是 `mine` 则收回。省略时只显示。',
+  'After them: a `ReactionButton`.': '放在末尾的内容：`ReactionButton`。',
+  'The few that are at hand. A string, or with the name for screen readers.':
+    '可以直接选择的几个表情。传入字符串，或带有读屏软件名称的对象。',
+  'Told the one that is chosen. The panel closes.': '传入选中的表情。面板随后关闭。',
+  'The name of the button: `Add a reaction`.': '按钮的名称。例如：`Add a reaction`',
+  'Below them, for more: a picker with all of them.':
+    '放在表情下方的内容，用于更多选择：包含全部表情的选择器。',
+  'What was written, as plain text.': '写下的内容，为纯文本。',
+  "The names that can be mentioned: `['Ada Lovelace', 'everyone']`. `@Ada Lovelace` then stands out.":
+    "可以提及的名字。例如：`['Ada Lovelace', 'everyone']`。文中的 `@Ada Lovelace` 会突出显示。",
+  'Those of them that mean the person at the screen, which stand out more.':
+    '其中指屏幕前的人的名字，会更加突出。',
+  'What is written after the `@`: `Ada Lovelace`, `everyone`.':
+    '写在 `@` 后面的名字。例如：`Ada Lovelace`、`everyone`',
+  'A second line: what they do, or whom `everyone` reaches.':
+    '第二行：此人的工作，或 `everyone` 会通知到谁。',
+  'Other words that find them: how the name is read, a short name.':
+    '可以用来找到此人的其他词：名字的读音、简称。',
+  'What is chosen from, for screen readers: `People to mention`.':
+    '供选择的内容，供读屏软件使用。例如：`People to mention`',
+  'Who can be mentioned, those who wrote last first.': '可以提及的人，最近发过消息的在前。',
+  'Told who is chosen. The name is in the text already.': '传入被选中的人。名字已经写入文本。',
+  'The `ChatInput`.': '放入 `ChatInput`。',
+  'It goes on from the message before it, of the same person: closer to it, without the avatar and the name. Screen readers still say who wrote it.':
+    '接着同一个人的上一条消息：间距更小，不显示头像和名字。读屏软件仍会读出作者。',
+  'Buttons beside the bubble: react, reply, a `Menu` with the rest. They show while the pointer or the focus is on the message, and always on a touch screen.':
+    '气泡旁边的按钮：回应、回复，以及包含其他操作的 `Menu`。指针或焦点在消息上时显示，在触摸屏上始终显示。',
   'What they are, for screen readers: `Suggestions`.':
     '这些是什么，供屏幕阅读器使用：`Suggestions`。',
   'Things to say, each short enough for a button.': '可以说的话，每条都要短到能放进按钮。',

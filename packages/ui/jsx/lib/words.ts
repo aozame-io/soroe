@@ -5,10 +5,12 @@
  */
 import { enChat, type ChatWords } from './wordsChat';
 import { errorsEn, type ErrorWords } from './wordsErrors';
+import { enMessages, type MessagesWords } from './wordsMessages';
 import { enMusic, type MusicWords } from './wordsMusic';
 import { enVoice, type VoiceWords } from './wordsVoice';
 
 export type Words = ChatWords &
+  MessagesWords &
   VoiceWords &
   MusicWords & {
     /** Calendar */
@@ -125,6 +127,7 @@ export type Words = ChatWords &
 
 export const en: Words = {
   ...enChat,
+  ...enMessages,
   ...enVoice,
   ...enMusic,
   previousMonth: 'Previous month',

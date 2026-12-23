@@ -1,3 +1,19 @@
+## components-conversationlist
+
+消息应用的对话列表。每一行显示最后一条消息、正在输入的提示或未发送的草稿，以及未读数量。
+
+- 顺序由应用决定：先放置顶的对话，再按从新到旧排列
+- 每一行是按钮，传入 `href` 时是链接。图标和圆点的含义也会以文字告诉读屏软件
+- 对对话的操作以 `Menu` 的形式放在 `actions` 中
+
+## components-conversationlist--actions
+
+每一行的末尾都有一个 `Menu`。
+
+## components-conversationlist--nothing
+
+第一个对话开始之前，或者搜索没有结果时。
+
 ## components-datatable--load-more-button
 
 行分批到达，这里用按钮加载。这样的表格请在服务器上排序和筛选。
@@ -207,6 +223,38 @@
 ## components-chat--states
 
 不带气泡的长回答（`plain`）、没有发出去的消息（`error`，有 `onRetry` 时显示重试按钮）、正在发送的消息（`busy`），以及正在到达的回复。
+
+## components-chatreactions
+
+人与人交流所需的组件，与 `Chat` 的组件一起使用：回应、回复、已读、正在输入、提及。把它们全部组合起来的界面见 `Examples/Messaging app`。
+
+- `ChatReactions` 和 `ChatReceipt` 放在 `ChatMessage` 的 `actions` 中，`ReactionButton` 放在 `tools` 中，`ChatQuote` 放在正文的开头
+- `ChatText` 绘制带链接和提及的纯文本。用 `ChatMentions` 包住 `ChatInput` 后，输入 `@` 会打开人员列表
+- `ChatDivider` 和 `ChatEvent` 放在消息之间，`ChatTyping` 放在消息下方
+
+## components-chatreactions--default
+
+按一下添加回应，再按一下收回。末尾的按钮可以添加另一个回应。
+
+## components-chatreactions--mentions
+
+输入 `@` 打开列表。用方向键移动，Enter 或 Tab 选定，Escape 关闭。
+
+## components-chatreactions--quotes
+
+消息中的引用、输入框上方带取消按钮的引用，以及置顶的消息。
+
+## components-chatreactions--receipts
+
+已到服务器、已送达对方、已读。群组中可以显示已读人数，或者显示是谁。
+
+## components-chatreactions--talk
+
+同一个人连续写的消息不再显示名字（`joined`）。未读消息从一条线开始，对话中发生的事以小字显示在中间。提及读者本人的地方会突出显示。
+
+## components-chatreactions--writing
+
+一个人、两个人，以及名字放不下的人数。没有人输入时，这一行的高度不变。
 
 ## components-choice
 
@@ -1258,3 +1306,7 @@
 ## pdf-pdfviewer--failure
 
 一个不是 PDF 的文件，带有重试的按钮。
+
+## examples-messaging-app
+
+可以复制使用的消息应用界面。左侧是对话列表，旁边是打开的对话；在手机上只显示其中一个。回复来自定时器，不会发送到任何地方。
