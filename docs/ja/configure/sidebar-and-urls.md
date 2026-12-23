@@ -65,6 +65,23 @@ addons.setConfig({
 });
 ```
 
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_ グローバルが変わるとラベルを描き直すので、ツールバーの言語に
+合わせられます。
+
+```ts nocheck
+import { addons } from '@soroe/soroe/manager';
+
+const JAPANESE = { Components: 'コンポーネント', Disabled: '使用不可' };
+let locale = () => undefined;
+
+addons.setConfig({
+  sidebar: { renderLabel: ({ name }) => (locale() === 'ja' ? JAPANESE[name] : undefined) },
+});
+addons.register('acme/labels', (api) => {
+  locale = () => api.getGlobals().locale;
+});
+```
+
 ## URL {#urls}
 
 | URL                                            | 開くもの                                                            |
@@ -85,4 +102,4 @@ id は Storybook の規則に従うので（[コンポーネントの名前](../
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: 783990af8773 -->
+<!-- translated from: 09536cbf5948 -->

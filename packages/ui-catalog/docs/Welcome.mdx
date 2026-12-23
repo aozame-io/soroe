@@ -1,6 +1,10 @@
 import { Canvas, Meta } from '@soroe/soroe/blocks';
 
 import * as AppStories from '../stories/App.stories';
+import Ja from './ja/Welcome.mdx';
+import Zh from './zh/Welcome.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
 
 <Meta title="Welcome" />
 
@@ -13,17 +17,15 @@ The components Soroe's own screens are made of, and more for everyday web apps. 
 
 ## Where to look
 
-- [Components](?path=/docs/デザインシステム-部品の一覧--docs): the full list, next to their names in React Aria and Mantine
-- [Tokens](?path=/docs/デザインシステム-トークン--docs): colors, type and spacing, in light and dark
-- [Icons](?path=/docs/アイコン--docs): all icons of `@soroe/icons`, to search and to copy the import
-- [Accessibility](?path=/docs/デザインシステム-アクセシビリティ--docs): the goal is WCAG 2.2 AA, and what is still to be checked by hand
+- [All components](?path=/docs/design-system-all-components--docs): the full list, next to their names in React Aria and Mantine
+- [Tokens](?path=/docs/design-system-tokens--docs): colors, type and spacing, in light and dark
+- [Icons](?path=/docs/icons--docs): all icons of `@soroe/icons`, to search and to copy the import
+- [Accessibility](?path=/docs/design-system-accessibility--docs): the goal is WCAG 2.2 AA, and what is still to be checked by hand
 
 ## Things to try
 
 - The **moon** in the toolbar turns the whole catalog and every component dark
-- The **language** next to it changes the words, dates and directions of the components
+- The **language** next to it changes the words, dates and directions of the components, and the text of this catalog (English, Japanese or Chinese)
 - **Viewport** shows a story at phone size
 - **Pseudo states** shows hover, focus and pressed without the pointer
 - **Interactions** plays the keyboard and form tests step by step; **Accessibility** lists what axe checked
-
-The notes on each component are in Japanese.

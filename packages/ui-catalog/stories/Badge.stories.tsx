@@ -7,12 +7,12 @@ import s from './layout.module.css';
 const TONES = ['neutral', 'accent', 'success', 'warning', 'danger'] as const;
 
 /**
- * 短い言葉か数字を丸い枠で見せます。押せるものには使いません。
+ * A short word or a number in a rounded frame. Not for anything that can be pressed.
  *
- * 色だけで伝えません。`Dot` の横には、同じことを言う文字を必ず置きます。
+ * Color is never the only signal: a `Dot` always has text beside it that says the same.
  */
 const meta: Meta<BadgeProps> = {
-  title: '部品/Badge',
+  title: 'Components/Badge',
   component: Badge,
   args: { children: 'Pass', tone: 'success' },
   argTypes: { tone: { options: TONES, control: 'inline-radio' } },

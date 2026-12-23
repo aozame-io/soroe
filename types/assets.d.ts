@@ -25,3 +25,9 @@ declare module 'subset-font' {
     },
   ): Promise<Buffer<ArrayBuffer>>;
 }
+
+/** `with { type: 'text' }` */
+declare module '*.md' {
+  const text: string;
+  export default text;
+}

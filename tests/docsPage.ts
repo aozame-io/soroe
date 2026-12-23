@@ -9,7 +9,7 @@ import {
   sourceSnippet as vanillaSnippet,
   unmount as vanillaUnmount,
 } from '../src/renderers/vanilla';
-import type { IndexEntry, RendererModule } from '../src/types';
+import type { Globals, IndexEntry, RendererModule } from '../src/types';
 import { setupDom } from './dom';
 
 // A story in an iframe (`docs.story.inline: false`) is not loaded, and that is fine here
@@ -59,7 +59,7 @@ afterEach(() => {
 
 export async function mdx(
   content: () => unknown,
-  options: { preview?: unknown; mod?: CsfModule } = {},
+  options: { preview?: unknown; mod?: CsfModule; globals?: Globals; page?: CsfModule } = {},
 ): Promise<HTMLElement> {
   const container = document.createElement('div');
   document.body.append(container);
@@ -69,9 +69,10 @@ export async function mdx(
       index,
       preview: options.preview ?? {},
       renderer: vanilla,
-      globals: {},
+      globals: options.globals ?? {},
       container,
-      load: async (p) => (p === './Page.mdx' ? { default: content } : (options.mod ?? csf())),
+      load: async (p) =>
+        p === './Page.mdx' ? { default: content, ...options.page } : (options.mod ?? csf()),
       withActions: (_p, args) => args,
       onNavigate: () => undefined,
     }),

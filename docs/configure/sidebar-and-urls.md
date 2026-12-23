@@ -70,6 +70,23 @@ addons.setConfig({
 });
 ```
 
+_Added after 0.1.0-alpha.4 ([what's new](../whats-new.md)):_ the labels are drawn again when a global changes, so they can
+follow the language of the toolbar:
+
+```ts nocheck
+import { addons } from '@soroe/soroe/manager';
+
+const JAPANESE = { Components: 'コンポーネント', Disabled: '使用不可' };
+let locale = () => undefined;
+
+addons.setConfig({
+  sidebar: { renderLabel: ({ name }) => (locale() === 'ja' ? JAPANESE[name] : undefined) },
+});
+addons.register('acme/labels', (api) => {
+  locale = () => api.getGlobals().locale;
+});
+```
+
 ## URLs
 
 | URL                                            | Opens                                                               |

@@ -69,6 +69,35 @@ export const LowContrast: Story = {
 };
 ```
 
+## 深色模式、主题和语言 {#dark-mode-themes-and-languages}
+
+在浅色主题中清晰的文字，在深色主题中可能太淡。把要检查的外观写成[模式](./visual-testing.md#modes)，`soroe test`
+就会先按原样运行每个故事一次，再在每个模式中各运行一次，包括 play 函数和无障碍检查。这不需要截图。
+
+```tsx file=.soroe/preview.tsx project=modes
+import type { Preview } from '@soroe/soroe';
+
+const preview: Preview = {
+  parameters: {
+    a11y: { test: 'error' },
+    visual: {
+      modes: {
+        light: { theme: 'light' },
+        dark: { theme: 'dark' },
+        // Not a global: the browser reports a dark color scheme
+        'system dark': { prefersColorScheme: 'dark' },
+        japanese: { locale: 'ja' },
+      },
+    },
+  },
+};
+
+export default preview;
+```
+
+失败时会显示发生在哪个模式。每个模式大约增加一次运行的时间，因此只列出外观不同的模式。故事可以用 `disable: true`
+去掉某个模式。不写模式时，一切不变。
+
 ## 配置 axe {#configuring-axe}
 
 | 键             | 含义                                                                             |
@@ -93,4 +122,4 @@ export const LowContrast: Story = {
 工具栏中的**视觉模拟器**以低视力或色觉异常者可能看到的样子显示故事：模糊、对比度降低、绿色盲、红色盲、蓝色盲、全色盲和灰度。它设置的是
 globals 中的 `vision`，因此可以在故事中用 `globals: { vision: 'deuteranopia' }` 固定。在文档页中，只有故事会改变，周围的文字不变。
 
-<!-- translated from: 680c504794da -->
+<!-- translated from: 30e10db0c8a8 -->

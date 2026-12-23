@@ -5,8 +5,8 @@ import { expect } from '@soroe/soroe/test';
 import { inEnglish } from './language';
 import { TaskApp } from './taskApp';
 
-/** 部品だけで組んだ小さい Web アプリです。画面のための CSS は 1 行も書いていません。 */
-const meta: Meta = { title: '見本/小さいアプリ', component: TaskApp };
+/** A small web app made of the components alone. It has not one line of CSS for its screens. */
+const meta: Meta = { title: 'Examples/Small app', component: TaskApp };
 export default meta;
 
 export const Default: StoryObj = {

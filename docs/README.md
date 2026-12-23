@@ -106,7 +106,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 
 - [Using addons](./addons/index.md)
 - Bundled: [Locales](./addons/bundled/i18n.md), [Pseudo states](./addons/bundled/pseudo-states.md), [DevTools](./addons/bundled/devtools.md),
-  [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
+  [Pin notes](./addons/bundled/pin-notes.md), [Links](./addons/bundled/links.md), [Design](./addons/bundled/design.md),
   [Tag badges](./addons/bundled/tag-badges.md), [Dark mode](./addons/bundled/dark-mode.md),
   [React Router](./addons/bundled/react-router.md),
   [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md), [react-i18next](./addons/bundled/react-i18next.md),

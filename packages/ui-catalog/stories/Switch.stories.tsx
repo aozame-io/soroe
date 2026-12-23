@@ -4,9 +4,9 @@ import { Switch, type SwitchProps } from '@soroe/ui/preact';
 
 import { inEnglish } from './language';
 
-/** すぐに効くオンとオフです。あとで送るフォームの中では、チェックボックスを使います。 */
+/** On or off, with an effect at once. In a form that is sent later, use a checkbox. */
 const meta: Meta<SwitchProps> = {
-  title: '部品/Switch',
+  title: 'Components/Switch',
   component: Switch,
   args: { children: 'Dark mode', disabled: false, onChange: fn() },
 };

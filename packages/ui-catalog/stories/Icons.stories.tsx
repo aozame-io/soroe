@@ -11,14 +11,14 @@ import lines from './iconList.module.css';
 import s from './layout.module.css';
 
 /**
- * `@soroe/icons` のアイコン全部です。英語の言葉で探して、押すと import の 1 行をコピーします。
+ * All icons of `@soroe/icons`. Search for an English word, and press an icon to copy its import.
  *
- * - 1 つが 1 つの部品なので、アプリに入るのは import したものだけ
- * - 大きさも色も、周りの文字に合う。変えたいときだけ `size` と CSS の `color`
- * - 読み上げない。アイコンだけで意味を伝えるときは `label` を付ける
+ * - Each icon is a component, so an app gets only those it imports
+ * - Size and color follow the text around it. Set `size` or the CSS `color` only to change that
+ * - Screen readers skip it. Give it a `label` when the icon alone has a meaning
  */
 const meta: Meta = {
-  title: 'アイコン',
+  title: 'Icons',
   component: IconList,
 };
 export default meta;
@@ -56,7 +56,10 @@ function Star() {
     </svg>
   );
 }
-/** 部品には要素のまま渡します。ほかのアイコン集のものでも、大きさと色は部品が決めるのでそろいます。 */
+/**
+ * Pass the element itself to a component. Icons of any other set fit too: the component decides the
+ * size and the color.
+ */
 export const InComponents: StoryObj = {
   render: () => (
     <div className={s['row']}>
@@ -79,7 +82,10 @@ export const InComponents: StoryObj = {
   ),
 };
 
-/** 大きさ・色・線の太さ・読み上げの名前は、1 つずつ props で変えられます。書かなければ、周りの文字に合います。 */
+/**
+ * Size, color, stroke width and accessible name are props of each icon. Without them it follows the
+ * text around it.
+ */
 export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strokeWidth'>> = {
   args: { size: 32, color: 'var(--soroe-accent)', strokeWidth: 1.3, label: 'Favorite' },
   argTypes: {
@@ -93,7 +99,10 @@ export const Props: StoryObj<Pick<IconProps, 'color' | 'label' | 'size' | 'strok
     await expect(canvas.getByRole('img', { name: 'Favorite' })).toBeVisible();
   }),
 };
-/** まとめて変えるときは CSS で。色は `color`、線は `--soroe-icon-stroke` を、囲む要素に付けます。 */
+/**
+ * To change many at once, use CSS on an element around them: `color` for the color,
+ * `--soroe-icon-stroke` for the lines.
+ */
 export const InATheme: StoryObj = {
   render: () => (
     <div className={s['row']}>

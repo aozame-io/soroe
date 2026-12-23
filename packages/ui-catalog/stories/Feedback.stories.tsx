@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { Empty, ErrorBox, Kbd, Muted } from '@soroe/ui/preact';
 
 /**
- * 状況を伝える部品です。
+ * Components that say how things stand.
  *
- * - `Empty`: 何も無い所。「無い」だけで終わらせず、どうすれば出るかを書く
- * - `ErrorBox`: 失敗の中身。元のメッセージを省かずに見せる。操作の結果として出るなら `alert` を付ける
- * - `Muted`: 補助の文字。`opacity` で薄くしない
- * - `Kbd`: 操作の隣に添えるキーボードショートカット
+ * - `Empty`: for a place with nothing in it. Do not stop at "nothing": say how to get something
+ * - `ErrorBox`: what went wrong, with the whole message. If it appears after an action, add `alert`
+ * - `Muted`: secondary text. Do not use `opacity` for that
+ * - `Kbd`: a keyboard shortcut beside the action
  */
-const meta: Meta = { title: '部品/Feedback' };
+const meta: Meta = { title: 'Components/Feedback' };
 export default meta;
 
 export const Nothing: StoryObj = {

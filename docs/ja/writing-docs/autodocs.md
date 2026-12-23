@@ -137,6 +137,7 @@ meta に `component` が無いときは、Storybook と同じ規則で選びま�
 | `docs.argTypes`              | MDX の `<ArgTypes>` ブロックに対する同じ設定                                                            |
 | `docs.extractArgTypes`       | docgen の代わりにコンポーネントの argTypes を返す関数                                                   |
 | `docs.toc`                   | ページの横に置く目次（[Doc blocks](./doc-blocks.md)）                                                   |
+| `docs.translate`             | 題・名前・説明を、読む人の言語にする（[下の節](#in-more-than-one-language)）                            |
 
 自分でページを書くには、同じストーリーに `<Meta of={…} />` を向けた MDX ファイルを作ります（[MDX](./mdx.md)）。生成された
 ページと置き換わります。
@@ -163,3 +164,44 @@ export const Primary: StoryObj<typeof meta> = { args: { primary: true } };
 ```
 
 <!-- translated from: 9a09269ddc0c -->
+
+## 複数の言語で書く {#in-more-than-one-language}
+
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）。Storybook には無い機能です。_
+
+`parameters.docs.translate` を使うと、ドキュメントページの言葉を、ツールバーで選んだ言語のものに置き換えられます。言語を変えると
+ページは描き直されます。`undefined` を返した文字は元のまま表示します。
+
+```ts file=.soroe/preview.ts project=translate
+import type { Preview } from '@soroe/soroe';
+
+const JAPANESE: Record<string, string> = {
+  'components-button': 'A button, in Japanese',
+  'components-button--disabled': 'Its disabled state, in Japanese',
+};
+
+export default {
+  parameters: {
+    docs: {
+      translate: ({ id }: { id: string }, { globals }: { globals: Record<string, unknown> }) =>
+        globals['locale'] === 'ja' ? JAPANESE[id] : undefined,
+    },
+  },
+} satisfies Preview;
+```
+
+最初の引数は次の値を持ちます。
+
+| キー   | 値                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `kind` | `'title'`（題の一部分）、`'name'`（ストーリーの名前）、`'subtitle'`、`'component'`・`'story'`・`'arg'`（それぞれの説明） |
+| `id`   | コンポーネントの id、ストーリーの id。引数なら `components-button--size`                                                 |
+| `text` | 訳が無いときに表示する文字。コメントから取った説明は HTML なので、`id` で訳を探してください                              |
+
+説明は Markdown で返します。`**太字**`、`` `コード` ``、リンク、箇条書きが使えます。引数の表では箇条書きは使えません。
+コントロールパネルにも、訳した引数の説明が出ます。
+
+サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
+[複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
+
+<!-- translated from: c9880d57ff5f -->
