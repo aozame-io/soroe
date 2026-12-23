@@ -125,10 +125,10 @@ describe.each(FRAMEWORKS)('%s', (framework) => {
     await view.evaluate(`document.querySelector('[aria-label="Grid"]').click()`);
     expect(await bar()).toMatchObject({ grid: false });
     expect(await has('[data-tool="Theme"][aria-expanded="true"]')).toBe(true);
-    expect(await has('[role="listbox"]:not(#gallery *, #icons *)')).toBe(true);
+    expect(await has('[role="listbox"]:not(#gallery *, #icons *, #app *)')).toBe(true);
     await view.click('[role="option"][data-value="dark"]');
     expect(await bar()).toMatchObject({ theme: 'dark' });
-    expect(await has('[role="listbox"]:not(#gallery *, #icons *)')).toBe(false);
+    expect(await has('[role="listbox"]:not(#gallery *, #icons *, #app *)')).toBe(false);
     expect(await has('[data-tool="Theme"][aria-expanded="false"][aria-label="Theme: Dark"]')).toBe(
       true,
     );

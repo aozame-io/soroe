@@ -11,6 +11,11 @@
   border-radius: var(--soroe-radius-input);
 }
 
+/* As high as a button beside it */
+.input:not(textarea) {
+  padding-block: var(--soroe-space-2xs);
+}
+
 .input:focus {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: -1px;
@@ -42,7 +47,7 @@ select.input[multiple] {
 
 .input[type="range"] {
   padding: 0;
-  accent-color: var(--soroe-accent);
+  accent-color: var(--soroe-accent-mark);
 }
 
 .switch {
@@ -122,7 +127,7 @@ select.input[multiple] {
 
 .option input {
   margin: 0;
-  accent-color: var(--soroe-accent);
+  accent-color: var(--soroe-accent-mark);
 }
 
 /* The browser draws an empty one in its own gray, which is another gray than ours in the dark */
@@ -144,6 +149,13 @@ select.input[multiple] {
 .option input:focus-visible {
   outline: 2px solid var(--soroe-accent-text);
   outline-offset: 1px;
+}
+
+/* Also those of a `<fieldset disabled>` */
+.switch:has(:disabled),
+.option:has(:disabled) {
+  cursor: default;
+  opacity: 0.5;
 }
 
 /* High contrast: the system takes the backgrounds away, and with them the switch */

@@ -11,6 +11,7 @@ import {
   type ListKeyEvent,
 } from '../listNav';
 import { createTyped } from '../typed';
+import { FormValue } from './formValue';
 import { optionId } from './optionId';
 import { Options } from './options';
 
@@ -25,13 +26,16 @@ export type ListBoxProps = {
   onChange: (selected: string[]) => void;
   /** Any number of them. Else choosing one lets the other go. */
   multiple?: boolean;
+  /** Its name in a form that is sent. */
+  name?: string;
 };
 
 /**
  * A list to choose from that is always open. The arrows, Home, End and letters go through it, Space
  * or Enter chooses. For a few plain ones use `Choices`, for a closed one `RichSelect`.
  */
-export function ListBox({ label, items, selected, onChange, multiple = false }: ListBoxProps) {
+export function ListBox(props: ListBoxProps) {
+  const { label, items, selected, onChange, multiple = false, name } = props;
   const id = useId();
   const [active, setActive] = useState<string | undefined>(undefined);
   const typed = useRef(createTyped());
@@ -58,24 +62,27 @@ export function ListBox({ label, items, selected, onChange, multiple = false }: 
     takeKey(e);
   };
   return (
-    <Options
-      id={id}
-      className={s['list-box']}
-      aria-label={label}
-      aria-multiselectable={multiple ? 'true' : undefined}
-      aria-activedescendant={optionId(id, items, active)}
-      tabIndex={0}
-      items={items}
-      active={active}
-      selected={selected}
-      onChoose={(item) => {
-        setActive(item.id);
-        choose(item.id);
-      }}
-      onFocus={() => {
-        if (active === undefined) setActive(selected[0] ?? moved(items, undefined, 'first'));
-      }}
-      onKeyDown={onKeyDown}
-    />
+    <>
+      <FormValue name={name} value={selected} />
+      <Options
+        id={id}
+        className={s['list-box']}
+        aria-label={label}
+        aria-multiselectable={multiple ? 'true' : undefined}
+        aria-activedescendant={optionId(id, items, active)}
+        tabIndex={0}
+        items={items}
+        active={active}
+        selected={selected}
+        onChoose={(item) => {
+          setActive(item.id);
+          choose(item.id);
+        }}
+        onFocus={() => {
+          if (active === undefined) setActive(selected[0] ?? moved(items, undefined, 'first'));
+        }}
+        onKeyDown={onKeyDown}
+      />
+    </>
   );
 }

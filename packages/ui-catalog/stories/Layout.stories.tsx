@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from '@soroe/soroe';
 import { Button, Card, Heading, Muted, Stack, type StackProps } from '@soroe/ui/preact';
 
 /**
- * 並べ方と、まとまりです。
+ * Arranging and grouping.
  *
- * - `Stack`: 縦か横に等しく空ける。部品の側には外の余白を付けない
- * - `Card`: 1 つのまとまりを囲む。`Card` の中に `Card` を入れない
- * - `Heading`: 見出し。大きさではなく、ページの中の深さで `level` を選ぶ
+ * - `Stack`: equal gaps, down or across. Components have no outer margins of their own
+ * - `Card`: a frame around one group. No `Card` in a `Card`
+ * - `Heading`: choose `level` by the depth in the page, not by the size
  */
 const meta: Meta<StackProps> = {
-  title: '部品/Layout',
+  title: 'Components/Layout',
   component: Stack,
   args: { row: true, gap: 'm', align: 'start' },
   argTypes: {

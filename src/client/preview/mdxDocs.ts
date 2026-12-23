@@ -15,6 +15,7 @@ import { createDocsArgs } from './docsArgs';
 import { storyControls } from './docsControls';
 import { mountStories, type Mounted } from './docsMount';
 import { createUseOf, docsContext } from './docsOf';
+import { translatedContent, translator } from './docsTranslate';
 import { toError } from './dom';
 import { originalSource } from './storySources';
 import { addTableOfContents, tocParameters } from './toc';
@@ -125,7 +126,8 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
     localeReady(),
   ]);
   o.onLoaded?.();
-  const content = page.default;
+  const { parameters } = readAnnotations(o.preview);
+  const content = translatedContent(page, parameters, o.globals);
   if (typeof content !== 'function') throw new Error(`${o.entry.importPath} has no default export`);
 
   const find = resolver(files);
@@ -182,6 +184,7 @@ export async function renderMdxDocs(o: MdxDocsOptions): Promise<() => void> {
       components.push({ el, render, ctx: componentContext(o, el) });
     },
     slugger: createSlugger(),
+    translate: translator(parameters, o.globals),
     pending: (work) => {
       pending.push(work);
     },

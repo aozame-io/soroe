@@ -6,6 +6,7 @@ import { ariaBool } from '../aria';
 import { TextField } from '../field';
 import { hexOf, hsvOf, parseHex, type Hsv } from './color';
 import { useLocale, useWords } from './context';
+import { FormValue } from './formValue';
 import { inputOf, type FieldEvent } from './input';
 
 import s from './colorPicker.module.css';
@@ -23,6 +24,8 @@ export type ColorPickerProps = {
   locale?: string;
   /** Colors to take at once, such as those of the brand. */
   swatches?: Swatches;
+  /** Its name in a form that is sent. */
+  name?: string;
 };
 
 const NONE: Swatches = [];
@@ -38,6 +41,7 @@ export function ColorPicker({
   partLabels,
   locale: own,
   swatches = NONE,
+  name,
 }: ColorPickerProps) {
   const locale = useLocale(own);
   const words = useWords();
@@ -65,6 +69,7 @@ export function ColorPicker({
     });
   return (
     <div className={s['picker']} role="group" aria-label={label}>
+      <FormValue name={name} value={color} />
       {PARTS.map((part) => (
         <span key={part} className={s['rail']}>
           <svg className={s['track']} aria-hidden="true">

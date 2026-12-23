@@ -11,7 +11,6 @@ import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
 import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
-import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { showLocale } from '../fonts';
 import { serializable, serializeArgs } from '../serialize';
@@ -28,6 +27,7 @@ import { createRecorder, pageIsEmpty } from './recorder';
 import { revealing } from './reveal';
 import { shareScroll } from './scroll';
 import { followStoryUpdates } from './storyUpdates';
+import { type PageSize, testViewport } from './testViewport';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -263,19 +263,16 @@ export async function start(options: PreviewOptions): Promise<Preview> {
         if (prepared?.tags.includes('!visual') !== true) return { visual, chromatic };
         return { visual: { ...(isRecord(visual) ? visual : {}), disable: true }, chromatic };
       },
-      /**
-       * Pixel size of `globals.viewport` (the story's own globals win, as on screen; then the
-       * mode's; then the preview's), resolved against `parameters.viewport.options` as the
-       * toolbar does. `null` = no viewport set.
-       */
-      visualViewport: (modeGlobals: Record<string, unknown> = {}) => {
+      /** The story's own globals win, as on screen; then the mode's; then the preview's. */
+      visualViewport: (
+        modeGlobals: Record<string, unknown> = {},
+        own?: PageSize | null,
+        plain?: PageSize,
+      ) => {
         const prepared = controller.current?.prepared;
         if (prepared === undefined) return null;
-        const size = viewportSize(
-          { ...testGlobals, ...modeGlobals, ...prepared.storyGlobals },
-          prepared.parameters,
-        );
-        return size === undefined ? null : { width: size.w, height: size.h };
+        const all = { ...testGlobals, ...modeGlobals, ...prepared.storyGlobals };
+        return testViewport(all, prepared.parameters, own, plain);
       },
       prepareCapture,
       endCapture,

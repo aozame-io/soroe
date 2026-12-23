@@ -50,6 +50,9 @@ const on = (name: string): string =>
 /** The accent as a text, dark or light enough for 4.5:1 on every surface. The same as in look.module.css. */
 const ACCENT_TEXT = 'oklch(from var(--soroe-accent) var(--soroe-accent-lightness) c h)';
 
+/** The accent of what has only its color, such as a slider: 3:1 on every surface. As in look.module.css. */
+const ACCENT_MARK = 'oklch(from var(--soroe-accent) var(--soroe-accent-mark-lightness) c h)';
+
 const px = (length: number): string => `${String(length)}px`;
 
 const softOf = (name: string): string =>
@@ -68,7 +71,12 @@ export function tokenStyle(tokens: Tokens): TokenStyle {
   for (const name of ['accent', 'danger'] as const) {
     if (given[name] !== undefined) style[`--soroe-on-${name}`] = on(name);
   }
-  if (given.accent !== undefined) style['--soroe-accent-text'] = ACCENT_TEXT;
+  if (given.accent !== undefined) {
+    style['--soroe-accent-text'] = ACCENT_TEXT;
+    style['--soroe-accent-mark'] = ACCENT_MARK;
+    style['--soroe-on-accent-mark'] = on('accent-mark');
+    style['--soroe-switch-knob'] = 'var(--soroe-surface)';
+  }
   for (const [name, value] of Object.entries(given)) {
     style[variable(name)] = typeof value === 'number' ? String(value) : inTheme(value);
   }

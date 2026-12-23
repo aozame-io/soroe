@@ -1,0 +1,99 @@
+/* The app has the whole page: no margin, and the same background where it is scrolled too far */
+body:has(.app-layout) {
+  margin: 0;
+  background: var(--soroe-bg);
+}
+
+.app-layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  font: var(--soroe-text-m) / 1.45 var(--soroe-font);
+  color: var(--soroe-text);
+  background: var(--soroe-bg);
+}
+
+.app-layout.has-nav {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--soroe-layer-sticky);
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--soroe-space-l);
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--soroe-space-xl);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--soroe-weight-bold);
+}
+
+.side {
+  box-sizing: border-box;
+  grid-row: 2;
+  padding: var(--soroe-space-xl);
+  background: var(--soroe-surface);
+  border-inline-end: 1px solid var(--soroe-border);
+}
+
+.content {
+  box-sizing: border-box;
+  grid-row: 2;
+  grid-column: -2 / -1;
+  width: 100%;
+  min-width: 0;
+  max-width: 1100px;
+  padding: var(--soroe-space-2xl);
+  margin-inline: auto;
+}
+
+/* The focus comes here only from the link that skips the menu */
+.content:focus {
+  outline: none;
+}
+
+.content.is-s {
+  max-width: 400px;
+}
+
+.content.is-m {
+  max-width: 720px;
+}
+
+.content.is-full {
+  max-width: none;
+}
+
+.content.is-center {
+  align-self: center;
+}
+
+@media (width > 760px) {
+  .opener,
+  .bar.is-menu-only {
+    display: none;
+  }
+}
+
+@media (width <= 760px) {
+  .app-layout.has-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: none;
+  }
+
+  .content {
+    padding: var(--soroe-space-xl);
+  }
+}

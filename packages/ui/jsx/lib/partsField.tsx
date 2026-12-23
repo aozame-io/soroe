@@ -6,6 +6,7 @@ import { cx } from '../../src/dom';
 import { takeKey, type ListKeyEvent } from '../listNav';
 import { lookOf, type LookProps } from '../look';
 import { directionOf } from './dates';
+import { FormValue } from './formValue';
 import type { FieldEvent } from './input';
 import {
   NUMBER_PARTS,
@@ -259,7 +260,7 @@ export function PartsField(props: OwnProps) {
         {typing.pieces.numbers.map(draw)}
       </span>
       {typing.pieces.after.map(draw)}
-      {name === undefined ? null : <input type="hidden" name={name} value={value ?? ''} />}
+      <FormValue name={name} value={value ?? ''} disabled={disabled} />
     </span>
   );
 }

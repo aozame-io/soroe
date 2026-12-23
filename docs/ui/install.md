@@ -40,7 +40,8 @@ server, `UiProvider` writes them into the page.
 
 <!-- props: UiProvider -->
 
-The components do not set the text and the background of your page. Do that in your own CSS:
+For the page itself there is [`AppLayout`](./components/layout.md#the-page-around-an-app), with a bar on top and the pages at the side. It sets the
+text and the background too. Without it, do that in your own CSS:
 
 ```css file=src/app.css
 body {
@@ -82,18 +83,36 @@ always, functions cannot go from a server component to a client one. That includ
 `FormField` and `Tooltip` take as their child: put those in a file of your own that starts with
 `'use client'`.
 
-The root layout, `app/layout.tsx`, is the place for `UiProvider`:
+So `UiProvider` gets a file of its own, `app/providers.tsx`. With `navigate`, the links in the components change the page without
+loading it anew:
 
 ```tsx nocheck
-import { UiProvider } from '@soroe/ui/react';
+'use client';
 
+import { Toasts, UiProvider } from '@soroe/ui/react';
+import { useRouter } from 'next/navigation';
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  return (
+    <UiProvider navigate={router.push}>
+      <Toasts>{children}</Toasts>
+    </UiProvider>
+  );
+}
+```
+
+The root layout, `app/layout.tsx`, is the place for it:
+
+```tsx nocheck
 import './app.css';
+import { Providers } from './providers';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <UiProvider>{children}</UiProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -7,14 +7,15 @@ import { FormField, Popover, TextField, type PopoverProps } from '@soroe/ui/prea
 import { inEnglish } from './language';
 
 /**
- * ボタンの横に出る、小さい面です。少しの設定や、言葉の説明を入れます。
+ * A small surface beside a button, for a few settings or an explanation.
  *
- * - 開いていても、ページのほかの場所は使える。外を押すか Escape で閉じて、フォーカスはボタンに戻る
- * - 場所が無ければ反対側に出て、スクロールしてもボタンに付いていく
- * - 操作を並べるなら `Menu`、答えるまで進めないなら `Dialog`
+ * - The rest of the page still works while it is open. A click outside or Escape closes it, and the
+ *   focus goes back to the button
+ * - Without room it opens on the other side, and it stays with the button on scrolling
+ * - For a list of actions use `Menu`. If an answer is needed to go on, use `Dialog`
  */
 const meta: Meta<PopoverProps> = {
-  title: '部品/Popover',
+  title: 'Components/Popover',
   component: Popover,
   args: {
     label: 'Size…',
@@ -45,7 +46,7 @@ export const Default: StoryObj<PopoverProps> = {
     await expect(panel).not.toBeVisible();
   }),
 };
-/** 開いたままの見本。色やはみ出しを、自動の検査でも見る。 */
+/** Shown open. The automatic checks look at its colors and its edges too. */
 export const Open: StoryObj<PopoverProps> = {
   args: { icon: <SettingsIcon />, label: 'Size' },
   play: inEnglish(async ({ canvas, userEvent }) => {

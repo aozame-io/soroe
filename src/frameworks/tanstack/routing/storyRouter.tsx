@@ -1,11 +1,11 @@
 /** @jsxRuntime automatic */
-// oxlint-disable typescript/no-unsafe-type-assertion, typescript/consistent-type-assertions -- ルートの型は木ごとに決まる。ここは木を知らずにルートを作り、組み替える
 /** @jsxImportSource react */
 /**
  * The router of one story: a memory router around the story, made from
  * `parameters.tanstack.router`. After Storybook's `@storybook/tanstack-react`
  * (src/routing/decorator.tsx, story-router.ts).
  */
+// oxlint-disable typescript/no-unsafe-type-assertion, typescript/consistent-type-assertions -- ルートの型は木ごとに決まる。ここは木を知らずにルートを作り、組み替える
 import {
   type AnyRoute,
   type AnyRouter,

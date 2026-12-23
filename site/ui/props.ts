@@ -1,7 +1,7 @@
 /**
  * Soroe UI のガイド（docs/ui/）に出す props の表。部品のソース（packages/ui/jsx）の型・既定値・コメントから作るので、
  * ページには `<!-- props: Button IconButton -->` とだけ書く。GitHub ではただのコメントなので見えない。
- * 説明の訳は propsJa.ts・propsZh.ts にあり、無いものは英語のまま出る。
+ * 説明の訳は packages/ui-catalog/texts/ の propsJa.ts・propsZh.ts にあり、無いものは英語のまま出る。
  */
 import { dirname, join, resolve } from 'node:path';
 

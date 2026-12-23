@@ -109,8 +109,8 @@
 }
 
 .steps li[aria-current] .step-number {
-  color: var(--soroe-on-accent);
-  background: var(--soroe-accent);
+  color: var(--soroe-on-accent-mark);
+  background: var(--soroe-accent-mark);
   border-color: transparent;
 }
 

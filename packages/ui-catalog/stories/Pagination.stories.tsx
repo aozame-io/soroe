@@ -8,13 +8,14 @@ import { useState } from '#jsx';
 import { inEnglish } from './language';
 
 /**
- * 長い一覧の、ほかのページへの行き先です。
+ * Links to the other pages of a long list.
  *
- * - 中身はリンク。`href` に住所を書くので、新しいタブでも開け、JavaScript が無くても動く
- * - ページを読み直さずに替えるときは `onChange` も渡す。中身が替わったら、一覧の見出しへフォーカスを移す
+ * - They are links with an address in `href`: they open in a new tab, and work without JavaScript
+ * - To change the list without loading the page, pass `onChange` too. When the content has changed,
+ *   move the focus to the heading of the list
  */
 const meta: Meta<PaginationProps> = {
-  title: '部品/Pagination',
+  title: 'Components/Pagination',
   component: Pagination,
   args: {
     label: 'Pages',

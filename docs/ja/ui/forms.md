@@ -119,27 +119,10 @@ export default function SignUp() {
 
 文字の欄の入力は React なら `onChange` でも `onInput` でも受け取れます。Preact と hono/jsx では `onInput` を使ってください。
 
-`FormData` で読むには、部品に `name` を付けます。`ComboBox`、`MultiSelect`、`ListBox`、`ColorPicker`、`DateRangePicker` には `name` がないので、非表示の欄を
-足します。
+`FormData` で読むには、部品に `name` を付けます。一覧から選ぶ部品は選んだものの `id` を送ります。`MultiSelect` は選んだ数だけ送り、
+`DateRangePicker` は `['from', 'to']` のように 2 つの `names` を受け取ります。
 
-```tsx file=src/CountryField.tsx
-import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
-import { useState } from 'react';
-
-export function CountryField({ countries }: { countries: ListItem[] }) {
-  const [country, setCountry] = useState<ListItem>();
-  return (
-    <>
-      <FormField label="Country">
-        {(control) => (
-          <ComboBox {...control} items={countries} value={country} onChange={setCountry} />
-        )}
-      </FormField>
-      <input type="hidden" name="country" value={country?.id ?? ''} />
-    </>
-  );
-}
-```
+`checked` を渡さない `Choice` は、HTML と同じように自分で状態を持ちます。はじめの値は `defaultChecked` で渡します。
 
 ## 1 つの質問に、いくつもの欄 {#several-controls-one-question}
 
@@ -185,4 +168,4 @@ export default function Delivery() {
 値、エラー、変更の通知を扱えるライブラリなら、どれとも組み合わせられます。エラーを `FormField` に、値とハンドラーを入力欄に
 渡してください。部品は、ライブラリが知らないと困るような状態を持ちません。
 
-<!-- translated from: 238e4e4eec54 -->
+<!-- translated from: 7180d76ecb7a -->

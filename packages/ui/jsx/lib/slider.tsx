@@ -52,7 +52,12 @@ function useFormat(own: RangeProps['format']): (value: number) => string {
 const percent = (value: number, min: number, max: number): number =>
   max <= min ? 0 : (Math.min(Math.max(value, min), max) - min) / ((max - min) / 100);
 
-export type SliderProps = RangeProps & { value: number; onChange: (value: number) => void };
+export type SliderProps = RangeProps & {
+  value: number;
+  onChange: (value: number) => void;
+  /** Given by a `FormField`. */
+  invalid?: boolean;
+};
 
 /**
  * A value where about right is enough. Give it an `id` with a `<label>`, or an `aria-label`. For an
@@ -65,6 +70,7 @@ export function Slider({
   max = 100,
   step = 1,
   format: own,
+  invalid = false,
   size,
   accent,
   className,
@@ -85,6 +91,7 @@ export function Slider({
           step={step}
           value={value}
           aria-valuetext={format(value)}
+          aria-invalid={invalid ? 'true' : undefined}
           onInput={(e: FieldEvent) => onChange(Number(inputOf(e)?.value))}
         />
       </span>

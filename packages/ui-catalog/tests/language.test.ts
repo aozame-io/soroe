@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { h, type VNode } from 'preact';
 
+import { jsx, jsxs } from '../react/jsxRuntime';
 import { inEnglish, speak, translated } from '../stories/language';
 // oxlint-disable-next-line import/no-unassigned-import -- hooks into Preact
 import '../translated';
@@ -41,6 +42,21 @@ test('Preact gets the texts of props and lists, and nothing that is compared', (
   expect(items[0]?.title).toBe('Open');
   // An option without a value has its text as the value
   expect(propsOf(h('select', { value: 'Home' } as object))).toMatchObject({ value: '家' });
+});
+
+test('React gets the same texts, from its JSX runtime', () => {
+  expect(jsx('button', { children: 'Save', type: 'button' }).props).toEqual({
+    children: 'Save',
+    type: 'button',
+  });
+  speak({ locale: 'ja' });
+  expect(jsx('button', { children: 'Save', id: 'Save' }).props).toEqual({
+    children: '保存',
+    id: 'Save',
+  });
+  expect(jsxs('p', { children: ['Save', 'Cancel'] }).props).toEqual({
+    children: ['保存', 'キャンセル'],
+  });
 });
 
 test('a play that looks for English texts runs in English only', async () => {

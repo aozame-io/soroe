@@ -128,8 +128,11 @@ the same annotations as a preview file: `decorators`, `parameters`, `globalTypes
 
 `onStoryRendered`, `onStoryFinished`, `onStoryCleanup`, `onDocsRendered` and
 `definePreviewAddon({ setup })` also exist; they are specific to Soroe. Listening to the
-`STORY_RENDERED` and similar events on the channel does the same and also works in Storybook. `storyFrame(id)`,
-also specific to Soroe, returns an iframe that shows a story with the globals on screen.
+`STORY_RENDERED` and similar events on the channel does the same and also works in Storybook. `onDocsRendered`
+gets the page's index entry and its parameters. `storyFrame(id)`, also specific to Soroe, returns an iframe that
+shows a story with the globals on screen; `storyFrame(id, { until: 2 })` stops its play function after two
+interactions. `walkPlay(iframe, id, visit)` plays a story in an iframe of your page and calls `visit` before the first
+interaction and after each, with the labels of what has run (`done`) and the story's `document`.
 
 ## Events
 

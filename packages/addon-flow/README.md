@@ -12,6 +12,9 @@ export default defineConfig({
 });
 ```
 
+The docs page of a component whose stories have play functions ends with a diagram, too: the screens before
+and after each interaction. There is nothing to write for it.
+
 The file format is the one of
 [`@zigbang/storybook-addon-story-flow`](https://github.com/zigbang/storybook-addon-story-flow), so the same
 file works in Storybook. See the

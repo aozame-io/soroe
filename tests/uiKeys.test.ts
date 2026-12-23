@@ -167,7 +167,11 @@ describe('a menu', () => {
   test('a click or the focus elsewhere closes it', () => {
     const { details } = menu();
     details.open = true;
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    const pressOn = (el: Element | null): boolean | undefined =>
+      el?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    pressOn(details.querySelector('[role="menu"]'));
+    expect(details.open).toBe(true);
+    pressOn(document.body);
     expect(details.open).toBe(false);
     press('ArrowDown');
     document.querySelector<HTMLElement>('body > button')?.focus();

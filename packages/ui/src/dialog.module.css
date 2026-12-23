@@ -21,7 +21,12 @@
   font-size: var(--soroe-text-l);
 }
 
-.dialog p {
+/* No description: what follows is a form or the like */
+.dialog > h2:not(:has(+ p)) {
+  margin-bottom: var(--soroe-space-l);
+}
+
+.dialog > p {
   margin: 0 0 var(--soroe-space-l);
   color: var(--soroe-text-muted);
 }

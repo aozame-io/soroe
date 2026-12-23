@@ -1,7 +1,13 @@
 # Navigation
 
-All links are real `<a href>` elements, so they open in a new tab and work with any router. To keep your router from
-loading the page anew, listen to clicks once at the top of your app, as most routers can, or call it in `onClick`.
+All links are real `<a href>` elements, so they open in a new tab and work with any router. Give `UiProvider` the function that changes
+the page in your router, and no link loads the page anew:
+
+```tsx nocheck
+<UiProvider navigate={router.push}>
+```
+
+Links to other sites, to a new tab or with `rel="external"` stay with the browser. In Next.js, see [the installation](../install.md#nextjs-and-server-components).
 
 ## Links
 
@@ -101,6 +107,8 @@ export default function Pages() {
   );
 }
 ```
+
+A server component of Next.js cannot give a function: write `href="?page={page}"` there.
 
 <!-- props: Pagination -->
 

@@ -39,7 +39,7 @@
 }
 
 .dot.is-accent {
-  background: var(--soroe-accent);
+  background: var(--soroe-accent-mark);
 }
 
 .dot.is-success {

@@ -1,4 +1,7 @@
-/** 画面遷移図のアドオン: *.flow.json がページになり、箱の中に本物のストーリーが出て、押すと開く。 */
+/**
+ * 画面遷移図のアドオン: *.flow.json がページになり、箱の中に本物のストーリーが出て、押すと開く。
+ * play のある部品のドキュメントには、その操作の前後の画面が図になって付く。
+ */
 import { expect, test } from './fixtures';
 
 const FLOW = 'path=/docs/html-order-flow--docs';
@@ -31,5 +34,30 @@ test.describe('addon-flow', () => {
       });
     expect(await opacity('Waiting list')).toBeLessThan(0.5);
     expect(await opacity('In stock?')).toBe(1);
+  });
+
+  test('should end the docs of a component with what its play function does', async ({
+    catalog,
+  }) => {
+    await catalog.open('vanilla', 'path=/docs/web-components-counterbutton--docs');
+    const page = catalog.preview();
+    await page.getByRole('heading', { name: 'Interaction flow' }).scrollIntoViewIfNeeded();
+    const flow = page.locator('section', { has: page.locator('#interaction-flow') });
+    await expect(flow.locator('li')).toHaveText([
+      'Start to Screen 2: Clicks: 0',
+      'Screen 2 to Counted To Two: Clicks: 1',
+    ]);
+    // Each box stops where its screen was seen
+    for (const [name, count] of [
+      ['Start', '0'],
+      ['Screen 2', '1'],
+      ['Counted To Two', '2'],
+    ])
+      // oxlint-disable-next-line no-await-in-loop -- one box after the other
+      await expect(
+        flow.frameLocator(`iframe[title="${String(name)}"]`).getByRole('button'),
+      ).toHaveText(`Clicks: ${String(count)}`);
+    await flow.getByRole('link', { name: 'Counted To Two' }).click();
+    await expect(catalog.page).toHaveURL(/path=\/story\/web-components-counterbutton--counted/u);
   });
 });

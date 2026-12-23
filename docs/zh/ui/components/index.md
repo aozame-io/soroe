@@ -26,7 +26,7 @@
 
 ## 告知用户 {#tell-the-user-something}
 
-- `Notice`、`NoticeArea`、`Toast`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
+- `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
 - `Progress`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
@@ -46,6 +46,6 @@
 
 ## 组织页面 {#arrange-the-page}
 
-- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `AppLayout`、`Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
 
-<!-- translated from: de362809d242 -->
+<!-- translated from: e2081dffaecd -->

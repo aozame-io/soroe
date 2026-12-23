@@ -17,14 +17,15 @@ import s from './layout.module.css';
 type Args = { onClick: () => void };
 
 /**
- * ボタンから開く操作の一覧です。
+ * A list of actions that a button opens.
  *
- * - 位置と開け閉め（`hidden`・外側のクリック・Escape）は、開く側が持つ
- * - 入・切のある項目には `checked` を渡す
- * - いくつも選ぶ項目は `MenuCheckbox`、`<select>` などの欄は `MenuField`。`MenuBody` には `role="group"` と `aria-label` を付ける
+ * - Whoever opens it owns the position, and opening and closing (`hidden`, a click outside, Escape)
+ * - Items that are on or off get `checked`
+ * - To choose several, use `MenuCheckbox`; for fields such as `<select>`, `MenuField`. Give
+ *   `MenuBody` `role="group"` and an `aria-label`
  */
 const meta: Meta<Args> = {
-  title: '部品/Menu',
+  title: 'Components/Menu',
   args: { onClick: fn() },
   render: ({ onClick }) => (
     <div className={s['menu']}>
@@ -46,7 +47,7 @@ export const Default: StoryObj<Args> = {
     await expect(args.onClick).toHaveBeenCalledOnce();
   }),
 };
-/** 欄を並べるとき。選んでも閉じないので、いくつも続けて変えられる。 */
+/** With fields. It stays open after a choice, so several can be changed in a row. */
 export const Fields: StoryObj<Args> = {
   render: ({ onClick }) => (
     <div className={s['menu']}>

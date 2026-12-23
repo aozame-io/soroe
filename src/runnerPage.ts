@@ -61,7 +61,12 @@ async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> 
 const navigated = (r: StoryResult): boolean => r.error?.includes('navigated or closed') === true;
 
 /** What a run checks besides the story's own test. */
-type RunFlags = { visual: boolean; a11y: boolean };
+export type RunFlags = {
+  visual: boolean;
+  a11y: boolean;
+  /** Globals on top of the preview's: a mode's (`parameters.visual.modes`). */
+  globals?: Record<string, unknown> | undefined;
+};
 
 /** How often a story starts over because its page reloaded. A story that always reloads must end. */
 const MAX_RELOADS = 10;
@@ -96,7 +101,7 @@ async function runOne(
   view: Bun.WebView,
   entry: IndexEntry,
   timeout: number,
-  { visual, a11y }: RunFlags,
+  { visual, a11y, globals = {} }: RunFlags,
 ): Promise<StoryResult> {
   try {
     await withTimeout(waitForRuntime(view, timeout), timeout, `the preview of ${entry.id}`);
@@ -105,7 +110,9 @@ async function runOne(
       `(globalThis.${USED} = true, globalThis.${VISUAL_TEST_FLAG} = ${String(visual)}, globalThis.${SKIP_A11Y_FLAG} = ${String(!a11y)})`,
     );
     const raw = await withTimeout(
-      view.evaluate(`globalThis.__SOROE__.test(${JSON.stringify(entry.id)})`),
+      view.evaluate(
+        `globalThis.__SOROE__.test(${JSON.stringify(entry.id)}, ${JSON.stringify(globals)})`,
+      ),
       timeout,
       entry.id,
     );

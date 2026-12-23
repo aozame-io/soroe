@@ -11,7 +11,8 @@ import { MDX_ADDON, type ResolvedAddon } from './addonResolve';
 import { cached } from './compileCache';
 import { combineTags, sanitize, toId } from './csf';
 import { log } from './log';
-import { ownDir, ownPath } from './ownPaths';
+import { importedPages, resolveBareImports } from './mdxImports';
+import { ownDir } from './ownPaths';
 import { importPathOf, prefixedTitle, type TitleSpec, titleFor } from './storiesSpec';
 import type { IndexEntry } from './types';
 import { watchedDir } from './watchedDir';
@@ -168,8 +169,8 @@ export function mdxPages(
 
 /** One compiler per addon (the config's, so one per config load). */
 const compilers = new WeakMap<MdxAddon, Promise<Compile>>();
-/** Compiled output path → the source and addon it was compiled with (this process only). */
-const compiled = new Map<string, { source: string; addon: MdxAddon }>();
+/** Compiled output path → the source, addon and imported pages it was compiled with (this process only). */
+const compiled = new Map<string, { source: string; addon: MdxAddon; pages: string[] }>();
 
 async function createCompiler(addon: MdxAddon): Promise<Compile> {
   const made: unknown = await addon.mdxCompiler?.();
@@ -179,35 +180,6 @@ async function createCompiler(addon: MdxAddon): Promise<Compile> {
     const out: unknown = await Reflect.apply(made, undefined, [source, options]);
     return String(out);
   };
-}
-
-/** Bare specifiers of `import` / `export … from` statements (not "from" in the page's text). */
-const BARE_IMPORT = /^(?<head>(?:import|export)\b[^'";]*?)"(?<spec>[^"./\n][^"\n]*)"/gmu;
-
-/** Storybook's doc blocks modules, which pages written for Storybook import: soroe's blocks. */
-const STORYBOOK_BLOCKS = new Set(['@storybook/addon-docs/blocks', '@storybook/blocks']);
-
-/** The compiled page lives outside the project, so packages are resolved from the page's own folder. */
-
-async function resolveBareImports(code: string, fromDir: string): Promise<string> {
-  const specs = [...new Set([...code.matchAll(BARE_IMPORT)].map((m) => m.groups?.['spec'] ?? ''))];
-  const resolved = new Map(
-    await Promise.all(
-      specs.map(
-        async (spec) =>
-          [
-            spec,
-            STORYBOOK_BLOCKS.has(spec)
-              ? ownPath('#internal/client/mdx/blocks')
-              : await Bun.resolve(spec, fromDir).catch(() => spec),
-          ] as const,
-      ),
-    ),
-  );
-  return code.replaceAll(
-    BARE_IMPORT,
-    (_m, head: string, spec: string) => `${head}${JSON.stringify(resolved.get(spec) ?? spec)}`,
-  );
 }
 
 const configTexts = new Map<string, Promise<string>>();
@@ -241,17 +213,27 @@ function configText(configFile: string | undefined): Promise<string> {
   return found;
 }
 
+type MdxConfig = {
+  root: string;
+  cacheDir: string;
+  addons: readonly ResolvedAddon[];
+  configFile?: string | undefined;
+};
+
+const targetOf = (file: string, { cacheDir, root }: MdxConfig): string =>
+  join(watchedDir(cacheDir, 'mdx', root), `${relative(root, file)}.js`);
+
 /** Compiles one `.mdx` file into `<cacheDir>/mdx/<rel>.js` and returns that path. */
-export async function compileMdx(
-  file: string,
-  config: {
-    root: string;
-    cacheDir: string;
-    addons: readonly ResolvedAddon[];
-    configFile?: string | undefined;
-  },
-): Promise<string> {
-  const { root, cacheDir } = config;
+export async function compileMdx(file: string, config: MdxConfig): Promise<string> {
+  await compilePage(file, config, new Set());
+  return targetOf(file, config);
+}
+
+/** A page and the pages it imports (`import Part from './Part.mdx'`). `seen`: they may import each other. */
+async function compilePage(file: string, config: MdxConfig, seen: Set<string>): Promise<void> {
+  if (seen.has(file)) return;
+  seen.add(file);
+  const { root } = config;
   const addon = mdxAddon(config.addons);
   if (addon === undefined) {
     throw new Error(
@@ -259,13 +241,16 @@ export async function compileMdx(
     );
   }
   const source = await Bun.file(file).text();
-  const target = join(watchedDir(cacheDir, 'mdx', root), `${relative(root, file)}.js`);
+  const target = targetOf(file, config);
+  const compileAll = (pages: string[]) =>
+    Promise.all(pages.map((page) => compilePage(page, config, seen)));
   // The dev server recompiles on every .mdx change: skip pages whose source did not change.
   const last = compiled.get(target);
   if (last?.source === source && last.addon === addon && (await Bun.file(target).exists())) {
-    return target;
+    await compileAll(last.pages);
+    return;
   }
-  const { contents: code } = await cached(
+  const { contents } = await cached(
     root,
     ['mdx', addon.id, await configText(config.configFile), file, source],
     async () => {
@@ -276,11 +261,12 @@ export async function compileMdx(
       return { contents: await resolveBareImports(js, dirname(file)), loader: 'js' };
     },
   );
+  const { code, pages } = importedPages(contents, (page) => targetOf(page, config));
+  await compileAll(pages);
   await mkdir(dirname(target), { recursive: true });
   const prev = await Bun.file(target)
     .text()
     .catch(() => '');
   if (prev !== code) await Bun.write(target, code);
-  compiled.set(target, { source, addon });
-  return target;
+  compiled.set(target, { source, addon, pages });
 }

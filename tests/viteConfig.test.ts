@@ -219,7 +219,8 @@ describe('plugins', () => {
       ] };`,
     });
     const names = vite.plugins.map((p) => p['name']);
-    expect(names).toEqual(['mine', 'nested', 'later', 'vite:react-babel']);
+    // React Router's own plugin makes way for Soroe's (src/vite/frameworks.ts), which runs first
+    expect(names).toEqual(['soroe:react-router', 'mine', 'nested', 'later', 'vite:react-babel']);
   });
 
   test('what a plugin adds to the config counts', async () => {

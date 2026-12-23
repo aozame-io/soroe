@@ -10,7 +10,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 - [Soroe とは](./get-started/index.md)
 - [インストール](./get-started/install.md)
-- [新着情報](./whats-new.md): 0.1.0-alpha.4 で 0.0.3 から増えた機能と、その入れ方
+- [新着情報](./whats-new.md): 0.1.0-alpha.5 で 0.0.3 から増えた機能と、その入れ方
 - [ストーリーとは](./get-started/whats-a-story.md)
 - [ストーリーを見る](./get-started/browse-stories.md)
 - [実際に動く例](./examples.md)
@@ -109,7 +109,8 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 
 - [アドオンを使う](./addons/index.md)
 - 同梱のアドオン: [ロケール](./addons/bundled/i18n.md)、[疑似状態](./addons/bundled/pseudo-states.md)、
-  [DevTools](./addons/bundled/devtools.md)、
+  [DevTools](./addons/bundled/devtools.md)、[書き込み](./addons/bundled/draw.md)、
+  [ピン留めメモ](./addons/bundled/pin-notes.md)、
   [リンク](./addons/bundled/links.md)、[デザイン](./addons/bundled/design.md)、
   [タグバッジ](./addons/bundled/tag-badges.md)、[ダークモード](./addons/bundled/dark-mode.md)、
   [React Router](./addons/bundled/react-router.md)、
@@ -157,4 +158,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 5c628d1ab6d9 -->
+<!-- translated from: da4d6e35b562 -->

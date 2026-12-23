@@ -1,5 +1,40 @@
 # 布局（Layout）
 
+## 应用的框架 {#the-page-around-an-app}
+
+`AppLayout` 包住整个应用，在 `UiProvider` 内放一个即可。它带来背景、文字、顶部栏和侧边的页面列表，所以不写任何 CSS 就能开始一个应用。
+
+```tsx file=src/Shop.tsx live
+import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
+
+const PAGES = [
+  { title: 'Orders', href: '#orders', current: true },
+  { title: 'Products', href: '#products' },
+  { title: 'Settings', href: '#settings' },
+];
+
+export default function Shop() {
+  return (
+    <AppLayout
+      title="Coffee shop"
+      actions={<Button size="s">Sign out</Button>}
+      nav={<NavList label="Pages" items={PAGES} />}
+    >
+      <Stack>
+        <Heading level={1}>Orders</Heading>
+        <p>Nothing to send today.</p>
+      </Stack>
+    </AppLayout>
+  );
+}
+```
+
+- 在窄窗口中，页面列表会收进菜单按钮。点击其中的链接后菜单会关闭
+- 你的内容位于 `<main>` 中。第一次按 Tab 键时，会出现跳到那里的链接
+- `width="s"` 和 `center` 可以把一个小东西放在中间，例如登录表单。不写 `title`、`actions` 和 `nav` 时，不会出现顶部栏
+
+<!-- props: AppLayout -->
+
 ## 横向和纵向排列 {#beside-and-below}
 
 `Stack` 把内容纵向排列，加上 `row` 则横向排列。组件自身都没有外边距，所以间距始终由这里决定。
@@ -73,4 +108,4 @@ export default function Products() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: 3b7d4fd18684 -->
+<!-- translated from: 8e65b1f01c7d -->

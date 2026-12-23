@@ -70,7 +70,7 @@ describe('preview API and links', () => {
     await runStoryHooks('rendered', c);
     await runStoryHooks('finished', c);
     await runStoryHooks('cleanup', c);
-    runDocsHooks(entries[0] as IndexEntry);
+    runDocsHooks(entries[0] as IndexEntry, {});
     for (const off of offs) off();
     expect(calls).toEqual(['rendered', 'finished', 'cleanup', 'docs']);
   });
@@ -95,6 +95,12 @@ describe('preview API and links', () => {
       src: 'iframe.html?id=inputs-button--primary&globals=theme:dark',
       title: 'Inputs/Button: Primary',
     });
+  });
+
+  test('walkPlay plays a story in an iframe that is on the page', async () => {
+    const frame = { isConnected: false, src: '' } as HTMLIFrameElement;
+    await previewApi.walkPlay(frame, 'inputs-button--primary', () => undefined);
+    expect(frame.src).toBe('');
   });
 
   test('linkTo, hrefTo and withLinks', async () => {

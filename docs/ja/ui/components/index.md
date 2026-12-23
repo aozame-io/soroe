@@ -26,7 +26,7 @@
 
 ## 知らせる {#tell-the-user-something}
 
-- `Notice`、`NoticeArea`、`Toast`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
+- `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
 - `Progress`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
@@ -47,6 +47,6 @@
 
 ## ページを組み立てる {#arrange-the-page}
 
-- `Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
+- `AppLayout`、`Stack`、`Grid`、`Card`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
 
-<!-- translated from: de362809d242 -->
+<!-- translated from: e2081dffaecd -->

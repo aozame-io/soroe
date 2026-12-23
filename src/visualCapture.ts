@@ -6,7 +6,14 @@
 import { isRecord } from './guards';
 import type { Area } from './imageDiff';
 import { sameBytes } from './visual';
-import { DEFAULT_VIEWPORT, toViewport, type Viewport, type VisualSettings } from './visualSettings';
+import {
+  DEFAULT_VIEWPORT,
+  toColorScheme,
+  toViewport,
+  type ColorScheme,
+  type Viewport,
+  type VisualSettings,
+} from './visualSettings';
 
 /** Screenshots taken until two in a row are the same (an animation or late data still moving). */
 const MAX_SHOTS = 5;
@@ -33,11 +40,12 @@ export async function setViewport(view: Bun.WebView, v: Viewport): Promise<void>
   });
 }
 
-/** `prefers-reduced-motion`, `forced-colors` and the media type; empty values reset them. */
+/** `prefers-color-scheme`, `prefers-reduced-motion`, `forced-colors` and the media type; empty values reset them. */
 export async function setMedia(view: Bun.WebView, s: VisualSettings): Promise<void> {
   await view.cdp('Emulation.setEmulatedMedia', {
     media: s.media ?? '',
     features: [
+      { name: 'prefers-color-scheme', value: s.prefersColorScheme ?? '' },
       { name: 'prefers-reduced-motion', value: s.prefersReducedMotion ?? '' },
       { name: 'forced-colors', value: s.forcedColors ?? '' },
     ],
@@ -45,7 +53,10 @@ export async function setMedia(view: Bun.WebView, s: VisualSettings): Promise<vo
 }
 
 export const hasMedia = (s: VisualSettings): boolean =>
-  s.media !== undefined || s.prefersReducedMotion !== undefined || s.forcedColors !== undefined;
+  s.media !== undefined ||
+  s.prefersColorScheme !== undefined ||
+  s.prefersReducedMotion !== undefined ||
+  s.forcedColors !== undefined;
 
 /** Freeze the page and measure what to capture: the story's box (or the viewport) and ignored areas. */
 export async function prepare(
@@ -108,15 +119,17 @@ export async function stableShot(
 export type Shot = {
   mode?: string | undefined;
   globals?: Record<string, unknown> | undefined;
+  prefersColorScheme?: ColorScheme | undefined;
   viewport: Viewport;
 };
 
 async function pageViewport(
   view: Bun.WebView,
   globals: Record<string, unknown> = {},
+  own?: Viewport,
 ): Promise<Viewport | undefined> {
   const raw: unknown = await view.evaluate(
-    `globalThis.__SOROE__.visualViewport(${JSON.stringify(globals)})`,
+    `globalThis.__SOROE__.visualViewport(${[globals, own ?? null, DEFAULT_VIEWPORT].map((v) => JSON.stringify(v)).join(', ')})`,
   );
   return toViewport(raw);
 }
@@ -131,12 +144,13 @@ export async function planShots(view: Bun.WebView, s: VisualSettings): Promise<S
   const modes = Object.entries(s.modes ?? {}).filter(([, m]) => m.disable !== true);
   if (modes.length === 0) return (s.viewports ?? [storyViewport]).map((viewport) => ({ viewport }));
   const shots: Shot[] = [];
-  for (const [mode, { disable: _disable, ...globals }] of modes) {
+  for (const [mode, { disable: _disable, prefersColorScheme: scheme, ...globals }] of modes) {
+    const prefersColorScheme = toColorScheme(scheme);
     const own = toViewport(globals['viewport']);
     if (own !== undefined) delete globals['viewport'];
     // oxlint-disable-next-line no-await-in-loop -- モードごとにプレビューへ問い合わせる
-    const viewport = own ?? (await pageViewport(view, globals)) ?? storyViewport;
-    shots.push({ mode, globals, viewport });
+    const viewport = (await pageViewport(view, globals, own)) ?? storyViewport;
+    shots.push({ mode, globals, prefersColorScheme, viewport });
   }
   return shots;
 }

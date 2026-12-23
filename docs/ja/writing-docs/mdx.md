@@ -113,6 +113,29 @@ You can place a <Button label="real button" /> right in a paragraph.
 コンポーネントのタグの間に書いた子は、フレームワークの要素ではなく、DOM に描画した Markdown になります。コンポーネントに
 渡す内容は props で渡してください。
 
+## 複数の言語のページ {#pages-in-more-than-one-language}
+
+_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_
+
+ページはほかの MDX のページを読み込めます。訳のページを `translations` として export すると、グローバルの `locale` に合うものが
+表示されます（無ければ [i18n アドオン](../addons/bundled/i18n.md)の既定の言語）。`ja` は `ja-JP` のときにも使われます。
+
+```mdx nocheck
+import { Meta } from '@soroe/soroe/blocks';
+
+import Ja from './ja/Introduction.mdx';
+import Zh from './zh/Introduction.mdx';
+
+export const translations = { ja: Ja, zh: Zh };
+
+<Meta title="Introduction" />
+
+# Acme UI
+```
+
+訳のページに `<Meta>` は要りません。`docs: ['docs/*.mdx']` のように書いて、訳を [`docs` の glob](../configure/index.md) から外して
+ください。外さないと、別のページとしてサイドバーに並びます。
+
 ## remark と rehype のプラグイン {#remark-and-rehype-plugins}
 
 Storybook の docs アドオンと同じく、アドオンのオプションの `mdxPluginOptions` でプラグインを渡します。
@@ -141,4 +164,4 @@ export default defineConfig({
 - 開発サーバーで MDX ファイルを保存すると、そのページだけをコンパイルし直して描画します。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーはプロジェクトのレンダラーが描画します。
 
-<!-- translated from: e4a413ba56b0 -->
+<!-- translated from: fe4d6012fda6 -->

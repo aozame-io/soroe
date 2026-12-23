@@ -114,9 +114,8 @@ export default function OwnLook() {
 - A `UiProvider` inside keeps them, and changes only the tokens you give it.
 - New tokens draw none of the components inside again. Keep the object outside the component, or in its state.
 
-A color has to stand out from the page by 3:1 where it is the only sign, as in a switch or a slider. A light yellow does so in the dark theme
-only: give a darker one for light. The [color picker](../essentials/color-picker.md) and the
-[accessibility tests](../writing-tests/accessibility-testing.md) of Soroe tell you.
+Where a color is the only sign, as in a switch or a slider, it has to stand out from the page by 3:1. A light yellow does not in the light theme, so
+these parts use a darker shade of it, and in the dark theme a lighter one of a dark color. Buttons keep the color you gave.
 
 The tokens are written in `style` attributes. If your Content-Security-Policy forbids them, use CSS.
 
@@ -158,6 +157,7 @@ Colors:
 - `--soroe-border`: lines and the edges of boxes
 - `--soroe-accent`, `--soroe-accent-soft`, `--soroe-on-accent`, `--soroe-accent-text`: the main color, a pale one behind text, text on
   the main color, and the main color as text, which is the same unless you change it
+- `--soroe-accent-mark`, `--soroe-on-accent-mark`: the main color where it is the only sign, as in a checkbox, and what lies on it
 - `--soroe-success`, `--soroe-warning`, `--soroe-danger`, each with a `-soft` one: states. Not for decoration. `--soroe-on-danger` is the text on
   `--soroe-danger`
 - `--soroe-button-bg`, `--soroe-button-border`, `--soroe-input-bg`, `--soroe-input-border`, `--soroe-input-text`,

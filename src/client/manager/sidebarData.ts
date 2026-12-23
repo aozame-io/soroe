@@ -3,7 +3,7 @@
  * is made again only when the index, the filters, the statuses or the search text changed. The same
  * objects mean the same data (./sidebar.tsx then keeps the rows).
  */
-import type { StoryIndex } from '../../types';
+import type { Globals, StoryIndex } from '../../types';
 import { rootRules } from './refs';
 import { getConfig } from './registry';
 import { treeStatuses, type RowStatus } from './sidebarStatus';
@@ -18,6 +18,8 @@ export type SidebarData = {
   tree: TreeNode[];
   statuses: Map<string, RowStatus>;
   matches: Set<string> | null;
+  /** What the project's own labels may read (its language): the rows are drawn again when it changes. */
+  labelGlobals: Globals | undefined;
 };
 
 /** Keeps the last result of `make` while its inputs are the same. */
@@ -37,7 +39,7 @@ const treeData = keepLast(
     _filters: string,
     all: ReturnType<typeof fullStatusStore.getAll>,
     _showRoots: boolean | undefined,
-  ): Omit<SidebarData, 'matches'> => {
+  ): Omit<SidebarData, 'matches' | 'labelGlobals'> => {
     const index = sidebarIndex();
     const tree = buildTree(index, unfilteredIndex(), rootRules());
     return { index, tree, statuses: treeStatuses(tree, all) };
@@ -54,5 +56,6 @@ export function sidebarData(): SidebarData {
     fullStatusStore.getAll(),
     getConfig().sidebar?.showRoots,
   );
-  return { index, tree, statuses, matches: matchesOf(index, state.query) };
+  const labelGlobals = getConfig().sidebar?.renderLabel === undefined ? undefined : state.globals;
+  return { index, tree, statuses, matches: matchesOf(index, state.query), labelGlobals };
 }

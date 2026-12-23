@@ -2,7 +2,7 @@
 import { indexEntries, navigate, storyFrame } from '@soroe/soroe/preview-api';
 
 import { h, svg } from './dom';
-import { type Flow, onPath, readFlow, type Screen } from './flow';
+import { type Flow, onPath, readFlow, type Screen, type ScreenStory } from './flow';
 import { type Box, DIAMOND, layoutFlow, scaleOf } from './layout';
 import { t, uiLanguage } from './texts';
 
@@ -39,8 +39,8 @@ const emptyFrame = (text: string): HTMLElement =>
   h('div', { class: cls('frame', 'is-empty') }, h('p', {}, text));
 
 /** The story of a screen in a window of its own size, made smaller. A click opens the story. */
-function smallScreen({ label, size }: Screen, id: string): HTMLElement {
-  const frame = storyFrame(id);
+function smallScreen({ label, size }: Screen, { id, until }: ScreenStory): HTMLElement {
+  const frame = storyFrame(id, { until });
   frame.title = label;
   frame.tabIndex = -1;
   Object.assign(frame.style, {
@@ -87,15 +87,18 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
   const link = h('a', { class: cls('name'), target: '_top' }, screen.label);
   const body = h('div', { class: cls('body') });
   let shown = first.id;
-  const show = (id: string): void => {
+  const show = (story: ScreenStory): void => {
+    const { id } = story;
     shown = id;
     link.href = `./?path=/story/${id}`;
     body.replaceChildren(
-      names.has(id) ? smallScreen(screen, id) : emptyFrame(t('There is no story "{id}"', { id })),
+      names.has(id)
+        ? smallScreen(screen, story)
+        : emptyFrame(t('There is no story "{id}"', { id })),
     );
   };
   openStory(link, () => shown);
-  show(first.id);
+  show(first);
 
   let pick: HTMLSelectElement | undefined;
   if (screen.stories.length > 1) {
@@ -108,7 +111,8 @@ function screenBox(screen: Screen, names: ReadonlyMap<string, string>): HTMLElem
       ...options,
     );
     pick.addEventListener('change', (e) => {
-      if (e.currentTarget instanceof HTMLSelectElement) show(e.currentTarget.value);
+      if (!(e.currentTarget instanceof HTMLSelectElement)) return;
+      show(screen.stories[e.currentTarget.selectedIndex] ?? first);
     });
   }
   return h('div', { class: cls('box') }, h('div', { class: cls('head') }, link, pick), body);
@@ -183,7 +187,8 @@ function zoomable(map: HTMLElement, size: { width: number; height: number }) {
   return { view, buttons };
 }
 
-function diagram(flow: Flow): HTMLElement[] {
+/** The picture of a flow with its buttons, and the list of its moves. */
+export function diagram(flow: Flow): HTMLElement[] {
   const names = new Map(
     indexEntries()
       .filter((e) => e.type === 'story')

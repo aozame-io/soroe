@@ -17,6 +17,7 @@ import { frameStory, type StoryFrame } from './docsFrame';
 import { mountStories } from './docsMount';
 import { actionBar, type CanvasAction, copyButton, h, markdownish, rendered } from './docsParts';
 import { docsTheme } from './docsTheme';
+import { componentIdOf, translateArgTypes, translator, type Translate } from './docsTranslate';
 import { applyBackground } from './dom';
 import { sourceFor } from './source';
 import { addTableOfContents, tocParameters } from './toc';
@@ -69,40 +70,60 @@ function descriptionOf(params: DocsParams, key: 'component' | 'story'): string |
   return isRecord(params.description) ? stringOr(params.description[key]) : undefined;
 }
 
+/** `text` is Markdown and wins over `html`, which was made from a comment. */
 function description(
-  params: DocsParams,
-  key: 'component' | 'story',
-  fallback: string | undefined,
+  text: string | undefined,
+  html: string | undefined,
+  translate: (text: string) => string | undefined,
 ): HTMLElement | null {
-  const text = descriptionOf(params, key);
-  if (text !== undefined) return markdownish(text);
-  return fallback === undefined ? null : rendered(fallback);
+  const own = text ?? html;
+  if (own === undefined) return null;
+  const markdown = translate(own) ?? text;
+  return markdown === undefined ? rendered(own) : markdownish(markdown);
 }
 
 /** The component's description: `docs.description.component`, the meta's JSDoc, else docgen's. */
 export function componentDescription(
   parameters: Record<string, unknown>,
   component: unknown,
-  jsdoc: string | undefined,
+  entry: IndexEntry,
+  translate: Translate,
 ): HTMLElement | null {
-  const fromDocgen = docgenDescription(component);
-  return (
-    description(docsParams(parameters), 'component', jsdoc) ??
-    (fromDocgen === undefined ? null : markdownish(fromDocgen))
+  const jsdoc = entry.description;
+  return description(
+    descriptionOf(docsParams(parameters), 'component') ??
+      (jsdoc === undefined ? docgenDescription(component) : undefined),
+    jsdoc,
+    (text) => translate({ kind: 'component', id: componentIdOf(entry.id), text }),
   );
 }
+
+/** A story's description: `docs.description.story`, else its JSDoc. */
+export const storyDescription = (
+  parameters: Record<string, unknown>,
+  { id, description: jsdoc }: IndexEntry,
+  translate: Translate,
+): HTMLElement | null =>
+  description(descriptionOf(docsParams(parameters), 'story'), jsdoc, (text) =>
+    translate({ kind: 'story', id, text }),
+  );
 
 /** Storybook's `<Subtitle />`: `parameters.componentSubtitle`, else `docs.subtitle`. */
 export const subtitleOf = (parameters: Record<string, unknown>): string | undefined =>
   stringOr(parameters['componentSubtitle']) ?? stringOr(docsParams(parameters).subtitle);
 
 function header(o: DocsOptions): HTMLElement {
-  const parts = o.entry.title.split('/');
   const meta = csfMeta(o.mod);
   const own = readAnnotations(o.preview).parameters;
   const metas = readAnnotations(meta).parameters;
   const parameters = { ...own, ...metas, docs: { ...docsParams(own), ...docsParams(metas) } };
-  const subtitle = subtitleOf(parameters);
+  const translate = translator(parameters, o.globals);
+  const id = componentIdOf(o.entry.id);
+  const parts = o.entry.title
+    .split('/')
+    .map((text) => translate({ kind: 'title', id, text }) ?? text);
+  const text = subtitleOf(parameters);
+  const subtitle = text === undefined ? undefined : translate({ kind: 'subtitle', id, text });
   // As Storybook: the meta's JSDoc, else the component's own (docgen)
   const component = (isRecord(meta) ? meta['component'] : undefined) ?? inferredComponent(meta);
   return h(
@@ -110,8 +131,8 @@ function header(o: DocsOptions): HTMLElement {
     {},
     h('p', { class: css['docs-kicker'] }, parts.slice(0, -1).join(' / ')),
     h('h1', {}, parts.at(-1) ?? o.entry.title),
-    subtitle === undefined ? null : h('p', { class: css['docs-subtitle'] }, subtitle),
-    componentDescription(parameters, component, o.entry.description),
+    text === undefined ? null : h('p', { class: css['docs-subtitle'] }, subtitle ?? text),
+    componentDescription(parameters, component, o.entry, translate),
   );
 }
 
@@ -146,8 +167,12 @@ export function prepareDocsStory(o: DocsPage, s: IndexEntry): PreparedStory {
     o.entry.title,
     rendererOptions(o.renderer),
   );
-  prepared.id = s.id;
-  return prepared;
+  const translate = translator(prepared.parameters, o.globals);
+  return {
+    ...prepared,
+    id: s.id,
+    argTypes: translateArgTypes(prepared.argTypes, s.id, translate),
+  };
 }
 
 /** `heading: false` and `source: false` give the bare canvas (MDX `<Story />`). */
@@ -156,6 +181,8 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
   const params = docsParams(prepared.parameters);
   if (params.disable === true) return undefined;
 
+  const translate = translator(prepared.parameters, o.globals);
+  const name = translate({ kind: 'name', id: s.id, text: s.name }) ?? s.name;
   const open = h(
     'a',
     { href: '#', class: css['docs-open'], title: t('Open story'), ...uiLang() },
@@ -184,8 +211,8 @@ export function section(o: DocsPage, s: IndexEntry, show: SectionShow = {}): Sec
     { class: css['docs-story'], id: `anchor--${s.id}` },
     show.heading === false
       ? null
-      : h('div', { class: css['docs-story-head'] }, h('h3', {}, s.name), open),
-    show.heading === false ? null : description(params, 'story', s.description),
+      : h('div', { class: css['docs-story-head'] }, h('h3', {}, name), open),
+    show.heading === false ? null : storyDescription(prepared.parameters, s, translate),
     canvas,
     actionBar(show.actions),
   );
