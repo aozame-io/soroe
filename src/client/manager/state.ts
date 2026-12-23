@@ -90,6 +90,8 @@ export const COMPARE_VIEWS: readonly CompareView[] = ['slider', 'side', 'diff'];
 
 export type State = {
   index: StoryIndex;
+  /** Whether the index has come: until then an empty sidebar does not mean that there are no stories. */
+  indexLoaded: boolean;
   selectedId: string | undefined;
   viewMode: ViewMode;
   args: Args;
@@ -142,6 +144,7 @@ export type State = {
 
 export const state: State = {
   index: { v: 5, entries: {} },
+  indexLoaded: false,
   selectedId: undefined,
   viewMode: 'story',
   args: {},

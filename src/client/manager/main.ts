@@ -94,6 +94,7 @@ const app: App = {
       {
         ...data,
         foundElsewhere: below.foundElsewhere,
+        loading: !state.indexLoaded,
         options: getConfig().sidebar,
         plainGroups: refTitles(),
         modifiedFilter: state.statusFilters.included.includes('status-value:modified'),
@@ -177,6 +178,7 @@ listenToPreview((msg, ev) => {
 // ---------- index & live reload ----------
 async function loadIndex(own = fetchIndex()): Promise<void> {
   state.index = mergeIndexes(await own, refIndexEntries());
+  state.indexLoaded = true;
 }
 
 /** The story the page was opened with, while it is not in the index (its catalog needs a login). */
