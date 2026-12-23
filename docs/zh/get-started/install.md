@@ -18,6 +18,13 @@ bunx soroe init
 渲染器根据 `package.json` 选择：使用依赖中按 React（`react` 和 `react-dom`）、Preact、Vue、Svelte、Lit、hono 的顺序最先找到的一个，都没有时使用纯 HTML。要使用其他渲染器，请在配置文件中设置 `renderer`（参见
 [框架](./frameworks/index.md)）。
 
+`init` 只做这些。以下两类项目在渲染组件之前还需要一步设置：
+
+- **Vue 和 Svelte**：在 `bunfig.toml` 中添加编译 `.vue` 或 `.svelte` 文件的插件（[Vue](./frameworks/vue.md)、
+  [Svelte](./frameworks/svelte.md)）。
+- **Next.js、Nuxt、SvelteKit 和 Astro**：`init` 只设置渲染器。请在配置中用该框架的预设代替 `renderer`
+  （[框架](./frameworks/index.md#meta-frameworks)）。
+
 ## 包 {#packages}
 
 | npm 上的包                                                                   | 用途                                                                    |
@@ -27,7 +34,7 @@ bunx soroe init
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX 页面](../writing-docs/mdx.md)                                      |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | 针对故事文件的 [lint 规则](../configure/integration/eslint-plugin.md)   |
 
-只有第一个是必需的。每次发布都会以相同的版本发布这四个包，因此请让它们保持同一版本。组件库 [`@soroe/ui`](../ui/index.md) 是独立的包，目录并不需要它。在 0.1.0 之前，任何一次发布都可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增的内容。
+只有第一个是必需的。每次发布都会以相同的版本发布所有这些包，因此请让它们保持同一版本。组件库 [`@soroe/ui`](../ui/index.md) 是独立的包，目录并不需要它。在 0.1.0 之前，任何一次发布都可能改变某些行为；[更新内容](../whats-new.md)列出了每个版本新增的内容。
 
 ### 预发布版本 {#pre-releases}
 
@@ -80,4 +87,4 @@ Bun 的二进制文件是可选的 peer dependency，因此包管理器不会自
 
 Soroe 读取同样的故事文件。让 `stories` 指向它们，把 `.storybook/preview.ts` 的内容移到 `.soroe/preview.ts`，并更改导入即可。完整步骤见[迁移指南](../migration.md)。
 
-<!-- translated from: 4a97fe44b990 -->
+<!-- translated from: acc390c510f2 -->

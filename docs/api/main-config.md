@@ -61,8 +61,6 @@ into yours.
 
 ## Security
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 As in Storybook, the dev server can only be shown in a frame by its own pages and by pages on
 `localhost`, so that a website you visit cannot open your local catalog in a hidden frame. Set
 `security: { insecureRemoteIframeEmbed: true }` if a page elsewhere has to embed it. Built catalogs
@@ -90,8 +88,6 @@ canvas are always on one origin and ignore messages from any other, and a
 [composed catalog](../sharing/composition.md) is shown without exchanging messages.
 
 ## Story indexers
-
-_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 An indexer reads the files whose path matches `test` and returns the entries of the sidebar. Add one
 to turn files that are not CSF into stories. The files must also match `stories`.

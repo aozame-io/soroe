@@ -46,5 +46,5 @@ started.
 
 ## Not supported yet
 
-Angular, Solid, Ember and React Native are not supported. There is no compiler for Solid 2 JSX
-that runs as a Bun plugin yet.
+Angular, Solid and Ember are not supported. There is no compiler for Solid 2 JSX
+that runs as a Bun plugin yet. React Native is not planned.

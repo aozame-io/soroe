@@ -48,8 +48,6 @@ export default defineConfig({
 
 ## 在开发服务器中运行 {#running-in-the-dev-server}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 与 Storybook 一样，`experimental_serverChannel(channel, options)` 在 `soroe dev` 启动时运行一次。`channel` 带有 `on`、`once`、`off` 和 `emit`：插件在目录界面中
 发出的事件会到达这里，在这里发出的事件会到达 UI 和画布。请返回该通道。构建后的目录没有服务器，因此它不会在那里运行。
 
@@ -97,8 +95,6 @@ addons.register('acme/lint', (api) => {
 
 ## 为其他故事格式建立索引 {#indexing-other-story-formats}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
 与 Storybook 一样，`experimental_indexers(existing, options)` 返回索引器列表。它先于项目配置中的同名函数运行。参见
 [故事索引器](../api/main-config.md#story-indexers)。
 
@@ -145,4 +141,4 @@ export const experimental_manifests = async (
 预设还可以导出 `mdxCompiler(options)`，它返回一个函数（或其 Promise）：`(source, { file, jsxImportSource }) => Promise<string>`。该函数把 `.mdx` 页面转换为 JS
 模块，并把相对导入改为绝对路径。只有项目中有 `.mdx` 文件时，Soroe 才会调用它。`@soroe/addon-mdx` 就是这样的预设。
 
-<!-- translated from: 5f6341f4e78c -->
+<!-- translated from: 215baa1ed19e -->

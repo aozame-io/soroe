@@ -61,8 +61,6 @@ export default defineConfig({
 
 ## セキュリティ {#security}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。ユーザーが開いた Web サイトが、
 ユーザーのマシンで動いているカタログを、隠したフレームで開けないようにするためです。ほかの場所のページに埋め込む必要があるなら、
 `security: { insecureRemoteIframeEmbed: true }` を設定します。ビルドしたカタログに制限はありません。
@@ -85,8 +83,6 @@ Storybook と同じく、開発サーバーをフレームに表示できるの�
 表示します。
 
 ## ストーリーインデクサー {#story-indexers}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 インデクサーは、パスが `test` に一致するファイルを読み、サイドバーの項目を返す関数です。CSF ではないファイルをストーリーに
 したいときに追加します。対象のファイルは `stories` にも一致する必要があります。`experimental_indexers` は、それまでの
@@ -168,4 +164,4 @@ export default labelsPlugin;
 **未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
-<!-- translated from: d4a79fb7f011 -->
+<!-- translated from: 277ed91d5abd -->

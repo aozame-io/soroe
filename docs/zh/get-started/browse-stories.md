@@ -14,10 +14,10 @@
   视图。
 - 如果组件有**文档页**，它会显示为组件的第一个条目（参见 [Autodocs](../writing-docs/autodocs.md)）；独立的 Markdown 或 MDX 页面则显示在其标题所决定的位置。
 - 用 `.test()` 编写的**测试**显示在所属故事下方（参见 [CSF Factories](../writing-stories/csf-factories.md#tests-attached-to-a-story)）。
-- **更改过的故事**（仅限 git 仓库中的开发服务器，0.0.2 之后新增）：自上次提交以来更改过的文件中的故事会带有标记。**+** 表示新故事（新的故事文件，或在开发服务器启动时或上次提交时目录中
+- **更改的故事**（仅限 git 仓库中的开发服务器）：自上次提交以来更改过的文件中的故事会带有标记。**+** 表示新故事（新的故事文件，或在开发服务器启动时或上次提交时目录中
   还没有的故事）。搜索框下方的**显示新增和已修改的故事**按钮只显示新故事以及你编辑过的文件中的故事（启用时后者标有圆点）。仅仅导入了已更改文件的故事视为相关故事：状态筛选会列出
   它们，但树中没有标记。标记会随着你的编辑和提交而变化。
-- **测试**可以从底部的[测试小组件](../writing-tests/index.md#the-testing-widget)运行（仅限开发服务器，0.1.0-alpha.1 之后新增）。
+- **测试**可以从底部的[测试小组件](../writing-tests/index.md#the-testing-widget)运行（仅限开发服务器）。
 - 标题旁边的齿轮菜单可以打开**关于**页面、**键盘快捷键**页面、界面和组件的[**语言**](../configure/features-and-behavior.md#language)与[**主题**](../configure/features-and-behavior.md#theme)，以及切换布局。
 
 ## 在文档和说明中搜索 {#search-in-docs-and-descriptions}
@@ -65,14 +65,15 @@ _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 
 工具栏从左到右排列着用于改变画布显示方式的工具：
 
-- 重新加载故事（重新挂载）、放大、缩小和重置
+- 放大、缩小和重置缩放
 - [背景](../essentials/backgrounds.md)和网格
-- [Measure 和 Outline](../essentials/measure-and-outline.md) 工具
+- [Outline](../essentials/measure-and-outline.md) 工具
 - [视口](../essentials/viewport.md)的大小和旋转
-- 来自 [globals](../essentials/toolbars-and-globals.md) 的工具栏菜单，例如主题或区域设置
 - 无障碍视觉模拟器
+- [标尺和 Measure](../essentials/measure-and-outline.md) 工具，以及[颜色拾取器](../essentials/color-picker.md)
+- 来自 [globals](../essentials/toolbars-and-globals.md) 的工具栏菜单，例如主题或区域设置
 - 右侧：以毫秒显示的渲染时间。在文档页面中，是包括其中所有故事在内的整个页面的时间。不含加载代码的时间
-- 同样在右侧：全屏、在新标签页中打开画布、复制故事链接；在开发服务器上，还有在编辑器中打开故事文件的按钮
+- 同样在右侧：重新加载故事（重新挂载）、全屏、在新标签页中打开画布、复制故事链接；在开发服务器上，还有在编辑器中打开故事文件的按钮
 
 放不下的工具会收进末尾的 **…** 按钮，较少使用的先收进去，因此工具栏不会横向滚动。其中有工具处于开启状态时，按钮会高亮显示。如果工具栏还能切换主题，背景和网格始终在这个按钮里。这种排列方式以及文档页上的同一个工具栏，是在 0.1.0-alpha.4 之后新增的（[更新内容](../whats-new.md)）。
 
@@ -80,13 +81,13 @@ _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 插件面板 {#addon-panel}
 
-| 面板                    | 显示内容                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| 控件（Controls）        | 故事 args 的表单（[控件](../essentials/controls.md)）                                      |
-| 操作（Actions）         | 对 `onClick` 等回调 args 的调用（[操作](../essentials/actions.md)）                        |
-| 交互（Interactions）    | play 函数的每个步骤，带有单步调试器（[交互测试](../writing-tests/interaction-testing.md)） |
-| 无障碍（Accessibility） | 该故事的 axe-core 结果（[无障碍测试](../writing-tests/accessibility-testing.md)）          |
-| 代码（Code）            | 带有高亮的故事源代码（[“代码”面板](../writing-docs/code-panel.md)）                        |
+| 面板                    | 显示内容                                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 控件（Controls）        | 故事 args 的表单（[控件](../essentials/controls.md)）                                                           |
+| 操作（Actions）         | 对 `onClick` 等回调 args 的调用（[操作](../essentials/actions.md)）                                             |
+| 交互（Interactions）    | play 函数的每个步骤，带有单步调试器（[交互测试](../writing-tests/interaction-testing.md)）                      |
+| 无障碍（Accessibility） | 该故事的 axe-core 结果，需要安装 `@soroe/addon-a11y`（[无障碍测试](../writing-tests/accessibility-testing.md)） |
+| 代码（Code）            | 带有高亮的故事源代码（[“代码”面板](../writing-docs/code-panel.md)）                                             |
 
 安装的插件可以添加自己的面板，例如显示设计稿的“设计”面板。
 
@@ -111,9 +112,7 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 行菜单 {#the-row-menu}
 
-_0.0.2 之后新增（[更新内容](../whats-new.md)）。_
-
-在开发服务器中，侧边栏各行的 ⋯ 按钮会打开一个菜单：在编辑器中打开文件、复制故事名称，以及展开或折叠某个区域中的所有内容。在 0.1.0-alpha.1 之后的版本中，还可以运行该行故事的测试。
+在开发服务器中，侧边栏各行的 ⋯ 按钮会打开一个菜单：在编辑器中打开文件、复制故事名称，以及展开或折叠某个区域中的所有内容。还可以运行该行故事的测试。
 
 ## 键盘快捷键 {#keyboard-shortcuts}
 
@@ -143,4 +142,4 @@ _0.0.2 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: b9d6a958d031 -->
+<!-- translated from: 36d4794148d6 -->

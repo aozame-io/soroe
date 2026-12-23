@@ -81,6 +81,11 @@
   outline-offset: 1px;
 }
 
+/* Fields under one another start at the same place, whatever their values are */
+.menu-item > select {
+  min-width: 7.5rem;
+}
+
 .menu-check {
   display: inline-flex;
   width: var(--soroe-icon-m);

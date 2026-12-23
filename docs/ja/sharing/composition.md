@@ -36,8 +36,6 @@ export default defineConfig({
 
 ## 非公開のカタログ {#private-catalogs}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
-
 相手のカタログはブラウザーが直接読み込むので、ログインが必要なカタログも、見る人のブラウザーで開けるなら使えます。
 
 - **Cookie**: カタログにリクエストを拒否されると、そのサイトに対する閲覧者の Cookie を付けてもう一度リクエストします。このときサーバーは、
@@ -51,8 +49,6 @@ _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
   カタログを開ける人は誰でもページからこのパスワードを読めるので、ほかの場所でも使えるパスワードは書かないでください。
 
 ## 依存パッケージのカタログ {#catalogs-of-your-dependencies}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 パッケージの作者は、そのパッケージのカタログを公開している場所を `package.json` に書けます。
 
@@ -77,4 +73,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: b6983fed08ab -->
+<!-- translated from: e49de50d1138 -->

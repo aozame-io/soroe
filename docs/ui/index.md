@@ -4,7 +4,7 @@ title: Components for React, Preact and hono/jsx
 hero:
   name: Soroe UI
   text: Components for React, Preact and hono/jsx
-  tagline: 72 accessible components for everyday web apps. No dependencies, no CSS to import, nothing to set up in your bundler.
+  tagline: More than 80 accessible components for everyday web apps. No dependencies, no CSS to import, nothing to set up in your bundler.
   actions:
     - theme: brand
       text: Install

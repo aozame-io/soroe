@@ -20,8 +20,6 @@ Pick another folder with `--coverage-directory <dir>`.
 
 ## In the catalog
 
-_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
-
 Turn on **Coverage** in the [testing widget](./index.md#the-testing-widget) of the dev server and run
 all tests. The widget shows the share of lines that ran (red below 50%, yellow below 80%, as in
 Storybook) and links a report with the lines of each file, at `/coverage/index.html`. Runs in watch

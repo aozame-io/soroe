@@ -1,7 +1,5 @@
 # DevTools
 
-_Added after 0.1.0-alpha.1 ([what's new](../../whats-new.md))._
-
 The devtools addon brings a few things from the browser's DevTools into the catalog: styles of the
 element under the pointer, media features such as dark mode and reduced motion, larger text, browser
 zoom, slower animations, and the console. They work for people who never open DevTools, and a link carries the settings along.

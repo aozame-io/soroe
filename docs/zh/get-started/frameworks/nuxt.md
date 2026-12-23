@@ -18,8 +18,6 @@ plugins = ["@soroe/soroe/nuxt/plugin"]
 
 ## 使用项目中的 Nuxt {#your-projects-nuxt}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../../whats-new.md)）。_
-
 Soroe 像 `nuxi prepare` 一样从 `node_modules` 加载 Nuxt 3 或 4，并根据得到的内容构建目录。Vite 不会运行。每个故事都有自己的 Nuxt 应用，并带有项目的插件。
 
 ```ts nocheck
@@ -129,4 +127,4 @@ play 函数可能会在组件拿到数据之前开始运行。检查之前，请
 - 忽略 `app.head` 的 `title`、`meta` 和 `script`。
 - `import.meta.dev` 为 `false`，在 `soroe dev` 中也是如此。
 
-<!-- translated from: 477949973ac8 -->
+<!-- translated from: 3ea77342ae40 -->

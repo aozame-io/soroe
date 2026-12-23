@@ -19,6 +19,13 @@ bunx soroe init
 最初に見つかったものを使い、どれも無ければプレーンな HTML にします。別のレンダラーを使うには、設定ファイルで `renderer` を指定します
 （[フレームワーク](./frameworks/index.md)）。
 
+`init` が用意するのはここまでです。次のプロジェクトではコンポーネントを描画する前にもう 1 つ設定が要ります。
+
+- **Vue と Svelte**: `.vue` や `.svelte` のファイルをコンパイルするプラグインを `bunfig.toml` に足します
+  （[Vue](./frameworks/vue.md)、[Svelte](./frameworks/svelte.md)）。
+- **Next.js、Nuxt、SvelteKit、Astro**: `init` が設定するのはレンダラーだけです。設定には `renderer` の代わりに
+  フレームワークのプリセットを書きます（[フレームワーク](./frameworks/index.md#meta-frameworks)）。
+
 ## パッケージ {#packages}
 
 | npm のパッケージ                                                             | 用途                                                                             |
@@ -28,7 +35,7 @@ bunx soroe init
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX のページ](../writing-docs/mdx.md)                                           |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)    |
 
-必須なのは最初の 1 つだけです。4 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。コンポーネントライブラリの
+必須なのは最初の 1 つだけです。どれも毎回同じバージョンでリリースされるので、バージョンを揃えてください。コンポーネントライブラリの
 [`@soroe/ui`](../ui/index.md) は別のパッケージで、カタログには要りません。0.1.0 までは、
 どのリリースでも動作が変わる可能性があります。各リリースで追加された機能は [新着情報](../whats-new.md)に
 まとめています。
@@ -93,4 +100,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 4a97fe44b990 -->
+<!-- translated from: acc390c510f2 -->

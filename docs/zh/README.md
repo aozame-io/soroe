@@ -150,10 +150,13 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 - [PLAN.md](../PLAN.md)：设计决策
 - [STORYBOOK-PARITY.md](../STORYBOOK-PARITY.md)：与 Storybook 的逐项功能对比
 - [ACCESSIBILITY.md](../ACCESSIBILITY.md)：Soroe 自身界面满足 WCAG 2.2 AA 的情况，逐条记录
+- [RELEASE.md](../RELEASE.md)：向 npm 发布版本的步骤
+- [TEST-QUALITY.md](../TEST-QUALITY.md)：通过故意改坏代码来检查测试能否发现错误的记录
+- [AI-AGENTS.md](../AI-AGENTS.md)：对 Storybook 及类似工具为 AI 代理提供的功能的调查
 - [_translations.md](../_translations.md)：如何让日文和中文页面保持最新
 
 这些页面中的所有代码示例都经过类型检查、构建和运行（`mise run docs:check`，以及在 Chrome 中运行的 `mise run test:docs`）。示例基于
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 3a7cf710c84a -->
+<!-- translated from: ca0f39f5e628 -->

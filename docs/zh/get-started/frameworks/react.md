@@ -43,8 +43,6 @@ export const InAToolbar: Story = {
 
 ## 严格模式 {#strict-mode}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 要在 React 的 `<StrictMode>` 中渲染所有故事，请设置 Storybook 中位于 `framework` 之下的选项：
 
 ```ts file=soroe.config.ts project=strict
@@ -62,4 +60,4 @@ export default defineConfig({
 
 对于目录之外的单元测试，`@soroe/soroe/react` 导出 [`composeStories`](../../api/portable-stories.md) 所需的 React `defaultRender`。
 
-<!-- translated from: 60601c993df4 -->
+<!-- translated from: bbcb07cdac78 -->

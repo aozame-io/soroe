@@ -28,8 +28,6 @@
 
 ## 测试小组件 {#the-testing-widget}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
-
 在开发服务器中，无需离开目录，就可以用侧边栏底部的小组件运行测试。它的用法与 Storybook 的 Vitest 插件相同，但不需要 Vitest，也不需要任何设置：它在单独的进程中用无头 Chrome
 执行与 `soroe test` 相同的操作，但与开发服务器一样使用 React 等库的开发版代码。
 
@@ -44,4 +42,4 @@ _0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
 
 如果测试根本无法运行，例如构建失败或缺少 Chrome，小组件会给出提示，**查看完整错误**会显示原因。找不到 Chrome 时，请设置 `BUN_CHROME_PATH`（[在 CI 中测试](./in-ci.md)）。
 
-<!-- translated from: 731282c58953 -->
+<!-- translated from: 3f6424ff586f -->
