@@ -69,6 +69,11 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** Image: the button that shows the picture large, and the name of a large picture that has no `alt`. */
+  enlarge: string;
+  picture: string;
+  /** The button that loads again what could not be loaded. */
+  retry: string;
 };
 
 export const en: Words = {
@@ -124,6 +129,9 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  enlarge: 'Enlarge',
+  picture: 'Picture',
+  retry: 'Try again',
 };
 
 export const ja: Words = {
@@ -176,6 +184,9 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  enlarge: '拡大',
+  picture: '画像',
+  retry: 'やり直す',
 };
 
 export const zhHans: Words = {
@@ -228,6 +239,9 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  enlarge: '放大',
+  picture: '图片',
+  retry: '重试',
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

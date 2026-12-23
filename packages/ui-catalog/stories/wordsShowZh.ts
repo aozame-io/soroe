@@ -139,4 +139,10 @@ export const zhShow = {
   Milk: '牛奶',
   Sugar: '糖',
   Stock: '库存',
+  'Green hills under a pale sun': '淡淡阳光下的绿色山丘',
+  'A cup of coffee from above': '从上方看的一杯咖啡',
+  'A lighthouse at night': '夜晚的灯塔',
+  'The hills behind the roastery, in May.': '烘焙坊后面的山丘，五月。',
+  'The picture did not load.': '图片未能加载。',
+  'Try again': '重试',
 };

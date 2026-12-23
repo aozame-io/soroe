@@ -140,4 +140,10 @@ export const jaShow = {
   Milk: '牛乳',
   Sugar: '砂糖',
   Stock: '在庫',
+  'Green hills under a pale sun': '淡い太陽の下の緑の丘',
+  'A cup of coffee from above': '上から見たコーヒーのカップ',
+  'A lighthouse at night': '夜の灯台',
+  'The hills behind the roastery, in May.': '焙煎所の裏の丘。5 月。',
+  'The picture did not load.': '画像を読み込めませんでした。',
+  'Try again': 'もう一度試す',
 };

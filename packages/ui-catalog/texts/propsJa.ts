@@ -574,4 +574,40 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
+    "画像に何が写っているかを言葉で書きます。例: `Two cups on a table`。`''` にするのは、横の文章に何も足さないときだけです。",
+  'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
+    '箱の横と縦の比。例: `16 / 9`、`1`。画像を読み込んでいる間も場所が取られます。',
+  'In a box with a `ratio`: `cover` fills it and cuts the edges, `contain` shows all of the picture.':
+    '`ratio` のある箱での収め方。`cover` は箱いっぱいに広げて端を切り、`contain` は画像の全体を見せます。',
+  'The size of the file in pixels. With both, the room is kept without a `ratio`, and nothing is cut.':
+    'ファイルの大きさ。ピクセルで書きます。両方あれば `ratio` が無くても場所が取られ、どこも切れません。',
+  'The same picture in other sizes, as in `<img srcset>`.':
+    '同じ画像の別の大きさ。`<img srcset>` と同じ書き方です。',
+  'How wide it is shown, as in `<img sizes>`.': '表示する幅。`<img sizes>` と同じ書き方です。',
+  'Loads at once: for the main picture at the top of a page. The others load when they come near the window.':
+    'すぐに読み込みます。ページの上にある主な画像に使います。付けない画像は、窓に近づいたときに読み込まれます。',
+  'A line below the picture: where it is from, what to notice.':
+    '画像の下の 1 行。どこの画像か、何を見てほしいかを書きます。',
+  'A press shows the picture as large as the window allows. Escape, the button or a press beside it closes.':
+    '押すと、窓に入る大きさまで画像を大きく表示します。Escape、閉じるボタン、画像の外を押すと閉じます。',
+  'A larger file for that. It loads only when asked for.':
+    '大きく表示するときに使う、より大きいファイル。開いたときにだけ読み込まれます。',
+  'Shown in the box when the picture cannot be loaded. Left out, an icon and the `alt`.':
+    '画像を読み込めなかったときに箱の中に出すもの。省くと、アイコンと `alt` が出ます。',
+  'The name of the button that shows it large: `Enlarge`.':
+    '大きく表示するボタンの名前。例: `Enlarge`',
+  'The name of the button that closes the large picture: `Close`.':
+    '大きく表示した画像を閉じるボタンの名前。例: `Close`',
+  'With it, a button under the `alt` tries the same file again, and tells the app.':
+    '渡すと、`alt` の下に、同じファイルをもう一度読み込むボタンが出ます。押されたことはアプリに伝わります。',
+  'The name of that button: `Try again`.': 'そのボタンの名前。例: `Try again`',
+  "The same picture in other formats, the best first: `[{ src: 'hills.avif', type: 'image/avif' }]`. The browser takes the first it can show, and `src` when it knows none of them.":
+    "同じ画像の別の形式。良いものから順に書きます。例: `[{ src: 'hills.avif', type: 'image/avif' }]`。ブラウザーは表示できる最初のものを使い、どれも表示できなければ `src` を使います。",
+  'One file, or several sizes as in `<source srcset>`.':
+    '1 つのファイルか、`<source srcset>` と同じ書き方のいくつかの大きさ。',
+  'The format, which lets the browser skip a file it cannot show: `image/avif`, `image/webp`.':
+    '形式。書いておくと、ブラウザーは表示できないファイルを読み込まずに飛ばします。例: `image/avif`、`image/webp`',
+  'Only for windows that match, as in `<source media>`: `(min-width: 600px)`.':
+    '当てはまる窓でだけ使います。`<source media>` と同じ書き方です。例: `(min-width: 600px)`',
 };
