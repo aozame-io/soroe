@@ -61,13 +61,20 @@ export const Info: Story = {
 export const Warning: Story = { args: { tone: 'warning', title: 'Careful' } };
 ```
 
-更改控件时会在服务器上重新渲染，保存 `.astro` 文件时会更新故事。静态构建会用每个故事最初的 args 预先渲染，并写入 `astro/`。`import.meta.env.PUBLIC_*` 的值从 `.env` 读取。
+更改控件时会在服务器上重新渲染，保存 `.astro` 文件（或它使用的 `.astro` 文件）时会更新故事。保存 frontmatter 导入的其他模块后，请重新加载页面。静态构建会用每个故事最初的 args 预先渲染，并写入 `astro/`。`import.meta.env.PUBLIC_*` 的值从 `.env` 读取。
+
+## 从站点读取的内容 {#what-is-read-from-the-site}
+
+- **样式。** `<style lang="scss">`（Sass、Less、Stylus）、`define:vars` 和 `is:global` 与在 Astro 中一样可用。frontmatter 导入的样式表（`import '../styles/global.css'`）会随故事一起加载。
+- **`astro.config` 的 `vite` 部分。** 其中的插件（Tailwind 的 `@tailwindcss/vite`）、`define`、`resolve.alias` 和 `css` 选项也适用于目录。配置的其余部分（集成、`i18n`、适配器）不会被读取。
+- **`.astro` 文件中的 island。** React、Preact、Vue 和 Svelte 组件由项目中安装的集成（`@astrojs/react`、`@astrojs/vue`、`@astrojs/svelte`）渲染。
+- **Astro 的模块。** `astro:assets`（`<Image>` 渲染为普通的 `<img>`）、`astro:components`、`astro:transitions`、`astro:prefetch` 和 `astro:middleware`。
 
 ## 限制 {#limitations}
 
 - `.astro` 文件中的脚本和 island 的水合（`client:*`）不会运行：island 只显示服务器生成的 HTML。要测试其行为，请为 island 组件本身编写故事。
-- `astro:content` 等虚拟模块不可用。`astro:assets` 可用，其中 `<Image>` 渲染为普通的 `<img>`。
+- 需要整个站点的模块（如 `astro:content` 和 `astro:i18n`）不可用：故事会失败，并给出指明该模块的消息。请把它们提供的内容作为 props 传入，或者[模拟](../../writing-stories/mocking-data-and-modules/mocking-modules.md)读取它的模块。
 - 不支持在 frontmatter 中导入图片；请使用 `public/` 中的文件。
 - 在静态构建中，控件无法重新渲染 `.astro` 故事（因为没有服务器）。
 
-<!-- translated from: a1ff074dc402 -->
+<!-- translated from: 0fc2ddfd79f0 -->

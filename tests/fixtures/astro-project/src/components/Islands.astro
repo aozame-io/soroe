@@ -1,0 +1,11 @@
+---
+import { ReactCounter } from '~/islands/ReactCounter';
+import VueCounter from '~/islands/VueCounter.vue';
+import SvelteCounter from '~/islands/SvelteCounter.svelte';
+const { start = 1 } = Astro.props;
+---
+<section class="islands">
+  <ReactCounter client:load start={start} />
+  <VueCounter client:idle start={start + 1} />
+  <SvelteCounter client:visible start={start + 2} />
+</section>

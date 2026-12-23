@@ -78,6 +78,7 @@ Added since 0.0.4:
 - Soroe UI has three larger components: [`Board`](./ui/components/data.md#cards-in-columns), cards that go from one column to
   another, [`DataGrid`](./ui/components/data.md#a-table-to-edit), a table to edit as in a spreadsheet, and
   [`Schedule`](./ui/components/dates.md#a-schedule), events by month, week and day
+- The events of a `Schedule` can be [moved](./ui/components/dates.md#moving-an-event): dragged with a mouse, or with Shift and an arrow key
 - Soroe UI has more props: [an icon or a unit in a `TextField`](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field),
   [the parts of a `Card`](./ui/components/layout.md#the-parts-of-a-card), a title and a close button for `Notice`, sizes for `Avatar`,
   `max` for `Breadcrumbs`, `text` for `Progress`, `shape` for `Skeleton`, and `disabled` for an item of `Tabs`

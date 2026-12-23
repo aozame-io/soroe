@@ -171,6 +171,19 @@ button.event:hover {
   filter: brightness(0.96);
 }
 
+/* Taken with a mouse to another day or hour */
+.event.is-movable {
+  user-select: none;
+}
+
+.event.is-dragged {
+  z-index: var(--soroe-layer-raised);
+  pointer-events: none;
+  cursor: grabbing;
+  box-shadow: var(--soroe-shadow-m);
+  opacity: 0.85;
+}
+
 .event.is-accent {
   background: var(--soroe-accent-soft);
   border-inline-start-color: var(--soroe-accent-mark);
