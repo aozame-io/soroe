@@ -218,6 +218,8 @@ export default function MovableSchedule() {
     { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
     { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
   ]);
+  const take = (changed: ScheduleEvent, times: { start: string; end: string }) =>
+    setEvents(events.map((event) => (event.id === changed.id ? { ...event, ...times } : event)));
   return (
     <Schedule
       label="Team"
@@ -226,14 +228,19 @@ export default function MovableSchedule() {
       onDayChange={setDay}
       view="week"
       today="2026-12-22"
-      onMove={(moved, times) =>
-        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
-      }
+      onMove={take}
+      onResize={take}
     />
   );
 }
 ```
 
-`onMove` gets the event and its new times. Your code puts them into the event, or leaves the event as it is to refuse the move. Escape ends a drag without a move. A finger does not drag an event, because it scrolls the days: for touch, and for people who cannot drag, let the form that `onOpen` opens change the times. The length of an event is changed in that form too.
+`onMove` gets the event and its new times. Your code puts them into the event, or leaves the event as it is to refuse the move. Escape ends a drag without a move. A finger that rests on an event for a moment lifts it and then moves it. A finger that moves at once scrolls the days. For people who cannot drag, let the form that `onOpen` opens change the times.
+
+### Changing how long an event is
+
+With `onResize`, an event among the hours has a lower edge to drag, with a mouse or a finger: it ends earlier or later, in quarters of an hour, and begins when it did. With the keyboard, Alt, Shift and the up or down arrow do the same for the event that has the focus. For whole days, Alt, Shift and the left or right arrow take a day away or add one. An event stays a quarter of an hour long at least, and whole days one day.
+
+`onResize` gets the event and its new times, as `onMove` does, and your code puts them into the event: the sample above takes both in the same way. The edge is narrow, so let the form that `onOpen` opens change the end too.
 
 <!-- props: Schedule ScheduleEvent -->
