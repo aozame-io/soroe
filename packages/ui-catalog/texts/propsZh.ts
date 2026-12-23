@@ -515,4 +515,41 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   '`2026-12-22T09:30`, as the clock on the wall shows it, or `2026-12-22` for whole days. Both ends are written the same way.':
     '`2026-12-22T09:30`，按墙上时钟显示的样子写；全天的日程写成 `2026-12-22`。开始和结束用同一种写法。',
   'When it is over. For whole days the last of them.': '结束的时间。全天的日程则是最后一天。',
+  'What the chart shows, in a few words: its name for screen readers, and the caption of its table.':
+    '用几个词说明图表展示什么：它是读屏软件读出的名称，也是表格的标题。',
+  'One row for each place along the horizontal axis, in order.':
+    '横轴上的每个位置一行，按顺序排列。',
+  "The key of the name of a row: `day` for `{ day: 'Mon', orders: 12 }`.":
+    "存放行名称的键：对 `{ day: 'Mon', orders: 12 }` 来说是 `day`。",
+  'What is drawn: for each series the key of its numbers, and its name.':
+    '要画的内容：每个系列写出存放其数值的键和它的名称。',
+  "How numbers are written: options of `Intl.NumberFormat` such as `{ style: 'percent' }`, or a function.":
+    "数值的写法：`Intl.NumberFormat` 的选项（如 `{ style: 'percent' }`），或一个函数。",
+  'Where the value axis starts. Left out, at zero, or below it when there are negative numbers.':
+    '数值轴的起点。省略时从零开始；有负数时从零以下开始。',
+  'Where the value axis ends. Left out, at a round number above the largest value.':
+    '数值轴的终点。省略时取大于最大值的一个整齐的数。',
+  'The height of the plot in pixels, without the legend and the names. Left out, 200.':
+    '绘图区的高度（像素），不含图例和名称。省略时为 200。',
+  'The names of the series above the plot. Left out, they are there when there are two or more.':
+    '绘图区上方的系列名称。省略时，有两个或更多系列才显示。',
+  '`false` takes away the link that opens the numbers as a table. Screen readers get the table either way.':
+    '`false` 会去掉以表格打开数值的链接。无论哪种情况，读屏软件都能得到表格。',
+  'The heading of the first column of the table: what `x` is, such as `Day`.':
+    '表格第一列的表头：说明 `x` 是什么，例如 `Day`。',
+  'The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese.':
+    '打开表格的链接文字。省略时为“Data table”，以英语、日语或中文显示。',
+  'A locale for the numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '数值使用的区域设置，例如 `de-DE`。省略时用 `UiProvider` 的，其次用页面的。',
+  'The series of a row on top of each other, as parts of one bar, instead of side by side.':
+    '一行中的各系列不并排，而是作为一根柱子的各部分叠在一起。',
+  'A light fill from each line down to zero. Best with one series: fills of several hide each other.':
+    '从每条线向下到零的浅色填充。最适合单个系列：多个系列的填充会互相遮挡。',
+  'What the line says, in words, for screen readers: `Orders, last 12 weeks: up from 120 to 176`. Nothing else of it is read.':
+    '用文字写出这条线表达的内容，供读屏软件使用：`Orders, last 12 weeks: up from 120 to 176`。除此之外什么都不会被读出。',
+  'The numbers in order, the newest last. `null` leaves a gap.':
+    '按顺序排列的数值，最新的在最后。`null` 处留出空缺。',
+  'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
+    '用编号指定 8 种图表颜色之一，或任意 CSS 颜色。省略时为第 1 种。',
+  'A light fill under the line.': '线下方的浅色填充。',
 };

@@ -18,7 +18,7 @@ const { components } = await collectManifest(config, index, () => true);
 
 /** Names of components are names in the code. */
 const isCode = (text: string): boolean =>
-  components.some((c) => c.id === `components-${text.toLowerCase()}`);
+  components.some((c) => c.id.endsWith(`-${text.toLowerCase()}`));
 const words = new Set(entries.flatMap((e) => e.title.split('/')).filter((part) => !isCode(part)));
 const names = new Set(entries.map((e) => e.name));
 const described = [

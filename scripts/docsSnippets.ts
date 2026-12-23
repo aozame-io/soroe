@@ -150,14 +150,21 @@ async function main(): Promise<number> {
   await mkdir(join(OUT, 'node_modules/@soroe'), { recursive: true });
   // `@soroe/soroe` resolves to this repository, as an installed package would
   await symlink(ROOT, join(OUT, 'node_modules/@soroe/soroe'), 'dir');
-  if ([...projects.values()].flat().some(({ body }) => body.includes('@soroe/ui/'))) {
+  const uses = (name: string): boolean =>
+    [...projects.values()].flat().some(({ body }) => body.includes(`@soroe/${name}/`));
+  // The charts read the provider of Soroe UI, so they come with it
+  if (uses('ui') || uses('charts')) {
     // サイトの設定も parseBlocks を読むので、型を束ねる道具はここまで読まない
     const { packUi } = await import('../packages/ui/pack');
     await packUi(join(OUT, 'node_modules/@soroe/ui'));
   }
-  if ([...projects.values()].flat().some(({ body }) => body.includes('@soroe/icons/'))) {
+  if (uses('icons')) {
     const { packIcons } = await import('../packages/icons/pack');
     await packIcons(join(OUT, 'node_modules/@soroe/icons'));
+  }
+  if (uses('charts')) {
+    const { packCharts } = await import('../packages/charts/pack');
+    await packCharts(join(OUT, 'node_modules/@soroe/charts'));
   }
   for (const [key, snippets] of projects) {
     const dir = join(OUT, key);
