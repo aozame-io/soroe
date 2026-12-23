@@ -19,7 +19,7 @@ type StartOptions = {
   serviceWorker?: { url: string };
 };
 const started: StartOptions[] = [];
-/** So many starts get no answer: a worker that is on its way out. */
+/** So many starts after the first get no answer: a worker that is on its way out. */
 let unanswered = 0;
 /** The addon looks at whether a worker answers for this page; here one does, unless a test says otherwise. */
 const serviceWorker: { controller: object | null; registered: string | undefined } & object = {
@@ -84,7 +84,7 @@ export async function testMswAddon(
       Object.assign(shared, {
         start: (options: StartOptions) => {
           started.push(options);
-          if (unanswered === 0) return Promise.resolve(undefined);
+          if (unanswered === 0 || started.length === 1) return Promise.resolve(undefined);
           unanswered -= 1;
           return new Promise<undefined>(() => {});
         },
@@ -251,6 +251,7 @@ export async function testMswAddon(
     const { defaultSetup } = await import('../src/addons/msw/annotations');
     started.length = 0;
     unanswered = 2;
+    serviceWorker.controller = null;
     let stops = 0;
     const { stop } = shared;
     shared.stop = () => {
@@ -260,13 +261,14 @@ export async function testMswAddon(
       await defaultSetup();
     } finally {
       unanswered = 0;
+      serviceWorker.controller = {};
       shared.stop = stop;
     }
     const urls = started.map((o) => o.serviceWorker?.url ?? '');
     expect(urls.slice(0, 2)).toEqual(['/mockServiceWorker.js', '/mockServiceWorker.js?new']);
-    expect(urls[2]).toMatch(/^\/mockServiceWorker\.js\?new\d+$/u);
-    expect(urls).toHaveLength(3);
-    expect(stops).toBe(2);
+    expect(urls.slice(2).every((url) => /^\/mockServiceWorker\.js\?new\d+$/u.test(url))).toBe(true);
+    expect(new Set(urls).size).toBe(4);
+    expect(stops).toBe(3);
   });
 
   test('two that start at once take turns', async () => {

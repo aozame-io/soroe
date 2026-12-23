@@ -38,8 +38,8 @@ const workerUrl = (): string =>
     ? './mockServiceWorker.js'
     : '/mockServiceWorker.js';
 
-/** A worker that is there answers in a few milliseconds. */
-const ANSWER_MS = 1000;
+/** MSW waits a second for a worker that has just been registered: one that answers does so by then. */
+const ANSWER_MS = 2000;
 const TRIES = 4;
 
 /** Whether it has finished before a worker that is there would have answered. */
@@ -77,7 +77,7 @@ async function registeredUrl(url: string): Promise<string | undefined> {
  */
 export const defaultSetup: SetupFunction = async () => {
   const { setupWorker } = await import('msw/browser');
-  let worker = setupWorker();
+  const worker = setupWorker();
   const url = workerUrl();
   const start = (address: string): Promise<unknown> =>
     worker.start({ ...startOptions, serviceWorker: { url: address } });
@@ -87,21 +87,20 @@ export const defaultSetup: SetupFunction = async () => {
   }
   await navigator.locks.request('soroe/msw', async () => {
     const registered = await registeredUrl(url);
-    let isStarted = await answered(start(registered ?? url));
+    await start(registered ?? url);
     // When a catalog is reloaded, the old page has the worker unregister itself while the new page
     // starts. The new page may then be given that same worker, and as a worker only takes over pages
     // when it is new, every request would go to the real network. Another address makes it a new one.
     // (With a worker registered and no control, the page was reloaded past it: MSW reloads it again.)
-    let isNew = registered !== undefined || navigator.serviceWorker.controller !== null;
-    // While the old worker is on its way out, a start may never be answered, and every canvas behind
-    // this lock would wait with it: it is given up and tried again.
-    for (let n = 0; !(isStarted && isNew) && n < TRIES; n += 1) {
+    if (registered !== undefined || navigator.serviceWorker.controller !== null) return;
+    // While the old worker is on its way out, the new start may never be answered, and every canvas
+    // behind this lock would wait with it: it is given up and tried again at an address nothing has used.
+    let isStarted = false;
+    for (let n = 0; !isStarted && n < TRIES; n += 1) {
       // oxlint-disable-next-line no-await-in-loop -- one after another: each replaces the one before
       await worker.stop();
-      worker = setupWorker();
       // oxlint-disable-next-line no-await-in-loop -- the same
       isStarted = await answered(start(`${url}?new${n === 0 ? '' : String(Date.now())}`));
-      isNew = true;
     }
   });
   return worker;
