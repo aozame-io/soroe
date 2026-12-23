@@ -1,5 +1,5 @@
 /** The texts Soroe UI writes itself: words that were searched for, and how long ago something was. */
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { flush, setupDom, waitFor } from '../dom';
 import { all, clear, draw, one } from '../stage';
@@ -114,14 +114,25 @@ describe('how long ago', () => {
     }));
   test('without one, the words follow the clock', () =>
     withTimers(async (running) => {
-      // 100 ms before it is 45 seconds ago, where `now` becomes a minute
-      draw(ui.RelativeTime, { date: Date.now() - 45_000 + 100, locale: 'en' });
-      await waitFor(() => one('time').textContent === 'now');
-      await waitFor(() => running.size === 1);
-      await flush(150);
-      expect(one('time').textContent).toBe('now');
-      for (const tick of running.values()) tick();
-      await waitFor(() => one('time').textContent === '1 minute ago');
+      // The clock is the test's own: 100 ms before it is 45 seconds ago, where `now` becomes a minute.
+      // (With the real clock, a slow machine was past those 100 ms before the first look.)
+      let clock = NOW;
+      const read = spyOn(Date, 'now').mockImplementation(() => clock);
+      try {
+        draw(ui.RelativeTime, { date: NOW - 45_000 + 100, locale: 'en' });
+        await waitFor(() => one('time').textContent === 'now');
+        await waitFor(() => running.size === 1);
+        // (the effect runs once more for the unit it now knows, a moment after the draw)
+        await flush(150);
+        // Time that passes without a look changes nothing
+        clock += 150;
+        await flush(30);
+        expect(one('time').textContent).toBe('now');
+        for (const tick of running.values()) tick();
+        await waitFor(() => one('time').textContent === '1 minute ago');
+      } finally {
+        read.mockRestore();
+      }
     }));
 });
 
