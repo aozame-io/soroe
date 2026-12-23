@@ -7,6 +7,7 @@ import type { App } from '../app';
 import { Shown } from '../canvas/view';
 import type { PanelSpec } from '../registry';
 import { state, store } from '../state';
+import { PANEL_BODY_ID, tabId } from '../ui';
 import { PLAY_TONES } from './playTones';
 
 type PanelTabsProps = { app: App; panels: PanelSpec[]; active: PanelSpec | undefined };
@@ -22,6 +23,8 @@ export function PanelTabs({ app, panels, active }: PanelTabsProps) {
         key={panel.id}
         selected={panel === active}
         data-panel={panel.id}
+        id={tabId(panel.id)}
+        aria-controls={PANEL_BODY_ID}
         onClick={() => {
           state.panelTab = panel.id;
           store.set('panelTab', panel.id);

@@ -12,6 +12,7 @@ import {
 } from '../csf/csf';
 import { extractMetaSource, matchStringArray } from '../csf/csfSource';
 import { sortEntriesBy } from '../csf/storySort';
+import { isRecord } from '../guards';
 import type { Indexer } from '../options/define';
 import { svelteIndexer } from '../svelteCsf/indexer';
 import type { IndexEntry, StoryIndex } from '../types';
@@ -134,6 +135,17 @@ type FileResult = {
   error?: string;
 };
 
+/** `:line:column` of a syntax error, as Bun's parser reports it. */
+function placeOf(error: unknown): string {
+  const position: unknown =
+    isRecord(error) || error instanceof Error ? Reflect.get(error, 'position') : undefined;
+  if (!isRecord(position)) return '';
+  const { line, column } = position;
+  return typeof line === 'number' && typeof column === 'number'
+    ? `:${String(line)}:${String(column)}`
+    : '';
+}
+
 async function indexFile(
   config: ResolvedConfig,
   file: string,
@@ -159,7 +171,7 @@ async function indexFile(
       entries: [],
       modules: SCRIPT.test(file) ? [file] : [],
       metas: [],
-      error: `${rel}: ${error instanceof Error ? error.message : String(error)}`,
+      error: `${rel}${placeOf(error)}: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
 }

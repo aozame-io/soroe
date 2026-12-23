@@ -132,3 +132,12 @@ describe('inferControls', () => {
     expect(at['onSubmit']?.action).toBe('onSubmit');
   });
 });
+
+test('a malformed argType does not take the others away', () => {
+  const meta = { title: 'A', argTypes: { size: { control: 'select', options: ['a', 'b'] } } };
+  const story = { argTypes: { none: null, text: 'string', kept: { options: 'not a list' } } };
+  const { argTypes } = prepareStory('Primary', story, meta);
+  expect(Object.keys(argTypes).toSorted()).toEqual(['kept', 'size']);
+  expect(argTypes['kept']?.options).toBeUndefined();
+  expect(argTypes['size']?.options).toEqual(['a', 'b']);
+});

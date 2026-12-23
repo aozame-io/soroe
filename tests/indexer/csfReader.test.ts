@@ -67,3 +67,15 @@ export const __namedExportsOrder = ['Primary' /* , 'Ghost' */];
     expect(b.stories[0]?.name).toBe('In b');
   });
 });
+
+test('a stories file without a default export is an error, as in Storybook', () => {
+  const read = (code: string): unknown => analyzeCsf(code, 'x.stories.ts', 'x.stories.ts');
+  expect(() => read('export const Primary = {};')).toThrow('missing default export');
+  // CSF Factories have none: the meta is the receiver of `.story()`
+  const factory =
+    "const meta = preview.meta({ title: 'A' });\nexport const Primary = meta.story({});";
+  expect(() => read(factory)).not.toThrow();
+  expect(() =>
+    read('const meta = make();\nexport default meta;\nexport const A = {};'),
+  ).not.toThrow();
+});
