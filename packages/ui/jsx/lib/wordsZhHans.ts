@@ -3,6 +3,7 @@ import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
 import { errorsZhHans } from './wordsErrors';
 import { zhHansFiles } from './wordsFiles';
+import { zhHansMedia } from './wordsMedia';
 import { zhHansMusic } from './wordsMusic';
 import { zhHansVoice } from './wordsVoice';
 
@@ -11,6 +12,7 @@ export const zhHans: Words = {
   ...zhHansVoice,
   ...zhHansMusic,
   ...zhHansFiles,
+  ...zhHansMedia,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
