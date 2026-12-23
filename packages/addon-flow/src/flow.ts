@@ -45,11 +45,18 @@ export type FlowFile = {
   'x-screen'?: ScreenSize;
 };
 
+export type ScreenStory = {
+  id: string;
+  label?: string | undefined;
+  /** The screen as it is after this many interactions of the play function. Default: all. */
+  until?: number | undefined;
+};
+
 export type Screen = {
   id: string;
   label: string;
   decision: boolean;
-  stories: { id: string; label?: string | undefined }[];
+  stories: ScreenStory[];
   noStoryReason?: string | undefined;
   scenarios: string[];
   size: ScreenSize;

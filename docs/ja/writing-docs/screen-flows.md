@@ -73,6 +73,29 @@ export default defineConfig({
 { "epic": "Order", "x-screen": { "width": 1280, "height": 800 }, "nodes": [], "edges": [] }
 ```
 
+## インタラクションから作る図 {#diagrams-from-interactions}
+
+ストーリーに [play 関数](../writing-stories/play-function.md)がある部品では、自動で作られるドキュメントページの最後に**操作の流れ**が付きます。書くものは何もありません。アドオンがストーリーの
+play 関数をインタラクションごとに止めながら動かし、ページの見た目が変わるたびに 1 つの画面として描きます。
+
+![注文の手続き。メールアドレスを間違えるとエラーに、正しければ住所の入力、お礼の画面へと進む](../../images/interaction-flow.png)
+
+- 矢印には入力した文字や押したボタンが、ページにある言葉で書かれます。パスワードは表示しません。
+- 同じ画面を通るストーリーは箱を共有するので、途中で分かれる 2 つのストーリーは、枝分かれする 1 つの図になります。
+- ストーリーの最後の画面には、そのストーリーの名前が付きます。
+- 確認だけのインタラクションのように、見た目が変わらないものは画面になりません。新しい画面が 1 つもなければ、図も出ません。
+
+図の所までスクロールすると、ストーリーが 1 つずつ順に動きます。play 関数は 1 つのストーリーの中だけで動くので、アプリのページからページへの矢印は
+`*.flow.json` ファイルに書きます。
+
+画面の大きさは `parameters.flow` で変えます。図を出さない設定もここに書きます。部品ごとに書くほか、`preview.ts` に書けば全体に効きます。
+
+```ts nocheck
+parameters: { flow: { screen: { width: 1280, height: 800 } } } // or { flow: { disable: true } }
+```
+
+指定がなければ、画面の幅は 390 です。高さはストーリーに合わせて決まり、720 までです。
+
 ## ほかのフォルダ {#other-folders}
 
 ファイルの場所は、プロジェクトのルートからのパスで `flowGlob` に書きます。既定は `src/**/*.flow.json` です。
@@ -85,4 +108,4 @@ addons: [{ name: '@soroe/addon-flow', options: { flowGlob: 'flows/*.flow.json' }
 [Story Flow](https://github.com/zigbang/storybook-addon-story-flow) と同じなので、同じファイルを両方で使えます。Story Flow
 の機能のうち、カバレッジの色、タグ、状態の表示、きっかけになる要素の強調、配置の編集はありません。
 
-<!-- translated from: ded5240e2b44 -->
+<!-- translated from: 84dc397bf85d -->
