@@ -27,6 +27,11 @@ type Options = {
   hands: Hands;
   cross: Cross;
   historyKey: (e: KeyboardEvent) => 'undo' | 'redo' | undefined;
+  /**
+   * The glass covers a part of the page only: what happens beside it is the page's, and so are the
+   * keys but Escape (the page has its own for undo and redo, and its buttons are used with the others).
+   */
+  within?: boolean;
 };
 
 const BLOCKED = [
@@ -70,8 +75,20 @@ function scrollableAt({ x, y }: Point, glass: Element): Element {
   return document.scrollingElement ?? document.documentElement;
 }
 
+/** In a field of the page: the key is for what is written there. */
+const isTyping = (e: Event): boolean =>
+  e.target instanceof Element &&
+  e.target.closest('input, textarea, select, [contenteditable]') !== null;
+
 /** Takes the events until the returned function is called. */
-export function takeHands({ glass, field, hands, cross, historyKey }: Options): () => void {
+export function takeHands({
+  glass,
+  field,
+  hands,
+  cross,
+  historyKey,
+  within = false,
+}: Options): () => void {
   const stopping = new AbortController();
   const options = { capture: true, passive: false, signal: stopping.signal };
   /** The pointer that draws. */
@@ -88,7 +105,8 @@ export function takeHands({ glass, field, hands, cross, historyKey }: Options): 
     return el !== undefined && e.composedPath().includes(el);
   };
   // What a play function does to the story is not the user's
-  const isUsers = (e: Event): boolean => e.isTrusted || e.composedPath().includes(glass);
+  const isUsers = (e: Event): boolean =>
+    within ? e.composedPath().includes(glass) : e.isTrusted || e.composedPath().includes(glass);
 
   const leaveKeyboard = (): void => {
     if (keyDown) hands.cancel();
@@ -174,6 +192,13 @@ export function takeHands({ glass, field, hands, cross, historyKey }: Options): 
     if (!keyDown) hands.up(keyboard, false);
   };
   const onKey = (e: KeyboardEvent): void => {
+    if (within) {
+      if (e.key !== 'Escape' || inField(e) || isTyping(e)) return;
+      if (!hands.cancel()) hands.close();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (inField(e) || !isUsers(e)) return;
     const act = historyKey(e);
     const arrow = ARROWS[e.key];
@@ -202,6 +227,19 @@ export function takeHands({ glass, field, hands, cross, historyKey }: Options): 
       options,
     );
   globalThis.addEventListener('keydown', onKey, options);
+  // The wheel goes on scrolling the part of the catalog's page below the glass
+  if (within)
+    glass.addEventListener(
+      'wheel',
+      (e) => {
+        scrollableAt({ x: e.clientX, y: e.clientY }, glass).scrollBy({
+          left: e.deltaX,
+          top: e.deltaY,
+          behavior: 'instant',
+        });
+      },
+      { passive: true, signal: stopping.signal },
+    );
   document.documentElement.addEventListener('pointerleave', () => hands.leave(), {
     signal: stopping.signal,
   });

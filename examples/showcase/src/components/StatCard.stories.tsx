@@ -7,7 +7,6 @@ const meta = {
   component: StatCard,
   args: { label: 'Revenue', value: '$2,418.00' },
   parameters: {
-    tools: ['zoom', 'link', 'notes', 'draw'],
     tryThis: {
       feature: 'Notes and drawing for a design review',
       steps: [

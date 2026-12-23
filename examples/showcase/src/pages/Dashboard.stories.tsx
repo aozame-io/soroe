@@ -25,7 +25,6 @@ const meta = {
     mocked(currentRole).mockReturnValue('staff');
   },
   parameters: {
-    tools: ['locale'],
     layout: 'fullscreen',
     msw: { handlers: [http.get('/api/stock', () => HttpResponse.json(stock))] },
     tryThis: {

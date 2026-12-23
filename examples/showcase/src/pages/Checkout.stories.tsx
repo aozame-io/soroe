@@ -8,8 +8,6 @@ const meta = {
   component: Checkout,
   args: { onOrder: fn() },
   parameters: {
-    tools: ['remount', 'rendering'],
-    devtools: { disable: false },
     tryThis: {
       feature: 'Interaction tests',
       steps: [

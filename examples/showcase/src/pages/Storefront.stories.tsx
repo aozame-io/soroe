@@ -10,7 +10,6 @@ const meta = {
   tags: ['status:ready'],
   args: { coffees, onAdd: fn() },
   parameters: {
-    tools: ['themes', 'locale'],
     layout: 'fullscreen',
     tryThis: {
       feature: 'Themes, languages and screen sizes',

@@ -52,6 +52,9 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - 只有您的浏览器会显示绘图，其他人通过您共享的屏幕看到它。要转交讨论的内容，请截图。
 - 绘图不会保存。重新加载目录后就会消失。
 - 当元素被替换时（例如关闭故事后又重新打开），其上的图形会停留在最后的位置。
-- 不能在[比较](../../sharing/compare.md)中的另一个版本上绘制。
+- 在[比较](../../sharing/compare.md)视图和[并排显示所有组件的页面](../../get-started/browse-stories.md#see-components-side-by-side)中，一份标注会覆盖整个视图：
+  比较时覆盖两个版本，并排页面中覆盖所有组件。图形跟随其下方的框架或单元格移动，而不是跟随其中的元素。
+  在这两个视图中不能用方向键绘制。
+- 不能在[已更改的故事](../../sharing/compare.md#the-stories-that-changed)列表上绘制。
 
-<!-- translated from: 3eb46ab3218e -->
+<!-- translated from: ab44b06afcf5 -->

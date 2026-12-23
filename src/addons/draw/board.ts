@@ -24,7 +24,7 @@ const ERASER = 10;
 const LASER = 6;
 
 /** From the window to the page: a drawing scrolls with it. */
-const onPage = ({ x, y }: Point): Point => ({ x: x + window.scrollX, y: y + window.scrollY });
+const toPage = ({ x, y }: Point): Point => ({ x: x + window.scrollX, y: y + window.scrollY });
 /** As large on the screen when the catalog shows the canvas smaller. */
 const sized = (n: number): number => n / canvasScale();
 
@@ -32,8 +32,18 @@ type Told = { can: (can: Can) => void; close: () => void };
 
 export type Board = ReturnType<typeof createBoard>;
 
-export function createBoard(told: Told) {
-  const layer = createLayer();
+/** `within`: the part of the page to draw on, where the page is the catalog's own (see `createLayer`). */
+export function createBoard(told: Told, within?: HTMLElement) {
+  const layer = createLayer(within);
+  /** A stroke that goes on beside the part to draw on ends at its edge. */
+  const onPage = (at: Point): Point => {
+    if (within === undefined) return toPage(at);
+    const { left, top, right, bottom } = within.getBoundingClientRect();
+    return toPage({
+      x: Math.max(left, Math.min(right, at.x)),
+      y: Math.max(top, Math.min(bottom, at.y)),
+    });
+  };
   const drawings = new Map<string, History<Shape>>();
   let page = '';
   let pen: Pen = { tool: 'none', color: '', width: 0 };
@@ -230,6 +240,7 @@ export function createBoard(told: Told) {
         hands,
         cross: { show: showRing, hide: () => ring.remove() },
         historyKey,
+        within: within !== undefined,
       });
     },
     /** Another story or docs page is on screen. */

@@ -12,7 +12,6 @@ const meta = {
     color: { control: 'color' },
   },
   parameters: {
-    tools: ['themes'],
     tryThis: {
       feature: 'Live props',
       steps: [
