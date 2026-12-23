@@ -15,7 +15,14 @@ import { isVirtual } from '../../indexer/customIndexer';
 import { log } from '../../log';
 import { ownPath } from '../../ownPaths';
 import { isOwnJsonRequest, type HostRules } from '../../request/hosts';
-import { requestKey, STATIC_DIR, toRequest, type AstroRequest, type AstroResult } from './key';
+import {
+  requestKey,
+  STATIC_DIR,
+  toRequest,
+  type AstroFailure,
+  type AstroRequest,
+  type AstroResult,
+} from './key';
 import { astroId } from './plugin';
 
 const PLUGIN = ownPath('#internal/frameworks/astro/plugin');
@@ -220,7 +227,18 @@ export async function prerenderAstro(
   const files = storyFiles.filter((_, i) => sources[i]?.includes('.astro') === true);
   const perFile = await Promise.all(files.map((f) => storyRequests(f)));
   const requests = perFile.flat();
-  const results = await Promise.all(requests.map((req) => renderAstro(config.root, req)));
+  // One story that throws is shown as its error in the catalog: the others are still built
+  const results = await Promise.all(
+    requests.map(async (req) => {
+      try {
+        return await renderAstro(config.root, req);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        log.warn(`astro: ${req.id} could not be drawn: ${message}`);
+        return { error: message } satisfies AstroFailure;
+      }
+    }),
+  );
   requests.forEach((req, i) => {
     out.set(join(STATIC_DIR, `${requestKey(req)}.json`), JSON.stringify(results[i]));
   });

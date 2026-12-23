@@ -31,3 +31,13 @@ export function followStoryUpdates(
     void run(() => controller.setGlobals(globals));
   });
 }
+
+/**
+ * For a renderer that cannot take new code in place (`reloadOnUpdate`: Angular keeps the classes it
+ * compiled): reloads the page and says so.
+ */
+export function reloadedFor(renderer: { reloadOnUpdate?: boolean | undefined }): boolean {
+  if (renderer.reloadOnUpdate !== true) return false;
+  globalThis.location.reload();
+  return true;
+}

@@ -10,10 +10,11 @@
 | Vue 3              | `vue`      | コンポーネント、VNode、`{ components, template }` のオブジェクト | [Vue](./vue.md)                     |
 | Svelte 5           | `svelte`   | コンポーネントか `{ Component, props }`                          | [Svelte](./svelte.md)               |
 | Lit 3              | `lit`      | `html` テンプレート、または `component` にタグ名                 | [Lit](./lit.md)                     |
+| Angular 20 以降    | `angular`  | `{ props, template }` のオブジェクト。args だけでも描画できます  | [Angular](./angular.md)             |
 | hono/jsx           | `hono`     | `hono/jsx/dom` の要素                                            | [hono/jsx](./hono.md)               |
 | フレームワーク無し | `vanilla`  | HTML の文字列、DOM ノード、Web Components、マウントする関数      | [HTML と Web Components](./html.md) |
 
-`init` と開発サーバーは `package.json` からレンダラーを選びます（React、Preact、Vue、Svelte、Lit、hono の順）。
+`init` と開発サーバーは `package.json` からレンダラーを選びます（React、Preact、Vue、Svelte、Lit、Angular、hono の順）。
 プロジェクトに複数のライブラリがあるときは、`soroe.config.ts` で明示してください。
 
 ```ts file=soroe.config.ts
@@ -43,7 +44,7 @@ export default defineConfig({ renderer: 'react' });
 
 ## まだ対応していないもの {#not-supported-yet}
 
-Angular、Solid、Ember には対応していません。Solid 2 の JSX には、Bun プラグインとして動くコンパイラーが
+Solid と Ember には対応していません。Solid 2 の JSX には、Bun プラグインとして動くコンパイラーが
 まだありません。React Native に対応する予定はありません。
 
-<!-- translated from: a48c1a04a5d1 -->
+<!-- translated from: 676637f826c3 -->

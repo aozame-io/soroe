@@ -71,13 +71,14 @@ const FRAMEWORKS: [dep: string, setup: (renderer: string) => Setup][] = [
 ];
 
 /** The plugins that compile component files, by renderer, and the Vite plugin that makes them needless. */
-const PLUGINS: Record<string, { name: string; vite: string }> = {
+const PLUGINS: Record<string, { name: string; vite?: string }> = {
   vue: { name: '@soroe/soroe/plugins/vue', vite: '@vitejs/plugin-vue' },
   svelte: { name: '@soroe/soroe/plugins/svelte', vite: '@sveltejs/vite-plugin-svelte' },
+  angular: { name: '@soroe/soroe/plugins/angular' },
 };
 
 /**
- * The `bunfig.toml` a Vue or Svelte project needs for its `.vue` / `.svelte` files. None for other
+ * The `bunfig.toml` a Vue, Svelte or Angular project needs for its components. None for other
  * renderers, and none when the project's Vite config has the plugin (Soroe reads it there).
  */
 async function componentPlugin(
@@ -87,7 +88,7 @@ async function componentPlugin(
   const plugin = PLUGINS[renderer];
   if (plugin === undefined) return undefined;
   const vite = viteConfig === undefined ? '' : await Bun.file(viteConfig).text();
-  if (vite.includes(plugin.vite)) return undefined;
+  if (plugin.vite !== undefined && vite.includes(plugin.vite)) return undefined;
   return bunfig(plugin.name);
 }
 

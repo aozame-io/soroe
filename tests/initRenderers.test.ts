@@ -54,6 +54,12 @@ const PROJECTS: [name: string, deps: string[], named: string[], config: string][
   ['Svelte', ['svelte'], [], "renderer: 'svelte'"],
   ['Lit', ['lit'], [], "renderer: 'lit'"],
   ['hono', ['hono'], [], "renderer: 'hono'"],
+  [
+    'Angular',
+    ['@angular/core', '@angular/common', '@angular/compiler', '@angular/platform-browser'],
+    [],
+    "renderer: 'angular'",
+  ],
   ['plain HTML', [], [], "renderer: 'vanilla'"],
   ['Next.js', ['react', 'react-dom'], ['next'], '...nextjs({ root: import.meta.dir })'],
   ['Nuxt', ['vue'], ['nuxt'], '...nuxt()'],

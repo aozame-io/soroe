@@ -65,7 +65,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
  5  サーバー側の機能   testWidget  runner  saveStory  build  review  config  visual  manifest  coverage
  4  コンパイル        vite  frameworks  plugins  styles
  3  画面            compat  addons  client/manager  client/preview  client/mdx
- 2  ストーリーを動かす  indexer  project  search  renderers  svelteCsf  story  docgen
+ 2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen
  1  土台            client  options  bundler  mocking  testing  request  status  csf
     どこからでも読める   src/ の直下（types・guards・log・timeout・ownPaths と公開の入口）
 ```
@@ -77,7 +77,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `bundler`                                       | Bun のバンドラーまわりの部品（コンパイルのキャッシュ、dev 用の bunfig、プラグインの土台） |
 | `options`                                       | 設定のうち、ブラウザーでも使う形（`defineConfig`、refs、タグ）                            |
 | `story`                                         | ストーリーを組み立てて動かす（compose、context、フック、portable stories、a11y の実行）   |
-| `docgen`・`svelteCsf`・`renderers`              | props の読み取り、`*.stories.svelte`、フレームワークごとの描画                            |
+| `docgen`・`svelteCsf`・`angular`・`renderers`   | props の読み取り、`*.stories.svelte`、Angular の部品、フレームワークごとの描画            |
 | `indexer`・`project`・`search`                  | 索引（index.json）、プロジェクトの git と import の関係、検索の言葉                       |
 | `client/*`・`addons`・`compat`                  | 画面（マネージャー・プレビュー・MDX）、同梱のアドオン、Storybook のアドオン互換           |
 | `styles`・`plugins`・`frameworks`・`vite`       | Sass などと `.vue`・`.svelte` のコンパイル、メタフレームワーク、Vite の設定               |
@@ -99,6 +99,6 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ## これから直す所
 
-- `LAYERS.known` に残っている逆向きの import（14 組）を減らす
+- `LAYERS.known` に残っている逆向きの import（15 組）を減らす
 - `src/client/manager`（約 150 ファイル）を、サイドバー・パネル・試験・レビューなどのフォルダに分ける
 - `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける

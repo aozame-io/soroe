@@ -2,6 +2,7 @@ import { join, relative, resolve } from 'node:path';
 
 import type { Server, TLSOptions } from 'bun';
 
+import { refreshResources } from '../angular/resources';
 import { invalidateManager, writeDevIframeHtml, writePreviewEntry } from '../build/builder';
 import { addonManagers } from '../config/addonEntries';
 import { loadConfig, type ConfigOverrides } from '../config/config';
@@ -194,7 +195,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     changes.schedule();
     changed = new Set();
     // CSS made from a changed file (a Sass partial, a component Tailwind read class names from)
-    await Promise.all([refreshStyles(config.root, batch), refreshVite(config, batch)]);
+    const made = [refreshStyles(config.root, batch), refreshResources(config.root, batch)];
+    await Promise.all([...made, refreshVite(config, batch)]);
     const managerFiles = new Set([
       config.manager,
       ...config.addons.flatMap((a) => a.managerEntries),

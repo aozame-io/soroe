@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // Angular のデコレーターと、コンストラクターの引数に書くプロパティ（ng new が作る tsconfig と同じ）
+    "experimentalDecorators": true,
+    "erasableSyntaxOnly": false,
+    "useDefineForClassFields": false
+  },
+  "include": ["src", "*.ts", "../../types"],
+  "exclude": []
+}

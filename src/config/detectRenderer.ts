@@ -24,5 +24,6 @@ const DETECT: [RendererName, string[]][] = [
   ['vue', ['vue']],
   ['svelte', ['svelte']],
   ['lit', ['lit']],
+  ['angular', ['@angular/core']],
   ['hono', ['hono']],
 ];

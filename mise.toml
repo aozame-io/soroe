@@ -109,7 +109,7 @@ description = "例（Preact）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/preact"
 
-# Vue と Svelte はプラグイン（.vue / .svelte の変換）を例の bunfig.toml に書いている。
+# Vue・Svelte・Angular はプラグイン（.vue / .svelte の変換、Angular の JIT 向けの変換）を例の bunfig.toml に書いている。
 # Bun の dev サーバーは「起動したディレクトリ」の bunfig.toml を読むので、例のディレクトリで起動する。
 [tasks."dev:vue"]
 description = "例（Vue の単一ファイルコンポーネント）のカタログを開く"
@@ -127,6 +127,12 @@ run = "bun ../../src/cli.ts dev"
 description = "例（Lit）のカタログを開く"
 depends = ["setup"]
 run = "bun src/cli.ts dev --cwd examples/lit"
+
+[tasks."dev:angular"]
+description = "例（Angular。シグナルの input()・templateUrl・NgModule・DI）のカタログを開く"
+depends = ["setup"]
+dir = "examples/angular"
+run = "bun ../../src/cli.ts dev"
 
 # メタフレームワークの例。どれもプラグインを例の bunfig.toml に書いているので、例のディレクトリで起動する
 [tasks."dev:nextjs"]
@@ -260,6 +266,7 @@ depends = ["setup"]
 run = [
   "bun check --no-script -p .",
   "bun check --no-script -p examples/hono",
+  "bun check --no-script -p examples/angular",
   "bun check --no-script -p packages/ui/jsx",
   "bun check --no-script -p packages/ui/jsx/tsconfig.react.json",
   "bun check --no-script -p packages/ui/jsx/tsconfig.hono.json",
@@ -315,6 +322,7 @@ run = [
   "bun src/cli.ts test --cwd examples/vue",
   "bun src/cli.ts test --cwd examples/svelte",
   "bun src/cli.ts test --cwd examples/lit",
+  "bun src/cli.ts test --cwd examples/angular",
   "bun src/cli.ts test --cwd examples/nextjs",
   "bun src/cli.ts test --cwd examples/astro",
   "bun src/cli.ts test --cwd examples/nuxt",

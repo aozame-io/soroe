@@ -57,6 +57,9 @@ export const STATIC_DIR = 'astro';
 
 export type AstroResult = { html: string; css: string[] };
 
+/** In a static build, in place of the HTML of a story that threw while the build drew it. */
+export type AstroFailure = { error: string };
+
 export function isAstroResult(v: unknown): v is AstroResult {
   return isRecord(v) && typeof v['html'] === 'string' && Array.isArray(v['css']);
 }

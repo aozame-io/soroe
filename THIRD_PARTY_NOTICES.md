@@ -65,6 +65,16 @@ own), so that `parameters.tanstack.router` and the mocks of TanStack Start work 
 Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/tanstack-react>, MIT
 License, Copyright (c) 2024 Storybook.
 
+## @storybook/angular
+
+`src/angular/` (the story wrapper component, the bootstrap queue, the template built from a
+component's selector and args, `moduleMetadata` / `applicationConfig` / `componentWrapperDecorator`,
+`argsToTemplate`, the arg types read from Compodoc's output) is ported from Storybook's
+`@storybook/angular` and `@storybook/angular-compodoc` 11.1.0 and changed for Soroe (Soroe's renderer
+contract, a Bun plugin instead of the Angular CLI builder), so that Angular stories render as they do
+there. Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/angular>, MIT
+License, Copyright (c) 2024 Storybook.
+
 ## Storybook
 
 `src/csf/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

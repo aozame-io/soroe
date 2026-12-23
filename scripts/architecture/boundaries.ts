@@ -134,6 +134,7 @@ export const LAYERS: Layers = {
     'docgen',
     'story',
     'svelteCsf',
+    'angular',
     'renderers',
     'search',
     'project',
@@ -178,6 +179,8 @@ export const LAYERS: Layers = {
     'story -> client/preview',
     // 生成するコードと画面で分け合う名前が、画面の側にある
     'indexer -> client/preview',
+    // Angular のフォルダに、描画の部品と、スタイルをコンパイルするサーバー側の部品（resources.ts）が同居している
+    'angular -> styles',
     // MDX の変換がアドオンの解決を読んでいる
     'indexer -> config',
     'config -> tools',

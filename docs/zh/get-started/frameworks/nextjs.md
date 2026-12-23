@@ -207,6 +207,8 @@ export function Logo() {
 
 与 Storybook 一样，`parameters.nextjs.image` 为故事中的所有 `<Image>` 提供默认 props（例如 `{ loading: 'eager' }`）。
 
+像 `<Image src="/logo.svg" />` 这样从根开始的路径，指向 `public/` 中的文件。当目录部署在某个文件夹下时（例如 GitHub Pages），`<Image>` 会从目录所在的文件夹读取该文件。`loader` 和 `overrideSrc` 给出的地址则原样使用。
+
 ## 服务器组件 {#server-components}
 
 异步服务器组件在浏览器中渲染，可以作为故事的 `component`，也可以嵌套在其他组件中：目录会等到它们加载完成后才报告故事已渲染，因此测试和快照能看到它们的输出。Storybook 需要为此启用
@@ -220,4 +222,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: ecceb22cc314 -->
+<!-- translated from: 2592d43c2dc1 -->

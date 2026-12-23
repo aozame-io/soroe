@@ -9,10 +9,11 @@
 | Vue 3         | `vue`      | 组件、VNode 或 `{ components, template }` 对象  | [Vue](./vue.md)                     |
 | Svelte 5      | `svelte`   | 组件或 `{ Component, props }`                   | [Svelte](./svelte.md)               |
 | Lit 3         | `lit`      | `html` 模板，或以标签名作为 `component`         | [Lit](./lit.md)                     |
+| Angular 20+   | `angular`  | `{ props, template }` 对象，或者只写 args       | [Angular](./angular.md)             |
 | hono/jsx      | `hono`     | `hono/jsx/dom` 元素                             | [hono/jsx](./hono.md)               |
 | 无框架        | `vanilla`  | HTML 字符串、DOM 节点、Web Components、挂载函数 | [HTML 与 Web Components](./html.md) |
 
-`init` 和开发服务器根据 `package.json` 选择渲染器（依次为 React、Preact、Vue、Svelte、Lit 和 hono）。如果项目中有多个，请在 `soroe.config.ts` 中明确设置：
+`init` 和开发服务器根据 `package.json` 选择渲染器（依次为 React、Preact、Vue、Svelte、Lit、Angular 和 hono）。如果项目中有多个，请在 `soroe.config.ts` 中明确设置：
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -39,6 +40,6 @@ export default defineConfig({ renderer: 'react' });
 
 ## 尚未支持 {#not-supported-yet}
 
-不支持 Angular、Solid 和 Ember。对于 Solid 2 的 JSX，目前还没有能作为 Bun 插件运行的编译器。没有支持 React Native 的计划。
+不支持 Solid 和 Ember。对于 Solid 2 的 JSX，目前还没有能作为 Bun 插件运行的编译器。没有支持 React Native 的计划。
 
-<!-- translated from: a48c1a04a5d1 -->
+<!-- translated from: 676637f826c3 -->

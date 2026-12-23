@@ -220,6 +220,10 @@ export function Logo() {
 Storybook と同じく、`parameters.nextjs.image` で、ストーリーのすべての `<Image>` に既定の props を渡せます
 （`{ loading: 'eager' }` など）。
 
+`<Image src="/logo.svg" />` のようにルートから書いたパスは、`public/` のファイルを指します。GitHub Pages のように
+カタログをフォルダの下で配信するとき、`<Image>` はそのファイルをカタログのフォルダから読みます。`loader` と
+`overrideSrc` が返すアドレスは、そのまま使います。
+
 ## サーバーコンポーネント {#server-components}
 
 非同期のサーバーコンポーネントは、ストーリーの `component` としても、ほかのコンポーネントの中でも、ブラウザーで描画されます。
@@ -235,4 +239,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: ecceb22cc314 -->
+<!-- translated from: 2592d43c2dc1 -->

@@ -1,7 +1,7 @@
 {
   "name": "@soroe/soroe",
   "version": "0.0.4",
-  "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, hono/jsx, Web Components).",
+  "description": "Bun-native, lightweight and fast UI component catalog. A Storybook alternative with CSF compatibility (React, Preact, Vue, Svelte, Lit, Angular, hono/jsx, Web Components).",
   "keywords": [
     "storybook-alternative",
     "component-catalog",
@@ -41,8 +41,10 @@
     "./vue": "./src/renderers/vue.ts",
     "./svelte": "./src/renderers/svelte.ts",
     "./lit": "./src/renderers/lit.ts",
+    "./angular": "./src/renderers/angular.ts",
     "./plugins/vue": "./src/plugins/vue.ts",
     "./plugins/svelte": "./src/plugins/svelte.ts",
+    "./plugins/angular": "./src/plugins/angular.ts",
     "./blocks": "./src/client/mdx/blocks.ts",
     "./manager": "./src/manager.ts",
     "./preview-api": "./src/previewApi.ts",
@@ -174,6 +176,10 @@
     "@vue/compiler-sfc": ">=3.4",
     "svelte": ">=5",
     "lit": ">=3",
+    "@angular/common": ">=20",
+    "@angular/compiler": ">=20",
+    "@angular/core": ">=20",
+    "@angular/platform-browser": ">=20",
     "astro": ">=7",
     "@astrojs/compiler": ">=4",
     "@oven/bun-darwin-aarch64": ">=1.5.0",
@@ -194,6 +200,18 @@
     "@oven/bun-windows-x64-baseline": ">=1.5.0"
   },
   "peerDependenciesMeta": {
+    "@angular/common": {
+      "optional": true
+    },
+    "@angular/compiler": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/platform-browser": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -297,6 +315,10 @@
     "@happy-dom/global-registrator": "21.0.4",
     "@mdx-js/mdx": "3.1.1",
     "@mswjs/interceptors": "0.45.15",
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
     "@playwright/test": "1.66.1",
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-baseline": "workspace:*",
@@ -339,6 +361,7 @@
     "react-i18next": "18.0.4",
     "react-router": "8.5.5",
     "remark-gfm": "4.0.1",
+    "rxjs": "7.8.2",
     "sass": "2.2.0",
     "stylelint": "18.2.0",
     "stylelint-config-recess-order": "7.10.2",

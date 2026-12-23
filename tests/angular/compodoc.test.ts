@@ -1,0 +1,237 @@
+/** Arg types from Compodoc's `documentation.json`, read as `@storybook/angular` reads it. */
+import { afterEach, beforeAll, describe, expect, test } from 'bun:test';
+
+import { argTypesFor, argTypesFromCompodoc, setCompodocJson } from '../../src/angular/compodoc';
+import type { ArgType } from '../../src/types';
+import { setupDom } from '../dom';
+
+setupDom();
+
+afterEach(() => {
+  setCompodocJson(undefined);
+});
+
+const member = (name: string, more: Record<string, unknown> = {}): Record<string, unknown> => ({
+  name,
+  description: '',
+  rawdescription: '\n',
+  optional: false,
+  line: 1,
+  ...more,
+});
+
+/** A component as Compodoc 1.2 writes it (the keys the reader uses). */
+const BUTTON = {
+  name: 'ButtonComponent',
+  type: 'component',
+  propertiesClass: [
+    member('internal', { type: 'string', defaultValue: "'x'", optional: true }),
+    member('box', { type: 'ElementRef', decorators: [{ name: 'ViewChild' }] }),
+    member('items', { decorators: [{ name: 'ContentChildren' }] }),
+    member('wrapped', { type: 'Wrapper', decorators: [{ name: 'HostBinding' }] }),
+  ],
+  methodsClass: [
+    member('add', {
+      args: [
+        { name: 'a', type: 'number' },
+        { name: 'b', type: 'number', optional: true },
+      ],
+      returnType: 'number',
+      rawdescription: 'Adds.',
+    }),
+  ],
+  inputsClass: [
+    member('label', { type: 'string', defaultValue: "'Button'", rawdescription: 'The text.' }),
+    member('disabled', { type: 'boolean', defaultValue: 'false' }),
+    member('count', { type: 'number', defaultValue: '3', required: false }),
+    member('size', { type: 'ButtonSize', defaultValue: "'md'" }),
+    member('accent', { type: 'Accent', defaultValue: 'Accent.Normal' }),
+    member('pair', { type: '"a" | "b"' }),
+    member('data', { type: 'Record<string, number>', defaultValue: '{}' }),
+    member('nothing', { defaultValue: 'null' }),
+    member('missing', { defaultValue: 'undefined' }),
+    member('flag', { defaultValue: 'true' }),
+    member('documented', {
+      type: 'string',
+      jsdoctags: [
+        { tagName: { escapedText: 'deprecated' }, comment: '<p>old</p>' },
+        { tagName: { escapedText: 'default' }, comment: '<p>from the doc</p>' },
+      ],
+    }),
+    member('value', {
+      type: 'number',
+      line: 40,
+      description: '<p>The value.</p>',
+      rawdescription: undefined,
+    }),
+  ],
+  outputsClass: [
+    member('pressed', { type: 'EventEmitter', defaultValue: 'new EventEmitter<Event>()' }),
+    member('value', { type: 'number', line: 40 }),
+  ],
+};
+
+const JSON_DOC = {
+  components: [BUTTON, { name: 'Twice', type: 'component', inputsClass: [member('first')] }],
+  directives: [{ name: 'Twice', type: 'directive', inputsClass: [member('second')] }],
+  pipes: [],
+  injectables: [
+    {
+      name: 'Store',
+      type: 'injectable',
+      properties: [member('state', { type: 'number', defaultValue: '0' })],
+      methods: [member('load', { args: [], returnType: 'void' })],
+    },
+  ],
+  classes: [],
+  miscellaneous: {
+    typealiases: [
+      { name: 'ButtonSize', rawtype: 'Sizes' },
+      { name: 'Sizes', rawtype: '"sm" | "md" | "lg"' },
+      { name: 'Loop', rawtype: 'Loop' },
+    ],
+    enumerations: [
+      {
+        name: 'Accent',
+        childs: [
+          { name: 'Normal', value: 'normal' },
+          { name: 'High', value: 'high' },
+        ],
+      },
+      { name: 'Wrapper', childs: [{ name: 'A' }, { name: 'B' }] },
+    ],
+  },
+};
+
+const brief = (row: ArgType | undefined): unknown[] => [
+  row?.table?.category,
+  typeof row?.type === 'object' ? row.type.name : row?.type,
+  row?.table?.type?.summary,
+  row?.table?.defaultValue?.summary,
+];
+
+describe('argTypesFromCompodoc', () => {
+  // read once the DOM is there: a default from a doc comment is HTML
+  let rows: Record<string, ArgType> = {};
+  beforeAll(() => {
+    rows = argTypesFromCompodoc(BUTTON, JSON_DOC);
+  });
+
+  test("rows come by section, in Storybook's order", () => {
+    expect(Object.keys(rows)).toEqual([
+      'internal',
+      'wrapped',
+      'label',
+      'disabled',
+      'count',
+      'size',
+      'accent',
+      'pair',
+      'data',
+      'nothing',
+      'missing',
+      'flag',
+      'documented',
+      'value',
+      'pressed',
+      'valueChange',
+      'add',
+      'box',
+      'items',
+    ]);
+  });
+
+  test('inputs: type, default and description', () => {
+    expect(brief(rows['label'])).toEqual(['inputs', 'string', 'string', 'Button']);
+    expect(rows['label']?.description).toBe('The text.');
+    expect(brief(rows['disabled'])).toEqual(['inputs', 'boolean', 'boolean', 'false']);
+    expect(brief(rows['count'])).toEqual(['inputs', 'number', 'number', '3']);
+    expect(brief(rows['data'])).toEqual(['inputs', 'other', 'Record<string, number>', '{}']);
+    expect(brief(rows['flag'])).toEqual(['inputs', 'boolean', undefined, 'true']);
+    expect(brief(rows['nothing'])).toEqual(['inputs', 'other', undefined, undefined]);
+    expect(brief(rows['missing'])[3]).toBeUndefined();
+    expect(brief(rows['documented'])).toEqual(['inputs', 'string', 'string', 'from the doc']);
+    expect(rows['value']?.description).toBe('<p>The value.</p>');
+  });
+
+  test('required unless Compodoc says optional or not required', () => {
+    expect(rows['label']?.type).toMatchObject({ required: true });
+    expect(rows['count']?.type).toMatchObject({ required: false });
+    expect(rows['internal']?.type).toMatchObject({ required: false });
+    expect(rows['add']?.type).toMatchObject({ required: false });
+  });
+
+  test('aliases and enums give their values', () => {
+    expect(rows['size']?.type).toMatchObject({ name: 'enum', value: ['sm', 'md', 'lg'] });
+    expect(rows['accent']?.type).toMatchObject({ name: 'enum', value: ['normal', 'high'] });
+    expect(rows['pair']?.type).toMatchObject({ name: 'enum', value: ['a', 'b'] });
+    // an enum without written values, and a type that is no list of literals
+    expect(rows['wrapped']?.type).toMatchObject({ name: 'other', value: 'empty-enum' });
+    expect(rows['data']?.type).toMatchObject({ name: 'other', value: 'empty-enum' });
+  });
+
+  test('outputs are actions; a model is an input and a ...Change output', () => {
+    expect(rows['pressed']).toMatchObject({ action: 'pressed', table: { category: 'outputs' } });
+    expect(brief(rows['pressed'])[3]).toBeUndefined();
+    expect(brief(rows['value'])).toEqual(['inputs', 'number', 'number', undefined]);
+    expect(rows['valueChange']).toMatchObject({
+      action: 'valueChange',
+      table: { category: 'outputs', type: { summary: '(e: number) => void' } },
+    });
+  });
+
+  test('methods show their signature; queries get their own sections', () => {
+    expect(brief(rows['add'])).toEqual([
+      'methods',
+      'other',
+      '(a: number, b?: number) => number',
+      undefined,
+    ]);
+    expect(rows['add']?.description).toBe('Adds.');
+    expect(brief(rows['box'])[0]).toBe('view child');
+    expect(brief(rows['items'])[0]).toBe('content children');
+  });
+
+  test('a service gives its properties and methods', () => {
+    const [store] = JSON_DOC.injectables;
+    const found = argTypesFromCompodoc(store ?? {}, JSON_DOC);
+    expect(Object.keys(found)).toEqual(['state', 'load']);
+    expect(brief(found['load'])[2]).toBe('() => void');
+  });
+
+  test('an alias that names itself ends', () => {
+    const entry = { type: 'component', inputsClass: [member('a', { type: 'Loop' })] };
+    expect(argTypesFromCompodoc(entry, JSON_DOC)['a']?.type).toMatchObject({ value: 'empty-enum' });
+  });
+});
+
+describe('argTypesFor', () => {
+  class ButtonComponent {}
+  class Minified {}
+  class Unknown {}
+  const docgen = { displayName: 'Unknown', description: '', argTypes: { own: { name: 'own' } } };
+
+  test("Compodoc's rows when the project handed its JSON over", () => {
+    setCompodocJson(JSON_DOC);
+    expect(Object.keys(argTypesFor(ButtonComponent) ?? {})).toContain('label');
+    // components come before directives of the same name, as in Storybook
+    class Twice {}
+    expect(Object.keys(argTypesFor(Twice) ?? {})).toEqual(['first']);
+  });
+
+  test("a class whose name the build shortened is found by its docgen's name", () => {
+    setCompodocJson(JSON_DOC);
+    Reflect.set(Minified, '__docgenInfo', { displayName: 'ButtonComponent', argTypes: {} });
+    expect(Object.keys(argTypesFor(Minified) ?? {})).toContain('label');
+  });
+
+  test("Soroe's own docgen otherwise", () => {
+    Reflect.set(Unknown, '__docgenInfo', docgen);
+    expect(argTypesFor(Unknown)).toEqual({ own: { name: 'own' } });
+    setCompodocJson(JSON_DOC);
+    expect(argTypesFor(Unknown)).toEqual({ own: { name: 'own' } });
+    setCompodocJson('not json');
+    expect(argTypesFor(Unknown)).toEqual({ own: { name: 'own' } });
+    expect(argTypesFor('app-button')).toBeUndefined();
+  });
+});
