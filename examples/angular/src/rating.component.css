@@ -1,0 +1,39 @@
+.rating {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-family: system-ui, sans-serif;
+}
+
+.label {
+  margin-inline-end: 8px;
+  font-weight: 600;
+}
+
+button {
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--app-accent, #c2185b);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.small button {
+  font-size: 16px;
+}
+
+.large button {
+  font-size: 36px;
+}
+
+output {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+}

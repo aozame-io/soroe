@@ -12,6 +12,8 @@ const STORYBOOK_FRAMEWORKS: Readonly<Record<string, RendererName>> = {
   '@storybook/svelte-vite': 'svelte',
   '@storybook/web-components-vite': 'lit',
   '@storybook/html-vite': 'vanilla',
+  '@storybook/angular': 'angular',
+  '@storybook/angular-vite': 'angular',
 };
 
 /**
@@ -42,6 +44,20 @@ export function customElementsManifest(framework: AddonEntry | undefined): strin
 /** `framework.options.strictMode`: React stories render inside `<StrictMode>`. */
 export const strictMode = (framework: AddonEntry | undefined): boolean =>
   typeof framework === 'object' && framework.options?.['strictMode'] === true;
+
+/**
+ * The preset an Angular project gets: the settings of its workspace (`angular.json`).
+ * `framework.options.project` names the project of the workspace to read.
+ */
+export function angularPreset(
+  renderer: string,
+  root: string,
+  framework: AddonEntry | undefined,
+): AddonEntry[] {
+  if (renderer !== 'angular') return [];
+  const project = typeof framework === 'object' ? framework.options?.['project'] : undefined;
+  return [{ name: ownPath('#internal/angular/preset'), options: { root, project } }];
+}
 
 const TANSTACK_PRESET = ownPath('#internal/frameworks/tanstack/preset');
 

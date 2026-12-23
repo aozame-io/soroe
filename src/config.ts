@@ -7,6 +7,7 @@ import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } from './define';
 import { detectRenderer } from './detectRenderer';
 import {
+  angularPreset,
   builderConfigPath,
   customElementsManifest,
   frameworkRenderer,
@@ -188,6 +189,7 @@ export async function loadConfig(
     root,
     [
       ...(user.framework === undefined || fromFramework !== undefined ? [] : [user.framework]),
+      ...angularPreset(rendererName, root, user.framework),
       ...(user.addons ?? []),
     ].filter(
       (a) => test !== true || !(user.build?.test?.disabledAddons ?? []).includes(addonName(a)),

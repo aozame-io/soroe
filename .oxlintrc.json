@@ -1037,6 +1037,12 @@
       "rules": { "import/no-unassigned-import": "off" }
     },
     {
+      // Angular の例は Angular の書き方に合わせる: ファイル名は `user-card.component.ts`（Angular のスタイルガイド）、
+      // NgModule は中身の無いクラスに `@NgModule` を付けて作る
+      "files": ["examples/angular/src/**"],
+      "rules": { "unicorn/filename-case": "off", "typescript/no-extraneous-class": "off" }
+    },
+    {
       // MDX の変換結果は `<jsxImportSource>/jsx-runtime` を読みに来るので、ファイル名は決まっている。
       "files": ["src/client/mdx/jsx-runtime.ts"],
       "rules": {

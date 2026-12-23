@@ -29,7 +29,7 @@ import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty, resetPage } from './recorder';
 import { revealing } from './reveal';
 import { shareScroll } from './scroll';
-import { followStoryUpdates } from './storyUpdates';
+import { followStoryUpdates, reloadedFor } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { unhandledDuring } from './unhandledErrors';
 import { endCapture, prepareCapture, untilLoaded } from './visual';
@@ -286,6 +286,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
 
   return {
     async hotUpdate(updated) {
+      if (reloadedFor(renderer)) return;
       const paths = new Set(Object.keys(updated));
       for (const [path, mod] of Object.entries(updated)) loader.replace(path, mod);
       // Render the new code right away; the index (names, source snippets) follows from the server.
