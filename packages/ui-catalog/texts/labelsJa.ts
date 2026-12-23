@@ -146,4 +146,13 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'Infinite Scroll': '無限スクロール',
   'Load More Button': '「もっと見る」ボタン',
   'Sorted By You': '自分で並べ替える',
+  Analog: '文字盤',
+  'Counting Down': '数え続ける',
+  Live: '今の時刻',
+  Long: '1 時間以上',
+  Plain: '秒だけ',
+  'Time Up': '時間になったとき',
+  'Time Zones': 'タイムゾーン',
+  'Until A Moment': 'ある時点まで',
+  'With Use Stopwatch': 'useStopwatch と使う',
 };

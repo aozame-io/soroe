@@ -238,4 +238,6 @@ export const zh: Record<keyof typeof ja, string> = {
   'Order 1042': '订单 1042',
   'Two bags of the house blend, to be sent on Friday.': '两袋招牌拼配，周五寄出。',
   'Print the label': '打印运单',
+  'Until the new year': '距离新年',
+  'Until the sale': '距离促销',
 };

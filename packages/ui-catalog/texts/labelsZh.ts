@@ -146,4 +146,13 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Infinite Scroll': '无限滚动',
   'Load More Button': '“加载更多”按钮',
   'Sorted By You': '由你排序',
+  Analog: '表盘',
+  'Counting Down': '继续计数',
+  Live: '现在的时间',
+  Long: '一小时以上',
+  Plain: '只到秒',
+  'Time Up': '时间到',
+  'Time Zones': '时区',
+  'Until A Moment': '距离某个时刻',
+  'With Use Stopwatch': '与 useStopwatch 一起使用',
 };

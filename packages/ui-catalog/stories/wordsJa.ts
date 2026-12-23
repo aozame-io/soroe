@@ -236,4 +236,6 @@ export const ja = {
   'Order 1042': '注文 1042',
   'Two bags of the house blend, to be sent on Friday.': 'ハウスブレンド 2 袋。金曜日に送ります。',
   'Print the label': '送り状を印刷',
+  'Until the new year': '新年まで',
+  'Until the sale': 'セールまで',
 };

@@ -56,4 +56,8 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 
-<!-- translated from: 3935e452ee1b -->
+## 時間を数える {#keep-the-time}
+
+- `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`: [時計とタイマー](./time.md)
+
+<!-- translated from: 2127835c2345 -->

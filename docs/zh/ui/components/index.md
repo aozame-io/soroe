@@ -55,4 +55,8 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 3935e452ee1b -->
+## 计时 {#keep-the-time}
+
+- `Clock`、`Countdown`、`Stopwatch`、`Timer`、`useStopwatch`、`useTimer`、`formatElapsed`：[时钟与计时器](./time.md)
+
+<!-- translated from: 2127835c2345 -->

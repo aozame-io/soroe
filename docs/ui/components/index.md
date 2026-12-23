@@ -56,3 +56,7 @@ also has a table of the props, made from the source.
 ## Play something
 
 - `useMedia`, `MediaSeek`, `MediaVolume`, `formatTime`: [Playback](./playback.md)
+
+## Keep the time
+
+- `Clock`, `Countdown`, `Stopwatch`, `Timer`, `useStopwatch`, `useTimer`, `formatElapsed`: [Clocks and timers](./time.md)
