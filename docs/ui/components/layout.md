@@ -5,7 +5,7 @@
 `AppLayout` goes around the whole app, once, inside `UiProvider`. It brings the background, the text, a bar on top and the pages at the
 side, so an app can start without any CSS.
 
-```tsx file=src/Shop.tsx live=420
+```tsx file=src/Shop.tsx live
 import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
 
 const PAGES = [

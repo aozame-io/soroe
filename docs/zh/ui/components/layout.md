@@ -4,7 +4,7 @@
 
 `AppLayout` 包住整个应用，在 `UiProvider` 内放一个即可。它带来背景、文字、顶部栏和侧边的页面列表，所以不写任何 CSS 就能开始一个应用。
 
-```tsx file=src/Shop.tsx live=420
+```tsx file=src/Shop.tsx live
 import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
 
 const PAGES = [
@@ -108,4 +108,4 @@ export default function Products() {
 
 图标在单独的包 `@soroe/icons` 中。列表以及在组件中的用法请看[图标](../icons.md)。
 
-<!-- translated from: 5299c495046f -->
+<!-- translated from: 8e65b1f01c7d -->

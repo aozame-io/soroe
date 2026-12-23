@@ -5,7 +5,7 @@
 `AppLayout` は、`UiProvider` の中に 1 つ置いて、アプリ全体を囲みます。背景、文字、上のバー、横のメニューが付いてくるので、CSS を書かずに
 アプリを始められます。
 
-```tsx file=src/Shop.tsx live=420
+```tsx file=src/Shop.tsx live
 import { AppLayout, Button, Heading, NavList, Stack } from '@soroe/ui/react';
 
 const PAGES = [
@@ -111,4 +111,4 @@ export default function Products() {
 
 アイコンは別のパッケージ `@soroe/icons` に入っています。一覧と、部品での使い方は[アイコン](../icons.md)を見てください。
 
-<!-- translated from: 5299c495046f -->
+<!-- translated from: 8e65b1f01c7d -->
