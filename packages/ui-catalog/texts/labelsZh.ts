@@ -1,7 +1,5 @@
-/** Names of stories in Chinese, as the sidebar says them. `NAMES` (./labels.ts) puts the languages together. */
-type Words = Readonly<Record<string, string>>;
-
-export const NAMES_ZH: Words = {
+/** What the stories are called in the sidebar, in Chinese (./labels.ts). */
+export const NAMES_ZH: Readonly<Record<string, string>> = {
   Card: '卡片',
   'Card Parts': '卡片的各部分',
   Circle: '圆环',
@@ -31,14 +29,14 @@ export const NAMES_ZH: Words = {
   Default: '默认',
   Grouped: '并排',
   Stacked: '堆叠',
-  States: '状态',
-  Suggestions: '建议',
   'Below Zero': '低于零',
   'Many Rows': '行数多',
   Area: '面积',
   Gaps: '缺失值',
   Percent: '百分比',
   'In Stats': '在统计卡片中',
+  'Table And Tasks': '表格和任务',
+  'From Anybody': '任何人写的文本',
   Details: '详细内容',
   Disabled: '不可用',
   Docs: '文档',
@@ -131,4 +129,6 @@ export const NAMES_ZH: Words = {
   'With Error': '错误',
   'With Keyboard': '用键盘操作',
   'With Text': '带文字',
+  States: '状态',
+  Suggestions: '建议',
 };

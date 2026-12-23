@@ -1,7 +1,5 @@
-/** Names of stories in Japanese, as the sidebar says them. `NAMES` (./labels.ts) puts the languages together. */
-type Words = Readonly<Record<string, string>>;
-
-export const NAMES_JA: Words = {
+/** What the stories are called in the sidebar, in Japanese (./labels.ts). */
+export const NAMES_JA: Readonly<Record<string, string>> = {
   Card: 'カード',
   'Card Parts': 'カードの部分',
   Circle: '輪',
@@ -31,14 +29,14 @@ export const NAMES_JA: Words = {
   Default: '基本',
   Grouped: '横に並べる',
   Stacked: '積み上げ',
-  States: '状態',
-  Suggestions: '提案',
   'Below Zero': '0 より下',
   'Many Rows': '行が多い',
   Area: '塗り',
   Gaps: '欠けた値',
   Percent: 'パーセント',
   'In Stats': '数字のタイルの中',
+  'Table And Tasks': '表とタスク',
+  'From Anybody': '誰が書いたか分からない文章',
   Details: '詳しい話',
   Disabled: '使えないとき',
   Docs: 'ドキュメント',
@@ -131,4 +129,6 @@ export const NAMES_JA: Words = {
   'With Error': 'エラー',
   'With Keyboard': 'キーボードで',
   'With Text': '文字と一緒に',
+  States: '状態',
+  Suggestions: '提案',
 };

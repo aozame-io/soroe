@@ -598,6 +598,15 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  'The Markdown: CommonMark with the tables, task lists, ~~strikethrough~~ and bare links of GitHub.':
+    'Markdown の文章。CommonMark に、GitHub の表、タスクリスト、~~打ち消し線~~、記号なしのリンクを足したものを読みます。',
+  'The level a `#` gets in a page that has its own `<h1>`: with `2`, `#` is an `<h2>`. None goes past `<h6>`.':
+    '自分の `<h1>` があるページの中で `#` が何番目の見出しになるか。`2` なら `#` は `<h2>` です。`<h6>` より下にはなりません。',
+  'Every line end in a paragraph is a line break, as in a comment on GitHub or a chat.':
+    '段落の中の改行を全部そのまま改行にします。GitHub のコメントやチャットと同じです。',
+  '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
+    '`false` にすると画像を読み込まず、画像はその説明のリンクになります。知らない人の文章に使います。画像を読み込むと、誰が開いたかがその人に伝わるからです。',
+  'Links open in a new tab.': 'リンクを新しいタブで開きます。',
   'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
     'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
   'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':

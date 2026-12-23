@@ -2,8 +2,8 @@
  * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
  * are names in the code, and stay as they are.
  */
-import { NAMES_JA } from './namesJa';
-import { NAMES_ZH } from './namesZh';
+import { NAMES_JA } from './labelsJa';
+import { NAMES_ZH } from './labelsZh';
 
 type Words = Readonly<Record<string, string>>;
 
@@ -40,7 +40,4 @@ export const TITLES: Readonly<Record<string, Words>> = {
 };
 
 /** Names of stories. */
-export const NAMES: Readonly<Record<string, Words>> = {
-  ja: NAMES_JA,
-  zh: NAMES_ZH,
-};
+export const NAMES: Readonly<Record<string, Words>> = { ja: NAMES_JA, zh: NAMES_ZH };

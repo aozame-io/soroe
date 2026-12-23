@@ -21,6 +21,7 @@ export const BROWSER = {
     'packages/ui/{src,jsx}/**',
     'packages/icons/src/**',
     'packages/charts/src/**',
+    'packages/markdown/src/**',
     'packages/addon-*/src/{manager,preview}.ts',
   ],
   known: [],
@@ -83,8 +84,8 @@ export const FORBIDDEN: Forbidden[] = [
   },
   {
     name: 'design-system',
-    why: 'Soroe UI・アイコン・チャートは、Soroe の外でも使う部品。本体やアドオンを読まない',
-    from: ['packages/ui/**', 'packages/icons/**', 'packages/charts/**'],
+    why: 'Soroe UI・アイコン・チャート・Markdown の部品は、Soroe の外でも使う部品。本体やアドオンを読まない',
+    from: ['packages/ui/**', 'packages/icons/**', 'packages/charts/**', 'packages/markdown/**'],
     to: ['src/**', 'packages/addon-*/**', 'packages/eslint-plugin/**'],
     known: [],
   },
