@@ -15,6 +15,7 @@ const meta = {
         'Copy as Markdown: paste the notes into a pull request, an issue or a chat with an AI agent.',
         'The notes stay in your browser. Nobody else sees them.',
         'Press D to draw over the story while you share your screen: a pen, arrows, text and a laser pointer. The drawing is gone when the page is loaded again.',
+        'Save as a file, in the toolbar: this story as a PNG, WebP, SVG or PDF, and under This catalog the whole built catalog as a ZIP archive.',
       ],
       docs: 'addons/bundled/pin-notes',
     },

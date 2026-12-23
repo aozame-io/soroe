@@ -2,7 +2,7 @@
  * Addon pages (`types.experimental_PAGE`): a page at `?path=<url>` shown instead of the canvas and
  * the panel, as in Storybook. Addons link to it with `api.navigate(url)`.
  */
-import { errorBox, h, toggleClass } from '#ui';
+import { errorBox, toggleClass } from '#ui';
 
 import { t } from '../../i18n';
 import type { App } from '../app';
@@ -12,14 +12,14 @@ import type { Content, OwnView } from '../registry';
 import { slot } from '../slot';
 import { config, state } from '../state';
 import { setPageHandler } from '../storybookApi';
-import { app as root, pageOverCanvas } from '../ui';
+import { app as root, pageOverCanvas, pageView } from '../ui';
 
 import s from '../shell.module.css';
 
 type Page = { id: string; title?: string; overCanvas?: boolean; render: () => Content | OwnView };
 
 const pages = new Map<string, Page>();
-const view = h('section', { class: s['page'], tabindex: -1 });
+const view = pageView;
 root.append(view);
 const shown = slot(view);
 const shownOverCanvas = slot(pageOverCanvas);
