@@ -553,6 +553,8 @@ export const ja = {
   'Look through the stories that changed': '変わったストーリーを順に見る',
   'Modified stories': '変更されたストーリー',
   'New stories': '新しいストーリー',
+  'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.':
+    '「{title}」には、変わったストーリーの一覧がビルドされていません。一覧を出すには、このカタログをビルドした git の ref を指定します。`compare` の `ref` に書くか、`--review` をもう 1 つ足してください。',
   'No story changed since `{ref}`.': '`{ref}` から変わったストーリーはありません。',
   'No story uses these changed files:':
     '変更された次のファイルは、どのストーリーでも使われていません:',

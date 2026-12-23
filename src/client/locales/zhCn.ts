@@ -541,6 +541,8 @@ export const zhCn: Messages = {
   'Look through the stories that changed': '逐个查看更改的故事',
   'Modified stories': '修改的故事',
   'New stories': '新增的故事',
+  'No list of changed stories was built for “{title}”. To get one, give the catalog the git ref it was built from: `ref` in `compare`, or one more `--review`.':
+    '没有为“{title}”构建更改的故事列表。要得到列表，请指明构建该目录的 git ref：写在 `compare` 的 `ref` 中，或再加一个 `--review`。',
   'No story changed since `{ref}`.': '自 `{ref}` 以来没有故事发生更改。',
   'No story uses these changed files:': '没有故事使用这些已更改的文件：',
   'Related stories': '相关的故事',

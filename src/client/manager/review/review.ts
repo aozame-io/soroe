@@ -22,12 +22,13 @@ import {
   changesOf,
   loadChangedStories,
   markSeen,
+  NO_LIST,
   reviewOf,
   seenStories,
 } from './changedStories';
 import { applyChanges } from './changes';
 import { startCompare } from './compare';
-import { chooseSource, source, sources } from './compareSource';
+import { chooseSource, nameOf, source, sources } from './compareSource';
 import { ReviewBar } from './reviewBar';
 import { ReviewPage, type ReviewView } from './reviewPage';
 
@@ -50,8 +51,8 @@ type ReviewState = { current: Review | null; pending: Review | null };
 let review: ReviewState = { current: null, pending: null };
 /** The lists of a catalog built with `--review`, by their file. `null`: on its way, or missing. */
 const lists = new Map<string, ChangedStories | null>();
-/** The file whose stories the sidebar marks. */
-let marked: string | undefined;
+/** The file whose stories the sidebar marks. `null`: the chosen catalog has none, and nothing is marked. */
+let marked: string | null | undefined;
 /** The place in the review of the story opened from it. */
 let slot: number | undefined;
 
@@ -59,20 +60,29 @@ function isReviewState(v: unknown): v is ReviewState {
   return isRecord(v) && 'current' in v && 'pending' in v;
 }
 
-/** The list of the catalog that is chosen to compare with. One without a list of its own shows the first one's. */
-function listFile(): string | undefined {
+/**
+ * The list of the catalog that is chosen to compare with: `review.json` for the first one, and `null`
+ * for another one that the build wrote no list for. The first one's would show the wrong changes.
+ */
+function listFile(): string | null | undefined {
   if (!config.review) return undefined;
-  return config.reviews[source()?.id ?? ''] ?? 'review.json';
+  const chosen = source();
+  if (chosen === undefined || chosen === sources[0]) return 'review.json';
+  return config.reviews[chosen.id] ?? null;
 }
 
 function changedNow(): ChangedStories | undefined {
   const file = listFile();
+  if (file === null) return NO_LIST;
   return file === undefined ? undefined : (lists.get(file) ?? undefined);
 }
 
 function current(): Review | null {
   const changed = changedNow();
-  return changed === undefined ? review.current : reviewOf(changed);
+  const chosen = source();
+  return changed === undefined
+    ? review.current
+    : reviewOf(changed, chosen === undefined ? '' : nameOf(chosen));
 }
 
 /** Every story of the current review in order (a story in two collections comes twice). */
@@ -244,13 +254,13 @@ async function loadReview(): Promise<void> {
 async function showChanged(): Promise<void> {
   const file = listFile();
   if (file === undefined || file === marked) return;
-  if (!lists.has(file)) {
+  if (file !== null && !lists.has(file)) {
     lists.set(file, null);
     lists.set(file, (await loadChangedStories(file)) ?? null);
     // Another catalog may have been chosen meanwhile
     if (file !== listFile()) return;
   }
-  const changed = lists.get(file);
+  const changed = file === null ? NO_LIST : lists.get(file);
   if (changed === null || changed === undefined) return;
   marked = file;
   // The story opened from the other list has another place in this one, or none

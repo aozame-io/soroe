@@ -81,7 +81,7 @@ export default defineConfig({
 
 这样，`soroe build --review origin/main` 会为每个有 ref 的目录写出一个列表：第一个是自 `origin/main` 以来更改的故事，
 第二个是自 `v2.0` 以来更改的故事。审查页面上有与比较相同的时间点列表，侧边栏标记所选时间点的故事，从页面打开的故事
-会与该时间点比较。没有 ref 的目录显示第一个目录的列表。列表需要 git 历史，所以只在使用 `--review` 时写出。
+会与该时间点比较。对于没有 ref 的目录，页面会说明它没有列表。列表需要 git 历史，所以只在使用 `--review` 时写出。
 
 ### 构建过去的目录 {#building-the-catalogs-from-before}
 
@@ -147,4 +147,4 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 与你的目录同源的目录（例如上面的 `before` 文件夹）会与你的滚动同步移动；如果它是用 Soroe 构建的，切换到其他故事时也不会重新加载。
   位于其他源的目录会在每次切换故事时重新加载，滚动时也会稍晚一点跟上；这种情况下，一起滚动需要两边都使用此版本的 Soroe：与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: 7dedced62988 -->
+<!-- translated from: 555d8133453f -->

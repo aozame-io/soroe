@@ -100,11 +100,20 @@ test('a story seen beside one point is not seen beside another', async () => {
   expect(marked()).toBe('1');
 });
 
-test('a point without a list of its own shows the first one, and says since when', async () => {
+test('a point without a list says so and how to get one, instead of the changes since another point', async () => {
   await choose('old');
   await flush();
-  expect($('.soroe-review-summary').textContent).toContain('What changed since origin/main.');
+  expect($('.soroe-review-summary').textContent).toBe(
+    'No list of changed stories was built for “old”. To get one, give the catalog the git ref it was built from: ref in compare, or one more --review.',
+  );
+  expect($$('.soroe-review-card')).toHaveLength(0);
+  expect(marked()).toBe('Review');
   expect(points().getAttribute('aria-label')).toBe('Compare with: old');
+  // The other points are still a choice away
+  await choose('v1-0');
+  await flush();
+  expect($$('.soroe-review-card')).toHaveLength(3);
+  expect(marked()).toBe('3');
   // Each file was asked for once
   expect(asked).toEqual(['review.json', 'review-v1-0.json']);
 });

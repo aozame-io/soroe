@@ -92,7 +92,7 @@ export default defineConfig({
 `soroe build --review origin/main` then writes one list for each catalog that has a ref: the stories
 changed since `origin/main` for the first, and since `v2.0` for the second. The review page gets the same
 list of points as the comparison, the sidebar marks the stories of the chosen one, and a story opened
-from the page is compared with that point. A catalog without a ref shows the list of the first one.
+from the page is compared with that point. For a catalog without a ref, the page says that it has no list.
 The lists are only written with `--review`, because they need the git history.
 
 ### Building the catalogs from before
