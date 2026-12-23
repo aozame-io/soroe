@@ -1,5 +1,5 @@
 /** What a play function's run tells the Interactions panel about each interaction, and where the debugger stops (happy-dom). */
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import type { PlayStep } from '../../src/client/channel';
 import { runPlay } from '../../src/client/preview/play/run';
@@ -14,10 +14,16 @@ const ctx = (el: HTMLElement): StoryContext => ({ canvasElement: el }) as StoryC
 describe('the interactions of a play function', () => {
   test('every interaction says how it ended, how deep it is and how long it took', async () => {
     const seen: PlayStep[][] = [];
+    // The clock is the test's own, so that the times are exact on any machine
+    let clock = 1000;
+    const read = spyOn(performance, 'now').mockImplementation(() => clock);
     await runPlay(
       async ({ step }) => {
         await step('outer', async () => {
-          await interaction('wait', () => Bun.sleep(30));
+          await interaction('wait', async () => {
+            await Bun.sleep(1);
+            clock += 30;
+          });
           await instantInteraction('look', () => 1);
         });
         await step('bad', async () => {
@@ -30,7 +36,7 @@ describe('the interactions of a play function', () => {
       (_status, steps) => {
         seen.push(steps);
       },
-    ).done;
+    ).done.finally(() => read.mockRestore());
     // Each one is first shown as running
     expect(seen.map((steps) => steps.at(-1)?.status).slice(0, 3)).toEqual([
       undefined,
@@ -45,12 +51,7 @@ describe('the interactions of a play function', () => {
       ['bad', 'failed', 0, 'red'],
       ['look again', 'failed', 1, 'red'],
     ]);
-    const ms = Object.fromEntries(last.map((s) => [s.label, s.ms ?? -1]));
-    expect(ms['wait']).toBeGreaterThanOrEqual(25);
-    expect(ms['wait']).toBeLessThan(1000);
-    expect(ms['outer']).toBeGreaterThanOrEqual(ms['wait'] ?? 0);
-    expect(ms['look']).toBeGreaterThanOrEqual(0);
-    expect(ms['look']).toBeLessThan(25);
+    expect(last.map((s) => s.ms)).toEqual([30, 30, 0, 0, 0]);
   });
 
   test('the debugger stops before a check of its own or in a step, not before one inside a running interaction', async () => {
