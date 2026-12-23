@@ -14,7 +14,7 @@
  */
 import { expect } from 'bun:test';
 
-import { array, constantFrom, integer, oneof, tuple, uniqueArray } from 'fast-check';
+import { array, constant, constantFrom, integer, oneof, tuple, uniqueArray } from 'fast-check';
 
 import { decodeRings, encodeRings, type Point } from '../../packages/maps/src/geo/codec';
 import { placeRing } from '../../packages/maps/src/geo/cut';
@@ -69,6 +69,52 @@ oracle({
         expect(back[at]?.[n]?.[1]).toBeCloseTo(y, 9);
       }
     }
+  },
+});
+
+/** A precision, and a ring of corners that have just as many decimals. */
+const fineRing = integer({ min: 0, max: 12 }).chain((precision) => {
+  const unit = 10 ** precision;
+  const fine = tuple(
+    integer({ min: -180 * unit, max: 180 * unit }),
+    integer({ min: -90 * unit, max: 90 * unit }),
+  );
+  return tuple(
+    constant(precision),
+    uniqueArray(fine, { minLength: 1, maxLength: 8, selector: ([x, y]) => `${x},${y}` }),
+  );
+});
+
+oracle({
+  law: 'However many decimals are kept, up to 12, the text gives back the same corners',
+  authority:
+    'docs/ui/maps.md "Your own outlines": `precision` keeps that many decimals of a degree',
+  inputs: fineRing,
+  edges: [
+    [
+      7,
+      [
+        [1_396_917_064, 356_894_875],
+        [-1_396_917_064, -356_894_875],
+      ],
+    ],
+    [
+      12,
+      [
+        [-180e12, -90e12],
+        [180e12, 90e12],
+        [-180e12, 90e12],
+      ],
+    ],
+    [0, [[180, -90]]],
+  ] satisfies [number, [number, number][]][],
+  check: async ([precision, corners]: [number, [number, number][]]) => {
+    const unit = 10 ** precision;
+    const outline = corners.map(([x, y]): Point => [x / unit, y / unit]);
+    const [back = []] = decodeRings(encodeRings([outline], precision), precision);
+    expect(back.map(([x, y]) => [Math.round(x * unit), Math.round(y * unit)])).toEqual(
+      corners.map(([x, y]) => [x || 0, y || 0]),
+    );
   },
 });
 

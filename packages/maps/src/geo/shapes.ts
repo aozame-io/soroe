@@ -1,5 +1,5 @@
 /** The shapes of a map as they are drawn: laid flat, as SVG paths, with where each one is. */
-import { decodeRings } from './codec';
+import { decodeRings, type Point } from './codec';
 import { placeRing } from './cut';
 import type { MapData } from './data';
 import { projectionOf, type MapProjection } from './project';
@@ -82,15 +82,34 @@ export function drawShapes(map: MapData, projection: MapProjection, center: numb
   });
 }
 
+/** The area of the pieces of a ring, in square degrees. */
+const areaOf = (pieces: readonly (readonly Point[])[]): number =>
+  pieces.reduce((total, piece) => {
+    let [sum, before] = [0, piece.at(-1)];
+    for (const corner of piece) {
+      if (before !== undefined) sum += before[0] * corner[1] - corner[0] * before[1];
+      before = corner;
+    }
+    return total + Math.abs(sum) / 2;
+  }, 0);
+
 /** The longitudes a shape lies between, as one stretch (it may go past 180), from its largest ring. */
 export function longitudesOf(map: MapData, id: string): [west: number, east: number] | null {
   const shape = map.shapes.find((one) => one.id === id);
   if (shape === undefined) return null;
-  // The rings are written largest first
-  const [ring] = decodeRings(shape.rings, map.precision);
-  if (ring === undefined) return null;
-  const lons = placeRing(ring, ring[0]?.[0] ?? 0)
-    .flat()
-    .map(([x]) => x + (ring[0]?.[0] ?? 0));
-  return [Math.min(...lons), Math.max(...lons)];
+  let largest = -1;
+  let found: [west: number, east: number] | null = null;
+  // A map of someone's own may have its rings in any order
+  for (const ring of decodeRings(shape.rings, map.precision)) {
+    const from = ring[0]?.[0] ?? 0;
+    const pieces = placeRing(ring, from);
+    const area = areaOf(pieces);
+    if (pieces.length > 0 && area > largest) {
+      largest = area;
+      let [west, east] = [Infinity, -Infinity];
+      for (const [x] of pieces.flat()) [west, east] = [Math.min(west, x), Math.max(east, x)];
+      found = [west + from, east + from];
+    }
+  }
+  return found;
 }

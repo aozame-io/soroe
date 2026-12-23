@@ -65,7 +65,7 @@ export function Legend({
   return (
     <ul className={cx(s['legend'], isSteps && s['is-steps'])}>
       {entries.map((entry) => (
-        <li key={entry.label} className={s['entry']}>
+        <li key={`${entry.fill} ${entry.label}`} className={s['entry']}>
           <Key entry={entry} uid={uid} />
           {entry.label}
         </li>
