@@ -1118,7 +1118,11 @@
     {
       // Preact の `onChange` は DOM の change（欄を離れたとき）。打つたびに動かすなら `onInput` と書く。
       // チェックボックスなどは change でよい。`type={…}` は何の欄か分からないので見ない
-      "files": ["packages/ui/jsx/**/*.tsx", "packages/ui-catalog/**/*.tsx"],
+      "files": [
+        "packages/ui/jsx/**/*.tsx",
+        "packages/charts/src/**/*.tsx",
+        "packages/ui-catalog/**/*.tsx"
+      ],
       "rules": {
         "no-restricted-syntax": [
           "error",

@@ -491,4 +491,41 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何も選ばれていない間に出す言葉。例: `Choose a folder`',
   'The tree to choose from. An item with `children` holds others.':
     '選ぶもとになるツリー。`children` のある項目は中にほかの項目を持ちます。',
+  'What the chart shows, in a few words: its name for screen readers, and the caption of its table.':
+    'チャートが何を表すかを短く書きます。読み上げソフトが読む名前と、表のキャプションになります。',
+  'One row for each place along the horizontal axis, in order.':
+    '横の軸に並ぶ場所ごとに 1 行。並べる順に書きます。',
+  "The key of the name of a row: `day` for `{ day: 'Mon', orders: 12 }`.":
+    "行の名前が入っているキー。`{ day: 'Mon', orders: 12 }` なら `day`。",
+  'What is drawn: for each series the key of its numbers, and its name.':
+    '描くもの。系列ごとに、数字が入っているキーと名前を書きます。',
+  "How numbers are written: options of `Intl.NumberFormat` such as `{ style: 'percent' }`, or a function.":
+    "数の書き方。`{ style: 'percent' }` のような `Intl.NumberFormat` のオプションか、関数。",
+  'Where the value axis starts. Left out, at zero, or below it when there are negative numbers.':
+    '値の軸の始まり。省くと 0 から。負の数があるときは 0 より下から。',
+  'Where the value axis ends. Left out, at a round number above the largest value.':
+    '値の軸の終わり。省くと、いちばん大きい値より上のきりのよい数。',
+  'The height of the plot in pixels, without the legend and the names. Left out, 200.':
+    '描く領域の高さ（ピクセル）。凡例と名前は含みません。省くと 200。',
+  'The names of the series above the plot. Left out, they are there when there are two or more.':
+    '描く領域の上に出す系列の名前。省くと、系列が 2 つ以上のときに出ます。',
+  '`false` takes away the link that opens the numbers as a table. Screen readers get the table either way.':
+    '`false` にすると、数字を表で開くリンクが無くなります。どちらでも、読み上げソフトには表が届きます。',
+  'The heading of the first column of the table: what `x` is, such as `Day`.':
+    '表の最初の列の見出し。`x` が何かを書きます（`Day` など）。',
+  'The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese.':
+    '表を開くリンクの言葉。省くと「Data table」が英語、日本語、中国語のどれかで出ます。',
+  'A locale for the numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '数字のロケール（`de-DE` など）。省くと `UiProvider` のもの、それも無ければページのもの。',
+  'The series of a row on top of each other, as parts of one bar, instead of side by side.':
+    '1 行の系列を横に並べず、1 本の棒の部分として積み重ねます。',
+  'A light fill from each line down to zero. Best with one series: fills of several hide each other.':
+    '線から 0 までを薄く塗ります。系列が 1 つのときに向きます。いくつもあると、塗りが互いを隠します。',
+  'What the line says, in words, for screen readers: `Orders, last 12 weeks: up from 120 to 176`. Nothing else of it is read.':
+    '線が表すことを言葉で書きます。読み上げソフト用です（`Orders, last 12 weeks: up from 120 to 176`）。ほかには何も読まれません。',
+  'The numbers in order, the newest last. `null` leaves a gap.':
+    '数を順に並べます。いちばん新しいものが最後。`null` の所は線が切れます。',
+  'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
+    '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
+  'A light fill under the line.': '線の下を薄く塗ります。',
 };

@@ -1,0 +1,305 @@
+.chart {
+  display: grid;
+  gap: var(--soroe-space-m);
+  min-width: 0;
+  margin: 0;
+  container-type: inline-size;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--soroe-space-xs) var(--soroe-space-l);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}
+
+/* The mark of a series beside its name: a box for bars, a stroke for lines */
+.key {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--mark);
+  border-radius: calc(var(--soroe-radius-s) / 2);
+}
+
+.key.is-line {
+  width: 12px;
+  height: 2px;
+  border-radius: var(--soroe-radius-full);
+}
+
+/*
+ * Numbers go up and time goes to the right in every language, as on paper: the plot is not mirrored
+ * where the page is written from the right. The legend and the table are.
+ */
+.body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--soroe-space-s) var(--soroe-space-m);
+  padding-block-start: var(--soroe-space-m);
+  direction: ltr;
+}
+
+/* The numbers are spread from the bottom line to the top one; each takes no height of its own */
+.axis {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.tick {
+  height: 0;
+  line-height: 0;
+}
+
+.plot {
+  position: relative;
+  height: var(--plot-height);
+}
+
+.rule {
+  position: absolute;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--soroe-border);
+}
+
+.rule.is-zero {
+  border-color: color-mix(in srgb, var(--soroe-border), var(--soroe-text-muted));
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.area {
+  opacity: 0.1;
+  fill: var(--mark);
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.column:hover {
+  background: color-mix(in srgb, var(--soroe-text) 5%, transparent);
+}
+
+/* Lines are read at a place, not on a mark: a hairline shows which */
+.column.has-line:hover {
+  background: none;
+}
+
+.column.has-line:hover::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  content: "";
+  border-inline-start: 1px solid color-mix(in srgb, var(--soroe-border), var(--soroe-text-muted));
+}
+
+.bars {
+  display: flex;
+  gap: var(--soroe-space-2xs);
+  justify-content: center;
+  height: 100%;
+  padding-inline: 12%;
+}
+
+.slot {
+  position: relative;
+  flex: 0 1 24px;
+  min-width: 1px;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  min-height: 1px;
+  background: var(--mark);
+}
+
+/* Round where the bar ends, square where it stands */
+.bar.is-up {
+  border-start-start-radius: var(--soroe-radius-s);
+  border-start-end-radius: var(--soroe-radius-s);
+}
+
+.bar.is-down {
+  border-end-start-radius: var(--soroe-radius-s);
+  border-end-end-radius: var(--soroe-radius-s);
+}
+
+.dot {
+  position: absolute;
+  inset-inline-start: 50%;
+  width: var(--soroe-space-m);
+  height: var(--soroe-space-m);
+  margin-block-end: calc(var(--soroe-space-m) / -2);
+  margin-inline-start: calc(var(--soroe-space-m) / -2);
+  background: var(--mark);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--soroe-surface);
+  opacity: 0;
+}
+
+/* A point with a gap on both sides has no line to show it */
+.column:hover .dot,
+.dot.is-alone {
+  opacity: 1;
+}
+
+/* The pointer goes through it to the next place: the numbers follow the pointer */
+.tip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% + var(--soroe-space-m));
+  z-index: var(--soroe-layer-raised);
+  display: none;
+  gap: var(--soroe-space-2xs);
+  width: max-content;
+  max-width: 260px;
+  padding: var(--soroe-space-s) var(--soroe-space-m);
+  color: var(--soroe-text);
+  pointer-events: none;
+  background: var(--soroe-surface-raised);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.column.is-end .tip {
+  inset-inline: auto calc(50% + var(--soroe-space-m));
+}
+
+.column:hover .tip {
+  display: grid;
+}
+
+/* Escape puts the numbers away until the pointer comes back */
+.chart.is-quiet .tip {
+  display: none;
+}
+
+.tip-title {
+  color: var(--soroe-text-muted);
+}
+
+.tip-row {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+}
+
+.tip-value {
+  padding-inline-start: var(--soroe-space-l);
+  margin-inline-start: auto;
+  font-weight: var(--soroe-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.names {
+  display: flex;
+  grid-column: 2;
+}
+
+/* A long name is written over the edges of its place, to both sides */
+.name {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+@container (max-width: 480px) {
+  .name.is-extra {
+    visibility: hidden;
+  }
+}
+
+.summary {
+  width: fit-content;
+  cursor: pointer;
+  border-radius: var(--soroe-radius-s);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: 2px;
+}
+
+.scroll {
+  margin-block-start: var(--soroe-space-s);
+  overflow-x: auto;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.table {
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text);
+  border-collapse: collapse;
+}
+
+.cell {
+  padding: var(--soroe-space-xs) var(--soroe-space-l);
+  font-weight: var(--soroe-weight-normal);
+  text-align: end;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.cell.is-name {
+  padding-inline-start: 0;
+  text-align: start;
+}
+
+.cell.is-head {
+  color: var(--soroe-text-muted);
+}
+
+/* Without the link to the table, it is still there for screen readers */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
