@@ -1,0 +1,40 @@
+{
+  "name": "@soroe/addon-slides",
+  "version": "0.0.5",
+  "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
+  "private": true,
+  "description": "Slides for Soroe: an MDX page shown one slide at a time, with the real stories on it",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/addon-slides"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./preview": "./src/preview.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "//peerDependencies": "optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "peerDependencies": {
+    "@soroe/soroe": ">=0.0.5"
+  },
+  "peerDependenciesMeta": {
+    "@soroe/soroe": {
+      "optional": true
+    }
+  }
+}

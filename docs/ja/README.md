@@ -53,6 +53,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [Doc blocks](./writing-docs/doc-blocks.md)
 - [コードパネル](./writing-docs/code-panel.md)
 - [画面遷移図](./writing-docs/screen-flows.md)
+- [スライド](./writing-docs/slides.md)
 
 ## テスト
 
@@ -163,4 +164,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 59a5b58269b7 -->
+<!-- translated from: a24fa3051799 -->

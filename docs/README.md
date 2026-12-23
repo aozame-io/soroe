@@ -53,6 +53,7 @@ It reads Component Story Format files, so stories written for Storybook work wit
 - [Doc blocks](./writing-docs/doc-blocks.md)
 - [Code panel](./writing-docs/code-panel.md)
 - [Screen flows](./writing-docs/screen-flows.md)
+- [Slides](./writing-docs/slides.md)
 
 ## Testing
 
