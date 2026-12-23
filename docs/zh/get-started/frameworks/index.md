@@ -39,6 +39,6 @@ export default defineConfig({ renderer: 'react' });
 
 ## 尚未支持 {#not-supported-yet}
 
-不支持 Angular、Solid、Ember 和 React Native。对于 Solid 2 的 JSX，目前还没有能作为 Bun 插件运行的编译器。
+不支持 Angular、Solid 和 Ember。对于 Solid 2 的 JSX，目前还没有能作为 Bun 插件运行的编译器。没有支持 React Native 的计划。
 
-<!-- translated from: b6d7f7ab4180 -->
+<!-- translated from: a48c1a04a5d1 -->

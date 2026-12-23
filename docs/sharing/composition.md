@@ -37,8 +37,6 @@ export default defineConfig({
 
 ## Private catalogs
 
-_Added after 0.1.0-alpha.1 ([what's new](../whats-new.md))._
-
 The browser loads the other catalog itself, so a catalog behind a login works when your browser may see
 it:
 
@@ -54,8 +52,6 @@ it:
   this password in its page, so do not use one that opens anything else.
 
 ## Catalogs of your dependencies
-
-_Added after 0.0.2 ([what's new](../whats-new.md))._
 
 A package can say where its catalog is published, in its `package.json`:
 

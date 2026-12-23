@@ -50,8 +50,6 @@ export default defineConfig({
 
 ## 開発サーバーで動かす {#running-in-the-dev-server}
 
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
-
 `experimental_serverChannel(channel, options)` は、Storybook と同じく、`soroe dev` の起動時に 1 回だけ実行されます。
 `channel` には `on`、`once`、`off`、`emit` があります。アドオンがカタログの UI で送ったイベントは `channel` に届き、`channel` に
 送ったイベントは UI とキャンバスに届きます。最後にチャンネルを返してください。ビルドしたカタログにはサーバーが無いので、
@@ -100,8 +98,6 @@ addons.register('acme/lint', (api) => {
 開発サーバー自身が配信したページだけが、イベントを送れます。
 
 ## ほかの形式のストーリーをインデックスする {#indexing-other-story-formats}
-
-_0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
 `experimental_indexers(existing, options)` は、Storybook と同じく、インデクサーのリストを返します。アドオンのインデクサーは、プロジェクトの設定の
 ものより先に実行されます。[ストーリーインデクサー](../api/main-config.md#story-indexers)を見てください。
@@ -152,4 +148,4 @@ export const experimental_manifests = async (
 してください。Soroe が `mdxCompiler` を呼ぶのは、プロジェクトに `.mdx` ファイルがあるときだけです。`@soroe/addon-mdx` も、
 この仕組みを使ったプリセットです。
 
-<!-- translated from: 5f6341f4e78c -->
+<!-- translated from: 215baa1ed19e -->

@@ -42,8 +42,6 @@ addons.setConfig({
 
 ## 言語 {#language}
 
-_0.0.2 より後に追加_
-
 カタログの UI は英語・日本語・簡体字中国語で表示できます。言語は、次の順に見て最初に当てはまるものを使います。
 
 1. ユーザーが設定メニューの**言語**で、カタログの画面の言語として選んだもの
@@ -119,4 +117,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 089827a86969 -->
+<!-- translated from: 032729b878bf -->

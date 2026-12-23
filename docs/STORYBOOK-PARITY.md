@@ -234,7 +234,7 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
 ## 埋める順番
 
 1. ~~**play と前後の処理**: `mount`・`afterEach`・`beforeAll`・`play-fn` タグ~~（済み）
-2. ~~**CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）~~（済み。`run()` は残り）
+2. ~~**CSF Factories**: `definePreview` / `meta.story` / `.extend` / `.test`（`test-fn`）~~（済み。`run()` も）
 3. **画面**: ~~タグの絞り込みと `tags` の設定~~（済み）、~~URL の `full` / `nav` / `panel`、`layoutCustomisations`~~（済み）、
    ~~ショートカットと About のページ、F6、エディタで開く~~（済み）
 4. ~~**Highlight** と a11y の見え方のシミュレーション~~（済み）
@@ -243,8 +243,8 @@ UI だけのアドオンは React 無しの自前版を同梱し、`addons` に 
 6. ~~**MSW と `staticDirs`**: `msw-storybook-addon` がそのまま動くようにし、独自の `soroe/msw` を外す~~（済み）
 7. **フレームワーク**: ~~SvelteKit の Storybook 11 の形（`beforeEach` とモックのモジュール）~~（済み）、~~Next.js の `*.mock`・`appDirectory`~~（済み）、~~Next.js の RSC・画像の静的インポート~~（済み）
 8. ~~**CLI と設定**~~（済み）
-9. **Change detection** と状態の API
+9. ~~**Change detection** と状態の API~~（済み）
 10. ~~**Manifests**~~（済み）
-11. Controls からの保存・ストーリーのファイルを作る
+11. ~~Controls からの保存~~（済み。ストーリーのファイルを作る機能は Storybook 11 で廃止されたので入れない）
 
 PR が入るたびにこの表の状態を更新する。

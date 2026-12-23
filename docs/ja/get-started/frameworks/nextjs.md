@@ -19,13 +19,11 @@ env = "NEXT_PUBLIC_*"
 ```
 
 `nextjs({ strictMode: true })` にすると、ストーリーを React の `<StrictMode>` の中で描画します。プリセットは `app/`、`src/`、
-`components/`、`ui/` からストーリーを探します。`bunfig.toml` のプラグインのリストは、開発サーバーを起動したフォルダから読まれるので、
-開発サーバーはプロジェクトのフォルダで起動してください。Tailwind CSS は Next.js と同じく PostCSS プラグインで動きます。同じリストに
+`components/`、`ui/` からストーリーを探します。コマンドをどこで起動しても、
+プラグインのリストはプロジェクトのフォルダ（`--cwd`）の `bunfig.toml` から読まれます。Tailwind CSS は Next.js と同じく PostCSS プラグインで動きます。同じリストに
 `"bun-plugin-tailwind"` を足しても構いません（[スタイルと CSS](../../configure/styling-and-css.md)）。
 
 ## next.config {#nextconfig}
-
-_0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
 `next.config.js`、`.mjs`、`.ts`、`.mts` は、Next.js を起動せずに、Soroe の起動時に読みます（オブジェクト、関数、非同期関数のどれでも構いません）。効果が
 あるのは次の設定です。
@@ -237,4 +235,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: df1b7ca517d3 -->
+<!-- translated from: ecceb22cc314 -->

@@ -111,8 +111,6 @@ To hide one control, use `argTypes.<name>.control: false` or `table: { disable: 
 
 ## Saving changes to the story file
 
-_Added after 0.0.2 ([what's new](../whats-new.md))._
-
 In `soroe dev`, a bar appears at the bottom of the panel once a value differs from the story's args:
 
 - **Update story** writes the changed values to the `args` of the story in its file.

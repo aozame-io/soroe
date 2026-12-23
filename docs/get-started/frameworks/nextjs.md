@@ -19,14 +19,12 @@ env = "NEXT_PUBLIC_*"
 ```
 
 `nextjs({ strictMode: true })` renders the stories inside React's `<StrictMode>`.
-The preset looks for stories in `app/`, `src/`, `components/` and `ui/`. Start the dev server from the
-project folder, because that is where the plugin list in `bunfig.toml` is read. If you use Tailwind
+The preset looks for stories in `app/`, `src/`, `components/` and `ui/`. The plugin list is read from
+the `bunfig.toml` in the project folder (`--cwd`), wherever you start the command. If you use Tailwind
 CSS, its PostCSS plugin works as in Next.js, or add `"bun-plugin-tailwind"` to the same list (see
 [Styling and CSS](../../configure/styling-and-css.md)).
 
 ## next.config
-
-_Added after 0.0.2 ([what's new](../../whats-new.md))._
 
 `next.config.js`, `.mjs`, `.ts` or `.mts` is read at start (an object, a function or an async
 function), without starting Next.js. These settings have an effect:

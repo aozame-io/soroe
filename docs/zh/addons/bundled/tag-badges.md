@@ -87,8 +87,6 @@ addons.setConfig({
 
 ## 工具提示 {#tooltips}
 
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
-
 带有 `tooltip` 的徽章在工具栏和 MDX 页面中是一个按钮。字符串会在徽章被悬停或获得焦点时显示。对象则在点击时打开，包含 `title`、`desc` 和 `links`，其中
 `links` 是 `{ title, href?, onClick? }` 的列表。侧边栏徽章没有工具提示。
 
@@ -101,8 +99,6 @@ tooltip: {
 ```
 
 ## 在 MDX 页面中 {#in-mdx-pages}
-
-_0.0.2 之后新增（[更新内容](../../whats-new.md)）。_
 
 `MDXBadges` 显示故事文件或某个故事的标签徽章，`CustomBadge` 显示你自己的徽章：
 
@@ -123,4 +119,4 @@ import * as ButtonStories from './Button.stories';
 没有 `of` 时，`MDXBadges` 使用页面所关联的文件。`display` 的 `mdx` 条件接受 `component`（故事文件）和 `story`。徽章来自持有配置的目录界面，因此单独打开的
 页面（`iframe.html`）不会显示徽章，只有 `onClick` 的链接也会被省略。
 
-<!-- translated from: 45a2d303c852 -->
+<!-- translated from: 918331248857 -->

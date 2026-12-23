@@ -67,7 +67,7 @@ export const FullWidth: Story = {
 | `visual`      | `modes`、`viewports`、`mask`、`threshold` 等（[视觉测试](../writing-tests/visual-testing.md)）                                       |
 | `highlight`   | `disable`（[Highlight](../essentials/highlight.md)）                                                                                 |
 
-插件也会添加自己的 parameters，例如 `msw`、`i18n`、`pseudo`、`themes`、`design`，以及框架的 parameters（`nextjs`、`nuxt`、`sveltekit`）。完整
+插件也会添加自己的 parameters，例如 `msw`、`i18n`、`pseudo`、`themes`、`design`，以及框架的 parameters（`nextjs`、`nuxt`）。完整
 列表见 [parameters 参考](../api/parameters.md)。
 
-<!-- translated from: f2e92357b231 -->
+<!-- translated from: 6dcc4c1dcf8c -->

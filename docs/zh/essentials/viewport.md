@@ -85,8 +85,6 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 设备列表 {#device-lists}
 
-_0.1.0-alpha.1 之后新增（[更新内容](../whats-new.md)）。_
-
 `@soroe/soroe/viewport` 导出以下列表：
 
 - `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。_0.0.3 之后新增。_
@@ -107,4 +105,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 2fb660e586f3 -->
+<!-- translated from: 9d56b86b1a91 -->

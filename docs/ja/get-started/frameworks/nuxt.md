@@ -19,8 +19,6 @@ plugins = ["@soroe/soroe/nuxt/plugin"]
 
 ## プロジェクトの Nuxt を使う {#your-projects-nuxt}
 
-_0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
-
 Soroe は `nuxi prepare` と同じように `node_modules` の Nuxt 3 か 4 を読み込み、そこから得た内容でカタログをビルドします。
 Vite は動きません。ストーリーごとに、プロジェクトのプラグインが入った専用の Nuxt アプリを作ります。
 
@@ -142,4 +140,4 @@ play 関数は、コンポーネントのデータが届く前に始まること
 - `app.head` の `title`、`meta`、`script` は使いません。
 - `import.meta.dev` は、`soroe dev` でも `false` です。
 
-<!-- translated from: 477949973ac8 -->
+<!-- translated from: 3ea77342ae40 -->
