@@ -10,6 +10,7 @@ import {
   aliasText,
   deeper,
   escapeRe,
+  forgetPackageFiles,
   locate,
   readModule,
   substitute,
@@ -19,6 +20,7 @@ import {
   declarationRes,
 } from './declarations';
 import { enumType } from './enums';
+import { observing, seenAgain, type Seen } from './observed';
 import { describeType, jsDoc, matching, splitMembers, splitTop, stripComments } from './source';
 
 export type DocgenType = {
@@ -86,8 +88,14 @@ function declaredHere(name: string, here: FileCtx, args: readonly string[]): Pro
   return props;
 }
 
-/** Package declarations read so far (they don't change): a copy is handed out. */
-const packageProps = new Map<string, Props | undefined>();
+/** Package declarations read so far (a copy is handed out), with what reading each looked at. */
+const packageProps = new Map<string, { props?: Props | undefined; seen?: Seen }>();
+
+/** Forgets everything read from packages, as a new process has (for tests that change packages). */
+export function forgetPackages(): void {
+  packageProps.clear();
+  forgetPackageFiles();
+}
 
 /** The props of the type `name<args>`, declared here or in a module it comes from. */
 function declaredProps(
@@ -98,13 +106,16 @@ function declaredProps(
   return locate(name, ctx, (n, c) => {
     if (!c.path.includes('/node_modules/')) return declaredHere(n, c, args);
     const key = `${c.path}\0${n}\0${args.join('\0')}`;
-    if (!packageProps.has(key)) {
+    const known = packageProps.get(key);
+    let props = known?.props;
+    if (known === undefined) {
       // Read from depth 0, so the result doesn't depend on how deep the first asker was; a type
       // that refers back to itself while being read finds nothing (the entry set first).
-      packageProps.set(key, undefined);
-      packageProps.set(key, declaredHere(n, { ...c, depth: 0 }, args));
-    }
-    const props = packageProps.get(key);
+      packageProps.set(key, {});
+      const read = observing(() => declaredHere(n, { ...c, depth: 0 }, args));
+      packageProps.set(key, { props: read.value, seen: read.seen });
+      props = read.value;
+    } else seenAgain(known.seen);
     return props === undefined ? undefined : new Map(props);
   });
 }

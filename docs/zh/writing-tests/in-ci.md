@@ -124,6 +124,12 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 在 4 核上，无缓存时 3–5 秒的构建会缩短到 0.5–1 秒。React、Preact、Lit、HTML 或 hono/jsx 的目录没有需要这样编译的内容，有无缓存构建时间都相同。
 例外是使用 `next/font/google` 的 Next.js 目录：[字体样式表](../get-started/frameworks/nextjs.md#fonts)也保存在这里，不必重新获取。
 
+在 React、Preact 和 hono/jsx 的目录中，故事从包（例如 `node_modules` 里的设计系统）导入的组件的 docgen 也保存在这里。使用保存的结果之前，
+Soroe 会重新读取 docgen 读过的每个文件，重新查找它找过但没有找到的每个文件，并重新解析它的导入。只要有一处与之前不同，就重新读取该组件。
+因此，无论包是升级了、打了补丁，还是在工作区里重新构建了，保存的结果都不会过时。如果有 190 个设计系统的组件，0.9 秒的构建会缩短到 0.6 秒。
+第一次构建不会变快：写出文件会让它慢 5% 左右。不保留该文件夹的 CI 每次运行都要付出这个代价，所以设置了 `CI` 变量时，Soroe 会使用已有的文件，
+只有设置 `SOROE_COMPILE_CACHE=on` 才写出文件。像下面这样缓存该文件夹时，请在构建步骤上设置它。如果故事导入的是项目自己的组件，就没有可保存的内容。
+
 要在多次 CI 运行之间保留它，请缓存该文件夹：
 
 ```yaml
@@ -133,6 +139,8 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
     key: soroe-compile-${{ github.sha }}
     restore-keys: soroe-compile-
 - run: bunx soroe build
+  env:
+    SOROE_COMPILE_CACHE: 'on'
 ```
 
 构建时会删除没有用到的条目，因此文件夹的大小始终相当于一次构建。设置 `SOROE_COMPILE_CACHE=off` 可以不使用缓存进行构建。
@@ -141,4 +149,4 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: f688ae58b0e3 -->
+<!-- translated from: 94b5819347de -->

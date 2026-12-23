@@ -135,6 +135,17 @@ same with or without it. The exception is a Next.js catalog with `next/font/goog
 [fonts' stylesheets](../get-started/frameworks/nextjs.md#fonts) are kept there too, which saves fetching
 them again.
 
+The docgen of components that stories import from a package, such as a design system in
+`node_modules`, is kept there too in catalogs of React, Preact and hono/jsx. Before a kept result is
+used, Soroe reads every file the docgen had read, looks for every file it had looked for and not
+found, and resolves its imports again. If one answer differs, that component is read afresh. So a
+kept result is never out of date, whether a package was upgraded, patched or built again in the
+workspace. With 190 components of a design system, a build of 0.9 s becomes 0.6 s. The first build
+gains nothing: writing the file makes it about 5% slower. A CI that does not keep the folder would pay
+that on every run, so where the `CI` variable is set, Soroe uses a file that is there and writes one
+only with `SOROE_COMPILE_CACHE=on`. Set it on the build step when you cache the folder as below. A
+catalog whose stories import the project's own components has nothing to keep.
+
 To keep it between CI runs, cache the folder:
 
 ```yaml
@@ -144,6 +155,8 @@ To keep it between CI runs, cache the folder:
     key: soroe-compile-${{ github.sha }}
     restore-keys: soroe-compile-
 - run: bunx soroe build
+  env:
+    SOROE_COMPILE_CACHE: 'on'
 ```
 
 A build removes the entries it did not use, so the folder stays the size of one build. Set
