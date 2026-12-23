@@ -4,7 +4,7 @@ _已在当前源代码中，尚未发布到 npm。_
 
 flow 插件把一个功能的各个页面如何相连画成图。方框里是真正的故事，因此页面改了，图也会跟着变。
 
-![从商店到订单的流程图，包含邮箱填错时的分支](../../images/screen-flow.png)
+![从商店到订单的流程图，包含邮箱填错时的分支](../../images/zh/screen-flow.webp)
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -76,7 +76,7 @@ export default defineConfig({
 
 如果组件的故事有 [play 函数](../writing-stories/play-function.md)，自动生成的文档页末尾会出现**交互流程**。无需编写任何内容：插件运行这些故事，在每个交互之后停下，页面外观每次变化都画成一个页面。
 
-![结账流程：邮箱填错时出现错误，填对后进入地址页，最后是致谢页](../../images/interaction-flow.png)
+![结账流程：邮箱填错时出现错误，填对后进入地址页，最后是致谢页](../../images/zh/interaction-flow.webp)
 
 - 箭头用页面上的文字说明输入和点击了什么。密码不会显示。
 - 经过同一页面的故事共用一个方框，因此两个故事会合成一张带分支的图。

@@ -31,6 +31,30 @@ test.describe('compare before and after', () => {
     await expect(slider).toHaveAttribute('aria-valuenow', '100');
   });
 
+  test('should show another story on both sides without loading the other version again', async ({
+    catalog,
+  }) => {
+    const { page } = catalog;
+    await catalog.open('react', 'path=/story/components-button--primary&compare=slider');
+    await expect(other(page).locator('#storybook-root button')).toBeVisible();
+    // 読み込み直すと消える目印
+    await other(page)
+      .locator('body')
+      .evaluate(() => {
+        Object.assign(globalThis, { keptSinceOpened: true });
+      });
+    await catalog.navigateToStory('components-badge--info');
+    await expect(other(page).locator('#storybook-root')).toContainText('New');
+    await expect(catalog.previewRoot()).toContainText('New');
+    await catalog.controlRow('text').locator('textarea, input').first().fill('Fresh');
+    await expect(other(page).locator('#storybook-root')).toContainText('Fresh');
+    expect(
+      await other(page)
+        .locator('body')
+        .evaluate(() => 'keptSinceOpened' in globalThis),
+    ).toBe(true);
+  });
+
   test('should keep the width of the canvas side by side, and scroll both', async ({ catalog }) => {
     const { page } = catalog;
     await catalog.open('react', 'path=/story/components-button--primary');
@@ -55,5 +79,15 @@ test.describe('compare before and after', () => {
           .evaluate(() => scrollY),
       )
       .toBeGreaterThan(100);
+    // 同じ所まで。1px でもずれると、差分の表示は一面に光る
+    const [after, before] = both.map((body) => () => body.evaluate(() => scrollY));
+    if (after === undefined || before === undefined) throw new Error('two frames');
+    await expect.poll(async () => (await before()) - (await after())).toBe(0);
+    await other(page)
+      .locator('body')
+      .hover({ position: { x: 5, y: 5 } });
+    await page.mouse.wheel(0, -77);
+    await expect.poll(before).toBeLessThan(200);
+    await expect.poll(async () => (await before()) - (await after())).toBe(0);
   });
 });

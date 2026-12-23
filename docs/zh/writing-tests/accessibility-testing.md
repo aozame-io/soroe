@@ -3,7 +3,7 @@
 每个故事在渲染之后（以及 play 函数运行之后，因此检查的是最终状态）都会用 [axe-core](https://github.com/dequelabs/axe-core) 进行检查。违规
 显示在**无障碍**面板中，并附有相关元素和规则说明的链接。
 
-![“无障碍”面板报告某个文本框没有标签](../../images/accessibility.png)
+![“无障碍”面板报告某个文本框没有标签](../../images/zh/accessibility.webp)
 
 与 Storybook 的 a11y 插件一样，这些检查由 a11y 插件 `@soroe/addon-a11y` 提供：
 

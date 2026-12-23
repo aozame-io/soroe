@@ -6,9 +6,9 @@
  * OS とフォントで画素が変わるので CI では回さない。UI の見た目を変えたら手で撮り直してコミットする。
  * ギャラリーの画面写真（site/gallery/*.jpg）も撮る。公開プロジェクトの分は、先に `mise run site:catalogs` でビルドしておく。
  *
- * 機能ごとの画面（scripts/screenshots/features.ts）は、ガイドの 3 つの言語で撮る（docs/images/<名前>.webp と、
- * docs/images/ja/・docs/images/zh/ の同じ名前）。動画（scripts/screenshots/videos.ts）は docs/images/<名前>.mp4 で、
- * 英語の画面だけ。動画を撮るときだけ、PATH に ffmpeg が要る。
+ * 機能ごとの画面（scripts/screenshots/features.ts）と動画（videos.ts。PATH に ffmpeg が要る）は、ガイドの 3 つの言語で撮る
+ * （docs/images/ と、docs/images/ja/・docs/images/zh/ の同じ名前）。前からある PNG と同じ名前のもの（controls など）は、
+ * 名前だけで選ぶと全部を撮る。片方だけなら features/<名前>・videos/<名前> と書く。
  *
  * 使い方: bun scripts/screenshots.ts [--locale en|ja|zh] [撮る画像の名前...]
  * 名前を省くと全部。gallery/<id> か、まとめて gallery・features・videos でも選べる
@@ -222,6 +222,15 @@ function serve(dir: string): Bun.Server<undefined> {
 }
 
 const failed: string[] = [];
+/** 1 枚でつまずいても残りは撮る。操作が UI に合わなくなった所を、まとめて見られる */
+async function attempt(name: string, write: () => Promise<string>): Promise<void> {
+  try {
+    console.log(await write());
+  } catch (error) {
+    failed.push(name);
+    console.error(`${name} を撮れなかった:`, error);
+  }
+}
 let capture: Capture | undefined;
 const work = await mkdtemp(join(tmpdir(), 'soroe-screenshots-'));
 const chrome = process.env['BUN_CHROME_PATH'];
@@ -263,26 +272,19 @@ try {
   );
   const server = serve(work);
   const base = served ?? `http://localhost:${String(server.port)}`;
-  capture = createCapture(browser, base, root);
+  const capturing = createCapture(browser, base, root);
+  capture = capturing;
   /* oxlint-disable no-await-in-loop -- 1 枚ずつ撮る（並べると描画の待ちが揺れる） */
   for (const shot of shots) await take(browser, base, shot);
   for (const feature of features) {
     for (const locale of locales) {
-      // 1 枚でつまずいても残りは撮る。操作が UI に合わなくなった所を、まとめて見られる
-      try {
-        console.log(await capture.take(feature, locale));
-      } catch (error) {
-        failed.push(`${feature.name} (${locale})`);
-        console.error(`${feature.name} (${locale}) を撮れなかった:`, error);
-      }
+      if (feature.locales?.includes(locale) === false) continue;
+      await attempt(`${feature.name} (${locale})`, () => capturing.take(feature, locale));
     }
   }
   for (const video of videos) {
-    try {
-      console.log(await record(browser, base, video, root));
-    } catch (error) {
-      failed.push(video.name);
-      console.error(`${video.name} を撮れなかった:`, error);
+    for (const locale of locales) {
+      await attempt(`${video.name} (${locale})`, () => record(browser, base, video, root, locale));
     }
   }
   /* oxlint-enable no-await-in-loop */

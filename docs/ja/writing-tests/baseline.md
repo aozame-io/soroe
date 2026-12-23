@@ -11,7 +11,7 @@ _現在のソースにはありますが、まだ npm にはありません。_
 | 新しく使える | すべてが対応しているが、まだ 30 か月たっていない |
 | 広く使える   | すべてが対応してから 30 か月以上たっている       |
 
-![Baseline パネル。text-wrap: pretty を「限定的」、@supports の中の corner-shape を「対策済み」として並べている](../../images/baseline.png)
+![Baseline パネル。text-wrap: pretty を「限定的」、@supports の中の corner-shape を「対策済み」として並べている](../../images/ja/baseline.webp)
 
 ```sh
 bun add -d @soroe/addon-baseline

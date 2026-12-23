@@ -8,7 +8,7 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 
 ![スライダーで比べているバナー。左が変更前、右が変更後で、上に表示の切り替えボタンがある](../../images/ja/compare.webp)
 
-<video src="../../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="バナーの上でスライダーを動かし、「並べる」と「差分」に切り替える動画"></video>
+<video src="../../images/ja/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="バナーの上でスライダーを動かし、「並べる」と「差分」に切り替える動画"></video>
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -87,7 +87,9 @@ git には、ブランチが分かれたところまでの履歴が必要です�
 - 新しく追加したり名前を変えたりして相手のカタログに無いストーリーでは、そのことを知らせ、今のものだけを表示します。
   合成したカタログのストーリーとドキュメントページは比較できません。
 - 関数のようにアドレスに書けない args は、変更前のほうでは元の値のままです。
-- 一緒にスクロールするには、両方のカタログがこのバージョンの Soroe のものである必要があります。古いバージョンや Storybook のビルドとは、
+- 上の `before` フォルダのように同じオリジンにあるカタログは、こちらのスクロールと同時に動きます。Soroe でビルドしたものなら、
+  別のストーリーに移るときも読み込み直しません。別のオリジンにあるカタログは、ストーリーごとに読み込み直し、スクロールにも少し遅れて付いてきます。
+  この場合に一緒にスクロールするには、両方のカタログがこのバージョンの Soroe のものである必要があります。古いバージョンや Storybook のビルドとは、
   別々にスクロールします。ストーリーの中にあるスクロール領域は、いつも別々に動きます。
 
-<!-- translated from: f0b83944ecd1 -->
+<!-- translated from: ea7376a1641f -->

@@ -64,6 +64,11 @@
   pointer-events: none;
 }
 
+/* Loading before the comparison opens: at its size, so that the story measures what it will get */
+.layer.is-unseen {
+  visibility: hidden;
+}
+
 /* Black where both are the same. The current story below is the one to use */
 .layer.is-diff {
   mix-blend-mode: difference;
