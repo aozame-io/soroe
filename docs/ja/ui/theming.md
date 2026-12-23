@@ -181,7 +181,25 @@ export default function OwnLook() {
 
 ## 書体 {#fonts}
 
-何も指定しなければ、システムの書体を使います。自分の書体を使うときは、読み込んでから、[トークン](#your-own-colors)の `font` と
+何も指定しなければ、システムの書体を使います。
+
+### Soroe UI の書体 {#the-typeface-of-soroe-ui}
+
+_0.0.5 より後に追加（[新着情報](../whats-new.md)）_
+
+Soroe UI には Soroe の画面と同じ書体が付いています。Geist と Geist Mono からラテン文字だけを取り出したもので、2 つ合わせて 43 KB です。
+アプリのどこかで 1 回読み込みます。
+
+```ts nocheck
+import '@soroe/ui/fonts.css';
+```
+
+`--soroe-font` と `--soroe-font-mono` はこの書体を最初に挙げているので、ほかに変える所はありません。日本語と中国語の文字はシステムの書体か、
+自分で読み込んだ書体のままです。このファイルを読み込まないアプリにフォントは入りません。
+
+### 自分の書体 {#your-own-fonts}
+
+自分の書体を使うときは、読み込んでから、[トークン](#your-own-colors)の `font` と
 `fontMono` に渡すか、変数を書きます。
 
 ```css
@@ -229,4 +247,4 @@ export default function OwnButtons() {
 
 部品自身のクラス名（`soroe-button-btn` など）に CSS を書かないでください。内部の都合で付けた名前なので、どのバージョンでも変わることがあります。
 
-<!-- translated from: ca834e629003 -->
+<!-- translated from: 24f92391fc46 -->
