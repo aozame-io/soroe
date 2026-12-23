@@ -16,6 +16,7 @@
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`：[日期和时间](./dates.md)
 - `FormField`、`Fieldset`、标签、提示和错误：[表单](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`：[聊天](./chat.md)
+- `Recorder`、`Waveform`、`useRecorder`：[录音](./recorder.md)
 
 ## 选择 {#choose-something}
 
@@ -23,7 +24,8 @@
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`：选项不多，全部可见
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`：从列表或树中选择
-- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
+- `Slider`、`RangeSlider`、`Rating`：选择一个值
+- `ColorPicker`，以及 `ColorGroup` 和 `ColorWheel`、`ColorPlane`、`ColorDisc`、`ColorTriangle`、`ColorSlider`、`ColorSwatches`、`ColorInput`、`ColorSample`、`ColorEyeDropper`、`ColorPopover`：[颜色](./colors.md)
 
 ## 告知用户 {#tell-the-user-something}
 
@@ -48,14 +50,16 @@
 - `Table`、`DataTable`、`DataGrid`、`DataList`、`Tree`、`VirtualList`、`SortableList`、`Board`、`Tags`、`Stat`、`Timeline`：[数据](./data.md)
 - `Schedule`：[日期和时间](./dates.md#a-schedule)
 - `Avatar`、`AvatarGroup`、`Code`、`CodeBlock`、`Kbd`、`Highlight`、`RelativeTime`：[数据](./data.md#people-code-and-keys)
-- `Image`：[图片和视频](./media.md)
+- `Image`、`Gallery`、`Carousel`、`MiniWindowHost`：[图片和视频](./media.md)
 
 ## 组织页面 {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`：[布局](./layout.md)
+- `Frame`、`useFrameLink`、`connectParent`：[内嵌框架](./frames.md)
 
 ## 播放 {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
+- `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: f1ba4489fa07 -->
+<!-- translated from: 8eb1d569bde5 -->

@@ -7,7 +7,7 @@
  * Only its reading and painting are used: no form fields, no annotation layer and no scripting
  * sandbox are ever set up, so a script inside a PDF has nothing that would run it.
  */
-import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy, PDFWorker } from 'pdfjs-dist';
 
 import {
   PdfError,
@@ -19,6 +19,7 @@ import {
   type PdfSource,
   type PdfTask,
 } from './engine';
+import { linksOf } from './pdfjsLinks';
 
 /** Loaded when it is first needed, so an app that shows no PDF does not carry it. */
 const pdfjsModule = () => import('pdfjs-dist');
@@ -75,7 +76,29 @@ function taskOf(promise: Promise<unknown>, cancel: () => void): PdfTask {
   };
 }
 
-function pageOf(pdfjs: Pdfjs, page: PDFPageProxy): PdfPage {
+/** A file that is being read or was read, and the reader pdf.js made for it. */
+type Reading = { task: PDFDocumentLoadingTask; worker: PDFWorker };
+
+/**
+ * Gives a file up, opened or not. In a worker the reading stops at once, and so does the download.
+ * On the thread of the page (no worker, or one that could not start) the opening comes to its end
+ * first: pdf.js's reading throws when its file goes away under it, to nobody, which in a worker is
+ * unseen and on the page is an error that no one waits for.
+ */
+async function shut({ task, worker }: Reading): Promise<void> {
+  const apart = typeof Worker === 'function' && worker.port instanceof Worker;
+  if (!apart) {
+    try {
+      await task.promise;
+    } catch {
+      // It did not open: there is only the reading to end
+    }
+  }
+  await task.destroy();
+  worker.destroy();
+}
+
+function pageOf(pdfjs: Pdfjs, file: PDFDocumentProxy, page: PDFPageProxy): PdfPage {
   const css = pdfjs.PixelsPerInch.PDF_TO_CSS_UNITS;
   const { width, height } = page.getViewport({ scale: css });
   return {
@@ -109,19 +132,28 @@ function pageOf(pdfjs: Pdfjs, page: PDFPageProxy): PdfPage {
         layer.cancel();
       });
     },
+    links: () => linksOf(file, page, css),
     release() {
       page.cleanup();
     },
   };
 }
 
-function fileOf(pdfjs: Pdfjs, task: PDFDocumentLoadingTask, file: PDFDocumentProxy): PdfFile {
+function fileOf(pdfjs: Pdfjs, reading: Reading, file: PDFDocumentProxy): PdfFile {
   return {
     pages: file.numPages,
-    page: async (number) => pageOf(pdfjs, await file.getPage(number)),
+    page: async (number) => pageOf(pdfjs, file, await file.getPage(number)),
+    async text(number) {
+      const page = await file.getPage(number);
+      const { items } = await page.getTextContent();
+      // The same pieces, in the same order, as the text layer writes: marked content has no text
+      return items
+        .map((item) => ('str' in item ? `${item.str}${item.hasEOL ? '\n' : ''}` : ''))
+        .join('');
+    },
     data: () => file.getData(),
     close() {
-      void task.destroy();
+      void shut(reading);
     },
   };
 }
@@ -155,7 +187,7 @@ async function open(
   source: PdfSource,
   { assets }: PdfjsOptions,
   { password, withCredentials, onProgress }: PdfOpenOptions,
-  started: (task: PDFDocumentLoadingTask) => void,
+  started: (reading: Reading) => void,
 ): Promise<PdfFile> {
   const folder =
     assets === undefined ? undefined : absolute(assets.endsWith('/') ? assets : `${assets}/`);
@@ -163,8 +195,13 @@ async function open(
     typeof source === 'string' || source instanceof URL
       ? { url: absolute(String(source)) }
       : { data: await bytesOf(source) };
+  // The reader of this file. It is made here and not by pdf.js, to see where it runs (`shut`)
+  const worker = pdfjs.PDFWorker.create({
+    port: pdfjs.GlobalWorkerOptions.workerPort ?? undefined,
+  });
   const task = pdfjs.getDocument({
     ...from,
+    worker,
     ...(password === undefined ? {} : { password }),
     ...(withCredentials === undefined ? {} : { withCredentials }),
     ...(folder === undefined
@@ -179,12 +216,13 @@ async function open(
     // Forms that are programs (XFA) are not drawn
     enableXfa: false,
   });
-  started(task);
+  const reading = { task, worker };
+  started(reading);
   task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
     if (total > 0) onProgress?.(Math.min(1, loaded / total));
   };
   try {
-    return fileOf(pdfjs, task, await task.promise);
+    return fileOf(pdfjs, reading, await task.promise);
   } catch (error) {
     throw new PdfError(kindOf(error), error);
   }
@@ -194,20 +232,23 @@ async function open(
 export function pdfjsEngine(options: PdfjsOptions = {}): PdfEngine {
   return {
     open(source, openOptions) {
-      let task: PDFDocumentLoadingTask | undefined;
+      let reading: Reading | undefined;
       let cancelled = false;
       const start = async (): Promise<PdfFile> => {
         const pdfjs = await load(options);
-        return open(pdfjs, source, options, openOptions, (started) => {
-          task = started;
-          if (cancelled) void started.destroy();
+        const file = await open(pdfjs, source, options, openOptions, (started) => {
+          reading = started;
+          if (cancelled) void shut(started);
         });
+        if (!cancelled) return file;
+        file.close();
+        throw new PdfError('unknown', new Error('The file was given up while it opened'));
       };
       return {
         promise: start(),
         cancel() {
           cancelled = true;
-          void task?.destroy();
+          if (reading !== undefined) void shut(reading);
         },
       };
     },

@@ -1,5 +1,5 @@
 /** The Japanese of the texts in the Markdown stories (./wordsJa.ts has the others). */
-import { COMMENT, GUIDE, TABLE } from './markdownTexts';
+import { COMMENT, GUIDE, NOTE, TABLE } from './markdownTexts';
 
 export const jaMarkdown = {
   [GUIDE]: `# お茶のいれ方
@@ -48,4 +48,13 @@ sleep 180 && echo "お茶が入りました"
 
 どういうことかは[ここをクリック](javascript:alert('hello'))してください。
 ![私のカップの写真](https://example.com/cup.jpg)`,
+  [NOTE]: `打ち合わせのお茶
+
+- **緑茶**を注文する
+- *牛乳*が要る人を聞く
+- カップを洗う`,
+  Note: 'メモ',
+  Comment: 'コメント',
+  'Markdown works here.': 'Markdown で書けます。',
+  'Write a comment first.': '先にコメントを書いてください。',
 };

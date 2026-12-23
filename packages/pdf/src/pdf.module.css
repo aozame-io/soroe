@@ -1,7 +1,7 @@
 /* The viewer: a bar of buttons, and below it the pages, which scroll */
 .viewer {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   min-width: 0;
   height: 640px;
   max-height: 100%;
@@ -22,6 +22,44 @@
   padding: var(--soroe-space-xs) var(--soroe-space-s);
   background: var(--soroe-bar-bg);
   border-block-end: 1px solid var(--soroe-border);
+}
+
+/* The row of the search, under the bar while it is open */
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  grid-row: 2;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs) var(--soroe-space-s);
+  background: var(--soroe-bar-bg);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.query {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 8em;
+  max-width: 20em;
+  height: var(--soroe-control-m);
+  padding: 0 var(--soroe-space-s);
+  font: inherit;
+  color: var(--soroe-input-text);
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-input);
+}
+
+.query:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.count {
+  min-width: 6em;
+  margin-inline: var(--soroe-space-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
 }
 
 /* The page number and how many there are */
@@ -82,8 +120,115 @@
 }
 
 .body {
-  position: relative;
+  display: flex;
+  grid-row: 3;
   min-height: 0;
+}
+
+/* The pages, and over them what is said while there are none */
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The links of a page, over its text: the text under a link is pressed, not selected */
+.links {
+  position: absolute;
+  inset: 0;
+  /* stylelint-disable-next-line soroe/token-values -- above the text of the same page only */
+  z-index: 2;
+  pointer-events: none;
+}
+
+.link {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: var(--soroe-radius-s);
+}
+
+.link:hover {
+  /* stylelint-disable-next-line soroe/token-values -- a wash over white paper, in both themes: see .page */
+  background: rgb(0 90 255 / 12%);
+}
+
+.link:focus-visible {
+  /* stylelint-disable-next-line soroe/token-values -- on white paper, in both themes: see .page */
+  outline: 2px solid #1a4fd6;
+  outline-offset: 1px;
+}
+
+/* The column of small pictures of the pages */
+.thumbs {
+  box-sizing: border-box;
+  flex: none;
+  width: 7.5rem;
+  max-width: 40%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--soroe-surface);
+  border-inline-end: 1px solid var(--soroe-border);
+}
+
+.thumbs[hidden] {
+  display: none;
+}
+
+.thumb-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-s);
+  padding: var(--soroe-space-m);
+}
+
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-2xs);
+  align-items: center;
+  padding: var(--soroe-space-xs);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--soroe-radius-s);
+}
+
+.thumb:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.thumb[aria-current] {
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text);
+  background: var(--soroe-surface-hover);
+}
+
+/* A sheet of paper, as .page */
+.thumb-picture {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  /* stylelint-disable-next-line soroe/token-values -- paper: a PDF paints on white in the dark theme too */
+  background: #fff;
+  box-shadow: var(--soroe-shadow-s);
+}
+
+.thumb[aria-current] .thumb-picture {
+  outline: 2px solid var(--soroe-accent-text);
+}
+
+.thumb-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .pages {
@@ -93,6 +238,9 @@
 
   /* A drag over the text selects it; it does not pull the page along */
   overscroll-behavior: contain;
+
+  /* One finger scrolls. Two zoom the pages (gestures.ts), not the whole screen of the app */
+  touch-action: pan-x pan-y;
   background: var(--soroe-surface-hover);
 }
 
@@ -134,13 +282,36 @@
 
 .failed {
   display: grid;
+  gap: var(--soroe-space-m);
   place-items: center;
+  align-content: center;
   height: 100%;
   padding: var(--soroe-space-l);
   margin: 0;
   /* stylelint-disable-next-line soroe/token-values -- ink on the white sheet, in both themes */
   color: #1c1f24;
   text-align: center;
+}
+
+.failed p {
+  margin: 0;
+}
+
+/* On the white sheet in both themes, so it takes the ink of the note and not the colors of the theme */
+.failed button {
+  min-height: var(--soroe-control-s);
+  padding: 0 var(--soroe-space-m);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid currentcolor;
+  border-radius: var(--soroe-radius-m);
+}
+
+.failed button:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
 }
 
 /*
@@ -279,4 +450,18 @@
   .bar {
     display: none;
   }
+}
+
+/*
+ * The found words: the text of a page is invisible over its picture, so only a background shows. The
+ * names are those of marks.ts.
+ */
+::highlight(soroe-pdf-found) {
+  /* stylelint-disable-next-line soroe/token-values -- a marker on white paper, in both themes: see .page */
+  background-color: rgb(255 214 0 / 40%);
+}
+
+::highlight(soroe-pdf-current) {
+  /* stylelint-disable-next-line soroe/token-values -- the same marker in another color; no stronger, or dark text under it reads below 4.5:1 */
+  background-color: rgb(255 128 0 / 40%);
 }

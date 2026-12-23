@@ -1,7 +1,7 @@
 # @soroe/markdown
 
-Markdown shown in the look of [Soroe UI](https://github.com/aozame-io/soroe/tree/main/packages/ui),
-for React, Preact and hono/jsx.
+Markdown shown and written in the look of [Soroe UI](https://github.com/aozame-io/soroe/tree/main/packages/ui),
+for React, Preact and hono/jsx: `Markdown` shows a text, `MarkdownEditor` is the field to write one.
 
 This is an early version: names and props can still change.
 
@@ -31,7 +31,31 @@ and sizes are the tokens of Soroe UI, so the page needs its `UiProvider`.
 [marked](https://github.com/markedjs/marked) reads the Markdown and comes inside the package; there
 is nothing else to install.
 
-Guide and props: <https://aozame-io.github.io/soroe/ui/markdown>.
+## The editor
+
+```tsx
+import { MarkdownEditor } from '@soroe/markdown/react';
+
+export function CommentField() {
+  return (
+    <MarkdownEditor
+      aria-label="Comment"
+      name="comment"
+      viewer={{ headingLevel: 3, breaks: true }}
+    />
+  );
+}
+```
+
+- **A plain text field.** Japanese, Chinese and every other input method, undo and spell checking
+  work as in any field
+- **Buttons and shortcuts** write the signs of Markdown and take them away again; Enter goes on with
+  a list
+- **A preview** drawn by `Markdown`, with the same props as where the text is shown later
+- **A toolbar for the keyboard**: one stop for the Tab key, the arrows between the buttons
+
+Guide and props: <https://aozame-io.github.io/soroe/ui/markdown> and
+<https://aozame-io.github.io/soroe/ui/markdown-editor>.
 
 ## License
 

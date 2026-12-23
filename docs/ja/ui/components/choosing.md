@@ -12,6 +12,7 @@
 - たくさんの中から 1 つ: `ComboBox`
 - たくさんの中からいくつも: `MultiSelect`
 - だいたいでよい値: `Slider`、`RangeSlider`
+- 色: `ColorPicker`。または `ColorGroup` に置くパーツ（[色](./colors.md)）
 
 2 つ合うなら、単純なほうにしてください。`Select` の使い方はだれでも知っていて、スマートフォンでは端末の一覧が出ます。
 
@@ -387,24 +388,4 @@ export default function Review() {
 
 <!-- props: Rating -->
 
-## 色 {#colors}
-
-```tsx file=src/BrandColor.tsx live
-import { ColorPicker } from '@soroe/ui/react';
-import { useState } from 'react';
-
-const SWATCHES = [
-  { value: '#5b5bd6', title: 'Indigo' },
-  { value: '#0f7b4d', title: 'Green' },
-  { value: '#c2410c', title: 'Orange' },
-];
-
-export default function BrandColor() {
-  const [color, setColor] = useState('#5b5bd6');
-  return <ColorPicker label="Brand color" value={color} onChange={setColor} swatches={SWATCHES} />;
-}
-```
-
-<!-- props: ColorPicker -->
-
-<!-- translated from: 5a2f481127bf -->
+<!-- translated from: c7ee7b600d63 -->

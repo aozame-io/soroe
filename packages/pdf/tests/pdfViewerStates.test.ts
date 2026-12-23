@@ -93,7 +93,7 @@ describe('a file that cannot be opened', () => {
 describe('the words', () => {
   test('are Japanese or Chinese where the provider or the viewer says so', async () => {
     await show({ locale: 'ja' });
-    expect(named('PDF の操作').querySelectorAll('button').length).toBe(4);
+    expect(named('PDF の操作').querySelectorAll('button').length).toBe(6);
     expect(named('3 ページ').dataset['page']).toBe('3');
     expect(options().slice(0, 2)).toEqual(['幅に合わせる', 'ページ全体']);
     draw(ui.UiProvider, {

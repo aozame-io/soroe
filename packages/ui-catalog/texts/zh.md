@@ -205,6 +205,22 @@
 
 到年底为止，周末除外。
 
+## components-carousel
+
+并排的幻灯片，滚动着一张张看。
+
+- 用手指或滚轮可以移动，按钮和圆点也可以；这一行获得焦点时，方向键也可以
+- 用于少量同类的内容。每个人都必须看到的内容不要放在第二张
+- 加上 `autoplay` 后会有一个停止按钮。指针或焦点在其中时它会等待；对在设备上要求减少动效的人，它不会自动开始
+
+## components-carousel--side-by-side
+
+`perView` 让几张并排显示。按钮每次移动一张。
+
+## components-carousel--autoplay
+
+加上 `autoplay` 后每隔几秒前进一张，第一个按钮可以让它停下。
+
 ## components-chat
 
 与助手或其他人的对话：消息列表，以及下方的输入框。
@@ -242,12 +258,57 @@
 
 卡片形式：整张卡片都可以点击，按键与单选按钮相同。
 
+## components-colorgroup
+
+用放进去的部件组成的颜色选择。组内的所有部件显示同一种颜色，移动其中一个，其他的也一起变化，因此可以任意组合：色相环里放方形、圆盘配滑块、色板配输入框。
+
+- `ColorPicker` 是由三条滑块组成的现成形式；需要不同的外观或选法时使用这些部件
+- 每种形状都可以用方向键移动，并向屏幕阅读器报出数值
+- 需要精确的颜色时，再放一个 `ColorInput`：只靠形状很难对准
+- 给色板起名称：对分辨不出颜色的人来说，只有颜色什么也说明不了
+
+## components-colorgroup--channels-and-formats
+
+红、绿、蓝三条滑块，以及可以选择写法的输入框。
+
+## components-colorgroup--compact
+
+点击后打开选择器的小按钮。`ColorPopover` 代替了组。
+
+## components-colorgroup--disc-and-brightness
+
+在一个圆盘上选色相和饱和度，亮度用旁边的滑块。
+
+## components-colorgroup--full
+
+全部放在一起：面板、滑块、取色器（仅限支持的浏览器）和色板。
+
+## components-colorgroup--plane-and-hue
+
+选择饱和度和亮度的方形，下面是色相滑块。
+
+## components-colorgroup--swatches-only
+
+只从几种固定的颜色中选择。这个部件不放在组里也能用。
+
+## components-colorgroup--wheel-with-plane
+
+环形的色相，里面是方形。
+
+## components-colorgroup--wheel-with-triangle
+
+环形的色相，里面是三角形：顶部是色相的颜色，下面是白和黑。
+
+## components-colorgroup--with-opacity
+
+能透出后面内容的颜色：给组加上 `alpha`，并放一条对应的滑块。
+
 ## components-colorpicker
 
 通过色相、饱和度和亮度，或颜色代码，选择任意颜色。
 
 - 如果只从几种固定的颜色中选择，用 `ListBox` 或 `Choices`，并写出颜色的名称
-- 没有提供在平面上拖动选色的方式，因为用键盘和屏幕阅读器很难操作
+- 需要色相环、可以点选的方形、只有色板或半透明颜色时，把部件放进 `ColorGroup`
 - 如果要在选好的颜色上放文字，还要确认文字是否清晰可读
 
 ## components-combobox
@@ -435,6 +496,69 @@
 - `error` 出现时会被读出来。提交失败时，还要把焦点移到第一个需要修正的输入框
 - 连续排列时放进 `Stack`
 
+## components-frame
+
+在你的页面里显示另一个页面的 `<iframe>`。它以安全的设置开始，大小与内容相称，页面加载慢或没有加载出来时会说明情况。
+
+- `title` 向屏幕阅读器说明里面是什么，必须填写
+- `src` 是地址，`html` 是作为独立页面显示的 HTML。HTML 中的脚本不会运行，也接触不到外面的页面
+- 里面的页面处在 sandbox 中。`sandbox` 列出它可以做的事
+- `fit` 让内嵌框架和里面的页面一样高；`ratio` 保持形状；`pageWidth` 把宽页面缩小显示
+- 页面在接近屏幕时才加载。有 `poster` 时，按下之后才加载
+- `useFrameLink` 和 `connectParent` 让两个页面互相调用对方的函数
+
+## components-frame--default
+
+把 HTML 作为独立的页面显示，高度与它本身一致。
+
+## components-frame--failed
+
+没有按时（`timeout`）加载出来的页面会被说明，并可以重试。这里内嵌框架在等待里面的页面连接（`awaitLink`），而这段 HTML 不会连接。
+
+## components-frame--fit-height
+
+加上 `fit` 后，内嵌框架会跟随里面页面的高度。其他来源的页面自己报告高度：它调用 `@soroe/ui/frame` 的 `connectParent`。`minHeight` 和 `maxHeight` 限定范围。
+
+## components-frame--inside
+
+上面那些内嵌框架里的页面。它不出现在侧边栏中。
+
+## components-frame--link
+
+两个页面互相调用对方的函数并得到回答。`useFrameLink` 是外面页面的一端，`connectParent` 是里面页面的一端。每一端都写明自己听谁的，以及允许对方调用什么。
+
+## components-frame--poster
+
+加上 `poster` 后，在用户要求之前什么都不会加载。
+
+## components-frame--ratio
+
+加上 `ratio` 后，内嵌框架在任何宽度下都保持形状，就像视频或地图。
+
+## components-frame--scripts
+
+`scripts` 在里面的页面中运行函数，每个都由 `frameScript` 用应用里写的函数和它的参数生成。这里的 HTML 是一个空列表，由脚本填充。只有 `sandbox` 允许时，`html` 中的脚本才会运行。
+
+## components-frame--smaller
+
+加上 `pageWidth` 后，里面的页面按这个宽度排版，内嵌框架更窄时会缩小显示。
+
+## components-frame--themed
+
+`css` 把 CSS 放进里面的页面，`theme` 把内嵌框架所在位置的颜色和尺寸作为 `--soroe-*` 属性交给那个页面：这段 HTML 没有自己的颜色，会跟随浅色和深色。
+
+## components-gallery
+
+排成网格的图片。
+
+- 每张图片都要有自己的 `alt`
+- 点击后放大显示一张。之后可以用按钮、左右方向键或手指切换到其他图片，按 Escape 或点击图片旁边即可关闭
+- `thumb` 指定网格中使用的较小文件，这样大文件只在需要时才加载
+
+## components-gallery--shape
+
+`column` 设定图片的最小宽度，`ratio` 设定形状。
+
 ## components-image
 
 图片。
@@ -595,6 +719,18 @@
 
 在文字行旁边，用圆形表示头像，用方块表示图片。
 
+## components-miniwindow
+
+向下滚动或打开其他页面时，让内容在角落里继续播放的组件。
+
+- 用 `MiniWindowHost` 把所有页面包起来（只用一次），用 `useMiniWindow().show()` 交给它要播放的内容，用 `MiniWindowSlot` 标出它在页面中的位置
+- 位置有一半在屏幕上时，内容就在那里。否则它移到角落，并带有放回原处、移到另一个角、变大和关闭的按钮
+- 内容只绘制一次，也不会在文档中被移动，所以视频不会从头开始
+
+## components-miniwindow--corner
+
+`corner` 是它最初所在的角。
+
 ## components-navigation
 
 页面的去处，以及当前所在的位置。
@@ -625,6 +761,33 @@
 
 较长文字上方的 `title`，以及关闭按钮。通知由你在 `onClose` 中移除。
 
+## components-nowplaying
+
+音乐播放器的大画面，从播放条打开。
+
+- 没有播放时，封面略微变小
+- `lyrics` 显示歌词。正在唱的那一行变亮并停在中间，按某一行会跳到它的时间。`parseLyrics` 读取 `.lrc` 文件的文字
+- `backdrop` 是铺在后面的深色。`useCoverBackdrop` 从封面生成一种足够深、文字清晰可读的颜色。传入颜色后，即使在浅色的应用里，画面也使用深色主题
+- 列出接下来播放的曲目，按其中一首即可播放
+- `usePlayer` 还会把正在播放的内容告诉设备，这样锁屏界面和耳机的按键可以播放、暂停和切换曲目
+- `AlbumCard` 是专辑、播放列表或艺人的卡片，带有播放按钮
+
+## components-nowplaying--album-cards
+
+把 `AlbumCard` 排成网格：专辑、正在播放的专辑，以及用于艺人的圆形。
+
+## components-nowplaying--lyrics-alone
+
+单独使用 `Lyrics`，放在自定高度的框里。按一行，它就成为正在唱的那一行。
+
+## components-nowplaying--only-the-player
+
+没有歌词，也没有接下来播放的列表时，只有一列。
+
+## components-nowplaying--plain
+
+不传背景色时，使用应用的颜色。
+
 ## components-numberfield
 
 输入数量的输入框。可以直接输入，也可以用按钮或上下方向键增减。
@@ -647,6 +810,32 @@
 - 不要阻止粘贴和密码管理器（WCAG 3.3.8）。现有密码的 `autoComplete` 写 `current-password`，新设密码写 `new-password`
 - 长度等规则要在出错之前，用 `FormField` 的 `hint` 告诉用户
 - 通过邮件或手机收到的验证码用 `CodeField`。它是一个输入框，所以可以粘贴，也可以自动填充
+
+## components-playerbar
+
+音乐播放器的播放条，一直留在应用的底部。曲目的顺序和应用的 `<audio>` 由 `usePlayer` 保管，播放条显示它给出的值。
+
+- 一首曲子播完后，按随机播放和循环的设置播放下一首。循环按钮每按一次，依次切换为关闭、全部曲目、单曲
+- 上一首按钮回到曲子的开头。曲子开始后的 3 秒内，则跳到上一首
+- 宽度窄时只显示曲名、播放和下一首，上方的细线表示播放进度。在窄的地方使用时请传入 `onOpen`，以便打开带有其余操作的大画面
+- 曲子等待数据时，播放按钮的边缘有一个圆环转动。无法播放的曲子会显示说明和重试按钮
+- `Cover` 是曲目或专辑的方形封面。没有图片时画一个音符
+
+## components-playerbar--cannot-play
+
+文件无法读取时。文字是播放条自带的，或者应用传给 `error` 的。
+
+## components-playerbar--covers
+
+单独使用 `Cover`：有图片时、没有图片时，以及用于艺人的圆形。
+
+## components-playerbar--narrow
+
+在手机上的样子：曲名、播放和下一首。按封面和曲名会打开大画面。
+
+## components-playerbar--with-track-list
+
+上方放了 `TrackList` 的专辑页面示例：按一首曲子，就在播放条里播放。
 
 ## components-popover
 
@@ -688,6 +877,29 @@
 ## components-rating--read-only
 
 仅供显示的评分：会画出半颗星，并连同数值作为一张图读出。
+
+## components-recorder
+
+用麦克风录音：语音消息、备忘、朗读的回答等。
+
+- 按下按钮开始。第一次使用时，浏览器会询问是否允许使用麦克风。录音期间会显示音量和时间。按停止按钮结束，按叉号按钮丢弃录音
+- 录好的声音可以试听、重录或删除
+- `onRecord` 把录音交给应用：`blob`、`type`、`extension`（iPhone 写出 `m4a`，其他大多是 `webm`）、`seconds` 和 `levels`。组件不会把它发送到任何地方
+- 麦克风无法使用时，会显示原因和接下来该做什么
+
+这一页的故事不会录下真实的声音：由一个替身代替麦克风给出音量。
+
+## components-recorder--bars
+
+单独使用 `Waveform`，可以用竖条按时间显示声音的大小。传入 `progress` 后，已播放的部分会着色。竖条本身不能按，播放按钮放在旁边。
+
+## components-recorder--limited
+
+传入 `maxSeconds` 后，到了这个秒数会自动停止，时间旁边会显示上限。
+
+## components-recorder--refused
+
+麦克风没有被允许时，原因和接下来该做什么会作为警告显示。要换成别的文字，请传给 `errors`。
 
 ## components-schedule
 
@@ -768,6 +980,18 @@
 ## components-stat--dashboard
 
 每个放进一个 `Card` 并排显示。错误增多是坏的变化，即使箭头朝上。
+
+## components-swipeactions
+
+背后带操作的列表行，手机应用里常见的样子。
+
+- 用手指把行推到一边，操作就会出现。行尾的按钮也能显示它们，所以鼠标、键盘和屏幕阅读器不需要滑动。按 Escape 行回到原位
+- 一到三个操作，要带文字。不能撤销的事，仍然先用 `ConfirmDialog` 询问
+- 每一行放进你自己列表的一个 `<li>` 里
+
+## components-swipeactions--open
+
+显示着操作的示例。自动检查也会看它们的颜色。
 
 ## components-switch
 
@@ -910,6 +1134,32 @@
 
 展开状态的示例。自动检查也会查看颜色和是否溢出。
 
+## components-tracklist
+
+专辑或播放列表的曲目列表。
+
+- 按一首曲子或按 Enter 键即可播放。指针移到上面时，序号变成播放的标记
+- `current` 标出播放器里的那首曲子。传入 `playing` 后标记的竖条会动，屏幕阅读器会读出“正在播放”
+- `disabled` 的曲子会显示，但不能按。用于尚未发布的曲子
+- `covers` 用小封面代替序号，适合由多张专辑的曲子组成的播放列表
+- `loading`、`error` 和 `onRetry`、`empty` 表示的状态与其他列表相同
+
+## components-tracklist--covers
+
+用小封面代替序号。
+
+## components-tracklist--empty
+
+还没有曲子的播放列表。
+
+## components-tracklist--failed
+
+无法获取曲目时。
+
+## components-tracklist--loading
+
+正在获取曲目时。线条稍等片刻才出现，所以很快得到回应时什么也不显示。
+
 ## components-tree
 
 像文件夹那样层层嵌套的内容。
@@ -1034,6 +1284,23 @@
 
 访客写的一条评论。有了 `headingLevel`，它的 `#` 是低于页面标题的标题；有了 `breaks`，每个换行都保留；设置 `images={false}` 时，图片只是链接；有了 `newTab`，打开链接时页面仍然保留。脚本、想要运行脚本的图片和通向 `javascript:` 的链接都只是文字。
 
+## markdown-markdowneditor
+
+用来书写 Markdown 的文本框，预览由 `Markdown` 绘制。
+
+- 它是普通的文本框：日语、中文和其他任何输入法都像在别的文本框里一样工作，撤销、拼写检查和语音输入也一样
+- 按钮在选中内容的两侧或各行的开头写上 Markdown 的符号，再按一次则去掉。粗体、斜体、代码和链接有快捷键
+- 在列表中按 Enter 开始下一项；在空的项上按 Enter 结束列表
+- 这一排按钮对 Tab 键来说只是一站：方向键、Home 和 End 在按钮之间移动
+
+## markdown-markdowneditor--preview
+
+预览按 `Markdown` 之后显示的样子显示文本：给 `viewer` 传入与那里相同的 props。预览打开时文本框被隐藏，已输入的内容会保留。
+
+## markdown-markdowneditor--in-a-form
+
+放在 `FormField` 里，由它给出标签、提示和错误信息。`name` 让文本随表单一起提交。
+
 ## pdf-pdfviewer
 
 在页面中用应用的外观显示 PDF：可以滚动、翻页和缩放页面，可以选择并复制文字，还可以加上保存文件的按钮。
@@ -1058,6 +1325,18 @@
 ## pdf-pdfviewer--long-file
 
 五百页。输入页码可以立刻跳到任何一页。
+
+## pdf-pdfviewer--thumbnails
+
+工具栏的第一个按钮会显示一列页面的小图；`thumbnails="open"` 让它从一开始就显示。按一下就到那一页，方向键在这一列里移动。
+
+## pdf-pdfviewer--search
+
+放大镜，或者在查看器里按 Ctrl+F 和 ⌘F，会查找整个文件，包括没有绘制的页面。Enter 到下一处，Shift+Enter 到上一处。
+
+## pdf-pdfviewer--links
+
+文件里的链接可以使用：指向文件中某一页的链接会到那一页，指向网页地址或邮件地址的链接在另一个标签页中打开。其他种类的地址，以及链接会执行的东西，都会去掉。`links={false}` 会去掉所有链接。
 
 ## pdf-pdfviewer--loading
 
