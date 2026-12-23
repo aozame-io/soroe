@@ -32,7 +32,14 @@ beforeAll(async () => {
   await bootManager({ url: '/?path=/story/card--basic', entries: [entry('Card', 'Basic')] });
   ({ toolsForBox } = await import('../../../src/client/manager/toolbar/toolbarOverflow'));
   Object.defineProperty($('[role="toolbar"]'), 'clientWidth', { get: () => room });
-  spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 28));
+  // Every tool is 100 wide; the line between two kinds of tools takes no room
+  spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function size(
+    this: HTMLElement,
+  ) {
+    const isLine =
+      this.parentElement?.dataset['line'] === '' && this.previousElementSibling === null;
+    return new DOMRect(0, 0, isLine ? 0 : 100, 28);
+  });
 });
 beforeEach(async () => {
   key('Escape', {}, $('[role="toolbar"]'));

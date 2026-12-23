@@ -10,8 +10,6 @@ const meta = {
   argTypes: { pageSize: { control: { type: 'range', min: 1, max: 12 } } },
   parameters: {
     layout: 'padded',
-    tools: ['measure', 'inspect', 'density'],
-    devtools: { disable: false },
     tryThis: {
       feature: 'Measure and inspect',
       steps: [
