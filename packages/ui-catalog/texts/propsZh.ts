@@ -327,8 +327,6 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "发送表单时两个字段的名称：`['from', 'to']`。",
   'The page itself.': '页面的内容。',
-  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
-    '菜单按钮在宽窗口中也会出现，按下它可以隐藏页面列表，再按一次则恢复。',
   'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
     '显示在内容旁边的末端一侧：所选项的详情、设置、页面的标题列表、聊天等。栏里的按钮可以关闭和打开它。在小屏幕上它放进 `Drawer`。',
   'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
@@ -342,6 +340,17 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
     '`aside` 的宽度（px）。由应用自己保存时，与 `onAsideWidthChange` 一起使用。',
   'How wide it is at first: 320px.': '最初的宽度。不写时为 320px。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again. With `rail` they are not hidden but become a narrow row of icons: give every item of the `NavList` an `icon`.':
+    '菜单按钮在宽窗口中也会出现，按下它可以隐藏页面列表，再按一次则恢复。用 `rail` 时不隐藏，而是收成一列只有图标的窄栏：请给 `NavList` 的每一项加上 `icon`。',
+  'The edge of the pages can be dragged, and moved with the arrow keys: from 180px to 480px.':
+    '可以拖动页面列表的边缘，或用方向键移动它，在 180px 到 480px 之间改变宽度。',
+  'How wide the pages are, in px, where the app keeps that: with `onNavWidthChange`.':
+    '页面列表的宽度（px）。由应用自己保存时，与 `onNavWidthChange` 一起使用。',
+  'How wide they are at first: 220px.': '最初的宽度。不写时为 220px。',
+  'The name of the list, for screen readers: `Pages`.':
+    '列表的名称，供屏幕阅读器使用。例如 `Pages`。',
+  'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
+    '只显示图标。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。在会收起页面列表的 `AppLayout`（`navCollapsible="rail"`）中，会自动变成这种形式。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     '页面列表（`NavList`）：显示在侧边，在小屏幕上则收进由按钮打开的 `Drawer`。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':

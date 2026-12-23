@@ -64,6 +64,11 @@
 `asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
 `onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
 
+## components-applayout--folded
+
+`navCollapsible="rail"` にすると、メニューのボタンで行き先が消えずに、アイコンだけの細い列になります。題はアイコンの名前とツールチップに残るので、
+どの項目にも `icon` を付けます。`navResizable` を付けると、`aside` と同じように行き先の端をドラッグして幅を 180px から 480px のあいだで変えられます。
+
 ## components-applayout--narrow
 
 スマートフォンの幅。行き先はボタンの中に入ります。
@@ -395,6 +400,11 @@
 - いまのページには `aria-current` が付き、色・太さと、読み上げの両方で分かる
 - `label` は、ページの中のほかの `nav` と区別できる言葉にする。「ナビゲーション」は要らない（役割として読まれる）
 - `SkipLink` は `body` の先頭に置き、`to` に本文の `id` を書く。Tab キーで最初に出てくる
+
+## components-navigation--icon-only
+
+`compact` を付けると、細い場所のためにアイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。
+アイコンの無い項目は、題の最初の 1 文字を見せます。
 
 ## components-navigation--folded
 

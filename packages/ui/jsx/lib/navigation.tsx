@@ -1,12 +1,13 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
 import { CheckIcon, EllipsisIcon } from '#icons';
-import { useEffect, useId, useRef, type ReactNode } from '#jsx';
+import { useContext, useEffect, useId, useRef, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
 import { IconButton } from '../button';
 import { Icon, type IconLike } from '../icon';
-import { useWords } from './context';
+import { NavCompactContext, useWords } from './context';
+import { initials } from './initials';
 import { AUTO, holdPopover } from './popup';
 
 import s from './navigation.module.css';
@@ -102,27 +103,52 @@ export type NavItem = {
   items?: readonly NavItem[];
 };
 
-function NavItems({ items }: { items: readonly NavItem[] }) {
+function NavItems({ items, compact }: { items: readonly NavItem[]; compact: boolean }) {
   return (
-    <ul className={s['nav']}>
-      {items.map(({ title, href, icon, current = false, items: below }) => (
-        <li key={href}>
-          <a href={href} aria-current={current ? 'page' : undefined}>
-            {icon === undefined ? null : <Icon name={icon} />}
-            {title}
-          </a>
-          {below === undefined ? null : <NavItems items={below} />}
-        </li>
-      ))}
+    <ul className={cx(s['nav'], compact && s['is-compact'])}>
+      {items.map(({ title, href, icon, current = false, items: below }) => {
+        const text = typeof title === 'string' ? title : undefined;
+        return (
+          <li key={href}>
+            <a
+              href={href}
+              aria-current={current ? 'page' : undefined}
+              title={compact ? text : undefined}
+            >
+              {icon === undefined ? null : <Icon name={icon} />}
+              {icon === undefined && compact ? (
+                <span className={s['nav-letter']} aria-hidden="true">
+                  {initials(text ?? '').slice(0, 1) || '•'}
+                </span>
+              ) : null}
+              {compact ? <span className={s['nav-title']}>{title}</span> : title}
+            </a>
+            {below === undefined || compact ? null : <NavItems items={below} compact={false} />}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
+export type NavListProps = {
+  /** The name of the list, for screen readers: `Pages`. */
+  label: string;
+  items: readonly NavItem[];
+  /**
+   * Only the icons, with the titles as their names and tooltips, and without the pages below others.
+   * An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages
+   * (`navCollapsible="rail"`) this happens by itself.
+   */
+  compact?: boolean;
+};
+
 /** The pages of a site or an app, one below the other. */
-export function NavList({ label, items }: { label: string; items: readonly NavItem[] }) {
+export function NavList({ label, items, compact }: NavListProps) {
+  const isFolded = useContext(NavCompactContext);
   return (
     <nav aria-label={label}>
-      <NavItems items={items} />
+      <NavItems items={items} compact={compact ?? isFolded} />
     </nav>
   );
 }

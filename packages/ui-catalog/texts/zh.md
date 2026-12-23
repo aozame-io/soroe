@@ -64,6 +64,11 @@
 加上 `asideResizable` 后，可以拖动边缘，在 240px 到 640px 之间改变宽度。用键盘时：按 Tab 移到边缘，再按方向键、Home 或 End。
 `onAsideWidthChange` 会告知宽度，可以保存下来供下次访问使用。
 
+## components-applayout--folded
+
+用 `navCollapsible="rail"` 时，菜单按钮不会隐藏页面列表，而是把它收成一列只有图标的窄栏。标题仍是图标的名称和提示，所以请给每一项加上 `icon`。
+加上 `navResizable` 后，可以像 `aside` 一样拖动页面列表的边缘，在 180px 到 480px 之间改变宽度。
+
 ## components-applayout--narrow
 
 手机的宽度。页面列表收在按钮里。
@@ -395,6 +400,10 @@
 - 当前页面带有 `aria-current`，通过颜色、粗细和读屏都能知道
 - `label` 要能与页面中的其他 `nav` 区分。不需要写"导航"，因为它会作为角色读出来
 - `SkipLink` 放在 `body` 的最前面，在 `to` 中写正文的 `id`。它是按 Tab 键时最先出现的
+
+## components-navigation--icon-only
+
+加上 `compact` 后只显示图标，用于较窄的位置。标题成为图标的名称和提示，下一级的页面不显示。没有图标的项显示标题的第一个字。
 
 ## components-navigation--folded
 
