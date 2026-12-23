@@ -328,9 +328,10 @@ describe('manager', () => {
     expect($$('.soroe-controls tbody tr').some((tr) => tr.textContent.includes('hidden'))).toBe(
       false,
     );
-    // 隠した 1 つ（hidden）は数えない
+    // As in Storybook, the count is the rows with a control: not the hidden one, the two actions
+    // (onClick, onHover) and `plain`, which has none
     expect($('.soroe-tab').textContent).toBe(
-      `Controls${String(Object.keys(ARG_TYPES).length - 1)}`,
+      `Controls${String(Object.keys(ARG_TYPES).length - 4)}`,
     );
   });
 
