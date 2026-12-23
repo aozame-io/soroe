@@ -57,7 +57,9 @@ article.stage {
   padding: 0;
   margin: 0;
   font-family: var(--slide-heading-font, inherit);
-  font-weight: var(--slide-heading-weight, var(--soroe-weight-bold));
+
+  /* Without a theme, the weight the page's headings have */
+  font-weight: var(--slide-heading-weight, revert);
   line-height: var(--slide-heading-leading, 1.2);
   color: var(--slide-heading-color, inherit);
   text-transform: var(--slide-heading-case, none);
