@@ -41,6 +41,9 @@ GitHub Actions では、違いの表がジョブのサマリーにも出ます�
   JavaScript のアニメーションで結果が変わることはありません。いつまでも変化が止まらないページは、その旨の説明付きで失敗します。
 - アンチエイリアスのピクセル（文字や図形のなめらかな縁。サブピクセル単位の変化でも変わる）は、違いとして数えません。
   `diffIncludeAntiAliasing: true` にすると数えます。
+- ブラウザーの色の混ぜ方は毎回まったく同じではないので、色のわずかな違い（`threshold`、0.1）は許します。ただし、ブランド色が
+  少しずれたボタンのように、わずかな変化が 100 ピクセル以上の面に広がっていれば、違いとして数えます。`threshold` を自分で指定すると、
+  この 2 つ目の検査は行いません。
 
 ## ストーリーごとの設定 {#settings-per-story}
 
@@ -59,8 +62,8 @@ const meta = {
     visual: {
       // One screenshot per viewport (default 1024×768)
       viewports: [375, { width: 1280, height: 800 }],
-      // Pixel color tolerance, 0 to 1
-      threshold: 0.1,
+      // Let colors differ this much, 0 to 1 (faint changes of whole areas pass too)
+      threshold: 0.2,
       // Allow this many differing pixels (maxDiffPixelRatio for a share)
       maxDiffPixels: 10,
     },
@@ -86,7 +89,7 @@ export const Animated: Story = { parameters: { visual: { disable: true } } };
 | ------------------------- | ------------------------------------------------------------------------------------------ |
 | `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                             |
 | `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'`      |
-| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`                                  |
+| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`（広い面の変化にはより厳しい）    |
 | `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                                   |
 | `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                     |
 | `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                                 |
@@ -188,4 +191,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: bb39ea838bd7 -->
+<!-- translated from: 1a4cf034c630 -->

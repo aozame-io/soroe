@@ -34,6 +34,8 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 - 与基准图逐字节相同的截图立即通过。否则会继续截图，直到连续两张相同，因此迟到的请求或 JavaScript 动画不会左右结果。始终无法静止的页面会失败，
   并附上相应说明。
 - 抗锯齿像素（文字和图形的柔和边缘，会随亚像素变化而移动）不算作差异。`diffIncludeAntiAliasing: true` 会将其计入。
+- 颜色可以略有不同（`threshold`，0.1），因为浏览器每次混合颜色的结果不完全相同。但如果细微的变化填满了 100 像素以上的区域，
+  例如品牌色略有偏差的按钮，仍算作差异。自行设置 `threshold` 会关闭这第二项检查。
 
 ## 每个故事的设置 {#settings-per-story}
 
@@ -51,8 +53,8 @@ const meta = {
     visual: {
       // One screenshot per viewport (default 1024×768)
       viewports: [375, { width: 1280, height: 800 }],
-      // Pixel color tolerance, 0 to 1
-      threshold: 0.1,
+      // Let colors differ this much, 0 to 1 (faint changes of whole areas pass too)
+      threshold: 0.2,
       // Allow this many differing pixels (maxDiffPixelRatio for a share)
       maxDiffPixels: 10,
     },
@@ -78,7 +80,7 @@ export const Animated: Story = { parameters: { visual: { disable: true } } };
 | ------------------------- | -------------------------------------------------------------------------- |
 | `modes`                   | 每个模式用其 globals 截一张图（参见[模式](#modes)）                        |
 | `viewports`               | 每个视口截一张图：宽度、`{ width, height }` 或 `'375x667'`                 |
-| `threshold`               | 每个像素的颜色容差，0（完全一致）到 1。默认 `0.1`                          |
+| `threshold`               | 每个像素的颜色容差，0（完全一致）到 1。默认 `0.1`（对整片区域更严格）      |
 | `maxDiffPixels`           | 仍算通过的差异像素数上限                                                   |
 | `maxDiffPixelRatio`       | 仍算通过的差异像素比例上限，0 到 1                                         |
 | `diffIncludeAntiAliasing` | 将抗锯齿像素计为差异。默认 `false`                                         |
@@ -174,4 +176,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: bb39ea838bd7 -->
+<!-- translated from: 1a4cf034c630 -->

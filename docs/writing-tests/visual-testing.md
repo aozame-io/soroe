@@ -47,6 +47,9 @@ differences is also added to the job summary. Change the folder with `--report` 
   the result. A page that never holds still fails with a note saying so.
 - Anti-aliased pixels (the soft edges of text and shapes, which move with sub-pixel changes) are not
   counted as differences. `diffIncludeAntiAliasing: true` counts them.
+- A color may differ a little (`threshold`, 0.1), because browsers do not blend colors the same way every
+  time. Where a faint change fills an area of 100 pixels or more, such as a button in a slightly wrong
+  brand color, it is a difference anyway. Setting a `threshold` of your own turns this second check off.
 
 ## Settings per story
 
@@ -65,8 +68,8 @@ const meta = {
     visual: {
       // One screenshot per viewport (default 1024×768)
       viewports: [375, { width: 1280, height: 800 }],
-      // Pixel color tolerance, 0 to 1
-      threshold: 0.1,
+      // Let colors differ this much, 0 to 1 (faint changes of whole areas pass too)
+      threshold: 0.2,
       // Allow this many differing pixels (maxDiffPixelRatio for a share)
       maxDiffPixels: 10,
     },
@@ -92,7 +95,7 @@ export const Animated: Story = { parameters: { visual: { disable: true } } };
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | `modes`                   | One screenshot per mode, with its globals (see [Modes](#modes))                               |
 | `viewports`               | One screenshot per viewport: a width, `{ width, height }` or `'375x667'`                      |
-| `threshold`               | Per-pixel color tolerance, 0 (exact) to 1. Default `0.1`                                      |
+| `threshold`               | Per-pixel color tolerance, 0 (exact) to 1. Default `0.1`, stricter for whole areas            |
 | `maxDiffPixels`           | Differing pixels that still pass                                                              |
 | `maxDiffPixelRatio`       | Share of differing pixels that still passes, 0 to 1                                           |
 | `diffIncludeAntiAliasing` | Count anti-aliased pixels as differences. Default `false`                                     |

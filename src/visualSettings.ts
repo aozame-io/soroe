@@ -35,7 +35,10 @@ export type VisualSettings = {
   modes?: Record<string, VisualMode> | undefined;
   /** Extra wait (ms) before the screenshot, after fonts and images are ready. */
   delay?: number | undefined;
-  /** Per-pixel colour tolerance, 0 (exact) … 1. Default 0.1. */
+  /**
+   * Per-pixel colour tolerance, 0 (exact) … 1. Default 0.1, and fainter changes count too where they
+   * fill an area.
+   */
   threshold?: number | undefined;
   /** Count anti-aliased edge pixels as changes. Default false: they are ignored. */
   diffIncludeAntiAliasing?: boolean | undefined;

@@ -125,6 +125,66 @@ describe('compareImages', () => {
     expect(compareImages(solid(1, 1, white), faint, { threshold: 0 }).diffPixels).toBe(1);
   });
 
+  describe('faint changes of an area', () => {
+    const page: [number, number, number, number] = [255, 255, 255, 255];
+    const brand: [number, number, number, number] = [0x5b, 0x5b, 0xd6, 255];
+    /** One channel off: below the default threshold. */
+    const off: [number, number, number, number] = [0x6b, 0x5b, 0xd6, 255];
+    /** A 40×40 page with a square of `size` pixels in `colour`. */
+    const square = (size: number, colour: [number, number, number, number]) =>
+      solid(
+        40,
+        40,
+        page,
+        Object.fromEntries(
+          Array.from({ length: size * size }, (_, i) => [
+            `${String(5 + (i % size))},${String(5 + Math.floor(i / size))}`,
+            colour,
+          ]),
+        ),
+      );
+    const compare = (size: number, options = {}) =>
+      compareImages(square(size, brand), square(size, off), { faintAreas: true, ...options });
+
+    test('count, and are painted, when they fill an area', () => {
+      expect(compare(20, { faintAreas: false })).toMatchObject({ diffPixels: 0, faintPixels: 0 });
+      // 20 × 20 without its border, whose pixels touch another colour
+      const r = compare(20, { diffImage: true });
+      expect(r).toMatchObject({ diffPixels: 324, faintPixels: 324, diffRatio: 324 / 1600 });
+      const at = (x: number, y: number) => [
+        ...(r.diff?.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 3) ?? []),
+      ];
+      expect(at(15, 15)).toEqual([255, 0, 64]);
+      expect(at(5, 5)).not.toEqual([255, 0, 64]);
+    });
+
+    test('do not count for a spot, a gradient, noise or an ignored area', () => {
+      expect(compare(12).diffPixels).toBe(100);
+      expect(compare(11).diffPixels).toBe(0);
+      const ignore = [{ x: 5, y: 5, width: 20, height: 20 }];
+      expect(compare(20, { ignore }).diffPixels).toBe(0);
+      const gradient = (red: number) =>
+        solid(
+          40,
+          40,
+          page,
+          Object.fromEntries(
+            Array.from({ length: 1600 }, (_, i) => [
+              `${String(i % 40)},${String(Math.floor(i / 40))}`,
+              [red + (i % 40), 0x5b, 0xd6, 255] as [number, number, number, number],
+            ]),
+          ),
+        );
+      expect(compareImages(gradient(0x5b), gradient(0x6b), { faintAreas: true }).diffPixels).toBe(
+        0,
+      );
+      const slight = compareImages(square(20, brand), square(20, [0x5f, 0x5b, 0xd6, 255]), {
+        faintAreas: true,
+      });
+      expect(slight.diffPixels).toBe(0);
+    });
+  });
+
   test('transparent pixels count as white', () => {
     const r = compareImages(solid(1, 1, [0, 0, 0, 0]), solid(1, 1, white), { threshold: 0 });
     expect(r.diffPixels).toBe(0);
