@@ -4,6 +4,8 @@ pseudo-states アドオンは、本来はポインターやキーボードの操
 （`:hover`、`:active`、`:focus`、`:focus-visible`、`:focus-within`、`:visited`、`:link`、`:target`）でコンポーネントを表示します。
 状態は、ツールバーで切り替えるか、ストーリーで固定します。
 
+![擬似クラスのメニュー。Hover、Active、Focus visible などが並び、下にすべての状態のボタンの一覧がある](../../../images/ja/pseudo-states.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -59,4 +61,4 @@ parameters のキーは Storybook の pseudo-states アドオンと同じで、`
 （`.btn:hover` は `.btn.pseudo-hover, .pseudo-hover-all .btn` にもなります）。`:not(:hover)` のような否定と、
 Shadow DOM の中のスタイルは書き換えません。
 
-<!-- translated from: b1a363ed10b3 -->
+<!-- translated from: b3551f6cba06 -->

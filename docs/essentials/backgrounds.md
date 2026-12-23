@@ -3,6 +3,8 @@
 The backgrounds tool in the toolbar changes the color behind the story, and draws a grid to check
 alignment. On a docs page it is behind each story. The settings follow Storybook 9's shape.
 
+![A story with the grid on and the Background color menu open, listing Paper, Mint and Night](../images/backgrounds.webp)
+
 This is only a color. For components with a dark mode, use [themes](./themes.md) or the
 [dark mode addon](../addons/bundled/dark-mode.md). Without `options`
 of yours, the menu has a light and a dark gray.

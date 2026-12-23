@@ -3,6 +3,8 @@
 The Actions panel lists calls of the callback args a story receives, such as `onClick` or `onChange`,
 with their arguments. Use it to check that a component reports events when you interact with it.
 
+![The Actions panel after two clicks on a button: one onClick row with a count of 2](../images/actions.webp)
+
 ## Spy args
 
 Give callback args a spy made with `fn()`:

@@ -85,6 +85,8 @@ Markdown で書いた見出しにも id が付きます（Storybook で `rehype-
 
 ## スタイルガイド {#style-guides}
 
+![ドキュメントブロックで作った Foundations のページ。色のパレットが、色ごとの名前と値付きで並んでいる](../../images/ja/doc-blocks.webp)
+
 `<ColorPalette>`、`<IconGallery>`、`<Typeset>` はデザイントークンを示します。ストーリーは要らないので、`<Meta title="…" />`
 だけのページで使えます。
 
@@ -207,4 +209,4 @@ Storybook と同じように働きます。
 `TableOfContents` コンポーネント自体はありません（`parameters.docs.toc` を使ってください）。`unsafeTocbotOptions` は無視します。互換プラグインが無くても、`useOf` は MDX のページで
 動きますが、React コンポーネントはプロジェクトのレンダラーがマウントします。
 
-<!-- translated from: be2f73c24914 -->
+<!-- translated from: ac726bf38e6a -->

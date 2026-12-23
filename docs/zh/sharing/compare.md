@@ -5,6 +5,10 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 在设计评审中，目录可以把每个故事更改前的样子与现在的样子放在一起显示。两边都是真实的故事，而不是图片：你可以点击、输入，也可以
 调整大小。请提供更改前的同一个目录的地址，例如从 main 分支构建的目录：
 
+![用滑块比较的横幅：左侧是更改前，右侧是更改后，上方是视图按钮](../../images/zh/compare.webp)
+
+<video src="../../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="在横幅上拖动滑块，然后切换到“并排”和“差异”的视频"></video>
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -16,6 +20,8 @@ export default defineConfig({
 也可以写成 `compare: 'https://…'`；没有 `title` 时，界面显示“更改前”。之后，每个故事的工具栏中都会出现**比较更改前后**按钮。
 
 ## 三种视图 {#the-three-views}
+
+![并排显示的同一横幅：左侧是更改前，右侧是更改后](../../images/zh/compare-side-by-side.webp)
 
 - **滑块**：两个版本重叠显示。拖动分界线，或让它获得焦点后使用方向键（按住 Shift 步长更大，Home 和 End 移到两端）。点击**更改前**或
   **更改后**，只显示该版本。
@@ -46,6 +52,8 @@ bunx soroe preview -o review
 
 _在 0.1.0-alpha.4 之后新增（[新增内容](../whats-new.md)）。_
 
+![“更改的故事”页面：新故事的小预览，下面是已修改的故事](../../images/zh/review.webp)
+
 `soroe build --review <ref>` 会在目录的 `?path=/review/` 加上一个审查页面，列出分支从该 git ref 分出之后更改的故事。请在 pull request
 中链接到这个页面：
 
@@ -68,4 +76,4 @@ git 需要分支分出位置之前的历史记录。在 GitHub Actions 中，请
 - 无法写入地址的 args（例如函数）在另一个版本中保持其原有的值。
 - 一起滚动需要两边都使用此版本的 Soroe。与旧版本或 Storybook 构建比较时，两边各自滚动。故事内部的滚动区域始终各自滚动。
 
-<!-- translated from: 0c2be18ecaac -->
+<!-- translated from: f0b83944ecd1 -->

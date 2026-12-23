@@ -6,6 +6,10 @@ For a design review, the catalog can show each story as it was before a change n
 Both are the real stories, not pictures: you can click, type and resize them. Give the address of the
 same catalog from before the change, for example the one built from your main branch:
 
+![A banner compared with a slider: the version before on the left, the version after on the right, and the view buttons above](../images/compare.webp)
+
+<video src="../images/compare.mp4" controls muted loop playsinline preload="metadata" aria-label="Dragging the slider across a banner, then switching to Side by side and to Difference"></video>
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -18,6 +22,8 @@ export default defineConfig({
 **Compare before and after** button then appears in the toolbar of every story.
 
 ## The three views
+
+![The same banner side by side: before on the left and after on the right](../images/compare-side-by-side.webp)
 
 - **Slider**: both versions lie on top of each other. Drag the line, or focus it and use the arrow keys
   (Shift for bigger steps, Home and End for the edges). A click on **Before** or **After** shows that
@@ -51,6 +57,8 @@ Upload `review/` to any static host to share it. A relative address starts at th
 ## The stories that changed
 
 _Added after 0.1.0-alpha.4 ([what's new](../whats-new.md))._
+
+![The Changed stories page: small previews of the new stories, and below them the modified ones](../images/review.webp)
 
 `soroe build --review <ref>` adds a review page to the catalog, at `?path=/review/`, with the stories
 that the branch changed since it forked from that git ref. Link to the page from the pull request:

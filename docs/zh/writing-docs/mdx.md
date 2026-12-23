@@ -31,6 +31,8 @@ export default defineConfig({
 
 ## 组件页面 {#a-component-page}
 
+![Button 的 MDX 页面：带徽章的标题、带“显示代码”链接的实时故事、文字和 props 表格](../../images/zh/mdx.webp)
+
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 
@@ -164,4 +166,4 @@ satteri 无法运行其他插件，也无法运行带选项的 `remark-gfm`。�
 - 写明语言的代码块（` ```tsx `）会像 `<Source>` 一样高亮，并带有复制按钮。
 - MDX 页面适用于所有渲染器：页面本身由 Soroe 渲染，其中的故事使用你的渲染器。
 
-<!-- translated from: 3d749c0ca04d -->
+<!-- translated from: 886299932e50 -->

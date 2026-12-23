@@ -399,7 +399,7 @@ depends = ["setup"]
 run = "bun scripts/japaneseDocs.ts"
 
 [tasks."docs:screenshots"]
-description = "README と docs/ の画面（docs/images/*.png）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする）"
+description = "README と docs/ の画面と動画（docs/images/）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする。機能の画面は 3 つの言語で撮る。動画には ffmpeg が要る）。`-- features`・`-- videos`・画像の名前で絞れる"
 depends = ["setup"]
 run = "bun scripts/screenshots.ts"
 

@@ -4,6 +4,8 @@ The tag-badges addon shows [tags](../../writing-stories/tags.md) as badges: next
 sidebar, and in the toolbar for the open story or docs page. It reads the same configuration as the
 community addon `storybook-addon-tag-badges`.
 
+![The sidebar with a Deprecated badge next to the Legacy story of Button](../../images/tag-badges.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

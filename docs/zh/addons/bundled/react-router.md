@@ -84,6 +84,8 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 面板 {#the-panel}
 
+![React Router 面板，显示订单页面的三个事件：loader 被调用、loader 完成和故事渲染](../../../images/zh/react-router.webp)
+
 **React Router** 面板按顺序列出：故事渲染的时刻、每次导航、新匹配到的更深层路由，以及 action 或 loader 的每次调用和结果。标签页标题会显示其数量。
 **清除**按钮清空列表，选择另一个故事时会重新开始记录。无法发送给管理器的值（函数、类的实例）以简化形式显示。
 
@@ -93,4 +95,4 @@ export const Default: StoryObj<typeof meta> = {};
 - `withRouter` 是普通的装饰器，因此在没有 Storybook 包的项目中也能使用。
 - 导航之后，面板中显示的是真实的 URL（`/users/42?tab=about`）。原插件会把 `?` 和 `#` 各重复一次。
 
-<!-- translated from: 9ddc0d180a0b -->
+<!-- translated from: 6bd8e7528769 -->

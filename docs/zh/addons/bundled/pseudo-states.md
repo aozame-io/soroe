@@ -3,6 +3,8 @@
 pseudo-states 插件可以显示组件通常需要鼠标或键盘才能触发的状态：`:hover`、`:active`、`:focus`、`:focus-visible`、`:focus-within`、`:visited`、`:link` 和
 `:target`。可以从工具栏切换，也可以在故事中固定：
 
+![伪类状态菜单，有 Hover、Active、Focus visible 等，下方是各种状态的按钮一览](../../../images/zh/pseudo-states.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -55,4 +57,4 @@ parameters 的键与 Storybook 的 pseudo-states 插件相同：`hover`、`activ
 该插件读取同源的样式表，并在使用这些伪类的每条规则旁边添加基于类名的副本（`.btn:hover` 还会变为 `.btn.pseudo-hover, .pseudo-hover-all .btn`）。
 `:not(:hover)` 这样的否定形式以及 Shadow DOM 中的样式不会被改写。
 
-<!-- translated from: b1a363ed10b3 -->
+<!-- translated from: b3551f6cba06 -->

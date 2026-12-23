@@ -32,6 +32,8 @@ Rust で書かれた MDX コンパイラー `satteri` を、`remark-gfm` 以外�
 
 ## コンポーネントのページ {#a-component-page}
 
+![Button の MDX ページ。バッジ付きの題名、「コードを表示」のリンクが付いた動くストーリー、文章、props の表が並んでいる](../../images/ja/mdx.webp)
+
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
 
@@ -168,4 +170,4 @@ export default defineConfig({
 - 言語を書いたコードブロック（` ```tsx `）は、`<Source>` と同じく色分けされ、コピーのボタンが付きます。
 - MDX のページはどのレンダラーでも使えます。ページ自体は Soroe が描画し、その中のストーリーはプロジェクトのレンダラーが描画します。
 
-<!-- translated from: 3d749c0ca04d -->
+<!-- translated from: 886299932e50 -->

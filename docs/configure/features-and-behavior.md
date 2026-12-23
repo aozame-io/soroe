@@ -31,7 +31,7 @@ addons.setConfig({
 | `showNav`, `showPanel`, `showToolbar` | Initial visibility. A choice the user made in the UI wins                              |
 | `enableShortcuts`                     | `false` turns keyboard shortcuts off                                                   |
 | `selectedPanel`                       | Panel selected at start, by id                                                         |
-| `toolbar.<id>.hidden`                 | Hides a toolbar tool                                                                   |
+| `toolbar.<id>.hidden`                 | Hides a toolbar tool. `renderTime` is hidden until you set `false` (below)             |
 | `sidebar`                             | `showRoots`, `collapsedRoots`, `renderLabel` ([Sidebar & URLs](./sidebar-and-urls.md)) |
 | `theme`                               | The UI theme ([Theming](./theming.md))                                                 |
 | `locale`                              | Language of the UI: `'en'`, `'ja'` or `'zh-CN'` (below)                                |
@@ -41,7 +41,21 @@ Toolbar ids: `sidebar`, `compare`, `remount`, `zoom`, `storybook/background`, `s
 `storybook/viewport`, `storybook/measure-addon/tool`, `soroe/color-picker/tool`, `fullscreen`, `eject`, `copy`, `addons`,
 `renderTime`, `global:<name>` for a menu of your own [globals](../essentials/toolbars-and-globals.md), and those of addons.
 
+## Render time
+
+The toolbar can show how long the story took to render, in milliseconds. It is off until you turn it on:
+
+```ts file=.soroe/manager.ts project=render-time
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ toolbar: { renderTime: { hidden: false } } });
+```
+
+On a docs page the number is the time of the whole page with its stories. The time to load the code is not included.
+
 ## Language
+
+![The gear menu of the sidebar: About, Keyboard shortcuts, Language, Theme and the layout toggles](../images/settings-menu.webp)
 
 The catalog UI is available in English, Japanese and Simplified Chinese. The first of these that applies
 is used:

@@ -44,7 +44,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   clear();
-  registry.setConfig({ toolbar: {} });
+  registry.setConfig({ toolbar: { renderTime: {} } });
   globals.length = 0;
 });
 
@@ -55,6 +55,10 @@ const NO_PANEL = 'Toggle addons panel';
 test('a docs page has the same tools; the panel is disabled', () => {
   bar();
   expect(names()).toEqual(['Toggle sidebar', ...ALWAYS, 'Open in editor', 'Toggle addons panel']);
+  // The render time is there only when the project asks for it
+  expect(all('[title^="Render time"]')).toEqual([]);
+  registry.setConfig({ toolbar: { renderTime: { hidden: false } } });
+  bar();
   expect(one('[title="Render time"]').textContent).toBe('12 ms');
   state.viewMode = 'docs';
   bar();
@@ -78,6 +82,7 @@ test('a docs page brings its render time; one that was left does not', async () 
     const shown = { ...app, renderToolbar: bar };
     handlePreviewMessage(shown, { type: 'docsRendered', id, ms }, () => undefined);
   };
+  registry.setConfig({ toolbar: { renderTime: { hidden: false } } });
   rendered(docs.id, 34);
   expect(one('[title="Render time of the whole page"]').textContent).toBe('34 ms');
   rendered('other--docs', 56);

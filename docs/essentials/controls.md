@@ -6,6 +6,8 @@ without writing a story for each.
 
 ![The Controls panel of a Button story, with a text input for the label, radio buttons for the variant and a select for the size](../images/controls.png)
 
+<video src="../images/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="Typing a new label and choosing other variants in the Controls panel: the button changes at once"></video>
+
 ## Inferred controls
 
 Each arg gets a control based on its value:
@@ -34,6 +36,8 @@ of an object or array adds an entry, the bin button removes one, and the pencil 
 whole value as JSON text and back.
 
 ## Choosing controls with argTypes
+
+![The Controls panel of a banner at the right: a text field, a slider, checkboxes, an object editor, a color field with swatches, radio buttons, a switch and a date field, in three groups](../images/controls-kinds.webp)
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -124,6 +128,8 @@ export const Default: StoryObj<typeof meta> = {};
 To hide one control, use `argTypes.<name>.control: false` or `table: { disable: true }`.
 
 ## Saving changes to the story file
+
+![After a change in the Controls panel, a bar at the bottom offers Update story, Create new story and Reset](../images/save-story.webp)
 
 In `soroe dev`, a bar appears at the bottom of the panel once a value differs from the story's args:
 

@@ -3,6 +3,8 @@
 Plain Markdown files become docs pages too, with no compiler to install. They are rendered with Bun's
 built-in Markdown parser (GitHub-flavored, raw HTML filtered like on GitHub).
 
+![A changelog written as a plain Markdown file, shown as a page of the catalog with headings, lists and a table](../images/markdown.webp)
+
 Two patterns are picked up by default:
 
 - `src/**/*.docs.md`, typically next to a component;

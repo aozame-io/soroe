@@ -6,6 +6,8 @@
 
 ## 侧边栏 {#sidebar}
 
+![只显示新增和已修改故事的侧边栏：QuantityPicker 带有加号，StatCard 的故事带有圆点](../../images/zh/changed-stories.webp)
+
 侧边栏列出所有组件及其故事，按标题中的斜杠分组（`Components/Forms/TextField`）。最上层的分组可以显示为区域标题（“根”），也可以显示为文件夹，参见
 [侧边栏与 URL](../configure/sidebar-and-urls.md)。
 
@@ -21,6 +23,10 @@
 - 标题旁边的齿轮菜单可以打开**关于**页面、**键盘快捷键**页面、界面和组件的[**语言**](../configure/features-and-behavior.md#language)与[**主题**](../configure/features-and-behavior.md#theme)，以及切换布局。
 
 ## 在文档和说明中搜索 {#search-in-docs-and-descriptions}
+
+![输入“roast”后的侧边栏：在文档页面中找到两条结果，并在上下文中标出该词](../../images/zh/search.webp)
+
+<video src="../../images/search.mp4" controls muted loop playsinline preload="metadata" aria-label="在搜索框中输入“roast”并打开一条结果的视频：文档页面在对应位置打开，并标出该词"></video>
 
 0.0.3 之后新增。在名称匹配的故事下方，会列出在以下内容中找到的结果：
 
@@ -40,6 +46,8 @@
 ## 并排查看组件 {#see-components-side-by-side}
 
 _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
+
+![网格页面：所有组件的小预览按侧边栏的分组排列，顶部有大小按钮](../../images/zh/grid.webp)
 
 点击目录名称旁边的网格按钮，会打开一个列出所有组件的页面，每个组件都用它的第一个故事实际渲染。点击其中一个会打开对应的故事，浏览器的后退按钮会带你回到原来的位置。
 
@@ -72,7 +80,7 @@ _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 - 无障碍视觉模拟器
 - [标尺和 Measure](../essentials/measure-and-outline.md) 工具，以及[颜色拾取器](../essentials/color-picker.md)
 - 来自 [globals](../essentials/toolbars-and-globals.md) 的工具栏菜单，例如主题或区域设置
-- 右侧：以毫秒显示的渲染时间。在文档页面中，是包括其中所有故事在内的整个页面的时间。不含加载代码的时间
+- 右侧：以毫秒显示的[渲染时间](../configure/features-and-behavior.md#render-time)，仅在目录的设置中开启后显示
 - 同样在右侧：重新加载故事（重新挂载）、全屏、在新标签页中打开画布、复制故事链接；在开发服务器上，还有在编辑器中打开故事文件的按钮
 
 放不下的工具会收进末尾的 **…** 按钮，较少使用的先收进去，因此工具栏不会横向滚动。其中有工具处于开启状态时，按钮会高亮显示。如果工具栏还能切换主题，背景和网格始终在这个按钮里。这种排列方式以及文档页上的同一个工具栏，是在 0.1.0-alpha.4 之后新增的（[更新内容](../whats-new.md)）。
@@ -100,6 +108,8 @@ _0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 
 _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
+![在手机上打开的目录：故事占满屏幕，底部的栏可以打开侧边栏和插件面板](../../images/zh/mobile.webp)
+
 在手机等宽度不超过 760 像素的窗口中，侧边栏和插件面板一开始是关闭的，这样可以先看到故事。屏幕底部的栏会显示当前故事的名称：
 
 - 点击名称可打开侧边栏。选择故事、点击侧边栏以外的区域或点击关闭按钮后，它会关闭。
@@ -115,6 +125,8 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 在开发服务器中，侧边栏各行的 ⋯ 按钮会打开一个菜单：在编辑器中打开文件、复制故事名称，以及展开或折叠某个区域中的所有内容。还可以运行该行故事的测试。
 
 ## 键盘快捷键 {#keyboard-shortcuts}
+
+![键盘快捷键页面，每个命令都有一个输入框](../../images/zh/shortcuts.webp)
 
 默认设置与 Storybook 相同。在 macOS 上使用 ⌥ 和 ⌘，在其他系统上使用 Alt 和 Ctrl。
 
@@ -142,4 +154,4 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 目录跟随操作系统的浅色或深色设置。要配合自己的品牌或固定使用一种配色，参见[界面主题](../configure/theming.md)。
 
-<!-- translated from: 19ea745b2bf5 -->
+<!-- translated from: 50a5b609e4af -->

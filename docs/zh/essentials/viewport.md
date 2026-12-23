@@ -2,6 +2,10 @@
 
 viewport 工具以设备尺寸，或以你拖动、输入的任意尺寸显示故事，以便检查响应式布局。设置的格式与 Storybook 相同。
 
+![以 390 像素宽度显示的商店页面，上方是尺寸以及旋转和设备边框按钮](../../images/zh/viewport.webp)
+
+<video src="../../images/viewport.mp4" controls muted loop playsinline preload="metadata" aria-label="在视口菜单中选择 Phone、打开设备边框并旋转的视频"></video>
+
 默认菜单提供小屏手机（320×568）、大屏手机（414×896）、平板（834×1112）和桌面（1280×1024），下面还有[真实设备](#device-lists)。用 `parameters.viewport.options` 可以替换该列表：
 
 ```tsx file=.soroe/preview.tsx
@@ -62,6 +66,8 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
+![同一页面显示在手机边框内，边框按钮旁有角度菜单](../../images/zh/device-frame.webp)
+
 点击画布上方的**设备边框**按钮，故事周围会画出一个设备：手机、平板、笔记本电脑或显示器，取决于当前视口。旋转视口时，手机和平板的边框也会一起旋转。
 
 - 故事的视口尺寸不变，因此断点和媒体查询的结果与没有边框时相同。画布放不下时，只是把设备缩小显示。
@@ -85,6 +91,8 @@ _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
 
 ## 设备列表 {#device-lists}
 
+![视口菜单：Phone、Tablet 和 Desktop，下面是带尺寸的 iPhone 列表](../../images/zh/viewport-menu.webp)
+
 `@soroe/soroe/viewport` 导出以下列表：
 
 - `DEVICE_VIEWPORTS`：默认菜单中的真实设备，从 iPhone 18 Pro、Pixel 11 到 iPad、折叠屏、MacBook 和显示器。_0.0.3 之后新增。_
@@ -105,4 +113,4 @@ const preview: Preview = {
 export default preview;
 ```
 
-<!-- translated from: 9d56b86b1a91 -->
+<!-- translated from: f7d564af8f6a -->

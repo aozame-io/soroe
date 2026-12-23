@@ -5,6 +5,10 @@ _Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
 The draw addon is for a review in a call, where one person shares their screen. Point at a story or a docs
 page with a laser pointer, draw on it, and write next to it.
 
+![A figure on a card circled in red with the pen, under the bar of drawing tools, colors and line widths](../../images/draw.webp)
+
+<video src="../../images/draw.mp4" controls muted loop playsinline preload="metadata" aria-label="Circling a figure with the pen, then pointing at it with an arrow"></video>
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

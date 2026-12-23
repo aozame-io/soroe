@@ -3,6 +3,8 @@
 globals 是应用于所有故事而不是单个故事的值：主题、区域设置、密度等。请在预览文件中用 `globalTypes` 定义，其中带有 `toolbar` 的会在工具栏中显示菜单。故事从
 `context.globals` 读取当前值，通常是在装饰器中读取。
 
+![项目自己添加的工具栏菜单 Density，打开后有 Comfortable 和 Compact](../../images/zh/toolbar-globals.webp)
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 
@@ -58,4 +60,4 @@ export const Compact: StoryObj<typeof meta> = { globals: { density: 'compact' } 
 
 内置工具也使用 globals：`backgrounds`、`viewport`、`measureEnabled`、`outline` 和 `vision`；插件会添加自己的值，例如 i18n 插件的 `locale`。
 
-<!-- translated from: 4c2766184730 -->
+<!-- translated from: 32449e4bc0f5 -->

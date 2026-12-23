@@ -56,6 +56,7 @@ Changed:
 - [Lit](./get-started/frameworks/lit.md): a template is drawn inside `<div id="root-inner">`, as in Storybook
 - The package has about 320 files less: type declarations that your code never reads are no longer in it
 - With `vite-plugin-dts` in the Vite config, a build no longer type-checks the whole project
+- The toolbar shows the [render time](./configure/features-and-behavior.md#render-time) only when the catalog turns it on
 
 Fixed:
 

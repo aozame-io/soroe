@@ -3,6 +3,8 @@
 design アドオンはストーリーの隣にデザインを表示する**デザイン**パネルを追加します。Figma のフレーム、画像、
 iframe で開く任意のページ、ただのリンクを表示できます。
 
+![ボタンのストーリーの下のデザインパネル。寸法の入ったボタンの仕様図と、ストーリーに重ねるチェックボックスがある](../../../images/ja/design.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -72,4 +74,4 @@ Figma の埋め込みやほかのページには、それぞれの拡大率と�
 **`figspec` のトークンはビルドしたカタログの JavaScript に含まれます。** ほかの人が開けるカタログでは、
 期限のある読み取り専用のトークンか、`figma` タイプを使ってください。
 
-<!-- translated from: dd5a24078e2e -->
+<!-- translated from: 592335078fff -->

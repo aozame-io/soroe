@@ -2,6 +2,8 @@
 
 design 插件会添加**设计**面板，在故事旁边显示设计稿：Figma 画框、图片、iframe 中的任意页面，或普通链接。
 
+![按钮故事下方的设计面板：带尺寸的按钮规格图，以及将其叠加到故事上的复选框](../../../images/zh/design.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -66,4 +68,4 @@ Figma 嵌入和其他页面有各自的缩放和滚动位置，因此不能叠�
 
 **`figspec` 的令牌会包含在构建后的目录的 JavaScript 中**。如果目录可以被他人打开，请使用会过期的只读令牌，或使用 `figma` 类型。
 
-<!-- translated from: dd5a24078e2e -->
+<!-- translated from: 592335078fff -->

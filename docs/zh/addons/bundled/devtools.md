@@ -13,6 +13,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## 检查元素（Inspect） {#inspect}
 
+![正在检查商品卡片：指针下的元素被标出，方框中列出其尺寸、字体、颜色和 CSS 变量](../../../images/zh/inspect.webp)
+
 按下工具栏中的**检查**按钮（快捷键 `I`），再将鼠标悬停在元素上。除了尺寸以及外边距、边框和内边距，还会显示：
 
 - 字体、文字颜色和背景颜色；
@@ -23,6 +25,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 另一个就会关闭。
 
 ## 呈现环境（Rendering） {#rendering}
+
+![呈现环境菜单：减少动态效果、提高对比度、打印样式、配色方案、动画速度、浏览器缩放和文字大小](../../../images/zh/rendering.webp)
 
 **呈现环境**菜单在其他条件下显示故事：
 
@@ -122,6 +126,8 @@ export const Primary: Story = {};
 
 ## 控制台（Console） {#console}
 
+![控制台面板，显示故事输出的一条 info 消息和一条警告](../../../images/zh/console.webp)
+
 **控制台**面板列出当前故事用 `console.log()`、`info()`、`warn()`、`error()` 和 `debug()` 写入的内容，以及未被捕获的错误。它保留最近的 200 条
 消息，并在每个故事开始时清空。消息仍会输出到浏览器的控制台，但来源会显示为该插件。
 
@@ -129,4 +135,4 @@ export const Primary: Story = {};
 
 `parameters: { devtools: { disable: true } }` 隐藏这两个工具和面板。
 
-<!-- translated from: f739fd32c3da -->
+<!-- translated from: 4d4901c54c02 -->

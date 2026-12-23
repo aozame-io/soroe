@@ -5,6 +5,8 @@ _Added after 0.1.0-alpha.5 ([what's new](../../whats-new.md))._
 The pin notes addon is for looking through a design: point at an element in a story, write what should
 change, and copy all notes as Markdown for a pull request, an issue or an AI agent.
 
+![A numbered pin on a card in the canvas, and the Notes panel with the note, the element it is on and a Copy as Markdown button](../../images/pin-notes.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 

@@ -136,6 +136,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
     e.preventDefault();
     e.stopPropagation();
   };
+  const onBlur = (): void => close();
   close = () => {
     const hadFocus = menu.contains(document.activeElement);
     menu.remove();
@@ -143,6 +144,7 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
     button.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onKey, true);
+    globalThis.removeEventListener('blur', onBlur);
     close = () => undefined;
     if (hadFocus) back.focus();
   };
@@ -152,6 +154,8 @@ function open(app: App, n: TreeNode, isRoot: boolean, button: HTMLElement, by: O
     scope === undefined ? [] : [onTestState(draw), fullStatusStore.onAllStatusChange(draw)];
   document.addEventListener('pointerdown', onPointer, true);
   document.addEventListener('keydown', onKey, true);
+  // A press in the canvas is an event of its document, not of this one: the window loses the focus
+  globalThis.addEventListener('blur', onBlur);
   button.setAttribute('aria-expanded', 'true');
   document.body.append(menu);
   // Under the button (above it at the bottom of the window), right edges aligned where they fit

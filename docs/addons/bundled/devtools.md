@@ -14,6 +14,8 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/devtools'] });
 
 ## Inspect
 
+![Inspect on a product card: the element under the pointer is marked, and a box lists its size, font, colors and CSS variables](../../images/inspect.webp)
+
 Press the **Inspect** button (shortcut `I`) and hover an element. Next to its size and its margin,
 border and padding, you see:
 
@@ -27,6 +29,8 @@ It is the `inspect` global. Inspect and [Measure](../../essentials/measure-and-o
 one on turns the other off.
 
 ## Rendering
+
+![The Rendering menu: Reduced motion, More contrast, Print styles, Color scheme, Animation speed, Browser zoom and Text size](../../images/rendering.webp)
 
 The **Rendering** menu shows the story under other conditions:
 
@@ -128,6 +132,8 @@ Slowing down the CPU or the network needs DevTools itself. For slow responses, u
 [MSW handler](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md).
 
 ## Console
+
+![The Console panel with an info message and a warning that the story logged](../../images/console.webp)
 
 The **Console** panel lists what the current story writes with `console.log()`, `info()`, `warn()`,
 `error()` and `debug()`, and errors nothing caught. It keeps the last 200 messages and starts empty for

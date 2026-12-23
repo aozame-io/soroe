@@ -3,6 +3,8 @@
 组合功能可以在你的目录中显示其他目录：它们的故事显示在你的侧边栏中专属的标题下，可以搜索，并在你的画布中打开。你可以借此把设计
 系统和使用它的应用放在一起浏览，或在一处查看多个团队的目录。它支持其他 Soroe 构建，以及 Storybook 构建（第 6 版及以后）。
 
+![从 React 展示目录的侧边栏打开的 Vue 目录故事；面板说明它来自哪个目录，并提供在该目录中打开的链接](../../images/zh/composition.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -65,4 +67,4 @@ export default defineConfig({
 });
 ```
 
-<!-- translated from: c3b4fefd5a35 -->
+<!-- translated from: fc2ccc4216ba -->

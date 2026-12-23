@@ -5,6 +5,8 @@
 
 ![Button のストーリーのコントロールパネル。ラベルのテキスト入力、variant のラジオボタン、size のセレクトがある](../../images/controls.png)
 
+<video src="../../images/controls.mp4" controls muted loop playsinline preload="metadata" aria-label="コントロールパネルでラベルを書き換え、variant を選び直す動画。ボタンがすぐに変わる"></video>
+
 ## 推定されるコントロール {#inferred-controls}
 
 コントロールは arg の値から決まります。
@@ -31,6 +33,8 @@ Storybook と同じく、Soroe は meta の `component` の props も読みま�
 ごみ箱のボタンは項目を消します。鉛筆のボタンを押すと、値の全体を JSON の文字で編集する表示に切り替わります（もう一度押すと戻ります）。
 
 ## argTypes でコントロールを選ぶ {#choosing-controls-with-argtypes}
+
+![右側に置いたバナーのコントロールパネル。テキスト、スライダー、チェックボックス、オブジェクト、色見本付きの色、ラジオボタン、スイッチ、日時の入力欄が 3 つのグループに並んでいる](../../images/ja/controls-kinds.webp)
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -118,6 +122,8 @@ export const Default: StoryObj<typeof meta> = {};
 
 ## 変更をストーリーファイルに保存する {#saving-changes-to-the-story-file}
 
+![コントロールパネルで値を変えると、下のバーに「ストーリーを更新」「新しいストーリーを作成」「リセット」が出る](../../images/ja/save-story.webp)
+
 `soroe dev` では、値がストーリーの args と違う状態になると、パネルの下にバーが出ます。
 
 - **ストーリーを更新**は変更した値を、ファイルにあるそのストーリーの `args` に書きます。
@@ -135,4 +141,4 @@ export const Default: StoryObj<typeof meta> = {};
 バーを隠すには、ストーリーかコンポーネント（カタログ全体で隠すならプレビューファイル）で
 `parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログにはバーは出ません。
 
-<!-- translated from: 3ac70b5e7bc1 -->
+<!-- translated from: 87aab25d927b -->

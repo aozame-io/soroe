@@ -5,6 +5,10 @@
 - **Measure**（快捷键 `M`）：将鼠标悬停在画布中的元素上，会显示其尺寸，并用颜色标出外边距、边框和内边距，还可以使用画布边缘的[标尺](#rulers)。对应 globals 中的 `measureEnabled`。
 - **Outline**：在每个元素周围绘制边框，以便查看它们如何嵌套和对齐。对应 globals 中的 `outline`。
 
+![在表格上测量：顶部和左侧显示标尺，标签显示指针下徽章的尺寸、margin 和 padding](../../images/zh/measure.webp)
+
+![在同一表格上显示轮廓：每个元素都有细边框](../../images/zh/outline.webp)
+
 如果还要查看字体、颜色、对比度和 CSS 变量，请添加 [DevTools 插件](../addons/bundled/devtools.md)。
 
 ## 标尺 {#rulers}
@@ -40,4 +44,4 @@ export const Outlined: StoryObj<typeof meta> = { globals: { outline: true } };
 
 用 `features: { measure: false, outline: false }` 关闭它们。
 
-<!-- translated from: 45393d2c03fc -->
+<!-- translated from: 678817185673 -->

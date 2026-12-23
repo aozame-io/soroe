@@ -85,6 +85,8 @@ punctuation removed, spaces turned into `-`, and `-1`, `-2`… when a heading re
 
 ## Style guides
 
+![A Foundations page made with doc blocks: color palettes with the name and value of each color](../images/doc-blocks.webp)
+
 `<ColorPalette>`, `<IconGallery>` and `<Typeset>` document design tokens. They need no stories, so a
 page with only `<Meta title="…" />` can use them.
 

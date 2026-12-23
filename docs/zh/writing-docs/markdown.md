@@ -3,6 +3,8 @@
 普通的 Markdown 文件也会成为文档页，无需安装编译器。它们由 Bun 内置的 Markdown 解析器渲染（GitHub 风格，并像 GitHub 一样过滤原始
 HTML）。
 
+![用普通 Markdown 文件编写的更新日志，作为目录中的页面显示，包含标题、列表和表格](../../images/zh/markdown.webp)
+
 默认匹配两种路径：
 
 - `src/**/*.docs.md`，通常放在组件旁边
@@ -27,4 +29,4 @@ export default defineConfig({
 
 Markdown 页面不能渲染故事或组件，这种情况请使用 [MDX](./mdx.md)。
 
-<!-- translated from: a03645523a81 -->
+<!-- translated from: 02aeb7696a7f -->

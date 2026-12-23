@@ -4,6 +4,8 @@ globals は、1 つのストーリーではなくすべてのストーリーに�
 プレビューファイルの `globalTypes` で定義し、`toolbar` を付けたものはツールバーにメニューが出ます。ストーリーは、主に
 デコレーターの中で、`context.globals` から現在の値を読みます。
 
+![プロジェクトが足したツールバーのメニュー「Density」。Comfortable と Compact が並んでいる](../../images/ja/toolbar-globals.webp)
+
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
 
@@ -64,4 +66,4 @@ export const Compact: StoryObj<typeof meta> = { globals: { density: 'compact' } 
 組み込みのツールも globals（`backgrounds`、`viewport`、`measureEnabled`、`outline`、`vision`）を使います。アドオンも、
 i18n アドオンの `locale` のように、独自の globals を追加します。
 
-<!-- translated from: 4c2766184730 -->
+<!-- translated from: 32449e4bc0f5 -->

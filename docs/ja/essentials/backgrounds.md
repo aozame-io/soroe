@@ -3,6 +3,8 @@
 ツールバーの Backgrounds ツールはストーリーの背景色を変えます。位置の揃いを確かめるためのグリッドも出せます。設定の形は
 Storybook 9 と同じです。ドキュメントページでは、それぞれのストーリーの背景に適用されます。
 
+![グリッドを表示したストーリーと、開いた背景色のメニュー。Paper、Mint、Night が並んでいる](../../images/ja/backgrounds.webp)
+
 変わるのは背景の色だけです。コンポーネントにダークモードがあるなら、[テーマ](./themes.md)か[ダークモードのアドオン](../addons/bundled/dark-mode.md)を使ってください。自分の
 `options` が無いときは、明るい灰色と濃い灰色から選べます。
 
@@ -66,4 +68,4 @@ export const NoBackgroundTool: Story = {
 | `backgrounds.grid.disable`            | グリッドの切り替えを消す                                                                               |
 | `backgrounds.disable`                 | そのストーリーでツールを消す                                                                           |
 
-<!-- translated from: 611e72bda927 -->
+<!-- translated from: f1066569a8d5 -->

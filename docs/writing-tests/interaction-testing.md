@@ -39,6 +39,10 @@ export const Submits: Story = {
 
 ## Debugging in the catalog
 
+<video src="../images/interactions.mp4" controls muted loop playsinline preload="metadata" aria-label="Running the test of a checkout page again: the form is filled in step by step while the steps appear in the Interactions panel"></video>
+
+![The Interactions panel of a failing test: the step that failed is red, with the expected and the received value below it](../images/failing-test.webp)
+
 The **Interactions** panel lists every query, user event and assertion with its arguments, nested
 under `step()` labels. Failed assertions are shown with the expected and received values. Use the
 buttons to rewind to the start, step back, step forward or run to the end; clicking a row rewinds to

@@ -3,6 +3,8 @@
 RTL 插件在工具栏中添加一个按钮，用于在从左到右和从右到左之间切换故事。它的功能与社区插件 `storybook-addon-rtl` 相同，使用相同的 global；
 在 `addons` 中写那个名称也会加载本插件。
 
+![以阿拉伯语显示、从右到左排列的商店页面](../../../images/zh/rtl.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -36,4 +38,4 @@ export const RightToLeft: StoryObj<typeof meta> = { globals: { addonRtl: 'rtl' }
 
 如果组件也会随语言变化，请改用 [i18n 插件](./i18n.md)：它的“区域设置”菜单会在 `<html>` 上设置 `lang` 和 `dir`。
 
-<!-- translated from: 7d0ff79c5a39 -->
+<!-- translated from: 236d77cef376 -->

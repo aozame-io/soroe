@@ -49,6 +49,7 @@ export type ManagerConfig = {
   /**
    * Hide toolbar items by id: core `zoom`, `remount`, `fullscreen`, `eject`, `copy`, and addon
    * tools (`storybook/background`, `storybook/viewport`, `storybook/outline`, …).
+   * `renderTime` is the other way round: hidden unless `hidden` is `false`.
    */
   toolbar?: Record<string, { hidden?: boolean }> | undefined;
   /** Sidebar width, panel height (bottom) and width (right), in px. */

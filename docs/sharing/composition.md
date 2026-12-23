@@ -5,6 +5,8 @@ their own, are searchable, and open in your canvas. Use it to browse a design sy
 that uses it, or several teams' catalogs in one place. It works with other Soroe builds and with
 Storybook builds (version 6 or later).
 
+![A story of the Vue catalog open from the sidebar of the React showcase; the panel says which catalog it comes from, with a link to open it there](../images/composition.webp)
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
