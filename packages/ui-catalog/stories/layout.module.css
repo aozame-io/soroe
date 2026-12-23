@@ -25,3 +25,8 @@
   position: relative;
   min-height: 160px;
 }
+
+/* No button holds it here, so it starts at the top of its room and not below it, where it was cut off */
+.menu > :first-child {
+  top: 0;
+}

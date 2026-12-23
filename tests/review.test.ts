@@ -184,11 +184,47 @@ Above these three lines, first answer the user's request, such as what you chang
     expect(bad.code).toBe(1);
     expect(bad.out).toStartWith('Invalid arguments for `bunx soroe tools review create`:');
     expect(bad.out).toContain('`description`: required');
-    const res = await fetch(`${origin}/__soroe/review`, { method: 'POST', body: '{' });
+    const json = { 'content-type': 'application/json' };
+    const res = await fetch(`${origin}/__soroe/review`, {
+      method: 'POST',
+      headers: json,
+      body: '{',
+    });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ problems: ['- the review must be an object'] });
     expect(await status(`${origin}/__soroe/review`, 'PUT')).toBe(405);
     expect(await status(`${origin}/__soroe/review/nope`, 'POST')).toBe(404);
+  });
+
+  test('a website cannot publish, take or dismiss a review', async () => {
+    const before = await state();
+    const post = async (
+      path: string,
+      headers: Record<string, string>,
+      body?: string,
+    ): Promise<number> => {
+      const res = await fetch(`${origin}/__soroe/review${path}`, {
+        method: 'POST',
+        headers,
+        body: body ?? null,
+      });
+      return res.status;
+    };
+    const text = JSON.stringify({
+      title: 't',
+      description: 'd',
+      collections: [],
+      changedFiles: [],
+    });
+    // a form of another site: it cannot send JSON, and it says where it comes from
+    expect(await post('', { 'content-type': 'text/plain' }, text)).toBe(403);
+    expect(
+      await post('', { 'content-type': 'application/json', origin: 'https://evil.example' }, text),
+    ).toBe(403);
+    expect(await post('/accept', { origin: 'https://evil.example' })).toBe(403);
+    expect(await post('/dismiss', { origin: 'https://evil.example' })).toBe(403);
+    expect(await post('/dismiss', { origin: 'null' })).toBe(403);
+    expect(await state()).toEqual(before);
   });
 
   test('a file change marks the review stale; dismissing clears it', async () => {

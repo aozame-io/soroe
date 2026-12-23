@@ -29,7 +29,7 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | 同上                                                                              |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | 同上，另有 `path`（字符串），用于同时保存 PNG                                     |
 
-`inspect-screenshot` 除文本外，还以 MCP 图像内容的形式返回图片。
+`inspect-screenshot` 除文本外，还以 MCP 图像内容的形式返回图片。它的 `path` 必须是项目内的 `.png` 文件。
 
 `stories-preview` 和 `review-create` 的链接指向代理访问 `/mcp` 时所用的地址。
 
@@ -118,4 +118,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 **尚未支持**：面向 Cloudflare 以外托管服务的函数（请在那里把目录的地址传给 `soroe mcp`，或把[清单](./manifests.md)提供给 `@storybook/mcp`）、已构建目录所组合的
 目录（`refs`），以及登录需要身份验证的组合目录。对于最后一种，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 975c69d68c14 -->
+<!-- translated from: 8de9eeed00e4 -->
