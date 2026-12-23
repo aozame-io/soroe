@@ -106,6 +106,47 @@ describe('sizes of a theme', () => {
     expect(vars).toEqual({ '--soroe-radius-s': '0px', '--soroe-radius-full': '0px' });
   });
 
+  test('icons: the style, the corners and the line of a theme, and nothing for a theme without them', () => {
+    expect(themeSizeVars(create({ base: 'light' }))).toEqual({});
+    expect(themeSizeVars(create({ base: 'light', iconStyle: 'solid' }))).toEqual({
+      '--soroe-icon-solid': '1',
+      '--soroe-icon-tone': '0',
+    });
+    expect(
+      themeSizeVars(
+        create({ base: 'dark', iconStyle: 'duotone', iconCorners: 'sharp', iconStroke: 1.6 }),
+      ),
+    ).toEqual({
+      '--soroe-icon-solid': '0',
+      '--soroe-icon-tone': '0.2',
+      '--soroe-icon-cap': 'square',
+      '--soroe-icon-join': 'miter',
+      '--soroe-icon-stroke': '1.6',
+    });
+    expect(
+      themeSizeVars(create({ base: 'light', iconStyle: 'line', iconCorners: 'round' })),
+    ).toEqual({
+      '--soroe-icon-solid': '0',
+      '--soroe-icon-tone': '0',
+      '--soroe-icon-cap': 'round',
+      '--soroe-icon-join': 'round',
+    });
+  });
+
+  test('toTheme keeps the words it knows for the icons, and drops others', () => {
+    const t = toTheme({
+      base: 'light',
+      iconStyle: 'solid',
+      iconCorners: 'pointy',
+      iconStroke: '2',
+    });
+    expect([t?.iconStyle, t?.iconCorners, t?.iconStroke]).toEqual(['solid', undefined, undefined]);
+    expect(toTheme({ base: 'dark', iconStyle: 'filled', iconStroke: 1.8 })).toMatchObject({
+      iconStroke: 1.8,
+    });
+    expect(toTheme({ base: 'dark', iconStyle: 'filled' })?.iconStyle).toBeUndefined();
+  });
+
   test('toTheme keeps sizes that are numbers, and drops negative ones', () => {
     const t = toTheme({ base: 'light', fontSize: 16, spacing: '5', controlHeight: -1 });
     expect([t?.fontSize, t?.spacing, t?.controlHeight]).toEqual([16, undefined, undefined]);

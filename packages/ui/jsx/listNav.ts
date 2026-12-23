@@ -19,7 +19,7 @@ export type ListItem = {
  * `resume` and `résumé`, `strasse` and `Straße`, ひらがな and カタカナ. The marks of other scripts
  * stay, where they make another letter: が is not か.
  */
-const plain = (text: string): string =>
+export const plain = (text: string): string =>
   text
     .normalize('NFKD')
     .toLowerCase()

@@ -26,7 +26,7 @@ test('imports only its own files and the drawings of the icons, and keeps nothin
     [
       ...[...text.matchAll(/from '(?<spec>[^']+)'/gu)]
         .map((m) => m.groups?.['spec'] ?? '')
-        .filter((spec) => !/^(?:\.\/[\w.]+|#icons\/drawings)$/u.test(spec)),
+        .filter((spec) => !/^(?:\.\/[\w.]+|#icons\/drawings(?:\/solid)?)$/u.test(spec)),
       ...(bare(text).match(/\b(?:localStorage|sessionStorage|fetch)\b/gu) ?? []),
     ].map((found) => `${file}: ${found}`),
   );

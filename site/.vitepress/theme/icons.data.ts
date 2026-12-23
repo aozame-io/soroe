@@ -5,6 +5,6 @@ declare const data: ListedIcon[];
 export { data };
 
 export default {
-  watch: ['../../../packages/icons/src/{icons,drawings}.ts'],
+  watch: ['../../../packages/icons/src/{icons,drawings,drawings.solid}.ts'],
   load: listIcons,
 };

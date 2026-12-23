@@ -256,8 +256,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '打つ部分ごとの名前。省くと、その言語でのブラウザーの言葉になります。',
   "The names of the two fields: `['From', 'To']`.": "2 つの欄の名前。例: `['From', 'To']`",
   'The first one names the row.': '最初の列が、行の名前になります。',
-  'Already in their order: sorting is up to you, or to your server.':
-    '並べ終わった行。並べ替えは、アプリかサーバーがします。',
+  'The table sorts and filters them by the `value` of a column. For a column without one they are shown as given: sorting and filtering it is up to you, or to your server.':
+    '表が、列の `value` で並べ替えて絞り込みます。`value` の無い列については渡したとおりに表示するので、並べ替えと絞り込みはアプリかサーバーがします。',
+  'Left out, the table keeps the order the user asks for. `null`: none, and you keep it.':
+    '省くと、使う人が求めた並び順を表が覚えます。`null` は並び順なしで、並び順はアプリが持ちます。',
+  'The order at first, while the table keeps it.': '表が並び順を覚えるときの、最初の並び順。',
+  'Left out, the table keeps what the user filters by.': '省くと、使う人の絞り込みを表が覚えます。',
+  'The filters at first, while the table keeps them.':
+    '表が絞り込みを覚えるときの、最初の絞り込み。',
+  'The language whose order the text is sorted in: `ja`. Left out, it is that of the provider.':
+    '文字を並べる順番の言語。例: `ja`。省くと、プロバイダーの言語になります。',
+  'What the column is sorted and filtered by: a text, a number, or a day as `2026-12-22`. With it the table sorts and filters the rows itself. Leave it out when your server does it.':
+    '列の並べ替えと絞り込みに使う値。文字、数、または `2026-12-22` の形の日です。渡すと、表が自分で行を並べ替えて絞り込みます。サーバーがするときは省きます。',
+  "Puts a filter in its head: for text, for a range of numbers or of days, or a few to tick. `'select'` offers the values that the rows have; `[{ id, title }]` names them yourself.":
+    "見出しに絞り込みを付けます。文字、数の範囲、日の範囲、いくつかにチェックを付けるものがあります。`'select'` は行にある値を並べ、`[{ id, title }]` は選択肢に自分で名前を付けます。",
   'The ids of the chosen rows. With `onSelect`, each row has a checkbox.':
     '選んだ行の id。`onSelect` があると、行ごとにチェックボックスが付きます。',
   'What went wrong. It picks the drawing, and the words when you give none: `notFound` (404), `forbidden` (403), `signedOut` (401), `serverError` (500), `maintenance` (503), `offline`, `busy` (429) or `loadFailed`.':
@@ -286,6 +298,20 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'What went wrong, as far as the drawing and the words go.':
     '何が起きたか。絵と文は、これで決まります。',
   'Shown when there are no rows: an `Empty`.': '行が無いときに出すもの。`Empty` を渡します。',
+  'There is more: called when the end comes into sight, or when the button is pressed. Add the items that come to the ones that are there. Leave it out once there is no more.':
+    '続きがあるときに渡します。終わりが見えたときか、ボタンが押されたときに呼ばれます。届いた項目は、すでにある項目に足してください。続きがなくなったら省きます。',
+  'How more is asked for: by itself at the end (`scroll`), or with a button. Take `button` when something follows that has to stay in reach, such as the footer of the page.':
+    '続きの求め方。終わりで自動で求める（`scroll`）か、ボタンで求めます。ページのフッターのように、あとに続くものへ届く必要があるときは `button` にします。',
+  'Items are on their way: `true`, or the words to say it with. The ones that are there stay.':
+    '項目を読み込んでいるとき。`true` か、それを伝える言葉を渡します。すでにある項目は残ります。',
+  'Why the items did not come, for the user. The ones that are there stay.':
+    '項目を読み込めなかった理由。使う人に向けて書きます。すでにある項目は残ります。',
+  'With `error`: shows a button to try again.': '`error` があるときに、やり直すボタンを出します。',
+  'Shown at the end once there is no more: `No more orders`.':
+    '続きがなくなったときに、終わりに出すもの。例: `No more orders`',
+  'Draws an item: a line of text, or a row of your own.':
+    '項目を描きます。1 行の文字でも、自分で作った行でもかまいません。',
+  'Shown when there are no items: an `Empty`.': '項目が無いときに出すもの。`Empty` を渡します。',
   'Its title becomes a button that sorts by it.': '題が、その列で並べ替えるボタンになります。',
   'For numbers: at the end, so that the digits stand under each other.':
     '数の列のため。桁がそろうように、端に寄せます。',
@@ -366,8 +392,6 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "フォームで送るときの、2 つの欄の名前。例: `['from', 'to']`。",
   'The page itself.': 'ページの中身。',
-  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
-    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。',
   'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
     '中身の横、終わりの側に出すもの。選んだものの詳細、設定、ページの見出しの一覧、チャットなど。バーのボタンで閉じたり開いたりできます。小さい画面では `Drawer` に入ります。',
   'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
@@ -381,6 +405,17 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
     '`aside` の幅（px）。アプリの側で持つときに、`onAsideWidthChange` と一緒に渡します。',
   'How wide it is at first: 320px.': '最初の幅。書かなければ 320px。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again. With `rail` they are not hidden but become a narrow row of icons: give every item of the `NavList` an `icon`.':
+    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。`rail` にすると、隠れる代わりにアイコンだけの細い列になります。`NavList` のどの項目にも `icon` を付けてください。',
+  'The edge of the pages can be dragged, and moved with the arrow keys: from 180px to 480px.':
+    'ページの一覧の端をドラッグするか矢印キーで動かして、幅を 180px から 480px のあいだで変えられます。',
+  'How wide the pages are, in px, where the app keeps that: with `onNavWidthChange`.':
+    'ページの一覧の幅（px）。アプリの側で持つときに、`onNavWidthChange` と一緒に渡します。',
+  'How wide they are at first: 220px.': '最初の幅。書かなければ 220px。',
+  'The name of the list, for screen readers: `Pages`.':
+    '一覧の名前。読み上げソフトが使います。例: `Pages`。',
+  'Only the icons, with the titles as their names and tooltips, and without the pages below others. An item without an icon shows its first letter. Inside an `AppLayout` that folds its pages (`navCollapsible="rail"`) this happens by itself.':
+    'アイコンだけを見せます。題はアイコンの名前とツールチップになり、下の階層のページは出ません。アイコンの無い項目は、題の最初の 1 文字を見せます。ページを畳む `AppLayout`（`navCollapsible="rail"`）の中では、自動でこの形になります。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -614,8 +649,171 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  'The Markdown: CommonMark with the tables, task lists, ~~strikethrough~~ and bare links of GitHub.':
+    'Markdown の文章。CommonMark に、GitHub の表、タスクリスト、~~打ち消し線~~、記号なしのリンクを足したものを読みます。',
+  'The level a `#` gets in a page that has its own `<h1>`: with `2`, `#` is an `<h2>`. None goes past `<h6>`.':
+    '自分の `<h1>` があるページの中で `#` が何番目の見出しになるか。`2` なら `#` は `<h2>` です。`<h6>` より下にはなりません。',
+  'Every line end in a paragraph is a line break, as in a comment on GitHub or a chat.':
+    '段落の中の改行を全部そのまま改行にします。GitHub のコメントやチャットと同じです。',
+  '`false` loads no pictures: each is a link with its description. For a text from a stranger, who would learn who opened it.':
+    '`false` にすると画像を読み込まず、画像はその説明のリンクになります。知らない人の文章に使います。画像を読み込むと、誰が開いたかがその人に伝わるからです。',
+  'Links open in a new tab.': 'リンクを新しいタブで開きます。',
   'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
     'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
+  'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':
+    'これがあると、予定を長く、または短くできます。下の端をポインターでつかむか、Alt と Shift と矢印キーで変えます。予定と新しい時刻が渡されます。始まりの時刻は変わりません。',
+  'Said after an event was moved or changed its length: `(title, when) => title + ", " + when`.':
+    '予定を動かしたあとと、長さを変えたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  "What the picture shows, in words: `Two cups on a table`. `''` only where it adds nothing to the text beside it.":
+    "画像に何が写っているかを言葉で書きます。例: `Two cups on a table`。`''` にするのは、横の文章に何も足さないときだけです。",
+  'Width by height of the box: `16 / 9`, `1`. The room is kept while the picture loads.':
+    '箱の横と縦の比。例: `16 / 9`、`1`。画像を読み込んでいる間も場所が取られます。',
+  'In a box with a `ratio`: `cover` fills it and cuts the edges, `contain` shows all of the picture.':
+    '`ratio` のある箱での収め方。`cover` は箱いっぱいに広げて端を切り、`contain` は画像の全体を見せます。',
+  'The size of the file in pixels. With both, the room is kept without a `ratio`, and nothing is cut.':
+    'ファイルの大きさ。ピクセルで書きます。両方あれば `ratio` が無くても場所が取られ、どこも切れません。',
+  'The same picture in other sizes, as in `<img srcset>`.':
+    '同じ画像の別の大きさ。`<img srcset>` と同じ書き方です。',
+  'How wide it is shown, as in `<img sizes>`.': '表示する幅。`<img sizes>` と同じ書き方です。',
+  'Loads at once: for the main picture at the top of a page. The others load when they come near the window.':
+    'すぐに読み込みます。ページの上にある主な画像に使います。付けない画像は、窓に近づいたときに読み込まれます。',
+  'A line below the picture: where it is from, what to notice.':
+    '画像の下の 1 行。どこの画像か、何を見てほしいかを書きます。',
+  'A press shows the picture as large as the window allows. Escape, the button or a press beside it closes.':
+    '押すと、窓に入る大きさまで画像を大きく表示します。Escape、閉じるボタン、画像の外を押すと閉じます。',
+  'A larger file for that. It loads only when asked for.':
+    '大きく表示するときに使う、より大きいファイル。開いたときにだけ読み込まれます。',
+  'Shown in the box when the picture cannot be loaded. Left out, an icon and the `alt`.':
+    '画像を読み込めなかったときに箱の中に出すもの。省くと、アイコンと `alt` が出ます。',
+  'The name of the button that shows it large: `Enlarge`.':
+    '大きく表示するボタンの名前。例: `Enlarge`',
+  'The name of the button that closes the large picture: `Close`.':
+    '大きく表示した画像を閉じるボタンの名前。例: `Close`',
+  'With it, a button under the `alt` tries the same file again, and tells the app.':
+    '渡すと、`alt` の下に、同じファイルをもう一度読み込むボタンが出ます。押されたことはアプリに伝わります。',
+  'The name of that button: `Try again`.': 'そのボタンの名前。例: `Try again`',
+  "The same picture in other formats, the best first: `[{ src: 'hills.avif', type: 'image/avif' }]`. The browser takes the first it can show, and `src` when it knows none of them.":
+    "同じ画像の別の形式。良いものから順に書きます。例: `[{ src: 'hills.avif', type: 'image/avif' }]`。ブラウザーは表示できる最初のものを使い、どれも表示できなければ `src` を使います。",
+  'One file, or several sizes as in `<source srcset>`.':
+    '1 つのファイルか、`<source srcset>` と同じ書き方のいくつかの大きさ。',
+  'The format, which lets the browser skip a file it cannot show: `image/avif`, `image/webp`.':
+    '形式。書いておくと、ブラウザーは表示できないファイルを読み込まずに飛ばします。例: `image/avif`、`image/webp`',
+  'Only for windows that match, as in `<source media>`: `(min-width: 600px)`.':
+    '当てはまる窓でだけ使います。`<source media>` と同じ書き方です。例: `(min-width: 600px)`',
+  'Where it is, in seconds.': '今の再生位置。秒で渡します。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '全体の長さ。秒で渡します。長さが分かるまで（0）と、終わりが無いときは、線を動かせません。',
+  'Up to which second it is loaded. Drawn on the line.': '何秒まで読み込んだか。線に描きます。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '移る先の時間を受けて呼ばれます。つかんで引いたときは離したときに 1 回、キーでは押すごとに呼ばれます。引いている間は、線と横の時間だけが動きます。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「再生位置」になります。',
+  'How many seconds an arrow key moves it.': '矢印キーで動く秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右の端に書くもの。全体の長さか、残りの時間（`-1:20`）か、時間を出さないかを選びます。',
+  'From 0 to 1.': '0 から 1 の値。',
+  'With it there is a button that turns the sound off and on again.':
+    '渡すと、音を消して戻すボタンが付きます。',
+  '`ChatMessages`, and a `ChatInput` below.': '`ChatMessages` と、その下の `ChatInput`。',
+  'What the conversation is, for screen readers: `Conversation with Soroe`.':
+    '何の会話か。読み上げソフト用です。例: `Conversation with Soroe`',
+  '`ChatMessage`s, the oldest first. Anything else can go between: a date, a button for older ones.':
+    '`ChatMessage` を古い順に並べます。日付や、古いメッセージを読み込むボタンなども間に置けます。',
+  'The name of the button that goes back to the end: `Go to the latest`.':
+    '最後まで戻るボタンの名前。例: `Go to the latest`',
+  'Who wrote it: `You`, `Soroe`. Screen readers say it before the message.':
+    '書いた人。例: `You`、`Soroe`。読み上げソフトはメッセージの前に読みます。',
+  'Written by the person at the screen: at the other side, in the accent color.':
+    '画面の前の人が書いたメッセージです。反対側に、アクセントの色で出ます。',
+  'Shows the name above the message: where more than two people write.':
+    'メッセージの上に名前を出します。3 人以上が書く会話で使います。',
+  'An `Avatar` or an icon beside the message.': 'メッセージの横に置く `Avatar` かアイコン。',
+  'When it was written, as the app writes times: `10:42`, a `RelativeTime`.':
+    '書いた時刻。アプリの書き方で渡します。例: `10:42`、`RelativeTime`',
+  'The message is still coming in. Three dots show after what is there, and screen readers get the whole message once this is over, not every piece.':
+    'メッセージがまだ届いている途中です。届いた分の後ろに 3 つの点が出ます。読み上げソフトには、届くたびではなく、終わったときに全体が 1 回だけ伝わります。',
+  'No bubble around it: a long answer with headings, lists and code.':
+    '吹き出しで囲みません。見出しや箇条書きやコードのある長い答えに使います。',
+  "The person's own message is on its way. Said below it, once it takes more than a moment.":
+    '自分のメッセージを送っている途中です。少し時間がかかったときだけ、メッセージの下に送信中と出ます。',
+  'What went wrong with it, below the message, and what to do: `Not sent. Check the connection.`':
+    'うまくいかなかったことと、次にすること。メッセージの下に出ます。例: `Not sent. Check the connection.`',
+  'With an `error`, a button to try again shows beside it.':
+    '`error` があるとき、その横にやり直すボタンが出ます。',
+  '`ChatAttachment`s that came with it.': '一緒に届いた `ChatAttachment`。',
+  'Buttons below the message: copy, try again, a rating.':
+    'メッセージの下のボタン。コピー、やり直し、評価など。',
+  'The message. Text, or what the app draws from Markdown.':
+    'メッセージ。文字か、アプリが Markdown から描いたもの。',
+  'What they are, for screen readers: `Suggestions`.':
+    '何の並びか。読み上げソフト用です。例: `Suggestions`',
+  'Things to say, each short enough for a button.':
+    '言えること。どれもボタンに収まる長さにします。',
+  'Told the one that is pressed. Send it, or put it into the field.':
+    '押されたものが渡されます。そのまま送るか、入力欄に入れます。',
+  'What the field is, for screen readers: `Message`.':
+    '何の欄か。読み上げソフト用です。例: `Message`',
+  'Told the text, without the space around it, on Enter and on the button. The field is emptied. Not told for an empty text, unless there are `attachments`.':
+    'Enter を押したときとボタンを押したときに、前後の空白を除いた文字が渡されます。欄は空になります。文字が空のときは呼ばれません。`attachments` があるときは空でも呼ばれます。',
+  'The text, where the app keeps it: for a draft, or to fill it from a suggestion.':
+    '文字。アプリの側で持つときに渡します。下書きを残すときや、提案から欄に入れるときに使います。',
+  'Told every change of the text. With `value`, also the empty text after a message is sent.':
+    '文字が変わるたびに渡されます。`value` があるときは、送ったあとの空の文字も渡されます。',
+  'A reply is coming in: nothing is sent, and with `onStop` the button stops the reply.':
+    '返事が届いている途中です。この間は送れません。`onStop` があると、ボタンは返事を止めるボタンになります。',
+  '`enter`: Enter sends and Shift+Enter is a new line. `mod-enter`: Enter is a new line and Ctrl or ⌘ with Enter sends, for long texts. On a phone Enter is always a new line.':
+    '`enter`: Enter で送り、Shift+Enter で改行します。`mod-enter`: Enter で改行し、Ctrl か ⌘ と Enter で送ります。長い文章に向きます。スマートフォンでは Enter はいつも改行です。',
+  'Told the files that are chosen with the button, pasted or dropped. With it, the button shows.':
+    'ボタンで選んだファイル、貼り付けたファイル、ドロップしたファイルが渡されます。これがあるとボタンが出ます。',
+  'The kinds of files, as in HTML: `image/*,.pdf`.':
+    'ファイルの種類。HTML と同じ書き方です。例: `image/*,.pdf`',
+  'What is attached and not yet sent, above the field: `ChatAttachment`s.':
+    '添付して、まだ送っていないもの。欄の上に出ます。`ChatAttachment` を渡します。',
+  'More buttons beside the one for files: a microphone, a menu.':
+    'ファイルのボタンの横に置く、ほかのボタン。マイクやメニューなど。',
+  'The names of the buttons: `Send`, `Stop`, `Attach files`.':
+    'ボタンの名前。例: `Send`、`Stop`、`Attach files`',
+  'The name of the file.': 'ファイルの名前。',
+  'More about it: the size, or that it is still on its way.':
+    'ファイルについての補足。大きさや、まだ送っている途中であることなど。',
+  'A small picture of it. Without one, a paperclip shows.':
+    'ファイルの小さい画像。無ければクリップのアイコンが出ます。',
+  'With it, a button takes the file away: before the message is sent.':
+    'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
+  'A link to open or to save it: in a message that was sent.':
+    '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  // PdfViewer
+  'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
+    'PDF のアドレスかバイト列（`Uint8Array`、`ArrayBuffer`、`Blob`）。ファイルが同じあいだは同じオブジェクトを渡します。',
+  'What the file is, in a few words: the name of the viewer for screen readers.':
+    '何のファイルかを短く書きます。スクリーンリーダーが読むビューアーの名前になります。',
+  'The page to show, from 1. When it changes, the viewer goes there. Left out, the first.':
+    '表示するページ。1 から数えます。変わると、ビューアーがそのページに移動します。省くと最初のページ。',
+  'The page that fills most of the viewer changed, by scrolling or by the buttons.':
+    'ビューアーをいちばん広く占めるページが、スクロールかボタンで変わったときに呼ばれます。',
+  '`width` fills the width, `page` shows a whole page, a number is a scale (1 is 100%). Left out, `width`.':
+    '`width` は幅いっぱい、`page` は 1 ページ全体、数は倍率（1 が 100%）。省くと `width`。',
+  'The reader chose another scale or fit.': '読者が別の倍率か合わせ方を選んだときに呼ばれます。',
+  'A button that saves the file. A text is the name of the saved file.':
+    'ファイルを保存するボタン。文字列を渡すと、保存するファイルの名前になります。',
+  "The address of a copy of pdf.js's `pdf.worker.min.mjs`. Left out, a large file holds the page up while it opens.":
+    'pdf.js の `pdf.worker.min.mjs` のコピーのアドレス。省くと、大きなファイルを開くあいだ画面が止まります。',
+  'The address of a folder with copies of `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` of `pdfjs-dist`.':
+    '`pdfjs-dist` の `cmaps/`・`standard_fonts/`・`wasm/`・`iccs/` のコピーを置いたフォルダのアドレス。',
+  'For a file that is protected by a password.': 'パスワードで保護されたファイルに使います。',
+  "Sends the app's cookies along when the file is on another origin.":
+    'ファイルが別のオリジンにあるときに、アプリの Cookie も一緒に送ります。',
+  'The file is open: how many pages it has.':
+    'ファイルが開いたときに呼ばれます。ページの数が渡されます。',
+  'The file could not be opened. `error.kind` says why: `missing`, `network`, `invalid`, `password`…':
+    'ファイルを開けなかったときに呼ばれます。理由は `error.kind` に入ります（`missing`、`network`、`invalid`、`password` など）。',
+  'What reads the PDF. Left out, pdf.js (`pdfjs-dist`, which the app installs).':
+    'PDF を読むもの。省くと pdf.js（アプリがインストールする `pdfjs-dist`）。',
+  'A locale for the words and the numbers, such as `ja`. Left out, that of `UiProvider`, then of the page.':
+    '言葉と数字のロケール（`ja` など）。省くと `UiProvider` のロケール、それも無ければページのロケール。',
+  "Words of your own in place of ours: `{ download: 'Save' }`.":
+    "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
+  'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
 };

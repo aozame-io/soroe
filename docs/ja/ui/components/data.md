@@ -1,8 +1,9 @@
 # データ（Data）
 
-- 行と列: `Table`。並べ替えや行の選択があるなら `DataTable`
+- 行と列: `Table`。並べ替え、絞り込み、行の選択があるなら `DataTable`
 - 1 つのものについての項目と値: `DataList`
 - 入れ子のもの: `Tree`
+- 縦に並べる項目。少しずつ読み込むときも: `List`
 - 何千もの行: `VirtualList`
 - 表計算のように使う表: `DataGrid`
 - 使う人が決める順番: `SortableList`
@@ -43,50 +44,69 @@ export default function Prices() {
 }
 ```
 
-`DataTable` は、行をデータで受け取ります。渡した順番のまま表示し、使う人が何を求めたかをアプリに知らせます。並べ替えは自分でするか、サーバーに
-してもらいます。
+`DataTable` は行をデータで受け取ります。列に `value` を渡すと、表がその値で行を並べ替え、絞り込みます。
 
 ```tsx file=src/Orders.tsx live
-import { Badge, DataTable, Empty, type Column, type Sort } from '@soroe/ui/react';
+import { Badge, DataTable, Empty, type Column } from '@soroe/ui/react';
 import { useState } from 'react';
 
-type Order = { id: string; customer: string; total: number; paid: boolean };
+type Order = { id: string; customer: string; total: number; paid: boolean; day: string };
 
 const ORDERS: Order[] = [
-  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true },
-  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false },
-  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true },
+  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true, day: '2026-12-18' },
+  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false, day: '2026-12-20' },
+  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true, day: '2026-12-22' },
 ];
 
 const COLUMNS: Column<Order>[] = [
-  { id: 'customer', title: 'Customer', sortable: true, cell: ({ customer }) => customer },
-  { id: 'total', title: 'Total', sortable: true, end: true, cell: ({ total }) => `$${total}` },
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    value: ({ customer }) => customer,
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    value: ({ total }) => total,
+    cell: ({ total }) => `$${total}`,
+  },
   {
     id: 'paid',
     title: 'State',
+    filter: [
+      { id: 'paid', title: 'Paid' },
+      { id: 'waiting', title: 'Waiting' },
+    ],
+    value: ({ paid }) => (paid ? 'paid' : 'waiting'),
     cell: ({ paid }) => (
       <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Paid' : 'Waiting'}</Badge>
     ),
   },
+  {
+    id: 'day',
+    title: 'Ordered',
+    sortable: true,
+    filter: 'date',
+    nowrap: true,
+    value: ({ day }) => day,
+    cell: ({ day }) => day,
+  },
 ];
 
-function sorted({ column, direction }: Sort) {
-  const turn = direction === 'ascending' ? 1 : -1;
-  return ORDERS.toSorted((a, b) =>
-    column === 'total' ? turn * (a.total - b.total) : turn * a.customer.localeCompare(b.customer),
-  );
-}
-
 export default function Orders() {
-  const [sort, setSort] = useState<Sort>({ column: 'customer', direction: 'ascending' });
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
       label="Orders"
       columns={COLUMNS}
-      rows={sorted(sort)}
-      sort={sort}
-      onSort={setSort}
+      rows={ORDERS}
+      defaultSort={{ column: 'customer', direction: 'ascending' }}
       selected={selected}
       onSelect={setSelected}
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
@@ -95,6 +115,80 @@ export default function Orders() {
   );
 }
 ```
+
+### 並べ替えと絞り込み {#sorting-and-filtering}
+
+`sortable` を付けると、列の見出しがその列で並べ替えるボタンになります。`filter` を付けると、見出しの横に、その列の絞り込みを開くボタンが出ます。`filter` に書けるものは次のとおりです。
+
+| `filter`          | 使う人が入れるもの                 | 列の `value`                              |
+| ----------------- | ---------------------------------- | ----------------------------------------- |
+| `'text'`          | 言葉。すべてを含む行が残る         | 文字                                      |
+| `'number'`        | 最小、最大、またはその両方         | 数                                        |
+| `'date'`          | 最初の日、最後の日、またはその両方 | `2026-12-22` の形の日。時刻が続いてもよい |
+| `'select'`        | 行にある値のうちのいくつか         | 文字                                      |
+| `[{ id, title }]` | 自分で名前を付けた選択肢のいくつか | 選択肢の `id`                             |
+
+表は次の決まりで動きます。
+
+- 数は大きさの順に並ぶ。文字はその言語の順に並び、`file2` は `file10` より前に来る
+- 値が同じ行は、渡した順番のまま並ぶ。値のない行は昇順でも降順でも最後に来る
+- 範囲の端は範囲に入る。最小が 3 なら、3 の行は残る
+- 文字の絞り込みは大文字と小文字、全角と半角、アクセント記号、ひらがなとカタカナを区別しない
+- すべての列の絞り込みに合う行だけが残る。表の下に、残った行の数と、絞り込みをやめるボタンが出る。スクリーンリーダーは残った数と新しい並び順を読み上げる
+- 「すべて選ぶ」は表示されている行を選ぶ。選んだ行は絞り込みで隠れているあいだも選んだまま残る
+
+並び順の言語は `locale` で決まり、渡さなければプロバイダーの言語になります。漢字の名前は読みの順には並びません。読みの順が要るときは、`value` にかなの読みを渡し、名前は `cell` で表示します。
+
+使う人が求めた並び順と絞り込みは、表が覚えています。最初の状態は `defaultSort` と `defaultFilters` で決めます。共有できるリンクや保存した表示のために自分で持つなら、`sort` と `filters` を渡し、`onSort` と `onFilter` で受け取ります。
+
+### サーバーで並べ替えと絞り込みをするとき {#when-your-server-sorts-and-filters}
+
+ページを分けるときや行が何千もあるときは、表が持つのは行の一部だけなので、表は並べ替えも絞り込みもできません。そのときは `value` を渡しません。表は `rows` を渡したとおりに表示し、使う人が何を求めたかをアプリに知らせます。
+
+```tsx file=src/ServerOrders.tsx
+import { DataTable, type Column, type Filters, type Sort } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string; total: number };
+
+const COLUMNS: Column<Order>[] = [
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    cell: ({ total }) => `$${total}`,
+  },
+];
+
+type Props = { load: (sort: Sort | null, filters: Filters) => Order[] };
+
+export default function ServerOrders({ load }: Props) {
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
+  return (
+    <DataTable
+      label="Orders"
+      columns={COLUMNS}
+      rows={load(sort, filters)}
+      sort={sort}
+      onSort={setSort}
+      filters={filters}
+      onFilter={setFilters}
+    />
+  );
+}
+```
+
+`sortRows` と `filterRows` は同じ決まりを関数にしたものです。`DataGrid` やリストのように、ほかの部品で表示する行に使えます。
 
 `onSelect` を渡すなら、必ず `selectLabel` で行ごとのチェックボックスに名前を付けてください。ほかのページで選んだ行は、`selected` に
 残ります。
@@ -213,6 +307,81 @@ export default function Files() {
 行にリンクやバッジなどを足すときは、`children` で中身を描きます（0.1.0-alpha.4 より後に追加）。行で Enter を押すと、中の最初のリンクかボタンが押されます。項目は何千あってもかまいません。見える分を先に出し、残りをすぐ後から足すので、ブラウザーの検索でも全部見つかります。
 
 <!-- props: Tree TreeItem -->
+
+## リストと、少しずつ読み込む項目 {#a-list-and-items-that-come-part-by-part}
+
+`List` は同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、リストの終わりが見えたときに次の分を求めます。
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` と `VirtualList` も、次の同じ props を受け取ります。
+
+| props        | 使いみち                                                           |
+| ------------ | ------------------------------------------------------------------ |
+| `onLoadMore` | 続きがあることを示す。最後の分が届いたら渡さない                   |
+| `more`       | `'scroll'` は終わりで自動で求める。`'button'` は求めるボタンを出す |
+| `loading`    | 次の分を読み込んでいる。`true` か、それを伝える自分の言葉          |
+| `error`      | 読み込めなかった理由。`onRetry` があると、やり直すボタンが出る     |
+| `noMore`     | 続きがないときに、終わりに出す言葉                                 |
+
+部品は次の決まりで動きます。
+
+- 読み込み中も失敗したときも、すでにある項目は残る。読み込み中の表示と失敗の理由は終わりに出る
+- 項目がまだないとき、`loading` では項目の形が出る。`error` があると `empty` の代わりにそれが出る
+- すぐに届いた分では、スピナーを出さない
+- 届いた分で画面が埋まらなければ、次の分を求める。画面が埋まるか、続きがなくなるまで続ける
+- スクリーンリーダーは、読み込み中であることと、届いた項目の数を読み上げる
+
+自動で読み込むと、使う人はリストのあとにあるものへたどり着けません。フッターやリンクが続くときは `more="button"` にします。ボタンはフォーカスを持ったままなので、キーボードでもその場所から続けられます。
+
+届いた項目は、表示する部品の外（ページの状態かキャッシュ）に持っておきます。そうすると、使う人が項目から戻ってきたときにリストがすぐ元の長さになり、ブラウザーがスクロールの位置を戻します。
+
+行の一部しか持たない表は、並べ替えも絞り込みもできません。[サーバーに任せ](#when-your-server-sorts-and-filters)、並び順や絞り込みが変わったら最初の分から読み直します。
+
+<!-- props: List -->
 
 ## 何千もの行 {#thousands-of-rows}
 

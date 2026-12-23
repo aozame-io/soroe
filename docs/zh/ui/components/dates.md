@@ -217,6 +217,8 @@ export default function MovableSchedule() {
     { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
     { id: 'c', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
   ]);
+  const take = (changed: ScheduleEvent, times: { start: string; end: string }) =>
+    setEvents(events.map((event) => (event.id === changed.id ? { ...event, ...times } : event)));
   return (
     <Schedule
       label="Team"
@@ -225,16 +227,21 @@ export default function MovableSchedule() {
       onDayChange={setDay}
       view="week"
       today="2026-12-22"
-      onMove={(moved, times) =>
-        setEvents(events.map((event) => (event.id === moved.id ? { ...event, ...times } : event)))
-      }
+      onMove={take}
+      onResize={take}
     />
   );
 }
 ```
 
-`onMove` 会收到日程和它的新时间。由应用的代码把新时间放进日程；让日程保持原样即可拒绝移动。拖动时按 Escape 会取消移动。手指不能拖动日程，因为手指用来滚动日期：请让 `onOpen` 打开的表单也能修改时间，供使用触摸屏的人和不能拖动的人使用。日程的长度也在那个表单里修改。
+`onMove` 会收到日程和它的新时间。由应用的代码把新时间放进日程；让日程保持原样即可拒绝移动。拖动时按 Escape 会取消移动。手指在日程上停留片刻，日程就会被提起，然后可以移动；手指立刻移动则滚动日期。请让 `onOpen` 打开的表单也能修改时间，供不能拖动的人使用。
+
+### 改变日程的长度 {#changing-how-long-an-event-is}
+
+传入 `onResize` 后，可以用鼠标或手指拖动时间中的日程的下边缘：结束时间以 15 分钟为单位提前或推后，开始时间不变。用键盘时，按 Alt、Shift 和上下方向键改变有焦点的日程的结束时间。全天的日程按 Alt、Shift 和左右方向键减少或增加一天。日程至少长 15 分钟，全天的日程至少一天。
+
+`onResize` 和 `onMove` 一样，会收到日程和它的新时间，由应用的代码放进日程。上面的示例用同一个函数处理两者。下边缘很窄，所以请让 `onOpen` 打开的表单也能修改结束时间。
 
 <!-- props: Schedule ScheduleEvent -->
 
-<!-- translated from: 8c67c9707046 -->
+<!-- translated from: 4422f2c54641 -->
