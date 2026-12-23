@@ -3,7 +3,7 @@
  * manifests so far by name (`components`, `docs`) and returns all of them. Each is written to
  * `manifests/<name>.json`, and served by the dev server.
  */
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import { isRecord } from '../guards';
 import { log } from '../log';
 import type { IndexEntry, StoryIndex } from '../types';

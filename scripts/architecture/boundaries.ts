@@ -50,9 +50,9 @@ export const FORBIDDEN: Forbidden[] = [
     to: ['src/client/**'],
     fromServer: true,
     known: [
-      'src/runnerPage.ts -> src/client/preview/a11y.ts',
-      'src/storyHot.ts -> src/client/preview/hot.ts',
-      'src/storySources.ts -> src/client/preview/storySources.ts',
+      'src/runner/runnerPage.ts -> src/story/a11y.ts',
+      'src/indexer/storyHot.ts -> src/client/preview/hot.ts',
+      'src/indexer/storySources.ts -> src/client/preview/storySources.ts',
     ],
   },
   {
@@ -72,7 +72,7 @@ export const FORBIDDEN: Forbidden[] = [
     // 同梱のアドオンがいま使っている、画面の中の部品。増やさず、入口（src の直下）に寄せていく
     exceptTo: [
       'src/client/manager/{ui,store,state,registry,storyOnly,componentChoices,modeLabel}.ts',
-      'src/client/preview/hub.ts',
+      'src/story/hub.ts',
       'src/client/mdx/{jsx-runtime,scope}.ts',
     ],
     known: [],

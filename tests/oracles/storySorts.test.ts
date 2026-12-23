@@ -23,7 +23,7 @@ import {
   type Arbitrary,
 } from 'fast-check';
 
-import { sortEntriesBy, type StorySort } from '../../src/storySort';
+import { sortEntriesBy, type StorySort } from '../../src/csf/storySort';
 import type { IndexEntry } from '../../src/types';
 import { oracle } from './oracle';
 

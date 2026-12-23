@@ -4,11 +4,11 @@
  * from where the sidebar rows of every open page get their icons.
  */
 import type { StoryResult } from '../client/preview/recorder';
-import type { ConfigOverrides, ResolvedConfig } from '../config';
+import type { ConfigOverrides, ResolvedConfig } from '../config/config';
+import { serverStatuses } from '../dev/serverChannel';
 import { log } from '../log';
-import type { TestSummary } from '../runner';
-import { serverStatuses } from '../serverChannel';
-import { createStatusStore } from '../statusStore';
+import type { TestSummary } from '../runner/runner';
+import { createStatusStore } from '../status/statusStore';
 import type { StoryIndex } from '../types';
 import { affectedStories, withTests } from './affected';
 import { resultBatch } from './batch';

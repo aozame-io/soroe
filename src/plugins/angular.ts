@@ -32,10 +32,10 @@ import {
   serveResource,
   type ResourceKind,
 } from '../angular/resources';
-import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
-import { setupSingleCopy } from '../frameworks/singleCopy';
+import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
+import { setupSingleCopy } from '../bundler/singleCopy';
+import { hotStory } from '../indexer/storyHot';
 import { ownPath } from '../ownPaths';
-import { hotStory } from '../storyHot';
 import { setSassOptions } from '../styles/sass';
 
 const NAMESPACE = 'soroe-angular';

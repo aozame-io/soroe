@@ -4,7 +4,7 @@
  * 直すのは 2 種類。
  * - **相対の指定子と `#internal/...`**: import・`ownPath()`・`mock.module()`・Markdown のリンクなど、文字列で書いた
  *   行き先。動かしたファイルを指すものと、動かしたファイルの中に書いてあるものを、新しい場所から見た形に直す
- * - **根からのパス**（`src/visual.ts`）: package.json の exports、knip や lint の設定、ワークフロー、コメントや
+ * - **根からのパス**（`src/visual/visual.ts`）: package.json の exports、knip や lint の設定、ワークフロー、コメントや
  *   ドキュメントに書いたもの。拡張子まで書いてあるものだけ直す
  *
  * glob（`src/addons/*\/manager.ts`）と、組み立てて作るパスは直せない。動かしたあとの検査（`mise run check`）で見つける。

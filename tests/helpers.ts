@@ -1,6 +1,6 @@
 import { isRecord } from '../src/guards';
-import type { RgbaImage } from '../src/png';
 import type { StoryContext } from '../src/types';
+import type { RgbaImage } from '../src/visual/png';
 
 export async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url);

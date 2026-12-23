@@ -3,7 +3,6 @@ import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { fn, isMock, mocked } from '../src/fn';
 import { isRecord } from '../src/guards';
 import {
   decodeMocks,
@@ -15,7 +14,8 @@ import {
   scanSbMocks,
 } from '../src/mocking/modules';
 import { automock, resetModuleMocks } from '../src/mocking/runtime';
-import { sb } from '../src/sb';
+import { sb } from '../src/story/sb';
+import { fn, isMock, mocked } from '../src/testing/fn';
 
 const dirs: string[] = [];
 afterAll(async () => {

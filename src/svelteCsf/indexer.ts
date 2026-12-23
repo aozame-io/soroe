@@ -1,5 +1,5 @@
 /** The indexer of `*.svelte` files listed in `stories`: built in with the Svelte renderer. */
-import type { Indexer } from '../define';
+import type { Indexer } from '../options/define';
 import { SVELTE_CSF_TAG } from './names';
 
 export const svelteIndexer: Indexer = {

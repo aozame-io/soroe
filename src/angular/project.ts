@@ -8,8 +8,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+import type { StaticDirEntry } from '../config/staticDirs';
 import { isRecord, stringArray, stringOr } from '../guards';
-import type { StaticDirEntry } from '../staticDirs';
 
 export type AngularProject = {
   /** Global stylesheets, as absolute paths (entries with `inject: false` are left out). */

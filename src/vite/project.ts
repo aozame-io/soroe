@@ -8,8 +8,8 @@ import { existsSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 
 import type { Alias, Mode, ViteProject } from '.';
-import { BuildError } from '../buildError';
-import type { ResolvedConfig } from '../config';
+import { BuildError } from '../bundler/buildError';
+import type { ResolvedConfig } from '../config/config';
 import { fileEnv } from '../frameworks/env';
 import { isRecord, stringOr } from '../guards';
 import { log } from '../log';

@@ -1,5 +1,5 @@
-import { readAnnotations } from '../../annotations';
-import { deepMerge } from '../../compose';
+import { readAnnotations } from '../../csf/annotations';
+import { deepMerge } from '../../story/compose';
 import type { Globals, Parameters } from '../../types';
 import { serializeArgs } from '../serialize';
 import { docsTheme } from './docsTheme';

@@ -1,7 +1,7 @@
-/** Fetches the story index and lazily imports CSF modules through the generated importers. */
-import type { CsfModule } from '../../compose';
-import { docsStories } from '../../docsStories';
 import { isRecord } from '../../guards';
+import { docsStories } from '../../options/docsStories';
+/** Fetches the story index and lazily imports CSF modules through the generated importers. */
+import type { CsfModule } from '../../story/compose';
 import type { IndexEntry, StoryIndex } from '../../types';
 
 function isIndexEntry(v: unknown): v is IndexEntry {

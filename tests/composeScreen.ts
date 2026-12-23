@@ -127,7 +127,7 @@ export function screenCases(name: string, tools: Tools): void {
     expect(sent.defaultPrevented).toBe(true);
 
     // The same tree with another selection: nothing is drawn again
-    const { dispatch } = await import('../src/client/preview/hub');
+    const { dispatch } = await import('../src/story/hub');
     const before = posted.length;
     dispatch(E('draft'), [JSON.stringify({ key: KEY, root: tree, selected: 't1', editing: true })]);
     await flush(60);
@@ -188,7 +188,7 @@ export function screenCases(name: string, tools: Tools): void {
   });
 
   test(`${name}: the panel can ask again; another story ends the editing`, async () => {
-    const { dispatch } = await import('../src/client/preview/hub');
+    const { dispatch } = await import('../src/story/hub');
     const before = posted.length;
     dispatch(E('ask'), []);
     expect(posted.slice(before).map(([event]) => event)).toEqual([E('drawn')]);

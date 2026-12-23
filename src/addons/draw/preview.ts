@@ -1,6 +1,6 @@
-/** Draw addon (preview): keeps the drawings and shows them over the page while drawing is on. */
-import { definePreviewAddon } from '../../addon';
 import type { PreviewApi } from '../../previewApi';
+/** Draw addon (preview): keeps the drawings and shows them over the page while drawing is on. */
+import { definePreviewAddon } from '../../story/addon';
 import type { Board } from './board';
 import { ACT, type Act, CAN, CLOSE, PEN, type Pen, READY } from './shared';
 

@@ -45,7 +45,7 @@ export default {
         'examples/apps/*/soroe.config.ts',
         'examples/apps/*/.soroe/preview.{ts,tsx}',
         'examples/apps/*/src/**/*.stories.{ts,tsx}',
-        // 組み込みアドオンの manager / preview 側。設定（src/addonResolve.ts）がパスで渡し、生成した入口から読まれる
+        // 組み込みアドオンの manager / preview 側。設定（src/config/addonResolve.ts）がパスで渡し、生成した入口から読まれる
         'src/addons/*/{manager,preview}.ts',
         'examples/*/addons/*/{manager,preview}.ts',
         // React 互換モード（managerMode: 'react'）で、src/compat/plugin.ts が storybook/* の import をパスで差し替える先。

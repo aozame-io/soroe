@@ -8,13 +8,13 @@
 import { mount, unmount, type Component, type Snippet } from 'svelte';
 
 import { UPDATE_STORY_ARGS } from '../coreEvents';
-import type { MetaFactory, StoryFactory, StoryInput } from '../csfFactories';
-import { isTagged, unwrapFactory } from '../factoryTags';
+import { isTagged, unwrapFactory } from '../csf/factoryTags';
+import { deepEqual } from '../csf/urlArgs';
 import { isPlainObject, isRecord } from '../guards';
-import { mountDestructured } from '../mountUtils';
 import { emit } from '../previewApi';
+import type { MetaFactory, StoryFactory, StoryInput } from '../story/csfFactories';
+import { mountDestructured } from '../story/mountUtils';
 import type { Args, PlayFunction, StoryContext } from '../types';
-import { deepEqual } from '../urlArgs';
 import { STORY_CONTEXT, type Collecting, type Sources } from './context';
 import { SVELTE_CSF_TAG } from './names';
 import StoryRenderer from './StoryRenderer.svelte';

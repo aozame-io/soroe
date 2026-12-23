@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import type { API } from '../src/client/manager/storybookApi';
-import type { Status } from '../src/statusStore';
+import type { Status } from '../src/status/statusStore';
 import { flush, setupDom } from './dom';
 import {
   $,

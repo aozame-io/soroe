@@ -1,9 +1,9 @@
 /** `parameters.controls`: include / exclude / matchers (preview) and expanded / sort / presetColors (panel). */
 import { describe, expect, test } from 'bun:test';
 
-import { filterArgTypes, groupByCategory } from '../src/argTypes';
 import { serializable } from '../src/client/serialize';
-import { prepareStory } from '../src/compose';
+import { filterArgTypes, groupByCategory } from '../src/csf/argTypes';
+import { prepareStory } from '../src/story/compose';
 import type { ArgType } from '../src/types';
 import { setupDom } from './dom';
 

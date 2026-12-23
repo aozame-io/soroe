@@ -11,8 +11,8 @@ import {
   toStatuses,
   type StatusStoreByTypeId,
   type StatusTypeId,
-} from '../../statusStore';
-import { emit, on } from './hub';
+} from '../../status/statusStore';
+import { emit, on } from '../../story/hub';
 
 type PreviewStatuses = ReturnType<typeof createStatusStore>;
 

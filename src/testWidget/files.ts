@@ -1,7 +1,7 @@
 /** The files the test widget keeps in the cache folder: its checkboxes, and the coverage report. */
 import { join } from 'node:path';
 
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import { log } from '../log';
 import { INITIAL_STATE, toTestConfig, type TestConfig } from './state';
 

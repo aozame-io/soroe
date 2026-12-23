@@ -9,7 +9,7 @@ import {
   toStatuses,
   toStatusValue,
   type Status,
-} from '../src/statusStore';
+} from '../src/status/statusStore';
 
 const status = (storyId: string, typeId: string, value: Status['value']): Status => ({
   storyId,

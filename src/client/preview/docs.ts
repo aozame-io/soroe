@@ -1,11 +1,11 @@
 /** Auto-generated docs page: description, every story rendered inline, args table, source. */
-import { readAnnotations } from '../../annotations';
-import { prepareStory, type CsfModule, type PreparedStory } from '../../compose';
+import { readAnnotations } from '../../csf/annotations';
+import { csfMeta } from '../../csf/factoryTags';
 import { inferredComponent } from '../../docgen/registry';
-import { docsStories } from '../../docsStories';
-import { csfMeta } from '../../factoryTags';
 import { isRecord, stringOr } from '../../guards';
-import { rendererOptions } from '../../rendererOptions';
+import { docsStories } from '../../options/docsStories';
+import { prepareStory, type CsfModule, type PreparedStory } from '../../story/compose';
+import { rendererOptions } from '../../story/rendererOptions';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import { highlightInto } from '../highlight';
 import { t, uiLang } from '../i18n';

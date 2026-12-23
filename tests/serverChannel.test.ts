@@ -8,9 +8,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { experimental_getStatusStore, internal_fullStatusStore } from '../src/coreServer';
-import { startDevServer, type DevServer } from '../src/server';
-import { applyPatch, diffStatuses, toStatusPatch } from '../src/statusPatch';
-import type { Status } from '../src/statusStore';
+import { startDevServer, type DevServer } from '../src/dev/server';
+import { applyPatch, diffStatuses, toStatusPatch } from '../src/status/statusPatch';
+import type { Status } from '../src/status/statusStore';
 
 const TYPE = 'acme/lint';
 const status = (storyId: string, value: Status['value'], typeId = TYPE): Status => ({

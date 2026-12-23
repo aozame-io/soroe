@@ -25,7 +25,7 @@ import { join } from 'node:path';
 
 import { array, boolean, constantFrom, nat, oneof, record, type Arbitrary } from 'fast-check';
 
-import { resetCompileCache } from '../../src/compileCache';
+import { resetCompileCache } from '../../src/bundler/compileCache';
 import { openPackageDocs } from '../../src/docgen/packageCache';
 import { forgetPackages } from '../../src/docgen/packageMemos';
 import { oracle } from './oracle';

@@ -2,8 +2,8 @@
 import type { BunPlugin } from 'bun';
 
 import { withVite } from '.';
-import { loadConfig } from '../config';
-import { VITE_ENV } from '../devBunfig';
+import { VITE_ENV } from '../bundler/devBunfig';
+import { loadConfig } from '../config/config';
 import { isRecord, stringOr } from '../guards';
 import { setupVite } from './plugin';
 

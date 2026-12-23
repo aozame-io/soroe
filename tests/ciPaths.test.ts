@@ -119,6 +119,8 @@ test('the check sees what it is for', async () => {
   const old = `e2e=(src ':!src/tools' ':!src/renderers/preact.tsx')`;
   expect(takenOut(listOf('e2e', old))).toEqual(['src/tools', 'src/renderers/preact.tsx']);
   // The lines this replaced: the comparison of changes and the test widget read src/tools
-  expect(await importsInto(['src/tools'])).toContain('src/changeBaseline.ts -> src/tools/git.ts');
+  expect(await importsInto(['src/tools'])).toContain(
+    'src/dev/changeBaseline.ts -> src/project/git.ts',
+  );
   expect(within('src/toolsX.ts', ['src/tools'])).toBe(false);
 });

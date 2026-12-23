@@ -6,19 +6,19 @@ import { afterAll, describe, expect, test } from 'bun:test';
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-import { prepareStory, runAfterEach, runBeforeAll } from '../src/compose';
-import { analyzeCsf } from '../src/indexer';
+import { analyzeCsf } from '../src/indexer/indexer';
+// oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
+import * as vanilla from '../src/renderers/vanilla';
+import { prepareStory, runAfterEach, runBeforeAll } from '../src/story/compose';
 import {
   createMounter,
   getUsedProps,
   mountDestructured,
   NoStoryMountedError,
-} from '../src/mountUtils';
-import { composeStory } from '../src/portable';
-import { composeProjectAnnotations } from '../src/projectAnnotations';
-// oxlint-disable-next-line import/no-namespace -- レンダラーはモジュールの名前空間のまま渡す（生成コードと同じ形）
-import * as vanilla from '../src/renderers/vanilla';
-import { runStory } from '../src/storyTest';
+} from '../src/story/mountUtils';
+import { composeStory } from '../src/story/portable';
+import { composeProjectAnnotations } from '../src/story/projectAnnotations';
+import { runStory } from '../src/story/storyTest';
 import type { StoryContext } from '../src/types';
 
 GlobalRegistrator.register();

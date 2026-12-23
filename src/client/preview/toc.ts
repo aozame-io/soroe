@@ -2,7 +2,7 @@
  * Table of contents of a docs page (`parameters.docs.toc`), as Storybook draws it with tocbot: a
  * column beside the page that lists its headings (`h3` by default) and marks the one in view.
  */
-import { readAnnotations } from '../../annotations';
+import { readAnnotations } from '../../csf/annotations';
 import { isRecord, stringOr } from '../../guards';
 import { currentLocale, t } from '../i18n';
 import { jumpTo } from '../jump';

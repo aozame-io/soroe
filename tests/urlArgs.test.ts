@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { buildArgsParam, mergeArgs, parseArgsParam } from '../src/urlArgs';
+import { buildArgsParam, mergeArgs, parseArgsParam } from '../src/csf/urlArgs';
 
 // Expected strings are what Storybook 11.0.7's router `buildArgsParam` returns for the same input.
 describe('URL args in Storybook format', () => {

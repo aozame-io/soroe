@@ -7,9 +7,9 @@ import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { serveDir } from '../src/build/serveStatic';
+import { buildStatic } from '../src/build/static';
 import { cli } from '../src/cli';
-import { serveDir } from '../src/serveStatic';
-import { buildStatic } from '../src/static';
 import { previewMcp } from '../src/tools/previewMcp';
 import { publishedMcp } from '../src/tools/published';
 import { runMcp } from '../src/tools/stdio';

@@ -12,7 +12,7 @@ import {
 import { cx } from '#ui';
 import { Button, Icon, ToggleButton, Tool } from '#ui/jsx';
 
-import type { StatusValue } from '../../statusStore';
+import type { StatusValue } from '../../status/statusStore';
 import { t } from '../i18n';
 import type { App } from './app';
 import { state } from './state';

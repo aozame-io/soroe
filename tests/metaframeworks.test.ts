@@ -3,7 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { loadConfig } from '../src/config';
+import { buildStatic } from '../src/build/static';
+import { loadConfig } from '../src/config/config';
 import { astro } from '../src/frameworks/astro';
 import { isAstroStub, requestKey, stableJson, toRequest } from '../src/frameworks/astro/key';
 import { astroId } from '../src/frameworks/astro/plugin';
@@ -23,7 +24,6 @@ import {
   srcDirOf,
 } from '../src/frameworks/nuxt/autoImports';
 import { sveltekit } from '../src/frameworks/sveltekit';
-import { buildStatic } from '../src/static';
 import { entryIds, readJson } from './helpers';
 
 const examples = join(import.meta.dir, '../examples');

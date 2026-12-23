@@ -21,7 +21,7 @@ import {
   useSearch as realUseSearch,
 } from '@tanstack/react-router';
 
-import { fn } from '../../../spy';
+import { fn } from '../../../testing/spy';
 import { isPathlessFileRouteId, normalizeFileRoutePath } from '../routing/pathUtils';
 
 // oxlint-disable-next-line import/export -- 下の名前つきの export が、同じ名前の再 export より優先される

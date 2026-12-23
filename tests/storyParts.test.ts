@@ -2,9 +2,9 @@
 import { expect, test } from 'bun:test';
 
 import { storyParts } from '../src/client/preview/embedded/storyParts';
-import { hub } from '../src/client/preview/hub';
-import type { CsfModule } from '../src/compose';
 import { createElement, loadStory, useRef } from '../src/previewApi';
+import type { CsfModule } from '../src/story/compose';
+import { hub } from '../src/story/hub';
 import type { Args, IndexEntry, RendererModule, StoryContext } from '../src/types';
 
 function Tag(): null {

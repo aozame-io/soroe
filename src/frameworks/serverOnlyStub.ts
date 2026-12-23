@@ -19,7 +19,7 @@ export async function serverOnlyStub(
   const { named, hasDefault } =
     parsed === undefined ? { named: [], hasDefault: false } : exportsOf(parsed.program);
   return [
-    `import { fn as __soroe_fn } from ${JSON.stringify(ownPath('#internal/spy'))};`,
+    `import { fn as __soroe_fn } from ${JSON.stringify(ownPath('#internal/testing/spy'))};`,
     'function __soroe_serverOnly(name) {',
     '  return __soroe_fn(() => {',
     `    throw new Error('[soroe] Tried to call the server-only export "' + name + '" of ' + ${JSON.stringify(JSON.stringify(id))} + ' in the browser.');`,

@@ -5,8 +5,8 @@
  */
 import { resolve } from 'node:path';
 
-import { loadConfig, type ResolvedConfig } from '../config';
-import { buildIndex } from '../indexer';
+import { loadConfig, type ResolvedConfig } from '../config/config';
+import { buildIndex } from '../indexer/indexer';
 import { setLogLevel } from '../log';
 import type { StoryIndex } from '../types';
 import { docsToolset } from './docs';

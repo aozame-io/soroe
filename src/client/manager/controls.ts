@@ -11,7 +11,7 @@ import {
   isRequired,
   sortArgTypes,
   toSort,
-} from '../../argTypes';
+} from '../../csf/argTypes';
 import { isRecord } from '../../guards';
 import type { ArgType, Args, ControlConfig, Globals } from '../../types';
 import { t, tNodes, uiLang } from '../i18n';

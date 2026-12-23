@@ -14,7 +14,7 @@ import {
   toStatuses,
   type StatusesByStoryIdAndTypeId,
   type StatusValue,
-} from '../../statusStore';
+} from '../../status/statusStore';
 import { t } from '../i18n';
 import { listen, send } from './registry';
 

@@ -6,7 +6,7 @@
  */
 import { extname, resolve } from 'node:path';
 
-import { storyNameFromExport, toId } from '../csf';
+import { storyNameFromExport, toId } from '../csf/csf';
 import { isRecord } from '../guards';
 import { log } from '../log';
 import { isOwnJsonRequest, type HostRules } from '../request/hosts';

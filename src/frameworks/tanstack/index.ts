@@ -12,7 +12,7 @@
  * `framework: '@storybook/tanstack-react'`, as in a Storybook main.ts, does the same. No bunfig is
  * needed: the bundling part comes with the project's Vite config (src/vite/frameworks.ts).
  */
-import type { UserConfig } from '../../define';
+import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 
 export type TanstackReactOptions = {

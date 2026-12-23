@@ -1,3 +1,4 @@
+import { isRecord, stringOr } from '../../guards';
 /**
  * The snippet shown in the Code panel and under each story of a docs page.
  *
@@ -12,8 +13,7 @@
  *
  * The props of `<Source>` are the same keys and win over the parameters.
  */
-import type { PreparedStory } from '../../compose';
-import { isRecord, stringOr } from '../../guards';
+import type { PreparedStory } from '../../story/compose';
 import type { Args, IndexEntry, RendererModule } from '../../types';
 import { dedent } from '../highlight';
 import { originalSource } from './storySources';

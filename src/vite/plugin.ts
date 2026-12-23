@@ -11,9 +11,9 @@ import { dirname, isAbsolute, sep } from 'node:path';
 import type { BunPlugin, JavaScriptLoader, OnLoadResult, PluginBuilder } from 'bun';
 
 import type { ViteProject } from '.';
-import { isDevServer } from '../frameworks/pluginRoot';
-import { isOwnFile, setupSingleCopy } from '../frameworks/singleCopy';
-import { hotStory } from '../storyHot';
+import { isDevServer } from '../bundler/pluginRoot';
+import { isOwnFile, setupSingleCopy } from '../bundler/singleCopy';
+import { hotStory } from '../indexer/storyHot';
 import {
   containerOf,
   type Container,

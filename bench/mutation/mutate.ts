@@ -15,9 +15,9 @@
  * The file is changed **in place** and put back after each mutant (also on Ctrl+C), so don't edit
  * the checkout while it runs. Results go to results/<file>.json.
  *
- *   bun bench/mutation/mutate.ts src/csf.ts src/storySort.ts   # given files
+ *   bun bench/mutation/mutate.ts src/csf/csf.ts src/csf/storySort.ts   # given files
  *   bun bench/mutation/mutate.ts packages/ui/jsx/tabs.tsx      # a part of the design system
- *   MAX=40 bun bench/mutation/mutate.ts src/png.ts              # more mutants per file (default 25)
+ *   MAX=40 bun bench/mutation/mutate.ts src/visual/png.ts              # more mutants per file (default 25)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';

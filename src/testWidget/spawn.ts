@@ -1,5 +1,5 @@
 /** Starts a test run in a process of its own (./worker.ts). */
-import { STORIES_ENV } from '../devBunfig';
+import { STORIES_ENV } from '../bundler/devBunfig';
 import { isRecord } from '../guards';
 import { MOCKS_ENV } from '../mocking/modules';
 import { ownPath } from '../ownPaths';

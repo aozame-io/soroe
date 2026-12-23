@@ -11,7 +11,7 @@
  *
  * Pair it with the bundler plugin in bunfig.toml (`@soroe/soroe/sveltekit/plugin`).
  */
-import type { UserConfig } from '../../define';
+import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 
 export function sveltekit(): UserConfig {

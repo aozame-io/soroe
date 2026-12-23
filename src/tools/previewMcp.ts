@@ -1,7 +1,7 @@
 /** `/mcp` of `soroe preview`: the MCP server of the build it serves, as a host's function would answer. */
 import { resolve, sep } from 'node:path';
 
-import { VERSION } from '../builder';
+import { VERSION } from '../build/builder';
 import { refusal } from './mcpHttp';
 import { publishedMcp } from './published';
 

@@ -1,8 +1,8 @@
+import { argsDelta } from '../../csf/urlArgs';
 /** Manager state, persisted UI preferences and constants. */
 import { isRecord, stringArray, stringOr } from '../../guards';
-import type { StatusValue } from '../../statusStore';
+import type { StatusValue } from '../../status/statusStore';
 import type { ArgType, Args, Globals, GlobalType, StoryIndex } from '../../types';
-import { argsDelta } from '../../urlArgs';
 import type {
   A11yMode,
   A11yResults,

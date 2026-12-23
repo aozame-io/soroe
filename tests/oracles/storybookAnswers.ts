@@ -1,6 +1,6 @@
+import type { StorySortOrder } from '../../src/csf/storySort';
 /** The shape of storybookAnswers.json, which `scripts/storybookAnswers.ts` writes. */
-import type { StoriesEntry } from '../../src/define';
-import type { StorySortOrder } from '../../src/storySort';
+import type { StoriesEntry } from '../../src/options/define';
 
 export type TitleCase = {
   file: string;

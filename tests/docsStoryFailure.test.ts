@@ -2,7 +2,7 @@
 import { expect, spyOn, test } from 'bun:test';
 
 import { renderDocs } from '../src/client/preview/docs';
-import type { CsfModule } from '../src/compose';
+import type { CsfModule } from '../src/story/compose';
 import { cleanups, index, page, vanilla } from './docsPage';
 
 async function docs(mod: CsfModule): Promise<HTMLElement> {

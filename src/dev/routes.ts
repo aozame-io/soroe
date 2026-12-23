@@ -4,16 +4,16 @@
  */
 import type { HTMLBundle, Server } from 'bun';
 
-import type { ResolvedConfig } from '../config';
+import type { ResolvedConfig } from '../config/config';
 import { PACKAGE_DOCGEN_ENDPOINT, packageDocgenHandler } from '../docgen/packageEndpoint';
 import { RENDER_ENDPOINT } from '../frameworks/astro/key';
 import { astroHandler } from '../frameworks/astro/server';
 import { log } from '../log';
-import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from '../openInEditor';
 import { hostRefusal, isLoopback, type HostRules } from '../request/hosts';
 import { SAVE_STORY_ENDPOINT, saveStoryHandler } from '../saveStory/endpoint';
-import type { SocketData } from '../serverParts';
 import type { StoryIndex } from '../types';
+import { OPEN_IN_EDITOR_ENDPOINT, openInEditorHandler } from './openInEditor';
+import type { SocketData } from './serverParts';
 
 type Handler = (req: Request, server: Server<SocketData>) => Response | Promise<Response>;
 type Routes = Record<string, Handler | HTMLBundle>;
@@ -22,7 +22,7 @@ export const SOCKET_PATH = '/__soroe/ws';
 
 /**
  * The routes with the check in front of each. A page Bun bundles (an `HTMLBundle`) takes no check:
- * it is only served under a path nobody can guess (src/devPages.ts).
+ * it is only served under a path nobody can guess (src/dev/devPages.ts).
  */
 export function guardRoutes(hosts: () => HostRules, routes: Routes): Routes {
   return Object.fromEntries(

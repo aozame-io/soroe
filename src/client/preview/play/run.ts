@@ -1,3 +1,4 @@
+import { mountNotDestructured, type Mount } from '../../../story/mountUtils';
 /**
  * Runs a story's `play` function and reports each interaction to the Interactions panel.
  *
@@ -5,8 +6,7 @@
  * `sleep`), which call the hook installed here. Like Storybook's debugger, a run can pause
  * before interaction N: going "back" re-renders the story and replays the first N - 1, then waits.
  */
-import { playExtras, setInstrument, type Instrument } from '../../../instrument';
-import { mountNotDestructured, type Mount } from '../../../mountUtils';
+import { playExtras, setInstrument, type Instrument } from '../../../testing/instrument';
 import type { PlayFunction, StoryContext } from '../../../types';
 import type { PlayStatus, PlayStep } from '../../channel';
 import { plainText } from '../plainText';

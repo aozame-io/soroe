@@ -3,7 +3,7 @@ import { jsx, render } from '#preact';
 import { GLOBALS_UPDATED, STORY_CHANGED } from '../../coreEvents';
 /** Manager UI entry: wires sidebar, toolbar, canvas iframe and addon panel together. */
 import { stringArray } from '../../guards';
-import { mergeIndexes } from '../../refs';
+import { mergeIndexes } from '../../options/refs';
 import type { Globals } from '../../types';
 import { listenToPreview, send } from '../channel';
 import { currentLocale, setLocale } from '../i18n';

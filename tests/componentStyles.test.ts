@@ -4,9 +4,9 @@ import { join, resolve } from 'node:path';
 
 import type { BunPlugin, OnLoadCallback, OnLoadResult, PluginBuilder } from 'bun';
 
+import { buildStatic } from '../src/build/static';
 import sveltePlugin from '../src/plugins/svelte';
 import vuePlugin from '../src/plugins/vue';
-import { buildStatic } from '../src/static';
 import { refreshStyles } from '../src/styles/dev';
 import { project, removeProjects } from './styleProject';
 

@@ -12,11 +12,11 @@
  */
 import type { BunPlugin } from 'bun';
 
+import { pluginRoot } from '../../bundler/pluginRoot';
+import { setupSingleCopy } from '../../bundler/singleCopy';
 import { ownPath } from '../../ownPaths';
 import { setupSvelte } from '../../plugins/svelte';
 import { publicEnv } from '../env';
-import { pluginRoot } from '../pluginRoot';
-import { setupSingleCopy } from '../singleCopy';
 import { kitConfig } from './kitConfig';
 import { explicitEnvModule } from './publicEnv';
 

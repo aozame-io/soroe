@@ -1,6 +1,6 @@
-/** Color picker (preview): finds the CSS variables of a color, and picks from elements. */
-import { definePreviewAddon } from '../../addon';
 import type { PreviewApi } from '../../previewApi';
+/** Color picker (preview): finds the CSS variables of a color, and picks from elements. */
+import { definePreviewAddon } from '../../story/addon';
 import type { Rgba } from '../devtools/contrast';
 import { LOOKUP, PICKED, POINT, VARIABLES } from './shared';
 

@@ -11,7 +11,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 
 import type { BunPlugin, PluginBuilder } from 'bun';
 
-import { isDevServer, pluginRoot } from '../frameworks/pluginRoot';
+import { isDevServer, pluginRoot } from '../bundler/pluginRoot';
 import { PACKAGE_ROOT } from '../ownPaths';
 import type { Style } from './compile';
 import { isCssModule, PREPROCESSED, STYLESHEET } from './languages';

@@ -12,7 +12,7 @@ import type * as State from '../src/frameworks/sveltekit/mocks/state.svelte';
 import type * as Preview from '../src/frameworks/sveltekit/preview';
 // oxlint-disable-next-line import/no-namespace -- 型だけ（同上）
 import type * as KitRenderer from '../src/frameworks/sveltekit/renderer';
-import { isMockFunction, restoreAllMocks } from '../src/spy';
+import { isMockFunction, restoreAllMocks } from '../src/testing/spy';
 import type { Parameters, StoryContext } from '../src/types';
 import { fakeWindow, flush, setupDom } from './dom';
 import { useSvelteClient } from './svelteClient';

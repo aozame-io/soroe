@@ -14,6 +14,7 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
+import type { Args, RenderResult, RendererModule } from '../types';
 import {
   argTarget,
   hookRule,
@@ -21,8 +22,7 @@ import {
   litMarkup,
   type ArgTarget,
   type MarkupArg,
-} from '../litMarkup';
-import type { Args, RenderResult, RendererModule } from '../types';
+} from './litMarkup';
 
 /**
  * Lit keeps its bookkeeping on the container, so each mount gets its own

@@ -67,7 +67,7 @@ test('browser code must not reach a file that uses Node or Bun, however far', as
     'src/shared.ts': "import './disk'; import './bunny';",
     'src/disk.ts': "import { readFile } from 'node:fs/promises'; export { readFile };",
     'src/bunny.ts': 'export const text = Bun.file("a").text();',
-    'src/server.ts': "import 'node:http'; import './disk';",
+    'src/dev/server.ts': "import 'node:http'; import './disk';",
   });
   const roots = ['src/client/**'];
   expect(found(browserProblems(graph, { roots, known: [] })).toSorted()).toEqual([
@@ -143,7 +143,7 @@ test('folders next to each other must not import each other', async () => {
   const graph = await project({
     'src/tools/t.ts': "import '../review/r'; import '../guards';",
     'src/review/r.ts': "import '../tools/git'; import '../search/s';",
-    'src/tools/git.ts': 'export {};',
+    'src/project/git.ts': 'export {};',
     'src/search/s.ts': "import '../guards';",
     'src/guards.ts': 'export {};',
   });

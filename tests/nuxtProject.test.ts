@@ -6,13 +6,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { buildStatic } from '../src/build/static';
 import { nuxt } from '../src/frameworks/nuxt';
 import { staticDirs } from '../src/frameworks/nuxt/preset';
 import { currentProject, hasNuxt, nuxtProject } from '../src/frameworks/nuxt/project';
 import { isAppFile, isRuntimeFile, replaceFunction } from '../src/frameworks/nuxt/projectPlugin';
 import { readNuxt, withoutServer } from '../src/frameworks/nuxt/readNuxt';
 import { postcssPlugins } from '../src/frameworks/nuxt/viteParts';
-import { buildStatic } from '../src/static';
 import { findPostcssConfig, POSTCSS_CONFIG_ENV } from '../src/styles/postcssConfig';
 import { findCss } from '../src/styles/resolve';
 import { standInProject } from './nuxtStandIn';

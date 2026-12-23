@@ -1,9 +1,9 @@
+import type { PreviewApi } from '../../previewApi';
 /**
  * DevTools addon (preview): the parts of the browser's DevTools that help when looking at a
  * component, inside the canvas. They follow globals, so a link or a story can carry them.
  */
-import { definePreviewAddon } from '../../addon';
-import type { PreviewApi } from '../../previewApi';
+import { definePreviewAddon } from '../../story/addon';
 import type { StoryContext } from '../../types';
 import { watchConsole } from './console';
 import { createInspector } from './inspect';

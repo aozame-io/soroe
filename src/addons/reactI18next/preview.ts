@@ -6,9 +6,9 @@
 import { createElement, Fragment } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
-import { definePreviewAddon } from '../../addon';
 import { isRecord } from '../../guards';
-import { useEffect, useGlobals, useState } from '../../previewHooks';
+import { definePreviewAddon } from '../../story/addon';
+import { useEffect, useGlobals, useState } from '../../story/previewHooks';
 import type { Decorator, LoaderFunction } from '../../types';
 import i18nPreview from '../i18n/preview';
 

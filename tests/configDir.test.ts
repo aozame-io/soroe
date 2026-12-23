@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { soroeTest } from '../bin/vitest';
+import { buildStatic } from '../src/build/static';
 import { cli } from '../src/cli';
-import { loadConfig } from '../src/config';
+import { loadConfig } from '../src/config/config';
+import { startDevServer } from '../src/dev/server';
 import { setLogLevel } from '../src/log';
-import { startDevServer } from '../src/server';
 import { skillsCommand } from '../src/skills/cli';
-import { buildStatic } from '../src/static';
 import { runTools } from '../src/tools/cli';
 import { storyTestFooter } from '../src/vitest';
 import { entryIds, fetchJson } from './helpers';
@@ -114,7 +114,7 @@ describe('framework', () => {
     const config = await load(
       `{ stories: ['none/*.ts'], docs: [], framework: { name: 'react', options: { strictMode: true } } }`,
     );
-    const { writePreviewEntry } = await import('../src/builder');
+    const { writePreviewEntry } = await import('../src/build/builder');
     const entry = await Bun.file(await writePreviewEntry(config, [])).text();
     expect(entry).toContain('settings: { strictMode: true }');
     const line = '__wcRenderer.configure?.({ strictMode: true });';

@@ -9,9 +9,9 @@
  */
 import { send } from '../client/channel';
 import { actionLog } from '../client/serialize';
-import { fn, type Mock } from '../fn';
 import { isRecord } from '../guards';
-import { type MockInstance, onMockCall } from '../spy';
+import { fn, type Mock } from '../testing/fn';
+import { type MockInstance, onMockCall } from '../testing/spy';
 import type { Parameters, RendererModule, StoryContext } from '../types';
 
 type Current = { id: string; parameters: Parameters };

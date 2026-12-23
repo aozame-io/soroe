@@ -1,5 +1,5 @@
 /** Which stories a test view is about, and what the tests said of them. */
-import type { StatusValue } from '../../statusStore';
+import type { StatusValue } from '../../status/statusStore';
 import { state } from './state';
 import { internal_fullStatusStore as fullStatusStore } from './statusApi';
 

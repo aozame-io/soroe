@@ -7,7 +7,7 @@ import { jsx, render } from '#preact';
 import { h } from '#ui';
 
 import { isRecord } from '../../guards';
-import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../statusStore';
+import { CHANGE_DETECTION_STATUS_TYPE_ID, type StatusValue } from '../../status/statusStore';
 import type { App } from './app';
 import { ChangesButton } from './changesButton';
 import { state } from './state';

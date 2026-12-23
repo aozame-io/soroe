@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { PlayStep } from '../src/client/channel';
 import { runPlay } from '../src/client/preview/play/run';
-import { instantInteraction, interaction } from '../src/instrument';
+import { instantInteraction, interaction } from '../src/testing/instrument';
 import type { StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 

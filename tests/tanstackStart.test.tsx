@@ -20,7 +20,7 @@ import {
   getStartContext,
   runWithStartContext,
 } from '../src/frameworks/tanstack/mocks/startStorageContext';
-import { restoreAllMocks } from '../src/spy';
+import { restoreAllMocks } from '../src/testing/spy';
 
 beforeEach(() => {
   restoreAllMocks();

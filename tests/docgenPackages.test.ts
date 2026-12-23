@@ -9,7 +9,6 @@ import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { prepareStory } from '../src/compose';
 import { argTypesFromDocgen } from '../src/docgen/argTypes';
 import { readModule, substitute, typeParams } from '../src/docgen/declarations';
 import { packageDocgenHandler, pendingPrewarm } from '../src/docgen/packageEndpoint';
@@ -17,6 +16,7 @@ import { packageComponentDoc } from '../src/docgen/packages';
 import { typesEntry } from '../src/docgen/packageTypes';
 import { inferredComponent, registerDocgen, type DocgenRow } from '../src/docgen/registry';
 import { writeDocgenModules } from '../src/docgen/sidecar';
+import { prepareStory } from '../src/story/compose';
 
 let root = '';
 beforeAll(async () => {
