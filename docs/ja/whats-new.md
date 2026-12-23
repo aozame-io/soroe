@@ -73,6 +73,9 @@ npm view @soroe/soroe dist-tags
   [`ProgressCircle`](./ui/components/feedback.md#progress-as-a-ring)、[`Splitter`](./ui/components/layout.md#two-parts-with-a-line-to-drag)、
   [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape)、[`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click)、
   [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link)、[`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)です
+- Soroe UI に大きめの部品が 3 つ増えました。列から列へカードを動かす [`Board`](./ui/components/data.md#cards-in-columns)、
+  表計算のように編集できる表の [`DataGrid`](./ui/components/data.md#a-table-to-edit)、
+  予定を月・週・日で見せる [`Schedule`](./ui/components/dates.md#a-schedule) です
 - Soroe UI の props が増えました。[`TextField` の中のアイコンや単位](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field)、
   [`Card` の各部](./ui/components/layout.md#the-parts-of-a-card)、`Notice` のタイトルと閉じるボタン、`Avatar` の大きさ、
   `Breadcrumbs` の `max`、`Progress` の `text`、`Skeleton` の `shape`、`Tabs` の項目の `disabled` です
@@ -367,4 +370,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 5cc63f1af1f8 -->
+<!-- translated from: ecb9d15522ec -->

@@ -9,6 +9,7 @@ export default defineConfig({
   addons: [
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
+    '@soroe/addon-slides',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/rtl',
@@ -21,5 +22,6 @@ export default defineConfig({
     '@soroe/soroe/addons/devtools',
     '@soroe/soroe/addons/draw',
     '@soroe/soroe/addons/pin-notes',
+    '@soroe/soroe/addons/export',
   ],
 });

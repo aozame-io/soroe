@@ -22,6 +22,7 @@
   "devDependencies": {
     "@soroe/addon-a11y": "workspace:*",
     "@soroe/addon-mdx": "workspace:*",
+    "@soroe/charts": "workspace:*",
     "@soroe/icons": "workspace:*",
     "@soroe/soroe": "workspace:*",
     "@soroe/ui": "workspace:*",

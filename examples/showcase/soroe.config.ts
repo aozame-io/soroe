@@ -9,8 +9,6 @@ export default defineConfig({
   addons: [
     // A panel of this project's own (addons/try-this)
     './addons/try-this',
-    // Another one, which keeps the toolbar short (addons/tools)
-    './addons/tools',
     '@soroe/addon-a11y',
     // Tables in MDX pages, as with Storybook's docs addon
     {
@@ -18,6 +16,8 @@ export default defineConfig({
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     '@soroe/addon-flow',
+    // Talks: a page named *.slides.mdx is shown one slide at a time
+    '@soroe/addon-slides',
     // Screens put together from the stories (src/pages/*.screen.json)
     '@soroe/addon-compose',
     '@soroe/addon-baseline',
@@ -33,6 +33,8 @@ export default defineConfig({
     '@soroe/soroe/addons/msw',
     '@soroe/soroe/addons/pin-notes',
     '@soroe/soroe/addons/draw',
+    // Stories as PNG, WebP, SVG or PDF, and the built catalog as a ZIP
+    '@soroe/soroe/addons/export',
   ],
   // Not src/docs/ja/ and src/docs/zh/: the English pages show those
   docs: ['src/docs/*.mdx', 'src/components/*.mdx', 'docs/**/*.md'],

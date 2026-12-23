@@ -4,7 +4,9 @@
 - 1 つのものについての項目と値: `DataList`
 - 入れ子のもの: `Tree`
 - 何千もの行: `VirtualList`
+- 表計算のように使う表: `DataGrid`
 - 使う人が決める順番: `SortableList`
+- 列から列へ動かすカード: `Board`
 - 付いている短い言葉: `Tags`
 
 ## 表 {#tables}
@@ -100,6 +102,55 @@ export default function Orders() {
 日付や金額のように、短くて 1 行のままにしたい列には `nowrap` を付けます。入りきらないときは表が横にスクロールします。
 
 <!-- props: DataTable Column Sort Table -->
+
+## 編集できる表 {#a-table-to-edit}
+
+`DataGrid` は表計算のように使う表です。矢印キーでセルからセルへ動きます。Enter、F2、ダブルクリックのどれか、または文字を打つだけでセルを編集できます。Enter で変更を確定して下のセルへ、Tab で確定して隣のセルへ動き、Escape で変更を取り消します。
+
+```tsx file=src/StockGrid.tsx live=240
+import { DataGrid, type GridColumn } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Item = { id: string; name: string; count: string; price: string };
+
+const columns: GridColumn<Item>[] = [
+  { id: 'name', title: 'Name', value: ({ name }) => name, edit: 'text' },
+  { id: 'count', title: 'Count', value: ({ count }) => count, edit: 'number', end: true },
+  { id: 'price', title: 'Price', value: ({ price }) => price, edit: 'number', end: true },
+  {
+    id: 'total',
+    title: 'Total',
+    value: ({ count, price }) => String(Number(count) * Number(price)),
+    end: true,
+  },
+];
+
+export default function StockGrid() {
+  const [rows, setRows] = useState<Item[]>([
+    { id: 'a', name: 'Coffee beans', count: '12', price: '8' },
+    { id: 'b', name: 'Paper filters', count: '40', price: '3' },
+    { id: 'c', name: 'Milk', count: '6', price: '2' },
+  ]);
+  return (
+    <DataGrid
+      label="Stock"
+      columns={columns}
+      rows={rows}
+      onEdit={(row, column, value) => {
+        // A count that is not a number is not kept
+        if (column !== 'name' && !/^\d+$/.test(value)) return;
+        setRows(rows.map((other) => (other.id === row.id ? { ...other, [column]: value } : other)));
+      }}
+    />
+  );
+}
+```
+
+セルの編集のしかたは列の `edit` で決めます。`'text'`、`'number'`、`[{ id, title }]` の形の選択肢の一覧のどれかです。`edit` のない列のセルは合計のように読むだけになります。値は文字列です。`onEdit` に新しい値が渡されるので、アプリのコードで値を確かめてから行に入れます。行に入れなかった値は残りません。
+
+見せて、並べ替えて、行を選ぶだけなら `DataTable` を使います。日本語などの入力方式を使うときは、Enter か F2 を押してから入力します。セルの上でそのまま打った言葉では編集が始まりません。
+
+<!-- props: DataGrid GridColumn -->
 
 ## 1 つのものの項目と値 {#facts-about-one-thing}
 
@@ -205,6 +256,34 @@ export default function Playlist() {
 動かし方は 3 つあります。持ち手をドラッグする、持ち手の上で矢印キーを押す、持ち手を押して出てくる 2 つのボタンを使う、のどれかです。
 
 <!-- props: SortableList -->
+
+## 列に並べたカード {#cards-in-columns}
+
+`Board` は状態ごとに分けたタスクのように、カードを列に並べて見せます。カードはアプリの状態に 1 つの一覧として持ち、それぞれに列の id を書きます。同じ列のカードは一覧の順に並びます。
+
+```tsx file=src/TaskBoard.tsx live=280
+import { Board } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const columns = [
+  { id: 'todo', title: 'To do' },
+  { id: 'doing', title: 'Doing' },
+  { id: 'done', title: 'Done' },
+];
+
+export default function TaskBoard() {
+  const [tasks, setTasks] = useState([
+    { id: 'a', title: 'Write the plan', column: 'todo' },
+    { id: 'b', title: 'Book a room', column: 'todo' },
+    { id: 'c', title: 'Invite the team', column: 'doing' },
+  ]);
+  return <Board label="Tasks" columns={columns} items={tasks} onMove={setTasks} />;
+}
+```
+
+カードの動かし方は 3 つあります。持ち手をドラッグする、持ち手の上で矢印キーを押す、持ち手を押して出てくるボタンを使う、のどれかです。左右の矢印キーは隣の列へ動かします。`onMove` には、動かしたカードを新しい場所に置いた全部のカードが渡されます。2 つ目の引数は、どのカードがどこへ動いたかです。サーバーに送るときに使います。タイトルのほかにも見せたいときは `children` でカードを描きます。幅の狭い場所では列が縦に並びます。
+
+<!-- props: Board BoardColumn -->
 
 ## タグ {#tags}
 
@@ -377,4 +456,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: ad6f2cdb29e5 -->
+<!-- translated from: 5f69eda2aca8 -->

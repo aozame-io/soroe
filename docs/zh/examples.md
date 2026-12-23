@@ -50,4 +50,22 @@
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [样式与 CSS](./configure/styling-and-css.md)       |
 
-<!-- translated from: 01a8f5bee052 -->
+## 目录界面的主题 {#themes-for-the-catalog-ui}
+
+同一个 React 店铺后台，十种外观：每个目录都用[主题](./configure/theming.md)改变了 Soroe 自身界面的样子。它们都设置了主题的全部变量、
+徽标或标题、网站图标和文档页面的颜色，并用同样的颜色绘制组件。每个目录的 Welcome 页面列出了做这些事的文件。
+
+| 目录                                                                    | 源代码                                                         | 改了什么                                                     |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| [Terminal](https://aozame-io.github.io/soroe/demo/theme-terminal/)      | [`examples/themes/terminal`](../../examples/themes/terminal)   | 黑底绿字，一种等宽网络字体，直角，条目名像文件名             |
+| [Newsprint](https://aozame-io.github.io/soroe/demo/theme-newsprint/)    | [`examples/themes/newsprint`](../../examples/themes/newsprint) | 衬线网络字体，黑色线条，一种红色，面板在右侧                 |
+| [Neon](https://aozame-io.github.io/soroe/demo/theme-neon/)              | [`examples/themes/neon`](../../examples/themes/neon)           | 紫色表面，品红强调色，标签页和开关用青色，带徽标图片         |
+| [Blueprint](https://aozame-io.github.io/soroe/demo/theme-blueprint/)    | [`examples/themes/blueprint`](../../examples/themes/blueprint) | 蓝底白线，选中项为白色，条目名全部大写                       |
+| [Matcha](https://aozame-io.github.io/soroe/demo/theme-matcha/)          | [`examples/themes/matcha`](../../examples/themes/matcha)       | 抹茶绿，圆润的网络字体，大圆角，更高的控件                   |
+| [High contrast](https://aozame-io.github.io/soroe/demo/theme-contrast/) | [`examples/themes/contrast`](../../examples/themes/contrast)   | 黑、白加一种颜色，浅色和深色，更大的文字                     |
+| [Sumi](https://aozame-io.github.io/soroe/demo/theme-sumi/)              | [`examples/themes/sumi`](../../examples/themes/sumi)           | 明朝体，和纸的颜色，界面和侧边栏条目为日语                   |
+| [Harbor](https://aozame-io.github.io/soroe/demo/theme-harbor/)          | [`examples/themes/harbor`](../../examples/themes/harbor)       | 设想为一家公司的设计系统：徽标，以及自己的浅色主题和深色主题 |
+| [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 温暖的深棕色，橙色强调色，带徽标图片                         |
+| [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | 像素网络字体，藏青加黄色，更大的文字，没有圆角               |
+
+<!-- translated from: 097fd95ce719 -->

@@ -1,0 +1,256 @@
+/*
+ * A docs page as slides. The page's own elements stay where they are: `.stage` is the article,
+ * `.off` what is not on the slide that shows.
+ */
+.backdrop,
+.bar {
+  /* The room around the slide: a little off the slide's own color, in whatever theme the page has */
+  background: color-mix(in srgb, var(--soroe-surface) 94%, var(--soroe-text));
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+}
+
+/* One slide: laid out for a window of 1280 × 720, then made to fit the room above the bar */
+article.stage {
+  position: fixed;
+  top: calc(50% - 28px);
+  left: 50%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-2xl);
+  justify-content: center;
+  width: 1280px;
+  max-width: none;
+  height: 720px;
+  padding: calc(2 * var(--soroe-space-3xl)) calc(3 * var(--soroe-space-3xl));
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(2 * var(--soroe-text-m));
+  line-height: 1.5;
+  background: var(--soroe-surface);
+  border-radius: var(--soroe-radius-m);
+  box-shadow: var(--soroe-shadow-m);
+  transform: translate(-50%, -50%) scale(var(--slide-scale, 1));
+}
+
+.off {
+  /* Wins over whatever the page gives the element */
+  display: none !important;
+}
+
+.stage > * {
+  flex: none;
+  margin: 0;
+}
+
+.stage > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
+  padding: 0;
+  margin: 0;
+  line-height: 1.2;
+  color: var(--soroe-text);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  border: 0;
+}
+
+.stage > h1:not(:global(.sb-unstyled *)) {
+  font-size: calc(2 * var(--soroe-text-2xl));
+}
+
+.stage > h2:not(:global(.sb-unstyled *)) {
+  font-size: calc(1.375 * var(--soroe-text-2xl));
+}
+
+.stage > h3:not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-2xl);
+}
+
+.stage > :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--soroe-space-l);
+  padding-inline-start: var(--soroe-space-3xl);
+}
+
+/* The first slide is the title: larger, and what follows the title is quieter */
+.stage > h1.is-title:not(:global(.sb-unstyled *)) {
+  font-size: calc(2.75 * var(--soroe-text-2xl));
+}
+
+.stage > p.is-title {
+  font-size: var(--soroe-text-2xl);
+  color: var(--soroe-text-muted);
+}
+
+/* `<div data-slide-columns>`: its children side by side */
+.stage > [data-slide-columns] {
+  display: flex;
+  gap: var(--soroe-space-3xl);
+  align-items: flex-start;
+}
+
+.stage > [data-slide-columns] > * {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.stage pre {
+  font-size: calc(1.5 * var(--soroe-text-m));
+}
+
+.stage kbd {
+  padding: var(--soroe-space-2xs) var(--soroe-space-m);
+  font-size: var(--soroe-text-xl);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.progress {
+  position: fixed;
+  inset: auto 0 56px;
+  height: 2px;
+  background: var(--soroe-border);
+}
+
+.progress::after {
+  display: block;
+  width: calc(100% * var(--slide-progress, 0));
+  height: 100%;
+  content: "";
+  background: var(--soroe-accent);
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  font-size: var(--soroe-text-m);
+  color: var(--soroe-text);
+}
+
+/* Reading as a page: only the way back, in the corner */
+.bar.is-page {
+  inset: auto var(--soroe-space-xl) var(--soroe-space-xl) auto;
+  height: auto;
+  background: none;
+}
+
+/* Filling the screen: the bar keeps out of the way until the pointer or the focus comes to it */
+.bar.is-full:not(:hover, :focus-within) {
+  opacity: 0;
+}
+
+.count {
+  min-width: 9ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--soroe-text-muted);
+  text-align: center;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--soroe-control-l);
+  height: var(--soroe-control-l);
+  padding: 0;
+  color: var(--soroe-text);
+  cursor: pointer;
+  background: var(--soroe-surface);
+  border: 1px solid var(--soroe-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.button:disabled {
+  color: var(--soroe-text-muted);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--soroe-surface-hover);
+}
+
+.empty {
+  color: var(--soroe-text-muted);
+}
+
+/*
+ * On paper (or as a PDF) every slide is a sheet of its own. The sheet has a name, so that it is the size
+ * of a slide only for a deck: this style sheet stays loaded when another page is opened.
+ */
+@page slide {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+@media print {
+  .backdrop,
+  .progress,
+  .bar {
+    display: none;
+  }
+
+  article.stage {
+    position: static;
+    display: block;
+    height: auto;
+    padding-block: 0;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    page: slide;
+  }
+
+  .stage > .off:not(hr) {
+    /* Undoes `.off`: paper shows every slide */
+    display: revert !important;
+  }
+
+  .stage > * + * {
+    margin-top: var(--soroe-space-2xl);
+  }
+
+  /* The first element of a slide brings the room at the top of its sheet */
+  .stage > :first-child,
+  .stage > hr + * {
+    padding-top: calc(2 * var(--soroe-space-3xl));
+    margin-top: 0;
+  }
+
+  .stage > hr + * {
+    break-before: page;
+  }
+
+  /*
+   * Read as a page, the deck prints as a handout on ordinary sheets: without what stands beside the
+   * text (the table of contents), and without a component or a code block cut in two.
+   */
+  .beside {
+    /* Wins over whatever the page gives the element */
+    display: none !important;
+  }
+
+  .handout > :not(p, ul, ol) {
+    break-inside: avoid;
+  }
+
+  .handout > :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+}

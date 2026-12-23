@@ -75,6 +75,9 @@ Added since 0.0.4:
   [`AspectRatio`](./ui/components/layout.md#a-box-that-keeps-its-shape), [`ContextMenu`](./ui/components/overlays.md#the-same-actions-on-a-right-click),
   [`HoverCard`](./ui/components/overlays.md#a-card-below-a-link) and
   [`InlineEdit`](./ui/components/text-fields.md#text-that-is-changed-where-it-stands)
+- Soroe UI has three larger components: [`Board`](./ui/components/data.md#cards-in-columns), cards that go from one column to
+  another, [`DataGrid`](./ui/components/data.md#a-table-to-edit), a table to edit as in a spreadsheet, and
+  [`Schedule`](./ui/components/dates.md#a-schedule), events by month, week and day
 - Soroe UI has more props: [an icon or a unit in a `TextField`](./ui/components/text-fields.md#an-icon-or-a-unit-in-the-field),
   [the parts of a `Card`](./ui/components/layout.md#the-parts-of-a-card), a title and a close button for `Notice`, sizes for `Avatar`,
   `max` for `Breadcrumbs`, `text` for `Progress`, `shape` for `Skeleton`, and `disabled` for an item of `Tabs`

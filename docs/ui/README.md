@@ -10,12 +10,14 @@ Soroe UI is a set of components for React, Preact and hono/jsx, with `@soroe/ico
 ## Get started
 
 - [Install](./install.md)
+- [Claude artifacts and pages without a build step](./artifacts.md)
 
 ## Guides
 
 - [Theming](./theming.md)
 - [Forms](./forms.md)
 - [Icons](./icons.md)
+- [Charts](./charts.md)
 - [Languages and countries](./languages.md)
 - [Accessibility](./accessibility.md)
 

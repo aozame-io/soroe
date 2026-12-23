@@ -118,3 +118,16 @@ Differs from Storybook: there, docs pages are light until you set a theme.
 
 To switch the theme of your components rather than of the catalog, see
 [Themes](../essentials/themes.md).
+
+## A light and a dark theme
+
+A theme has one `base`, so the catalog starts in that scheme. When a user picks the other one on the settings page, the
+theme's brand and fonts stay and its colors give way to the base theme of that scheme. To give colors for both, leave
+`theme` unset and pass the two themes to the [dark-mode addon](../addons/bundled/dark-mode.md) as
+`parameters.darkMode.light` and `parameters.darkMode.dark`: its toolbar button switches between them.
+
+## Examples
+
+[Ten catalogs](../examples.md#themes-for-the-catalog-ui) show the same stories with a theme each: all the variables, a
+logo, a favicon, web fonts, the docs pages, and a light and dark pair. Their source is in
+[`examples/themes`](../../examples/themes).

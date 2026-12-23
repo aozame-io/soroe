@@ -1,0 +1,9 @@
+/*
+ * What the theme has no name for: the small radius (menus' rows, tags) and the height of controls.
+ * These are tokens of Soroe UI (--soroe-*), set for the whole catalog UI.
+ */
+:root {
+  --soroe-radius-s: 10px;
+  --soroe-control-m: 32px;
+  --soroe-control-l: 36px;
+}

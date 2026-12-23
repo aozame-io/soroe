@@ -53,6 +53,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [Doc blocks](./writing-docs/doc-blocks.md)
 - [コードパネル](./writing-docs/code-panel.md)
 - [画面遷移図](./writing-docs/screen-flows.md)
+- [スライド](./writing-docs/slides.md)
 
 ## テスト
 
@@ -112,7 +113,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [アドオンを使う](./addons/index.md)
 - 同梱のアドオン: [ロケール](./addons/bundled/i18n.md)、[疑似状態](./addons/bundled/pseudo-states.md)、
   [DevTools](./addons/bundled/devtools.md)、[書き込み](./addons/bundled/draw.md)、
-  [ピン留めメモ](./addons/bundled/pin-notes.md)、
+  [ピン留めメモ](./addons/bundled/pin-notes.md)、[書き出し](./addons/bundled/export.md)、
   [リンク](./addons/bundled/links.md)、[デザイン](./addons/bundled/design.md)、
   [タグバッジ](./addons/bundled/tag-badges.md)、[ダークモード](./addons/bundled/dark-mode.md)、
   [React Router](./addons/bundled/react-router.md)、
@@ -163,4 +164,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 59a5b58269b7 -->
+<!-- translated from: 806c7b6ada14 -->

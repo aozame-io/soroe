@@ -1,4 +1,5 @@
 /** サイトの置き場所と、載せる例のカタログ。VitePress の設定と scripts/site.ts の両方が読む。 */
+import { THEMES } from '../examples/themes/shared/themes';
 
 export const REPO = 'https://github.com/aozame-io/soroe';
 
@@ -35,4 +36,6 @@ export const DEMOS: Record<string, string> = {
   sveltekit: 'examples/sveltekit',
   astro: 'examples/astro',
   tailwind: 'examples/tailwind',
+  // カタログの画面のテーマを作り込んだ例。同じストーリーを、テーマごとのカタログにしている
+  ...Object.fromEntries(THEMES.map(({ id }) => [`theme-${id}`, `examples/themes/${id}`])),
 };

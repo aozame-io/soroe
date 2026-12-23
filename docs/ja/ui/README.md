@@ -9,12 +9,14 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 ## はじめに
 
 - [インストール](./install.md)
+- [Claude のアーティファクトとビルドしないページ](./artifacts.md)
 
 ## ガイド
 
 - [テーマ](./theming.md)
 - [フォーム](./forms.md)
 - [アイコン](./icons.md)
+- [チャート](./charts.md)
 - [言語と国](./languages.md)
 - [アクセシビリティ](./accessibility.md)
 
@@ -32,4 +34,4 @@ Soroe UI は React、Preact、hono/jsx で使う部品のセットです。ア�
 - [レイアウト](./components/layout.md)
 - [ツールバー](./components/toolbars.md)
 
-<!-- translated from: b9e11e0ac418 -->
+<!-- translated from: dd7f14b440d4 -->

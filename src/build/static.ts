@@ -75,6 +75,9 @@ function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files:
   ]);
 }
 
+/** The export addon's entry, as `shared.ts` of the addon names it (tests/addons/export/exportCatalog.test.ts). */
+const EXPORT_ADDON = '@soroe/soroe/addons/export';
+
 /** Replaces the output folder. */
 async function writeOutput(
   { outDir, staticDirs, root }: ResolvedConfig,
@@ -172,6 +175,11 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     ...mcpFiles,
   ];
   if (check !== true) await writeOutput(config, output);
+  // Read only by a build with the export addon: the others do not load the module
+  if (check !== true && config.addons.some((addon) => addon.id === EXPORT_ADDON)) {
+    const { writeFileList } = await import('./fileList');
+    await writeFileList(config.outDir);
+  }
 
   if (statsJson !== undefined && statsJson !== false) {
     const file = join(

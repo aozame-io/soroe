@@ -1,12 +1,14 @@
 /** The language chosen in the toolbar, for the text of the stories (../translated.ts). */
+import { jaCharts } from './wordsChartsJa';
+import { zhCharts } from './wordsChartsZh';
 import { ja } from './wordsJa';
 import { jaShow } from './wordsShowJa';
 import { zhShow } from './wordsShowZh';
 import { zh } from './wordsZh';
 
 const WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ja: { ...ja, ...jaShow },
-  zh: { ...zh, ...zhShow },
+  ja: { ...ja, ...jaShow, ...jaCharts },
+  zh: { ...zh, ...zhShow, ...zhCharts },
 };
 
 /** `ja`, `zh`, …; `en` until a language is chosen. */

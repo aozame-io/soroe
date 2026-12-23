@@ -6,6 +6,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { escapeHtml } from '../request/escapeHtml';
+import { REPORT_BASE_CSS } from '../request/reportStyle';
 import type { VisualResult, VisualStatus } from './visual';
 
 export function percent(ratio: number): string {
@@ -73,35 +74,33 @@ ${zoomed(r)}${slider(r)}
 </section>`;
 }
 
-const REPORT_CSS = `
-body{margin:0;padding:1.5rem;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;color:#1f2328;background:#f6f8fa}
-h1{margin:0 0 .5rem;font-size:1.4rem}
-.counts{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.5rem;padding:0;list-style:none}
-.counts li{padding:.2rem .6rem;border-radius:999px;background:#fff;border:1px solid #d0d7de}
-.card{margin:0 0 1rem;padding:1rem;border:1px solid #d0d7de;border-radius:8px;background:#fff}
-.card h2{margin:0;font-size:1rem}
-.card small{font-weight:normal;color:#59636e}
-.status{display:inline-block;padding:0 .5rem;border-radius:4px;font-size:.8rem;text-transform:uppercase;color:#fff;background:#59636e}
-.changed .status,.missing .status,.error .status{background:#cf222e}
-.new .status,.updated .status{background:#0969da}
-.obsolete .status{background:#9a6700}
-.passed .status{background:#1a7f37}
-.note{margin:.5rem 0 0;color:#59636e}
-.images{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;margin-top:.75rem}
+const REPORT_CSS = `${REPORT_BASE_CSS}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+.counts li{padding:2px 8px;border-radius:999px;font-size:12px;background:var(--soroe-surface);border:1px solid var(--soroe-border)}
+.card{margin:0 0 16px;padding:16px;border:1px solid var(--soroe-border);border-radius:var(--soroe-radius-m);background:var(--soroe-surface)}
+.card h2{margin:0;font-size:14px}
+.card small{font-weight:normal;color:var(--soroe-text-muted)}
+.status{display:inline-block;padding:0 6px;border-radius:var(--soroe-radius-s);font-size:12px;color:var(--soroe-text-muted);background:var(--soroe-surface-hover)}
+.changed .status,.missing .status,.error .status{color:var(--soroe-danger);background:var(--soroe-danger-soft)}
+.new .status,.updated .status{color:var(--soroe-accent);background:var(--soroe-accent-soft)}
+.obsolete .status{color:var(--soroe-warning);background:var(--soroe-warning-soft)}
+.passed .status{color:var(--soroe-success);background:var(--soroe-success-soft)}
+.note{margin:8px 0 0;color:var(--soroe-text-muted)}
+.images{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:16px;margin-top:12px}
 figure{margin:0}
-figcaption{font-size:.8rem;color:#59636e}
-img{max-width:100%;border:1px solid #d0d7de;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+figcaption{font-size:12px;color:var(--soroe-text-muted)}
+img{max-width:100%;border:1px solid var(--soroe-border);background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
 .images>figure{min-width:0;overflow:auto}
-.crop{image-rendering:pixelated;outline:.5px solid #d0d7de;outline-offset:-.5px}
-details{margin-top:.75rem;overflow:auto}
+.crop{image-rendering:pixelated;outline:.5px solid var(--soroe-border);outline-offset:-.5px}
+details{margin-top:12px;overflow:auto}
 summary{cursor:pointer}
-.stack{position:relative;display:grid;width:max-content;margin-top:.5rem}
+.stack{position:relative;display:grid;width:max-content;margin-top:8px}
 .stack>div{grid-area:1/1;clip-path:inset(0 calc(100% - var(--at,50%)) 0 0)}
 .stack>div+div{clip-path:inset(0 0 0 var(--at,50%))}
 .stack img{display:block;max-width:none;border:0}
-.stack::after{content:'';position:absolute;inset:0 auto 0 calc(var(--at,50%) - 1px);width:2px;background:#cf222e;pointer-events:none}
+.stack::after{content:'';position:absolute;inset:0 auto 0 calc(var(--at,50%) - 1px);width:2px;background:var(--soroe-danger);pointer-events:none}
 .stack input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-.stack:focus-within{outline:2px solid #0969da;outline-offset:2px}
+.stack:focus-within{outline:2px solid var(--soroe-accent);outline-offset:2px}
 `;
 
 /** Write `index.html` (failures and new baselines first) and `report.json` into the report folder. */

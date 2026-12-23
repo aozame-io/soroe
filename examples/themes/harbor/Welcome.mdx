@@ -1,0 +1,28 @@
+import { Meta } from '@soroe/soroe/blocks';
+
+import { Welcome } from '../shared/Welcome';
+import { dark, light } from './.soroe/theme';
+
+<Meta title="Welcome" />
+
+<Welcome
+  id="harbor"
+  tagline="A company design system: its logo, a light and a dark theme of its own that the toolbar button switches, and the typeface Soroe comes with."
+  themes={[light, dark]}
+  files={[
+    [
+      '.soroe/theme.ts',
+      'Every variable of the theme: colors, corner radii and the logo of the sidebar, once for light and once for dark',
+    ],
+    [
+      '.soroe/manager.ts',
+      'Leaves the theme to the dark mode addon, and folds the less used groups of the sidebar (`sidebar.collapsedRoots`)',
+    ],
+    ['.soroe/preview.tsx', 'Tells the dark mode addon the two themes (`parameters.darkMode`)'],
+    [
+      'brand.css',
+      'Draws the components in the same colors, so the canvas and the UI around it match',
+    ],
+    ['soroe.config.ts', 'Links the favicon (`managerHead`)'],
+  ]}
+/>

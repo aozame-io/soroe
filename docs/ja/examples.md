@@ -54,4 +54,23 @@ Web アプリでよく使うコンポーネントを集めたカタログです�
 | [Astro](https://aozame-io.github.io/soroe/demo/astro/)           | [`examples/astro`](../../examples/astro)         | [Astro](./get-started/frameworks/astro.md)         |
 | [Tailwind CSS](https://aozame-io.github.io/soroe/demo/tailwind/) | [`examples/tailwind`](../../examples/tailwind)   | [スタイルと CSS](./configure/styling-and-css.md)   |
 
-<!-- translated from: 01a8f5bee052 -->
+## カタログの画面のテーマ {#themes-for-the-catalog-ui}
+
+React の店の管理画面を 10 通りの見た目で用意しました。どのカタログも Soroe 自身の画面を[テーマ](./configure/theming.md)で変えています。
+テーマの変数をすべて指定し、ロゴかタイトル、ファビコン、ドキュメントページの色も変えて、コンポーネントも同じ色で描いています。
+変えているファイルは各カタログの Welcome ページに並んでいます。
+
+| カタログ                                                                | ソース                                                         | 変えているところ                                                       |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Terminal](https://aozame-io.github.io/soroe/demo/theme-terminal/)      | [`examples/themes/terminal`](../../examples/themes/terminal)   | 黒地に緑、等幅のウェブフォント 1 つ、角は四角、項目名はファイル名ふう  |
+| [Newsprint](https://aozame-io.github.io/soroe/demo/theme-newsprint/)    | [`examples/themes/newsprint`](../../examples/themes/newsprint) | セリフ体のウェブフォント、黒い罫線、赤 1 色、パネルは右                |
+| [Neon](https://aozame-io.github.io/soroe/demo/theme-neon/)              | [`examples/themes/neon`](../../examples/themes/neon)           | 紫の面にマゼンタのアクセント、タブとスイッチはシアン、ロゴ画像         |
+| [Blueprint](https://aozame-io.github.io/soroe/demo/theme-blueprint/)    | [`examples/themes/blueprint`](../../examples/themes/blueprint) | 青地に白い線、選んだ項目は白、項目名は大文字                           |
+| [Matcha](https://aozame-io.github.io/soroe/demo/theme-matcha/)          | [`examples/themes/matcha`](../../examples/themes/matcha)       | 抹茶色、丸みのあるウェブフォント、大きな角丸、高さのあるコントロール   |
+| [High contrast](https://aozame-io.github.io/soroe/demo/theme-contrast/) | [`examples/themes/contrast`](../../examples/themes/contrast)   | 白と黒と 1 色、ライトとダーク、大きめの文字                            |
+| [Sumi](https://aozame-io.github.io/soroe/demo/theme-sumi/)              | [`examples/themes/sumi`](../../examples/themes/sumi)           | 明朝体、和紙の色、画面とサイドバーの項目は日本語                       |
+| [Harbor](https://aozame-io.github.io/soroe/demo/theme-harbor/)          | [`examples/themes/harbor`](../../examples/themes/harbor)       | 会社のデザインシステムを想定。ロゴと、独自のライトテーマとダークテーマ |
+| [Ember](https://aozame-io.github.io/soroe/demo/theme-ember/)            | [`examples/themes/ember`](../../examples/themes/ember)         | 暖かい焦げ茶、オレンジのアクセント、ロゴ画像                           |
+| [Arcade](https://aozame-io.github.io/soroe/demo/theme-arcade/)          | [`examples/themes/arcade`](../../examples/themes/arcade)       | ドットのウェブフォント、紺と黄色、大きめの文字、角丸なし               |
+
+<!-- translated from: 097fd95ce719 -->

@@ -1,0 +1,32 @@
+/** The theme of this catalog: the UI (./manager.ts) and the docs pages (./preview.tsx) use the same one. */
+import { create } from '@soroe/soroe/theming';
+
+export const theme = create({
+  base: 'light',
+  brandTitle: 'Matcha UI',
+  brandImage: './logo.svg',
+  fontBase: "'Nunito Variable', system-ui, sans-serif",
+  colorPrimary: '#4a7a2a',
+  colorSecondary: '#4a7a2a',
+  appBg: '#eef3e2',
+  appContentBg: '#fafcf4',
+  appHoverBg: '#e0ead0',
+  appPreviewBg: '#ffffff',
+  appBorderColor: '#cfdcb8',
+  appBorderRadius: 14,
+  textColor: '#26331c',
+  textInverseColor: '#ffffff',
+  textMutedColor: '#4f5f44',
+  barBg: '#fafcf4',
+  barTextColor: '#4f5f44',
+  barHoverColor: '#26331c',
+  barSelectedColor: '#4a7a2a',
+  buttonBg: '#ffffff',
+  buttonBorder: '#cfdcb8',
+  booleanBg: '#75856a',
+  booleanSelectedBg: '#4a7a2a',
+  inputBg: '#ffffff',
+  inputBorder: '#75856a',
+  inputTextColor: '#26331c',
+  inputBorderRadius: 12,
+});

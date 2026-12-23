@@ -491,4 +491,87 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '何も選ばれていない間に出す言葉。例: `Choose a folder`',
   'The tree to choose from. An item with `children` holds others.':
     '選ぶもとになるツリー。`children` のある項目は中にほかの項目を持ちます。',
+  'What is on it, for screen readers.': '何が載っているか。スクリーンリーダーが読みます。',
+  'From the first step to the last.': '最初の段階から最後の段階までの列。',
+  'The cards of all columns. Those of one column are in their order.':
+    '全部の列のカード。同じ列のカードはこの順に並びます。',
+  'Called with all cards, the moved one in its new column and place, and with where that is.':
+    '動かしたカードを新しい列と場所に置いた全部のカードと、その場所が渡されます。',
+  'The buttons that take a card to another column: `(column) => "Move to " + column`.':
+    'カードを別の列へ動かすボタンの名前。例: `(column) => "Move to " + column`',
+  'Said after a move: `(title, column, place, count) => title + ", " + column + ", " + place + " of " + count`.':
+    '動かしたあとに読み上げる言葉。例: `(title, column, place, count) => title + ", " + column + ", " + place + " of " + count`',
+  'What shows of a card. Else its title.': 'カードに見せるもの。なければタイトルです。',
+  'A cell was changed: put the text into the row, or refuse it by leaving the row as it is.':
+    'セルが変更されたときに呼ばれます。渡された文字列を行に入れます。行をそのままにすれば変更を断れます。',
+  'The text of the cell: what is edited, and what is handed back changed.':
+    'セルの文字列。編集されるのも、変更されて渡されるのもこの文字列です。',
+  'What shows of it while it is not edited, such as a `Badge`. Else the text.':
+    '編集していない間に見せるもの。`Badge` など。なければ文字列をそのまま見せます。',
+  'How it is edited: as text, as a number, or as one of a few (`[{ id, title }]`, where `value` gives the id). Without it the cells are only read.':
+    '編集のしかた。文字、数、少ない中からの 1 つのどれかです。選択肢は `[{ id, title }]` と書き、`value` は id を返します。なければセルは読むだけです。',
+  'Whose schedule it is, for screen readers.': 'だれの予定表か。スクリーンリーダーが読みます。',
+  'A day that is shown, `2026-12-22`: with its month, with its week, or alone.':
+    '表示する日。`2026-12-22` の形です。その日の月、その日の週、その日だけのどれかで表示します。',
+  'With it, there is a switch between the views, and the number of a day leads to that day.':
+    'これがあると、表示の切り替えが出ます。日の数字を押すとその日の表示に移ります。',
+  'A press on an event: open it, in a `Dialog` for one.':
+    '予定を押したときに呼ばれます。`Dialog` などでその予定を開きます。',
+  'A press on the button of a day, or on a free hour: add an event at these times, or ask for the rest first.':
+    '日のボタンか空いている時間を押したときに呼ばれます。渡された時間に予定を足すか、先に残りの項目を尋ねます。',
+  'The language and the country: the words, the day a week begins with, 12 or 24 hours.':
+    '言語と国。言葉、週の最初の曜日、12 時間と 24 時間のどちらで書くかが決まります。',
+  'The time it is, `2026-12-22T09:30`: a line marks it in the hours. Without it there is no line.':
+    'いまの時刻。`2026-12-22T09:30` の形です。時間の中のその位置に線が引かれます。なければ線は出ません。',
+  'The first and the last hour of a day that always show. Events outside them add their hours.':
+    '1 日のうち、いつも見せる最初と最後の時間。その外に予定があれば、その時間も見せます。',
+  'How many events of a day the month shows before it counts the rest.':
+    '月の表示で、1 日に見せる予定の数。残りは件数で見せます。',
+  '`Previous month`, or week, or day.': '`Previous month`。週と日の表示では、前の週と前の日です。',
+  '`Next month`, or week, or day.': '`Next month`。週と日の表示では、次の週と次の日です。',
+  'The name of the switch between the views: `View`.': '表示の切り替えの名前。例: `View`',
+  'The button of a day that adds an event: `(day) => "Add on " + day`.':
+    'その日に予定を足すボタンの名前。例: `(day) => "Add on " + day`',
+  'The events of a day that the month does not show: `(count) => count + " more"`.':
+    '月の表示で見せていない予定の数え方。例: `(count) => count + " more"`',
+  '`2026-12-22T09:30`, as the clock on the wall shows it, or `2026-12-22` for whole days. Both ends are written the same way.':
+    '`2026-12-22T09:30` の形。壁の時計に見えるとおりに書きます。終日の予定は `2026-12-22` と書きます。始まりと終わりは同じ形で書きます。',
+  'When it is over. For whole days the last of them.': '終わる時刻。終日の予定では最後の日です。',
+  'What the chart shows, in a few words: its name for screen readers, and the caption of its table.':
+    'チャートが何を表すかを短く書きます。スクリーンリーダーが読む名前と、表のキャプションになります。',
+  'One row for each place along the horizontal axis, in order.':
+    '横の軸に並ぶ場所ごとに 1 行。並べる順に書きます。',
+  "The key of the name of a row: `day` for `{ day: 'Mon', orders: 12 }`.":
+    "行の名前が入っているキー。`{ day: 'Mon', orders: 12 }` なら `day`。",
+  'What is drawn: for each series the key of its numbers, and its name.':
+    '描くもの。系列ごとに、数字が入っているキーと名前を書きます。',
+  "How numbers are written: options of `Intl.NumberFormat` such as `{ style: 'percent' }`, or a function.":
+    "数の書き方。`{ style: 'percent' }` のような `Intl.NumberFormat` のオプションか、関数。",
+  'Where the value axis starts. Left out, at zero, or below it when there are negative numbers.':
+    '値の軸の始まり。省くと 0 から。負の数があるときは 0 より下から。',
+  'Where the value axis ends. Left out, at a round number above the largest value.':
+    '値の軸の終わり。省くと、いちばん大きい値より上のきりのよい数。',
+  'The height of the plot in pixels, without the legend and the names. Left out, 200.':
+    '描く領域の高さ（ピクセル）。凡例と名前は含みません。省くと 200。',
+  'The names of the series above the plot. Left out, they are there when there are two or more.':
+    '描く領域の上に出す系列の名前。省くと、系列が 2 つ以上のときに出ます。',
+  '`false` takes away the link that opens the numbers as a table. Screen readers get the table either way.':
+    '`false` にすると、数字を表で開くリンクが無くなります。どちらでも、スクリーンリーダーには表が届きます。',
+  'The heading of the first column of the table: what `x` is, such as `Day`.':
+    '表の最初の列の見出し。`x` が何かを書きます（`Day` など）。',
+  'The words of the link to the table. Left out: "Data table", in English, Japanese or Chinese.':
+    '表を開くリンクの言葉。省くと「Data table」が英語、日本語、中国語のどれかで出ます。',
+  'A locale for the numbers, such as `de-DE`. Left out, that of `UiProvider`, then of the page.':
+    '数字のロケール（`de-DE` など）。省くと `UiProvider` のもの、それも無ければページのもの。',
+  'The series of a row on top of each other, as parts of one bar, instead of side by side.':
+    '1 行の系列を横に並べず、1 本の棒の部分として積み重ねます。',
+  'A light fill from each line down to zero. Best with one series: fills of several hide each other.':
+    '線から 0 までを薄く塗ります。系列が 1 つのときに向きます。いくつもあると、塗りが互いを隠します。',
+  'What the line says, in words, for screen readers: `Orders, last 12 weeks: up from 120 to 176`. Nothing else of it is read.':
+    '線が表すことを言葉で書きます。スクリーンリーダー用です（`Orders, last 12 weeks: up from 120 to 176`）。ほかには何も読まれません。',
+  'The numbers in order, the newest last. `null` leaves a gap.':
+    '数を順に並べます。いちばん新しいものが最後。`null` の所は線が切れます。',
+  'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
+    '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
+  'A light fill under the line.': '線の下を薄く塗ります。',
 };

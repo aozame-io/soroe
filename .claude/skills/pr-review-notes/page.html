@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR 0 レビューの手引き</title>
+<meta name="claude:search" content="Soroe の PR を読む人のためのレビュー資料。変更ごとの見る重さの点（0〜1）、変更前後の画面写真、コマンドの出力の前後、仕組みの図、決めてほしいことを 1 ページにまとめている。Soroe UI で作ったプルリクエストのレビューレポート。">
+<!-- Soroe UI（npm の @soroe/ui）を CDN から読む。版は固定する。上げるときは 2 か所とも -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@soroe/ui@0.0.5/styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..700&family=Noto+Sans+JP:wght@400..700&display=swap">
+<script type="importmap">
+{"imports":{
+  "preact":"https://cdn.jsdelivr.net/npm/preact@11.3.0/dist/preact.mjs",
+  "preact/hooks":"https://cdn.jsdelivr.net/npm/preact@11.3.0/hooks/dist/hooks.mjs",
+  "preact/jsx-runtime":"https://cdn.jsdelivr.net/npm/preact@11.3.0/jsx-runtime/dist/jsxRuntime.mjs",
+  "htm":"https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.mjs",
+  "@soroe/ui":"https://cdn.jsdelivr.net/npm/@soroe/ui@0.0.5/preact.server.js"
+}}
+</script>
+<style>
+  /* 色・文字・余白は Soroe UI のトークン（--soroe-*）だけで書く。配置: 1 段の読み物。上に点、下に証拠 */
+  /* @soroe/ui 0.0.5 には書体が入っていないので、Google Fonts の Geist を名指しする。fonts.css が出たら、この行と上の Geist を外す */
+  :root { --soroe-font: "Geist", "Noto Sans JP", system-ui, sans-serif; --soroe-font-mono: "Geist Mono", "Noto Sans JP", ui-monospace, monospace; }
+  body { margin: 0; font: var(--soroe-text-m) / 1.7 var(--soroe-font); color: var(--soroe-text); background: var(--soroe-bg); }
+  main { max-width: 920px; margin: 0 auto; padding: var(--soroe-space-xl) var(--soroe-space-l) var(--soroe-space-3xl); }
+  p { margin: 0; max-width: 42em; }
+  .kicker { color: var(--soroe-text-muted); font: var(--soroe-text-s) / 1.4 var(--soroe-font-mono); }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--soroe-space-xs) var(--soroe-space-l); color: var(--soroe-text-muted); font-size: var(--soroe-text-s); font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .scroll > * { min-width: 760px; }
+  .factor { display: block; color: var(--soroe-text-muted); font-size: var(--soroe-text-s); }
+  .score { display: flex; flex-direction: column; gap: var(--soroe-space-2xs); min-width: 88px; font-variant-numeric: tabular-nums; }
+  .score strong { font-size: var(--soroe-text-l); }
+  .bar { height: 6px; border-radius: var(--soroe-radius-full); background: linear-gradient(to right, var(--tone) calc(var(--v) * 100%), var(--soroe-border) 0); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--soroe-space-l); }
+  .pair > * { min-width: 0; }
+  figure { display: flex; flex-direction: column; gap: var(--soroe-space-xs); margin: 0; }
+  figcaption, .note { color: var(--soroe-text-muted); font-size: var(--soroe-text-s); }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); }
+  pre.out { margin: 0; padding: var(--soroe-space-m); overflow-x: auto; border: 1px solid var(--soroe-border); border-radius: var(--soroe-radius-m); background: var(--soroe-surface); font: var(--soroe-text-s) / 1.7 var(--soroe-font-mono); }
+  pre.out .add { color: var(--soroe-success); font-weight: var(--soroe-weight-medium); }
+  pre.out .gone { color: var(--soroe-danger); }
+  .diagram { overflow-x: auto; }
+  .diagram svg { display: block; min-width: 640px; max-width: 100%; height: auto; margin: 0 auto; font-family: var(--soroe-font-mono); }
+  ol.asks { display: flex; flex-direction: column; gap: var(--soroe-space-s); margin: 0; padding-left: 1.4em; }
+  .wait { padding: var(--soroe-space-xl); color: var(--soroe-text-muted); }
+</style>
+</head>
+<body>
+<!-- Soroe UI が読めなかったときは、この文が残る -->
+<div id="app"><p class="wait">読み込んでいます。しばらく待っても出ないときは、PR のコメント「レビューの手引き」を見てください。</p></div>
+
+<!--
+  ここだけを書き換える（.claude/skills/pr-review-notes の SKILL.md「レビューのページ」）。
+  risk は `mise run pr:risk -- <.json> --json` の出力。sections の kind は shots・output・figure。
+  文の中の `…` はコードとして表示する。画像は data: の URL で入れる。
+-->
+<script type="application/json" id="data">
+{
+  "repo": "aozame-io/soroe",
+  "number": 0,
+  "title": "PR の題",
+  "url": "https://github.com/aozame-io/soroe/pull/0",
+  "base": "0000000",
+  "head": "0000000",
+  "stats": { "files": 0, "additions": 0, "deletions": 0 },
+  "intro": "どんな PR かを 2〜3 文で。",
+  "risk": [],
+  "sections": [],
+  "asks": [],
+  "made": "いつ、何と何を比べて、どう撮ったか。"
+}
+</script>
+
+<script type="module">
+import { h, render } from 'preact';
+import htm from 'htm';
+import { UiProvider, useUi, Stack, Grid, Heading, Stat, Card, Badge, DataTable, Notice, Link, Code, SegmentedControl } from '@soroe/ui';
+const html = htm.bind(h);
+const data = JSON.parse(document.getElementById('data').textContent);
+
+/** 文の中の `…` をコードにする */
+const rich = (text = '') => String(text).split('`').map((part, i) => (i % 2 ? html`<${Code}>${part}<//>` : part));
+
+const TONE = { high: ['danger', '高', 'var(--soroe-danger)'], mid: ['warning', '中', 'var(--soroe-warning)'], low: ['neutral', '低', 'var(--soroe-text-muted)'] };
+const toneOf = (score) => TONE[score >= 0.5 ? 'high' : score >= 0.25 ? 'mid' : 'low'];
+
+function Score({ score }) {
+  const [tone, word, color] = toneOf(score);
+  return html`<span class="score"><span><strong>${score.toFixed(2)}</strong> <${Badge} tone=${tone}>${word}<//></span>
+    <span class="bar" style=${`--v:${score};--tone:${color}`}></span></span>`;
+}
+
+const factor = ([value, why]) => html`${value.toFixed(1)}<span class="factor">${why}</span>`;
+
+function Risk({ items }) {
+  const rows = items.map((item, i) => ({ id: String(i), ...item }));
+  return html`<div class="scroll"><${DataTable} label="変更ごとの見る重さ" rows=${rows} columns=${[
+    { id: 'score', title: '点', cell: (r) => html`<${Score} score=${r.score} />`, nowrap: true },
+    { id: 'title', title: '変更', cell: (r) => rich(r.title) },
+    { id: 'impact', title: '影響', cell: (r) => factor(r.impact) },
+    { id: 'likelihood', title: '起きやすさ', cell: (r) => factor(r.likelihood) },
+    { id: 'checked', title: '確かめの穴', cell: (r) => factor(r.checked) },
+    { id: 'look', title: '見てほしいこと', cell: (r) => rich(r.look) },
+  ]} /></div>`;
+}
+
+/** 前後の出力を行で比べる。片方にしか無い行に色を付ける */
+function Output({ label, lines, other, mark }) {
+  const there = new Set(other);
+  return html`<figure><${Badge} tone=${mark === 'add' ? 'success' : 'neutral'}>${label}<//>
+    <pre class="out">${lines.map((line) => html`<span class=${there.has(line) ? '' : mark}>${line}${'\n'}</span>`)}</pre></figure>`;
+}
+
+function Section({ section }) {
+  let body;
+  if (section.kind === 'shots') {
+    const shot = (side, tone) => html`<figure><${Badge} tone=${tone}>${side.label}<//><img src=${side.src} alt=${side.alt} /></figure>`;
+    body = html`<div class="pair">${shot(section.before, 'neutral')}${shot(section.after, 'success')}</div>`;
+  } else if (section.kind === 'output') {
+    const before = section.before.split('\n');
+    const after = section.after.split('\n');
+    body = html`<div class="pair"><${Output} label="変更前" lines=${before} other=${after} mark="gone" />
+      <${Output} label="変更後" lines=${after} other=${before} mark="add" /></div>`;
+  } else {
+    body = html`<figure><div class="diagram" dangerouslySetInnerHTML=${{ __html: section.svg }}></div></figure>`;
+  }
+  return html`<${Card} title=${rich(section.title)} level=${2}><${Stack}>
+    ${section.text && html`<p>${rich(section.text)}</p>`}${body}
+    ${section.note && html`<p class="note">${rich(section.note)}</p>`}<//><//>`;
+}
+
+function Theme() {
+  const { theme, setTheme } = useUi();
+  return html`<${SegmentedControl} label="テーマ" size="s" selected=${theme} onSelect=${setTheme}
+    items=${[{ id: 'light', title: 'ライト' }, { id: 'dark', title: 'ダーク' }, { id: 'system', title: '端末に合わせる' }]} />`;
+}
+
+function App() {
+  const top = data.risk.reduce((max, item) => Math.max(max, item.score), 0);
+  const seen = data.risk.filter((item) => item.checked[0] <= 0.1).length;
+  const [tone, word] = toneOf(top);
+  return html`<main><${Stack} gap="xl">
+    <${Stack}>
+      <${Stack} row align="between"><span class="kicker">${data.repo} · PR ${data.number} · レビューの手引き</span><${Theme} /><//>
+      <${Heading} level=${1}>${data.title}<//>
+      <div class="facts"><span>${data.stats.files} ファイル</span><span>+${data.stats.additions} / −${data.stats.deletions} 行</span>
+        <span>変更前 <${Code}>${data.base}<//>、変更後 <${Code}>${data.head}<//></span><${Link} href=${data.url}>GitHub で PR を開く<//></div>
+      <p>${rich(data.intro)}</p>
+    <//>
+    <${Grid} column="s">
+      <${Stat} label="見る重さ（PR 全体）" value=${top.toFixed(2)} change=${word} tone=${tone === 'danger' ? 'danger' : 'neutral'} hint="一番高い項目の点" />
+      <${Stat} label="変更の項目" value=${String(data.risk.length)} hint="本文の「変更内容」の 1 行ごと" />
+      <${Stat} label="前後を動かして比べた" value=${`${seen} / ${data.risk.length}`} hint="残りは試験か、差分を読んだだけ" />
+    <//>
+    <${Card} title="見る重さ" level=${2}><${Stack}>
+      <p>0〜1 の点で、1 に近いほど念入りに見る所です。点 = 影響 ×（起きやすさ + 確かめの穴）÷ 2。影響は、変えたファイルの場所で決まります。</p>
+      <${Risk} items=${data.risk} />
+    <//><//>
+    ${data.sections.map((section) => html`<${Section} section=${section} />`)}
+    ${data.asks.length > 0 && html`<${Notice} tone="warning" title="決めてほしいこと">
+      <ol class="asks">${data.asks.map((ask) => html`<li>${rich(ask)}</li>`)}</ol><//>`}
+    <p class="note">${rich(data.made)}</p>
+  <//></main>`;
+}
+
+document.title = `PR ${data.number} レビューの手引き`;
+const app = document.getElementById('app');
+app.textContent = '';
+render(html`<${UiProvider} locale="ja-JP" theme=${document.documentElement.dataset.theme ?? 'system'}><${App} /><//>`, app);
+</script>
+</body>
+</html>

@@ -49,6 +49,12 @@
 - Soroe 自身の画面の色・文字・余白・部品は `packages/ui`（デザインシステム）にある。決まりは `packages/ui-catalog/dom/docs/Rules.mdx`、開くのは `mise run dev:ui`。
 - スタイルは CSS Modules（`*.module.css`）で書き、値は `--soroe-*` のトークンで書く。Stylelint の `soroe/*` が止める。外すときは `stylelint-disable-next-line <ルール> -- <理由>`。
 
+## PR に付けるレビューの手引き（pr-review-notes スキル）
+
+- PR を出したら・push し直したら、頼まれるのを待たずに `pr-review-notes` スキル（`.claude/skills/pr-review-notes`）を読み、その手順でレビューの手引きを PR のコメントに付ける。見る重さの点（0〜1。1 が高い）、出力の前後、図が入る。
+- 画面が変わる PR では、撮る画面を PR の本文の `soroe-shots` に書く。CI が変更前と変更後を撮り、GitHub Actions の成果物に置いてコメントで貼る。画面写真をリポジトリやブランチに置かない。
+- 確かめていないことを確かめたと書かない。点を下げたいときは、段を低く書かずに確かめを足す。
+
 ## ドキュメントの訳
 
 - `docs/` の英語が原文で、`docs/ja/`・`docs/zh/` に同じ形の訳がある。`docs/` のページを足す・直すときは、2 つの訳も同じ PR で直し、`mise run docs:translated -- <直した訳>` で印を付ける。決まりは docs/_translations.md。

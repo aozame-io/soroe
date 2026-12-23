@@ -4,7 +4,9 @@
 - 关于一件东西的信息：`DataList`
 - 层层嵌套的内容：`Tree`
 - 成千上万行：`VirtualList`
+- 像电子表格一样使用的表格：`DataGrid`
 - 由用户决定的顺序：`SortableList`
+- 在列之间移动的卡片：`Board`
 - 附属于某物的短词：`Tags`
 
 ## 表格 {#tables}
@@ -98,6 +100,55 @@ export default function Orders() {
 对于日期、金额等应保持在一行的短值，请给列加上 `nowrap`。空间不足时，表格会横向滚动。
 
 <!-- props: DataTable Column Sort Table -->
+
+## 可以编辑的表格 {#a-table-to-edit}
+
+`DataGrid` 是像电子表格一样使用的表格。方向键在单元格之间移动。按 Enter、F2、双击，或者直接输入文字，都可以编辑单元格。Enter 保留修改并移到下方，Tab 保留修改并移到旁边，Escape 放弃修改。
+
+```tsx file=src/StockGrid.tsx live=240
+import { DataGrid, type GridColumn } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Item = { id: string; name: string; count: string; price: string };
+
+const columns: GridColumn<Item>[] = [
+  { id: 'name', title: 'Name', value: ({ name }) => name, edit: 'text' },
+  { id: 'count', title: 'Count', value: ({ count }) => count, edit: 'number', end: true },
+  { id: 'price', title: 'Price', value: ({ price }) => price, edit: 'number', end: true },
+  {
+    id: 'total',
+    title: 'Total',
+    value: ({ count, price }) => String(Number(count) * Number(price)),
+    end: true,
+  },
+];
+
+export default function StockGrid() {
+  const [rows, setRows] = useState<Item[]>([
+    { id: 'a', name: 'Coffee beans', count: '12', price: '8' },
+    { id: 'b', name: 'Paper filters', count: '40', price: '3' },
+    { id: 'c', name: 'Milk', count: '6', price: '2' },
+  ]);
+  return (
+    <DataGrid
+      label="Stock"
+      columns={columns}
+      rows={rows}
+      onEdit={(row, column, value) => {
+        // A count that is not a number is not kept
+        if (column !== 'name' && !/^\d+$/.test(value)) return;
+        setRows(rows.map((other) => (other.id === row.id ? { ...other, [column]: value } : other)));
+      }}
+    />
+  );
+}
+```
+
+列用 `edit` 说明单元格如何编辑：`'text'`、`'number'`，或 `[{ id, title }]` 形式的选项列表。没有 `edit` 的列，单元格只能读，例如合计。值都是字符串。`onEdit` 会收到新的值，由应用的代码检查后放进行里。没有放进行里的值不会保留。
+
+只需要显示、排序和选择行时，用 `DataTable`。使用中文等输入法时，先按 Enter 或 F2 再输入：直接在单元格上输入的词不会开始编辑。
+
+<!-- props: DataGrid GridColumn -->
 
 ## 一件东西的信息 {#facts-about-one-thing}
 
@@ -202,6 +253,34 @@ export default function Playlist() {
 移动项目有三种方式：拖动手柄；在手柄上按方向键；或按一下手柄，再使用出现的两个按钮。
 
 <!-- props: SortableList -->
+
+## 分列排放的卡片 {#cards-in-columns}
+
+`Board` 把卡片分列显示，例如按状态划分的任务。卡片在应用的状态里是一个列表，每张卡片写明所在列的 id。同一列的卡片按列表中的顺序排列。
+
+```tsx file=src/TaskBoard.tsx live=280
+import { Board } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const columns = [
+  { id: 'todo', title: 'To do' },
+  { id: 'doing', title: 'Doing' },
+  { id: 'done', title: 'Done' },
+];
+
+export default function TaskBoard() {
+  const [tasks, setTasks] = useState([
+    { id: 'a', title: 'Write the plan', column: 'todo' },
+    { id: 'b', title: 'Book a room', column: 'todo' },
+    { id: 'c', title: 'Invite the team', column: 'doing' },
+  ]);
+  return <Board label="Tasks" columns={columns} items={tasks} onMove={setTasks} />;
+}
+```
+
+移动卡片有三种方式：拖动手柄；在手柄上按方向键；或按一下手柄，再使用出现的按钮。左右方向键把卡片移到相邻的列。`onMove` 会收到全部卡片，其中被移动的那张已在新位置。第二个参数说明哪张卡片移到了哪里，可用来发送给服务器。除标题外还想显示别的内容时，用 `children` 绘制卡片。在较窄的地方，各列会上下排列。
+
+<!-- props: Board BoardColumn -->
 
 ## 标签 {#tags}
 
@@ -373,4 +452,4 @@ export default function Results() {
 
 <!-- props: Highlight -->
 
-<!-- translated from: ad6f2cdb29e5 -->
+<!-- translated from: 5f69eda2aca8 -->

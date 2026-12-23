@@ -22,6 +22,8 @@ const STYLES = `
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .glass[hidden] { display: none; }
+/* In the catalog's own page: over one part of it and what sticks there (5), below the menus (20) */
+:host([data-within]) { position: fixed !important; z-index: 10 !important; }
 .glass[data-tool='text'] { cursor: text; }
 .glass:is([data-tool='laser'], [data-tool='eraser']) { cursor: none; }
 svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
@@ -88,9 +90,14 @@ function home(): Element {
   }
 }
 
-export function createLayer() {
+/**
+ * `within`: the part of the page to draw on, for a page that has more on it than what is drawn on (the
+ * catalog's own). The layer is then a child of that part's parent, not in the top layer.
+ */
+export function createLayer(within?: HTMLElement) {
   const host = document.createElement('div');
   host.dataset['soroeDraw'] = '';
+  if (within !== undefined) host.dataset['within'] = '';
   const root = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
   style.textContent = STYLES;
@@ -102,7 +109,7 @@ export function createLayer() {
   board.className = 'board';
   board.setAttribute('aria-hidden', 'true');
   root.append(style, glass, board);
-  const topLayer = typeof host.showPopover === 'function';
+  const topLayer = within === undefined && typeof host.showPopover === 'function';
   if (topLayer) host.popover = 'manual';
 
   const anchors = new WeakMap<Shape, Anchor>();
@@ -112,7 +119,7 @@ export function createLayer() {
 
   /** Puts the layer above everything, also above what the story opened since. */
   const raise = (): void => {
-    const to = home();
+    const to = within?.parentElement ?? home();
     if (host.parentNode !== to) to.append(host);
     else if (topLayer && host.matches(':popover-open')) host.hidePopover();
     if (topLayer) host.showPopover();
@@ -135,8 +142,23 @@ export function createLayer() {
     };
   };
 
+  /** The glass covers the part to draw on, wherever that is now. */
+  const cover = (): void => {
+    if (within === undefined) return;
+    const { left, top, width, height } = within.getBoundingClientRect();
+    Object.assign(glass.style, {
+      inset: `${String(top)}px auto auto ${String(left)}px`,
+      width: `${String(width)}px`,
+      height: `${String(height)}px`,
+    });
+    // A shape that the page scrolled away does not lie over the toolbar
+    const [l, t, r, b] = [left, top, left + width, top + height].map((n) => `${String(n)}px`);
+    board.style.clipPath = `polygon(${l} ${t}, ${r} ${t}, ${r} ${b}, ${l} ${b})`;
+  };
+
   const place = (): void => {
-    if (watching !== undefined && host.parentNode !== home()) raise();
+    if (watching !== undefined && within === undefined && host.parentNode !== home()) raise();
+    cover();
     for (const [shape, picture] of drawn) {
       const anchor = anchors.get(shape);
       if (anchor === undefined) continue; // still being drawn
@@ -168,6 +190,7 @@ export function createLayer() {
     document.addEventListener('transitionend', later, { capture: true, signal });
     const sizes = new ResizeObserver(later);
     sizes.observe(document.body);
+    if (within !== undefined) sizes.observe(within);
     const changes = new MutationObserver(later);
     changes.observe(document.body, { attributes: true, childList: true, subtree: true });
     signal.addEventListener('abort', () => {

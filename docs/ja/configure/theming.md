@@ -115,4 +115,15 @@ export default preview;
 
 カタログではなくコンポーネントのテーマを切り替えるには、[Themes](../essentials/themes.md) を見てください。
 
-<!-- translated from: 428182bc3cdf -->
+## ライトとダークの両方のテーマ {#a-light-and-a-dark-theme}
+
+テーマの `base` は 1 つなので、カタログは最初にそちらの配色で開きます。ユーザーが設定ページでもう一方を選ぶと、テーマのブランドとフォントは残り、
+色はその配色の土台のテーマに替わります。両方の色を決めるには、`theme` を指定せずに、2 つのテーマを[ダークモードアドオン](../addons/bundled/dark-mode.md)の
+`parameters.darkMode.light` と `parameters.darkMode.dark` に渡します。ツールバーのボタンで 2 つを切り替えられます。
+
+## 例 {#examples}
+
+[10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
+ウェブフォント、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
+
+<!-- translated from: b16821649b05 -->

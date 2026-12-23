@@ -71,7 +71,7 @@ export type { TreeItem } from './treeNav';
 export type { ListItem } from './listNav';
 export { UiProvider, type UiProviderProps } from './lib/provider';
 export type { Tokens } from './lib/tokens';
-export { useUi, type Theme, type Ui } from './lib/context';
+export { useLocale, useUi, type Theme, type Ui } from './lib/context';
 export { en, ja, zhHans, type Words, type WordsByLanguage } from './lib/words';
 export { AppLayout, type AppLayoutProps } from './lib/appLayout';
 export { Toasts } from './lib/toasts';
@@ -177,10 +177,18 @@ export {
   type DateRangePickerProps,
 } from './lib/datePicker';
 export { DataTable, type Column, type DataTableProps, type Sort } from './lib/dataTable';
+export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export { SortableList, type SortableListProps } from './lib/sortableList';
+export { Board, type BoardColumn, type BoardProps } from './lib/board';
+export {
+  Schedule,
+  type ScheduleEvent,
+  type ScheduleProps,
+  type ScheduleView,
+} from './lib/schedule';
 export { AspectRatio, type AspectRatioProps } from './lib/aspectRatio';
 export { ButtonGroup, type ButtonGroupProps } from './lib/buttonGroup';
 export { Highlight, type HighlightProps } from './lib/highlight';

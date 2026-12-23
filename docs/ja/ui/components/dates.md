@@ -5,6 +5,7 @@
 - `DateRangePicker`: ある日からある日まで
 - `TimeField`: 時刻
 - `Calendar` と `RangeCalendar`: いつも開いている 1 か月
+- `Schedule`: 日と時間の上に並べた予定
 
 ```tsx file=src/Booking.tsx live=460
 import {
@@ -158,4 +159,50 @@ export default function Holidays() {
 - Page Up と Page Down: 前の月と次の月。Shift と一緒なら 1 年
 - Enter か Space: その日を選ぶ
 
-<!-- translated from: d0ec39fd58e8 -->
+## 予定表 {#a-schedule}
+
+`Schedule` は予定を日と時間の上に並べて見せます。表示は 1 か月、1 週間、1 日の 3 つです。同じ時間の予定は横に並びます。
+
+```tsx file=src/TeamSchedule.tsx live=620
+import { Schedule, type ScheduleEvent, type ScheduleView } from '@soroe/ui/react';
+import { useState } from 'react';
+
+const events: ScheduleEvent[] = [
+  { id: 'a', title: 'Standup', start: '2026-12-21T09:30', end: '2026-12-21T10:00' },
+  { id: 'b', title: 'Design review', start: '2026-12-22T10:00', end: '2026-12-22T11:30' },
+  {
+    id: 'c',
+    title: 'Call Ada',
+    start: '2026-12-22T10:30',
+    end: '2026-12-22T11:00',
+    tone: 'warning',
+  },
+  { id: 'd', title: 'Holiday', start: '2026-12-24', end: '2026-12-25', tone: 'success' },
+];
+
+export default function TeamSchedule() {
+  const [day, setDay] = useState('2026-12-22');
+  const [view, setView] = useState<ScheduleView>('week');
+  return (
+    <Schedule
+      label="Team"
+      events={events}
+      day={day}
+      onDayChange={setDay}
+      view={view}
+      onViewChange={setView}
+      today="2026-12-22"
+    />
+  );
+}
+```
+
+表示する日と表示の種類はアプリの状態に持ちます。`onViewChange` がなければ表示は 1 種類で、切り替えも出ません。時刻は壁の時計に見えるとおりに `2026-12-22T09:30` と書き、終日の予定は `2026-12-22` と書きます。終日の予定の `end` は最後の日です。`Schedule` はタイムゾーンを扱いません。見せたいタイムゾーンの時刻にはアプリのコードで直します。
+
+`onOpen` は予定を押したとき、`onCreate` は日のボタンか空いている時間を押したときに呼ばれます。どちらもアプリのコードに知らせるだけなので、そこで `Dialog` を開くか、予定を足します。`locale` で、言葉、週の最初の曜日、休みの曜日、12 時間と 24 時間のどちらで書くかが決まります。`now` を渡すと、その時刻に線が引かれます。
+
+週の表示は 8 時から 18 時までか、`hours` で決めた時間を見せます。その外に予定があれば、その時間まで広げます。幅の狭い場所では、月と週の表示は横にスクロールします。
+
+<!-- props: Schedule ScheduleEvent -->
+
+<!-- translated from: be94764b0bba -->

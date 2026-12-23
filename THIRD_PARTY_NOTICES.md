@@ -4,13 +4,14 @@
 
 Soroe installs no dependencies. The libraries its preview runs (Testing Library, user-event,
 jest-dom, Vitest's expect / spy, chai and marked, with their own dependencies), Preact, which draws
-the catalog's own screens, and postcss-import, which its bundler runs in projects with a PostCSS
-config, are bundled into `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
+the catalog's own screens, modern-screenshot, with which the export addon draws PNG and WebP pictures,
+and postcss-import, which its bundler runs in projects with a PostCSS config, are bundled into `vendor/` when the package is built (`scripts/vendor.ts`). `vendor/LICENSES.md` lists every bundled
 package with its license. axe-core (MPL-2.0) is not bundled: `@soroe/addon-a11y` depends on it.
 
 ## Geist and Geist Mono
 
-The typeface of the catalog UI. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
+The typeface of the catalog UI and of Soroe UI. `@soroe/ui` has them as `fonts.css` and `fonts/`, with the license beside
+them. `packages/ui/src/fonts/` holds subsets of Geist and Geist Mono 1.10.0 (Latin,
 weights 400 to 700), renamed "Soroe Sans" and "Soroe Mono" in the stylesheet. Source:
 <https://github.com/vercel/geist-font>, SIL Open Font License 1.1, Copyright (c) 2023 Vercel, in
 collaboration with basement.studio. The license is in `packages/ui/src/fonts/OFL.txt`.
