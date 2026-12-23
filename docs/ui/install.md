@@ -1,12 +1,10 @@
 # Install Soroe UI
 
-Soroe UI is a prerelease, so ask for the `alpha` version:
-
 ```sh
-bun add @soroe/ui@alpha
+bun add @soroe/ui
 ```
 
-npm, pnpm and Yarn work too: `npm install @soroe/ui@alpha`.
+npm, pnpm and Yarn work too: `npm install @soroe/ui`.
 
 There is one entry per framework. Import only from yours:
 

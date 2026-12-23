@@ -1,12 +1,10 @@
 # 安装 Soroe UI
 
-Soroe UI 是预发布版本，所以请安装 `alpha` 版：
-
 ```sh
-bun add @soroe/ui@alpha
+bun add @soroe/ui
 ```
 
-也可以使用 npm、pnpm 和 Yarn：`npm install @soroe/ui@alpha`。
+也可以使用 npm、pnpm 和 Yarn：`npm install @soroe/ui`。
 
 每个框架有各自的入口，请只从你使用的那个导入：
 
@@ -204,4 +202,4 @@ export default app;
 
 渲染一个 `Button`。如果它看起来是浏览器的原生按钮，说明缺少样式：使用 Hono 时请检查 `UiProvider`，其他情况请检查打包工具能否处理包所导入的 CSS。如果深色主题下页面仍是白色，说明缺少 `body` 的规则。
 
-<!-- translated from: 84fb0daf2728 -->
+<!-- translated from: e5aa77a8817b -->

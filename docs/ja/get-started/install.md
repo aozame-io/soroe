@@ -45,7 +45,7 @@ Next.js、Nuxt、SvelteKit、Astro のプロジェクト（依存パッケージ
 ### プレリリース {#pre-releases}
 
 正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-alpha.6 も
-その 1 つで、「0.0.3 より後に追加」や「0.1.0-alpha.5 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
+その 1 つで、その中身はすべて 0.0.4 に入っています。プレリリースはいつもあるとは限りません。
 `npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
 ```sh
@@ -102,4 +102,4 @@ Bun のバイナリは任意の peer dependency なので、どのパッケー�
 Soroe は同じストーリーファイルを読みます。`stories` をそこに向け、`.storybook/preview.ts` の内容を `.soroe/preview.ts` に移し、
 インポートを書き換えてください。すべての手順は[移行ガイド](../migration.md)にあります。
 
-<!-- translated from: 288ecbe4e05b -->
+<!-- translated from: 0a812f9b43ec -->
