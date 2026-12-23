@@ -82,11 +82,14 @@ const globalPickers = (app: App): Item[] =>
         .filter(({ id }) => !isHidden(id))
     : [];
 
+/** The render time is only there when asked for: `setConfig({ toolbar: { renderTime: { hidden: false } } })`. */
+const showsRenderTime = (): boolean => getConfig().toolbar?.['renderTime']?.hidden === false;
+
 /** What stands at the end of the row, before the button of the panel. */
 function endItems(app: App): Item[] {
   const docs = withoutStory();
   return [
-    ...(state.renderMs === undefined || onGrid()
+    ...(state.renderMs === undefined || onGrid() || !showsRenderTime()
       ? []
       : core(
           'renderTime',

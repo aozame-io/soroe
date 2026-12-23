@@ -30,7 +30,7 @@ addons.setConfig({
 | `showNav`、`showPanel`、`showToolbar` | 最初に表示するかどうか。ユーザーが UI で選んだ状態が優先される                            |
 | `enableShortcuts`                     | `false` でキーボードショートカットを無効にする                                            |
 | `selectedPanel`                       | 最初に選択するパネルの id                                                                 |
-| `toolbar.<id>.hidden`                 | ツールバーのツールを隠す                                                                  |
+| `toolbar.<id>.hidden`                 | ツールバーのツールを隠す。`renderTime` は `false` にするまで出ない（下記）                |
 | `sidebar`                             | `showRoots`、`collapsedRoots`、`renderLabel`（[サイドバーと URL](./sidebar-and-urls.md)） |
 | `theme`                               | UI のテーマ（[テーマ](./theming.md)）                                                     |
 | `locale`                              | UI の言語。`'en'`、`'ja'`、`'zh-CN'`（下記）                                              |
@@ -39,6 +39,18 @@ addons.setConfig({
 ツールバーの id は次のとおりです。`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
 `storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、`copy`、`addons`、
 `renderTime`、自分で定義した[グローバル](../essentials/toolbars-and-globals.md)のメニューを指す `global:<名前>` と、アドオンが追加したツールの id。
+
+## 描画時間 {#render-time}
+
+ツールバーに、ストーリーの描画にかかった時間をミリ秒で出せます。最初はオフで、次の設定でオンにします。
+
+```ts file=.soroe/manager.ts project=render-time
+import { addons } from '@soroe/soroe/manager';
+
+addons.setConfig({ toolbar: { renderTime: { hidden: false } } });
+```
+
+ドキュメントページでは、中のストーリーも含めたページ全体の時間です。コードの読み込みの時間は含みません。
 
 ## 言語 {#language}
 
@@ -117,4 +129,4 @@ addons.setConfig({
 
 組み込みのツールとパネルは、`soroe.config.ts` の `features` で無効にします（[基本機能](../essentials/index.md)）。
 
-<!-- translated from: 032729b878bf -->
+<!-- translated from: f5a993d76e75 -->

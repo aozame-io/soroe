@@ -95,8 +95,7 @@ _0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）。_
 - アクセシビリティのための見え方のシミュレーター
 - [ルーラーと Measure](../essentials/measure-and-outline.md) のツールと、[カラーピッカー](../essentials/color-picker.md)
 - テーマやロケールなど、自分の [globals](../essentials/toolbars-and-globals.md) のメニュー
-- 右側: 描画にかかった時間（ミリ秒）。ドキュメントページでは、中のストーリーも含めたページ全体の時間です。
-  コードの読み込みの時間は含みません
+- 右側: [描画時間](../configure/features-and-behavior.md#render-time)（ミリ秒）。カタログの設定でオンにしたときだけ出ます
 - 同じく右側: ストーリーの再読み込み（再マウント）、全画面、キャンバスを新しいタブで開く、ストーリーのリンクをコピーする。
   開発サーバーではストーリーファイルをエディターで開くボタンも出ます
 
@@ -179,4 +178,4 @@ _0.0.3 より後に追加（[新着情報](../whats-new.md)）。_
 カタログは OS のライト／ダークの設定に従います。ブランドに合わせたり、どちらかに固定したりするには、
 [テーマ](../configure/theming.md)を見てください。
 
-<!-- translated from: 19ea745b2bf5 -->
+<!-- translated from: c3f1fc7299b9 -->
