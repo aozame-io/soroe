@@ -35,6 +35,13 @@ export type Words = ChatWords & {
   saturation: string;
   brightness: string;
   colorCode: string;
+  /** The parts of a color picker */
+  opacity: string;
+  red: string;
+  green: string;
+  blue: string;
+  colorFormat: string;
+  pickFromScreen: string;
   /** Dialogs, notices and the rest */
   close: string;
   /** The button that opens the pages of the app on a small screen, and their list. */
@@ -135,6 +142,12 @@ export const en: Words = {
   saturation: 'Saturation',
   brightness: 'Brightness',
   colorCode: 'Color code',
+  opacity: 'Opacity',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  colorFormat: 'Format',
+  pickFromScreen: 'Pick a color from the screen',
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
