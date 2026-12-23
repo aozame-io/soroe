@@ -3,6 +3,7 @@ import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { jaDashboard } from './wordsDashboard';
 import { errorsJa } from './wordsErrors';
+import { jaMedia } from './wordsMedia';
 import { jaMusic } from './wordsMusic';
 import { jaVoice } from './wordsVoice';
 
@@ -11,6 +12,7 @@ export const ja: Words = {
   ...jaVoice,
   ...jaMusic,
   ...jaDashboard,
+  ...jaMedia,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',

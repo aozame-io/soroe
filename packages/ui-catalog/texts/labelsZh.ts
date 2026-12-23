@@ -190,4 +190,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Actions: '带操作',
   'No Widgets': '没有小组件时',
   Arranging: '排列中',
+  'Side By Side': '并排',
+  Autoplay: '自动播放',
+  Shape: '形状',
+  Corner: '角落',
 };

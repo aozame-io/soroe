@@ -1079,4 +1079,34 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Its name, at the start of the line: `Mon`.': '行の始まりに書く名前。`Mon` など。',
   'One number for each column, in their order. `null` is a gap: nothing was counted.':
     '列ごとに 1 つの数を、列の順に。`null` は、数えていないことを表す空きです。',
+  'What the slides are, for screen readers: `New products`.':
+    '何のスライドか。読み上げソフト用です。例: `New products`',
+  'One for each stop: a picture, a card. Each needs a `key`.':
+    '止まる場所ごとに 1 つ。画像やカードを渡します。それぞれに `key` が要ります。',
+  'How many show side by side. In a narrow place, give fewer.':
+    '横に並べて見せる数。狭い場所では少なくします。',
+  'Told the slide that shows, counted from 0, however it got there: a finger, the keys, a button.':
+    '見えているスライドの番号が渡されます。0 から数えます。指、キー、ボタンのどれで動いたときも呼ばれます。',
+  'Goes on by itself after this many seconds, and starts over after the last. A button stops it, and it waits while the pointer or the focus is in it. Not for people who asked for less motion.':
+    'この秒数ごとに自動で次へ進み、最後の次は最初に戻ります。ボタンで止められ、ポインターかフォーカスが中にある間は待ちます。動きを減らす設定にしている人には始めません。',
+  'No row of dots below.': '下の点の列を出しません。',
+  'What the picture shows, in words. Every picture needs its own.':
+    '画像に何が写っているかを言葉で書きます。どの画像にも、その画像のものが要ります。',
+  'A line below the large picture.': '大きく表示した画像の下の 1 行。',
+  'A smaller file for the grid. Left out, `src` is shown there too.':
+    '格子用の小さいファイル。省くと、格子にも `src` が出ます。',
+  'The large picture in other formats, the best first, as in `Image`.':
+    '大きく表示する画像の別の形式。良いものから順に書きます。`Image` と同じです。',
+  'What the pictures are, for screen readers: `Photos of the shop`.':
+    '何の画像か。読み上げソフト用です。例: `Photos of the shop`',
+  'The least width of a picture in the grid: as many columns as fit.':
+    '格子の中の画像の最小の幅。入るだけの列ができます。',
+  'Width by height of each picture in the grid. They are cut to it.':
+    '格子の中の画像の横と縦の比。画像はこの形に切られます。',
+  'The corner the small window starts in. The person can move it.':
+    '小さいウィンドウを最初に置く隅。使う人が動かせます。',
+  'The `name` of the content whose place this is.': 'ここを置き場所にする中身の `name`。',
+  'The shape of the place, as `16 / 9`.': '置き場所の形。`16 / 9` のように書きます。',
+  'What is here while that content is not shown: a button that starts it.':
+    'その中身が出ていない間、ここに出すもの。再生を始めるボタンなどです。',
 };

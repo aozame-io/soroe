@@ -1,6 +1,7 @@
 # 图表
 
-`@soroe/charts` 用 Soroe UI 的外观绘制数字：柱状图（并排或堆叠）、折线图和迷你图。它是一个独立的包，不用图表的应用不会带上它的任何内容。
+`@soroe/charts` 用 Soroe UI 的外观绘制数字：柱状图（并排或堆叠）、折线图、环形图、排行、热力图和迷你图。它是一个独立的包，
+不用图表的应用不会带上它的任何内容。要把图表放在一个页面上并让用户排列，请看[仪表盘](./components/dashboards.md)。
 
 > `@soroe/charts` 还不在 npm 上。它的名称注册之后，会随下一个版本发布；在那之前，它在仓库的 `packages/charts` 中。
 
@@ -39,17 +40,17 @@ export default function Orders() {
 Preact 从 `@soroe/charts/preact` 导入，hono/jsx 从 `@soroe/charts/hono` 导入。图表从应用的 [`UiProvider`](./install.md)
 读取语言和主题。
 
-- **小。** 底层没有图表库，也不用 canvas。绘图区是 HTML 和 CSS，每条线是一个 SVG 路径。
+- **小。** 底层没有图表库，也不用 canvas。绘图区是 HTML 和 CSS，只有线和圆环使用 SVG。
 - **HTML 即完整。** 不在浏览器中测量任何东西。服务器写出整个图表，图表跟随所在位置的宽度。悬停时显示的数字由 CSS 实现，
   因此只有 HTML 的页面（例如报告）不用脚本也能显示。
-- **看不见也能读。** 每个图表都有数据表，系列的名称列在图例中。
+- **看不见也能读。** 每个图表的数字都以文字形式存在于表格或列表中，系列的名称列在图例中。
 
 ## 数据 {#data}
 
-两种图表接受相同的数据：横轴上每个位置一个对象，按顺序排列。`x` 是位置名称所在的键，`series` 的每一项指出一行数字的键。
+`BarChart` 和 `LineChart` 接受相同的数据：横轴上每个位置一个对象，按顺序排列。`x` 是位置名称所在的键，`series` 的每一项指出一行数字的键。
 某一行没有某个系列的数字，或者是 `null` 时，那里没有柱子，折线在那里断开。不会为它编造数字。
 
-`BarChart` 和 `LineChart` 接受这些属性：
+两者都接受这些属性：
 
 <!-- props: ChartProps -->
 
@@ -128,6 +129,122 @@ export default function Visits() {
 
 大小不同的两种量（例如访问量和百分比的比率）要画成两个图表。数值轴有意只有一条：有两条时，线在哪里相交取决于轴的选取方式，
 并不说明数字本身。
+
+## 目标与上一期 {#a-goal-and-the-period-before}
+
+没有可比较的对象，一个数字说明不了多少。`marks` 在柱状图或折线图中重要的数值处横穿画一条线，线上写着名称。数值轴总会延伸到它，
+所以还很远的目标也看得见。`dashed` 把系列的线画成虚线：用于不是当前测得的数据，如上周或预测。
+
+```tsx file=src/Goal.tsx live=330
+import { LineChart } from '@soroe/charts/react';
+
+const days = [
+  { day: 'Mon', now: 1820, before: 1610 },
+  { day: 'Tue', now: 1930, before: 1700 },
+  { day: 'Wed', now: 1760, before: 1840 },
+  { day: 'Thu', now: 2140, before: 1790 },
+  { day: 'Fri', now: 2380, before: 2050 },
+];
+
+export default function Goal() {
+  return (
+    <LineChart
+      label="Revenue by day, against last week"
+      data={days}
+      x="day"
+      format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
+      series={[
+        { key: 'now', label: 'This week' },
+        { key: 'before', label: 'Last week', dashed: true },
+      ]}
+      marks={[{ value: 2000, label: 'Goal' }]}
+    />
+  );
+}
+```
+
+<!-- props: ChartMark -->
+
+## 整体的各个部分 {#parts-of-a-whole}
+
+`DonutChart` 用圆环显示整体的各个部分，旁边写着每部分的数字和比例。它适合部分不多、总和有意义的情况。超过约六个时，请把小的合并为“其他”，
+或者使用 `BarList`：长度比角度更容易比较。
+
+```tsx file=src/Share.tsx live=260
+import { DonutChart } from '@soroe/charts/react';
+
+export default function Share() {
+  return (
+    <DonutChart
+      label="Orders by where they came from"
+      totalLabel="Orders"
+      items={[
+        { label: 'Online', value: 802 },
+        { label: 'Store', value: 310 },
+        { label: 'Phone', value: 92 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: DonutChartProps -->
+
+## 排行 {#a-ranking}
+
+`BarList` 是名称和数字的列表，每一项下方有一根条形：按访问量排列的页面、按销售额排列的商品。长名称也放得下，名称还可以是 `Link`。
+它按你给出的顺序显示，所以请先排序。
+
+```tsx file=src/Pages.tsx live=260
+import { BarList } from '@soroe/charts/react';
+import { Link } from '@soroe/ui/react';
+
+export default function Pages() {
+  return (
+    <BarList
+      label="Pages by visits"
+      items={[
+        { label: <Link href="#home">Home</Link>, value: 4210 },
+        { label: <Link href="#blend">House blend, 200 g</Link>, value: 1890 },
+        { label: <Link href="#returns">Delivery and returns</Link>, value: 640 },
+        { label: <Link href="#about">About us</Link>, value: 215 },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: BarListProps BarListItem -->
+
+## 用颜色显示两个维度 {#two-things-by-color}
+
+`Heatmap` 显示两件事相交处的数字，例如订单的星期和小时。颜色越深，数字越大，共五级。它用来看规律。准确的数字在悬停时显示，表格中也有。
+值为 `null` 的格子是虚线框：那里没有统计，这与零不同。
+
+```tsx file=src/Busy.tsx live=300
+import { Heatmap } from '@soroe/charts/react';
+
+const hours = ['9', '10', '11', '12', '13', '14', '15', '16'];
+
+export default function Busy() {
+  return (
+    <Heatmap
+      label="Orders by weekday and hour"
+      rowLabel="Weekday"
+      columns={hours}
+      rows={[
+        { label: 'Mon', values: [4, 9, 21, 38, 30, 12, 8, 6] },
+        { label: 'Tue', values: [5, 11, 24, 41, 33, 15, 9, 7] },
+        { label: 'Wed', values: [3, 8, 19, 35, 28, 11, 7, 5] },
+        { label: 'Thu', values: [6, 12, 26, 44, 36, 16, 10, 8] },
+        { label: 'Fri', values: [8, 15, 31, 52, 43, 22, 14, null] },
+      ]}
+    />
+  );
+}
+```
+
+<!-- props: HeatmapProps HeatmapRow -->
 
 ## 迷你图 {#sparkline}
 
@@ -215,9 +332,11 @@ export default function Profit() {
 
 ## 看不见图表时 {#without-seeing-the-chart}
 
-- 每个图表下方的“数据表”可以把数字展开为表格。屏幕阅读器读的是这个表格；绘图区对它们隐藏。`table={false}`
+- 柱状图、折线图和热力图下方的“数据表”可以把数字展开为表格。屏幕阅读器读的是这个表格；绘图区对它们隐藏。`table={false}`
   去掉这个链接，但保留给屏幕阅读器的表格。
 - `label` 是图表的名称，也是表格的标题。`xLabel` 是表格第一列的表头。
+- 对屏幕阅读器来说，`DonutChart` 和 `BarList` 是列表，每个数字都写了出来。
+- `marks` 的名称和数字在表格之前朗读。
 - 悬停时显示的数字与表格中的相同。指针不动时，按 <kbd>Esc</kbd> 可以收起它们。
 - 迷你图是一张图片：它的 `label` 说明它显示什么。
 
@@ -233,6 +352,6 @@ export default function Profit() {
 
 ## 这里没有的 {#what-is-not-here}
 
-散点图、饼图、地图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
+散点图、地图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
 
-<!-- translated from: e820883f2031 -->
+<!-- translated from: e35958967590 -->

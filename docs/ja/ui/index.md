@@ -78,7 +78,7 @@ Soroe 自身の画面もこれで作っています。Soroe UI はカタログ�
 
 ## ほかの選択肢のほうがよいとき {#when-something-else-is-a-better-fit}
 
-- グラフ、文章のエディター、予定表が要る。Soroe UI には無く、入れる予定もありません
+- 文章のエディター、予定表が要る。Soroe UI には無く、入れる予定もありません
 - 見た目を全部自分で作るために、スタイルの無い部品がほしい。Soroe UI には決まった見た目があります
 - 2025 年より前のブラウザーに対応する。[ブラウザー](./install.md#browsers)を見てください
 - 変わらない API が今すぐ要る。1.0 までは、名前や props がバージョンの間で変わることがあります
@@ -91,4 +91,4 @@ Soroe 自身の画面もこれで作っています。Soroe UI はカタログ�
 
 [Soroe UI のカタログ](https://aozame-io.github.io/soroe/demo/ui/)では、すべての部品をすべての状態で見られます。
 
-<!-- translated from: 4f41636b00ab -->
+<!-- translated from: 265c54e167bf -->

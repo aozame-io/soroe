@@ -12,10 +12,13 @@ const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
 test('each component that the list has is exported', async () => {
+  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
+  // The index hands on whole files too, where it has no room for their names
+  const parts = [...index.matchAll(/^export \* from '\.\/(?<file>[\w/]+)';$/gmu)].map(
+    (found) => `jsx/${found.groups?.['file'] ?? ''}.ts`,
+  );
   const texts = await Promise.all(
-    ['jsx/index.ts', 'jsx/lib/indexDashboard.ts', 'jsx/soroe.ts'].map((file) =>
-      Bun.file(join(ui, file)).text(),
-    ),
+    ['jsx/index.ts', 'jsx/soroe.ts', ...parts].map((file) => Bun.file(join(ui, file)).text()),
   );
   const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);

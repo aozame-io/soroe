@@ -190,4 +190,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Actions: '操作付き',
   'No Widgets': 'ウィジェットが無いとき',
   Arranging: '並べ替えているとき',
+  'Side By Side': '横に並べる',
+  Autoplay: '自動で進む',
+  Shape: '形',
+  Corner: '隅',
 };
