@@ -44,7 +44,7 @@ export function applyTheme(app: App): void {
   html.dataset['soroeTheme'] = mode;
   // For the first paint of the next visit (../../managerHtml.ts)
   store.set('shownMode', mode);
-  // Docs pages follow: the mode, and a theme that has colors of its own
+  // Docs pages follow: the mode, and of a pair of themes the one shown
   app.post({ type: 'setColorMode', ...docsColors() });
   if (theme !== undefined) {
     const touch = matchMedia('(pointer: coarse)').matches;

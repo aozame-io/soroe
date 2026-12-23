@@ -31,14 +31,14 @@ export type ToPreview =
       locale?: Locale;
       /** Light or dark, as the UI is, for docs pages without a theme of their own (default light). */
       colorMode?: ColorMode;
-      /** The theme of the UI, when it has colors of its own, for the same pages. */
+      /** The theme of the UI in that mode, when the project gave one for each, for the same pages. */
       colorTheme?: ThemeVars;
       reveal?: Reveal;
     })
   | { type: 'updateArgs'; args: Args }
   | { type: 'resetArgs'; keys?: string[] }
   | { type: 'setGlobals'; globals: Globals }
-  /** The UI was switched to light or dark, or got another theme (`theme`: one with colors of its own). */
+  /** The UI was switched to light or dark, or got another theme (`theme`: of a pair, for docs pages). */
   | { type: 'setColorMode'; mode: ColorMode; theme?: ThemeVars }
   | { type: 'rerun'; autoplay?: boolean }
   /** The dev server has a new index. */

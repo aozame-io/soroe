@@ -134,10 +134,11 @@ the size of the package (about 5 MB for Noto Sans JP). Chinese works the same wa
 
 ## Docs pages
 
-Docs pages have the colors, corner radii and fonts of the catalog: its theme, light or dark as it is shown. The box
-behind each story stays light, unless the [theme](../essentials/themes.md) picked for the components is called `dark`:
-components without a dark mode would have black text on it. To give the pages a theme of their own, whatever the catalog
-uses, set `parameters.docs.theme`:
+Docs pages are light or dark as the catalog is. A single `theme` of the catalog does not color them, as in Storybook;
+[a light and a dark theme](#a-light-and-a-dark-theme) do. The box behind each story stays light, unless the
+[theme](../essentials/themes.md) picked for the components is called `dark`: components without a dark mode would have
+black text on it. To give the pages a theme of their own, whatever the catalog uses, set `parameters.docs.theme`. That
+is also how they get the colors of a single catalog theme: pass the same one.
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -172,7 +173,7 @@ addons.setConfig({
 ```
 
 The catalog shows the one for the scheme the user picked, else for the operating system's setting, and docs pages
-follow. With the [dark-mode addon](../addons/bundled/dark-mode.md), pass the two themes to it instead, as
+follow with its colors, corner radii and fonts. With the [dark-mode addon](../addons/bundled/dark-mode.md), pass the two themes to it instead, as
 `parameters.darkMode.light` and `parameters.darkMode.dark`: its toolbar button switches between them.
 
 Differs from Storybook: there, `theme` is one theme.

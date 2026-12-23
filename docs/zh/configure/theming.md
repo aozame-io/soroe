@@ -120,7 +120,7 @@ body {
 
 ## 文档页 {#docs-pages}
 
-文档页面使用目录界面的颜色、圆角和字体：即目录的主题，并按当前显示的浅色或深色。故事背后的方框保持浅色，因为没有深色模式的组件会在深色背景上显示黑色文字；为组件选择名为 `dark` 的[主题](../essentials/themes.md)时，方框也会变为深色。如果要让页面使用自己的主题，不受目录界面影响，请设置 `parameters.docs.theme`：
+文档页面与目录界面一样，为浅色或深色。与 Storybook 一样，目录的单个 `theme` 不会改变文档页面的颜色；传入[浅色和深色两套主题](#a-light-and-a-dark-theme)时则会。故事背后的方框保持浅色，因为没有深色模式的组件会在深色背景上显示黑色文字；为组件选择名为 `dark` 的[主题](../essentials/themes.md)时，方框也会变为深色。如果要让页面使用自己的主题，不受目录界面影响，请设置 `parameters.docs.theme`。要让页面使用目录的单个主题的颜色，也是把同一个主题传给它：
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -152,7 +152,7 @@ addons.setConfig({
 });
 ```
 
-目录会显示用户所选配色的那一个，没有选择时按操作系统的设置，文档页面也随之变化。使用[深色模式插件](../addons/bundled/dark-mode.md)时，
+目录会显示用户所选配色的那一个，没有选择时按操作系统的设置，文档页面也随之使用它的颜色、圆角和字体。使用[深色模式插件](../addons/bundled/dark-mode.md)时，
 请改为把两套主题作为 `parameters.darkMode.light` 和 `parameters.darkMode.dark` 交给它：工具栏上的按钮会在两者之间切换。
 
 **与 Storybook 的区别**：在 Storybook 中，`theme` 只能是一个主题。
@@ -162,4 +162,4 @@ addons.setConfig({
 [十个目录](../examples.md#themes-for-the-catalog-ui)用各自的主题展示同样的故事：全部变量、徽标、网站图标、网络字体、尺寸、文档页面，
 以及浅色和深色的一对主题。源代码在 [`examples/themes`](../../../examples/themes)。
 
-<!-- translated from: e395f66e8067 -->
+<!-- translated from: 2673b9e8f6ad -->

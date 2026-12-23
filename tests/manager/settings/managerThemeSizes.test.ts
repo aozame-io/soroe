@@ -80,7 +80,16 @@ describe('theme of the catalog UI', () => {
     ]);
     expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark', theme: dark });
 
-    // A theme with nothing of its own is not passed on: the project's own page shows
+    // A pair with nothing of its own is not passed on: the project's own page shows
+    addons.setConfig({
+      theme: { light: create({ base: 'light' }), dark: create({ base: 'dark' }) },
+    });
+    await flush();
+    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark' });
+    // One theme is for the UI alone, as in Storybook
+    addons.setConfig({ theme: dark });
+    await flush();
+    expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'dark' });
     addons.setConfig({ theme: create({ base: 'light', brandTitle: 'Acme UI' }) });
     await pick('Automatic (Light)');
     expect(told()).toEqual({ soroe: true, type: 'setColorMode', mode: 'light' });

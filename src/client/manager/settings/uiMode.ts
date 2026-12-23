@@ -57,8 +57,13 @@ export function uiTheme(): { mode: ColorMode; theme: ThemeVars | undefined } {
   return { mode, theme: theme === undefined ? undefined : inMode(theme, mode) };
 }
 
-/** What docs pages are told: the mode, and the theme when it has colors of its own. */
+/**
+ * What docs pages are told: the mode, and the theme of that mode when the project gave one for each
+ * (a pair, or the dark mode addon's two) and it has colors of its own. One theme is for the catalog UI
+ * alone, as in Storybook: docs pages get theirs from `parameters.docs.theme`.
+ */
 export function docsColors(): { mode: ColorMode; theme?: ThemeVars } {
   const { mode, theme } = uiTheme();
-  return theme === undefined || isPlain(theme) ? { mode } : { mode, theme };
+  const forBoth = registry().uiMode !== undefined || toThemePair(getConfig().theme) !== undefined;
+  return !forBoth || theme === undefined || isPlain(theme) ? { mode } : { mode, theme };
 }

@@ -20,7 +20,7 @@ const THEME_VARS = Object.keys(
 /** `parameters.docs.theme` of the page shown. */
 let own: ThemeVars | undefined;
 let uiMode: ColorMode = 'light';
-/** The theme of the catalog UI, when it has colors of its own. */
+/** The theme of the catalog UI in this mode, when the project gave one for each mode. */
 let ui: ThemeVars | undefined;
 
 function draw(): void {
@@ -38,8 +38,9 @@ function draw(): void {
 
 /**
  * `parameters.docs.theme` (a theme from `@soroe/soroe/theming`) colors docs pages; later layers win.
- * Without one they have the colors of the catalog UI: its theme (`addons.setConfig({ theme })`, or the
- * dark mode addon's), light or dark as it is shown. (Storybook leaves them light.)
+ * Without one they are light or dark as the catalog UI is (Storybook leaves them light), and where the
+ * project gave the UI a theme for each mode (a pair in `addons.setConfig({ theme })`, or the dark mode
+ * addon's two), in the colors of that theme. One theme of the UI does not color them, as in Storybook.
  */
 export const docsTheme = {
   apply(...layers: unknown[]): void {
