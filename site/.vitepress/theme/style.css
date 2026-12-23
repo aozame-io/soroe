@@ -76,6 +76,20 @@ html:not(.dark) .soroe-shot-dark {
   text-decoration: underline;
 }
 
+/*
+ * 読み込み中のヘッダー。入りきらないメニューを「…」に畳むのは VitePress のスクリプトなので、それが動くまで
+ * メニューが検索の上に重なっていた。動くまでは、入りきらない項目を次の行に送って隠す（テーマが
+ * soroe-ready を付けたら、あとは VitePress に任せる。開くメニューを切らないように）
+ */
+@media (width >= 48rem) {
+  /* stylelint-disable-next-line selector-class-pattern -- VitePress の部品のクラス名 */
+  html:not(.soroe-ready) .VPNavBarMenu .list {
+    flex-wrap: wrap;
+    max-height: var(--vp-nav-height);
+    overflow: hidden;
+  }
+}
+
 /* 日本語の題名を語の途中で折らない（auto-phrase の無いブラウザでは今までどおり） */
 h1:lang(ja),
 .tagline:lang(ja) {

@@ -1,7 +1,7 @@
 /** VitePress の既定のテーマに、カタログの画面と同じ色と、トップページの画面写真、訳が古いとき・正式版でないときの知らせを足す。 */
 import { useData, withBase, type Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
-import { defineAsyncComponent, defineComponent, h, watch } from 'vue';
+import { defineAsyncComponent, defineComponent, h, onMounted, watch } from 'vue';
 
 import dark from '../../../docs/images/showcase-dark.png';
 import light from '../../../docs/images/showcase-light.png';
@@ -24,6 +24,15 @@ const Layout = defineComponent(() => {
     } catch {
       // 保存を禁じているブラウザ
     }
+  });
+  // 入りきらないメニューを VitePress が畳み終えたら、読み込み中の見た目（style.css）をやめる。
+  // 畳むのは次のコマなので、その次まで待つ（先にやめると、1 コマだけ検索の上に重なる）
+  onMounted(() => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add('soroe-ready');
+      });
+    });
   });
   const labels = () => LOCALES[translationOf(page.value.relativePath)?.code ?? ''] ?? ENGLISH;
 
