@@ -1,0 +1,281 @@
+.browser {
+  position: relative;
+  min-width: 0;
+  min-height: 160px; /* an empty folder too has room to drop files on */
+  container-type: inline-size;
+}
+
+.browser.is-moving {
+  cursor: grabbing;
+}
+
+.cell {
+  padding-inline: var(--soroe-space-l);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.cell.is-end {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.file {
+  cursor: default;
+  user-select: none;
+  border-radius: var(--soroe-radius-m);
+}
+
+.file:hover {
+  background: var(--soroe-surface-hover);
+}
+
+.file.is-selected {
+  background: var(--soroe-accent-soft);
+}
+
+.file:focus {
+  outline: none;
+}
+
+.file:focus-visible {
+  outline: 2px solid var(--soroe-accent-text);
+  outline-offset: -2px;
+}
+
+.file.is-dragged {
+  opacity: 0.5;
+}
+
+.file.is-over {
+  outline: 2px solid var(--soroe-accent-mark);
+  outline-offset: -2px;
+  background: var(--soroe-accent-soft);
+}
+
+.box > input {
+  display: block;
+  width: var(--soroe-icon-l);
+  height: var(--soroe-icon-l);
+  margin: var(--soroe-space-2xs);
+  accent-color: var(--soroe-accent-mark);
+}
+
+/* The browser draws an empty one in its own gray, which is another gray than ours in the dark */
+.box > input:not(:checked) {
+  box-sizing: border-box;
+  appearance: none;
+  background: var(--soroe-input-bg);
+  border: 1px solid var(--soroe-input-border);
+  border-radius: var(--soroe-radius-s);
+}
+
+.main {
+  display: flex;
+  gap: var(--soroe-space-m);
+  align-items: center;
+  min-width: 0;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--soroe-surface-hover);
+  border-radius: var(--soroe-radius-s);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  gap: var(--soroe-space-s);
+  align-items: center;
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+button.name {
+  cursor: pointer;
+}
+
+button.name:hover {
+  text-decoration: underline;
+}
+
+.marks {
+  display: inline-flex;
+  flex: none;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  color: var(--soroe-text-muted);
+}
+
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+}
+
+.list .rows {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.list .file,
+.list .head {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: var(--soroe-control-xl);
+}
+
+.list .head {
+  min-height: var(--soroe-control-l);
+  font-size: var(--soroe-text-s);
+  color: var(--soroe-text-muted);
+  border-block-end: 1px solid var(--soroe-border);
+}
+
+.list .box {
+  grid-column: box;
+  padding-inline: var(--soroe-space-m) var(--soroe-space-xs);
+}
+
+.list .main {
+  grid-column: main;
+  padding-inline: var(--soroe-space-s);
+}
+
+.list .more {
+  grid-column: more;
+  padding-inline-end: var(--soroe-space-xs);
+}
+
+/* The columns say it already */
+.list .detail {
+  display: none;
+}
+
+@container (width < 560px) {
+  .list .cell {
+    display: none;
+  }
+
+  .list .detail {
+    display: block;
+  }
+
+  /* Two lines, and a row that a finger finds */
+  .list .file {
+    padding-block: var(--soroe-space-s);
+  }
+}
+
+.tiles .rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: var(--soroe-space-l);
+}
+
+.tiles .file {
+  position: relative;
+  min-width: 0;
+  padding: var(--soroe-space-s);
+  border: 1px solid var(--soroe-border);
+}
+
+.tiles .file.is-selected {
+  border-color: var(--soroe-accent-mark);
+}
+
+.tiles .main {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.tiles .box {
+  position: absolute;
+  inset-block-start: var(--soroe-space-m);
+  inset-inline-start: var(--soroe-space-m);
+  z-index: var(--soroe-layer-raised);
+}
+
+.tiles .has-menu .text {
+  padding-inline-end: var(--soroe-control-m);
+}
+
+.tiles .more {
+  position: absolute;
+  inset-block-end: var(--soroe-space-s);
+  inset-inline-end: var(--soroe-space-xs);
+}
+
+/* Folders and files whose menus nobody can point at keep them in sight: on a phone, always */
+@media (hover: hover) {
+  .tiles .file:not(:hover, :focus, :focus-within, .is-selected) .box {
+    opacity: 0;
+  }
+}
+
+.drop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--soroe-layer-raised);
+  display: grid;
+  place-items: end center;
+  padding: var(--soroe-space-xl);
+  pointer-events: none;
+  background: var(--soroe-accent-soft);
+  border: 2px dashed var(--soroe-accent-mark);
+  border-radius: var(--soroe-radius-m);
+}
+
+.sign {
+  max-width: 280px;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soroe-on-accent-mark);
+  white-space: nowrap;
+  background: var(--soroe-accent-mark);
+  border-radius: var(--soroe-radius-full);
+  box-shadow: var(--soroe-shadow-m);
+}
+
+.sign.is-moved {
+  position: fixed;
+  z-index: var(--soroe-layer-popup);
+  pointer-events: none;
+}

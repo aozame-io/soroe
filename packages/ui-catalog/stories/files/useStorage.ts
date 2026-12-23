@@ -1,0 +1,69 @@
+import type { DroppedFile } from '@soroe/ui/preact';
+
+import { useEffect, useRef, useState } from '#jsx';
+
+import { AOI, FIRST, type Stored } from './data';
+
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+/** How often a file that is sent says how far it is, in milliseconds. */
+const TICK = 150;
+
+export type Storage = {
+  files: readonly Stored[];
+  /** Changes some of the files. Returns what brings back how they were. */
+  change: (ids: readonly string[], what: Partial<Stored>) => () => void;
+  /** Deletes for good. */
+  remove: (ids: readonly string[]) => void;
+  addFolder: (parent: string | null) => string;
+  upload: (files: readonly DroppedFile[], parent: string | null) => void;
+};
+
+/** Stands where the requests of your app go: it keeps the files in the page and sends nothing. */
+export function useStorage(first: readonly Stored[] = FIRST): Storage {
+  const [files, setFiles] = useState(first);
+  const lastRef = useRef(0);
+  const timersRef = useRef(new Set<ReturnType<typeof setInterval>>());
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers) clearInterval(timer);
+    };
+  }, []);
+  const add = (file: Pick<Stored, 'name' | 'parent'> & Partial<Stored>): string => {
+    lastRef.current += 1;
+    const id = `new-${String(lastRef.current)}`;
+    const own = { id, owner: AOI.name, modified: today() };
+    setFiles((all) => [...all, { ...own, ...file }]);
+    return id;
+  };
+  const set = (id: string, what: Partial<Stored>): void =>
+    setFiles((all) => all.map((file) => (file.id === id ? { ...file, ...what } : file)));
+  return {
+    files,
+    change: (ids, what) => {
+      const before = files.filter(({ id }) => ids.includes(id));
+      for (const id of ids) set(id, what);
+      return () => {
+        for (const file of before) set(file.id, file);
+      };
+    },
+    remove: (ids) => setFiles((all) => all.filter(({ id }) => !ids.includes(id))),
+    addFolder: (parent) => add({ name: 'New folder', kind: 'folder', parent }),
+    upload: (dropped, parent) => {
+      for (const { file } of dropped) {
+        const id = add({ name: file.name, size: file.size, parent, busy: true, progress: 0 });
+        let progress = 0;
+        const timer = setInterval(() => {
+          progress = Math.min(progress + 0.1, 1);
+          const isDone = progress === 1;
+          set(id, isDone ? { busy: false, progress: undefined } : { progress });
+          if (!isDone) return;
+          clearInterval(timer);
+          timersRef.current.delete(timer);
+        }, TICK);
+        timersRef.current.add(timer);
+      }
+    },
+  };
+}
