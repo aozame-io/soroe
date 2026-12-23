@@ -61,6 +61,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - [比較](../../sharing/compare.md)の画面と、[コンポーネントを並べた画面](../../get-started/browse-stories.md#see-components-side-by-side)では、1 つの書き込みが画面全体に重なります。
   比較では変更前と変更後の両方に、並べた画面ではすべてのコンポーネントに重なります。図形は下にある枠やセルに付いて動き、
   その中の要素には付いていきません。この 2 つの画面では矢印キーで描けません。
-- [変わったストーリー](../../sharing/compare.md#the-stories-that-changed)の一覧には描けません。
+- [変わったストーリー](../../sharing/compare.md#the-stories-that-changed)の一覧や設定のようにツールバーのないページでは、ページの隅に**書き込む**ボタンが出ます（`D` でも開けます）。
+  バーはページの上端に開き、図形は下にあるページの部品に付いて動きます。このページでも矢印キーでは描けません。
 
-<!-- translated from: ab44b06afcf5 -->
+<!-- translated from: d52865293a25 -->

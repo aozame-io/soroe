@@ -64,4 +64,6 @@ moves along when the page scrolls or when the canvas gets another size.
 - In a [comparison](../../sharing/compare.md) and on the [page with all components](../../get-started/browse-stories.md#see-components-side-by-side), one drawing lies
   over the whole view: over both versions, or over all components. A shape there follows the frame or the cell
   below it, not the elements inside. The arrow keys do not draw there.
-- The page of [the stories that changed](../../sharing/compare.md#the-stories-that-changed) cannot be drawn on.
+- A page without a toolbar, such as [the stories that changed](../../sharing/compare.md#the-stories-that-changed) and the settings, has a **Draw**
+  button in its corner (`D` works too). The bar opens on the top of the page, and a shape follows the part of
+  the page below it. The arrow keys do not draw there.

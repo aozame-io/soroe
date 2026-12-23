@@ -55,6 +55,7 @@ export default defineConfig({ addons: ['@soroe/soroe/addons/draw'] });
 - 在[比较](../../sharing/compare.md)视图和[并排显示所有组件的页面](../../get-started/browse-stories.md#see-components-side-by-side)中，一份标注会覆盖整个视图：
   比较时覆盖两个版本，并排页面中覆盖所有组件。图形跟随其下方的框架或单元格移动，而不是跟随其中的元素。
   在这两个视图中不能用方向键绘制。
-- 不能在[已更改的故事](../../sharing/compare.md#the-stories-that-changed)列表上绘制。
+- 在没有工具栏的页面上，例如[已更改的故事](../../sharing/compare.md#the-stories-that-changed)列表和设置，页面的角落会有一个**绘制**按钮（也可以按 `D`）。
+  工具条在页面顶部打开，图形会跟随其下方的页面部分。在这些页面上不能用方向键绘制。
 
-<!-- translated from: ab44b06afcf5 -->
+<!-- translated from: d52865293a25 -->
