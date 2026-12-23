@@ -41,6 +41,7 @@ describe('preview hooks (storybook/preview-api)', () => {
     },
     context: () => undefined,
     entries: () => [],
+    storyUrl: (id) => id,
   };
 
   test('state, refs and memos keep their slot between renders of the same story', () => {

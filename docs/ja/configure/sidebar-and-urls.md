@@ -2,9 +2,9 @@
 
 ## 幅 {#width}
 
-サイドバーの右端をドラッグすると、幅を変えられます。左端まで寄せるとサイドバーは閉じます。ツールバーの先頭にあるサイドバーのボタンを押すか、
-ウィンドウの左端からドラッグすると、また開きます。ツールバーも隠しているときは、代わりに左端にボタンが出ます。サイドバーの右端はキーボードでも動かせます。Tab でフォーカスし、← と →（Shift を押すと大きく）で幅を変え、
-Home で閉じ、End で最大にします。幅はブラウザに保存されます。だれもドラッグしていないうちは、
+サイドバーの右端をドラッグすると、幅を変えられます。左端まで寄せるとサイドバーは閉じます。閉じたサイドバーは、ツールバーの先頭にあるサイドバーのボタンを押すか、
+ウィンドウの左端からドラッグすると、また開きます。ツールバーも隠しているときは、ツールバーの代わりに左端にボタンが出ます。サイドバーの右端はキーボードでも動かせます。Tab でフォーカスし、← と →（Shift を押すと大きく）で幅を変え、
+Home で閉じ、End で最大にします。幅はブラウザーに保存されます。ユーザーがドラッグするまでは、
 [機能と動作](./features-and-behavior.md)の `navSize` の幅です。
 
 ## ルート {#roots}
@@ -26,7 +26,7 @@ addons.setConfig({
 ## 並び順 {#order}
 
 項目は、ファイルが見つかった順に並びます。`stories` のパターンの順、パターンの中ではパスの順、ファイルの中ではストーリーを
-書いた順です（ドキュメントページが先頭）。並べ替えるには、`soroe.config.ts` で `storySort` を設定します。Storybook の
+書いた順です（ドキュメントページが先頭）。並べ替えるには `soroe.config.ts` で `storySort` を設定します。Storybook の
 `options.storySort` と同じ値を取り、並べ方も同じです。
 
 ```ts file=soroe.config.ts
@@ -41,20 +41,20 @@ export default defineConfig({
 });
 ```
 
-- `order` にはタイトルを並べます。子の順序は入れ子の配列で、書いていないものすべては `'*'` で表します。`'*'` の直後の配列は、
+- `order` にはタイトルを並べます。子の順序は入れ子の配列で、書いていないタイトルはまとめて `'*'` で表します。`'*'` の直後の配列は、
   書いていないすべてのタイトルの子に適用されます。配列だけを渡すこともできます（`storySort: ['Introduction', '*']`）。
-- `method` は `'configure'`（ファイルの順。既定）か `'alphabetical'` です。後者は数字を数として比べ（`Item 2` は `Item 10` より
+- `method` は `'configure'`（ファイルの順。既定）か `'alphabetical'` です。`'alphabetical'` は数字を数として比べ（`Item 2` は `Item 10` より
   前）、大文字と小文字を区別しません。
-- `locales` は、名前の比較に使う言語です（例: `'ru-RU'`）。
-- `includeNames: true` にすると、タイトルの中のストーリーも名前で並べます。無ければファイルの順のままです。
+- `locales` は、名前の比較に使う言語です（`'ru-RU'` など）。
+- `includeNames: true` にすると、タイトルの中のストーリーも名前で並べます。指定しなければ、ファイルの順のままです。
 - タイトルは、その下に入れ子になったタイトルより前に来ます（`Forms` は `Forms/Input` より前）。
 - サイドバーでは、グループに入らない最上位のタイトル（`Introduction`）が、見出しになるグループより前に来ます。Storybook と
   同じです。
-- 2 つの index の項目を比べる関数 `(a, b) => number` も渡せます。
+- インデックスの 2 つの項目を比べる関数 `(a, b) => number` も渡せます。
 
 ## 独自のラベル {#custom-labels}
 
-`sidebar.renderLabel({ id, name, type })` は、項目に表示する文字列を返します。並べ替えのために付けた番号を取り除く、といった
+`sidebar.renderLabel({ id, name, type })` は、項目に表示する文字列を返します。並べ替えのために付けた番号を取り除くといった
 使い方ができます。
 
 ```ts file=.soroe/manager.ts project=labels
@@ -76,8 +76,8 @@ addons.setConfig({
 | `&globals=key:value;…`                         | 変更した globals                                                    |
 | `&tags=a;!b`                                   | サイドバーのタグの絞り込み                                          |
 
-id は Storybook の規則に従う（[コンポーネントの名前](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)）ので、
-2 つのツールの間でリンクを移せます。その訪問だけレイアウトを変えるパラメーターは、
+id は Storybook の規則に従うので（[コンポーネントの名前](../writing-stories/naming-components-and-hierarchy.md#ids-and-urls)）、
+2 つのツールの間でリンクを移せます。その URL で開いたときだけレイアウトを変えるパラメーターは、
 [埋め込み](../sharing/embed.md#embedding-the-catalog-with-a-reduced-ui)にあります。
 
 ## 項目を隠す {#hiding-entries}

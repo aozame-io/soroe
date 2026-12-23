@@ -10,6 +10,8 @@ export default {
   globs: ['**/*.{md,mdx}'],
   // node_modules・ビルドの出力など
   gitignore: true,
+  // 外から写したスキル（yomiyasu）。上流のまま置く
+  ignores: ['.claude/skills/**'],
   customRules: [relativeLinks],
   config: {
     default: true,

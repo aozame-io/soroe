@@ -7,7 +7,7 @@
 | 値                 | 効果                                             |
 | ------------------ | ------------------------------------------------ |
 | `'padded'`（既定） | ストーリーの周りに小さな余白を置く               |
-| `'centered'`       | 縦横の中央に置く                                 |
+| `'centered'`       | ストーリーを縦横の中央に置く                     |
 | `'fullscreen'`     | 余白なし。ページ、ヘッダー、全幅のレイアウト向け |
 
 ```tsx file=src/components/Button.stories.tsx
@@ -27,9 +27,9 @@ export const Centered: StoryObj<typeof meta> = {};
 
 ## キャンバスのページ {#the-canvas-page}
 
-どのストーリーも、`iframe.html` の中の `<div id="storybook-root">` に描画されます（id は、既存のスタイルやテストとの互換の
+どのストーリーも `iframe.html` の中の `<div id="storybook-root">` に描画されます（id は、既存のスタイルやテストとの互換の
 ために残しています）。Storybook と同じく、レイアウトは `<body>` のクラス（`sb-main-padded`、`sb-main-centered`、
-`sb-main-fullscreen`）なので、`#storybook-root` に対するプロジェクト独自の規則（padding、flex）はその上に適用されます。
+`sb-main-fullscreen`）なので、`#storybook-root` に対するプロジェクト独自のスタイル（padding、flex）は、このレイアウトの上に重ねて適用されます。
 ページはフォントを指定しません。グローバルスタイルで指定するまで、ストーリーはブラウザーの既定のフォントになります。
 グローバルスタイルは、プレビューファイルのインポートと `previewHead` から読み込みます
 （[画像・フォント・アセット](./images-and-assets.md#adding-tags-to-the-canvas-head)）。

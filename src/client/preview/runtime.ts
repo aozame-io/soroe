@@ -10,7 +10,7 @@ import { isRecord } from '../../guards';
 import { composeProjectAnnotations } from '../../projectAnnotations';
 import { resolveStoryId } from '../../storyLinks';
 import type { Args, RendererModule, RendererSettings, StoryIndex } from '../../types';
-import { parseArgsParam, urlGlobalsOver } from '../../urlArgs';
+import { buildArgsParam, parseArgsParam, urlGlobalsOver } from '../../urlArgs';
 import { viewportSize } from '../addons';
 import { listenToManager, send, type ToManager, type ViewMode } from '../channel';
 import { showLocale } from '../fonts';
@@ -27,6 +27,7 @@ import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty } from './recorder';
 import { revealing } from './reveal';
 import { shareScroll } from './scroll';
+import { followStoryUpdates } from './storyUpdates';
 import { endCapture, prepareCapture } from './visual';
 
 export type PreviewOptions = {
@@ -70,6 +71,8 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   const preview = composeProjectAnnotations([...addons, options.preview]);
   const embedded = globalThis.parent !== globalThis.window;
   if (embedded) shareScroll(globalThis.parent);
+  // Globals that a story changes itself; `test` puts them back before the next story, as it does a mode's
+  const modeKeys = new Set<string>();
   const recorder = createRecorder();
   // What the page holds before any story: anything a story adds to <body> later counts as its output.
   const initialBody = new Set(document.body.children);
@@ -127,10 +130,16 @@ export async function start(options: PreviewOptions): Promise<Preview> {
     rerender: () => void run(() => controller.rerender()),
     context: renderedContext,
     entries: () => entries,
+    storyUrl: (storyId) => {
+      const over = buildArgsParam(globals, controller.globals());
+      const id = encodeURIComponent(storyId);
+      return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
+    },
   });
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);
   setUpAddons(addons);
+  if (!embedded) followStoryUpdates(controller, run, modeKeys);
 
   const select = revealing(controller);
   listenToManager((msg) => {
@@ -220,7 +229,6 @@ export async function start(options: PreviewOptions): Promise<Preview> {
   }
 
   // Expose for automation / test runners.
-  const modeKeys = new Set<string>();
   let testGlobals: Record<string, unknown> = globals;
   Object.assign(globalThis, {
     __SOROE__: {

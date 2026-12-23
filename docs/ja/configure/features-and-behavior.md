@@ -1,6 +1,6 @@
 # 機能と動作
 
-カタログの UI は、`.soroe/manager.ts` の `addons.setConfig()` で設定します。オプション名は Storybook と同じです。
+カタログの UI は `.soroe/manager.ts` の `addons.setConfig()` で設定します。オプション名は Storybook と同じです。
 
 ```ts file=.soroe/manager.ts
 import { addons } from '@soroe/soroe/manager';
@@ -36,19 +36,19 @@ addons.setConfig({
 | `locale`                              | UI の言語。`'en'`、`'ja'`、`'zh-CN'`（下記）                                              |
 | `layoutCustomisations`                | ストーリーごとにレイアウトを決める関数（下記）                                            |
 
-ツールバーの id: `sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
+ツールバーの id は次のとおりです。`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、
 `storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、`copy`、`addons`、
-`renderTime` と、アドオンのもの。
+`renderTime` と、アドオンが追加したツールの id。
 
 ## 言語 {#language}
 
 _0.0.2 より後に追加_
 
-カタログの UI は、英語・日本語・簡体字中国語で表示できます。次の順に見て、最初に当てはまるものを使います。
+カタログの UI は英語・日本語・簡体字中国語で表示できます。言語は、次の順に見て最初に当てはまるものを使います。
 
 1. ユーザーが設定メニューの**言語**で、カタログの画面の言語として選んだもの
 2. `addons.setConfig()` の `locale`
-3. ブラウザの言語。対応していない言語なら英語
+3. ブラウザーの言語。対応していない言語なら英語
 
 ```ts file=.soroe/manager.ts project=locale
 import { addons } from '@soroe/soroe/manager';
@@ -59,13 +59,13 @@ addons.setConfig({ locale: 'ja' });
 ドキュメントページに自動で入る見出しと表も、同じ言語になります。ストーリーの名前、自分で書いた文章、
 アクセシビリティのチェック結果、CLI のメッセージは翻訳されません。
 
-同じページで、コンポーネントの言語も UI とは別に選べます（0.1.0-alpha.3 より後に追加）。選択肢は、プロジェクトに
+設定の同じページで、コンポーネントの言語も UI とは別に選べます（0.1.0-alpha.3 より後に追加）。選択肢はプロジェクトに
 登録されている言語です。[`globalTypes`](../essentials/toolbars-and-globals.md) にある `locale` のツールバーメニューの項目か、
-[i18n アドオン](../addons/bundled/i18n.md)のロケールが並びます。ツールバーのメニューと同じく `locale` グローバルを変え、
-選んだ言語は次に開いたときもブラウザに残ります。`globals=` にロケールを書いたリンクと、自分でロケールを決めている
+[i18n アドオン](../addons/bundled/i18n.md)のロケールが並びます。ここで選ぶと、ツールバーのメニューと同じく globals の `locale` が変わり、
+選んだ言語はブラウザーに保存されて次に開いたときも使われます。`globals=` にロケールを書いたリンクと、自分でロケールを決めている
 ストーリーは、この設定より優先されます。
 
-ユーザーが選ぶまで、コンポーネントはプロジェクトの既定の言語で表示されます。最初からブラウザの言語で表示するには、
+ユーザーが選ぶまで、コンポーネントはプロジェクトの既定の言語で表示されます。最初からブラウザーの言語で表示するには、
 `componentLocale` を設定します（0.1.0-alpha.4 より後に追加）。
 
 ```ts file=.soroe/manager.ts project=component-locale
@@ -74,9 +74,9 @@ import { addons } from '@soroe/soroe/manager';
 addons.setConfig({ componentLocale: 'browser' });
 ```
 
-初めて開いたときに、登録されている言語のうちブラウザの言語に最も近いものを使います。たとえばブラウザが `en-GB` で、
-登録が `en-US` だけなら `en-US` になります。ただし、繁体字中国語の人に簡体字中国語は出しません。近い言語が無ければ、
-プロジェクトの既定の言語のままです。設定ページには**自動**が加わります。リンクには必ず言語が入るので、
+初めて開いたときに、登録されている言語のうちブラウザーの言語に最も近いものを使います。たとえばブラウザーが `en-GB` で、
+登録が `en-US` だけなら `en-US` になります。ただし、ブラウザーが繁体字中国語のときに簡体字中国語を使うことはありません。近い言語が無ければ、
+プロジェクトの既定の言語のままです。設定ページの選択肢には**自動**が加わります。リンクには必ず言語が入るので、
 誰が開いても同じ表示になります。テストとスクリーンショットは、カタログの画面を通さずにストーリーを開くので、言語は
 変わりません。play 関数で特定の言語の文字を探すストーリーには、`globals: { locale: 'en' }` のように言語を指定して
 ください。カタログでは、見ている人の言語でも play 関数が動くためです。
@@ -90,10 +90,10 @@ _0.1.0-alpha.3 より後に追加_
 設定メニューには**テーマ**のページもあり、UI とコンポーネントを別々に選べます。
 
 - **カタログの画面のテーマ**: ライト、ダーク、自動。自動では `addons.setConfig()` の `theme`（[テーマ](./theming.md)）を使い、
-  無ければ OS の設定に従います。用意したテーマと違うモードをユーザーが選ぶと、ブランドと書体はそのままで、色は組み込みの
-  ものになります。
+  無ければ OS の設定に従います。`theme` で用意したテーマと違うモードをユーザーが選ぶと、ブランドと書体はそのままで、色は組み込みの
+  テーマのものになります。
 - **コンポーネントのテーマ**: `globalTypes` にある `theme` のツールバーメニューの項目か、
-  [themes アドオン](../essentials/themes.md)のテーマ。働き方は、上のコンポーネントの言語と同じです。
+  [themes アドオン](../essentials/themes.md)のテーマ。選び方や優先順位は、上のコンポーネントの言語と同じです。
 - **コンポーネントのライト / ダーク**: [dark-mode アドオン](../addons/bundled/dark-mode.md)があるとき、ストーリーだけの
   モードを選べます。
 

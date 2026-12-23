@@ -12,6 +12,7 @@ import { log } from './log';
 import { managerHtml } from './managerHtml';
 import { collectManifest } from './manifest/build';
 import { buildManifests } from './manifest/files';
+import { changedReview, REVIEW_FILE } from './review/changed';
 import { buildSearch } from './search/build';
 import { SEARCH_FILE } from './search/parts';
 import { copyStaticDirs } from './staticDirs';
@@ -38,6 +39,8 @@ export type BuildOptions = ConfigOverrides & {
   coverage?: boolean | undefined;
   /** `--check`: the same build, but nothing is written and the output folder stays as it is. */
   check?: boolean | undefined;
+  /** `--review <ref>`: adds a review page of the stories changed since the branch forked from this git ref. */
+  review?: string | undefined;
 };
 
 /** Replaces the output folder. */
@@ -59,7 +62,7 @@ async function writeOutput(
 
 /** Build a fully static catalog (deployable to any static host). */
 export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult> {
-  const { cwd, quiet, statsJson, coverage, check, ...overrides } = opts;
+  const { cwd, quiet, statsJson, coverage, check, review, ...overrides } = opts;
   if (check === true && statsJson === true)
     throw new Error('--check writes no output: give --stats-json a folder');
   const t0 = performance.now();
@@ -82,13 +85,16 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     config.previewOnly || config.testBuild !== undefined
       ? undefined
       : (async () => buildSearch(config, index, await collected))();
-  const [preview, manager, astro] = await Promise.all([
+  const changed =
+    review === undefined || config.previewOnly ? undefined : changedReview(config, index, review);
+  const [preview, manager, astro, reviewed] = await Promise.all([
     bundlePreview(config, page, 'production', coverage === true),
     config.previewOnly ? undefined : buildManager(config),
     // Astro stories need a bundler plugin of the project's: without one there is nothing to load
     config.plugins.length === 0
       ? []
       : import('./frameworks/astro/server').then((m) => m.prerenderAstro(config, files)),
+    changed,
   ]);
 
   // the compile cache keeps what this build used (edits would otherwise pile up in it)
@@ -97,13 +103,21 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
   const output: [path: string, data: Blob | string][] = [
     ...(manager === undefined
       ? []
-      : [['index.html', managerHtml(config, false, manager)] as [string, string]]),
+      : [
+          [
+            'index.html',
+            managerHtml(config, false, manager, { review: reviewed !== undefined }),
+          ] as [string, string],
+        ]),
     ['iframe.html', preview.html],
     ['index.json', JSON.stringify(index)],
     ...(manager?.files ?? []),
     ...preview.files,
     ...astro,
     ...(await manifests),
+    ...(reviewed === undefined
+      ? []
+      : [[REVIEW_FILE, JSON.stringify(reviewed)] as [string, string]]),
     ...(search === undefined ? [] : [[SEARCH_FILE, await search] as [string, string]]),
   ];
   if (check !== true) await writeOutput(config, output);

@@ -24,7 +24,7 @@ import { A11Y_ADDON } from './addonResolve';
 import { loadConfig, type ResolvedConfig } from './config';
 import { isRecord, stringOr } from './guards';
 import { ownPath } from './ownPaths';
-import { titleFor } from './storiesSpec';
+import { DATA_STORY_FILES, titleFor } from './storiesSpec';
 import { storyFilter } from './storyHot';
 import type { TagFilter } from './storyTest';
 import type { Globals } from './types';
@@ -138,6 +138,8 @@ export function storyTestFooter(
 export type VitestSettings = {
   /** `test.include`, from Vite's root. */
   include: string[];
+  /** `test.exclude`. */
+  exclude: string[];
   /** `optimizeDeps.include`. */
   deps: string[];
   /** `resolve.conditions`, where Vite's own are not enough. */
@@ -161,6 +163,9 @@ export async function vitestSettings(
       if (!/(?:^|[\\/])node_modules[\\/]/u.test(name)) files.add(join(config.root, name));
   return {
     include: config.stories.map((p) => (base === '' ? p : join(base, p))),
+    // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
+    // to a component without story exports.
+    exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte', DATA_STORY_FILES],
     deps: await browserDeps(config),
     // Without a browser Vitest picks Svelte's server half, which renders nothing
     conditions:

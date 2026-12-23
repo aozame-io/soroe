@@ -9,7 +9,7 @@
 | `types.TOOLEXTRA`         | ツールバーの右側                       | `title`、`render`        |
 | `types.experimental_PAGE` | UI のページ全体。`?path=/<url>` で開く | `url`、`title`、`render` |
 
-どの種類でも使えるフィールド:
+どの種類でも、次のフィールドを使えます。
 
 - `match({ storyId, viewMode, path })`: true を返したときだけ要素を表示します。
 - `paramKey`: `parameters[paramKey].disable` が true のストーリーでは要素を隠します。
@@ -48,6 +48,6 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ addons: ['./addons/inspector'] });
 ```
 
-**非対応**: `types.TAB`（ストーリーごとにキャンバスの隣に出るタブ）。`experimental_PAGE` を使ってください。
+**非対応**: `types.TAB`（ストーリーごとにキャンバスの隣に出るタブ）。`experimental_PAGE` を代わりに使ってください。
 
 <!-- translated from: 612744c93508 -->

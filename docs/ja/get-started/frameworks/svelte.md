@@ -45,7 +45,7 @@ export default defineConfig({ renderer: 'svelte', stories: ['src/**/*.stories.{t
 `vite-plugin-svelte` と同じく、パッケージはまず `svelte` のエクスポート条件で解決するので、その条件だけを公開している
 コンポーネントライブラリ（`"svelte": "./dist/index.js"`）も動きます。
 
-`<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)は、コンパイラーを入れれば使えます。
+`<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)はコンパイラーを入れれば使えます。
 
 `$props()` の型、その中のコメント、既定値から、[args の表](../../writing-docs/autodocs.md#docgen)とコントロールが作られます。
 `<!-- @component -->` のコメントはコンポーネントの説明になります。
@@ -65,7 +65,7 @@ declare module '*.svelte' {
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
-`*.stories.svelte` ファイルに、Svelte のマークアップでストーリーを書けます。構文は Storybook 11 の Svelte CSF と同じです。
+`*.stories.svelte` ファイルには、Svelte のマークアップでストーリーを書けます。構文は Storybook 11 の Svelte CSF と同じです。
 `<script module>` の `defineMeta()` がコンポーネントを記述して `Story` を返し、`<Story>` 要素の 1 つ 1 つがストーリーになります。
 
 ```svelte file=src/components/CounterMarkup.stories.svelte
@@ -108,18 +108,18 @@ _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 </Story>
 ```
 
-- `<Story>` は、`name` か `exportName` と、ストーリーのアノテーション（`args`、`play`、`parameters`、`tags` など）を取ります。
-  `name`、`exportName`、`tags` と、meta の `title`、`id`、`tags` は、リテラルで書いてください。index はファイルを実行せずに
+- `<Story>` には、`name` か `exportName` と、ストーリーのアノテーション（`args`、`play`、`parameters`、`tags` など）を渡します。
+  `name`、`exportName`、`tags` と、meta の `title`、`id`、`tags` は、リテラルで書いてください。インデックスはファイルを実行せずに
   作るためです。
-- 子はコンポーネントに渡されます。`asChild` を付けると、子がストーリー全体になります。prop として渡すか `<Story>` の中に書いた
-  `template` スニペットは `args` とストーリーのコンテキストを受け取ります。meta の `render` は、自分のスニペットを持たない
-  ストーリーのスニペットになります。
-- `play` 関数からは画面にあるコンポーネントの状態が見えます。`args` が変化する状態を読んでいれば、コントロールもそれに
-  従います。
-- ドキュメントに出るコードは書いたマークアップに現在の args を埋めたものです。
+- 子はコンポーネントに渡されます。`asChild` を付けると、子がストーリー全体になります。`template` スニペットは、prop として渡すか `<Story>` の中に書き、
+  `args` とストーリーのコンテキストを受け取ります。meta の `render` に渡したスニペットは、自分のスニペットを持たない
+  ストーリーに使われます。
+- `play` 関数からは画面にあるコンポーネントの状態が見えます。`args` がリアクティブな状態を読んでいれば、コントロールの表示もそれに
+  合わせて変わります。
+- ドキュメントに出るコードは、書いたマークアップに現在の args を埋め込んだものです。
 
-[CSF Factories](../../writing-stories/csf-factories.md) では、`preview.meta()` から `Story` を受け取ります。そのストーリーは、
-名前を指定して、同じファイルの別のストーリーを `extend` することもできます。プレビューファイルでは `@soroe/soroe/svelte` の
+[CSF Factories](../../writing-stories/csf-factories.md) では、`preview.meta()` から `Story` を受け取ります。そのストーリーでは、
+名前を指定して同じファイルの別のストーリーを `extend` することもできます。プレビューファイルでは `@soroe/soroe/svelte` の
 `definePreview` を使ってください。
 
 ```ts file=.soroe/preview.ts
@@ -141,7 +141,7 @@ export default definePreview({ parameters: { layout: 'centered' } });
 ```
 
 Storybook 11 で削除された構文（`<Meta>`、`<Template>`、`let:args`）には対応していません。
-[Vitest プラグイン](../../writing-tests/integrations/vitest.md)はこれらのファイルを飛ばすので、`soroe test` でテストして
+[Vitest プラグイン](../../writing-tests/integrations/vitest.md)は `*.stories.svelte` を実行しないので、`soroe test` でテストして
 ください。
 
 ## TypeScript でストーリーを書く {#writing-stories-in-typescript}
@@ -173,7 +173,7 @@ export const BigSteps: Story = {
 };
 ```
 
-デコレーターも `{ Component, props }` を返せます。そのコンポーネントは、ストーリーを `children` スニペットとして受け取り、
+デコレーターも `{ Component, props }` を返せます。そのコンポーネントはストーリーを `children` スニペットとして受け取り、
 `{@render children()}` で配置します。
 
 <!-- translated from: 0c03608a3e8c -->

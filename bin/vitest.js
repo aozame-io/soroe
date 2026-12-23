@@ -49,9 +49,7 @@ export function soroeTest(options = {}) {
       return {
         test: {
           include: settings.include,
-          // Vitest's defaults, and the stories written in Svelte: Vite's Svelte plugin compiles them
-          // to a component without story exports.
-          exclude: ['**/node_modules/**', '**/.git/**', '**/*.stories.svelte'],
+          exclude: settings.exclude,
           // Soroe is TypeScript, which Node does not run inside node_modules
           server: { deps: { inline: [/[\\/]@soroe[\\/]/u] } },
         },

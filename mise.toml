@@ -198,6 +198,11 @@ description = "Markdown と MDX の検査（markdownlint）。切れた相対リ
 depends = ["setup"]
 run = "bunx --bun markdownlint-cli2"
 
+[tasks."lint:ja"]
+description = "docs/ja の文章のうち、必ず直すもの（文末のコロン・表記のゆれ・表示されない太字）を yomiyasu で調べる（python3 が要る）。ほかの見直し候補は docs:ja"
+depends = ["setup"]
+run = "bun scripts/japaneseDocs.ts --lint"
+
 [tasks."lint:files"]
 description = "TOML（tombi）とシェル（shellcheck）の検査。Bun の lint が読まないファイル"
 depends = ["setup"]
@@ -360,6 +365,11 @@ description = "docs/ の訳（docs/ja・docs/zh）のうち、まだ無いもの
 depends = ["setup"]
 run = "bun scripts/docsTranslations.ts"
 
+[tasks."docs:ja"]
+description = "main から変えた docs/ja のページを yomiyasu（.claude/skills/yomiyasu）の検査にかけ、読みにくい所と、意味が変わったかもしれない所を並べる（python3 が要る。決まりは docs/_translations.md）。ページを名指しするなら `mise run docs:ja -- docs/ja/faq.md`"
+depends = ["setup"]
+run = "bun scripts/japaneseDocs.ts"
+
 [tasks."docs:screenshots"]
 description = "README と docs/ の画面（docs/images/*.png）を撮り直す（scripts/screenshots.ts。UI の見た目を変えたら回してコミットする）"
 depends = ["setup"]
@@ -514,6 +524,7 @@ depends = [
   "fmt:check",
   "lint",
   "lint:md",
+  "lint:ja",
   "lint:files",
   "lint:deps",
   "lint:unused",

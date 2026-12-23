@@ -21,6 +21,8 @@ npm view @soroe/soroe dist-tags
 
 尚未发布到 npm：
 
+- [列出 pull request 更改的故事的页面](./sharing/compare.md#the-stories-that-changed)：用 `soroe build --review <ref>` 加到构建好的目录中
+
 - 在视口菜单中选择设备后，其尺寸固定不变。选择**自定义尺寸**即可[更改](./essentials/viewport.md#any-size)
 - 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - 不再横向滚动的[工具栏](./get-started/browse-stories.md#toolbar)：放不下的工具收进一个按钮，浅色和深色主题按一下即可切换，文档页也有与故事相同的工具栏
@@ -28,6 +30,8 @@ npm view @soroe/soroe dist-tags
 - 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
 - 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
+- 即使故事中途重新渲染（例如用 `useArgs` 更改自己的 args），`soroe test` 也会把 [play 函数](./writing-stories/play-function.md)执行到底。以前其余部分会被跳过，而测试仍算通过
+- [视觉测试](./writing-tests/visual-testing.md#what-is-captured)也会截取 `<body>` 中的对话框、菜单和提示消息
 - [文档页面](./writing-docs/autodocs.md)会跟随目录界面的浅色或深色主题，跟随界面的故事背后的页面也是如此。深色主题下加载目录时不再闪白
 - 背景工具中的灰色改名为“浅灰色”和“深灰色”，不再容易与[深色模式](./addons/bundled/dark-mode.md)混淆
 - [自定义 Soroe UI 的外观](./ui/theming.md#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
@@ -153,4 +157,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 2a06f92d1415 -->
+<!-- translated from: 2fdb90bb9ebb -->

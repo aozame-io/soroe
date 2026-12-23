@@ -23,7 +23,7 @@ export default defineConfig({
 | [ツールバーと globals](./toolbars-and-globals.md) | `toolbars`           | ツールバー                                                                                  |
 | [ビューポート](./viewport.md)                     | `viewport`           | ツールバー                                                                                  |
 
-[Themes](./themes.md) は、Storybook では essentials の一部ですが別のパッケージです。Soroe では、ほかの
+[Themes](./themes.md) は、Storybook では essentials の一部でありながら別のパッケージになっています。Soroe では、ほかの
 [同梱のアドオン](../addons/index.md#bundled-addons)と同じく、`addons` に書いて使います。
 
 <!-- translated from: 511ee3076880 -->

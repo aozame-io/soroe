@@ -1,6 +1,6 @@
 # アドオン
 
-アドオンはカタログを拡張します。UI には、ストーリーの隣のパネル、ツールバーのツール、キーボードショートカット、
+アドオンはカタログを拡張します。UI にはストーリーの隣のパネル、ツールバーのツール、キーボードショートカット、
 ページ全体を足せます。キャンバスにはデコレーター・parameters・globals を足せます。組み込みの機能（コントロール、
 アクション、インタラクション、アクセシビリティ、ツールバーのツール）も、同じ API で書かれています。
 
@@ -51,27 +51,27 @@ export const parameters = { flags: { strict: false } };
 export const parameters = { flags: { strict: true } };
 ```
 
-それぞれの項目は、Storybook が `main.ts` の `addons` を解決するのと同じように解決されます。
+それぞれの項目は、Storybook の `main.ts` の `addons` と同じ手順で解決されます。
 
-1. `<name>/preset` があれば、それは[プリセット](./writing-presets.md)です。その `managerEntries` と
+1. `<name>/preset` があれば、それを[プリセット](./writing-presets.md)として使います。プリセットの `managerEntries` と
    `previewAnnotations` が、読み込むファイルを決めます。
 2. 無ければ、`<name>/manager` と `<name>/preview` のうち、あるものを読み込みます（パッケージの `exports`、
    またはフォルダの `manager.ts` / `preview.ts`）。
 3. どれも無ければ、`Could not resolve addon …` を出してビルドを止めます。
 
-組み込みの機能が先で、その後にアドオンが書いた順で続きます。キャンバスではデコレーターがこの順に重なり、プレビュー
+読み込む順序は、組み込みの機能が先で、その後にアドオンが `addons` に書いた順で続きます。キャンバスではデコレーターがこの順に重なり、プレビュー
 ファイルのものが一番外側です。設定を変えると開発サーバーがビルドし直します。アドオンのマネージャー側のコードを
 変えたときは、ページを再読み込みしてください。
 
 ## 同梱のアドオン {#bundled-addons}
 
-次のアドオンは Soroe に含まれていて、対応する Storybook のアドオンと同じく、書いたときだけ追加されます。
+次のアドオンは Soroe に含まれていて、対応する Storybook のアドオンと同じく、`addons` に書いたときだけ追加されます。
 
 | 項目                                | 追加されるもの                                                                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@soroe/soroe/addons/themes`        | コンポーネントのテーマ切り替え（[Themes](../essentials/themes.md)）                                                                               |
 | `@soroe/soroe/addons/i18n`          | ロケールメニュー（[ロケール](./bundled/i18n.md)）                                                                                                 |
-| `@soroe/soroe/addons/pseudo-states` | `:hover`、`:focus` などの状態を強制する（[疑似状態](./bundled/pseudo-states.md)）                                                                 |
+| `@soroe/soroe/addons/pseudo-states` | `:hover`、`:focus` などの状態でストーリーを表示する（[疑似状態](./bundled/pseudo-states.md)）                                                     |
 | `@soroe/soroe/addons/devtools`      | ポインターを重ねた要素のスタイル、ダークモードなどのメディア特性、コンソールパネル（[DevTools](./bundled/devtools.md)）                           |
 | `@soroe/soroe/addons/links`         | ストーリー間のリンク（[リンク](./bundled/links.md)）                                                                                              |
 | `@soroe/soroe/addons/design`        | Figma のフレームや画像を出すデザインパネル（[デザイン](./bundled/design.md)）                                                                     |
@@ -93,8 +93,8 @@ Storybook の `main.ts` の `addons` はそのまま写せます。Soroe 自身�
 | `@storybook/addon-docs`、`@storybook/addon-a11y`、`@storybook/addon-vitest`、`@storybook/addon-coverage`、`@storybook/addon-mcp` と、かつての essentials（`@storybook/addon-essentials`、`-actions`、`-backgrounds`、`-controls`、`-highlight`、`-interactions`、`-measure`、`-outline`、`-toolbars`、`-viewport`）                    | 無し（組み込み済み）                   |
 | `@storybook/addon-onboarding`、`@chromatic-com/storybook`、`@storybook/addon-webpack5-compiler-swc`、`-babel`、`@storybook/addon-styling-webpack`                                                                                                                                                                                      | 無し。対応するものが無いので警告を出す |
 
-`managerMode: 'react'` のときは、1 行目の名前のパッケージが入っていれば、同梱アドオンの代わりにそれを読み込みます
-（`msw-storybook-addon` はどちらのモードでもそうします）。インポートには引き続き Soroe のモジュール名を使います
+`managerMode: 'react'` のときは、1 行目の名前のパッケージが入っていれば、同梱アドオンの代わりにそのパッケージを読み込みます
+（`msw-storybook-addon` は、どちらのモードでもパッケージがあればそちらを読み込みます）。インポートには引き続き Soroe のモジュール名を使います
 （`@storybook/addon-themes` ではなく `@soroe/soroe/addons/themes`）。[Storybook から移行する](../migration.md#3-rewrite-imports)を
 見てください。
 

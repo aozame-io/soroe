@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import type { ReactNode } from 'react';
 
-import type { Decorator, StoryContext } from '../src/types';
+import type { Decorator, HookContext, StoryContext } from '../src/types';
 import { flush, setupDom } from './dom';
 
 setupDom();
@@ -69,6 +69,21 @@ describe('react-i18next addon', () => {
       root.unmount();
     });
     Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+  });
+
+  test('the language is set before a story renders, not on docs pages', async () => {
+    const [load] = (addon.default().loaders ?? []).slice(-1);
+    if (load === undefined) throw new Error('no loader');
+    const context = (locale: unknown, viewMode = 'story') =>
+      ({ globals: { locale }, parameters: { i18n }, viewMode }) as unknown as HookContext;
+    await load(context('en'));
+    expect(i18n.language).toBe('en');
+    await load(context('ja', 'docs'));
+    await load(context(''));
+    await load({ ...context('ja'), parameters: {} });
+    expect(i18n.language).toBe('en');
+    await load(context('ja'));
+    expect(i18n.language).toBe('ja');
   });
 
   test('on a docs page each story has its own language, without effects', async () => {

@@ -7,7 +7,7 @@ UI ライブラリを使わない場合は、`renderer: 'vanilla'` を使いま�
 - DOM ノード
 - キャンバスの要素に自分でマウントする関数 `(element) => cleanup`
 
-`component` には、関数 `(args) => string | Node` か、カスタム要素のタグ名を書けます。タグ名のときは要素が自動で作られ、
+`component` には関数 `(args) => string | Node` か、カスタム要素のタグ名を書けます。タグ名を書くと要素が自動で作られ、
 文字列・数値・真偽値の args は属性になり、`onSomething` のコールバックは `something` イベントを受け取ります。
 
 ```ts file=soroe.config.ts

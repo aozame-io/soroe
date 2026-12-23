@@ -24,6 +24,7 @@ type HubBridge = {
   rerender: () => void;
   context: () => StoryContext | undefined;
   entries: () => IndexEntry[];
+  storyUrl: (id: string) => string;
 };
 
 export type Hub = {

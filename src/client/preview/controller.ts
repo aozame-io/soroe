@@ -7,32 +7,22 @@ import {
   type CsfModule,
   type PreparedStory,
 } from '../../compose';
-import { csfMeta } from '../../factoryTags';
 import { resetModuleMocks } from '../../mocking/runtime';
 import { createMounter, NoStoryMountedError } from '../../mountUtils';
 import { cleanupHooks as resetPreviewHooks, runEffects } from '../../previewHooks';
 import type { Args, Globals, IndexEntry, RendererModule, StoryIndex } from '../../types';
 import type { Overrides, ToManager, ViewMode } from '../channel';
 import { showDocsRoot } from '../fonts';
-import { localeReady } from '../i18n';
 import { a11yMode, checkA11y, NO_RESULTS } from './a11y';
 import { createActions } from './actions';
-import {
-  cleanupSlot,
-  docsTimer,
-  markdownArticle,
-  prepareEntry,
-  storyMessage,
-} from './controllerParts';
-import { renderDocs } from './docs';
-import { createDocsEdits, patchArgs } from './docsArgs';
-import { applyToDocs } from './docsGlobals';
+import { cleanupSlot, prepareEntry, storyMessage } from './controllerParts';
+import { createDocsEdits, patchArgs, resetArgs } from './docsArgs';
+import { drawDocs } from './docsPage';
 import { applyGlobals, mustFind, showError, startPage } from './dom';
 import { cleanupRendered, storyFinished, storyRendered } from './hub';
-import { loadTitleModules } from './loader';
-import { docsPage, isMdxEntry, renderMdxDocs } from './mdxDocs';
 import { editsOf, overriddenArgs } from './overrides';
 import { createPlaySession, type PlayAction } from './play';
+import { createRedraws, type Redraws } from './redraws';
 import { watchUnhandledErrors } from './unhandledErrors';
 
 export type ControllerOptions = {
@@ -45,6 +35,8 @@ export type ControllerOptions = {
 };
 
 type Current = { entry: IndexEntry; prepared: PreparedStory; args: Args };
+export type Controller = ReturnType<typeof createController>;
+
 export function createController(o: ControllerOptions) {
   const { index, renderer, preview, load, post, globals: initialGlobals } = o;
   const root = mustFind('#storybook-root');
@@ -64,6 +56,8 @@ export function createController(o: ControllerOptions) {
   // Cleanup returned by the current story's beforeEach hooks.
   const beforeEachCleanup = cleanupSlot();
   const plays = createPlaySession();
+  /** The first render of the story on screen, while it and its play function run. */
+  let first: { token: number; redraws: Redraws } | undefined;
 
   const fail = (id: string, error: unknown) => {
     post({ type: 'storyError', id, ...showError(errorEl, error) });
@@ -85,44 +79,20 @@ export function createController(o: ControllerOptions) {
     docsRoot.replaceChildren();
   }
 
-  const docsOptions = (entry: IndexEntry) => ({
-    entry,
-    index,
-    preview,
-    renderer,
-    globals,
-    edits: docsEdits(entry.id),
-    load,
-    container: docsRoot,
-    withActions: (prepared: PreparedStory, args: Args) => actions.withActions(prepared, args),
-    onNavigate: (id: string) => {
-      post({ type: 'navigate', id });
-    },
-  });
-
   async function showDocs(entry: IndexEntry, mine: number): Promise<void> {
     clear();
     showDocsRoot(root, docsRoot);
     startPage('docs', entry.id, 'docs');
     docsId = entry.id;
-    const timer = docsTimer(post);
-    let parameters = applyToDocs(globals, preview);
-    if (isMdxEntry(entry)) {
-      docsCleanup = await renderMdxDocs({ ...docsOptions(entry), onLoaded: timer.start });
-    } else if (entry.html === undefined) {
-      const [modules] = await Promise.all([loadTitleModules(index, entry, load), localeReady()]);
-      if (mine !== token) return;
-      timer.start();
-      const mod = modules.get(entry.importPath) ?? {};
-      const meta = csfMeta(mod);
-      parameters = applyToDocs(globals, preview, meta);
-      // Storybook's `parameters.docs.page`: the project's own autodocs page
-      const page = docsPage(preview, meta);
-      docsCleanup = await (page === undefined
-        ? renderDocs({ ...docsOptions(entry), mod, modules })
-        : renderMdxDocs({ ...docsOptions(entry), page, onLoaded: timer.start }));
-    } else docsRoot.append(markdownArticle(entry.html));
-    timer.done(entry, parameters);
+    const cleanup = await drawDocs(entry, {
+      ...o,
+      globals,
+      container: docsRoot,
+      edits: docsEdits(entry.id),
+      withActions: (prepared, args) => actions.withActions(prepared, args),
+      isCurrent: () => mine === token,
+    });
+    if (cleanup !== undefined) docsCleanup = cleanup;
   }
 
   async function render(mine: number, withPlay: boolean, pauseAt?: number): Promise<void> {
@@ -131,12 +101,17 @@ export function createController(o: ControllerOptions) {
     const { prepared } = c;
     plays.cancel();
     applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
-    const context = createContext(prepared, actions.withActions(prepared, c.args), globals, root);
+    const contextNow = () =>
+      createContext(prepared, actions.withActions(prepared, c.args), globals, root);
+    const startOver = () => (mine === token ? rerender() : Promise.resolve());
+    let redraw = startOver;
+    const redraws = withPlay ? createRedraws(() => redraw()) : undefined;
+    first = redraws === undefined ? undefined : { token: mine, redraws };
     try {
       const t0 = performance.now();
       resetModuleMocks(); // loaders / beforeEach set module mocks up again for each render
       await plays.prepare(prepared.parameters, c.args, withPlay && prepared.play !== undefined);
-      const fullContext = await withLoaders(prepared, context);
+      const fullContext = await withLoaders(prepared, contextNow());
       await beforeEachCleanup.run();
       beforeEachCleanup.set(await runBeforeEach(prepared, fullContext));
       if (mine !== token) return;
@@ -144,16 +119,32 @@ export function createController(o: ControllerOptions) {
       const mounter = createMounter(
         prepared,
         fullContext,
-        async (storyFn) => {
-          await renderer.render(storyFn, root, fullContext);
+        async (storyFn, ctx) => {
+          const from = ctx === fullContext ? t0 : performance.now();
+          await renderer.render(storyFn, root, ctx);
           if (mine !== token) return;
           runEffects();
           errorEl.hidden = true;
-          post({ type: 'storyRendered', id: prepared.id, ms: Math.round(performance.now() - t0) });
-          await storyRendered(fullContext);
+          const ms = Math.round(performance.now() - from);
+          post({ type: 'storyRendered', id: prepared.id, ms });
+          await storyRendered(ctx);
+          if (ctx !== fullContext) return;
+          redraws?.ready();
+          await redraws?.settled();
         },
         root,
       );
+      // Mocks and `beforeEach` stay as they are: `play` may have set up or checked them already
+      redraw = async () => {
+        if (mine !== token) return;
+        try {
+          applyGlobals({ ...globals, ...prepared.storyGlobals }, prepared.parameters);
+          const next = await withLoaders(prepared, contextNow());
+          if (mine === token) await mounter.redraw(next);
+        } catch (error) {
+          if (mine === token) fail(prepared.id, error);
+        }
+      };
       // A play that destructures `mount` renders the story itself, after its own setup.
       if (play === undefined || !prepared.usesMount) await mounter.renderStory();
       let failed = false;
@@ -172,11 +163,17 @@ export function createController(o: ControllerOptions) {
         });
         unhandled.stop();
       }
+      redraws?.ready(); // also after a play that never called `mount`
+      await redraws?.settled();
       if (mine !== token) return;
       await storyFinished(fullContext, failed);
       await reportA11y(mine, prepared);
     } catch (error) {
       if (mine === token) fail(prepared.id, error);
+      redraw = startOver;
+    } finally {
+      if (first?.redraws === redraws) first = undefined;
+      redraws?.ready();
     }
   }
 
@@ -233,9 +230,10 @@ export function createController(o: ControllerOptions) {
     }
   }
 
-  async function rerender(): Promise<void> {
+  function rerender(): Promise<void> {
+    if (first?.token === token) return first.redraws.ask();
     token += 1;
-    await render(token, false);
+    return render(token, false);
   }
 
   return {
@@ -248,11 +246,7 @@ export function createController(o: ControllerOptions) {
     },
     async resetArgs(keys?: string[]): Promise<void> {
       if (current === undefined) return;
-      const init = current.prepared.initialArgs;
-      current.args =
-        keys === undefined
-          ? { ...init }
-          : { ...current.args, ...Object.fromEntries(keys.map((k) => [k, init[k]])) };
+      current.args = resetArgs(current.args, current.prepared.initialArgs, keys);
       post(await storyMessage(current, 'argsUpdated', renderer));
       await rerender();
     },
@@ -290,6 +284,7 @@ export function createController(o: ControllerOptions) {
     a11yOn(): void {
       a11yEnabled = true;
     },
+    globals: (): Globals => globals,
     get current(): Current | undefined {
       return current;
     },

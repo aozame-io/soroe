@@ -1,6 +1,6 @@
 # Args
 
-args はストーリーの入力です。コンポーネントの props や、`render` 関数が必要とする値を入れます。シリアライズできる値で、
+args はストーリーの入力です。コンポーネントの props や、`render` 関数が必要とする値を入れます。args はシリアライズできる値で、
 ストーリーをマウントし直さずに、コントロールパネルや URL から実行中に変えられます。
 
 ## ストーリー・meta・プロジェクトの args {#story-meta-and-project-args}
@@ -9,7 +9,7 @@ args は 3 つの段階からマージされます。キーごとに、後の段
 
 1. プレビューファイルの `args` はプロジェクトのすべてのストーリーに適用されます。
 2. meta の `args` はファイルのすべてのストーリーに適用されます。
-3. ストーリーの `args`。
+3. ストーリーの `args` はそのストーリーだけに適用されます。
 
 ```tsx file=src/components/Button.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -73,7 +73,7 @@ export const Finish: StoryObj<Args> = { args: { secondLabel: 'Finish' } };
 ## ストーリーの中から args を変える {#changing-args-from-inside-a-story}
 
 自分の状態の変化を知らせるコンポーネント（チェックボックス、ダイアログ）は、`@soroe/soroe/preview-api` の `useArgs` で args に
-書き戻せます。コントロールパネルの表示もそれに合います。
+書き戻せます。コントロールパネルの表示も、書き戻した値に変わります。
 
 ```tsx file=src/components/Checkbox.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -139,18 +139,18 @@ export const WithStar: StoryObj<Args> = { args: { icon: 'star' } };
 
 ## URL の args {#args-in-the-url}
 
-変更した args は、Storybook と同じ `key:value;key:value` の形式で `args` クエリパラメーターに入るので、リンクから同じ表示を
-再現できます: `?path=/story/components-button--primary&args=label:Hello;primary:!false`。真偽値は `!true` / `!false`、
+変更した args は Storybook と同じ `key:value;key:value` の形式で `args` クエリパラメーターに入るので、リンクから同じ表示を
+再現できます（`?path=/story/components-button--primary&args=label:Hello;primary:!false`）。真偽値は `!true` / `!false`、
 `!null` と `!undefined` はその値、色は `!hex(f00)`、入れ子の値は `obj.key:value` と `list[0]:value` です。安全のため、URL から
-読み戻すのは単純な値だけです: 英数字、空白、`-` と `_`、数値、真偽値、日付、色。
+読み戻すのは単純な値（英数字、空白、`-` と `_`、数値、真偽値、日付、色）だけです。
 
-URL から読んだ値は `argTypes` の型になります。型が無ければ、ストーリー自身の値の型です。`label` が文字列なら、
-`label:2026` は文字列の `'2026'` です。
+URL から読んだ値は `argTypes` の型に変換します。型が無ければ、ストーリー自身の値の型に合わせます。`label` が文字列なら、
+`label:2026` は文字列の `'2026'` になります。
 
 ## コールバックの args {#callback-args}
 
-`onClick` のような関数は、`@soroe/soroe/test` の `fn()` で作ったスパイにします。呼び出しは
-[アクション](../essentials/actions.md) パネルに並び、[play 関数](./play-function.md)で検証できます。スパイは描画のたびに
+`onClick` のような関数は `@soroe/soroe/test` の `fn()` で作ったスパイにします。呼び出しは
+[アクション](../essentials/actions.md)パネルに並び、[play 関数](./play-function.md)で検証できます。スパイは描画のたびに
 リセットされます。
 
 <!-- translated from: 15a5249ff29f -->

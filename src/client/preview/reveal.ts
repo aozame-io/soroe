@@ -1,7 +1,7 @@
 /** Shows where the words of a search are on a docs page: marks them and scrolls to the first one. */
 import { compose, fold } from '../../search/parts';
 import type { Reveal, ToPreview } from '../channel';
-import type { createController } from './controller';
+import type { Controller } from './controller';
 import { mustFind } from './dom';
 
 const NAME = 'soroe-search';
@@ -75,7 +75,6 @@ function reveal(root: Element, { words, under }: Pick<Reveal, 'words' | 'under'>
   first?.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-type Controller = ReturnType<typeof createController>;
 type Selection = Extract<ToPreview, { type: 'selectStory' }>;
 
 /** Selects an entry, and then shows what the manager asks for there, unless another was selected meanwhile. */

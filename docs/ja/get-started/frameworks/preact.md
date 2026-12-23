@@ -1,7 +1,7 @@
 # Preact
 
-レンダラーを設定し、`tsconfig.json`（`"jsxImportSource": "preact"`）か、各ファイルの先頭のプラグマで、JSX を Preact に
-コンパイルします。
+レンダラーを設定します。JSX は、`tsconfig.json`（`"jsxImportSource": "preact"`）か各ファイルの先頭のプラグマで Preact 向けに
+コンパイルするようにします。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -65,6 +65,6 @@ export const Pair: Story = {
 };
 ```
 
-フックの状態は args を変えても残り、コンポーネントのファイルを保存すると、ストーリーがその場で更新されます。
+フックの状態は args を変えても残ります。コンポーネントのファイルを保存すると、ストーリーがその場で更新されます。
 
 <!-- translated from: 71186ec4685a -->

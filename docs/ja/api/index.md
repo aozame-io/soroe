@@ -10,7 +10,7 @@
 | [Doc blocks](../writing-docs/doc-blocks.md)   | `@soroe/soroe/blocks` のブロック                             |
 | [CLI](./cli.md)                               | `soroe` のコマンドとオプション                               |
 | [ポータブルストーリー](./portable-stories.md) | `composeStories`、`composeStory`、`setProjectAnnotations`    |
-| [レンダラー](./renderer.md)                   | ほかの UI ライブラリのレンダラーを書く                       |
+| [レンダラー](./renderer.md)                   | ほかの UI ライブラリ向けにレンダラーを書く                   |
 | [アドオン API](../addons/addons-api.md)       | `@soroe/soroe/manager`、`@soroe/soroe/preview-api`、イベント |
 
 ## パッケージのエントリーポイント {#package-entry-points}

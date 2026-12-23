@@ -1,7 +1,7 @@
 # Next.js
 
 Next.js プロジェクト（App Router・Pages Router）のコンポーネントを、Next.js を起動せずにカタログで描画します。プリセットが
-React レンダラー、ストーリーの場所、公開用の環境変数を設定し、Bun プラグインが、Next.js のモジュールを parameters で操作できる
+React レンダラー、ストーリーの場所、公開用の環境変数を設定し、Bun プラグインが Next.js のモジュールを parameters で操作できる
 モックに入れ替えます。
 
 ```ts file=soroe.config.ts
@@ -18,16 +18,16 @@ plugins = ["@soroe/soroe/nextjs/plugin"]
 env = "NEXT_PUBLIC_*"
 ```
 
-`nextjs({ strictMode: true })` にすると、ストーリーを React の `<StrictMode>` の中で描画します。プリセットは、`app/`、`src/`、
-`components/`、`ui/` からストーリーを探します。`bunfig.toml` のプラグインのリストはプロジェクトのフォルダで読まれるので、
-開発サーバーはそこから起動してください。Tailwind CSS は Next.js と同じく PostCSS プラグインで動きます。同じリストに
+`nextjs({ strictMode: true })` にすると、ストーリーを React の `<StrictMode>` の中で描画します。プリセットは `app/`、`src/`、
+`components/`、`ui/` からストーリーを探します。`bunfig.toml` のプラグインのリストは、開発サーバーを起動したフォルダから読まれるので、
+開発サーバーはプロジェクトのフォルダで起動してください。Tailwind CSS は Next.js と同じく PostCSS プラグインで動きます。同じリストに
 `"bun-plugin-tailwind"` を足しても構いません（[スタイルと CSS](../../configure/styling-and-css.md)）。
 
 ## next.config {#nextconfig}
 
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
-`next.config.js`、`.mjs`、`.ts`、`.mts` を、Next.js を起動せずに、起動時に読みます（オブジェクト、関数、非同期関数）。効果が
+`next.config.js`、`.mjs`、`.ts`、`.mts` は、Next.js を起動せずに、Soroe の起動時に読みます（オブジェクト、関数、非同期関数のどれでも構いません）。効果が
 あるのは次の設定です。
 
 | 設定                                         | 効果                                                                             |
@@ -39,7 +39,7 @@ _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 | `images.disableStaticImages`                 | 画像のインポートがただの URL になる。ほかの `images` の設定に効果はない          |
 | `publicRuntimeConfig`（Next.js 15 以前）     | `next/config` の `getConfig()` が返すもの                                        |
 
-プリセットは、Storybook のフレームワークのオプション `nextConfigPath`（ファイルが別の場所にあるとき）と `image`（どの画像の
+プリセットは Storybook のフレームワークのオプション `nextConfigPath`（ファイルが別の場所にあるとき）と `image`（どの画像の
 インポートを画像オブジェクトにするか）を受け取ります。
 
 ```ts nocheck
@@ -142,7 +142,7 @@ export const ClickNavigates: Story = {
 
 ## リクエストのデータ {#request-data}
 
-`headers()`、`cookies()`、`draftMode()` は、どのストーリーの前にも空から始まります。`beforeEach` で書き込みます。
+`headers()`、`cookies()`、`draftMode()` は、どのストーリーでも空の状態から始まります。`beforeEach` で書き込みます。
 
 ```tsx file=src/components/Greeting.stories.tsx
 import type { Meta, StoryObj } from '@soroe/soroe';
@@ -175,15 +175,15 @@ export async function Greeting() {
 }
 ```
 
-次のものにも対応しています: CSS Modules、Sass（`sass` を入れた場合）、プロジェクトの PostCSS 設定、Styled JSX（`<style jsx>` と
-`styled-jsx/css`。プロジェクトの `next` がコンパイル）、`tsconfig.json` の `paths` のエイリアス（`@/…`）、`.env` の
-`NEXT_PUBLIC_*` 変数、[`next/font`](#fonts)。
+ほかに対応しているのは、CSS Modules、Sass（`sass` を入れた場合）、プロジェクトの PostCSS 設定、Styled JSX（`<style jsx>` と
+`styled-jsx/css`。プロジェクトの `next` がコンパイル）、`tsconfig.json` の `paths` に書いたエイリアス（`@/…`）、`.env` の
+`NEXT_PUBLIC_*` 変数、[`next/font`](#fonts) です。
 
 ## フォント {#fonts}
 
 _Google Fonts をビルド時に取得するのは 0.0.2 より後（[新着情報](../../whats-new.md)）。_
 
-`next/font/local` と `next/font/google` は、Next.js と同じく `className`、`style`、`variable` を返します。
+`next/font/local` と `next/font/google` は Next.js と同じく `className`、`style`、`variable` を返します。
 
 ```tsx nocheck
 import { Inter } from 'next/font/google';
@@ -195,7 +195,7 @@ export const Title = () => <h1 className={inter.className}>Hello</h1>;
 
 Storybook と同じく、Google Fonts のスタイルシートはカタログのビルド中に取得し、カタログに含めます。フォントのファイルは
 `fonts.gstatic.com` に置かれたままで、ストーリーに必要なものをブラウザーがダウンロードします。オプションは、Next.js が求める
-とおりリテラルで書いてください。それ以外の呼び出しでは、代わりに Google Fonts へのリンクを足します。
+とおりリテラルで書いてください。それ以外の書き方の呼び出しでは、代わりに Google Fonts へのリンクを足します。
 
 - 取得したスタイルシートは[コンパイルキャッシュ](../../writing-tests/in-ci.md#vue-svelte-and-mdx-the-compile-cache)に残るので、
   Google からの応答を待つのは最初のビルドだけです。
@@ -219,14 +219,14 @@ export function Logo() {
 }
 ```
 
-Storybook と同じく、`parameters.nextjs.image` で、ストーリーのすべての `<Image>` に既定の props を渡せます（例:
-`{ loading: 'eager' }`）。
+Storybook と同じく、`parameters.nextjs.image` で、ストーリーのすべての `<Image>` に既定の props を渡せます
+（`{ loading: 'eager' }` など）。
 
 ## サーバーコンポーネント {#server-components}
 
 非同期のサーバーコンポーネントは、ストーリーの `component` としても、ほかのコンポーネントの中でも、ブラウザーで描画されます。
-カタログは、読み込みが終わるまで待ってからストーリーの描画完了を知らせるので、テストとスナップショットにはその出力が
-入ります。Storybook では `features.experimentalRSC` が必要ですが、ここでは常に有効です。データは、上の `.mock` モジュール、
+カタログは、読み込みが終わるまで待ってからストーリーの描画完了を知らせるので、テストとスナップショットには描画後の出力が
+入ります。Storybook では `features.experimentalRSC` が必要ですが、ここでは常に有効です。データは上の `.mock` モジュール、
 [モジュールのモック](../../writing-stories/mocking-data-and-modules/mocking-modules.md)、
 [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md) のどれかでモックします。
 

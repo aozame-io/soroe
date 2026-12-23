@@ -41,9 +41,9 @@ export const Legacy: Story = { tags: ['deprecated'] };
 | `code-only`                           | Code Only                                    |
 | `version:*`、`v:*`                    | バージョン（1.0 未満は青緑）                 |
 
-コンポーネントやグループのタグは、配下のストーリー・ドキュメントページ・テストのすべてに共通するものです。サイドバーは
+コンポーネントやグループのタグは、その下にあるストーリー・ドキュメントページ・テストのすべてに共通するものです。サイドバーは
 項目ごとに、設定順で最初のバッジを 1 つだけ出します。ストーリー・ドキュメントページ・テストはコンポーネントにもう
-出ているバッジを繰り返しません。コンポーネントとグループには必ず出ます。ツールバーには、開いている項目のバッジが
+出ているバッジを繰り返しません。コンポーネントとグループには、バッジが必ず出ます。ツールバーには開いている項目のバッジが
 すべて出ます。
 
 ## 独自のバッジ {#custom-badges}
@@ -75,7 +75,7 @@ addons.setConfig({
 });
 ```
 
-- `tags`: 文字列（完全一致）、`RegExp`、または最初の `:` の前後に一致させる `{ prefix }` / `{ suffix }`。
+- `tags`: 文字列（完全一致）、`RegExp`、または最初の `:` の前か後ろに一致させる `{ prefix }` / `{ suffix }`。
   `prefix` / `suffix` の文字列はその部分全体と一致する必要があります。
 - `badge`: `{ text, shortText?, style?, tooltip? }`、または `{ tag, entry, context, getTagParts, getTagPrefix, getTagSuffix }`
   を受け取ってそれを返す関数。`style` はプリセット（`grey`、`green`、`turquoise`、`blue`、`purple`、`pink`、`red`、
@@ -87,8 +87,8 @@ addons.setConfig({
 - `tagBadgesOptions.legacyTagIntersection`（既定は `true`）: コンポーネントやグループに、その下にあるものすべて（ドキュメント
   ページとテストも含む）に共通するタグを表示します。`false` にすると、Storybook 11 と同じく、ストーリーに共通するタグを表示します。
 
-サイドバーのバッジは、サイドバーのオプション `renderLabel` と `renderAriaLabel` で描いています。マネージャーファイルが
-自分の `renderLabel` を設定していなければ、アドオンが設定します。自分で設定する場合にバッジを残すには、その中で
+サイドバーのバッジは、サイドバーのオプション `renderLabel` と `renderAriaLabel` で描画しています。マネージャーファイルが
+`renderLabel` を設定していなければ、アドオンが設定します。自分で設定する場合にバッジを残すには、その中で
 `manager-helpers` の `renderLabel` / `renderAriaLabel` を呼んでください。
 
 ## ツールチップ {#tooltips}
@@ -96,7 +96,7 @@ addons.setConfig({
 _0.0.2 より後に追加（[新着情報](../../whats-new.md)）。_
 
 `tooltip` のあるバッジはツールバーと MDX ページではボタンになります。文字列なら、ホバーかフォーカスの間だけ表示します。
-オブジェクトなら、クリックで開きます。`title`、`desc`、`links`（`{ title, href?, onClick? }` のリスト）を指定できます。
+オブジェクトなら、クリックで開くツールチップになり、`title`、`desc`、`links`（`{ title, href?, onClick? }` のリスト）を指定できます。
 サイドバーのバッジにはツールチップがありません。
 
 ```ts nocheck
@@ -127,8 +127,8 @@ import * as ButtonStories from './Button.stories';
 <CustomBadge text="Draft" style="turquoise" />
 ```
 
-`of` を省くと、`MDXBadges` はページが紐づいているファイルを使います。`display` の `mdx` の条件には、`component`
-（ストーリーファイル）と `story` を指定できます。バッジは設定を持っているカタログの UI から届くので、単独で開いた
+`of` を省くと、`MDXBadges` はページが紐づいているファイルを使います。`display` の `mdx` の条件には `component`
+（ストーリーファイル）と `story` を指定できます。バッジの設定はカタログの UI にあり、ページはそこからバッジを受け取るので、単独で開いた
 ページ（`iframe.html`）には出ません。`onClick` だけのリンクは省かれます。
 
 <!-- translated from: 45a2d303c852 -->

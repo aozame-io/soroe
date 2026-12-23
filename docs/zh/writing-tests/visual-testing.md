@@ -29,6 +29,7 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 
 - 故事的内容及其周围 16 像素；`layout: 'fullscreen'` 的故事截取整个视口。这样，居中的小按钮不会淹没在大片空白中。设置 `cropToViewport: true` 则
   按原样截取视口。
+- 故事渲染到自身元素之外的内容，例如 `<body>` 中的对话框或菜单（Portal），也会一并截取。
 - 截图之前，会让动画和过渡播放完毕，隐藏文本光标，并等待字体和图片加载完成。
 - 与基准图逐字节相同的截图立即通过。否则会继续截图，直到连续两张相同，因此迟到的请求或 JavaScript 动画不会左右结果。始终无法静止的页面会失败，
   并附上相应说明。
@@ -166,4 +167,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 501ac93ab17a -->
+<!-- translated from: 34373d5b9515 -->

@@ -6,7 +6,7 @@ bunx soroe build -o public/ui
 bunx soroe preview           # serve the output locally to check it
 ```
 
-出力は、どの静的ホスティングでも、どのサブパスでも動きます。
+出力はどの静的ホスティングでも、どのサブパスでも動きます。
 
 ```text
 catalog-static/
@@ -25,12 +25,12 @@ catalog-static/
 - 同じソースからは常に同じファイル名ができるので、`assets/` は無期限にキャッシュできます
   （`Cache-Control: public, max-age=31536000, immutable`）。`index.html`、`iframe.html`、`index.json`、
   `soroe-search.json`、`manifests/`、
-  `services/` は `no-cache` で配信してください。`soroe preview` は、このとおりのヘッダーを使います。
-- 通信の圧縮（gzip、brotli）はホスティングに任せます。
+  `services/` は `no-cache` で配信してください。`soroe preview` も、このとおりのヘッダーで配信します。
+- 通信の圧縮（gzip、brotli）は行わないので、ホスティングの機能を使ってください。
 
 ## ホスティング {#hosting}
 
-GitHub Pages、Netlify、Cloudflare Pages、S3 など、好きな静的ホスティングにフォルダをアップロードします。GitHub Pages の例:
+GitHub Pages、Netlify、Cloudflare Pages、S3 など、好きな静的ホスティングにフォルダをアップロードします。GitHub Pages では次のようにします。
 
 ```yaml
 name: Publish catalog
@@ -58,11 +58,11 @@ jobs:
 
 ## ストーリーにリンクする {#linking-to-stories}
 
-どのストーリーとドキュメントページにも、変わらない URL があります: `?path=/story/<id>` と `?path=/docs/<id>`。変更した args と
+どのストーリーとドキュメントページにも、変わらない URL（`?path=/story/<id>` と `?path=/docs/<id>`）があります。変更した args と
 globals（`&args=…&globals=…`）も、サイドバーのタグの絞り込みも URL に残るので、見ているとおりの状態にリンクできます。
 ツールバーのリンクをコピーするボタン（`⌥ ⇧ L`）で、その URL をコピーできます。
 
-ほかのカタログは、[コンポジション](./composition.md)で、あなたのカタログを自分のサイドバーに含められます。`index.json` は
+[コンポジション](./composition.md)を使えば、ほかのカタログのサイドバーに自分のカタログを含められます。`index.json` は
 そのために配信しています。
 
 <!-- translated from: 3c3d77777880 -->

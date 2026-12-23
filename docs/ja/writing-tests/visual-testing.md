@@ -1,8 +1,8 @@
 # ビジュアルテスト
 
-ビジュアルテストは機能のテストでは見つからない見た目の変化に気づくためのものです。レイアウトの崩れ、間違った色、消えた
-アイコンなどです。`soroe test --visual` は、play 関数とアクセシビリティ検査の後に、すべてのストーリーのスクリーンショットを撮り、
-承認済みの基準画像とピクセル単位で比べます。すべて手元か自分の CI で動き、外部サービスも追加の依存パッケージも要りません
+ビジュアルテストは、レイアウトの崩れ、間違った色、消えたアイコンなど、機能のテストでは見つからない見た目の変化に
+気づくためのものです。`soroe test --visual` は、play 関数とアクセシビリティ検査の後に、すべてのストーリーのスクリーンショットを撮り、
+承認済みの基準画像とピクセル単位で比べます。すべて自分のマシンか自分の CI で動き、外部サービスも追加の依存パッケージも要りません
 （PNG の読み書きと画像の比較は組み込み済みです）。
 
 ```sh
@@ -10,7 +10,7 @@ bunx soroe test --visual   # compare; a missing baseline is created locally and 
 bunx soroe test -u         # accept the current look: rewrite the baselines, then commit them
 ```
 
-ストーリーはブラウザーの複数のページで同時に実行します。数は、Storybook の test-runner と同じく CPU 数 − 1（CPU が 2 つなら 2）で、
+ストーリーはブラウザーの複数のページで同時に実行します。ページの数は、Storybook の test-runner と同じく CPU 数 − 1（CPU が 2 つなら 2）で、
 `--maxWorkers <n>` で変えられます。
 
 ## 基準画像 {#baselines}
@@ -19,7 +19,7 @@ bunx soroe test -u         # accept the current look: rewrite the baselines, the
 フォームごとにフォルダが分かれます。CI と同じ OS で作った基準画像をコミットしてください。フォルダは `soroe.config.ts` の
 `visual.dir` で変えられ、1 回の実行だけ別の場所を使うには `--snapshots <dir>` を指定します。
 
-基準画像がまだ無いストーリーの扱いは、`--missing` で決めます: `write`（作る）、`fail`、`skip`。既定は、CI（環境変数 `CI` がある
+基準画像がまだ無いストーリーの扱いは、`--missing` で `write`（作る）、`fail`、`skip` から選びます。既定は、CI（環境変数 `CI` がある
 とき）では `fail`、それ以外では `write` です。
 
 どのストーリーからも作られなくなった基準画像（名前を変えたストーリー、削除したモード）は、すべてのストーリーを実行したときに
@@ -35,11 +35,12 @@ GitHub Actions では、違いの表がジョブのサマリーにも出ます�
 
 - ストーリーの内容と、その周り 16 ピクセルを撮ります。`layout: 'fullscreen'` のストーリーはビューポート全体を撮ります。中央に
   置いた小さなボタンが、広い余白に埋もれることはありません。`cropToViewport: true` にすると、ビューポートをそのまま撮ります。
+- ダイアログやメニューのように、ストーリーが自分の要素の外（`<body>`）に出すもの（ポータル）も撮ります。
 - 撮影の前に、アニメーションとトランジションを終わらせ、テキストカーソルを隠し、フォントと画像の読み込みを待ちます。
 - 基準画像とバイト単位で同じなら、その場で合格です。違えば、続けて 2 枚が同じになるまで撮り直すので、遅れて届いたリクエストや
-  JavaScript のアニメーションで結果が変わることはありません。いつまでも止まらないページはその旨の説明付きで失敗します。
-- アンチエイリアスのピクセル（文字や図形の柔らかい縁。サブピクセルの変化で動く）は、違いとして数えません。
-  `diffIncludeAntiAliasing: true` で数えます。
+  JavaScript のアニメーションで結果が変わることはありません。いつまでも変化が止まらないページは、その旨の説明付きで失敗します。
+- アンチエイリアスのピクセル（文字や図形のなめらかな縁。サブピクセル単位の変化でも変わる）は、違いとして数えません。
+  `diffIncludeAntiAliasing: true` にすると数えます。
 
 ## ストーリーごとの設定 {#settings-per-story}
 
@@ -81,32 +82,32 @@ export const WithClock: Story = {
 export const Animated: Story = { parameters: { visual: { disable: true } } };
 ```
 
-| キー                      | 意味                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）               |
-| `viewports`               | ビューポートごとに 1 枚ずつ撮る: 幅、`{ width, height }`、`'375x667'`        |
-| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`                    |
-| `maxDiffPixels`           | 合格とする、違うピクセルの数の上限                                           |
-| `maxDiffPixelRatio`       | 合格とする、違うピクセルの割合の上限。0 から 1                               |
-| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                   |
-| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                          |
-| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                            |
-| `delay`                   | 撮影の前に追加で待つミリ秒                                                   |
-| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                 |
-| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'` |
-| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                   |
-| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`              |
-| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）              |
+| キー                      | 意味                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `modes`                   | モードごとに、その globals で 1 枚ずつ撮る（[モード](#modes)）                        |
+| `viewports`               | ビューポートごとに 1 枚ずつ撮る。指定できるのは、幅、`{ width, height }`、`'375x667'` |
+| `threshold`               | ピクセルごとの色の許容差。0（完全一致）から 1。既定 `0.1`                             |
+| `maxDiffPixels`           | 違うピクセルがいくつまでなら合格とするか                                              |
+| `maxDiffPixelRatio`       | 違うピクセルの割合がどこまでなら合格とするか。0 から 1                                |
+| `diffIncludeAntiAliasing` | アンチエイリアスのピクセルも違いとして数える。既定 `false`                            |
+| `mask`                    | 撮影の前に塗りつぶす CSS セレクター                                                   |
+| `ignoreSelectors`         | 比較から領域を外す CSS セレクター（画像には写る）                                     |
+| `delay`                   | 撮影の前に追加で待つミリ秒                                                            |
+| `cropToViewport`          | ストーリーの内容ではなく、ビューポートを撮る                                          |
+| `prefersReducedMotion`    | `prefers-reduced-motion` をエミュレートする: `'reduce'` か `'no-preference'`          |
+| `forcedColors`            | `forced-colors` をエミュレートする: `'active'` か `'none'`                            |
+| `media`                   | CSS のメディアタイプをエミュレートする: `'print'` か `'screen'`                       |
+| `disable`                 | `true` で撮影を飛ばす（描画、play、アクセシビリティ検査は行う）                       |
 
 `prefersReducedMotion`、`forcedColors`、`media` は、ストーリーの描画後、撮影の前に適用します。CSS には反映されますが、描画中に
 `matchMedia` を読んだコードには反映されません。
 
-撮影の間でビューポートが変わったとき、ストーリーの中の JavaScript が測ったレイアウトは計算し直されません。CSS のメディアクエリは
+撮影と撮影の間でビューポートが変わっても、ストーリーの中の JavaScript が測ったレイアウトは計算し直されません。CSS のメディアクエリは
 反映されます。
 
 ## モード {#modes}
 
-モードは、ストーリーを描画する [globals](../essentials/toolbars-and-globals.md) の組（テーマ、ロケール、ビューポート）です。モード
+モードはストーリーを描画する [globals](../essentials/toolbars-and-globals.md) の組（テーマ、ロケール、ビューポート）です。モード
 ごとに専用のスクリーンショット `<story id>.<mode>.png` ができ、そのたびにストーリーを（ローダーと play 関数も含めて）描画し
 直します。プレビューや meta に書いたモードは継承され、名前でマージされるので、ストーリーで `disable: true` として 1 つだけ外せます。
 
@@ -160,19 +161,19 @@ export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z'
 Chromatic 向けに書いたストーリーはそのまま使えます。`parameters.chromatic` も、`parameters.visual` より低い優先度で読みます。
 `modes`、`delay`、`diffThreshold`（`threshold` と同じ）、`diffIncludeAntiAliasing`、`disableSnapshot`（`disable` と同じ）、
 `ignoreSelectors`、`cropToViewport`、`prefersReducedMotion`、`forcedColors`、`media`、`viewports` は同じ意味です。`isChromatic()` は
-`isVisualTest()` になります。対応するものが無いのは、ホスティングされたレビューと承認の UI、TurboSnap、Chrome 以外のブラウザー
-です。ここでは、基準画像をコミットすることが承認になります。
+`isVisualTest()` に置き換えます。Soroe に対応するものが無いのは、ホスティングされたレビューと承認の UI、TurboSnap、Chrome 以外のブラウザー
+です。Soroe では、基準画像をコミットすることが承認になります。
 
-## 代わりにベースブランチと比べる {#comparing-against-the-base-branch-instead}
+## ベースブランチと比べる {#comparing-against-the-base-branch-instead}
 
-コミットした基準画像は見た目を意図して変えるたびに更新が必要です。代わりに、同じマシンで、各プルリクエストをベースブランチと
+コミットした基準画像は、見た目を意図して変えるたびに更新が必要です。代わりに、同じマシンで各プルリクエストをベースブランチと
 比べる方法もあります。ベースを 2 つ目の worktree にチェックアウトし、`test -u --snapshots <tmp>` で撮影してから、プルリクエスト側で
-`test --visual --snapshots <tmp> --missing skip` を実行します。どちらのスクリーンショットも同じ OS とフォントで撮るので、本当の
+`test --visual --snapshots <tmp> --missing skip` を実行します。どちらのスクリーンショットも同じ OS とフォントで撮るので、実際の
 変化だけが出ます。意図した変化も不具合と同じように見えるので、ジョブを失敗させるのではなく、違いを報告するだけにしてください。
 
 ## どのマシンでも同じ画像にする {#same-pixels-on-every-machine}
 
-OS や入っているフォントが違うと、スクリーンショットは少しずつ変わります。どこでも一致する基準画像にするには、同じコンテナで作り、
+OS や入っているフォントが違うと、スクリーンショットは少しずつ変わります。どのマシンでも一致する基準画像にするには、同じコンテナで作り、
 同じコンテナで確かめます。たとえば、Chromium とフォントが入った公式の Playwright イメージを使います。
 
 ```sh
@@ -180,4 +181,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: 501ac93ab17a -->
+<!-- translated from: 34373d5b9515 -->

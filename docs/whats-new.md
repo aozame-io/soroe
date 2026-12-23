@@ -24,6 +24,9 @@ The notes of each release are on [GitHub Releases](https://github.com/aozame-io/
 
 Not on npm yet:
 
+- [A page with the stories a pull request changed](./sharing/compare.md#the-stories-that-changed), in the built catalog,
+  with `soroe build --review <ref>`
+
 - A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
@@ -34,6 +37,9 @@ Not on npm yet:
 - Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
 - A search that shows thousands of stories, and a sidebar with all of them open, appear at once
 - Soroe UI's [`Tree`](./ui/components/data.md) takes rows of your own and thousands of items
+- `soroe test` runs the [play function](./writing-stories/play-function.md) to its end when the story renders again
+  meanwhile, for example because it changes its own args with `useArgs`. The rest was skipped before, and the story passed
+- [Visual tests](./writing-tests/visual-testing.md#what-is-captured) capture dialogs, menus and toasts in `<body>`
 - [Docs pages](./writing-docs/autodocs.md) follow the light or dark theme of the catalog UI, and so does the page behind
   stories that follow it. The catalog no longer flashes white while it loads in the dark theme
 - The background tool names the grays "Light gray" and "Dark gray", so that they are not taken for the

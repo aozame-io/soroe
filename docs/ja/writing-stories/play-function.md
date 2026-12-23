@@ -1,13 +1,13 @@
 # play 関数
 
-play 関数はストーリーの描画後に動きます。ユーザーと同じように（入力、クリック、Tab 移動で）コンポーネントを操作し、結果を検証
+play 関数はストーリーの描画後に動きます。ユーザーと同じようにコンポーネントを操作し（入力、クリック、Tab 移動）、結果を検証
 できます。入力済みのフォームや開いたメニューのように操作が必要な状態を見せるときと、動作をテストするときに使います。同じ play
-関数が、カタログ、`soroe test`、Vitest、bun test で動きます。
+関数がカタログ、`soroe test`、Vitest、bun test で動きます。
 
 ## play 関数を書く {#writing-a-play-function}
 
-テスト用のヘルパーは `@soroe/soroe/test` にあり、名前は Storybook の `storybook/test` と同じです: `expect`、`fn`、`spyOn`、
-`userEvent`、`within`、`screen`、`waitFor`、`fireEvent`、Testing Library のクエリ、`mocked`。Soroe に同梱しているので、ほかに
+テスト用のヘルパーは `@soroe/soroe/test` にあり、名前は Storybook の `storybook/test` と同じです。使えるのは `expect`、`fn`、`spyOn`、
+`userEvent`、`within`、`screen`、`waitFor`、`fireEvent`、Testing Library のクエリ、`mocked` です。Soroe に同梱しているので、ほかに
 入れるものはありません。
 
 ```tsx file=src/components/LoginForm.stories.tsx
@@ -52,7 +52,7 @@ export const FilledIn: Story = {
 };
 ```
 
-`play` に渡されるコンテキストには、ストーリーのコンテキストのすべてと、次のものがあります。
+`play` に渡されるコンテキストには、ストーリーのコンテキストのすべてに加えて、次のものがあります。
 
 | フィールド      | 内容                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------- |
@@ -63,12 +63,12 @@ export const FilledIn: Story = {
 | `mount`         | 呼び出すまで描画を遅らせる（下記）                                                     |
 | `args`          | `fn()` のスパイを含む、ストーリーの args                                               |
 
-`userEvent`、`expect`、`fireEvent` の呼び出しには必ず `await` を付けてください。普段はすぐに終わりますが、インタラクションパネルで
-ステップ実行している間は、そこで止まって操作を待ちます。
+`userEvent`、`expect`、`fireEvent` の呼び出しには必ず `await` を付けてください。呼び出しは普段はすぐに終わりますが、インタラクションパネルで
+ステップ実行している間は、呼び出しごとに止まって操作を待ちます。
 
 ## 要素を探す {#querying-elements}
 
-人に見えるものと一致するクエリを使ってください: `getByRole`、`getByLabelText`、`getByText`。後から現れる要素には `find…` の
+`getByRole`、`getByLabelText`、`getByText` のように、人に見えるもので探すクエリを使ってください。後から現れる要素には `find…` の
 クエリか `waitFor` を使います。ストーリーのルートの外に描画されるポータルやダイアログは、`canvas` ではなく `screen`（文書全体）で
 探します。
 
@@ -102,14 +102,14 @@ export const Guest: Story = {
 
 ## すべてのストーリーで使う play 関数 {#a-play-function-for-every-story}
 
-meta の `play` は、自分の play 関数を持たないファイル内のすべてのストーリーで動きます。play 関数のあるストーリーには `play-fn`
+meta の `play` は、ファイル内のストーリーのうち、自分の play 関数を持たないものすべてで動きます。play 関数のあるストーリーには `play-fn`
 タグが自動で付き、サイドバーのタグの絞り込みがこれを使います。
 
 ## 動きを見る {#watching-it-run}
 
-**インタラクション**パネルを開くと、呼び出しが、引数と結果付きで、step の下に入れ子になって並びます。上のボタンで、最初に戻る、
-1 つ戻る・進む、最後まで実行する、といった操作ができます。行をクリックするとそこまで巻き戻ります。ストーリーを再マウントし、
-その時点まで再生し直します。アサーションが失敗すると、パネルでストーリーに失敗の印が付きます。
+**インタラクション**パネルを開くと、呼び出しが引数と結果付きで並び、`step` の中の呼び出しはその下に入れ子になります。上のボタンで、最初に戻る、
+1 つ戻る・進む、最後まで実行する、といった操作ができます。行をクリックすると、ストーリーを再マウントし、
+その時点まで再生し直すので、そこまで巻き戻せます。アサーションが失敗すると、パネルでストーリーに失敗の印が付きます。
 
 すべての play 関数をまとめてテストとして実行する方法は、[インタラクションテスト](../writing-tests/interaction-testing.md)に
 あります。
