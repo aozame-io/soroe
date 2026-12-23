@@ -134,6 +134,18 @@ test('the command', async () => {
     // against itself there is no change, so only the items of the file are listed
     expect(await main([good, 'HEAD'])).toBe(0);
     expect(log.mock.calls[0]?.[0]).toStartWith('### 🎯 見る重さ: 🟢 低 0.21');
+    // for the review page: the same rows as data
+    expect(await main([good, '--json', 'HEAD'])).toBe(0);
+    expect(JSON.parse(String(log.mock.calls[1]?.[0]))).toEqual([
+      {
+        title: 'A change',
+        score: 0.21,
+        impact: [0.7, '使う人のだれもが通る所'],
+        likelihood: [0.5, '1 つのモジュールの中のロジック'],
+        checked: [0.1, '変更前と変更後を動かして比べた。試験もある'],
+        look: '',
+      },
+    ]);
   } finally {
     log.mockRestore();
     error.mockRestore();

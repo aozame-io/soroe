@@ -1,7 +1,9 @@
 /**
  * PR の変更ごとに「どれだけ念入りに見るか」の点（0〜1。1 が高い）を出す。付け方は .claude/skills/pr-review-notes。
  *
- *   bun scripts/prRisk.ts <項目を書いた .json> [比べる相手。既定は origin/main]
+ *   bun scripts/prRisk.ts <項目を書いた .json> [比べる相手。既定は origin/main] [--json]
+ *
+ * `--json` を付けると、表の代わりに、レビューのページ（スキルの page.html）に入れる形で出す。
  *
  * 点 = 影響 ×（起きやすさ + 確かめの穴）÷ 2
  *   - 影響: 変えたファイルの場所で決まる（下の IMPACT。人は選ばない）
@@ -148,10 +150,24 @@ export function riskMarkdown(items: readonly Item[]): string {
   ].join('\n');
 }
 
-export async function main(
-  [file, base = 'origin/main']: readonly string[],
-  cwd = process.cwd(),
-): Promise<number> {
+/** レビューのページに入れる形: 点の高い順。段は、点と目安の組にする */
+export function riskJson(items: readonly Item[]): string {
+  const rows = items
+    .map(scoreItem)
+    .toSorted((a, b) => b.score - a.score)
+    .map((r) => ({
+      title: r.title,
+      score: r.score,
+      impact: [r.impact, r.who],
+      likelihood: LIKELIHOOD[r.likelihood],
+      checked: CHECKED[r.checked],
+      look: r.look ?? '',
+    }));
+  return JSON.stringify(rows, null, 2);
+}
+
+export async function main(args: readonly string[], cwd = process.cwd()): Promise<number> {
+  const [file, base = 'origin/main'] = args.filter((arg) => arg !== '--json');
   if (file === undefined) {
     console.error(
       '使い方: bun scripts/prRisk.ts <項目を書いた .json> [比べる相手。既定は origin/main]',
@@ -172,7 +188,8 @@ export async function main(
     return 2;
   }
   const changed = diff.stdout.toString().split('\n').filter(Boolean);
-  console.log(riskMarkdown(withLeftovers(items, changed)));
+  const all = withLeftovers(items, changed);
+  console.log(args.includes('--json') ? riskJson(all) : riskMarkdown(all));
   return 0;
 }
 
