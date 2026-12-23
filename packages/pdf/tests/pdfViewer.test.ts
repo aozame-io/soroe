@@ -116,12 +116,11 @@ describe('a viewer with an open file', () => {
     const { engine } = fakeEngine(a4(12));
     const props = { src: SRC, label: 'Quarterly report', engine };
     draw(PdfViewer, { ...props, page: 3, zoom: 2 });
-    await flush();
-    expect(field().value).toBe('3');
+    // Not a fixed wait: beside the tests in Chrome, the file opens later than usual
+    await waitFor(() => field().value === '3');
     expect(list().value).toBe('2');
     draw(PdfViewer, { ...props, page: 9, zoom: 'width' as const });
-    await flush();
-    expect(field().value).toBe('9');
+    await waitFor(() => field().value === '9');
     expect(list().value).toBe('width');
   });
 
@@ -146,6 +145,29 @@ describe('a viewer with an open file', () => {
     expect(first.closed).toBe(1);
     expect(field().value).toBe('1');
     expect(all('[data-page]')).toHaveLength(12);
+  });
+
+  test('a source made anew on every draw is the same file while it says the same: it is opened once', async () => {
+    const first = fakeEngine(a4(3));
+    const bytes = new Uint8Array([37, 80, 68, 70]);
+    const props = { label: 'A', engine: first.engine, zoom: 1 as const };
+    draw(PdfViewer, { ...props, src: new Uint8Array(bytes.buffer) });
+    await waitFor(() => field().value === '1');
+    draw(PdfViewer, { ...props, src: new Uint8Array(bytes.buffer) });
+    await flush();
+    expect(first.opened).toHaveLength(1);
+    // Another part of the same memory is another file
+    draw(PdfViewer, { ...props, src: new Uint8Array(bytes.buffer, 1) });
+    await flush();
+    expect(first.opened).toHaveLength(2);
+    draw(PdfViewer, { ...props, src: new URL('https://example.com/a.pdf') });
+    await flush();
+    draw(PdfViewer, { ...props, src: new URL('https://example.com/a.pdf') });
+    await flush();
+    expect(first.opened).toHaveLength(3);
+    draw(PdfViewer, { ...props, src: new URL('https://example.com/b.pdf') });
+    await flush();
+    expect(first.opened).toHaveLength(4);
   });
 
   test('its place on the page is the app’s: a class beside ours', async () => {
