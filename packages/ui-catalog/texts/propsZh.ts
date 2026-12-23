@@ -828,6 +828,28 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'It stops by itself after so many seconds.': '到了这个秒数会自动停止。',
+  'Another way to record, in place of the microphone of the browser.':
+    '代替浏览器麦克风的另一种录音方式。',
+  'What is recorded, for screen readers: `Voice message`.':
+    '录的是什么，供屏幕阅读器使用：`Voice message`。',
+  'Told what was recorded, when it is stopped. Nothing is sent: upload the `blob` where you want.':
+    '停止时收到录下的内容。组件不会发送任何东西：请由应用把 `blob` 上传到需要的地方。',
+  'Told when the recording is deleted, or recorded again.': '录音被删除或重录时调用。',
+  'Told why the microphone gave nothing. The words are shown here already.':
+    '收到麦克风无法使用的原因。说明文字已经由这个组件显示。',
+  "Other words for the reasons: `{ denied: 'Allow the microphone in Settings > Privacy.' }`.":
+    "各个原因的其他文字：`{ denied: 'Allow the microphone in Settings > Privacy.' }`。",
+  'The text of the button that starts: `Record`.': '开始录音的按钮的文字：`Record`。',
+  'What it shows, for screen readers: `Recording, 0:12`.':
+    '显示的是什么，供屏幕阅读器使用：`Recording, 0:12`。',
+  'How loud it is over time, each from 0 to 1.': '按时间排列的音量，每个值从 0 到 1。',
+  'How many bars there are. More levels are put together, the loudest of each part.':
+    '竖条的数量。音量值更多时会合并，取每一段中最大的值。',
+  'How much of it has been played, from 0 to 1: the bars up to there are in the accent color.':
+    '已经播放了多少，从 0 到 1：到那里为止的竖条使用强调色。',
+  'While it records: the newest level is at the end, and the bars before it are empty at first.':
+    '录音期间使用：最新的音量在末尾，一开始它前面的竖条是空的。',
   // PdfViewer
   'The PDF: its address, or its bytes (`Uint8Array`, `ArrayBuffer`, `Blob`). Keep the same object while the file is the same.':
     'PDF 的地址，或它的字节（`Uint8Array`、`ArrayBuffer`、`Blob`）。文件不变时请传入同一个对象。',

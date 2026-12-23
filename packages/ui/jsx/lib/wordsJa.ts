@@ -2,9 +2,11 @@
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
 import { errorsJa } from './wordsErrors';
+import { jaVoice } from './wordsVoice';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaVoice,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
