@@ -3,7 +3,8 @@ import { join } from 'node:path';
 
 // Clone the 4 OSS repos at pinned commits, patch, install, drop in the soroe configs and link
 // soroe (WC_DIR, a checkout with `mise install` done). Also builds each Storybook once (SB_OUT).
-// usage: [WC_DIR=<checkout>] bun setup.ts [ark|rac|radix|swc ...]
+// usage: [WC_DIR=<checkout>] [SKIP_SB=1] bun setup.ts [ark|rac|radix|swc ...]
+// SKIP_SB=1 leaves out the Storybook builds and the comparison tools: enough for soroe builds (budget.ts).
 import { REPO, env, run } from '../lib/common';
 import { checkout, linkInto, overlay } from './checkout';
 
@@ -11,13 +12,18 @@ const HERE = import.meta.dir;
 const WORK = env('WORK', '/tmp/wc-oss-work');
 const WC_DIR = env('WC_DIR', REPO); // default: this checkout (with mise install done)
 const SB_OUT = join(WORK, 'out');
+const SKIP_SB = env('SKIP_SB', '') !== '';
+/** The project's own Storybook build, for the comparisons. */
+const storybook: typeof run = (...args) => {
+  if (!SKIP_SB) run(...args);
+};
 mkdirSync(SB_OUT, { recursive: true });
 process.chdir(WORK);
 
 // test tools (pixel diff) + bun-plugin-tailwind for the Tailwind starter
 mkdirSync('tools', { recursive: true });
 mkdirSync('wcdeps', { recursive: true });
-if (!existsSync('tools/node_modules/pixelmatch'))
+if (!SKIP_SB && !existsSync('tools/node_modules/pixelmatch'))
   run(['npm', 'i', '-s', 'pixelmatch@5', 'pngjs@7'], 'tools');
 cpSync(join(HERE, 'wcdeps.package.json'), 'wcdeps/package.json');
 cpSync(join(HERE, 'wcdeps.bun.lock'), 'wcdeps/bun.lock');
@@ -33,7 +39,10 @@ if (has('ark')) {
   for (const fw of ['react', 'vue', 'svelte']) {
     overlay(`ark-${fw}`, WORK, `ark/packages/${fw}`);
     linkInto(`ark/packages/${fw}`, WC_DIR);
-    run(['bunx', 'storybook', 'build', '-o', join(SB_OUT, `ark-${fw}-sb`)], `ark/packages/${fw}`);
+    storybook(
+      ['bunx', 'storybook', 'build', '-o', join(SB_OUT, `ark-${fw}-sb`)],
+      `ark/packages/${fw}`,
+    );
   }
 }
 if (has('rac')) {
@@ -41,7 +50,7 @@ if (has('rac')) {
   await checkout('rs', WORK);
   for (const s of ['tailwind', 'docs']) {
     run(['yarn', 'install', '--no-immutable'], `rs/starters/${s}`);
-    run(
+    storybook(
       ['yarn', 'build-storybook', '-o', join(SB_OUT, `rac-${s.replace('tailwind', 'tw')}-sb`)],
       `rs/starters/${s}`,
     );
@@ -57,7 +66,7 @@ if (has('radix')) {
   run(['pnpm', 'install', '--frozen-lockfile'], 'radix');
   overlay('radix', WORK, 'radix/apps/storybook');
   linkInto('radix/apps/storybook', WC_DIR);
-  run(
+  storybook(
     ['pnpm', 'exec', 'storybook', 'build', '-o', join(SB_OUT, 'radix-sb')],
     'radix/apps/storybook',
   );
@@ -69,7 +78,7 @@ if (has('swc')) {
   const pkg = 'swc/gen2/packages/swc';
   run(['yarn', 'generate:contributor-docs'], pkg);
   run(['yarn', 'analyze'], pkg);
-  run(['yarn', 'exec', 'storybook', 'build', '-o', join(SB_OUT, 'swc-sb')], pkg, {
+  storybook(['yarn', 'exec', 'storybook', 'build', '-o', join(SB_OUT, 'swc-sb')], pkg, {
     NODE_ENV: 'production',
   });
   overlay('swc', WORK, pkg);

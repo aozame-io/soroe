@@ -509,6 +509,29 @@ description = "test:e2e:webkit が使う WebKit を入れる（初回と @playwr
 depends = ["setup"]
 run = "bunx --bun playwright install webkit"
 
+[tasks."test:e2e:firefox"]
+description = "E2E を Firefox で回す。ビルドの全部と、dev にしか無いもの（HMR など）。PR の CI では回さず、毎日の実行（.github/workflows/extended.yml）が回す"
+depends = ["setup"]
+env = { E2E_BROWSER = "firefox" }
+run = "bunx --bun playwright test -c e2e"
+
+[tasks."test:e2e:firefox:install"]
+description = "test:e2e:firefox が使う Firefox を入れる。Linux では --with-deps で OS のライブラリも入れる"
+depends = ["setup"]
+run = "bunx --bun playwright install firefox"
+
+[tasks."test:idle"]
+description = "dev サーバーを開いたまま置いたあとを確かめる（tests/devIdle.ts）。何百回もの保存でメモリとファイルが増えないか、置いたあと・閉じたあと・起こし直したあとの保存が画面に届くか。置く時間は IDLE_MINUTES（既定 1 分）"
+depends = ["setup"]
+# 段を選ぶなら `mise run test:idle -- saves restart`
+run = "bun tests/devIdle.ts"
+
+[tasks."test:oss"]
+description = "実物の OSS のカタログ（Ark UI・Radix・Spectrum Web Components）が、Soroe でビルドでき、ストーリーが揃い、時間の上限（bench/oss/budget.json）に収まるか。先に bench/oss の setup.ts が要る。毎日の実行が回す"
+depends = ["setup"]
+# 1 つだけなら `mise run test:oss -- ark-react`
+run = "bun bench/oss/budget.ts"
+
 [tasks."release:version"]
 description = "本体と packages/* の version を一緒に上げる（引数は patch・beta・rc・x.y.z など）。main に入れると Release ワークフローが npm に出す（docs/RELEASE.md）"
 depends = ["setup"]

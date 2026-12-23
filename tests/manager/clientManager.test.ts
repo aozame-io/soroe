@@ -1139,10 +1139,18 @@ describe('manager', () => {
     localIndex = indexOf([...ENTRIES, entry('New', 'One')]);
     await send({ type: 'update', indexChanged: true });
     expect($$('.soroe-branch').map((b) => b.textContent)).toContain('New');
-    // Reconnects after the socket closes.
+    // Reconnects after the socket closes. The first socket's opening loaded nothing again
+    const reload = spyOn(location, 'reload').mockImplementation(() => undefined);
+    socket?.listeners.get('open')?.({ data: undefined });
+    expect(reload).not.toHaveBeenCalled();
     socket?.listeners.get('close')?.({ data: undefined });
     await flush(1100);
     expect(sockets).toHaveLength(2);
+    // The server it reaches again may be a new one (restarted), whose pages and HMR socket this
+    // page does not have: it loads itself again, as Vite's client does.
+    sockets[1]?.listeners.get('open')?.({ data: undefined });
+    expect(reload).toHaveBeenCalledTimes(1);
+    reload.mockRestore();
   });
 
   test('composed catalogs (refs): sidebar, canvas and panel', async () => {
