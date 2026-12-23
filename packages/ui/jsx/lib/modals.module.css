@@ -22,6 +22,11 @@ dialog.drawer.is-start {
 .close {
   position: absolute;
   inset-block-start: calc(var(--soroe-space-l) + var(--soroe-safe-top));
+  inset-inline-end: calc(var(--soroe-space-l) + var(--soroe-safe-end));
+}
+
+/* The end of a drawer at the start is not an edge of the window */
+.is-start .close {
   inset-inline-end: var(--soroe-space-l);
 }
 
