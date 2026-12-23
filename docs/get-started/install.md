@@ -21,22 +21,21 @@ Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML whe
 
 ## Packages
 
-| Package on npm                                                                 | Install it for                                                                                 |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                   | The catalog and the `soroe` command                                                            |
-| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)         | [Accessibility checks](../writing-tests/accessibility-testing.md) with axe-core                |
-| [`@soroe/addon-baseline`](https://www.npmjs.com/package/@soroe/addon-baseline) | [Baseline checks](../writing-tests/baseline.md): how widely browsers support what a story uses |
-| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | [MDX pages](../writing-docs/mdx.md)                                                            |
-| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | [Lint rules](../configure/integration/eslint-plugin.md) for story files                        |
+| Package on npm                                                               | Install it for                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@soroe/soroe`](https://www.npmjs.com/package/@soroe/soroe)                 | The catalog and the `soroe` command                                             |
+| [`@soroe/addon-a11y`](https://www.npmjs.com/package/@soroe/addon-a11y)       | [Accessibility checks](../writing-tests/accessibility-testing.md) with axe-core |
+| [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)         | [MDX pages](../writing-docs/mdx.md)                                             |
+| [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin) | [Lint rules](../configure/integration/eslint-plugin.md) for story files         |
 
-Only the first one is required. Every release publishes all five with the same version, so keep them
+Only the first one is required. Every release publishes all four with the same version, so keep them
 on the same one. [`@soroe/ui`](../ui/index.md), the component library, is separate: a catalog does not need it. Until 0.1.0, any release can change how something works; [What's new](../whats-new.md)
 lists what each release adds.
 
 ### Pre-releases
 
 Versions that are not final yet are published under their own tags and never replace the default
-one. 0.1.0-alpha.4 is one of them, and has the features marked "Added after 0.0.3". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
+one. 0.1.0-alpha.5 is one of them, and has the features marked "Added after 0.0.3" and "Added after 0.1.0-alpha.4". There is not always one: `npm view @soroe/soroe dist-tags` lists the tags that exist. Install one
 to try upcoming changes early:
 
 ```sh
