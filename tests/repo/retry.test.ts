@@ -58,4 +58,6 @@ setTimeout(() => {}, 300_000);
       await rm(dir, { recursive: true, force: true });
     }
   },
+  // 2 回の時間切れと、止まるのを待つぶん
+  30_000,
 );
