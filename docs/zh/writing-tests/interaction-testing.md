@@ -41,6 +41,17 @@ export const Submits: Story = {
 **交互**面板列出每个查询、用户事件和断言及其参数，并嵌套在 `step()` 的标签下。失败的断言会显示期望值和实际值。用按钮可以回到开头、
 后退一步、前进一步或运行到末尾；点击某一行会回退到该处。回退时会重新挂载故事，并重放到那一步为止的调用。
 
+## 选择何时运行交互 {#choose-when-interactions-run}
+
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
+
+故事一打开就会运行交互，往往快得看不清。如果想先看故事最初的样子，请在交互面板中关闭**打开故事时运行**。之后故事会停在第一个交互之前，
+直到你按下面板或工具栏中的运行按钮，或逐步前进。**重新挂载组件**会让故事回到这个状态。
+
+浏览器会记住这个选择。它不影响 `soroe test`，后者始终会运行交互。
+
+**与 Storybook 的区别**：Storybook 在打开故事时始终运行 play 函数。
+
 ## 准备与清理 {#setup-and-cleanup}
 
 `beforeEach` 在每次渲染之前运行；返回一个函数，可以在下一次渲染之前进行清理。它可以写在预览、meta 和故事中，并按这个顺序运行。`afterEach` 在
@@ -88,4 +99,4 @@ play 函数运行期间，如果出现未被捕获的错误（在事件处理程
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: aeac0e06b969 -->
+<!-- translated from: 14105df50cc7 -->

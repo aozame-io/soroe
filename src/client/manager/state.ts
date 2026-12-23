@@ -117,6 +117,8 @@ export type State = {
   activePanel: string | undefined;
   panelOpen: boolean;
   sidebarOpen: boolean;
+  /** Whether a story's play function runs when the story opens. */
+  autoplay: boolean;
   toolbarOpen: boolean;
   panelPosition: 'bottom' | 'right';
   fullscreen: boolean;
@@ -161,6 +163,7 @@ export const state: State = {
   activePanel: undefined,
   panelOpen: storedBoolean('panelOpen', true),
   sidebarOpen: storedBoolean('sidebarOpen', true),
+  autoplay: storedBoolean('autoplay', true),
   toolbarOpen: storedBoolean('toolbarOpen', true),
   panelPosition: oneOf(store.get('panelPosition'), ['bottom', 'right'], 'bottom'),
   fullscreen: false,

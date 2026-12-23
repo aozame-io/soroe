@@ -43,6 +43,8 @@ Not on npm yet:
   [dark mode](./addons/bundled/dark-mode.md)
 - [Your own look for Soroe UI](./ui/theming.md#your-own-colors): colors, corners, sizes and fonts as `tokens` of `UiProvider`,
   and a `size` and an `accent` for [one component](./ui/theming.md#change-one-component)
+- [Stories that wait](./writing-tests/interaction-testing.md#choose-when-interactions-run) for you to run their
+  interactions, with a switch in the Interactions panel
 
 ## 0.1.0-alpha.4
 
