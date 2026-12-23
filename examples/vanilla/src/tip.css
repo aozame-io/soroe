@@ -2,7 +2,7 @@
   max-width: 24ch;
   height: 100px;
   height: stretch;
-  padding: 20px;
+  padding: 12px;
   text-wrap: pretty;
   border: 1px solid currentcolor;
 }
