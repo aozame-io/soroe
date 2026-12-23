@@ -6,11 +6,13 @@ import { viewportSize } from '../addons';
 import { addFonts } from '../fonts';
 import { t } from '../i18n';
 import type { App } from './app';
+import { showViewport } from './canvas/viewportResize';
 import type { LayoutState } from './managerConfig';
 import { hasBottomBar, isNarrow, storeOpen } from './narrow';
-import { syncNavValue } from './navSize';
-import { onRight, syncPanelValue } from './panelSize';
+import { onRight, syncPanelValue } from './panels/panelSize';
 import { getConfig } from './registry';
+import { DARK, uiTheme } from './settings/uiMode';
+import { syncNavValue } from './sidebar/navSize';
 import { config, state, store } from './state';
 import { withoutStory } from './storyOnly';
 import {
@@ -24,8 +26,6 @@ import {
   sidebarResizer,
   toolbar,
 } from './ui';
-import { DARK, uiTheme } from './uiMode';
-import { showViewport } from './viewportResize';
 
 import s from './shell.module.css';
 

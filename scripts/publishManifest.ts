@@ -5,7 +5,7 @@
  * リポジトリの package.json は `.ts` を指したままにする。リポジトリの中の型検査が、作った時点の古い `.d.ts` ではなく
  * ソースを読むようにするため。動かすファイル（`default`）は公開物でも変えない。
  *
- * 依存のパッケージは import しない（scripts/release.ts から読まれる）。試験は tests/publishManifest.test.ts。
+ * 依存のパッケージは import しない（scripts/release.ts から読まれる）。試験は tests/repo/publishManifest.test.ts。
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

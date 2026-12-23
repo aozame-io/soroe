@@ -1,7 +1,7 @@
 /** Layout options of `addons.setConfig()` (Storybook's names). */
 import { isNarrow } from './narrow';
-import { applyNavSize } from './navSize';
 import { getConfig, setConfig } from './registry';
+import { applyNavSize } from './sidebar/navSize';
 import { state, store } from './state';
 import { main as mainEl } from './ui';
 import type { LayoutParams } from './urlParams';

@@ -24,8 +24,8 @@ import {
   type ManagerConfig,
   type ManagerContext,
 } from './registry';
-import type { KeyCollection } from './shortcut';
-import type { StatusFilterApi } from './statuses';
+import type { KeyCollection } from './settings/shortcut';
+import type { StatusFilterApi } from './sidebar/statuses';
 
 /** Same values as Storybook's `types` (`Addon_TypesEnum`). */
 export const types = {

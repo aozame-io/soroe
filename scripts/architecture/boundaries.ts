@@ -178,7 +178,17 @@ export const BUDGETS = {
   base: ['src', 'src/**'],
   max: 40,
   over: {
-    'src/client/manager': 155,
     'src/client/preview': 54,
   },
 };
+
+/** 置いてはいけない場所。試験は、`src/` と同じ話題のフォルダに入れる（直下は、試験どうしで使う補助だけ） */
+export const PLACES = [
+  {
+    files: ['tests/*.test.{ts,tsx}'],
+    why: '試験は tests/ の直下に置かない。話題のフォルダ（tests/manager・tests/dev など。表は docs/ARCHITECTURE.md）に入れる',
+  },
+];
+
+/** 試験のフォルダ（fixtures の中は数えない）に直に置くファイルの数 */
+export const TEST_BUDGETS = { base: ['tests', 'tests/*', 'tests/*/*'], max: 45, over: {} };

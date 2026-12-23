@@ -30,7 +30,7 @@
   - 直した後、WebKit で 60 回中 0 回
 - **PR で E2E を飛ばす条件が、E2E が動かすコードまで外していた**（`src/tools`・`src/manifest`・`src/coverage`・
   `src/skills`・`src/frameworks` の共通部分・Preact のレンダラー）。飛ばしたジョブは必須チェックを通る。
-  `tests/ciPaths.test.ts` が、外した場所を外のファイルが import していないかを見張る。
+  `tests/repo/ciPaths.test.ts` が、外した場所を外のファイルが import していないかを見張る。
 - **カバレッジの下限が、`packages/` の TypeScript を見ていなかった**（約 140 ファイル）。見るようにした。90% 未満は無かった。
 - **`mise run test:manifest-mcp` が、どのワークフローでも回っていなかった。** ストーリーの試験のジョブに足したら、
   最初の 1 回でバグを見つけた（次の節）。
@@ -75,7 +75,7 @@
 - CI の導入の試験を、6 つの包み全部に広げること。
 - main の CI は、次の push が来ると前の回が取り消される（47 回中 12 回）。その回の結果は残らない。
 - `部品/Tree › Thousands` が 15 秒の制限で 1 回落ちた（47 回中 1 回）。再現していない。
-- `tests/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
+- `tests/frameworks/sveltekitDocs.test.ts` の 1 本は、何も確かめていない。
 - 測っただけで試験を足していないもの: `preview/controller`・`draw/layer`・`draw/hands`・`preview/docs`・`imageDiff`・
   `manager/review` など。
 - 触っていないもの: 本物の Safari と iPhone、画面を組み立てるアドオン、レビューのページ。
@@ -131,7 +131,7 @@
 | `src/addons/reactRouter/hooks/useRouteObjectsDecorator.ts` | 18/25 | 23/25 | 入れ子のルートと、後から読むルート                            |
 
 点検の途中で main に入った `packages/addon-baseline` も測った（11 ファイル、208/263 = 79%）。弱かった `checkStory.ts` は
-16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
+16/25 → 21/25、`lookup.ts` は 10/15 → 13/15 になった（`tests/addons/baseline/addonBaselineStory.test.ts`）。上のまとめの数には入れていない。
 
 残した穴は、同じ動きになる変異（すでに空のものを片付ける、早い return）と、見た目の値が多い。
 
@@ -191,32 +191,32 @@
   前は `#ui` から先が見えず、使っている画面の試験が選ばれなかった。
 - `packages/ui/tests/jsx.test.ts` は部品をその場でコンパイルして開くので、どのファイルを読むかを import からたどれない。
   点数には入っていない。
-- `src/client/manager/sidebarDraw.tsx` は入れていない。終わらない繰り返しになる変異があり、時間内に測り終えられなかった。
+- `src/client/manager/sidebar/sidebarDraw.tsx` は入れていない。終わらない繰り返しになる変異があり、時間内に測り終えられなかった。
 
 ### 3 回目に試験を足したファイル
 
 画面ごと起動する試験では入りにくい状態は、部品だけを描いて確かめる（`tests/stage.ts`）。
 
-| ファイル                                   | 前    | 後    | 足した試験                                                              |
-| ------------------------------------------ | ----- | ----- | ----------------------------------------------------------------------- |
-| `src/client/manager/toolbar.tsx`           | 7/25  | 17/25 | 設定で隠すこと、docs ページに出さないもの、投げた道具を飛ばすこと       |
-| `src/client/manager/slot.ts`               | 14/25 | 23/25 | Preact の描画とアドオンのノードの入れ替わり（後片付け、状態を残すこと） |
-| `src/client/manager/ui.ts`                 | 7/18  | 20/20 | ブランドの画像とリンク、トーストの時間                                  |
-| `src/client/manager/sidebarMenu.tsx`       | 10/25 | 18/25 | ショートカットの表示、区切り線、`enableShortcuts: false`                |
-| `src/client/manager/settingsPage.tsx`      | 10/24 | 18/24 | 選んである言語、「自動」に戻すこと、Documentation のリンク先            |
-| `src/client/manager/testBar.tsx`           | 13/25 | 21/25 | 実行中・開閉・999 件超えの表示                                          |
-| `src/client/manager/testView.tsx`          | 16/25 | 23/25 | クラッシュ・見張り中・行のメニューでの違い                              |
-| `src/client/manager/reviewPage.tsx`        | 18/25 | 23/25 | 一覧に無いストーリー                                                    |
-| `src/client/manager/createStoryDialog.tsx` | 15/24 | 20/24 | 保存中にもう一度送らないこと                                            |
-| `packages/ui/jsx/lib/menuButton.tsx`       | 0/13  | 12/13 | 名前、開くボタン、そろえる側                                            |
-| `packages/ui/jsx/lib/stack.tsx`            | 0/11  | 7/11  | 向き・間・位置                                                          |
-| `packages/ui/jsx/button.tsx`               | 7/21  | 17/21 | 色、ダイアログを開く・閉じる、新しいタブのリンク                        |
-| `packages/ui/jsx/toolbar.tsx`              | 12/22 | 22/22 | 押された状態、使えない状態                                              |
-| `packages/ui/jsx/toolSelect.tsx`           | 14/25 | 24/25 | 名前と値、開くキー                                                      |
-| `packages/ui/jsx/menu.tsx`                 | 17/25 | 24/25 | 項目の役割、チェックの印、Escape                                        |
-| `packages/ui/jsx/tabs.tsx`                 | 18/25 | 25/25 | 中身との結び付け                                                        |
-| `packages/ui/src/toolbar.ts`               | 8/16  | 16/16 | アドオンが使う DOM 版（JSX 版と同じ約束）                               |
-| `packages/ui/src/toolSelect.ts`            | 17/25 | 22/25 | 同上。残りは一覧の位置                                                  |
+| ファイル                                           | 前    | 後    | 足した試験                                                              |
+| -------------------------------------------------- | ----- | ----- | ----------------------------------------------------------------------- |
+| `src/client/manager/toolbar/toolbar.tsx`           | 7/25  | 17/25 | 設定で隠すこと、docs ページに出さないもの、投げた道具を飛ばすこと       |
+| `src/client/manager/slot.ts`                       | 14/25 | 23/25 | Preact の描画とアドオンのノードの入れ替わり（後片付け、状態を残すこと） |
+| `src/client/manager/ui.ts`                         | 7/18  | 20/20 | ブランドの画像とリンク、トーストの時間                                  |
+| `src/client/manager/sidebar/sidebarMenu.tsx`       | 10/25 | 18/25 | ショートカットの表示、区切り線、`enableShortcuts: false`                |
+| `src/client/manager/settings/settingsPage.tsx`     | 10/24 | 18/24 | 選んである言語、「自動」に戻すこと、Documentation のリンク先            |
+| `src/client/manager/testing/testBar.tsx`           | 13/25 | 21/25 | 実行中・開閉・999 件超えの表示                                          |
+| `src/client/manager/testing/testView.tsx`          | 16/25 | 23/25 | クラッシュ・見張り中・行のメニューでの違い                              |
+| `src/client/manager/review/reviewPage.tsx`         | 18/25 | 23/25 | 一覧に無いストーリー                                                    |
+| `src/client/manager/sidebar/createStoryDialog.tsx` | 15/24 | 20/24 | 保存中にもう一度送らないこと                                            |
+| `packages/ui/jsx/lib/menuButton.tsx`               | 0/13  | 12/13 | 名前、開くボタン、そろえる側                                            |
+| `packages/ui/jsx/lib/stack.tsx`                    | 0/11  | 7/11  | 向き・間・位置                                                          |
+| `packages/ui/jsx/button.tsx`                       | 7/21  | 17/21 | 色、ダイアログを開く・閉じる、新しいタブのリンク                        |
+| `packages/ui/jsx/toolbar.tsx`                      | 12/22 | 22/22 | 押された状態、使えない状態                                              |
+| `packages/ui/jsx/toolSelect.tsx`                   | 14/25 | 24/25 | 名前と値、開くキー                                                      |
+| `packages/ui/jsx/menu.tsx`                         | 17/25 | 24/25 | 項目の役割、チェックの印、Escape                                        |
+| `packages/ui/jsx/tabs.tsx`                         | 18/25 | 25/25 | 中身との結び付け                                                        |
+| `packages/ui/src/toolbar.ts`                       | 8/16  | 16/16 | アドオンが使う DOM 版（JSX 版と同じ約束）                               |
+| `packages/ui/src/toolSelect.ts`                    | 17/25 | 22/25 | 同上。残りは一覧の位置                                                  |
 
 ## 2 回目（2026-12-22）
 
@@ -237,26 +237,26 @@
 
 ### 試験を足したファイル
 
-| ファイル                            | 前    | 後    | 足した試験                                                                                                  |
-| ----------------------------------- | ----- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `src/styles/postcssConfig.ts`       | 17/25 | 23/25 | ワークスペースの根で探すのを止めること、`true` / `false` / 名前付き export の設定、プラグインが持つ PostCSS |
-| `src/styles/resolve.ts`             | 14/25 | 20/25 | フレームワークと tsconfig の別名、`.import.sass` / `.css` の順                                              |
-| `src/styles/sass.ts`                | 14/25 | 18/25 | `.css` は CSS として読むこと、`sass-embedded` を先に使うこと                                                |
-| `src/story/portable.ts`             | 20/25 | 23/25 | 前の `run()` の呼び出しの記録を忘れること、要素を渡さない描画                                               |
-| `src/manifest/documented.ts`        | 13/25 | 19/25 | Vue の `<script setup>` の説明とスニペット                                                                  |
-| `src/client/manager/testResults.ts` | 13/25 | 25/25 | 結果ごとの印・件数・言葉、押したときに開くストーリーとパネル、カバレッジの円                                |
-| `src/client/manager/testWidget.ts`  | 18/25 | 22/25 | 実行中の印、絞り込みが終わる条件、a11y のエラーの読み上げ                                                   |
-| `src/client/manager/saveStory.ts`   | 16/25 | 21/25 | 入れ子・壊れた日付、データでない値を断ること                                                                |
-| `src/client/manager/rowMenu.ts`     | 14/25 | 16/25 | 矢印キーを取るのは開いている間だけ。残りはキー操作の細部                                                    |
-| `src/addons/tagBadges/badge.ts`     | 13/25 | 19/25 | 吹き出しの位置、ボタンになる条件、短い表示。残りは見た目の値                                                |
-| `src/dev/changeDetection.ts`        | 18/25 | 20/25 | 走査中に来た変更はもう 1 回だけ走査すること、閉じた後は送らないこと                                         |
-| `src/testWidget/controller.ts`      | 16/25 | 22/25 | 見張り中・一部だけの実行・取り消しでのカバレッジの扱い                                                      |
-| `src/docgen/svelteSource.ts`        | 16/25 | 22/25 | 既定値、推論した型、`@typedef`                                                                              |
-| `src/svelteCsf/runtime.ts`          | 16/25 | 20/25 | 前の値に戻った状態も送ること、説明と parameters の合成                                                      |
-| `src/status/serverChannel.ts`       | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
-| `src/indexer/csfIndexer.ts`         | 20/25 | 22/25 | `.test()` の項目のタグと親                                                                                  |
-| `src/coverage/html.ts`              | 8/18  | 17/18 | 行ごとの番号・回数・色、古いページを消すこと                                                                |
-| `src/tools/inspect.ts`              | 17/25 | 18/25 | globals を渡すこと。残りは文言と後片付け                                                                    |
+| ファイル                                   | 前    | 後    | 足した試験                                                                                                  |
+| ------------------------------------------ | ----- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `src/styles/postcssConfig.ts`              | 17/25 | 23/25 | ワークスペースの根で探すのを止めること、`true` / `false` / 名前付き export の設定、プラグインが持つ PostCSS |
+| `src/styles/resolve.ts`                    | 14/25 | 20/25 | フレームワークと tsconfig の別名、`.import.sass` / `.css` の順                                              |
+| `src/styles/sass.ts`                       | 14/25 | 18/25 | `.css` は CSS として読むこと、`sass-embedded` を先に使うこと                                                |
+| `src/story/portable.ts`                    | 20/25 | 23/25 | 前の `run()` の呼び出しの記録を忘れること、要素を渡さない描画                                               |
+| `src/manifest/documented.ts`               | 13/25 | 19/25 | Vue の `<script setup>` の説明とスニペット                                                                  |
+| `src/client/manager/testResults.ts`        | 13/25 | 25/25 | 結果ごとの印・件数・言葉、押したときに開くストーリーとパネル、カバレッジの円                                |
+| `src/client/manager/testing/testWidget.ts` | 18/25 | 22/25 | 実行中の印、絞り込みが終わる条件、a11y のエラーの読み上げ                                                   |
+| `src/client/manager/panels/saveStory.ts`   | 16/25 | 21/25 | 入れ子・壊れた日付、データでない値を断ること                                                                |
+| `src/client/manager/sidebar/rowMenu.ts`    | 14/25 | 16/25 | 矢印キーを取るのは開いている間だけ。残りはキー操作の細部                                                    |
+| `src/addons/tagBadges/badge.ts`            | 13/25 | 19/25 | 吹き出しの位置、ボタンになる条件、短い表示。残りは見た目の値                                                |
+| `src/dev/changeDetection.ts`               | 18/25 | 20/25 | 走査中に来た変更はもう 1 回だけ走査すること、閉じた後は送らないこと                                         |
+| `src/testWidget/controller.ts`             | 16/25 | 22/25 | 見張り中・一部だけの実行・取り消しでのカバレッジの扱い                                                      |
+| `src/docgen/svelteSource.ts`               | 16/25 | 22/25 | 既定値、推論した型、`@typedef`                                                                              |
+| `src/svelteCsf/runtime.ts`                 | 16/25 | 20/25 | 前の値に戻った状態も送ること、説明と parameters の合成                                                      |
+| `src/status/serverChannel.ts`              | 19/25 | 21/25 | テスト画面のメッセージがサーバーに届くこと                                                                  |
+| `src/indexer/csfIndexer.ts`                | 20/25 | 22/25 | `.test()` の項目のタグと親                                                                                  |
+| `src/coverage/html.ts`                     | 8/18  | 17/18 | 行ごとの番号・回数・色、古いページを消すこと                                                                |
+| `src/tools/inspect.ts`                     | 17/25 | 18/25 | globals を渡すこと。残りは文言と後片付け                                                                    |
 
 ### 試験を足さなかったところ
 
@@ -298,7 +298,7 @@
 - ミューテーション: [bench/mutation/](../bench/mutation/mutate.ts)。ファイルごとに演算子や真偽値・条件・戻り値などを 1 か所だけ変え
   （乱数は種固定で 25 体まで）、そのファイルを（src 経由も含め）読む試験だけを `--bail` で回す。
   Stryker は bun test 用のランナーが無く、全試験（約 90 秒）を変異ごとに回すことになるので使わなかった。
-  `tests/runner.test.ts`（約 1 分）は runner 以外では外した。
+  `tests/runner/runner.test.ts`（約 1 分）は runner 以外では外した。
 
 ```sh
 bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果は bench/mutation/results/
@@ -339,16 +339,16 @@ bun bench/mutation/mutate.ts src/csf/storySort.ts src/visual/png.ts   # 結果�
 
 ユニットテスト
 
-- `tests/configDefaults.test.ts`（新規）: 設定が何も無いときの既定値、package.json からの renderer 判別（6 種・devDependencies・
+- `tests/build/configDefaults.test.ts`（新規）: 設定が何も無いときの既定値、package.json からの renderer 判別（6 種・devDependencies・
   React が preact/compat より先・react-dom が無ければ React ではない）、manager ファイルの 4 候補、
   `tags` と `stories` の読み取り（型の違う値を捨てる）。
-- `tests/features.test.ts`: `storySort` に 4 本（`*` の無い order、前方一致のタイトル、親と子の並び、method の違い）、
+- `tests/indexer/features.test.ts`: `storySort` に 4 本（`*` の無い order、前方一致のタイトル、親と子の並び、method の違い）、
   `argTypes.if` の `eq` / `neq` の不一致と、`false` に一致する場合。
-- `tests/png.test.ts`: フィルタの試験画像を一次関数でない値にした（Paeth の誤りが見えるように）。片方にしか無い領域を、
+- `tests/runner/png.test.ts`: フィルタの試験画像を一次関数でない値にした（Paeth の誤りが見えるように）。片方にしか無い領域を、
   黒や透明でも差分として数えること。
-- `tests/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
+- `tests/frameworks/nextjsMocks.test.ts`: `mise run check`（ほかのタスクと並んで回る）で 1 回、試験の後に React の scheduler が
   `window is not defined` を出して落ちた。happy-dom を外す前に React の残りの仕事を待つ（`compat*.test.ts` と同じ形）。
-- `tests/docgenPackages.test.ts`: 1.1 秒の固定 `sleep` の後に「キューが空」と確かめていたのを、空になるまで待つ形に
+- `tests/docgen/docgenPackages.test.ts`: 1.1 秒の固定 `sleep` の後に「キューが空」と確かめていたのを、空になるまで待つ形に
   （キューは 1 秒後に動き出すので、遅い CI では 0.1 秒の余裕しか無かった）。
 
 E2E

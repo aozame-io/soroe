@@ -60,7 +60,7 @@ jobs:
           fetch-depth: 2
       - id: changed
         # 迷うものは回す側に入れる。src は、どの E2E も触らない所だけを E2E から外す（main では回る）。
-        # 外す所は tests/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
+        # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
           stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/nuxtProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/vite-project)

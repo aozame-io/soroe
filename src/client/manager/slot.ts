@@ -1,8 +1,8 @@
 /** An element that shows what Soroe draws with Preact, or a node an addon made: a panel, a page. */
 import { jsx, render } from '#preact';
 
+import { Shown } from './canvas/view';
 import type { Content, OwnView } from './registry';
-import { Shown } from './view';
 
 export type Slot = { show: (content: Content | OwnView) => void; clear: () => void };
 

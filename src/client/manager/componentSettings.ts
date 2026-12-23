@@ -8,7 +8,6 @@ import { THEME_GLOBAL } from '../../addons/themes/shared';
 import type { Globals, GlobalType } from '../../types';
 import { t } from '../i18n';
 import type { App } from './app';
-import { closestLocale } from './closestLocale';
 import {
   followsBrowser,
   forgetChoice,
@@ -18,6 +17,7 @@ import {
   sameValue,
 } from './componentChoices';
 import { type ComponentSetting, registry } from './registry';
+import { closestLocale } from './settings/closestLocale';
 import { state } from './state';
 import { currentApi } from './storybookApi';
 

@@ -2,13 +2,13 @@ import { cx, h, icon, tabList, toggleClass } from '#ui';
 
 import { t } from '../i18n';
 import { mustFind } from './dom';
-import { shortcutLabel } from './shortcuts';
+import { shortcutLabel } from './settings/shortcuts';
 import { previewSrc } from './urlParams';
 
 import button from '#ui/button.module.css';
-import c from './compare.module.css';
+import c from './review/compare.module.css';
 import s from './shell.module.css';
-import side from './sidebar.module.css';
+import side from './sidebar/sidebar.module.css';
 
 export const app = mustFind('#app');
 toggleClass(app, s['app'], true);

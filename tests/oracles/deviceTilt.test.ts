@@ -11,7 +11,7 @@ import { expect } from 'bun:test';
 
 import { integer, record } from 'fast-check';
 
-import { pulled, tilt } from '../../src/client/manager/deviceTilt';
+import { pulled, tilt } from '../../src/client/manager/canvas/deviceTilt';
 import { oracle } from './oracle';
 
 /** The numbers in `scale(a) perspective(bpx) rotateX(cdeg) rotateY(ddeg)`. */

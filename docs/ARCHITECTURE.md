@@ -95,6 +95,22 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 | `manifest`・`review`・`saveStory`・`testWidget` | AI 向けのマニフェスト、変更の比較、ストーリーの保存、サイドバーからの試験                             |
 | `dev`・`tools`・`skills`・`cli`                 | dev サーバー、AI 向けの道具（MCP）、スキル、CLI のコマンド                                            |
 
+### マネージャーの中（`src/client/manager`）
+
+マネージャーは、画面の場所ごとのフォルダに分ける。直下は、全部の場所が使う土台だけ（起動、状態、URL、アドオンの登録、API）。
+
+| フォルダ   | 中身                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| `sidebar`  | サイドバーの木、行のメニュー、refs、ストーリーを作るダイアログ   |
+| `search`   | 検索、本文の検索の結果、タグの絞り込み                           |
+| `toolbar`  | ツールバーと、そこに並ぶ道具                                     |
+| `canvas`   | ストーリーを映す枠（ビューポート、デバイスの枠、グリッド、輪郭） |
+| `panels`   | 下のパネル（タブ、Controls、Interactions、a11y、保存）           |
+| `testing`  | サイドバーからの試験と、その結果                                 |
+| `review`   | 変更の一覧、前後の比較、レビュー                                 |
+| `grid`     | コンポーネントを並べて見るページ                                 |
+| `settings` | 設定のページ、ショートカット、言語、テーマ                       |
+
 ## 新しいファイルの置き場所
 
 - `src/` の直下にはファイルを足さない。直下は、`package.json` の `exports` にある公開の入口（`index`・`manager`・`previewApi`・
@@ -106,7 +122,24 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 ファイルを動かすときは `mise run move -- <今の場所> <新しい場所>` を使う。import、`package.json` の `exports`、設定、
 ドキュメントに書いたパスまで一緒に直す。
 
-## これから直す所
+## 試験の置き場所（`tests/`）
 
-- `src/client/manager`（約 150 ファイル）を、サイドバー・パネル・試験・レビューなどのフォルダに分ける
-- `tests/`（約 400 ファイル）を、`src/` と同じ話題のフォルダに分ける
+試験は、確かめる相手と同じ話題のフォルダに入れる。`tests/` の直下に `*.test.ts` を置くと `lint:arch` が落ちる（places）。
+直下にあるのは、試験どうしで使う補助（`dom.ts`・`helpers.ts`・`chrome.ts` など）と、手で起こすスクリプトだけ。
+
+| フォルダ                             | 確かめる相手                                                      |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `manager`・`preview`・`docs`         | マネージャーの画面、プレビュー、ドキュメントのページと MDX        |
+| `addons`・`compat`                   | 同梱のアドオンと `packages/addon-*`、Storybook のアドオン互換     |
+| `ui`                                 | デザインシステム（`packages/ui`）を本体の画面から使う所           |
+| `story`・`indexer`・`docgen`         | ストーリーを動かす仕組み、CSF と索引、props の読み取り            |
+| `renderers`・`frameworks`・`angular` | フレームワークごとの描画、メタフレームワークとコンパイル、Angular |
+| `build`・`dev`・`runner`・`tools`    | 設定と CLI とビルド、dev サーバー、`soroe test`、AI 向けの道具    |
+| `repo`                               | リポジトリの決まり（構成、公開物、リリース、サイト）              |
+| `oracles`                            | どんな入力でも守る約束（CLAUDE.md）                               |
+| `fixtures`                           | 試験が読むファイル                                                |
+
+`manager` と `addons` は数が多いので、中をもう 1 段分けてある（`tests/manager/sidebar`、`tests/addons/compose` など。
+`src/client/manager` のフォルダ、アドオンの名前と同じ）。1 つのフォルダは 45 ファイルまで。
+
+試験の中で自分の場所からパスを作るとき（`join(import.meta.dir, '../..')`）は、フォルダの深さに合わせる。

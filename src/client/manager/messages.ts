@@ -10,14 +10,14 @@ import {
 import type { ToManager } from '../channel';
 import { currentLocale } from '../i18n';
 import type { App } from './app';
-import { isHeld } from './autoplay';
-import { drawDevice } from './canvasSize';
+import { drawDevice } from './canvas/canvasSize';
 import { startingGlobals } from './componentSettings';
 import { applyLayout, applyViewport, syncA11y } from './layout';
 import { dispatchEvent, registry } from './registry';
+import { uiTheme } from './settings/uiMode';
 import { diffArgs, state } from './state';
+import { isHeld } from './toolbar/autoplay';
 import { setCanvasLoading } from './ui';
-import { uiTheme } from './uiMode';
 import { applyUrlGlobals, readUrl, syncUrl, urlArgsApplied } from './url';
 
 /** Storybook's default for `configureActions({ limit })`. */
