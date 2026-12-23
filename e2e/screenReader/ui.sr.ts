@@ -11,11 +11,13 @@ const story = (id: string): string => `${srUrl('ui')}/iframe.html?id=${id}`;
 
 test.describe('Soroe UI with a screen reader', () => {
   test.beforeEach(({ screenReader }, testInfo) => {
-    // Orca (with Firefox) reads none of the toasts, not even one that a menu item shows. Whether that
-    // is Orca or Soroe UI is not known yet (PR 372). NVDA reads them
+    // Orca (with Firefox) does not read the toast of the menu item, which shows for one second while
+    // the menu closes. It does read the toast after a dialog, and NVDA reads both. Whether that is
+    // Orca or Soroe UI is not known yet (PR 372). When Orca reads it, this fails: take it out then
     testInfo.fail(
-      testInfo.title.includes('toast') && screenReader.name === 'Orca',
-      'Orca does not read the toasts',
+      testInfo.title === 'should say a toast that a menu item shows' &&
+        screenReader.name === 'Orca',
+      'Orca does not read the toast of a menu item',
     );
   });
 

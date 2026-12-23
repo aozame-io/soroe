@@ -17,12 +17,7 @@ type Shown = ToastOptions & { id: number; text: ReactNode };
 const AFTER_DIALOG = 300;
 
 function openModal(): Element | null {
-  try {
-    return document.querySelector('dialog:modal');
-  } catch {
-    // No `:modal` here
-    return null;
-  }
+  return document.querySelector('dialog:modal');
 }
 
 /** Shows what `useToast` says, for all that is in it. Once in the app, inside `UiProvider`. */
