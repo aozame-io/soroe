@@ -29,7 +29,9 @@ ${log.bold('For coding agents')}
   soroe tools test run --changed    test the stories your changes affect (render, play, a11y)
   soroe tools inspect screenshot --storyId <id>
                                     a PNG of one story, to see how a change looks
+  soroe skills write-stories        read before writing a story: imports, play functions, mocks
   soroe skills install              write how to use these into the project (AGENTS.md)
+  The docs of Soroe itself, as Markdown: https://aozame-io.github.io/soroe/llms.txt
 
 ${log.bold('Commands')}
   dev          Start the dev server with live reload (default)
