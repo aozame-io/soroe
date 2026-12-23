@@ -1,6 +1,6 @@
 # Storybook addons
 
-The default catalog UI contains no React, which keeps it small (about 87 KB gzipped). Addon packages written for
+The default catalog UI contains no React, which keeps it small (about 90 KB gzipped). Addon packages written for
 Storybook render React components in its UI, so they need the **React compatibility mode**. Turn it on
 when you want to use such a package as it is:
 
@@ -22,7 +22,7 @@ plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
 The project needs `react` and `react-dom`; the UI and the addons share the project's React. The UI is
-about 293 KB in this mode.
+about 160 KB gzipped in this mode.
 
 ## What is provided
 

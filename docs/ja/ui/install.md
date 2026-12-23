@@ -184,13 +184,14 @@ export default app;
 Content-Security-Policy を厳しくしているなら、`style-src` の nonce を渡します（例: `<UiProvider nonce={nonce}>`）。
 
 このページにはクライアントの JavaScript がありませんが、ダイアログは開閉できます。ブラウザーの機能だからです。`Disclosure`、
-`Accordion`、リンク、ふつうの入力欄も同じです。`ComboBox` や `Calendar` のように状態を持つ部品は、ブラウザーで `hono/jsx/dom` が要ります。
+`Accordion`、リンク、ふつうの入力欄も同じです。`ComboBox`、`Calendar`、`DatePicker` のように状態を持つ部品は、ブラウザーで `hono/jsx/dom` が要ります。
 
 ほかのフレームワークと違うことが 2 つあります。
 
 - hono/jsx の `hydrateRoot` は、サーバーが送ったものを描き直します。それより前に開いたダイアログや、打った文字は消えます。動きの
   ある所は小さく分けて、それぞれを 1 つのルートにしてください
 - サーバーは `Select` の `value` を HTML に書きません。代わりに `<option>` に `selected` を付けてください
+- hono/jsx では、サーバーでもブラウザーでも `defaultValue` と `defaultChecked` が効きません。入力欄は空のまま、チェックは外れたままで始まります。`value` と `checked` を使ってください
 
 ## バンドラーを通らないページ {#pages-without-a-bundler}
 
@@ -215,4 +216,4 @@ React や Preact をサーバーだけで描き、ブラウザー向けのバン
 `Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
 ほかのフレームワークなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
-<!-- translated from: 5bcff218e1f0 -->
+<!-- translated from: 84fb0daf2728 -->
