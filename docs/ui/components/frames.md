@@ -200,7 +200,8 @@ What it does not do:
 
 - It does not make a page you do not control answer. The other page has to call `connectParent`
 - A frame in a sandbox without `allow-same-origin` has no origin to check. Your page then knows only that the answer comes from the
-  window of this frame, not which site is in it. Send nothing secret to such a frame
+  window of this frame, not which site is in it. A page that the frame moves on to can say hello as well. Send nothing secret to
+  such a frame, and list in `methods` only what anyone in it may call
 - `origin: '*'` on either side switches the origin check off. Use it only for pages where anyone may call the functions you list
 
 Without the `Frame` component, `connectFrame(iframe, options)` from `@soroe/ui/frame` is the same link for an `<iframe>` that is

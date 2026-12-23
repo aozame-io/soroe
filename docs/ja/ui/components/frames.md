@@ -200,7 +200,8 @@ field?.addEventListener('change', () => void parent.remote.save(field.value));
 
 - 自分で直せないページに答えさせることはできない。相手のページが `connectParent` を呼ぶ必要がある
 - `allow-same-origin` の無い sandbox のフレームには、確かめるオリジンが無い。このときアプリのページに分かるのは、答えがこの
-  フレームのウィンドウから来たことだけで、中にどのサイトがあるかは分からない。そういうフレームには秘密のものを送らない
+  フレームのウィンドウから来たことだけで、中にどのサイトがあるかは分からない。フレームの中で移った先のページも、同じように
+  あいさつを送れる。そういうフレームには秘密のものを送らず、`methods` には中の誰が呼んでもよいものだけを書く
 - どちらの側でも、`origin: '*'` はオリジンの確認を止める。並べた関数を誰が呼んでもよいページでだけ使う
 
 `Frame` を使わないときは、`@soroe/ui/frame` の `connectFrame(iframe, options)` で、すでにページにある `<iframe>` と同じように
@@ -281,4 +282,4 @@ connectParent({ origin: 'https://app.example', takes: ['css', 'theme'] });
 - 文字列の TypeScript を、ブラウザーで JavaScript に変えることはしない。関数はアプリの中に書く
 - 部品を中のページに描くことはできない
 
-<!-- translated from: 45116ab57851 -->
+<!-- translated from: 7275c221af03 -->
