@@ -2,6 +2,8 @@ import { resolve, sep } from 'node:path';
 
 import type { TLSOptions } from 'bun';
 
+import { notFound } from './notFoundPage';
+
 /** Serve a built catalog directory. Paths outside `root` are refused. */
 export function serveDir(
   root: string,
@@ -29,7 +31,7 @@ export function serveDir(
       if (full !== root && !full.startsWith(root + sep))
         return new Response('Forbidden', { status: 403 });
       const file = Bun.file(full);
-      if (!(await file.exists())) return new Response('Not found', { status: 404 });
+      if (!(await file.exists())) return notFound(req, path);
       const headers: Record<string, string> = { 'cache-control': cacheControl(path) };
       // The index may be read by another catalog that composes this one (`refs`)
       if (path.endsWith('.json')) headers['access-control-allow-origin'] = '*';

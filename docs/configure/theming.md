@@ -72,6 +72,34 @@ UI: docs pages keep their own, and so do your stories.
 
 Differs from Storybook: its theme has no variables for sizes. These five are Soroe's own.
 
+## Icons
+
+A theme can choose the style of the icons of the catalog UI: the sidebar, the toolbar, the panels and the tools of addons.
+
+```ts file=.soroe/manager.ts project=icons
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    iconStyle: 'solid',
+    iconCorners: 'sharp',
+  }),
+});
+```
+
+| Variable      | Default   | Used for                                                                        |
+| ------------- | --------- | ------------------------------------------------------------------------------- |
+| `iconStyle`   | `'line'`  | `'solid'` fills the icons. `'duotone'` fills them lightly behind their lines    |
+| `iconCorners` | `'round'` | `'sharp'` gives the lines square ends and pointed corners                       |
+| `iconStroke`  | 1.3       | The width of the lines, on the 16×16 grid of an icon. Solid icons are 0.3 wider |
+
+The three work together. They are the styles of [`@soroe/icons`](../ui/icons.md#styles), which draws the icons of the
+catalog UI. As with the sizes, docs pages and your stories are not affected.
+
+Differs from Storybook: its theme has no variables for icons. These three are Soroe's own.
+
 ## Fonts
 
 The catalog UI comes with Geist and Geist Mono for Latin text, named `"Soroe Sans"` and `"Soroe Mono"`.

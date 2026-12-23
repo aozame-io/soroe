@@ -71,6 +71,34 @@ addons.setConfig({
 
 **Storybook との違い**: Storybook のテーマには、大きさの変数がありません。この 5 つは Soroe だけのものです。
 
+## アイコン {#icons}
+
+テーマで、カタログの画面のアイコンのスタイルを選べます。サイドバー、ツールバー、パネル、アドオンのツールのアイコンが変わります。
+
+```ts file=.soroe/manager.ts project=icons
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    iconStyle: 'solid',
+    iconCorners: 'sharp',
+  }),
+});
+```
+
+| 変数          | 既定      | 使われる所                                                                         |
+| ------------- | --------- | ---------------------------------------------------------------------------------- |
+| `iconStyle`   | `'line'`  | `'solid'` にするとアイコンを塗ります。`'duotone'` にすると、線の後ろを薄く塗ります |
+| `iconCorners` | `'round'` | `'sharp'` にすると、線の端が四角く、角が尖ります                                   |
+| `iconStroke`  | 1.3       | 線の太さ。アイコンの 16×16 のマスでの値です。ソリッドのアイコンは 0.3 太くなります |
+
+3 つは組み合わせられます。カタログの画面のアイコンは [`@soroe/icons`](../ui/icons.md#styles) で描いているので、スタイルもそれと同じです。大きさの変数と同じく、
+ドキュメントページとストーリーは変わりません。
+
+**Storybook との違い**: Storybook のテーマには、アイコンの変数がありません。この 3 つは Soroe だけのものです。
+
 ## フォント {#fonts}
 
 カタログの UI には英字用に Geist と Geist Mono が付いています。名前は `"Soroe Sans"` と `"Soroe Mono"` です。日本語や
@@ -177,4 +205,4 @@ addons.setConfig({
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
 ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: 2673b9e8f6ad -->
+<!-- translated from: 63f6271c7eb7 -->

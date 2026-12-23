@@ -6,7 +6,7 @@ export type Framework = (typeof FRAMEWORKS)[number];
 
 async function script(framework: Framework): Promise<string> {
   const { outputs } = await Bun.build({
-    entrypoints: [join(import.meta.dir, 'src/icons.ts')],
+    entrypoints: [join(import.meta.dir, 'src/all.ts')],
     conditions: [framework],
     external: FRAMEWORKS.flatMap((name) => [name, `${name}/*`]),
   });

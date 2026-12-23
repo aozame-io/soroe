@@ -156,6 +156,15 @@ test('a rating and the people who are not shown have their words in each languag
   ]);
 });
 
+test('a frame has its words in each language', () => {
+  expect([en.frameFailed, en.frameOpen]).toEqual(['This page did not load.', 'Open in a new tab']);
+  expect([en.frameLoad('the map'), ja.frameLoad('地図'), zhHans.frameLoad('地图')]).toEqual([
+    'Load the map',
+    '地図を読み込む',
+    '加载地图',
+  ]);
+});
+
 test('a board and a schedule have their words in each language', () => {
   expect([ja.moveTo('作業中'), ja.movedTo('牛乳', '作業中', 2, 3)]).toEqual([
     '作業中へ移動',
@@ -188,6 +197,33 @@ test('a chat has its words in each language', () => {
     'Soroeが書いています',
     'Soroe正在输入',
   ]);
+});
+
+test('recording has its words in each language', () => {
+  expect([en.record, en.recording, en.recordAgain, en.deleteRecording, en.play, en.pause]).toEqual([
+    'Record',
+    'Recording',
+    'Record again',
+    'Delete the recording',
+    'Play',
+    'Pause',
+  ]);
+  expect([en.recorded('0:12'), ja.recorded('0:12'), zhHans.recorded('0:12')]).toEqual([
+    'Recorded, 0:12',
+    '録音しました。0:12',
+    '已录音，0:12',
+  ]);
+  // Each reason says what to do next, in every language
+  for (const words of [en, ja, zhHans]) {
+    const reasons = [
+      words.micDenied,
+      words.micMissing,
+      words.micBusy,
+      words.micUnsupported,
+      words.micFailed,
+    ];
+    expect(new Set(reasons).size).toBe(5);
+  }
 });
 
 test('a music player names its repeat button by what it is now, in each language', () => {

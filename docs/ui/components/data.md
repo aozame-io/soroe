@@ -1,8 +1,9 @@
 # Data
 
-- Rows and columns: `Table`. To sort them or choose some: `DataTable`
+- Rows and columns: `Table`. To sort them, filter them or choose some: `DataTable`
 - The facts about one thing: `DataList`
 - Things inside of things: `Tree`
+- Items below each other, also when they come part by part: `List`
 - Thousands of rows: `VirtualList`
 - A table to work in as in a spreadsheet: `DataGrid`
 - An order that the user decides: `SortableList`
@@ -43,49 +44,69 @@ export default function Prices() {
 }
 ```
 
-`DataTable` takes the rows as data. It shows them in the order you give, and tells you what the user asks for. Sort them yourself, or let your server do it:
+`DataTable` takes the rows as data. Give a column a `value`, and the table sorts and filters the rows by it:
 
 ```tsx file=src/Orders.tsx live
-import { Badge, DataTable, Empty, type Column, type Sort } from '@soroe/ui/react';
+import { Badge, DataTable, Empty, type Column } from '@soroe/ui/react';
 import { useState } from 'react';
 
-type Order = { id: string; customer: string; total: number; paid: boolean };
+type Order = { id: string; customer: string; total: number; paid: boolean; day: string };
 
 const ORDERS: Order[] = [
-  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true },
-  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false },
-  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true },
+  { id: '1040', customer: 'Aoi Tanaka', total: 48, paid: true, day: '2026-12-18' },
+  { id: '1041', customer: 'Ben Okafor', total: 12, paid: false, day: '2026-12-20' },
+  { id: '1042', customer: 'Chloé Martin', total: 96, paid: true, day: '2026-12-22' },
 ];
 
 const COLUMNS: Column<Order>[] = [
-  { id: 'customer', title: 'Customer', sortable: true, cell: ({ customer }) => customer },
-  { id: 'total', title: 'Total', sortable: true, end: true, cell: ({ total }) => `$${total}` },
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    value: ({ customer }) => customer,
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    value: ({ total }) => total,
+    cell: ({ total }) => `$${total}`,
+  },
   {
     id: 'paid',
     title: 'State',
+    filter: [
+      { id: 'paid', title: 'Paid' },
+      { id: 'waiting', title: 'Waiting' },
+    ],
+    value: ({ paid }) => (paid ? 'paid' : 'waiting'),
     cell: ({ paid }) => (
       <Badge tone={paid ? 'success' : 'warning'}>{paid ? 'Paid' : 'Waiting'}</Badge>
     ),
   },
+  {
+    id: 'day',
+    title: 'Ordered',
+    sortable: true,
+    filter: 'date',
+    nowrap: true,
+    value: ({ day }) => day,
+    cell: ({ day }) => day,
+  },
 ];
 
-function sorted({ column, direction }: Sort) {
-  const turn = direction === 'ascending' ? 1 : -1;
-  return ORDERS.toSorted((a, b) =>
-    column === 'total' ? turn * (a.total - b.total) : turn * a.customer.localeCompare(b.customer),
-  );
-}
-
 export default function Orders() {
-  const [sort, setSort] = useState<Sort>({ column: 'customer', direction: 'ascending' });
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <DataTable
       label="Orders"
       columns={COLUMNS}
-      rows={sorted(sort)}
-      sort={sort}
-      onSort={setSort}
+      rows={ORDERS}
+      defaultSort={{ column: 'customer', direction: 'ascending' }}
       selected={selected}
       onSelect={setSelected}
       selectLabel={({ customer }) => `Choose the order of ${customer}`}
@@ -94,6 +115,80 @@ export default function Orders() {
   );
 }
 ```
+
+### Sorting and filtering
+
+`sortable` turns the title of a column into a button that sorts by it. `filter` puts a button beside the title that opens the filter of the column:
+
+| `filter`          | What the user gives                   | `value` of the column                    |
+| ----------------- | ------------------------------------- | ---------------------------------------- |
+| `'text'`          | Words. A row needs all of them        | A text                                   |
+| `'number'`        | A minimum, a maximum, or both         | A number                                 |
+| `'date'`          | A first day, a last day, or both      | A day as `2026-12-22`, a time may follow |
+| `'select'`        | Some of the values that the rows have | A text                                   |
+| `[{ id, title }]` | Some of the choices that you name     | The `id` of a choice                     |
+
+The table goes by these rules:
+
+- Numbers are sorted by their amount. Text is sorted in the order of the language, and `file2` comes before `file10`
+- Rows that are equal keep the order you gave them. Rows without a value come last in both directions
+- The ends of a range count: a minimum of 3 shows 3
+- A text filter does not mind capitals, full and half width, accents, or hiragana and katakana
+- A row is shown when it passes the filters of all columns. Below the table is how many rows are left, and a button that clears the filters. Screen readers hear the count and the new order
+- Choosing all rows takes the rows that are shown. What is chosen stays chosen while a filter hides it
+
+The language of the order is `locale`, else that of the provider. Japanese names in kanji are not sorted by how they are read: when that order matters, give `value` the reading in kana and show the name in `cell`.
+
+The table keeps the order and the filters that the user asks for. Start them with `defaultSort` and `defaultFilters`. To keep them yourself, for a link that can be shared or for a saved view, pass `sort` and `filters` and listen to `onSort` and `onFilter`.
+
+### When your server sorts and filters
+
+With pages or thousands of rows, the table has only some of them, and cannot sort or filter them. Leave `value` out: the table then shows `rows` as you give them, and tells you what the user asks for.
+
+```tsx file=src/ServerOrders.tsx
+import { DataTable, type Column, type Filters, type Sort } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string; total: number };
+
+const COLUMNS: Column<Order>[] = [
+  {
+    id: 'customer',
+    title: 'Customer',
+    sortable: true,
+    filter: 'text',
+    cell: ({ customer }) => customer,
+  },
+  {
+    id: 'total',
+    title: 'Total',
+    sortable: true,
+    filter: 'number',
+    end: true,
+    cell: ({ total }) => `$${total}`,
+  },
+];
+
+type Props = { load: (sort: Sort | null, filters: Filters) => Order[] };
+
+export default function ServerOrders({ load }: Props) {
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
+  return (
+    <DataTable
+      label="Orders"
+      columns={COLUMNS}
+      rows={load(sort, filters)}
+      sort={sort}
+      onSort={setSort}
+      filters={filters}
+      onFilter={setFilters}
+    />
+  );
+}
+```
+
+`sortRows` and `filterRows` are the same rules as functions, for rows that are shown by something else, such as a `DataGrid` or a list.
 
 With `onSelect`, always give the checkbox of each row a name with `selectLabel`. Rows that were chosen on another page
 stay in `selected`.
@@ -212,6 +307,81 @@ The right arrow opens a folder, the left one closes it, and letters go to the ne
 Added after 0.1.0-alpha.4: to put more in a row, such as a link or a badge, draw it with `children`. Enter on the row presses the first link or button in it. Thousands of items are fine: those in sight come first and the others right after, so the search of the browser finds them all.
 
 <!-- props: Tree TreeItem -->
+
+## A list, and items that come part by part
+
+`List` shows items of one kind below each other. Give it `onLoadMore`, and it asks for the next part when its end comes into sight:
+
+```tsx file=src/OrderList.tsx
+import { Empty, List } from '@soroe/ui/react';
+import { useState } from 'react';
+
+type Order = { id: string; customer: string };
+type Page = { orders: Order[]; next: string | undefined };
+type Props = { first: Page; load: (next: string) => Promise<Page> };
+
+export default function OrderList({ first, load }: Props) {
+  const [orders, setOrders] = useState(first.orders);
+  const [next, setNext] = useState(first.next);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function more() {
+    if (next === undefined || loading) return;
+    setLoading(true);
+    setError(undefined);
+    try {
+      const page = await load(next);
+      setOrders((now) => [...now, ...page.orders]);
+      setNext(page.next);
+    } catch {
+      setError('The orders did not load.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <List
+      label="Orders"
+      items={orders}
+      loading={loading}
+      error={error}
+      onRetry={more}
+      onLoadMore={next === undefined ? undefined : more}
+      noMore="No more orders"
+      empty={<Empty>No orders yet.</Empty>}
+    >
+      {({ customer }) => customer}
+    </List>
+  );
+}
+```
+
+`DataTable` and `VirtualList` take the same props:
+
+| Prop         | What it is for                                                              |
+| ------------ | --------------------------------------------------------------------------- |
+| `onLoadMore` | There is more. Leave it out once the last part has come                     |
+| `more`       | `'scroll'` asks at the end by itself, `'button'` shows a button to ask with |
+| `loading`    | A part is on its way: `true`, or your own words for it                      |
+| `error`      | Why a part did not come. With `onRetry` there is a button to try again      |
+| `noMore`     | What to say at the end when there is no more                                |
+
+The components go by these rules:
+
+- The items that are there stay while a part loads, and when it fails. What is loading, or what went wrong, shows at the end
+- With no items yet, `loading` shows the shape of some items, and `error` takes the place of `empty`
+- A part that comes within a moment shows no spinner in between
+- A part that does not fill the window is followed by the next one, until the window is full or there is no more
+- Screen readers hear that more is loading, and how many items came
+
+Loading by itself never lets the user reach what follows the list. When a footer or links follow, take `more="button"`: the button keeps the focus, so that the keyboard goes on from where it was.
+
+Keep the items that have come outside the component that shows them, in the state of the page or in a cache. When the user comes back from an item, the list then has its length at once, and the browser puts it where it was scrolled to.
+
+A table that has only a part of its rows cannot sort or filter them: [let your server do it](#when-your-server-sorts-and-filters), and start again from the first part when the order or a filter changes.
+
+<!-- props: List -->
 
 ## Thousands of rows
 

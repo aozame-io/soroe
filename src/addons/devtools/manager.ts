@@ -5,6 +5,7 @@ import { inspect, sliders } from '#icons/drawings';
 import {
   badge,
   button,
+  drawing,
   empty,
   log,
   logText,
@@ -35,8 +36,8 @@ import {
 } from './shared';
 import { textOptions, textSizeOf, zoomOptions } from './sizeSteps';
 
-const INSPECT_ICON = { svg: `<path d="${inspect}"/>` };
-const RENDERING_ICON = { svg: `<path d="${sliders}"/>` };
+const INSPECT_ICON = drawing(inspect);
+const RENDERING_ICON = drawing(sliders);
 
 function InspectTool(toggle: () => void): HTMLElement {
   const [globals, , storyGlobals] = useGlobals();
