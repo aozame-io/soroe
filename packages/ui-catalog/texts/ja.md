@@ -1,3 +1,28 @@
+## components-datatable--load-more-button
+
+行を少しずつ読み込む表です。ここではボタンで読み込みます。こういう表の並べ替えと絞り込みは、サーバーでします。
+
+## components-list
+
+同じ種類の項目を縦に並べます。`onLoadMore` を渡すと、少しずつ読み込みます。
+
+- 終わりで自動で読み込むか、ボタン（`more="button"`）で読み込む。フッターが続くならボタンにする
+- `loading` と `error` では、すでにある項目が残り、表示は終わりに出る
+- 続きがなくなったら `onLoadMore` を渡さない。`noMore` でそれを伝える
+- スクリーンリーダーは、読み込み中であることと、届いた数を読み上げる
+
+## components-list--infinite-scroll
+
+終わりが見えると、次の分が届きます。
+
+## components-list--load-more-button
+
+ボタンを押すと次の分が届きます。下のフッターにも届きます。
+
+## components-virtuallist--infinite-scroll
+
+リストの終わりが見えると、続きの行が届きます。
+
 ## icons
 
 `@soroe/icons` のアイコン全部です。英語の言葉で探して、押すと import の 1 行をコピーします。
@@ -211,12 +236,57 @@
 
 カードの形。カードのどこを押しても選べる。キーはラジオボタンと同じ。
 
+## components-colorgroup
+
+好きなパーツを中に置いて作る色選びです。中のパーツはどれも同じ 1 つの色を表し、どれかを動かすとほかも一緒に動きます。色相環の中に四角、円盤とつまみ、色見本と入力欄のように、どう組み合わせても使えます。
+
+- `ColorPicker` は 3 本のつまみでできた出来合いの形。見た目や選び方を変えたいときにパーツを使う
+- どの形も矢印キーで動かせて、読み上げソフトには値が読まれる
+- 正確な色が要るなら `ColorInput` も入れる。形だけでは細かく合わせにくい
+- 色見本には名前を付ける。色の見分けがつきにくい人には、色だけでは伝わらない
+
+## components-colorgroup--channels-and-formats
+
+赤・緑・青のつまみと、書き方を選べる入力欄。
+
+## components-colorgroup--compact
+
+押すとピッカーが開く小さいボタン。`ColorPopover` がグループの代わりになる。
+
+## components-colorgroup--disc-and-brightness
+
+色相と彩度を 1 枚の円盤で選び、明るさは横のつまみで選ぶ。
+
+## components-colorgroup--full
+
+全部を入れた形。面、つまみ、スポイト（使えるブラウザーだけ）、色見本。
+
+## components-colorgroup--plane-and-hue
+
+彩度と明るさを選ぶ四角と、その下に色相のつまみ。
+
+## components-colorgroup--swatches-only
+
+決まった数色から選ぶだけの形。このパーツはグループなしでも使える。
+
+## components-colorgroup--wheel-with-plane
+
+輪になった色相と、その中の四角。
+
+## components-colorgroup--wheel-with-triangle
+
+輪になった色相と、その中の三角。三角は上が色相の色、下が白と黒。
+
+## components-colorgroup--with-opacity
+
+後ろが透ける色。グループに `alpha` を付け、そのためのつまみを置く。
+
 ## components-colorpicker
 
 色相・あざやかさ・明るさ、または色の番号で、好きな色を選びます。
 
 - 決まった数色から選ぶだけなら `ListBox` か `Choices` にし、色の名前も書く
-- 平らな面をつまんで選ぶ形はキーボードと読み上げで使いにくいので作っていない
+- 色相環や、指して選ぶ四角、色見本だけ、透ける色にしたいときは、`ColorGroup` にパーツを置く
 - 選んだ色の上に文字を置くなら、読める濃さかどうかも確かめる
 
 ## components-combobox
@@ -269,11 +339,20 @@
 
 ## components-datatable
 
-並べ替えたり、行を選んだりできる表です。見るだけなら `Table`。
+並べ替え、絞り込み、行の選択ができる表です。見るだけなら `Table`。
 
-- 並べ替えは使う側かサーバーでする。`rows` は並べ終わったものを渡す
+- 列に `value` を渡すと、表がその値で並べ替えて絞り込む。`filter` を付けると、列の見出しに絞り込みが出る
+- `value` が無ければ、使う側かサーバーでする。`onSort` と `onFilter` で受け取り、`rows` は表示するとおりに渡す
 - 最初の列が行の名前になる。数の列は `end` で右にそろえる
 - ページを分けたとき、ほかのページで選んだものは選んだまま残る
+
+## components-datatable--filtered
+
+列の絞り込みは、見出しのボタンから開きます。表の下に、残った行の数が出ます。
+
+## components-datatable--sorted-by-you
+
+サーバーがするように、アプリが並べ替える例です。列に `value` はありません。
 
 ## components-datepicker
 
@@ -331,6 +410,39 @@
 - サーバーでも必ず確かめる。種類はファイルの名前から決まるだけ
 - 場所が無いなら `FileField`。そこにも落とせる
 
+## components-errorpage
+
+ページ全体、またはページの一部を出せないときの画面です。
+
+- `kind` で絵と文が決まる。文は `UiProvider` の言語で出て、`title` と中の文を書けばそちらに替わる
+- 次に何をすればよいかを書き、`actions` に出口を置く。やり直す、戻る、サインインするなど
+- 読む人のせいにしない。コードやスタックトレースは文に入れず、`code` と `details` に分ける。報告する人と調べる人のためのもの
+- クライアントの JavaScript が要らない。500 ならサーバーがそのまま送れ、オフラインならサービスワーカーが出せる
+
+## components-errorpage--drawing-alone
+
+`ErrorArt` は絵だけの部品で、自分で組むレイアウトに使います。読み上げソフトには何も伝えないので、横に文を置きます。
+
+## components-errorpage--kinds
+
+`kind` ごとの絵と文です。ツールバーで言語を変えると、ほかの言語の文を読めます。
+
+## components-errorpage--own-content
+
+いつ戻るか、誰に聞けばよいかなど、アプリだけが知っていることは自分の文で書きます。文の中にリンクを置いてもかまいません。
+
+## components-errorpage--part-of-a-page
+
+`compact` はページの一部に使います。ページのほかの所は動いているので、題の `level` はページの題より下にします。使う人の操作のあとに出るなら `alert` を付けると、出たときに読み上げられます。
+
+## components-errorpage--whole-window
+
+`fill` を付けると画面の高さいっぱいになり、文が真ん中に来ます。
+
+## components-errorpage--details
+
+`details` に技術的なメッセージを入れます。畳んだまま出るので、画面は誰にとっても同じに読めます。エラーを報告する人は開いて写せます。
+
 ## components-feedback
 
 状況を伝える部品です。
@@ -361,6 +473,57 @@
 - 必須の項目は `required` にその言葉（「必須」など）を渡す。`*` だけにしない
 - `error` は、出たときに読み上げられる。送って失敗したときは、最初に直す欄へフォーカスも移す
 - 続けて並べるときは `Stack` に入れる
+
+## components-frame
+
+自分のページの中に別のページを見せる `<iframe>` です。安全な設定で始まり、中身に合う大きさになり、ページが遅いときや届かないときはそう伝えます。
+
+- `title` は中身を読み上げソフトに伝える。必ず書く
+- `src` はアドレス、`html` は独立したページとして見せる HTML。HTML のスクリプトは動かず、外側のページに手が届かない
+- 中のページは sandbox に入る。`sandbox` に、できることを並べる
+- `fit` はフレームを中のページと同じ高さにする。`ratio` は形を保ち、`pageWidth` は広いページを小さく見せる
+- ページは画面に近づいたときに読み込まれる。`poster` があると、押されるまで読み込まない
+- `useFrameLink` と `connectParent` で、2 つのページが互いの関数を呼べる
+
+## components-frame--default
+
+HTML を独立したページとして、その高さのまま見せる。
+
+## components-frame--failed
+
+時間内（`timeout`）に届かないページはそう伝えて、もう一度試せるようにする。ここではフレームが中のページのつながるのを待っている（`awaitLink`）が、この HTML はつながらない。
+
+## components-frame--fit-height
+
+`fit` を付けると、フレームは中のページの高さに付いていく。別のオリジンのページは `@soroe/ui/frame` の `connectParent` を呼んで自分の高さを伝える。`minHeight` と `maxHeight` で範囲を決められる。
+
+## components-frame--inside
+
+上のフレームの中のページ。サイドバーには出ない。
+
+## components-frame--link
+
+2 つのページが互いの関数を呼び、答えを受け取る。外側のページの側が `useFrameLink`、中のページの側が `connectParent`。どちらの側も誰の話を聞くかと、相手に呼ばせる関数を書く。
+
+## components-frame--poster
+
+`poster` を付けると、利用者が頼むまで何も読み込まない。
+
+## components-frame--ratio
+
+`ratio` を付けると、フレームはどの幅でも形を保つ。動画や地図と同じ。
+
+## components-frame--scripts
+
+`scripts` は中のページで関数を動かす。関数はアプリで書き、引数と一緒に `frameScript` に渡して作る。ここでは HTML が空のリストで、スクリプトがそれを埋める。`html` のスクリプトは `sandbox` が許したときだけ動く。
+
+## components-frame--smaller
+
+`pageWidth` を付けると、中のページはその幅でレイアウトされ、フレームのほうが狭い所では小さく見える。
+
+## components-frame--themed
+
+`css` は中のページに CSS を入れる。`theme` は、フレームのある場所の色と大きさを `--soroe-*` のプロパティとして中のページに渡す。この HTML は自分の色を持たず、ライトとダークに付いていく。
 
 ## components-gallery
 
@@ -552,6 +715,33 @@
 
 長めの文の上の `title` と、閉じるボタンです。通知を消すのは使う側で、`onClose` の中で消します。
 
+## components-nowplaying
+
+音楽プレイヤーの大きな画面です。バーから開きます。
+
+- 何も再生していない間は、ジャケットが少し小さくなる
+- `lyrics` は歌詞を表示する。歌っている行が明るくなって中央に来る。行を押すとその時間へ移る。`parseLyrics` は `.lrc` ファイルの文字を読む
+- `backdrop` は後ろに敷く暗い色。`useCoverBackdrop` はジャケットから、文字が読める暗さの色を作る。色を渡すと、明るいアプリの中でも画面はダークテーマになる
+- 次に再生する曲が並び、押すとその曲が始まる
+- `usePlayer` は再生中の曲を端末にも伝える。ロック画面やヘッドセットのボタンで、再生、一時停止、曲の切り替えができる
+- `AlbumCard` はアルバム、プレイリスト、アーティストのカード。再生のボタンが付く
+
+## components-nowplaying--album-cards
+
+`AlbumCard` をグリッドに並べた例です。アルバム、再生中のアルバム、アーティスト向けの丸い形があります。
+
+## components-nowplaying--lyrics-alone
+
+`Lyrics` だけを、高さを決めた枠に置いた例です。行を押すと、その行が歌っている行になります。
+
+## components-nowplaying--only-the-player
+
+歌詞も次に再生する曲のリストも無いときは 1 列になります。
+
+## components-nowplaying--plain
+
+背景の色を渡さないときは、アプリの色になります。
+
 ## components-numberfield
 
 量を入れる欄です。打っても、ボタンや上下の矢印で増減してもよい。
@@ -574,6 +764,32 @@
 - 貼り付けと、パスワード管理ソフトを止めない（WCAG 3.3.8）。`autoComplete` に、今のものなら `current-password`、新しく決めるなら `new-password` を書く
 - 決まり（長さなど）は間違える前に `FormField` の `hint` で伝える
 - メールや電話に届く番号は `CodeField`。1 つの欄なので、貼り付けも自動入力もできる
+
+## components-playerbar
+
+音楽プレイヤーのバーです。アプリの下に置いたままにします。曲の並びとアプリの `<audio>` は `usePlayer` が持ち、バーはその値を表示します。
+
+- 曲が終わると、シャッフルとリピートに従って次の曲が始まる。リピートのボタンは押すごとにオフ、すべての曲、この曲の順に切り替わる
+- 前の曲のボタンは曲の頭に戻す。曲が始まって 3 秒以内なら 1 つ前の曲へ移る
+- 幅が狭いときは、曲名、再生、次の曲だけになり、上の細い線で進み具合を示す。狭い幅で使うなら `onOpen` を渡し、残りの操作がある大きな画面を開けるようにする
+- 曲がデータを待つ間は、再生ボタンの縁で輪が回る。再生できない曲にはその旨の文とやり直すボタンが出る
+- `Cover` は曲やアルバムの四角いジャケット。画像が無いときは音符を描く
+
+## components-playerbar--cannot-play
+
+ファイルを読めないときです。文はバーが持つものか、アプリが `error` に渡したものです。
+
+## components-playerbar--covers
+
+`Cover` だけを置いた例です。画像があるとき、無いとき、アーティスト向けの丸い形です。
+
+## components-playerbar--narrow
+
+スマートフォンでの形です。曲名、再生、次の曲が並びます。ジャケットと曲名を押すと大きな画面が開きます。
+
+## components-playerbar--with-track-list
+
+上に `TrackList` を置いた、アルバムのページの例です。曲を押すとバーで再生が始まります。
 
 ## components-popover
 
@@ -615,6 +831,29 @@
 ## components-rating--read-only
 
 見せるだけの評価です。半分の星も描き、値と一緒に 1 枚の絵として読み上げます。
+
+## components-recorder
+
+マイクから録音します。ボイスメッセージ、メモ、読み上げる答えなどに使います。
+
+- ボタンを押すと始まる。初めてのときは、ブラウザーがマイクを使ってよいかを尋ねる。録音している間は、音の大きさと時間が出る。止めるボタンで終わり、×のボタンで録音を捨てる
+- 録音したものは、聞く、録音し直す、消すのどれかができる
+- `onRecord` で録音がアプリに渡る。中身は `blob`、`type`、`extension`（iPhone は `m4a`、ほかの多くは `webm`）、`seconds`、`levels`。部品はどこにも送らない
+- マイクが使えなかったときは、理由と次にすることが出る
+
+このページのストーリーは本物の音を録音しません。マイクの代わりのものが音の大きさを渡します。
+
+## components-recorder--bars
+
+`Waveform` だけを使うと、音の大きさを時間の順に棒で見せられる。`progress` を渡すと、再生した所までに色が付く。棒そのものは押せないので、再生のボタンは横に置く。
+
+## components-recorder--limited
+
+`maxSeconds` を渡すとその秒数でひとりでに止まり、時間の横に上限が出る。
+
+## components-recorder--refused
+
+マイクが許可されなかったとき。理由と次にすることがアラートで出る。ほかの文にするには `errors` に渡す。
 
 ## components-schedule
 
@@ -695,6 +934,18 @@
 ## components-stat--dashboard
 
 `Card` に 1 つずつ入れて並べます。エラーが増えるのは、矢印が上を向いていても悪い変化です。
+
+## components-swipeactions
+
+操作が後ろにあるリストの行。スマホのアプリでよく見る形です。
+
+- 指で行を横へ押すと操作が出る。行の終わりのボタンでも出るので、マウス、キーボード、スクリーンリーダーではスワイプしなくてよい。Escape で行が元に戻る
+- 操作は 1 つから 3 つで、言葉を付ける。取り消せないことは、操作のあとでも `ConfirmDialog` で先に聞く
+- 行は、自分のリストの `<li>` に 1 つずつ入れる
+
+## components-swipeactions--open
+
+操作を出したままの見本。色を、自動の検査でも見る。
 
 ## components-switch
 
@@ -837,6 +1088,32 @@
 
 出たままの見本。色やはみ出しを、自動の検査でも見る。
 
+## components-tracklist
+
+アルバムやプレイリストの曲のリストです。
+
+- 曲を押すか Enter キーを押すと再生する。ポインターを乗せると、番号が再生の印に変わる
+- `current` はプレイヤーにある曲に印を付ける。`playing` を渡すと印の棒が動き、読み上げソフトには「再生中」と伝わる
+- `disabled` の曲は表示されるが押せない。まだ公開されていない曲に使う
+- `covers` は番号の代わりに小さなジャケットを出す。いろいろなアルバムの曲が並ぶプレイリストに向く
+- `loading`、`error` と `onRetry`、`empty` は、ほかのリストと同じ状態を表す
+
+## components-tracklist--covers
+
+番号の代わりに小さなジャケットを出します。
+
+## components-tracklist--empty
+
+まだ曲が入っていないプレイリストです。
+
+## components-tracklist--failed
+
+曲を取得できなかったときです。
+
+## components-tracklist--loading
+
+曲を取得している間です。線は少し待ってから出るので、すぐに返事が来たときは何も出ません。
+
 ## components-tree
 
 フォルダーのように、中に中があるものです。
@@ -960,3 +1237,65 @@ Markdown で書いた文章を Soroe UI の見た目で表示します。CommonM
 ## markdown-markdown--from-anybody
 
 訪れた人が書いたコメントの見本。`headingLevel` を付けると、コメントの `#` はページの見出しより下の見出しになります。`breaks` を付けると改行がそのまま残り、`images={false}` にすると画像はリンクだけになり、`newTab` を付けるとリンクを開いてもページが残ります。スクリプト、スクリプトを動かそうとする画像、`javascript:` へのリンクは文字になるだけです。
+
+## markdown-markdowneditor
+
+Markdown を書く欄です。プレビューは `Markdown` が描きます。
+
+- ふつうの文字の欄なので、日本語や中国語などの入力方式がほかの欄と同じに動く。元に戻す操作、スペルチェック、音声入力も同じ
+- ボタンは選んだ所の前後か行の先頭に Markdown の記号を書き、もう一度押すと記号を消す。太字、斜体、コード、リンクにはショートカットがある
+- リストの中で Enter を押すと次の項目が始まり、空の項目で Enter を押すとリストが終わる
+- ボタンの列には Tab キーで 1 回だけ止まる。ボタンの間は矢印キー、Home、End で動く
+
+## markdown-markdowneditor--preview
+
+プレビューは、あとで `Markdown` が表示するのと同じ見た目で文章を出します。`viewer` には、表示する場所と同じ props を渡します。プレビューを開いている間は欄が隠れ、入力した文章は残ります。
+
+## markdown-markdowneditor--in-a-form
+
+`FormField` の中に置いた見本。`FormField` がラベル、ヒント、エラーの文を付けます。`name` を付けると、文章がフォームと一緒に送られます。
+
+## pdf-pdfviewer
+
+PDF をページの中に、アプリの見た目で表示します。ページをスクロールし、めくり、拡大でき、文字を選んでコピーできます。ファイルを保存するボタンも付けられます。
+
+- `@soroe/ui` とは別のパッケージ `@soroe/pdf` に入っている。ファイルを読むのは pdf.js で、アプリが `pdfjs-dist` を一緒にインストールする。pdf.js は最初のビューアーが現れたときに読み込まれる
+- `label` に何のファイルかを書く。ページの文字は本物の文字なので、読み上げソフトが読む
+- 高さは `className` で決める。描くのは見えているページだけなので、長いファイルも短いファイルと同じくらい軽い
+- PDF の中のスクリプトは決して動かない。フォームにも入力できない
+
+## pdf-pdfviewer--download
+
+`download` を付けると、ファイルを保存するボタンが出ます。文字列を渡すと、保存するファイルの名前になります。
+
+## pdf-pdfviewer--whole-page
+
+`zoom="page"` にすると、1 ページ全体が一度に見えます。数を渡すと倍率になり、1 が 100% です。
+
+## pdf-pdfviewer--japanese
+
+フォントを埋め込んでいない日本語のファイルです。pdf.js の `cmaps/` が要るので、`assets` でその場所を渡しています。文字は読者の端末にある日本語のフォントで描きます。
+
+## pdf-pdfviewer--long-file
+
+500 ページのファイルです。ページ番号を入れると、どのページにもすぐに移動できます。
+
+## pdf-pdfviewer--thumbnails
+
+バーの最初のボタンを押すと、ページの小さな絵が並んだ列が出ます。`thumbnails="open"` なら列は最初から出ています。絵を押すとそのページへ移動し、矢印キーで列の中を移動できます。
+
+## pdf-pdfviewer--search
+
+虫めがねのボタンか、ビューアーの中での Ctrl+F と ⌘F で、ファイル全体を検索します。描いていないページも検索します。Enter で次の場所へ、Shift+Enter で前の場所へ進みます。
+
+## pdf-pdfviewer--links
+
+ファイルの中のリンクは使えます。ファイルの中のページへのリンクはそのページへ移動し、Web のアドレスとメールのアドレスへのリンクは別のタブで開きます。ほかの種類のアドレスと、リンクが実行するものは外します。`links={false}` ですべてのリンクを外せます。
+
+## pdf-pdfviewer--loading
+
+ファイルが届くまでの表示です。最初の 0.3 秒は何も出しません。すぐに届くファイルで表示が一瞬だけ出るのを避けるためです。
+
+## pdf-pdfviewer--failure
+
+PDF ではないファイルです。「もう一度試す」ボタンが出ます。

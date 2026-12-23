@@ -16,6 +16,7 @@
 - `DateField`、`TimeField`、`TimeSelect`、`MonthSelect`、`DatePicker`、`DateRangePicker`、`Calendar`、`RangeCalendar`: [日付と時刻](./dates.md)
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
+- `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
 
 ## 選ぶ {#choose-something}
 
@@ -23,12 +24,14 @@
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`: 少しのものを、全部見せて選ぶ
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`: 一覧やツリーから選ぶ
-- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`: 値を選ぶ
+- `Slider`、`RangeSlider`、`Rating`: 値を選ぶ
+- `ColorPicker`、`ColorGroup` と `ColorWheel`、`ColorPlane`、`ColorDisc`、`ColorTriangle`、`ColorSlider`、`ColorSwatches`、`ColorInput`、`ColorSample`、`ColorEyeDropper`、`ColorPopover`: [色](./colors.md)
 
 ## 知らせる {#tell-the-user-something}
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
+- `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
 
@@ -51,9 +54,11 @@
 ## ページを組み立てる {#arrange-the-page}
 
 - `AppLayout`、`Splitter`、`Stack`、`Grid`、`Card`、`AspectRatio`、`Heading`、`Separator`、`Muted`、`VisuallyHidden`: [レイアウト](./layout.md)
+- `Frame`、`useFrameLink`、`connectParent`: [フレーム](./frames.md)
 
 ## 再生する {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
+- `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: 6ecb151ab88a -->
+<!-- translated from: c42769921c55 -->

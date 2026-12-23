@@ -78,6 +78,7 @@ export { Toasts } from './lib/toasts';
 export { useToast, type ShowToast, type ToastOptions } from './lib/useToast';
 export { Card, type CardProps } from './lib/card';
 export { FormField, type FormControl, type FormFieldProps } from './lib/formField';
+export { ErrorArt, ErrorPage, type ErrorKind, type ErrorPageProps } from './lib/errorPage';
 export { Heading, type HeadingProps } from './lib/heading';
 export { Menu, type MenuProps } from './lib/menuButton';
 export { Notice, NoticeArea, type NoticeProps, type NoticeTone } from './lib/notice';
@@ -118,6 +119,16 @@ export {
 export { MediaSeek, type MediaSeekProps } from './lib/mediaSeek';
 export { formatTime } from './lib/mediaTime';
 export { MediaVolume, type MediaVolumeProps } from './lib/mediaVolume';
+export { Cover, type CoverProps } from './lib/cover';
+export { usePlayer, type Player, type PlayerOptions } from './lib/player';
+export { PlayerBar, type PlayerBarProps } from './lib/playerBar';
+export type { Repeat, Track } from './lib/playQueue';
+export { TrackList, type TrackListProps } from './lib/trackList';
+export { AlbumCard, type AlbumCardProps } from './lib/albumCard';
+export { useCoverBackdrop } from './lib/coverBackdrop';
+export { lineAt, parseLyrics, type LyricLine } from './lib/lyrics';
+export { Lyrics, type LyricsProps } from './lib/lyricsView';
+export { NowPlaying, type NowPlayingProps } from './lib/nowPlaying';
 export {
   Breadcrumbs,
   NavList,
@@ -131,17 +142,7 @@ export {
 export { Pagination, type PaginationProps } from './lib/pagination';
 export { ChoiceCard, type ChoiceCardProps } from './lib/choiceCard';
 export { InlineEdit, type InlineEditProps } from './lib/inlineEdit';
-export { Image, type ImageProps, type ImageSource } from './lib/image';
-export { Gallery, type GalleryPicture, type GalleryProps } from './lib/gallery';
-export { Carousel, type CarouselProps } from './lib/carousel';
-export {
-  useMiniWindow,
-  type MiniWindowContent,
-  type MiniWindowCorner,
-  type MiniWindowState,
-} from './lib/miniWindow';
-export { MiniWindowHost, type MiniWindowHostProps } from './lib/miniWindowHost';
-export { MiniWindowSlot, type MiniWindowSlotProps } from './lib/miniWindowSlot';
+export * from './lib/indexMedia';
 export {
   Chat,
   ChatMessage,
@@ -158,6 +159,9 @@ export {
   type ChatAttachmentProps,
   type ChatInputProps,
 } from './lib/chatInput';
+export { Recorder, Waveform, type RecorderProps, type WaveformProps } from './lib/recorder';
+export { useRecorder, type RecorderOptions, type RecorderState } from './lib/useRecorder';
+export { type Capture, type CaptureOptions, type MicError, type Recording } from './lib/recording';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
 export {
@@ -215,10 +219,46 @@ export {
   type DatePickerProps,
   type DateRangePickerProps,
 } from './lib/datePicker';
-export { DataTable, type Column, type DataTableProps, type Sort } from './lib/dataTable';
+export { DataTable, type Column, type DataTableProps } from './lib/dataTable';
+export { List, type ListProps } from './lib/list';
+export {
+  filterRows,
+  sortRows,
+  type CellValue,
+  type Filter,
+  type Filters,
+  type Sort,
+} from './lib/tableRows';
+export type { FilterOption } from './lib/tableFilter';
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
 export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
+export {
+  ColorGroup,
+  ColorSample,
+  ColorSlider,
+  type ColorChannel,
+  type ColorGroupProps,
+  type ColorSampleProps,
+  type ColorSliderProps,
+} from './lib/colorParts';
+export {
+  ColorDisc,
+  ColorPlane,
+  ColorTriangle,
+  ColorWheel,
+  type ColorShapeProps,
+  type ColorWheelProps,
+} from './lib/colorSurface';
+export { ColorSwatches, type ColorSwatch, type ColorSwatchesProps } from './lib/colorSwatches';
+export {
+  ColorEyeDropper,
+  ColorInput,
+  type ColorEyeDropperProps,
+  type ColorInputProps,
+} from './lib/colorInput';
+export { ColorPopover, type ColorPopoverProps } from './lib/colorPopover';
+export { formatColor, parseColor, type ColorFormat } from './lib/colorSpaces';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export { Board, type BoardColumn, type BoardProps } from './lib/board';
@@ -235,3 +275,26 @@ export { Rating, type RatingProps } from './lib/rating';
 export { RelativeTime, type RelativeTimeProps } from './lib/relativeTime';
 export { Stat, type StatProps, type StatTrend } from './lib/stat';
 export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from './lib/timeline';
+export { Frame, type FrameProps } from './lib/frame';
+export type { FrameSandbox } from './lib/frameParts';
+export { useFrameLink } from './lib/useFrameLink';
+export {
+  connectFrame,
+  connectParent,
+  frameLink,
+  frameScript,
+  isFrameError,
+  type FrameCalls,
+  type FrameError,
+  type FrameErrorCode,
+  type FrameLink,
+  type FrameLinkEvents,
+  type FrameLinkOptions,
+  type FrameMethods,
+  type FrameRemote,
+  type FrameScript,
+  type FrameTakes,
+  type ParentLink,
+  type ParentLinkOptions,
+} from './lib/frameChannel';
+export { SwipeActions, type SwipeAction, type SwipeActionsProps } from './lib/swipeActions';

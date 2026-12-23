@@ -1,0 +1,19 @@
+.row {
+  display: flex;
+  flex: 1 1 0;
+  gap: var(--soroe-space-xs);
+  align-items: center;
+  min-width: 0;
+}
+
+.row .format {
+  flex: none;
+  width: auto;
+}
+
+.row .text {
+  flex: 1;
+  width: auto;
+  min-width: 6em;
+  font-family: var(--soroe-font-mono);
+}

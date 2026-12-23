@@ -1,9 +1,16 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { errorsZhHans } from './wordsErrors';
+import { zhHansMedia } from './wordsMedia';
+import { zhHansMusic } from './wordsMusic';
+import { zhHansVoice } from './wordsVoice';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansVoice,
+  ...zhHansMusic,
+  ...zhHansMedia,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
@@ -26,6 +33,12 @@ export const zhHans: Words = {
   saturation: '饱和度',
   brightness: '亮度',
   colorCode: '颜色代码',
+  opacity: '不透明度',
+  red: '红',
+  green: '绿',
+  blue: '蓝',
+  colorFormat: '格式',
+  pickFromScreen: '从屏幕取色',
   close: '关闭',
   menu: '菜单',
   skipToContent: '跳到正文',
@@ -54,6 +67,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  errors: errorsZhHans,
+  details: '详情',
   seek: '播放位置',
   timeOf: (time, total) => `${time}，共 ${total}`,
   play: '播放',
@@ -65,17 +80,15 @@ export const zhHans: Words = {
   enlarge: '放大',
   picture: '图片',
   retry: '重试',
-  previous: '上一个',
-  next: '下一个',
-  carousel: '轮播',
-  slide: '幻灯片',
-  goToSlide: (place) => `第 ${String(place)} 张`,
-  stopSlides: '停止自动切换',
-  startSlides: '开始自动切换',
-  backToPlace: '回到原处',
-  moveCorner: '移到另一个角',
-  larger: '变大',
-  smaller: '变小',
-  goTo: (title) => `转到${title}`,
-  inSmallWindow: (title) => `${title}在小窗口中`,
+  filterBy: (column) => `按${column}筛选`,
+  filteredBy: (column) => `已按${column}筛选`,
+  clearFilters: '清除筛选',
+  minimum: '最小值',
+  maximum: '最大值',
+  sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
+  loading: '正在加载',
+  loadMore: '加载更多',
+  frameFailed: '页面未能加载。',
+  frameOpen: '在新标签页中打开',
+  frameLoad: (title) => `加载${title}`,
 };

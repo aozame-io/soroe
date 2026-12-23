@@ -1,5 +1,5 @@
 /** The Chinese of the texts in the Markdown stories (./wordsZh.ts has the others). */
-import { COMMENT, GUIDE, TABLE } from './markdownTexts';
+import { COMMENT, GUIDE, NOTE, TABLE } from './markdownTexts';
 
 export const zhMarkdown = {
   [GUIDE]: `# 泡茶
@@ -48,4 +48,13 @@ sleep 180 && echo "茶泡好了"
 
 [点击这里](javascript:alert('hello'))看看我的意思。
 ![我的杯子的照片](https://example.com/cup.jpg)`,
+  [NOTE]: `开会用的茶
+
+- 订购**绿茶**
+- 问问谁要加*牛奶*
+- 把杯子洗干净`,
+  Note: '备注',
+  Comment: '评论',
+  'Markdown works here.': '这里可以写 Markdown。',
+  'Write a comment first.': '请先写评论。',
 };

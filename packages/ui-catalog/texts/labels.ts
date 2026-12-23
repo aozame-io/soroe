@@ -22,6 +22,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '見た目を変える',
     Components: '部品',
     Charts: 'チャート',
+    PDF: 'PDF',
   },
   zh: {
     Welcome: '欢迎',
@@ -36,6 +37,7 @@ export const TITLES: Readonly<Record<string, Words>> = {
     'Change the look': '改变外观',
     Components: '组件',
     Charts: '图表',
+    PDF: 'PDF',
   },
 };
 
