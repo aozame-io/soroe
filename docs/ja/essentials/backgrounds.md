@@ -1,9 +1,9 @@
 # Backgrounds
 
 ツールバーの Backgrounds ツールはストーリーの背景色を変えます。位置の揃いを確かめるためのグリッドも出せます。設定の形は
-Storybook 9 と同じです。ドキュメントページでは、それぞれのストーリーの後ろに付きます。
+Storybook 9 と同じです。ドキュメントページでは、それぞれのストーリーの背景に適用されます。
 
-変わるのは色だけです。コンポーネントにダークモードがあるなら、[テーマ](./themes.md)か[ダークモードのアドオン](../addons/bundled/dark-mode.md)を使ってください。自分の
+変わるのは背景の色だけです。コンポーネントにダークモードがあるなら、[テーマ](./themes.md)か[ダークモードのアドオン](../addons/bundled/dark-mode.md)を使ってください。自分の
 `options` が無いときは、明るい灰色と濃い灰色から選べます。
 
 ## 選択肢 {#options}
@@ -31,7 +31,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-選択中の背景は、`backgrounds` という globals の値 `{ value: '<id>', grid: boolean }` です。URL に残ります
+選択中の背景は、globals の `backgrounds` に `{ value: '<id>', grid: boolean }` の形で入り、URL にも残ります
 （`globals=backgrounds.value:dark`）。
 
 ## ストーリーごとの設定 {#per-story}
@@ -61,6 +61,6 @@ export const NoBackgroundTool: Story = {
 | `backgrounds.options`       | `{ [id]: { name, value } }`                 |
 | `backgrounds.grid.cellSize` | グリッドのマスの大きさ（ピクセル、既定 20） |
 | `backgrounds.grid.disable`  | グリッドの切り替えを消す                    |
-| `backgrounds.disable`       | 対象のストーリーでツールを消す              |
+| `backgrounds.disable`       | そのストーリーでツールを消す                |
 
 <!-- translated from: 11ea56cceb9b -->

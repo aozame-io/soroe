@@ -35,15 +35,15 @@ export default preview;
 適用されるモードは、ユーザーがボタンか設定ページで選んだもの、`current`、OS の設定（変わったらそれに従う）の順で決まります。
 選択は `localStorage` に保存されます。
 
-ドキュメントページも UI のモードに従います。`stylePreview` か `useDarkMode()` を使うストーリーの後ろのページも、スタイルで色を付けて
-いなければ同じです。
+ドキュメントページも UI のモードに従います。`stylePreview` か `useDarkMode()` を使うストーリーでは、スタイルで背景色を付けて
+いなければ、ストーリーの後ろのページも UI のモードに従います。
 
 ストーリーは UI のモードに従います。ストーリーだけ別のモードにするには、設定ページの**コンポーネントのライト / ダーク**で
 選びます（0.1.0-alpha.3 より後に追加）。
 
 | `parameters.darkMode`     | 働き                                                                                        |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
-| `current`                 | 初回訪問時のモード。`'light'` か `'dark'`                                                   |
+| `current`                 | 初めて開いたときのモード。`'light'` か `'dark'`                                             |
 | `dark`、`light`           | UI のダーク／ライトテーマに上書きで重ねるテーマ変数（[テーマ](../../configure/theming.md)） |
 | `darkClass`、`lightClass` | 各モードのクラス名（文字列かリスト）。既定は `dark` / `light`                               |
 | `classTarget`             | UI とキャンバスでクラスを付ける要素のセレクター。既定は `body`                              |
@@ -76,7 +76,7 @@ export function ThemeWrapper({ children }: { children: ReactNode }) {
 ```
 
 アドオンは、ストーリーのモードを適用するたびにチャンネルへ `DARK_MODE`（ダークなら `true`）を送ります。ストーリーが
-`UPDATE_DARK_MODE` を送ると切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も、
+`UPDATE_DARK_MODE` を送ると、モードが切り替わります（`'light'`、`'dark'`、または何も渡さなければ反転）。どちらの名前も
 `DARK_MODE_EVENT_NAME` と `UPDATE_DARK_MODE_EVENT_NAME` としてエクスポートされています。
 
 <!-- translated from: abc6bd27fb9d -->

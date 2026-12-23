@@ -3,38 +3,37 @@
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
 書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
 0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」と
-「0.1.0-alpha.3 より後に追加」の節には、`@alpha` で入れるプレリリースの 0.1.0-alpha.4 以降が必要です。普通に入れると 0.0.3 になります:
+「0.1.0-alpha.3 より後に追加」の節には、`@alpha` で入れるプレリリースの 0.1.0-alpha.4 以降が必要です。普通に入れると 0.0.3 になります。
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
 bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
 ```
 
-お使いのバージョンと、npm にあるバージョンを確かめるには:
+使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
 
 ```sh
 bunx soroe --version
 npm view @soroe/soroe dist-tags
 ```
 
-リリース済みのバージョンのドキュメントはそのタグで読めます: [0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。
+リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
 ## 0.1.0-alpha.4 より後 {#after-010-alpha4}
 
-まだ npm にはありません:
+次の変更は、まだ npm にはありません。
 
 - [プルリクエストで変わったストーリーを並べたページ](./sharing/compare.md#the-stories-that-changed)。`soroe build --review <ref>` で、
   ビルドしたカタログに付きます
-
-- ビューポートで端末を選んでいる間は、サイズが変わらない。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選ぶ
-- [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときに、
+- ビューポートで端末を選んでいる間は、サイズが変わりません。[変えたいとき](./essentials/viewport.md#any-size)は**自由なサイズ**を選びます
+- [見ている人の言語でコンポーネントを表示する](./configure/features-and-behavior.md#language)。初めて開いたときの言語を、
   `componentLocale: 'browser'` で合わせます
 - 横にスクロールしない[ツールバー](./get-started/browse-stories.md#toolbar)。入りきらないツールは 1 つのボタンの中に入り、
   ライトとダークは 1 回押すだけで切り替わります。ドキュメントのページにも、ストーリーと同じツールバーが出ます
-- [Baseline の確認](./writing-tests/baseline.md): まだ多くのブラウザーでは使えない HTML と CSS の機能を、
-  パネルに並べる
-- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せる](./addons/writing-presets.md#adding-manifests)
+- [Baseline の確認](./writing-tests/baseline.md)。まだ多くのブラウザーでは使えない HTML と CSS の機能を、
+  パネルに並べます
+- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せます](./addons/writing-presets.md#adding-manifests)
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
 - [ドキュメントページ](./writing-docs/autodocs.md)が、カタログ UI のライト / ダークに合わせて変わります。UI に合わせるストーリーの後ろの
@@ -47,7 +46,7 @@ npm view @soroe/soroe dist-tags
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
-0.0.3 から増えたもの:
+0.0.3 から次のものが増えました。
 
 - [ドキュメントと説明の中の検索](./get-started/browse-stories.md#search-in-docs-and-descriptions)。サイドバーの検索で、MDX や
   Markdown の文章、コンポーネント、プロパティ、タグも見つかり、クリックするとその場所が開きます
@@ -72,7 +71,7 @@ npm view @soroe/soroe dist-tags
 - 設定ページで、[コンポーネントの言語とライト / ダーク](./configure/features-and-behavior.md#theme)を、カタログの UI とは別に選べます
 - カタログの表示とビルドが速くなり、ストーリーが数千あっても検索が軽くなりました
 
-直したもの:
+次の不具合を直しました。
 
 - 終わらないストーリーがあっても、`soroe test` が残りのストーリーを最後まで実行する
 
@@ -81,13 +80,13 @@ npm view @soroe/soroe dist-tags
 プレリリースの [0.1.0-alpha.1](#010-alpha1)、[0.1.0-alpha.2](#010-alpha2)、[0.1.0-alpha.3](#010-alpha3) で増えたもの
 （下の一覧）が、すべて既定のバージョンに入りました。
 
-0.1.0-alpha.3 から直したもの:
+0.1.0-alpha.3 から次の不具合を直しました。
 
 - `tsconfig.json` の `jsx` が `react` のプロジェクトや、`jsxFactory` を使うプロジェクトでも、ストーリーが描画される
 
 ## 0.1.0-alpha.3 {#010-alpha3}
 
-0.1.0-alpha.2 から変わったもの:
+0.1.0-alpha.2 から次のように変わりました。
 
 ### カタログの画面 {#the-catalogs-ui}
 
@@ -108,7 +107,7 @@ npm view @soroe/soroe dist-tags
 
 ## 0.1.0-alpha.2 {#010-alpha2}
 
-0.1.0-alpha.1 から増えたもの:
+0.1.0-alpha.1 から次のものが増えました。
 
 - サイドバーの[テストウィジェット](./writing-tests/index.md#the-testing-widget)。すべてのストーリーのテストも 1 つの行だけのテストも
   実行でき、ウォッチモードとカバレッジにも対応する
@@ -130,7 +129,7 @@ npm view @soroe/soroe dist-tags
 
 ## 0.1.0-alpha.1 {#010-alpha1}
 
-0.0.2 から増えたもの:
+0.0.2 から次のものが増えました。
 
 ### カタログ {#in-the-catalog}
 

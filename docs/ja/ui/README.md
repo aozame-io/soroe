@@ -3,7 +3,7 @@
 このドキュメントは Web サイトでも読めます: <https://aozame-io.github.io/soroe/ja/ui/>。
 [英語](../../ui/README.md)と[簡体字中国語](../../zh/ui/README.md)でも読めます。
 
-Soroe UI は、React、Preact、hono/jsx で使う部品のセットです。アイコンは `@soroe/icons` にあります。
+Soroe UI は React、Preact、hono/jsx で使う部品のセットです。アイコンは `@soroe/icons` にあります。
 まずは[概要](./index.md)をどうぞ。コンポーネントカタログの [Soroe](../README.md) が無くても使えるので、ガイドも分けています。
 
 ## はじめに

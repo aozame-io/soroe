@@ -265,7 +265,7 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     '項目が押されたか、その上で Enter か Space が押されました。',
   'The id of the chosen item.': '選んだ項目の id。',
   'What is in it. An empty list is a folder with nothing in it.':
-    '中に入っているもの。空の配列は、何も入っていないフォルダーです。',
+    '中に入っているもの。空の配列は、何も入っていないフォルダです。',
   'The height of each item, in pixels. All of them have the same.':
     '項目の高さ（ピクセル）。どれも同じです。',
   'The height of the part that shows, in pixels.': '見えている部分の高さ（ピクセル）。',

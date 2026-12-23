@@ -1,6 +1,6 @@
 # Storybook から移行する
 
-Soroe は Component Story Format のファイルを読み、Storybook と同じストーリーの id を使い、同じ API を自分のモジュール名で
+Soroe は Component Story Format のファイルを読み、Storybook と同じストーリーの id を使い、同じ API を Soroe のモジュール名で
 提供します。Storybook のプロジェクトを移す作業のほとんどは、2 つの設定ファイルの移動とインポートの書き換えです。
 
 ## 1. インストールし、ストーリーはそのまま使う {#1-install-and-keep-your-stories-where-they-are}
@@ -19,7 +19,7 @@ export default defineConfig({
 });
 ```
 
-`stories` は、先頭の `../` を外してそのまま写します（パスは `.storybook` ではなくプロジェクトのルートからの相対です）。
+`stories` は、先頭の `../` を外してそのまま写します（パスは `.storybook` からではなく、プロジェクトのルートからの相対パスです）。
 `@(ts|tsx)`、`!(*.internal)`、`{ directory, files, titlePrefix }` の項目は Storybook と同じように動き、MDX ファイルは `stories` に
 残しても `docs` に移しても構いません。メタフレームワークでは、`renderer` を設定する代わりにプリセットをスプレッドします
 （[フレームワーク](./get-started/frameworks/index.md)）。
@@ -59,15 +59,15 @@ export default defineConfig({
 | `storybook-addon-rtl`                                                         | `@soroe/soroe/addons/rtl`                                                    |
 | `msw-storybook-addon`、`msw-storybook-addon/csf3`                             | `@soroe/soroe/addons/msw`、`@soroe/soroe/addons/msw/csf3`                    |
 
-`from '@storybook/react'` と `from 'storybook/test'` を検索して置き換えれば、ほとんどのファイルは済みます。
+`from '@storybook/react'` と `from 'storybook/test'` を検索して置き換えれば、ほとんどのファイルの書き換えは終わります。
 
 `eslint-plugin-storybook` を使っているなら、[`@soroe/eslint-plugin`](./configure/integration/eslint-plugin.md) に替えてください。
-同じルールが `@soroe/` の下にあります。`no-renderer-packages` ルールは、残っている `@storybook/<renderer>` のインポートを
+同じルールが `@soroe/` の下にあります。`no-renderer-packages` ルールは残っている `@storybook/<renderer>` のインポートを
 見つけます。
 
 ## 4. アドオン {#4-addons}
 
-`addons` のリストはそのままで構いません。下の名前は、パッケージを入れなくても認識します
+`addons` のリストはそのままで構いません。次の表の名前はパッケージを入れなくても認識します
 （[Storybook のアドオン名](./addons/index.md#storybook-addon-names)）。
 
 | Storybook のアドオン                                                                                 | Soroe                                                                                                                                                                       |
@@ -86,10 +86,10 @@ export default defineConfig({
 ## 5. 違いを確かめる {#5-check-the-differences}
 
 - **props の型は Soroe 独自の [docgen](./writing-docs/autodocs.md#docgen) が読みます**。TypeScript の型検査は使わないので、
-  ジェネリクスと条件型は名前で表示し、パッケージから受け継いだ props は省きます。必要なら `argTypes` に書いてください。
+  ジェネリクスと条件型は名前で表示し、パッケージから受け継いだ props は省きます。それらの説明が必要なら `argTypes` に書いてください。
 - `title`、`tags`、`name`、`id`、`includeStories` / `excludeStories` はリテラルで書く必要があります。ストーリーファイルを
   実行せずにインデックスするためです。
-- カタログの UI は、Storybook の既定のテーマと同じく、OS のライト／ダークの設定に従います。
+- カタログの UI は Storybook の既定のテーマと同じく、OS のライト／ダークの設定に従います。
 - Storybook 9 以降と同じく、ストーリーでは `@soroe/soroe/test` の `fn` を使い、play 関数では必ず `await expect(...)` と
   書いてください。
 
@@ -97,8 +97,8 @@ export default defineConfig({
 
 ## 6. 両方を並べて使う {#6-run-both-side-by-side}
 
-Storybook との互換を保つためにストーリーで変えるのは、インポートのパスだけです。移行の間は同じファイルを両方のツールで
-使い続けられます。型だけのインポート（`import type { Meta } from '@storybook/react-vite'`）はそのままで動き、互換プラグインが、
+Storybook との互換を保ったままストーリーで変えるのは、インポートのパスだけです。移行の間は、同じファイルを両方のツールで
+使い続けられます。型だけのインポート（`import type { Meta } from '@storybook/react-vite'`）はそのままで構いません。互換プラグインが、
 `storybook/test` や `storybook/preview-api` などの Storybook のモジュールを Soroe のものに対応付けます。
 
 ```toml file=bunfig.toml
@@ -106,11 +106,11 @@ Storybook との互換を保つためにストーリーで変えるのは、イ�
 plugins = ["@soroe/soroe/storybook-compat"]
 ```
 
-React が入っていれば、このプラグインによって、ドキュメントページで自分の React の doc blocks、`useOf`、
+React が入っていれば、このプラグインにより、ドキュメントページで自分の React の doc blocks、`useOf`、
 `parameters.docs.page` / `container` / `components` も使えます
 （[Doc blocks](./writing-docs/doc-blocks.md#your-own-blocks-in-react)）。
 
-`viteFinal` / `webpackFinal` のエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか、tsconfig.json の
-`paths` にします。
+`viteFinal` / `webpackFinal` に書いていたエイリアス（`resolve.alias`）は、同じリストに足す小さな Bun プラグインか tsconfig.json の
+`paths` に書き換えます。
 
 <!-- translated from: e7f3df79f8f2 -->

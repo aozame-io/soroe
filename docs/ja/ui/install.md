@@ -6,9 +6,9 @@ Soroe UI はプレリリースなので、`alpha` を付けて入れます。
 bun add @soroe/ui@alpha
 ```
 
-npm、pnpm、Yarn でも入ります。例: `npm install @soroe/ui@alpha`
+npm、pnpm、Yarn でも入ります（例: `npm install @soroe/ui@alpha`）。
 
-入口はフレームワークごとに分かれています。使うものからだけ読み込んでください。
+読み込み元はフレームワークごとに分かれています。使うフレームワークのものだけを読み込んでください。
 
 - `@soroe/ui/react`: React 19 以上
 - `@soroe/ui/preact`: Preact 11 以上
@@ -33,9 +33,9 @@ createRoot(document.querySelector('#root')!).render(
 ```
 
 アプリの[言語と国](./languages.md)と[テーマ](./theming.md#light-and-dark)も、ここに渡します。渡さなければ、部品の言葉は英語で、
-テーマはライトです。
+テーマはライトになります。
 
-スタイルは部品と一緒に入ります。バンドラーが足すのは、使っている部品の分だけです。Hono がサーバーでページを描くときは、
+スタイルは部品と一緒に入り、バンドラーが足すのは使っている部品の分だけです。Hono がサーバーでページを描くときは、
 `UiProvider` がスタイルをページに書きます。
 
 <!-- props: UiProvider -->
@@ -51,7 +51,7 @@ body {
 }
 ```
 
-部品のスタイルは、カスケードレイヤー `soroe` に入っています。レイヤーの外の CSS は、セレクターが何であってもこれに勝ちます。変えるために
+部品のスタイルはカスケードレイヤー `soroe` に入っています。レイヤーの外の CSS は、セレクターが何であってもこれより優先されます。変えるために
 `!important` を付ける必要はありません。
 
 ## React {#react}
@@ -78,8 +78,8 @@ export default function Hello() {
 ### Next.js とサーバーコンポーネント {#nextjs-and-server-components}
 
 React の部品には `'use client'` が付いているので、サーバーコンポーネントから部品をそのまま描けます。ただし、関数はサーバー
-コンポーネントからクライアントコンポーネントに渡せません。`onClick` も、`FormField` と `Tooltip` が子として受け取る関数も同じです。こうした
-ものは、`'use client'` で始まる自分のファイルに置いてください。
+コンポーネントからクライアントコンポーネントに渡せません。`onClick` も、`FormField` と `Tooltip` が子として受け取る関数も同じです。こうした関数を渡す
+部品は、`'use client'` で始まる自分のファイルに置いてください。
 
 `UiProvider` は、ルートレイアウトの `app/layout.tsx` に置きます。
 
@@ -101,7 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## Preact {#preact}
 
-部品も props も同じで、入口だけが違います。
+部品も props も同じで、読み込み元だけが違います。
 
 ```tsx nocheck
 import { Button, Notice, Stack } from '@soroe/ui/preact';
@@ -162,20 +162,20 @@ app.get('/', (c) =>
 export default app;
 ```
 
-Content-Security-Policy を厳しくしているなら、`style-src` の nonce を渡します。例: `<UiProvider nonce={nonce}>`
+Content-Security-Policy を厳しくしているなら、`style-src` の nonce を渡します（例: `<UiProvider nonce={nonce}>`）。
 
-このページにはクライアントの JavaScript がありませんが、ダイアログは開いて閉じます。ブラウザーの機能だからです。`Disclosure`、
+このページにはクライアントの JavaScript がありませんが、ダイアログは開閉できます。ブラウザーの機能だからです。`Disclosure`、
 `Accordion`、リンク、ふつうの入力欄も同じです。`ComboBox` や `Calendar` のように状態を持つ部品は、ブラウザーで `hono/jsx/dom` が要ります。
 
 ほかのフレームワークと違うことが 2 つあります。
 
 - hono/jsx の `hydrateRoot` は、サーバーが送ったものを描き直します。それより前に開いたダイアログや、打った文字は消えます。動きの
   ある所は小さく分けて、それぞれを 1 つのルートにしてください
-- サーバーは、`Select` の `value` を HTML に書きません。代わりに `<option>` に `selected` を付けてください
+- サーバーは `Select` の `value` を HTML に書きません。代わりに `<option>` に `selected` を付けてください
 
 ## バンドラーを通らないページ {#pages-without-a-bundler}
 
-React や Preact をサーバーだけで描き、ブラウザー向けのバンドラーを使わないページには、スタイルを運ぶものがありません。そこでは、全部を 1 つに
+React や Preact をサーバーだけで描き、ブラウザー向けのバンドラーを使わないページには、スタイルを読み込む仕組みがありません。そうしたページでは、全部を 1 つに
 まとめた `@soroe/ui/styles.css` をリンクします。ほかのページではリンクしないでください。スタイルが二重に読み込まれます。
 
 ## ブラウザー {#browsers}
@@ -187,13 +187,13 @@ React や Preact をサーバーだけで描き、ブラウザー向けのバン
 - Firefox 144（2025 年 10 月）
 - Safari 26.2（2025 年 12 月）
 
-もっと古いブラウザーでは、invoker commands のポリフィルをアプリより先に読み込むか、`showModal()` で自分で開いてください。
+これより古いブラウザーでは、invoker commands のポリフィルをアプリより先に読み込むか、`showModal()` で自分で開いてください。
 
-自動の試験は Chrome だけで回しています。
+自動テストは Chrome だけで実行しています。
 
 ## 動いているか確かめる {#check-that-it-works}
 
 `Button` を 1 つ描いてみてください。ブラウザーの素のボタンに見えるなら、スタイルが入っていません。Hono なら `UiProvider` があるか、
-ほかなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
+ほかのフレームワークなら、パッケージが読み込む CSS をバンドラーが扱えるかを見てください。ダークテーマでページが白いままなら、`body` の指定がありません。
 
 <!-- translated from: 9bddf4345e78 -->

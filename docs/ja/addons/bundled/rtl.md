@@ -2,8 +2,8 @@
 
 _0.1.0-alpha.1 より後に追加（[新着情報](../../whats-new.md)）。_
 
-RTL アドオンは、ストーリーの表示を左から右と右から左で切り替えるボタンをツールバーに追加します。コミュニティのアドオン
-`storybook-addon-rtl` と同じ働きをし、使う global も同じです。`addons` にその名前を書いても、これが読み込まれます。
+RTL アドオンはストーリーの表示を左から右と右から左で切り替えるボタンをツールバーに追加します。コミュニティのアドオン
+`storybook-addon-rtl` と同じ働きをし、使う globals も同じです。`addons` に `storybook-addon-rtl` と書いても、このアドオンが読み込まれます。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -11,7 +11,7 @@ import { defineConfig } from '@soroe/soroe';
 export default defineConfig({ addons: ['@soroe/soroe/addons/rtl'] });
 ```
 
-ボタンは global の `addonRtl`（`'ltr'` か `'rtl'`）を設定します。これが、ストーリーを描画する要素の `dir` 属性になります。最初から
+ボタンは globals の `addonRtl`（`'ltr'` か `'rtl'`）を設定します。この値が、ストーリーを描画する要素の `dir` 属性になります。最初から
 右から左にするには、`initialGlobals` を使います。
 
 ```ts file=.soroe/preview.ts

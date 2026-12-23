@@ -1,7 +1,7 @@
 # CSF Factories
 
-CSF Factories は上の段階から次の段階を作っていくストーリーの書き方です。`definePreview()` がプレビューを、
-`preview.meta()` がそこから meta を、`meta.story()` がストーリーを作ります。型はこの順に伝わるので、`Meta` や `StoryObj` の
+CSF Factories は、プレビュー、meta、ストーリーを上から順に作っていくストーリーの書き方です。`definePreview()` がプレビューを、
+そのプレビューの `preview.meta()` が meta を、meta の `meta.story()` がストーリーを作ります。型はこの順に伝わるので、`Meta` や `StoryObj` の
 注釈が無くても、ストーリーはコンポーネントの props とプレビューの設定に照らして型検査されます。API は Storybook の
 CSF Factories（CSF Next）と同じです。
 
@@ -18,7 +18,7 @@ export default definePreview({
 });
 ```
 
-プレビュー側に型を付け、単体テストでも適用したいアドオンは `addons: [...]` で渡せます。そのアノテーションは、プレビュー自身の
+アドオンは `addons: [...]` で渡せます。渡したアドオンのプレビュー側には型が付き、単体テストでも適用されます。アドオンのアノテーションは、プレビュー自身の
 ものより先に合成されます。
 
 ## meta とストーリー {#meta-and-stories}
@@ -51,14 +51,14 @@ export const Clicked = meta.story({
 });
 ```
 
-`meta.story()` には、render 関数だけも渡せます: `meta.story(() => <Button label="Hi" />)`。
+`meta.story()` には、`meta.story(() => <Button label="Hi" />)` のように render 関数だけを渡すこともできます。
 
 `.extend()` のマージのしかたは Storybook と同じです。args は浅く、parameters は深くマージし（配列は置き換え）、デコレーター・
 ローダー・`beforeEach`・タグは後ろに足します。
 
 ## ストーリーに付けるテスト {#tests-attached-to-a-story}
 
-`<Story>.test(name, fn)` は、ストーリーの描画後に、play 関数と同じコンテキストで動くテストを追加します。テストは、サイドバーで
+`<Story>.test(name, fn)` は、ストーリーの描画後に、play 関数と同じコンテキストで動くテストを追加します。テストはサイドバーで
 ストーリーの下に出て（`test-fn` タグ付き）、`soroe test`、Vitest、bun test で実行されます。ドキュメントページには出ません。
 
 ```tsx file=src/components/LoginForm.stories.tsx
@@ -107,14 +107,14 @@ export const Failure = meta.story({ args: { tone: 'error', message: 'Failed' } }
 ## 合成後のストーリーを読む {#reading-the-composed-story}
 
 `<Story>.composed` は、meta とプレビューをマージした後のストーリーで、最終的な `args`、`argTypes`、`parameters`、`tags` などを
-持ちます。`<Story>.input` は、自分で書いたものです。カタログの外でストーリーを描画するには、
+持ちます。`<Story>.input` には、自分で書いたままの内容が入っています。カタログの外でストーリーを描画するには、
 [ポータブルストーリー](../api/portable-stories.md)を使ってください。
 
 ## テストでストーリーを実行する {#running-a-story-in-a-test}
 
 _0.1.0-alpha.1 より後に追加（[新着情報](../whats-new.md)）。_
 
-`<Story>.run()` は、ストーリーを描画して最後まで実行します。ローダー、`beforeEach`、play 関数、`afterEach` の順です。DOM と
+`<Story>.run()` は、ストーリーを描画して最後まで実行します。順番は、ローダー、`beforeEach`、play 関数、`afterEach` です。DOM と
 レンダラーが必要で、レンダラーは一度だけ渡します。
 
 ```ts file=src/components/Alert.test.ts
@@ -134,7 +134,7 @@ test('a failure says so', async () => {
 });
 ```
 
-`run()` には、`args` や `canvasElement` など、置き換えたいコンテキストの一部を渡せます
+`run()` には `args` や `canvasElement` など、置き換えたいコンテキストの一部を渡せます
 （[ポータブルストーリー](../api/portable-stories.md#running-a-story)）。
 
 ## 書き方を混ぜる {#mixing-styles}

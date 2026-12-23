@@ -1,8 +1,8 @@
 # react-i18next
 
-react-i18next アドオンは、React のストーリーを、プロジェクトの i18next インスタンスの `I18nextProvider` で包み、
-ツールバーの**ロケール**メニューで言語を切り替えます。コミュニティ製アドオン `storybook-react-i18next` と同じ働き・
-同じ設定で、その名前で `addons` に書くこともできます。プロジェクトに `i18next` と `react-i18next` が必要です。
+react-i18next アドオンは React のストーリーを、プロジェクトの i18next インスタンスの `I18nextProvider` で包み、
+ツールバーの**ロケール**メニューで言語を切り替えます。コミュニティ製アドオン `storybook-react-i18next` と働きも設定も
+同じで、`addons` に `storybook-react-i18next` と書いて使うこともできます。プロジェクトに `i18next` と `react-i18next` が必要です。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -68,7 +68,7 @@ export const InJapanese: StoryObj<typeof meta> = { globals: { locale: 'ja' } };
 ```
 
 このアドオンは [i18n アドオン](./i18n.md)を含むので、`<html lang dir>` はロケールに従い、ストーリーで
-`parameters.locale` を設定できます。両方を並べて書かないでください。
+`parameters.locale` を設定できます。`addons` に両方のアドオンを並べて書かないでください。
 ドキュメントページでは、ストーリーごとに、その言語に切り替えたインスタンスのコピーが渡ります。CSF Next では、
 `@soroe/soroe/addons/react-i18next` から `i18nAddon` をインポートし、`definePreview` に
 `addons: [i18nAddon()]` として登録します。

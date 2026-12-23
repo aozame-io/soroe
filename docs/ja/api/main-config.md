@@ -1,6 +1,6 @@
 # メイン設定
 
-プロジェクトのルートに置く `soroe.config.ts`（または `.js`）です。型を効かせるにはオブジェクトを `defineConfig` で
+プロジェクトのルートに置く `soroe.config.ts`（または `.js`）です。型検査と補完を使うには、オブジェクトを `defineConfig` で
 包みます。オプションはすべて省略できます。
 
 ```ts file=soroe.config.ts
@@ -53,29 +53,29 @@ export default defineConfig({
 | `build`                 | `{ test: { disableMDXEntries, disableAutoDocs, disableDocgen, disabledAddons } }`: `build --test` で省くもの（最初の 3 つは既定で `true`）                                                         | [CLI](./cli.md)                                                                      |
 | `visual`                | `parameters.visual` の既定値と、`dir`、`reportDir`                                                                                                                                                 | [ビジュアルテスト](../writing-tests/visual-testing.md)                               |
 
-フレームワークのプリセット（`nextjs()`、`nuxt()`、`sveltekit()`、`astro()`）は、自分の設定にスプレッドする部分的な
+フレームワークのプリセット（`nextjs()`、`nuxt()`、`sveltekit()`、`astro()`）は、プロジェクトの設定にスプレッドして使う部分的な
 設定を返します。
 
 ## セキュリティ {#security}
 
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
-Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。訪れた Web サイトが、
-隠したフレームであなたの手元のカタログを開けないようにするためです。ほかの場所のページに埋め込む必要があるなら、
+Storybook と同じく、開発サーバーをフレームに表示できるのは、自分のページと `localhost` のページだけです。ユーザーが開いた Web サイトが、
+ユーザーのマシンで動いているカタログを、隠したフレームで開けないようにするためです。ほかの場所のページに埋め込む必要があるなら、
 `security: { insecureRemoteIframeEmbed: true }` を設定します。ビルドしたカタログに制限はありません。
 
 **Storybook との違い**: `insecureIframeMessaging` は受け付けますが、何もしません。カタログの UI とキャンバスは常に同じ
-オリジンにあり、ほかからのメッセージを無視します。[合成したカタログ](../sharing/composition.md)はメッセージをやり取りせずに
+オリジンにあり、ほかのオリジンからのメッセージを無視します。[合成したカタログ](../sharing/composition.md)はメッセージをやり取りせずに
 表示します。
 
 ## ストーリーインデクサー {#story-indexers}
 
 _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 
-インデクサーは、パスが `test` に一致するファイルを読み、サイドバーの項目を返します。CSF ではないファイルをストーリーに
-したいときに追加します。ファイルは `stories` にも一致する必要があります。`experimental_indexers` は、それまでの
-インデクサー（組み込みのもの、続いてアドオンのプリセットのもの）を受け取ります。返したリストの中で、`test` がファイルに
-一致する最初のものがそのファイルを読みます。
+インデクサーは、パスが `test` に一致するファイルを読み、サイドバーの項目を返す関数です。CSF ではないファイルをストーリーに
+したいときに追加します。対象のファイルは `stories` にも一致する必要があります。`experimental_indexers` は、それまでの
+インデクサー（組み込みのもの、続いてアドオンのプリセットのもの）を受け取ります。返したリストのうち、`test` がファイルに
+一致する最初のインデクサーがそのファイルを読みます。
 
 ```ts file=soroe.config.ts project=indexers
 import { defineConfig, type Indexer } from '@soroe/soroe';
@@ -100,7 +100,7 @@ export default defineConfig({
 });
 ```
 
-index はただの一覧です。ストーリーを表示するとき、キャンバスはそのファイルをインポートして、エクスポート `exportName` を
+インデックスは、サイドバーに並べる項目の一覧にすぎません。ストーリーを表示するとき、キャンバスはそのファイルをインポートして、エクスポート `exportName` を
 描画します。そのため、ファイルは CSF モジュールになる必要があります。CSF として読み込む
 [Bun プラグイン](https://bun.com/docs/bundler/plugins)を書き、`bunfig.toml` に並べてください。項目の `importPath` で、別の
 場所を指すこともできます。別のファイルか、自分のプラグインが解決する `virtual:` モジュールです。
@@ -129,8 +129,8 @@ ${stories.join('\n')}`,
 export default labelsPlugin;
 ```
 
-項目は `exportName` を持ち、Storybook と同じく、`name`、`title`、`metaId`、`tags`、`metaTags`（ドキュメントページのタグ）、
-`importPath` を付けられます。
+項目には `exportName` を書きます。Storybook と同じく、`name`、`title`、`metaId`、`tags`、`metaTags`（ドキュメントページのタグ）、
+`importPath` も付けられます。
 
 ## Storybook の `main.ts` との比較 {#compared-with-storybooks-maints}
 
@@ -148,7 +148,7 @@ export default labelsPlugin;
 | `experimental_indexers`                                             | 同じ                                                                                                                   |
 | `core.disableTelemetry`                                             | 不要。何も収集しない                                                                                                   |
 
-**未対応**: アドオンのプリセットは、`previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
+**未対応**: アドオンのプリセットは `previewHead`・`previewBody`・`managerHead` に追加できません（関数には空文字列が
 渡されます）。
 
 <!-- translated from: 9a5011edc877 -->

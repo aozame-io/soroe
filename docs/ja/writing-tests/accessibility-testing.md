@@ -1,12 +1,12 @@
 # アクセシビリティテスト
 
-どのストーリーも、描画の後（play 関数があればその後なので、調べるのは最終的な状態）に、
-[axe-core](https://github.com/dequelabs/axe-core) で検査します。違反は、該当する要素とルールの説明へのリンク付きで、
+どのストーリーも、描画の後（play 関数があれば、それが終わった後の最終的な状態）に
+[axe-core](https://github.com/dequelabs/axe-core) で検査します。違反は該当する要素とルールの説明へのリンク付きで、
 **アクセシビリティ**パネルに出ます。
 
 ![アクセシビリティパネル。テキスト入力欄にラベルが無いことを報告している](../../images/accessibility.png)
 
-検査は、Storybook の a11y アドオンと同じく、アドオン `@soroe/addon-a11y` で使えるようになります。
+Storybook の a11y アドオンと同じく、検査はアドオン `@soroe/addon-a11y` で使えるようになります。
 
 ```sh
 bun add -d @soroe/addon-a11y
@@ -21,9 +21,9 @@ export default defineConfig({
 ```
 
 アドオンが無ければ、アクセシビリティパネルも見え方のシミュレーターも無く、`parameters.a11y` は無視されます。Storybook から写した
-main.ts に `@storybook/addon-a11y` があり、このアドオンが入っていれば、こちらが使われます（入っていなければ警告が出ます）。
+main.ts に `@storybook/addon-a11y` があり、`@soroe/addon-a11y` が入っていれば、代わりに `@soroe/addon-a11y` が使われます（入っていなければ警告が出ます）。
 axe-core は検査を実行するときだけ読み込むので、パネルを閉じている間はダウンロードしません。
-[ポータブルストーリー](../api/portable-stories.md)では、Storybook と同じようにアドオンのアノテーションを足してください:
+[ポータブルストーリー](../api/portable-stories.md)では、Storybook と同じようにアドオンのアノテーションを足してください。
 `import * as a11yAddonAnnotations from '@soroe/addon-a11y/preview'` を書き、
 `setProjectAnnotations([a11yAddonAnnotations, previewAnnotations])` を呼びます。
 
@@ -73,29 +73,29 @@ export const LowContrast: Story = {
 
 ## axe を設定する {#configuring-axe}
 
-| キー           | 意味                                                                              |
-| -------------- | --------------------------------------------------------------------------------- |
-| `a11y.test`    | 上で説明した `'todo'`、`'error'`、`'off'`                                         |
-| `a11y.config`  | `axe.configure()` に渡す（`rules: [{ id, enabled }]` など）                       |
-| `a11y.options` | `axe.run()` に渡す。例: `runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }` |
-| `a11y.context` | 検査する範囲: セレクターか `{ include, exclude }`                                 |
-| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` でルールを無効に（または有効に戻）する      |
-| `a11y.disable` | `test: 'off'` と同じく、`true` で検査を飛ばす                                     |
+| キー           | 意味                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `a11y.test`    | 上で説明した `'todo'`、`'error'`、`'off'`                                            |
+| `a11y.config`  | `axe.configure()` に渡す（`rules: [{ id, enabled }]` など）                          |
+| `a11y.options` | `axe.run()` に渡す。例: `runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }`    |
+| `a11y.context` | 検査する範囲: セレクターか `{ include, exclude }`                                    |
+| `a11y.rules`   | `{ '<rule id>': { enabled: false } }` でルールを無効にする（有効に戻すこともできる） |
+| `a11y.disable` | `test: 'off'` と同じく、`true` で検査を飛ばす                                        |
 
-Storybook と同じく、検査の対象は Soroe 自身の要素を除いたページです。ストーリーはページ全体ではないので、`region` ルールは
+Storybook と同じく、検査の対象は、Soroe 自身の要素を除いたページです。ストーリーはページ全体を表すものではないので、`region` ルールは
 無効にしています。
 
 ## 問題の場所を見る {#seeing-the-problem}
 
 パネルには 3 つの一覧があります。**違反**、**合格**（すべての要素が満たしたルール）、**要確認**（axe が判定できなかったもの）
-です。要確認のものは自分の目で確かめてください。背景画像の上のコントラストがよくある例です。テストで失敗になるのは違反だけです。
+です。要確認のものは自分の目で確かめてください。背景画像の上にある文字のコントラストがよくある例です。テストで失敗になるのは違反だけです。
 
-アクセシビリティパネルの目のボタンで、開いている一覧の要素をキャンバスで枠で囲みます。枠をクリックすると、ルールと直し方の
-メニューが出ます。「要素へ移動」は、その要素までキャンバスをスクロールします。
+アクセシビリティパネルの目のボタンを押すと、開いている一覧の要素がキャンバスで枠に囲まれます。枠をクリックすると、ルールと直し方の
+メニューが出ます。「要素へ移動」を選ぶと、その要素までキャンバスがスクロールします。
 
 ツールバーの**見え方のシミュレーター**は、ロービジョンや色覚特性のある人の見え方に近い形でストーリーを表示します。ぼやけ、
 コントラストの低下、2 型色覚、1 型色覚、3 型色覚、1 色覚、グレースケールがあります。globals の `vision` を設定するので、
 ストーリーで `globals: { vision: 'deuteranopia' }` と書いて固定できます。ドキュメントのページでは、
-ストーリーの部分だけが変わり、まわりの文章は変わりません。
+ストーリーの部分だけ見え方が変わり、まわりの文章は変わりません。
 
 <!-- translated from: 680c504794da -->

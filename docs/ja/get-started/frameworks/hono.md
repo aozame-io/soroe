@@ -1,8 +1,8 @@
 # hono/jsx
 
-`hono/jsx/dom` で書いたコンポーネントは、ほかのレンダラーのものと同じように、ブラウザーで描画されます。レンダラーを設定し、
-`tsconfig.json`（`"jsxImportSource": "hono/jsx/dom"`）か、ファイルごとのプラグマで、JSX を `hono/jsx/dom` に
-コンパイルします。
+`hono/jsx/dom` で書いたコンポーネントは、ほかのレンダラーのものと同じようにブラウザーで描画されます。レンダラーを設定します。
+JSX は、`tsconfig.json`（`"jsxImportSource": "hono/jsx/dom"`）かファイルごとのプラグマで `hono/jsx/dom` 向けに
+コンパイルするようにします。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';

@@ -1,8 +1,8 @@
 # 疑似状態
 
-pseudo-states アドオンは、本来はポインターやキーボードが必要な状態でコンポーネントを表示します:
-`:hover`、`:active`、`:focus`、`:focus-visible`、`:focus-within`、`:visited`、`:link`、`:target`。
-ツールバーで切り替えるか、ストーリーで固定します。
+pseudo-states アドオンは、本来はポインターやキーボードの操作が必要な状態
+（`:hover`、`:active`、`:focus`、`:focus-visible`、`:focus-within`、`:visited`、`:link`、`:target`）でコンポーネントを表示します。
+状態は、ツールバーで切り替えるか、ストーリーで固定します。
 
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
@@ -48,14 +48,14 @@ declare module '*.css';
 }
 ```
 
-ストーリーのルートとは別のルートの中に状態を適用するには、`rootSelector` を使います。
+ストーリーのルート以外の要素の中に状態を適用するには、`rootSelector` を使います。
 
-ストーリーで固定した状態は、ドキュメントページでも、そのストーリーのキャンバスの中だけに効きます。
+ストーリーで固定した状態は、ドキュメントページでもそのストーリーのキャンバスの中だけに適用されます。
 
-parameters のキーは Storybook の pseudo-states アドオンと同じです: `hover`、`active`、`focus`、
-`focusVisible`、`focusWithin`、`visited`、`link`、`target`。
+parameters のキーは Storybook の pseudo-states アドオンと同じで、`hover`、`active`、`focus`、
+`focusVisible`、`focusWithin`、`visited`、`link`、`target` です。
 
-アドオンは同一オリジンのスタイルシートを読み、これらの疑似クラスを使う規則の隣に、クラスで書いたコピーを足します
+アドオンは同一オリジンのスタイルシートを読み、これらの疑似クラスを使うルールの隣に、疑似クラスをクラスに置き換えたルールを足します
 （`.btn:hover` は `.btn.pseudo-hover, .pseudo-hover-all .btn` にもなります）。`:not(:hover)` のような否定と、
 Shadow DOM の中のスタイルは書き換えません。
 

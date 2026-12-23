@@ -16,7 +16,7 @@ bunx soroe init
 | `src/stories/Example.stories.tsx` | 2 つのストーリーを持つ例のコンポーネント（React を使わないプロジェクトでは `.ts`）                              |
 
 レンダラーは `package.json` から選びます。React（`react` と `react-dom`）、Preact、Vue、Svelte、Lit、hono のうち、依存パッケージで
-最初に見つかったものを使い、どれも無ければプレーンな HTML にします。別のものを使うには、設定ファイルで `renderer` を指定します
+最初に見つかったものを使い、どれも無ければプレーンな HTML にします。別のレンダラーを使うには、設定ファイルで `renderer` を指定します
 （[フレームワーク](./frameworks/index.md)）。
 
 ## パッケージ {#packages}
@@ -29,16 +29,16 @@ bunx soroe init
 | [`@soroe/addon-mdx`](https://www.npmjs.com/package/@soroe/addon-mdx)           | [MDX のページ](../writing-docs/mdx.md)                                                          |
 | [`@soroe/eslint-plugin`](https://www.npmjs.com/package/@soroe/eslint-plugin)   | ストーリーファイルの [lint ルール](../configure/integration/eslint-plugin.md)                   |
 
-必須なのは最初の 1 つだけです。5 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。部品集の
+必須なのは最初の 1 つだけです。5 つは毎回同じバージョンでリリースされるので、バージョンを揃えてください。コンポーネントライブラリの
 [`@soroe/ui`](../ui/index.md) は別のパッケージで、カタログには要りません。0.1.0 までは、
-どのリリースでも動作が変わる可能性があります。リリースごとに増えたものは、[新着情報](../whats-new.md)に
+どのリリースでも動作が変わる可能性があります。各リリースで追加された機能は [新着情報](../whats-new.md)に
 まとめています。
 
 ### プレリリース {#pre-releases}
 
-正式ではないバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-alpha.4 も
-その 1 つで、「0.0.3 より後に追加」の機能が入っています。いつもあるとは限らず、
-`npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、これを入れます。
+正式版になる前のバージョンは専用のタグで公開され、既定のバージョンを置き換えることはありません。0.1.0-alpha.4 も
+その 1 つで、「0.0.3 より後に追加」と書かれた機能が入っています。プレリリースはいつもあるとは限りません。
+`npm view @soroe/soroe dist-tags` で今あるタグを確認できます。次の変更を早めに試すには、次のどれかを入れます。
 
 ```sh
 bun add -d @soroe/soroe@rc      # release candidate: expected to become the next release unchanged
@@ -57,7 +57,7 @@ bunx soroe dev
 開発サーバーは <http://localhost:6006> で待ち受けます。ストーリーファイルを追加・変更・削除すると、再読み込みせずに
 カタログが更新されます。`-p` で別のポートを選び、`--open` でブラウザーを開きます。
 
-どこにでも置ける静的サイトを作るには:
+どこにでも置ける静的サイトを作るには、次のコマンドを使います。
 
 ```sh
 bunx soroe build     # writes catalog-static/
@@ -68,7 +68,7 @@ bunx soroe preview   # serves catalog-static/ to check it
 
 ## Bun を使わない場合 {#without-bun}
 
-Soroe はどのパッケージマネージャーでも入れられます。`soroe` コマンドは小さな Node.js のスクリプトで、Bun を探して、それで
+Soroe はどのパッケージマネージャーでも入れられます。`soroe` コマンドは小さな Node.js のスクリプトで、見つけた Bun で
 カタログを動かします。
 
 ```sh
@@ -77,15 +77,15 @@ pnpm add -D @soroe/soroe && pnpm exec soroe dev
 yarn add -D @soroe/soroe && yarn soroe dev
 ```
 
-次の順で探して使います: `SOROE_BUN` のパス、このスクリプトを起動した Bun、`PATH` にある Bun 1.5.0 以降、自分で入れた
-`@oven/bun-<os>-<cpu>` か `bun` のパッケージ、最後に、npm（`npm pack`）で 1 回だけダウンロードして `~/.cache/soroe` に置いた
+Bun は次の順で探します。`SOROE_BUN` のパス、このスクリプトを起動した Bun、`PATH` にある Bun 1.5.0 以降、自分で入れた
+`@oven/bun-<os>-<cpu>` か `bun` のパッケージ、最後に npm（`npm pack`）で 1 回だけダウンロードして `~/.cache/soroe` に置いた
 もの（場所は `SOROE_CACHE_DIR` で変えられます）。ダウンロードするバージョンは固定で、sha512 のハッシュで確かめます。
 `SOROE_DEBUG=1` を設定すると、どの Bun を選んだかを表示します。
 
 Bun のバイナリは任意の peer dependency なので、どのパッケージマネージャーも自動では入れません。すでに Bun があるプロジェクトが、
 使わない 80 MB をダウンロードすることはありません。インストールスクリプトも無いので、pnpm に許可を求められることもありません。
 
-- オフラインのマシンでは、`PATH` に Bun を置くか、開発用の依存パッケージに `@oven/bun-<os>-<cpu>` を追加してください。
+- オフラインのマシンでは `PATH` に Bun を置くか、開発用の依存パッケージに `@oven/bun-<os>-<cpu>` を追加してください。
 - Yarn Plug'n'Play には対応していません（Bun は zip ファイルの中のパッケージを読めません）。`.yarnrc.yml` に
   `nodeLinker: node-modules` を設定してください。
 

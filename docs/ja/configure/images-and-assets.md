@@ -42,7 +42,7 @@ export default defineConfig({
 });
 ```
 
-パスだけを書いた項目は、開発サーバーではルートから配信し、ビルドではコピーします。`static/fonts/inter.woff2` は
+パスだけを書いた項目の中身は、開発サーバーではルートから配信し、ビルドでは出力フォルダにコピーします。`static/fonts/inter.woff2` は
 `/fonts/inter.woff2` に、次のスタイルシートは `/fonts.css` になります。
 
 ```css file=static/fonts.css
@@ -58,7 +58,7 @@ export default defineConfig({
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" /></svg>
 ```
 
-2 つのフォルダに同じファイルがあるときは、先に書いた方が使われます。並べたフォルダが存在しなければ、エラーを出して
+2 つのフォルダに同じファイルがあるときは、先に書いたフォルダのものが使われます。`staticDirs` に書いたフォルダが存在しなければ、エラーを出して
 ビルドを止めます。
 
 ## キャンバスの `<head>` にタグを足す {#adding-tags-to-the-canvas-head}
@@ -75,7 +75,7 @@ export default defineConfig({
 ```
 
 Storybook と同じく、`previewHead`、`previewBody`（キャンバスのページの `<body>` の先頭）、`managerHead`（カタログの UI の
-`<head>`）には、それまでの HTML を受け取る関数も渡せます。
+`<head>`）には、そこまでに組み立てた HTML を受け取る関数も渡せます。
 
 ```ts file=soroe.config.ts project=body
 import { defineConfig } from '@soroe/soroe';

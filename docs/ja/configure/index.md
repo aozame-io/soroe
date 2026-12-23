@@ -27,7 +27,7 @@ export default defineConfig({
 
 ## バンドラーのプラグイン: `bunfig.toml` {#bundler-plugins-bunfigtoml}
 
-Bun の開発サーバーは、バンドラーのプラグインを `bunfig.toml` からしか読みません。そのため、`.vue` や `.svelte` ファイル、
+Bun の開発サーバーはバンドラーのプラグインを `bunfig.toml` からしか読みません。そのため、`.vue` や `.svelte` ファイル、
 Tailwind CSS、メタフレームワークのプラグインはここに書きます。`soroe build` も同じリストを読むので、設定は 1 か所で済みます。
 
 ```toml file=bunfig.toml
@@ -36,8 +36,8 @@ plugins = ["bun-plugin-tailwind"]
 ```
 
 デフォルトエクスポートが Bun プラグインであるモジュールなら、どれでも使えます。パスはプロジェクトのフォルダから解決されます。
-`soroe dev` は、自分のプラグイン（変更の反映、モジュールのモック）をあなたのものに加えた `bunfig.toml` を生成し、それを
-使って自分を起動し直します。どのフォルダからでも起動でき、あなたのファイルは変更されません。
+`soroe dev` は、プロジェクトのプラグインに Soroe のプラグイン（変更の反映、モジュールのモック）を加えた `bunfig.toml` を生成し、それを
+使って起動し直します。どのフォルダからでも起動でき、元の `bunfig.toml` は変更されません。
 
 ## 項目 {#topics}
 
