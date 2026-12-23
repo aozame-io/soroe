@@ -65,8 +65,25 @@ export const Dismissible: StoryObj<Args> = { args: { dismissible: true } };
 
 ## 型検査 {#type-checking}
 
-普段使っている型検査（`tsc --noEmit`、Bun 1.5 なら `bun check`）をそのまま実行してください。`.vue` や `.svelte` のように、バンドラーの
+普段使っている型検査（`tsc --noEmit`、Bun 1.5 なら `bun check`）をそのまま実行してください。
+
+Soroe は TypeScript のソースのまま配られるので、型検査はそのソースをプロジェクトの設定で読みます。最新のライブラリの型、Bun の型、バンドラー向けのモジュール解決が必要です。Bun の型は `bun add -d @types/bun` で入れます。
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM"],
+    "types": ["bun"],
+    "module": "ESNext",
+    "moduleResolution": "bundler"
+  }
+}
+```
+
+`lib` が `ES2022` のように古いときや `@types/bun` が無いときは、`node_modules/@soroe/soroe` の下のファイルでエラーが出ます。`skipLibCheck` を付けても消えません。
+
+`.vue` や `.svelte` のように、バンドラーの
 プラグインがコンパイルするファイルには、モジュールの宣言が必要です。[Vue](../get-started/frameworks/vue.md) と
 [Svelte](../get-started/frameworks/svelte.md) のページを見てください。
 
-<!-- translated from: ba34c66f44ed -->
+<!-- translated from: 552d87aaac28 -->

@@ -30,11 +30,13 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `docs.extractArgTypes`                                   | `(component) => argTypes`，代替 docgen                                            | [子组件](../writing-stories/stories-for-multiple-components.md#subcomponents)           |
 | `docs.page`、`docs.container`、`docs.components`         | 用 React 编写的自定义页面模板、容器和组件（需要兼容插件）                         | [文档块](../writing-docs/doc-blocks.md#your-own-blocks-in-react)                        |
 | `docs.subtitle`                                          | 文档页标题下方的文字                                                              | [文档块](../writing-docs/doc-blocks.md)                                                 |
+| `componentSubtitle`                                      | 与 `docs.subtitle` 相同的文字，是 Storybook 的旧名称；两者都有时使用它            | [文档块](../writing-docs/doc-blocks.md)                                                 |
 | `docs.toc`                                               | `true` 或 `{ headingSelector, title, … }`：在页面旁边显示目录                     | [文档块](../writing-docs/doc-blocks.md)                                                 |
 | `visual`                                                 | `{ modes, viewports, mask, ignoreSelectors, delay, threshold, maxDiffPixels, … }` | [视觉测试](../writing-tests/visual-testing.md)                                          |
 | `chromatic`                                              | 同样会读取，优先级低于 `visual`（`modes`、`diffThreshold`、`disableSnapshot` 等） | [视觉测试](../writing-tests/visual-testing.md#coming-from-chromatic)                    |
 | `msw`                                                    | `{ handlers }` 或数组（msw 插件）                                                 | [模拟网络请求](../writing-stories/mocking-data-and-modules/mocking-network-requests.md) |
 | `i18n`                                                   | `{ locales, defaultLocale, dir }`                                                 | [区域设置](../addons/bundled/i18n.md)                                                   |
+| `locale`                                                 | 显示该故事时目录切换到的区域设置                                                  | [区域设置](../addons/bundled/i18n.md)                                                   |
 | `themes`                                                 | `{ themeOverride, disable }`                                                      | [主题](../essentials/themes.md)                                                         |
 | `pseudo`                                                 | `{ hover, focus, …, rootSelector }`                                               | [伪类状态](../addons/bundled/pseudo-states.md)                                          |
 | `design`                                                 | `{ type, url, name, accessToken }` 或数组                                         | [设计稿](../addons/bundled/design.md)                                                   |
@@ -44,4 +46,4 @@ Soroe 及其自带插件读取的所有 parameters。parameters 按预览、meta
 | `nextjs`                                                 | `{ appDirectory, navigation, router, image }`                                     | [Next.js](../get-started/frameworks/nextjs.md)                                          |
 | `nuxt`                                                   | `{ route, fetch, state, cookies, runtimeConfig, appConfig }`                      | [Nuxt](../get-started/frameworks/nuxt.md)                                               |
 
-<!-- translated from: f02f89867efc -->
+<!-- translated from: c1f186d61414 -->
