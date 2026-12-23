@@ -6,7 +6,13 @@ import { coverageOptions, type CoverageFilter } from './coverage/report';
 import { toIndexerHook, type IndexerHook } from './customIndexer';
 import type { AddonEntry, Features, TagsOptions, TestBuildOptions, UserConfig } from './define';
 import { detectRenderer } from './detectRenderer';
-import { builderConfigPath, frameworkRenderer, strictMode } from './frameworkOptions';
+import {
+  builderConfigPath,
+  frameworkRenderer,
+  isTanstack,
+  namedFramework,
+  strictMode,
+} from './frameworkOptions';
 import { isRecord, stringArray } from './guards';
 import { setLogLevel, type LogLevel } from './log';
 import { resolveMocks, type MockEntry } from './mocking/modules';
@@ -45,6 +51,8 @@ export type ResolvedConfig = {
   previewOnly: boolean;
   /** Storybook's `framework.options.strictMode` (React). */
   strictMode: boolean;
+  /** The TanStack framework (`tanstackReact()`, or `framework: '@storybook/tanstack-react'`). */
+  tanstack?: boolean | undefined;
   /** Storybook's `security.insecureRemoteIframeEmbed` (dev server). */
   insecureRemoteIframeEmbed: boolean;
   /** Absolute path to the renderer module. */
@@ -157,7 +165,7 @@ export async function loadConfig(
   const mod: unknown =
     configFile === undefined ? {} : await import(`${configFile}?t=${Date.now()}`);
   const fromFile = toUserConfig(isRecord(mod) && 'default' in mod ? mod['default'] : mod);
-  const user: UserConfig = { ...fromFile, ...stripUndefined(overrides) };
+  const user = namedFramework({ ...fromFile, ...stripUndefined(overrides) });
   if (user.logLevel !== undefined) setLogLevel(user.logLevel, 'config');
 
   const abs = (p: string) => (isAbsolute(p) ? p : join(root, p));
@@ -219,6 +227,7 @@ export async function loadConfig(
     testBuild: test === true ? testBuild(user.build?.test) : undefined,
     previewOnly: previewOnly === true,
     strictMode: strictMode(user.framework),
+    tanstack: isTanstack(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     define: { ...envDefines(root, user.env), ...user.define },
     storySort: user.storySort,

@@ -57,6 +57,14 @@ preview API instead of Storybook's); each ported file says so. Source:
 <https://github.com/JesusTheHun/storybook-addon-remix-react-router>, Apache License 2.0, Copyright (c)
 2023-Present Jonathan MASSUCHETTI. The license text is in `src/addons/reactRouter/LICENSE`.
 
+## @storybook/tanstack-react
+
+`src/frameworks/tanstack/` is ported from Storybook's `@storybook/tanstack-react` 11.1.0 and changed for
+Soroe (Soroe's preview API and spies instead of Storybook's, the bundling part as plugins of Soroe's
+own), so that `parameters.tanstack.router` and the mocks of TanStack Start work as they do there.
+Source: <https://github.com/storybookjs/storybook/tree/next/code/frameworks/tanstack-react>, MIT
+License, Copyright (c) 2024 Storybook.
+
 ## Storybook
 
 `src/csf.ts` (`sanitize`, `toId`, `storyNameFromExport`) is ported from Storybook's

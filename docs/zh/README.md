@@ -19,7 +19,9 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
   [Svelte](./get-started/frameworks/svelte.md)、[Lit](./get-started/frameworks/lit.md)、
   [hono/jsx](./get-started/frameworks/hono.md)、[HTML 与 Web Components](./get-started/frameworks/html.md)、
   [Next.js](./get-started/frameworks/nextjs.md)、[Nuxt](./get-started/frameworks/nuxt.md)、
-  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)
+  [SvelteKit](./get-started/frameworks/sveltekit.md)、[Astro](./get-started/frameworks/astro.md)、
+  [React Router](./get-started/frameworks/react-router.md)、
+  [TanStack Router 和 TanStack Start](./get-started/frameworks/tanstack-react.md)
 
 ## 编写故事
 
@@ -152,4 +154,4 @@ Soroe 是一个 Bun 原生的工作台，用于独立地构建、记录和测试
 [`_fixture/`](../_fixture/README.md) 中的小项目编写，约定见 `scripts/docsSnippets.ts`。`images/` 中的截图用 `mise run docs:screenshots` 从示例目录
 生成。
 
-<!-- translated from: 43206fad060c -->
+<!-- translated from: 5c628d1ab6d9 -->

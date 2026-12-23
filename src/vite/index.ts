@@ -25,6 +25,8 @@ export type ViteProject = {
   /** The project's plugins whose hooks run here, in Vite's order. */
   plugins: Plugin[];
   aliases: Alias[];
+  /** False when the config says `build.minify: false`. */
+  minify: boolean;
   /** `define` and `import.meta.env`, as code. */
   define: Record<string, string>;
   /** `css`: preprocessor options, PostCSS settings and CSS Modules. */

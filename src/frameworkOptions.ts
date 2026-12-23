@@ -1,6 +1,7 @@
 /** Storybook's `framework` in main.ts when it stands for a renderer, and `framework.options`. */
-import type { AddonEntry, RendererName } from './define';
+import type { AddonEntry, RendererName, UserConfig } from './define';
 import { isRecord, stringOr } from './guards';
+import { ownPath } from './ownPaths';
 
 /** Storybook's framework packages and the renderer that takes their place. */
 const STORYBOOK_FRAMEWORKS: Readonly<Record<string, RendererName>> = {
@@ -35,3 +36,29 @@ export function builderConfigPath(framework: AddonEntry | undefined): string | u
 /** `framework.options.strictMode`: React stories render inside `<StrictMode>`. */
 export const strictMode = (framework: AddonEntry | undefined): boolean =>
   typeof framework === 'object' && framework.options?.['strictMode'] === true;
+
+const TANSTACK_PRESET = ownPath('#internal/frameworks/tanstack/preset');
+
+const nameOf = (framework: AddonEntry | undefined): string | undefined =>
+  typeof framework === 'string' ? framework : framework?.name;
+
+/**
+ * `framework: '@storybook/tanstack-react'`, as a Storybook main.ts has it, stands for what the
+ * `tanstackReact()` preset sets: its renderer and its preview annotations.
+ */
+export function namedFramework(user: UserConfig): UserConfig {
+  const { framework } = user;
+  if (nameOf(framework) !== '@storybook/tanstack-react') return user;
+  return {
+    ...user,
+    renderer: user.renderer ?? ownPath('#internal/frameworks/tanstack/renderer'),
+    framework: {
+      name: TANSTACK_PRESET,
+      options: typeof framework === 'object' ? framework.options : undefined,
+    },
+  };
+}
+
+/** True for a config with the TanStack framework: its bundling part goes with the Vite config. */
+export const isTanstack = (framework: AddonEntry | undefined): boolean =>
+  nameOf(framework) === TANSTACK_PRESET;

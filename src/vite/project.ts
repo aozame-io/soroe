@@ -16,6 +16,7 @@ import { log } from '../log';
 import { ownPath } from '../ownPaths';
 import type { Plugin } from './filter';
 import { registerSteps } from './finish';
+import { frameworkPlugins } from './frameworks';
 import { applyStyles } from './styles';
 import { tsconfigAliases } from './tsconfig';
 
@@ -25,7 +26,7 @@ import { tsconfigAliases } from './tsconfig';
  * plugin, in projects that keep both configs in one file.
  */
 const LEFT_OUT =
-  /^(?:soroe:|vitest|vite-plugin-sveltekit|vite-plugin-svelte|react-router|remix|nuxt|astro|vite-plugin-storybook|storybook:|plugin-csf|tanstack-(?:react|solid)?-?start|tanstack-start)/u;
+  /^(?:soroe:|vitest|vite-plugin-sveltekit|vite-plugin-svelte|react-router|remix|nuxt|astro|vite-plugin-storybook|storybook:|plugin-csf|tanstack[-:]|@tanstack\/devtools|vite-plugin-cloudflare|rsc:)/u;
 /** Plugins whose settings count, but whose work Bun or Soroe does itself. */
 const OWN_WORK =
   /^(?:vite:(?:react(?!-babel)|vue$|preact|prefresh)|prefresh|vite:legacy|vite-tsconfig-paths$)/u;
@@ -187,12 +188,22 @@ async function read(config: ResolvedConfig, mode: Mode): Promise<ViteProject | u
     })) ?? fromFile,
   );
   const all = await flatten(raw['plugins']);
-  const plugins = all.filter((p) => !LEFT_OUT.test(nameOf(p)));
+  const viteRoot = resolve(dir, stringOr(raw['root'], '.'));
+  const plugins = [
+    ...all.filter((p) => !LEFT_OUT.test(nameOf(p))),
+    // What a component needs of the frameworks that were left out
+    ...(await frameworkPlugins(
+      all.map((p) => nameOf(p)),
+      config,
+      viteRoot,
+      vite,
+    )),
+  ];
   const resolved = record(
     await call(vite, 'resolveConfig', [
       {
         ...raw,
-        root: resolve(dir, stringOr(raw['root'], '.')),
+        root: viteRoot,
         configFile: false,
         logLevel: 'warn',
         mode,
@@ -213,7 +224,6 @@ async function read(config: ResolvedConfig, mode: Mode): Promise<ViteProject | u
   for (const [prefix, advice] of NEEDS_BUNDLE)
     if (hooks.some((p) => nameOf(p).startsWith(prefix)))
       log.warn(`${prefix.replace(/[:/]$/u, '')}'s Vite plugin needs Vite's own build: ${advice}`);
-  const viteRoot = stringOr(resolved['root'], root);
   const publicDir = stringOr(resolved['publicDir'], '');
   const project: ViteProject = {
     root: viteRoot,
@@ -222,6 +232,7 @@ async function read(config: ResolvedConfig, mode: Mode): Promise<ViteProject | u
     resolved,
     plugins: hooks,
     aliases: [...aliasesOf(resolved), ...tsconfigAliases(resolved, viteRoot)],
+    minify: record(raw['build'])['minify'] !== false,
     define: defines(resolved, mode),
     css: record(resolved['css']),
     jsxImportSource: jsxSource(resolved),

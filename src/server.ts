@@ -25,7 +25,7 @@ import {
   logIndexUpdate,
   openJson,
   openSockets,
-  SOCKET_DATA,
+  socketHandlers,
   type SocketData,
   unwatched,
   upgrade,
@@ -34,6 +34,8 @@ import { staticFile } from './staticDirs';
 import { refreshStyles } from './styles/dev';
 import { testWidget } from './testWidget/controller';
 import { refreshVite, withVite } from './vite';
+import { devProxy } from './vite/devProxy';
+import { proxyRules, serverHeaders } from './vite/serverOptions';
 import { isIgnored } from './watchIgnore';
 import { watchProject } from './watchProject';
 
@@ -117,6 +119,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
   // git change detection: new / modified / related stories in the sidebar
   const changes = changeDetection(current, broadcast);
 
+  let rules = proxyRules(config.vite);
+  const proxy = devProxy(() => rules);
   const hostname = host ?? 'localhost';
   const serve = (port: number) =>
     Bun.serve({
@@ -152,6 +156,8 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         if (url.pathname === '/__soroe/ws') {
           return upgrade(srv, req, { trusted: url.searchParams.get('token') === token });
         }
+        const proxied = proxy.respond(req, srv);
+        if (proxied !== undefined) return proxied;
         const own =
           (await review.respond(req, url.pathname)) ??
           (await changes.respond(req, url.pathname)) ??
@@ -163,26 +169,15 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
         // The manager's hashed files change when it is rebuilt (addons, manager file).
         const asset = manager.asset(url.pathname.slice(1));
         if (asset !== undefined) return new Response(asset);
-        return staticFile(config.staticDirs, url.pathname).then((file) =>
-          file === undefined ? new Response('Not found', { status: 404 }) : new Response(file),
-        );
+        const file = await staticFile(config.staticDirs, url.pathname);
+        if (file === undefined) return new Response('Not found', { status: 404 });
+        return new Response(file, { headers: serverHeaders(config.vite) });
       },
-      websocket: {
-        data: SOCKET_DATA,
-        open(ws) {
-          sockets.add(ws);
-          if (indexErrors.length > 0)
-            ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
-          link.open(ws);
-          ws.send(JSON.stringify(tests.message()));
-        },
-        close(ws) {
-          sockets.delete(ws);
-        },
-        message(ws, data) {
-          if (ws.data.trusted) link.message(ws, String(data));
-        },
-      },
+      websocket: socketHandlers(sockets, proxy, link, (ws) => {
+        if (indexErrors.length > 0) ws.send(JSON.stringify({ type: 'error', errors: indexErrors }));
+        link.open(ws);
+        ws.send(JSON.stringify(tests.message()));
+      }),
     });
 
   const server = listen(serve, config.port, exactPort === true);
@@ -211,6 +206,7 @@ export async function startDevServer(opts: DevServerOptions = {}): Promise<DevSe
     if (configChanged) {
       const before = JSON.stringify(config.mocks);
       config = await withVite(await loadConfig(cwd, overrides), 'development');
+      rules = proxyRules(config.vite);
       if (JSON.stringify(config.mocks) !== before)
         log.warn('mocks changed: restart the dev server');
       manager.refresh(config);

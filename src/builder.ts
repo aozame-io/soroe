@@ -25,6 +25,7 @@ import { importPathOf } from './storiesSpec';
 import { storyHotPlugin } from './storyHot';
 import stylesPlugin from './styles/plugin';
 import { viteBundling } from './vite';
+import { buildOptions } from './vite/serverOptions';
 import { watchedDir } from './watchedDir';
 
 const RUNTIME = ownPath('#internal/client/preview/runtime');
@@ -173,6 +174,8 @@ export async function bundlePreview(
     // Coverage counts every function of a loaded file, as Istanbul does: unused exports stay.
     ...(coverage ? { treeShaking: false } : {}),
     sourcemap: mode === 'production' && !coverage ? 'none' : 'inline',
+    // `build.sourcemap` and `build.minify: false` of a Vite config, as with Storybook's Vite builder
+    ...(mode === 'production' && !coverage ? buildOptions(config.vite) : {}),
     metafile: true,
     root: config.root,
     naming: { entry: '[name].[ext]', chunk: HASHED, asset: HASHED },

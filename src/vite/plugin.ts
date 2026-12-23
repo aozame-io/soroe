@@ -12,7 +12,7 @@ import type { BunPlugin, JavaScriptLoader, OnLoadResult, PluginBuilder } from 'b
 
 import type { ViteProject } from '.';
 import { isDevServer } from '../frameworks/pluginRoot';
-import { isOwnFile } from '../frameworks/singleCopy';
+import { isOwnFile, setupSingleCopy } from '../frameworks/singleCopy';
 import { hotStory } from '../storyHot';
 import {
   containerOf,
@@ -100,6 +100,12 @@ function setupResolve(build: PluginBuilder, container: Container): void {
     if (skipped(args.path, args.importer) || inPackage(args.importer)) return undefined;
     return isSoroes(args.importer, project) ? undefined : answer(args.path, from(args));
   });
+  // Soroe's own plugins may stand in for a module whoever imports it, packages included
+  for (const { everywhere } of project.plugins)
+    if (everywhere instanceof RegExp)
+      build.onResolve({ filter: everywhere }, (args) =>
+        skipped(args.path, args.importer) ? undefined : answer(args.path, from(args)),
+      );
   if (container.has('resolveId'))
     build.onResolve({ filter: /./u }, (args) => {
       if (skipped(args.path, args.importer) || isSoroes(args.importer, project)) return undefined;
@@ -113,6 +119,8 @@ function setupResolve(build: PluginBuilder, container: Container): void {
 export function setupVite(build: PluginBuilder, project: ViteProject, catalog: Catalog): void {
   const container = containerOf(project);
   const dev = isDevServer(build);
+  // Soroe's router mocks and addons use the project's copy of the router, also when soroe is linked
+  setupSingleCopy(build);
   setupResolve(build, container);
   const finish = async (loaded: Loaded, id: string): Promise<Loaded> => ({
     ...loaded,
