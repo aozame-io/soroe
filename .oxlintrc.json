@@ -1057,7 +1057,7 @@
     {
       // リポジトリのスクリプト（mise のタスク・ワークフローから `bun <file>.ts` で起こす。シェルの代わり。CLAUDE.md）。
       // 端末で動く CLI と同じく、結果を標準出力に出し、終了コードで返してよい
-      "files": ["scripts/*.ts", "tests/install.ts", "tests/types.ts"],
+      "files": ["scripts/*.ts", "tests/install.ts", "tests/types.ts", "tests/budget.ts"],
       "rules": {
         "no-console": "off",
         "unicorn/no-process-exit": "off"

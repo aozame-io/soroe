@@ -3,7 +3,7 @@
  * - 相対パスに拡張子を書く（使う側の moduleResolution が node16・nodenext でも解決されるように）
  * - 読む先が宣言だけかを確かめる（1 つでもソースに戻ると、使う側の tsc はそこからまたソースを検査する）
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import { isRecord, publishManifestOf, TYPES_DIR, type Json } from './publishManifest';
@@ -109,4 +109,62 @@ export async function unclosed(dir: string): Promise<string[]> {
     }),
   );
   return bad.flat();
+}
+
+/** exports や imports の値の中の、宣言のフォルダを指す `types`（条件の入れ子もたどる） */
+function typesTargets(value: unknown): string[] {
+  if (typeof value === 'string') return value.startsWith(`./${TYPES_DIR}/`) ? [value] : [];
+  return isRecord(value) ? Object.values(value).flatMap(typesTargets) : [];
+}
+
+/** 宣言 1 つが読む、同じ `dts/` の中の宣言（相対パスと、宣言を指す `#…`）。`.svelte` などは 2 つの名前の両方 */
+async function reads(dir: string, published: Json, file: string): Promise<string[]> {
+  const imports = isRecord(published['imports']) ? published['imports'] : {};
+  const found = insideSpecifiers(await readFile(file, 'utf8')).flatMap((specifier) => {
+    if (specifier.startsWith('#'))
+      return typesTargets(imports[specifier]).map((t) => resolve(dir, t));
+    const base = resolve(dirname(file), specifier);
+    return [
+      base.replace(/\.[cm]?js$/u, '.d.ts'),
+      `${base}.d.ts`,
+      base.replace(/\.(?<ext>[a-z]+)$/u, '.d.$<ext>.ts'),
+    ];
+  });
+  const there = await Promise.all(found.map(exists));
+  return found.filter((_, i) => there[i] === true);
+}
+
+/** 中身の無くなったフォルダを、下から消す */
+async function removeEmpty(folder: string): Promise<void> {
+  const items = await readdir(folder, { withFileTypes: true });
+  await Promise.all(
+    items.filter((i) => i.isDirectory()).map((i) => removeEmpty(join(folder, i.name))),
+  );
+  const rest = await readdir(folder);
+  if (rest.length === 0) await rmdir(folder);
+}
+
+/**
+ * 入口（公開する package.json の exports の `types`）からたどれない宣言を消す。消した数を返す。
+ * imports の別名（`#ui` など）は使う側からは読めないので入口ではない。残る宣言が読む別名の先だけが残る。
+ * tsc は、入口が import するファイル全部の宣言を書き出すが、宣言どうしが読み合うのはその一部だけ（実装が使うだけの
+ * ファイルの型は、どの入口の型にも出てこない）。小さいファイルは入れるときに 1 つずつ時間とディスクを使うので、配らない
+ */
+export async function prune(dir: string): Promise<number> {
+  const root = resolve(dir, TYPES_DIR);
+  const published = await publishManifestOf(dir);
+  const kept = new Set<string>();
+  let next = typesTargets(published['exports']).map((target) => resolve(dir, target));
+  while (next.length > 0) {
+    const fresh = [...new Set(next)].filter((file) => !kept.has(file));
+    for (const file of fresh) kept.add(file);
+    // oxlint-disable-next-line no-await-in-loop -- 1 段ずつたどる（段の中は同時に読む）
+    const found = await Promise.all(fresh.map((file) => reads(dir, published, file)));
+    next = found.flat();
+  }
+  const paths = await Array.fromAsync(new Bun.Glob('**/*.ts').scan({ cwd: root }));
+  const unused = paths.map((path) => join(root, path)).filter((file) => !kept.has(file));
+  await Promise.all(unused.map((file) => rm(file)));
+  await removeEmpty(root);
+  return unused.length;
 }
