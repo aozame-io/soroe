@@ -6,7 +6,7 @@
  */
 import { DOCS_RENDERED, STORY_FINISHED, STORY_RENDERED } from '../../coreEvents';
 import type { IndexEntry, Parameters, StoryContext } from '../../types';
-import type { StoryParts } from './storyParts';
+import type { StoryParts } from './embedded/storyParts';
 
 export type NavigateTarget =
   | { storyId: string; viewMode?: 'story' | 'docs' | undefined }

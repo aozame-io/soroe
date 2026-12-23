@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, spyOn, test } from 'bun:test';
 import type {
   lazyFrame as LazyFrame,
   walkFrame as WalkFrame,
-} from '../src/client/preview/storyFrames';
+} from '../src/client/preview/embedded/storyFrames';
 import { flush, ORIGIN, setupDom } from './dom';
 
 setupDom();
@@ -35,7 +35,7 @@ beforeAll(async () => {
     }
   }
   Object.defineProperty(globalThis, 'IntersectionObserver', { value: Observer });
-  ({ lazyFrame, walkFrame } = await import('../src/client/preview/storyFrames'));
+  ({ lazyFrame, walkFrame } = await import('../src/client/preview/embedded/storyFrames'));
 });
 afterEach(() => {
   document.body.replaceChildren();

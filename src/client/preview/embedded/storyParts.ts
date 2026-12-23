@@ -2,11 +2,17 @@
  * Stories as parts of a screen, for an addon that draws several of them in one render
  * (`loadStory()` and `createElement()` of the preview API).
  */
-import { readAnnotations } from '../../annotations';
-import { mapArgs } from '../../argTypes';
-import { deepMerge, prepareStory, runBeforeEach, withLoaders, type CsfModule } from '../../compose';
-import { csfMeta, storyExportFor } from '../../factoryTags';
-import { rendererOptions } from '../../rendererOptions';
+import { readAnnotations } from '../../../annotations';
+import { mapArgs } from '../../../argTypes';
+import {
+  deepMerge,
+  prepareStory,
+  runBeforeEach,
+  withLoaders,
+  type CsfModule,
+} from '../../../compose';
+import { csfMeta, storyExportFor } from '../../../factoryTags';
+import { rendererOptions } from '../../../rendererOptions';
 import type {
   Args,
   ArgTypes,
@@ -15,7 +21,7 @@ import type {
   RendererModule,
   RenderResult,
   StoryContext,
-} from '../../types';
+} from '../../../types';
 
 /** What a story and its meta say. The preview file is left out: it wraps the whole screen already. */
 export type LoadedStory = {

@@ -165,7 +165,7 @@ export function screenKit(name: string, { renderer, h, useState }: Tools) {
       [
         import('../src/client/preview/controller'),
         import('../src/client/preview/hub'),
-        import('../src/client/preview/storyParts'),
+        import('../src/client/preview/embedded/storyParts'),
         renderer(),
       ],
     );

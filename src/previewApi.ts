@@ -1,3 +1,5 @@
+import { lazyFrame, type PlayStop, walkFrame } from './client/preview/embedded/storyFrames';
+import type { LoadedStory } from './client/preview/embedded/storyParts';
 /**
  * `@soroe/soroe/preview-api`: what addons (and stories) can use inside the canvas iframe.
  *
@@ -15,8 +17,6 @@ import {
   onStory,
   type NavigateTarget,
 } from './client/preview/hub';
-import { lazyFrame, type PlayStop, walkFrame } from './client/preview/storyFrames';
-import type { LoadedStory } from './client/preview/storyParts';
 import type {
   Annotations,
   Args,
@@ -27,9 +27,9 @@ import type {
   StoryContext,
 } from './types';
 
-export type { LoadedStory } from './client/preview/storyParts';
+export type { LoadedStory } from './client/preview/embedded/storyParts';
 export { emit, off, on, onDocsRendered, type NavigateTarget } from './client/preview/hub';
-export type { PlayStop } from './client/preview/storyFrames';
+export type { PlayStop } from './client/preview/embedded/storyFrames';
 export { experimental_getStatusStore } from './client/preview/statuses';
 export { makeDecorator, type MakeDecoratorOptions } from './makeDecorator';
 export { simulateDOMContentLoaded, simulatePageLoad } from './simulatePageLoad';

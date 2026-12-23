@@ -1,8 +1,8 @@
 /** Stories as parts of another one: `loadStory()` and `createElement()` of the preview API. */
 import { expect, test } from 'bun:test';
 
+import { storyParts } from '../src/client/preview/embedded/storyParts';
 import { hub } from '../src/client/preview/hub';
-import { storyParts } from '../src/client/preview/storyParts';
 import type { CsfModule } from '../src/compose';
 import { createElement, loadStory, useRef } from '../src/previewApi';
 import type { Args, IndexEntry, RendererModule, StoryContext } from '../src/types';

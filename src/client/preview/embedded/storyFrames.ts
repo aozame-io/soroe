@@ -3,7 +3,7 @@
  * API). A story with a play function takes the keyboard focus while it plays, so two at once would type
  * into each other: these load one after another.
  */
-import { listenToPreview, send, type ToManager, type ToPreview } from '../channel';
+import { listenToPreview, send, type ToManager, type ToPreview } from '../../channel';
 
 /** A play function that takes longer keeps the others waiting no more. */
 const LONGEST_PLAY = 15_000;
