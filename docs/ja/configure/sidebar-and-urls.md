@@ -79,7 +79,7 @@ addons.setConfig({
 });
 ```
 
-_0.1.0-alpha.4 より後に追加（[新着情報](../whats-new.md)）_ グローバルが変わるとラベルを描き直すので、ツールバーの言語に
+_0.1.0-alpha.5 より後に追加（[新着情報](../whats-new.md)）_ グローバルが変わるとラベルを描き直すので、ツールバーの言語に
 合わせられます。
 
 ```ts nocheck
@@ -116,4 +116,4 @@ id は Storybook の規則に従うので（[コンポーネントの名前](../
 `dev` タグの無いストーリーは一覧に出ません。`hideFromSidebar` を設定したタグのストーリーは常に隠れます
 （[タグ](../writing-stories/tags.md)）。
 
-<!-- translated from: 04001f161cfc -->
+<!-- translated from: f61a444acd47 -->

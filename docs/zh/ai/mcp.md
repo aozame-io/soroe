@@ -53,7 +53,7 @@ export default defineConfig({
 
 ## 已构建的目录 {#a-built-catalog}
 
-_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
+_0.1.0-alpha.5 之后新增（[更新内容](../whats-new.md)）。_
 
 已经构建好的目录也可以回答代理，只需要它发布的文件（[清单](./manifests.md)、故事索引和搜索文本）。它不读取源代码，也不运行浏览器，因此不提供需要这些的工具
 （`test-run`、`inspect-*`、`review-create`、`stories-changed`、`stories-find-by-component`）：
@@ -118,4 +118,4 @@ claude mcp add --transport http catalog https://ui.example.com/mcp
 **尚未支持**：面向 Cloudflare 以外托管服务的函数（请在那里把目录的地址传给 `soroe mcp`，或把[清单](./manifests.md)提供给 `@storybook/mcp`）、已构建目录所组合的
 目录（`refs`），以及登录需要身份验证的组合目录。对于最后一种，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 8de9eeed00e4 -->
+<!-- translated from: 04fbbd323960 -->
