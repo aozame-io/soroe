@@ -37,6 +37,7 @@ const PLACES: ListItem[] = [
 const meta: Meta<ListBoxProps> = {
   title: '部品/ListBox',
   component: ListBox,
+  subcomponents: { RichSelect },
   args: { label: 'Show', items: PLACES, selected: ['docs'] },
   argTypes: { items: { control: false } },
 };

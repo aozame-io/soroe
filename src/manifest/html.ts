@@ -3,7 +3,7 @@
  * debugger). Each component with its props, stories, snippets and the problems met reading them,
  * then the docs pages. A static page: no script, styled to follow the system's light or dark mode.
  */
-import type { ComponentDocs, DocPage } from './build';
+import type { ComponentDocs, ComponentInfo, DocPage } from './build';
 
 const esc = (s: string): string =>
   s
@@ -12,7 +12,7 @@ const esc = (s: string): string =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
-function props(c: ComponentDocs): string {
+function props(c: ComponentInfo): string {
   if (c.apiDescription !== undefined) return `<pre>${esc(c.apiDescription)}</pre>`;
   const rows = Object.entries(c.reactDocgenTypescript?.props ?? {}).map(
     ([name, p]) =>
@@ -21,6 +21,12 @@ function props(c: ComponentDocs): string {
   if (rows.length === 0) return '<p class="muted">No props found.</p>';
   return `<table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
+
+/** A part that the component's stories show with it (the meta's `subcomponents`). */
+const subcomponent = (name: string, c: ComponentInfo): string => `<h4>${esc(name)}</h4>
+${c.error === undefined ? '' : `<pre class="bad">${esc(`${c.error.name}: ${c.error.message}`)}</pre>`}
+${c.description === undefined ? '' : `<p>${esc(c.description)}</p>`}
+${props(c)}`;
 
 function component(c: ComponentDocs): string {
   const warnings = c.stories.filter((s) => s.warning !== undefined).length;
@@ -43,6 +49,9 @@ ${c.summary === undefined ? '' : `<p><i>${esc(c.summary)}</i></p>`}
 ${c.description === undefined ? '' : `<p>${esc(c.description)}</p>`}
 ${c.import === undefined ? '' : `<pre>${esc(c.import)}</pre>`}
 ${props(c)}
+${Object.entries(c.subcomponents ?? {})
+  .map(([name, sub]) => subcomponent(name, sub))
+  .join('')}
 <ul>${stories}</ul>
 ${c.docs.map((d) => `<p>Docs: <b>${esc(d.title)}</b> <code class="muted">${esc(d.id)}</code></p>`).join('')}
 </details>`;

@@ -29,6 +29,7 @@ import { inEnglish } from './language';
 const meta: Meta<DataListProps> = {
   title: '部品/DataList',
   component: DataList,
+  subcomponents: { Avatar, Code, CodeBlock, CopyButton, Grid, Separator, VisuallyHidden },
   args: {
     items: [
       { name: 'Owner', value: 'Ada Lovelace' },

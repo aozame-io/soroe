@@ -63,7 +63,10 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
   const files: ManifestFiles = new Map();
   const entries: Record<string, unknown> = {};
   for (const c of components) {
-    const hasDocgen = c.reactDocgenTypescript !== undefined || c.apiDescription !== undefined;
+    const hasDocgen =
+      c.reactDocgenTypescript !== undefined ||
+      c.apiDescription !== undefined ||
+      c.subcomponents !== undefined;
     files.set(
       `services/core/docgen/${c.id}.json`,
       json({
@@ -78,6 +81,7 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
             reactDocgenTypescript: c.reactDocgenTypescript,
             apiDescription: c.apiDescription,
             renderer: c.renderer,
+            subcomponents: c.subcomponents,
             error: c.error,
           },
         },
@@ -104,6 +108,8 @@ async function coreManifests(collected: Promise<Collected>): Promise<ManifestFil
       description: c.description,
       summary: c.summary,
       error: c.error,
+      // soroe's own: `docs list` names them without reading each component's docgen
+      subcomponentNames: c.subcomponents === undefined ? undefined : Object.keys(c.subcomponents),
       ...(hasDocgen || c.error !== undefined ? { docgen: ref('core/docgen', c.id) } : {}),
       stories: ref('core/story-docs', c.id),
       ...(c.docs.length > 0

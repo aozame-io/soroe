@@ -80,8 +80,8 @@ export function svelteDocs({ config, code, file, local, spec }: Reading): Docume
   };
 }
 
-export function litDocs({ code, file, find }: Reading): Documented {
-  const tag = storyTags(code).component;
+export function litDocs({ code, file, find, local, sub }: Reading): Documented {
+  const tag = sub === true ? local : storyTags(code).component;
   const element = tag === undefined ? undefined : find?.(tag, file);
   return {
     docs: {

@@ -20,6 +20,7 @@ type Args = MenuProps & { onDuplicate: () => void };
 const meta: Meta<Args> = {
   title: '部品/Menu（ボタン付き）',
   component: Menu,
+  subcomponents: { MenuItem, MenuSeparator },
   args: { label: 'Actions', align: 'start', onDuplicate: fn() },
   argTypes: { children: { control: false }, icon: { control: false } },
   render: ({ onDuplicate, ...args }) => (

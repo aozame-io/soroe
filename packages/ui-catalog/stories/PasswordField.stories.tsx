@@ -16,6 +16,7 @@ import { inEnglish } from './language';
 const meta: Meta<PasswordFieldProps> = {
   title: '部品/PasswordField',
   component: PasswordField,
+  subcomponents: { CodeField },
   args: { autoComplete: 'current-password' },
   render: (args) => (
     <FormField label="Password">{(control) => <PasswordField {...control} {...args} />}</FormField>

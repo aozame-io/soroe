@@ -82,7 +82,28 @@ describe('the component a story file documents', () => {
       ['Def', { spec: 'ui', imported: 'default' }],
       ['B', { spec: 'ui', imported: 'A' }],
     ]);
-    expect(found.subcomponents).toEqual(['B', 'Def']);
+    expect(found.subcomponents).toEqual([
+      { name: 'One', local: 'B' },
+      { name: 'Two', local: 'Def' },
+    ]);
+  });
+
+  test('subcomponents: shorthand, quoted names, members, casts, comments, an object of the file', () => {
+    const subs = (src: string): string[] =>
+      storyComponents(src).subcomponents.map((s) => `${s.name}=${s.local}`);
+    const list = `{
+      Item, // each row, with a comma
+      'Menu.Label': Label,
+      Popup: Menu.Popup as ComponentType<unknown>, /* A: B, */
+      ...rest,
+      made: make(),
+    }`;
+    const all = ['Item=Item', 'Menu.Label=Label', 'Popup=Menu.Popup'];
+    expect(subs(`export default { subcomponents: ${list} };`)).toEqual(all);
+    expect(subs(`const parts: Parts = ${list};\nexport default { subcomponents: parts };`)).toEqual(
+      all,
+    );
+    expect(subs('export default { subcomponents: elsewhere };')).toEqual([]);
   });
 });
 

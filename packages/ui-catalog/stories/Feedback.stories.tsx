@@ -10,7 +10,10 @@ import { Empty, ErrorBox, Kbd, Muted } from '@soroe/ui/preact';
  * - `Muted`: 補助の文字。`opacity` で薄くしない
  * - `Kbd`: 操作の隣に添えるキーボードショートカット
  */
-const meta: Meta = { title: '部品/Feedback' };
+const meta: Meta = {
+  title: '部品/Feedback',
+  subcomponents: { Empty, ErrorBox, Kbd, Muted },
+};
 export default meta;
 
 export const Nothing: StoryObj = {

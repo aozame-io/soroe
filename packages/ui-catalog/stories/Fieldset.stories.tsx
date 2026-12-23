@@ -22,6 +22,7 @@ import { inEnglish } from './language';
 const meta: Meta<FieldsetProps> = {
   title: '部品/Fieldset',
   component: Fieldset,
+  subcomponents: { FileField },
   args: {
     legend: 'Period',
     children: (

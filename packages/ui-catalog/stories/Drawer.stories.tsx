@@ -15,6 +15,7 @@ import { inEnglish } from './language';
 const meta: Meta<ConfirmDialogProps> = {
   title: '部品/Drawer',
   component: ConfirmDialog,
+  subcomponents: { Drawer },
   args: {
     id: 'confirm',
     title: 'Delete “Report”?',

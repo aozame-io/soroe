@@ -14,6 +14,7 @@ import { inEnglish } from './language';
 const meta: Meta<DialogProps> = {
   title: '部品/Dialog',
   component: Dialog,
+  subcomponents: { DialogActions },
   args: {
     id: 'delete',
     title: 'Delete the file?',

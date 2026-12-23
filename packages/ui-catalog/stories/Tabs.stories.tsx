@@ -17,6 +17,7 @@ import { inEnglish } from './language';
 const meta: Meta<TabsProps> = {
   title: '部品/Tabs',
   component: Tabs,
+  subcomponents: { Tab, TabList, TabPanel },
   args: {
     label: 'Addons',
     items: [

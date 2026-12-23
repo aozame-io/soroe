@@ -12,6 +12,7 @@ import { Button, Card, Heading, Muted, Stack, type StackProps } from '@soroe/ui/
 const meta: Meta<StackProps> = {
   title: '部品/Layout',
   component: Stack,
+  subcomponents: { Card, Heading },
   args: { row: true, gap: 'm', align: 'start' },
   argTypes: {
     gap: { options: ['s', 'm', 'l', 'xl'], control: 'inline-radio' },
