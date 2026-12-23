@@ -176,6 +176,108 @@ describe('every story', () => {
   }, 60_000);
 });
 
+/** A phone that covers 47px at the top, 34px at the bottom and, on its side, 44px and 21px. */
+const COVERED = { top: 47, bottom: 34, start: 44, end: 21 };
+const PHONE = { width: 390, height: 700 };
+
+describe('the edges a phone covers', () => {
+  /** Draws the story as on that phone and returns what `measure` finds. The page cannot have a notch: the tokens get its widths. */
+  async function onPhone<T>(id: string, measure: string): Promise<T> {
+    await view.cdp('Emulation.setDeviceMetricsOverride', {
+      ...PHONE,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await view.evaluate(`(() => {
+      const style = document.createElement('style');
+      style.id = 'covered';
+      style.textContent = ':root:root { ${Object.entries(COVERED)
+        .map(([side, px]) => `--soroe-safe-${side}: ${String(px)}px`)
+        .join('; ')} }';
+      document.head.append(style);
+    })()`);
+    try {
+      const { status } = await view.evaluate<Result>(
+        `globalThis.__SOROE__.test(${JSON.stringify(id)}, { theme: 'Light' })`,
+      );
+      expect(status).toBe('passed');
+      return await view.evaluate<T>(measure);
+    } finally {
+      await view.evaluate(`document.querySelector('#covered')?.remove()`);
+      await view.cdp('Emulation.clearDeviceMetricsOverride');
+    }
+  }
+  type Box = { top: number; bottom: number; left: number; right: number };
+  const BOX = `(el) => { const { top, bottom, left, right } = el.getBoundingClientRect(); return { top, bottom, left, right }; }`;
+
+  test('an open drawer: its title, its close button and its text are clear of them', async () => {
+    const at = await onPhone<{ drawer: Box; title: Box; close: Box; text: Box }>(
+      'components-drawer--open',
+      `(() => {
+        const box = ${BOX};
+        const drawer = document.querySelector('dialog[open]');
+        const range = document.createRange();
+        range.selectNodeContents(drawer);
+        range.setStartAfter(drawer.querySelector('h2'));
+        return { drawer: box(drawer), title: box(drawer.querySelector('h2')), close: box(drawer.querySelector('button')), text: box(range) };
+      })()`,
+    );
+    // The surface itself goes to the edges of the window
+    expect([at.drawer.top, at.drawer.bottom, at.drawer.right]).toEqual([
+      0,
+      PHONE.height,
+      PHONE.width,
+    ]);
+    expect(at.title.top).toBeGreaterThanOrEqual(COVERED.top);
+    expect(at.close.top).toBeGreaterThanOrEqual(COVERED.top);
+    expect(at.close.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
+    expect(at.text.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
+    expect(at.text.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
+  }, 30_000);
+
+  test('a drawer at the start keeps away from the start side, and not from the other', async () => {
+    const padding = await onPhone<string[]>(
+      'components-drawer--side',
+      `(() => {
+        const { paddingLeft, paddingRight } = getComputedStyle(document.querySelector('dialog#pages'));
+        return [paddingLeft, paddingRight];
+      })()`,
+    );
+    expect(padding).toEqual([`${String(16 + COVERED.start)}px`, '16px']);
+  }, 30_000);
+
+  test('the bar of an app: its color goes under the top, what is in it does not', async () => {
+    const at = await onPhone<{ bar: Box; first: Box; last: Box; mainBottom: string }>(
+      'components-applayout--default',
+      `(() => {
+        const box = ${BOX};
+        const bar = document.querySelector('header');
+        const inside = [...bar.children].filter((el) => el.getBoundingClientRect().width > 0);
+        return { bar: box(bar), first: box(inside[0]), last: box(inside.at(-1)), mainBottom: getComputedStyle(document.querySelector('main')).paddingBottom };
+      })()`,
+    );
+    expect(at.bar.top).toBeLessThanOrEqual(0);
+    expect(at.first.top).toBeGreaterThanOrEqual(at.bar.top + COVERED.top);
+    expect(at.first.left).toBeGreaterThanOrEqual(at.bar.left + COVERED.start);
+    expect(at.last.right).toBeLessThanOrEqual(at.bar.right - COVERED.end);
+    expect(Number.parseFloat(at.mainBottom)).toBeGreaterThanOrEqual(COVERED.bottom);
+  }, 30_000);
+
+  test('a toast stays above the bar to swipe home', async () => {
+    const at = await onPhone<Box | null>(
+      'components-toast--from-anywhere',
+      `(() => {
+        const box = ${BOX};
+        const toast = [...document.querySelectorAll('[role="status"], [role="alert"]')].find((el) => el.getBoundingClientRect().height > 0);
+        return toast === undefined ? null : box(toast);
+      })()`,
+    );
+    expect(at).not.toBeNull();
+    expect(at?.bottom).toBeLessThanOrEqual(PHONE.height - COVERED.bottom);
+    expect(at?.right).toBeLessThanOrEqual(PHONE.width - COVERED.end);
+  }, 30_000);
+});
+
 test('for those who asked for less motion, nothing moves', async () => {
   const moving = `(() => {
     const root = getComputedStyle(document.documentElement);

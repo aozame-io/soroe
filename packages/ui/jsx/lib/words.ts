@@ -76,6 +76,10 @@ export type Words = {
   errors: ErrorWords;
   /** ErrorPage: the line that opens the technical message. */
   details: string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
 };
 
 export const en: Words = {
@@ -134,6 +138,8 @@ export const en: Words = {
   edit: (label) => `Edit ${label}`,
   errors: errorsEn,
   details: 'Details',
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
 };
 
 export const ja: Words = {
@@ -189,6 +195,8 @@ export const ja: Words = {
   edit: (label) => `${label}を編集`,
   errors: errorsJa,
   details: '詳細',
+  sidePanel: 'サイドパネル',
+  resize: (label) => `${label}の幅を変える`,
 };
 
 export const zhHans: Words = {
@@ -244,6 +252,8 @@ export const zhHans: Words = {
   edit: (label) => `编辑${label}`,
   errors: errorsZhHans,
   details: '详情',
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

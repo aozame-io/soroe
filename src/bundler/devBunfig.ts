@@ -16,6 +16,9 @@ import { ownPath } from '../ownPaths';
 /** Set on the dev server process started with the generated bunfig: the story globs for storyHot.ts. */
 export const STORIES_ENV = 'SOROE_STORIES';
 
+/** Set with {@link STORIES_ENV} when the config is not in the default folder (`--config-dir`). */
+export const CONFIG_ENV = 'SOROE_CONFIG_DIR';
+
 /** Where the dev server's Vite plugin finds the project: `{ root, configDir }` (vite/servePlugin.ts). */
 export const VITE_ENV = 'SOROE_VITE';
 
@@ -97,6 +100,7 @@ export function serveBunfig(
     ...ownPlugins(body),
     ...(vite === undefined ? [] : [...vite.plugins, ownPath('#internal/vite/servePlugin')]),
     ownPath('#internal/plugins/uncompiled'),
+    ownPath('#internal/build/mdxImportServePlugin'),
     ownPath('#internal/styles/plugin'),
     ownPath('#internal/build/axeFilePlugin'),
     ownPath('#internal/indexer/storyHotPlugin'),

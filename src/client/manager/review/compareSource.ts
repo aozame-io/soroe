@@ -24,6 +24,11 @@ export const sources = readSources();
 export const source = (): Ref | undefined =>
   sources.find((s) => s.id === state.compareWith) ?? sources[0];
 
+/** Chooses the catalog to compare with, for the comparison and for the list of changed stories. The caller writes the address. */
+export function chooseSource(id: string): void {
+  state.compareWith = id === sources[0]?.id ? undefined : id;
+}
+
 /** What the UI calls a catalog. Without a title, one of several is known by its address. */
 export function nameOf(one: Ref): string {
   if (one.title !== '') return one.title;
