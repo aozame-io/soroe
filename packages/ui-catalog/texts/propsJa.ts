@@ -994,4 +994,25 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Whether this album is the one playing: the button stays and shows the sign for pausing.':
     'このアルバムが再生中かどうか。再生中はボタンが出たままになり、一時停止の印になります。',
   'A round cover, for an artist.': 'ジャケットを丸くします。アーティスト向けです。',
+  'The id of the text field, for a `<label>`. A `FormField` gives it: `(control) => <MarkdownEditor {...control} />`.':
+    '文字の欄の id。`<label>` が指します。`FormField` の中では `(control) => <MarkdownEditor {...control} />` と書けば渡されます。',
+  'The name for screen readers, where no `<label>` or `FormField` names the field.':
+    'スクリーンリーダーが読む名前。`<label>` や `FormField` で名前を付けないときに書きます。',
+  'Marks a text that cannot be used, for the eye and for screen readers.':
+    '使えない文章だと、見た目とスクリーンリーダーの両方に示します。',
+  'The name the text is sent under in a `<form>`.': '`<form>` で文章を送るときの名前。',
+  'The Markdown, kept by the app. Left out, the editor keeps it, beginning with `defaultValue`.':
+    'アプリが持つ Markdown の文章。省くとエディターが持ち、`defaultValue` から始まります。',
+  'Called with the whole text at every change: typing, a button, a shortcut.':
+    '文章が変わるたびに、文章の全体を渡して呼ばれます。入力でも、ボタンでも、ショートカットでも呼ばれます。',
+  'How many lines high the field is at first. The user can drag it higher.':
+    '欄の最初の高さを行数で書きます。使う人は引っ張って高くできます。',
+  'The text can be read, selected and previewed, and not changed.':
+    '文章を読む、選ぶ、プレビューで見ることはできますが、変えられません。',
+  '`false` leaves out the button that shows the text as it will be read.':
+    '`false` にすると、文章が読まれるときの見た目を出すボタンがなくなります。',
+  'How the preview reads the text: the props of `Markdown`, the same as where the text is shown later.':
+    'プレビューが文章をどう読むか。`Markdown` の props を、あとで文章を表示する場所と同じに書きます。',
+  'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
+    'ボタンの言葉を差し替えます。省くと、ロケールに合わせて英語、日本語、中国語のどれかになります。',
 };

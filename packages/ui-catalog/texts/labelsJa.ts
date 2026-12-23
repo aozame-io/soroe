@@ -38,6 +38,8 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'In Stats': '数字のタイルの中',
   'Table And Tasks': '表とタスク',
   'From Anybody': '誰が書いたか分からない文章',
+  Preview: 'プレビュー',
+  'In A Form': 'フォームの中',
   Details: '詳しい話',
   Disabled: '使えないとき',
   Docs: 'ドキュメント',

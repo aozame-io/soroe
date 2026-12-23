@@ -38,6 +38,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'In Stats': '在统计卡片中',
   'Table And Tasks': '表格和任务',
   'From Anybody': '任何人写的文本',
+  Preview: '预览',
+  'In A Form': '在表单中',
   Details: '详细内容',
   Disabled: '不可用',
   Docs: '文档',
