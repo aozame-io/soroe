@@ -150,6 +150,9 @@ async function check(name: string): Promise<string[]> {
   const wantedPackages = await dependencyNames(project, true);
   await Promise.all(wantedPackages.map((dependency) => install(project, dependency, placed)));
 
+  // tsc の出力はファイルに受ける。パイプで受けると、tsc が書き終える前に終わったとき、一覧が途中で切れる
+  // （CI で 526 個のうち 387 個で切れ、切れた行が「宣言ではないファイル」に見えた）
+  const listed = join(project, 'tsc-output.txt');
   const tsc = Bun.spawn(
     [
       process.execPath,
@@ -160,9 +163,10 @@ async function check(name: string): Promise<string[]> {
       '--pretty',
       'false',
     ],
-    { cwd: project, stdout: 'pipe', stderr: 'pipe' },
+    { cwd: project, stdout: Bun.file(listed), stderr: 'pipe' },
   );
-  const [out, code] = await Promise.all([new Response(tsc.stdout).text(), tsc.exited]);
+  const code = await tsc.exited;
+  const out = await Bun.file(listed).text();
   const all = out.split('\n').filter((line) => /error TS\d+/u.test(line));
   // all-declarations は、ほかのパッケージの宣言も検査する。同じパッケージが 2 つの場所から見えて出るエラーが
   // 混ざる（node_modules を全部指しているため）ので、Soroe の宣言のエラーだけを数える
