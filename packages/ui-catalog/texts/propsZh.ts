@@ -556,4 +556,18 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时日程可以移动：用鼠标拖动，或按 Shift 和方向键。调用时传入日程和它的新时间（长度不变）：把新时间放进日程；让日程保持原样即可拒绝。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '移动后朗读的文字：`(title, when) => title + ", " + when`。',
+  'Where it is, in seconds.': '当前位置，以秒为单位。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '总长度，以秒为单位。长度未知（0）或没有结尾时，滑轨不能移动。',
+  'Up to which second it is loaded. Drawn on the line.': '已加载到第几秒，会画在滑轨上。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '调用时传入要跳到的时间：拖动时在松开时调用一次，按键时每按一次调用一次。拖动途中只有滑轨和旁边的时间在动。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言中的“播放位置”。',
+  'How many seconds an arrow key moves it.': '方向键每次移动的秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右端显示的内容：总长度、剩余时间（`-1:20`），或者不显示时间。',
+  'From 0 to 1.': '0 到 1 的值。',
+  'With it there is a button that turns the sound off and on again.':
+    '传入后会出现一个关闭并重新打开声音的按钮。',
 };

@@ -70,6 +70,14 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
+  seek: string;
+  /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
+  timeOf: (time: string, total: string) => string;
+  play: string;
+  pause: string;
+  volume: string;
+  mute: string;
 };
 
 export const en: Words = {
@@ -126,6 +134,12 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  seek: 'Seek',
+  timeOf: (time, total) => `${time} of ${total}`,
+  play: 'Play',
+  pause: 'Pause',
+  volume: 'Volume',
+  mute: 'Mute',
 };
 
 export const ja: Words = {
@@ -179,6 +193,12 @@ export const ja: Words = {
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  seek: '再生位置',
+  timeOf: (time, total) => `${total} のうち ${time}`,
+  play: '再生',
+  pause: '一時停止',
+  volume: '音量',
+  mute: 'ミュート',
 };
 
 export const zhHans: Words = {
@@ -232,6 +252,12 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  seek: '播放位置',
+  timeOf: (time, total) => `${time}，共 ${total}`,
+  play: '播放',
+  pause: '暂停',
+  volume: '音量',
+  mute: '静音',
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

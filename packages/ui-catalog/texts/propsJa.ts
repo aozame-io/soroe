@@ -578,4 +578,18 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
   'Said after a move: `(title, when) => title + ", " + when`.':
     '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
+  'Where it is, in seconds.': '今の再生位置。秒で渡します。',
+  'How long it is, in seconds. Until that is known (0), or with no end, the line cannot be moved.':
+    '全体の長さ。秒で渡します。長さが分かるまで（0）と、終わりが無いときは、線を動かせません。',
+  'Up to which second it is loaded. Drawn on the line.': '何秒まで読み込んだか。線に描きます。',
+  'Called with the time to go to: once when a drag is let go, and for each press of a key. While it is dragged, only the line and the time beside it move.':
+    '移る先の時間を受けて呼ばれます。つかんで引いたときは離したときに 1 回、キーでは押すごとに呼ばれます。引いている間は、線と横の時間だけが動きます。',
+  'Its name for screen readers. Left out, `Seek` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「再生位置」になります。',
+  'How many seconds an arrow key moves it.': '矢印キーで動く秒数。',
+  'What is written at its right end: how long it is, how much is left (`-1:20`), or no times at all.':
+    '右の端に書くもの。全体の長さか、残りの時間（`-1:20`）か、時間を出さないかを選びます。',
+  'From 0 to 1.': '0 から 1 の値。',
+  'With it there is a button that turns the sound off and on again.':
+    '渡すと、音を消して戻すボタンが付きます。',
 };

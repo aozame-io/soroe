@@ -95,6 +95,8 @@ export const COMPONENT_TITLES: Readonly<Record<'ja' | 'zh', Readonly<Record<stri
     'Box that keeps its shape': '形を保つ箱',
     'Words that were searched for': '検索した言葉の印',
     'How long ago': 'どれだけ前か',
+    'Line of a player': '再生位置の線',
+    'Volume of a player': 'プレイヤーの音量',
   },
   zh: {
     Button: '按钮',
@@ -191,5 +193,7 @@ export const COMPONENT_TITLES: Readonly<Record<'ja' | 'zh', Readonly<Record<stri
     'Box that keeps its shape': '保持形状的盒子',
     'Words that were searched for': '标出搜索的词',
     'How long ago': '距今多久',
+    'Line of a player': '播放位置的滑轨',
+    'Volume of a player': '播放器的音量',
   },
 };

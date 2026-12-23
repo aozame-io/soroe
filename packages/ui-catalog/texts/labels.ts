@@ -39,6 +39,10 @@ export const TITLES: Readonly<Record<string, Words>> = {
 /** Names of stories. */
 export const NAMES: Readonly<Record<string, Words>> = {
   ja: {
+    'Not Known Yet': '長さが分かる前',
+    Remaining: '残りの時間',
+    Volume: '音量',
+    'With Use Media': 'useMedia と使う',
     Card: 'カード',
     'Card Parts': 'カードの部分',
     Circle: '輪',
@@ -164,6 +168,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     'With Text': '文字と一緒に',
   },
   zh: {
+    'Not Known Yet': '长度未知时',
+    Remaining: '剩余时间',
+    Volume: '音量',
+    'With Use Media': '与 useMedia 一起使用',
     Card: '卡片',
     'Card Parts': '卡片的各部分',
     Circle: '圆环',
