@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from '#jsx';
 import { cx } from '../../src/dom';
 import { MenuBody } from '../menu';
 import { holdContextMenu } from './menuAt';
-import { AUTO } from './popup';
+import { MANUAL } from './popup';
 
 import s from './contextMenu.module.css';
 
@@ -31,7 +31,7 @@ export function ContextMenu({ label, menu, children, className }: ContextMenuPro
   return (
     <div ref={ref} className={cx(s['area'], className)}>
       {children}
-      <div {...AUTO} className={s['popup']}>
+      <div {...MANUAL} className={s['popup']}>
         <MenuBody aria-label={label} className={s['list']}>
           {menu}
         </MenuBody>

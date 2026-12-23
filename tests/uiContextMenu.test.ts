@@ -69,7 +69,8 @@ describe('a context menu', () => {
   test('is a named menu after what it belongs to, closed until it is asked for', async () => {
     await show();
     expect(one('.mine').lastElementChild).toBe(popup());
-    expect(popup().getAttribute('popover')).toBe('auto');
+    // Closed from here, not by the browser: see `holdContextMenu`
+    expect(popup().getAttribute('popover')).toBe('manual');
     expect(one('[role="menu"]').getAttribute('aria-label')).toBe('Actions for the file');
     expect(open.size).toBe(0);
   });
@@ -124,21 +125,41 @@ describe('a context menu', () => {
     ['Tab', () => void key('Tab')],
     ['scrolling the page', () => void document.dispatchEvent(new Event('scroll'))],
     ['a window of another size', () => void globalThis.dispatchEvent(new Event('resize'))],
+    ['the window losing the focus', () => void globalThis.dispatchEvent(new Event('blur'))],
   ])('%s closes it', async (_name, act) => {
     await show();
     ask(one('#file'), { button: 2, clientX: 40, clientY: 30 });
     act();
     expect(open.size).toBe(0);
   });
-  test('closed by the browser (Escape, a press elsewhere), it is not closed a second time', async () => {
+  test('Escape closes it alone, not what it is in, and the focus goes back to where it was', async () => {
     await show();
+    one('#file').focus();
     ask(one('#file'), { button: 2, clientX: 40, clientY: 30 });
-    const hide = mock((): void => undefined);
-    popup().hidePopover = hide;
-    popup().dispatchEvent(Object.assign(new Event('toggle'), { newState: 'open' }));
-    popup().dispatchEvent(Object.assign(new Event('toggle'), { newState: 'closed' }));
-    globalThis.dispatchEvent(new Event('resize'));
-    expect(hide).not.toHaveBeenCalled();
+    const escape = key('Escape');
+    expect([escape.defaultPrevented, open.size]).toEqual([true, 0]);
+    expect(document.activeElement).toBe(one('#file'));
+  });
+  test('a press elsewhere closes it and leaves the focus to that press; a press in it does not', async () => {
+    await show();
+    one('#file').focus();
+    ask(one('#file'), { button: 2, clientX: 40, clientY: 30 });
+    one('[role="menuitem"]').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(open.size).toBe(1);
+    const focus = mock((): void => undefined);
+    one('#file').focus = focus;
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(open.size).toBe(0);
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+  test('opened with nothing in focus, closing it gives the focus to nothing', async () => {
+    await show();
+    Object.defineProperty(document, 'activeElement', { value: null, configurable: true });
+    ask(one('#file'), { button: 2, clientX: 40, clientY: 30 });
+    Reflect.deleteProperty(document, 'activeElement');
+    expect(() => key('Escape')).not.toThrow();
+    expect(open.size).toBe(0);
   });
   test('taken away while open, it is closed and listens no more', async () => {
     await show();

@@ -41,7 +41,7 @@ export function ChoiceCard({
   ...props
 }: ChoiceCardProps) {
   return (
-    <label {...lookOf(s['card'], { accent, className, style })}>
+    <label {...lookOf(s['card'], { accent, className, style })} data-choice-card="">
       <input
         {...props}
         {...(checked === undefined ? {} : { checked })}

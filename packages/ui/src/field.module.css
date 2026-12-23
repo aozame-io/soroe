@@ -164,6 +164,11 @@ select.input:not([multiple]):hover:not(:disabled) {
   gap: var(--soroe-space-xs) var(--soroe-space-l);
 }
 
+/* Cards (`ChoiceCard`) need more room between them than lines of text do */
+.options:has(> [data-choice-card]) {
+  gap: var(--soroe-space-m);
+}
+
 .option {
   display: inline-flex;
   gap: var(--soroe-space-s);
