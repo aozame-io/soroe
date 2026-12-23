@@ -25,7 +25,7 @@ export default defineConfig({ renderer: 'vue', stories: ['src/**/*.stories.ts'] 
 }
 ```
 
-`<script setup>`、`<script lang="ts">`、Options API、`<style scoped>` が使えます。`defineProps<Props>()` には、ほかの
+`<script setup>`、`<script lang="ts">`、Options API、`<style scoped>`、`<style module>`（`$style`、`useCssModule()`）が使えます。`defineProps<Props>()` には、ほかの
 ファイルからインポートした型を使えます。`@vitejs/plugin-vue` と同じく、プロジェクトに `typescript` があれば、パッケージの型の
 `extends` も含みます。`<style lang="scss">` などの[スタイルの言語](../../configure/styling-and-css.md#styles-in-vue-and-svelte-components)はコンパイラーを入れれば使えます。
 
@@ -137,4 +137,4 @@ export default preview;
 [`storybook-compat` プラグイン](../../migration.md)を使っていれば、`setup` を `@storybook/vue3` や `@storybook/vue3-vite`
 からインポートするプレビューファイルも、そのまま動きます。
 
-<!-- translated from: 134e4aa61563 -->
+<!-- translated from: 5478b37846df -->

@@ -1,3 +1,4 @@
+import { registeredName } from '../csf/componentNames';
 import { docgenOf } from '../docgen/registry';
 import { isRecord } from '../guards';
 
@@ -6,8 +7,8 @@ const text = (v: unknown): string | undefined =>
 
 /**
  * The name a JSX component has in its source, for the code shown to the reader. A built catalog is
- * minified, so the function's own `name` is a letter there: `displayName` and the name its docgen was
- * written under come first.
+ * minified, so the function's own `name` is a letter there: `displayName`, the name its docgen was
+ * written under and the name its story file gives it come first.
  */
 export function componentName(c: unknown): string | undefined {
   if (typeof c === 'string') return text(c);
@@ -16,6 +17,7 @@ export function componentName(c: unknown): string | undefined {
   return (
     text(Reflect.get(c, 'displayName')) ??
     (isRecord(docgen) ? text(docgen['displayName']) : undefined) ??
+    registeredName(c) ??
     text(Reflect.get(c, 'name'))
   );
 }

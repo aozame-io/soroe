@@ -34,7 +34,10 @@ describe('presets', () => {
   test('nextjs: renderer, stories and NEXT_PUBLIC_* from .env', () => {
     const config = nextjs({ root: join(examples, 'nextjs') });
     expect(config.renderer).toBe(resolve(import.meta.dir, '../src/frameworks/nextjs/renderer.tsx'));
-    expect(config.define).toEqual({ 'process.env.NEXT_PUBLIC_SITE_NAME': '"Acme Store"' });
+    expect(config.define).toEqual({
+      'process.env': '{}',
+      'process.env.NEXT_PUBLIC_SITE_NAME': '"Acme Store"',
+    });
   });
 
   test('astro picks the island renderer', () => {

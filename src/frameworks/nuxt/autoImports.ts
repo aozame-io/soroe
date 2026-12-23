@@ -29,10 +29,14 @@ function exportsOf(file: string, code: string): string[] {
   }
 }
 
+/** `Chart.client.vue`, `Chart.server.vue`, `Icon.global.vue`: where Nuxt runs or registers the component. */
+const MODE = /\.(?:client|server|global)$/u;
+
 /** `components/base/BaseButton.vue` → `BaseButton`; `components/form/Input.vue` → `FormInput`. */
 export function componentName(componentsDir: string, file: string): string {
   const parts = relative(componentsDir, file)
     .slice(0, -extname(file).length)
+    .replace(MODE, '')
     .split(sep)
     .flatMap((p) => p.split(/[-_]/u))
     .filter((p) => p !== '' && p !== 'index')
@@ -73,6 +77,8 @@ export async function buildTable(root: string): Promise<ImportTable> {
   for await (const rel of new Bun.Glob('**/*.vue').scan({ cwd: componentsDir })) {
     const file = join(componentsDir, rel);
     const name = componentName(componentsDir, file);
+    // Of a `.client` / `.server` pair the browser gets the client one, whichever is found first
+    if (table.get(name)?.from.endsWith('.client.vue') === true) continue;
     table.set(name, { from: file, name: 'default' });
     table.set(`Lazy${name}`, { from: file, name: 'default' });
   }
