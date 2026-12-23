@@ -105,6 +105,16 @@ describe('snapshots', () => {
     expect(written).toEqual([true, true, true]);
   });
 
+  test('--update replaces a baseline that no longer reads; without it the error stays', async () => {
+    const o = options();
+    const broken = new TextEncoder().encode('<<<<<<< HEAD');
+    await Bun.write(join(o.dir, 'a.png'), broken);
+    await expect(checkSnapshot(o, 'a.png', white, {})).rejects.toThrow('bad signature');
+    expect(await Bun.file(join(o.dir, 'a.png')).bytes()).toEqual(broken);
+    expect(await status({ ...o, update: true }, 'a.png', white, {})).toBe('updated');
+    expect([...(await Bun.file(join(o.dir, 'a.png')).bytes())]).toEqual([...white]);
+  });
+
   test('tolerances let small changes pass', async () => {
     const o = options();
     await checkSnapshot(o, 'a.png', white, {});

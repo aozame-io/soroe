@@ -207,3 +207,47 @@ export const Once = {
     await rm(dir, { recursive: true, force: true });
   }
 }, 30_000);
+
+test('mode names in any script get their own baseline; two names that become one file are an error', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'soroe-mode-names-'));
+  try {
+    await Bun.write(
+      join(dir, 'src/Names.stories.js'),
+      `export default { title: 'Names', render: (_, { globals }) => '<p>' + (globals.theme ?? 'none') + '</p>' };
+export const Kana = { parameters: { visual: { modes: { 'ライト': { theme: 'light' }, 'ダーク': { theme: 'dark' } } } } };
+export const Clash = { parameters: { visual: { modes: { 'Dark Mobile': { theme: 'a' }, 'dark-mobile': { theme: 'b' }, other: {} } } } };`,
+    );
+    const screenshots = { dir: join(dir, 'shots'), reportDir: join(dir, 'report') };
+    const run = async (update: boolean) =>
+      runTests({
+        cwd: dir,
+        renderer: 'vanilla',
+        timeout: 8000,
+        maxWorkers: 1,
+        screenshots: { ...screenshots, missing: 'fail', update },
+      });
+    const first = await run(true);
+    const byMode = Object.fromEntries(
+      (first.visual?.results ?? []).map((r) => [r.mode ?? '', [r.file, r.status]]),
+    );
+    expect(byMode).toMatchObject({
+      ライト: ['names--kana.ライト.png', 'new'],
+      ダーク: ['names--kana.ダーク.png', 'new'],
+      'Dark Mobile': ['names--clash.dark-mobile.png', 'error'],
+      'dark-mobile': ['names--clash.dark-mobile.png', 'error'],
+      other: ['names--clash.other.png', 'new'],
+    });
+    const clash = first.visual?.results.find((r) => r.mode === 'Dark Mobile');
+    expect(clash?.message).toBe(
+      'the modes "Dark Mobile" and "dark-mobile" share the baseline names--clash.dark-mobile.png: rename one of them',
+    );
+    // Unchanged, the two kana modes pass against their own files (as one file, one of them always differed)
+    const second = await run(false);
+    const again = Object.fromEntries(
+      (second.visual?.results ?? []).map((r) => [r.mode ?? '', r.status]),
+    );
+    expect(again).toMatchObject({ ライト: 'passed', ダーク: 'passed', other: 'passed' });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}, 60_000);

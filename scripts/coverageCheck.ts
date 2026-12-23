@@ -2,7 +2,8 @@
  * Second half of `mise run test:coverage`: checks `coverage/lcov.info` that `bun test --coverage` wrote.
  *
  * `bun test` only counts files that some test imported, so a source file that no test loads would
- * silently drop out of the numbers. This script lists every file under src/, bin/ and the src/ of each workspace package (packages/) that has runtime code
+ * silently drop out of the numbers. This script lists every file under src/, bin/ and the workspace
+ * packages (packages/: each one's src/, and the JSX parts of the design system) that has runtime code
  * (type-only files are skipped) and fails when one of them is missing from the report. It also prints
  * the totals and, on GitHub Actions, writes them to the job summary.
  *
@@ -43,16 +44,37 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
 }
 
 /**
- * Shipped code that `bun test` cannot count. bin/cli.js is the Node entry of the npm package: it only
- * finds bun and re-runs src/cli.ts, and runs under Node in tests/install.ts (`mise run test:install`).
- * Its logic lives in bin/locateBun.js and what that uses, which are counted.
+ * Shipped code that `bun test` cannot count.
+ *
+ * - bin/cli.js is the Node entry of the npm package: it only finds bun and re-runs src/cli.ts, and
+ *   runs under Node in tests/install.ts (`mise run test:install`). Its logic lives in
+ *   bin/locateBun.js and what that uses, which are counted.
+ * - The design system and the icons are written once and bundled for React, Preact and hono/jsx
+ *   (packages/ui/pack.ts, packages/icons/pack.ts). What differs per framework is in these few
+ *   lines of names. The tests of the packed packages (packages/ui/tests/pack.test.ts and
+ *   jsx.test.ts, packages/icons/tests/icons.test.ts) bundle them and run the result for each
+ *   framework, in Chrome or in another process, where the coverage does not look.
+ * - packages/addon-a11y/src/index.ts is one line that passes on `runAxe` (src/run.ts, counted).
  */
-const NOT_COUNTED = new Set(['bin/cli.js']);
+const NOT_COUNTED = new Set([
+  'bin/cli.js',
+  'packages/addon-a11y/src/index.ts',
+  'packages/icons/src/runtime.hono.ts',
+  'packages/icons/src/runtime.preact.ts',
+  'packages/icons/src/runtime.react.ts',
+  'packages/ui/jsx/iconNames.library.ts',
+  'packages/ui/jsx/runtime.hono.ts',
+  'packages/ui/jsx/runtime.preact.ts',
+  'packages/ui/jsx/runtime.react.ts',
+]);
 
 async function sourceFiles(): Promise<string[]> {
-  const scans = ['src/**/*.{ts,tsx}', 'bin/**/*.js', 'packages/*/src/**/*.js'].map((p) =>
-    Array.fromAsync(new Bun.Glob(p).scan('.')),
-  );
+  const scans = [
+    'src/**/*.{ts,tsx}',
+    'bin/**/*.js',
+    'packages/*/src/**/*.{ts,tsx,js}',
+    'packages/ui/jsx/**/*.{ts,tsx}',
+  ].map((p) => Array.fromAsync(new Bun.Glob(p).scan('.')));
   const found = await Promise.all(scans);
   const paths = found
     .flat()

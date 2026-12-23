@@ -6,8 +6,15 @@ import type { TLSOptions } from 'bun';
 
 import { VERSION } from './builder';
 import { BuildError } from './buildError';
-import { applyLogLevel, HELP, optionalValue, screenshotOptions, tlsOptions } from './cliOptions';
-import { openBrowser, previewOnlyUrl, withInitialPath } from './cliUrls';
+import {
+  applyLogLevel,
+  HELP,
+  optionalValue,
+  reportTests,
+  testOptions,
+  tlsOptions,
+} from './cliOptions';
+import { openBrowser, pageUrl } from './cliUrls';
 import { type ConfigOverrides, loadConfig } from './config';
 import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './devBunfig';
 import { buildIndex } from './indexer';
@@ -30,6 +37,7 @@ type Options = {
   tls: TLSOptions | undefined;
   browser: string | undefined;
   maxWorkers: number | undefined;
+  changed: true | string | undefined;
   screenshots: ScreenshotOptions | undefined;
   coverageDir: string | undefined;
   host: string | undefined;
@@ -120,14 +128,12 @@ async function servePreview(o: Options): Promise<void> {
   if (o.open) openBrowser(pageUrl(url, o.initialPath, previewOnly));
 }
 
-const pageUrl = (url: string, path: string | undefined, previewOnly: boolean): string =>
-  previewOnly ? previewOnlyUrl(url, path) : withInitialPath(url, path);
-
 async function printIndex(o: Options): Promise<void> {
   const config = await loadConfig(o.cwd, o.overrides);
   const { index, errors } = await buildIndex(config);
   for (const e of errors) log.warn(e);
   console.log(JSON.stringify(index, null, 2));
+  if (errors.length > 0) process.exitCode = 1; // its stories are missing: a script must notice
 }
 
 const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
@@ -154,6 +160,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       filter: o.positionals[1],
       browser: o.browser,
       maxWorkers: o.maxWorkers,
+      changed: o.changed,
       screenshots: o.screenshots,
       coverageDir: o.coverageDir,
       ...o.overrides,
@@ -162,10 +169,7 @@ const COMMANDS: Record<string, (o: Options) => Promise<void>> = {
       console.log(coverage.table);
       log.info(`coverage written to ${relative(o.cwd, o.coverageDir) || '.'}`);
     }
-    const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
-    if (skipped > 0) parts.push(`${String(skipped)} skipped`);
-    log.info(parts.join(', '));
-    if (failed > 0) process.exitCode = 1;
+    reportTests(o.positionals[1], { passed, failed, skipped });
   },
 };
 
@@ -186,7 +190,7 @@ async function main(args: string[]): Promise<void> {
     return;
   }
   const { values, positionals } = parseArgs({
-    args: optionalValue(args, '--stats-json'),
+    args: optionalValue(optionalValue(args, '--stats-json'), '--changed'),
     allowPositionals: true,
     options: {
       cwd: { type: 'string' },
@@ -194,9 +198,11 @@ async function main(args: string[]): Promise<void> {
       port: { type: 'string', short: 'p' },
       host: { type: 'string' },
       out: { type: 'string', short: 'o' },
+      'output-dir': { type: 'string' }, // Storybook's name for --out
       renderer: { type: 'string' },
       browser: { type: 'string' },
       maxWorkers: { type: 'string' },
+      changed: { type: 'string' },
       visual: { type: 'boolean', default: false },
       update: { type: 'boolean', short: 'u', default: false },
       snapshots: { type: 'string' },
@@ -250,8 +256,7 @@ async function main(args: string[]): Promise<void> {
     cwd: resolve(values.cwd ?? process.cwd()),
     positionals,
     browser: values.browser,
-    maxWorkers: values.maxWorkers === undefined ? undefined : Number(values.maxWorkers),
-    screenshots: screenshotOptions(values),
+    ...testOptions(values),
     coverageDir: values.coverage
       ? resolve(
           values['coverage-directory'] ??
@@ -271,7 +276,7 @@ async function main(args: string[]): Promise<void> {
     overrides: {
       port: values.port === undefined ? undefined : Number(values.port),
       renderer: values.renderer,
-      outDir: values.out,
+      outDir: values.out ?? values['output-dir'],
       docsMode: values.docs ? true : undefined,
       test: values.test,
       previewOnly: values['preview-only'],

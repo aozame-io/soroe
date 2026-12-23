@@ -17,6 +17,10 @@ export function previewOnlyUrl(url: string, path?: string): string {
   return `${url}iframe.html?${params.toString()}`;
 }
 
+/** The page to open: the manager, or the canvas alone for a preview-only catalog. */
+export const pageUrl = (url: string, path: string | undefined, previewOnly: boolean): string =>
+  previewOnly ? previewOnlyUrl(url, path) : withInitialPath(url, path);
+
 export function openBrowser(url: string): void {
   const commands: Partial<Record<NodeJS.Platform, string[]>> = {
     darwin: ['open', url],

@@ -173,8 +173,8 @@ export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z'
 Chromatic 向けに書いたストーリーはそのまま使えます。`parameters.chromatic` も、`parameters.visual` より低い優先度で読みます。
 `modes`、`delay`、`diffThreshold`（`threshold` と同じ）、`diffIncludeAntiAliasing`、`disableSnapshot`（`disable` と同じ）、
 `ignoreSelectors`、`cropToViewport`、`prefersReducedMotion`、`forcedColors`、`media`、`viewports` は同じ意味です。`isChromatic()` は
-`isVisualTest()` に置き換えます。Soroe に対応するものが無いのは、ホスティングされたレビューと承認の UI、TurboSnap、Chrome 以外のブラウザー
-です。Soroe では、基準画像をコミットすることが承認になります。
+`isVisualTest()` に、TurboSnap は [`--changed`](./in-ci.md#only-what-changed) に置き換えます。Soroe に対応するものが無いのは、
+ホスティングされたレビューと承認の UI と、Chrome 以外のブラウザーです。Soroe では、基準画像をコミットすることが承認になります。
 
 ## ベースブランチと比べる {#comparing-against-the-base-branch-instead}
 
@@ -193,4 +193,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: e5a73b5b42af -->
+<!-- translated from: 7ee21da1d2f8 -->

@@ -65,16 +65,21 @@ test('should not make Safari zoom into the fields, and give fingers room', async
   await page.getByRole('button', { name: /^Toggle addons panel/u }).tap();
   const field = page.getByRole('region', { name: 'Addons' }).getByRole('textbox').first();
   await expect(field).toHaveCSS('font-size', '16px');
-  const small = await page
-    .locator('button:visible')
-    .evaluateAll(
-      (all, min) =>
-        all
-          .filter((el) => el.getBoundingClientRect().height < min)
-          .map((el) => el.ariaLabel ?? el.textContent),
-      FINGER,
-    );
-  expect(small).toEqual([]);
+  // ツールバーは、入りきらない道具を「…」の箱へ移すために並べ直す。その途中の、まだ描かれていない形を
+  // 1 回だけ見ると小さいボタンが見つかることがある（WebKit の CI で 39 回に 2 回）。落ち着いた形を見る
+  await expect
+    .poll(() =>
+      page
+        .locator('button:visible')
+        .evaluateAll(
+          (all, min) =>
+            all
+              .filter((el) => el.getBoundingClientRect().height < min)
+              .map((el) => el.ariaLabel ?? el.textContent),
+          FINGER,
+        ),
+    )
+    .toEqual([]);
 });
 
 test.describe('on its side', () => {

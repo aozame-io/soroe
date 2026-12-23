@@ -1,5 +1,5 @@
 import { mkdir, rm } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
 import { writeManagerEntry } from './addonEntries';
 import { buildManager, bundlePreview, writePreviewHtml } from './builder';
@@ -62,6 +62,19 @@ function mcpEntryFor(config: ResolvedConfig, host: string): Promise<string> {
   return writeMcpEntry(config);
 }
 
+/**
+ * The build empties its output folder first, so one that holds what the build reads is refused:
+ * `-o src` deleted the stories, and then reported success. (`assertRemovable` refuses the project.)
+ */
+function refuseSourceFolder({ outDir, root, staticDirs }: ResolvedConfig, files: string[]): void {
+  const sources = [...staticDirs.map((dir) => dir.from), ...files];
+  const held = sources.find((path) => path === outDir || path.startsWith(outDir + sep));
+  if (held === undefined) return;
+  throw new BuildError([
+    `the output folder ${outDir} holds ${relative(root, held)}, and a build deletes its output folder first: choose another folder (-o)`,
+  ]);
+}
+
 /** Replaces the output folder. */
 async function writeOutput(
   { outDir, staticDirs, root }: ResolvedConfig,
@@ -103,6 +116,7 @@ export async function buildStatic(opts: BuildOptions = {}): Promise<BuildResult>
     assertRemovable(config.outDir, [config.root, process.cwd()], '`outDir` or `-o`');
   const { index, files, errors } = await buildIndex(config);
   if (errors.length > 0) throw new BuildError(errors);
+  if (check !== true) refuseSourceFolder(config, files);
 
   // Bun caches directory listings for the whole process, and both bundles look into the cache dir.
   // Every generated file has to exist before either bundle starts: otherwise the one that starts

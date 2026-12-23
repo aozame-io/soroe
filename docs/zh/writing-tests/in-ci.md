@@ -32,6 +32,42 @@ jobs:
 
 GitHub 的 Ubuntu 运行器已包含 Chrome。使用其他镜像时，请安装 Chrome 或 Chromium，并设置 `BUN_CHROME_PATH`。
 
+## 只测试有变化的部分 {#only-what-changed}
+
+在大型目录中，大多数改动只涉及少数故事。`--changed` 只运行这些故事，也可以与 `--visual` 一起使用：
+
+```sh
+bunx soroe test --changed               # stories that your uncommitted changes concern
+bunx soroe test --changed origin/main   # also what the branch committed since it forked from main
+```
+
+只要故事直接导入了改动的文件，或通过组件、样式表和图片间接导入，就会运行。如果改动可能影响所有故事，则全部运行：配置文件、预览及其导入的内容、
+本地插件、`package.json` 或锁文件、`tsconfig.json`、静态文件夹，以及项目中既不是代码、也没有被任何故事导入的文件（字体、JSON 等）。
+输出会显示是哪个文件。
+
+有两种情况无法发现：用运行时拼接的路径加载的文件，以及某个组件的全局样式影响到其他组件。因此请在拉取请求中使用 `--changed`，
+在主分支上测试所有故事：
+
+```yaml
+name: UI tests
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  stories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the history, to compare with the base branch
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.5.0 }
+      - run: bun install --frozen-lockfile
+      - if: github.event_name == 'pull_request'
+        run: bunx soroe test --changed "origin/$GITHUB_BASE_REF"
+      - if: github.event_name == 'push'
+        run: bunx soroe test
+```
+
 ## 检查能否构建 {#check-the-build}
 
 _0.0.3 之后新增（[更新内容](../whats-new.md)）。_
@@ -105,4 +141,4 @@ Soroe 把 `.vue`、`.svelte` 和 `.mdx` 文件的编译结果保存在 `node_mod
 
 参见[发布](../sharing/publish.md)。
 
-<!-- translated from: a9df1f45e37f -->
+<!-- translated from: f688ae58b0e3 -->

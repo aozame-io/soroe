@@ -95,6 +95,20 @@ Before each story renders, spies are put back in their initial state. Choose how
 | `test.clearMocks: true`    | `clearAllMocks()`       |
 | `test.restoreMocks: false` | Leave mocks as they are |
 
+## The page between stories
+
+`soroe test` runs many stories on one page, one after the other. Before the next story renders, the page
+goes back to how the first story found it, so a story cannot change the result of another:
+
+- Elements that a story left in `<body>` (a toast or a dialog that a play function added) are removed.
+  Style sheets and scripts stay.
+- `localStorage` and `sessionStorage` hold again what they held before the first story.
+- The page is scrolled back to the top.
+
+Timers and globals of your own are not reset: clean those up in `beforeEach`. A story must also stay on
+the page. One that opens another address, with a link or a form, fails with that address. Call
+`event.preventDefault()`, or mock the navigation.
+
 ## Unhandled errors
 
 An error that nothing catches while the play function runs (thrown in an event handler or a timer, or

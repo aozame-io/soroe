@@ -8,17 +8,18 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { StoryResult } from './client/preview/recorder';
-import type { ConfigOverrides } from './config';
-import { collectCoverage, startCoverage } from './coverage/collect';
+import { loadConfig, type ConfigOverrides } from './config';
+import { collectCoverage } from './coverage/collect';
 import type { CoverageResult } from './coverage/report';
 import { errorSource, located } from './errorSource';
 import { log } from './log';
 import { checkModes, settingsOf } from './modeRuns';
 import { isAborted, unlessAborted } from './runnerAbort';
-import { isHeld, runStory, waitForRuntime } from './runnerPage';
+import { isHeld, openView, runStory, startBrowser } from './runnerPage';
 import { report } from './runnerReport';
 import { serveDir, serverUrl } from './serveStatic';
 import { buildStatic } from './static';
+import { onlyChanged } from './tools/changedStories';
 import type { IndexEntry } from './types';
 import { isVisualFailure, type VisualResult } from './visual';
 import {
@@ -35,6 +36,11 @@ export type TestOptions = ConfigOverrides & {
   filter?: string | undefined;
   /** Only run these stories (by id), for callers that chose them already (`soroe tools test run`). */
   only?: ReadonlySet<string> | undefined;
+  /**
+   * Only run the stories that uncommitted changes concern; with a git ref, also what the branch
+   * committed since it forked from it (`--changed [ref]`).
+   */
+  changed?: true | string | undefined;
   /** Print nothing: the caller reports the summary itself. */
   quiet?: boolean | undefined;
   /** Chrome / Chromium executable. Defaults to `BUN_CHROME_PATH` or Bun's auto-detection. */
@@ -90,15 +96,6 @@ export function selectStories(
   return { run, skipped: matching.length - run.length };
 }
 
-function backend(browser: string | undefined): Bun.WebView.Backend {
-  const path = browser ?? process.env['BUN_CHROME_PATH'];
-  // Containers / CI usually run as root, where Chrome refuses to start sandboxed.
-  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
-  return path === undefined || path === ''
-    ? { type: 'chrome', url: false, argv }
-    : { type: 'chrome', url: false, path, argv };
-}
-
 /**
  * Like Storybook's test-runner (Jest): one fewer than the CPUs. But two on two CPUs (small CI
  * machines): this process only waits while the pages work, so one page would leave a CPU idle.
@@ -107,46 +104,11 @@ export function defaultWorkers(cpus = availableParallelism()): number {
   return cpus <= 2 ? cpus : cpus - 1;
 }
 
-/**
- * Starts the browser while the catalog builds: that takes a few hundred milliseconds, most of them
- * outside this process. Whatever goes wrong here is reported when the stories' own pages open, after
- * the build, so a broken build is still the first thing said.
- */
-function startBrowser(browser: string | undefined): { close: () => void } {
-  let view: Bun.WebView | undefined;
-  const start = async (): Promise<void> => {
-    try {
-      view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
-      await view.navigate('about:blank');
-    } catch {
-      // see above
-    }
-  };
-  void start();
-  return { close: () => view?.close() };
-}
-
-export async function openView(
-  url: string,
-  browser: string | undefined,
-  timeout: number,
-  coverage = false,
-): Promise<Bun.WebView> {
-  const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
-  if (coverage) {
-    // Recording has to start before the catalog's scripts load.
-    await view.navigate('about:blank');
-    await startCoverage(view);
-  }
-  await view.navigate(url);
-  await waitForRuntime(view, timeout);
-  return view;
-}
-
 export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
   const {
     filter,
-    only,
+    only: chosen,
+    changed,
     quiet = false,
     browser,
     timeout = 15_000,
@@ -184,11 +146,15 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     signal?.throwIfAborted();
     const { index } = built;
     const source = errorSource(outDir, built.root);
+    const config = (): ReturnType<typeof loadConfig> => loadConfig(opts.cwd, buildOptions);
+    const only = await onlyChanged(changed, chosen, index, config);
     const { run, skipped } = selectStories(Object.values(index.entries), filter, only);
     server.current = serveDir(outDir, { port: 0, hostname: '127.0.0.1' });
     const url = `${serverUrl(server.current)}iframe.html`;
     const open = () => openView(url, browser, timeout, coverage);
-    const count = Math.max(1, Math.min(maxWorkers ?? defaultWorkers(), run.length));
+    const wanted = maxWorkers ?? defaultWorkers();
+    if (Number.isNaN(wanted)) throw new Error('maxWorkers must be a number (got NaN)');
+    const count = Math.max(1, Math.min(wanted, run.length));
     views.push(...(await Promise.all(Array.from({ length: count }, open))));
 
     signal?.throwIfAborted();
@@ -282,7 +248,8 @@ export async function runTests(opts: TestOptions = {}): Promise<TestSummary> {
     };
     if (visualRun === undefined) return summary;
     // Every story was screenshotted (no text filter, none failed before): unused baselines are obsolete.
-    const complete = filter === undefined && only === undefined && done.every((d) => d.shot);
+    const all = done.length === run.length && done.every((d) => d.shot);
+    const complete = filter === undefined && only === undefined && all;
     return {
       ...summary,
       visual: { results: visual, report: await finishVisual(visualRun, visual, complete) },

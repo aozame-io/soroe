@@ -87,4 +87,7 @@ id の規則は ASCII 以外のエクスポート名の扱いも含めて Storyb
 タイトルの最初の区切りまでが**ルート**です。ルートは節の見出しにも普通のフォルダにもでき（`sidebar.showRoots`）、サイドバーの
 並び順は `storySort` で決められます。どちらも[サイドバーと URL](../configure/sidebar-and-urls.md)で説明しています。
 
-<!-- translated from: a4d58c238d65 -->
+Storybook と同じく、ドキュメントページが 1 つあるだけのコンポーネントと、コンポーネントと同じ名前のストーリーが 1 つあるだけの
+コンポーネント（`Components/Button` の `Button`）は、サイドバーでは階層を作らず、そのページやストーリーとして表示されます。
+
+<!-- translated from: ec355be5b47f -->

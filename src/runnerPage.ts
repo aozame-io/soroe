@@ -1,6 +1,7 @@
 /** Runs one story on a page of `soroe test`, also when the page reloads under it. */
 import { SKIP_A11Y_FLAG } from './client/preview/a11y';
 import type { StoryResult } from './client/preview/recorder';
+import { startCoverage } from './coverage/collect';
 import { isRecord } from './guards';
 import { VISUAL_TEST_FLAG } from './isVisualTest';
 import { timeoutMessage, withTimeout } from './timeout';
@@ -50,11 +51,58 @@ export async function isHeld(view: Bun.WebView): Promise<boolean> {
   }
 }
 
-/** After a reload started under a story: wait for the new page, not the old one still unloading. */
-async function waitForReload(view: Bun.WebView, timeout: number): Promise<void> {
+/** Where each page shows the catalog, to bring it back when a story navigated away. */
+const homes = new WeakMap<Bun.WebView, string>();
+const page = (url: string): string => url.split(/[?#]/u, 1).join('');
+
+/** The address the page went to, when that is not the catalog (a link or a form in a story). */
+async function leftFor(view: Bun.WebView): Promise<string | undefined> {
+  const home = homes.get(view);
+  try {
+    const href = await view.evaluate<string>(
+      'document.readyState === "loading" ? "" : location.href',
+    );
+    return home === undefined || href === '' || page(href) === page(home) ? undefined : href;
+  } catch {
+    // The page is navigating: not known yet.
+    return undefined;
+  }
+}
+
+/**
+ * After a reload started under a story: wait for the new page, not the old one still unloading.
+ * Returns the address instead, as soon as the page shows something that is not the catalog.
+ */
+async function waitForReload(view: Bun.WebView, timeout: number): Promise<string | undefined> {
   const deadline = Date.now() + timeout;
   // oxlint-disable-next-line no-await-in-loop -- 新しいページの準備ができるまで順にポーリングする
-  while (!(await runtimeReady(view, true)) && Date.now() < deadline) await Bun.sleep(25);
+  while (!(await runtimeReady(view, true)) && Date.now() < deadline) {
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    const away = await leftFor(view);
+    if (away !== undefined) return away;
+    // oxlint-disable-next-line no-await-in-loop -- 同上
+    await Bun.sleep(25);
+  }
+  return undefined;
+}
+
+const failed = (id: string, error: string): StoryResult => ({
+  id,
+  status: 'failed',
+  ms: 0,
+  error,
+  steps: [],
+  a11y: [],
+  a11yMode: 'off',
+});
+
+/** Every story is tested on the same page, so one that leaves it fails, and the page comes back. */
+async function backFrom(view: Bun.WebView, away: string, id: string): Promise<StoryResult> {
+  await view.navigate(homes.get(view) ?? 'about:blank');
+  return failed(
+    id,
+    `the story left the page: it opened ${away}. A link or a form in a story must not navigate while it is tested (call event.preventDefault(), or mock the navigation).`,
+  );
 }
 
 /** The page went away under the story (a reload), as opposed to the story failing. */
@@ -90,7 +138,8 @@ export async function runStory(
     // oxlint-disable-next-line no-await-in-loop -- 読み込み直しが終わるのを待ってから、順にやり直す
     if (!navigated(result) && (reloads > 0 || (await runtimeReady(view)))) break;
     // oxlint-disable-next-line no-await-in-loop -- 同上
-    await waitForReload(view, timeout);
+    const away = await waitForReload(view, timeout);
+    if (away !== undefined) return backFrom(view, away, entry.id);
     // oxlint-disable-next-line no-await-in-loop -- 同上
     result = await runOne(view, entry, timeout, flags);
   }
@@ -119,15 +168,52 @@ async function runOne(
     if (isStoryResult(raw)) return raw;
     throw new Error('unexpected result from the preview');
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      id: entry.id,
-      status: 'failed',
-      ms: 0,
-      error: message,
-      steps: [],
-      a11y: [],
-      a11yMode: 'off',
-    };
+    return failed(entry.id, error instanceof Error ? error.message : String(error));
   }
+}
+
+function backend(browser: string | undefined): Bun.WebView.Backend {
+  const path = browser ?? process.env['BUN_CHROME_PATH'];
+  // Containers / CI usually run as root, where Chrome refuses to start sandboxed.
+  const argv = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+  return path === undefined || path === ''
+    ? { type: 'chrome', url: false, argv }
+    : { type: 'chrome', url: false, path, argv };
+}
+
+/**
+ * Starts the browser while the catalog builds: that takes a few hundred milliseconds, most of them
+ * outside this process. Whatever goes wrong here is reported when the stories' own pages open, after
+ * the build, so a broken build is still the first thing said.
+ */
+export function startBrowser(browser: string | undefined): { close: () => void } {
+  let view: Bun.WebView | undefined;
+  const start = async (): Promise<void> => {
+    try {
+      view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+      await view.navigate('about:blank');
+    } catch {
+      // see above
+    }
+  };
+  void start();
+  return { close: () => view?.close() };
+}
+
+export async function openView(
+  url: string,
+  browser: string | undefined,
+  timeout: number,
+  coverage = false,
+): Promise<Bun.WebView> {
+  const view = new Bun.WebView({ backend: backend(browser), width: 1024, height: 768 });
+  if (coverage) {
+    // Recording has to start before the catalog's scripts load.
+    await view.navigate('about:blank');
+    await startCoverage(view);
+  }
+  homes.set(view, url);
+  await view.navigate(url);
+  await waitForRuntime(view, timeout);
+  return view;
 }

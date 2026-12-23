@@ -159,8 +159,8 @@ export const now = (): Date => (isVisualTest() ? new Date('2026-01-01T09:00:00Z'
 
 为 Chromatic 编写的故事可以继续使用：`parameters.chromatic` 也会被读取，优先级低于 `parameters.visual`。`modes`、`delay`、`diffThreshold`（等同于
 `threshold`）、`diffIncludeAntiAliasing`、`disableSnapshot`（等同于 `disable`）、`ignoreSelectors`、`cropToViewport`、`prefersReducedMotion`、
-`forcedColors`、`media` 和 `viewports` 含义相同。`isChromatic()` 对应 `isVisualTest()`。没有对应功能的有：托管的审查和批准界面、TurboSnap，以及
-Chrome 以外的浏览器。在这里，提交基准图就表示批准。
+`forcedColors`、`media` 和 `viewports` 含义相同。`isChromatic()` 对应 `isVisualTest()`，TurboSnap 对应
+[`--changed`](./in-ci.md#only-what-changed)。没有对应功能的有：托管的审查和批准界面，以及 Chrome 以外的浏览器。在这里，提交基准图就表示批准。
 
 ## 改为与基础分支比较 {#comparing-against-the-base-branch-instead}
 
@@ -178,4 +178,4 @@ docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.66.1-no
   sh -c 'npx soroe test --visual --browser "$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1)"'
 ```
 
-<!-- translated from: e5a73b5b42af -->
+<!-- translated from: 7ee21da1d2f8 -->

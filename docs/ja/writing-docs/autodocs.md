@@ -87,7 +87,7 @@ _ドキュメントページのコントロールは 0.1.0-alpha.1 より後に�
 
 Storybook と同じく、meta の `component`（と `subcomponents`）の props が argTypes になります。読み取るのは、型、必須かどうか、JSDoc の説明
 （TypeScript と同じく、最初の `@tag` より前の文）、既定値（分割代入から。無ければ `@default` タグ）です。これらが
-args の表とコントロールパネルに入り、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
+args の表とコントロールパネルに入り（JSDoc に `@ignore` と書いた props は入りません）、meta に説明が無ければ、コンポーネント自体の JSDoc がページの説明になります。ストーリー・
 meta・プレビューに書いた `argTypes` が優先されます。
 
 meta に `component` が無いときは、Storybook と同じ規則で選びます。候補は、ストーリーファイルがインポートしている JSX コンポーネントの
@@ -204,4 +204,4 @@ export default {
 サイドバーは[独自のラベル](../configure/sidebar-and-urls.md#custom-labels)、MDX のページは
 [複数の言語のページ](./mdx.md#pages-in-more-than-one-language)を見てください。
 
-<!-- translated from: c9880d57ff5f -->
+<!-- translated from: ddd8c8079cb7 -->

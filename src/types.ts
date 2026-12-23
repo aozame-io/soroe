@@ -6,35 +6,15 @@
 
 import type { BoundFunctions, queries, UserEvent } from '#vendor/testing.js';
 
+import type { ControlConfig, ControlType } from './csf/controlTypes';
+
 export type Args = Record<string, any>;
 export type Globals = Record<string, any>;
 export type Parameters = Record<string, any>;
 /** Internal counterpart of `Args`: values are not trusted until narrowed. */
 export type UnknownArgs = Record<string, unknown>;
 
-export type ControlType =
-  | 'text'
-  | 'number'
-  | 'range'
-  | 'boolean'
-  | 'color'
-  | 'date'
-  | 'select'
-  | 'multi-select'
-  | 'radio'
-  | 'inline-radio'
-  | 'check'
-  | 'inline-check'
-  | 'object';
-
-export type ControlConfig = {
-  type: ControlType;
-  min?: number;
-  max?: number;
-  step?: number;
-  presetColors?: (string | { color: string; title?: string })[];
-  labels?: Record<string, string>;
-};
+export type { ControlConfig, ControlType } from './csf/controlTypes';
 
 export type ArgType = {
   name?: string;
@@ -47,8 +27,12 @@ export type ArgType = {
   table?: {
     disable?: boolean;
     category?: string;
-    type?: { summary?: string };
-    defaultValue?: { summary?: string };
+    /** A second level under `category`. */
+    subcategory?: string;
+    /** The control is shown, and can't be changed. */
+    readonly?: boolean;
+    type?: { summary?: string; detail?: string };
+    defaultValue?: { summary?: string; detail?: string };
   };
   type?: string | { name: string; required?: boolean; value?: unknown };
   /** Show the control only when another arg (or a global) matches. */

@@ -40,6 +40,23 @@ export type ScreenshotOptions = {
 
 export type VisualRun = { snapshots: SnapshotOptions; defaults: VisualSettings; timeout: number };
 
+/** Two modes whose names differ only in case or punctuation would overwrite each other's baseline. */
+function sharedFiles(id: string, shots: Shot[]): Map<string, string> {
+  const modes = new Map<string, string[]>();
+  for (const { mode, viewport } of shots) {
+    if (mode === undefined) continue;
+    const file = snapshotFile(id, viewport, mode);
+    modes.set(file, [...(modes.get(file) ?? []), mode]);
+  }
+  const messages = new Map<string, string>();
+  for (const [file, names] of modes) {
+    if (names.length < 2) continue;
+    const list = names.map((n) => `"${n}"`).join(' and ');
+    messages.set(file, `the modes ${list} share the baseline ${file}: rename one of them`);
+  }
+  return messages;
+}
+
 /** One screenshot per mode / viewport of the story that is on screen, each checked against its baseline. */
 export async function checkVisual(
   view: Bun.WebView,
@@ -54,10 +71,16 @@ export async function checkVisual(
   try {
     if (hasMedia(settings)) await setMedia(view, settings);
     shots = await planShots(view, settings);
+    const shared = sharedFiles(entry.id, shots);
     for (const [i, shot] of shots.entries()) {
       const { mode, viewport } = shot;
       const file = snapshotFile(entry.id, viewport, mode);
       const base = { id: entry.id, label, viewport, file, ...(mode === undefined ? {} : { mode }) };
+      const clash = shared.get(file);
+      if (clash !== undefined) {
+        results.push({ ...base, status: 'error', message: clash, images: {} });
+        continue;
+      }
       try {
         // oxlint-disable-next-line no-await-in-loop -- モード・ビューポートを切り替えながら同じページを順に撮る
         await enterShot(view, entry, shot, i === 0, settings, run.timeout, { visual: true, a11y });

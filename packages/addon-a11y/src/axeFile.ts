@@ -1,7 +1,8 @@
 /**
- * axe-core as a file of its own, for `soroe dev`. Bun's dev server puts lazily imported modules into
- * the page's one script too, so the ~1.6 MB of axe-core were read on every load and full reload,
- * also with the Accessibility panel closed. Builds split it off, so they use axe.ts.
+ * axe-core as a file of its own, for soroe's dev server and builds. Bun's dev server puts lazily
+ * imported modules into the page's one script too, so the ~1.6 MB of axe-core were read on every load
+ * and full reload, also with the Accessibility panel closed. A build copies the file instead of
+ * parsing and minifying it again each time. Elsewhere (portable stories, Vitest) axe.ts is used.
  */
 import type axeCore from 'axe-core';
 import file from 'axe-core/axe.min.js' with { type: 'file' };

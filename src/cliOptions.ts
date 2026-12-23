@@ -1,4 +1,5 @@
 /** The CLI's help text and the parsing of its options that need more than `parseArgs`. */
+import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 
 import type { TLSOptions } from 'bun';
@@ -37,7 +38,7 @@ ${log.bold('Options')}
                      soroe.config.* and .soroe/)
   -p, --port <n>     Port for dev/preview (default: 6006)
   --host <host>      Hostname to bind (default: localhost)
-  -o, --out <dir>    Output directory for build
+  -o, --out <dir>    Output directory for build (--output-dir is the same)
   --renderer <name>  react | preact | vue | svelte | lit | hono | vanilla | path to a renderer module
   --open             Open the browser after start
   --initial-path <p> dev / preview: the page --open shows first (e.g. /docs/intro--docs)
@@ -60,8 +61,10 @@ ${log.bold('Options')}
   --quiet            Print warnings and errors only (same as --loglevel warn)
   --debug            Print debug output (same as --loglevel debug)
   --browser <path>   Chrome / Chromium for test (default: BUN_CHROME_PATH or auto)
-  --maxWorkers <n>   test: browser pages running stories at once (default: CPUs - 1,
-                     at least 2 with 2 CPUs)
+  --maxWorkers <n>   test: browser pages running stories at once, a number or a share of
+                     the CPUs such as 50% (default: CPUs - 1, at least 2 with 2 CPUs)
+  --changed [ref]    test: only stories that uncommitted changes concern; with a git ref (e.g.
+                     origin/main) also what the branch committed since it forked from it
   --visual           test: screenshot every story and compare with its baseline
   -u, --update       test: write the screenshots as the new baselines (implies --visual)
   --snapshots <dir>  test: baseline folder, used as is (default: __visual__/<platform>)
@@ -112,6 +115,25 @@ export function tlsOptions(values: {
   };
 }
 
+/** `--maxWorkers`, `--changed` and the screenshot flags of `soroe test`. */
+export function testOptions(
+  values: Parameters<typeof screenshotOptions>[0] & {
+    maxWorkers?: string | undefined;
+    changed?: string | undefined;
+  },
+): {
+  maxWorkers: number | undefined;
+  changed: string | true | undefined;
+  screenshots: ScreenshotOptions | undefined;
+} {
+  return {
+    maxWorkers: values.maxWorkers === undefined ? undefined : parseWorkers(values.maxWorkers),
+    // `--changed` alone: against the uncommitted changes
+    changed: values.changed === '' ? true : values.changed,
+    screenshots: screenshotOptions(values),
+  };
+}
+
 export function screenshotOptions(values: {
   visual: boolean;
   update: boolean;
@@ -129,4 +151,34 @@ export function screenshotOptions(values: {
     reportDir: values.report === undefined ? undefined : resolve(values.report),
     missing,
   };
+}
+
+/**
+ * `--maxWorkers`: a number of pages, or a share of the CPUs (`50%`), as Jest takes it. Anything else
+ * is refused: `Number('50%')` is NaN, and NaN pages ran no story and still reported success.
+ */
+export function parseWorkers(text: string, cpus = availableParallelism()): number {
+  const match = /^(\d+)(%?)$/u.exec(text.trim());
+  if (match === null)
+    throw new Error(
+      `--maxWorkers takes a number of pages or a share of the CPUs such as 50% (got "${text}")`,
+    );
+  const value = Number(match[1]);
+  return Math.max(1, match[2] === '%' ? Math.floor((cpus * value) / 100) : value);
+}
+
+/** The last line of `soroe test`, and its exit code. */
+export function reportTests(
+  filter: string | undefined,
+  { passed, failed, skipped }: { passed: number; failed: number; skipped: number },
+): void {
+  const parts = [`${String(passed)} passed`, `${String(failed)} failed`];
+  if (skipped > 0) parts.push(`${String(skipped)} skipped`);
+  log.info(parts.join(', '));
+  // A filter left behind in CI after a rename must not stay green (Jest fails here too)
+  if (filter !== undefined && passed + failed + skipped === 0) {
+    log.error(`no story matches "${filter}" (the filter is compared with story ids and titles)`);
+    process.exitCode = 1;
+  }
+  if (failed > 0) process.exitCode = 1;
 }

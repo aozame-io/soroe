@@ -92,6 +92,19 @@ export default preview;
 | `test.clearMocks: true`    | `clearAllMocks()`      |
 | `test.restoreMocks: false` | モックをそのままにする |
 
+## ストーリーの間のページ {#the-page-between-stories}
+
+`soroe test` は 1 つのページで多くのストーリーを順に実行します。次のストーリーを描画する前に、ページを最初のストーリーが始まる前の
+状態に戻すので、あるストーリーが別のストーリーの結果を変えることはありません。
+
+- ストーリーが `<body>` に残した要素（play 関数が追加したトーストやダイアログ）を取り除きます。スタイルシートとスクリプトは残します。
+- `localStorage` と `sessionStorage` を、最初のストーリーが始まる前の内容に戻します。
+- ページのスクロールを先頭に戻します。
+
+タイマーと独自のグローバル変数は戻しません。`beforeEach` で後始末してください。また、ストーリーはページを離れてはいけません。
+リンクやフォームで別のアドレスを開いたストーリーは不合格になり、エラーにそのアドレスが出ます。`event.preventDefault()` を呼ぶか、
+ナビゲーションをモックしてください。
+
 ## 処理されなかったエラー {#unhandled-errors}
 
 play 関数の実行中に、どこでも処理されなかったエラー（イベントハンドラーやタイマーで投げられたもの、拒否された Promise）が
@@ -105,4 +118,4 @@ play 関数の実行中に、どこでも処理されなかったエラー（イ
 すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
 [Vitest / bun test](./integrations/vitest.md) を使います。
 
-<!-- translated from: 3fcaf1d0078c -->
+<!-- translated from: 667e6c9caa22 -->
