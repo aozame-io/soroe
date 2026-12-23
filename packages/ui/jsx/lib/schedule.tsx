@@ -40,6 +40,11 @@ export type ScheduleProps<E extends ScheduleEvent> = {
    * event and its new times, as long as before: put them into the event, or leave it to refuse.
    */
   onMove?: (event: E, times: { start: string; end: string }) => void;
+  /**
+   * With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt,
+   * Shift and an arrow key. Called with the event and its new times, which begin as before.
+   */
+  onResize?: (event: E, times: { start: string; end: string }) => void;
   /** The language and the country: the words, the day a week begins with, 12 or 24 hours. */
   locale?: string;
   /** The day a week begins with, 0 for Sunday. Else as usual in the country. */
@@ -66,7 +71,7 @@ export type ScheduleProps<E extends ScheduleEvent> = {
   addLabel?: (day: string) => string;
   /** The events of a day that the month does not show: `(count) => count + " more"`. */
   moreText?: (count: number) => string;
-  /** Said after a move: `(title, when) => title + ", " + when`. */
+  /** Said after an event was moved or changed its length: `(title, when) => title + ", " + when`. */
   movedText?: (title: string, when: string) => string;
 };
 
@@ -128,9 +133,10 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>) {
     events,
     view,
     onMove: props.onMove,
+    onResize: props.onResize,
     onShow: onDayChange,
     say: (event, times) => (props.movedText ?? words.movedEvent)(event.title, when(times)),
-    root: () => scrollRef.current,
+    rootRef: scrollRef,
   });
   const shared = { locale, events, today, onOpen, onCreate, goTo, addLabel, moving };
   return (

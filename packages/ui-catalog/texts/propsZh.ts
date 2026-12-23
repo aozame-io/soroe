@@ -602,4 +602,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用你自己的文字替换内置的文字：`{ download: 'Save' }`。",
   'For its place on the page, such as the height.': '用于它在页面中的位置，例如高度。',
+  'With it, events are made longer or shorter: at their lower edge with a pointer, or with Alt, Shift and an arrow key. Called with the event and its new times, which begin as before.':
+    '有它时日程可以变长或变短：用指针拖动下边缘，或按 Alt、Shift 和方向键。调用时传入日程和它的新时间，开始时间不变。',
+  'Said after an event was moved or changed its length: `(title, when) => title + ", " + when`.':
+    '移动日程或改变长度后朗读的文字：`(title, when) => title + ", " + when`。',
 };
