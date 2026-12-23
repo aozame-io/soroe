@@ -857,4 +857,11 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "Words of your own in place of ours: `{ download: 'Save' }`.":
     "用意された言葉の代わりに使う言葉。`{ download: 'Save' }` のように書きます。",
   'For its place on the page, such as the height.': '高さなど、ページの中での置き方に使います。',
+  'What it does, in a word or two: `Archive`.': '何をするかを 1 語か 2 語で書きます（`Archive`）。',
+  '`danger` for what takes something away.': '何かを消す操作には `danger` を付けます。',
+  'The name of the button that shows the actions, with what they are for: `Actions for Buy milk`.':
+    '操作を出すボタンの名前。何の操作かも入れます（`Actions for Buy milk`）。',
+  'One to three, the most used one last: it is at the edge.':
+    '1 つから 3 つ。いちばんよく使う操作を最後に書きます。最後の操作が端に来ます。',
+  'The row itself.': '行そのもの。',
 };
