@@ -1,0 +1,19 @@
+{
+  "title": "Pages/Overview",
+  "root": {
+    "layout": "column",
+    "props": { "padding": 24 },
+    "children": [
+      { "layout": "heading", "props": { "text": "This week" } },
+      {
+        "layout": "grid",
+        "children": [
+          { "story": "components-statcard--up" },
+          { "story": "components-statcard--down", "props": { "label": "Orders", "value": "312" } },
+          { "story": "components-statcard--without-change" }
+        ]
+      },
+      { "story": "components-stocklist--loaded" }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@soroe/addon-compose",
+  "version": "0.1.0-alpha.4",
+  "//private": "npm に出すのはユーザーが決めてから（出すときは docs/RELEASE.md「パッケージを足すとき」）",
+  "private": true,
+  "description": "Screens put together from the stories of a Soroe catalog, by dragging or by keyboard, and saved as stories",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://github.com/aozame-io/soroe#readme",
+  "bugs": "https://github.com/aozame-io/soroe/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aozame-io/soroe.git",
+    "directory": "packages/addon-compose"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./preset": "./src/preset.ts",
+    "./manager": "./src/manager.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "//peerDependencies": "preview-api の loadStory と createElement があるのは 0.1.0-alpha.4 の次から（alpha.4 も入れているのは、リポジトリの版がまだそれなので）。optional にしているのは、同じリポジトリの workspace で bun が registry から取りに行かないため",
+  "peerDependencies": {
+    "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4"
+  },
+  "peerDependenciesMeta": {
+    "@soroe/soroe": {
+      "optional": true
+    }
+  }
+}

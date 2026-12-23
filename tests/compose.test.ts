@@ -86,7 +86,7 @@ describe('prepareStory', () => {
     const fnStory = decorateStory(
       () => 'story',
       [(Story): unknown => Story(), (): unknown => 'wrapper'],
-      decorated,
+      { decorated },
     );
     expect(fnStory(context({}))).toEqual({ wrapped: 'wrapper', inner: 'story' });
     expect(seen).toEqual(['wrapper']);

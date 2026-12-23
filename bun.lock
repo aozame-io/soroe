@@ -13,6 +13,7 @@
         "@playwright/test": "1.66.1",
         "@soroe/addon-a11y": "workspace:*",
         "@soroe/addon-baseline": "workspace:*",
+        "@soroe/addon-compose": "workspace:*",
         "@soroe/addon-flow": "workspace:*",
         "@soroe/addon-mdx": "workspace:*",
         "@testing-library/dom": "10.4.2",
@@ -145,6 +146,16 @@
       },
       "peerDependencies": {
         "@soroe/soroe": ">=0.1.0-alpha.5",
+      },
+      "optionalPeers": [
+        "@soroe/soroe",
+      ],
+    },
+    "packages/addon-compose": {
+      "name": "@soroe/addon-compose",
+      "version": "0.1.0-alpha.4",
+      "peerDependencies": {
+        "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4",
       },
       "optionalPeers": [
         "@soroe/soroe",
@@ -761,6 +772,8 @@
     "@soroe/addon-a11y": ["@soroe/addon-a11y@workspace:packages/addon-a11y"],
 
     "@soroe/addon-baseline": ["@soroe/addon-baseline@workspace:packages/addon-baseline"],
+
+    "@soroe/addon-compose": ["@soroe/addon-compose@workspace:packages/addon-compose"],
 
     "@soroe/addon-flow": ["@soroe/addon-flow@workspace:packages/addon-flow"],
 

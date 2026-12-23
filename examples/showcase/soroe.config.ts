@@ -13,6 +13,8 @@ export default defineConfig({
     '@soroe/addon-a11y',
     '@soroe/addon-mdx',
     '@soroe/addon-flow',
+    // Screens put together from the stories (src/pages/*.screen.json)
+    '@soroe/addon-compose',
     '@soroe/soroe/addons/themes',
     '@soroe/soroe/addons/dark-mode',
     '@soroe/soroe/addons/react-i18next',

@@ -26,6 +26,7 @@ import { globalTypesOf, initialGlobalsOf } from './previewAnnotations';
 import { createRecorder, pageIsEmpty } from './recorder';
 import { revealing } from './reveal';
 import { shareScroll } from './scroll';
+import { storyParts } from './storyParts';
 import { followStoryUpdates } from './storyUpdates';
 import { type PageSize, testViewport } from './testViewport';
 import { endCapture, prepareCapture } from './visual';
@@ -135,6 +136,7 @@ export async function start(options: PreviewOptions): Promise<Preview> {
       const id = encodeURIComponent(storyId);
       return `iframe.html?viewMode=story&id=${id}${over === '' ? '' : `&globals=${over}`}`;
     },
+    parts: storyParts({ entries: () => index.entries, load: loader.load, renderer }),
   });
   if (options.features?.['highlight'] !== false) installHighlights();
   followCatalogLinks(mustFind('#docs-root'), post);

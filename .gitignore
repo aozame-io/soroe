@@ -10,6 +10,7 @@ visual-report
 examples/*/__visual__
 lefthook-local.yml
 e2e/.hmr
+e2e/.compose
 e2e/.out
 test-results
 playwright-report
