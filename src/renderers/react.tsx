@@ -15,6 +15,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import { isRecord } from '../guards';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { componentName } from './componentName';
 import { valueSource } from './valueSource';
 
 const roots = new WeakMap<HTMLElement, { root: Root; generation: number; failed: boolean }>();
@@ -109,11 +110,8 @@ export function defaultRender(component: unknown, args: Args): RenderResult {
 }
 
 function displayName(c: unknown): string | undefined {
-  if (typeof c === 'string') return c;
-  if (typeof c !== 'function' && !isRecord(c)) return undefined;
-  const named: unknown = Reflect.get(c, 'displayName') ?? Reflect.get(c, 'name');
-  if (typeof named === 'string' && named !== '') return named;
-  if (!isRecord(c)) return undefined;
+  const named = componentName(c);
+  if (named !== undefined || !isRecord(c)) return named;
   // forwardRef / memo wrappers
   return displayName(c['render']) ?? displayName(c['type']);
 }

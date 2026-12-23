@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'hono/jsx/dom/client';
 
 import { argTypesFromDocgen } from '../docgen/argTypes';
 import type { Args, RenderResult, RendererModule } from '../types';
+import { componentName } from './componentName';
 import { valueSource } from './valueSource';
 
 type State = { root: Root; failed: Error | undefined };
@@ -68,8 +69,8 @@ const elementSource = (v: unknown): string | undefined =>
   isValidElement(v) ? '<... />' : undefined;
 
 export function sourceSnippet(component: unknown, args: Args): string | undefined {
-  const tag = typeof component === 'function' ? component.name : component;
-  if (typeof tag !== 'string' || tag === '') return undefined;
+  const tag = componentName(component);
+  if (tag === undefined) return undefined;
   const { children, ...rest }: Record<string, unknown> = args;
   const props = Object.entries(rest)
     .filter(([, v]) => v !== undefined)

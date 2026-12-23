@@ -5,7 +5,7 @@ import { closeNarrowSidebar } from './narrowSidebar';
 import { sidebarData } from './sidebarData';
 import { state } from './state';
 import { loadTexts, textResults } from './textResults';
-import { liveText, search, sidebarBody } from './ui';
+import { clearSearch, liveText, search, sidebarBody } from './ui';
 
 import results from './textResults.module.css';
 import tree from './tree.module.css';
@@ -30,6 +30,12 @@ async function showTexts(app: App): Promise<void> {
 
 /** The search box over the sidebar: filters while typing, Enter opens the first match, Escape clears. */
 export function listenToSearch(app: App): void {
+  const clear = (): void => {
+    search.value = '';
+    state.query = '';
+    app.renderSidebar();
+    liveText.textContent = '';
+  };
   search.addEventListener(
     'input',
     debounce(() => {
@@ -53,10 +59,13 @@ export function listenToSearch(app: App): void {
       app.select(id);
       closeNarrowSidebar(app);
     } else if (e.key === 'Escape') {
-      search.value = '';
-      state.query = '';
-      app.renderSidebar();
+      clear();
       search.blur();
     }
+  });
+  // The pointer's way to what Escape does. The box keeps the focus, to type the next search.
+  clearSearch.addEventListener('click', () => {
+    clear();
+    search.focus();
   });
 }

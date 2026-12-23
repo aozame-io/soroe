@@ -172,6 +172,12 @@ tbody tr:not(.is-changed) .col-reset button {
       border: 0;
     }
 
+    /* The widths of the wide table are a share of the cell's own grid column here: a name in 30% of its
+       column broke after every few letters. */
+    & tr:not(.category) :is(.col-name, .col-desc, .col-default, .col-control, .col-reset) {
+      width: auto;
+    }
+
     & .color {
       flex-wrap: wrap;
     }

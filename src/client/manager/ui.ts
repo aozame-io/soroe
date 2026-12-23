@@ -1,10 +1,11 @@
-import { h, icon, tabList, toggleClass } from '#ui';
+import { cx, h, icon, tabList, toggleClass } from '#ui';
 
 import { t } from '../i18n';
 import { mustFind } from './dom';
 import { shortcutLabel } from './shortcuts';
 import { previewSrc } from './urlParams';
 
+import button from '#ui/button.module.css';
 import c from './compare.module.css';
 import s from './shell.module.css';
 import side from './sidebar.module.css';
@@ -32,6 +33,12 @@ export const search = h('input', {
   class: side['search'],
   type: 'search',
 });
+/** Empties the search box. Shown in place of the shortcut once something is typed (sidebar.module.css). */
+export const clearSearch = h(
+  'button',
+  { class: cx(button['icon-btn'], side['search-clear']), type: 'button' },
+  icon('close'),
+);
 export const sidebarBody = h('nav', { class: side['sidebar-body'] });
 export const iframe = h('iframe', {
   // Storybook's id: some addons look the canvas up by it.
@@ -108,6 +115,7 @@ export const searchRow = h(
     icon('search'),
     search,
     h('kbd', null, shortcutLabel('search')),
+    clearSearch,
   ),
 );
 export const sidebar = h(
@@ -127,6 +135,8 @@ export const showSidebarLabel = (): string =>
 export function labelUi(): void {
   search.placeholder = t('Find components');
   search.ariaLabel = t('Search stories');
+  clearSearch.title = t('Clear search');
+  clearSearch.ariaLabel = clearSearch.title;
   sidebarBody.ariaLabel = t('Stories');
   iframe.title = t('Story preview');
   compareBar.ariaLabel = t('Compare before and after');

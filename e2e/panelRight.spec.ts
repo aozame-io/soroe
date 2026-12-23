@@ -15,6 +15,12 @@ test.describe('addon panel on the right', () => {
       await expect(catalog.controlRow('label')).toBeVisible();
       expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
 
+      // 名前は列の幅を使う。400px なら 1 行に収まる（列の 30% に押し込まれて、数文字ごとに折れていた）
+      if (width === 400) {
+        const name = await catalog.controlRow('disabled').locator('td').first().boundingBox();
+        expect(name?.height).toBeLessThan(30);
+      }
+
       const input = catalog.controlRow('label').getByRole('textbox');
       const box = await input.boundingBox();
       expect(box?.width).toBeGreaterThan(width / 2);

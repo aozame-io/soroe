@@ -112,6 +112,19 @@ test.describe('manager', () => {
       await expect(catalog.sidebarItem('patterns-loginform--empty')).toBeVisible();
     });
 
+    test('clears the search with the button in the box', async ({ catalog }) => {
+      const clear = catalog.page.getByRole('button', { name: 'Clear search' });
+      // 空のうちは出ない（代わりにショートカットが見える）
+      await expect(clear).toBeHidden();
+      await catalog.search().fill('login');
+      await expect(catalog.sidebarItem('components-button--primary')).toBeHidden();
+      await clear.click();
+      await expect(catalog.search()).toHaveValue('');
+      await expect(catalog.search()).toBeFocused();
+      await expect(catalog.sidebarItem('components-button--primary')).toBeVisible();
+      await expect(clear).toBeHidden();
+    });
+
     test('moves between stories and components with Alt+arrows', async ({ catalog }) => {
       const body = catalog.page.locator('body');
       await body.press('Alt+ArrowRight');

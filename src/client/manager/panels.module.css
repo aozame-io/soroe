@@ -1,10 +1,6 @@
-.play {
-  padding: var(--soroe-space-l);
-}
-
 .play ol {
   padding: 0;
-  margin: var(--soroe-space-m) 0;
+  margin: 0;
   list-style: none;
 }
 
@@ -13,13 +9,18 @@
   flex-wrap: wrap;
   gap: var(--soroe-space-m);
   align-items: center;
-  padding: var(--soroe-space-s) 0;
+  padding: var(--soroe-space-s) var(--soroe-space-l);
   border-bottom: 1px solid var(--soroe-border);
 }
 
 .play-error {
   flex-basis: 100%;
   margin: var(--soroe-space-xs) 0 0;
+}
+
+/* An error of the play function that no step owns */
+.play > .play-error {
+  margin: var(--soroe-space-l);
 }
 
 .play-status {
@@ -45,11 +46,17 @@
   background: var(--soroe-warning-soft);
 }
 
+/* The same bar as the other panels have (PanelHead), but its parts start from the left and may wrap */
 .play-head {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--soroe-space-m);
   align-items: center;
+  padding: var(--soroe-space-m) var(--soroe-space-l);
+  background: var(--soroe-surface);
+  border-bottom: 1px solid var(--soroe-border);
 }
 
 .play-controls {
