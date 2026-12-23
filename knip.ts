@@ -170,7 +170,7 @@ export default {
       entry: [
         '**/soroe.config.ts',
         '**/.soroe/{manager,preview}.ts',
-        '**/stories/*.stories.{ts,tsx}',
+        '**/stories/**/*.stories.{ts,tsx}',
         '**/docs/*.mdx',
         // react/reactPlugin.ts が React の JSX の import を、パスで差し替える先
         'react/jsxRuntime.ts',
