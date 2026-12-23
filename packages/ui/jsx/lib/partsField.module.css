@@ -50,6 +50,13 @@ select.part {
   cursor: pointer;
 }
 
+/* Safari on phones and tablets zooms the page into a field with smaller text, and stays there */
+@media (pointer: coarse) {
+  .part {
+    font-size: var(--soroe-text-l);
+  }
+}
+
 .part::placeholder {
   color: var(--soroe-text-muted);
   opacity: 1;
