@@ -101,7 +101,8 @@ _Added after 0.0.2 ([what's new](../whats-new.md))._
 
 An error that nothing catches while the play function runs (thrown in an event handler or a timer, or
 a rejected promise) fails the story, even when every assertion passed. The Interactions panel lists
-them. For a story where such errors are expected, set
+them. `soroe test` also fails a story without a play function for them, when they happen before the story's
+test ends. For a story where such errors are expected, set
 `parameters.test.dangerouslyIgnoreUnhandledErrors: true`. Vitest reports unhandled errors itself, with
 its own `dangerouslyIgnoreUnhandledErrors` option.
 
