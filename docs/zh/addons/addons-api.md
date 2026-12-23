@@ -116,7 +116,9 @@ addons.register('acme/lint', () => {
 
 此外还有 `onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered` 和 `definePreviewAddon({ setup })`，它们是 Soroe 特有的。在通道上监听
 `STORY_RENDERED` 等事件效果相同，并且在 Storybook 中也能使用。
-`storyFrame(id)` 也是 Soroe 特有的，返回一个 iframe，用当前的全局变量显示故事。
+`onDocsRendered` 会收到页面的索引条目及其参数。`storyFrame(id)` 也是 Soroe 特有的，返回一个 iframe，用当前的全局变量显示故事；
+`storyFrame(id, { until: 2 })` 会让 play 函数在两个交互之后停下。`walkPlay(iframe, id, visit)` 在页面上的 iframe 中运行故事的 play 函数，
+在第一个交互之前以及每个交互之后调用 `visit`，并传入已运行交互的标签（`done`）和故事的 `document`。
 
 ## 事件 {#events}
 
@@ -133,4 +135,4 @@ addons.register('acme/lint', () => {
 - 管理器的 hook 不能用 `useState` 保存组件状态；请把状态保存在 `useAddonState` 或自己的变量中。
 - 内部 API 方法（`getElements`、`expandAll` 等）和 `storybook/internal/components` 在默认 UI 中不可用。
 
-<!-- translated from: 0af6f8badb2f -->
+<!-- translated from: 973b3f3ea2bf -->

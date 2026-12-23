@@ -1,0 +1,16 @@
+.section {
+  font-size: var(--soroe-text-m);
+}
+
+.status {
+  color: var(--soroe-text-muted);
+}
+
+/* Plays out of sight, but laid out as if it were seen: checks such as toBeVisible() pass */
+.walk {
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  border: 0;
+  opacity: 0;
+}
