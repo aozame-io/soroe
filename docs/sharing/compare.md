@@ -91,5 +91,8 @@ git needs the history back to where the branch forked. In GitHub Actions, get it
   alone. Stories of composed catalogs and docs pages are not compared.
 - Args that cannot be written in an address, such as functions, keep the value they have in the other
   version.
-- Scrolling together needs this version of Soroe on both sides. With an older one, or with a Storybook
-  build, each side scrolls on its own. Areas that scroll inside a story always do.
+- A catalog on the same origin as yours, such as the `before` folder above, scrolls in step with yours,
+  and shows another story without loading again when Soroe built it. A catalog on another origin loads
+  again for each story and follows your scrolling a moment later, and scrolling together needs this
+  version of Soroe on both sides there: with an older one, or with a Storybook build, each side scrolls
+  on its own. Areas that scroll inside a story always do.
