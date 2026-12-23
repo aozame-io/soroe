@@ -35,6 +35,12 @@
   letter-spacing: 0.04em;
 }
 
+.args-table .args-subcategory td {
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+}
+
 .args-type {
   margin-top: var(--soroe-space-xs);
 }

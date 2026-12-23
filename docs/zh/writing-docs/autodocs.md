@@ -79,7 +79,7 @@ _文档页上的控件是 0.1.0-alpha.1 之后新增的（[更新内容](../what
 ## Docgen {#docgen}
 
 与 Storybook 一样，meta 的 `component`（以及 `subcomponents`）的 props 会成为 argTypes：类型、是否必填、JSDoc 说明（与 TypeScript 的
-读取方式相同，取第一个 `@tag` 之前的文字）和默认值（来自解构，否则来自 `@default` 标签）。它们用于 args 表和“控件”面板；meta
+读取方式相同，取第一个 `@tag` 之前的文字）和默认值（来自解构，否则来自 `@default` 标签）。它们用于 args 表和“控件”面板（JSDoc 中写了 `@ignore` 的 prop 不会列出）；meta
 没有说明时，组件自身的 JSDoc 会作为页面的说明。写在故事、meta 或预览中的 `argTypes` 优先。
 
 meta 没有 `component` 时，按照 Storybook 的规则选择：在故事文件导入的 JSX 组件中，选取名称包含在标题中的那个（`title: 'Button'` 对应
@@ -186,4 +186,4 @@ export default {
 
 侧边栏请参阅[自定义标签](../configure/sidebar-and-urls.md#custom-labels)，MDX 页面请参阅[多种语言的页面](./mdx.md#pages-in-more-than-one-language)。
 
-<!-- translated from: c9880d57ff5f -->
+<!-- translated from: ddd8c8079cb7 -->

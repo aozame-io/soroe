@@ -62,6 +62,42 @@ describe('docs args tables', () => {
     expect(rows).toEqual(['own', 'events', 'change', 'attributes', 'label', 'size']);
   });
 
+  test('a category can have subcategories, the rows without one first', () => {
+    const el = docsArgTypes({
+      argTypes: {
+        deep: { table: { category: 'Extras', subcategory: 'Sub' } },
+        flat: { table: { category: 'Extras' } },
+      },
+      parameters: {},
+      component: undefined,
+      subcomponents: undefined,
+    });
+    const rows = [...el.querySelectorAll('tbody tr')].map((r) => r.firstElementChild?.textContent);
+    expect(rows).toEqual(['Extras', 'flat', 'Sub', 'deep']);
+  });
+
+  test("the default is the component's, never an arg of the story; unmet `if` rows are left out", () => {
+    const el = storyArgTypes(
+      {
+        argTypes: {
+          label: {},
+          size: { table: { defaultValue: { summary: "'md'" } } },
+          detail: { if: { arg: 'advanced' } },
+          shown: { if: { arg: 'label' } },
+        },
+        parameters: {},
+        component: undefined,
+        initialArgs: { label: 'Hello' },
+      },
+      { default: {} },
+      undefined,
+    );
+    const cells = [...el.querySelectorAll('tbody tr')].map((r) =>
+      [r.firstElementChild?.textContent, r.lastElementChild?.textContent].join('='),
+    );
+    expect(cells).toEqual(['label=-', "size='md'", 'shown=-']);
+  });
+
   test("a subcomponent's rows come from the renderer when the docs parameter says nothing", () => {
     const el = docsArgTypes({
       argTypes: {},

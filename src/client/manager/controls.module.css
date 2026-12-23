@@ -33,6 +33,13 @@
   background: var(--soroe-surface-hover);
 }
 
+/* The second level, under a category */
+.controls .subcategory td {
+  font-size: var(--soroe-text-s);
+  font-weight: var(--soroe-weight-bold);
+  color: var(--soroe-text-muted);
+}
+
 .controls .col-name {
   width: 18%;
   font-weight: var(--soroe-weight-medium);

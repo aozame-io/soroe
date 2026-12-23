@@ -5,6 +5,7 @@
  * the same shape (`__docgenInfo`).
  */
 import { locate, readFile } from './declarations';
+import { enumDefault } from './enums';
 import { jsDoc, matching, splitMembers, squash, stripComments } from './source';
 import { propsOfTypeMap, splitAtCommas, type DocgenInfo, type DocgenProp } from './types';
 
@@ -101,7 +102,8 @@ export function componentDocs(src: string, path: string): ComponentDoc[] {
       pattern === undefined ? new Map<string, string>() : destructuredDefaults(pattern);
     for (const [k, value] of defaults) {
       const prop = props.get(k);
-      if (prop !== undefined) props.set(k, { ...prop, defaultValue: { value } });
+      if (prop !== undefined)
+        props.set(k, { ...prop, defaultValue: { value: enumDefault(prop.type, value) } });
     }
     const isDefault =
       /^\s*export\s+default\b/u.test(src.slice(at, at + 40)) ||

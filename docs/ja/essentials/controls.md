@@ -15,14 +15,14 @@
 | 数値                    | 数値入力                                         |
 | 文字列                  | テキスト入力                                     |
 | 色に見える文字列        | カラーピッカー                                   |
-| `Date`                  | 日付の選択                                       |
+| `Date`                  | 日付と時刻の選択                                 |
 | オブジェクトか配列      | JSON エディター                                  |
 | 関数（`fn()` のスパイ） | 無し（アクションに記録）                         |
 | `options` のある arg    | 4 個まではラジオボタン、それより多ければセレクト |
 
 Storybook と同じく、Soroe は meta の `component` の props も読みます（docgen）。`args` に値の無い props にも、型から
 コントロールが付きます。`'sm' | 'md' | 'lg'` のような文字列リテラルのユニオンはラジオボタン（5 個まで。それより多ければ
-セレクト）、`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は JSON エディターになり、関数には
+セレクト）になります。TypeScript の `enum` と、`boolean | null` のように `null` を含むユニオンも同じです。`boolean` はトグル、`number` と `string` は入力欄、オブジェクトと配列は JSON エディターになり、関数には
 付きません。何を読むかは [Docgen](../writing-docs/autodocs.md#docgen) を見てください。自分で書いた `argTypes` が常に
 優先されます。
 
@@ -51,10 +51,11 @@ export const Playground: StoryObj<typeof meta> = {};
 ```
 
 コントロールの種類は、`text`、`number`、`range`（`min`、`max`、`step`）、`boolean`、`color`（`presetColors`）、`date`、`object`、
-`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check` です。`labels` は UI での選択肢の名前を変えます。
+`select`、`multi-select`、`radio`、`inline-radio`、`check`、`inline-check`、`file`（`accept`。選んだファイルは、オブジェクト URL の配列で arg に入ります）です。`labels` は UI での選択肢の名前を変えます。
 `control: false` は、その arg のコントロールを隠します。
 
-- **グループ**: `table.category` を書くと、見出しの下に行をまとめます。
+- **グループ**: `table.category` を書くと、見出しの下に行をまとめます。`table.subcategory` を書くと、その中に 2 段目の見出しが付きます。
+- **読み取り専用の行**: `table.readonly` を書くと、コントロールは表示され、値は変えられません。
 - **条件付きの行**: `if: { arg: 'name' }` は、その arg が truthy のときだけコントロールを表示します。`truthy: false`、`exists`、
   `eq`、`neq` で条件を細かくでき、`{ global: 'theme', eq: 'dark' }` で globals も調べられます。
 - **マッピング**: `mapping` は選択肢のキーをストーリーに渡す値に変えます
@@ -129,4 +130,4 @@ _0.0.2 より後に追加（[新着情報](../whats-new.md)）。_
 バーを隠すには、ストーリーかコンポーネント（カタログ全体で隠すならプレビューファイル）で
 `parameters.controls.disableSaveFromUI` を `true` にします。ビルドしたカタログにはバーは出ません。
 
-<!-- translated from: 1faad82d8d10 -->
+<!-- translated from: 351926c83154 -->
