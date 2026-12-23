@@ -152,6 +152,10 @@ export {
 export { Recorder, Waveform, type RecorderProps, type WaveformProps } from './lib/recorder';
 export { useRecorder, type RecorderOptions, type RecorderState } from './lib/useRecorder';
 export { type Capture, type CaptureOptions, type MicError, type Recording } from './lib/recording';
+export { VoiceCall, VoiceOrb } from './lib/voice';
+export type { VoiceCallProps, VoiceOrbProps, VoiceState } from './lib/voice';
+export { useMicrophone, useVoiceLevel } from './lib/useVoice';
+export type { MicrophoneOptions, MicrophoneState } from './lib/useVoice';
 export { Splitter, type SplitterProps } from './lib/splitter';
 export { TreeSelect, type TreeSelectProps } from './lib/treeSelect';
 export {

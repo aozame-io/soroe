@@ -17,6 +17,7 @@
 - `FormField`、`Fieldset`、ラベル、説明、エラー: [フォーム](../forms.md)
 - `Chat`、`ChatMessages`、`ChatMessage`、`ChatInput`、`ChatAttachment`、`ChatSuggestions`: [チャット](./chat.md)
 - `Recorder`、`Waveform`、`useRecorder`: [録音](./recorder.md)
+- `VoiceCall`、`VoiceOrb`、`useMicrophone`、`useVoiceLevel`: [声での会話](./voice.md)
 
 ## 選ぶ {#choose-something}
 
@@ -60,4 +61,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 
-<!-- translated from: af216ea0c04d -->
+<!-- translated from: 19d0b5366b95 -->

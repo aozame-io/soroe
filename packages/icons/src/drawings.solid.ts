@@ -130,6 +130,9 @@ export const flask =
 // Media
 export const pause = 'M4.6 3h1.8v10h-1.8ZM9.6 3h1.8v10h-1.8Z';
 
+export const micOff =
+  'M6.12 2.81A2 2 0 0 1 10 3.5V6.87ZM3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5M2.5 2l11 11.5';
+
 // Time and places
 export const calendar =
   'M3 3h10a1 1 0 0 1 1 1v1.3H2V4a1 1 0 0 1 1-1ZM2 7.7h12V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 1.5V3M11 1.5V3';

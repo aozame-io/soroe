@@ -371,6 +371,8 @@ export const VolumeIcon: Icon = (props) => svg(d.volume, props);
 export const VolumeOffIcon: Icon = (props) => svg(d.volumeOff, props);
 /** Microphone, record, voice. */
 export const MicIcon: Icon = (props) => svg(d.mic, props);
+/** Mute, microphone, silent. */
+export const MicOffIcon: Icon = (props) => svg(d.micOff, props, false, s.micOff);
 /** Sound, song, note. */
 export const MusicIcon: Icon = (props) => svg(d.music, props);
 

@@ -173,4 +173,5 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Opacity': '透ける色',
   'Channels And Formats': 'RGB と書き方',
   Compact: '押すと開く',
+  Transcript: '話した内容',
 };

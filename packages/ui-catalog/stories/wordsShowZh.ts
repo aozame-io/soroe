@@ -198,4 +198,10 @@ export const zhShow = {
   'And how do I change the accent color?': '那强调色怎么改？',
   'Never mind, I found it.': '没事了，我找到了。',
   Message: '消息',
+  'Soroe is speaking': 'Soroe 正在说话',
+  'What was said': '对话记录',
+  'What is the weather like tomorrow?': '明天天气怎么样？',
+  'Tomorrow is sunny, with a high of 12 degrees.': '明天晴，最高气温 12 度。',
+  'The microphone is not allowed. Allow it for this site in the settings of the browser, then try again.':
+    '麦克风未获允许。请在浏览器设置中允许此网站使用麦克风，然后重试。',
 };
