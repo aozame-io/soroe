@@ -152,6 +152,7 @@ export default function Listening({ player, onClose }: { player: Player; onClose
   どんなジャケットでも、文字のコントラストは 7 以上、控えめな文字は 4.5 以上になります。画像はブラウザーで読むので、ほかのサイトにあるジャケットは CORS のヘッダー付きで配る必要があります。
   読めないときは色が無く、画面はアプリの色のままです。`backdrop` には、自分で選んだ暗い色も渡せます
 - `lyrics`、`actions`、`error`、`noVolume`、`noQueue` で中に出すものを選びます。`onClose` を渡すと、上に戻るボタンが付きます
+- 角は丸く、ページやダイアログの中に置く画面に向きます。画面いっぱいに出すときは `fill` を渡します。置いた場所と同じ高さになり、角は四角になります
 
 <!-- props: NowPlaying -->
 
@@ -218,4 +219,4 @@ export default function Albums() {
 - 曲と曲の間には、次のファイルを読む分の短い間が空きます。切れ目なく再生することと、曲を重ねながら次へ移ることは、まだできません
 - `Lyrics` は行ごとに進みます。1 語ずつは追いません
 
-<!-- translated from: b048e5787783 -->
+<!-- translated from: f17566183a8a -->

@@ -63,6 +63,9 @@ describe('the large view of a player', () => {
     expect(did.playTrack).toHaveBeenCalledWith('b');
     draw(ui.NowPlaying, { player, noQueue: true, noVolume: true });
     expect(all('[aria-label="Up next"], [aria-label="Volume"]')).toEqual([]);
+    expect(one('section').classList.contains('is-fill')).toBe(false);
+    draw(ui.NowPlaying, { player, fill: true });
+    expect(one('section').classList.contains('is-fill')).toBe(true);
   });
   test('closes, takes the buttons of the app, and says what went wrong', () => {
     const onClose = mock();

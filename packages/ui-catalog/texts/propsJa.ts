@@ -740,6 +740,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'Beside the title: a button to like the track, a menu.':
     '曲名の横に置くもの。曲をお気に入りにするボタンやメニューを置きます。',
   'Without the list of what plays next.': '次に再生する曲のリストを出しません。',
+  'Takes all of the screen: as tall as what holds it, with square corners. Left out, the corners are round.':
+    '画面いっぱいに出します。置いた場所と同じ高さになり、角は四角です。省くと角は丸くなります。',
   'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
     '時間の付いた行。`parseLyrics` が `.lrc` ファイルから読んだものを渡します。',
   'Where the track is, in seconds.': '曲の今の位置。秒で渡します。',

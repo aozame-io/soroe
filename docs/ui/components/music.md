@@ -166,6 +166,8 @@ export default function Listening({ player, onClose }: { player: Player; onClose
   browser, so a cover from another site must be served with CORS headers. Otherwise there is no color and the view keeps the
   colors of the app. You can also give `backdrop` a dark color of your own
 - `lyrics`, `actions`, `error`, `noVolume` and `noQueue` choose what is in it. `onClose` adds a button at the top to go back
+- The corners are round, for a view placed in a page or a dialog. `fill` is for a view that takes all of the screen: it is as
+  tall as what holds it and its corners are square
 
 <!-- props: NowPlaying -->
 

@@ -711,6 +711,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '铺在后面的深色，例如 `useCoverBackdrop` 从封面生成的颜色。传入后，即使在浅色的应用里，画面也使用深色主题，以保证文字清晰可读。',
   'Beside the title: a button to like the track, a menu.': '放在曲名旁边：收藏曲子的按钮、菜单。',
   'Without the list of what plays next.': '不显示接下来播放的列表。',
+  'Takes all of the screen: as tall as what holds it, with square corners. Left out, the corners are round.':
+    '占满整个屏幕：与所在容器一样高，四角为直角。省略时四角为圆角。',
   'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
     '带时间的各行：`parseLyrics` 从 `.lrc` 文件读出的内容。',
   'Where the track is, in seconds.': '曲子当前的位置，以秒为单位。',

@@ -2,6 +2,13 @@
   container-type: inline-size;
   color: var(--soroe-text);
   background: var(--soroe-surface);
+  border-radius: var(--soroe-radius-m);
+}
+
+/* All of the screen: a screen has its own corners */
+.is-fill {
+  min-height: 100%;
+  border-radius: 0;
 }
 
 /* The color of the cover at the top, going darker: light text is readable on all of it */

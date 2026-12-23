@@ -149,6 +149,7 @@ export default function Listening({ player, onClose }: { player: Player; onClose
 - `backdrop` 是铺在后面的深色，越往下越深。传入后，即使在浅色的应用里，画面也使用深色主题
 - `useCoverBackdrop` 从封面生成这种颜色：取封面的主色调，并压暗到深色主题的文字清晰可读的程度。无论封面是什么，文字的对比度都在 7 以上，次要文字在 4.5 以上。图片是在浏览器里读取的，所以来自其他网站的封面必须带 CORS 头。否则没有颜色，画面保持应用的颜色。你也可以把自己选的深色传给 `backdrop`
 - `lyrics`、`actions`、`error`、`noVolume` 和 `noQueue` 决定里面显示什么。`onClose` 在顶部加一个返回的按钮
+- 四角是圆角，适合放在页面或对话框里。占满整个屏幕时传入 `fill`：它与所在容器一样高，四角为直角
 
 <!-- props: NowPlaying -->
 
@@ -215,4 +216,4 @@ export default function Albums() {
 - 曲子之间有读取下一个文件所需的短暂停顿。无缝播放和曲子之间的交叉淡化尚未实现
 - `Lyrics` 按行前进，不是按单个词
 
-<!-- translated from: b048e5787783 -->
+<!-- translated from: f17566183a8a -->

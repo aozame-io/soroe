@@ -40,6 +40,8 @@ export type NowPlayingProps = LookProps & {
   noVolume?: boolean;
   /** Without the list of what plays next. */
   noQueue?: boolean;
+  /** Takes all of the screen: as tall as what holds it, with square corners. Left out, the corners are round. */
+  fill?: boolean;
 };
 
 /**
@@ -57,6 +59,7 @@ export function NowPlaying({
   error,
   noVolume = false,
   noQueue = false,
+  fill = false,
   ...look
 }: NowPlayingProps) {
   const words = useWords();
@@ -65,7 +68,10 @@ export function NowPlaying({
   const hasQueue = !noQueue && upcoming.length > 0;
   return (
     <section
-      {...lookOf(cx(s['now-playing'], backdrop !== undefined && s['has-backdrop']), look)}
+      {...lookOf(
+        cx(s['now-playing'], backdrop !== undefined && s['has-backdrop'], fill && s['is-fill']),
+        look,
+      )}
       aria-label={label ?? words.nowPlaying}
       data-soroe-theme={backdrop === undefined ? undefined : 'dark'}
       style={backdrop === undefined ? undefined : { backgroundColor: backdrop }}
