@@ -683,4 +683,28 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'It stops by itself after so many seconds.': 'この秒数でひとりでに止まります。',
+  'Another way to record, in place of the microphone of the browser.':
+    'ブラウザーのマイクの代わりに使う、別の録音のしかた。',
+  'What is recorded, for screen readers: `Voice message`.':
+    '何を録音するか。読み上げソフト用です。例: `Voice message`',
+  'Told what was recorded, when it is stopped. Nothing is sent: upload the `blob` where you want.':
+    '止めたときに、録音したものが渡されます。部品はどこにも送りません。`blob` はアプリで好きな所に送ります。',
+  'Told when the recording is deleted, or recorded again.':
+    '録音を消したときと、録音し直したときに呼ばれます。',
+  'Told why the microphone gave nothing. The words are shown here already.':
+    'マイクが使えなかった理由が渡されます。理由の文は、この部品がもう出しています。',
+  "Other words for the reasons: `{ denied: 'Allow the microphone in Settings > Privacy.' }`.":
+    "理由ごとの別の文。例: `{ denied: 'Allow the microphone in Settings > Privacy.' }`",
+  'The text of the button that starts: `Record`.': '録音を始めるボタンの文字。例: `Record`',
+  'What it shows, for screen readers: `Recording, 0:12`.':
+    '何を見せているか。読み上げソフト用です。例: `Recording, 0:12`',
+  'How loud it is over time, each from 0 to 1.':
+    '時間の順に並べた音の大きさ。それぞれ 0 から 1 です。',
+  'How many bars there are. More levels are put together, the loudest of each part.':
+    '棒の数。音の大きさのほうが多いときはまとめ、まとめた中で一番大きい値を使います。',
+  'How much of it has been played, from 0 to 1: the bars up to there are in the accent color.':
+    'どこまで再生したか。0 から 1 です。そこまでの棒がアクセントの色になります。',
+  'While it records: the newest level is at the end, and the bars before it are empty at first.':
+    '録音している間に使います。一番新しい音が最後に来て、始めのうちはその前の棒が空です。',
 };

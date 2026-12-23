@@ -147,6 +147,8 @@ export const zhShow = {
   'Here is a short answer that comes in piece by piece, as from a model.':
     '这是一段像模型回答那样、一点一点到达的简短回答。',
   'Conversation with Soroe': '与 Soroe 的对话',
+  'Voice message': '语音消息',
+  'Voice message, 0:12': '语音消息，0:12',
   'Try again': '重试',
   'Good answer': '回答得好',
   'Bad answer': '回答得不好',

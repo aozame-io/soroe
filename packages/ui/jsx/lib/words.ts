@@ -4,82 +4,85 @@
  * carries only the ones it names.
  */
 import { enChat, jaChat, zhHansChat, type ChatWords } from './wordsChat';
+import { enVoice, jaVoice, zhHansVoice, type VoiceWords } from './wordsVoice';
 
-export type Words = ChatWords & {
-  /** Calendar */
-  previousMonth: string;
-  nextMonth: string;
-  openCalendar: string;
-  chooseFirstDay: string;
-  chooseLastDay: string;
-  /** The two ends of a range, of days or of numbers. */
-  from: string;
-  to: string;
-  /** Pagination */
-  previousPage: string;
-  nextPage: string;
-  /** Lists to choose from */
-  openList: string;
-  /** What a search came to, also for 0. */
-  found: (count: number) => string;
-  chosen: string;
-  selectAll: string;
-  remove: (title: string) => string;
-  /** Fields */
-  clear: string;
-  showPassword: string;
-  decrease: string;
-  increase: string;
-  hue: string;
-  saturation: string;
-  brightness: string;
-  colorCode: string;
-  /** Dialogs, notices and the rest */
-  close: string;
-  /** The button that opens the pages of the app on a small screen, and their list. */
-  menu: string;
-  skipToContent: string;
-  cancel: string;
-  copy: string;
-  copied: string;
-  done: string;
-  /** SortableList */
-  move: (title: string) => string;
-  moveUp: string;
-  moveDown: string;
-  moved: (title: string, place: number, count: number) => string;
-  /** Board: the buttons that take a card to the column beside, and what is said after a move. */
-  moveTo: (column: string) => string;
-  movedTo: (title: string, column: string, place: number, count: number) => string;
-  /** Schedule */
-  today: string;
-  previousWeek: string;
-  nextWeek: string;
-  previousDay: string;
-  nextDay: string;
-  view: string;
-  allDay: string;
-  /** The button that adds an event to a day: `Add on Tuesday, December 22, 2026`. */
-  addOn: (day: string) => string;
-  /** The events of a day that have no room: `2 more`. */
-  moreEvents: (count: number) => string;
-  movedEvent: (title: string, when: string) => string;
-  /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
-  outOf: (value: number, max: number) => string;
-  /** AvatarGroup: the people that are not shown. */
-  more: (count: number) => string;
-  /** Breadcrumbs: the button that shows the levels that are folded away. */
-  levels: (count: number) => string;
-  /** InlineEdit: the button that turns the text into a field. */
-  edit: (label: string) => string;
-  /** AppLayout: the part beside the content where the app gives it no name. */
-  sidePanel: string;
-  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
-  resize: (label: string) => string;
-};
+export type Words = ChatWords &
+  VoiceWords & {
+    /** Calendar */
+    previousMonth: string;
+    nextMonth: string;
+    openCalendar: string;
+    chooseFirstDay: string;
+    chooseLastDay: string;
+    /** The two ends of a range, of days or of numbers. */
+    from: string;
+    to: string;
+    /** Pagination */
+    previousPage: string;
+    nextPage: string;
+    /** Lists to choose from */
+    openList: string;
+    /** What a search came to, also for 0. */
+    found: (count: number) => string;
+    chosen: string;
+    selectAll: string;
+    remove: (title: string) => string;
+    /** Fields */
+    clear: string;
+    showPassword: string;
+    decrease: string;
+    increase: string;
+    hue: string;
+    saturation: string;
+    brightness: string;
+    colorCode: string;
+    /** Dialogs, notices and the rest */
+    close: string;
+    /** The button that opens the pages of the app on a small screen, and their list. */
+    menu: string;
+    skipToContent: string;
+    cancel: string;
+    copy: string;
+    copied: string;
+    done: string;
+    /** SortableList */
+    move: (title: string) => string;
+    moveUp: string;
+    moveDown: string;
+    moved: (title: string, place: number, count: number) => string;
+    /** Board: the buttons that take a card to the column beside, and what is said after a move. */
+    moveTo: (column: string) => string;
+    movedTo: (title: string, column: string, place: number, count: number) => string;
+    /** Schedule */
+    today: string;
+    previousWeek: string;
+    nextWeek: string;
+    previousDay: string;
+    nextDay: string;
+    view: string;
+    allDay: string;
+    /** The button that adds an event to a day: `Add on Tuesday, December 22, 2026`. */
+    addOn: (day: string) => string;
+    /** The events of a day that have no room: `2 more`. */
+    moreEvents: (count: number) => string;
+    movedEvent: (title: string, when: string) => string;
+    /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
+    outOf: (value: number, max: number) => string;
+    /** AvatarGroup: the people that are not shown. */
+    more: (count: number) => string;
+    /** Breadcrumbs: the button that shows the levels that are folded away. */
+    levels: (count: number) => string;
+    /** InlineEdit: the button that turns the text into a field. */
+    edit: (label: string) => string;
+    /** AppLayout: the part beside the content where the app gives it no name. */
+    sidePanel: string;
+    /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+    resize: (label: string) => string;
+  };
 
 export const en: Words = {
   ...enChat,
+  ...enVoice,
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
   openCalendar: 'Open the calendar',
@@ -139,6 +142,7 @@ export const en: Words = {
 
 export const ja: Words = {
   ...jaChat,
+  ...jaVoice,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -195,6 +199,7 @@ export const ja: Words = {
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansVoice,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',

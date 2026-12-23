@@ -131,4 +131,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   'With Text': '文字と一緒に',
   States: '状態',
   Suggestions: '提案',
+  Bars: '棒だけ',
+  Limited: '上限つき',
+  Refused: '断られたとき',
 };

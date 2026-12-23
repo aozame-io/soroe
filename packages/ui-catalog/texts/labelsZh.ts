@@ -131,4 +131,7 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'With Text': '带文字',
   States: '状态',
   Suggestions: '建议',
+  Bars: '仅竖条',
+  Limited: '有上限',
+  Refused: '被拒绝时',
 };

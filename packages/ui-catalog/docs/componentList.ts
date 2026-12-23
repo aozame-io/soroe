@@ -183,6 +183,7 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'Drag to reorder', have: 'SortableList', aria: 'Drag and Drop' },
     { title: 'Cards in columns', have: 'Board' },
     { title: 'Conversation', have: 'Chat' },
+    { title: 'Voice recording', have: 'Recorder' },
     { title: 'Schedule', have: 'Schedule' },
     { title: 'Very long list', have: 'VirtualList', aria: 'Virtualizer' },
     { title: 'Color picker', have: 'ColorPicker', aria: 'ColorPicker', mantine: 'ColorPicker' },

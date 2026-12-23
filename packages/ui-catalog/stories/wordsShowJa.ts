@@ -148,6 +148,8 @@ export const jaShow = {
   'Here is a short answer that comes in piece by piece, as from a model.':
     'これは、モデルの答えのように、少しずつ届く短い答えです。',
   'Conversation with Soroe': 'Soroe との会話',
+  'Voice message': 'ボイスメッセージ',
+  'Voice message, 0:12': 'ボイスメッセージ、0:12',
   'Try again': 'やり直す',
   'Good answer': '良い答え',
   'Bad answer': '良くない答え',
