@@ -13,7 +13,9 @@ const all = Object.values(GROUPS).flat();
 
 test('each component that the list has is exported', async () => {
   const texts = await Promise.all(
-    ['jsx/index.ts', 'jsx/soroe.ts'].map((file) => Bun.file(join(ui, file)).text()),
+    ['jsx/index.ts', 'jsx/lib/indexDashboard.ts', 'jsx/soroe.ts'].map((file) =>
+      Bun.file(join(ui, file)).text(),
+    ),
   );
   const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
   const have = all.flatMap((part) => part.have ?? []);
@@ -31,8 +33,9 @@ test('the page shows every group, and no title twice', async () => {
 });
 
 async function publicNames(): Promise<string[]> {
-  const index = await Bun.file(join(ui, 'jsx/index.ts')).text();
-  return [...index.matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
+  const files = ['jsx/index.ts', 'jsx/lib/indexDashboard.ts'];
+  const texts = await Promise.all(files.map((file) => Bun.file(join(ui, file)).text()));
+  return [...texts.join('\n').matchAll(/export \{(?<list>[^}]*)\}/gu)].flatMap((m) =>
     (m.groups?.['list'] ?? '')
       .split(',')
       .map((name) => name.trim())

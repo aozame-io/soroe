@@ -973,4 +973,68 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '预览如何读取文本：`Markdown` 的 props，与之后显示文本的地方相同。',
   'Other words for the buttons. Left out, they are English, Japanese or Chinese by the locale.':
     '按钮的其他文字。省略时按区域设置使用英语、日语或中文。',
+  'The widgets, in their order. Plain data: save it, and hand it back the next time.':
+    '小组件，按顺序排列。它只是普通数据：保存下来，下次再传入。',
+  'What a widget shows.': '小组件显示的内容。',
+  'Whether the user can move, resize and remove the widgets now.':
+    '用户现在是否可以移动、调整大小和移除小组件。',
+  'Called with all widgets after one was moved, resized or removed.':
+    '移动、调整大小或移除某个小组件后调用，并传入全部小组件。',
+  'At the end of the line of its title, while it is not edited: a `Menu`, a `Link`.':
+    '不在编辑时，放在标题行末尾的内容，如 `Menu` 或 `Link`。',
+  'The level of the titles.': '标题的级别。',
+  'Instead of the widgets when there are none: an `Empty` that says how to add one.':
+    '没有小组件时代替显示的内容，如说明怎样添加的 `Empty`。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them.':
+    '在重要的数值（如目标）处横穿图表的线。数值轴会延伸到这些线。',
+  'What is compared, in a few words: the name of the list for screen readers.':
+    '用几个词说明比较的是什么：屏幕阅读器读出的列表名称。',
+  'In the order they are shown: sort them yourself, best with the largest first.':
+    '按显示的顺序。请自行排序，最好从大到小。',
+  'How numbers are written: options of `Intl.NumberFormat`, or a function.':
+    '数字的写法：`Intl.NumberFormat` 的选项，或一个函数。',
+  'The number that fills the whole line, such as 1 for shares. Left out, the largest.':
+    '占满整行的数值，例如比例用 1。省略时为最大的数值。',
+  'The color of all bars. Left out, the first chart color.':
+    '所有条形的颜色。省略时为第一种图表颜色。',
+  'What the chart shows, in a few words: its name for screen readers.':
+    '用几个词说明图表显示的内容：屏幕阅读器读出的名称。',
+  'The parts, best from the largest to the smallest. Up to about six; put the rest together.':
+    '各个部分，最好从大到小。最多约六个，其余的合并成一个。',
+  'In the middle of the ring. Left out, the sum of the parts.':
+    '圆环中间的内容。省略时为各部分之和。',
+  'Small, under the number in the middle: what it counts, such as `Orders`.':
+    '中间数字下方的小字：数的是什么，如 `Orders`。',
+  'The names of the columns, from start to end: the hours of a day.':
+    '各列的名称，从头到尾，如一天中的各个小时。',
+  'From top to bottom: the days of a week.': '各行，从上到下，如一周的各天。',
+  'The number with the lightest color. Left out, the smallest there is.':
+    '颜色最浅的数值。省略时为现有的最小值。',
+  'The number with the strongest color. Left out, the largest there is.':
+    '颜色最深的数值。省略时为现有的最大值。',
+  'The heading of the first column of the table: what the rows are, such as `Day`.':
+    '表格第一列的标题：各行是什么，如 `Day`。',
+  'What it shows. A heading, and the name of its handle.':
+    '显示的是什么。它是标题，也是拖动手柄的名称。',
+  'How many of the four columns it takes, 1 to 4. Left out, 1.':
+    '占四列中的几列，1 到 4。省略时为 1。',
+  'How many rows it takes, 1 to 4. Left out, 1. A row grows with what is in it.':
+    '占几行，1 到 4。省略时为 1。行高会随内容增加。',
+  'For what says its title itself, such as a `Stat`: the title shows only while `editing`.':
+    '用于自己会显示标题的内容，如 `Stat`：标题只在 `editing` 时显示。',
+  'Periods to choose with one press, beside the calendar: `Last 7 days`, `This month`.':
+    '日历旁边一按即选的时间段，如 `Last 7 days`、`This month`。',
+  'In a line chart, a broken line: for what is not measured now, such as last month or a forecast.':
+    '在折线图中画成虚线：用于不是当前测得的数据，如上个月或预测。',
+  'What it is, written on the line: `Goal`.': '这条线是什么，写在线上，如 `Goal`。',
+  'Left out, the color of the text.': '省略时为文字的颜色。',
+  'Its name.': '名称。',
+  'Its name. A `Link` makes the way to its page.': '名称。传入 `Link` 就能前往对应的页面。',
+  'A color of its own, such as for the one that is meant.':
+    '这一行单独的颜色，例如用于要突出的那一个。',
+  'One of the eight chart colors by its number, or any CSS color.':
+    '八种图表颜色之一的编号，或任意 CSS 颜色。',
+  'Its name, at the start of the line: `Mon`.': '写在行首的名称，如 `Mon`。',
+  'One number for each column, in their order. `null` is a gap: nothing was counted.':
+    '每列一个数字，按列的顺序。`null` 是空缺：没有统计。',
 };

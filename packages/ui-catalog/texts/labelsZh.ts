@@ -182,4 +182,12 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   'Lyrics Alone': '只有歌词',
   'Only The Player': '只有播放器',
   Plain: '没有背景色',
+  Goal: '目标线',
+  Before: '与上一期比较',
+  Reached: '目标完成度',
+  Shares: '比例',
+  Editing: '编辑中',
+  Actions: '带操作',
+  'No Widgets': '没有小组件时',
+  Arranging: '排列中',
 };

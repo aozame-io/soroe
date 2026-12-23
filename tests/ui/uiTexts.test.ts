@@ -258,3 +258,16 @@ test('the card of an album names its button by the album, in each language', () 
     '暂停Small Hours',
   ]);
 });
+
+test('a dashboard has its words in each language', () => {
+  const said = [en, ja, zhHans].map((words) => [
+    words.resizeWidget('A'),
+    words.resized('A', 2, 1),
+    words.removed('A'),
+  ]);
+  expect(said).toEqual([
+    ['Resize A', 'A, 2 wide, 1 high', 'A removed'],
+    ['Aの大きさを変える', 'A、幅 2、高さ 1', 'Aを外しました'],
+    ['调整A的大小', 'A，宽 2，高 1', '已移除A'],
+  ]);
+});
