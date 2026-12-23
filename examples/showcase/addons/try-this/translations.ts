@@ -93,8 +93,8 @@ export const translations: Record<string, Record<string, string>> = {
       'コントロール: ラベルを書き換えて、種類とアイコンを選んでみてください。',
     'Click the button, then open Actions: every call is logged with its arguments.':
       'ボタンを押してからアクションを開くと、呼び出しが引数つきで記録されています。',
-    'Design: the spec sits next to the component. Lay it over the story, move it with X and Y, then switch on Difference to see where the two differ.':
-      'デザイン: 仕様の図がコンポーネントの隣に出ます。「ストーリーに重ねる」で上に重ねて X と Y で位置を合わせ、「差分」をオンにすると、違う所が分かります。',
+    'Design: the spec sits next to the component. Lay it over the story, then switch on Difference to see where the two differ.':
+      'デザイン: 仕様の図がコンポーネントの隣に出ます。「ストーリーに重ねる」で上に重ね、「差分」をオンにすると、違う所が分かります。',
     'Toolbar: measure the button, outline its elements, or switch the Theme.':
       'ツールバー: ボタンの寸法を測る、要素に枠線を付ける、テーマを切り替える、ができます。',
     'One component, every look': '1 つのコンポーネントの、すべての見た目',
@@ -272,8 +272,8 @@ export const translations: Record<string, Record<string, string>> = {
       '控件：输入其他标签文字，选择变体和图标。',
     'Click the button, then open Actions: every call is logged with its arguments.':
       '点击按钮，然后打开“操作”：每次调用及其参数都会被记录。',
-    'Design: the spec sits next to the component. Lay it over the story, move it with X and Y, then switch on Difference to see where the two differ.':
-      '设计：规范就在组件旁边。选择“叠加到故事上”，用 X 和 Y 对齐位置，再打开“差异”，就能看出两者的不同之处。',
+    'Design: the spec sits next to the component. Lay it over the story, then switch on Difference to see where the two differ.':
+      '设计：规范就在组件旁边。选择“叠加到故事上”，再打开“差异”，就能看出两者的不同之处。',
     'Toolbar: measure the button, outline its elements, or switch the Theme.':
       '工具栏：测量按钮、显示元素轮廓，或切换主题。',
     'One component, every look': '一个组件，所有外观',
