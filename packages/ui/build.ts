@@ -173,14 +173,19 @@ export async function buildUi(outdir: string): Promise<void> {
       compile(framework, framework === 'hono' ? 'provider' : 'none').then((files) =>
         write(`${framework}.server.js`, files.get('index.js') ?? ''),
       ),
-      compile(framework, 'import', ...sources).then((files) =>
-        Promise.all(
+      compile(framework, 'import', ...sources).then((files) => {
+        const index = indexOf(files);
+        // Each source file is an entry of the build, so that its code lands in a chunk of its own. The
+        // entry itself is only read through index.js: one that index.js does not name is never loaded.
+        const reached = (name: string): boolean =>
+          name.startsWith('chunk-') || index.includes(`'./${name}'`);
+        return Promise.all(
           // One text for each name: the build's own index.js must not be written too
-          Array.from(new Map([...files, ['index.js', indexOf(files)]]), ([name, js]) =>
-            write(`${framework}/${name}`, marked(framework, name, js)),
-          ),
-        ),
-      ),
+          [...new Map([...files, ['index.js', index]])]
+            .filter(([name]) => name === 'index.js' || reached(name))
+            .map(([name, js]) => write(`${framework}/${name}`, marked(framework, name, js))),
+        );
+      }),
     ]),
   ]);
 }
