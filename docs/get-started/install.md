@@ -7,24 +7,27 @@ bun add -d @soroe/soroe
 bunx soroe init
 ```
 
-`init` writes three files, and leaves any file that already exists alone:
+`init` writes these files, and leaves any file that already exists alone:
 
-| File                              | Purpose                                                                                             |
-| --------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `soroe.config.ts`                 | Where stories live, which renderer to use, the catalog title ([reference](../api/main-config.md))   |
-| `.soroe/preview.ts`               | Settings shared by every story: parameters, decorators, global CSS ([reference](../api/preview.md)) |
-| `src/stories/Example.stories.tsx` | An example component with two stories (`.ts` when the project does not use React)                   |
+| File                              | Purpose                                                                                                          |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `soroe.config.ts`                 | Where stories live, which renderer to use, the catalog title ([reference](../api/main-config.md))                |
+| `.soroe/preview.ts`               | Settings shared by every story: parameters, decorators, global CSS ([reference](../api/preview.md))              |
+| `src/stories/Example.stories.tsx` | An example button with two stories, written for your renderer (`.ts` for Vue, Svelte, Lit, Astro and plain HTML) |
+| `src/stories/Button.vue`          | The component of the example, where components are files of their own (`Button.svelte`, `Button.astro`)          |
+| `bunfig.toml`                     | The plugin that compiles the component files. Only for Vue, Svelte and the frameworks below                      |
 
 The renderer is picked from your `package.json`: the first of React (`react` and `react-dom`),
 Preact, Vue, Svelte, Lit and hono found in your dependencies, and plain HTML when none is. Set
 `renderer` in the config file to choose another one (see [Frameworks](./frameworks/index.md)).
 
-`init` sets up nothing else. Two kinds of projects need one more step before their components render:
+A Next.js, Nuxt, SvelteKit or Astro project (`next`, `nuxt`, `@sveltejs/kit` or `astro` in the dependencies)
+gets the preset of its framework in the config instead of `renderer`
+([Frameworks](./frameworks/index.md#meta-frameworks)).
 
-- **Vue and Svelte**: add the plugin that compiles `.vue` or `.svelte` files to `bunfig.toml`
-  ([Vue](./frameworks/vue.md), [Svelte](./frameworks/svelte.md)).
-- **Next.js, Nuxt, SvelteKit and Astro**: `init` sets only the renderer. Put the preset of the framework in
-  the config instead of `renderer` ([Frameworks](./frameworks/index.md#meta-frameworks)).
+`init` does not change a `bunfig.toml` the project already has: it prints the lines to add to it. A Vue or
+Svelte project whose `vite.config.*` has the Vite plugin for its components gets none, as Soroe reads the
+plugin there ([Projects that use Vite](../configure/vite.md)).
 
 ## Packages
 
