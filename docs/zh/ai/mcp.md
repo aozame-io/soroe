@@ -1,6 +1,7 @@
 # MCP 服务器
 
 开发服务器像 Storybook 11 的 `@storybook/addon-mcp` 一样，在 `/mcp` 响应 MCP（Model Context Protocol）请求。连接到它的代理无需运行命令就能使用文档工具。
+[已构建或已发布的目录](#a-built-catalog)则提供其中一部分工具。
 
 ```sh
 bunx soroe dev          # then point the agent at http://localhost:6006/mcp
@@ -50,12 +51,70 @@ export default defineConfig({
 });
 ```
 
+## 已构建的目录 {#a-built-catalog}
+
+_0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
+
+已经构建好的目录也可以回答代理，只需要它发布的文件（[清单](./manifests.md)、故事索引和搜索文本）。它不读取源代码，也不运行浏览器，因此不提供需要这些的工具
+（`test-run`、`inspect-*`、`review-create`、`stories-changed`、`stories-find-by-component`）：
+
+| 工具                                        | 回答                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `docs-list`、`docs-show`、`docs-show-story` | 与开发服务器的相同，内容是构建时的目录                                                  |
+| `docs-search`（Soroe 独有）                 | `query`（字符串，必填）、`limit`（整数）：文本中包含所有词语的组件、props、故事和文档页 |
+| `stories-preview`                           | `stories`（`{ storyId, props, globals }` 的数组）：指向已发布目录中各故事的链接         |
+
+有三种使用方式。
+
+**在代理所在的机器上**，适用于任何静态托管上的目录（GitHub Pages 等自己无法回答 `POST` 请求）。`soroe mcp` 是一个通过 stdio 通信的 MCP 服务器，它会获取目录的文件：
+
+```sh
+bunx soroe mcp https://ui.example.com/     # a published catalog, from its address alone
+bunx soroe mcp catalog-static               # a build output on disk
+claude mcp add catalog -- bunx soroe mcp https://ui.example.com/
+```
+
+它也能读取 Storybook 11 的构建结果，后者发布相同的清单（没有 `docs-search`）。传入文件夹时不提供 `stories-preview`，因为没有可以链接的地址。
+
+**在 `soroe preview` 中**，通过 `/mcp` 访问，可以在本地试用托管后的回答。
+
+**在 Cloudflare 上**，它作为远程服务器运行在已发布的文件旁边，代理所在的机器上不需要安装任何东西：
+
+```sh
+bunx soroe build --mcp cloudflare
+```
+
+这样构建时还会写入 `_worker.js`（回答 `/mcp` 并读取目录文件的函数，压缩后约 12 KB）、`_routes.json`（在 Cloudflare Pages 上，只有 `/mcp` 会运行该函数）和
+`.assetsignore`。在 Cloudflare Pages 上，直接部署这个文件夹即可。对于带静态资源的 Worker，请在配置中指向该脚本：
+
+```jsonc
+{
+  "name": "ui-catalog",
+  "main": "catalog-static/_worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "catalog-static",
+    "binding": "ASSETS",
+    "run_worker_first": ["/mcp"],
+  },
+}
+```
+
+之后代理连接到目录的地址：
+
+```sh
+claude mcp add --transport http catalog https://ui.example.com/mcp
+```
+
+该函数只读取工具所请求的条目（列表读取两个文件，一个组件约四个）。由于目录是公开的，而且这些工具只读取内容，它会回答来自任何网站的请求。`soroe preview` 与开发服务器
+一样，会拒绝来自其他网站页面的请求。
+
 ## 协议 {#protocol}
 
 该端点使用 MCP 的 Streamable HTTP 传输方式：以 `POST` 接收 JSON-RPC 请求，并以 JSON 响应（没有 server-sent events，也没有会话）。由于这些工具会运行测试并写入
 文件，来自其他网站页面的请求会被拒绝。
 
-**尚未支持**：静态构建或 `soroe preview` 中的 `/mcp`（请改为把构建结果中的[清单](./manifests.md)提供给 `@storybook/mcp`），以及登录需要身份验证的组合目录。
-对于后者，工具会给出该目录自己的 MCP 服务器地址。
+**尚未支持**：面向 Cloudflare 以外托管服务的函数（请在那里把目录的地址传给 `soroe mcp`，或把[清单](./manifests.md)提供给 `@storybook/mcp`）、已构建目录所组合的
+目录（`refs`），以及登录需要身份验证的组合目录。对于最后一种，工具会给出该目录自己的 MCP 服务器地址。
 
-<!-- translated from: 76eb44011131 -->
+<!-- translated from: b09de70e2736 -->

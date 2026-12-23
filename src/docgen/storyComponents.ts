@@ -13,7 +13,8 @@ export type StoryComponents = {
   /** Local name → where it is imported from. */
   bindings: Map<string, Binding>;
   component?: string | undefined;
-  subcomponents: string[];
+  /** The meta's `subcomponents`: the name each is given there, and its local name (`{ One: B }`). */
+  subcomponents: { name: string; local: string }[];
   title?: string | undefined;
   /** The capitalized JSX element names the file uses. */
   jsx: Set<string>;
@@ -91,18 +92,37 @@ function jsxDepths(src: string): Map<string, number> {
   return out;
 }
 
+const SUBCOMPONENTS = /\bsubcomponents\s*:\s*(?:\{(?<list>[^}]*)\}|(?<ref>[\w$]+))/u;
+const COMMENTS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/gu;
+const SUBCOMPONENT =
+  /^(?:(?<q>['"]?)(?<name>[^'":]+)\k<q>\s*:\s*)?(?<local>[\w$.]+)(?:\s+as\s[\s\S]*)?$/u;
+
+/** What `subcomponents: { A, One: B }` names, or the object of the file it points at. */
+function declaredSubcomponents(src: string): StoryComponents['subcomponents'] {
+  const { list, ref } = SUBCOMPONENTS.exec(src)?.groups ?? {};
+  const body =
+    ref === undefined
+      ? list
+      : new RegExp(
+          String.raw`\bconst\s+${ref.replaceAll('$', String.raw`\$`)}\b[^={]*=\s*\{(?<list>[^}]*)\}`,
+          'u',
+        ).exec(src)?.groups?.['list'];
+  return (body ?? '')
+    .replaceAll(COMMENTS, '')
+    .split(',')
+    .flatMap((item) => {
+      const { name, local } = SUBCOMPONENT.exec(item.trim())?.groups ?? {};
+      return local === undefined || local.startsWith('...') ? [] : [{ name: name ?? local, local }];
+    });
+}
+
 export function storyComponents(src: string): StoryComponents {
   const component = /\bcomponent\s*:\s*(?<c>[\w$.]+)/u.exec(src)?.groups?.['c'];
-  const subs = /\bsubcomponents\s*:\s*\{(?<list>[^}]*)\}/u.exec(src)?.groups?.['list'] ?? '';
-  const subcomponents = subs
-    .split(',')
-    .map((s) => (s.includes(':') ? s.split(':')[1] : s)?.trim() ?? '')
-    .filter((s) => /^[\w$.]+$/u.test(s));
   const title = /\btitle\s*:\s*(?<q>['"`])(?<t>[^'"`]*)\k<q>/u.exec(src)?.groups?.['t'];
   return {
     bindings: importBindings(src),
     component,
-    subcomponents,
+    subcomponents: declaredSubcomponents(src),
     title,
     jsx: new Set([...src.matchAll(/<(?<n>[A-Z][\w$.]*)/gu)].map((m) => m.groups?.['n'] ?? '')),
     depths: () => jsxDepths(src),

@@ -6,7 +6,7 @@ import type { Ref } from '../refs';
 import type { TestSummary } from '../runner';
 import type { StoryIndex } from '../types';
 import type { StoryGraph } from './graph';
-import type { Catalog } from './load';
+import type { Catalog, Want } from './load';
 
 /** The project the tools look at: its story index, and the import graph of its stories. */
 export type Project = {
@@ -44,8 +44,11 @@ type ToolResult = {
 };
 
 export type ToolContext = {
-  /** The catalog's components and docs pages, read from its manifests. */
-  catalog: () => Promise<Catalog>;
+  /**
+   * The catalog's components and docs pages, read from its manifests. `want` says what the caller
+   * needs: a source that fetches the files one by one reads only those.
+   */
+  catalog: (want?: Want) => Promise<Catalog>;
   /** The project's stories and their imports. */
   project: () => Promise<Project>;
   /** The catalogs this one composes (none when left out). */
@@ -56,7 +59,7 @@ export type ToolContext = {
   call: (toolset: string, tool: string, args: Record<string, unknown>) => string;
   /** Where the call comes from: the `soroe tools` command or the dev server's MCP endpoint. */
   transport: 'cli' | 'mcp';
-  /** Where the dev server runs (`http://localhost:6006`, where `soroe dev` listens); by default, the config's port. */
+  /** Where the catalog is open (`http://localhost:6006`, where `soroe dev` listens); by default, the config's port. */
   origin?: string | undefined;
 };
 

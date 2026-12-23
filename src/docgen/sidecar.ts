@@ -25,6 +25,8 @@ type FileDocs = {
   file: string;
   docs: (ComponentDoc | ElementDoc)[];
   main?: string;
+  /** The components the meta names (`component`, `subcomponents`): their local name → their export here. */
+  named?: ReadonlyMap<string, string>;
   pkg?: boolean;
   /** Custom elements: known by their tag, so the module doesn't import them. */
   elements?: boolean;
@@ -63,13 +65,16 @@ async function storyDocgen(
   const docs = await Promise.all(files.map((file) => localDocs(file, cache)));
   const out: FileDocs[] = [];
   let mainLocal: { file: string; exported: string } | undefined;
-  for (const name of [main, ...found.subcomponents]) {
+  const named = new Map<string, Map<string, string>>();
+  for (const name of [main, ...found.subcomponents.map((s) => s.local)]) {
     const [local = '', member] = name?.split('.') ?? [];
     const binding = found.bindings.get(local);
     if (binding === undefined || binding.spec.startsWith('/')) continue;
     const file = fileOf(binding.spec);
     if (file !== undefined && name === main && member === undefined)
       mainLocal = { file, exported: binding.imported };
+    if (file !== undefined && name !== undefined && member === undefined)
+      named.set(file, (named.get(file) ?? new Map<string, string>()).set(name, binding.imported));
     if (file !== undefined || binding.spec.startsWith('.')) continue;
     if (lazy) {
       const query = {
@@ -96,6 +101,7 @@ async function storyDocgen(
         file: binding.spec,
         docs: [doc],
         pkg: true,
+        named: new Map([[name ?? '', doc.exported]]),
         ...(name === main ? { main: binding.imported } : {}),
       });
   }
@@ -104,9 +110,9 @@ async function storyDocgen(
       .filter((b) => fileOf(b.spec) === file)
       .map((b) => b.imported);
     const all = [...declared, ...reexportedDocs(names, file, declared)];
-    return file === mainLocal?.file
-      ? { file, docs: all, main: mainLocal.exported }
-      : { file, docs: all };
+    const from: FileDocs = { file, docs: all, named: named.get(file) ?? new Map<string, string>() };
+    if (file === mainLocal?.file) from.main = mainLocal.exported;
+    return from;
   });
   out.unshift(...own);
   return out.filter((d) => d.docs.length > 0 || d.lazy !== undefined);
@@ -263,19 +269,22 @@ export async function docgenImporter(
 }
 
 /**
- * The component a story file documents (its meta's `component`, else the best title match), with
- * its docgen and the file or package it comes from: for the components manifest.
+ * The component a story file documents (its meta's `component`, else the best title match), or the
+ * one its meta's `subcomponents` calls `local`, with its docgen and the file or package it comes
+ * from: for the components manifest.
  */
 export async function documentedComponent(
   root: string,
   story: string,
   cache = new Map<string, Promise<FileDocs>>(),
+  local?: string,
 ): Promise<{ doc: ComponentDoc; file: string } | undefined> {
   for (const f of await storyDocgen(root, story, cache, false)) {
+    const exported = local === undefined ? f.main : f.named?.get(local);
     const doc =
-      f.main === undefined
+      exported === undefined
         ? undefined
-        : f.docs.find((d): d is ComponentDoc => 'name' in d && d.exported === f.main);
+        : f.docs.find((d): d is ComponentDoc => 'name' in d && d.exported === exported);
     if (doc !== undefined) return { doc, file: doc.file ?? f.file };
   }
   return undefined;

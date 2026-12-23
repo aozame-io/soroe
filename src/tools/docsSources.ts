@@ -88,8 +88,8 @@ export async function docsSources(ctx: ToolContext): Promise<DocsSource[]> {
   const local: DocsSource = {
     id: LOCAL,
     title: 'Local',
-    list: () => ctx.catalog(),
-    find: async (id) => findIn(await ctx.catalog(), id),
+    list: (stories) => ctx.catalog({ stories }),
+    find: async (id) => findIn(await ctx.catalog({ stories: false, entry: id }), id),
   };
   return [local, ...refs.map((ref) => refSource(ref))];
 }

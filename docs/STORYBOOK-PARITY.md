@@ -112,15 +112,15 @@ Storybook の最新版にある機能を洗い出し、Soroe でどうなって�
 
 ## テスト
 
-| Storybook の機能                                                                             | 状態 | メモ                                                                                                                                                                           |
-| -------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `@soroe/soroe/test`                                                                                                                                                            |
-| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   | a11y パネルは Violations・Passes・Inconclusive。開いたときに自動で動かさない切り替え（初期設定は自動）は独自機能                                                               |
-| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値                                                                                                                              |
-| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | ✅   | 既定は `restoreMocks`（`soroe test`・vitest / bun test でも）。play 中に誰も受け取らなかったエラーはストーリーの失敗。vitest では Storybook と同じく Vitest 自身の検出に任せる |
-| Vitest アドオン相当（`@soroe/soroe/vitest`）・ポータブルストーリー（`composeStories`）       | ✅   | `run()`・`load()` と play のコンテキスト全部も                                                                                                                                 |
-| test-runner 相当（`soroe test`）・ビジュアルテスト                                           | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない）。ビジュアルテストは `parameters.chromatic` の modes なども読む                                                  |
-| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ✅   | `soroeTest({ initialGlobals })`。プロジェクトごとに 1 つ。ブラウザモードでは `globals.viewport` の大きさにする（指定が無ければ Storybook と同じ 1200×900）                     |
+| Storybook の機能                                                                             | 状態 | メモ                                                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storybook/test`（expect・fn・spyOn・userEvent・within・waitFor・mocked・`sb.mock`）         | ✅   | `@soroe/soroe/test`                                                                                                                                                                                                             |
+| Interactions（ステップ実行・`step`）・a11y（`parameters.a11y.test`）                         | ✅   | a11y パネルは Violations・Passes・Inconclusive。開いたときに自動で動かさない切り替え（初期設定は自動）は独自機能                                                                                                                |
+| a11y の見え方のシミュレーション（ぼやけ・色覚の種類）                                        | ✅   | `globals.vision`。フィルターは Storybook と同じ値                                                                                                                                                                               |
+| `parameters.test.dangerouslyIgnoreUnhandledErrors`・`clearMocks` / `restoreMocks` 相当の既定 | ✅   | 既定は `restoreMocks`（`soroe test`・vitest / bun test でも）。play 中に誰も受け取らなかったエラーはストーリーの失敗。`soroe test` では play の無いストーリーでも同じ。vitest では Storybook と同じく Vitest 自身の検出に任せる |
+| Vitest アドオン相当（`@soroe/soroe/vitest`）・ポータブルストーリー（`composeStories`）       | ✅   | `run()`・`load()` と play のコンテキスト全部も                                                                                                                                                                                  |
+| test-runner 相当（`soroe test`）・ビジュアルテスト                                           | ✅   | 何も描かれなかったストーリーは失敗にする（Storybook は見ない）。ビジュアルテストは `parameters.chromatic` の modes なども読む                                                                                                   |
+| Vitest の `initialGlobals`（テーマ・ビューポート・ロケールごとに回す）                       | ✅   | `soroeTest({ initialGlobals })`。プロジェクトごとに 1 つ。ブラウザモードでは `globals.viewport` の大きさにする（指定が無ければ Storybook と同じ 1200×900）                                                                      |
 
 ## 共有・AI
 

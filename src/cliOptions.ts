@@ -23,6 +23,8 @@ ${log.bold('Commands')}
   index        Print the story index as JSON
   tools [toolset] [tool]
                Tools for AI agents: component docs from the stories (soroe tools --help)
+  mcp <url | dir>
+               MCP server over stdio for a published or built catalog (soroe mcp --help)
   skills [id]  Instructions for AI agents (soroe skills install: SKILL.md files + AGENTS.md)
   init         Create a config, preview file and an example story
   init addon [name]
@@ -46,6 +48,8 @@ ${log.bold('Options')}
   --compare <url>    dev / build: compare stories with this catalog, before and after (compare)
   --review <ref>     build: add a review page of the stories changed since this git ref (e.g.
                      origin/main)
+  --mcp <host>       build: add the function that answers /mcp on this host from the built
+                     files (cloudflare)
   --preview-only     dev / build: the canvas (iframe.html) without the catalog UI
   --test             build: leave docs pages out, for test runs (build.test)
   --check            build: report whether the catalog builds (exit code 0 or 1), write no output

@@ -25,7 +25,8 @@ turns stories into tests in a few ways, all built on the same stories, so you wr
   ([Vitest and bun test](./integrations/vitest.md)).
 - **Your own tests**: import stories into any test with [portable stories](./integrations/stories-in-unit-tests.md).
 
-Stories tagged `!test` are left out everywhere.
+Stories tagged `!test` are left out everywhere. A failed story is reported with its error and the lines of
+your files it came from (`at src/components/Button.tsx:12`).
 
 **Differs from Storybook:** `soroe test` also fails a story that renders nothing (no element or
 text in the story root and nothing added to `<body>`, such as a portal), even without an error. This
@@ -35,7 +36,8 @@ catches a renderer that silently draws nothing. Tag a story that is empty on pur
 
 In the dev server, the widget at the bottom of the sidebar runs your tests without leaving the
 catalog. It works like the one of Storybook's Vitest addon, but needs no Vitest and no setup: it
-does what `soroe test` does, in headless Chrome and in a process of its own.
+does what `soroe test` does, in headless Chrome and in a process of its own, but with the development code
+of React and other libraries, as the dev server.
 
 - **Run tests** tests every story. The sidebar then shows a mark on each story, and the widget
   counts the errors and warnings. Click a count to show only those stories, and the bin to clear

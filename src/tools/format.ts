@@ -5,7 +5,7 @@
 import { isRecord } from '../guards';
 import { docsSummary } from '../manifest/text';
 import { privateNotice, type Listing } from './docsSources';
-import type { Catalog, Component, DocEntry, Story } from './load';
+import type { Catalog, Component, DocEntry, Story, Subcomponent } from './load';
 
 /** Stories with code shown in full by `docs show`; the others are listed by name and id. */
 const SHOWN_STORIES = 3;
@@ -44,7 +44,7 @@ function typeOf(type: unknown): string | undefined {
   return text(type['raw']) ?? text(type['name']);
 }
 
-function docgenProps(c: Component): Props | undefined {
+function docgenProps(c: Subcomponent): Props | undefined {
   const doc = c['reactDocgenTypescript'] ?? c['reactComponentMeta'];
   if (!isRecord(doc)) return undefined;
   const props = isRecord(doc['props']) ? doc['props'] : {};
@@ -100,10 +100,10 @@ function exampleLines(tags: Record<string, string[]> | undefined): string[] {
   return (tags?.['example'] ?? []).flatMap((e) => ['**Example:**', '```', e, '```', '']);
 }
 
-function propsLines(doc: Props | undefined): string[] {
+function propsLines(doc: Props | undefined, title = '## Props', typeName = 'Props'): string[] {
   if (doc === undefined || doc.props.length === 0) return [];
   const params = doc.typeParams === undefined ? '' : `<${doc.typeParams}>`;
-  const out = ['## Props', '', '```', `export interface Props${params} {`];
+  const out = [title, '', '```', `export interface ${typeName}${params} {`];
   for (const [name, p] of doc.props) {
     if (p.description !== undefined) {
       if (p.description.includes('\n')) out.push('  /**', `    ${p.description}`, '  */');
@@ -114,6 +114,40 @@ function propsLines(doc: Props | undefined): string[] {
     out.push(`  ${name}${optional}: ${p.type ?? 'any'}${fallback};`);
   }
   out.push('}', '```', '');
+  return out;
+}
+
+/** Headings of up to 4 `#` made two levels deeper, except in code blocks. */
+function deeper(markdown: string): string {
+  let fenced = false;
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (/^\s*(?:```|~~~)/u.test(line)) fenced = !fenced;
+      return fenced ? line : line.replace(/^(?=#{1,4} )/u, '##');
+    })
+    .join('\n');
+}
+
+function subcomponentLines(subs: Record<string, Subcomponent> | undefined): string[] {
+  const all = Object.values(subs ?? {});
+  if (all.length === 0) return [];
+  const out = ['## Subcomponents', ''];
+  for (const c of all) {
+    out.push(`### ${c.name}`, '', ...tagLines(c.jsDocTags, isTop));
+    for (const said of [c.summary, c.description])
+      if (said !== undefined && said !== '') out.push(said, '');
+    out.push(...tagLines(c.jsDocTags, isOther), ...exampleLines(c.jsDocTags));
+    if (c.import !== undefined && c.import !== '') out.push('```', c.import, '```', '');
+    if (c.error !== undefined)
+      out.push(`Error: ${c.error.name}`, '', '```', c.error.message, '```', '');
+    else if (c.apiDescription !== undefined && c.apiDescription !== '')
+      out.push(deeper(c.apiDescription), '');
+    else
+      out.push(
+        ...propsLines(docgenProps(c), '#### Props', `${c.name.replaceAll(/\W+/gu, '')}Props`),
+      );
+  }
   return out;
 }
 
@@ -160,6 +194,7 @@ export function formatComponent(c: Component, showStory: string): string {
   const api = c.apiDescription ?? '';
   if (api === '') out.push(...propsLines(props));
   else out.push(api, '');
+  out.push(...subcomponentLines(c.subcomponents));
   const documented = api !== '' || (props !== undefined && props.props.length > 0);
   out.push(...storyLines(c, documented, showStory));
   const pages = Object.values(c.docs ?? {}).filter((d) => (d.content ?? '').trim() !== '');
@@ -192,10 +227,14 @@ const NO_ENTRIES =
 function componentLines(components: Component[], withStoryIds: boolean): string[] {
   return components.flatMap((c) => {
     const short = shortText(c);
-    const line = `- ${c.name} (${c.id})${short === undefined ? '' : `: ${short}`}`;
-    if (!withStoryIds) return [line];
+    const parts = c.subcomponentNames ?? [];
+    const lines = [
+      `- ${c.name} (${c.id})${short === undefined ? '' : `: ${short}`}`,
+      ...(parts.length === 0 ? [] : [`  - with ${parts.join(', ')}`]),
+    ];
+    if (!withStoryIds) return lines;
     return [
-      line,
+      ...lines,
       ...c.stories.map((s) => `  - ${s.name}${s.id === undefined ? '' : ` (${s.id})`}`),
     ];
   });

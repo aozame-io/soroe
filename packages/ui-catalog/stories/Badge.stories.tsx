@@ -14,6 +14,7 @@ const TONES = ['neutral', 'accent', 'success', 'warning', 'danger'] as const;
 const meta: Meta<BadgeProps> = {
   title: 'Components/Badge',
   component: Badge,
+  subcomponents: { Dot },
   args: { children: 'Pass', tone: 'success' },
   argTypes: { tone: { options: TONES, control: 'inline-radio' } },
 };

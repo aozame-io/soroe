@@ -28,6 +28,8 @@ export default {
         // 下の 2 つは、dev/build が実行時に作る preview の入口とブラウザ用の束ね先からだけ読まれる
         'src/client/preview/runtime.ts',
         'src/client/manager/main.ts',
+        // `build --mcp cloudflare` が束ねる関数。src/tools/edge/build.ts が作る入口からだけ読まれる
+        'src/tools/edge/cloudflare.ts',
         // *.stories.svelte を変換した結果（src/svelteCsf/compile.ts）から読まれる
         'src/svelteCsf/runtime.ts',
         // 例のカタログ。設定ファイルと preview は CLI が実行時にパスで読む

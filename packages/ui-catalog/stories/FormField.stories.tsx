@@ -26,6 +26,7 @@ import { inEnglish } from './language';
 const meta: Meta<FormFieldProps> = {
   title: 'Components/FormField',
   component: FormField,
+  subcomponents: { Select, TextArea },
   args: {
     label: 'Name',
     hint: 'Shown in the sidebar.',

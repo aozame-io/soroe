@@ -90,11 +90,11 @@ export default preview;
 ## 未处理的错误 {#unhandled-errors}
 
 play 函数运行期间，如果出现未被捕获的错误（在事件处理程序或定时器中抛出，或 Promise 被拒绝），即使所有断言都通过，故事也会失败。
-“交互”面板会列出这些错误。对于预期会出现此类错误的故事，请设置 `parameters.test.dangerouslyIgnoreUnhandledErrors: true`。Vitest 会自行报告
+“交互”面板会列出这些错误。没有 play 函数的故事，如果在测试结束之前出现此类错误，`soroe test` 也会判定失败。对于预期会出现此类错误的故事，请设置 `parameters.test.dangerouslyIgnoreUnhandledErrors: true`。Vitest 会自行报告
 未处理的错误，并有自己的 `dangerouslyIgnoreUnhandledErrors` 选项。
 
 ## 运行全部测试 {#running-all-of-them}
 
 用 [`soroe test`](./in-ci.md) 在 Chrome 中运行所有故事，或用 [Vitest / bun test](./integrations/vitest.md) 与单元测试一起运行。
 
-<!-- translated from: 80ff0e924389 -->
+<!-- translated from: 3fcaf1d0078c -->

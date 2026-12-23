@@ -1,4 +1,4 @@
-import { sb, type Preview } from '@soroe/soroe';
+import { definePreview, sb } from '@soroe/soroe';
 import { mswLoader } from '@soroe/soroe/addons/msw/csf3';
 import { withThemeByDataAttribute } from '@soroe/soroe/addons/themes';
 import { DEVICE_VIEWPORTS } from '@soroe/soroe/viewport';
@@ -9,12 +9,26 @@ import i18n from './i18next';
 // The session is a spy in the catalog: stories choose who is signed in.
 sb.mock(import('../src/lib/session'));
 
-const preview: Preview = {
+const preview = definePreview({
   tags: ['autodocs'],
   loaders: [mswLoader()],
   initialGlobals: {
     locale: 'en',
+    density: 'comfortable',
     locales: { en: 'English', ja: '日本語', 'zh-CN': '简体中文', ar: 'العربية' },
+  },
+  // A menu of this project's own; addons/tools shows it where a story has a use for it
+  globalTypes: {
+    density: {
+      description: 'Room between the rows',
+      toolbar: {
+        title: 'Density',
+        items: [
+          { value: 'comfortable', title: 'Comfortable' },
+          { value: 'compact', title: 'Compact' },
+        ],
+      },
+    },
   },
   parameters: {
     layout: 'centered',
@@ -25,6 +39,7 @@ const preview: Preview = {
     // Panels that only some stories need
     devtools: { disable: true },
     reactRouter: { disable: true },
+    baseline: { disable: true },
     controls: { presetColors: ['#5b5bd6', '#1f7a4d', '#b8420f', '#23262f'] },
     docs: { toc: { headingSelector: 'h2, h3', title: 'On this page' } },
     backgrounds: {
@@ -45,8 +60,8 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (Story) => (
-      <div className="app">
+    (Story, { globals: { density } }) => (
+      <div className="app" data-density={String(density)}>
         <Story />
       </div>
     ),
@@ -57,6 +72,6 @@ const preview: Preview = {
       defaultTheme: 'Indigo',
     }),
   ],
-};
+});
 
 export default preview;

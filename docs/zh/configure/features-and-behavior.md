@@ -37,7 +37,7 @@ addons.setConfig({
 | `layoutCustomisations`                | 决定每个故事布局的函数（见下文）                                                      |
 
 工具栏 id：`sidebar`、`compare`、`remount`、`zoom`、`storybook/background`、`storybook/outline`、`storybook/viewport`、`storybook/measure-addon/tool`、`soroe/color-picker/tool`、`fullscreen`、`eject`、
-`copy`、`addons`、`renderTime`，以及插件的工具 id。
+`copy`、`addons`、`renderTime`、表示自定义[全局变量](../essentials/toolbars-and-globals.md)菜单的 `global:<名称>`，以及插件的工具 id。
 
 ## 语言 {#language}
 
@@ -105,4 +105,4 @@ addons.setConfig({
 
 内置的工具和面板在 `soroe.config.ts` 中用 `features` 关闭（[基本功能](../essentials/index.md)）。
 
-<!-- translated from: b320ba919cea -->
+<!-- translated from: 032729b878bf -->

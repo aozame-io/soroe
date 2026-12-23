@@ -90,8 +90,15 @@ export async function elementFinder(root: string, preview?: string): Promise<Ele
 
 const TAG = /^(?<q>['"`])(?<tag>[a-z][\w.-]*-[\w.-]*)\k<q>$/u;
 
-/** The tag names a story file's meta documents: its `component`, then its `subcomponents`. */
-export function storyTags(code: string): { component?: string | undefined; tags: string[] } {
+/**
+ * The tag names a story file's meta documents: its `component`, then its `subcomponents` (`subs`:
+ * with the names the meta gives them).
+ */
+export function storyTags(code: string): {
+  component?: string | undefined;
+  tags: string[];
+  subs: { name: string; local: string }[];
+} {
   const props = topLevelProps(extractMetaSource(code) ?? '{}');
   const tagOf = (raw: string | undefined): string | undefined => {
     if (raw === undefined) return undefined;
@@ -107,11 +114,15 @@ export function storyTags(code: string): { component?: string | undefined; tags:
   };
   const component = tagOf(props.get('component'));
   const subs = props.get('subcomponents');
-  const others =
-    subs?.startsWith('{') === true
-      ? objectMembers(subs).map((m) => ('key' in m ? tagOf(m.value) : undefined))
-      : [];
-  return { component, tags: [component, ...others].filter((t) => t !== undefined) };
+  const others = (subs?.startsWith('{') === true ? objectMembers(subs) : []).flatMap((m) => {
+    const local = 'key' in m ? tagOf(m.value) : undefined;
+    return 'key' in m && local !== undefined ? [{ name: m.key, local }] : [];
+  });
+  return {
+    component,
+    tags: [component, ...others.map((s) => s.local)].filter((t) => t !== undefined),
+    subs: others,
+  };
 }
 
 /** What the preview needs of a declaration: Storybook's arg types and the description. */

@@ -95,7 +95,8 @@ export default preview;
 ## 処理されなかったエラー {#unhandled-errors}
 
 play 関数の実行中に、どこでも処理されなかったエラー（イベントハンドラーやタイマーで投げられたもの、拒否された Promise）が
-あると、すべてのアサーションが通っていてもストーリーは失敗になります。エラーの一覧はインタラクションパネルに出ます。そうしたエラーが起きるのが
+あると、すべてのアサーションが通っていてもストーリーは失敗になります。エラーの一覧はインタラクションパネルに出ます。`soroe test` では、play 関数の
+無いストーリーも、試験が終わるまでにこうしたエラーが起きれば失敗になります。エラーが起きるのが
 正しいストーリーでは、`parameters.test.dangerouslyIgnoreUnhandledErrors: true` を設定します。Vitest は処理されなかったエラーを
 自分で報告し、同じ名前の `dangerouslyIgnoreUnhandledErrors` オプションを持っています。
 
@@ -104,4 +105,4 @@ play 関数の実行中に、どこでも処理されなかったエラー（イ
 すべてのストーリーを Chrome で実行するには [`soroe test`](./in-ci.md) を、単体テストと一緒に実行するには
 [Vitest / bun test](./integrations/vitest.md) を使います。
 
-<!-- translated from: 80ff0e924389 -->
+<!-- translated from: 3fcaf1d0078c -->

@@ -51,6 +51,8 @@ export type SkillInputs = {
 export const isSkillId = (value: string): value is SkillId => SKILL_IDS.some((id) => id === value);
 
 const TOOLS = 'bunx soroe tools';
+const TYPE_CHECK =
+  'if the project uses TypeScript, also run its type check, which finds props that do not exist.';
 
 function componentDocsMcp(): string {
   return `# Component docs of the catalog
@@ -106,7 +108,7 @@ The tools named here are tools of the soroe dev server's MCP endpoint (\`/mcp\`)
 
 \`test-run\` renders stories in headless Chrome and runs their \`play\` functions and accessibility checks. While you work, test only what your change affects: \`changed: true\` picks the stories of the uncommitted changes (\`changed: "main"\` adds what the branch committed), and \`files\` (parts of story file paths) or \`stories\` (\`[{ "storyId": "…" }]\`) narrow it further. Without arguments it tests every story.
 
-Its result lists the passing and failing stories, each failure with its error, the accessibility violations and a result. Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
+Its result lists the passing and failing stories, each failure with its error and the lines of your files it came from, the accessibility violations, what the stories wrote to the console and a result. Console output does not fail a story, but often shows a mistake (a missing \`key\`, a prop the element does not know): fix what your change caused. The tests do not check types: ${TYPE_CHECK} Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
 }
 
 function testStories(): string {
@@ -121,7 +123,7 @@ bunx soroe tools test run --stories '[{"storyId":"components-button--primary"}]'
 bunx soroe tools test run                          # every story
 \`\`\`
 
-It prints the passing and failing stories, each failure with its error, the accessibility violations and a result, and exits with 1 when something fails. Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
+It prints the passing and failing stories, each failure with its error and the lines of your files it came from, the accessibility violations, what the stories wrote to the console and a result, and exits with 1 when something fails. Console output does not fail a story, but often shows a mistake (a missing \`key\`, a prop the element does not know): fix what your change caused. The tests do not check types: ${TYPE_CHECK} Fix only the accessibility violations your change caused and report the others. For visual ones, such as color contrast, ask before changing the design. Never change the accessibility test level (\`parameters.a11y.test\`) to make violations pass. In CI, \`bunx soroe test\` runs every story the same way.`;
 }
 
 /** The text of one skill, for this project. */

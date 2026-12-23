@@ -38,6 +38,7 @@ async function runWorker(
       only: storyIds === undefined ? undefined : new Set(storyIds),
       quiet: true,
       a11y,
+      development: true,
       coverageDir,
       coverageHtml: true,
       signal,

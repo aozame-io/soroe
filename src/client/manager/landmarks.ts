@@ -5,7 +5,7 @@
 import { hasClass } from '#ui';
 
 import { focusTree } from './treeKeys';
-import { iframe, panel, app as root, sidebar } from './ui';
+import { iframe, pageOverCanvas, panel, app as root, sidebar } from './ui';
 
 import s from './shell.module.css';
 
@@ -13,7 +13,11 @@ function landmarks(): HTMLElement[] {
   const page = root.querySelector<HTMLElement>(`.${s['page']}`);
   const list: (HTMLElement | null)[] = [
     hasClass(root, s['no-sidebar']) ? null : sidebar,
-    hasClass(root, s['is-page']) ? page : iframe,
+    hasClass(root, s['is-page'])
+      ? page
+      : hasClass(root, s['is-over-canvas'])
+        ? pageOverCanvas
+        : iframe,
     hasClass(root, s['is-page']) || hasClass(root, s['no-panel']) ? null : panel,
   ];
   return list.filter((l) => l !== null);
