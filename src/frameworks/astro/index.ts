@@ -14,6 +14,7 @@
 import type { UserConfig } from '../../options/define';
 import { ownPath } from '../../ownPaths';
 import { publicEnv } from '../env';
+import { hasSiteVite, siteVite, withSiteVite } from './siteConfig';
 
 export type AstroOptions = {
   /** Renderer for the framework components (islands) that have stories of their own. */
@@ -29,10 +30,18 @@ const RENDERERS = {
 } as const;
 
 export function astro(options: AstroOptions = {}): UserConfig {
+  const root = options.root ?? process.cwd();
   return {
     renderer: ownPath(RENDERERS[options.islands ?? 'none']),
     stories: ['src/**/*.stories.{ts,tsx,js,jsx}'],
     docs: ['src/**/*.mdx', 'docs/**/*.{md,mdx}'],
-    define: publicEnv(options.root ?? process.cwd(), 'PUBLIC_', (k) => `import.meta.env.${k}`),
+    define: publicEnv(root, 'PUBLIC_', (k) => `import.meta.env.${k}`),
+    // The `vite` part of astro.config (Tailwind's plugin, define, aliases) is for the components too
+    ...(hasSiteVite(root)
+      ? {
+          viteFinal: async (config: Record<string, unknown>) =>
+            withSiteVite(config, await siteVite(root)),
+        }
+      : {}),
   };
 }

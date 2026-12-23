@@ -121,11 +121,39 @@ export type CompareConfig = {
   title?: string | undefined;
 };
 
-/** Validates `compare` (a url, or `{ url, title }`). The title is empty when there is none. */
+/** Validates one catalog of `compare` (a url, or `{ url, title }`). The title is empty when there is none. */
 export function toCompareRef(value: unknown): Ref | undefined {
   const raw = typeof value === 'string' ? { url: value } : value;
   if (!isRecord(raw)) return undefined;
   return toRefs({ compare: { ...raw, title: stringOr(raw['title'], '') } })[0];
+}
+
+/**
+ * Validates `compare`: one catalog or a list of them, in the order written. Each gets an id for the
+ * address (`compareWith=`), made of its title; a catalog without a title, or with a title that leaves
+ * nothing, is `compare`. The same id a second time gets `-2`, and so on.
+ */
+export function toCompareRefs(value: unknown): Ref[] {
+  const taken = new Set<string>();
+  return (Array.isArray(value) ? value : [value]).flatMap((raw: unknown) => {
+    const ref = toCompareRef(raw);
+    if (ref === undefined) return [];
+    const base = sanitize(ref.title) || 'compare';
+    let id = base;
+    for (let n = 2; taken.has(id); n += 1) id = `${base}-${String(n)}`;
+    taken.add(id);
+    return [{ ...ref, id }];
+  });
+}
+
+/**
+ * `--compare <url>` or `--compare <title>=<url>`. What stands before the first `=` is a title when it
+ * has none of `/`, `:`, `?` and `#`: an address with a `=` has one of them before it.
+ */
+export function parseCompareFlag(flag: string): CompareConfig {
+  const at = flag.indexOf('=');
+  const title = at > 0 ? flag.slice(0, at) : '';
+  return title === '' || /[/:?#]/u.test(title) ? { url: flag } : { url: flag.slice(at + 1), title };
 }
 
 /** `refs` as the config file has them, by id. A dropped ref stays as `false`: it also turns off the

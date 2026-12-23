@@ -155,6 +155,7 @@ export const LAYERS: Layers = {
     'visual',
     'config',
     'review',
+    'figma',
     'build',
     'saveStory',
     'runner',

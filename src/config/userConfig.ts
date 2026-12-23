@@ -57,10 +57,15 @@ export function toUserConfig(value: unknown): UserConfig {
   };
 }
 
-function toCompare(value: unknown): string | CompareConfig | undefined {
+function toCompareOne(value: unknown): string | CompareConfig | undefined {
   if (!isRecord(value)) return stringOr(value);
   const url = stringOr(value['url']);
   return url === undefined ? undefined : { url, title: stringOr(value['title']) };
+}
+
+function toCompare(value: unknown): UserConfig['compare'] {
+  if (!Array.isArray(value)) return toCompareOne(value);
+  return value.map(toCompareOne).filter((one) => one !== undefined);
 }
 
 function toIndexers(value: unknown): UserConfig['experimental_indexers'] {
