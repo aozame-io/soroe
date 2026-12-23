@@ -136,7 +136,8 @@ export default function Visits() {
 ## 目標と前の期間 {#a-goal-and-the-period-before}
 
 数は、比べる相手が無いとほとんど何も伝えません。`marks` は、棒グラフと折れ線グラフの大事な数の位置に、名前の付いた線を横に引きます。
-値の軸は必ずこの線まで伸びるので、まだ遠い目標も見えます。`dashed` は系列の線を破線にします。先週の数や予測のように、今測ったものではない数に使います。
+値の軸はこの線まで伸びるので、まだ遠い目標も見えます。ただし、自分で指定した `min` か `max` の外にある線は引かず、スクリーンリーダーにだけ伝えます。
+`dashed` は系列の線を破線にします。先週の数や予測のように、今測ったものではない数に使います。
 
 ```tsx file=src/Goal.tsx live=330
 import { LineChart } from '@soroe/charts/react';
@@ -359,4 +360,4 @@ export default function Profit() {
 
 散布図、地図、ズーム、値の軸が 2 本あるものはありません。そういうものにはチャートのライブラリを使い、上のチャートの色を渡してください。
 
-<!-- translated from: e35958967590 -->
+<!-- translated from: 5476eb2e50c9 -->

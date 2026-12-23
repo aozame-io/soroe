@@ -985,8 +985,8 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The level of the titles.': '标题的级别。',
   'Instead of the widgets when there are none: an `Empty` that says how to add one.':
     '没有小组件时代替显示的内容，如说明怎样添加的 `Empty`。',
-  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them.':
-    '在重要的数值（如目标）处横穿图表的线。数值轴会延伸到这些线。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '在重要的数值（如目标）处横穿图表的线。数值轴会延伸到这些线，除非它们在 `min` 或 `max` 之外。',
   'What is compared, in a few words: the name of the list for screen readers.':
     '用几个词说明比较的是什么：屏幕阅读器读出的列表名称。',
   'In the order they are shown: sort them yourself, best with the largest first.':

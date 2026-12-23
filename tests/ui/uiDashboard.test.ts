@@ -200,12 +200,20 @@ describe('with the pointer', () => {
     expect(ids(onChange.mock.calls[0]?.[0])).toBe('bac');
     expect(all('.is-dragged')).toHaveLength(0);
     // The click that follows is not a press
-    named('Move Orders').click();
+    named('Move Orders').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     await flush();
     expect(all('.soroe-buttons')).toHaveLength(0);
     const later = await drag('Move Orders', [60, 290]);
     expect(later[2]).toContain('is-after');
     expect(ids(onChange.mock.calls[1]?.[0])).toBe('bca');
+  });
+  test('Enter on the handle opens the buttons after a drag that no click followed', async () => {
+    start();
+    await drag('Move Orders', [280, 100]);
+    // The browser makes a click without a count out of the key
+    named('Move Orders').click();
+    await flush();
+    expect(all('.soroe-buttons')).toHaveLength(1);
   });
   test('its corner changes the size in whole columns and rows, and shows it on the way', async () => {
     const onChange = start();

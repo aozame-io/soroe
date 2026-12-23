@@ -162,6 +162,20 @@ describe('marks and broken lines', () => {
     draw(charts.BarChart, { ...line, marks: [{ value: 200, label: 'Goal' }] });
     expect(texts('.soroe-tick').at(-1)).toBe('200');
   });
+  test('a mark that the ends leave out has no line, and one without a number is not there', () => {
+    draw<LineChartProps>(charts.LineChart, {
+      ...line,
+      max: 60,
+      marks: [
+        { value: 40, label: 'Least' },
+        { value: 100, label: 'Goal' },
+        { value: Number.NaN, label: 'None' },
+        { value: Number.POSITIVE_INFINITY, label: 'Endless' },
+      ],
+    });
+    expect(texts('.soroe-mark')).toEqual(['Least']);
+    expect(texts('.soroe-chart > div.soroe-hidden')).toEqual(['Least: 40', 'Goal: 100']);
+  });
   test('a dashed series is broken in the plot and in the legend', () => {
     draw(charts.LineChart, line);
     expect(all('.soroe-line').map((el) => el.getAttribute('class'))).toEqual([

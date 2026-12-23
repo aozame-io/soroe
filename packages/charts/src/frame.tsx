@@ -40,7 +40,7 @@ export type ChartProps = {
   min?: number;
   /** Where the value axis ends. Left out, at a round number above the largest value. */
   max?: number;
-  /** Lines across the plot at a number that matters, such as a goal. The value axis reaches them. */
+  /** Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out. */
   marks?: readonly ChartMark[];
   /** The height of the plot in pixels, without the legend and the names. Left out, 200. */
   height?: number;
@@ -83,7 +83,7 @@ export function Frame({
   x,
   series,
   format,
-  marks = NO_MARKS,
+  marks: given = NO_MARKS,
   height = 200,
   legend = series.length > 1,
   table = true,
@@ -102,6 +102,7 @@ export function Frame({
   const writeAxis = axisWriterOf(locale, format, scale);
   const names = data.map((row) => nameOf(row, x));
   const values = valuesOf(data, series);
+  const marks = given.filter(({ value }) => Number.isFinite(value));
   const colors = series.map(({ color }, at) => colorOf(color, at));
   const [every, everyNarrow] = [
     namedEvery(names.length, NAMES),
@@ -181,18 +182,20 @@ export function Frame({
               </div>
             ))}
           </div>
-          {marks.map(({ label: name, value, color }) => (
-            <span
-              key={`${name} ${value}`}
-              className={s['mark']}
-              style={styleOf({
-                bottom: `${placeOf(scale, value)}%`,
-                ...(color === undefined ? {} : { '--mark': colorOf(color, 0) }),
-              })}
-            >
-              <span className={s['mark-name']}>{name}</span>
-            </span>
-          ))}
+          {marks
+            .filter(({ value }) => value >= scale.min && value <= scale.max)
+            .map(({ label: name, value, color }) => (
+              <span
+                key={`${name} ${value}`}
+                className={s['mark']}
+                style={styleOf({
+                  bottom: `${placeOf(scale, value)}%`,
+                  ...(color === undefined ? {} : { '--mark': colorOf(color, 0) }),
+                })}
+              >
+                <span className={s['mark-name']}>{name}</span>
+              </span>
+            ))}
         </div>
         <div className={s['names']}>
           {names.map((name, row) => (

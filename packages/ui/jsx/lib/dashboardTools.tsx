@@ -62,7 +62,7 @@ export function WidgetTools<T extends DashboardItem>({
           label={words.move(item.title)}
           data-step="handle"
           aria-pressed={ariaBool(isPicked)}
-          onClick={() => board.togglePicked(item.id)}
+          onClick={(e: { detail: number }) => board.togglePicked(e, item.id)}
           onKeyDown={board.onHandleKey(at)}
           onPointerDown={(e: Pointer) => board.startMove(e, item.id, at)}
         />

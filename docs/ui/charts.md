@@ -141,7 +141,8 @@ purpose: with two, where the lines cross depends on how the axes were chosen and
 ## A goal and the period before
 
 A number says little without another one to compare it with. `marks` draws a line across a bar or line chart at a number that
-matters, with its name on it. The value axis always reaches it, so a goal that is still far away is seen too. `dashed`
+matters, with its name on it. The value axis reaches it, so a goal that is still far away is seen too. Only a `min` or
+`max` of your own can leave it out: then there is no line, and screen readers still hear it. `dashed`
 draws the line of a series broken: for what is not measured now, such as last week or a forecast.
 
 ```tsx file=src/Goal.tsx live=330

@@ -1027,8 +1027,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The level of the titles.': '題名の見出しのレベル。',
   'Instead of the widgets when there are none: an `Empty` that says how to add one.':
     'ウィジェットが 1 つも無いときに代わりに出すもの。追加のしかたを伝える `Empty` など。',
-  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them.':
-    '目標など、大事な数の位置に引く線。値の軸はこの線まで伸びます。',
+  'Lines across the plot at a number that matters, such as a goal. The value axis reaches them, unless `min` or `max` leave them out.':
+    '目標など、大事な数の位置に引く線。値の軸はこの線まで伸びます。`min` か `max` の外にある線は引きません。',
   'What is compared, in a few words: the name of the list for screen readers.':
     '何を比べるかを短い言葉で。読み上げソフトに伝わる、リストの名前です。',
   'In the order they are shown: sort them yourself, best with the largest first.':

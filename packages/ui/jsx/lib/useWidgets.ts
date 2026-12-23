@@ -157,9 +157,13 @@ export function useWidgets<T extends DashboardItem>(
       takeKey(e);
     };
 
-  /** For the press on a handle, which the browser also makes at the end of a drag. */
-  const togglePicked = (id: string): void => {
-    if (!isDraggedRef.current) setPicked(picked?.id === id ? undefined : { id, shown: shownNow() });
+  /**
+   * For the press on a handle, which the browser also makes at the end of a drag. It makes none when
+   * the drag ends elsewhere, so a press with a key, which has no count of clicks, always works.
+   */
+  const togglePicked = (e: { detail: number }, id: string): void => {
+    if (!isDraggedRef.current || e.detail === 0)
+      setPicked(picked?.id === id ? undefined : { id, shown: shownNow() });
     isDraggedRef.current = false;
   };
   const onHandleKey = (at: number) =>

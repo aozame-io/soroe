@@ -132,8 +132,8 @@ export default function Visits() {
 
 ## 目标与上一期 {#a-goal-and-the-period-before}
 
-没有可比较的对象，一个数字说明不了多少。`marks` 在柱状图或折线图中重要的数值处横穿画一条线，线上写着名称。数值轴总会延伸到它，
-所以还很远的目标也看得见。`dashed` 把系列的线画成虚线：用于不是当前测得的数据，如上周或预测。
+没有可比较的对象，一个数字说明不了多少。`marks` 在柱状图或折线图中重要的数值处横穿画一条线，线上写着名称。数值轴会延伸到它，
+所以还很远的目标也看得见。只有你自己指定的 `min` 或 `max` 会把它排除在外：这时不画线，但屏幕阅读器仍会读出。`dashed` 把系列的线画成虚线：用于不是当前测得的数据，如上周或预测。
 
 ```tsx file=src/Goal.tsx live=330
 import { LineChart } from '@soroe/charts/react';
@@ -354,4 +354,4 @@ export default function Profit() {
 
 散点图、地图、缩放，以及任何有两条数值轴的图表。这些请使用图表库，并把上面的图表颜色交给它。
 
-<!-- translated from: e35958967590 -->
+<!-- translated from: 5476eb2e50c9 -->
