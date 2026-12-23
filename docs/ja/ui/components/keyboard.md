@@ -43,6 +43,9 @@ export default function NameEntry() {
 | `latinKeys`   | QWERTY の順の英字、大文字、数字と記号の面 |
 | `kanaKeys`    | 五十音の順のひらがな                      |
 
+`decimalKeys` は文字の欄（`<input type="text" inputMode="decimal">`）で使ってください。`<input type="number">` に `Keyboard` から打てるのは
+整数だけで、小数点は入りません。小数点で終わる数をブラウザーが保持しないためです。
+
 `latinKeys` のシフトのキーは大文字を 1 文字だけ打たせ、そのあと小文字に戻ります。
 
 ### ひらがな {#hiragana}
@@ -181,4 +184,4 @@ Tab を押すと、フォーカスはキーボードの中の 1 つのキーに�
 - 増やすボタンと減らすボタンの付いた数: [`NumberField`](./text-fields.md)
 - 文章の中で見せるショートカットのキー: [`Kbd`](./data.md)
 
-<!-- translated from: 2b2ad42248bc -->
+<!-- translated from: ea3303dfb3f3 -->

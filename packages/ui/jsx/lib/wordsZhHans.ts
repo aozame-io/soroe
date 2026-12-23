@@ -1,9 +1,11 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { zhHansKeyboard } from './wordsKeyboard';
 
 export const zhHans: Words = {
   ...zhHansChat,
+  ...zhHansKeyboard,
   previousMonth: '上个月',
   nextMonth: '下个月',
   openCalendar: '打开日历',
@@ -73,8 +75,4 @@ export const zhHans: Words = {
   sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
   loading: '正在加载',
   loadMore: '加载更多',
-  keyboard: '屏幕键盘',
-  backspace: '删除',
-  enter: '确定',
-  capitals: '大写',
 };

@@ -42,6 +42,9 @@ It does not type into an element with `contenteditable`, such as a rich text edi
 | `latinKeys`   | Letters in the QWERTY order, capitals, and a plane of digits and signs |
 | `kanaKeys`    | Hiragana in the order of the table of fifty sounds                     |
 
+Use a text field with `decimalKeys`, `<input type="text" inputMode="decimal">`. An `<input type="number">` takes whole numbers from
+`Keyboard`, and no decimal point: the browser does not hold a number that ends in a point.
+
 On `latinKeys` the shift key gives one capital, and the small letters come back after it.
 
 ### Hiragana

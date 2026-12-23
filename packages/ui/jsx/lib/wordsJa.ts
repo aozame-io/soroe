@@ -1,9 +1,11 @@
 /** The words of the components in Japanese: `words={{ ja }}` on the provider. */
 import type { Words } from './words';
 import { jaChat } from './wordsChat';
+import { jaKeyboard } from './wordsKeyboard';
 
 export const ja: Words = {
   ...jaChat,
+  ...jaKeyboard,
   previousMonth: '前の月',
   nextMonth: '次の月',
   openCalendar: 'カレンダーを開く',
@@ -73,8 +75,4 @@ export const ja: Words = {
   sortedBy: (column, direction) => `${column}、${direction === 'ascending' ? '昇順' : '降順'}`,
   loading: '読み込み中',
   loadMore: 'もっと見る',
-  keyboard: '画面のキーボード',
-  backspace: '1 文字消す',
-  enter: '確定',
-  capitals: '大文字',
 };

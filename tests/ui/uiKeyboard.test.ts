@@ -13,6 +13,26 @@ const { selectionOf, isTextField, typeText } =
   await import('../../packages/ui/jsx/lib/keyboardField');
 const { lastCharacter } = await import('../../packages/ui/jsx/lib/keyboardText');
 
+/**
+ * Browsers empty a number field that is given what is no finished number (HTML, "value
+ * sanitization"). happy-dom keeps it. Returns what puts the setter of happy-dom back.
+ */
+function asBrowsers(): () => void {
+  const proto = HTMLInputElement.prototype;
+  const own = Object.getOwnPropertyDescriptor(proto, 'value');
+  if (own === undefined) throw new Error('no value');
+  Object.defineProperty(proto, 'value', {
+    ...own,
+    set(this: HTMLInputElement, value: string) {
+      const isNumber = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u.test(value);
+      own.set?.call(this, this.type === 'number' && !isNumber ? '' : value);
+    },
+  });
+  return () => {
+    Object.defineProperty(proto, 'value', own);
+  };
+}
+
 afterEach(tidy);
 
 describe('typing into a field', () => {
@@ -73,6 +93,28 @@ describe('typing into a field', () => {
     el.addEventListener('beforeinput', (e) => e.preventDefault());
     await press('Delete');
     expect(el.value).toBe('1.');
+  });
+  test('a number field keeps its number where the browser would empty it for an unfinished one', async () => {
+    const putBack = asBrowsers();
+    const el = input({ type: 'number' });
+    const heard = mock((_e: Event): void => undefined);
+    draw(ui.Keyboard, { layout: ui.decimalKeys, for: 'field' });
+    await settle();
+    await press('1');
+    el.addEventListener('beforeinput', heard);
+    el.addEventListener('input', heard);
+    await press('.');
+    expect([el.value, heard.mock.calls.length]).toEqual(['1', 0]);
+    await press('2');
+    expect(el.value).toBe('12');
+    // What is left without the digit is no number either: the point, or the minus, goes with it
+    el.value = '1.5';
+    await press('Delete');
+    expect(el.value).toBe('1');
+    el.value = '-5';
+    await press('Delete');
+    expect(el.value).toBe('');
+    putBack();
   });
   test('without `for` it types into the field with the focus, or the one that had it last', async () => {
     const first = input();

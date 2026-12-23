@@ -42,6 +42,9 @@ export default function NameEntry() {
 | `latinKeys`   | QWERTY 顺序的字母、大写字母、数字和符号的面板 |
 | `kanaKeys`    | 按五十音图顺序排列的平假名                    |
 
+`decimalKeys` 请用于文本输入框（`<input type="text" inputMode="decimal">`）。在 `<input type="number">` 中，`Keyboard` 只能输入整数，不能输入
+小数点：浏览器不保留以小数点结尾的数字。
+
 `latinKeys` 的 Shift 键只让下一个字母大写，之后回到小写字母。
 
 ### 平假名 {#hiragana}
@@ -178,4 +181,4 @@ export default function Moves() {
 - 带增减按钮的数字：[`NumberField`](./text-fields.md)
 - 在文字中显示的快捷键：[`Kbd`](./data.md)
 
-<!-- translated from: 2b2ad42248bc -->
+<!-- translated from: ea3303dfb3f3 -->

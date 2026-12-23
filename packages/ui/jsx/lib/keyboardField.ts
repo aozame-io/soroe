@@ -46,12 +46,25 @@ function tellWhenLeft(field: TextField): void {
   );
 }
 
+/**
+ * Whether the field would hold the text. A browser empties a number field that is given a number
+ * that is not finished (`1.`), so it is tried on another field first: this one keeps what it has.
+ */
+function keeps(field: TextField, text: string): boolean {
+  if (field instanceof HTMLTextAreaElement) return true;
+  const trial = document.createElement('input');
+  trial.type = field.type;
+  trial.value = text;
+  return trial.value === text;
+}
+
 /** Does the edit in the field. False when there is none, or the field or the app does not take it. */
 function edit(field: TextField, change: TextEdit | undefined, inputType: string): boolean {
   if (change === undefined) return false;
   const { text } = change;
   const [next, caret] = edited(field.value, change);
   if (text !== '' && field.maxLength >= 0 && next.length > field.maxLength) return false;
+  if (!keeps(field, next)) return false;
   const data = text === '' ? null : text;
   const asked = new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType, data });
   if (!field.dispatchEvent(asked)) return false;
@@ -62,8 +75,6 @@ function edit(field: TextField, change: TextEdit | undefined, inputType: string)
       ? HTMLTextAreaElement.prototype
       : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(field, next);
-  // A number that is not finished (`1.`) is not kept by the browser: then nothing was typed
-  if (field.value !== next) return false;
   try {
     field.setSelectionRange(caret, caret);
   } catch {
@@ -80,9 +91,17 @@ export function typeText(field: TextField, text: string): boolean {
   return edit(field, { start, end, text }, text === '\n' ? 'insertLineBreak' : 'insertText');
 }
 
-/** Takes away what is selected, or the character before the caret. */
+/**
+ * Takes away what is selected, or the character before the caret. In a number field the point or the
+ * minus that is left at the end goes too: `1.5` becomes `1`.
+ */
 export function deleteBack(field: TextField): boolean {
-  return edit(field, deleting(field.value, ...selectionOf(field)), 'deleteContentBackward');
+  const change = deleting(field.value, ...selectionOf(field));
+  if (change === undefined) return false;
+  const { end } = change;
+  let { start } = change;
+  while (start > 0 && !keeps(field, edited(field.value, { start, end, text: '' })[0])) start -= 1;
+  return edit(field, { start, end, text: '' }, 'deleteContentBackward');
 }
 
 /** Changes the character before the caret to what `change` has for it: か to が. */
