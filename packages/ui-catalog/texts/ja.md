@@ -157,6 +157,10 @@
 
 `page` を付けると、ダイアログと同じようにページ全体が止まり、終わるとフォーカスが元の場所に戻ります。Escape は止めるボタンを押します。`onCancel` が無いと抜ける方法が無いので、数秒で終わる操作にだけ使います。
 
+## components-busyarea--whole-window-locked
+
+`onCancel` が無いと、何をしても閉じません。Escape を何度押しても、スマートフォンの戻るボタンを押しても同じです。
+
 ## components-busyarea--with-action
 
 `onCancel` を渡すと、表示の中にボタンが出ます。止まっている間に使えるのは、このボタンだけです。

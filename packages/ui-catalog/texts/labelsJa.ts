@@ -168,6 +168,7 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Kinds: '種類',
   'Part Of A Page': 'ページの一部',
   'Whole Window': '画面いっぱい',
+  'Whole Window Locked': '画面いっぱい（取り消せない）',
   'Plane And Hue': '面と色相',
   'Wheel With Plane': '色相環と四角',
   'Wheel With Triangle': '色相環と三角',
