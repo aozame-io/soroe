@@ -58,6 +58,8 @@
     "./addons/pseudo-states/preview": "./src/addons/pseudoStates/preview.ts",
     "./addons/devtools/manager": "./src/addons/devtools/manager.ts",
     "./addons/devtools/preview": "./src/addons/devtools/preview.ts",
+    "./addons/pin-notes/manager": "./src/addons/pinNotes/manager.ts",
+    "./addons/pin-notes/preview": "./src/addons/pinNotes/preview.ts",
     "./addons/dark-mode": "./src/addons/darkMode/index.ts",
     "./addons/dark-mode/manager": "./src/addons/darkMode/manager.ts",
     "./addons/dark-mode/preview": "./src/addons/darkMode/preview.ts",

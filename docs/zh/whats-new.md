@@ -22,7 +22,7 @@ npm view @soroe/soroe dist-tags
 尚未发布到 npm：
 
 - [列出 pull request 更改的故事的页面](./sharing/compare.md#the-stories-that-changed)：用 `soroe build --review <ref>` 加到构建好的目录中
-
+- [图钉备注](./addons/bundled/pin-notes.md)：指向元素，写下需要更改的内容，并将备注复制为 Markdown，交给 pull request 或 AI 代理
 - 在视口菜单中选择设备后，其尺寸固定不变。选择**自定义尺寸**即可[更改](./essentials/viewport.md#any-size)
 - 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - 不再横向滚动的[工具栏](./get-started/browse-stories.md#toolbar)：放不下的工具收进一个按钮，浅色和深色主题按一下即可切换，文档页也有与故事相同的工具栏
@@ -155,4 +155,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: eb3d2f9932a9 -->
+<!-- translated from: c4814965a6c5 -->

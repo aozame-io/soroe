@@ -26,7 +26,8 @@ Not on npm yet:
 
 - [A page with the stories a pull request changed](./sharing/compare.md#the-stories-that-changed), in the built catalog,
   with `soroe build --review <ref>`
-
+- [Pin notes](./addons/bundled/pin-notes.md): point at an element, write what should change, and copy the notes as Markdown for a
+  pull request or an AI agent
 - A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
