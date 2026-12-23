@@ -35,6 +35,8 @@ export type DiffResult = {
   /** Differing pixels that were ignored because they look like anti-aliasing. */
   antiAliasedPixels: number;
   sameSize: boolean;
+  /** The smallest box around all of `diffPixels`; none without a difference. */
+  area?: Area | undefined;
   /** Baseline faded to grey, changes in red, anti-aliasing in yellow, ignored areas in blue. */
   diff?: RgbaImage | undefined;
 };
@@ -207,7 +209,7 @@ export function compareImages(
 
   const limit = MAX_DELTA * threshold * threshold;
   const faintLimit = faintAreas ? MAX_DELTA * FAINT_THRESHOLD ** 2 : Infinity;
-  /** Byte offsets of the faintly changed flat pixels, which count only when there are enough of them. */
+  /** The faintly changed flat pixels, which count only when there are enough of them. */
   const faint: number[] = [];
   const ignored = ignoredMask(width, height, ignore);
   const out = diffImage ? new Uint8Array(total * 4) : undefined;
@@ -218,6 +220,17 @@ export function compareImages(
   };
   let diffPixels = 0;
   let antiAliasedPixels = 0;
+  let [left, top, right, bottom] = [width, height, 0, 0];
+  const differs = (p: number): void => {
+    const x = p % width;
+    const y = (p - x) / width;
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x + 1);
+    bottom = Math.max(bottom, y + 1);
+    diffPixels += 1;
+    paint(p * 4, DIFF_COLOUR);
+  };
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const p = y * width + x;
@@ -229,8 +242,7 @@ export function compareImages(
       const inBoth =
         x < baseline.width && y < baseline.height && x < actual.width && y < actual.height;
       if (!inBoth) {
-        diffPixels += 1;
-        paint(o, DIFF_COLOUR);
+        differs(p);
         continue;
       }
       const i = (y * baseline.width + x) * 4;
@@ -243,13 +255,10 @@ export function compareImages(
         ) {
           antiAliasedPixels += 1;
           paint(o, AA_COLOUR);
-        } else {
-          diffPixels += 1;
-          paint(o, DIFF_COLOUR);
-        }
+        } else differs(p);
         continue;
       }
-      if (distance > faintLimit && isFlat(baseline, x, y) && isFlat(actual, x, y)) faint.push(o);
+      if (distance > faintLimit && isFlat(baseline, x, y) && isFlat(actual, x, y)) faint.push(p);
       if (out !== undefined) {
         // Faded grey of the baseline, so the red stands out but the layout stays readable.
         const grey = blend(brightness(baseline.data, i), 25);
@@ -258,14 +267,15 @@ export function compareImages(
     }
   }
   const faintPixels = faint.length >= FAINT_AREA ? faint.length : 0;
-  if (faintPixels > 0) for (const o of faint) paint(o, DIFF_COLOUR);
-  diffPixels += faintPixels;
+  if (faintPixels > 0) for (const p of faint) differs(p);
   return {
     diffPixels,
     faintPixels,
     diffRatio: total === 0 ? 0 : diffPixels / total,
     antiAliasedPixels,
     sameSize,
+    area:
+      diffPixels === 0 ? undefined : { x: left, y: top, width: right - left, height: bottom - top },
     diff: out === undefined ? undefined : { width, height, data: out },
   };
 }

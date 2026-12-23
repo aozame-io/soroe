@@ -129,6 +129,7 @@ describe('snapshots', () => {
     await checkSnapshot(o, 'a.png', before, {});
     const r = await checkSnapshot(o, 'a.png', after, {});
     expect(r).toMatchObject({ status: 'changed', diffPixels: 324 });
+    expect(r.area).toEqual({ x: 1, y: 1, width: 18, height: 18 });
     expect(r.message).toBe('324 px differ (81.00%): a faint color change');
     expect(await status(o, 'a.png', after, { threshold: 0.1 })).toBe('passed');
     expect(await status(o, 'a.png', after, { maxDiffPixels: 324 })).toBe('passed');

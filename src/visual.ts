@@ -51,6 +51,8 @@ export type VisualResult = {
   diffPixels?: number | undefined;
   diffRatio?: number | undefined;
   message?: string | undefined;
+  /** Where the images differ: the box around every changed pixel (only for `changed`). */
+  area?: Area | undefined;
   /** Images copied into the report, relative to the report folder. */
   images: { baseline?: string; actual?: string; diff?: string };
 };
@@ -152,7 +154,9 @@ export async function checkSnapshot(
   png: Uint8Array,
   settings: VisualSettings,
   extras: CheckExtras = {},
-): Promise<Pick<VisualResult, 'status' | 'diffPixels' | 'diffRatio' | 'message' | 'images'>> {
+): Promise<
+  Pick<VisualResult, 'status' | 'diffPixels' | 'diffRatio' | 'message' | 'area' | 'images'>
+> {
   const baselinePath = join(o.dir, file);
   const stem = file.replace(/\.png$/u, '');
   const evidence = (kind: 'baseline' | 'actual' | 'diff'): string => `images/${stem}.${kind}.png`;
@@ -219,6 +223,7 @@ export async function checkSnapshot(
     diffPixels,
     diffRatio,
     message: `${String(diffPixels)} px differ (${percent(diffRatio)})${size}${faint}${note}`,
+    area: result.area,
     images: {
       baseline: evidence('baseline'),
       actual: evidence('actual'),

@@ -31,7 +31,9 @@ when every story ran. `-u` deletes it.
 
 When something differs, `catalog-visual-report/index.html` shows the baseline, the new screenshot and a
 diff, next to a machine-readable `report.json`. In the diff, changed pixels are red, anti-aliased pixels
-that were ignored are yellow, and ignored areas are blue. Inside GitHub Actions a table of the
+that were ignored are yellow, and ignored areas are blue. A change of a small area is also shown
+enlarged, and "Slide between baseline and actual" puts the two images on top of each other with an edge
+that you drag. Inside GitHub Actions a table of the
 differences is also added to the job summary. Change the folder with `--report` or `visual.reportDir`.
 
 ## What is captured
