@@ -30,6 +30,8 @@
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
 - `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
+- `Loading`、`LoadError`：[反馈](./feedback.md#loading-and-failing-inside-a-component)
+- `BusyArea`：[反馈](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
 ## 在页面上方打开 {#open-something-over-the-page}
@@ -56,4 +58,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 4e8ff42fa247 -->
+<!-- translated from: f1ba4489fa07 -->

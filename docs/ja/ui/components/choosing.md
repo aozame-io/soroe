@@ -284,7 +284,9 @@ export default function Countries() {
 選べるのは一覧にあるものだけです。一覧にない言葉は、欄から離れると消えます。自由に書いてもらうなら `TextField` を使ってください。
 
 一覧がサーバーにあるなら、サーバーで探します。打った言葉は変わるたびに `onSearch` に来ます。見つかったものを `items` に渡し、探している間は
-`loading` で伝えます。サーバーに聞く前に少し待ち、遅れて届いた答えは捨ててください。
+`loading` で伝えます。サーバーに聞く前に少し待ち、遅れて届いた答えは捨ててください。検索が失敗したら、使う人に見せる文を `error` に、
+探し直す関数を `onRetry` に渡します。一覧に文とボタンが出て、Enter でもやり直せます。詳しくは
+[知らせる](./feedback.md#loading-and-failing-inside-a-component)にあります。
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
@@ -405,4 +407,4 @@ export default function BrandColor() {
 
 <!-- props: ColorPicker -->
 
-<!-- translated from: 132e41107dc8 -->
+<!-- translated from: 5a2f481127bf -->

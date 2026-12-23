@@ -30,6 +30,8 @@
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`: [知らせる](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`: [知らせる](./feedback.md#waiting)
 - `ErrorPage`、`ErrorArt`: [知らせる](./feedback.md#a-page-that-cannot-be-shown)
+- `Loading`、`LoadError`: [知らせる](./feedback.md#loading-and-failing-inside-a-component)
+- `BusyArea`: [知らせる](./feedback.md#a-form-that-is-being-saved)
 - `Badge`、`Dot`、`Tooltip`: [知らせる](./feedback.md#a-state-in-a-word)と
   [メニュー、ダイアログ、ポップオーバー](./overlays.md#a-few-words-more)
 
@@ -57,4 +59,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
 
-<!-- translated from: 4e8ff42fa247 -->
+<!-- translated from: f1ba4489fa07 -->

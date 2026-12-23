@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource #jsx */
-import { useId, useRef, useState } from '#jsx';
+import { useId, useRef, useState, type ReactNode } from '#jsx';
 
 import {
   LIST_MOVES,
@@ -11,13 +11,17 @@ import {
   type ListKeyEvent,
 } from '../listNav';
 import { createTyped } from '../typed';
+import { useWords } from './context';
 import { FormValue } from './formValue';
+import { VisuallyHidden } from './layout';
+import { LoadLine } from './loadParts';
+import { loadState, type LoadProps } from './loadState';
 import { optionId } from './optionId';
 import { Options } from './options';
 
 import s from './listBox.module.css';
 
-export type ListBoxProps = {
+export type ListBoxProps = LoadProps & {
   /** What is chosen, for screen readers. */
   label: string;
   items: readonly ListItem[];
@@ -28,6 +32,8 @@ export type ListBoxProps = {
   multiple?: boolean;
   /** Its name in a form that is sent. */
   name?: string;
+  /** What shows when there is no item, and nothing is loading or failed: `No members yet`. */
+  empty?: ReactNode;
 };
 
 /**
@@ -37,6 +43,8 @@ export type ListBoxProps = {
 export function ListBox(props: ListBoxProps) {
   const { label, items, selected, onSelect, multiple = false, name } = props;
   const id = useId();
+  const state = loadState(useWords(), props);
+  const isEmpty = items.length === 0 && state.said === null && props.empty !== undefined;
   const [active, setActive] = useState<string | undefined>(undefined);
   const typed = useRef(createTyped());
   const choose = (item: string): void => {
@@ -64,25 +72,31 @@ export function ListBox(props: ListBoxProps) {
   return (
     <>
       <FormValue name={name} value={selected} />
-      <Options
-        id={id}
-        className={s['list-box']}
-        aria-label={label}
-        aria-multiselectable={multiple ? 'true' : undefined}
-        aria-activedescendant={optionId(id, items, active)}
-        tabIndex={0}
-        items={items}
-        active={active}
-        selected={selected}
-        onChoose={(item) => {
-          setActive(item.id);
-          choose(item.id);
-        }}
-        onFocus={() => {
-          if (active === undefined) setActive(selected[0] ?? moved(items, undefined, 'first'));
-        }}
-        onKeyDown={onKeyDown}
-      />
+      <div className={s['list-box']}>
+        <Options
+          id={id}
+          className={s['list']}
+          aria-busy={state.busy}
+          aria-label={label}
+          aria-multiselectable={multiple ? 'true' : undefined}
+          aria-activedescendant={optionId(id, items, active)}
+          tabIndex={0}
+          items={items}
+          active={active}
+          selected={selected}
+          onChoose={(item) => {
+            setActive(item.id);
+            choose(item.id);
+          }}
+          onFocus={() => {
+            if (active === undefined) setActive(selected[0] ?? moved(items, undefined, 'first'));
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <LoadLine state={state} onRetry={props.onRetry} block={items.length === 0} />
+        {isEmpty ? <div className={s['empty']}>{props.empty}</div> : null}
+        <VisuallyHidden status>{state.said}</VisuallyHidden>
+      </div>
     </>
   );
 }

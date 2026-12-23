@@ -287,7 +287,8 @@ Only what is in the list can be chosen. When the focus leaves the field, other w
 
 When the list is on your server, search there: `onSearch` gives you the words at each change, `items` takes what
 you found, and `loading` says that you are still looking. Wait a moment before you ask the server, and ignore answers that come
-back too late:
+back too late. When the search fails, give `error` the sentence for the user and `onRetry` the way to search again: the list shows both,
+and Enter tries again. More in [Feedback](./feedback.md#loading-and-failing-inside-a-component).
 
 ```tsx file=src/PersonField.tsx
 import { ComboBox, FormField, type ListItem } from '@soroe/ui/react';
