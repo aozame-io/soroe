@@ -1,8 +1,9 @@
 # 本物の読み上げソフトで、Soroe の画面と Soroe UI の部品が読まれるかを見る（e2e/screenReader）。
 #
-#   - Windows: NVDA と Chromium
-#   - macOS: VoiceOver と Chromium
-#   - Linux: Orca と Firefox（Orca を動かせるのは Ubuntu 26.04 から）
+#   - Windows: NVDA と Chromium（試験は 3 分ほど）
+#   - Linux: Orca と Firefox（試験は 2 分ほど。Orca を動かせるのは Ubuntu 26.04 から）
+#   - macOS: VoiceOver と Chromium。**手で起こしたときだけ。** PR 372 で試したら、試験に 15 分かかり、VoiceOver が
+#     起きない回や、読んだ文を取りこぼす回があった（5 本のうち、通ったのは 1 本、やり直して通ったのが 2 本）
 #
 # 毎日 1 回と、手で起こしたときに走る。PR では、このワークフローか試験そのものを変えたときだけ走る。
 # **必須チェックにはしない。** 読み上げソフトは OS ごと動かすので、PR の CI より揺れやすい。落ちたら、次の日までに見る。
@@ -19,6 +20,8 @@ on:
     paths:
       - '.github/workflows/screen-reader.yml'
       - 'e2e/screenReader/**'
+      # トーストを出す所（確認のダイアログの後ろで出すと読まれなかった）
+      - 'packages/ui/jsx/lib/toasts.tsx'
 
 permissions:
   contents: read
@@ -38,13 +41,8 @@ jobs:
       # 1 つが落ちても、ほかは最後まで見る
       fail-fast: false
       matrix:
-        include:
-          - os: windows-2025
-            reader: NVDA
-          - os: macos-15
-            reader: VoiceOver
-          - os: ubuntu-26.04
-            reader: Orca
+        # VoiceOver は、手で起こしたときだけ（上の説明）
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"os":"windows-2025","reader":"NVDA"},{"os":"ubuntu-26.04","reader":"Orca"},{"os":"macos-15","reader":"VoiceOver"}]' || '[{"os":"windows-2025","reader":"NVDA"},{"os":"ubuntu-26.04","reader":"Orca"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

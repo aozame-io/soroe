@@ -29,6 +29,18 @@ test.describe('Soroe UI with a screen reader', () => {
     await heard.after(() => screenReader.press('Enter'), /The member is removed/u);
   });
 
+  test('should say a toast that a menu item shows', async ({ page, screenReader, heard }) => {
+    await page.goto(story('examples-manage-a-team--default'));
+    await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
+    await screenReader.navigateToWebContent();
+
+    await heard.keyTo(page.getByLabel('Actions for Aoi Tanaka').first());
+    await screenReader.press('Enter');
+    await heard.keyTo(page.getByRole('menuitem', { name: 'Copy the name' }), 'ArrowDown');
+    // The toast is not focused: only a live region makes it heard
+    await heard.after(() => screenReader.press('Enter'), /Copied/u);
+  });
+
   test('should say that a switch is on, and that it is off after a press', async ({
     page,
     screenReader,

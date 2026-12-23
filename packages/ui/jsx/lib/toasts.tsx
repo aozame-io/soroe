@@ -9,6 +9,19 @@ import { ToastContext, type ShowToast, type ToastOptions } from './useToast';
 
 type Shown = ToastOptions & { id: number; text: ReactNode };
 
+/**
+ * The modal dialog that is open now. All behind it is inert: screen readers do not read what appears
+ * there, and its buttons cannot be pressed.
+ */
+function openModal(): Element | null {
+  try {
+    return document.querySelector('dialog:modal');
+  } catch {
+    // No `:modal` here
+    return null;
+  }
+}
+
 /** Shows what `useToast` says, for all that is in it. Once in the app, inside `UiProvider`. */
 export function Toasts({ children }: { children?: ReactNode }) {
   const [state, setState] = useState<{ last: number; shown: readonly Shown[] }>({
@@ -17,11 +30,18 @@ export function Toasts({ children }: { children?: ReactNode }) {
   });
   // The same function always, so that showing a toast draws nothing else again
   const show = useMemo(
-    (): ShowToast => (text, options) =>
-      setState(({ last, shown }) => ({
-        last: last + 1,
-        shown: [...shown, { ...options, id: last + 1, text }],
-      })),
+    (): ShowToast => (text, options) => {
+      const add = (): void =>
+        setState(({ last, shown }) => ({
+          last: last + 1,
+          shown: [...shown, { ...options, id: last + 1, text }],
+        }));
+      // The button that confirms in a dialog runs its `onClick` before the dialog closes. A toast
+      // shown then would be behind the dialog, so it waits until the dialog is closed
+      const modal = openModal();
+      if (modal === null) add();
+      else modal.addEventListener('close', add, { once: true });
+    },
     [],
   );
   const close = (id: number): void =>

@@ -51,6 +51,22 @@ for (const catalog of ['ui', 'uiReact'] as const)
       await expect(page.getByRole('rowheader', { name: 'Chloé Martin' })).toBeVisible();
     });
 
+    test('should show the toast of a confirmed dialog only once the dialog is closed', async ({
+      page,
+    }) => {
+      // Behind a modal dialog all is inert: screen readers do not read a toast that appears there
+      await page.getByRole('status').evaluate((area) => {
+        new MutationObserver(() => {
+          if (area.textContent === '' || area.dataset['behind'] !== undefined) return;
+          area.dataset['behind'] = String(document.querySelector('dialog:modal') !== null);
+        }).observe(area, { childList: true, subtree: true });
+      });
+      await askToRemove(page, 'Chloé Martin');
+      await page.getByRole('button', { name: 'Remove', exact: true }).click();
+      await expect(page.getByRole('status')).toContainText('The member is removed.');
+      await expect(page.getByRole('status')).toHaveAttribute('data-behind', 'false');
+    });
+
     test('should open a menu above its button at the bottom of a low window', async ({ page }) => {
       const button = menuOf(page, 'Chloé Martin');
       const before = await boxOf(button);
