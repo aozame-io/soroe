@@ -23,12 +23,14 @@
 
 - `Choice`、`Choices`、`ChoiceCard`、`Switch`、`SegmentedControl`：选项不多，全部可见
 - `Select`、`RichSelect`、`ListBox`、`ComboBox`、`MultiSelect`、`TreeSelect`：从列表或树中选择
-- `Slider`、`RangeSlider`、`Rating`、`ColorPicker`：选择一个值
+- `Slider`、`RangeSlider`、`Rating`：选择一个值
+- `ColorPicker`，以及 `ColorGroup` 和 `ColorWheel`、`ColorPlane`、`ColorDisc`、`ColorTriangle`、`ColorSlider`、`ColorSwatches`、`ColorInput`、`ColorSample`、`ColorEyeDropper`、`ColorPopover`：[颜色](./colors.md)
 
 ## 告知用户 {#tell-the-user-something}
 
 - `Notice`、`Toasts`、`useToast`、`Toast`、`NoticeArea`、`ErrorBox`、`Empty`：[反馈](./feedback.md)
 - `Progress`、`ProgressCircle`、`Spinner`、`Skeleton`、`Meter`：[反馈](./feedback.md#waiting)
+- `ErrorPage`、`ErrorArt`：[反馈](./feedback.md#a-page-that-cannot-be-shown)
 - `Badge`、`Dot`、`Tooltip`：[反馈](./feedback.md#a-state-in-a-word)和[菜单、对话框和弹出框](./overlays.md#a-few-words-more)
 
 ## 在页面上方打开 {#open-something-over-the-page}
@@ -55,4 +57,4 @@
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
 
-<!-- translated from: 3935e452ee1b -->
+<!-- translated from: 7bca8f785bb2 -->

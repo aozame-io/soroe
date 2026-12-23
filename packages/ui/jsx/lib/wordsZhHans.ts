@@ -1,6 +1,7 @@
 /** The words of the components in Simplified Chinese: `words={{ 'zh-Hans': zhHans }}` on the provider. */
 import type { Words } from './words';
 import { zhHansChat } from './wordsChat';
+import { errorsZhHans } from './wordsErrors';
 
 export const zhHans: Words = {
   ...zhHansChat,
@@ -26,6 +27,12 @@ export const zhHans: Words = {
   saturation: '饱和度',
   brightness: '亮度',
   colorCode: '颜色代码',
+  opacity: '不透明度',
+  red: '红',
+  green: '绿',
+  blue: '蓝',
+  colorFormat: '格式',
+  pickFromScreen: '从屏幕取色',
   close: '关闭',
   menu: '菜单',
   skipToContent: '跳到正文',
@@ -54,6 +61,8 @@ export const zhHans: Words = {
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  errors: errorsZhHans,
+  details: '详情',
   seek: '播放位置',
   timeOf: (time, total) => `${time}，共 ${total}`,
   play: '播放',
@@ -65,4 +74,12 @@ export const zhHans: Words = {
   enlarge: '放大',
   picture: '图片',
   retry: '重试',
+  filterBy: (column) => `按${column}筛选`,
+  filteredBy: (column) => `已按${column}筛选`,
+  clearFilters: '清除筛选',
+  minimum: '最小值',
+  maximum: '最大值',
+  sortedBy: (column, direction) => `${column}，${direction === 'ascending' ? '升序' : '降序'}`,
+  loading: '正在加载',
+  loadMore: '加载更多',
 };

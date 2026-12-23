@@ -4,6 +4,7 @@
  * carries only the ones it names.
  */
 import { enChat, type ChatWords } from './wordsChat';
+import { errorsEn, type ErrorWords } from './wordsErrors';
 
 export type Words = ChatWords & {
   /** Calendar */
@@ -34,6 +35,13 @@ export type Words = ChatWords & {
   saturation: string;
   brightness: string;
   colorCode: string;
+  /** The parts of a color picker */
+  opacity: string;
+  red: string;
+  green: string;
+  blue: string;
+  colorFormat: string;
+  pickFromScreen: string;
   /** Dialogs, notices and the rest */
   close: string;
   /** The button that opens the pages of the app on a small screen, and their list. */
@@ -72,6 +80,10 @@ export type Words = ChatWords & {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** ErrorPage: what each kind of error says when the app gives no words of its own. */
+  errors: ErrorWords;
+  /** ErrorPage: the line that opens the technical message. */
+  details: string;
   /** Players: the name of the line that shows where a sound or a video is, and of its volume. */
   seek: string;
   /** Where it is, of how long it is: `1 minute, 5 seconds of 3 minutes, 20 seconds`. */
@@ -89,6 +101,18 @@ export type Words = ChatWords & {
   picture: string;
   /** The button that loads again what could not be loaded. */
   retry: string;
+  /** DataTable: the button in the head of a column that opens its filter, and its name while it filters. */
+  filterBy: (column: string) => string;
+  filteredBy: (column: string) => string;
+  clearFilters: string;
+  /** The two ends of a range of numbers. */
+  minimum: string;
+  maximum: string;
+  /** What is said after the rows were sorted: `Name, ascending`. */
+  sortedBy: (column: string, direction: 'ascending' | 'descending') => string;
+  /** Lists and tables that load part by part */
+  loading: string;
+  loadMore: string;
 };
 
 export const en: Words = {
@@ -118,6 +142,12 @@ export const en: Words = {
   saturation: 'Saturation',
   brightness: 'Brightness',
   colorCode: 'Color code',
+  opacity: 'Opacity',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  colorFormat: 'Format',
+  pickFromScreen: 'Pick a color from the screen',
   close: 'Close',
   menu: 'Menu',
   skipToContent: 'Skip to the content',
@@ -146,6 +176,8 @@ export const en: Words = {
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  errors: errorsEn,
+  details: 'Details',
   seek: 'Seek',
   timeOf: (time, total) => `${time} of ${total}`,
   play: 'Play',
@@ -157,6 +189,14 @@ export const en: Words = {
   enlarge: 'Enlarge',
   picture: 'Picture',
   retry: 'Try again',
+  filterBy: (column) => `Filter by ${column}`,
+  filteredBy: (column) => `Filtered by ${column}`,
+  clearFilters: 'Clear filters',
+  minimum: 'Minimum',
+  maximum: 'Maximum',
+  sortedBy: (column, direction) => `${column}, ${direction}`,
+  loading: 'Loading',
+  loadMore: 'Load more',
 };
 
 export { ja } from './wordsJa';

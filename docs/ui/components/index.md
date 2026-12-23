@@ -24,12 +24,14 @@ also has a table of the props, made from the source.
 
 - `Choice`, `Choices`, `ChoiceCard`, `Switch`, `SegmentedControl`: a few things, all in sight
 - `Select`, `RichSelect`, `ListBox`, `ComboBox`, `MultiSelect`, `TreeSelect`: out of a list or a tree
-- `Slider`, `RangeSlider`, `Rating`, `ColorPicker`: a value
+- `Slider`, `RangeSlider`, `Rating`: a value
+- `ColorPicker`, and `ColorGroup` with `ColorWheel`, `ColorPlane`, `ColorDisc`, `ColorTriangle`, `ColorSlider`, `ColorSwatches`, `ColorInput`, `ColorSample`, `ColorEyeDropper`, `ColorPopover`: [Colors](./colors.md)
 
 ## Tell the user something
 
 - `Notice`, `Toasts`, `useToast`, `Toast`, `NoticeArea`, `ErrorBox`, `Empty`: [Feedback](./feedback.md)
 - `Progress`, `ProgressCircle`, `Spinner`, `Skeleton`, `Meter`: [Feedback](./feedback.md#waiting)
+- `ErrorPage`, `ErrorArt`: [Feedback](./feedback.md#a-page-that-cannot-be-shown)
 - `Badge`, `Dot`, `Tooltip`: [Feedback](./feedback.md#a-state-in-a-word) and
   [Menus, dialogs and popovers](./overlays.md#a-few-words-more)
 

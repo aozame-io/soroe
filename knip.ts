@@ -14,12 +14,13 @@ export default {
   // package.json の imports（`#internal/*`）は src/ownPaths.ts の ownPath() に渡す文字列で使う。
   // knip は import 文と import.meta.resolve の直書きしか追わないので「未使用」に見える
   // （使われているかは tests/repo/ownPaths.test.ts が src の全 `#internal/...` を解決して確かめる）
-  // packages/ui・packages/charts・packages/markdown の `#jsx/*` は、JSX の変換が作る import だけが使う
+  // packages/ui・packages/charts・packages/markdown・packages/pdf の `#jsx/*` は、JSX の変換が作る import だけが使う
   ignoreIssues: {
     'package.json': ['subpaths'],
     'packages/ui/package.json': ['subpaths'],
     'packages/charts/package.json': ['subpaths'],
     'packages/markdown/package.json': ['subpaths'],
+    'packages/pdf/package.json': ['subpaths'],
     'packages/ui-catalog/package.json': ['subpaths'],
   },
   workspaces: {
@@ -197,6 +198,12 @@ export default {
     },
     // Markdown の部品。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）
     'packages/markdown': {
+      entry: ['src/runtime.*.ts', 'types.ts'],
+      project: ['**/*.{ts,tsx}'],
+    },
+    // PDF ビューアー。pack.ts がフレームワークごとに束ねる（runtime.* は package.json の imports が条件で選ぶ）。
+    // pdfjs-dist は import() で読む（src/pdfjs.ts）
+    'packages/pdf': {
       entry: ['src/runtime.*.ts', 'types.ts'],
       project: ['**/*.{ts,tsx}'],
     },
