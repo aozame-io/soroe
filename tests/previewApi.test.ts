@@ -39,6 +39,7 @@ describe('preview API and links', () => {
     },
     context: () => ctx({ theme: 'dark' }),
     entries: () => entries,
+    storyUrl: (id) => `iframe.html?id=${id}&globals=theme:dark`,
   };
 
   test('events go both ways', () => {
@@ -81,6 +82,19 @@ describe('preview API and links', () => {
     expect(rerendered).toBe(1);
     previewApi.navigate({ storyId: 'a--b' });
     expect(navigated.at(-1)).toEqual({ storyId: 'a--b' });
+  });
+
+  test('storyFrame shows a story with the globals on screen', () => {
+    const frame = { loading: '', src: '', title: '' };
+    const had = Reflect.get(globalThis, 'document') as unknown;
+    Reflect.set(globalThis, 'document', { createElement: () => frame });
+    previewApi.storyFrame('inputs-button--primary');
+    Reflect.set(globalThis, 'document', had);
+    expect(frame).toEqual({
+      loading: 'lazy',
+      src: 'iframe.html?id=inputs-button--primary&globals=theme:dark',
+      title: 'Inputs/Button: Primary',
+    });
   });
 
   test('linkTo, hrefTo and withLinks', async () => {

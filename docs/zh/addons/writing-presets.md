@@ -115,6 +115,12 @@ const labels: Indexer = {
 export const experimental_indexers = (existing: Indexer[]) => [...existing, labels];
 ```
 
+`stories(entries, options)` 同样与 Storybook 一致：它把文件加入项目自己的 `stories`，使用者无需再逐一列出。glob 从项目根目录算起。
+
+```ts nocheck
+export const stories = (entries: string[]) => [...entries, 'src/**/*.labels.json'];
+```
+
 ## 添加清单 {#adding-manifests}
 
 _0.1.0-alpha.4 之后新增（[更新内容](../whats-new.md)）。_
@@ -139,4 +145,4 @@ export const experimental_manifests = async (
 预设还可以导出 `mdxCompiler(options)`，它返回一个函数（或其 Promise）：`(source, { file, jsxImportSource }) => Promise<string>`。该函数把 `.mdx` 页面转换为 JS
 模块，并把相对导入改为绝对路径。只有项目中有 `.mdx` 文件时，Soroe 才会调用它。`@soroe/addon-mdx` 就是这样的预设。
 
-<!-- translated from: 944c2a6d454c -->
+<!-- translated from: 5f6341f4e78c -->

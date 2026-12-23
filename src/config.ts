@@ -20,7 +20,7 @@ import { resolveMocks, type MockEntry } from './mocking/modules';
 import { ownPath } from './ownPaths';
 import { toCompareRef, toRefConfigs, toRefs, type Ref } from './refs';
 import { defaultStaticDirs, resolveStaticDirs, type StaticDir } from './staticDirs';
-import { DEFAULT_STORIES, type TitleSpec, toTitleSpec } from './storiesSpec';
+import { storySpecsOf, type TitleSpec, toTitleSpec } from './storiesSpec';
 import type { StorySort } from './storySort';
 import { mcpEndpoint } from './tools/mcpHttp';
 import { envDefines, resolveHtml, toUserConfig } from './userConfig';
@@ -201,7 +201,7 @@ export async function loadConfig(
   for (const { staticDirs: hook } of addons)
     if (hook !== undefined) staticEntries = await hook(staticEntries, join(root, '.soroe'));
   const staticDirs = await resolveStaticDirs(staticEntries, root);
-  const storySpecs = (user.stories ?? DEFAULT_STORIES).map((entry) => toTitleSpec(entry));
+  const storySpecs = await storySpecsOf(user.stories, addons);
   const docsOptions = Array.isArray(user.docs) ? {} : (user.docs ?? {});
   const docs = Array.isArray(user.docs) ? user.docs : DEFAULT_DOCS;
 
