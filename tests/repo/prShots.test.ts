@@ -4,14 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import {
-  commentBody,
-  main,
-  MARKER,
-  pageHtml,
-  parseRecipe,
-  type Taken,
-} from '../../scripts/prShots';
+import { commentBody, main, MARKER, pageHtml, type Taken } from '../../scripts/prShots';
+import { parseRecipe } from '../../scripts/prShotsRecipe';
 
 const work = await mkdtemp(join(tmpdir(), 'soroe-pr-shots-test-'));
 afterAll(() => rm(work, { recursive: true, force: true }));
@@ -39,6 +33,8 @@ describe('the list of screens in the PR description', () => {
         height: 720,
         dark: false,
         fullPage: false,
+        steps: [],
+        video: false,
       },
       {
         name: '狭い',
@@ -48,6 +44,8 @@ describe('the list of screens in the PR description', () => {
         height: 844,
         dark: true,
         fullPage: true,
+        steps: [],
+        video: false,
       },
     ]);
   });
@@ -68,6 +66,35 @@ describe('the list of screens in the PR description', () => {
     expect(() => parseRecipe(recipe(json))).toThrow(word);
   });
 
+  test('steps before the picture, and a video of them', () => {
+    const [shot] = parseRecipe(
+      recipe(
+        '[{"name":"a","catalog":"examples/react","path":"/","video":true,"steps":[{"click":"role=button[name=Settings]"},{"hover":"button","frame":true},{"press":"Control+K"},{"wait":300}]}]',
+      ),
+    );
+    expect(shot?.video).toBe(true);
+    expect(shot?.steps).toEqual([
+      { click: 'role=button[name=Settings]', frame: false },
+      { hover: 'button', frame: true },
+      { press: 'Control+K' },
+      { wait: 300 },
+    ]);
+  });
+
+  test.each([
+    '[{"evaluate":"fetch(1)"}]',
+    '[{"click":""}]',
+    '[{"press":"a; rm"}]',
+    '[{"wait":60000}]',
+    '["click"]',
+    '{"click":"a"}',
+    JSON.stringify(Array.from({ length: 11 }, () => ({ wait: 1 }))),
+  ])('refuses the steps %s', (steps) => {
+    expect(() =>
+      parseRecipe(recipe(`[{"name":"a","catalog":"examples/react","path":"/","steps":${steps}}]`)),
+    ).toThrow('steps');
+  });
+
   test('refuses a list that is not closed, and one that is too long', () => {
     expect(() => parseRecipe('<!-- soroe-shots\n[]')).toThrow('-->');
     const many = Array.from({ length: 13 }, () => ({
@@ -86,6 +113,8 @@ const shot = {
   height: 720,
   dark: false,
   fullPage: false,
+  steps: [],
+  video: false,
 };
 const taken: Taken = {
   title: '画面写真: <b>題</b>',
@@ -133,6 +162,39 @@ describe('the page and the comment', () => {
     expect(body).toContain('| @\u200Bsomeone |');
     expect(body).toContain('撮れなかった（変更後: 配信が始まらなかった）');
     expect(commentBody(taken)).toContain('ページは上げられませんでした');
+  });
+});
+
+describe('videos', () => {
+  const withVideo: Taken = {
+    ...taken,
+    results: [
+      {
+        ...shot,
+        name: '開いたメニュー',
+        steps: [{ click: 'button', frame: false }],
+        video: true,
+        before: 'before-1.png',
+        after: 'after-1.png',
+        videoBefore: 'before-1.webm',
+        videoAfter: 'after-1.webm',
+      },
+      { ...shot, name: '新しい画面', after: 'after-2.png', note: '変更前: ビルドできなかった' },
+    ],
+  };
+
+  test('the comment says that there is a video', () => {
+    expect(commentBody(withVideo)).toContain('（操作 1 つのあと） | 前後とも・動画 |');
+  });
+
+  test('the page plays the videos from itself', async () => {
+    await Promise.all(
+      ['before-1.png', 'after-1.png', 'after-2.png', 'before-1.webm', 'after-1.webm'].map((f) =>
+        Bun.write(join(work, 'v', f), PNG),
+      ),
+    );
+    const html = await pageHtml(join(work, 'v'), withVideo);
+    expect(html.match(/<video controls muted src="data:video\/webm;base64,/gu)).toHaveLength(2);
   });
 });
 
