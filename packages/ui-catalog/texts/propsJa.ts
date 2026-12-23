@@ -697,4 +697,66 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
     'これがあると、ファイルを外すボタンが出ます。メッセージを送る前に使います。',
   'A link to open or to save it: in a message that was sent.':
     '開くか保存するためのリンク。送ったあとのメッセージで使います。',
+  'What `usePlayer` gives.': '`usePlayer` が返す値。',
+  'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
+    '読み上げソフト用のバーの名前。省くと、アプリの言語の「プレイヤー」になります。',
+  'With it, the cover and the title are a button: to open `NowPlaying`, or the page of the album.':
+    '渡すと、ジャケットと曲名がボタンになります。`NowPlaying` やアルバムのページを開くのに使います。',
+  'At its end, before the volume: a button for the queue, one to like the track.':
+    '端の、音量の手前に置くもの。次に再生する曲の一覧を開くボタンや、曲をお気に入りにするボタンを置きます。',
+  'Said in place of "This track cannot be played." when the file cannot be read.':
+    'ファイルを読めないときに、「この曲は再生できません。」の代わりに出す文。',
+  'Without the volume, as on a phone, which has its own buttons for it.':
+    '音量を出しません。本体に音量のボタンがあるスマートフォン向けです。',
+  'The name of the list for screen readers: the title of the album or the playlist.':
+    '読み上げソフト用のリストの名前。アルバムやプレイリストの題名を渡します。',
+  'The id of the track that is the one in the player.': 'プレイヤーにある曲の id。',
+  'Whether that track is playing: its sign moves, and a screen reader hears "Now playing".':
+    'その曲が再生中かどうか。再生中は印が動き、読み上げソフトには「再生中」と伝わります。',
+  'Called when a track is pressed.': '曲が押されたときに呼ばれます。',
+  'Small covers in place of the numbers: for a playlist of tracks from many albums.':
+    '番号の代わりに小さなジャケットを出します。いろいろなアルバムの曲が並ぶプレイリスト向けです。',
+  'At the end of each row: a menu, a button to like it.':
+    '行ごとの端に置くもの。メニューや、お気に入りにするボタンを置きます。',
+  'The tracks are being fetched: `true`, or the text to say. With tracks there, they stay.':
+    '曲を取得している間に渡します。`true` か、伝える文を渡します。すでにある曲は残ります。',
+  'They could not be fetched: the message for the user.':
+    '取得できなかったときに、使う人へ出す文。',
+  'With `error`, a button to try again.': '`error` と一緒に渡すと、やり直すボタンが出ます。',
+  'Shown when there are no tracks.': '曲が 1 つも無いときに出すもの。',
+  'The address of the picture. Without one, or when it cannot be read, a note is drawn.':
+    '画像のアドレス。無いときや読めないときは音符を描きます。',
+  'Its side, in any CSS length. Left out, as wide as its place.':
+    '1 辺の長さ。CSS の長さで渡します。省くと、置いた場所の幅になります。',
+  'Round, for an artist.': '丸くします。アーティスト向けです。',
+  'Its name for screen readers. Left out, `Now playing` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「再生中」になります。',
+  'With it, a button at the top closes the view: the way back to the page.':
+    '渡すと、上に画面を閉じるボタンが付きます。ページへ戻る道になります。',
+  'The words of the track with their times. They follow the song, and a line can be pressed.':
+    '時間の付いた歌詞。歌に合わせて進み、行を押せます。',
+  'A dark color behind it, such as what `useCoverBackdrop` makes from the cover. With it the view wears the dark theme, in a light app too, so that the text stays readable.':
+    '後ろに敷く暗い色。`useCoverBackdrop` がジャケットから作る色などを渡します。渡すと、文字が読めるように、明るいアプリの中でも画面がダークテーマになります。',
+  'Beside the title: a button to like the track, a menu.':
+    '曲名の横に置くもの。曲をお気に入りにするボタンやメニューを置きます。',
+  'Without the list of what plays next.': '次に再生する曲のリストを出しません。',
+  'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
+    '時間の付いた行。`parseLyrics` が `.lrc` ファイルから読んだものを渡します。',
+  'Where the track is, in seconds.': '曲の今の位置。秒で渡します。',
+  'With it, a line can be pressed to go to its time.': '渡すと、行を押してその時間へ移れます。',
+  'Its name for screen readers. Left out, `Lyrics` in the language of the app.':
+    '読み上げソフト用の名前。省くと、アプリの言語の「歌詞」になります。',
+  'The name of the album, the playlist or the artist.':
+    'アルバム、プレイリスト、アーティストの名前。',
+  'Under the title: the artist, the year, how many tracks.':
+    '題名の下に出すもの。アーティスト、年、曲の数などを渡します。',
+  'The address of the cover.': 'ジャケットのアドレス。',
+  'Where the title leads: the page of the album.': '題名のリンク先。アルバムのページを渡します。',
+  'Called when the title is pressed, where there is no `href`.':
+    '`href` が無いときに、題名が押されると呼ばれます。',
+  'With it, a button on the cover plays the album, or pauses it while `playing`.':
+    '渡すと、ジャケットの上にアルバムを再生するボタンが付きます。`playing` の間は一時停止のボタンになります。',
+  'Whether this album is the one playing: the button stays and shows the sign for pausing.':
+    'このアルバムが再生中かどうか。再生中はボタンが出たままになり、一時停止の印になります。',
+  'A round cover, for an artist.': 'ジャケットを丸くします。アーティスト向けです。',
 };

@@ -135,4 +135,12 @@ export const NAMES_JA: Readonly<Record<string, string>> = {
   Remaining: '残りの時間',
   Volume: '音量',
   'With Use Media': 'useMedia と使う',
+  'Cannot Play': '再生できないとき',
+  Covers: 'ジャケット付き',
+  Failed: '取得に失敗',
+  'With Track List': '曲のリストと使う',
+  'Album Cards': 'アルバムのカード',
+  'Lyrics Alone': '歌詞だけ',
+  'Only The Player': 'プレイヤーだけ',
+  Plain: '背景の色なし',
 };

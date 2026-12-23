@@ -53,5 +53,6 @@
 ## 播放 {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`：[播放](./playback.md)
+- `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`：[音乐](./music.md)
 
-<!-- translated from: 4d0ca02fb49b -->
+<!-- translated from: cb9e7e4e4379 -->

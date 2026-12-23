@@ -135,4 +135,12 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Remaining: '剩余时间',
   Volume: '音量',
   'With Use Media': '与 useMedia 一起使用',
+  'Cannot Play': '无法播放时',
+  Covers: '带封面',
+  Failed: '获取失败',
+  'With Track List': '与曲目列表一起使用',
+  'Album Cards': '专辑卡片',
+  'Lyrics Alone': '只有歌词',
+  'Only The Player': '只有播放器',
+  Plain: '没有背景色',
 };

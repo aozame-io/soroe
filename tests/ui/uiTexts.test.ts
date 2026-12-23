@@ -189,3 +189,36 @@ test('a chat has its words in each language', () => {
     'Soroe正在输入',
   ]);
 });
+
+test('a music player names its repeat button by what it is now, in each language', () => {
+  expect((['off', 'all', 'one'] as const).map((mode) => en.repeat(mode))).toEqual([
+    'Repeat: off',
+    'Repeat: all tracks',
+    'Repeat: this track',
+  ]);
+  expect((['off', 'all', 'one'] as const).map((mode) => ja.repeat(mode))).toEqual([
+    'リピート: オフ',
+    'リピート: すべての曲',
+    'リピート: この曲',
+  ]);
+  expect((['off', 'all', 'one'] as const).map((mode) => zhHans.repeat(mode))).toEqual([
+    '循环：关闭',
+    '循环：全部曲目',
+    '循环：单曲',
+  ]);
+});
+
+test('the card of an album names its button by the album, in each language', () => {
+  expect([en.playItem('Small Hours'), en.pauseItem('Small Hours')]).toEqual([
+    'Play Small Hours',
+    'Pause Small Hours',
+  ]);
+  expect([ja.playItem('Small Hours'), ja.pauseItem('Small Hours')]).toEqual([
+    'Small Hoursを再生',
+    'Small Hoursを一時停止',
+  ]);
+  expect([zhHans.playItem('Small Hours'), zhHans.pauseItem('Small Hours')]).toEqual([
+    '播放Small Hours',
+    '暂停Small Hours',
+  ]);
+});

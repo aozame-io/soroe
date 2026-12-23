@@ -84,6 +84,26 @@ export type Words = ChatWords & {
   sidePanel: string;
   /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
   resize: (label: string) => string;
+  /** Music: the name of the bar that stays on the page, and the buttons of a player. */
+  player: string;
+  previousTrack: string;
+  nextTrack: string;
+  shuffle: string;
+  /** The button that goes through off, all and one, with what it is now: `Repeat: all tracks`. */
+  repeat: (mode: 'off' | 'all' | 'one') => string;
+  /** Said while a track waits for its data, and when it cannot be played. */
+  buffering: string;
+  cannotPlay: string;
+  /** Said of the track in a list that is the one playing. */
+  nowPlaying: string;
+  /** The button on the cover and the title that opens the large view. */
+  openPlayer: string;
+  /** The name of the words of a song, and the heading over what plays next. */
+  lyrics: string;
+  upNext: string;
+  /** The button on the cover of an album: `Play Small Hours`. */
+  playItem: (title: string) => string;
+  pauseItem: (title: string) => string;
 };
 
 export const en: Words = {
@@ -149,6 +169,19 @@ export const en: Words = {
   mute: 'Mute',
   sidePanel: 'Side panel',
   resize: (label) => `Resize ${label}`,
+  player: 'Player',
+  previousTrack: 'Previous',
+  nextTrack: 'Next',
+  shuffle: 'Shuffle',
+  repeat: (mode) => `Repeat: ${{ off: 'off', all: 'all tracks', one: 'this track' }[mode]}`,
+  buffering: 'Loading…',
+  cannotPlay: 'This track cannot be played.',
+  nowPlaying: 'Now playing',
+  openPlayer: 'Open the player',
+  lyrics: 'Lyrics',
+  upNext: 'Up next',
+  playItem: (title) => `Play ${title}`,
+  pauseItem: (title) => `Pause ${title}`,
 };
 
 export { ja } from './wordsJa';

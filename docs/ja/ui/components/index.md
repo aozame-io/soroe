@@ -54,5 +54,6 @@
 ## 再生する {#play-something}
 
 - `useMedia`、`MediaSeek`、`MediaVolume`、`formatTime`: [再生](./playback.md)
+- `usePlayer`、`PlayerBar`、`NowPlaying`、`TrackList`、`Lyrics`、`AlbumCard`、`Cover`、`useCoverBackdrop`、`parseLyrics`: [音楽](./music.md)
 
-<!-- translated from: 4d0ca02fb49b -->
+<!-- translated from: cb9e7e4e4379 -->

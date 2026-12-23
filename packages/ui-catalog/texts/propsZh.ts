@@ -671,4 +671,60 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
     '有它时会显示移除文件的按钮，用于消息发送之前。',
   'A link to open or to save it: in a message that was sent.':
     '用于打开或保存文件的链接，用在已发送的消息里。',
+  'What `usePlayer` gives.': '`usePlayer` 返回的值。',
+  'The name of the bar for screen readers. Left out, `Player` in the language of the app.':
+    '供屏幕阅读器使用的播放条名称。省略时为应用语言的“播放器”。',
+  'With it, the cover and the title are a button: to open `NowPlaying`, or the page of the album.':
+    '传入后，封面和曲名成为按钮：用来打开 `NowPlaying` 或专辑的页面。',
+  'At its end, before the volume: a button for the queue, one to like the track.':
+    '放在末端、音量之前：打开播放队列的按钮、收藏曲子的按钮。',
+  'Said in place of "This track cannot be played." when the file cannot be read.':
+    '文件无法读取时，代替“无法播放这首曲子。”显示的文字。',
+  'Without the volume, as on a phone, which has its own buttons for it.':
+    '不显示音量，用于手机：手机本身有音量键。',
+  'The name of the list for screen readers: the title of the album or the playlist.':
+    '供屏幕阅读器使用的列表名称：专辑或播放列表的标题。',
+  'The id of the track that is the one in the player.': '播放器里那首曲子的 id。',
+  'Whether that track is playing: its sign moves, and a screen reader hears "Now playing".':
+    '那首曲子是否正在播放：播放时标记会动，屏幕阅读器会读出“正在播放”。',
+  'Called when a track is pressed.': '按下一首曲子时调用。',
+  'Small covers in place of the numbers: for a playlist of tracks from many albums.':
+    '用小封面代替序号：适合由多张专辑的曲子组成的播放列表。',
+  'At the end of each row: a menu, a button to like it.': '放在每一行的末端：菜单、收藏按钮。',
+  'The tracks are being fetched: `true`, or the text to say. With tracks there, they stay.':
+    '正在获取曲目：传 `true` 或要说的文字。已有的曲目会保留。',
+  'They could not be fetched: the message for the user.': '无法获取时给用户看的说明。',
+  'With `error`, a button to try again.': '与 `error` 一起传入时，显示重试按钮。',
+  'Shown when there are no tracks.': '没有曲目时显示的内容。',
+  'The address of the picture. Without one, or when it cannot be read, a note is drawn.':
+    '图片的地址。没有或无法读取时画一个音符。',
+  'Its side, in any CSS length. Left out, as wide as its place.':
+    '边长，可用任意 CSS 长度。省略时与所在位置同宽。',
+  'Round, for an artist.': '圆形，用于艺人。',
+  'Its name for screen readers. Left out, `Now playing` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“正在播放”。',
+  'With it, a button at the top closes the view: the way back to the page.':
+    '传入后，顶部有一个关闭画面的按钮：回到页面的途径。',
+  'The words of the track with their times. They follow the song, and a line can be pressed.':
+    '带时间的歌词。它们跟随歌曲前进，每一行都可以按。',
+  'A dark color behind it, such as what `useCoverBackdrop` makes from the cover. With it the view wears the dark theme, in a light app too, so that the text stays readable.':
+    '铺在后面的深色，例如 `useCoverBackdrop` 从封面生成的颜色。传入后，即使在浅色的应用里，画面也使用深色主题，以保证文字清晰可读。',
+  'Beside the title: a button to like the track, a menu.': '放在曲名旁边：收藏曲子的按钮、菜单。',
+  'Without the list of what plays next.': '不显示接下来播放的列表。',
+  'The lines with their times: what `parseLyrics` reads from an `.lrc` file.':
+    '带时间的各行：`parseLyrics` 从 `.lrc` 文件读出的内容。',
+  'Where the track is, in seconds.': '曲子当前的位置，以秒为单位。',
+  'With it, a line can be pressed to go to its time.': '传入后，可以按某一行跳到它的时间。',
+  'Its name for screen readers. Left out, `Lyrics` in the language of the app.':
+    '供屏幕阅读器使用的名称。省略时为应用语言的“歌词”。',
+  'The name of the album, the playlist or the artist.': '专辑、播放列表或艺人的名称。',
+  'Under the title: the artist, the year, how many tracks.': '标题下方：艺人、年份、曲目数量。',
+  'The address of the cover.': '封面的地址。',
+  'Where the title leads: the page of the album.': '标题指向的地址：专辑的页面。',
+  'Called when the title is pressed, where there is no `href`.': '没有 `href` 时，按下标题会调用。',
+  'With it, a button on the cover plays the album, or pauses it while `playing`.':
+    '传入后，封面上有一个播放专辑的按钮；`playing` 时则是暂停。',
+  'Whether this album is the one playing: the button stays and shows the sign for pausing.':
+    '这张专辑是否正在播放：播放时按钮一直显示，并变成暂停的标记。',
+  'A round cover, for an artist.': '圆形封面，用于艺人。',
 };

@@ -146,6 +146,12 @@ export const GROUPS: Record<string, Planned[]> = {
     { title: 'How long ago', have: 'RelativeTime' },
     { title: 'Line of a player', have: 'MediaSeek' },
     { title: 'Volume of a player', have: 'MediaVolume' },
+    { title: 'Bar of a music player', have: 'PlayerBar' },
+    { title: 'List of tracks', have: 'TrackList' },
+    { title: 'Cover of a track or an album', have: 'Cover' },
+    { title: 'Large view of a music player', have: 'NowPlaying' },
+    { title: 'Lyrics that follow the song', have: 'Lyrics' },
+    { title: 'Card of an album', have: 'AlbumCard' },
   ],
   '6. The hard ones': [
     { title: 'Select with icons and text', have: 'RichSelect', aria: 'Select', mantine: 'Select' },
