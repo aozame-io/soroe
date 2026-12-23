@@ -55,7 +55,7 @@ jobs:
           install_args: bun
           cache: true
       - name: Playwright の Firefox（と OS のライブラリ）
-        run: mise run test:e2e:firefox:install -- --with-deps
+        run: bun scripts/retry.ts 240 3 mise run test:e2e:firefox:install -- --with-deps
       - run: mise run test:e2e:firefox
       - name: 落ちたときは Playwright のレポートとトレースを残す
         if: failure()
@@ -76,7 +76,7 @@ jobs:
       - *checkout
       - *mise
       - name: Playwright の Chromium（と OS のライブラリ）
-        run: mise run test:e2e:install -- --with-deps
+        run: bun scripts/retry.ts 240 3 mise run test:e2e:install -- --with-deps
       - run: mise run test:idle
         env:
           # PR では短く。毎日の実行では 20 分置く

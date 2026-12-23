@@ -4,6 +4,7 @@
 import type { ComponentChildren } from '#preact';
 
 import type { Content, OwnView } from '../registry';
+import { showNode } from './pressedNode';
 
 /** A node made outside Preact, such as an addon's label, in an element of its own (without a box unless it has a class). */
 export function Dom({ node, class: name }: { node: Node; class?: string | undefined }) {
@@ -12,7 +13,7 @@ export function Dom({ node, class: name }: { node: Node; class?: string | undefi
       class={name}
       style={name === undefined ? 'display:contents' : undefined}
       ref={(el) => {
-        if (el !== null && el.firstChild !== node) el.replaceChildren(node);
+        if (el !== null) showNode(el, node);
       }}
     />
   );

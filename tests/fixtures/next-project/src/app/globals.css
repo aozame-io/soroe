@@ -1,0 +1,5 @@
+@import url("tailwindcss");
+
+:root {
+  --page: rgb(250 250 250);
+}

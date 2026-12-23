@@ -160,6 +160,10 @@ export const Two = {};`;
     send({ type: 'storyError', id: 'd', message: 'boom' });
     r.renderedNothing('d');
     expect(r.result('d').error).toBe('boom');
+    // a play function that passed may have emptied the page itself (a closed dialog, a redirect)
+    send({ type: 'playStatus', id: 'e', status: 'passed', steps: [] });
+    r.renderedNothing('e');
+    expect(r.result('e')).toMatchObject({ status: 'passed' });
   });
 });
 

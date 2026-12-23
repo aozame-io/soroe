@@ -63,7 +63,7 @@ jobs:
         # 外す所は tests/repo/ciPaths.test.ts が見張る: 無くなった場所、外から読まれている場所、E2E のカタログが使うレンダラーは外せない
         run: |
           common=(package.json bun.lock bunfig.toml mise.toml tsconfig.json .github/workflows/ci.yml scripts/vendor.ts scripts/vendor)
-          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/vite-project)
+          stories=(src packages examples docs scripts/docsSnippets.ts scripts/visualAgainstBase.ts scripts/visualPr.ts scripts/nuxtProject.ts scripts/appProject.ts scripts/viteProject.ts scripts/manifestMcp.ts tests/fixtures/nuxt-project tests/fixtures/next-project tests/fixtures/sveltekit-project tests/fixtures/vite-project)
           e2e=(src packages/ui packages/ui-catalog packages/icons packages/addon-a11y packages/addon-baseline packages/addon-compose packages/addon-flow packages/addon-mdx e2e examples/react examples/hono examples/vanilla
             ':!src/frameworks/astro/renderers' ':!src/frameworks/nextjs' ':!src/frameworks/nuxt' ':!src/frameworks/sveltekit' ':!src/plugins/vue.ts' ':!src/plugins/svelte.ts'
             ':!src/renderers/vue.ts' ':!src/renderers/svelte.ts' ':!src/renderers/lit.ts')
@@ -171,6 +171,9 @@ jobs:
       - run: mise run test:apps
       # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
       - run: mise run test:nuxt
+      # 本物の Next.js / SvelteKit を入れた、実プロジェクトらしい設定のプロジェクト（next.config・MDX・i18n・preprocess・Tailwind など）
+      - run: mise run test:next
+      - run: mise run test:kit
       # 本物の Vite 8 / 6 / 5 と Vitest を入れたプロジェクト（vite.config の別名・プラグイン・env・CSS）
       - run: mise run test:vite
       # Storybook の MCP ライブラリ（npm から入れる）で、例のマニフェストが読めるか、`soroe tools docs` の出力がそれと同じか
@@ -273,10 +276,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Playwright の Chromium（と OS のライブラリ）
-        run: mise run test:e2e:install -- --with-deps
+        run: bun scripts/retry.ts 240 3 mise run test:e2e:install -- --with-deps
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: OS のライブラリだけ（Chromium はキャッシュから）
-        run: bunx --bun playwright install-deps chromium
+        run: bun scripts/retry.ts 180 3 bunx --bun playwright install-deps chromium
         if: steps.playwright-cache.outputs.cache-hit == 'true'
       - run: mise run test:e2e
       - &e2e-report
@@ -312,10 +315,11 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-webkit-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Playwright の WebKit（と OS のライブラリ）
-        run: mise run test:e2e:webkit:install -- --with-deps
+        # 外から取ってくる手順は、止まったら 4 分で切ってやり直す（1 度、ジョブの 15 分を使い切った）
+        run: bun scripts/retry.ts 240 3 mise run test:e2e:webkit:install -- --with-deps
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: OS のライブラリだけ（WebKit はキャッシュから）
-        run: bunx --bun playwright install-deps webkit
+        run: bun scripts/retry.ts 180 3 bunx --bun playwright install-deps webkit
         if: steps.playwright-cache.outputs.cache-hit == 'true'
       - run: mise run test:e2e:webkit
       - *e2e-report

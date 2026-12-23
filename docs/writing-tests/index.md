@@ -30,7 +30,9 @@ your files it came from (`at src/components/Button.tsx:12`).
 
 **Differs from Storybook:** `soroe test` also fails a story that renders nothing (no element or
 text in the story root and nothing added to `<body>`, such as a portal), even without an error. This
-catches a renderer that silently draws nothing. Tag a story that is empty on purpose with `!test`.
+catches a renderer that silently draws nothing. A story whose play function passed is not checked:
+the play may have emptied the page itself (a dialog it closed, a redirect). Tag a story that is empty
+on purpose with `!test`.
 
 ## The testing widget
 

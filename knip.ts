@@ -70,6 +70,9 @@ export default {
         'tests/fixtures/**/*.ts',
         // 自分の node_modules を入れて動かすプロジェクト（mise の test:vite）。依存はここには無い
         '!tests/fixtures/vite-project/**',
+        // 同じく、本物の Next.js / SvelteKit を入れて動かすプロジェクト（mise の test:next・test:kit）
+        '!tests/fixtures/next-project/**',
+        '!tests/fixtures/sveltekit-project/**',
         // 公開する形のパッケージを入れて、使う側の tsc で見るプロジェクト（mise の test:types）。依存は試験が置く
         '!tests/fixtures/typecheck/**',
         // docgen の試験が node_modules に写して読むパッケージ
@@ -112,6 +115,8 @@ export default {
         'scripts/**/*.ts',
         'examples/**/*.{ts,tsx,vue,svelte,mdx,astro,css,scss,sass,less,styl,stylus}',
         '!tests/fixtures/vite-project/**',
+        '!tests/fixtures/next-project/**',
+        '!tests/fixtures/sveltekit-project/**',
         '!tests/fixtures/typecheck/**',
       ],
     },

@@ -1,0 +1,3 @@
+[serve.static]
+plugins = ["@soroe/soroe/nextjs/plugin"]
+env = "NEXT_PUBLIC_*"

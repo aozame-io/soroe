@@ -52,6 +52,8 @@
     "tests/fixtures/storybook-docgen/lit",
     // 本物の Nuxt で動かすプロジェクト（自動インポートの名前は、ここでは未定義に見える）
     "tests/fixtures/nuxt-project",
+    "tests/fixtures/next-project",
+    "tests/fixtures/sveltekit-project",
     // 本物の Vite で動かすプロジェクト（同じく自動インポートと、プラグインが作るモジュール）
     "tests/fixtures/vite-project",
     // 使う側の tsconfig で検査するプロジェクト（tests/types.ts。型はフレームワークごとの設定で付く）

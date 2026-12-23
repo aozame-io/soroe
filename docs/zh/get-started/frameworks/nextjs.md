@@ -215,6 +215,11 @@ export function Logo() {
 `features.experimentalRSC`，而这里始终启用。请用上面的 `.mock` 模块、[模块模拟](../../writing-stories/mocking-data-and-modules/mocking-modules.md)或
 [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md) 模拟它们的数据。
 
+## 组件导入的 MDX {#mdx-in-components}
+
+组件导入的 `.mdx` 文件（使用 `@next/mdx` 的项目）会成为 React 组件。它由项目自己的 `@mdx-js/mdx`（随 `@mdx-js/loader` 安装）编译，并与 Next.js 一样从
+`mdx-components` 文件获取元素。传给 `createMDX()` 的 remark 和 rehype 插件不会生效。在开发服务器中，保存这样的文件会重新加载故事。
+
 ## 限制 {#limitations}
 
 - 不会模拟 Server Actions；请改为把函数作为 `action` arg 传入。
@@ -222,4 +227,4 @@ export function Logo() {
 
 使用 TypeScript 时，请安装 `next` 以使用它自己的类型，或在 `tsconfig.json` 中用 `paths` 让 `next/*` 模块指向模拟模块。
 
-<!-- translated from: 2592d43c2dc1 -->
+<!-- translated from: 59643b139516 -->

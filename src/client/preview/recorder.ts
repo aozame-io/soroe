@@ -82,9 +82,12 @@ export function createRecorder() {
     /**
      * The story finished without an error but put nothing on the page. A renderer that silently
      * mounts nothing (a template it ignores, a wrapper that drops the story) would otherwise pass.
+     * Not after a play function that passed: it found what it looked for, and what it did may
+     * have emptied the page (a dialog that it closed, a redirect).
      */
     renderedNothing(id: string): void {
-      entryFor(id).error ??= EMPTY_STORY;
+      const e = entryFor(id);
+      if (e.play !== 'passed') e.error ??= EMPTY_STORY;
     },
     /** Errors nothing caught, unless the story failed already (they are in that failure then). */
     unhandled(id: string, message: string | undefined): void {

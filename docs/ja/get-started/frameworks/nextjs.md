@@ -232,6 +232,12 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 [モジュールのモック](../../writing-stories/mocking-data-and-modules/mocking-modules.md)、
 [MSW](../../writing-stories/mocking-data-and-modules/mocking-network-requests.md) のどれかでモックします。
 
+## コンポーネントが import する MDX {#mdx-in-components}
+
+コンポーネントが import する `.mdx` ファイル（`@next/mdx` を使うプロジェクト）は、React コンポーネントになります。コンパイルには、`@mdx-js/loader` と一緒に入るプロジェクトの
+`@mdx-js/mdx` を使います。要素は Next.js と同じく `mdx-components` ファイルから取ります。`createMDX()` に渡した remark と rehype のプラグインは適用されません。
+開発サーバーでは、このファイルを保存するとストーリーを読み込み直します。
+
 ## 制限 {#limitations}
 
 - Server Actions はモックされません。代わりに、`action` の arg に関数を渡してください。
@@ -239,4 +245,4 @@ Storybook と同じく、`parameters.nextjs.image` で、ストーリーのす�
 
 TypeScript では、`next` を入れてその型を使うか、`tsconfig.json` の `paths` で `next/*` をモックに向けてください。
 
-<!-- translated from: 2592d43c2dc1 -->
+<!-- translated from: 59643b139516 -->
