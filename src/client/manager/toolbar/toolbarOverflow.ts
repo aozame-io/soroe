@@ -5,6 +5,7 @@
  */
 import type { App } from '../app';
 import { toolbar } from '../ui';
+import { kindOf } from './toolbarGroups';
 
 /** Which tools stay in the row longest. Those of the project and of addons not named here come at `null`. */
 const STAY = [
@@ -19,11 +20,11 @@ const STAY = [
   'renderTime',
   'storybook/background',
   'zoom',
+  'storybook/a11y/vision',
   null,
   'storybook/measure-addon/tool',
   'soroe/color-picker/tool',
   'storybook/outline',
-  'storybook/a11y/vision',
   'eject',
   'copy',
   'compare',
@@ -77,6 +78,17 @@ const ON = '[aria-pressed="true"], [data-on]';
 
 const px = (value: string): number => Number.parseFloat(value) || 0;
 
+/** The room a line between two kinds of tools takes, as it was last seen: before that, a guess. */
+let lineRoom = 9;
+
+/** The width of the tool in `el` alone: a line before it comes and goes with the tools around it. */
+function toolWidth(el: HTMLElement): number {
+  const line = 'line' in el.dataset ? el.firstElementChild : null;
+  if (line === null) return widthOf(el);
+  lineRoom = widthOf(line) + px(getComputedStyle(el).columnGap);
+  return widthOf(el) - lineRoom;
+}
+
 function measure(): Set<string> {
   const style = getComputedStyle(toolbar);
   const gap = px(style.columnGap);
@@ -85,7 +97,7 @@ function measure(): Set<string> {
   let always = false;
   for (const el of slots()) {
     const id = el.dataset['slot'] ?? '';
-    if (inBox?.contains(el) !== true) widths.set(id, widthOf(el));
+    if (inBox?.contains(el) !== true) widths.set(id, toolWidth(el));
     else if (!overflow.boxed.has(id)) {
       always = true; // it lives in the box
       continue;
@@ -96,7 +108,14 @@ function measure(): Set<string> {
   const fixed = [...toolbar.querySelectorAll('[data-fixed]')]
     .map((el) => widthOf(el) + gap)
     .reduce((a, b) => a + b, 0);
-  const room = toolbar.clientWidth - px(style.paddingLeft) - px(style.paddingRight) - fixed;
+  // Room for every line there can be, so that a tool coming back from the box does not push another one in
+  const kinds = new Set(tools.map(({ id }) => kindOf(id)));
+  const room =
+    toolbar.clientWidth -
+    px(style.paddingLeft) -
+    px(style.paddingRight) -
+    fixed -
+    Math.max(0, kinds.size - 1) * lineRoom;
   return toolsForBox(tools, gap, room, {
     more: more === null ? MORE_WIDTH : widthOf(more),
     always,
