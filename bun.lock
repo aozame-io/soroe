@@ -126,7 +126,7 @@
     },
     "packages/addon-a11y": {
       "name": "@soroe/addon-a11y",
-      "version": "0.1.0-alpha.4",
+      "version": "0.1.0-alpha.5",
       "dependencies": {
         "axe-core": "^4.2.0",
       },
@@ -145,7 +145,7 @@
         "web-features": "^3.51.0",
       },
       "peerDependencies": {
-        "@soroe/soroe": ">0.0.3 || >=0.1.0-alpha.4",
+        "@soroe/soroe": ">=0.1.0-alpha.5",
       },
       "optionalPeers": [
         "@soroe/soroe",
@@ -166,7 +166,7 @@
     },
     "packages/addon-mdx": {
       "name": "@soroe/addon-mdx",
-      "version": "0.1.0-alpha.4",
+      "version": "0.1.0-alpha.5",
       "dependencies": {
         "satteri": "^0.11.7",
       },
@@ -184,7 +184,7 @@
     },
     "packages/eslint-plugin": {
       "name": "@soroe/eslint-plugin",
-      "version": "0.1.0-alpha.4",
+      "version": "0.1.0-alpha.5",
       "devDependencies": {
         "@typescript-eslint/parser": "8.76.0",
         "@typescript-eslint/types": "8.76.0",
@@ -200,7 +200,7 @@
     },
     "packages/icons": {
       "name": "@soroe/icons",
-      "version": "0.1.0-alpha.4",
+      "version": "0.1.0-alpha.5",
       "devDependencies": {
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
@@ -210,7 +210,7 @@
     },
     "packages/ui": {
       "name": "@soroe/ui",
-      "version": "0.1.0-alpha.4",
+      "version": "0.1.0-alpha.5",
       "devDependencies": {
         "dts-bundle-generator": "10.0.0",
         "hono": "5.0.3",
