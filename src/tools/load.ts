@@ -57,7 +57,8 @@ function parse(source: string | undefined, path: string): unknown {
 async function deref(value: unknown, read: ManifestReader): Promise<unknown> {
   if (!isRecord(value) || typeof value['$ref'] !== 'string') return value;
   const [file = '', pointer = ''] = value['$ref'].split('#');
-  const path = new URL(file, 'file:///manifests/').pathname.slice(1);
+  // the URL encodes what is not ASCII (`部品-button.json`); the reader takes the file's own name
+  const path = decodeURIComponent(new URL(file, 'file:///manifests/').pathname.slice(1));
   let node = parse(await read(path), path);
   for (const key of pointer.split('/').filter(Boolean)) {
     node = isRecord(node)

@@ -10,6 +10,7 @@ import {
   readFile,
   readModule,
   substitute,
+  TYPE_PARAMS,
   typeEnd,
   type FileCtx,
 } from './declarations';
@@ -67,7 +68,7 @@ function aliasDecl(
 ): { params: string; body: string; ctx: FileCtx } | undefined {
   return locate(name, ctx, (n, c) => {
     const m = new RegExp(
-      String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${escapeRe(n)}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
+      String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${escapeRe(n)}\b\s*(?:${TYPE_PARAMS})?\s*=`,
       'u',
     ).exec(c.src);
     if (m === null) return undefined;

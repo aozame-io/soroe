@@ -248,6 +248,9 @@ export function bodyStart(src: string, from: number): number {
   return -1;
 }
 
+/** A type parameter list and what is in it: defaults (`= string`), arrows and nested `<…>` too. */
+export const TYPE_PARAMS = String.raw`<(?<tp>(?:=>|[^<>]|<(?:=>|[^<>]|<(?:=>|[^<>])*>)*>)*)>`;
+
 /** The patterns finding `type Name` / `interface Name` (built once per name: they are asked for often). */
 const declarationPatterns = new Map<string, { alias: RegExp; iface: RegExp }>();
 export function declarationRes(id: string): { alias: RegExp; iface: RegExp } {
@@ -255,7 +258,7 @@ export function declarationRes(id: string): { alias: RegExp; iface: RegExp } {
   if (found === undefined) {
     found = {
       alias: new RegExp(
-        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:<(?<tp>[^=]*)>)?\s*=`,
+        String.raw`(?:^|\n)[ \t]*(?:export\s+)?(?:declare\s+)?type\s+${id}\b\s*(?:${TYPE_PARAMS})?\s*=`,
         'u',
       ),
       iface: new RegExp(
