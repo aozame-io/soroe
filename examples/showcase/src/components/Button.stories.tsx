@@ -33,7 +33,6 @@ const meta = {
     },
   },
   parameters: {
-    tools: ['themes', 'pseudo', 'measure', 'color'],
     design: [
       { type: 'image', name: 'Spec', url: './button-spec.svg' },
       { type: 'link', name: 'Guidelines', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/' },

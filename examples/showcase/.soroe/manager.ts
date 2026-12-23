@@ -14,6 +14,8 @@ addons.setConfig({
   bottomPanelHeight: 270,
   // A first visit shows the components in the reader's language, where there is a translation
   componentLocale: 'browser',
+  // The render time of a story, which a catalog has to ask for
+  toolbar: { renderTime: { hidden: false } },
   // In the sidebar only what changes how you use a component; the rest is on its docs page
   tagBadges: [
     {

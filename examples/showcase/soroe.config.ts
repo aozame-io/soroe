@@ -9,8 +9,6 @@ export default defineConfig({
   addons: [
     // A panel of this project's own (addons/try-this)
     './addons/try-this',
-    // Another one, which keeps the toolbar short (addons/tools)
-    './addons/tools',
     '@soroe/addon-a11y',
     // Tables in MDX pages, as with Storybook's docs addon
     {

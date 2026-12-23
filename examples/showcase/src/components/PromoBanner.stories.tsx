@@ -37,7 +37,6 @@ const meta = {
     endsAt: { control: 'date', if: { arg: 'showDeadline' }, table: { category: 'Deadline' } },
   },
   parameters: {
-    tools: ['zoom', 'link', 'remount'],
     tryThis: {
       feature: 'Every kind of control',
       steps: [
