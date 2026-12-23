@@ -56,8 +56,9 @@ export type ResolvedConfig = {
   tanstack?: boolean | undefined;
   /** Storybook's `framework.options.customElementsManifest` (web components), from the root. */
   customElementsManifest: string | undefined;
-  /** Storybook's `security.insecureRemoteIframeEmbed` and `core.allowedHosts` (dev server). */
+  /** Storybook's `security.insecureRemoteIframeEmbed` and `core` options (dev server). */
   insecureRemoteIframeEmbed: boolean;
+  crossOriginIsolated: boolean;
   allowedHosts: readonly string[] | true;
   /** Absolute path to the renderer module. */
   rendererPath: string;
@@ -235,6 +236,7 @@ export async function loadConfig(
     customElementsManifest: customElementsManifest(user.framework),
     insecureRemoteIframeEmbed: user.security?.insecureRemoteIframeEmbed === true,
     allowedHosts: user.core?.allowedHosts ?? [],
+    crossOriginIsolated: user.core?.crossOriginIsolated === true,
     define: { ...envDefines(root, user.env), ...user.define },
     storySorts: Array.isArray(user.storySorts) ? user.storySorts : [],
     mocks: await resolveMocks(root, user.mocks ?? [], preview),

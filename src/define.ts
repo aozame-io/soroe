@@ -195,7 +195,7 @@ export type UserConfig = {
   compare?: string | CompareConfig | undefined;
   /** Storybook's `security` options for the dev server. */
   security?: SecurityOptions | undefined;
-  /** Storybook's `core` options. Only `allowedHosts` has an effect. */
+  /** Storybook's `core` options. `allowedHosts` and `crossOriginIsolated` have an effect. */
   core?: CoreOptions | undefined;
   /** Visual tests (`soroe test --visual`): defaults for every story, plus where files go. */
   visual?: VisualConfig | undefined;
@@ -214,6 +214,8 @@ type CoreOptions = {
    * could then reach the dev server under a name of its own.
    */
   allowedHosts?: string[] | true | undefined;
+  /** The dev server sends the two headers that give its pages `SharedArrayBuffer` (COOP and COEP). */
+  crossOriginIsolated?: boolean | undefined;
 };
 
 /** Storybook's `security` in main.ts. */
