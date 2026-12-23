@@ -17,8 +17,8 @@
     },
     "@soroe/icons": {
       "files": 16,
-      "unpackedKB": 883,
-      "packedKB": 123
+      "unpackedKB": 890,
+      "packedKB": 126
     },
     "@soroe/soroe": {
       "files": 1187,
@@ -26,13 +26,13 @@
       "packedKB": 1528
     },
     "@soroe/ui": {
-      "files": 809,
-      "unpackedKB": 2584,
-      "packedKB": 579
+      "files": 908,
+      "unpackedKB": 2877,
+      "packedKB": 635
     }
   },
   "build": {
-    "modules": 147,
+    "modules": 148,
     "sourceKB": 663,
     "outputFiles": 55,
     "outputKB": 2595

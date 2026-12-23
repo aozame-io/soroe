@@ -7,7 +7,7 @@ import type { TLSOptions } from 'bun';
 import { VERSION } from './build/builder';
 import { serveDir, serverUrl } from './build/serveStatic';
 import { BuildError, UsageError } from './bundler/buildError';
-import { encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
+import { CONFIG_ENV, encodeStories, serveBunfig, STORIES_ENV, VITE_ENV } from './bundler/devBunfig';
 import {
   applyLogLevel,
   HELP,
@@ -34,7 +34,7 @@ type Options = {
   initialPath: string | undefined;
   smokeTest: boolean;
   check: boolean;
-  review: string | undefined;
+  review: string[] | undefined;
   mcp: string | undefined;
   statsJson: string | boolean | undefined;
   tls: TLSOptions | undefined;
@@ -69,6 +69,7 @@ async function restartWithPlugins(o: Options): Promise<number | undefined> {
     ...process.env,
     [STORIES_ENV]: encodeStories(config.root, config.stories),
   };
+  if (o.overrides.configDir !== undefined) env[CONFIG_ENV] = o.overrides.configDir;
   if (vite !== undefined)
     env[VITE_ENV] = JSON.stringify({ root: config.root, configDir: o.overrides.configDir });
   if (config.mocks.length > 0) env[MOCKS_ENV] = encodeMocks(config.mocks, config.cacheDir);

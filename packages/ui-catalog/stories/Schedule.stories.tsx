@@ -48,8 +48,10 @@ const EVENTS: ScheduleEvent[] = [
  *   `2026-12-22`. The app turns them into the time zone it shows
  * - Events of the same time stand side by side
  * - `onOpen` is a press on an event. `onCreate` is a press on the button of a day, or on a free hour
- * - With `onMove`, an event is dragged with a mouse to another day or hour, or moved with Shift and
- *   an arrow key. The app puts the new times into the event
+ * - With `onMove`, an event is dragged to another day or hour, or moved with Shift and an arrow key.
+ *   A finger first rests on it for a moment. The app puts the new times into the event
+ * - With `onResize`, the lower edge of an event is dragged to change its end, or Alt, Shift and an
+ *   arrow key change it
  */
 const meta: Meta<Args> = {
   title: 'Components/Schedule',
@@ -72,6 +74,13 @@ function Shown({ day: firstDay, view: firstView, events: first, ...props }: Args
   const [day, setDay] = useState(firstDay);
   const [view, setView] = useState(firstView);
   const [events, setEvents] = useState(first);
+  const take = (changed: ScheduleEvent, times: { start: string; end: string }): void =>
+    setEvents(
+      events.with(
+        events.findIndex(({ id }) => id === changed.id),
+        { ...changed, ...times },
+      ),
+    );
   return (
     <Schedule
       {...props}
@@ -80,14 +89,8 @@ function Shown({ day: firstDay, view: firstView, events: first, ...props }: Args
       view={view}
       onDayChange={setDay}
       onViewChange={setView}
-      onMove={(moved, times) =>
-        setEvents(
-          events.with(
-            events.findIndex(({ id }) => id === moved.id),
-            { ...moved, ...times },
-          ),
-        )
-      }
+      onMove={take}
+      onResize={take}
     />
   );
 }
@@ -142,6 +145,11 @@ export const Week: StoryObj<Args> = {
         ),
       ).toHaveFocus(),
     );
+    // Alt, Shift and an arrow change its end
+    await userEvent.keyboard('{Alt>}{Shift>}{ArrowDown}{/Shift}{/Alt}');
+    await focused(/Standup\s*9:30.*10:15/u);
+    await userEvent.keyboard('{Alt>}{Shift>}{ArrowUp}{/Shift}{/Alt}');
+    await focused(/Standup\s*9:30.*10:00/u);
   }),
 };
 

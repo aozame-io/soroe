@@ -62,6 +62,9 @@ export default function MainMenu() {
 With a menu before the content, put `<SkipLink to="content">Skip to content</SkipLink>` first on the page, and `id="content"` on the `<main>`.
 It is only seen with the keyboard.
 
+Where there is little room, `compact` shows only the icons. The titles stay as the names and the tooltips of the icons, and the pages
+below others are left out. An [`AppLayout`](./layout.md#a-side-panel-at-the-end) that folds its pages does this by itself.
+
 <!-- props: NavList NavItem SkipLink -->
 
 ## Where the page is

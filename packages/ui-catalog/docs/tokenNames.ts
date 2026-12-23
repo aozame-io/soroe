@@ -100,6 +100,13 @@ export const TOKENS = {
     '--soroe-control-l': 'Height of toolbar buttons',
     '--soroe-control-xl': 'Height of buttons and fields with `size="l"`',
   },
+  safe: {
+    '--soroe-safe-top':
+      'What a phone covers at the top: the notch. Zero unless the page has `viewport-fit=cover`',
+    '--soroe-safe-bottom': 'At the bottom: the bar to swipe home',
+    '--soroe-safe-start': 'At the side where a line starts, with the phone on its side',
+    '--soroe-safe-end': 'At the side where a line ends',
+  },
   radius: {
     '--soroe-radius-s': 'Buttons and rows',
     '--soroe-radius-m': 'Boxes, menus, dialogs',

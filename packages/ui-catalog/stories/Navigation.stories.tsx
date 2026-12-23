@@ -48,6 +48,17 @@ export const List: StoryObj<Args> = {
     );
   }),
 };
+/**
+ * `compact` shows only the icons, for a narrow side. The titles are the names and the tooltips of
+ * the icons, and the pages below others are left out. An item without an icon shows its first letter.
+ */
+export const IconOnly: StoryObj<Args> = {
+  render: ({ items }) => <NavList label="Guide" items={items} compact />,
+  play: inEnglish(async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Docs' })).toHaveAttribute('title', 'Docs');
+    await expect(canvas.queryByRole('link', { name: 'Install' })).toBeNull();
+  }),
+};
 export const Trail: StoryObj<Args> = {
   render: () => (
     <Breadcrumbs

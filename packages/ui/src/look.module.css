@@ -11,6 +11,13 @@
   font-size: var(--soroe-text-s);
 }
 
+/* Not the text of a small field on touch: Safari on phones zooms into a field with text under 16px */
+@media (pointer: coarse) {
+  .look.is-s:is(input, select, textarea) {
+    font-size: var(--soroe-text-l);
+  }
+}
+
 .look.is-l {
   --soroe-control-m: var(--soroe-control-xl);
   --soroe-control-s: var(--soroe-control-l);

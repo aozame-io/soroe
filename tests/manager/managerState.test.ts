@@ -21,6 +21,7 @@ describe('manager state', () => {
       docsMode: false,
       wsToken: undefined,
       review: false,
+      reviews: {},
       serverChannel: false,
     });
   });
