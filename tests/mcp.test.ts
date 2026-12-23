@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { startDevServer } from '../src/server';
@@ -146,5 +148,50 @@ test('the dev server serves /mcp with the catalog as it is', async () => {
     expect(text(found)).toContain('`components-button--primary`');
   } finally {
     await server.close();
+  }
+});
+
+test('ids that are not ASCII keep their props and stories', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'soroe-mcp-'));
+  await Promise.all([
+    Bun.write(
+      join(root, 'soroe.config.ts'),
+      "export default { renderer: 'react', stories: ['*.stories.tsx'] };",
+    ),
+    Bun.write(
+      join(root, 'Button.tsx'),
+      'export function Button({ label }: { label: string }) { return <button>{label}</button>; }',
+    ),
+    Bun.write(
+      join(root, 'Button.stories.tsx'),
+      `import { Button } from './Button';
+export default { title: '部品/ボタン', component: Button };
+export const Primary = { args: { label: '保存' } };`,
+    ),
+  ]);
+  const server = await startDevServer({ cwd: root, port: 0 });
+  try {
+    const call = async (name: string, args: object): Promise<string> => {
+      const res = await fetch(new URL('/mcp', server.url), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name, arguments: args },
+        }),
+      });
+      return String(text(await res.json()));
+    };
+    const shown = await call('docs-show', { id: '部品-ボタン' });
+    expect(shown).toContain('label: string;');
+    expect(shown).toContain('Story ID: 部品-ボタン--primary');
+    expect(await call('docs-show', { id: 'ボタン' })).toContain('{"id":"部品-ボタン"}');
+    const file = await fetch(new URL('/services/core/docgen/部品-ボタン.json', server.url));
+    expect(file.status).toBe(200);
+  } finally {
+    await server.close();
+    await rm(root, { recursive: true, force: true });
   }
 });

@@ -155,7 +155,7 @@ export const Default: StoryObj<typeof meta> = {};
   "name": "acme-addon-element-count",
   "type": "module",
   "exports": { "./manager": "./src/manager.ts", "./preview": "./src/preview.ts" },
-  "peerDependencies": { "soroe": "*" }
+  "peerDependencies": { "@soroe/soroe": "*" }
 }
 ```
 
@@ -167,4 +167,4 @@ export const Default: StoryObj<typeof meta> = {};
 `@soroe/soroe/preview-api`）。在管理器一侧，注册、hook 和 API 也相同，只有渲染不同（Storybook 是 React 元素，这里是 DOM）。请把 id 和键放在共用的常量文件
 中，并分别编写两个 `render` 层。
 
-<!-- translated from: 1e8d40a39ee8 -->
+<!-- translated from: 6a2b53035cef -->

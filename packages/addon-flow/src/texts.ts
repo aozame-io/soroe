@@ -13,6 +13,10 @@ const ja = {
   'There is no story "{id}"': 'ストーリー「{id}」がありません',
   'This flow has no screens yet.': 'この図にはまだ画面がありません。',
   'Moves as a list': '遷移の一覧',
+  'Interaction flow': '操作の流れ',
+  'Playing the interactions…': 'インタラクションを再生しています…',
+  Start: '最初',
+  'Screen {n}': '画面 {n}',
   '{from} to {to}': '{from} から {to} へ',
   '{from} to {to}: {label}': '{from} から {to} へ：{label}',
 } as const;
@@ -32,6 +36,10 @@ const zhCn: Record<Text, string> = {
   'There is no story "{id}"': '没有故事“{id}”',
   'This flow has no screens yet.': '此流程图中还没有页面。',
   'Moves as a list': '跳转列表',
+  'Interaction flow': '交互流程',
+  'Playing the interactions…': '正在运行交互…',
+  Start: '起始',
+  'Screen {n}': '页面 {n}',
   '{from} to {to}': '从 {from} 到 {to}',
   '{from} to {to}: {label}': '从 {from} 到 {to}：{label}',
 };

@@ -13,7 +13,7 @@ export default defineConfig({ renderer: 'preact' });
   "name": "preact-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "preact": "*", "soroe": "*" }
+  "devDependencies": { "preact": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -66,4 +66,4 @@ export const Pair: Story = {
 
 更改 args 后 hook 的状态会保留，保存组件文件时故事会就地更新。
 
-<!-- translated from: 71186ec4685a -->
+<!-- translated from: 2e62e90265ea -->

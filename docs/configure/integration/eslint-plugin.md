@@ -214,7 +214,7 @@ Interactions panel. The fix rewrites the import, and turns a default import into
 - The prefix is `soroe/`; the rule names, configs, options and messages are the same, with
   `@soroe/soroe/test` where Storybook says `storybook/test`.
 - `no-uninstalled-addons` checks `soroe.config.*` instead of `.storybook/main.*`, and compares the
-  package name, so `@soroe/soroe/addons/themes` counts as installed with `soroe`.
+  package name, so `@soroe/soroe/addons/themes` counts as installed with `@soroe/soroe`.
 - `await-interactions` reports in every story file. Storybook's rule only runs when the file's last
   import brings `userEvent` or `expect` from its test library.
 - `static-csf-properties` follows Soroe's indexer (above).

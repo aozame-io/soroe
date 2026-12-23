@@ -1,6 +1,6 @@
 # CSF
 
-デフォルトエクスポート（meta）と、ストーリーのオブジェクトに書けるフィールドの一覧です。型は `soroe` の `Meta`・`StoryObj`・`Story` です。
+デフォルトエクスポート（meta）と、ストーリーのオブジェクトに書けるフィールドの一覧です。型は `@soroe/soroe` の `Meta`・`StoryObj`・`Story` です。
 
 ## Meta {#meta}
 
@@ -34,4 +34,4 @@ CSF 2 の関数ストーリー（`export const A = (args) => …` と `A.args = 
 ストーリーファイルは実行せずにインデックスされます。サイドバーに反映させるには、`title`、`id`、`tags`、`name`、
 `includeStories`、`excludeStories` をリテラルで書く必要があります。ほかのフィールドは計算した値でも構いません。
 
-<!-- translated from: 98b28deb7f87 -->
+<!-- translated from: 387e510817b8 -->

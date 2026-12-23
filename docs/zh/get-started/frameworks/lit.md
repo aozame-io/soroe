@@ -14,7 +14,7 @@ export default defineConfig({ renderer: 'lit' });
   "name": "lit-catalog",
   "private": true,
   "type": "module",
-  "devDependencies": { "lit": "*", "soroe": "*" }
+  "devDependencies": { "lit": "*", "@soroe/soroe": "*" }
 }
 ```
 
@@ -142,4 +142,4 @@ export const Default = {
 
 保存 Lit 组件时画布会重新加载：自定义元素不能重复定义，因此无法就地替换。
 
-<!-- translated from: 529be35bb20e -->
+<!-- translated from: 77512a599ebf -->

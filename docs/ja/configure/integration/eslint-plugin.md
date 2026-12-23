@@ -211,10 +211,10 @@ Soroe はストーリーファイルを実行せずにインデックスする�
 - 接頭辞は `soroe/` です。ルール名・設定・オプション・メッセージは同じで、Storybook のメッセージで `storybook/test` となっている所が
   `@soroe/soroe/test` になります。
 - `no-uninstalled-addons` は、`.storybook/main.*` ではなく `soroe.config.*` を調べます。比べるのはパッケージ名なので、
-  `soroe` があれば `@soroe/soroe/addons/themes` は入っているものとして扱います。
+  `@soroe/soroe` があれば `@soroe/soroe/addons/themes` は入っているものとして扱います。
 - `await-interactions` はすべてのストーリーファイルで報告します。Storybook のルールは、ファイルの最後のインポートが、
   テストライブラリの `userEvent` か `expect` を読み込んでいるときだけ動きます。
 - `static-csf-properties` は、上に書いたとおり Soroe のインデクサーに合わせています。
 - Storybook と同じく、MDX ファイルは対象外です。
 
-<!-- translated from: 10062a847fed -->
+<!-- translated from: b736fc9abb29 -->

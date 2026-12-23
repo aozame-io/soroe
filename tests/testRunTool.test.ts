@@ -235,6 +235,19 @@ describe('test run without a browser', () => {
     );
   });
 
+  test('a story file with a syntax error is named, not called missing', async () => {
+    const broken = join(root, 'src/Broken.stories.js');
+    await Bun.write(broken, "export default { title: 'Broken' ");
+    try {
+      const { out, code } = await tools('test', 'run', 'Broken');
+      expect(code).toBe(1);
+      expect(out).toContain('These story files could not be read, so their stories are missing:');
+      expect(out).toContain('- src/Broken.stories.js: ');
+    } finally {
+      await rm(broken);
+    }
+  });
+
   test('the dev MCP endpoint lists and runs it', async () => {
     const sources = toolSources(async () => {
       const config = await loadConfig(root);

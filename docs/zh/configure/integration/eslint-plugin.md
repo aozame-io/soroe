@@ -193,9 +193,9 @@ Soroe 建立索引时不会运行故事文件，因此以下内容必须直接�
 ## 与 eslint-plugin-storybook 的区别 {#differences-from-eslint-plugin-storybook}
 
 - 前缀为 `soroe/`；规则名称、配置、选项和消息都相同，只是 Storybook 中写作 `storybook/test` 的地方为 `@soroe/soroe/test`。
-- `no-uninstalled-addons` 检查 `soroe.config.*` 而不是 `.storybook/main.*`，并按包名比较，因此安装了 `soroe` 就视为已安装 `@soroe/soroe/addons/themes`。
+- `no-uninstalled-addons` 检查 `soroe.config.*` 而不是 `.storybook/main.*`，并按包名比较，因此安装了 `@soroe/soroe` 就视为已安装 `@soroe/soroe/addons/themes`。
 - `await-interactions` 在所有故事文件中报告。Storybook 的规则只在文件的最后一个导入从其测试库引入 `userEvent` 或 `expect` 时运行。
 - `static-csf-properties` 以 Soroe 的索引器为准（见上文）。
 - 与 Storybook 一样，不对 MDX 文件进行 lint。
 
-<!-- translated from: 10062a847fed -->
+<!-- translated from: b736fc9abb29 -->

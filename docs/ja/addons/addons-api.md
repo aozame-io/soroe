@@ -128,7 +128,9 @@ addons.register('acme/lint', () => {
 
 `onStoryRendered`、`onStoryFinished`、`onStoryCleanup`、`onDocsRendered`、`definePreviewAddon({ setup })` もありますが、これらは
 Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイベントを購読すれば同じことができ、Storybook でも動きます。
-`storyFrame(id)` も Soroe 独自で、現在の globals でストーリーを表示する iframe を返します。
+`onDocsRendered` には、ページのインデックスの項目とパラメーターが渡されます。`storyFrame(id)` も Soroe 独自で、現在の globals でストーリーを表示する iframe を返します。
+`storyFrame(id, { until: 2 })` とすると、play 関数を 2 つ目のインタラクションの後で止めます。`walkPlay(iframe, id, visit)` は、ページに置いた iframe の中でストーリーの play 関数を動かします。
+最初のインタラクションの前と、1 つ終わるたびに `visit` を呼び、終わったインタラクションのラベル（`done`）とストーリーの `document` を渡します。
 
 ## イベント {#events}
 
@@ -148,4 +150,4 @@ Soroe 独自のものです。チャンネルで `STORY_RENDERED` などのイ�
   置いてください。
 - 内部 API のメソッド（`getElements`、`expandAll` など）と `storybook/internal/components` は、既定の UI では使えません。
 
-<!-- translated from: 0af6f8badb2f -->
+<!-- translated from: 973b3f3ea2bf -->

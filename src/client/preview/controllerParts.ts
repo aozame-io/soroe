@@ -88,7 +88,7 @@ export function docsTimer(post: (msg: ToManager) => void): {
     },
     done: (entry, parameters) => {
       const ms = Math.round(performance.now() - from);
-      runDocsHooks(entry);
+      runDocsHooks(entry, parameters);
       post({ type: 'docsRendered', id: entry.id, ms, parameters });
     },
   };
