@@ -5,6 +5,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { escapeHtml } from '../request/escapeHtml';
 import type { VisualResult, VisualStatus } from './visual';
 
 export function percent(ratio: number): string {
@@ -23,14 +24,6 @@ export function countByStatus(results: VisualResult[]): Record<VisualStatus, num
   };
   for (const r of results) counts[r.status] += 1;
   return counts;
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 }
 
 function figure(caption: string, src: string | undefined): string {

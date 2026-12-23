@@ -4,6 +4,7 @@
  */
 import type { AddonEntry } from '../options/define';
 import type { Tool } from '../tools/toolset';
+import { escapeHtml } from './escapeHtml';
 import { isAddress, isLoopback } from './hosts';
 
 const DEFAULT_ENDPOINT = '/mcp';
@@ -48,14 +49,6 @@ export function refusal(req: Request, host: string | undefined): Response | unde
 
 export const wantsPage = (req: Request): boolean =>
   req.method === 'GET' && (req.headers.get('accept') ?? '').includes('text/html');
-
-/** Not `Bun.escapeHTML`: the page is also made where there is no Bun (a Worker). */
-const escapeHtml = (s: string): string =>
-  s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 
 /** What a person sees who opens the endpoint in a browser: how to connect an agent, and the tools. */
 export function landingPage(url: string, tools: { name: string; tool: Tool }[]): Response {
