@@ -219,42 +219,7 @@ export {
 export type { FilterOption } from './lib/tableFilter';
 export { DataGrid, type DataGridProps, type GridColumn } from './lib/dataGrid';
 export { VirtualList, type VirtualListProps } from './lib/virtualList';
-export { ColorPicker, type ColorPickerProps } from './lib/colorPicker';
-export {
-  ColorGroup,
-  ColorSample,
-  ColorSlider,
-  type ColorChannel,
-  type ColorGroupProps,
-  type ColorSampleProps,
-  type ColorSliderProps,
-} from './lib/colorParts';
-export {
-  ColorDisc,
-  ColorPlane,
-  ColorTriangle,
-  ColorWheel,
-  type ColorShapeProps,
-  type ColorWheelProps,
-} from './lib/colorSurface';
-export { ColorSwatches, type ColorSwatch, type ColorSwatchesProps } from './lib/colorSwatches';
-export {
-  ColorEyeDropper,
-  ColorInput,
-  type ColorEyeDropperProps,
-  type ColorInputProps,
-} from './lib/colorInput';
-export { ColorPopover, type ColorPopoverProps } from './lib/colorPopover';
-export { contrastOf, formatColor, parseColor, type ColorFormat } from './lib/colorSpaces';
-export { colorHarmony, colorScale, type ColorHarmonyKind } from './lib/colorPalette';
-export {
-  ColorContrast,
-  ColorHarmony,
-  ColorScale,
-  type ColorContrastProps,
-  type ColorHarmonyProps,
-  type ColorScaleProps,
-} from './lib/colorPaletteParts';
+export * from './lib/indexColors';
 export { DropZone, type DropZoneProps } from './lib/dropZone';
 export { SortableList, type SortableListProps } from './lib/sortableList';
 export { Board, type BoardColumn, type BoardProps } from './lib/board';

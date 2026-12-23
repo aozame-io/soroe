@@ -112,6 +112,29 @@ describe('the colors that go with a color', () => {
   });
 });
 
+describe('a list of kinds without the kind', () => {
+  test('shows the colors of the first in the list, as the list does', async () => {
+    const given: Parameters<typeof ui.ColorHarmony>[0] = {
+      value: '#ff0000',
+      kinds: ['analogous', 'triadic'],
+    };
+    draw(ui.ColorHarmony, given);
+    const kinds = named('Harmony') as HTMLSelectElement;
+    expect(kinds.value).toBe('analogous');
+    expect(named('Analogous').textContent).toBe('#ff0000#ff8000#ff0080');
+    kinds.value = 'triadic';
+    kinds.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor(() => all('[aria-label="Triadic"]').length === 1);
+    expect(codes()).toEqual(['#ff0000', '#00ff00', '#0000ff']);
+  });
+  test('of one kind, shows that kind without a list', () => {
+    const given: Parameters<typeof ui.ColorHarmony>[0] = { value: '#ff0000', kinds: ['triadic'] };
+    draw(ui.ColorHarmony, given);
+    expect(all('select')).toEqual([]);
+    expect(named('Triadic').textContent).toBe('#ff0000#00ff00#0000ff');
+  });
+});
+
 describe('the contrast', () => {
   const rows = (): (string | null)[] => all('li').map((el) => el.textContent);
   test('says the number, cut and not rounded, and what it is enough for', () => {

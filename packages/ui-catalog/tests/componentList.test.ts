@@ -12,10 +12,8 @@ const ui = join(catalog, '../ui');
 const all = Object.values(GROUPS).flat();
 
 test('each component that the list has is exported', async () => {
-  const texts = await Promise.all(
-    ['jsx/index.ts', 'jsx/soroe.ts'].map((file) => Bun.file(join(ui, file)).text()),
-  );
-  const exported = new Set(texts.join('\n').match(/\b[A-Z]\w+/gu));
+  const files = await Promise.all([import('../../ui/jsx/index'), import('../../ui/jsx/soroe')]);
+  const exported = new Set(files.flatMap((file) => Object.keys(file)));
   const have = all.flatMap((part) => part.have ?? []);
   expect(have.length).toBeGreaterThan(20);
   expect(have.filter((name) => !exported.has(name))).toEqual([]);

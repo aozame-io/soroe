@@ -104,7 +104,9 @@ export function ColorHarmony({
   const { code } = useColor(given);
   const words = useWords().palette;
   const [picked, setPicked] = useState<ColorHarmonyKind | undefined>(undefined);
-  const shown = picked !== undefined && kinds.includes(picked) ? picked : kind;
+  // A list without the kind shows its first one as chosen: the colors have to be of the same
+  const first = kinds.includes(kind) ? kind : (kinds[0] ?? kind);
+  const shown = picked !== undefined && kinds.includes(picked) ? picked : first;
   return (
     <span className={s['harmony']}>
       {kinds.length < 2 ? null : (
