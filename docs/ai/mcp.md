@@ -31,7 +31,8 @@ claude mcp add --transport http soroe http://localhost:6006/mcp
 | `inspect-a11y-tree`         | `soroe tools inspect a11y-tree`         | the same                                                                               |
 | `inspect-screenshot`        | `soroe tools inspect screenshot`        | the same, and `path` (string) to also save the PNG                                     |
 
-`inspect-screenshot` answers with the image as MCP image content, next to the text.
+`inspect-screenshot` answers with the image as MCP image content, next to the text. Its `path` must be a
+`.png` file inside the project.
 
 `stories-preview` and `review-create` links point at the address the agent reached `/mcp` on.
 
