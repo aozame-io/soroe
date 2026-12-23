@@ -341,6 +341,21 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   "The names of the two fields in a form that is sent: `['from', 'to']`.":
     "フォームで送るときの、2 つの欄の名前。例: `['from', 'to']`。",
   'The page itself.': 'ページの中身。',
+  'The button of the menu is in a wide window too, and hides the pages and shows them again.':
+    'メニューのボタンが広い画面にも出ます。押すとページの一覧が隠れ、もう一度押すと戻ります。',
+  'Beside the content, at the end: the details of what is chosen, settings, the headings of the page, a chat. A button in the bar closes and opens it. On a small screen it is in a `Drawer`.':
+    '中身の横、終わりの側に出すもの。選んだものの詳細、設定、ページの見出しの一覧、チャットなど。バーのボタンで閉じたり開いたりできます。小さい画面では `Drawer` に入ります。',
+  'What `aside` is, for its button, for screen readers and for the drawer: `Details`.':
+    '`aside` の名前。そのボタン、読み上げソフト、`Drawer` の題が使います。例: `Details`。',
+  'Whether `aside` is open, where the app keeps that: with `onAsideOpenChange`.':
+    '`aside` が開いているかどうか。アプリの側で持つときに、`onAsideOpenChange` と一緒に渡します。',
+  'Whether it is open at first, where the app does not keep that. Open unless this is `false`.':
+    'アプリの側で持たないときに、最初に開いているかどうか。`false` でなければ開いています。',
+  'The edge of `aside` can be dragged, and moved with the arrow keys: from 240px to 640px.':
+    '`aside` の端をドラッグするか矢印キーで動かして、幅を 240px から 640px のあいだで変えられます。',
+  'How wide `aside` is, in px, where the app keeps that: with `onAsideWidthChange`.':
+    '`aside` の幅（px）。アプリの側で持つときに、`onAsideWidthChange` と一緒に渡します。',
+  'How wide it is at first: 320px.': '最初の幅。書かなければ 320px。',
   'The pages, as a `NavList`: at the side, and on a small screen in a `Drawer` behind a button.':
     'ページの一覧（`NavList`）。横に出ます。小さい画面では、ボタンで開く `Drawer` に入ります。',
   'What it does is going on: it turns, and another press does nothing. It keeps the focus, which a `disabled` one loses.':
@@ -574,4 +589,8 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'One of the eight chart colors by its number, or any CSS color. Left out, the first.':
     '8 色のチャートの色の 1 つを番号で書くか、CSS の色を書きます。省くと 1 番。',
   'A light fill under the line.': '線の下を薄く塗ります。',
+  'With it, events are moved: dragged with a mouse, or with Shift and an arrow key. Called with the event and its new times, as long as before: put them into the event, or leave it to refuse.':
+    'これがあると、予定を動かせます。マウスでつかむか、Shift と矢印キーで動かします。予定と、長さを変えない新しい時刻が渡されるので、予定に入れます。予定をそのままにすれば、動かすのを断れます。',
+  'Said after a move: `(title, when) => title + ", " + when`.':
+    '動かしたあとに読み上げる言葉。例: `(title, when) => title + ", " + when`',
 };

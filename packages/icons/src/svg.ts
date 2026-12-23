@@ -55,8 +55,11 @@ const ALIGN = '-0.125em';
 const LINE = 'var(--soroe-icon-stroke, 1.3)';
 /** 1 where a theme asks for solid icons, 0 elsewhere. All that changes with it is counted from it. */
 const SOLID = 'var(--soroe-icon-solid, 0)';
-/** In a solid theme the line is as much heavier as that of a solid icon. */
-const THEMED_LINE = `calc(${LINE} + 0.3 * ${SOLID})`;
+/**
+ * In a solid theme the line is as much heavier as that of a solid icon. As a length (1px is one unit
+ * of the grid): Firefox takes no bare number from `calc()` for the width of a line.
+ */
+const THEMED_LINE = `calc(1px * (${LINE} + 0.3 * ${SOLID}))`;
 /** Of an icon with a drawing of its own for solid, one of the two is seen. */
 const UNLESS_SOLID = `calc(1 - ${SOLID})`;
 /** Solid icons have a stronger line, so that an arrow is as heavy as a filled shape next to it. */
@@ -95,10 +98,21 @@ function styled(
 /**
  * A drawing has its closed shapes first: all up to the last `Z` can be filled, the lines after it
  * never are.
+ *
+ * What a theme changes is in `style`, and the attributes have the look without a theme. So a browser
+ * that cannot read the style still draws the line icon, and never two drawings on each other.
  */
-function paths(d: string, fill: unknown, tone: unknown, opacity?: string): Drawn[] {
+function paths(
+  d: string,
+  fill: unknown,
+  tone: unknown,
+  fillOpacity?: string,
+  opacity?: string,
+  hidden = false,
+): Drawn[] {
   const end = d.lastIndexOf('Z') + 1;
-  const seen = opacity === undefined ? {} : { opacity };
+  const seen = hidden ? { opacity: 0 } : {};
+  const line = opacity === undefined ? undefined : { opacity };
   return [
     ...(end > 0
       ? [
@@ -108,10 +122,11 @@ function paths(d: string, fill: unknown, tone: unknown, opacity?: string): Drawn
             [STROKE.tone]: tone,
             [STROKE.rule]: 'evenodd',
             ...seen,
+            style: fillOpacity === undefined ? line : { fillOpacity, ...line },
           }),
         ]
       : []),
-    ...(end < d.length ? [draw('path', { d: d.slice(end), ...seen })] : []),
+    ...(end < d.length ? [draw('path', { d: d.slice(end), ...seen, style: line })] : []),
   ];
 }
 
@@ -122,7 +137,7 @@ function paths(d: string, fill: unknown, tone: unknown, opacity?: string): Drawn
  */
 export function svg(
   d: string,
-  { size = '1em', label, strokeWidth, tone = TONE, fill, solid, style, ...props }: IconProps,
+  { size = '1em', label, strokeWidth, tone, fill, solid, style, ...props }: IconProps,
   always = false,
   filled?: string,
 ): Drawn {
@@ -132,10 +147,11 @@ export function svg(
         ...paths(
           d,
           fill,
-          fill === undefined ? `max(${String(tone)}, ${SOLID})` : 1,
+          fill === undefined ? (tone ?? 0) : 1,
+          fill === undefined ? `max(${String(tone ?? TONE)}, ${SOLID})` : undefined,
           filled === undefined ? undefined : UNLESS_SOLID,
         ),
-        ...(filled === undefined ? [] : paths(filled, fill, 1, SOLID)),
+        ...(filled === undefined ? [] : paths(filled, fill, 1, undefined, SOLID, true)),
       ];
   const name = label ?? props['aria-label'] ?? '';
   const isNamed = name !== '' || props['aria-labelledby'] !== undefined;

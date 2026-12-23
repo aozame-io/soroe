@@ -229,4 +229,7 @@ export const zh: Record<keyof typeof ja, string> = {
   'It ran on Chrome 141.': '在 Chrome 141 上运行。',
   'See the': '请先查看',
   'first.': '。',
+  'Order 1042': '订单 1042',
+  'Two bags of the house blend, to be sent on Friday.': '两袋招牌拼配，周五寄出。',
+  'Print the label': '打印运单',
 };

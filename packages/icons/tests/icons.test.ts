@@ -47,7 +47,7 @@ const PAGE: Record<Framework, string> = {
     export const html = (node) => renderToStaticMarkup(node);`,
   preact: `import { options } from 'preact';
     const text = (node) => typeof node.type !== 'string' ? text(node.type(node.props)) :
-      '<' + node.type + Object.entries(node.props).filter(([k]) => k !== 'children')
+      '<' + node.type + Object.entries(node.props).filter(([k, v]) => k !== 'children' && v !== undefined)
         .map(([k, v]) => ' ' + k + '="' + (k === 'style' ? css(v) : v) + '"').join('') + '>' +
       [node.props.children ?? []].flat().map(text).join('') + '</' + node.type + '>';
     const css = (style) => typeof style === 'string' ? style : Object.entries(style)
@@ -100,9 +100,10 @@ test('all frameworks draw the same: the size of the text, its color, silent with
   const search = parts(drawings.search);
   const inSolid = 'var(--soroe-icon-solid, 0)';
   const filled = parts(solidDrawings.search);
-  // The drawing for a solid theme comes with it, unseen until the theme asks for it
+  // The drawing for a solid theme comes with it, unseen until the theme asks for it. The attributes
+  // are the line icon, for a browser that cannot read the styles
   expect(plain).toBe(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="calc(var(--soroe-icon-stroke, 1.3) + 0.3 * ${inSolid})" ${line} aria-hidden="true" style="vertical-align:-0.125em"><path d="${search.shapes}" ${fill(`max(var(--soroe-icon-tone, 0), ${inSolid})`)} opacity="calc(1 - ${inSolid})"></path><path d="${search.lines}" opacity="calc(1 - ${inSolid})"></path><path d="${filled.lines}" opacity="${inSolid}"></path></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="calc(1px * (var(--soroe-icon-stroke, 1.3) + 0.3 * ${inSolid}))" ${line} aria-hidden="true" style="vertical-align:-0.125em"><path d="${search.shapes}" ${fill('0')} style="fill-opacity:max(var(--soroe-icon-tone, 0), ${inSolid});opacity:calc(1 - ${inSolid})"></path><path d="${search.lines}" style="opacity:calc(1 - ${inSolid})"></path><path d="${filled.lines}" opacity="0" style="opacity:${inSolid}"></path></svg>`,
   );
   const [check = '', twoTone = '', gold = '', solid = '', solidOnly = '', ...asked] = styles;
   const [on = '', off = '', always = ''] = asked;
@@ -112,7 +113,7 @@ test('all frameworks draw the same: the size of the text, its color, silent with
   // Only lines: one path, and nothing to fill
   expect(check).toContain(`><path d="${drawings.check}"></path></svg>`);
   expect(twoTone).toContain(
-    `<path d="${drawings.star}" ${fill(`max(0.2, ${inSolid})`)}></path></svg>`,
+    `<path d="${drawings.star}" ${fill('0.2')} style="fill-opacity:max(0.2, ${inSolid})"></path></svg>`,
   );
   expect(gold).toContain('viewBox="0 0 16 16" fill="none"');
   expect(gold).toContain(`<path d="${drawings.star}" ${fill('1', 'gold')}></path></svg>`);
@@ -153,8 +154,9 @@ test('an app gets only the icons it imports, and nothing that React runs in the 
       return js.length;
     }),
   );
-  // With the drawing for a solid theme, which the search icon has
-  expect(Math.max(...sizes)).toBeLessThan(1800);
+  // With the drawing for a solid theme, which the search icon has, and the look without a theme in
+  // the attributes
+  expect(Math.max(...sizes)).toBeLessThan(1900);
   expect(await Bun.file(join(packed(), 'react.js')).text()).not.toContain('use client');
 });
 
@@ -230,8 +232,7 @@ test('a theme sets the line of all icons in it, and an icon its own line and col
     const { stroke, strokeWidth, width, strokeLinecap, strokeLinejoin } = getComputedStyle(svg);
     const { fill, fillOpacity } = getComputedStyle(svg.querySelector('path'));
     const seen = [...svg.querySelectorAll('path')].map((path) => getComputedStyle(path).opacity);
-    const line = strokeWidth.replace(/calc\\((.+)\\)/, '$1');
-    return [stroke, line, width, strokeLinecap, strokeLinejoin, fill, fillOpacity, seen.join('')].join(' ');
+    return [stroke, strokeWidth, width, strokeLinecap, strokeLinejoin, fill, fillOpacity, seen.join('')].join(' ');
   })`);
   expect(looks).toEqual([
     // The last: which paths are seen. Of a search icon the line drawing, and not the one for solid

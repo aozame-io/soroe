@@ -16,14 +16,13 @@ import { chrome } from './page';
 
 warmChrome();
 
-type Path = { props: { d: string; fill?: string; opacity?: string } };
-/** What is seen in a solid theme alone. */
-const IN_SOLID = 'var(--soroe-icon-solid, 0)';
+type Path = { props: { d: string; fill?: string; opacity?: number } };
 /** The two paths that a component has drawn, as `parts` gives them: those of the line, or of a solid theme. */
 function shown(children: unknown, inSolid = false): { shapes: string; lines: string } {
   const paths = (Array.isArray(children) ? children : [children])
     .map((child) => child as Path)
-    .filter(({ props }) => (props.opacity === IN_SOLID) === inSolid);
+    // What is for a solid theme alone is unseen until the theme asks for it
+    .filter(({ props }) => (props.opacity === 0) === inSolid);
   return {
     shapes: paths.find(({ props }) => props.fill !== undefined)?.props.d ?? '',
     lines: paths.find(({ props }) => props.fill === undefined)?.props.d ?? '',

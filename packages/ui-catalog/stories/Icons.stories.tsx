@@ -1,5 +1,12 @@
 /** @jsxImportSource #jsx */
-import { BellIcon, CopyIcon, HeartIcon, SettingsIcon, type IconProps } from '@soroe/icons';
+import {
+  BellIcon,
+  CopyIcon,
+  HeartIcon,
+  InfoIcon,
+  SettingsIcon,
+  type IconProps,
+} from '@soroe/icons';
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, spyOn } from '@soroe/soroe/test';
 import { Button, IconButton, NavList } from '@soroe/ui/preact';
@@ -125,16 +132,16 @@ export const Styles: StoryObj = {
   render: () => (
     <div className={s['row']}>
       <span className={lines['theme']}>
-        <BellIcon /> <SettingsIcon /> <HeartIcon />
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
       </span>
       <span className={[lines['theme'], lines['is-solid']].join(' ')}>
-        <BellIcon /> <SettingsIcon /> <HeartIcon />
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
       </span>
       <span className={[lines['theme'], lines['is-duotone']].join(' ')}>
-        <BellIcon /> <SettingsIcon /> <HeartIcon />
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
       </span>
       <span className={[lines['theme'], lines['is-sharp']].join(' ')}>
-        <BellIcon /> <SettingsIcon /> <HeartIcon />
+        <BellIcon /> <SettingsIcon /> <HeartIcon /> <InfoIcon />
       </span>
     </div>
   ),

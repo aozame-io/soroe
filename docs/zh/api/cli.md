@@ -6,18 +6,19 @@ soroe <command> [options]
 
 用 `bunx soroe`、`npx soroe`、`pnpm exec soroe` 或 `yarn soroe` 运行。
 
-| 命令                     | 作用                                                                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`                    | 启动实时更新的开发服务器（默认命令）                                                                                                          |
-| `build`                  | 将静态目录构建到 `--out`（默认 `catalog-static`）                                                                                             |
-| `preview`                | 提供构建后的目录，并带有托管时应使用的缓存响应头                                                                                              |
-| `test [text]`            | 在无头 Chrome 中渲染所有故事，运行 play 函数和 a11y 检查；失败时以 1 退出。`text` 按故事 id 或标题筛选；没有匹配任何故事的 `text` 也以 1 退出 |
-| `index`                  | 将故事索引（`index.json`）输出到标准输出                                                                                                      |
-| `mcp <url \| folder>`    | 面向已发布或已构建目录的 stdio MCP 服务器（[MCP 服务器](../ai/mcp.md#a-built-catalog)）                                                       |
-| `skills [id]`            | 输出供 AI 代理使用的技能；`skills install` 会写入技能和 `AGENTS.md` 中的一节（[代理技能](../ai/skills.md)）                                   |
-| `tools [toolset] [tool]` | 供 AI 代理使用的工具：由故事生成的组件文档（[代理工具](../ai/tools.md)）                                                                      |
-| `init`                   | 写入配置、预览文件和一个示例故事                                                                                                              |
-| `init addon [name]`      | 在 `addons/<name>/` 中写入一个本地插件                                                                                                        |
+| 命令                     | 作用                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev`                    | 启动实时更新的开发服务器（默认命令）                                                                                                                               |
+| `build`                  | 将静态目录构建到 `--out`（默认 `catalog-static`）                                                                                                                  |
+| `preview`                | 提供构建后的目录，并带有托管时应使用的缓存响应头                                                                                                                   |
+| `test [text]`            | 在无头 Chrome 中渲染所有故事，运行 play 函数和 a11y 检查；失败时以 1 退出。`text` 按故事 id 或标题筛选；没有匹配任何故事的 `text` 也以 1 退出                      |
+| `index`                  | 将故事索引（`index.json`）输出到标准输出                                                                                                                           |
+| `figma pull`             | 把故事中写到的 Figma 画框保存为静态文件夹中的 SVG 文件，供设计面板使用；`-o <dir>` 指定文件夹（[设计稿](../addons/bundled/design.md#frames-saved-in-the-catalog)） |
+| `mcp <url \| folder>`    | 面向已发布或已构建目录的 stdio MCP 服务器（[MCP 服务器](../ai/mcp.md#a-built-catalog)）                                                                            |
+| `skills [id]`            | 输出供 AI 代理使用的技能；`skills install` 会写入技能和 `AGENTS.md` 中的一节（[代理技能](../ai/skills.md)）                                                        |
+| `tools [toolset] [tool]` | 供 AI 代理使用的工具：由故事生成的组件文档（[代理工具](../ai/tools.md)）                                                                                           |
+| `init`                   | 写入配置、预览文件和一个示例故事                                                                                                                                   |
+| `init addon [name]`      | 在 `addons/<name>/` 中写入一个本地插件                                                                                                                             |
 
 | 选项                         | 适用于             | 含义                                                                                                                                                                                                            |
 | ---------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,6 +65,7 @@ soroe <command> [options]
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BUN_CHROME_PATH`     | `test` 使用的 Chrome                                                                                                                          |
 | `CI`                  | 设置后，`test --visual` 在缺少基准图时失败                                                                                                    |
+| `FIGMA_ACCESS_TOKEN`  | `figma pull` 读取画框时使用的 Figma 令牌（[设计稿](../addons/bundled/design.md#frames-saved-in-the-catalog)）                                 |
 | `SOROE_BUN`           | 用于运行的 Bun 可执行文件（通过 npm、pnpm 或 Yarn 安装时）                                                                                    |
 | `SOROE_CACHE_DIR`     | 存放所下载的 Bun 的位置（默认 `~/.cache/soroe`）                                                                                              |
 | `SOROE_COMPILE_CACHE` | `off` 停止重用已编译的 Vue / Svelte / MDX 文件以及包组件的 docgen；`on` 在 CI 中也写出该 docgen（[CI 速度](../writing-tests/in-ci.md#speed)） |
@@ -125,4 +127,4 @@ bunx soroe build --check
 这里的 `-h` 表示帮助，而不是 `--host`。与 Storybook 11 一样，`--no-open` 会被接受但不起作用。用于升级或修复 Storybook 安装的命令（`upgrade`、`migrate`、
 `automigrate`、`doctor`、`add`、`remove`、`info`）没有对应功能。
 
-<!-- translated from: 171f8526102d -->
+<!-- translated from: c9404232155b -->

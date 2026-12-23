@@ -10,22 +10,31 @@ import s from './icons.module.css';
 
 const IN_SOLID = 'var(--soroe-icon-solid, 0)';
 
-/** The closed shapes of a drawing, up to its last `Z`, and then its lines. */
-function paths(drawing: string, tone: string, seen = ''): string {
+/**
+ * The closed shapes of a drawing, up to its last `Z`, and then its lines. As in `@soroe/icons`, what a
+ * theme changes is in `style` and the attributes have the look without a theme.
+ */
+function paths(drawing: string, tone: [plain: string, themed?: string], seen = ''): string {
   const end = drawing.lastIndexOf('Z') + 1;
-  const shapes = `<path d="${drawing.slice(0, end)}" fill="currentColor" fill-opacity="${tone}" fill-rule="evenodd"${seen}/>`;
-  return `${end > 0 ? shapes : ''}${end < drawing.length ? `<path d="${drawing.slice(end)}"${seen}/>` : ''}`;
+  const [plain, themed] = tone;
+  const look = [themed === undefined ? '' : `fill-opacity:${themed}`, seen].filter(Boolean);
+  const hidden = seen === SEEN_IN_SOLID ? ' opacity="0"' : '';
+  const shapes = `<path d="${drawing.slice(0, end)}" fill="currentColor" fill-opacity="${plain}" fill-rule="evenodd"${hidden}${style(look)}/>`;
+  const lines = `<path d="${drawing.slice(end)}"${hidden}${style(seen === '' ? [] : [seen])}/>`;
+  return `${end > 0 ? shapes : ''}${end < drawing.length ? lines : ''}`;
 }
+const style = (parts: string[]): string => (parts.length > 0 ? ` style="${parts.join(';')}"` : '');
+const SEEN_IN_SOLID = `opacity:${IN_SOLID}`;
 
 /**
  * What is inside the `<svg>` of an icon, as `@soroe/icons` draws it: the shapes take the fill of the
  * theme, and in a solid theme `filled` is seen in place of `line`, where the icon has such a drawing.
  */
 function iconMarkup(line: string, filled?: string): string {
-  const tone = `max(var(--soroe-icon-tone, 0), ${IN_SOLID})`;
+  const tone: [string, string] = ['0', `max(var(--soroe-icon-tone, 0), ${IN_SOLID})`];
   return filled === undefined
     ? paths(line, tone)
-    : `${paths(line, tone, ` opacity="calc(1 - ${IN_SOLID})"`)}${paths(filled, '1', ` opacity="${IN_SOLID}"`)}`;
+    : `${paths(line, tone, `opacity:calc(1 - ${IN_SOLID})`)}${paths(filled, ['1'], SEEN_IN_SOLID)}`;
 }
 /** A drawing of `@soroe/icons` as an icon for a button or a tool: `drawing(pin, solidPin)`. */
 export const drawing = (line: string, filled?: string): { svg: string } => ({
@@ -135,7 +144,8 @@ export function drawIcon(markup: string, size: IconSize = 'm'): SVGSVGElement {
     viewBox: '0 0 16 16',
     fill: 'none',
     stroke: 'currentColor',
-    'stroke-width': `calc(var(--soroe-icon-stroke, 1.3) + 0.3 * ${IN_SOLID})`,
+    // Without the stylesheet. With it, `.icon` has the line, heavier in a solid theme
+    'stroke-width': 'var(--soroe-icon-stroke, 1.3)',
     'stroke-linecap': 'var(--soroe-icon-cap, round)',
     'stroke-linejoin': 'var(--soroe-icon-join, round)',
     'aria-hidden': 'true',

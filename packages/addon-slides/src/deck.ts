@@ -4,10 +4,12 @@
  */
 import { button, relabel } from './bar';
 import { openNotes, type NotesWindow } from './notes';
+import { toSheets } from './paper';
 import { readDeck, titleOf } from './parts';
 import { remember, remembered } from './place';
 import { afterStep, clampSlide, fit, moveOf, themeName, type Go, type Place } from './slides';
 import { t } from './texts';
+import { wardrobe } from './wardrobe';
 
 import css from './deck.module.css';
 
@@ -17,6 +19,9 @@ const STAGE = { width: 1280, height: 720 };
 const BAR = 56;
 /** Room left free around the slide. */
 const MARGIN = 24;
+
+/** The themes of the style sheet: they follow the catalog's own colors. */
+const IN_SHEET = new Set(['light', 'dark', 'accent']);
 
 const cls = (name: string): string => css[name] ?? '';
 
@@ -54,7 +59,7 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
   const article = document.querySelector<HTMLElement>('#docs-root article');
   if (article === null) return () => undefined;
   const deckTheme = themeName(options.theme);
-  const { slides, notes, hidden, steps, themes, leads } = readDeck(article, deckTheme);
+  const { slides, notes, hidden, steps, themes, layouts } = readDeck(article, deckTheme);
   const stepCounts = steps.map((s) => s.length);
   const noteNodes = notes.map((of) => of.flatMap((el) => [...el.childNodes]));
   const lines = [...article.children].filter((el) => el.tagName === 'HR');
@@ -67,7 +72,8 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
   let asPage = slides.length === 0;
   /** The deck was let go: the page gets back what it had. */
   let gone = false;
-  let printing = false;
+  /** Puts the slides back from their sheets of paper; set while the printing goes on. */
+  let unsheet: (() => void) | undefined;
 
   const backdrop = document.createElement('div');
   backdrop.className = cls('backdrop');
@@ -99,14 +105,24 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     });
   }
 
+  const { dress, varsOf, load } = wardrobe(article);
+  async function loadThemes(): Promise<void> {
+    await load();
+    if (!gone && unsheet === undefined) draw();
+  }
+  if (themes.some((name) => name !== undefined && !IN_SHEET.has(name))) void loadThemes();
+
   function draw(): void {
     if (article === null) return;
     article.classList.toggle(cls('stage'), !asPage);
     article.classList.toggle(cls('handout'), asPage && !gone);
-    // On paper every slide is on the same article: only the deck's theme can hold for all of them
-    const theme = asPage ? undefined : printing ? deckTheme : themes[at.slide];
+    const theme = asPage ? undefined : themes[at.slide];
     if (theme === undefined) delete article.dataset['slideTheme'];
     else article.dataset['slideTheme'] = theme;
+    dress(theme);
+    const layout = asPage ? undefined : layouts[at.slide];
+    if (layout === undefined) delete article.dataset['slideLayout'];
+    else article.dataset['slideLayout'] = layout;
     backdrop.hidden = asPage;
     bar.classList.toggle(cls('is-page'), asPage);
     for (const el of others) {
@@ -122,7 +138,6 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
       for (const [j, el] of (steps[i] ?? []).entries())
         el.classList.toggle(cls('waiting'), !asPage && i === at.slide && j >= at.step);
     }
-    for (const el of leads) el?.classList.toggle(cls('lead'), !asPage);
     // The notes are for the speaker's window only
     for (const el of hidden) el.classList.toggle(cls('note'), !gone);
     count.textContent = placeText();
@@ -222,9 +237,30 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     place();
   }
 
+  /** On paper every slide is a sheet of its own, with its own theme and layout. */
   function onPrint(e: Event): void {
-    printing = e.type === 'beforeprint';
-    draw();
+    unsheet?.();
+    unsheet = undefined;
+    const sheets = e.type === 'beforeprint' && !asPage && !gone;
+    if (sheets) {
+      const looks = slides.map((_, i) => ({
+        theme: themes[i],
+        layout: layouts[i],
+        vars: varsOf(themes[i]),
+      }));
+      const classes = { sheet: `${cls('stage')} ${cls('sheet')}`, away: cls('away') };
+      unsheet = toSheets(slides, looks, at.slide, classes);
+    }
+    article?.classList.toggle(cls('paper'), sheets);
+    if (!sheets) {
+      if (!gone) draw();
+      return;
+    }
+    // The article only holds the sheets now. What it wore would reach into every one of them
+    article?.classList.remove(cls('stage'));
+    dress(undefined);
+    delete article?.dataset['slideTheme'];
+    delete article?.dataset['slideLayout'];
   }
 
   const mine = {
@@ -250,6 +286,9 @@ export function showDeck(pageId: string, options: DeckOptions = {}): () => void 
     removeEventListener('beforeprint', onPrint);
     removeEventListener('afterprint', onPrint);
     if (live === mine) live = undefined;
+    unsheet?.();
+    unsheet = undefined;
+    article.classList.remove(cls('paper'));
     asPage = true;
     gone = true;
     draw();

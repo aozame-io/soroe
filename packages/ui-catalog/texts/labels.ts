@@ -1,6 +1,5 @@
 /**
- * What the sidebar and the headings of the docs pages say in Japanese and Chinese. Names of components
- * are names in the code, and stay as they are.
+ * What the sidebar and docs headings say in Japanese and Chinese. Names of components stay as in the code.
  */
 type Words = Readonly<Record<string, string>>;
 
@@ -112,6 +111,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Menu: 'メニュー',
     Nested: '入れ子',
     Narrow: '狭い窓',
+    'Aside Narrow': '狭い窓のサイドパネル',
+    'Aside Resizable': '幅を変えられるサイドパネル',
+    'Nav Collapsible': 'しまえる行き先',
+    'With Aside': 'サイドパネル付き',
     'No Rows': '行が無いとき',
     Nothing: '見つからないとき',
     On: 'オン',
@@ -238,6 +241,10 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Menu: '菜单',
     Nested: '嵌套',
     Narrow: '窄窗口',
+    'Aside Narrow': '窄窗口中的侧边栏',
+    'Aside Resizable': '可调宽度的侧边栏',
+    'Nav Collapsible': '可收起的页面列表',
+    'With Aside': '带侧边栏',
     'No Rows': '没有行',
     Nothing: '没有找到',
     On: '开启',

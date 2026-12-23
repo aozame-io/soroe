@@ -61,6 +61,7 @@ export type Words = {
   addOn: (day: string) => string;
   /** The events of a day that have no room: `2 more`. */
   moreEvents: (count: number) => string;
+  movedEvent: (title: string, when: string) => string;
   /** Rating: `3 of 5`. Also a rating that is only shown, which may be `4.5`. */
   outOf: (value: number, max: number) => string;
   /** AvatarGroup: the people that are not shown. */
@@ -69,6 +70,10 @@ export type Words = {
   levels: (count: number) => string;
   /** InlineEdit: the button that turns the text into a field. */
   edit: (label: string) => string;
+  /** AppLayout: the part beside the content where the app gives it no name. */
+  sidePanel: string;
+  /** AppLayout: the edge of that part, which changes how wide it is: `Resize Details`. */
+  resize: (label: string) => string;
 };
 
 export const en: Words = {
@@ -120,10 +125,13 @@ export const en: Words = {
   allDay: 'All day',
   addOn: (day) => `Add on ${day}`,
   moreEvents: (count) => `${String(count)} more`,
+  movedEvent: (title, when) => `${title}, ${when}`,
   outOf: (value, max) => `${String(value)} of ${String(max)}`,
   more: (count) => `${String(count)} more`,
   levels: (count) => `${String(count)} more levels`,
   edit: (label) => `Edit ${label}`,
+  sidePanel: 'Side panel',
+  resize: (label) => `Resize ${label}`,
 };
 
 export const ja: Words = {
@@ -172,10 +180,13 @@ export const ja: Words = {
   allDay: '終日',
   addOn: (day) => `${day}に追加`,
   moreEvents: (count) => `ほか ${String(count)} 件`,
+  movedEvent: (title, when) => `${title}、${when}`,
   outOf: (value, max) => `${String(max)} のうち ${String(value)}`,
   more: (count) => `ほか ${String(count)} 人`,
   levels: (count) => `ほか ${String(count)} 階層`,
   edit: (label) => `${label}を編集`,
+  sidePanel: 'サイドパネル',
+  resize: (label) => `${label}の幅を変える`,
 };
 
 export const zhHans: Words = {
@@ -224,10 +235,13 @@ export const zhHans: Words = {
   allDay: '全天',
   addOn: (day) => `在${day}添加`,
   moreEvents: (count) => `另外 ${String(count)} 项`,
+  movedEvent: (title, when) => `${title}，${when}`,
   outOf: (value, max) => `${String(value)}（满分 ${String(max)}）`,
   more: (count) => `另外 ${String(count)} 人`,
   levels: (count) => `另外 ${String(count)} 级`,
   edit: (label) => `编辑${label}`,
+  sidePanel: '侧边栏',
+  resize: (label) => `调整${label}的宽度`,
 };
 
 /** The words of each language, by its tag: `ja`, `zh-Hans`, `pt-BR`. What is left out stays English. */

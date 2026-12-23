@@ -14,7 +14,7 @@
 }
 
 /* One slide: laid out for a window of 1280 × 720, then made to fit the room above the bar */
-article.stage {
+:is(article, section).stage {
   position: fixed;
   top: calc(50% - 28px);
   left: 50%;
@@ -22,18 +22,22 @@ article.stage {
   display: flex;
   flex-direction: column;
   gap: var(--soroe-space-2xl);
-  justify-content: center;
+  align-items: var(--slide-items, stretch);
+  justify-content: var(--slide-justify, center);
   width: 1280px;
   max-width: none;
   height: 720px;
-  padding: calc(2 * var(--soroe-space-3xl)) calc(3 * var(--soroe-space-3xl));
+  padding: var(--slide-padding, calc(2 * var(--soroe-space-3xl)) calc(3 * var(--soroe-space-3xl)));
   margin: 0;
   overflow: hidden;
   font-family: var(--slide-font, inherit);
-  font-size: calc(2 * var(--soroe-text-m));
-  line-height: 1.5;
+  font-size: calc(2 * var(--soroe-text-m) * var(--slide-text-scale, 1));
+  line-height: var(--slide-leading, 1.5);
   color: var(--slide-color, var(--soroe-text));
+  text-align: var(--slide-align, start);
   background: var(--slide-background, var(--soroe-surface));
+  border: var(--slide-frame, 0) solid var(--slide-accent, currentcolor);
+  border-inline-start-width: var(--slide-bar, var(--slide-frame, 0));
   border-radius: var(--soroe-radius-m);
   box-shadow: var(--soroe-shadow-m);
   transform: translate(-50%, -50%) scale(var(--slide-scale, 1));
@@ -53,19 +57,22 @@ article.stage {
   padding: 0;
   margin: 0;
   font-family: var(--slide-heading-font, inherit);
-  line-height: 1.2;
+
+  /* Without a theme, the weight the page's headings have */
+  font-weight: var(--slide-heading-weight, revert);
+  line-height: var(--slide-heading-leading, 1.2);
   color: var(--slide-heading-color, inherit);
-  text-transform: none;
-  letter-spacing: -0.01em;
+  text-transform: var(--slide-heading-case, none);
+  letter-spacing: var(--slide-heading-tracking, -0.01em);
   border: 0;
 }
 
 .stage > h1:not(:global(.sb-unstyled *)) {
-  font-size: calc(2 * var(--soroe-text-2xl));
+  font-size: calc(2 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
 }
 
 .stage > h2:not(:global(.sb-unstyled *)) {
-  font-size: calc(1.375 * var(--soroe-text-2xl));
+  font-size: calc(1.375 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
 }
 
 .stage > h3:not(:global(.sb-unstyled *)) {
@@ -77,11 +84,14 @@ article.stage {
   flex-direction: column;
   gap: var(--soroe-space-l);
   padding-inline-start: var(--soroe-space-3xl);
+
+  /* On a slide whose words stand in the middle, a list stays a list: its items start at one edge */
+  text-align: start;
 }
 
 /* The first slide is the title: larger, and what follows the title is quieter */
 .stage > h1.is-title:not(:global(.sb-unstyled *)) {
-  font-size: calc(2.75 * var(--soroe-text-2xl));
+  font-size: calc(2.75 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
 }
 
 .stage > p.is-title {
@@ -116,9 +126,18 @@ article.stage {
   --slide-muted: var(--slide-color);
 }
 
-/* An element that only names the theme of its slide takes no room */
-.stage > [data-slide-theme]:empty {
+/* An element that only names the theme or the layout of its slide takes no room */
+.stage > :is([data-slide-theme], [data-slide-layout]):empty {
   display: none;
+}
+
+/* The accent of a theme: the marks of a list, links, and what is stressed */
+.stage > :is(ul, ol) > li::marker {
+  color: var(--slide-accent, inherit);
+}
+
+.stage > :is(p, ul, ol, blockquote) :is(a, strong) {
+  color: var(--slide-accent, inherit);
 }
 
 /* A step that has not come yet keeps its room, so that nothing moves when it comes */
@@ -154,6 +173,236 @@ article.stage {
   font-size: var(--soroe-text-xl);
   border: 1px solid var(--soroe-border);
   border-radius: var(--soroe-radius-s);
+}
+
+/*
+ * Layouts: what a slide is for (`data-slide-layout` on an element of the slide). The slide's elements
+ * stay the page's own, so a layout places them by what they are: the heading, a paragraph, a list.
+ */
+
+/* The opening slide: the title large at the bottom, as on the cover of a book */
+.stage[data-slide-layout="cover"] {
+  justify-content: flex-end;
+  text-align: start;
+}
+
+.stage[data-slide-layout="cover"] > :is(h1, h2):not(:global(.sb-unstyled *)) {
+  font-size: calc(2.75 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
+}
+
+.stage[data-slide-layout="cover"] > p {
+  font-size: var(--soroe-text-2xl);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+/* The start of a chapter: its name alone in the middle, over a short line */
+.stage[data-slide-layout="section"] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.stage[data-slide-layout="section"] > :is(h1, h2):not(:global(.sb-unstyled *))::after {
+  display: block;
+  width: calc(3 * var(--soroe-space-3xl));
+  height: var(--soroe-space-xs);
+  margin: var(--soroe-space-2xl) auto 0;
+  content: "";
+  background: var(--slide-accent, currentcolor);
+}
+
+.stage[data-slide-layout="section"] > :is(h1, h2):not(:global(.sb-unstyled *)) {
+  font-size: calc(2 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
+}
+
+.stage[data-slide-layout="section"] > p {
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+/* Everything in the middle */
+.stage[data-slide-layout="center"] {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* One sentence that fills the slide */
+.stage[data-slide-layout="statement"] {
+  justify-content: center;
+}
+
+.stage[data-slide-layout="statement"] > p {
+  font-family: var(--slide-heading-font, inherit);
+  font-size: calc(2 * var(--soroe-text-2xl) * var(--slide-heading-scale, 1));
+  font-weight: var(--slide-heading-weight, var(--soroe-weight-bold));
+  line-height: 1.3;
+}
+
+.stage[data-slide-layout="statement"] > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-xl);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+/* Someone's words, and under them whose they are */
+.stage[data-slide-layout="quote"] > blockquote {
+  padding: 0 0 0 var(--soroe-space-3xl);
+  margin: 0;
+  font-family: var(--slide-heading-font, inherit);
+  font-size: calc(1.375 * var(--soroe-text-2xl));
+  line-height: 1.4;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-inline-start: var(--soroe-space-xs) solid var(--slide-accent, currentcolor);
+}
+
+.stage[data-slide-layout="quote"] > blockquote > * {
+  margin: 0;
+}
+
+.stage[data-slide-layout="quote"] > p {
+  padding-inline-start: var(--soroe-space-3xl);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+/* One number: the heading says what it counts, the first paragraph is the number */
+.stage[data-slide-layout="number"] {
+  gap: var(--soroe-space-m);
+}
+
+.stage[data-slide-layout="number"] > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-2xl);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+.stage[data-slide-layout="number"] > :is(h1, h2, h3) + p {
+  font-family: var(--slide-heading-font, inherit);
+  font-size: calc(6 * var(--soroe-text-2xl));
+  font-weight: var(--slide-heading-weight, var(--soroe-weight-bold));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--slide-accent, inherit);
+}
+
+/* A picture that fills the slide, with the words over its lower edge */
+.stage[data-slide-layout="image"] {
+  gap: 0;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.stage[data-slide-layout="image"] > :is(p, figure, div):has(> :is(img, svg, picture, video)) {
+  position: absolute;
+  inset: 0;
+}
+
+.stage[data-slide-layout="image"] :is(img, svg, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage[data-slide-layout="image"] > :is(h1, h2, h3, p):not(:has(> :is(img, svg, picture, video))) {
+  position: relative;
+  padding: var(--soroe-space-xl) calc(2 * var(--soroe-space-3xl));
+  background: color-mix(in srgb, var(--slide-background, var(--soroe-surface)) 85%, transparent);
+}
+
+/* Two things to weigh against each other: the columns become two cards */
+.stage[data-slide-layout="compare"] > [data-slide-columns] {
+  align-items: stretch;
+}
+
+.stage[data-slide-layout="compare"] > [data-slide-columns] > * {
+  padding: var(--soroe-space-2xl);
+  border: 1px solid var(--slide-muted, var(--soroe-border));
+  border-radius: var(--soroe-radius-m);
+}
+
+.stage[data-slide-layout="compare"] > [data-slide-columns] > :last-child {
+  border-color: var(--slide-accent, var(--soroe-accent));
+  box-shadow: inset 0 0 0 1px var(--slide-accent, var(--soroe-accent));
+}
+
+.stage[data-slide-layout="compare"]
+  > [data-slide-columns]
+  :is(h3, h4):not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-xl);
+  color: var(--slide-muted, var(--soroe-text-muted));
+}
+
+.stage[data-slide-layout="compare"] > [data-slide-columns] > * > * {
+  margin: 0 0 var(--soroe-space-m);
+}
+
+/* Code, or one story, with all the room: a small heading on top */
+.stage[data-slide-layout="code"],
+.stage[data-slide-layout="figure"] {
+  gap: var(--soroe-space-xl);
+  justify-content: flex-start;
+  padding: var(--soroe-space-3xl) calc(2 * var(--soroe-space-3xl));
+}
+
+.stage:is([data-slide-layout="code"], [data-slide-layout="figure"])
+  > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
+  font-size: var(--soroe-text-2xl);
+}
+
+.stage[data-slide-layout="code"] pre {
+  font-size: calc(1.75 * var(--soroe-text-m));
+}
+
+.stage[data-slide-layout="code"] pre code {
+  font-size: inherit;
+}
+
+.stage[data-slide-layout="figure"] > :not(h1, h2, h3, p, .off) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* What to take home: the heading on one side, the points on the other */
+.stage:is([data-slide-layout="summary"], [data-slide-layout="agenda"]) {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--soroe-space-xl) calc(2 * var(--soroe-space-3xl));
+  align-content: center;
+  align-items: start;
+}
+
+.stage:is([data-slide-layout="summary"], [data-slide-layout="agenda"])
+  > :is(h1, h2, h3):not(:global(.sb-unstyled *)) {
+  grid-row: 1 / span 12;
+  grid-column: 1;
+}
+
+.stage:is([data-slide-layout="summary"], [data-slide-layout="agenda"]) > :not(h1, h2, h3) {
+  grid-column: 2;
+}
+
+/* The plan of the talk: large numbers before the points */
+.stage[data-slide-layout="agenda"] > ol {
+  gap: var(--soroe-space-xl);
+  padding: 0;
+  list-style: none;
+  counter-reset: slide-agenda;
+}
+
+.stage[data-slide-layout="agenda"] > ol > li {
+  display: flex;
+  gap: var(--soroe-space-xl);
+  align-items: baseline;
+  counter-increment: slide-agenda;
+}
+
+.stage[data-slide-layout="agenda"] > ol > li::before {
+  font-family: var(--slide-heading-font, inherit);
+  font-size: var(--soroe-text-2xl);
+  font-weight: var(--slide-heading-weight, var(--soroe-weight-bold));
+  font-variant-numeric: tabular-nums;
+  color: var(--slide-accent, var(--slide-muted, var(--soroe-text-muted)));
+  content: counter(slide-agenda, decimal-leading-zero);
 }
 
 .progress {
@@ -244,6 +493,13 @@ article.stage {
   margin: 0;
 }
 
+/* While the printing goes on, the screen keeps the sheet of the slide that showed */
+@media screen {
+  .away {
+    display: none;
+  }
+}
+
 @media print {
   .backdrop,
   .progress,
@@ -251,39 +507,41 @@ article.stage {
     display: none;
   }
 
-  article.stage {
-    position: static;
+  /*
+   * Paper shows every slide: each is a sheet of its own (see paper.ts), laid out as on the screen,
+   * and the article is no more than what holds the sheets.
+   */
+  .paper {
     display: block;
-    height: auto;
-    padding-block: 0;
-    overflow: visible;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  section.stage.sheet {
+    /* Not fixed to the window as on the screen, but still what a picture that fills the slide fills */
+    position: relative;
+    inset: auto;
+
+    /* A theme is its background too: it prints without the dialog's "background graphics" being ticked */
+    print-color-adjust: exact;
     border-radius: 0;
     box-shadow: none;
     transform: none;
     page: slide;
   }
 
-  .waiting {
-    visibility: visible;
+  section.sheet:not(:first-of-type) {
+    break-before: page;
   }
 
-  .stage > .off:not(hr, .note) {
+  .sheet > .off:not(.note) {
     /* Undoes `.off`: paper shows every slide */
     display: revert !important;
   }
 
-  .stage > * + * {
-    margin-top: var(--soroe-space-2xl);
-  }
-
-  /* The first element of a slide brings the room at the top of its sheet */
-  .stage > .lead {
-    padding-top: calc(2 * var(--soroe-space-3xl));
-    margin-top: 0;
-  }
-
-  .stage > .lead:not(.is-title) {
-    break-before: page;
+  .waiting {
+    visibility: visible;
   }
 
   /*

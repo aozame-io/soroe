@@ -63,7 +63,7 @@ import を辿って確かめる。中身は `scripts/architecture/boundaries.ts`
 
 ```text
  6  入口            cli  skills  dev  tools
- 5  サーバー側の機能   testWidget  runner  saveStory  build  review  config  visual  manifest  coverage
+ 5  サーバー側の機能   testWidget  runner  saveStory  build  figma  review  config  visual  manifest  coverage
  4  コンパイル        vite  frameworks  plugins  styles
  3  画面            compat  addons  client/manager  client/preview  client/mdx
  2  ストーリーを動かす  indexer  project  search  renderers  angular  svelteCsf  story  docgen

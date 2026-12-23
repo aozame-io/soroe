@@ -41,8 +41,8 @@ export type DeckParts = {
   /** The elements of each slide that come one by one. */
   steps: Element[][];
   themes: (string | undefined)[];
-  /** The first thing of each slide that shows: on paper it starts the sheet. */
-  leads: (Element | undefined)[];
+  /** What each slide is for (`data-slide-layout`): a name the style sheet knows, or one of the project's. */
+  layouts: (string | undefined)[];
 };
 
 export function readDeck(article: Element, deckTheme: string | undefined): DeckParts {
@@ -59,11 +59,8 @@ export function readDeck(article: Element, deckTheme: string | undefined): DeckP
         themeName(slide.map((el) => data(el, 'slideTheme')).find((v) => v !== undefined)) ??
         deckTheme,
     ),
-    leads: slides.map((slide) =>
-      slide.find(
-        (el) =>
-          !isNote(el) && !(data(el, 'slideTheme') !== undefined && el.childNodes.length === 0),
-      ),
+    layouts: slides.map((slide) =>
+      themeName(slide.map((el) => data(el, 'slideLayout')).find((v) => v !== undefined)),
     ),
   };
 }

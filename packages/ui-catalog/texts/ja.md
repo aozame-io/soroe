@@ -57,10 +57,29 @@
 - 中身は `<main>` に入る。Tab キーを最初に押すと、そこへ飛ぶリンクが出る
 - `width` は中身の幅の上限。ログインのように小さいもの 1 つなら、`width="s"` と `center`
 - `title`・`actions`・`nav` を書かなければ、バーは出ない
+- `aside` は中身の横の終わりの側に置くもう 1 つのサイド。詳細、設定、チャットなど。バーのボタンで閉じたり開いたりでき、`asideLabel` がその名前になる
+
+## components-applayout--aside-narrow
+
+スマートフォンの幅。`aside` は、同じボタンで開く `Drawer` に入ります。
+
+## components-applayout--aside-resizable
+
+`asideResizable` を付けると、端をドラッグして幅を 240px から 640px のあいだで変えられます。キーでは Tab で端に移り、矢印キー、Home、End を押します。
+`onAsideWidthChange` が幅を知らせるので、次に開いたときのために保存できます。
 
 ## components-applayout--narrow
 
 スマートフォンの幅。行き先はボタンの中に入ります。
+
+## components-applayout--nav-collapsible
+
+`navCollapsible` を付けると、メニューのボタンが広い窓にも出て、行き先をしまえます。
+
+## components-applayout--with-aside
+
+`aside` は中身の横の終わりの側に出ます。バーの終わりのボタンで閉じたり開いたりでき、閉じているあいだは空いた場所を中身が使います。
+中身をスクロールしても、窓の中に残ります。
 
 ## components-badge
 
@@ -471,6 +490,7 @@
 - 時刻は壁の時計に見えるとおりに `2026-12-22T09:30` と書き、終日の予定は `2026-12-22` と書く。見せたいタイムゾーンの時刻にはアプリで直す
 - 同じ時間の予定は横に並ぶ
 - `onOpen` は予定を押したとき、`onCreate` は日のボタンか空いている時間を押したときに呼ばれる
+- `onMove` を渡すと、予定をマウスでつかんで別の日や時刻へ動かせる。Shift と矢印キーでも動かせる。新しい時刻はアプリで予定に入れる
 
 ## components-schedule--day
 
