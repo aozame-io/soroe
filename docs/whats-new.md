@@ -3,11 +3,12 @@
 These pages describe the current source, which can be ahead of the versions on npm. Sections that say
 "Added after 0.0.2" need 0.0.3, or 0.1.0-alpha.1 or later. "Added after 0.1.0-alpha.1" needs 0.0.3, or
 0.1.0-alpha.2 or later. "Added after 0.0.3" and "Added after 0.1.0-alpha.3" need
-0.1.0-alpha.4 or later, a pre-release that you install as `@alpha`. A plain install gives you 0.0.3:
+0.1.0-alpha.4 or later, and "Added after 0.1.0-alpha.4" needs 0.1.0-alpha.5 or later. These are pre-releases that
+you install as `@alpha`. A plain install gives you 0.0.3:
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
 ```
 
 To see which version you have, and which ones npm has:
@@ -20,21 +21,21 @@ npm view @soroe/soroe dist-tags
 To read the documentation of a released version, open its tag: [docs for 0.0.3](https://github.com/aozame-io/soroe/tree/v0.0.3/docs).
 The notes of each release are on [GitHub Releases](https://github.com/aozame-io/soroe/releases).
 
-## After 0.1.0-alpha.4
+## 0.1.0-alpha.5
 
-Not on npm yet:
+Added since 0.1.0-alpha.4:
 
 - [A page with the stories a pull request changed](./sharing/compare.md#the-stories-that-changed), in the built catalog,
   with `soroe build --review <ref>`
-
 - A device in the viewport menu keeps its size. Choose **Custom size** to [change it](./essentials/viewport.md#any-size)
 - [Components in the visitor's language](./configure/features-and-behavior.md#language) on a first visit, with
   `componentLocale: 'browser'`
 - A [toolbar](./get-started/browse-stories.md#toolbar) that never scrolls sideways: tools that do not fit are behind
   one button, a light and dark theme is switched with one press, and docs pages have the same toolbar as stories
-- [Baseline checks](./writing-tests/baseline.md): a panel that lists the HTML and CSS features that browsers
-  do not support widely yet
-- Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`
+- Addons can [add their own data to a build](./addons/writing-presets.md#adding-manifests) with `experimental_manifests`,
+  and [story files of their own](./addons/writing-presets.md) with `stories`
+- Addons can [show a story in a frame of its own](./addons/addons-api.md), stopped at any interaction, with `storyFrame()` and
+  `walkPlay()`
 - A search that shows thousands of stories, and a sidebar with all of them open, appear at once
 - Soroe UI's [`Tree`](./ui/components/data.md) takes rows of your own and thousands of items
 - `soroe test` runs the [play function](./writing-stories/play-function.md) to its end when the story renders again
@@ -46,10 +47,21 @@ Not on npm yet:
   [dark mode](./addons/bundled/dark-mode.md)
 - [Your own look for Soroe UI](./ui/theming.md#your-own-colors): colors, corners, sizes and fonts as `tokens` of `UiProvider`,
   and a `size` and an `accent` for [one component](./ui/theming.md#change-one-component)
-- Soroe UI has [the page around an app](./ui/components/layout.md#the-page-around-an-app), [toasts from anywhere](./ui/components/feedback.md#a-message-that-goes-away),
-  links that [go through your router](./ui/components/navigation.md), a `busy` button, and a `name` for every control in a form
 - [Stories that wait](./writing-tests/interaction-testing.md#choose-when-interactions-run) for you to run their
   interactions, with a switch in the Interactions panel
+- Stories switch faster, and `soroe test` takes less time on machines with two CPU cores
+
+Fixed:
+
+- Components with a Japanese title no longer lose their props and stories in [manifests](./ai/manifests.md) and in the
+  [MCP server](./ai/mcp.md)
+- The [props table](./writing-docs/autodocs.md) reads props whose type parameters have defaults
+- [MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) mocks answer after every reload. Some requests reached the real network before
+- The [themes menu](./essentials/themes.md) is on docs pages too, and the
+  [pseudo-states](./addons/bundled/pseudo-states.md) menu stays open while you choose
+
+Two addons are in the source, but not on npm yet: [Baseline checks](./writing-tests/baseline.md) and
+[screen flows](./writing-docs/screen-flows.md).
 
 ## 0.1.0-alpha.4
 

@@ -1,10 +1,10 @@
 # 更新内容
 
-这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本，这是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
+这些页面描述的是当前源代码，可能比 npm 上的版本更新。标有“0.0.2 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.1 及更高版本；标有“0.1.0-alpha.1 之后新增”的章节需要 0.0.3，或 0.1.0-alpha.2 及更高版本；标有“0.0.3 之后新增”或“0.1.0-alpha.3 之后新增”的章节需要 0.1.0-alpha.4 或更高版本；标有“0.1.0-alpha.4 之后新增”的章节需要 0.1.0-alpha.5 或更高版本。这些都是用 `@alpha` 安装的预发布版本。普通安装得到的是 0.0.3：
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
 ```
 
 要查看你使用的版本以及 npm 上的版本：
@@ -17,17 +17,16 @@ npm view @soroe/soroe dist-tags
 要阅读某个已发布版本的文档，请打开对应的标签：[0.0.3 的文档](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)。各版本的发布说明见
 [GitHub Releases](https://github.com/aozame-io/soroe/releases)。
 
-## 0.1.0-alpha.4 之后 {#after-010-alpha4}
+## 0.1.0-alpha.5 {#010-alpha5}
 
-尚未发布到 npm：
+自 0.1.0-alpha.4 以来的新增内容：
 
 - [列出 pull request 更改的故事的页面](./sharing/compare.md#the-stories-that-changed)：用 `soroe build --review <ref>` 加到构建好的目录中
-
 - 在视口菜单中选择设备后，其尺寸固定不变。选择**自定义尺寸**即可[更改](./essentials/viewport.md#any-size)
 - 通过 `componentLocale: 'browser'`，在首次访问时[以访问者的语言显示组件](./configure/features-and-behavior.md#language)
 - 不再横向滚动的[工具栏](./get-started/browse-stories.md#toolbar)：放不下的工具收进一个按钮，浅色和深色主题按一下即可切换，文档页也有与故事相同的工具栏
-- [Baseline 检查](./writing-tests/baseline.md)：在面板中列出浏览器尚未广泛支持的 HTML 和 CSS 功能
-- 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)
+- 插件可以用 `experimental_manifests` [向构建中添加自己的数据](./addons/writing-presets.md#adding-manifests)，也可以用 `stories` 添加[自己的故事文件](./addons/writing-presets.md)
+- 插件可以用 `storyFrame()` 和 `walkPlay()` [在单独的框架中显示故事](./addons/addons-api.md)，并停在任意一步交互
 - 搜索出几千个故事，或侧边栏全部展开时，也能立即显示
 - Soroe UI 的 [`Tree`](./ui/components/data.md) 可以自行绘制行的内容，也能显示几千个项目
 - 即使故事中途重新渲染（例如用 `useArgs` 更改自己的 args），`soroe test` 也会把 [play 函数](./writing-stories/play-function.md)执行到底。以前其余部分会被跳过，而测试仍算通过
@@ -36,8 +35,17 @@ npm view @soroe/soroe dist-tags
 - 背景工具中的灰色改名为“浅灰色”和“深灰色”，不再容易与[深色模式](./addons/bundled/dark-mode.md)混淆
 - [自定义 Soroe UI 的外观](./ui/theming.md#your-own-colors)：用 `UiProvider` 的 `tokens` 设置颜色、圆角、大小和字体，
   用 `size` 和 `accent` 修改[单个组件](./ui/theming.md#change-one-component)
-- Soroe UI 新增了[应用的框架](./ui/components/layout.md#the-page-around-an-app)、[可从任何地方调用的轻提示](./ui/components/feedback.md#a-message-that-goes-away)、[通过路由切换页面的链接](./ui/components/navigation.md)和等待中的按钮（`busy`），所有表单控件都可以设置 `name`
 - [让故事等待](./writing-tests/interaction-testing.md#choose-when-interactions-run)你来运行交互：用交互面板中的开关设置
+- 切换故事更快；在双核 CPU 的机器上，`soroe test` 用时更短
+
+修复：
+
+- 标题为日文的组件，其 props 和故事不再从[清单](./ai/manifests.md)和 [MCP 服务器](./ai/mcp.md)中缺失
+- [属性表](./writing-docs/autodocs.md)现在能读取类型参数带默认值的 props
+- 重新加载目录后，[MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) 的模拟始终生效。以前部分请求会发到真实网络
+- 文档页上也有[主题](./essentials/themes.md)菜单；在[伪类状态](./addons/bundled/pseudo-states.md)菜单中选择时，菜单不再关闭
+
+有两个插件已在源代码中，但尚未发布到 npm：[Baseline 检查](./writing-tests/baseline.md)和[页面流程图](./writing-docs/screen-flows.md)。
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -158,4 +166,4 @@ npm view @soroe/soroe dist-tags
 - 标签徽章的[工具提示和 MDX 块](./addons/bundled/tag-badges.md#tooltips)
 - [在开发服务器中运行的插件代码](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 03b13fedf4a0 -->
+<!-- translated from: df14e17df1cf -->

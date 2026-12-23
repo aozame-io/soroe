@@ -3,11 +3,12 @@
 このドキュメントは現在のソースを説明しているので、npm のバージョンより進んでいることがあります。「0.0.2 より後に追加」と
 書いてある節には 0.0.3 か 0.1.0-alpha.1 以降が、「0.1.0-alpha.1 より後に追加」と書いてある節には 0.0.3 か
 0.1.0-alpha.2 以降が必要です。「0.0.3 より後に追加」と
-「0.1.0-alpha.3 より後に追加」の節には、`@alpha` で入れるプレリリースの 0.1.0-alpha.4 以降が必要です。普通に入れると 0.0.3 になります。
+「0.1.0-alpha.3 より後に追加」の節には 0.1.0-alpha.4 以降が、
+「0.1.0-alpha.4 より後に追加」の節には 0.1.0-alpha.5 以降が必要です。どちらも `@alpha` で入れるプレリリースです。普通に入れると 0.0.3 になります。
 
 ```sh
 bun add -d @soroe/soroe         # 0.0.3
-bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.4
+bun add -d @soroe/soroe@alpha   # 0.1.0-alpha.5
 ```
 
 使っているバージョンと、npm にあるバージョンは次のコマンドで確かめられます。
@@ -20,9 +21,9 @@ npm view @soroe/soroe dist-tags
 リリース済みのバージョンのドキュメントはそのタグで読めます（[0.0.3 のドキュメント](https://github.com/aozame-io/soroe/tree/v0.0.3/docs)）。
 各リリースの内容は [GitHub Releases](https://github.com/aozame-io/soroe/releases) にあります。
 
-## 0.1.0-alpha.4 より後 {#after-010-alpha4}
+## 0.1.0-alpha.5 {#010-alpha5}
 
-次の変更は、まだ npm にはありません。
+0.1.0-alpha.4 から次のものが増えました。
 
 - [プルリクエストで変わったストーリーを並べたページ](./sharing/compare.md#the-stories-that-changed)。`soroe build --review <ref>` で、
   ビルドしたカタログに付きます
@@ -31,9 +32,9 @@ npm view @soroe/soroe dist-tags
   `componentLocale: 'browser'` で合わせます
 - 横にスクロールしない[ツールバー](./get-started/browse-stories.md#toolbar)。入りきらないツールは 1 つのボタンの中に入り、
   ライトとダークは 1 回押すだけで切り替わります。ドキュメントのページにも、ストーリーと同じツールバーが出ます
-- [Baseline の確認](./writing-tests/baseline.md)。まだ多くのブラウザーでは使えない HTML と CSS の機能を、
-  パネルに並べます
-- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せます](./addons/writing-presets.md#adding-manifests)
+- アドオンが `experimental_manifests` で、[ビルドに自分のデータを足せます](./addons/writing-presets.md#adding-manifests)。
+  `stories` では、[自分のストーリーファイル](./addons/writing-presets.md)を足せます
+- アドオンが `storyFrame()` と `walkPlay()` で、[ストーリーを別の枠に表示し](./addons/addons-api.md)、好きなインタラクションで止められます
 - 何千ものストーリーが出る検索や、全部開いたサイドバーも、待たずに表示されます
 - Soroe UI の [`Tree`](./ui/components/data.md) で、行の中身を自分で描けて、何千もの項目も出せます
 - ストーリーが途中で描き直されても（`useArgs` で自分の args を変えたときなど）、`soroe test` は [play 関数](./writing-stories/play-function.md)を
@@ -44,10 +45,19 @@ npm view @soroe/soroe dist-tags
 - 背景ツールの灰色の名前が「明るい灰色」「濃い灰色」になり、[ダークモード](./addons/bundled/dark-mode.md)と見分けやすくなりました
 - [Soroe UI の見た目を自分のものにする](./ui/theming.md#your-own-colors)。色・角の丸み・大きさ・書体を `UiProvider` の `tokens` で渡し、
   [部品 1 つだけ](./ui/theming.md#change-one-component)なら `size` と `accent` で変えます
-- Soroe UI に、[アプリの枠](./ui/components/layout.md#the-page-around-an-app)、[どこからでも出せるトースト](./ui/components/feedback.md#a-message-that-goes-away)、
-  [ルーターで移動するリンク](./ui/components/navigation.md)、待っている間のボタン（`busy`）が増えました。フォームの部品にはどれも `name` を付けられます
 - [インタラクションを自動で動かさない設定](./writing-tests/interaction-testing.md#choose-when-interactions-run)。
   インタラクションパネルのスイッチで切り替えます
+- ストーリーの切り替えが速くなり、CPU コアが 2 つのマシンでは `soroe test` にかかる時間も短くなりました
+
+次の不具合を直しました。
+
+- 日本語のタイトルを付けたコンポーネントで、props とストーリーが[マニフェスト](./ai/manifests.md)と [MCP サーバー](./ai/mcp.md)から抜けていた
+- 型引数に既定値がある props が、[props の表](./writing-docs/autodocs.md)に出なかった
+- カタログを読み込み直すと、[MSW](./writing-stories/mocking-data-and-modules/mocking-network-requests.md) のモックが使われず、本物の通信が起きることがあった
+- [テーマ](./essentials/themes.md)のメニューがドキュメントのページに無かった
+- [擬似クラス](./addons/bundled/pseudo-states.md)のメニューが、1 つ選ぶたびに閉じていた
+
+[Baseline の確認](./writing-tests/baseline.md)と[画面遷移図](./writing-docs/screen-flows.md)のアドオンは、ソースにはありますが、まだ npm にはありません。
 
 ## 0.1.0-alpha.4 {#010-alpha4}
 
@@ -179,4 +189,4 @@ npm view @soroe/soroe dist-tags
 - タグバッジの[ツールチップと MDX ブロック](./addons/bundled/tag-badges.md#tooltips)
 - [開発サーバーで動くアドオンのコード](./addons/writing-presets.md#running-in-the-dev-server)
 
-<!-- translated from: 03b13fedf4a0 -->
+<!-- translated from: df14e17df1cf -->
