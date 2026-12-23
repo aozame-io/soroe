@@ -171,9 +171,10 @@ jobs:
       - run: mise run test:apps
       # 本物の Nuxt 4 / 3 を入れたプロジェクト（nuxt.config・レイヤー・モジュール・自動インポート）
       - run: mise run test:nuxt
-      # 本物の Next.js / SvelteKit を入れた、実プロジェクトらしい設定のプロジェクト（next.config・MDX・i18n・preprocess・Tailwind など）
+      # 本物の Next.js / SvelteKit / Astro を入れた、実プロジェクトらしい設定のプロジェクト（next.config・MDX・i18n・preprocess・Tailwind・島など）
       - run: mise run test:next
       - run: mise run test:kit
+      - run: mise run test:astro
       # 本物の Vite 8 / 6 / 5 と Vitest を入れたプロジェクト（vite.config の別名・プラグイン・env・CSS）
       - run: mise run test:vite
       # Storybook の MCP ライブラリ（npm から入れる）で、例のマニフェストが読めるか、`soroe tools docs` の出力がそれと同じか
