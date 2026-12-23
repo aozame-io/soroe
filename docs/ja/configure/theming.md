@@ -38,6 +38,39 @@ addons.setConfig({
 `@soroe/soroe/theming` の `themes.light` と `themes.dark` は完全な 2 つの基本テーマです。`themes.normal`（既定）は OS の設定に
 従います。
 
+## 大きさ {#sizes}
+
+テーマではカタログの画面の大きさもピクセルで決められます。書かなかった項目は既定のままです。
+
+```ts file=.soroe/manager.ts project=sizes
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    fontSize: 16,
+    spacing: 5,
+    controlHeight: 36,
+    smallBorderRadius: 8,
+    pillBorderRadius: 8,
+  }),
+});
+```
+
+| 変数                | 既定 | 使われる所                                                                                       |
+| ------------------- | ---- | ------------------------------------------------------------------------------------------------ |
+| `fontSize`          | 14   | ふつうの文字。小さい文字と大きい文字は、これとの比を保って変わります                             |
+| `spacing`           | 4    | すき間と余白の単位。どのすき間も、この値の何倍かになっています                                   |
+| `controlHeight`     | 28   | ボタンと入力欄の高さ。書かないと `fontSize` に合わせて、文字 1 ピクセルにつき 2 ピクセル伸びます |
+| `smallBorderRadius` | 4    | 小さいものの角。メニューの行、タグ、コードなど                                                   |
+| `pillBorderRadius`  | 999  | ピル形のもの、スイッチ、バッジの角。`0` にすると四角になります                                   |
+
+スマートフォンとタブレットでは、テーマが無いときと同じく、ボタンと入力欄が 8 ピクセル高くなります。この 5 つが効くのはカタログの画面だけで、
+ドキュメントページとストーリーの大きさは変わりません。
+
+**Storybook との違い**: Storybook のテーマには、大きさの変数がありません。この 5 つは Soroe だけのものです。
+
 ## フォント {#fonts}
 
 カタログの UI には英字用に Geist と Geist Mono が付いています。名前は `"Soroe Sans"` と `"Soroe Mono"` です。日本語や
@@ -98,9 +131,10 @@ body {
 
 ## ドキュメントページ {#docs-pages}
 
-ドキュメントページは、カタログの画面と同じくライトかダークになります。ただし、ストーリーを表示する枠の背景はライトのままです。ダークモードの無い
+ドキュメントページは、カタログの画面と同じくライトかダークになります。カタログに渡した 1 つの `theme` の色は、Storybook と同じくドキュメントページには付きません。
+[ライトとダークの両方のテーマ](#a-light-and-a-dark-theme)を渡したときは、その色になります。ただし、ストーリーを表示する枠の背景はライトのままです。ダークモードの無い
 コンポーネントでは、背景をダークにすると黒い文字が読めなくなるからです。コンポーネントの[テーマ](../essentials/themes.md)で `dark` という名前のものを選ぶと、枠の背景もダークになります。
-カタログの画面と関係なくページのテーマを決めるには、`parameters.docs.theme` に渡します。
+カタログの画面と関係なくページのテーマを決めるには、`parameters.docs.theme` に渡します。カタログに渡した 1 つのテーマをページにも使うときは、同じテーマをここに渡します。
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -117,13 +151,30 @@ export default preview;
 
 ## ライトとダークの両方のテーマ {#a-light-and-a-dark-theme}
 
-テーマの `base` は 1 つなので、カタログは最初にそちらの配色で開きます。ユーザーが設定ページでもう一方を選ぶと、テーマのブランドとフォントは残り、
-色はその配色の土台のテーマに替わります。両方の色を決めるには、`theme` を指定せずに、2 つのテーマを[ダークモードアドオン](../addons/bundled/dark-mode.md)の
-`parameters.darkMode.light` と `parameters.darkMode.dark` に渡します。ツールバーのボタンで 2 つを切り替えられます。
+テーマの `base` は 1 つなので、カタログは最初にそちらの配色で開きます。ユーザーが設定ページでもう一方を選ぶと、テーマのブランド、フォント、角の丸み、大きさは残り、
+色はその配色の土台のテーマに替わります。両方の色を決めるには、配色ごとにテーマを 1 つずつ渡します。
+
+```ts file=.soroe/manager.ts project=pair
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: {
+    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+  },
+});
+```
+
+カタログはユーザーが選んだ配色のテーマを使います。選んでいなければ OS の設定に合うほうを使い、ドキュメントページもそのテーマの色、角の丸み、フォントになります。
+[ダークモードアドオン](../addons/bundled/dark-mode.md)を使うときは、ここではなくアドオンの `parameters.darkMode.light` と
+`parameters.darkMode.dark` に 2 つのテーマを渡します。ツールバーのボタンで 2 つを切り替えられます。
+
+**Storybook との違い**: Storybook の `theme` に渡せるテーマは 1 つです。
 
 ## 例 {#examples}
 
 [10 個のカタログ](../examples.md#themes-for-the-catalog-ui)で、同じストーリーを別々のテーマで見られます。すべての変数、ロゴ、ファビコン、
-ウェブフォント、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
+ウェブフォント、大きさ、ドキュメントページ、ライトとダークの組まで変えています。ソースは [`examples/themes`](../../../examples/themes) にあります。
 
-<!-- translated from: b16821649b05 -->
+<!-- translated from: 2673b9e8f6ad -->

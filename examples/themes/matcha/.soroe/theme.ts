@@ -29,4 +29,7 @@ export const theme = create({
   inputBorder: '#75856a',
   inputTextColor: '#26331c',
   inputBorderRadius: 12,
+  // Sizes: the small corners are round too, and controls are taller
+  smallBorderRadius: 10,
+  controlHeight: 32,
 });

@@ -39,6 +39,39 @@ pass. The variable names are Storybook's:
 `themes.light` and `themes.dark` from `@soroe/soroe/theming` are the two complete base themes, and
 `themes.normal` follows the operating system (the default).
 
+## Sizes
+
+A theme can also set the sizes of the catalog UI, in pixels. Leave one out to keep its default:
+
+```ts file=.soroe/manager.ts project=sizes
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: create({
+    base: 'light',
+    fontSize: 16,
+    spacing: 5,
+    controlHeight: 36,
+    smallBorderRadius: 8,
+    pillBorderRadius: 8,
+  }),
+});
+```
+
+| Variable            | Default | Used for                                                                              |
+| ------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `fontSize`          | 14      | Normal text. Smaller and larger text keep their ratio to it                           |
+| `spacing`           | 4       | The step that every gap and padding is a multiple of                                  |
+| `controlHeight`     | 28      | Buttons and fields. Unset, they grow with `fontSize`: 2 pixels for each pixel of text |
+| `smallBorderRadius` | 4       | Corners of small things: rows of menus, tags, code                                    |
+| `pillBorderRadius`  | 999     | Corners of pills, switches and badges. `0` makes them square                          |
+
+On phones and tablets, buttons and fields stay 8 pixels taller, as without a theme. The sizes are for the catalog
+UI: docs pages keep their own, and so do your stories.
+
+Differs from Storybook: its theme has no variables for sizes. These five are Soroe's own.
+
 ## Fonts
 
 The catalog UI comes with Geist and Geist Mono for Latin text, named `"Soroe Sans"` and `"Soroe Mono"`.
@@ -101,9 +134,11 @@ the size of the package (about 5 MB for Noto Sans JP). Chinese works the same wa
 
 ## Docs pages
 
-Docs pages are light or dark as the catalog is. The box behind each story stays light, unless the
+Docs pages are light or dark as the catalog is. A single `theme` of the catalog does not color them, as in Storybook;
+[a light and a dark theme](#a-light-and-a-dark-theme) do. The box behind each story stays light, unless the
 [theme](../essentials/themes.md) picked for the components is called `dark`: components without a dark mode would have
-black text on it. To give the pages a theme of their own, whatever the catalog uses, set `parameters.docs.theme`:
+black text on it. To give the pages a theme of their own, whatever the catalog uses, set `parameters.docs.theme`. That
+is also how they get the colors of a single catalog theme: pass the same one.
 
 ```tsx file=.soroe/preview.tsx
 import type { Preview } from '@soroe/soroe';
@@ -122,12 +157,29 @@ To switch the theme of your components rather than of the catalog, see
 ## A light and a dark theme
 
 A theme has one `base`, so the catalog starts in that scheme. When a user picks the other one on the settings page, the
-theme's brand and fonts stay and its colors give way to the base theme of that scheme. To give colors for both, leave
-`theme` unset and pass the two themes to the [dark-mode addon](../addons/bundled/dark-mode.md) as
+theme's brand, fonts, corner radii and sizes stay, and its colors give way to the base theme of that scheme. To give
+colors for both, pass one theme for each:
+
+```ts file=.soroe/manager.ts project=pair
+import { addons } from '@soroe/soroe/manager';
+import { create } from '@soroe/soroe/theming';
+
+addons.setConfig({
+  theme: {
+    light: create({ base: 'light', brandTitle: 'Acme UI', colorSecondary: '#3d4fd6' }),
+    dark: create({ base: 'dark', brandTitle: 'Acme UI', colorSecondary: '#9aa5ff' }),
+  },
+});
+```
+
+The catalog shows the one for the scheme the user picked, else for the operating system's setting, and docs pages
+follow with its colors, corner radii and fonts. With the [dark-mode addon](../addons/bundled/dark-mode.md), pass the two themes to it instead, as
 `parameters.darkMode.light` and `parameters.darkMode.dark`: its toolbar button switches between them.
+
+Differs from Storybook: there, `theme` is one theme.
 
 ## Examples
 
 [Ten catalogs](../examples.md#themes-for-the-catalog-ui) show the same stories with a theme each: all the variables, a
-logo, a favicon, web fonts, the docs pages, and a light and dark pair. Their source is in
+logo, a favicon, web fonts, sizes, the docs pages, and a light and dark pair. Their source is in
 [`examples/themes`](../../examples/themes).

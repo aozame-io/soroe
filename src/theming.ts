@@ -47,7 +47,24 @@ export type ThemeVars = {
   brandImage?: string | undefined;
   brandTarget?: string | undefined;
   gridCellSize?: number | undefined;
+  /**
+   * Sizes of the catalog UI, in px. Soroe's own (Storybook's theme has none); unset keeps the default.
+   * `fontSize` is the normal text (14): smaller and larger text keep their ratio to it, and controls
+   * grow with it unless `controlHeight` is set.
+   */
+  fontSize?: number | undefined;
+  /** The step all gaps and paddings are multiples of (4). */
+  spacing?: number | undefined;
+  /** Height of a button or field (28). The smaller and larger ones keep their distance to it. */
+  controlHeight?: number | undefined;
+  /** Corners of small things: rows of menus, tags, code (4). */
+  smallBorderRadius?: number | undefined;
+  /** Corners of pills, switches and badges (999: fully round). */
+  pillBorderRadius?: number | undefined;
 };
+
+/** One theme for each mode: the catalog UI shows the one of the user's choice, else of the OS. */
+export type ThemePair = { light: ThemeVars; dark: ThemeVars };
 
 const FONT_BASE =
   "'Soroe Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', meiryo, system-ui, sans-serif";
@@ -133,7 +150,19 @@ export function create(
   return { ...themes[vars.base], ...rest, ...vars };
 }
 
-const NUMBER_KEYS = new Set(['appBorderRadius', 'inputBorderRadius', 'gridCellSize']);
+const SIZE_KEYS = [
+  'fontSize',
+  'spacing',
+  'controlHeight',
+  'smallBorderRadius',
+  'pillBorderRadius',
+] as const;
+const NUMBER_KEYS = new Set<string>([
+  'appBorderRadius',
+  'inputBorderRadius',
+  'gridCellSize',
+  ...SIZE_KEYS,
+]);
 const STRING_KEYS = new Set([
   ...Object.keys(light).filter((k) => !NUMBER_KEYS.has(k)),
   'brandTitle',
@@ -149,10 +178,46 @@ export function toTheme(value: unknown): ThemeVars | undefined {
     Object.entries(value).filter(
       ([k, v]) =>
         (STRING_KEYS.has(k) && typeof v === 'string') ||
-        (NUMBER_KEYS.has(k) && typeof v === 'number'),
+        (NUMBER_KEYS.has(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0),
     ),
   );
   return create({ ...picked, base: value['base'] });
+}
+
+/** Narrows an untrusted value to a pair of themes; each is made light or dark as its place says. */
+export function toThemePair(value: unknown): ThemePair | undefined {
+  if (!isRecord(value) || 'base' in value) return undefined;
+  const { light: l, dark: d } = value;
+  if (!isRecord(l) || !isRecord(d)) return undefined;
+  const pair = { light: toTheme({ ...l, base: 'light' }), dark: toTheme({ ...d, base: 'dark' }) };
+  return pair.light === undefined || pair.dark === undefined
+    ? undefined
+    : { light: pair.light, dark: pair.dark };
+}
+
+const COLOR_KEYS = Object.keys(light).filter(
+  (k) => k !== 'base' && k !== 'fontBase' && k !== 'fontCode' && !NUMBER_KEYS.has(k),
+);
+
+/**
+ * A theme in the mode it was not made for: the colors of that mode's base theme, and everything else
+ * (brand, fonts, radii, sizes) as it was.
+ */
+export function inMode(theme: ThemeVars, mode: ColorMode): ThemeVars {
+  if (theme.base === mode) return theme;
+  const base: Record<string, unknown> = themes[mode];
+  const colors = Object.fromEntries(COLOR_KEYS.map((k) => [k, base[k]]));
+  return { ...theme, ...colors, base: mode };
+}
+
+/** Whether a theme draws the UI as its base theme does (brand aside). */
+export function isPlain(theme: ThemeVars): boolean {
+  const a = { ...themeToCssVars(theme), ...themeSizeVars(theme) };
+  const b = themeToCssVars(themes[theme.base]);
+  return (
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.entries(a).every(([k, v]) => b[k] === v)
+  );
 }
 
 const px = (n: number): string => `${n}px`;
@@ -187,4 +252,41 @@ export function themeToCssVars(t: ThemeVars): Record<string, string> {
     '--soroe-input-text': t.inputTextColor,
     '--soroe-radius-input': px(t.inputBorderRadius),
   };
+}
+
+const TEXT = { s: 12, m: 14, l: 16, xl: 20, '2xl': 32 };
+const SPACE = { '2xs': 0.5, xs: 1, s: 1.5, m: 2, l: 3, xl: 4, '2xl': 6, '3xl': 8 };
+const CONTROL = { s: -4, m: 0, l: 4, xl: 12 };
+const CONTROL_M = 28;
+/** What packages/ui/src/tokens/touch.css adds where the finger is the pointer. */
+const TOUCH = 8;
+
+const round = (n: number): number => Math.round(n * 10) / 10;
+
+/**
+ * CSS custom properties for the sizes a theme sets (`fontSize`, `spacing`, `controlHeight`,
+ * `smallBorderRadius`, `pillBorderRadius`); nothing for those it leaves alone. They are for the catalog
+ * UI: on a docs page they would reach into the stories. `touch`: controls keep the extra height
+ * they have on phones and tablets.
+ */
+export function themeSizeVars(t: ThemeVars, touch = false): Record<string, string> {
+  const vars: Record<string, string> = {};
+  if (t.fontSize !== undefined)
+    for (const [name, size] of Object.entries(TEXT))
+      vars[`--soroe-text-${name}`] = px(Math.round((t.fontSize * size) / TEXT.m));
+  if (t.spacing !== undefined)
+    for (const [name, steps] of Object.entries(SPACE))
+      vars[`--soroe-space-${name}`] = px(round(t.spacing * steps));
+  // Larger text needs taller controls: two px for each px of text
+  const control =
+    t.controlHeight ??
+    (t.fontSize === undefined ? undefined : CONTROL_M + 2 * (t.fontSize - TEXT.m));
+  if (control !== undefined)
+    for (const [name, more] of Object.entries(CONTROL))
+      vars[`--soroe-control-${name}`] = px(
+        Math.max(16, round(control + more + (touch ? TOUCH : 0))),
+      );
+  if (t.smallBorderRadius !== undefined) vars['--soroe-radius-s'] = px(t.smallBorderRadius);
+  if (t.pillBorderRadius !== undefined) vars['--soroe-radius-full'] = px(t.pillBorderRadius);
+  return vars;
 }

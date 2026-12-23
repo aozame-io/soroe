@@ -28,4 +28,8 @@ export const theme = create({
   inputBorder: '#7c84ee',
   inputTextColor: '#f4f4ff',
   inputBorderRadius: 0,
+  // Sizes: a pixel typeface needs larger text, and every corner is square
+  fontSize: 16,
+  smallBorderRadius: 0,
+  pillBorderRadius: 0,
 });

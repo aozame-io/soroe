@@ -5,7 +5,16 @@ import { join } from 'node:path';
 
 import { buildStatic } from '../../src/build/static';
 import { loadConfig } from '../../src/config/config';
-import { create, themes, themeToCssVars, toTheme } from '../../src/theming';
+import {
+  create,
+  inMode,
+  isPlain,
+  themes,
+  themeSizeVars,
+  themeToCssVars,
+  toTheme,
+  toThemePair,
+} from '../../src/theming';
 
 const tmp = join(tmpdir(), `soroe-theming-${process.pid}`);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
@@ -38,6 +47,112 @@ describe('theming', () => {
     expect(vars['--soroe-radius-m']).toBe('10px');
     expect(vars['--soroe-bar-bg']).toBe('#eee');
     expect(vars['--soroe-accent']).toBe(themes.light.colorSecondary);
+  });
+});
+
+describe('sizes of a theme', () => {
+  test('a theme that sets none leaves every size to the stylesheet', () => {
+    expect(themeSizeVars(themes.light)).toEqual({});
+    expect(themeSizeVars(create({ base: 'dark', appBg: '#000' }))).toEqual({});
+  });
+
+  test('the defaults written out are the sizes of the stylesheet', async () => {
+    const css = await Bun.file('packages/ui/src/tokens/purpose.css').text();
+    const inCss = (name: string): string | undefined =>
+      new RegExp(`${name}: ([^;]+);`, 'u').exec(css)?.[1];
+    const vars = themeSizeVars(
+      create({
+        base: 'light',
+        fontSize: 14,
+        spacing: 4,
+        controlHeight: 28,
+        smallBorderRadius: 4,
+        pillBorderRadius: 999,
+      }),
+    );
+    expect(Object.keys(vars)).toHaveLength(19);
+    for (const [name, value] of Object.entries(vars))
+      expect(`${name}: ${value}`).toBe(`${name}: ${inCss(name) ?? 'not in the stylesheet'}`);
+  });
+
+  test('text keeps its ratios, and controls grow with it', () => {
+    const vars = themeSizeVars(create({ base: 'light', fontSize: 16 }));
+    expect(vars['--soroe-text-s']).toBe('14px');
+    expect(vars['--soroe-text-m']).toBe('16px');
+    expect(vars['--soroe-text-l']).toBe('18px');
+    expect(vars['--soroe-control-m']).toBe('32px');
+    expect(vars['--soroe-space-m']).toBeUndefined();
+  });
+
+  test('a control height of its own wins, and gaps are multiples of the step', () => {
+    const vars = themeSizeVars(
+      create({ base: 'light', fontSize: 16, controlHeight: 40, spacing: 5 }),
+    );
+    expect(vars['--soroe-control-s']).toBe('36px');
+    expect(vars['--soroe-control-m']).toBe('40px');
+    expect(vars['--soroe-control-xl']).toBe('52px');
+    expect(vars['--soroe-space-2xs']).toBe('2.5px');
+    expect(vars['--soroe-space-xl']).toBe('20px');
+  });
+
+  test('where the finger is the pointer, controls keep their extra height', async () => {
+    const touch = await Bun.file('packages/ui/src/tokens/touch.css').text();
+    const vars = themeSizeVars(create({ base: 'light', controlHeight: 28 }), true);
+    for (const [name, value] of Object.entries(vars)) expect(touch).toContain(`${name}: ${value};`);
+  });
+
+  test('corners: square small ones and square pills', () => {
+    const vars = themeSizeVars(create({ base: 'dark', smallBorderRadius: 0, pillBorderRadius: 0 }));
+    expect(vars).toEqual({ '--soroe-radius-s': '0px', '--soroe-radius-full': '0px' });
+  });
+
+  test('toTheme keeps sizes that are numbers, and drops negative ones', () => {
+    const t = toTheme({ base: 'light', fontSize: 16, spacing: '5', controlHeight: -1 });
+    expect([t?.fontSize, t?.spacing, t?.controlHeight]).toEqual([16, undefined, undefined]);
+  });
+});
+
+describe('a theme in the other mode', () => {
+  const acme = create({
+    base: 'light',
+    appBg: '#fedcba',
+    brandTitle: 'Acme',
+    fontBase: 'Georgia',
+    fontCode: 'Courier',
+    appBorderRadius: 12,
+    fontSize: 16,
+    smallBorderRadius: 8,
+  });
+
+  test('gets the colors of that mode and keeps brand, fonts, radii and sizes', () => {
+    const dark = inMode(acme, 'dark');
+    expect(dark).toEqual({
+      ...themes.dark,
+      brandTitle: 'Acme',
+      fontBase: 'Georgia',
+      fontCode: 'Courier',
+      appBorderRadius: 12,
+      fontSize: 16,
+      smallBorderRadius: 8,
+    });
+    expect(inMode(acme, 'light')).toBe(acme);
+  });
+
+  test('a pair needs both themes, and each is of its place', () => {
+    expect(toThemePair(acme)).toBeUndefined();
+    expect(toThemePair({ light: acme })).toBeUndefined();
+    expect(toThemePair({ light: acme, dark: 'dark' })).toBeUndefined();
+    const pair = toThemePair({ light: acme, dark: { ...acme, appBg: '#012345' } });
+    expect(pair?.light).toEqual(acme);
+    expect([pair?.dark.base, pair?.dark.appBg]).toEqual(['dark', '#012345']);
+  });
+
+  test('plain: nothing of the UI differs from the base theme', () => {
+    expect(isPlain(themes.light)).toBe(true);
+    expect(isPlain(create({ base: 'dark', brandTitle: 'Acme' }))).toBe(true);
+    expect(isPlain(create({ base: 'dark', appBg: '#000' }))).toBe(false);
+    expect(isPlain(create({ base: 'light', fontBase: 'Georgia' }))).toBe(false);
+    expect(isPlain(create({ base: 'light', fontSize: 16 }))).toBe(false);
   });
 });
 

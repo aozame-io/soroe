@@ -18,7 +18,7 @@ export default defineConfig({
       to: '/fonts/nunito',
     },
   ],
-  managerHead: `${font}<link rel="icon" href="./favicon.svg" /><link rel="stylesheet" href="./manager.css" />`,
+  managerHead: `${font}<link rel="icon" href="./favicon.svg" />`,
   previewHead: font,
   storySort: { order: ['Welcome', 'Pages', 'Components'] },
 });

@@ -4,7 +4,7 @@
  * `theme.background.app`, …) and the styling functions (`styled`, `css`, …) without emotion.
  */
 import { getConfig } from '../client/manager/registry';
-import { themes, type ThemeVars } from '../theming';
+import { themes, type ThemeVars, toTheme, toThemePair } from '../theming';
 import { setDefaultTheme, type Theme } from './styled';
 
 export { create, themes, type ThemeVars } from '../theming';
@@ -123,7 +123,8 @@ export function ensure(input: ThemeVars | Theme | undefined): Theme {
 
 /** The theme of the catalog UI right now (`addons.setConfig({ theme })`, else the OS setting). */
 export function managerTheme(): Theme {
-  return convert(getConfig().theme ?? themes.normal);
+  const { theme } = getConfig();
+  return convert(toThemePair(theme)?.[themes.normal.base] ?? toTheme(theme) ?? themes.normal);
 }
 
 const light = convert(themes.light);
