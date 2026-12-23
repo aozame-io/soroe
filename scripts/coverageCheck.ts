@@ -45,10 +45,9 @@ async function typeOnly(path: string, code: string): Promise<boolean> {
 /**
  * Shipped code that `bun test` cannot count. bin/cli.js is the Node entry of the npm package: it only
  * finds bun and re-runs src/cli.ts, and runs under Node in tests/install.ts (`mise run test:install`).
- * bin/locateBun.js, which it shares with bin/vitest.js, joins the parts for a machine that has no Bun.
- * Their logic lives in bin/findBun.js, bin/fetchBun.js and bin/explainMissing.js, which are counted.
+ * Its logic lives in bin/locateBun.js and what that uses, which are counted.
  */
-const NOT_COUNTED = new Set(['bin/cli.js', 'bin/locateBun.js']);
+const NOT_COUNTED = new Set(['bin/cli.js']);
 
 async function sourceFiles(): Promise<string[]> {
   const scans = ['src/**/*.{ts,tsx}', 'bin/**/*.js', 'packages/*/src/**/*.js'].map((p) =>

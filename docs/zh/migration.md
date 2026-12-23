@@ -25,14 +25,14 @@ export default defineConfig({
 
 ## 2. 移动配置文件 {#2-move-the-config-files}
 
-| Storybook                      | Soroe                                                                                                                                                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.storybook/main.ts`           | `soroe.config.ts`（[选项](./api/main-config.md#compared-with-storybooks-maints)）                                                                                                                                                   |
-| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`，除导入外无需改动                                                                                                                                                                                            |
-| `.storybook/manager.ts`        | `.soroe/manager.ts`。只调用 `addons.setConfig` 的文件（包括使用 `storybook/theming` 的 `themes`）无需改动                                                                                                                           |
-| `.storybook/preview-head.html` | 配置中的 `previewHead`                                                                                                                                                                                                              |
-| `staticDirs: ['public']`       | `staticDirs: ['public']`（也可以不写：`public/` 会自动使用）                                                                                                                                                                        |
-| `viteFinal` / `webpackFinal`   | `bunfig.toml` 中的 Bun 插件（[配置](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` 请写成 tsconfig 的 `paths`：在 Bun 1.5 中，由插件解析的文件不会应用其所在文件夹的 tsconfig（例如 `experimentalDecorators`） |
+| Storybook                      | Soroe                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.storybook/main.ts`           | `soroe.config.ts`（[选项](./api/main-config.md#compared-with-storybooks-maints)）                                                                                                                                                                                                                                                        |
+| `.storybook/preview.ts(x)`     | `.soroe/preview.ts(x)`，除导入外无需改动                                                                                                                                                                                                                                                                                                 |
+| `.storybook/manager.ts`        | `.soroe/manager.ts`。只调用 `addons.setConfig` 的文件（包括使用 `storybook/theming` 的 `themes`）无需改动                                                                                                                                                                                                                                |
+| `.storybook/preview-head.html` | 配置中的 `previewHead`                                                                                                                                                                                                                                                                                                                   |
+| `staticDirs: ['public']`       | `staticDirs: ['public']`（也可以不写：`public/` 会自动使用）                                                                                                                                                                                                                                                                             |
+| `viteFinal` / `webpackFinal`   | `viteFinal`，并且也会读取 `vite.config.*`（[使用 Vite 的项目](./configure/vite.md)）。webpack 则使用 `bunfig.toml` 中的 Bun 插件（[配置](./configure/index.md#bundler-plugins-bunfigtoml)）。`resolve.alias` 请写成 tsconfig 的 `paths`：在 Bun 1.5 中，由插件解析的文件不会应用其所在文件夹的 tsconfig（例如 `experimentalDecorators`） |
 
 ## 3. 改写导入 {#3-rewrite-imports}
 
@@ -105,6 +105,6 @@ plugins = ["@soroe/soroe/storybook-compat"]
 安装了 React 时，这个插件还能让文档页使用你自己的 React 文档块、`useOf` 以及 `parameters.docs.page` / `container` /
 `components`（参见[文档块](./writing-docs/doc-blocks.md#your-own-blocks-in-react)）。
 
-`viteFinal` / `webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。
+`webpackFinal` 中的别名（`resolve.alias`）可以改成同一列表中的一个小型 Bun 插件，或 tsconfig.json 中的 `paths`。`viteFinal` 中的别名保持不变。
 
-<!-- translated from: e7f3df79f8f2 -->
+<!-- translated from: b963fae6bab7 -->

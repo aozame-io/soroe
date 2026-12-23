@@ -8,6 +8,8 @@ Svelte 5 のコンポーネント（runes）と `.svelte.ts` モジュールは�
 plugins = ["@soroe/soroe/plugins/svelte"]
 ```
 
+`vite.config.*` に `@sveltejs/vite-plugin-svelte` があるプロジェクトでは、この設定は不要です（[Vite を使うプロジェクト](../../configure/vite.md)）。
+
 ```ts file=soroe.config.ts
 import { defineConfig } from '@soroe/soroe';
 
@@ -176,4 +178,4 @@ export const BigSteps: Story = {
 デコレーターも `{ Component, props }` を返せます。そのコンポーネントはストーリーを `children` スニペットとして受け取り、
 `{@render children()}` で配置します。
 
-<!-- translated from: 0c03608a3e8c -->
+<!-- translated from: f373c32db525 -->

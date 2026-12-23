@@ -14,9 +14,10 @@ import { findBun, minBunVersion, platformPackages, systemProbe } from './findBun
 /**
  * 使う bun。用意できなければ、直し方を書いたエラーを投げる。
  *
+ * @param {typeof findBun} [find] 試験で差し替える
  * @returns {import('./findBun.js').Found}
  */
-export function locateBun() {
+export function locateBun(find = findBun) {
   const pkgUrl = new URL('../package.json', import.meta.url);
   /** @type {unknown} */
   const pkg = JSON.parse(readFileSync(pkgUrl, 'utf8'));
@@ -26,7 +27,7 @@ export function locateBun() {
     const res = spawnSync(command, args, { encoding: 'utf8', windowsHide: true });
     return { status: res.status, stdout: res.stdout };
   });
-  const located = findBun(probe, { from, minVersion });
+  const located = find(probe, { from, minVersion });
   if (located) return located;
   try {
     const io = systemFetchEnv((command, args, cwd) => {

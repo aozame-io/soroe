@@ -96,6 +96,7 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 - [スタイルと CSS](./configure/styling-and-css.md)
 - [画像・フォント・アセット](./configure/images-and-assets.md)
 - [環境変数](./configure/environment-variables.md)
+- [Vite を使うプロジェクト](./configure/vite.md)
 - [ストーリーのレイアウトと描画](./configure/story-layout.md)
 - [サイドバーと URL](./configure/sidebar-and-urls.md)
 - [機能と動作](./configure/features-and-behavior.md)
@@ -154,4 +155,4 @@ Component Story Format のファイルを読むので、Storybook 向けに書�
 書き方の決まりは `scripts/docsSnippets.ts` を見てください。`images/` の画面写真は、`mise run docs:screenshots` で
 例のカタログから撮っています。
 
-<!-- translated from: 7cd97be28bfb -->
+<!-- translated from: 43206fad060c -->
