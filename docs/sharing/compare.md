@@ -67,9 +67,55 @@ On the command line, repeat `--compare`, with the title before the address:
 bunx soroe build -o review --compare main=./main --compare v2.0=./v2.0
 ```
 
-Soroe does not build the catalogs from before: build each one from its tag or commit, as in
-[For a pull request](#for-a-pull-request). Each is a whole catalog, so the folder to upload grows by the
-size of one build for each point. A catalog is loaded only when someone chooses it.
+What stands before the first `=` is the title, unless it has a `/`, `:`, `?` or `#`. Start a relative
+address that has a `=` of its own with `./`.
+
+A catalog is loaded only when someone chooses it.
+
+### What changed since each point
+
+[The list of changed stories](#the-stories-that-changed) follows the choice too. Say which git ref each
+catalog was built from, with `ref` in the config or with one `--review` for each `--compare`, in the
+same order:
+
+```ts file=soroe.config.ts project=refs
+import { defineConfig } from '@soroe/soroe';
+
+export default defineConfig({
+  compare: [
+    { url: './main', title: 'main' },
+    { url: './v2.0', title: 'v2.0', ref: 'v2.0' },
+  ],
+});
+```
+
+`soroe build --review origin/main` then writes one list for each catalog that has a ref: the stories
+changed since `origin/main` for the first, and since `v2.0` for the second. The review page gets the same
+list of points as the comparison, the sidebar marks the stories of the chosen one, and a story opened
+from the page is compared with that point. For a catalog without a ref, the page says that it has no list.
+The lists are only written with `--review`, because they need the git history.
+
+### Building the catalogs from before
+
+Soroe does not build them: each needs the dependencies of its own commit. If each release already
+publishes its catalog, give `compare` those addresses and build nothing. Otherwise check out each ref
+into its own folder and build it there, after the build of the current branch (a build empties its
+output folder):
+
+```sh
+bunx soroe build -o review \
+  --compare main=./main --review origin/main \
+  --compare v2.0=./v2.0 --review v2.0
+for ref in origin/main v2.0; do
+  git worktree add "../at-${ref##*/}" "$ref"
+  (cd "../at-${ref##*/}" && bun install && bunx soroe build -o "$OLDPWD/review/${ref##*/}")
+done
+bunx soroe preview -o review
+```
+
+Each is a whole catalog, so the folder to upload grows by the size of one build for each point. A tag
+never changes: in CI, keep its catalog in a cache keyed by the commit, and only the current branch and
+`main` are built again.
 
 ## For a pull request
 

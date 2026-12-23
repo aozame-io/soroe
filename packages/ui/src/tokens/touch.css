@@ -1,6 +1,6 @@
 /*
- * Bigger controls where the finger is the pointer: phones and tablets. Soroe's own screens and docs pages
- * load it (src/client); it is not part of ../tokens.css, so a project that uses the library decides itself.
+ * Bigger controls where the finger is the pointer: phones and tablets. After ./purpose.css, whose sizes it
+ * replaces. An app that sets `tokens.controlHeight` on its `UiProvider` keeps that height on touch too.
  */
 @media (pointer: coarse) {
   :root {
@@ -9,4 +9,11 @@
     --soroe-control-l: 40px;
     --soroe-control-xl: 48px;
   }
+}
+
+/* The sides a phone covers when it lies on its side, where lines go from right to left */
+:root:dir(rtl),
+[dir="rtl"] {
+  --soroe-safe-start: env(safe-area-inset-right, 0px);
+  --soroe-safe-end: env(safe-area-inset-left, 0px);
 }

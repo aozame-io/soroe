@@ -27,12 +27,12 @@
     },
     "@soroe/ui": {
       "files": 869,
-      "unpackedKB": 2659,
-      "packedKB": 595
+      "unpackedKB": 2666,
+      "packedKB": 596
     }
   },
   "build": {
-    "modules": 141,
+    "modules": 142,
     "sourceKB": 663,
     "outputFiles": 55,
     "outputKB": 2595

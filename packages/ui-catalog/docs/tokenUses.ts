@@ -76,6 +76,11 @@ export const USES: { readonly ja: Uses; readonly zh: Uses } = {
     '--soroe-control-m': 'ボタン・入力欄・行の高さ',
     '--soroe-control-l': 'ツールバーのボタンの高さ',
     '--soroe-control-xl': '`size="l"` のボタンと入力欄の高さ',
+    '--soroe-safe-top':
+      'スマホが上の端で隠す幅（ノッチ）。ページのビューポートに `viewport-fit=cover` が無ければ 0',
+    '--soroe-safe-bottom': '下の端で隠す幅（ホームに戻るバー）',
+    '--soroe-safe-start': 'スマホを横にしたとき、行の始まる側で隠す幅',
+    '--soroe-safe-end': '行の終わる側で隠す幅',
     '--soroe-radius-s': 'ボタンと行',
     '--soroe-radius-m': '箱・メニュー・ダイアログ',
     '--soroe-radius-input': '入力欄',
@@ -159,6 +164,11 @@ export const USES: { readonly ja: Uses; readonly zh: Uses } = {
     '--soroe-control-m': '按钮、输入框和行的高度',
     '--soroe-control-l': '工具栏按钮的高度',
     '--soroe-control-xl': '`size="l"` 的按钮和输入框的高度',
+    '--soroe-safe-top':
+      '手机在上边遮住的宽度（刘海）。页面的 viewport 没有 `viewport-fit=cover` 时为 0',
+    '--soroe-safe-bottom': '下边遮住的宽度（返回主屏幕的横条）',
+    '--soroe-safe-start': '手机横放时，行开始一侧遮住的宽度',
+    '--soroe-safe-end': '行结束一侧遮住的宽度',
     '--soroe-radius-s': '按钮和行',
     '--soroe-radius-m': '方框、菜单、对话框',
     '--soroe-radius-input': '输入框',

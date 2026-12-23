@@ -18,6 +18,7 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [图表](./charts.md)
 - [语言和地区](./languages.md)
 - [无障碍](./accessibility.md)
+- [手机和平板](./phones.md)
 
 ## 组件
 
@@ -34,4 +35,4 @@ Soroe UI 是一套用于 React、Preact 和 hono/jsx 的组件，图标在 `@sor
 - [工具栏](./components/toolbars.md)
 - [播放](./components/playback.md)
 
-<!-- translated from: c6888eee1f70 -->
+<!-- translated from: 972da4697d30 -->
