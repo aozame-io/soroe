@@ -205,3 +205,78 @@ What it does not do:
 
 Without the `Frame` component, `connectFrame(iframe, options)` from `@soroe/ui/frame` is the same link for an `<iframe>` that is
 already on the page.
+
+## Putting things into the page inside
+
+`Frame` puts three things into the page inside: CSS (`css`), the theme (`theme`), and functions to run there (`scripts`).
+
+```tsx file=src/Receipt.tsx
+import { Frame, frameScript } from '@soroe/ui/react';
+
+const CSS = `
+  body { margin: 0; font: var(--soroe-text-m)/1.6 var(--soroe-font); color: var(--soroe-text); background: var(--soroe-surface); }
+  .found { background: var(--soroe-accent-soft); }
+`;
+
+/** Runs in the page inside: `document` is that page, and only the arguments come along. */
+function mark(word: string): void {
+  for (const cell of document.querySelectorAll('td'))
+    if (cell.textContent?.includes(word)) cell.classList.add('found');
+}
+
+export default function Receipt({ html, word }: { html: string; word: string }) {
+  return (
+    <Frame
+      title="Receipt"
+      html={html}
+      height={320}
+      sandbox={['allow-scripts']}
+      css={CSS}
+      theme
+      scripts={[frameScript(mark, word)]}
+    />
+  );
+}
+```
+
+- `css` is CSS for the page inside. It comes after the page's own CSS
+- `theme` gives the page light or dark (`color-scheme`) and every `--soroe-*` token with the value it has where the frame is. The
+  page uses them in its CSS, or in the `css` you give. When the theme changes, the page gets the new values
+- `scripts` are functions made by `frameScript(fn, ...args)`. You write the function in your app, in TypeScript: it is checked and
+  built with the app. Each one runs once in each page that comes into the frame
+- `link.run(fn, ...args)` runs a function now, in a page from an address, and gives back what it returns:
+
+```ts file=src/total.ts
+import type { FrameLink } from '@soroe/ui/react';
+
+export async function total(link: FrameLink): Promise<string> {
+  const text = await link.run((id: string) => document.getElementById(id)?.textContent, 'total');
+  return text ?? '';
+}
+```
+
+A function goes into the page inside as its source text. So it sees only its arguments and what the page inside has: no imports
+and no variables from around it. The arguments go as JSON.
+
+How it gets in depends on the page:
+
+- **`html`** is written with it. CSS and the theme always work. Scripts run only where `sandbox` has `allow-scripts`, and then the
+  scripts of the HTML itself run too. A change of `css`, `theme` or `scripts` loads the HTML again
+- **A page of your own origin that you took out of the sandbox** (`sandbox={false}`) gets it into its document
+- **Any other page** is asked over the link, and takes only what it lists:
+
+```ts file=src/widget.ts
+import { connectParent } from '@soroe/ui/frame';
+
+connectParent({ origin: 'https://app.example', takes: ['css', 'theme'] });
+```
+
+A page that lists nothing gets nothing, and `link.run` fails there with the code `unknown`.
+
+What to keep in mind:
+
+- `takes: ['scripts']` hands the page over to the origins in `origin`: they can do there whatever the page itself can. List it
+  only for pages made to be driven by the page around them
+- A page whose Content-Security-Policy does not allow `unsafe-eval` refuses functions sent to it
+- TypeScript in a string is not turned into JavaScript in the browser. Write the function in the app
+- Components cannot be drawn into the page inside

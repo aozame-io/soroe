@@ -604,4 +604,10 @@ export const PROPS_ZH: Readonly<Record<string, string>> = {
   'The page did not come in time.': '页面没有按时加载出来时调用。',
   'The user asked to try again. The frame loads the page again by itself.':
     '用户要求重试时调用。内嵌框架会自己重新加载页面。',
+  "CSS for the page inside. It gets into `html`, into a page the app can read, and into a page that takes it (`connectParent({ takes: ['css'] })`). No other page can be given any.":
+    "给里面的页面的 CSS。它会进入 `html`、应用能读取的页面，以及接受它的页面（`connectParent({ takes: ['css'] })`）。其他页面无法放入。",
+  "Gives the page inside the theme of where the frame is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use. For the same pages as `css` (`takes: ['theme']`).":
+    "把内嵌框架所在位置的主题交给里面的页面：浅色或深色，以及作为 `--soroe-*` 属性的颜色和尺寸，供它的 CSS 使用。适用的页面与 `css` 相同（`takes: ['theme']`）。",
+  "Functions to run in the page inside when it has come, each made by `frameScript(fn, ...args)`. In `html` they run only where `sandbox` has `allow-scripts`; a page of another origin has to take them (`takes: ['scripts']`).":
+    "里面的页面到来后在其中运行的函数，每个都由 `frameScript(fn, ...args)` 生成。在 `html` 中，只有 `sandbox` 含有 `allow-scripts` 时才会运行；其他来源的页面必须接受它们（`takes: ['scripts']`）。",
 };

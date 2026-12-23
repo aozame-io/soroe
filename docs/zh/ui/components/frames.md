@@ -193,4 +193,79 @@ field?.addEventListener('change', () => void parent.remote.save(field.value));
 
 不用 `Frame` 组件时，`@soroe/ui/frame` 的 `connectFrame(iframe, options)` 可以为页面上已有的 `<iframe>` 建立同样的连接。
 
-<!-- translated from: c4e3ce0bbc6e -->
+## 往里面的页面放东西 {#putting-things-into-the-page-inside}
+
+`Frame` 可以往里面的页面放三样东西：CSS（`css`）、主题（`theme`）和在那里运行的函数（`scripts`）。
+
+```tsx file=src/Receipt.tsx
+import { Frame, frameScript } from '@soroe/ui/react';
+
+const CSS = `
+  body { margin: 0; font: var(--soroe-text-m)/1.6 var(--soroe-font); color: var(--soroe-text); background: var(--soroe-surface); }
+  .found { background: var(--soroe-accent-soft); }
+`;
+
+/** Runs in the page inside: `document` is that page, and only the arguments come along. */
+function mark(word: string): void {
+  for (const cell of document.querySelectorAll('td'))
+    if (cell.textContent?.includes(word)) cell.classList.add('found');
+}
+
+export default function Receipt({ html, word }: { html: string; word: string }) {
+  return (
+    <Frame
+      title="Receipt"
+      html={html}
+      height={320}
+      sandbox={['allow-scripts']}
+      css={CSS}
+      theme
+      scripts={[frameScript(mark, word)]}
+    />
+  );
+}
+```
+
+- `css` 是给里面的页面的 CSS。它排在页面自己的 CSS 之后
+- `theme` 把浅色或深色（`color-scheme`）以及每个 `--soroe-*` 令牌在内嵌框架所在位置的值交给页面。页面在自己的 CSS 里，
+  或在你给的 `css` 里使用它们。主题变化时，页面会得到新的值
+- `scripts` 是用 `frameScript(fn, ...args)` 生成的函数。函数写在你的应用里，用 TypeScript：它和应用一起被检查和构建。
+  每个函数在进入内嵌框架的每个页面中运行一次
+- `link.run(fn, ...args)` 立刻在来自某个地址的页面中运行一个函数，并把它返回的值交回来：
+
+```ts file=src/total.ts
+import type { FrameLink } from '@soroe/ui/react';
+
+export async function total(link: FrameLink): Promise<string> {
+  const text = await link.run((id: string) => document.getElementById(id)?.textContent, 'total');
+  return text ?? '';
+}
+```
+
+函数以源代码文本的形式进入里面的页面。所以它只能看到自己的参数和里面的页面拥有的东西：没有 import，
+也没有它周围的变量。参数以 JSON 传递。
+
+放进去的方式取决于页面：
+
+- **`html`** 会连同这些东西一起写出。CSS 和主题总是有效。脚本只在 `sandbox` 含有 `allow-scripts` 时运行，
+  这时 HTML 自己的脚本也会运行。改变 `css`、`theme` 或 `scripts` 会重新加载 HTML
+- **去掉了 sandbox（`sandbox={false}`）的与你的应用同源的页面**，会直接放进它的文档
+- **其他页面**通过连接来请求，页面只接受它列出的东西：
+
+```ts file=src/widget.ts
+import { connectParent } from '@soroe/ui/frame';
+
+connectParent({ origin: 'https://app.example', takes: ['css', 'theme'] });
+```
+
+什么都没列的页面什么也得不到，`link.run` 在那里会以 `unknown` 这个 `code` 失败。
+
+需要记住的事：
+
+- `takes: ['scripts']` 把页面交给 `origin` 中的来源：它们可以在那里做页面自己能做的任何事。
+  只为专门由外面的页面驱动的页面列出它
+- Content-Security-Policy 不允许 `unsafe-eval` 的页面会拒绝发给它的函数
+- 字符串里的 TypeScript 不会在浏览器里被转成 JavaScript。请把函数写在应用里
+- 不能把组件画进里面的页面
+
+<!-- translated from: 45116ab57851 -->

@@ -10,6 +10,7 @@ import {
   type FrameMethods,
   type FrameRemote,
 } from './frameCalls';
+import { takenMethods, type FrameTakes } from './frameInject';
 import { watchHeight } from './frameMeasure';
 
 export type ParentLinkOptions<Own extends FrameMethods = FrameMethods> = FrameCalls<Own> & {
@@ -20,6 +21,13 @@ export type ParentLinkOptions<Own extends FrameMethods = FrameMethods> = FrameCa
   origin: string | readonly string[];
   /** Tells the page around how tall this page is, now and when it changes, for `<Frame fit>`. */
   height?: boolean;
+  /**
+   * What the page around may put into this page: `css` (its CSS), `theme` (the colors and sizes of its
+   * theme, as `--soroe-*` properties), `scripts` (functions it runs here). Nothing, unless listed.
+   * `scripts` hands this page over to the pages in `origin`: they can then do here whatever this
+   * page can.
+   */
+  takes?: readonly FrameTakes[];
 };
 
 /** The page inside: its end of the link to the page around it. */
@@ -54,8 +62,9 @@ export function connectParent<
   const ready = promised();
   // The page around can tell a page that was loaded again from one that repeats itself
   const session = crypto.randomUUID();
+  const taken = takenMethods(options.takes ?? []);
   const calls = callsOver(
-    () => options,
+    () => ({ ...options, methods: { ...options.methods, ...taken } }),
     () => undefined,
   );
   let again: ReturnType<typeof setTimeout> | undefined;

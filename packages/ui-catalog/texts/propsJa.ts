@@ -629,4 +629,10 @@ export const PROPS_JA: Readonly<Record<string, string>> = {
   'The page did not come in time.': 'ページが時間内に届かなかったときに呼ばれます。',
   'The user asked to try again. The frame loads the page again by itself.':
     '利用者がもう一度試すよう頼んだときに呼ばれます。ページはフレームが自分で読み込み直します。',
+  "CSS for the page inside. It gets into `html`, into a page the app can read, and into a page that takes it (`connectParent({ takes: ['css'] })`). No other page can be given any.":
+    "中のページ用の CSS。`html`、アプリが読めるページ、CSS を受け取るページ（`connectParent({ takes: ['css'] })`）に入ります。ほかのページには入れられません。",
+  "Gives the page inside the theme of where the frame is: light or dark, and the colors and sizes as `--soroe-*` properties, for its CSS to use. For the same pages as `css` (`takes: ['theme']`).":
+    "中のページに、フレームのある場所のテーマを渡します。ライトかダークかと、色と大きさが `--soroe-*` のプロパティとして渡り、中のページの CSS で使えます。渡せるページは `css` と同じです（`takes: ['theme']`）。",
+  "Functions to run in the page inside when it has come, each made by `frameScript(fn, ...args)`. In `html` they run only where `sandbox` has `allow-scripts`; a page of another origin has to take them (`takes: ['scripts']`).":
+    "中のページが届いたときに、そこで動かす関数。それぞれ `frameScript(fn, ...args)` で作ります。`html` では `sandbox` に `allow-scripts` があるときだけ動きます。別のオリジンのページは受け取ると書いている必要があります（`takes: ['scripts']`）。",
 };

@@ -16,7 +16,7 @@ afterAll(() => {
   mock.restore();
 });
 const ui = await import('../../packages/ui/jsx/index');
-const { connectParent } = await import('../../packages/ui/jsx/lib/frameChannel');
+const { connectParent, frameScript } = await import('../../packages/ui/jsx/lib/frameChannel');
 
 const real = {
   watcher: globalThis.IntersectionObserver,
@@ -135,5 +135,56 @@ describe('the page inside', () => {
     await flush(20);
     expect(await code(inside.ready)).toBe('no error');
     channel.port1.close();
+  });
+});
+
+describe('a frame with something to put in', () => {
+  const plain = (props: FrameProps): void => {
+    draw(ui.Frame, props);
+  };
+  afterEach(() => {
+    for (const style of document.querySelectorAll('style[data-test]')) style.remove();
+    delete document.documentElement.dataset['soroeTheme'];
+  });
+  test('HTML is written with the CSS and the scripts', async () => {
+    const script = frameScript((name: string) => name, 'a');
+    plain({ title: 'Mail', html: '<p>Hi</p>', css: 'p{color:red}', scripts: [script] });
+    await flush(80);
+    expect(frame().getAttribute('srcdoc')).toBe(
+      `<p>Hi</p><style data-soroe-frame="css">p{color:red}</style><script>${script.code}</script>`,
+    );
+  });
+  test('HTML gets the theme of where the frame is, again when light and dark change', async () => {
+    const style = document.createElement('style');
+    style.dataset['test'] = 'tokens';
+    style.textContent = '.soroe-frame{--soroe-test-size: 4px}';
+    document.head.append(style);
+    plain({ title: 'Mail', html: '<p>Hi</p>', theme: true });
+    await waitFor(() => (frame().getAttribute('srcdoc') ?? '').includes('--soroe-test-size:4px'));
+    style.textContent = '.soroe-frame{--soroe-test-size: 8px}';
+    document.documentElement.dataset['soroeTheme'] = 'dark';
+    await waitFor(() => (frame().getAttribute('srcdoc') ?? '').includes('--soroe-test-size:8px'));
+    delete document.documentElement.dataset['soroeTheme'];
+    plain({ title: 'Mail', html: '<p>Hi</p>' });
+    await waitFor(() => frame().getAttribute('srcdoc') === '<p>Hi</p>');
+  });
+  test('a page from an address gets it through the link, again for each page that comes', async () => {
+    const wanted: unknown[] = [];
+    const link = { attach: () => undefined, inject: (next: unknown) => wanted.push(next) };
+    const props = {
+      title: 'Page',
+      src: 'https://inside.example/page',
+      loading: 'eager',
+      link,
+    } as const;
+    plain({ ...props, css: 'p{}' });
+    await waitFor(() => wanted.length === 1);
+    expect(wanted[0]).toEqual({ css: 'p{}', theme: undefined, scripts: undefined });
+    expect(frame().hasAttribute('srcdoc')).toBe(false);
+    frame().dispatchEvent(new Event('load'));
+    await waitFor(() => wanted.length === 2);
+    plain({ ...props, css: 'p{}' });
+    await flush(80);
+    expect(wanted).toHaveLength(2);
   });
 });

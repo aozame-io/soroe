@@ -203,6 +203,7 @@ export {
   connectFrame,
   connectParent,
   frameLink,
+  frameScript,
   isFrameError,
   type FrameCalls,
   type FrameError,
@@ -212,6 +213,8 @@ export {
   type FrameLinkOptions,
   type FrameMethods,
   type FrameRemote,
+  type FrameScript,
+  type FrameTakes,
   type ParentLink,
   type ParentLinkOptions,
 } from './lib/frameChannel';

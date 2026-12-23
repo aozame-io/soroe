@@ -351,9 +351,17 @@ HTML を独立したページとして、その高さのまま見せる。
 
 `ratio` を付けると、フレームはどの幅でも形を保つ。動画や地図と同じ。
 
+## components-frame--scripts
+
+`scripts` は中のページで関数を動かす。関数はアプリで書き、引数と一緒に `frameScript` に渡して作る。ここでは HTML が空のリストで、スクリプトがそれを埋める。`html` のスクリプトは `sandbox` が許したときだけ動く。
+
 ## components-frame--smaller
 
 `pageWidth` を付けると、中のページはその幅でレイアウトされ、フレームのほうが狭い所では小さく見える。
+
+## components-frame--themed
+
+`css` は中のページに CSS を入れる。`theme` は、フレームのある場所の色と大きさを `--soroe-*` のプロパティとして中のページに渡す。この HTML は自分の色を持たず、ライトとダークに付いていく。
 
 ## components-inlineedit
 

@@ -3,17 +3,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from '#jsx';
 
 import { cx } from '../../src/dom';
-import { Button } from '../button';
-import { Link } from '../link';
 import type { LookProps } from '../look';
 import { useWords } from './context';
+import { FrameCover } from './frameCover';
+import type { FrameScript } from './frameInject';
 import { frameLink, type FrameLink } from './frameLink';
 import { watchHeight } from './frameMeasure';
-import { isOwnPage, isThere, isWeb, pageIn, sandboxOf, type FrameSandbox } from './frameParts';
+import { isOwnPage, isThere, pageIn, sandboxOf, type FrameSandbox } from './frameParts';
 import { frameStyles } from './frameSize';
-import { Spinner } from './progress';
 import { useFrameFocus } from './useFrameFocus';
 import { useFrameHeight } from './useFrameHeight';
+import { useFrameInject } from './useFrameInject';
 
 import s from './frame.module.css';
 
@@ -69,7 +69,23 @@ export type FrameProps = Pick<LookProps, 'className'> & {
    */
   timeout?: number;
   /** The link to the page inside, from `useFrameLink`. */
-  link?: Pick<FrameLink, 'attach'>;
+  link?: Pick<FrameLink, 'attach' | 'inject'>;
+  /**
+   * CSS for the page inside. It gets into `html`, into a page the app can read, and into a page that
+   * takes it (`connectParent({ takes: ['css'] })`). No other page can be given any.
+   */
+  css?: string;
+  /**
+   * Gives the page inside the theme of where the frame is: light or dark, and the colors and sizes as
+   * `--soroe-*` properties, for its CSS to use. For the same pages as `css` (`takes: ['theme']`).
+   */
+  theme?: boolean;
+  /**
+   * Functions to run in the page inside when it has come, each made by `frameScript(fn, ...args)`. In
+   * `html` they run only where `sandbox` has `allow-scripts`; a page of another origin has to take
+   * them (`takes: ['scripts']`).
+   */
+  scripts?: readonly FrameScript[];
   /**
    * The page counts as there only once it has connected (`connectParent` inside). This is the one way
    * to notice a page that the browser did not show.
@@ -107,6 +123,9 @@ export function Frame({
   poster,
   timeout = 15_000,
   link,
+  css,
+  theme = false,
+  scripts,
   awaitLink = false,
   fallback,
   onLoad,
@@ -189,6 +208,8 @@ export function Frame({
     const page = frame === null ? undefined : pageIn(frame);
     return fit && page !== undefined ? watchHeight(page, grow) : undefined;
   }, [fit, loads, round, isDrawn, grow]);
+  const wanted = { html, css, theme, scripts };
+  const written = useFrameInject(boxRef, link ?? ownLink, wanted, `${loads}/${round}`);
 
   // Shown smaller: by how much depends on the room the frame has
   useEffect(() => {
@@ -236,7 +257,7 @@ export function Frame({
           key={round}
           ref={frameRef}
           title={title}
-          {...(html === undefined ? { src } : { srcDoc: html })}
+          {...(written === undefined ? { src } : { srcDoc: written })}
           sandbox={sandboxOf(sandbox, html !== undefined, fit, isOwnPage(src))}
           allow={allow}
           referrerPolicy={referrerPolicy}
@@ -263,27 +284,7 @@ export function Frame({
           <span className={s['start']}>{words.frameLoad(title)}</span>
         </button>
       )}
-      {phase === 'loading' ? (
-        <div className={cx(s['cover'], s['is-loading'])} role="status">
-          <Spinner />
-          {words.frameLoading}
-        </div>
-      ) : null}
-      {phase === 'failed' ? (
-        <div className={cx(s['cover'], s['is-failed'])}>
-          <div role="status">{fallback ?? words.frameFailed}</div>
-          <div className={s['actions']}>
-            <Button size="s" onClick={again}>
-              {words.frameRetry}
-            </Button>
-            {isWeb(src) ? (
-              <Link href={src} target="_blank" rel="noopener noreferrer">
-                {words.frameOpen}
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <FrameCover phase={phase} src={src} fallback={fallback} onRetry={again} />
     </div>
   );
 }

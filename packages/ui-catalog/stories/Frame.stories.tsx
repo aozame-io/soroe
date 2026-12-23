@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from '@soroe/soroe';
 import { expect, waitFor } from '@soroe/soroe/test';
 import { connectParent } from '@soroe/ui/frame';
-import { Button, Frame, Stack, useFrameLink, type FrameProps } from '@soroe/ui/preact';
+import { Button, Frame, frameScript, Stack, useFrameLink, type FrameProps } from '@soroe/ui/preact';
 
 import { useEffect, useMemo, useRef, useState } from '#jsx';
 
@@ -220,4 +220,56 @@ function InsidePage() {
 export const Inside: StoryObj<FrameProps> = {
   tags: ['!dev', '!autodocs', '!test'],
   render: () => <InsidePage />,
+};
+
+const NOTE = `<h1>Your order is on its way</h1>
+<p>It left our warehouse this morning and should arrive on Friday.</p>`;
+const NOTE_CSS = `
+body { margin: 0; padding: var(--soroe-space-l); font: var(--soroe-text-m)/1.6 var(--soroe-font); color: var(--soroe-text); background: var(--soroe-surface); }
+h1 { margin: 0 0 var(--soroe-space-s); font-size: var(--soroe-text-l); }
+p { margin: 0; color: var(--soroe-text-muted); }`;
+
+/**
+ * `css` puts CSS into the page inside, and `theme` gives that page the colors and sizes of where the
+ * frame is, as `--soroe-*` properties: this HTML has no colors of its own, and follows light and dark.
+ */
+export const Themed: StoryObj<FrameProps> = {
+  args: { html: NOTE, css: NOTE_CSS, theme: true, fit: true },
+  play: async ({ canvasElement }) => {
+    const page = (): Document | null | undefined =>
+      canvasElement.querySelector('iframe')?.contentDocument;
+    await waitFor(() =>
+      expect(page()?.querySelector('style[data-soroe-frame="theme"]')?.textContent).toContain(
+        '--soroe-text:',
+      ),
+    );
+    await expect(page()?.querySelector('style[data-soroe-frame="css"]')).not.toBeNull();
+  },
+};
+
+/**
+ * `scripts` runs functions in the page inside, each made by `frameScript` from a function written in
+ * the app and its arguments. Here the HTML is an empty list, and a script fills it. Scripts run in
+ * `html` only where `sandbox` lets them.
+ */
+export const Scripts: StoryObj<FrameProps> = {
+  args: {
+    title: 'A list filled by a script',
+    html: '<ul id="drinks"></ul>',
+    sandbox: ['allow-scripts'],
+    css: 'body { font: 16px/1.6 system-ui, sans-serif; color: var(--soroe-text); }',
+    theme: true,
+    scripts: [
+      frameScript(
+        (drinks: string[]) => {
+          for (const drink of drinks) {
+            const item = document.createElement('li');
+            item.textContent = drink;
+            document.querySelector('#drinks')?.append(item);
+          }
+        },
+        ['Tea', 'Coffee', 'Water'],
+      ),
+    ],
+  },
 };

@@ -351,9 +351,17 @@
 
 加上 `ratio` 后，内嵌框架在任何宽度下都保持形状，就像视频或地图。
 
+## components-frame--scripts
+
+`scripts` 在里面的页面中运行函数，每个都由 `frameScript` 用应用里写的函数和它的参数生成。这里的 HTML 是一个空列表，由脚本填充。只有 `sandbox` 允许时，`html` 中的脚本才会运行。
+
 ## components-frame--smaller
 
 加上 `pageWidth` 后，里面的页面按这个宽度排版，内嵌框架更窄时会缩小显示。
+
+## components-frame--themed
+
+`css` 把 CSS 放进里面的页面，`theme` 把内嵌框架所在位置的颜色和尺寸作为 `--soroe-*` 属性交给那个页面：这段 HTML 没有自己的颜色，会跟随浅色和深色。
 
 ## components-inlineedit
 

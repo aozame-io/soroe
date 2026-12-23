@@ -48,6 +48,8 @@ export const NAMES_ZH: Readonly<Record<string, string>> = {
   Inside: '里面的页面',
   Poster: '按下后加载',
   Smaller: '缩小显示',
+  Scripts: '运行脚本',
+  Themed: '传入主题',
   Fields: '包含输入框',
   Files: '文件',
   Filled: '已填写',

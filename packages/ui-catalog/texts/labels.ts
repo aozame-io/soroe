@@ -89,6 +89,8 @@ export const NAMES: Readonly<Record<string, Words>> = {
     Inside: '中のページ',
     Poster: '押してから読み込む',
     Smaller: '小さく見せる',
+    Scripts: 'スクリプトを動かす',
+    Themed: 'テーマを渡す',
     Fields: '欄を並べる',
     Files: 'ファイル',
     Filled: '入力済み',

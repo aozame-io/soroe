@@ -10,6 +10,7 @@ export {
   type FrameMethods,
   type FrameRemote,
 } from './frameCalls';
+export { frameScript, type FrameScript, type FrameTakes } from './frameInject';
 export {
   connectFrame,
   frameLink,

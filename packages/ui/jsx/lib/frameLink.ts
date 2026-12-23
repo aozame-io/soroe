@@ -11,6 +11,8 @@ import {
   type FrameMethods,
   type FrameRemote,
 } from './frameCalls';
+import { codeOf, INJECT, putStyle, runIn, type FrameInjection } from './frameInject';
+import { documentIn } from './frameParts';
 
 /**
  * The origin the page in an iframe will have, from its attributes. `null` (the word) for a sandbox
@@ -59,8 +61,44 @@ export type FrameLink<Theirs extends FrameMethods = FrameMethods> = {
    * for the next iframe). The `Frame` component does it for its `link`.
    */
   attach: (frame: HTMLIFrameElement | null, events?: FrameLinkEvents) => void;
+  /**
+   * Runs a function in the page inside and gives what it returns: `await link.run((id: string) => document.getElementById(id)?.textContent, 'total')`.
+   * The function goes as its source: it sees only its arguments (JSON), and `document` is the page
+   * inside. It works for a page the app can read, and for a page that takes scripts
+   * (`connectParent({ takes: ['scripts'] })`); any other page fails the call with `unknown`.
+   */
+  run: <Args extends readonly unknown[], Result>(
+    run: (...args: Args) => Result,
+    ...args: Args
+  ) => Promise<Awaited<Result>>;
+  /**
+   * What the page inside is to have: CSS, the theme, scripts. Put in now, and again into each page
+   * that comes into the frame. The `Frame` component does it for its `css`, `theme` and `scripts`.
+   */
+  inject: (wanted: FrameInjection) => void;
   /** Stops for good. Calls that wait fail with `closed`, and so does every later one. */
   close: () => void;
+};
+
+/**
+ * The page in an iframe, where the page around may read it and it is the page that was asked for: an
+ * iframe has an empty page of the app's origin until its own has come.
+ */
+function readable(frame: HTMLIFrameElement): Document | undefined {
+  const page = documentIn(frame);
+  if (page === undefined || page.readyState === 'loading') return undefined;
+  const src = frame.getAttribute('src') ?? '';
+  const isEmpty = src === '' || src.startsWith('about:');
+  return page.URL === 'about:blank' && !isEmpty && !frame.hasAttribute('srcdoc') ? undefined : page;
+}
+
+/** A failed call is not the app's to handle where it only said what a page is to have. */
+const quietly = async (call: Promise<unknown> | undefined): Promise<void> => {
+  try {
+    await call;
+  } catch {
+    // The page does not take it, or has gone
+  }
 };
 
 const helloOf = (data: unknown): string | undefined =>
@@ -81,6 +119,37 @@ export function frameLink<
   let frame: HTMLIFrameElement | null = null;
   let events: FrameLinkEvents = {};
   let session: string | undefined;
+  let wanted: FrameInjection = {};
+  /** What each page has run: a page runs each script once. */
+  let ranIn: unknown;
+  let ran = new Set<string>();
+  const ask = (name: string, text: string): Promise<unknown> | undefined =>
+    calls.remote[name]?.(text);
+  /** The scripts the page that is there now has not run yet. */
+  const toRun = (page: unknown): string[] => {
+    if (ranIn !== page) ran = new Set();
+    ranIn = page;
+    const codes = (wanted.scripts ?? []).map(({ code }) => code).filter((code) => !ran.has(code));
+    for (const code of codes) ran.add(code);
+    return codes;
+  };
+  const inject = (): void => {
+    if (frame === null) return;
+    const page = readable(frame);
+    const { css, theme } = wanted;
+    const view = page?.defaultView;
+    if (page !== undefined) {
+      putStyle(page, 'theme', theme);
+      putStyle(page, 'css', css);
+      if (view !== null && view !== undefined) for (const code of toRun(page)) runIn(view, code);
+      return;
+    }
+    // A page that cannot be read is asked, once it has said hello. What it does not take, it refuses
+    if (session === undefined) return;
+    if (theme !== undefined) void quietly(ask(INJECT.theme, theme));
+    if (css !== undefined) void quietly(ask(INJECT.css, css));
+    for (const code of toRun(session)) void quietly(ask(INJECT.run, code));
+  };
   const calls = callsOver(options, (data) => {
     const height = frameHeight(data['height']);
     if (height !== undefined) events.onHeight?.(height);
@@ -106,6 +175,7 @@ export function frameLink<
       [port2],
     );
     ready.resolve();
+    inject();
     events.onConnect?.();
   };
   let isListening = false;
@@ -124,6 +194,24 @@ export function frameLink<
       isListening = next !== null;
       if (isListening) addEventListener('message', onMessage);
       else removeEventListener('message', onMessage);
+    },
+    async run(run, ...args) {
+      const code = codeOf(run, args);
+      const view = frame === null ? undefined : readable(frame)?.defaultView;
+      let result: unknown;
+      if (view === null || view === undefined) result = await ask(INJECT.run, code);
+      else
+        try {
+          result = await runIn(view, code);
+        } catch (error) {
+          throw new FrameError('failed', error instanceof Error ? error.message : String(error));
+        }
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the function says what it returns
+      return result as never;
+    },
+    inject(next) {
+      wanted = next;
+      inject();
     },
     close() {
       removeEventListener('message', onMessage);
