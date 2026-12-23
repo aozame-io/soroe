@@ -8,7 +8,7 @@ import { FormField, Slider } from '@soroe/ui/preact';
 import { useState } from '#jsx';
 
 import { inEnglish } from './language';
-import { EUROPE, OFFICES, PLANS, STAGES, USERS } from './mapData';
+import { EUROPE, OFFICES, PLANS, PROJECTIONS, STAGES, USERS } from './mapData';
 
 /**
  * A map of the world whose countries are colored by what you know about them.
@@ -176,16 +176,6 @@ export const SmallCountries: StoryObj<WorldMapProps> = {
   },
 };
 
-const SHEETS = [
-  'equal-earth',
-  'mollweide',
-  'winkel-tripel',
-  'equirectangular',
-  'mercator',
-  'orthographic',
-  'azimuthal-equidistant',
-] as const;
-
 /** Made once, outside of what is drawn, so that the outlines are not laid flat again each time. */
 const AS_IN_JAPAN = withNorthernTerritories(detailed);
 
@@ -195,7 +185,12 @@ const SIDE_BY_SIDE = {
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
 };
 
-const CAPTIONED = { display: 'grid', gap: 'var(--soroe-space-s)', justifyItems: 'stretch' };
+const CAPTIONED = {
+  display: 'grid',
+  gap: 'var(--soroe-space-s)',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  overflowWrap: 'anywhere' as const,
+};
 
 /**
  * `projection` says how the globe is laid flat. No flat map keeps everything: `equal-earth` and
@@ -206,7 +201,7 @@ export const Projections: StoryObj<WorldMapProps> = {
   args: { ...USERS_SHOWN, legend: false, table: false, aspect: 1.9 },
   render: (args) => (
     <div style={SIDE_BY_SIDE}>
-      {SHEETS.map((projection) => (
+      {PROJECTIONS.map((projection) => (
         <div key={projection} style={CAPTIONED}>
           <WorldMap {...args} label={projection} projection={projection} />
           <code>{projection}</code>
