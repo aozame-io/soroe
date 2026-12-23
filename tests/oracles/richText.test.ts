@@ -118,6 +118,21 @@ const EDGES: Block[][] = [
   [paragraph(text('`a', { code: true, strike: true, href: 'https://a.b/c' }), text('a'))],
   [paragraph(text('&#35;', { code: true }), text(' 1. # - > ', {}), text('x'))],
   [paragraph(text(' a '), 'break', text('  b'), 'break')],
+  // A line below another that looks like the one under the head of a table
+  [paragraph(text('名前'), 'break', text('-|'))],
+  [paragraph(text('name'), 'break', text('|---|'))],
+  [paragraph(text('name'), 'break', text(':-:'))],
+  [paragraph(text('a|b'), 'break', text('-|-'))],
+  // Code in a link that looks like the line that gives an address to a name
+  [paragraph(text(']:a', { code: true, href: 'https://a.b/c' }))],
+  [paragraph(text('a]: b', { code: true, href: 'https://a.b/c' }))],
+  // Emphasis is not kept on signs, so these two are one piece of code when they are written
+  [
+    paragraph(
+      text(']', { code: true, strong: true, href: 'https://a.b/c' }),
+      text(':a', { code: true, href: 'https://a.b/c' }),
+    ),
+  ],
   [
     {
       kind: 'list',

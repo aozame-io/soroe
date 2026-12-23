@@ -49,6 +49,8 @@ export function lineSafe(text: string): string {
   let out = text
     .replace(/^(?<sign>[-+]|#{1,6})(?=\s|$)/u, String.raw`\$<sign>`)
     .replace(/^(?<sign>[-=])(?=[-=]*\s*$)/u, String.raw`\$<sign>`)
+    // The line under the head of a table: `|---|`, `:-:`, `-|-`
+    .replace(/^(?=[^-]*-)(?<sign>[-:|])(?=[-:|\s]*$)/u, String.raw`\$<sign>`)
     .replace(/^(?<digits>\d{1,9})(?<dot>[.)])(?=\s|$)/u, String.raw`$<digits>\$<dot>`)
     .replace(/^>/u, String.raw`\>`);
   out = out.replace(/^[\t ]/u, (space) => (space === ' ' ? '&#32;' : '&#9;'));

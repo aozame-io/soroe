@@ -66,6 +66,10 @@ const piece = oneof(
     '<b>',
     '[x]',
     '![a](b)',
+    ']:a',
+    '-|',
+    '|---|',
+    ':-:',
     '\\',
     '  ',
   ),
@@ -176,17 +180,18 @@ export const SIGN = /[\s\p{P}\p{S}]/u;
 
 /** The letters of a line with what is promised of each: its link and its code always, its emphasis on letters and digits. */
 function lettersOf(all: readonly Inline[]): string[] {
+  // Emphasis is not kept on signs, so it does not part one piece of code from the next
   const looks = (each: Inline): string =>
-    each === 'break' ? 'break' : JSON.stringify({ ...each, text: '' });
+    each === 'break' ? 'break' : JSON.stringify([each.href, each.code]);
   const out = all.flatMap((each, at): string[] => {
     if (each === 'break') return ['<br>'];
-    // The stretch of letters with the same marks is one piece of code, however it was put together
+    // The stretch of code in the same link is one piece of code, however it was put together
     let from = at;
     while (from > 0 && looks(all[from - 1] ?? 'break') === looks(each)) from -= 1;
     let to = at;
     while (to < all.length - 1 && looks(all[to + 1] ?? 'break') === looks(each)) to += 1;
     const stretch = all.slice(from, to + 1).map((one) => (one === 'break' ? '' : one.text));
-    const isPlain = each.href !== null && stretch.join('').includes('`');
+    const isPlain = each.href !== null && /`|\]:/u.test(stretch.join(''));
     const isCode = each.code && !isPlain;
     return each.text.split(/(?:)/u).map((letter) => {
       const kept = isCode || SIGN.test(letter);

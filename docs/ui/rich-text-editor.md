@@ -106,7 +106,7 @@ list items, quotes, tables and boxes as before.
 - **Emphasis is on words.** Markdown does not read `**「強調」**です` as bold, because the signs must touch a letter
   on one side. So the editor writes spaces, brackets and other punctuation at the ends of bold, italic and
   struck-through words outside the signs: `「**強調**」です`. The same goes for code at the end of bold words
-- **Code inside a link** that has a backtick in it is written as plain words
+- **Code inside a link** that has a backtick or `]:` in it is written as plain words
 - **Empty paragraphs** and line breaks at the end of a block are not written: Markdown has no way to say them
 
 A link made in the editor takes `http:`, `https:`, `mailto:`, `tel:` and addresses inside the site. Anything else,

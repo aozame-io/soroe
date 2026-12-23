@@ -51,6 +51,34 @@ function shrunk(all: Piece[], name: (typeof EMPHASIS)[number]): boolean {
   return changed;
 }
 
+/** Code in a link that Markdown would not read so: a backtick in it, or the `]:` that gives an address to a name. */
+const UNREAD = /`|\]:/u;
+
+/**
+ * The pieces of code in the links of a line that are written as plain words. Those next to each other
+ * are taken together, also with other emphasis: emphasis on signs is not kept, and then they are one.
+ */
+function plainCode(node: Node): ReadonlySet<Node> {
+  const plain = new Set<Node>();
+  let run: Node[] = [];
+  let href: Mark | undefined;
+  const close = (): void => {
+    if (UNREAD.test(run.map((child) => child.text ?? '').join('')))
+      for (const child of run) plain.add(child);
+    run = [];
+  };
+  node.forEach((child) => {
+    const markOf = (name: string): Mark | undefined =>
+      child.marks.find((mark) => mark.type.name === name);
+    const link = markOf('code') === undefined ? undefined : markOf('link');
+    if (!same(link, href)) close();
+    href = link;
+    if (link !== undefined) run.push(child);
+  });
+  close();
+  return plain;
+}
+
 /**
  * The pieces of a line with their marks, so that Markdown can read them back: a sign of emphasis
  * must touch a word, so spaces at the ends of a mark go outside it, and so does punctuation that
@@ -61,15 +89,15 @@ function shrunk(all: Piece[], name: (typeof EMPHASIS)[number]): boolean {
  */
 function pieces(node: Node, care: 0 | 1 | 2): Piece[] {
   const out: Piece[] = [];
+  const plain = plainCode(node);
   node.forEach((child) => {
     if (child.type.name === 'hard_break') out.push({ text: '', marks: [], kind: 'break' });
     else if (child.type.name === 'inline_source')
       out.push({ text: String(child.attrs['text']), marks: [], kind: 'source' });
     else if (child.isText && child.text !== undefined) {
-      // marked does not read a link whose words hold code with a backtick in it: there the words stay, as plain ones
-      const plain =
-        child.text.includes('`') && child.marks.some((mark) => mark.type.name === 'link');
-      const marks = plain ? child.marks.filter((mark) => mark.type.name !== 'code') : child.marks;
+      const marks = plain.has(child)
+        ? child.marks.filter((mark) => mark.type.name !== 'code')
+        : child.marks;
       for (const char of child.text)
         out.push({ text: char === '\n' ? ' ' : char, marks, kind: 'text' });
     }
