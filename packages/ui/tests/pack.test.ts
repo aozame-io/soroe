@@ -92,9 +92,18 @@ test('a bundler takes the same files for the page and for the server, except for
     )?.[1];
   for (const framework of ['react', 'preact']) {
     expect(resolve(framework, 'node', 'module')).toBe(resolve(framework, 'browser', 'module'));
-    expect(resolve(framework, 'node')).toBe(`./${framework}.server.js`);
   }
-  expect(resolve('hono', 'node', 'module')).toBe('./hono.server.js');
+  // Without a bundler: Preact has one file without CSS. React and hono/jsx read the same scripts as a
+  // bundler, and `imports` beside them says what their CSS is there, in the order of `exports`
+  expect(resolve('preact', 'node')).toBe('./preact.server.js');
+  expect(resolve('react', 'node')).toBe('./react/index.js');
+  expect(resolve('hono', 'node', 'module')).toBe('./hono/index.js');
+  const hono = (await Bun.file(join(root, 'hono/package.json')).json()) as {
+    imports: Record<string, Record<string, string>>;
+  };
+  const style = hono.imports['#style/*'] ?? {};
+  expect(['types', ...Object.keys(style)]).toEqual(Object.keys(exports['./hono'] ?? {}));
+  expect([style['browser'], style['node']]).toEqual(['@soroe/ui/styles/*', './noStyle.js']);
   // A server component hands `ja` to the provider: it has functions, so only a reference can go
   expect(await Bun.file(join(root, 'react/words.js')).text()).toStartWith("'use client';");
   expect(await Bun.file(join(root, 'react/dates.js')).text()).not.toContain('use client');
