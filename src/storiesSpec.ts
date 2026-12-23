@@ -90,8 +90,43 @@ export function toStoriesEntries(value: unknown): StoriesEntry[] | undefined {
   });
 }
 
+export type StoriesHook = (entries: StoriesEntry[]) => Promise<StoriesEntry[]>;
+
+/** `stories(entries, options)` of a preset. A result that is not a list changes nothing. */
+export function toStoriesHook(
+  value: unknown,
+  options: Record<string, unknown>,
+): StoriesHook | undefined {
+  if (typeof value !== 'function') return undefined;
+  return async (entries) => {
+    const out: unknown = await Reflect.apply(value, undefined, [entries, options]);
+    return toStoriesEntries(out) ?? entries;
+  };
+}
+
 /** Story globs used when the config names none. */
-export const DEFAULT_STORIES: readonly StoriesEntry[] = [
+const DEFAULT_STORIES: readonly StoriesEntry[] = [
   'src/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
   'stories/**/*.stories.{ts,tsx,js,jsx,mjs,svelte}',
 ];
+
+/** The project's `stories` with what the addons' presets add to them, one preset after another. */
+export async function storySpecsOf(
+  own: readonly StoriesEntry[] | undefined,
+  addons: readonly { stories?: StoriesHook | undefined }[],
+): Promise<TitleSpec[]> {
+  let entries = [...(own ?? DEFAULT_STORIES)];
+  // One after another: each preset gets the list the one before it returned
+  for (const { stories } of addons) if (stories !== undefined) entries = await stories(entries);
+  return entries.map((entry) => toTitleSpec(entry));
+}
+
+/**
+ * Story files that are data, not a module with stories: an addon's indexer makes their entries
+ * (`*.flow.json`). The test runners import story files themselves, so they leave these out.
+ */
+export const DATA_STORY_FILES = '**/*.{json,jsonc,json5,yaml,yml,toml}';
+
+const dataFiles = new Bun.Glob(DATA_STORY_FILES);
+
+export const isDataFile = (file: string): boolean => dataFiles.match(file);

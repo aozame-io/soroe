@@ -1,0 +1,71 @@
+{
+  "$schema": "https://zigbang.github.io/storybook-addon-story-flow/flow.schema.json",
+  "epic": "Order",
+  "title": "Pages/Order flow",
+  "scenarios": [
+    { "id": "buy", "label": "Buy coffee" },
+    { "id": "typo", "label": "Mistyped email" }
+  ],
+  "nodes": [
+    {
+      "id": "shop",
+      "data": {
+        "label": "Shop",
+        "stories": [
+          { "id": "pages-storefront--default" },
+          { "id": "pages-storefront--filter-and-add" }
+        ],
+        "scenarios": ["buy", "typo"]
+      }
+    },
+    {
+      "id": "checkout",
+      "data": {
+        "label": "Checkout",
+        "stories": [{ "id": "pages-checkout--empty" }],
+        "scenarios": ["buy", "typo"]
+      }
+    },
+    {
+      "id": "valid",
+      "data": { "label": "Valid email?", "kind": "decision", "scenarios": ["buy", "typo"] }
+    },
+    {
+      "id": "error",
+      "data": {
+        "label": "Checkout with an error",
+        "stories": [{ "id": "pages-checkout--wrong-email" }],
+        "scenarios": ["typo"]
+      }
+    },
+    {
+      "id": "done",
+      "data": {
+        "label": "Order sent",
+        "stories": [{ "id": "pages-checkout--from-cart-to-order" }],
+        "scenarios": ["buy"]
+      }
+    },
+    {
+      "id": "order",
+      "data": {
+        "label": "Order details",
+        "stories": [{ "id": "pages-order--items" }, { "id": "pages-order--opens-delivery" }],
+        "scenarios": ["buy"]
+      }
+    },
+    {
+      "id": "cancel",
+      "data": { "label": "Cancel the order", "noStoryReason": "Planned for the next version" }
+    }
+  ],
+  "edges": [
+    { "id": "open-cart", "source": "shop", "target": "checkout", "label": "Open the cart" },
+    { "id": "continue", "source": "checkout", "target": "valid", "label": "Continue" },
+    { "id": "no", "source": "valid", "target": "error", "label": "No" },
+    { "id": "fix", "source": "error", "target": "valid", "label": "Fix it" },
+    { "id": "yes", "source": "valid", "target": "done", "label": "Yes, then the address" },
+    { "id": "details", "source": "done", "target": "order", "label": "See the order" },
+    { "id": "stop", "source": "order", "target": "cancel", "label": "Cancel" }
+  ]
+}

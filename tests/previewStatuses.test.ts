@@ -25,6 +25,7 @@ test('the preview store syncs with the manager', () => {
     rerender: () => undefined,
     context: () => undefined,
     entries: () => [],
+    storyUrl: (id) => id,
   });
   expect(posted.map(([e]) => e)).toEqual(['UNIVERSAL_STORE:storybook/status:request']);
 

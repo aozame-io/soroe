@@ -78,6 +78,11 @@ const SHOTS: Shot[] = [
     panel: 'Baseline',
     waitFor: 'text-wrap: pretty',
   },
+  {
+    name: 'screen-flow',
+    example: 'examples/showcase',
+    query: 'path=/docs/pages-order-flow--docs',
+  },
   { name: 'autodocs', query: 'path=/docs/components-statusbadge--docs' },
   ...SAMPLES.map(({ id, shot }) => ({
     name: `gallery/${id}`,

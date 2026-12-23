@@ -1,0 +1,34 @@
+{
+  "epic": "Order",
+  "title": "HTML/Order flow",
+  "scenarios": [{ "id": "ok", "label": "Goes well" }],
+  "x-screen": { "width": 480, "height": 320 },
+  "nodes": [
+    {
+      "id": "count",
+      "data": {
+        "label": "How many",
+        "stories": [
+          { "id": "web-components-counterbutton--default" },
+          { "id": "web-components-counterbutton--starts-at-ten", "label": "From ten" }
+        ],
+        "scenarios": ["ok"]
+      }
+    },
+    { "id": "stock", "data": { "label": "In stock?", "kind": "decision", "scenarios": ["ok"] } },
+    {
+      "id": "sent",
+      "data": {
+        "label": "Order sent",
+        "stories": [{ "id": "html-alert--success" }],
+        "scenarios": ["ok"]
+      }
+    },
+    { "id": "waiting", "data": { "label": "Waiting list", "noStoryReason": "Not designed yet" } }
+  ],
+  "edges": [
+    { "id": "order", "source": "count", "target": "stock", "label": "Order" },
+    { "id": "yes", "source": "stock", "target": "sent", "label": "Yes" },
+    { "id": "no", "source": "stock", "target": "waiting", "label": "No" }
+  ]
+}

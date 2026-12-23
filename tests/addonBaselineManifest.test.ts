@@ -57,7 +57,7 @@ describe('experimental_manifests', () => {
     expect(JSON.parse(files.get('manifests/one.json') ?? '')).toEqual({
       word: 'hi',
       seen: ['components', 'docs'],
-      entries: Object.keys(index.entries).length,
+      entries: Object.values(index.entries).filter((e) => e.tags.includes('manifest')).length,
     });
     expect([...files.keys()].filter((f) => f.includes('bad'))).toEqual([]);
     expect(String(error.mock.calls[0]?.[0])).toContain('broken');
