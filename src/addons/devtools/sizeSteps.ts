@@ -1,11 +1,14 @@
 /**
  * The sizes to choose from, as real browsers and devices offer them:
  *
- * - Chrome: `kPresetBrowserZoomFactors`, and the font sizes of Settings > Appearance (9 to 24px)
- * - Firefox: `toolkit.zoomManager.zoomValues`
- * - Safari: Settings > Websites > Page Zoom
- * - iPhone, iPad: the Body style of each Dynamic Type size, against its default of 17pt
- * - Android: Settings > Display size and text > Font size
+ * - Chrome, Edge zoom: `kPresetBrowserZoomFactors` (Chromium, third_party/blink/common/page/page_zoom.cc)
+ * - Chrome, Edge font size: `fontSizeOptions_` (Chromium, settings/appearance_page/appearance_page.ts)
+ * - Firefox zoom: the default of the `toolkit.zoomManager.zoomValues` preference
+ * - Safari zoom: the Page Zoom list of its settings. Safari's source is not public; the list is as
+ *   apps that copy it give it
+ * - iPhone, iPad: the Body style of each Dynamic Type size (Human Interface Guidelines, Typography),
+ *   against its default of 17pt
+ * - Android: the font scales of Settings > Display size and text (0.85 to 2)
  */
 import { t } from '../../client/i18n';
 import type { Rendering } from './shared';
@@ -13,8 +16,8 @@ import type { Rendering } from './shared';
 type Option = readonly [value: unknown, title: string];
 type Options = (Option | { label: string; options: readonly Option[] })[];
 
-const CHROME_ZOOM = [0.5, 0.67, 0.75, 0.8, 0.9, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
-const FIREFOX_ZOOM = [0.5, 0.67, 0.8, 0.9, 1.1, 1.2, 1.33, 1.5, 1.7, 2, 2.4, 3, 4, 5];
+const CHROME_ZOOM = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+const FIREFOX_ZOOM = [0.3, 0.5, 0.67, 0.8, 0.9, 1.1, 1.2, 1.33, 1.5, 1.7, 2, 2.4, 3, 4, 5];
 const SAFARI_ZOOM = [0.5, 0.75, 0.85, 1.15, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const ANDROID_TEXT = [0.85, 1.15, 1.3, 1.5, 1.8, 2];
 const CHROME_FONT_PX = [9, 12, 20, 24];

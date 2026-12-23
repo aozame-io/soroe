@@ -139,7 +139,7 @@ test('Rendering: zoom and text size offer the steps of real browsers and devices
   expect(titles('Text size')).not.toContain('160%');
   globals = { rendering: { browserZoom: 1.5, textZoom: 1.6 } };
   expect(titles('Text size').slice(0, 2)).toEqual(['100%', '160%']);
-  expect(titles('Browser zoom').slice(0, 2)).toEqual(['100%', '50%']);
+  expect(titles('Browser zoom').slice(0, 2)).toEqual(['100%', '25%']);
   globals = {};
 });
 
