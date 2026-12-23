@@ -137,7 +137,7 @@ function restore({ storage, entries }: Stored): void {
  * rendered yet (a library removing its own portal from `<body>` afterwards would not find it). The
  * first call only remembers the page: `beforeAll` may have added a portal root or signed in by then.
  */
-function keepPage(): () => void {
+export function keepPage(): () => void {
   let first: { body: Set<Element>; stores: Stored[] } | undefined;
   return () => {
     const doc = document;
